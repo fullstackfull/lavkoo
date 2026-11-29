@@ -3,8 +3,11 @@
 namespace Tests\Feature\PlatformAdmin;
 
 use App\Models\PlatformAdminGrant;
+use App\Services\Fulfillment\FulfillmentSchema;
+use App\Services\Fulfillment\ProductSource;
 use App\Services\PlatformAdmin\PlatformMarketFigures;
 use Carbon\Carbon;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
@@ -153,14 +156,15 @@ class MarketDrillDownsTest extends PlatformAdminTestCase
         $response = $this->ask('products', '?market=SA');
 
         $response->assertOk();
+        // `fulfillment_source` is null on this world, which does not keep the column: not recorded, which is a different fact from in-house.
         $this->assertSame([
-            ['id' => 1, 'name' => 'Product 1', 'stock' => 0, 'stock_limit' => 5, 'low' => false, 'oversold' => false],
-            ['id' => 2, 'name' => 'Product 2', 'stock' => 1, 'stock_limit' => 5, 'low' => true, 'oversold' => false],
+            ['id' => 1, 'name' => 'Product 1', 'stock' => 0, 'stock_limit' => 5, 'low' => false, 'oversold' => false, 'fulfillment_source' => null],
+            ['id' => 2, 'name' => 'Product 2', 'stock' => 1, 'stock_limit' => 5, 'low' => true, 'oversold' => false, 'fulfillment_source' => null],
             // Products 5 and 6 belong to a shop whose own stock limit is 2, so 2 is low there and 3 is not.
-            ['id' => 5, 'name' => 'Product 5', 'stock' => 2, 'stock_limit' => 2, 'low' => true, 'oversold' => false],
-            ['id' => 6, 'name' => 'Product 6', 'stock' => 3, 'stock_limit' => 2, 'low' => false, 'oversold' => false],
-            ['id' => 3, 'name' => 'Product 3', 'stock' => 5, 'stock_limit' => 5, 'low' => true, 'oversold' => false],
-            ['id' => 4, 'name' => 'Product 4', 'stock' => 6, 'stock_limit' => 5, 'low' => false, 'oversold' => false],
+            ['id' => 5, 'name' => 'Product 5', 'stock' => 2, 'stock_limit' => 2, 'low' => true, 'oversold' => false, 'fulfillment_source' => null],
+            ['id' => 6, 'name' => 'Product 6', 'stock' => 3, 'stock_limit' => 2, 'low' => false, 'oversold' => false, 'fulfillment_source' => null],
+            ['id' => 3, 'name' => 'Product 3', 'stock' => 5, 'stock_limit' => 5, 'low' => true, 'oversold' => false, 'fulfillment_source' => null],
+            ['id' => 4, 'name' => 'Product 4', 'stock' => 6, 'stock_limit' => 5, 'low' => false, 'oversold' => false, 'fulfillment_source' => null],
         ], $response->json('data.products'));
         $this->assertSame(PlatformMarketFigures::PRODUCT_ATTRIBUTION, $response->json('data.attribution'));
     }
@@ -193,7 +197,7 @@ class MarketDrillDownsTest extends PlatformAdminTestCase
 
         $first = (array) $this->ask('products', '?market=SA')->json('data.products.0');
 
-        $this->assertSame(['id' => 3, 'name' => 'Product 3', 'stock' => -4, 'stock_limit' => 5, 'low' => false, 'oversold' => true], $first);
+        $this->assertSame(['id' => 3, 'name' => 'Product 3', 'stock' => -4, 'stock_limit' => 5, 'low' => false, 'oversold' => true, 'fulfillment_source' => null], $first);
         $this->assertSame(1, $this->getJson(self::PREFIX . '/overview?market=SA', $this->bearer($this->ownerToken()))->json('data.markets.0.stock.oversold'), 'and the count agrees');
     }
 
@@ -201,7 +205,7 @@ class MarketDrillDownsTest extends PlatformAdminTestCase
     {
         $columns = array_keys((array) $this->ask('products', '?market=SA')->json('data.products.0'));
 
-        $this->assertSame(['id', 'name', 'stock', 'stock_limit', 'low', 'oversold'], $columns);
+        $this->assertSame(['id', 'name', 'stock', 'stock_limit', 'low', 'oversold', 'fulfillment_source'], $columns);
         $body = strtolower((string) $this->ask('products', '?market=SA')->getContent());
         foreach (['approved shop', 'purchase_price', 'unit_price'] as $absent) {
             $this->assertStringNotContainsString($absent, $body, 'who sells a product and what it costs is a different question');
@@ -215,6 +219,59 @@ class MarketDrillDownsTest extends PlatformAdminTestCase
         $response->assertOk();
         $this->assertNull($response->json('data.window'), 'a window over a shelf would answer a question nobody asked');
         $this->assertCount(6, (array) $response->json('data.products'), 'and it changes nothing');
+    }
+
+    /**
+     * **The SELECTED FULFILMENT SOURCE** of each row, where the installation records one (L-13; the GCC-20 doc's fifth drill-down item).
+     *
+     * Three answers and not two, by `ProductSource`'s own reading, which is the reading the admin product list already uses: the in-house
+     * default for a product that names no carrier, the carrier's code for one that names a carrier this installation knows, and `unknown`
+     * for one that names a carrier it does not. The third is the point: a carrier removed from the configuration while products still name
+     * it is exactly the state a platform operator should be able to see, and showing those products as in-house would hide it.
+     */
+    public function test_each_product_names_the_source_it_is_fulfilled_from_where_the_installation_records_one(): void
+    {
+        $this->recordFulfilmentSources(['1' => '', '2' => 'm5azn', '3' => 'torod_point', '4' => 'a_carrier_nobody_configured']);
+
+        $sources = array_column((array) $this->ask('products', '?market=SA')->json('data.products'), 'fulfillment_source', 'id');
+
+        $this->assertSame('in_house', $sources[1], 'a product that names no carrier is fulfilled by the store itself');
+        $this->assertSame('m5azn', $sources[2]);
+        $this->assertSame('torod_point', $sources[3]);
+        $this->assertSame('unknown', $sources[4], 'a carrier this installation no longer knows is its own answer, never in-house');
+    }
+
+    /** The inventory drill-down names it too, so what is promised and where it would ship from are read together. */
+    public function test_the_inventory_rows_name_the_source_as_well(): void
+    {
+        $this->recordFulfilmentSources(['3' => 'm5azn']);
+        $this->buildInventoryTables();
+        $this->hold(product: 3, quantity: 2);
+
+        $row = (array) $this->ask('inventory', '?market=SA')->json('data.products.0');
+
+        $this->assertSame(3, $row['product_id']);
+        $this->assertSame('m5azn', $row['fulfillment_source']);
+    }
+
+    /**
+     * An installation that does not keep the column answers null, and the column is never named in a statement.
+     *
+     * Null rather than `in_house`, which would be a claim about every product on the platform; and unread rather than read, because
+     * `fulfillment_provider` arrives with its own migration and SQLite reads an unresolvable quoted identifier as a string literal instead
+     * of failing -- so a column named before it exists is a silent wrong answer on one engine and an error on the other.
+     */
+    public function test_an_installation_that_records_no_source_answers_null_and_never_names_the_column(): void
+    {
+        $statements = $this->statementsOf(fn (): TestResponse => $this->ask('products', '?market=SA'));
+
+        $this->assertSame([null], array_values(array_unique(array_column(
+            (array) $this->ask('products', '?market=SA')->json('data.products'),
+            'fulfillment_source',
+        ))));
+        foreach ($statements as $statement) {
+            $this->assertStringNotContainsString(ProductSource::COLUMN, $statement, 'the column was named on an installation that has none');
+        }
     }
 
     // ---- inventory --------------------------------------------------------------------------------------------------------------------
@@ -247,9 +304,9 @@ class MarketDrillDownsTest extends PlatformAdminTestCase
         $this->assertSame(['holds' => true, 'pools' => true], $response->json('data.recorded'));
         $this->assertNull($response->json('data.reason'));
         $this->assertSame([
-            ['product_id' => 2, 'stock' => 1, 'holds' => 0, 'reserved_units' => 0, 'pools' => 1, 'short_units' => 0],
-            ['product_id' => 3, 'stock' => 5, 'holds' => 2, 'reserved_units' => 4, 'pools' => 0, 'short_units' => 0],
-            ['product_id' => 4, 'stock' => 6, 'holds' => 0, 'reserved_units' => 0, 'pools' => 1, 'short_units' => 3],
+            ['product_id' => 2, 'stock' => 1, 'fulfillment_source' => null, 'holds' => 0, 'reserved_units' => 0, 'pools' => 1, 'short_units' => 0],
+            ['product_id' => 3, 'stock' => 5, 'fulfillment_source' => null, 'holds' => 2, 'reserved_units' => 4, 'pools' => 0, 'short_units' => 0],
+            ['product_id' => 4, 'stock' => 6, 'fulfillment_source' => null, 'holds' => 0, 'reserved_units' => 0, 'pools' => 1, 'short_units' => 3],
         ], $response->json('data.products'));
     }
 
@@ -296,10 +353,51 @@ class MarketDrillDownsTest extends PlatformAdminTestCase
         $this->assertSame(['holds' => true, 'pools' => false], $response->json('data.recorded'));
         $this->assertNull($response->json('data.reason'), 'one half is recorded, so there is no reason to give');
         $this->assertSame(
-            [['product_id' => 3, 'stock' => 5, 'holds' => 1, 'reserved_units' => 2, 'pools' => null, 'short_units' => null]],
+            [['product_id' => 3, 'stock' => 5, 'fulfillment_source' => null, 'holds' => 1, 'reserved_units' => 2, 'pools' => null, 'short_units' => null]],
             $response->json('data.products'),
             'a pool figure of an installation that divides no stock is null and not zero',
         );
+    }
+
+    /**
+     * Gives the products table the column its own migration adds, and the stored value of each product named.
+     *
+     * `FulfillmentSchema` remembers its answer for the process, so it is flushed: a cached "no" from a test that ran before this one would
+     * make the source unread here and the assertion green for the wrong reason.
+     *
+     * @param array<string, string> $sources product id => the stored value
+     */
+    private function recordFulfilmentSources(array $sources): void
+    {
+        if (!Schema::hasColumn('products', ProductSource::COLUMN)) {
+            Schema::table('products', static fn (Blueprint $table) => $table->string(ProductSource::COLUMN)->nullable());
+        }
+
+        FulfillmentSchema::flush();
+
+        foreach ($sources as $id => $stored) {
+            DB::table('products')->where('id', (int) $id)->update([ProductSource::COLUMN => $stored]);
+        }
+    }
+
+    /**
+     * The statements one read runs, so an assertion can be made about what was asked of the database and not only about the answer.
+     *
+     * @return list<string>
+     */
+    private function statementsOf(callable $read): array
+    {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        try {
+            $read();
+
+            return array_map(static fn (array $entry): string => (string) $entry['query'], DB::getQueryLog());
+        } finally {
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+        }
     }
 
     // ---- the four rules, on all three -------------------------------------------------------------------------------------------------
