@@ -54,6 +54,7 @@ use App\Models\DeliverySyriaGovernorateRate;
 use App\Models\DeliverySyriaParcel;
 use App\Services\Fulfillment\FulfillmentHooks;
 use App\Services\Fulfillment\OrderItemOwnershipSnapshotter;
+use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Marketplace\RestockBudget;
 use App\Services\Storefront\LedgerAttribution;
 use App\Services\Storefront\LedgerOrigin;
@@ -244,7 +245,7 @@ class OrderManager
         $commission = $order['admin_commission'];
         $shipping_model = $order->shipping_responsibility;
 
-        OrderManager::getCheckOrCreateAdminWallet();
+        OrderManager::getCheckOrCreateAdminWallet(order: $order);
 
         if (!SellerWallet::where('seller_id', $order['seller_id'])->first()) {
             DB::table('seller_wallets')->insert([
@@ -296,7 +297,7 @@ class OrderManager
         if ($order->is_shipping_free && $order->seller_is == 'seller') {
 
             $seller_wallet = SellerWallet::where('seller_id', $order->seller_id)->first();
-            $admin_wallet = AdminWallet::where('admin_id', 1)->first();
+            $admin_wallet = PlatformWalletChain::ofTheOrder(order: $order)->row();
 
             if ($order->free_delivery_bearer == 'admin' && $order->shipping_responsibility == 'sellerwise_shipping') {
                 $seller_wallet->delivery_charge_earned += $order->extra_discount;
@@ -391,7 +392,7 @@ class OrderManager
 
             app(OrderStorefrontSnapshot::class)->stampMoneyRows(table: 'order_transactions', orderId: $order['id']);
 
-            $wallet = AdminWallet::where('admin_id', 1)->first();
+            $wallet = PlatformWalletChain::ofTheOrder(order: $order)->row();
             $wallet->commission_earned += $commission;
             if ($shipping_model === 'inhouse_shipping' && !$order['is_shipping_free']) {
                 $wallet->delivery_charge_earned += $order['shipping_cost'];
@@ -399,7 +400,7 @@ class OrderManager
             $wallet->save();
 
             if ($order['seller_is'] == 'admin') {
-                $wallet = AdminWallet::where('admin_id', 1)->first();
+                $wallet = PlatformWalletChain::ofTheOrder(order: $order)->row();
                 $wallet->inhouse_earning += $order_amount;
                 if ($shipping_model === 'sellerwise_shipping' && !$order['is_shipping_free']) {
                     $wallet->delivery_charge_earned += $order['shipping_cost'];
@@ -448,7 +449,7 @@ class OrderManager
             $transaction->status = 'disburse';
             $transaction->save();
 
-            $wallet = AdminWallet::where('admin_id', 1)->first();
+            $wallet = PlatformWalletChain::ofTheOrder(order: $order)->row();
             $wallet->commission_earned += $commission;
 
             $currentOrderAmount = $order['order_amount'];
@@ -467,7 +468,7 @@ class OrderManager
             $wallet->save();
 
             if ($order['seller_is'] == 'admin') {
-                $wallet = AdminWallet::where('admin_id', 1)->first();
+                $wallet = PlatformWalletChain::ofTheOrder(order: $order)->row();
                 $wallet->inhouse_earning += $order_amount;
                 if ($shipping_model == 'sellerwise_shipping' && !$order['is_shipping_free']) {
                     $wallet->delivery_charge_earned += $order['shipping_cost'];
@@ -1095,11 +1096,14 @@ class OrderManager
         }
     }
 
-    public static function getCheckOrCreateAdminWallet(): void
+    public static function getCheckOrCreateAdminWallet(object|array|null $order = null): void
     {
-        if (!AdminWallet::where('admin_id', 1)->first()) {
+        $chain = PlatformWalletChain::ofTheOrder(order: $order);
+
+        if (!$chain->row()) {
             DB::table('admin_wallets')->insert([
-                'admin_id' => 1,
+                ...$chain->keyForWriting(),
+                'admin_id' => PlatformWalletChain::PLATFORM_ADMIN_ID,
                 'withdrawn' => 0,
                 'commission_earned' => 0,
                 'inhouse_earning' => 0,
@@ -2772,8 +2776,8 @@ Log::warning('Delivery Syria: parcel saved successfully', [
 
             app(OrderStorefrontSnapshot::class)->stampMoneyRows(table: 'order_transactions', orderId: $order['id']);
 
-            OrderManager::getCheckOrCreateAdminWallet();
-            AdminWallet::where(['admin_id' => 1])->increment('pending_amount', $order['order_amount']);
+            OrderManager::getCheckOrCreateAdminWallet(order: $order);
+            PlatformWalletChain::ofTheOrder(order: $order)->narrow(AdminWallet::query())->increment('pending_amount', $order['order_amount']);
         }
     }
 

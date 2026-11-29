@@ -287,6 +287,10 @@ class OrderController extends BaseController
                 }
             }
 
+            // NOT routed through PlatformWalletChain, and the reason is a defect this change deliberately does not fix: the figure is READ from the
+            // platform's own row (`admin_id` 1) and WRITTEN to a row keyed by `$order['seller_id']`, so a seller's order reduces nothing at all while an
+            // inhouse order reduces the platform. Naming the chain here would reduce the platform's pending amount on a seller's order for the first
+            // time, which moves a Saudi figure. Recorded in E-17.3 and left for the owner.
             $adminWallet = $this->adminWalletRepo->getFirstWhere(params: ['admin_id' => 1]);
             $this->adminWalletRepo->updateWhere(
                 params: ['admin_id' => $order['seller_id']],
