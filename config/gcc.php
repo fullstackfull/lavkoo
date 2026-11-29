@@ -1015,6 +1015,25 @@ return [
             'per_store' => filter_var(env('GCC_COUPON_LIMITS_PER_STORE', false), FILTER_VALIDATE_BOOLEAN),
         ],
 
+        // WHAT A COUPON APPLIES TO, beyond the seller it already names (I1-13, GCC-17;
+        // `App\Services\Coupon\CouponEligibleItems`).
+        //
+        // `coupons.seller_id` is the only eligibility a coupon has ever had -- null for the shop's own goods, 0 for every seller, an id
+        // for one seller -- so a coupon could not be limited to a product, a category or a brand, and the eligible subtotal a discount
+        // is worked out of was every line of the matching SELLER. A campaign for one brand discounted the whole cart.
+        //
+        // With this on, a coupon's `eligible_items` column (additive, nullable, added by
+        // `2027_01_21_100001_add_eligible_items_to_coupons_table`) holds `{"products":[…],"categories":[…],"brands":[…]}`, and only the
+        // lines it covers count towards the coupon's eligible total and its discount. The three kinds are a UNION: a coupon naming a
+        // brand and a product covers a line of either. A coupon with no rule, or a rule naming nothing, covers every line its seller
+        // rule already covered -- which is every coupon that exists.
+        //
+        // OFF as it ships, and off it costs one config read and asks the database nothing: no coupon's discount moves by a halala.
+        // Turning it on changes what a coupon gives away, which is a commercial decision and the owner's.
+        'eligible_items' => [
+            'enabled' => filter_var(env('GCC_COUPON_ELIGIBLE_ITEMS', false), FILTER_VALIDATE_BOOLEAN),
+        ],
+
         // Whether a PERCENTAGE coupon is judged by the discount it would give rather than by its figure of per cent (the owner's decision
         // of 2026-11-26). `OrderManager::getTotalCouponAmount` refuses a coupon whose `discount` is larger than the eligible total, and
         // for a percentage coupon that column holds a figure of PER CENT: 31 means 31 per cent, and it was being compared with an amount
