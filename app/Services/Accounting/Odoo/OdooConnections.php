@@ -124,7 +124,11 @@ final class OdooConnections
     public function currencyOf(?SalesChannelAccount $connection): string
     {
         $entity = $this->entityOf($connection);
-        $configured = strtoupper((string) config('operational_costs.base_currency', 'SAR'));
+        // No second default here on purpose. `config/operational_costs.php` already defaults this to the riyal, and that file is the ONE
+        // place the platform's Saudi default for the cost base currency is named (tests/Unit/Architecture/SaudiLiteralsAllowListTest
+        // accounts for it there). Repeating 'SAR' as a fallback would add a second Saudi default for the plan to find and move, which is
+        // what that guard counts, and it could never be reached: the config file is tracked and always loaded.
+        $configured = strtoupper((string) config('operational_costs.base_currency'));
 
         if ($entity === null) {
             return $configured;
