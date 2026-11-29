@@ -637,9 +637,24 @@ final class SellerMarketScope
      */
     public function holdsEveryMarket(): bool
     {
-        $bound = $this->boundGrant();
+        return $this->marketsThatNarrow(grant: $this->boundGrant()) === null;
+    }
 
-        return $bound === null || array_diff($this->configuredMarkets(), $bound) === [];
+    /**
+     * The markets a read has to be narrowed to, given the grant of whichever surface is asking, or NULL when nothing narrows it.
+     *
+     * Nothing narrows a principal with no grant, and nothing narrows one whose grant holds every market the platform knows: both read
+     * exactly the list they always read, by the query they always ran. It takes the grant as an argument rather than reading one,
+     * because the phone API and the browser panel keep theirs on different attributes of the request on purpose (see
+     * {@see PANEL_GRANT_ATTRIBUTE}) and a method that read one of them would narrow the wrong surface.
+     *
+     * @param list<string>|null $grant
+     *
+     * @return list<string>|null
+     */
+    public function marketsThatNarrow(?array $grant): ?array
+    {
+        return $grant === null || array_diff($this->configuredMarkets(), $grant) === [] ? null : $grant;
     }
 
     /**
