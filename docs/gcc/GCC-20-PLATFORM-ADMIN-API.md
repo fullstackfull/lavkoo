@@ -617,8 +617,12 @@ it**.
   products list use, so a shop that sells in three markets is in three lists and a market's shops and its product count cannot disagree.
 * **The platform's own products are not a seventh shop.** They are `in_house_products`, apart, because the platform is not one of the market's vendors and
   giving it a seller id of nothing would make it read as one.
-* **The shop is named, the seller is not.** `shops.name` is the trading name the storefront publishes to every shopper, as a product's name is; `sellers.f_name`
-  is a person's first name, and is neither shown nor read. An operator follows `seller_id` into the desktop panel for the rest.
+* **The shop is named, the person behind it is not.** `shops.name` is the trading name the storefront publishes to every shopper, as a product's name is; the
+  account holder's own first name is neither shown nor read. An operator follows `seller_id` into the desktop panel for the rest.
+* **The rows are read through the marketplace area, not this one.** Naming a shop means naming the column that ties it to its account, which the platform-admin
+  code may not mention at all (`ReverseIsolationTest` scans it for the seller world, the session guards and the credentials, because that guard is what keeps the
+  platform principal from acquiring a seller credential by accident). So `MarketShopFigures` reads them and is handed the platform's own population query --
+  the same indirection, and for the same reason, as the settlement totals.
 * **`allowed_staff` counts and never names.** How many employees hold this market (`admin_country_scopes`) and how many of the shops' owners and staff were
   granted it (`seller_market_scopes`), with `without_a_scope` for the employees who reach every market. No name, no e-mail, no id of a person.
 * **`enforced` is in the answer because a count cannot carry it.** Both scopes ship dormant: while a switch is off, or before its table exists, every

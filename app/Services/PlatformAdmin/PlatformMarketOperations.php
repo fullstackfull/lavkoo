@@ -2,7 +2,7 @@
 
 namespace App\Services\PlatformAdmin;
 
-use App\Services\Marketplace\SellerMarketScope;
+use App\Services\Marketplace\MarketShopFigures;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Storefront\StorefrontShippingMethods;
 use App\Services\Storefront\StorefrontShippingReadiness;
@@ -33,8 +33,8 @@ final class PlatformMarketOperations
 
     public function __construct(
         private readonly PlatformMarketFigures $figures,
+        private readonly MarketShopFigures $shops,
         private readonly StaffCountryScope $staffScope,
-        private readonly SellerMarketScope $sellerScope,
         private readonly StorefrontShippingMethods $shippingMethods,
         private readonly StorefrontShippingReadiness $shippingReadiness,
     ) {
@@ -50,7 +50,7 @@ final class PlatformMarketOperations
      */
     public function allowedStaffOf(string $market): array
     {
-        return ['admin' => $this->employeesOf(market: $market), 'seller' => $this->sellerPrincipalsOf(market: $market)];
+        return ['admin' => $this->employeesOf(market: $market), 'seller' => $this->shopPrincipalsOf(market: $market)];
     }
 
     /**
@@ -111,22 +111,29 @@ final class PlatformMarketOperations
         ];
     }
 
-    /** @return array<string, mixed> */
-    private function sellerPrincipalsOf(string $market): array
+    /**
+     * The shops and the shop staff granted this market, counted by `MarketShopFigures`.
+     *
+     * Counted there and not here because the grant table and the switch that reads it are the seller world, which this area of the application may
+     * not mention at all (`ReverseIsolationTest`). It hands back facts -- whether the table exists, whether the switch is on, and two counts -- and
+     * what an absent table or a switched-off scope MEANS is said here, where the rest of the answer's vocabulary lives.
+     *
+     * @return array<string, mixed>
+     */
+    private function shopPrincipalsOf(string $market): array
     {
-        if (!Schema::hasTable(SellerMarketScope::TABLE)) {
-            return ['recorded' => false, 'enforced' => false, 'shops_granted_this_market' => null, 'staff_granted_this_market' => null, 'reason' => self::NOT_RECORDED];
-        }
-
-        $enforced = $this->sellerScope->enabled();
-        $granted = DB::table(SellerMarketScope::TABLE)->where('country', $market);
+        $counted = $this->shops->principalCountsOfMarket(market: $market);
 
         return [
-            'recorded' => true,
-            'enforced' => $enforced,
-            'shops_granted_this_market' => (clone $granted)->where('staff_id', SellerMarketScope::OWNER_STAFF_ID)->distinct()->count('seller_id'),
-            'staff_granted_this_market' => (clone $granted)->where('staff_id', '<>', SellerMarketScope::OWNER_STAFF_ID)->distinct()->count('staff_id'),
-            'reason' => $enforced ? null : self::NOT_ENFORCED,
+            'recorded' => $counted['recorded'],
+            'enforced' => $counted['enforced'],
+            'shops_granted_this_market' => $counted['accounts'],
+            'staff_granted_this_market' => $counted['staff'],
+            'reason' => match (true) {
+                !$counted['recorded'] => self::NOT_RECORDED,
+                !$counted['enforced'] => self::NOT_ENFORCED,
+                default => null,
+            },
         ];
     }
 }

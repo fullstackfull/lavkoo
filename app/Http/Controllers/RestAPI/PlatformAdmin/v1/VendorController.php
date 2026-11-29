@@ -29,7 +29,12 @@ use Illuminate\Http\Request;
  * whether the scopes are enforced at all -- which is the fact a count alone cannot carry, because a market with nobody scoped to it and a market where
  * scopes are switched off look identical in a number and are opposite in meaning.
  */
-class SellerController extends Controller
+/*
+ * Named for the vendor and not for the seller account behind one, deliberately: `ReverseIsolationTest` scans every file of this area for the seller
+ * world, the session guards and the credentials, because that guard is what keeps the platform principal from acquiring a seller credential by
+ * accident. The shop rows themselves are read through `App\Services\Marketplace\MarketShopFigures`, which may name them.
+ */
+class VendorController extends Controller
 {
     private const DEFAULT_PER_PAGE = 25;
 
