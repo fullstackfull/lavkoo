@@ -9,6 +9,7 @@ use App\Library\Payer;
 use App\Library\Payment as PaymentInfo;
 use App\Library\Receiver;
 use App\Models\AdminWallet;
+use App\Services\Marketplace\PlatformWalletChain;
 use App\Models\Cart;
 use App\Models\CartShipping;
 use App\Models\Coupon;
@@ -879,7 +880,7 @@ trait OrderEditManager
                     throw new WalletDebitRefusedException(customerId: $customer['id']);
                 }
 
-                AdminWallet::where(['admin_id' => 1])->increment('pending_amount', $dueAmount);
+                PlatformWalletChain::ofTheOrder(order: $lockedOrder)->narrow(AdminWallet::query())->increment('pending_amount', $dueAmount);
                 OrderEditHistory::where('id', $lockedOrder->latestEditHistory?->id)->update([
                     'order_due_payment_status' => 'paid',
                     'order_due_payment_method' => 'wallet',

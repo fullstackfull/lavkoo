@@ -15,6 +15,7 @@ use App\Models\SellerWallet;
 use App\Models\Shop;
 use App\Models\Transaction;
 use App\Services\Fulfillment\FulfillmentHooks;
+use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Marketplace\RestockBudget;
 use App\Services\SalesChannels\Dispatch\ChannelOrderMarker;
 use App\Services\Storefront\OrderStorefront;
@@ -751,10 +752,12 @@ class OrderRepository implements OrderRepositoryInterface
         $commission = $order['admin_commission'];
         $shippingModel = $order->shipping_responsibility;
 
-        $adminWallet = $this->adminWallet->where('admin_id', 1)->first();
+        $platformWallet = PlatformWalletChain::ofTheOrder(order: $order);
+        $adminWallet = $platformWallet->row();
         if (!$adminWallet) {
             $adminWalletData = [
-                'admin_id' => 1,
+                ...$platformWallet->keyForWriting(),
+                'admin_id' => PlatformWalletChain::PLATFORM_ADMIN_ID,
                 'withdrawn' => 0,
                 'commission_earned' => 0,
                 'inhouse_earning' => 0,
@@ -844,7 +847,7 @@ class OrderRepository implements OrderRepositoryInterface
         if ($order['is_shipping_free'] && $order['seller_is'] == 'seller') {
 
             $sellerWallet = $this->sellerWallet->where('seller_id', $order['seller_id'])->first();
-            $adminWallet = $this->adminWallet->where('admin_id', 1)->first();
+            $adminWallet = $platformWallet->row();
 
             if ($order['free_delivery_bearer'] == 'admin' && $order['shipping_responsibility'] == 'sellerwise_shipping') {
                 $sellerWallet->delivery_charge_earned += $order->extra_discount;
@@ -942,7 +945,7 @@ class OrderRepository implements OrderRepositoryInterface
             $this->orderTransaction->create($transaction);
             app(OrderStorefrontSnapshot::class)->stampMoneyRows(table: 'order_transactions', orderId: $order['id']);
 
-            $wallet = $this->adminWallet->where('admin_id', 1)->first();
+            $wallet = $platformWallet->row();
             $wallet->commission_earned += $commission;
             if ($shippingModel == 'inhouse_shipping' && !$order['is_shipping_free']) {
                 $wallet->delivery_charge_earned += $order['shipping_cost'];
@@ -950,7 +953,7 @@ class OrderRepository implements OrderRepositoryInterface
             $wallet->save();
 
             if ($order['seller_is'] == 'admin') {
-                $wallet = $this->adminWallet->where('admin_id', 1)->first();
+                $wallet = $platformWallet->row();
                 $wallet->inhouse_earning += $orderAmount;
                 if ($shippingModel == 'sellerwise_shipping' && !$order['is_shipping_free']) {
                     $wallet->delivery_charge_earned += $order['shipping_cost'];
@@ -1000,7 +1003,7 @@ class OrderRepository implements OrderRepositoryInterface
             $transaction->status = 'disburse';
             $transaction->save();
 
-            $wallet = $this->adminWallet->where('admin_id', 1)->first();
+            $wallet = $platformWallet->row();
             $wallet->commission_earned += $commission;
 
             $currentOrderAmount = $order['order_amount'];
@@ -1019,7 +1022,7 @@ class OrderRepository implements OrderRepositoryInterface
             $wallet->save();
 
             if ($order['seller_is'] == 'admin') {
-                $wallet = $this->adminWallet->where('admin_id', 1)->first();
+                $wallet = $platformWallet->row();
                 $wallet->inhouse_earning += $orderAmount;
                 if ($shippingModel == 'sellerwise_shipping' && !$order['is_shipping_free']) {
                     $wallet->delivery_charge_earned += $order['shipping_cost'];

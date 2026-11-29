@@ -193,11 +193,16 @@ class StaffExportRouteInventoryTest extends TestCase
 
         $counts = StaffExportInventory::countsByStatus();
         $this->assertSame(count(StaffExportInventory::CONTROLLERS), array_sum($counts));
-        // What the guard is for, in one number: nine of the panel's thirty-nine export controllers still hand a restricted employee every
-        // market's rows, and each of the nine says which slice or decision settles it. It was ten until the guard above gained the two
-        // slice-6 registries and found the profitability export already settled.
+        // What the guard is for, in one number: FOUR of the panel's thirty-nine export controllers still hand a restricted employee every
+        // market's rows, and each of the four says which slice or decision settles it -- the coupon export (slice 4's coupon scope), a
+        // delivery man's withdrawals and the VAT rates (both the owner's), and the file manager, which serves a file by NAME and is the one
+        // export a country scope cannot reach even in principle. It was ten until the guard above gained the two slice-6 registries and
+        // found the profitability export already settled, then nine, and then four: the cost reports and the courier verification log joined
+        // the refusals of slice 6, the theme library joined slice 4, and the employee and role exports turned out to be behind
+        // EnsureMasterAdmin, so no restricted employee can ask for either. Three of those five were a STALE `out` read off the file's
+        // contents without reading the route group in front of it.
         $this->assertSame(
-            ['scoped' => 23, 'not_needed' => 7, 'out' => 9],
+            ['scoped' => 26, 'not_needed' => 9, 'out' => 4],
             $counts,
             'the figures of the export survey moved: say so in G-10 and in the handoff rather than only here',
         );

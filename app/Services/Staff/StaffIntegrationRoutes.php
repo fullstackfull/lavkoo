@@ -2,6 +2,7 @@
 
 namespace App\Services\Staff;
 
+use App\Http\Controllers\Admin\Fulfillment\LiveVerificationController;
 use App\Http\Controllers\Admin\Fulfillment\M5aznProductsController;
 use App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController;
 use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
@@ -125,6 +126,13 @@ final class StaffIntegrationRoutes
             'action' => ['fulfillment.route:id'],
             'label' => ['fulfillment.route:id'],
             'logs' => ['unavailable'],
+        ],
+        // The read-only checks run against a fulfilment provider, and the evidence file they leave. A provider connection is the
+        // installation's one account with that courier, so a run names no market -- and the file names the ORDERS the checks tried, of
+        // whatever market they happened to be. `ProviderFulfillmentController::logs` is refused for the same reason (G-10, G-16).
+        LiveVerificationController::class => [
+            'run' => ['unavailable'],
+            'download' => ['unavailable'],
         ],
         // M5azn's own catalogue: no market column, and an import becomes a product of the default storefront.
         M5aznProductsController::class => [

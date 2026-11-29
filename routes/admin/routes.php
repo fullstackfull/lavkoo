@@ -1352,7 +1352,9 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::group(['prefix' => 'payment-method', 'as' => 'payment-method.'], function () {
                 Route::controller(PaymentMethodController::class)->group(function () {
                     Route::get('/', 'index')->name('index');
-                    Route::put('addon-payment-set', 'UpdatePaymentConfig')->name('addon-payment-set');
+                    // G-14: the credentials of every payment gateway, in one settings row each, so a write here is a write to every market's
+                    // merchant account at once. `admin_step_up` asks the employee to prove who they are again; inert while the switch is off.
+                    Route::put('addon-payment-set', 'UpdatePaymentConfig')->name('addon-payment-set')->middleware('admin_step_up');
                     Route::post('payment-status', 'UpdateStatus')->name('payment-status');
                 });
 
@@ -1488,7 +1490,8 @@ Route::get(
 
             Route::controller(SMSModuleController::class)->group(function () {
                 Route::get('sms-module', 'index')->name('sms-module');
-                Route::put('addon-sms-set', 'update')->name('addon-sms-set');
+                // G-14: the same for an SMS gateway's credentials, which are the platform's one account with that provider.
+                Route::put('addon-sms-set', 'update')->name('addon-sms-set')->middleware('admin_step_up');
                 Route::post('send-test-sms', 'sendSMS')->name('send-test-sms');
             });
 

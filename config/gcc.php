@@ -786,6 +786,27 @@ return [
         // (RefundReversalService), so this is about the rows that are already there: the `refund` and `return_adjustment` entries of each `refund_order_details` reference
         // have to carry the currency of the `order_details` earning of the same line, and be relabelled where they do not.
         'keyed_by_entity_and_currency' => filter_var(env('GCC_LEDGER_KEYED_BY_ENTITY_AND_CURRENCY', false), FILTER_VALIDATE_BOOLEAN),
+
+        // The same question about the PLATFORM's own wallet (E-17.3). `admin_wallets` has held one row since the platform was built -- `admin_id` 1 -- and
+        // every figure on it is a running total: commission earned, inhouse earning, delivery charge earned, tax collected, pending amount and withdrawn.
+        // With a second market selling, riyals and dirhams are added into each of those six totals and NOTHING on the table records which was which, so
+        // unlike the seller ledger they cannot be told apart again afterwards.
+        //
+        // Off by default, and off is `admin_id = 1` and nothing else -- the query every writer of this table has always made. The switch is read before
+        // anything else, so not one extra statement is made and not one figure moves. With it on, the platform's share of an order is booked into the row
+        // of the company the order was sold by and the currency it was sold in (App\Services\Marketplace\PlatformWalletChain), and the row every
+        // installation already has -- both columns empty -- is the base chain, so years of Saudi money stay in one piece instead of a new row appearing
+        // beside it. Turning it on moves no figure on a platform selling in one company and one currency, which is what makes it safe to throw on the live
+        // Saudi wallet.
+        //
+        // It is dormant until `2027_01_24_100001_add_company_and_currency_to_admin_wallets_table` has run: without the two columns the chain is the one row
+        // whatever this says.
+        //
+        // WHAT IT DOES NOT DO, both deliberately. It takes NO lock: the platform's wallet has never been locked, two concurrent deliveries can already lose
+        // one another's increment, and narrowing which row they read changes nothing about that. And it does not change what a SCREEN shows -- the admin
+        // dashboard's single card reads the base chain, which is the Saudi figures it has always shown; the platform's position across markets is reported
+        // per company and currency by App\Services\PlatformAdmin\PlatformMarketFigures, which never adds two currencies together.
+        'platform_wallet_keyed_by_entity_and_currency' => filter_var(env('GCC_PLATFORM_WALLET_KEYED_BY_ENTITY_AND_CURRENCY', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
     /*

@@ -3,6 +3,7 @@
 use App\Enums\Address\AddressChannel;
 use App\Events\AddFundToWalletEvent;
 use App\Models\AdminWallet;
+use App\Services\Marketplace\PlatformWalletChain;
 use App\Models\Order;
 use App\Models\OrderEditHistory;
 use App\Models\ShippingAddress;
@@ -254,7 +255,7 @@ if (!function_exists('customer_order_edit_pay_due_amount_success')) {
                 ]);
         });
         OrderManager::sendPushNotificationAfterDuePayment(order: $order);
-        AdminWallet::where(['admin_id' => 1])->increment('pending_amount', $additionalData['order_amount']);
+        PlatformWalletChain::ofTheOrder(order: $order)->narrow(AdminWallet::query())->increment('pending_amount', $additionalData['order_amount']);
     }
 }
 if (!function_exists('customer_order_edit_pay_due_amount_failed')) {
@@ -542,7 +543,7 @@ if (!function_exists('auction_cod_commission_success')) {
 
         DB::transaction(function () use ($userId, $auctionProductId, $auctionProduct, $payment_data) {
             OrderManager::getCheckOrCreateAdminWallet();
-            $adminWallet = AdminWallet::where('admin_id', 1)->first();
+            $adminWallet = PlatformWalletChain::theBaseChain()->row();
             $adminWallet->commission_earned += (float)$auctionProduct['admin_commission'];
             $adminWallet->save();
 

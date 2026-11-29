@@ -609,6 +609,10 @@
                 </button>
 
             </div>
+
+            {{-- G-14: this form writes the merchant credentials of every market at once, so it asks the employee to prove who they are
+                 again. It renders nothing while step-up is not required, which is every installation today. --}}
+            <x-k.step-up id="payment-gateway-{{ $gateway->key_name }}" />
         </div>
 
     </div>

@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\Settings\SeoHealthController;
 use App\Http\Controllers\Admin\Settings\SeoTranslationController;
 use App\Http\Controllers\Admin\Settings\SiteMapController;
 use App\Http\Controllers\Admin\Settings\ThemeBuilderController;
+use App\Http\Controllers\Admin\Settings\ThemeManagementController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -121,6 +122,36 @@ final class StaffPromotionRoutes
             'updateStatus' => ['none'],
             'delete' => ['none'],
         ],
+        // The theme LIBRARY beside the builder: creating, activating, deleting, publishing, scheduling, restoring, exporting, copying and
+        // the asset shelf. A theme belongs to a storefront (`themes.storefront_country`, F-01), so every action that names one is judged by
+        // the theme's own market -- and the EXPORT with them, because a version file holds another market's whole shop front (G-10).
+        //
+        // The screen already refuses a theme of another market by itself (`ThemePermissionService::mayWorkOnTheThemeOf`, F-15). This puts it
+        // in the registry as well, which buys two things that guard did not: an action ADDED to this controller is refused until somebody
+        // gives it a rule, and the export is inside the one middleware G-10 asks every export to be inside.
+        ThemeManagementController::class => [
+            // The library itself, narrowed by the storefront selector (`ThemeStorefrontSelection`), which offers a restricted employee only
+            // the markets they hold.
+            'index' => ['none'],
+            // Creating, importing and presetting make a theme in the SELECTED storefront, which is already one of the employee's.
+            'store' => ['none'],
+            'importTheme' => ['none'],
+            'importPreset' => ['none'],
+            // A static example file of the import format, which names no market and holds nobody's shop.
+            'downloadExample' => ['none'],
+            'activate' => ['theme.input:id'],
+            'delete' => ['theme.input:id'],
+            'uploadAsset' => ['theme.input:theme_id'],
+            'deleteAsset' => ['theme_asset.input:id'],
+            'publishVersion' => ['theme_version.input:version_id'],
+            'scheduleVersion' => ['theme_version.input:version_id'],
+            'duplicateVersion' => ['theme_version.input:version_id'],
+            'restoreVersion' => ['theme_version.input:version_id'],
+            'exportVersion' => ['theme_version.input:version_id'],
+            // A copy names BOTH markets, and only the SOURCE is a row: the destination is a market code, which the screen itself refuses
+            // with `ThemeStorefrontSelection::mayReach()` before it copies anything.
+            'copyToMarket' => ['theme_version.input:version_id'],
+        ],
         ThemeBuilderController::class => [
             // A theme belongs to a storefront (F-01), so the builder is judged by the market of the theme the version, section, block or
             // asset in hand belongs to -- not by the products it can pick, which the product scope narrows on top of that.
@@ -208,6 +239,8 @@ final class StaffPromotionRoutes
      * @var array<string, list<array{table: string, column: string}>>
      */
     private const THEME_CHAINS = [
+        // A theme named directly: no step to walk, the id IS the theme's.
+        'theme' => [],
         'theme_version' => [['table' => 'theme_versions', 'column' => 'theme_id']],
         'theme_section' => [['table' => 'theme_sections', 'column' => 'theme_version_id'], ['table' => 'theme_versions', 'column' => 'theme_id']],
         'theme_block' => [['table' => 'theme_blocks', 'column' => 'theme_section_id'], ['table' => 'theme_sections', 'column' => 'theme_version_id'], ['table' => 'theme_versions', 'column' => 'theme_id']],

@@ -19,6 +19,7 @@ use App\Exports\RefundRequestExport;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\RefundStatusRequest;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
+use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Refund\RefundClaims;
 use App\Services\RefundStatusService;
 use App\Services\RefundTransactionService;
@@ -185,8 +186,9 @@ class RefundController extends BaseController
     ): bool {
         if ($request['refund_status'] == 'refunded' && $refund['status'] != 'refunded') {
             if ($order['seller_is'] == 'admin') {
-                $adminWallet = $this->adminWalletRepo->getFirstWhere(params: ['admin_id' => $order['seller_id']]);
-                $this->adminWalletRepo->updateWhere(params: ['admin_id' => $order['seller_id']], data: ['inhouse_earning' => $adminWallet['inhouse_earning'] - $refund['amount']]);
+                $platformWallet = PlatformWalletChain::ofTheOrder(order: $order);
+                $adminWallet = $this->adminWalletRepo->getTheWalletOfTheChain(chain: $platformWallet);
+                $this->adminWalletRepo->updateTheWalletOfTheChain(chain: $platformWallet, data: ['inhouse_earning' => $adminWallet['inhouse_earning'] - $refund['amount']]);
             } else {
                 $sellerWallet = $this->vendorWalletRepo->getFirstWhere(params: ['seller_id' => $order['seller_id']]);
                 $this->vendorWalletRepo->updateWhere(params: ['seller_id' => $order['seller_id']], data: ['total_earning' => $sellerWallet['total_earning'] - $refund['amount']]);
