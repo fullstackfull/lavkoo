@@ -3,6 +3,7 @@
 namespace App\Services\PlatformAdmin;
 
 use App\Models\InventoryReservation;
+use App\Services\Fulfillment\ProductSource;
 use App\Services\Marketplace\SettlementTotals;
 use App\Services\Marketplace\SlaService;
 use Carbon\Carbon;
@@ -567,13 +568,26 @@ final class PlatformMarketFigures
      * Ordered by stock ascending then by id, so the market's worst row is first and a page cannot drop or repeat one. The page is read one row longer
      * than it is answered, so `has_more` costs no count of the table.
      *
-     * @return array{products: list<array{id: int, name: string, stock: int, stock_limit: int, low: bool, oversold: bool}>, has_more: bool}
+     * **The SELECTED FULFILMENT SOURCE of the row** is named where this installation records one (L-13): the in-house default, the carrier the
+     * product is fulfilled from, or `unknown` for a stored carrier this installation no longer knows -- {@see ProductSource}, the one reading
+     * the admin product list already uses, so the two screens cannot disagree about where a product ships from. It is a THIRD answer on
+     * purpose and not a fallback to in-house: a carrier removed from the configuration while products still name it is exactly the state a
+     * platform operator should be able to see, and showing those products as in-house would hide it.
+     *
+     * Null, and the column unread, while the installation does not record a source at all: `fulfillment_provider` is added by its own
+     * migration, so a store that has not run it must not have an identifier quoted at it -- and null is "not recorded" where `in_house`
+     * would be a claim about every product on the platform.
+     *
+     * @return array{products: list<array{id: int, name: string, stock: int, stock_limit: int, low: bool, oversold: bool, fulfillment_source: ?string}>, has_more: bool}
      */
     public function productsOfMarket(string $market, int $offset, int $limit): array
     {
+        $sourceTracked = ProductSource::isTracked();
+
         $rows = $this->liveProducts()
             ->whereRaw($this->productCountry() . ' = ?', [$market])
             ->selectRaw("products.id AS id, products.name AS name, products.current_stock AS stock, {$this->stockLimitSql()} AS stock_limit")
+            ->when($sourceTracked, fn (Builder $query): Builder => $query->addSelect('products.' . ProductSource::COLUMN . ' AS fulfillment_source'))
             ->orderBy('products.current_stock')
             ->orderBy('products.id')
             ->offset($offset)
@@ -588,6 +602,7 @@ final class PlatformMarketFigures
                 'stock_limit' => (int) $row->stock_limit,
                 'low' => (int) $row->stock > 0 && (int) $row->stock <= (int) $row->stock_limit,
                 'oversold' => (int) $row->stock < 0,
+                'fulfillment_source' => $sourceTracked ? ProductSource::of($row->fulfillment_source ?? null) : null,
             ])->values()->all(),
             'has_more' => $rows->count() > $limit,
         ];
@@ -669,9 +684,12 @@ final class PlatformMarketFigures
             return ['products' => [], 'has_more' => false, 'recorded' => $recorded];
         }
 
+        $sourceTracked = ProductSource::isTracked();
+
         $query = DB::table('products')
             ->whereRaw($this->productCountry() . ' = ?', [$market])
-            ->select(['products.id', 'products.current_stock']);
+            ->select(['products.id', 'products.current_stock'])
+            ->when($sourceTracked, fn (Builder $inner): Builder => $inner->addSelect('products.' . ProductSource::COLUMN . ' AS fulfillment_source'));
 
         if ($holdsRecorded) {
             $query->leftJoinSub(
@@ -716,6 +734,8 @@ final class PlatformMarketFigures
             'products' => $rows->take($limit)->map(static fn (object $row): array => [
                 'product_id' => (int) $row->id,
                 'stock' => (int) $row->current_stock,
+                // The source the promised stock would actually ship from, by the same reading as the products list.
+                'fulfillment_source' => $sourceTracked ? ProductSource::of($row->fulfillment_source ?? null) : null,
                 'holds' => $holdsRecorded ? (int) ($row->holds ?? 0) : null,
                 'reserved_units' => $holdsRecorded ? (int) ($row->units ?? 0) : null,
                 'pools' => $poolsRecorded ? (int) ($row->pools ?? 0) : null,

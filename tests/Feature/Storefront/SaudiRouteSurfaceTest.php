@@ -184,6 +184,13 @@ class SaudiRouteSurfaceTest extends TestCase
         // the caller's own account, behind the same seller_can list as the Seller Center overview beside it, and it writes nothing. On the
         // Saudi platform it answers the one default market and says the picker is not needed, because the market grants ship off.
         'GET api/v3/seller/seller-center/markets | (none)',
+
+        // The money and the country of the market a seller request works in (K-17.0, K-17.2). `GET api/v1/config` stays the global answer,
+        // so every installed build keeps the Saudi default; this is what a build that knows its market may ask instead. It carries no
+        // seller_can list, unlike the market list beside it, because every screen of the app prints an amount and withholding the currency
+        // would leave a staff member printing another market's sign. On the Saudi platform it answers the platform's own configuration and
+        // says `per_market` false, because the resolution ships off.
+        'GET api/v3/seller/seller-center/market-config | (none)',
     ];
 
     /**

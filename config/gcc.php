@@ -252,6 +252,12 @@ return [
         // The same shape as `gcc.staff.off_is_one_market` and `gcc.catalog.off_is_one_market`, and read only by
         // App\Services\Marketplace\SellerMarketScope.
         'off_is_one_market' => filter_var(env('GCC_SELLER_OFF_IS_ONE_MARKET', false), FILTER_VALIDATE_BOOLEAN),
+
+        // Whether a seller API request works out which market it is in, so the app can be told that market's money and country
+        // (K-17.0, K-17.2). Off by default, and off means the seller app is answered the platform's own configuration, which is what
+        // every installed build already reads from `GET api/v1/config`. It narrows no query and hides no row: the seller API stays
+        // cross-country, and no route of it binds a storefront context. See {@see \App\Services\Marketplace\SellerStorefront}.
+        'storefront_on_v3' => filter_var(env('GCC_SELLER_STOREFRONT_ON_V3', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
     'storefronts' => [
