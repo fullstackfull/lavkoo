@@ -10,6 +10,193 @@ or financial control. A pending owner decision stops its own task, never the pro
 
 ---
 
+## Round 4 (2026-11-29) — the gate finished, and what finishing it was worth
+
+**The container was EMPTY.** No `vendor/`, no database server, no Flutter. Rebuilding it cost about forty minutes
+and is the first thing the next session should not pay for again: the setup is saved as the setup script of a
+personal cloud environment named **LAVKOO GCC**, attached to all three repositories, and the same script is
+reproduced in the handoff. What it installs, and why each one: `php8.3-bcmath` (three test helpers call `bcadd()`
+and the whole Storefront chunk errors without it), `mariadb-server` (the money, locking and collation claims prove
+nothing on SQLite), `strace` (a deployment-tooling test watches the order of a rollback's syscalls), MariaDB's
+socket directory, `.env` from `.env.example`, and `composer install` TWICE — GitHub's zipball API answers 403 or
+times out through the session proxy, so composer clones every package from source and one transient timeout aborts
+the whole install, which is exactly what happened the first time.
+
+### THE INTEGRATION GATE IS FINISHED. The failure has a name.
+
+`scripts/ci/gate-in-chunks.sh` ran the whole suite as ten chunks on `8ac1470c`:
+**22,430 tests, 904,163 assertions, 66.6 minutes, 1 failure and 2 errors, every chunk's own exit code recorded.**
+22,430 is exactly what `phpunit --list-tests` counts, so nothing was skipped.
+
+**The one `F` the previous account saw at "about test 11,505" and could never name:**
+
+    Tests\Feature\SalesChannels\AdminSalesChannelsHygieneTest::test_the_transports_refusals_are_the_exceptions_own_list
+    a ChannelUnavailableException reason has no words on the listing screen:  ['marketplace_ambiguous']
+
+`4b027fab` (H2-07) added `ChannelUnavailableException::MARKETPLACE_AMBIGUOUS` and never added it to
+`ListingLabels::CHANNEL_REFUSALS`. The test reflects over the exception's constants precisely so a new refusal
+cannot be forgotten, and was right to be red.
+
+**Then it got worse, and the worse half is the lesson.** Being in `CHANNEL_REFUSALS` does NOT give a code words —
+that list only says the refusal reaches the listing screen. A second hand-kept list,
+`ChannelLabels::FAMILIES['channel_reason_']`, is what puts words to it, and the hygiene test never read it. So
+**two** refusals printed as bare codes at an operator with every guard green: `marketplace_ambiguous`, and
+`market_stopped`, which had been in that state since the `MARKET_STOPPED` commit. Three lists have to agree
+(`CHANNEL_REFUSALS`, `FAMILIES`, `TRANSLATION_KEYS`); a test covered the second pair and **nothing covered the
+first**. `test_every_channel_refusal_renders_words_rather_than_its_code` closes it by asking the operator's
+question instead of comparing lists: for every refusal the transport can give, does the method the screen calls
+return something other than the code itself. Fixed in `945bc069` and `64f62a13`.
+
+**The 2 errors were the container, not the code:** `Call to undefined function bcadd()`. No application code uses
+`bc*` — `App\Services\MyFatoorah\Money` says in its docblock why it deliberately does not — only three test
+helpers do, and CI's `PHP_EXTENSIONS` lists bcmath. Installed; the merged-tree run has it.
+
+**Correct the handoff's arithmetic rather than inheriting it.** It said 14,644 tests with the `F` near 11,505.
+This tree has **22,430**, so 14,644 was a subset run and that index pointed nowhere. Chasing it would have been
+a wasted session; running the whole thing in chunks named the failure in one pass.
+
+### What the chunked runner is for, and the three ways the old attempt could lie
+
+Two whole-suite attempts were killed by their outer `timeout` at about 78% (phpunit exit 124 both times), and a run
+that does not finish never prints its failure list, because phpunit writes that at the END. So the runner:
+
+- records PHPUNIT's exit code, read on the line immediately after phpunit and nowhere else;
+- reports a killed chunk as TIMEOUT, never as a pass — a killed chunk has no totals to read;
+- **refuses to start unless the chunks cover every immediate child of `tests/Unit` and `tests/Feature` exactly
+  once.** phpunit exits 0 when given a path that does not exist, so without that check a mistyped chunk is a green
+  chunk that ran nothing — which is the failure mode the whole exercise is about. `--partial` waives the GAP for a
+  deliberately partial list and still refuses a directory covered TWICE.
+
+`scripts/ci/gate-chunks-real-engine.txt` is the 56 test children CI runs on a real engine, de-overlapped into 13
+chunks, ordered money-and-locking first. The union was computed from the workflow and checked three ways; the six
+children it leaves out are exactly the six CI also never runs on an engine. **It must be run with
+`--config phpunit.mysql.xml`**: `phpunit.xml` pins SQLite with `<server>` entries that OVERRIDE the environment, so
+without it the whole list is a SQLite run wearing the engine's name. `CiDatabaseTest` is kept in one of its chunks
+as the backstop.
+
+### Learned on 2026-11-29
+
+- **`root` over TCP does not authenticate in this container** — 1698 Access denied on 127.0.0.1; only the unix
+  socket does. A real-engine run given `DB_HOST=127.0.0.1` errors every test and reads exactly like broken code.
+  Use `DB_SOCKET=/run/mysqld/mysqld.sock`. On CI the engine is a service container over TCP, so both spellings are
+  right in their own place and neither can be guessed.
+- **125 concurrency tests SKIP on SQLite** (in-memory SQLite is private to one process, and its grammar compiles
+  `lockForUpdate` to nothing). So the wallet race, the coupon atomicity race and the channel-dispatch race are not
+  proved by a green SQLite gate, whatever its size. That is what the real-engine list is for.
+- **A count in a test's NAME is checked by nothing and goes stale.**
+  `test_the_two_registries_name_the_sixteen_controllers_of_the_slice` said sixteen while the registries held
+  fourteen. Renamed to say what it is for; the assertions are the count.
+- **Two tracks changing the same count is a conflict whose answer is in neither side.** Both H/A/C and E/G/B/F
+  edited the same two `assertCount` figures: base 10/4, one added 1+1, the other added 2. 11/5 and 12/4 were both
+  wrong for the merged tree — the truth, computed from the merged code, is 13/5. Resolve a count conflict by
+  running the code, never by choosing a branch.
+- **A stale "does not exist" wastes a whole session.** Across two tracks, ten cards said something was absent and
+  it was present; one criterion was raised on work that was already finished and tested. Re-measure before coding.
+
+### Round 4's five tracks, merged and pushed
+
+Five worktrees on the five-axis cut of the 188 that remained, 42 commits, merged into `gcc/development` in order
+and pushed. Figures from `count.php` on the merged tree — **in code 1,604 of 1,758 (91%) · proven 1,188 (68%) ·
+missing 154**, from 1,566 / 1,153 / 188 of 1,754 at the start. The denominator moved by 4 because Track M split
+four criteria whose single line held one provable half and one unprovable half, which is the honest record rather
+than a claim on the whole line.
+
+| track | commits | closed |
+|---|---|---|
+| M | 8 | M1-16, M1-15, M1-09 (server half), M1-13, M2-15, M1-18, M2-14 |
+| I/D | 9 | I2-12, I2-17, I2-18 ×2, I1-13, D2-06, D1-17, D2-15, D1-10 (+2 to CODED) |
+| H/A/C | 10 | H2-06 and H2-07 complete, plus the gate failure and the list-pair hole behind it |
+| K/L/J | 9 | K-17.0, K-17.2, K-14.5, K-04.2, J-09.4, J-14 ×2, L-13.1, and M1-09's app half |
+| E/G/B/F | 6 | E-17.3, G-10.4, B-08.6 (the last on a stale card, with no code written) |
+
+Four migrations, each on its own track's prefix, landing in clean timestamp order. Of 101 `GCC_*` switches exactly
+two still default on, both owner-approved.
+
+**Two merge conflicts, and the instructive one.** `config/gcc.php` was a keep-both. `StaffSliceSixScreensTest` was
+not: H/A/C and E/G/B/F had each edited the SAME two `assertCount` figures. Base 10/4; one track added 1+1, the other
+added 2; the branches said 11/5 and 12/4 and **neither was right for the merged tree**. The truth, computed by
+running the merged code, is 13/5. A count conflict is resolved by running the code, never by choosing a branch.
+
+**One cross-track regression, which only the merged tree could show.** `SaudiLiteralsAllowListTest` went red on a
+`SAR` literal E/G/B/F added in `OdooConnections::currencyOf()`. Naming it in the allow-list was tried and is wrong:
+the list's second assertion exists to say the count of Saudi defaults must not GROW. The literal was a second
+default for a value `config/operational_costs.php` already defaults to the riyal, so it was removed instead
+(`e754ab65`). Five green branches do not make a green merge, and this is the second round in which the merged-tree
+run caught something no branch could.
+
+### What is left, measured
+
+154 missing. **125 sit on cards that name an open owner decision or an outside dependency; 29 on cards that name
+neither.** That 29 is a FLOOR and not the figure: the measure is card-level, so a card holding one owner-blocked
+criterion and one codeable one counts wholly as blocked — M2-09 is the worked example, four criteria under open
+cross-border decisions of which at least two are plainly codeable. The tracks' own per-criterion triage is higher;
+Track M alone named 26 codeable of its 47. The direction is what matters and it is not in doubt: **most of what
+remains waits on the owner or on an outside party, not on engineering.** The owner's decision list, not capacity,
+is now the binding constraint.
+
+### Defects found this round and deliberately NOT fixed
+
+1. **Two credential write paths cannot complete.** `PaymentMethodController::update()` (payment gateways) and
+   `SMSModuleController::update()` both hand an ARRAY to `SettingRepository::updateOrInsert()`; `Setting` casts
+   `live_values` to `array`, but that repository goes through `AuditedBuilder::updateOrInsert()` → `toBase()`, which
+   bypasses model casts, so the array is bound raw and the write dies with *Array to string conversion*. Reproduced
+   directly through the real repository and model: an array fails, `json_encode`d succeeds. `app/Traits/UpdateClass.php`
+   (the installer) encodes first, which is both the working pattern and the likely reason nobody noticed — the
+   install path works and the admin-edit path does not. **Pre-existing**: both call sites passed arrays before the
+   credential-masking work too. Credentials are the owner's, so it is reported, not patched.
+2. **The MyFatoorah initiation half truncates a dinar.** `PaymentInitiationService::start()` rounds to two decimals
+   before the gateway is told the amount, so 10.234 KWD is charged as 10.230, and the shortfall is INVISIBLE because
+   both amount checks on that path go through `MyFatoorah\Money`, which works in whole halalas — 10.234 and 10.23
+   are both 1023, so the order is released as fully paid. Bounded today only by `myfatoorah.currency` shipping
+   `SAR`. Cannot be fixed alone: initiation and `Money` are one financial change and `Money` is the owner's.
+   Reproducer `AThreeDecimalPaymentIsTruncatedWhenItStartsTest`.
+3. **`Analytics::currency()` stamps the currency MODEL, not a currency** —
+   `config('currency_code') ?? getWebConfig(name: 'currency_model')`, and that setting holds `single_currency` or
+   `multi_currency`, truncated to 8 characters. Every event of an installation that sets no `currency_code` is
+   labelled `single_c`. No reader existed before K-04.2's, which treats anything that is not a three-letter code as
+   the store's own money, so no figure moves; fixing the writer changes a stored value and leaves old rows
+   mislabelled, which is the owner's call.
+4. **`Admin\Order\OrderController`'s edit-return amount reads one row and writes another** — reads `admin_id` 1,
+   writes a row keyed by `seller_id`. Routing it would move a Saudi figure, so it was reverted and recorded.
+5. **The customer app's `OrderDetailsController.downloadFile` was dead code with no caller** and no header — the
+   next caller's 401. Removed with M1-09's app half.
+
+### The three-decimal payment question is ANSWERED and was never a platform defect
+
+`payment_requests.payment_amount` is `DECIMAL(40,20)` in this repository's migration set
+(`2026_05_07_000001_update_all_decimal_columns_to_40_20`). The `DECIMAL(24,2)` in every earlier note was
+`tests/Support/BuildsPaymentRequestsTable`'s own column — the HARNESS — so every three-decimal test measured a
+column four fils narrower than production and a tracker entry recorded that truncation as a platform defect. The
+fixture now reads the scale out of the platform's migration. What remains open is one production FACT, not code:
+whether that migration has run on the live database.
+
+### The coordinator's own mistake, and the check that now prevents it
+
+**I merged a track's branch and then reset its worktree while that track was still working.** `wt/hac`'s reflog
+records `reset: moving to e754ab65` at 22:42, on top of six commits the track had made since my merge. Two of them
+(`ffa26527`, `82cde0b3` — the H2-04 feature and its tracker entry) existed nowhere else and were gone.
+
+**Nothing reported it, and nothing could have.** `git status` says CLEAN in exactly this situation, because a clean
+tree at a branch's new position is byte-identical to a clean tree at its old one, and `git diff` has nothing to
+show either. Neither can display a commit that is no longer reachable. The track found it only because `count.php`
+answered 11 missing for axis H where it had answered 10 twenty minutes earlier — a figure disagreeing with itself
+was the only signal in the system.
+
+Recovered by cherry-pick, re-verified (accounting 365 tests / 1,489 assertions, shipping zones 27 / 47), and merged
+by SHA rather than by branch, because by then a round-5 track was already committing to that worktree.
+
+`docs/gcc/tools/worktree-tips.sh` is the check. For every worktree it asks git whether that HEAD is an ancestor of
+the target and how many commits the target lacks, and exits non-zero while any work is owed. **Run it before
+resetting a worktree, before merging a round, and after merging against every SHA a track reported.** Its teeth are
+not hypothetical: the same `merge-base --is-ancestor` test answered NO for `5c2881a7` before the recovery merge and
+yes after, which is how the loss was confirmed in the first place.
+
+**The rule, stated so it needs no judgement: a worktree is not the coordinator's to reset until its track has handed
+back.** A track that has reported once may still be working — H/A/C sent an interim message about the gate failure
+and kept going for another forty minutes.
+
+---
+
 ## Picked up from the 2026-11-26 handover: CI run 678's four causes
 
 Read `docs/gcc/HANDOFF-2026-11-26-TO-NEXT-CLAUDE.md` for the state this was picked up in. Run 678
@@ -284,8 +471,10 @@ criteria names more signals than are built -- which is the honest record and is 
 2. **H1-14** — local shipping rules belong to a storefront and are never inherited (3 missing).
 3. **H1-02 remainder** — filtering candidate cities by the country of OUR city. Blocked on H1-10 / the address system
    going multi-country; recorded as blocked rather than faked.
-4. **L-09's remaining signals** — the carrier half (`provider_sync_states` already carries the figures; it needs the provider mapped to a
-   market), then reconciliation breaks, then staff and seller issues, then an alert per signal.
+4. ~~**L-09's remaining signals**~~ — **STRUCK 2026-11-29: L-09 is COMPLETE, 4 of 4 MET.** The carrier half,
+   reconciliation breaks, staff and seller issues and an alert per signal are all built with tests on the card. Track
+   K/L/J was sent here by this very line, read the card, found it done, and said so. A "next task" list is a record
+   like any other and goes stale the same way.
 5. **H2-06, H2-07 and H2-10** are the largest remaining gaps in H2 (the marketplace integrations).
 6. Then the axes with the most missing, by dependency rather than by ease: L (GCC-20 super admin), K and J (the two
    apps), B, F, G.
