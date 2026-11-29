@@ -22,6 +22,7 @@ use App\Services\Storefront\OrderMarketReading;
 use App\Services\Address\AddressSchema;
 use App\Services\Address\AddressSnapshot;
 use App\Services\Address\StorefrontAddressService;
+use App\Services\Shipping\CrossBorderPolicy;
 use App\Services\Shipping\ShippingEligibility;
 use App\Services\CustomerAccountDeletionGuardService;
 use App\Services\CustomerAccountDeletionService;
@@ -328,9 +329,15 @@ class CustomerController extends Controller
         // the ones it cannot by the same rule. Added only while the cross-border engine is ON: with it off the question does not arise,
         // every saved address is deliverable, and this answer stays byte for byte the one an unmigrated store has always given.
         $undeliverable = ShippingEligibility::isOn() ? app(StorefrontAddressService::class)->undeliverableAddressIds($addresses) : null;
+        // The REASON as well as the flag, already in the customer's language, and only on an address that has one (J-14). An app that
+        // learns which address cannot be delivered to has to be able to say why, and the sentence it shows must be the sentence the
+        // checkout refuses the order with -- so it is this key, translated here, rather than a string the app keeps in step by hand.
+        $refusal = static fn (): string => translate(CrossBorderPolicy::REFUSAL);
         $flagOf = static fn (ShippingAddress $address): array => $undeliverable === null
             ? []
-            : ['storefront_can_deliver' => !in_array($address->getKey(), $undeliverable, true)];
+            : (in_array($address->getKey(), $undeliverable, true)
+                ? ['storefront_can_deliver' => false, 'storefront_delivery_refusal' => $refusal()]
+                : ['storefront_can_deliver' => true]);
 
         if (!AddressSchema::enabled()) {
             return response()->json(
