@@ -20,6 +20,7 @@
 3. [DISCOVERY_PROMPT_01.md](./DISCOVERY_PROMPT_01.md) — Claude Code audit prompt; **code read-only**.
 4. [COLLABORATION.md](./COLLABORATION.md) — mandatory collaboration, handoff and immediate GitHub publishing protocol.
 5. [MASTER_IMPLEMENTATION_TRACKER.md](./MASTER_IMPLEMENTATION_TRACKER.md) — every requirement of the original plan by axis A to M, with its state, evidence, what remains and the next coding task; progress is read from here, not from the pull request list.
+6. [DEFERRED_RISKS.md](./DEFERRED_RISKS.md) — the risks the owner has decided not to act on (DR-1 to DR-5: tracked credentials, the live application key, the public repositories, unprotected `main`, the CI cost of a private repository). They are **open and not remediated**: read them before believing any statement about how safe the system is.
 
 ## Working agreement
 
