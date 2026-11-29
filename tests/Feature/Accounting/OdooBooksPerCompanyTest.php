@@ -384,6 +384,115 @@ class OdooBooksPerCompanyTest extends TestCase
         $this->assertSame('key-bh-only', app(ChannelCredentialStore::class)->get($bahraini->fresh())->secret('api_key'));
     }
 
+    // ---- the application queues and drains by itself (H2-04) ---------------------------------------------------
+
+    public function test_with_the_queueing_switch_off_nothing_is_queued_and_nothing_is_drained(): void
+    {
+        $this->odooConnection();
+        $this->settledCost('10', null);
+        config(['odoo.auto_enqueue_enabled' => false]);
+
+        $this->artisan('odoo:enqueue')->expectsOutputToContain('switched off')->assertSuccessful();
+        $this->artisan('odoo:drain')->expectsOutputToContain('switched off')->assertSuccessful();
+
+        $this->assertSame(0, OdooPosting::query()->count());
+        Http::assertNothingSent();
+    }
+
+    public function test_a_settled_cost_is_queued_by_the_application_itself(): void
+    {
+        $this->connectionKeepingCompany(self::ODOO_COMPANY);
+        config(['odoo.auto_enqueue_enabled' => true]);
+        $settled = $this->settledCost('10', null);
+
+        $this->artisan('odoo:enqueue')->expectsOutputToContain('1 settled cost(s) queued')->assertSuccessful();
+
+        $row = OdooPosting::query()->sole();
+        $this->assertSame((int) $settled->id, (int) $row->source_id);
+        $this->assertSame(OdooPosting::PENDING, $row->state);
+        $this->assertSame(self::ODOO_COMPANY, (int) $row->odoo_company_id, "the Odoo company of the connection that keeps this cost's books");
+        // Queueing is a row in our own table. Whether anything reaches Odoo is the drain's business and its own switches'.
+        Http::assertNothingSent();
+    }
+
+    public function test_a_second_pass_queues_nothing_again_and_a_corrected_figure_is_a_new_row(): void
+    {
+        $this->odooConnection();
+        config(['odoo.auto_enqueue_enabled' => true]);
+        $settled = $this->settledCost('10', null);
+        $this->artisan('odoo:enqueue')->assertSuccessful();
+
+        $this->artisan('odoo:enqueue')->expectsOutputToContain('0 settled cost(s) queued; 1 were already in the queue')->assertSuccessful();
+        $this->assertSame(1, OdooPosting::query()->count());
+
+        // A corrected figure is a NEW version, and the accounting policy's answer to one is another entry rather than an edit.
+        $settled->forceFill(['amount' => '11.000'])->save();
+        $this->artisan('odoo:enqueue')->expectsOutputToContain('1 settled cost(s) queued')->assertSuccessful();
+
+        $this->assertSame(2, OdooPosting::query()->count());
+        $this->assertCount(2, OdooPosting::query()->pluck('source_version')->unique());
+    }
+
+    public function test_an_estimate_is_never_queued(): void
+    {
+        $this->odooConnection();
+        config(['odoo.auto_enqueue_enabled' => true]);
+        $this->recordCost(CostState::Estimated, '10', CostComponent::Shipping, '2026-11-10');
+
+        $this->artisan('odoo:enqueue')->expectsOutputToContain('0 settled cost(s) queued')->assertSuccessful();
+
+        $this->assertSame(0, OdooPosting::query()->count());
+    }
+
+    public function test_each_companys_cost_is_queued_into_its_own_books(): void
+    {
+        $this->turnTheRegistryOn();
+        config(['odoo.auto_enqueue_enabled' => true]);
+        $kuwait = $this->registerEntity('KW');
+        $platformWide = $this->connectionKeepingCompany(self::ODOO_COMPANY);
+        $kuwaiti = $this->secondConnection();
+        $kuwaiti->forceFill(['settings' => ['base_url' => 'https://books-kw.example.test', 'company_id' => 77]])->save();
+        app(OdooConnections::class)->attributeTo($kuwaiti, $kuwait->id);
+        $account = $this->channelAccount(storefront: 'KW', sellerId: 'KW-SELLER', entityId: (int) $kuwait->id);
+        $kuwaitiCost = $this->settledCost('5.500', $account->id);
+        $platformCost = $this->settledCost('10', null);
+
+        $this->artisan('odoo:enqueue')->assertSuccessful();
+
+        $forKuwait = OdooPosting::query()->where('source_id', $kuwaitiCost->id)->sole();
+        $forThePlatform = OdooPosting::query()->where('source_id', $platformCost->id)->sole();
+        $this->assertSame((int) $kuwait->id, (int) $forKuwait->legal_entity_id);
+        $this->assertSame(77, (int) $forKuwait->odoo_company_id, "the Kuwaiti instance's own company id, not the platform-wide connection's");
+        $this->assertNull($forThePlatform->legal_entity_id);
+        $this->assertSame(self::ODOO_COMPANY, (int) $forThePlatform->odoo_company_id);
+        $this->assertNotNull($platformWide->fresh());
+    }
+
+    public function test_the_drain_walks_every_companys_books_and_one_refusal_does_not_stop_the_rest(): void
+    {
+        $this->turnTheRegistryOn();
+        config(['odoo.auto_enqueue_enabled' => true]);
+        $kuwait = $this->registerEntity('KW');
+        $platformWide = $this->connectionKeepingCompany(self::ODOO_COMPANY);
+        // A second set of books with no credentials, so its preflight is refused before anything leaves: the first must still be worked,
+        // which is the property a schedule depends on -- one company's instance being unreachable must not stop the others' queues.
+        $kuwaiti = $this->secondConnection();
+        app(OdooConnections::class)->attributeTo($kuwaiti, $kuwait->id);
+        // The first instance answers, incompletely, so its line says why rather than sending a draft.
+        Http::fake([self::ODOO_COMMON => Http::response($this->odooXml(['server_version' => '18.0'])), '*' => Http::response($this->odooXml([]))]);
+
+        $this->artisan('odoo:drain')
+            ->expectsOutputToContain($platformWide->name . ' #' . $platformWide->id)
+            ->expectsOutputToContain($kuwaiti->name . ' #' . $kuwaiti->id)
+            ->assertSuccessful();
+    }
+
+    /**
+     * That the three are SCHEDULED is pinned by `EveryScheduledTaskDeclaresItsMarketTest`, which is a stronger guard than a string
+     * check here: it reads `ScheduleDefinition` the way the monitoring page does, pins the number of entries a default install
+     * registers, and FAILS until each new entry says where its market comes from -- so none of the three can be added, renamed or
+     * dropped without that register agreeing. Nothing is duplicated here.
+     */
     // ---- the schema ---------------------------------------------------------------------------------------------
 
     public function test_the_migration_adds_the_column_runs_twice_and_refuses_to_forget_a_company(): void
@@ -411,6 +520,15 @@ class OdooBooksPerCompanyTest extends TestCase
     }
 
     // ---- helpers ------------------------------------------------------------------------------------------------
+
+    /** The accounting connection with an Odoo company id on it, which is what a cost is stamped with. `BuildsOdooWorld` leaves it unset. */
+    private function connectionKeepingCompany(int $companyId): SalesChannelAccount
+    {
+        $connection = $this->odooConnection();
+        $connection->forceFill(['settings' => array_replace((array) $connection->settings, ['company_id' => $companyId])])->save();
+
+        return $connection->fresh();
+    }
 
     private function turnTheRegistryOn(): void
     {
