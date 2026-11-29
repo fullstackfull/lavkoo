@@ -10,7 +10,9 @@ use App\Http\Middleware\MonitorRequest;
 use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
+use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Models\Admin;
+use App\Http\Controllers\Admin\OperationalCosts\ReportController;
 use App\Models\ChannelListingDraft;
 use App\Services\OperationalCosts\Sales\SaleDocument;
 use App\Services\SalesChannels\ChannelAccountService;
@@ -18,6 +20,7 @@ use App\Services\Staff\StaffCostRoutes;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Staff\StaffIntegrationRoutes;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use ReflectionClass;
 use ReflectionMethod;
 use Tests\Feature\SalesChannels\AdminPagesTestCase;
@@ -463,6 +466,40 @@ class StaffSliceSixScreensTest extends AdminPagesTestCase
 
     // ---- the registries themselves ----------------------------------------------------------------------------------------------------
 
+    public function test_the_cost_reports_and_their_four_downloads_are_refused_rather_than_handed_over_as_one_markets(): void
+    {
+        $this->asKuwaitHand()->get(route('admin.operational-costs.reports.index'))->assertNotFound();
+        $this->asUnrestrictedHand()->get(route('admin.operational-costs.reports.index'))->assertOk();
+
+        foreach (ReportController::REPORTS as $report) {
+            $this->asKuwaitHand()->get(route('admin.operational-costs.reports.export', $report))->assertNotFound();
+            $this->asUnrestrictedHand()->get(route('admin.operational-costs.reports.export', $report))->assertOk();
+        }
+    }
+
+    /**
+     * The courier verification run and its evidence file. The RUN is the discriminating pair: a restricted employee is answered like
+     * something that does not exist, where the unrestricted twin reaches the controller and is told the provider is not configured. The
+     * DOWNLOAD cannot be told apart that way -- a run that does not exist is a 404 of the controller's own -- so it is read off the route
+     * table instead, which is what the gateway slice learned to do: running a middleware by hand proves what the guard decides and nothing
+     * about whether anything asks it.
+     */
+    public function test_a_courier_verification_run_and_its_evidence_file_are_refused_to_a_restricted_employee(): void
+    {
+        $this->asKuwaitHand()->post(route('admin.fulfillment-providers.verification.run', 'm5azn'))->assertNotFound();
+        $this->asUnrestrictedHand()->post(route('admin.fulfillment-providers.verification.run', 'm5azn'))->assertRedirect();
+
+        $this->asKuwaitHand()->get(route('admin.fulfillment-providers.verification.download', ['m5azn', 'anyrun']))->assertNotFound();
+
+        foreach (['admin.fulfillment-providers.verification.run', 'admin.fulfillment-providers.verification.download'] as $name) {
+            $this->assertContains(
+                ScopeIntegrationsToStaffCountries::class,
+                Route::getRoutes()->getByName($name)->gatherMiddleware(),
+                $name . ' hands over the evidence of a run without the scope middleware in front of it',
+            );
+        }
+    }
+
     public function test_every_public_action_of_every_covered_controller_has_a_rule(): void
     {
         $without = [];
@@ -480,9 +517,9 @@ class StaffSliceSixScreensTest extends AdminPagesTestCase
         $this->assertSame([], $without, 'an action of a covered controller has no rule, so a restricted employee is refused it: ' . implode(', ', $without));
     }
 
-    public function test_the_two_registries_name_the_fourteen_controllers_of_the_slice(): void
+    public function test_the_two_registries_name_the_sixteen_controllers_of_the_slice(): void
     {
-        $this->assertCount(10, StaffIntegrationRoutes::controllers());
-        $this->assertCount(4, StaffCostRoutes::controllers());
+        $this->assertCount(11, StaffIntegrationRoutes::controllers());
+        $this->assertCount(5, StaffCostRoutes::controllers());
     }
 }

@@ -5,6 +5,7 @@ namespace App\Services\Staff;
 use App\Http\Controllers\Admin\OperationalCosts\OverviewController;
 use App\Http\Controllers\Admin\OperationalCosts\ProductCostController;
 use App\Http\Controllers\Admin\OperationalCosts\ProfitabilityController;
+use App\Http\Controllers\Admin\OperationalCosts\ReportController;
 use App\Http\Controllers\Admin\OperationalCosts\ReturnController;
 use App\Services\OperationalCosts\Sales\SaleDocument;
 use Illuminate\Http\Request;
@@ -25,13 +26,15 @@ use Illuminate\Support\Facades\DB;
  *    key such a line always has -- its `product_id` is null until the line is matched to one of ours;
  *  - a PROFIT page of one sale names an order of ours or a channel order, and is judged by whichever it names.
  *
- * Two screens are settled by a REFUSAL (`unavailable`), and each is a fact about the figures rather than a preference:
+ * Three screens are settled by a REFUSAL (`unavailable`), and each is a fact about the figures rather than a preference:
  *
  *  - the COST OVERVIEW adds up the profit of every order of every market. There is no market dimension to narrow -- the rollup has none
  *    (coverage-gaps records that for the analytics too) -- so an employee of one market would be shown a platform total labelled as theirs;
  *  - the PROFIT LIST and its export are the same figures a row at a time, read by `SaleDocumentReader` with the query builder, so no scope of
  *    a screen reaches them. Narrowing the page while the export of the same page hands over every market is the shape G-10 exists to stop,
- *    so both are refused together until the rollup has a market.
+ *    so both are refused together until the rollup has a market;
+ *  - the COST REPORTS screen and its four downloads read the cost entries and the supplier invoices, neither of which carries a market, plus
+ *    the same rollup. A page nobody can narrow whose button hands over a spreadsheet is the worst of the three, so it goes with them.
  */
 final class StaffCostRoutes
 {
@@ -54,6 +57,14 @@ final class StaffCostRoutes
         ReturnController::class => [
             'index' => ['list'],
             'decide' => ['return_line.route:line', 'location.input:location_id?'],
+        ],
+        // The cost REPORTS and their four downloads (entries, missing, profit, invoices), refused for the same reason as the overview and
+        // the profit list above and not a different one: `operational_cost_entries` and `operational_cost_invoices` carry no market, and the
+        // profit report is the rollup that has none. An employee of one market would be handed a FILE of every market's costs labelled as
+        // theirs, which is exactly what G-10 exists to stop -- so the page and its exports are refused together.
+        ReportController::class => [
+            'index' => ['unavailable'],
+            'export' => ['unavailable'],
         ],
     ];
 

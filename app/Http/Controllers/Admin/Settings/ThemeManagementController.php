@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Settings;
 
 use App\Contracts\Repositories\ThemeRepositoryInterface;
 use App\Http\Controllers\BaseController;
+use App\Http\Middleware\ScopePromotionsToStaffCountries;
 use App\Models\Theme;
 use App\Models\ThemeVersion;
 use App\Services\AuditLogger;
@@ -50,6 +51,11 @@ class ThemeManagementController extends BaseController
         private readonly AuditLogger               $audit,
     )
     {
+        // Slice 4 of the staff country scopes (GCC-14c; G-10): a theme belongs to a storefront (F-01), so a restricted employee reaches only
+        // the themes of their own markets here -- the version EXPORT with them, since a version file holds another market's whole shop front.
+        // The screen refuses a foreign theme by itself as well (F-15); the registry is what refuses an action nobody has given a rule to.
+        // Inert while the switch is off.
+        $this->middleware(ScopePromotionsToStaffCountries::class);
     }
 
     public function index(Request|null $request, ?string $type = null): View

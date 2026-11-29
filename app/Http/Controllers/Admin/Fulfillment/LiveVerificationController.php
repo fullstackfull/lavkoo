@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\Fulfillment;
 
 use App\Enums\Fulfillment\ProviderCode;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\Support\SafeToast;
 use App\Services\Fulfillment\Verification\CheckContext;
@@ -20,6 +21,10 @@ class LiveVerificationController extends Controller
         private readonly LiveVerification $verification,
         private readonly EvidenceStore $evidence,
     ) {
+        // Slice 6 of the staff country scopes (GCC-14c; G-10, G-16): a verification run is against the installation's one account with a
+        // courier and its evidence file names the orders it tried, of whatever market, so a restricted employee is refused both. Inert
+        // while the switch is off.
+        $this->middleware(ScopeIntegrationsToStaffCountries::class);
     }
 
     public function run(Request $request, string $provider): RedirectResponse

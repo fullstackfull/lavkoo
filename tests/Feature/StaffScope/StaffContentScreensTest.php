@@ -168,6 +168,46 @@ class StaffContentScreensTest extends TestCase
         $this->assertSame(1, DB::table('theme_sections')->where('theme_version_id', 33)->count(), 'nothing was added to the other market\'s version');
     }
 
+    /**
+     * The theme LIBRARY beside the builder (G-10): the version EXPORT is the one of these actions that leaves the panel as a FILE, and a
+     * version file holds another market's whole shop front -- its sections, its copy and its settings.
+     */
+    public function test_a_theme_version_of_another_market_cannot_be_exported_published_scheduled_duplicated_or_restored(): void
+    {
+        $this->asKuwaitThemeHand();
+
+        $this->get('/admin/theme/version/export?version_id=33')->assertNotFound();
+        foreach (['publish', 'schedule', 'duplicate', 'restore'] as $action) {
+            $this->post('/admin/theme/version/' . $action, ['version_id' => 33])->assertNotFound();
+        }
+
+        // The employee's own market is not refused, which is what tells the guard from a screen that is simply broken.
+        $this->assertNotSame(404, $this->get('/admin/theme/version/export?version_id=22')->getStatusCode());
+    }
+
+    public function test_a_theme_of_another_market_cannot_be_activated_deleted_copied_or_given_an_asset(): void
+    {
+        $this->asKuwaitThemeHand();
+
+        $this->post('/admin/theme/activate', ['id' => 3])->assertNotFound();
+        $this->post('/admin/theme/delete', ['id' => 3])->assertNotFound();
+        $this->post('/admin/theme/asset/upload', ['theme_id' => 3])->assertNotFound();
+        $this->post('/admin/theme/asset/delete', ['id' => 8])->assertNotFound();
+        $this->post('/admin/theme/copy-to-market', ['version_id' => 33, 'market' => 'KW'])->assertNotFound();
+
+        $this->assertTrue(DB::table('themes')->where('id', 3)->exists(), 'the Emirati theme is still there');
+        $this->assertNotSame(404, $this->post('/admin/theme/activate', ['id' => 2])->getStatusCode());
+    }
+
+    /** The library itself, and the static example of the import format: neither names a theme, so neither is refused. */
+    public function test_the_theme_library_and_its_example_file_are_not_refused_to_a_restricted_employee(): void
+    {
+        $this->asKuwaitThemeHand();
+
+        $this->assertNotSame(404, $this->get('/admin/theme')->getStatusCode());
+        $this->assertNotSame(404, $this->get('/admin/theme/example')->getStatusCode());
+    }
+
     public function test_a_section_a_block_and_an_asset_are_followed_to_their_theme(): void
     {
         $this->asKuwaitThemeHand();

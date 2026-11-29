@@ -56,28 +56,28 @@ final class StaffExportInventory
             'reason' => 'A delivery man\'s withdrawal names no order and no country: it is money paid to a person for work across whatever markets they delivered in, and splitting it is the owner\'s decision 15 rather than a narrowing anybody can write today.',
         ],
         'App\Http\Controllers\Admin\Employee\CustomRoleController' => [
-            'class' => self::OUT, 'slice' => 'staff',
-            'reason' => 'The roles of the panel. A role is the platform\'s own authorization and belongs to no market, but the file names every employee who holds each role, which is a staff screen nobody has scoped: G-09\'s third scan.',
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'The roles of the panel, and the employees who hold each one. A role is the platform\'s own authorization and belongs to no market, and no restricted employee can reach the file at all: the whole `custom-role` route group is behind `EnsureMasterAdmin`, which is how `StaffGovernanceInventory` already classifies the screen (`master_only`). A country scope has nothing to narrow a file only the master account can ask for, and `StaffGovernanceScreensTest::test_no_employee_but_a_master_account_reaches_the_staff_or_role_screens` drives `/admin/custom-role/export` itself and reads the refusal.',
         ],
         'App\Http\Controllers\Admin\Employee\EmployeeController' => [
-            'class' => self::OUT, 'slice' => 'staff',
-            'reason' => 'The employee list export names every employee of the platform, their role and their contact details, to an employee restricted to one market. The same third scan.',
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'The employee list export names every employee of the platform, their role and their contact details -- and no restricted employee can ask for it: the whole `employee` route group is behind `EnsureMasterAdmin`, the same gate `StaffGovernanceInventory` records for the screen, and `StaffGovernanceScreensTest::test_no_employee_but_a_master_account_reaches_the_staff_or_role_screens` drives `/admin/employee/export` itself and reads the refusal. The two entries said `out` on the strength of the FILE\'s contents without reading the route group in front of it.',
         ],
         'App\Http\Controllers\Admin\ExpenseTransactionReportController' => [
             'class' => self::SCOPED, 'slice' => 'slice 3',
             'reason' => 'The three expense files (the per-order PDF, the spreadsheet and the summary PDF) read the orders and their money records, each narrowed by its rule in StaffOrderRoutes.',
         ],
         'App\Http\Controllers\Admin\Fulfillment\LiveVerificationController' => [
-            'class' => self::OUT, 'slice' => 'slice 6',
-            'reason' => 'Downloads the log of a live verification run against a courier, which names the orders it tried: a fulfilment-provider screen, slice 6.',
+            'class' => self::SCOPED, 'slice' => 'slice 6',
+            'reason' => 'Downloads the log of a live verification run against a courier, which names the orders it tried, of whatever market. Settled by a REFUSAL in slice 6, as the provider log and the payment monitor already are: a provider connection is the installation\'s one account with that courier, so a run names no market and there is nothing to narrow a file of it by. `StaffIntegrationRoutes` gives both actions `unavailable`.',
         ],
         'App\Http\Controllers\Admin\OperationalCosts\ProfitabilityController' => [
             'class' => self::SCOPED, 'slice' => 'slice 6',
             'reason' => 'The profit list and its export are settled in slice 6 by a REFUSAL rather than a narrowing (`unavailable` in StaffCostRoutes, both actions): the cost rollup behind them has no market dimension at all, so narrowing the page while its export handed over every market -- the shape G-10 exists to stop -- was refused instead. A restricted employee is answered like for a page that does not exist; an unrestricted one downloads the file as before.',
         ],
         'App\Http\Controllers\Admin\OperationalCosts\ReportController' => [
-            'class' => self::OUT, 'slice' => 'slice 6',
-            'reason' => 'The operational-cost reports stream every country\'s costs and the orders they are charged against.',
+            'class' => self::SCOPED, 'slice' => 'slice 6',
+            'reason' => 'The four cost downloads (entries, missing, profit, invoices). Settled by a REFUSAL in slice 6, beside the cost overview and the profit list and for the same reason: `operational_cost_entries` and `operational_cost_invoices` carry no market and the profit report is the rollup that has none, so there is nothing to narrow the file by and an employee of one market would be handed every market\'s costs as theirs. `StaffCostRoutes` gives the page and the export `unavailable`.',
         ],
         'App\Http\Controllers\Admin\OrderReportController' => [
             'class' => self::SCOPED, 'slice' => 'slice 3',
@@ -148,8 +148,8 @@ final class StaffExportInventory
             'reason' => 'Settled by a REFUSAL in slice 4: the bare site-map file lists the default storefront\'s product addresses and the rest is one file per live market, so downloading it hands over another market\'s addresses. Every action of the screen answers a restricted employee like something that does not exist (`unavailable`).',
         ],
         'App\Http\Controllers\Admin\Settings\ThemeManagementController' => [
-            'class' => self::OUT, 'slice' => 'slice 6',
-            'reason' => 'Exports a theme version, and a theme belongs to a storefront (`themes.storefront_country`, F-01). Slice 4 scoped the theme BUILDER through that column; this screen is not among its five controllers, so the export is still every market\'s.',
+            'class' => self::SCOPED, 'slice' => 'slice 4',
+            'reason' => 'Exports a theme version, and a theme belongs to a storefront (`themes.storefront_country`, F-01). The export and every other action that names a theme, a version or an asset are now judged by that theme\'s market in slice 4 (`StaffPromotionRoutes`), beside the builder; the screen refuses a foreign theme by itself as well (`ThemePermissionService::mayWorkOnTheThemeOf`, F-15), and the registry is what refuses an action nobody has given a rule to.',
         ],
         'App\Http\Controllers\Admin\Settings\VendorRegistrationSettingController' => [
             'class' => self::NOT_NEEDED, 'slice' => null,
