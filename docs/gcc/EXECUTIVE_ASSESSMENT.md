@@ -24,8 +24,8 @@ stop being true, and it is the failure report 01 shows when it is not paid.
 ## 1. The figures
 
 **VERIFIED (counted from the tracker cards by `count.php`, 2026-11-30).** Of **1,758** acceptance criteria over **359** requirements:
-**1,198 MET** (a named passing test or CI job), **416 CODED** (the code exists and no cited test has run it) and **144 MISSING**. So
-**1,614 of 1,758 (92%) are in code** and **1,198 of 1,758 (68%) are proven**. The three states sum to 1,758.
+**1,199 MET** (a named passing test or CI job), **416 CODED** (the code exists and no cited test has run it) and **143 MISSING**. So
+**1,615 of 1,758 (92%) are in code** and **1,199 of 1,758 (68%) are proven**. The three states sum to 1,758.
 
 | Axis | Requirements | Criteria | MET | CODED | MISSING | In code | Proven |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -41,13 +41,13 @@ stop being true, and it is the failure report 01 shows when it is not paid.
 | J — Flutter customer app | 20 | 98 | 57 | 37 | 4 | 96% | 58% |
 | K — Flutter seller app | 23 | 104 | 63 | 27 | 14 | 87% | 61% |
 | L — GCC-20 super admin | 18 | 94 | 67 | 15 | 12 | 87% | 71% |
-| M — security, tests and deployment | 63 | 315 | 150 | 128 | 37 | 88% | 48% |
-| **All** | **359** | **1,758** | **1,198** | **416** | **144** | **92%** | **68%** |
+| M — security, tests and deployment | 63 | 315 | 151 | 128 | 36 | 89% | 48% |
+| **All** | **359** | **1,758** | **1,199** | **416** | **143** | **92%** | **68%** |
 
 **VERIFIED.** **259** requirements wait on an owner decision and **267** on a review. **2** are partially done and **0** are untouched.
 **20** are launch-ready.
 
-**VERIFIED.** The evidence cited by a MET or CODED criterion was read after the merge for **249** of them, on a draft head for **625**, and
+**VERIFIED.** The evidence cited by a MET or CODED criterion was read after the merge for **250** of them, on a draft head for **625**, and
 names neither for **740**. **179** distinct test files are cited.
 
 ## 2. What those figures do and do not mean
@@ -69,10 +69,10 @@ names neither for **740**. **179** distinct test files are cited.
 
 ## 3. How far from six markets, by what is left rather than by a percentage
 
-**VERIFIED, from the MISSING column above.** The three axes furthest from proven are **M** (37 missing of 315), **E** (15 of 88) and
+**VERIFIED, from the MISSING column above.** The three axes furthest from proven are **M** (36 missing of 315), **E** (15 of 88) and
 **K** (14 of 104); the closest are **C** (3 of 94), **F** (3 of 77) and **J** (4 of 98).
 
-**VERIFIED.** Axis M's own 37 are mostly not code: nineteen of them cannot be closed from a container at all — they need the owner, a
+**VERIFIED.** Axis M's own 36 are mostly not code: nineteen of them cannot be closed from a container at all — they need the owner, a
 production read, an outside party, a CI run or a push — and that triage is in the axis card and in this round's handoff.
 
 **INFERRED.** The shape of what remains across the axes is the same three things in different proportions: a market dimension that exists
