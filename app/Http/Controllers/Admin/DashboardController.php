@@ -84,7 +84,7 @@ class DashboardController extends BaseController
         }
 
         $data = self::getOrderStatusData();
-        $admin_wallet = $walletFiguresHidden ? null : $this->adminWalletRepo->getTheWalletOfTheChain(chain: PlatformWalletChain::theBaseChain());
+        $admin_wallet = $walletFiguresHidden ? null : $this->adminWalletRepo->getTheWalletOfTheChain(chain: PlatformWalletChain::theBaseChain(), params: ['admin_id' => 1]);
 
         $from = now()->startOfYear()->format('Y-m-d');
         $to = now()->endOfYear()->format('Y-m-d');

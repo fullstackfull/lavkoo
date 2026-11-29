@@ -186,9 +186,18 @@ class RefundController extends BaseController
     ): bool {
         if ($request['refund_status'] == 'refunded' && $refund['status'] != 'refunded') {
             if ($order['seller_is'] == 'admin') {
+                // The account is the one this screen has always named -- the ORDER'S OWN seller, which an in-house order sets to 1 by a
+                // convention every writer of an order follows rather than by a rule the schema enforces. Substituting the literal 1 here
+                // would change the query of a Saudi figure on a path nobody asked to change, so the chain narrows that account to the
+                // company and currency of the order being refunded and names nothing itself (PlatformWalletChain::narrow).
                 $platformWallet = PlatformWalletChain::ofTheOrder(order: $order);
-                $adminWallet = $this->adminWalletRepo->getTheWalletOfTheChain(chain: $platformWallet);
-                $this->adminWalletRepo->updateTheWalletOfTheChain(chain: $platformWallet, data: ['inhouse_earning' => $adminWallet['inhouse_earning'] - $refund['amount']]);
+                $theAccountThisScreenNames = ['admin_id' => $order['seller_id']];
+                $adminWallet = $this->adminWalletRepo->getTheWalletOfTheChain(chain: $platformWallet, params: $theAccountThisScreenNames);
+                $this->adminWalletRepo->updateTheWalletOfTheChain(
+                    chain: $platformWallet,
+                    params: $theAccountThisScreenNames,
+                    data: ['inhouse_earning' => $adminWallet['inhouse_earning'] - $refund['amount']],
+                );
             } else {
                 $sellerWallet = $this->vendorWalletRepo->getFirstWhere(params: ['seller_id' => $order['seller_id']]);
                 $this->vendorWalletRepo->updateWhere(params: ['seller_id' => $order['seller_id']], data: ['total_earning' => $sellerWallet['total_earning'] - $refund['amount']]);
