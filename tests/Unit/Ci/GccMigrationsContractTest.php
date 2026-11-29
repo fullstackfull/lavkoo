@@ -3,6 +3,7 @@
 namespace Tests\Unit\Ci;
 
 use PHPUnit\Framework\TestCase;
+use Tests\Support\PlatformWriteScanner;
 
 /**
  * Every migration this programme adds can be run again after a run that stopped half way, and only ever adds (M2-16).
@@ -150,6 +151,30 @@ class GccMigrationsContractTest extends TestCase
         );
 
         $this->assertNotEmpty($this->migrationsOfThisProgramme(), 'no migration of this programme was found, so the rules below read nothing');
+    }
+
+    /**
+     * Every `up()` of this programme can be found, which is what makes the four rules below read anything at all.
+     *
+     * **Measured on 2026-11-29, and it is why `migrationsOfThisProgramme()` strips comments.** `methodBodies()` walks braces and skips
+     * over string literals, and it was handed the RAW source -- so an apostrophe inside a `//` comment in `up()` opened a string that
+     * never closed, the brace never matched, `up` was missing from the bodies, and the file escaped ALL FOUR rules in silence. Fifteen of
+     * this programme's migrations were in that state, fourteen of them for weeks: a create with no `hasTable`, a drop on the way up or a
+     * NOT NULL column with no default in any of them would have been reported by nothing. Reading through
+     * `PlatformWriteScanner::codeOf()` -- the one comment stripper in this repository -- made all fifteen readable and revealed no new
+     * violation, so no migration had been hiding one; the guard had simply stopped looking. This test is here so that a silently
+     * unreadable `up()` fails instead of exempting its file.
+     */
+    public function test_the_up_of_every_migration_of_this_programme_can_be_read(): void
+    {
+        $unreadable = [];
+        foreach ($this->migrationsOfThisProgramme() as $file => $source) {
+            if ($this->reachableFromUp($source) === '') {
+                $unreadable[] = $file;
+            }
+        }
+
+        $this->assertSame([], $unreadable, "The up() of these migrations could not be read, so every rule below skipped them:\n  " . implode("\n  ", $unreadable));
     }
 
     public function test_every_table_this_programme_creates_is_created_only_when_it_is_absent(): void
@@ -663,7 +688,7 @@ class GccMigrationsContractTest extends TestCase
         foreach ($this->allMigrationFiles() as $path) {
             $file = basename($path);
             if (strcmp(substr($file, 0, 17), self::FIRST_OF_THIS_PROGRAMME) >= 0) {
-                $files[$file] = (string) file_get_contents($path);
+                $files[$file] = PlatformWriteScanner::codeOf((string) file_get_contents($path));
             }
         }
 
