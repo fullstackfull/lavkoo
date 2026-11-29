@@ -3,6 +3,7 @@
 namespace Tests\Unit\Ci;
 
 use PHPUnit\Framework\TestCase;
+use Tests\Support\WalksTheDocsHub;
 
 /**
  * The register of deferred risks can be found by following links from the hub, and each of its rows still says what it has to (M1-15).
@@ -25,9 +26,7 @@ use PHPUnit\Framework\TestCase;
  */
 class DeferredRiskRegisterIsReachableTest extends TestCase
 {
-    private const DOCS = 'docs/gcc';
-
-    private const HUB = 'README.md';
+    use WalksTheDocsHub;
 
     private const REGISTER = 'DEFERRED_RISKS.md';
 
@@ -118,82 +117,6 @@ class DeferredRiskRegisterIsReachableTest extends TestCase
     }
 
     /**
-     * Every document under docs/gcc that a reader gets to from the hub by following links, with the document that led to each.
-     *
-     * @return array<string, string> document => the document that linked it (the hub itself maps to '')
-     */
-    private function documentsReachableFromTheHub(): array
-    {
-        $reached = [self::HUB => ''];
-        $queue = [self::HUB];
-
-        while ($queue !== []) {
-            $document = array_shift($queue);
-
-            foreach ($this->linksIn(document: $document) as $link) {
-                if (!array_key_exists($link, $reached)) {
-                    $reached[$link] = $document;
-                    $queue[] = $link;
-                }
-            }
-        }
-
-        return $reached;
-    }
-
-    /**
-     * The documents under docs/gcc that a Markdown link in this document points at, as paths relative to docs/gcc. A link out of the
-     * directory, to a heading, or to a URL is not a document of this hub and is left out.
-     *
-     * @return list<string>
-     */
-    private function linksIn(string $document): array
-    {
-        $directory = trim(dirname($document), '.');
-        $links = [];
-
-        if (preg_match_all('/\]\(([^)\s#]+)/', $this->contentsOf(document: $document), $matches) === 0) {
-            return [];
-        }
-
-        foreach ($matches[1] as $target) {
-            if (preg_match('#^[a-z][a-z0-9+.-]*:#i', $target) === 1) {
-                continue;
-            }
-
-            $path = $this->normalise(path: ($directory === '' ? '' : $directory . '/') . $target);
-            if ($path !== null && is_file($this->repositoryRoot() . '/' . self::DOCS . '/' . $path)) {
-                $links[] = $path;
-            }
-        }
-
-        return array_values(array_unique($links));
-    }
-
-    /** The path with `.` and `..` resolved, or null when it climbs out of docs/gcc and so is not a document of this hub. */
-    private function normalise(string $path): ?string
-    {
-        $parts = [];
-
-        foreach (explode('/', $path) as $part) {
-            if ($part === '' || $part === '.') {
-                continue;
-            }
-            if ($part !== '..') {
-                $parts[] = $part;
-
-                continue;
-            }
-            if ($parts === []) {
-                return null;
-            }
-            array_pop($parts);
-        }
-
-        return $parts === [] ? null : implode('/', $parts);
-    }
-
-    /**
      * The rows of the register's table, by risk id.
      *
      * @return array<string, list<string>>
@@ -214,30 +137,5 @@ class DeferredRiskRegisterIsReachableTest extends TestCase
         $this->assertNotEmpty($rows, 'no DR row was read out of the register, so everything below means nothing');
 
         return $rows;
-    }
-
-    /**
-     * The document names a piece of text points at: a Markdown link target or a bare `NAME.md` in backticks or in prose.
-     *
-     * @return list<string>
-     */
-    private function documentsNamedIn(string $text): array
-    {
-        preg_match_all('#[A-Za-z0-9_./-]+\.md#', $text, $matches);
-
-        return array_values(array_unique($matches[0]));
-    }
-
-    private function contentsOf(string $document): string
-    {
-        $path = $this->repositoryRoot() . '/' . self::DOCS . '/' . $document;
-        $this->assertFileExists($path, $document . ' is not under ' . self::DOCS);
-
-        return (string) file_get_contents($path);
-    }
-
-    private function repositoryRoot(): string
-    {
-        return dirname(__DIR__, 3);
     }
 }
