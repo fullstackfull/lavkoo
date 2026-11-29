@@ -12,8 +12,17 @@
 # own jobs, tests/Unit/Deploy has a root job of its own, tests/Feature/DeepLink touches no engine
 # behaviour, and the two ExampleTest files are the framework's stubs.
 #
-# Needs: EXPECT_DB_DRIVER=mysql DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_USERNAME=root
-#        DB_DATABASE=<a throwaway database>.
+# Run it as (the --config is NOT optional -- phpunit.xml pins SQLite with <server> entries that override the
+# environment, so without it this whole list runs on in-memory SQLite and reports a green engine gate that never
+# touched an engine):
+#
+#   EXPECT_DB_DRIVER=mysql DB_CONNECTION=mysql DB_SOCKET=/run/mysqld/mysqld.sock \
+#   DB_DATABASE=<a throwaway database> DB_USERNAME=root DB_PASSWORD= \
+#   scripts/ci/gate-in-chunks.sh --chunks scripts/ci/gate-chunks-real-engine.txt --partial --config phpunit.mysql.xml
+#
+# DB_SOCKET, not DB_HOST: in this container `root` over TCP answers 1698 (Access denied) and only the unix socket
+# authenticates, so a run given DB_HOST=127.0.0.1 errors every test and reads exactly like broken code. CI is
+# different -- there the engine is a service container reached over TCP -- which is why the two differ.
 # tests/Feature/Wallet drops all tables (Tests\Support\BuildsMarketAccountSchema), which is why CI
 # keeps it in a job of its own and why it is its own chunk here: sharing a database with another
 # suite would take that suite's tables away.

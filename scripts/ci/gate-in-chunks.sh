@@ -24,6 +24,12 @@
 #   --out DIR       where the logs go. Default: storage/gate/<timestamp>
 #   --timeout N     per-chunk wall clock, seconds. Default 3600.
 #   --only NAME     run just this chunk (repeatable). Coverage is still reported but not enforced.
+#   --config FILE   the phpunit configuration to run with. REQUIRED for a real-engine run: the default phpunit.xml
+#                   pins DB_CONNECTION=sqlite with <server> entries, and a <server> entry OVERRIDES the environment,
+#                   so a run that exports DB_CONNECTION=mysql and forgets this silently runs on in-memory SQLite and
+#                   reports a green real-engine gate that never touched the engine. Use phpunit.mysql.xml, which
+#                   leaves the database to the environment. tests/Feature/CiDatabaseTest is the backstop and is
+#                   deliberately in a chunk of the real-engine list.
 #   --partial       the chunks deliberately do not cover everything (the real-engine gate does not, because
 #                   CI does not run every directory on a real engine). Coverage is reported and the gap is
 #                   named; it is not a refusal. Never pass it for a run you intend as the whole gate.
@@ -40,6 +46,7 @@ out_dir=""
 per_chunk_timeout=3600
 only=()
 partial=false
+config=""
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -48,11 +55,13 @@ while [ $# -gt 0 ]; do
         --timeout) per_chunk_timeout="$2"; shift 2 ;;
         --only)    only+=("$2"); shift 2 ;;
         --partial) partial=true; shift ;;
+        --config)  config="$2"; shift 2 ;;
         *) echo "unknown argument: $1" >&2; exit 2 ;;
     esac
 done
 
 [ -f "$chunk_file" ] || { echo "no chunk file at $chunk_file" >&2; exit 2; }
+[ -z "$config" ] || [ -f "$config" ] || { echo "no phpunit configuration at $config" >&2; exit 2; }
 [ -x vendor/bin/phpunit ] || { echo "vendor/bin/phpunit is not there: composer install first" >&2; exit 2; }
 
 [ -n "$out_dir" ] || out_dir="storage/gate/$(date -u +%Y%m%d-%H%M%S)"
@@ -110,6 +119,7 @@ coverage_report() {
     echo "# head: $(git rev-parse HEAD 2>/dev/null)"
     echo "# tree: $(git status --porcelain 2>/dev/null | wc -l) files dirty"
     echo "# driver: ${EXPECT_DB_DRIVER:-<unset>}  db: ${DB_CONNECTION:-<unset>} ${DB_DATABASE:-}"
+    echo "# phpunit config: ${config:-phpunit.xml (the default, which PINS SQLite)}"
     echo "# per-chunk timeout: ${per_chunk_timeout}s"
     echo
     coverage_report
@@ -151,7 +161,7 @@ for i in "${!names[@]}"; do
 
     echo ">>> $name : ${paths[$i]}"
     timeout --signal=TERM --kill-after=60 "$per_chunk_timeout" \
-        vendor/bin/phpunit --display-skipped --do-not-cache-result ${paths[$i]} > "$log" 2>&1
+        vendor/bin/phpunit ${config:+-c "$config"} --display-skipped --do-not-cache-result ${paths[$i]} > "$log" 2>&1
     phpunit_exit=$?   # PHPUNIT's code. Nothing may come between it and the line above.
 
     seconds=$(( $(date +%s) - started ))
