@@ -14,9 +14,11 @@ use App\Models\Admin;
 use App\Services\Staff\AdminStepUp;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\UploadedFile;
+use Illuminate\View\ComponentAttributeBag;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Tests\Support\BuildsFulfillmentSchema;
@@ -419,6 +421,167 @@ class AdminStepUpTest extends TestCase
             $this->fieldNamesOfTheFormPosting(page: $this->screen(self::DATABASE_SCREEN), action: self::DATABASE_ACTION),
             'the cleaning form carries the field its own middleware reads, or emptying a table is always refused',
         );
+    }
+
+    // ---- the credential writes, which are the platform's one account with a provider -------------------------------------
+
+    /**
+     * The gateway and SMS credential writes (G-14, G-16). Each of those two settings rows is the installation's ONE account with that
+     * provider, so a write there is a write to every market's merchant account at once -- pointing a gateway at the sandbox, switching it
+     * off, or changing the bank account the offline methods tell customers to pay into. They are carried out on the strength of a panel
+     * session that may be hours old, which is what the step-up exists for.
+     *
+     * The file each guarded form lives in, against the path that form posts to.
+     */
+    private const CREDENTIAL_FORMS = [
+        'resources/views/admin-views/third-party/payment-method/_payment-gateways-offcanvas.blade.php' => 'payment-method.addon-payment-set',
+        'resources/views/admin-views/third-party/sms-index.blade.php' => 'third-party.addon-sms-set',
+    ];
+
+    /** @var array<string, string> the route of each credential write, against the URL it is driven at */
+    private const CREDENTIAL_ACTIONS = [
+        'admin.third-party.payment-method.addon-payment-set' => '/admin/third-party/payment-method/addon-payment-set',
+        'admin.third-party.addon-sms-set' => '/admin/third-party/addon-sms-set',
+    ];
+
+    public function test_both_credential_writes_carry_the_step_up_on_the_route_table(): void
+    {
+        foreach (array_keys(self::CREDENTIAL_ACTIONS) as $name) {
+            $route = Route::getRoutes()->getByName($name);
+
+            $this->assertNotNull($route, $name . ' is not a route of this panel');
+            $this->assertContains(
+                'admin_step_up',
+                $this->declaredMiddleware(route: $route),
+                $name . ' writes a provider credential without asking the employee to prove who they are',
+            );
+        }
+    }
+
+    /**
+     * The field is read off the form the action posts from, so it has to be INSIDE that form. Read from the Blade SOURCE and not from a
+     * rendered page, which is the choice `CredentialsAreMaskedInTheAdminFormTest` makes for the same two screens and for the same reason:
+     * both read the installation's own `addon_settings`, its gateway configuration and its images, and a test of the field would stand or
+     * fall on a world that has nothing to do with the field.
+     */
+    public function test_each_credential_form_carries_the_step_up_field(): void
+    {
+        foreach (self::CREDENTIAL_FORMS as $file => $action) {
+            $source = (string) file_get_contents(base_path($file));
+            $opening = '#<form[^>]*action="[^"]*' . preg_quote($action, '#') . '[^"]*"#';
+
+            $this->assertSame(1, preg_match($opening, $source, $matched, PREG_OFFSET_CAPTURE), "{$file} holds a form posting to {$action}");
+
+            $form = $this->upToTheEndOfTheForm(page: $source, from: $matched[0][1] + strlen((string) $matched[0][0]));
+            $this->assertStringContainsString(
+                '<x-k.step-up',
+                $form,
+                "the form of {$file} carries the field its own middleware reads, or the credential write is always refused",
+            );
+        }
+    }
+
+    /**
+     * On, neither credential write reaches its controller without the password, which is what "writes nothing" means here: `addon_settings`
+     * is EMPTY, and both of those controllers write a row of it, so a row appearing at all would say the guard was passed.
+     */
+    public function test_with_the_switch_on_a_credential_write_without_the_password_writes_nothing(): void
+    {
+        $this->buildSettingsTable();
+        $this->switchItOn();
+
+        foreach (self::CREDENTIAL_ACTIONS as $url) {
+            $this->signedInAsTheAsker()->put($url, $this->anSmsGatewayForm() + ['gateway_title' => 'Twilio'])->assertRedirect();
+        }
+
+        $this->assertSame(0, DB::table('addon_settings')->count(), 'an unconfirmed credential write must write nothing at all');
+        $this->assertNull(session(AdminStepUp::SESSION_KEY), 'and must leave no proof behind it either');
+    }
+
+    /**
+     * The twin: the same request carrying the password is let THROUGH the guard, which is the whole of what this middleware does. What the
+     * controller then writes is `CredentialsAreMaskedInTheAdminFormTest`'s subject and deliberately not asserted here -- the proof that the
+     * guard accepted is the stamp it writes before handing the request on, and the stamp is written by nothing else.
+     */
+    public function test_the_right_password_takes_a_credential_write_through_the_guard(): void
+    {
+        $this->buildSettingsTable();
+        $this->switchItOn();
+
+        $this->signedInAsTheAsker()->put(
+            '/admin/third-party/addon-sms-set',
+            $this->anSmsGatewayForm() + $this->theirOwnPassword(),
+        );
+
+        $this->assertTrue(
+            app(AdminStepUp::class)->isFresh(request: request()),
+            'the guard accepted the password and handed the request on',
+        );
+    }
+
+    /**
+     * Off, which is how it ships: neither form draws the field, so both screens are the screens they are today.
+     *
+     * The off state of the MIDDLEWARE is covered once, for every route it is declared on, by
+     * {@see self::test_with_the_switch_off_every_sensitive_action_is_carried_out_without_a_password}, and is deliberately not re-driven here
+     * -- because the credential write it would land in CANNOT COMPLETE on any engine, which this round measured and did not fix:
+     * `SettingRepository::updateOrInsert()` writes through the query BUILDER, so the array `SMSModuleController::update()` hands it as
+     * `live_values` is bound raw and the engine refuses it ("Array to string conversion"), on the insert path and on the update path alike.
+     * Reproduced with the real repository and the real model on MariaDB 10.11.14, and PRE-EXISTING: `'live_values' => $service` predates
+     * every change of this round. A test of this guard that asserted the row afterwards would be asserting that defect, so it asserts what
+     * the guard itself does and the defect is recorded for the owner instead.
+     */
+    public function test_with_the_switch_off_the_field_the_credential_forms_carry_draws_nothing(): void
+    {
+        $this->assertFalse(app(AdminStepUp::class)->isRequired(), 'the step-up switch ships off');
+        $this->assertSame('', trim($this->theStepUpComponent()), 'the component the two credential forms carry draws nothing while step-up is not required');
+
+        $this->switchItOn();
+        $this->assertStringContainsString(AdminStepUp::PASSWORD_FIELD, $this->theStepUpComponent(), 'and draws the field the guard reads once it is');
+    }
+
+    /** The component the two credential forms carry, rendered on its own: the two screens around it need the installation's own world. */
+    private function theStepUpComponent(): string
+    {
+        return (string) view('components.k.step-up', ['id' => 'probe', 'attributes' => new ComponentAttributeBag()])->render();
+    }
+
+    /**
+     * The SMS form as the panel posts it. Every value is a placeholder the shape of nothing: this file must not itself contain anything a
+     * secret scan would refuse, which is the convention the guard's own test file states.
+     *
+     * @return array<string, int|string>
+     */
+    private function anSmsGatewayForm(): array
+    {
+        return [
+            'gateway' => 'twilio',
+            'mode' => 'live',
+            'status' => 1,
+            'sid' => 'placeholder',
+            'messaging_service_sid' => 'placeholder',
+            'token' => 'placeholder',
+            'from' => '+10000000000',
+            'otp_template' => 'Your code is #OTP#',
+        ];
+    }
+
+    /** The one table the two credential writes keep their rows in, with the columns the model declares and nothing else. */
+    private function buildSettingsTable(): void
+    {
+        Schema::dropIfExists('addon_settings');
+        Schema::create('addon_settings', function (Blueprint $table): void {
+            $table->id();
+            $table->uuid('uuid')->nullable();
+            $table->string('key_name')->nullable();
+            $table->string('settings_type')->nullable();
+            $table->string('mode')->nullable();
+            $table->text('live_values')->nullable();
+            $table->text('test_values')->nullable();
+            $table->text('additional_data')->nullable();
+            $table->boolean('is_active')->default(0);
+            $table->timestamps();
+        });
     }
 
     /**

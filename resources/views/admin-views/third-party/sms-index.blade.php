@@ -295,6 +295,10 @@
                                                 {{ translate('save') }}
                                             </button>
                                         </div>
+
+                                        {{-- G-14: the credentials of an SMS gateway are the platform's one account with it, so this form
+                                             asks the employee to prove who they are again. Nothing renders until step-up is required. --}}
+                                        <x-k.step-up id="sms-gateway-{{ $smsConfig['key_name'] }}" />
                                     </div>
                                 </div>
                             </form>
