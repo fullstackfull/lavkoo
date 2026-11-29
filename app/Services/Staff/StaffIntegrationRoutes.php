@@ -6,12 +6,15 @@ use App\Http\Controllers\Admin\Fulfillment\M5aznProductsController;
 use App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController;
 use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
 use App\Http\Controllers\Admin\MyFatoorah\SettingsController as MyFatoorahSettingsController;
+use App\Http\Controllers\Admin\SalesChannels\ChannelAccountController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelAccountOperationsController;
+use App\Http\Controllers\Admin\SalesChannels\ChannelHubController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelInventoryController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelListingController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelOrderController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelProductController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelRoutingController;
+use App\Services\SalesChannels\Support\ChannelAccountCountry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -63,6 +66,23 @@ final class StaffIntegrationRoutes
 {
     /** @var array<class-string, array<string, list<string>>> */
     private const RULES = [
+        // The hub and the account pages themselves (H2-06): what slice 6 narrowed first was the rows OF an account -- the listings, the
+        // orders, the operations -- while the accounts were listed and edited by every employee of every market. The list is narrowed by
+        // the model scope; each page and each switch is judged by the account it names.
+        ChannelHubController::class => [
+            'index' => ['list'],
+        ],
+        ChannelAccountController::class => [
+            'create' => ['none'],
+            'store' => ['account.posted'],
+            'show' => ['account.route:account'],
+            'update' => ['account.route:account'],
+            'toggle' => ['account.route:account'],
+            'capability' => ['account.route:account'],
+            'approval' => ['account.route:account'],
+            'writes' => ['account.route:account'],
+            'dryRun' => ['account.route:account'],
+        ],
         // The channel listings the marketplaces sent us, and the one screen where our product is chosen for one.
         ChannelProductController::class => [
             'index' => ['list'],
@@ -206,9 +226,11 @@ final class StaffIntegrationRoutes
         [$subject, $where] = array_pad(explode('.', $part, 2), 2, '');
 
         if ($where === 'posted') {
-            return $subject === 'routing_rule'
-                ? self::marketOfARoutingRule(productId: $request->input('product_id'), country: $request->input('country'))
-                : null;
+            return match ($subject) {
+                'routing_rule' => self::marketOfARoutingRule(productId: $request->input('product_id'), country: $request->input('country')),
+                'account' => self::marketOfADescribedAccount(request: $request),
+                default => null,
+            };
         }
 
         [$kind, $name] = array_pad(explode(':', $where, 2), 2, '');
@@ -259,6 +281,26 @@ final class StaffIntegrationRoutes
             static fn (string $part): string => substr($part, strlen('list:')),
             array_filter($rule, static fn (string $part): bool => str_starts_with($part, 'list:'))
         ));
+    }
+
+    /**
+     * The market an account the CREATE form describes would sell in (H2-06), asked of the same rule that reads a stored account's market
+     * so that the two cannot disagree -- there is no row yet to ask about.
+     *
+     * An account whose market cannot be told is refused to a restricted employee rather than created: such an account belongs to no market
+     * and so to no restricted employee, so creating one would be creating a row its own author could not open again. An unrestricted
+     * employee is never asked this question.
+     *
+     * @return array{countries: list<string>}|null
+     */
+    private static function marketOfADescribedAccount(Request $request): ?array
+    {
+        $country = app(ChannelAccountCountry::class)->ofDescribed(
+            (string) $request->input('channel'),
+            (array) $request->input('settings', []),
+        );
+
+        return $country === null ? null : ['countries' => [$country]];
     }
 
     /** @return array{accounts: list<int>}|null null when the row is gone, so a restricted employee is answered as for something that does not exist */

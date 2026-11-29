@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\SalesChannels\Support\CapabilityLadder;
 use App\Http\Controllers\Admin\SalesChannels\Support\SyncResources;
 use App\Http\Controllers\Admin\SalesChannels\Support\WriteState;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Models\SalesChannelAccount;
 use App\Models\SalesChannelProductMapping;
 use App\Services\Fulfillment\Support\SafeToast;
@@ -49,6 +50,10 @@ class ChannelAccountController extends Controller
         private readonly ChannelLabels $labels,
         private readonly ChannelAccountEntity $entities,
     ) {
+        // Slice 6 of the staff country scopes, extended to the accounts themselves (H2-06): a restricted employee opens, edits and
+        // switches only the accounts of their own markets, and the list is narrowed by StaffCountryChannelAccountScope. Inert while the
+        // switch is off.
+        $this->middleware(ScopeIntegrationsToStaffCountries::class);
     }
 
     public function create(Request $request): View
