@@ -24,6 +24,9 @@
 #   --out DIR       where the logs go. Default: storage/gate/<timestamp>
 #   --timeout N     per-chunk wall clock, seconds. Default 3600.
 #   --only NAME     run just this chunk (repeatable). Coverage is still reported but not enforced.
+#   --partial       the chunks deliberately do not cover everything (the real-engine gate does not, because
+#                   CI does not run every directory on a real engine). Coverage is reported and the gap is
+#                   named; it is not a refusal. Never pass it for a run you intend as the whole gate.
 #
 # The environment is the caller's: EXPECT_DB_DRIVER, DB_* and the rest are read by the tests themselves, exactly as
 # .github/workflows/ci.yml sets them.
@@ -36,6 +39,7 @@ chunk_file="scripts/ci/gate-chunks.txt"
 out_dir=""
 per_chunk_timeout=3600
 only=()
+partial=false
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -43,6 +47,7 @@ while [ $# -gt 0 ]; do
         --out)     out_dir="$2"; shift 2 ;;
         --timeout) per_chunk_timeout="$2"; shift 2 ;;
         --only)    only+=("$2"); shift 2 ;;
+        --partial) partial=true; shift ;;
         *) echo "unknown argument: $1" >&2; exit 2 ;;
     esac
 done
@@ -110,11 +115,21 @@ coverage_report() {
     coverage_report
 } | tee "$out_dir/coverage.txt"
 
+# A chunk list that covers a directory TWICE is wrong whatever the run is for -- it costs wall clock and
+# makes the totals mean nothing -- so that half is enforced even for a partial run. Only the gap is waived.
 if [ ${#only[@]} -eq 0 ]; then
-    grep -q "^coverage: 0 not covered, 0 covered more than once$" "$out_dir/coverage.txt" || {
-        echo "the chunks do not cover tests/Unit and tests/Feature exactly once; refusing to run a gate that proves less than it claims" >&2
-        exit 2
-    }
+    if [ "$partial" = true ]; then
+        grep -qE "^coverage: [0-9]+ not covered, 0 covered more than once$" "$out_dir/coverage.txt" || {
+            echo "a chunk list may leave a directory out with --partial, but never cover one twice" >&2
+            exit 2
+        }
+        echo "PARTIAL run: the directories listed above as NOT IN ANY CHUNK are not tested by it."
+    else
+        grep -q "^coverage: 0 not covered, 0 covered more than once$" "$out_dir/coverage.txt" || {
+            echo "the chunks do not cover tests/Unit and tests/Feature exactly once; refusing to run a gate that proves less than it claims" >&2
+            exit 2
+        }
+    fi
 fi
 
 summary="$out_dir/summary.tsv"

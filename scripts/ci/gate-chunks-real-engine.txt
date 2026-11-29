@@ -1,0 +1,32 @@
+# The real-engine gate: every test directory .github/workflows/ci.yml runs on MySQL 8 or MariaDB 11.4.2,
+# de-overlapped so each runs ONCE. CI runs its groups as separate jobs on separate databases, so its
+# matrix repeats directories on purpose (Fulfillment and Security in two groups, Storefront in three,
+# Wallet in four, Payments in three); repeating them here would only cost wall clock.
+#
+# Ordered MONEY AND LOCKING FIRST, so the chunks whose claims SQLite cannot prove at all -- a row lock,
+# a conditional decrement's affected-row count, a decimal's scale, an ascii_bin comparison, a json
+# column's key order -- have finished before the slow catalogue and storefront chunks are half done.
+#
+# PARTIAL by design, so run it with --partial. The six children CI also does not run on a real engine
+# are left out and each has its own reason: tests/Unit/Ci and tests/Feature/StrictModeTest have their
+# own jobs, tests/Unit/Deploy has a root job of its own, tests/Feature/DeepLink touches no engine
+# behaviour, and the two ExampleTest files are the framework's stubs.
+#
+# Needs: EXPECT_DB_DRIVER=mysql DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_USERNAME=root
+#        DB_DATABASE=<a throwaway database>.
+# tests/Feature/Wallet drops all tables (Tests\Support\BuildsMarketAccountSchema), which is why CI
+# keeps it in a job of its own and why it is its own chunk here: sharing a database with another
+# suite would take that suite's tables away.
+wallet	tests/Feature/Wallet
+concurrency-loyalty	tests/Feature/Concurrency tests/Feature/Loyalty
+payments-and-gateways	tests/Feature/Payments tests/Unit/Payments tests/Feature/Payment tests/Feature/MyFatoorah tests/Unit/MyFatoorah
+till-and-refunds	tests/Feature/Pos tests/Feature/Refund tests/Feature/Checkout tests/Feature/Cart tests/Feature/Coupon tests/Feature/Currency tests/Feature/Referral
+ledgers-and-costs	tests/Feature/Accounting tests/Unit/Accounting tests/Feature/OperationalCosts tests/Unit/OperationalCosts tests/Unit/Wallet
+fulfillment-and-inventory	tests/Unit/Fulfillment tests/Feature/Fulfillment tests/Feature/Inventory tests/Feature/Monitoring tests/Feature/CiDatabaseTest.php
+security-and-permissions	tests/Feature/Security tests/Unit/Security tests/Feature/Permissions tests/Feature/Auth tests/Feature/Api tests/Unit/Http
+address	tests/Feature/Address
+staff-scope-and-reports	tests/Feature/StaffScope tests/Feature/Reports
+notifications-localization-queue	tests/Feature/Notifications tests/Feature/Retention tests/Feature/Localization tests/Feature/Queue tests/Feature/Marketing
+marketplace-and-channels	tests/Feature/Marketplace tests/Unit/Marketplace tests/Feature/SalesChannels tests/Unit/SalesChannels
+catalogue	tests/Feature/Catalog tests/Feature/Catalogue tests/Feature/Blog tests/Feature/Web
+storefront-and-platform-admin	tests/Unit/Storefront tests/Feature/Storefront tests/Feature/PlatformAdmin tests/Unit/PlatformAdmin tests/Feature/Seeders tests/Feature/Customer tests/Unit/Customer tests/Unit/Architecture tests/Unit/Utils
