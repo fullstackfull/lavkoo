@@ -42,6 +42,9 @@ final class SellerMarketScope
 {
     public const SWITCH = 'gcc.seller.market_scopes';
 
+    /** What turning {@see SWITCH} off again means once a shop has been granted one market and not another (M1-18). */
+    public const OFF_IS_ONE_MARKET = 'gcc.seller.off_is_one_market';
+
     public const TABLE = 'seller_market_scopes';
 
     /** The row of the shop's own account: `staff_id` is 0 rather than NULL so the unique index holds on every engine. */
@@ -83,6 +86,72 @@ final class SellerMarketScope
     public function enabled(): bool
     {
         return $this->isOn() && Schema::hasTable(self::TABLE);
+    }
+
+    /**
+     * What a principal is held to right now: their grant while the switch is on, and the one market left behind while it is off.
+     *
+     * The one answer every caller takes, because the three that resolve a grant -- the API's middleware, the vendor panel's global scopes
+     * and the panel's single-market read -- must not disagree about what a seller may reach. Asking {@see enabled} at each of them, as they
+     * used to, is what made a switch turned off a way of widening three surfaces at once.
+     *
+     * @return list<string>|null the markets in force, or null when the principal is not narrowed at all
+     */
+    public function grantInForce(SellerPrincipal $principal): ?array
+    {
+        return $this->enabled() ? $this->grantOf($principal) : $this->grantOfTheMarketLeftBehind($principal);
+    }
+
+    /**
+     * The market a seller principal is held to while the feature switch is off and the kill switch is on: the default market, narrowed by
+     * whatever they were granted already.
+     *
+     * The overlap and not the market alone, because this branch may only ever narrow. A shop granted Dubai alone is held to NOTHING once
+     * the platform is one Saudi market: it was never granted Riyadh, and a switch being turned off is not a grant. A shop that holds no row
+     * is held to the one market, which is what every seller of a one-market platform already reaches.
+     *
+     * Null -- "not narrowed" -- while the feature is on, while the kill switch is off, and before the grant table exists, so the shipped
+     * default and a platform that never ran the K-09 migration are byte-identical to what they were.
+     *
+     * @return list<string>|null
+     */
+    private function grantOfTheMarketLeftBehind(SellerPrincipal $principal): ?array
+    {
+        $market = $this->theMarketLeftBehind();
+
+        if ($market === null) {
+            return null;
+        }
+
+        $granted = $this->grantOf($principal);
+
+        return $granted === null ? [$market] : array_values(array_intersect($granted, [$market]));
+    }
+
+    /**
+     * The one market a seller is left with while the feature switch is off and the kill switch is on, or null when that branch does not
+     * apply -- which is while the feature is on, while the kill switch ships off, and before the grant table exists.
+     */
+    private function theMarketLeftBehind(): ?string
+    {
+        if ($this->isOn()
+            || !filter_var(config(self::OFF_IS_ONE_MARKET, false), FILTER_VALIDATE_BOOLEAN)
+            || !Schema::hasTable(self::TABLE)) {
+            return null;
+        }
+
+        return StorefrontResolver::fromConfig()->defaultCountry();
+    }
+
+    /**
+     * Whether a grant row is read at all: the switch is on, or it is off and the kill switch is holding every seller to one market.
+     *
+     * While neither holds, nothing is asked of the database -- not even whether a row exists -- so a platform running as it ships pays for
+     * none of this.
+     */
+    private function grantsAreRead(): bool
+    {
+        return $this->enabled() || $this->theMarketLeftBehind() !== null;
     }
 
     /**
@@ -226,7 +295,7 @@ final class SellerMarketScope
      */
     public function bind(Request $request, ?SellerPrincipal $principal): array
     {
-        $grant = $principal !== null && $this->enabled() ? $this->grantOf($principal) : null;
+        $grant = $principal === null ? null : $this->grantInForce($principal);
         $working = $grant === null ? null : $this->workingMarketOf(request: $request, grant: $grant);
 
         $request->attributes->set(self::GRANT_ATTRIBUTE, $grant);
@@ -295,9 +364,9 @@ final class SellerMarketScope
      */
     private function grantOfTheSignedInSeller(): ?array
     {
-        $principal = $this->enabled() ? $this->principalOfThePanel() : null;
+        $principal = $this->grantsAreRead() ? $this->principalOfThePanel() : null;
 
-        return $principal === null ? null : $this->grantOf($principal);
+        return $principal === null ? null : $this->grantInForce($principal);
     }
 
     /**
@@ -366,7 +435,7 @@ final class SellerMarketScope
      */
     public function bindPanel(Request $request): ?array
     {
-        $grant = $this->enabled() ? $this->grantOfTheSignedInSeller() : null;
+        $grant = $this->grantOfTheSignedInSeller();
 
         $request->attributes->set(self::PANEL_GRANT_ATTRIBUTE, $grant);
 
@@ -612,7 +681,9 @@ final class SellerMarketScope
 
     private function rows(int $sellerId, int $staffId): Collection
     {
-        if (!$this->enabled()) {
+        // Not `enabled()`: the kill switch reads the SAME rows while the feature switch is off, because a shop granted one market may only
+        // ever be narrowed by it, never widened, and that comparison needs the grant. {@see grantOfTheMarketLeftBehind}
+        if (!$this->grantsAreRead()) {
             return collect();
         }
 
