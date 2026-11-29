@@ -1370,6 +1370,33 @@ return [
             'code_minutes' => (int) env('GCC_ONE_TIME_CODE_MINUTES', 10),
             'reset_minutes' => (int) env('GCC_PASSWORD_RESET_PROOF_MINUTES', 60),
         ],
+
+        // A2-07: whether a guest's identifier is a secret. Off by default, and off is the platform of today: `GET /api/v1/get-guest-id`
+        // inserts a row and hands back `guest_users.id`, an auto-increment counter -- so a guest id is the number before it plus one, and
+        // anybody can guess every guest the shop has ever had. That number is the whole of a guest's identity: it is what the mobile app
+        // sends back, it is written into `carts.customer_id`, `orders.customer_id` and `shipping_addresses.customer_id` beside `is_guest`,
+        // and every guest route is scoped to it and to nothing else. So a guessed id lists, edits and deletes that guest's saved
+        // addresses -- including the region, city, district and National Address -- and a signed-in customer who names one in a request
+        // can have an order delivered to it (`docs/address/README.md` decision 9, which records it as the one hole that branch could not
+        // close).
+        //
+        // With it on, `get-guest-id` mints a CRYPTOGRAPHICALLY RANDOM id instead of taking the counter's next value, and nothing else
+        // changes: it is still one integer, still the primary key, still what every `customer_id` column holds, so no column, no payload
+        // and no app build has to change -- which is why this is the fix rather than the per-guest secret the address notes propose, and
+        // that secret would have needed a release of both apps before it could be enforced. `App\Services\Identity\GuestIdentifier`
+        // mints it, retries on the primary key rather than checking first, and gives up after a bounded number of attempts rather than
+        // handing out an id it could not prove free.
+        //
+        // The ceiling is 2^52 and not PHP_INT_MAX on purpose: a JSON number above 2^53 cannot be read back exactly by a JavaScript
+        // client, and the website's own scripts read this value, so a larger id would be silently rounded to a DIFFERENT guest's. 52 bits
+        // is 4.5 quadrillion ids against the thousands a shop issues, which is not a space anybody walks.
+        //
+        // Ids already issued keep working: they are rows of the same table and nothing about reading one changes. It ships off because
+        // an installation whose own tooling assumes guest ids are small and sequential -- a report, an export, a fixture -- should be
+        // looked at first, and because the counter is what every guest row of every installation was issued from.
+        'guest_id' => [
+            'unguessable' => filter_var(env('GCC_UNGUESSABLE_GUEST_ID', false), FILTER_VALIDATE_BOOLEAN),
+        ],
     ],
 
     /*

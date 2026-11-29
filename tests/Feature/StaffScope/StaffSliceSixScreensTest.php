@@ -464,6 +464,82 @@ class StaffSliceSixScreensTest extends AdminPagesTestCase
         $this->assertSame(2, DB::table('inventory_cost_layers')->count());
     }
 
+    // ---- the accounts themselves (H2-06) -------------------------------------------------------------------------------------------------
+
+    public function test_the_hub_shows_only_the_accounts_of_the_employees_markets(): void
+    {
+        $cards = $this->asKuwaitHand()->get(route('admin.sales-channels.index'))->assertOk()->viewData('cards');
+
+        $this->assertSame([72], array_map(static fn (array $card): int => (int) $card['account']->id, $cards));
+
+        $everyMarket = $this->asUnrestrictedHand()->get(route('admin.sales-channels.index'))->assertOk()->viewData('cards');
+
+        $this->assertSame([71, 72, 73], array_map(static fn (array $card): int => (int) $card['account']->id, $everyMarket));
+    }
+
+    public function test_an_account_of_another_market_cannot_be_opened_switched_on_or_edited(): void
+    {
+        $this->asKuwaitHand()->get(route('admin.sales-channels.accounts.show', 71))->assertNotFound();
+        $this->asKuwaitHand()->post(route('admin.sales-channels.accounts.toggle', ['account' => 71, 'action' => 'disable']))->assertNotFound();
+        $this->asKuwaitHand()->post(route('admin.sales-channels.accounts.update', 71), $this->newTrendyolAccountForm(storefront: 'KW'))->assertNotFound();
+        $saudi = DB::table('sales_channel_accounts')->where('id', 71)->first(['enabled', 'storefront_country']);
+        $this->assertSame(1, (int) $saudi->enabled, 'the Saudi connection was not switched off from Kuwait');
+        $this->assertSame('SA', $saudi->storefront_country, 'and it was not moved to another market either');
+
+        $this->asUnrestrictedHand()->get(route('admin.sales-channels.accounts.show', 71))->assertOk();
+    }
+
+    public function test_an_account_that_names_no_market_belongs_to_no_restricted_employee(): void
+    {
+        $this->asKuwaitHand()->get(route('admin.sales-channels.accounts.show', 73))->assertNotFound();
+        $this->asSaudiHand()->get(route('admin.sales-channels.accounts.show', 73))->assertNotFound();
+
+        $this->asUnrestrictedHand()->get(route('admin.sales-channels.accounts.show', 73))->assertOk();
+    }
+
+    public function test_the_employees_own_account_is_theirs_to_open_and_switch_on(): void
+    {
+        $this->asKuwaitHand()->get(route('admin.sales-channels.accounts.show', 72))->assertOk();
+        $this->asKuwaitHand()->post(route('admin.sales-channels.accounts.toggle', ['account' => 72, 'action' => 'enable']))->assertRedirect();
+
+        $this->assertSame(1, (int) DB::table('sales_channel_accounts')->where('id', 72)->value('enabled'));
+    }
+
+    public function test_an_account_is_created_only_for_a_market_the_employee_works_with(): void
+    {
+        $before = DB::table('sales_channel_accounts')->count();
+
+        $this->asKuwaitHand()->post(route('admin.sales-channels.accounts.store'), $this->newTrendyolAccountForm(storefront: 'SA'))->assertNotFound();
+        $this->assertSame($before, DB::table('sales_channel_accounts')->count(), 'nothing was created');
+
+        $this->asKuwaitHand()->post(route('admin.sales-channels.accounts.store'), $this->newTrendyolAccountForm(storefront: 'KW'))->assertRedirect();
+
+        $this->assertSame('KW', DB::table('sales_channel_accounts')->where('external_account_id', '9999999')->value('storefront_country'));
+    }
+
+    public function test_an_account_of_no_market_may_not_be_created_by_a_restricted_employee_and_may_by_an_unrestricted_one(): void
+    {
+        $this->asKuwaitHand()->post(route('admin.sales-channels.accounts.store'), $this->newTrendyolAccountForm(storefront: ''))->assertNotFound();
+        $this->assertNull(DB::table('sales_channel_accounts')->where('external_account_id', '9999999')->value('id'));
+
+        $this->asUnrestrictedHand()->post(route('admin.sales-channels.accounts.store'), $this->newTrendyolAccountForm(storefront: ''))->assertRedirect();
+
+        $this->assertSame('', DB::table('sales_channel_accounts')->where('external_account_id', '9999999')->value('storefront_country'));
+    }
+
+    /** @return array<string, mixed> */
+    private function newTrendyolAccountForm(string $storefront): array
+    {
+        return [
+            'channel' => 'trendyol', 'name' => 'A new connection', 'environment' => 'production', 'seller_id' => 0, 'external_account_id' => '9999999', 'currency' => 'SAR',
+            'settings' => [
+                'storefront_code' => $storefront, 'integration_name' => 'PharmacyHub', 'accept_language' => 'ar', 'torod_reference_field' => 'order_number',
+                'auto_link_exact_barcode' => 0, 'prices_include_tax' => 1, 'route_cod_orders' => 0, 'carrier_codes' => '',
+            ],
+            'secrets' => ['api_key' => 'key-new-123', 'api_secret' => 'secret-new-789'],
+        ];
+    }
+
     // ---- the registries themselves ----------------------------------------------------------------------------------------------------
 
     public function test_the_cost_reports_and_their_four_downloads_are_refused_rather_than_handed_over_as_one_markets(): void
@@ -517,9 +593,20 @@ class StaffSliceSixScreensTest extends AdminPagesTestCase
         $this->assertSame([], $without, 'an action of a covered controller has no rule, so a restricted employee is refused it: ' . implode(', ', $without));
     }
 
-    public function test_the_two_registries_name_the_sixteen_controllers_of_the_slice(): void
+    /**
+     * The registries hold every controller of the slice and nothing else, so an addition to either is a deliberate one.
+     *
+     * The counts, and why they are what they are: ten and four when the slice was built; H2-06 put the sales-channel hub and the account
+     * pages under the integration registry (+2); G-10 put the live-verification controller under it as well (+1) and added one to the cost
+     * registry. Thirteen and five.
+     *
+     * The number is no longer in this test's NAME. It used to be, and it was wrong -- it said sixteen while the registries held fourteen --
+     * because a count in a name is not checked by anything and goes stale the first time somebody adds a controller. The assertions are the
+     * count; the name says what the test is for.
+     */
+    public function test_the_two_registries_name_every_controller_of_the_slice(): void
     {
-        $this->assertCount(11, StaffIntegrationRoutes::controllers());
+        $this->assertCount(13, StaffIntegrationRoutes::controllers());
         $this->assertCount(5, StaffCostRoutes::controllers());
     }
 }

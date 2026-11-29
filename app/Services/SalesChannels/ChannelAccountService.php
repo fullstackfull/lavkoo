@@ -13,10 +13,13 @@ use App\Services\AuditLogger;
 use App\Services\SalesChannels\Data\ConnectionTestResult;
 use App\Services\SalesChannels\Exceptions\ChannelUnavailableException;
 use App\Services\SalesChannels\Inventory\InventoryLocationService;
+use App\Services\SalesChannels\Support\ChannelAccountCountry;
+use App\Services\SalesChannels\Support\ChannelAccountEntity;
 use App\Services\SalesChannels\Support\ChannelCredentialStore;
 use App\Services\SalesChannels\Support\ChannelOperations;
 use App\Services\SalesChannels\Support\ChannelSettings;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use InvalidArgumentException;
 
 /**
@@ -52,15 +55,20 @@ class ChannelAccountService
         ChannelOperations::SCOPE_ACCOUNTING_POSTING => IntegrationCapability::FinancialReconciliation,
     ];
 
+    /** Whether the account table carries the market and the company yet; asked of the schema once and then remembered. */
+    private ?bool $tracksWhoSellsWhere = null;
+
     public function __construct(
         private readonly ChannelCredentialStore $credentials,
         private readonly AuditLogger $audit,
         private readonly InventoryLocationService $locations,
+        private readonly ChannelAccountCountry $market,
+        private readonly ChannelAccountEntity $entity,
     ) {
     }
 
     /**
-     * @param array<string, mixed> $data channel, name, [environment, market, external_account_id, currency, execution_policy, seller_id, settings]
+     * @param array<string, mixed> $data channel, name, [environment, market, external_account_id, currency, execution_policy, seller_id, legal_entity_id, settings]
      * @param array<string, string|null> $secrets
      */
     public function create(array $data, array $secrets, ?int $adminId): SalesChannelAccount
@@ -76,8 +84,14 @@ class ChannelAccountService
         $environment = AccountEnvironment::tryFrom((string) ($data['environment'] ?? 'production')) ?? throw new InvalidArgumentException('The environment is production or sandbox.');
         $settings = ChannelSettings::validate($channel->value, (array) ($data['settings'] ?? []));
 
-        $account = DB::transaction(function () use ($channel, $name, $environment, $data, $settings, $adminId): SalesChannelAccount {
-            return SalesChannelAccount::create([
+        $whoSellsWhere = $this->whoSellsWhere(
+            account: new SalesChannelAccount(['channel' => $channel->value, 'settings' => $settings]),
+            entityId: $data['legal_entity_id'] ?? null,
+            chosenByTheCaller: true,
+        );
+
+        $account = DB::transaction(function () use ($channel, $name, $environment, $data, $settings, $whoSellsWhere, $adminId): SalesChannelAccount {
+            return SalesChannelAccount::create($whoSellsWhere + [
                 'channel' => $channel->value,
                 'name' => mb_substr($name, 0, 120),
                 'seller_id' => (int) ($data['seller_id'] ?? 0),
@@ -114,7 +128,7 @@ class ChannelAccountService
      */
     public function update(SalesChannelAccount $account, array $data, array $secrets, array $clearSecrets, ?int $adminId): SalesChannelAccount
     {
-        $before = $account->only(['name', 'environment', 'market', 'external_account_id', 'currency', 'execution_policy', 'settings']);
+        $before = $account->only(['name', 'environment', 'market', 'storefront_country', 'legal_entity_id', 'external_account_id', 'currency', 'execution_policy', 'settings']);
         $identityBefore = $this->identityOf($account);
         // The secrets first: a write that is refused (stored credentials nobody can read) must not have changed the rest of the account either.
         $changed = $secrets !== [] || $clearSecrets !== [] ? $this->credentials->save($account, $secrets, $clearSecrets) : [];
@@ -134,6 +148,15 @@ class ChannelAccountService
                 $account->market = $this->marketFor($account->channel, $account->settings) ?? $account->market;
             }
         }
+        // The market column and the company follow the settings as they now stand, so a declaration changed in this same save is what they
+        // describe -- and the company is re-read even when the settings were not sent, because an account moved to another market may no
+        // longer sell for the company it named.
+        $chosen = array_key_exists('legal_entity_id', $data);
+        $account->fill($this->whoSellsWhere(
+            account: $account,
+            entityId: $chosen ? $data['legal_entity_id'] : $account->legal_entity_id,
+            chosenByTheCaller: $chosen,
+        ));
         $account->updated_by = $adminId;
         $account->save();
 
@@ -147,6 +170,38 @@ class ChannelAccountService
         $this->audit->record(action: 'sales_channel.account_updated', subject: $account, before: $before, after: $account->only(array_keys($before)), context: ['secrets_changed' => $changed, 'by' => $adminId]);
 
         return $account;
+    }
+
+    /**
+     * The two columns that say who sells where: the market this account sells in, and the company it sells for (H2-06).
+     *
+     * `storefront_country` follows the settings, the way `market` and `marketplace_ids` already do, and is `''` when this platform cannot
+     * tell which market the account sells in. The company is the registered company of that market and no other
+     * ({@see ChannelAccountEntity}): a caller who CHOSE one is refused if it is not, and a save that chose none keeps what is stored only
+     * while it still fits -- so an account moved to another market loses the company it can no longer sell for instead of keeping it in
+     * silence. Both are part of the account's identity, so either changing withdraws its connection result, its approvals and its write
+     * permission.
+     *
+     * Empty until the migration has run, so an installation without the columns is written exactly as it was.
+     *
+     * @return array<string, int|string|null>
+     */
+    private function whoSellsWhere(SalesChannelAccount $account, mixed $entityId, bool $chosenByTheCaller): array
+    {
+        if (!$this->tracksWhoSellsWhere()) {
+            return [];
+        }
+
+        return [
+            'storefront_country' => $this->market->columnValueFor($account),
+            'legal_entity_id' => $chosenByTheCaller ? $this->entity->chosenFor($account, $entityId) : $this->entity->keptFor($account, $entityId),
+        ];
+    }
+
+    /** Whether the account table carries the market and the company yet, asked of the schema once per process. */
+    private function tracksWhoSellsWhere(): bool
+    {
+        return $this->tracksWhoSellsWhere ??= Schema::hasColumn('sales_channel_accounts', 'storefront_country');
     }
 
     /**
@@ -173,6 +228,10 @@ class ChannelAccountService
             'environment' => (string) $account->environment,
             'market' => (string) $account->market,
             'storefront' => strtoupper(trim((string) $account->setting(ChannelSettings::MARKET, ''))),
+            // The COMPANY the account sells for (H2-06): its orders, its settled fees and its statements are that company's books, so
+            // changing it withdraws everything that was proved or approved for the previous one. Empty before the migration and for every
+            // account that names none, which is every account while legal entities are off.
+            'entity' => (string) $account->legal_entity_id,
             'marketplaces' => $marketplaces,
         ];
     }

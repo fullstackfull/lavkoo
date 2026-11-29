@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\SalesChannels;
 
 use App\Http\Controllers\Admin\SalesChannels\Support\HubSummary;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Services\SalesChannels\Attention\AttentionCollector;
 use App\Models\SalesChannelAccount;
 use App\Services\OperationalCosts\Support\OperationalCostsSwitch;
@@ -17,6 +18,10 @@ class ChannelHubController extends Controller
         private readonly ChannelLabels $labels,
         private readonly AttentionCollector $waiting,
     ) {
+        // Slice 6 of the staff country scopes, extended to the accounts themselves (H2-06): a restricted employee opens, edits and
+        // switches only the accounts of their own markets, and the list is narrowed by StaffCountryChannelAccountScope. Inert while the
+        // switch is off.
+        $this->middleware(ScopeIntegrationsToStaffCountries::class);
     }
 
     public function index(): View

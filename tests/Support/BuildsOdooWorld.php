@@ -55,6 +55,9 @@ trait BuildsOdooWorld
         $this->guardAgainstLoggedCredentials();
 
         (require database_path('migrations/2026_11_15_100000_create_odoo_accounting_tables.php'))->up();
+        // Whose books a queued entry belongs in (H2-10). Nullable, so every row these suites queue names no company and reads as
+        // the platform-wide connection's, which is what every row of every installation is.
+        (require database_path('migrations/2027_01_22_100100_add_legal_entity_to_odoo_posting_queue.php'))->up();
     }
 
     /**

@@ -4,6 +4,7 @@ namespace App\Services\Staff;
 
 use App\Models\Admin;
 use App\Models\SalesChannelAccount;
+use App\Models\Scopes\StaffCountryChannelAccountScope;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\SalesChannels\Inventory\InventoryLocationMarket;
 use App\Services\SalesChannels\Support\ChannelAccountCountry;
@@ -802,7 +803,13 @@ final class StaffCountryScope
             return [];
         }
 
-        $accounts = SalesChannelAccount::query()->when($onlyIds !== null, static fn ($query) => $query->whereIn('id', (array) $onlyIds))->get();
+        // Without the scope, because this IS the query that answers it: `SalesChannelAccount` carries
+        // `StaffCountryChannelAccountScope` so the hub and the account pages are narrowed (H2-06), and that scope asks this method which
+        // accounts are in the request's markets. Leaving it on would make the answer depend on itself.
+        $accounts = SalesChannelAccount::query()
+            ->withoutGlobalScope(StaffCountryChannelAccountScope::class)
+            ->when($onlyIds !== null, static fn ($query) => $query->whereIn('id', (array) $onlyIds))
+            ->get();
         $market = app(ChannelAccountCountry::class);
 
         return $accounts

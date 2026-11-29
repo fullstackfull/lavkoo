@@ -56,7 +56,11 @@ final class ListingLabels
         ChannelUnavailableException::SETTING_MISSING, ChannelUnavailableException::ANOTHER_ATTEMPT_RUNNING,
         // A market that may not sell makes no channel WRITE call. It reaches this screen like any other refusal, so it needs words here:
         // without them the screen prints the bare code `market_stopped` at an operator who is trying to find out why nothing was sent.
-        ChannelUnavailableException::MARKET_STOPPED, 'rate_limited',
+        ChannelUnavailableException::MARKET_STOPPED,
+        // The same shape, one commit later: an Amazon listing write of an account holding two countries' marketplaces is REFUSED, because
+        // the listing row is keyed (account_id, listing_key) and holds no marketplace to read. It reaches this screen like any other
+        // refusal and so needs words here too (H2-07).
+        ChannelUnavailableException::MARKETPLACE_AMBIGUOUS, 'rate_limited',
     ];
 
     /** Every problem of our own that can stand beside a draft: what the store has not finished, and what the channel reports that a person has to look at. */

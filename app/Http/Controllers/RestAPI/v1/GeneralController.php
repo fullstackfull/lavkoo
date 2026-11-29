@@ -4,8 +4,8 @@ namespace App\Http\Controllers\RestAPI\v1;
 
 use App\Http\Controllers\Controller;
 use App\Models\Contact;
-use App\Models\GuestUser;
 use App\Models\HelpTopic;
+use App\Services\Identity\GuestIdentifier;
 use App\Utils\Helpers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,13 +18,21 @@ class GeneralController extends Controller
         return response()->json(HelpTopic::orderBy('ranking')->get(), 200);
     }
 
-    public function get_guest_id(Request $request): JsonResponse
+    /**
+     * A guest of the mobile API, and the identifier it is known by.
+     *
+     * The identifier is the whole of that guest's identity -- it scopes their cart, their saved addresses and their orders -- so with
+     * `gcc.identity.guest_id.unguessable` on it is minted at random rather than taken from the auto-increment counter (A2-07).
+     * `GuestIdentifier` is the one place that decides; the response shape is the same either way, so no app build changes.
+     */
+    public function get_guest_id(Request $request, GuestIdentifier $identifiers): JsonResponse
     {
-        $guestId = GuestUser::create([
+        $guest = $identifiers->create([
             'ip_address' => $request->ip(),
             'created_at' => now(),
         ]);
-        return response()->json(['guest_id' => $guestId?->id], 200);
+
+        return response()->json(['guest_id' => $guest->id], 200);
     }
 
     public function contact_store(Request $request): JsonResponse
