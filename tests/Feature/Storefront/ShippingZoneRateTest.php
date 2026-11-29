@@ -187,6 +187,64 @@ class ShippingZoneRateTest extends TestCase
     }
 
     /** A precise rule beats a general one, and among equals the lowest priority wins. */
+    /**
+     * **How a zone names a country, pinned as it answers TODAY -- because it is the one country comparison in the shipping engine that
+     * does not go through the engine's own reader, and it decides a CHARGE.**
+     *
+     * `ShippingZone::matchesCountry()` compares the destination with the zone's list by lower-cased string equality. The destination it
+     * is given in production is `shipping_addresses.country`, which this platform's address book stores as the English NAME -- the
+     * reason {@see \App\Services\Shipping\DestinationCountryCode} exists at all, and what its docblock records. The admin form's own
+     * placeholder teaches names too ("Syria, Lebanon"), so a zone typed the way the screen suggests matches, and that is what every other
+     * test in this file would have shown if any of them had stored a country the way the address book does. **They all store `SA`**, so
+     * none of them can see this.
+     *
+     * Every market-owning row of the six-market work is keyed by CODE (`products.storefront_country`, `shipping_methods.storefront_country`,
+     * `legal_entities.country`). So the day somebody writes H1-08's cross-border rate table, a zone naming `KW` matches no Kuwaiti address
+     * and the customer is charged the catch-all or the method's own cost, with nothing saying a rate was meant to apply. That is the same
+     * family of fault as the engine comparing a name with a code, which H1-13 found and `e97ba253` fixed, and this is its third instance.
+     *
+     * **Characterized and not endorsed, and deliberately not fixed here.** Normalising both sides would make a zone named `SA` start
+     * matching addresses it does not match today, which MOVES A CHARGE on a live Saudi shop with `zone_wise_shipping` on -- and a change
+     * that moves a figure for the Saudi store is a regression whatever else it fixes. It needs the owner, and the test says so rather than
+     * leaving the trap for whoever writes the cross-border table.
+     */
+    public function test_a_zone_named_by_a_country_code_does_not_match_the_address_books_own_spelling(): void
+    {
+        $catchAll = $this->aZone(['name' => 'rest of world', 'base_cost' => 99]);
+        $byCode = $this->aZone(['name' => 'saudi by code', 'countries' => ['SA'], 'base_cost' => 15]);
+
+        // What the address book holds. TODAY's answer, which is the catch-all: the zone meant for this country does not apply.
+        $this->assertSame($catchAll->id, $this->service()->resolveZone('Saudi Arabia')?->id);
+        $this->assertSame(99.0, $this->service()->checkoutCost(self::METHOD_COST, 'Saudi Arabia'));
+        $this->assertNotSame($byCode->id, $this->service()->resolveZone('Saudi Arabia')?->id, 'the zone named SA is not reached by an address saying Saudi Arabia');
+
+        // And the engine's own reader already calls the two spellings one country, which is the disagreement in one line.
+        $this->assertSame('SA', \App\Services\Shipping\DestinationCountryCode::of('Saudi Arabia'));
+        $this->assertSame('SA', \App\Services\Shipping\DestinationCountryCode::of('SA'));
+    }
+
+    /** The arrangement that DOES work today, and the one the admin form's placeholder teaches: the zone is typed the way the address book spells it. */
+    public function test_a_zone_named_the_way_the_address_book_spells_it_matches(): void
+    {
+        $this->aZone(['name' => 'rest of world', 'base_cost' => 99]);
+        $byName = $this->aZone(['name' => 'saudi by name', 'countries' => ['Saudi Arabia'], 'base_cost' => 15]);
+
+        $this->assertSame($byName->id, $this->service()->resolveZone('Saudi Arabia')?->id);
+        $this->assertSame(15.0, $this->service()->checkoutCost(self::METHOD_COST, 'Saudi Arabia'));
+    }
+
+    /** The cross-border case H1-08 is about, pinned in both spellings so the day the table is written the answer is already written down. */
+    public function test_a_cross_border_zone_is_reached_by_the_name_and_not_by_the_market_code(): void
+    {
+        $this->aZone(['name' => 'rest of world', 'base_cost' => 99]);
+        $byCode = $this->aZone(['name' => 'kuwait by code', 'countries' => ['KW'], 'base_cost' => 40]);
+        $byName = $this->aZone(['name' => 'kuwait by name', 'countries' => ['Kuwait'], 'base_cost' => 45]);
+
+        $this->assertSame($byName->id, $this->service()->resolveZone('Kuwait')?->id, 'the Kuwaiti rate is reached only by the spelling the address book uses');
+        $this->assertSame($byCode->id, $this->service()->resolveZone('KW')?->id, 'and the code-named zone is reachable only by a caller that already holds a code');
+        $this->assertSame(45.0, $this->service()->checkoutCost(self::METHOD_COST, 'Kuwait'));
+    }
+
     public function test_the_lowest_priority_wins_among_equally_specific_zones(): void
     {
         $this->aZone(['name' => 'second', 'countries' => ['SA'], 'base_cost' => 30, 'priority' => 5]);

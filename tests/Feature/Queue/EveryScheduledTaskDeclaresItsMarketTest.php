@@ -247,6 +247,18 @@ class EveryScheduledTaskDeclaresItsMarketTest extends TestCase
             'market' => self::THE_DATA_HAS_NO_MARKET,
             'reason' => 'Deletes raw telemetry rows past the retention window. One platform-wide retention policy over the server-wide series above; there is no market whose telemetry could be kept longer than another\'s.',
         ],
+        'odoo:enqueue' => [
+            'market' => self::THE_RECORDS_IT_SWEEPS,
+            'reason' => 'Puts settled cost entries into the Odoo outbox. Each cost is attributed to the selling company of the channel account that produced it (OdooEntryAttribution reads sales_channel_accounts.legal_entity_id) and is stamped with the Odoo company id of THAT company\'s own connection, so a sweep of every market queues each cost into its own books. Narrowing it to one market would leave the others\' costs never reaching an accountant; --entity narrows it when somebody wants one company only.',
+        ],
+        'odoo:drain' => [
+            'market' => self::THE_RECORDS_IT_SWEEPS,
+            'reason' => 'Works the outbox, one connection at a time, for every company the platform keeps books for. A queue row names the company whose books it belongs in (odoo_posting_queue.legal_entity_id, frozen when it was queued) and OdooPostingRun refuses a row whose company is not the connection\'s, so each market\'s rows go through its own instance. A run narrowed to one connection would leave a second company\'s queue growing with nothing saying so, which is why it walks them.',
+        ],
+        'odoo:reconcile' => [
+            'market' => self::THE_RECORDS_IT_SWEEPS,
+            'reason' => 'Builds the three-way reconciliation for the period, once per company, in the money that company\'s books are kept in (OdooConnections::currencyOf reads the currency of the entity\'s country). The default was a global --currency=SAR, which compared a Kuwaiti company\'s dinar ledger against a riyal figure. It reads three sources and closes no difference, so a market it could not read leaves a null leg rather than a zero.',
+        ],
         'theme:publish-due' => [
             'market' => self::EVERY_MARKET_AT_ONCE,
             'reason' => 'Publishes the theme versions whose scheduled moment has come, validating each the way a manual publish is validated. It asks StorefrontThemeResolver::keepsThemesByStorefront, which is the per-storefront theme feature and ships dormant, so today every theme is the platform\'s one theme and every due version is published. The question re-opens the day that switch goes on, which is why the entry reads the resolver rather than assuming a single theme.',
@@ -287,17 +299,21 @@ class EveryScheduledTaskDeclaresItsMarketTest extends TestCase
     }
 
     /**
-     * The 45 the criterion counted is the whole set INCLUDING three entries that two switches keep out of a default install, and a default
-     * install runs 42. Both numbers are pinned, because reporting the schedule as 45 entries describes a deployment nobody has.
+     * The whole set INCLUDING three entries that two switches keep out of a default install, and the set a default install registers. Both
+     * numbers are pinned, because reporting the schedule as its larger number describes a deployment nobody has.
+     *
+     * 42 and 45 when this was written; 45 and 48 since H2-04 added `odoo:enqueue`, `odoo:drain` and `odoo:reconcile`. Those three are
+     * registered UNCONDITIONALLY and ask their own switches when they run -- the way `channels:sync` and every other channel entry does, and
+     * unlike the two cost entries -- so each of them says which switch stopped it instead of being invisible on the monitoring page.
      */
-    public function test_the_schedule_is_42_entries_as_shipped_and_45_with_its_three_conditional_entries_on(): void
+    public function test_the_schedule_is_45_entries_as_shipped_and_48_with_its_three_conditional_entries_on(): void
     {
-        $this->assertCount(42, $this->scheduledTaskNames(), 'the entries a default install registers');
+        $this->assertCount(45, $this->scheduledTaskNames(), 'the entries a default install registers');
 
         $this->switchOnTheConditionalEntries();
         $withSwitchesOn = $this->scheduledTaskNames();
 
-        $this->assertCount(45, $withSwitchesOn, 'the whole set, which is what the criterion counted');
+        $this->assertCount(48, $withSwitchesOn, 'the whole set');
         $this->assertSame(
             self::CONDITIONAL_ENTRIES,
             array_values(array_diff($withSwitchesOn, $this->scheduledTaskNamesWithTheSwitchesAsShipped())),
