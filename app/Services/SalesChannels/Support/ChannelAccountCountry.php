@@ -6,6 +6,7 @@ use App\Enums\SalesChannels\SalesChannel;
 use App\Models\SalesChannelAccount;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Storefront\ProductCountry;
+use App\Services\Storefront\StorefrontResolver;
 
 /**
  * The storefront country a channel account sells in. It is the one the account DECLARES (`ChannelSettings::MARKET`) when it declares one --
@@ -68,6 +69,35 @@ final class ChannelAccountCountry
         $code = $this->countryOf($account);
 
         return in_array($code, ProductCountry::options(), true) ? $code : null;
+    }
+
+    /**
+     * The same question asked of settings that are not stored yet: which market an account the form describes would sell in. The form needs
+     * it to refuse a seller id already connected for that market, before any row exists to ask about.
+     *
+     * @param array<string, mixed> $settings the settings as `ChannelSettings::validate()` leaves them
+     */
+    public function ofDescribed(string $channel, array $settings): ?string
+    {
+        return $this->of(new SalesChannelAccount(['channel' => $channel, 'settings' => $settings]));
+    }
+
+    /**
+     * What `sales_channel_accounts.storefront_country` holds for this account: its market, or `''` when this platform cannot tell which.
+     *
+     * The column is a MATERIALISATION of the answer above and never a second source of it -- this class reads the account's settings and
+     * nothing else, so there is one rule about which market an account sells in and a stale column cannot contradict it. The column exists
+     * because a unique key cannot be built on a setting: it is what lets one seller id be an account per market (H2-06).
+     */
+    public function columnValueFor(SalesChannelAccount $account): string
+    {
+        $code = $this->countryOf($account);
+
+        // The CONFIGURED countries and not `ProductCountry::options()`, which narrows to the markets of the signed-in employee: what is
+        // stored on the account is a fact about the account, so a restricted employee saving it must not write `''` over a market they
+        // cannot see. `of()` keeps the narrowed list, because what it answers is which of the markets THIS REQUEST may work with the
+        // account sells in.
+        return in_array($code, StorefrontResolver::fromConfig()->configuredCountries(), true) ? $code : '';
     }
 
     /**

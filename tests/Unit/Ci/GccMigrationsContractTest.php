@@ -96,6 +96,15 @@ class GccMigrationsContractTest extends TestCase
             . "refused with 'Duplicate entry for key ipool_market_location_product_variant_unique', and the FOR UPDATE on that row keeps "
             . 'the single-writer guarantee it always had. The column is an empty string and not NULL for exactly that reason: two keys '
             . 'containing NULL do not collide on MySQL or MariaDB',
+        '2027_01_22_100000_add_storefront_and_entity_to_sales_channel_accounts.php'
+            => 'the fourth of this shape. It replaces the key (channel, environment, external_account_id) with '
+            . '(channel, environment, external_account_id, storefront_country) so one Trendyol or Amazon seller id may be an account per '
+            . 'market, each with its own credentials and its own approvals (H2-06) -- which the narrow key refuses, so the drop cannot be '
+            . 'left out of the plan. Wide key added BEFORE the narrow one is dropped and each step asks hasIndex() first, as the three '
+            . "entries above do. Code running before the deploy is unaffected: the market column defaults to '', so every account such "
+            . 'code creates still collides on the WIDE key exactly as it did on the narrow one, and the market is backfilled only by '
+            . 'sales-channels:account-market-backfill. The column is an empty string and not NULL for the reason the inventory-pool entry '
+            . 'records: two keys containing NULL do not collide on MySQL or MariaDB',
     ];
 
     /**

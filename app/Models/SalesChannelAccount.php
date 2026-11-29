@@ -23,6 +23,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $seller_id
  * @property string $environment
  * @property string|null $market
+ * @property string $storefront_country
+ * @property int|null $legal_entity_id
  * @property string|null $external_account_id
  * @property array|null $marketplace_ids
  * @property bool $enabled
@@ -44,6 +46,7 @@ class SalesChannelAccount extends Model
 
     protected $casts = [
         'seller_id' => 'integer',
+        'legal_entity_id' => 'integer',
         'marketplace_ids' => 'array',
         'enabled' => 'boolean',
         'write_enabled' => 'boolean',

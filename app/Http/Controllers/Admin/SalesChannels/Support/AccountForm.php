@@ -7,6 +7,8 @@ use App\Enums\SalesChannels\ExecutionPolicy;
 use App\Enums\SalesChannels\SalesChannel;
 use App\Models\SalesChannelAccount;
 use App\Models\Seller;
+use App\Services\SalesChannels\Support\ChannelAccountCountry;
+use App\Services\SalesChannels\Support\ChannelAccountEntity;
 use App\Services\SalesChannels\Support\ChannelSettings;
 use App\Services\Storefront\StorefrontResolver;
 use App\Utils\Helpers;
@@ -15,7 +17,6 @@ use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Unique;
 
 /**
  * What an administrator may type for a channel account, how it is validated, and how it becomes the arguments of ChannelAccountService.
@@ -89,7 +90,7 @@ final class AccountForm
         [$input, $carrierCodesReadable] = $this->normalised($request->all(), $channel);
         $validator = $this->validation->make($input, $this->rules($channel, $account, (string) ($input['environment'] ?? '')), [], $this->attributes());
 
-        $validator->after(function (Validator $validator) use ($input, $carrierCodesReadable, $account): void {
+        $validator->after(function (Validator $validator) use ($input, $carrierCodesReadable, $channel, $account): void {
             if (!$carrierCodesReadable) {
                 $validator->errors()->add('settings.carrier_codes', translate('carrier_codes_line_invalid'));
             }
@@ -99,6 +100,10 @@ final class AccountForm
             $sellerId = (int) ($input['seller_id'] ?? 0);
             if ($account === null && $sellerId > 0 && !Seller::whereKey($sellerId)->exists()) {
                 $validator->errors()->add('seller_id', translate('seller_not_found'));
+            }
+            $externalId = trim((string) ($input['external_account_id'] ?? ''));
+            if ($externalId !== '' && $this->sellerIdIsConnectedElsewhere($channel, $account?->environment ?? (string) ($input['environment'] ?? ''), $account, $externalId, (array) $input['settings'])) {
+                $validator->errors()->add('external_account_id', translate('seller_id_already_connected_for_this_market'));
             }
         });
 
@@ -123,6 +128,9 @@ final class AccountForm
             'execution_policy' => $validated['execution_policy'] ?? null,
             'settings' => $settings,
         ];
+        if (array_key_exists('legal_entity_id', $validated)) {
+            $data['legal_entity_id'] = $validated['legal_entity_id'];
+        }
         if ($creating) {
             $data += ['environment' => $validated['environment'], 'seller_id' => (int) ($validated['seller_id'] ?? 0)];
         } else {
@@ -154,7 +162,7 @@ final class AccountForm
         $creating = $account === null;
         $rules = [
             'name' => ['required', 'string', 'max:120'],
-            'external_account_id' => ['required', 'string', 'max:64', $channel === SalesChannel::Trendyol ? 'regex:/^\d+$/' : 'regex:/^[A-Za-z0-9_-]+$/', $this->uniqueSellerId($channel, $account?->environment ?? $environment, $account)],
+            'external_account_id' => ['required', 'string', 'max:64', $channel === SalesChannel::Trendyol ? 'regex:/^\d+$/' : 'regex:/^[A-Za-z0-9_-]+$/'],
             'currency' => ['nullable', 'string', 'regex:/^[A-Za-z]{3}$/'],
             'execution_policy' => ['nullable', Rule::in(array_map(static fn (ExecutionPolicy $policy): string => $policy->value, self::DEFAULT_POLICIES))],
             'settings' => ['required', 'array'],
@@ -169,6 +177,12 @@ final class AccountForm
         // on a web request and leaves it as `''` for a caller that does not go through it.
         if (ChannelSettings::marketMayBeDeclared($channel->value)) {
             $rules['settings.' . ChannelSettings::MARKET] = ['nullable', 'string', Rule::in([...StorefrontResolver::fromConfig()->configuredCountries(), ''])];
+        }
+        // The company the account sells for (H2-06). Offered only while the legal-entity registry is on and migrated, which is no
+        // installation today; `ChannelAccountEntity` is what decides whether the chosen company is the one registered for this account's
+        // market, so the rule here only has to say that the field is an id. Empty means "names no company", which is every account now.
+        if (app(ChannelAccountEntity::class)->isRecorded()) {
+            $rules['legal_entity_id'] = ['nullable', 'integer', 'min:1'];
         }
         if ($creating) {
             $rules += [
@@ -216,10 +230,36 @@ final class AccountForm
         ];
     }
 
-    /** One account per seller id, channel and environment: the database says so too, but a rejected form explains it. */
-    private function uniqueSellerId(SalesChannel $channel, string $environment, ?SalesChannelAccount $account): Unique
+    /**
+     * Whether this seller id is already connected for the market the form describes (H2-06).
+     *
+     * One account per seller id, channel, environment AND MARKET: a merchant selling as the same seller in Saudi Arabia and the United Arab
+     * Emirates has an account for each, with its own credentials, its own approvals and its own go-live moment. The database says so too
+     * (`sca_channel_env_external_country_unique`); this is what explains it instead of showing a duplicate-key error.
+     *
+     * The market is asked of `ChannelAccountCountry` for BOTH sides, and not of the stored column, because the column is written by
+     * `ChannelAccountService` and so is `''` on every row saved before its migration: comparing columns would let a second account be
+     * created beside a legacy one of the same market, which is the duplicate this refusal exists for. An account whose market this platform
+     * cannot tell reads as no market and collides only with others of no market, which is exactly today's behaviour.
+     *
+     * @param array<string, mixed> $settings the settings as `normalised()` leaves them, which is what the stored ones will be read from
+     */
+    private function sellerIdIsConnectedElsewhere(SalesChannel $channel, string $environment, ?SalesChannelAccount $account, string $sellerId, array $settings): bool
     {
-        return Rule::unique('sales_channel_accounts', 'external_account_id')->where('channel', $channel->value)->where('environment', $environment)->ignore($account?->id);
+        if ($sellerId === '') {
+            return false;
+        }
+
+        $market = app(ChannelAccountCountry::class);
+        $describes = $market->ofDescribed($channel->value, $settings);
+
+        return SalesChannelAccount::query()
+            ->where('channel', $channel->value)
+            ->where('environment', $environment)
+            ->where('external_account_id', $sellerId)
+            ->when($account !== null, static fn ($query) => $query->whereKeyNot($account->getKey()))
+            ->get()
+            ->contains(static fn (SalesChannelAccount $other): bool => $market->of($other) === $describes);
     }
 
     /** @param array<string, mixed> $input @return list<string> the secrets that were both typed and ticked for clearing */
@@ -240,6 +280,7 @@ final class AccountForm
             'execution_policy' => translate('when_no_rule_matches'),
             'environment' => translate('environment'),
             'seller_id' => translate('seller_id_platform_is_zero'),
+            'legal_entity_id' => translate('selling_company'),
             // Safe to name, unlike noon's two below: this key has text in every locale already (the fulfilment connection form shows it).
             'settings.' . ChannelSettings::MARKET => translate('storefront_country_of_this_connection'),
             'settings.region' => translate('amazon_region'),

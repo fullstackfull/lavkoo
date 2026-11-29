@@ -1,8 +1,10 @@
 {{-- The fields of a channel account, for creating one and for editing it. Secrets are write-only (see _secret-field).
-     Expects $channel (SalesChannel), $creating (bool), $account (?SalesChannelAccount), $settings, $secretFields, $secretsSet (secret => bool), $carrierCodesText, $labels. --}}
+     Expects $channel (SalesChannel), $creating (bool), $account (?SalesChannelAccount), $settings, $secretFields, $secretsSet (secret => bool), $carrierCodesText, $labels,
+     and when editing $sellingCompany (?LegalEntity, the company registered for the market this account sells in). --}}
 @use('App\Enums\SalesChannels\ExecutionPolicy')
 @use('App\Enums\SalesChannels\SalesChannel')
 @use('App\Http\Controllers\Admin\SalesChannels\Support\AccountForm')
+@use('App\Services\SalesChannels\Support\ChannelAccountEntity')
 @use('App\Services\SalesChannels\Support\ChannelSettings')
 @use('App\Services\Storefront\ProductCountry')
 @php
@@ -67,6 +69,25 @@
                 @endforeach
             </select>
             @error('settings.' . ChannelSettings::MARKET)<div class="text-danger fs-12">{{ $message }}</div>@enderror
+        </div>
+    @endif
+    @if (!$creating && app(ChannelAccountEntity::class)->isRecorded())
+        {{-- The company this account sells for (H2-06): its orders, its settled fees and its statements are that company's books. The only
+             company it may name is the one registered for the market it sells in, so this offers that one and nothing else -- the choice is
+             derived and the stored id is frozen, so a later edit of the registry does not move an account's books in silence. Not offered
+             while creating, because the market is not settled until the form is saved. --}}
+        <div class="col-md-6">
+            <label class="form-label" for="account-legal-entity">{{ translate('selling_company_of_this_connection') }}</label>
+            @if (($sellingCompany ?? null) === null)
+                <div class="fs-12 text-muted" id="account-legal-entity">{{ translate('no_company_is_registered_for_this_market') }}</div>
+            @else
+                <select class="form-select" id="account-legal-entity" name="legal_entity_id">
+                    <option value="">{{ translate('not_set') }}</option>
+                    <option value="{{ $sellingCompany->id }}" @selected((int) old('legal_entity_id', $account->legal_entity_id) === (int) $sellingCompany->id)>{{ $sellingCompany->legal_name }}</option>
+                </select>
+                <div class="fs-12 text-muted">{{ translate('selling_company_of_this_connection_help') }}</div>
+            @endif
+            @error('legal_entity_id')<div class="text-danger fs-12">{{ $message }}</div>@enderror
         </div>
     @endif
     <div class="col-md-6">
