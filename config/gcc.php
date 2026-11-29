@@ -421,6 +421,20 @@ return [
             'needs_a_catalogue' => filter_var(env('GCC_SALE_GATE_NEEDS_A_CATALOGUE', false), FILTER_VALIDATE_BOOLEAN),
             'needs_a_theme' => filter_var(env('GCC_SALE_GATE_NEEDS_A_THEME', false), FILTER_VALIDATE_BOOLEAN),
 
+            // `needs_shipping` adds the prerequisite I2-12 named that nothing asked: a customer of the market can be quoted a DELIVERY
+            // CHARGE (`App\Services\Storefront\StorefrontShippingReadiness`). Local shipping rules belong to a storefront and are
+            // never inherited, so a market with no shipping method of its own reads none -- deliberately -- and its customer reaches the
+            // delivery step, is offered nothing, and cannot finish. It asks the question the checkout asks: a market is ready whatever
+            // its method table holds while no shipping type is `order_wise`, because the charge then comes from the products and the
+            // method table quotes nothing. Whether a CARRIER serves a route stays with `ProviderRouteSupport`, asked per shipment,
+            // because it needs the product's own provider -- a fact a market does not have.
+            //
+            // OFF BY DEFAULT, like the three above and for the same reason: what "ready to sell" includes beyond the legal texts is the
+            // owner's open decision on D1-16. A market before the shipping-method migration has run is answered ready whatever this
+            // says, because while `shipping_methods` carries no market there is one set for the whole platform -- which is the Saudi
+            // platform of today. With it off it costs one config read and asks the database nothing.
+            'needs_shipping' => filter_var(env('GCC_SALE_GATE_NEEDS_SHIPPING', false), FILTER_VALIDATE_BOOLEAN),
+
             // Whether a TILL asks the sale gate before it opens a new sale (D1-16; `App\Services\Checkout\PointOfSaleSaleRule`).
             //
             // The owner's decision I2-09 is that it should: a new point-of-sale sale follows the country of its products and respects the

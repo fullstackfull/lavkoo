@@ -11,7 +11,7 @@ use Closure;
  * approved, the independent review of them on record, the currency it trades in, a registered selling company where the owner requires one, and a decision about its tax. Every answer is derived from the stored texts, settings and
  * decisions, so no flag can stand in for one of them; the default storefront is excused where its own service says so.
  *
- * Three further prerequisites ask whether the market could actually serve a customer, and each of the three answers TRUE until its own
+ * Four further prerequisites ask whether the market could actually serve a customer, and each of the four answers TRUE until its own
  * switch is turned on -- which they have to: what "ready to sell" includes beyond the legal texts is the owner's open decision (D1-16), so
  * a market must not be refused for the absence of a record nobody has been asked for yet. While they are off each costs one config read:
  *
@@ -20,7 +20,10 @@ use Closure;
  *  - {@see CATALOGUE} -- the market has a product a customer of it could buy ({@see StorefrontCatalogueReadiness}), under
  *    `gcc.storefronts.sale_gate.needs_a_catalogue`. A market with published legal texts, a currency and a working gateway still sells
  *    nothing when its catalogue is empty, and only a customer reports that;
- *  - {@see THEME} -- its pages render ({@see StorefrontThemeReadiness}), under `gcc.storefronts.sale_gate.needs_a_theme`.
+ *  - {@see THEME} -- its pages render ({@see StorefrontThemeReadiness}), under `gcc.storefronts.sale_gate.needs_a_theme`;
+ *  - {@see SHIPPING} -- a customer of it can be quoted a delivery charge ({@see StorefrontShippingReadiness}), under
+ *    `gcc.storefronts.sale_gate.needs_shipping`. A market reads no other market's shipping methods, so one with none of its own offers
+ *    a full basket nothing to deliver it with.
  */
 final class StorefrontPreflight
 {
@@ -39,6 +42,8 @@ final class StorefrontPreflight
 
     public const THEME = 'theme';
 
+    public const SHIPPING = 'shipping';
+
     public function __construct(
         private readonly StorefrontLegalReadiness $legalReadiness,
         private readonly StorefrontLegalReview $legalReview,
@@ -48,6 +53,7 @@ final class StorefrontPreflight
         private readonly StorefrontPaymentReadiness $paymentReadiness,
         private readonly StorefrontCatalogueReadiness $catalogueReadiness,
         private readonly StorefrontThemeReadiness $themeReadiness,
+        private readonly StorefrontShippingReadiness $shippingReadiness,
     ) {
     }
 
@@ -105,6 +111,7 @@ final class StorefrontPreflight
             self::PAYMENT_ACCOUNT => fn (): bool => $this->paymentReadiness->isReady(country: $country, currencyCode: $currencyCode),
             self::CATALOGUE => fn (): bool => $this->catalogueReadiness->isReady(country: $country),
             self::THEME => fn (): bool => $this->themeReadiness->isReady(country: $country),
+            self::SHIPPING => fn (): bool => $this->shippingReadiness->isReady(country: $country),
         ];
     }
 }
