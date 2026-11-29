@@ -41,6 +41,9 @@ abstract class PlatformAdminTestCase extends TestCase
         'platform_admin.returns.view',
         'platform_admin.products.view',
         'platform_admin.inventory.view',
+        'platform_admin.sellers.view',
+        'platform_admin.logistics.view',
+        'platform_admin.configuration.view',
     ];
 
     protected function setUp(): void

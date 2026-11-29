@@ -747,6 +747,105 @@ final class PlatformMarketFigures
     }
 
     /**
+     * The shops that sell in ONE market, as a LIST, the one holding most of its catalogue first (L-13): the vendor drill-down under the market card.
+     *
+     * **A shop is in a market because its PRODUCTS are.** The population is `liveProducts()`, the same query the stock figures and the products list
+     * read, narrowed to the market and to what a shop added -- so a market's vendors are exactly the shops behind the products the market already
+     * reports, and `live_products` of every row added to the platform's own count is that market's product list. A country is never equated with a
+     * seller (GCC-20): a shop is in a market when it sells there, and in two markets when it sells in two.
+     *
+     * **The platform's own products are NOT a vendor row.** They are `in_house_products`, apart, because the platform is not one of the market's shops
+     * and giving it a seller id of nothing would make it read as one.
+     *
+     * **A shop is named by its SHOP name and never by the seller's own.** `shops.name` is the trading name the storefront publishes to every shopper,
+     * as `products.name` is, so it is not confidential; `sellers.f_name` is a person's first name, and what personal data a list of this API may show is
+     * an open owner decision (L-13), so it is neither shown nor read. This platform keeps one shop per seller; where a seller somehow has two, both
+     * members read the lowest-numbered of them, because both subqueries order by the same id.
+     *
+     * One statement for the page, and one more for the platform's own count: a count of the shops' rows is not the platform's, and adding the
+     * platform to the grouped statement as a seventh shop is the equation this card forbids.
+     *
+     * @return array{sellers: list<array{seller_id: int, shop_id: ?int, shop_name: ?string, status: ?string, live_products: int}>, has_more: bool, in_house_products: int}
+     */
+    public function sellersOfMarket(string $market, int $offset, int $limit): array
+    {
+        $shopOfTheSeller = static fn (string $column): string => "SELECT shops.{$column} FROM shops WHERE shops.seller_id = sellers.id ORDER BY shops.id LIMIT 1";
+        $shopsRecorded = Schema::hasTable('shops');
+        $shopId = $shopsRecorded ? '(' . $shopOfTheSeller('id') . ')' : 'NULL';
+        $shopName = $shopsRecorded ? '(' . $shopOfTheSeller('name') . ')' : 'NULL';
+
+        $rows = $this->sellerProductsOfMarket(market: $market)
+            ->groupBy('sellers.id', 'sellers.status')
+            ->selectRaw("sellers.id AS seller_id, sellers.status AS status, COUNT(products.id) AS live_products, {$shopId} AS shop_id, {$shopName} AS shop_name")
+            ->orderByRaw('COUNT(products.id) DESC')
+            ->orderBy('sellers.id')
+            ->offset($offset)
+            ->limit($limit + 1)
+            ->get();
+
+        return [
+            'sellers' => $rows->take($limit)->map(static fn (object $row): array => [
+                'seller_id' => (int) $row->seller_id,
+                'shop_id' => self::anIdOrNone($row->shop_id),
+                'shop_name' => $row->shop_name === null ? null : (string) $row->shop_name,
+                'status' => $row->status === null ? null : (string) $row->status,
+                'live_products' => (int) $row->live_products,
+            ])->values()->all(),
+            'has_more' => $rows->count() > $limit,
+            'in_house_products' => $this->liveProducts()
+                ->where('products.added_by', 'admin')
+                ->whereRaw($this->productCountry() . ' = ?', [$market])
+                ->count('products.id'),
+        ];
+    }
+
+    /** How many shops sell in a market at all, so that a page of them can say what it is a page of. */
+    public function sellerCountOfMarket(string $market): int
+    {
+        return (int) DB::query()
+            ->fromSub($this->sellerProductsOfMarket(market: $market)->groupBy('sellers.id')->select('sellers.id'), 'shops_of_the_market')
+            ->count();
+    }
+
+    /**
+     * How the market's live products divide between the sources they would ship from, by `ProductSource`'s own reading rather than a second one, so
+     * that this and the products list cannot disagree about where a product comes from.
+     *
+     * Null, not an empty list, while the installation does not record a source at all: the column is added by its own migration, and `in_house` for
+     * every product would be a claim about the whole platform.
+     *
+     * @return array<string, int>|null the number of live products per source, in-house first, most products first after that
+     */
+    public function fulfillmentSourcesOfMarket(string $market): ?array
+    {
+        if (!ProductSource::isTracked()) {
+            return null;
+        }
+
+        $column = 'products.' . ProductSource::COLUMN;
+        $counted = [];
+
+        foreach ($this->liveProducts()->whereRaw($this->productCountry() . ' = ?', [$market])->groupBy($column)->selectRaw("{$column} AS source, COUNT(*) AS products")->get() as $row) {
+            // Two stored values may read as one source: every carrier this installation has forgotten reads as `unknown`, and their products are one figure.
+            $source = ProductSource::of($row->source ?? null);
+            $counted[$source] = ($counted[$source] ?? 0) + (int) $row->products;
+        }
+
+        uksort($counted, static fn (string $one, string $other): int => [$other === ProductSource::IN_HOUSE, $counted[$one]] <=> [$one === ProductSource::IN_HOUSE, $counted[$other]]);
+
+        return $counted;
+    }
+
+    /** The live products of a market that a SHOP added, as a query: the vendor list and its total are the same population read twice. */
+    private function sellerProductsOfMarket(string $market): Builder
+    {
+        return $this->liveProducts()
+            ->where('products.added_by', 'seller')
+            ->whereNotNull('sellers.id')
+            ->whereRaw($this->productCountry() . ' = ?', [$market]);
+    }
+
+    /**
      * The population every stock figure of this API reads, as a query: a physical product that is published and approved, and either the platform's own
      * or one of an approved shop that has not been deleted.
      *
