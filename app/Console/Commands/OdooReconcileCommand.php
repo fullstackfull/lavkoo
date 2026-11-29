@@ -4,7 +4,7 @@ namespace App\Console\Commands;
 
 use App\Console\Commands\Concerns\SkipsUntilSalesChannelsMigrated;
 use App\Enums\OperationalCosts\CostComponent;
-use App\Models\SalesChannelAccount;
+use App\Services\Accounting\Odoo\OdooConnections;
 use App\Services\Accounting\Odoo\OdooSchema;
 use App\Services\Accounting\Odoo\OdooThreeWayReconciliation;
 use Carbon\CarbonImmutable;
@@ -24,13 +24,14 @@ class OdooReconcileCommand extends Command
     protected $signature = 'odoo:reconcile
         {--from= : the first day of the period (default: the first day of last month)}
         {--to= : the last day (default: the last day of last month)}
-        {--currency=SAR : the currency to reconcile}
+        {--currency= : the currency to reconcile (default: the money the books of the company are kept in)}
+        {--entity= : the legal entity whose books to reconcile; omit for the platform-wide connection}
         {--channel= : only this channel; omit for every channel together}
         {--component=* : only these cost components; omit for every one the ledger can produce}';
 
     protected $description = 'Build the three-way reconciliation (channel document / our ledger / Odoo) for a period. Reads only; closes no difference.';
 
-    public function handle(OdooThreeWayReconciliation $reconciliation): int
+    public function handle(OdooThreeWayReconciliation $reconciliation, OdooConnections $connections): int
     {
         if (!config('odoo.enabled')) {
             $this->line('The Odoo integration is switched off (ODOO_ENABLED); nothing to do.');
@@ -43,7 +44,9 @@ class OdooReconcileCommand extends Command
             return self::SUCCESS;
         }
 
-        $connection = SalesChannelAccount::where('channel', 'odoo')->orderBy('id')->first();
+        // The connection of the company being reconciled (H2-10), falling back to the platform-wide one, which is the single
+        // connection every installation has.
+        $connection = $connections->forEntity($this->option('entity'));
         if ($connection === null) {
             $this->line('No Odoo connection has been saved yet; nothing to do.');
 
@@ -52,7 +55,11 @@ class OdooReconcileCommand extends Command
 
         $from = CarbonImmutable::parse($this->option('from') ?: now()->subMonthNoOverflow()->startOfMonth()->toDateString());
         $to = CarbonImmutable::parse($this->option('to') ?: now()->subMonthNoOverflow()->endOfMonth()->toDateString());
-        $currency = (string) $this->option('currency');
+        // **The money the company's BOOKS are kept in, not a global SAR (H2-11).** `--currency=SAR` was the default, so reconciling a
+        // Kuwaiti company compared its dinar ledger against a riyal figure and reported a difference that was a unit error. A
+        // connection naming no company answers the platform's configured cost currency, which is SAR on this installation, so a
+        // one-company platform reconciles exactly as it did.
+        $currency = strtoupper(trim((string) $this->option('currency'))) ?: $connections->currencyOf($connection);
         $channel = $this->option('channel') ?: null;
         $components = $this->components();
 

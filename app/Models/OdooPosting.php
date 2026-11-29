@@ -67,6 +67,7 @@ class OdooPosting extends Model
     protected $casts = [
         'seller_id' => 'integer',
         'odoo_company_id' => 'integer',
+        'legal_entity_id' => 'integer',
         'source_id' => 'integer',
         'attempts' => 'integer',
         'odoo_move_id' => 'integer',
