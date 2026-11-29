@@ -11824,6 +11824,7 @@ return [
 	'connect_noon_help' => 'noon partner API: orders, prices and stock, with the FBN units noon holds itself. Needs an access key and a secret from the noon partner portal.',
 	'noon_merchant_code' => 'noon merchant code',
 	'noon_merchant_code_help' => 'The merchant code of the seller account, shown in the noon partner portal.',
+	'channel_reason_marketplace_ambiguous' => 'This account holds several marketplaces and the listing does not say which one this write belongs to, so nothing was sent',
 	'channel_reason_market_stopped' => 'The market this account sells in may not sell right now, so nothing was sent',
 	'confirm_your_password_to_continue' => 'Confirm your password to continue',
 	'the_country_you_chose_for_this_import_is_not_a_country_this_shop_sells_in' => 'The country you chose for this import is not a country this shop sells in',
