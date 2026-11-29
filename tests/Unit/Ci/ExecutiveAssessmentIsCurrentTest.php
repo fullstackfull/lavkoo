@@ -25,6 +25,8 @@ class ExecutiveAssessmentIsCurrentTest extends TestCase
 
     private const COUNTER = 'audits/2026-11-24-post-merge-assessment/count.php';
 
+    private const REFRESHER = 'tools/refresh_executive_assessment.php';
+
     /** The thirteen axes the tracker holds, and the total row. */
     private const AXES = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M'];
 
@@ -49,9 +51,9 @@ class ExecutiveAssessmentIsCurrentTest extends TestCase
                 $figures,
                 $stated[$axis],
                 "Axis {$axis}'s row in EXECUTIVE_ASSESSMENT.md is not what the counter prints now. THIS IS THE GUARD DOING ITS JOB, not a "
-                . 'broken test: a criterion moved in an axis file, so the assessment is out of date. The fix is one command and a table '
-                . 'edit -- run `php docs/gcc/audits/2026-11-24-post-merge-assessment/count.php` and copy its rows into the assessment\'s '
-                . 'table and headline. Do not relax this test instead.',
+                . 'broken test: a criterion moved in an axis file, so the assessment is out of date. The fix is ONE COMMAND -- run '
+                . '`php docs/gcc/tools/refresh_executive_assessment.php`, which rewrites every figure from the counter and touches '
+                . 'nothing else. Do not relax this test instead.',
             );
         }
     }
@@ -70,7 +72,7 @@ class ExecutiveAssessmentIsCurrentTest extends TestCase
                 number_format($figure),
                 $text,
                 "The assessment does not carry the figure {$figure} the counter prints. Run "
-                . '`php docs/gcc/audits/2026-11-24-post-merge-assessment/count.php` and update its headline paragraph.',
+                . '`php docs/gcc/tools/refresh_executive_assessment.php`.',
             );
         }
 
@@ -100,10 +102,35 @@ class ExecutiveAssessmentIsCurrentTest extends TestCase
         $this->assertSame([], $untagged, "A conclusion with no tag is the thing report 01's own rule forbids:\n  " . implode("\n  ", $untagged));
     }
 
+    /**
+     * The refresher is what makes the strictness above reasonable: a failing figure is one command away from fixed, not an editing job.
+     * `--check` is the same question this class asks, asked by the tool that answers it, so the two cannot disagree.
+     */
+    public function test_the_refresh_tool_says_the_document_is_current(): void
+    {
+        $tool = $this->repositoryRoot() . '/' . self::DOCS . '/' . self::REFRESHER;
+        $this->assertFileExists($tool, 'the one-command fix named in the document and in these failures has gone');
+
+        $output = [];
+        $status = 1;
+        exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($tool) . ' --check 2>&1', $output, $status);
+
+        $this->assertSame(
+            0,
+            $status,
+            "The assessment is out of date. Run `php docs/gcc/tools/refresh_executive_assessment.php`:\n" . implode("\n", $output),
+        );
+    }
+
     public function test_it_names_the_counter_it_is_built_from_and_that_script_is_there(): void
     {
         $this->assertFileExists($this->repositoryRoot() . '/' . self::DOCS . '/' . self::COUNTER, 'the counter every figure comes from has moved');
         $this->assertStringContainsString('count.php', $this->contentsOf(document: self::ASSESSMENT), 'the assessment must name the script its figures come from');
+        $this->assertStringContainsString(
+            'refresh_executive_assessment.php',
+            $this->contentsOf(document: self::ASSESSMENT),
+            'the assessment must name the one command that refreshes it, or the next reader to hit this guard has an editing job instead',
+        );
     }
 
     public function test_every_document_it_points_at_is_there(): void
@@ -245,7 +272,7 @@ class ExecutiveAssessmentIsCurrentTest extends TestCase
                 continue;
             }
 
-            if (!$inSections || str_starts_with($line, '#') || str_starts_with($line, '|') || str_starts_with($line, '---')) {
+            if (!$inSections || str_starts_with($line, '#') || str_starts_with($line, '|') || str_starts_with($line, '---') || str_starts_with($line, '<!--')) {
                 $paragraph = '';
 
                 continue;
