@@ -13,6 +13,7 @@ use App\Services\DigitalFileAddressService;
 use App\Services\DigitalProductFileService;
 use App\Services\Customer\WalletOrderDebit;
 use App\Services\Fulfillment\CheckoutCodGuard;
+use App\Services\Payments\PaymentMethodsOnTheRoute;
 use App\Services\Fulfillment\CustomerFulfillmentPresenter;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Http\Requests\API\v1\RefundStoreRequest;
@@ -106,6 +107,43 @@ class OrderController extends Controller
             'message' => translate($decision->reasons[0]),
             // Every reason, so an app can show them all rather than one at a time.
             'reasons' => array_map(static fn (string $reason): string => translate($reason), $decision->reasons),
+        ], 403);
+    }
+
+    /**
+     * Why this way of paying is not available for where this basket is going, answered as the other refusals of these endpoints are
+     * (D2-06, D2-18).
+     *
+     * A ROUTE is the pair -- the market the goods leave and the country they arrive in -- and nothing compared a way of paying with it:
+     * `payment_routing_rules` judges the destination alone, and whether a courier can bank cash at the far end is a fact in a carrier
+     * contract that no rule an operator types can answer. {@see PaymentMethodsOnTheRoute} asks
+     * `ProviderRouteSupport::collectsCashOn()` for exactly that. Off by default, when it answers null before reading anything.
+     */
+    private function routeRefusal(array $cartGroupIds, Request $request, mixed $user, string $method): ?JsonResponse
+    {
+        if (!PaymentMethodsOnTheRoute::isAsked()) {
+            return null;
+        }
+
+        $destination = ShippingAddress::query()
+            ->where('customer_id', $user === 'offline' ? $request['guest_id'] : $user->id)
+            ->where('is_guest', $user === 'offline' ? 1 : 0)
+            ->whereKey($request['address_id'])
+            ->value('country');
+
+        $refusal = app(PaymentMethodsOnTheRoute::class)->refusalForCheckout(
+            cartGroupIds: $cartGroupIds,
+            destination: $destination,
+            method: $method,
+        );
+
+        if ($refusal === null) {
+            return null;
+        }
+
+        return response()->json([
+            'message' => translate($refusal),
+            'errors' => [['code' => 'payment-method', 'message' => translate($refusal)]],
         ], 403);
     }
 
@@ -251,6 +289,10 @@ class OrderController extends Controller
             return $refusal;
         }
 
+        if ($refusal = $this->routeRefusal(cartGroupIds: $cartGroupIds, request: $request, user: $user, method: 'cash_on_delivery')) {
+            return $refusal;
+        }
+
         if ($user == 'offline' && $request->has('address_id') && $request['address_id']) {
             $shippingAddress = ShippingAddress::where(['customer_id' => $request['guest_id'], 'is_guest' => 1, 'id' => $request->input('address_id')])->first();
             if ($request['is_check_create_account'] && $shippingAddress) {
@@ -379,6 +421,10 @@ class OrderController extends Controller
             return $refusal;
         }
 
+        if ($refusal = $this->routeRefusal(cartGroupIds: $cartGroupIds, request: $request, user: $user, method: 'offline_payment')) {
+            return $refusal;
+        }
+
         if ($user == 'offline' && $request->has('address_id') && $request['address_id']) {
             $shippingAddress = ShippingAddress::where(['customer_id' => $request['guest_id'], 'is_guest' => 1, 'id' => $request->input('address_id')])->first();
             if ($request['is_check_create_account'] && $shippingAddress) {
@@ -502,6 +548,10 @@ class OrderController extends Controller
         }
 
         if ($refusal = $this->shippingRefusal(cartGroupIds: $cartGroupIds, user: $user, request: $request)) {
+            return $refusal;
+        }
+
+        if ($refusal = $this->routeRefusal(cartGroupIds: $cartGroupIds, request: $request, user: $user, method: 'pay_by_wallet')) {
             return $refusal;
         }
 

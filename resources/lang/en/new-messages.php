@@ -8704,6 +8704,8 @@ return [
 	'a_clearance_is_required_for' => 'A clearance is required for',
 	'shipping_duty_could_not_be_determined' => 'Customs duty for that country could not be determined, so this order cannot be placed.',
 	'shipping_no_carrier_serves_this_city' => 'No carrier delivers to that city.',
+	'payment_method_not_allowed_on_this_route' => 'That way of paying is not available for deliveries to this country.',
+	'payment_courier_cannot_collect_cash_on_this_route' => 'Cash on delivery is not available for deliveries to this country.',
 	'customs_duty' => 'Customs duty',
 	'customs_duty_is_paid_by_you_on_delivery' => 'Customs duty is paid by you when the parcel is delivered.',
 	'customs_duty_is_paid_by_the_seller' => 'Customs duty is paid by the seller.',

@@ -11,6 +11,7 @@ use App\Services\Analytics\Analytics;
 use App\Services\DigitalFileAddressService;
 use App\Services\DigitalProductFileService;
 use App\Services\Fulfillment\CheckoutCodGuard;
+use App\Services\Payments\PaymentMethodsOnTheRoute;
 use App\Services\Wallet\WalletPaymentRefused;
 use App\Contracts\Repositories\RobotsMetaContentRepositoryInterface;
 use App\Models\Admin;
@@ -109,6 +110,32 @@ class WebController extends Controller
         );
 
         return $decision->allowed ? null : translate($decision->reasons[0]);
+    }
+
+    /**
+     * Why this way of paying is not available for where this basket is going, or null when it is (D2-06, D2-18).
+     *
+     * The same service the API path asks, asked here too, so the website and the app refuse one basket for one reason. A ROUTE is the
+     * pair -- the market the goods leave and the country they arrive in -- which `payment_routing_rules` cannot express, and whether a
+     * courier banks cash at the far end is a carrier fact no rule an operator types can answer. Off by default, when it answers null
+     * before reading anything.
+     */
+    private function routeRefusalFor(Request $request, string $method): ?string
+    {
+        if (!PaymentMethodsOnTheRoute::isAsked()) {
+            return null;
+        }
+
+        $addressId = $request['address_id'] ?? session('address_id');
+        $destination = $addressId === null ? null : ShippingAddress::query()->whereKey($addressId)->value('country');
+
+        $refusal = app(PaymentMethodsOnTheRoute::class)->refusalForCheckout(
+            cartGroupIds: CartManager::get_cart_group_ids(request: $request, type: 'checked'),
+            destination: $destination,
+            method: $method,
+        );
+
+        return $refusal === null ? null : translate($refusal);
     }
 
     /**
@@ -503,7 +530,10 @@ class WebController extends Controller
             $isPhysicalProductExistArray[$groupId] = $isPhysicalProductExist;
         }
         $cashOnDeliveryBtnShow = !in_array(false, $isPhysicalProductExistArray)
-            && app(CheckoutCodGuard::class)->blockedReason(CartManager::get_cart_group_ids(request: $request, type: 'checked')) === null;
+            && app(CheckoutCodGuard::class)->blockedReason(CartManager::get_cart_group_ids(request: $request, type: 'checked')) === null
+            // D2-06: cash on delivery is not OFFERED where no courier on this basket's route banks the cash, which is the half of that
+            // criterion a refusal at the submit cannot satisfy -- the customer has to be told before they choose.
+            && $this->routeRefusalFor(request: $request, method: PaymentMethodsOnTheRoute::CASH_ON_DELIVERY) === null;
 
         $vendorWiseCartListCollection = collect($vendorWiseCartList);
         $couponDiscount = $vendorWiseCartListCollection?->sum('coupon_discount') ?? 0;
@@ -623,6 +653,15 @@ class WebController extends Controller
                 return response()->json(['status' => 0, 'message' => $shippingRefusal]);
             }
             Toastr::error($shippingRefusal);
+
+            return back();
+        }
+
+        if ($routeRefusal = $this->routeRefusalFor(request: $request, method: PaymentMethodsOnTheRoute::CASH_ON_DELIVERY)) {
+            if ($request->ajax()) {
+                return response()->json(['status' => 0, 'message' => $routeRefusal]);
+            }
+            Toastr::error($routeRefusal);
 
             return back();
         }
@@ -821,6 +860,12 @@ class WebController extends Controller
             return redirect()->route('shop-cart');
         }
 
+        if ($routeRefusal = $this->routeRefusalFor(request: $request, method: 'offline_payment')) {
+            Toastr::error($routeRefusal);
+
+            return back();
+        }
+
         $offlinePaymentInfo = [];
         $method = OfflinePaymentMethod::where(['id' => $request['method_id'], 'status' => 1])->first();
 
@@ -937,6 +982,12 @@ class WebController extends Controller
             Toastr::info(translate('cart_is_empty'));
 
             return redirect()->route('shop-cart');
+        }
+
+        if ($routeRefusal = $this->routeRefusalFor(request: $request, method: 'pay_by_wallet')) {
+            Toastr::error($routeRefusal);
+
+            return back();
         }
 
         $walletDebit = WalletOrderDebit::forOrderAmount($paymentAmount);
