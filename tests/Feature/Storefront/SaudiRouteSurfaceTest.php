@@ -96,6 +96,13 @@ class SaudiRouteSurfaceTest extends TestCase
         'POST admin/storefronts/{country}/pause | admin.storefronts.pause',
         'POST admin/storefronts/{country}/ready | admin.storefronts.ready',
         'POST admin/storefronts/{country}/resume | admin.storefronts.resume',
+
+        // Moving which market the platform answers with when a visitor has named none (I2-17). Two moves and not one: naming a market the
+        // default, and withdrawing the naming so the platform falls back to its configured country. Both carry the DEFAULT_STOREFRONT
+        // permission of their own rather than the lane's general one, a throttle, and admin_step_up, because this is the one switch on
+        // these screens that changes what every visitor who has chosen nothing is shown.
+        'POST admin/storefronts/{country}/default | admin.storefronts.default.change',
+        'POST admin/storefronts/default/withdraw | admin.storefronts.default.withdraw',
         'GET admin/storefronts/{country}/legal-texts | admin.storefronts.legal-texts.index',
         'POST admin/storefronts/{country}/legal-texts | admin.storefronts.legal-texts.draft',
         'POST admin/storefronts/legal-texts/{text}/approve | admin.storefronts.legal-texts.approve',
