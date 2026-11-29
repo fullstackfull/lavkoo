@@ -29,9 +29,8 @@ use Illuminate\Support\Facades\Schema;
  *
  * ## Dormant until it is switched on
  *
- * While `gcc.ledgers.platform_wallet_keyed_by_entity_and_currency` is off a chain is `admin_id = 1` and nothing else, which is the query
- * every writer of this table has always made: the switch is read before anything else, so not one extra statement is made and not one
- * figure moves. Saudi Arabia is the live market and its money is one company in one currency, so turning the switch on moves no figure
+ * While `gcc.ledgers.platform_wallet_keyed_by_entity_and_currency` is off this adds NOTHING to a caller's query: the switch is read before
+ * anything else, the caller's own statement is handed back byte for byte, not one extra statement is made and not one figure moves. Saudi Arabia is the live market and its money is one company in one currency, so turning the switch on moves no figure
  * there either -- the split only has an effect once a second company or a second currency books money.
  *
  * ## What this does NOT do
@@ -50,7 +49,11 @@ use Illuminate\Support\Facades\Schema;
  */
 final class PlatformWalletChain
 {
-    /** The platform's own account on this table. Not a configurable value anywhere in this codebase: every writer spells the literal 1. */
+    /**
+     * The platform's own account on this table, for the one writer that has to NAME it rather than narrow by it: the opener of a chain's
+     * row. Not a configurable value anywhere in this codebase -- every writer spells the literal 1 -- and readers take the account from
+     * the caller's own query, for the reason {@see self::narrow()} gives.
+     */
     public const PLATFORM_ADMIN_ID = 1;
 
     public const ENTITY_COLUMN = 'legal_entity_id';
@@ -110,11 +113,24 @@ final class PlatformWalletChain
             && Schema::hasColumn(self::TABLE, self::CURRENCY_COLUMN);
     }
 
-    /** Narrows a query to this chain's row. While chains are not kept apart, that is the one row the platform has always had. */
+    /**
+     * Narrows a query the caller has ALREADY keyed to the platform's account down to this chain.
+     *
+     * **It does not name the account itself, and that is the whole of why it takes a query.** While chains are not kept apart the query is
+     * handed straight back, so the statement issued is the CALLER'S OWN, byte for byte -- which is what dormancy on this table means and
+     * what a pin that hashes the statement text measures. The twelve writers of this table do not spell the account the same way: seven
+     * write `where('admin_id', 1)` and the rest `where(['admin_id' => 1])`, which `Builder::where()` NESTS and so parenthesises, and one --
+     * the refund reversal of an in-house earning -- keys by the ORDER'S OWN seller rather than by the literal 1. Deciding the account here
+     * would have rewritten all three of those, and the third is not even the same expression: `seller_is = 'admin'` implies `seller_id = 1`
+     * by a convention every writer of an order in this repository follows, not by a rule the schema enforces, so substituting the literal
+     * would have moved a Saudi figure's query on a path nobody asked to change. Measured, not reasoned about: the parenthesised and plain
+     * spellings differ in text with identical bindings, and the refund site's binding differed outright.
+     *
+     * So the account stays each caller's, and what this adds -- and adds only once chains are kept apart -- is "...and of this company and
+     * this currency", which is all of E-17.3.
+     */
     public function narrow(Builder $query): Builder
     {
-        $query = $query->where('admin_id', self::PLATFORM_ADMIN_ID);
-
         if (!$this->isKeptApart || !self::columnsAreRecorded()) {
             return $query;
         }
@@ -124,10 +140,10 @@ final class PlatformWalletChain
             ->where(fn (Builder $ofThisCurrency): Builder => $this->sameCurrency($ofThisCurrency));
     }
 
-    /** This chain's row, or null while the table holds none for it. */
-    public function row(): ?AdminWallet
+    /** This chain's row out of a query the caller has keyed to the account, or null while the table holds none for it. */
+    public function rowOf(Builder $query): ?AdminWallet
     {
-        return $this->narrow(AdminWallet::query())->first();
+        return $this->narrow($query)->first();
     }
 
     /**

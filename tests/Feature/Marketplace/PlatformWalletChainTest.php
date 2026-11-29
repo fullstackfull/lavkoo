@@ -8,6 +8,7 @@ use App\Models\AdminWallet;
 use App\Models\Order;
 use App\Services\Marketplace\PlatformWalletChain;
 use App\Utils\OrderManager;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -35,6 +36,9 @@ class PlatformWalletChainTest extends OrderPipelineTestCase
 
     private const KEY_INDEX = 'admin_wallets_admin_id_legal_entity_id_currency_code_index';
 
+    /** The platform's account as the readers of this table name it, which the chain narrows and never replaces. */
+    private const THE_ACCOUNT = ['admin_id' => PlatformWalletChain::PLATFORM_ADMIN_ID];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -59,15 +63,67 @@ class PlatformWalletChainTest extends OrderPipelineTestCase
 
     // ---- dormancy -----------------------------------------------------------------------------------------------------------------------
 
-    public function test_while_chains_are_not_kept_apart_a_chain_names_only_the_platforms_account(): void
+    /**
+     * Dormancy on this table is measured in STATEMENT TEXT and not only in figures, because a pin on the refund payout hashes the
+     * statements the route issues (`RefundGivesBackTheOriginalPaymentTest`). So the chain hands a caller's query straight back while
+     * chains are not kept apart -- and the three spellings below are the three the twelve writers of this table really use: seven write
+     * `where('admin_id', 1)`, the rest `where(['admin_id' => 1])`, which `Builder::where()` NESTS and so parenthesises, and the refund
+     * reversal keys by the ORDER'S OWN seller.
+     *
+     * That last one is why the chain may not name the account itself: `seller_is = 'admin'` implies `seller_id = 1` by a convention every
+     * writer of an order in this repository follows, not by a rule the schema enforces, so substituting the literal would change the query
+     * of a Saudi figure on a path nobody asked to change.
+     *
+     * @return array<string, array{0: string}>
+     */
+    public static function everySpellingOfTheAccountItsWritersUse(): array
+    {
+        return [
+            "where('admin_id', 1), as the seven readers write it" => ['plain'],
+            "where(['admin_id' => 1]), which nests and so parenthesises" => ['nested'],
+            'where([admin_id => the order’s own seller]), the refund reversal’s account' => ['the order’s seller'],
+        ];
+    }
+
+    #[DataProvider('everySpellingOfTheAccountItsWritersUse')]
+    public function test_while_chains_are_not_kept_apart_a_callers_statement_is_handed_back_byte_for_byte(string $spelling): void
     {
         config([self::SWITCH => false]);
 
-        $query = PlatformWalletChain::ofTheOrder(order: ['legal_entity_id' => 7, 'currency_code' => 'KWD'])->narrow(AdminWallet::query());
+        $base = $this->theAccountSpeltAs($spelling);
+        $narrowed = PlatformWalletChain::ofTheOrder(order: ['legal_entity_id' => 7, 'currency_code' => 'KWD'])->narrow($this->theAccountSpeltAs($spelling));
 
-        $this->assertSame('select * from admin_wallets where admin_id = ?', $this->readableSql($query->toSql()));
-        $this->assertSame([1], $query->getBindings());
+        $this->assertSame($base->toSql(), $narrowed->toSql(), 'the statement issued while chains are not kept apart is the caller’s own');
+        $this->assertSame($base->getBindings(), $narrowed->getBindings(), 'and so are its bindings');
         $this->assertSame([], PlatformWalletChain::ofTheOrder(order: ['legal_entity_id' => 7, 'currency_code' => 'KWD'])->keyForWriting());
+    }
+
+    /** And the other direction, so that handing the query back is not the only thing this class can do. */
+    #[DataProvider('everySpellingOfTheAccountItsWritersUse')]
+    public function test_once_chains_are_kept_apart_the_callers_own_account_is_narrowed_and_not_replaced(string $spelling): void
+    {
+        config([self::SWITCH => true]);
+
+        $base = $this->theAccountSpeltAs($spelling);
+        $narrowed = PlatformWalletChain::ofTheOrder(order: ['legal_entity_id' => 7, 'currency_code' => 'KWD'])->narrow($this->theAccountSpeltAs($spelling));
+
+        $this->assertStringStartsWith($base->toSql(), $narrowed->toSql(), 'the caller’s own account predicate is still the front of the statement');
+        $this->assertStringContainsString(PlatformWalletChain::ENTITY_COLUMN, $this->readableSql($narrowed->toSql()), 'and the company is added to it');
+        $this->assertSame($base->getBindings(), array_slice($narrowed->getBindings(), 0, count($base->getBindings())), 'without rebinding the account');
+        $this->assertSame(
+            [7, '', 'KWD'],
+            array_values(array_slice($narrowed->getBindings(), count($base->getBindings()))),
+            'the company, the empty string the unlabelled rows are read through, and the currency',
+        );
+    }
+
+    private function theAccountSpeltAs(string $spelling): Builder
+    {
+        return match ($spelling) {
+            'plain' => AdminWallet::where('admin_id', 1),
+            'nested' => AdminWallet::where(['admin_id' => 1]),
+            default => AdminWallet::where(['admin_id' => 7]),
+        };
     }
 
     #[DataProvider('everyWriterOfThePlatformsShare')]
@@ -204,12 +260,12 @@ class PlatformWalletChainTest extends OrderPipelineTestCase
         $this->bookThePlatformsShareOf(order: $this->placeAnInhouseOrder(id: 572, company: 9, currency: 'AED'), writer: 'order_manager');
 
         $kuwait = PlatformWalletChain::ofTheOrder(order: ['legal_entity_id' => 7, 'currency_code' => 'KWD']);
-        $repository->updateTheWalletOfTheChain(chain: $kuwait, data: ['inhouse_earning' => 55]);
+        $repository->updateTheWalletOfTheChain(chain: $kuwait, params: self::THE_ACCOUNT, data: ['inhouse_earning' => 55]);
 
-        $this->assertEquals(55.0, $repository->getTheWalletOfTheChain(chain: $kuwait)->inhouse_earning);
+        $this->assertEquals(55.0, $repository->getTheWalletOfTheChain(chain: $kuwait, params: self::THE_ACCOUNT)->inhouse_earning);
         $this->assertEquals(
             100.0,
-            $repository->getTheWalletOfTheChain(chain: PlatformWalletChain::ofTheOrder(order: ['legal_entity_id' => 9, 'currency_code' => 'AED']))->inhouse_earning,
+            $repository->getTheWalletOfTheChain(chain: PlatformWalletChain::ofTheOrder(order: ['legal_entity_id' => 9, 'currency_code' => 'AED']), params: self::THE_ACCOUNT)->inhouse_earning,
             'a write to one market’s wallet reaches no other market’s, which keeps the earning its own order booked',
         );
     }
@@ -224,7 +280,7 @@ class PlatformWalletChainTest extends OrderPipelineTestCase
 
         $this->assertEquals(
             100.0,
-            app(AdminWalletRepositoryInterface::class)->getTheWalletOfTheChain(chain: PlatformWalletChain::theBaseChain())->commission_earned,
+            app(AdminWalletRepositoryInterface::class)->getTheWalletOfTheChain(chain: PlatformWalletChain::theBaseChain(), params: self::THE_ACCOUNT)->commission_earned,
         );
     }
 

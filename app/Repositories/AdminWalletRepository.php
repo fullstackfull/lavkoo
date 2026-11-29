@@ -59,14 +59,14 @@ class AdminWalletRepository implements AdminWalletRepositoryInterface
         return true;
     }
 
-    public function getTheWalletOfTheChain(PlatformWalletChain $chain): ?AdminWallet
+    public function getTheWalletOfTheChain(PlatformWalletChain $chain, array $params): ?AdminWallet
     {
-        return $chain->narrow($this->adminWallet->newQuery())->first();
+        return $chain->rowOf($this->adminWallet->where($params));
     }
 
-    public function updateTheWalletOfTheChain(PlatformWalletChain $chain, array $data): bool
+    public function updateTheWalletOfTheChain(PlatformWalletChain $chain, array $params, array $data): bool
     {
-        $chain->narrow($this->adminWallet->newQuery())->update($data);
+        $chain->narrow($this->adminWallet->where($params))->update($data);
 
         return true;
     }

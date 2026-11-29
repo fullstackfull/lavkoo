@@ -880,7 +880,7 @@ trait OrderEditManager
                     throw new WalletDebitRefusedException(customerId: $customer['id']);
                 }
 
-                PlatformWalletChain::ofTheOrder(order: $lockedOrder)->narrow(AdminWallet::query())->increment('pending_amount', $dueAmount);
+                PlatformWalletChain::ofTheOrder(order: $lockedOrder)->narrow(AdminWallet::where(['admin_id' => 1]))->increment('pending_amount', $dueAmount);
                 OrderEditHistory::where('id', $lockedOrder->latestEditHistory?->id)->update([
                     'order_due_payment_status' => 'paid',
                     'order_due_payment_method' => 'wallet',
