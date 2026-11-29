@@ -4,6 +4,7 @@ namespace App\Http\Controllers\RestAPI\v3\seller;
 
 use App\Http\Controllers\Controller;
 use App\Services\DeveloperPortal\ApiDoc;
+use App\Services\Marketplace\SellerMarketConfig;
 use App\Services\Marketplace\SellerMarketListing;
 use Illuminate\Http\JsonResponse;
 
@@ -19,8 +20,10 @@ use Illuminate\Http\JsonResponse;
  */
 class SellerMarketsController extends Controller
 {
-    public function __construct(private readonly SellerMarketListing $markets)
-    {
+    public function __construct(
+        private readonly SellerMarketListing $markets,
+        private readonly SellerMarketConfig $config,
+    ) {
     }
 
     #[ApiDoc(
@@ -37,5 +40,21 @@ class SellerMarketsController extends Controller
     public function index(): JsonResponse
     {
         return response()->json($this->markets->payload(), 200);
+    }
+
+    #[ApiDoc(
+        summary: 'The money and the country of the market this seller request works in',
+        description: 'Beside `GET api/v1/config` and never in place of it: that answer stays global, so an installed build keeps the '
+            . 'platform default. While `gcc.seller.storefront_on_v3` is off, and for a request that works in no single market, this '
+            . 'answers the platform configuration with `per_market` false.',
+        audience: ApiDoc::VENDOR_APP,
+        stability: ApiDoc::BETA,
+        since: 'v3',
+        idempotent: true,
+        group: 'vendors',
+    )]
+    public function config(): JsonResponse
+    {
+        return response()->json($this->config->payload(), 200);
     }
 }

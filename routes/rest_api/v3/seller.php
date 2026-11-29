@@ -456,6 +456,13 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
                 Route::middleware('seller_can:orders.view,orders.manage,products.view,products.manage,finance.view')->group(function () {
                     Route::get('markets', 'index');
                 });
+
+                // The money and the country of the market this request works in (K-17.2). No delegable permission gates it, unlike the
+                // list above: every screen of the app prints an amount, so a staff member whose only permission is chat still has to be
+                // told which currency and how many decimals -- and withholding it would leave them printing another market's sign. It
+                // discloses nothing of the shop: the configuration of a market, which `GET api/v1/config` already publishes for the
+                // platform without a credential at all.
+                Route::get('market-config', 'config');
             });
 
             Route::group(['prefix' => 'verification'], function () {
