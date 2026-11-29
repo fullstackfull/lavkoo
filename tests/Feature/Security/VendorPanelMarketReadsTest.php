@@ -63,6 +63,12 @@ class VendorPanelMarketReadsTest extends VendorPanelTestCase
         config([SellerMarketScope::SWITCH => true]);
     }
 
+    /** The feature switched off after it has been used, with the kill switch holding every seller to the default market. */
+    private function offMeansOneMarket(): void
+    {
+        config([SellerMarketScope::SWITCH => false, SellerMarketScope::OFF_IS_ONE_MARKET => true]);
+    }
+
     /** The shop is granted one market, and its own product is in the other: every screen that reaches it is a screen that crossed a market. */
     private function grantTheMarketTheProductIsNotIn(): void
     {
@@ -317,6 +323,43 @@ class VendorPanelMarketReadsTest extends VendorPanelTestCase
         session(['seller_staff_id' => $staffId]);
 
         $this->assertSame([self::GRANTED_MARKET], app(SellerMarketScope::class)->bindPanel(request: request()));
+    }
+
+    // ---- turning the switch off again: off means one market, for the panel as for the API (M1-18) ------------------------------------
+
+    /**
+     * The defect the kill switch exists for, on the panel: the switch off reads no row, so the shop held to Dubai opens its Riyadh product
+     * again. Recorded rather than assumed, because it is what makes `gcc.seller.off_is_one_market` necessary.
+     */
+    public function test_turning_the_switch_off_lets_a_granted_shop_open_the_other_market_s_product_again(): void
+    {
+        $this->grantTheMarketTheProductIsNotIn();
+        config([SellerMarketScope::SWITCH => false]);
+
+        $this->signInAs(self::SELLER)->get('/vendor/products/view/' . self::OWN_PRODUCT)->assertOk()->assertSee('Own product');
+    }
+
+    public function test_off_means_one_market_so_a_shop_granted_only_the_other_market_reads_nothing_in_the_panel(): void
+    {
+        $this->grantTheMarketTheProductIsNotIn();
+        $this->offMeansOneMarket();
+
+        $response = $this->signInAs(self::SELLER)->get('/vendor/products/view/' . self::OWN_PRODUCT);
+
+        $response->assertRedirect(route('vendor.products.list', ['type' => 'all']));
+        $this->assertSame(
+            [],
+            app(SellerMarketScope::class)->panelGrant(),
+            'it was never granted the market that remains, and a switch being turned off is not a grant',
+        );
+    }
+
+    public function test_off_means_one_market_so_a_shop_with_no_grant_reads_that_market_and_no_other(): void
+    {
+        $this->offMeansOneMarket();
+
+        $this->signInAs(self::SELLER)->get('/vendor/products/view/' . self::OWN_PRODUCT)->assertOk()->assertSee('Own product');
+        $this->assertSame([self::OTHER_MARKET], app(SellerMarketScope::class)->panelGrant(), 'the market left behind is the default one');
     }
 
     public function test_an_inactive_staff_member_of_this_shop_lends_no_market_either(): void

@@ -234,6 +234,24 @@ return [
 
     'seller' => [
         'market_scopes' => filter_var(env('GCC_SELLER_MARKET_SCOPES', false), FILTER_VALIDATE_BOOLEAN),
+
+        // What turning `market_scopes` OFF AGAIN means once a shop has been granted one market and not another (M1-18).
+        //
+        // Off by default, and off is today's behaviour in every detail: `market_scopes` off reads no grant row at all, which is the right
+        // answer for the platform of today -- one market, every seller in it -- and the WRONG answer after the switch has been used. Every
+        // row that was written stops being read, so the shop that was granted Dubai alone reads every market's products, orders, stock and
+        // money again, and the one person who was held to one market is handed all six. Turning the switch off was never a way of stopping
+        // the feature; it was a way of handing every shop every market.
+        //
+        // With it on, off means ONE MARKET: a seller principal the grants could restrict works in `storefronts.default_country` and in no
+        // other, and a principal whose rows never named that market works in NONE -- this branch may only narrow, because a switch being
+        // turned off is not a grant. Nothing is deleted and no grant row is rewritten, so turning `market_scopes` back on restores exactly
+        // what was granted. It is inert until the grant table exists, so a platform that never ran the K-09 migration is untouched
+        // whatever this says.
+        //
+        // The same shape as `gcc.staff.off_is_one_market` and `gcc.catalog.off_is_one_market`, and read only by
+        // App\Services\Marketplace\SellerMarketScope.
+        'off_is_one_market' => filter_var(env('GCC_SELLER_OFF_IS_ONE_MARKET', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
     'storefronts' => [

@@ -85,8 +85,14 @@ jobs:
     name: Tests, SQLite (PHP ${{ matrix.php }})
     runs-on: ubuntu-latest
     # The whole suite took 14 minutes on one runner, 37 on another (run 293) and 45 minutes 16 seconds on a third (run 334, PHP 8.3, which this job's old ceiling of 45 minutes cancelled);
-    # it has grown by about a thousand tests since. The ceiling is the one the MySQL sales-channel jobs already have.
-    timeout-minutes: 110
+    # it has grown by about a thousand tests since (89.7 minutes on PHP 8.2 in run 682).
+    #
+    # 130 = the 110 minutes the suite is allowed (the `timeout 6600` below) + the 10 the root re-run is allowed + 10 of head-room. The
+    # suite's own budget is unchanged; what changed is WHO stops it. GitHub reports a job it kills at its ceiling as `cancelled`, which
+    # reads as "no result" and names no failure, so a slow suite and a broken one look identical -- it has happened to this workflow four
+    # times (runs 334, 651, 679 and the sales-channel job at exactly 110). A bound inside the job makes the overrun a RED job with an
+    # ::error:: line that says it timed out. tests/Unit/Ci/CiNoJobIsCancelledByItsOwnCeilingTest holds the arithmetic.
+    timeout-minutes: 130
     strategy:
       fail-fast: false
       matrix:
@@ -113,7 +119,15 @@ jobs:
       - name: Full test suite
         env:
           EXPECT_DB_DRIVER: sqlite
-        run: vendor/bin/phpunit --display-skipped
+        # 6600s = the 110 minutes this job used to be given in full. phpunit's own exit code is what the step exits with, read on the
+        # line it is produced on and nowhere else.
+        run: |
+          status=0
+          timeout --signal=TERM --kill-after=60 6600 vendor/bin/phpunit --display-skipped || status=$?
+          if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+            echo "::error::TIMEOUT after 6600s. phpunit prints its failure list at the END, so a killed run names nothing: this is not a pass and not a test failure. Split the suite or raise this bound and the job ceiling together."
+          fi
+          exit "$status"
       - name: The run left the language files as they were
         # translate() appends a key the language files do not know, and they are tracked: a key written by a test is indistinguishable
         # from one a feature added. `if: always()` so a dirty tree is reported even when a test above it failed.
@@ -123,7 +137,14 @@ jobs:
         if: matrix.php == '8.3'
         env:
           EXPECT_DB_DRIVER: sqlite
-        run: sudo -E env "PATH=$PATH" vendor/bin/phpunit --display-skipped tests/Unit/Deploy
+        # `timeout` inside the sudo, not around it: around it the kill lands on sudo and the php it started keeps the runner.
+        run: |
+          status=0
+          sudo -E env "PATH=$PATH" timeout --signal=TERM --kill-after=60 600 vendor/bin/phpunit --display-skipped tests/Unit/Deploy || status=$?
+          if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+            echo "::error::TIMEOUT after 600s in the root re-run of tests/Unit/Deploy: not a pass."
+          fi
+          exit "$status"
       - name: The run left the language files as they were
         # translate() appends a key the language files do not know, and they are tracked: a key written by a test is indistinguishable
         # from one a feature added. `if: always()` so a dirty tree is reported even when a test above it failed.
@@ -145,7 +166,10 @@ jobs:
     # job too), so the largest group was sitting exactly on this limit and the engine the limit bit on is the one engine that
     # catches json key order, collation and unique-key behaviour -- i.e. a cancelled job here reads as "no result" for the
     # very properties this matrix exists to prove. A timeout bounds a hung job; it must not bound a job that is merely slow.
-    timeout-minutes: 110
+    #
+    # 120 = the 110 the tests are allowed (`timeout 6600` below) + 10 of head-room, so the thing that stops an overrun is the bound
+    # inside the job, which reports, and never this ceiling, which cancels. The tests' budget is unchanged.
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -272,7 +296,13 @@ jobs:
         run: cp .env.example .env
       - name: Tests against real MySQL (locks, unique keys, collation, JSON, decimals, timestamps)
         # -c phpunit.mysql.xml: phpunit.xml pins SQLite with <server> entries, which override this job's DB_* variables.
-        run: vendor/bin/phpunit -c phpunit.mysql.xml ${{ matrix.paths }} --display-skipped
+        run: |
+          status=0
+          timeout --signal=TERM --kill-after=60 6600 vendor/bin/phpunit -c phpunit.mysql.xml ${{ matrix.paths }} --display-skipped || status=$?
+          if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+            echo "::error::TIMEOUT after 6600s on ${{ matrix.engine }} (${{ matrix.group }}): the group named no failures, so this is not a pass."
+          fi
+          exit "$status"
       - name: The run left the language files as they were
         # translate() appends a key the language files do not know, and they are tracked: a key written by a test is indistinguishable
         # from one a feature added. `if: always()` so a dirty tree is reported even when a test above it failed.
@@ -355,7 +385,9 @@ jobs:
     needs: decide
     if: needs.decide.outputs.documentation_only != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 110
+    # 120 = the 110 the tests are allowed (`timeout 6600` below) + 10 of head-room. This is the job that was killed at exactly 110 with
+    # "Terminate orphan process: pid (php)" and reported as cancelled; the bound inside the job reports instead.
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -492,7 +524,13 @@ jobs:
         run: cp .env.example .env
       - name: Tests against real MySQL (unique keys, locks, JSON key order, collation, decimals, dates)
         # -c phpunit.mysql.xml: phpunit.xml pins SQLite with <server> entries, which override this job's DB_* variables.
-        run: vendor/bin/phpunit -c phpunit.mysql.xml ${{ matrix.paths }} --display-skipped
+        run: |
+          status=0
+          timeout --signal=TERM --kill-after=60 6600 vendor/bin/phpunit -c phpunit.mysql.xml ${{ matrix.paths }} --display-skipped || status=$?
+          if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+            echo "::error::TIMEOUT after 6600s on ${{ matrix.engine }} (${{ matrix.group }}): not a pass. This group has outgrown a runner three times; split it again rather than raising the bound."
+          fi
+          exit "$status"
       - name: The run left the language files as they were
         # translate() appends a key the language files do not know, and they are tracked: a key written by a test is indistinguishable
         # from one a feature added. `if: always()` so a dirty tree is reported even when a test above it failed.
@@ -506,7 +544,9 @@ jobs:
     needs: decide
     if: needs.decide.outputs.documentation_only != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 110
+    # 120 = the 110 the tests are allowed (`timeout 6600` below) + 10 of head-room. Run 651 was cancelled at exactly the old 110 and run
+    # 682 measured 82.3 minutes here, the second-tightest margin in the workflow.
+    timeout-minutes: 120
     services:
       mysql:
         image: mariadb:11.4.2
@@ -551,7 +591,13 @@ jobs:
         # Marketplace, Payments, Pos, Refund, Web and fourteen more were being skipped in strict mode altogether. One key, the union
         # of all four, with tests/Feature/Wallet LAST because it starts from an empty database and anything after it would find its
         # own tables gone.
-        run: vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/StrictModeTest.php tests/Feature/SalesChannels tests/Feature/OperationalCosts tests/Unit/Fulfillment tests/Feature/Fulfillment tests/Feature/Customer tests/Feature/Marketing tests/Feature/Loyalty tests/Feature/Api tests/Feature/Auth tests/Feature/Blog tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Inventory tests/Feature/Marketplace tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Payments tests/Feature/Permissions tests/Feature/Pos tests/Feature/Referral tests/Feature/Refund tests/Feature/Web tests/Unit/Architecture tests/Unit/Customer tests/Unit/Http tests/Unit/Marketplace tests/Unit/PlatformAdmin tests/Unit/Security tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Feature/Catalogue tests/Feature/Queue tests/Feature/Reports tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront --display-skipped
+        run: |
+          status=0
+          timeout --signal=TERM --kill-after=60 6600 vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/StrictModeTest.php tests/Feature/SalesChannels tests/Feature/OperationalCosts tests/Unit/Fulfillment tests/Feature/Fulfillment tests/Feature/Customer tests/Feature/Marketing tests/Feature/Loyalty tests/Feature/Api tests/Feature/Auth tests/Feature/Blog tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Inventory tests/Feature/Marketplace tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Payments tests/Feature/Permissions tests/Feature/Pos tests/Feature/Referral tests/Feature/Refund tests/Feature/Web tests/Unit/Architecture tests/Unit/Customer tests/Unit/Http tests/Unit/Marketplace tests/Unit/PlatformAdmin tests/Unit/Security tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Feature/Catalogue tests/Feature/Queue tests/Feature/Reports tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront --display-skipped || status=$?
+          if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+            echo "::error::TIMEOUT after 6600s in strict mode: the run named no failures, so this is not a pass."
+          fi
+          exit "$status"
       - name: The run left the language files as they were
         # translate() appends a key the language files do not know, and they are tracked: a key written by a test is indistinguishable
         # from one a feature added. `if: always()` so a dirty tree is reported even when a test above it failed.
@@ -563,7 +609,8 @@ jobs:
     needs: decide
     if: needs.decide.outputs.documentation_only != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # 70 = the 60 the wallet tests are allowed (`timeout 3600` below) + 10 of head-room.
+    timeout-minutes: 70
     services:
       mysql:
         image: mariadb:11.4.2
@@ -607,7 +654,13 @@ jobs:
         # the two together outgrew that job's 110 minutes -- run 651 was cancelled at exactly that, after 91 and 67 minutes in the two
         # runs before it. Apart, each half has its own budget and its own database, so the ordering that constraint imposed is not
         # needed at all.
-        run: vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/Wallet --display-skipped
+        run: |
+          status=0
+          timeout --signal=TERM --kill-after=60 3600 vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/Wallet --display-skipped || status=$?
+          if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+            echo "::error::TIMEOUT after 3600s in the strict-mode wallet run: not a pass."
+          fi
+          exit "$status"
       - name: The run left the language files as they were
         # translate() appends a key the language files do not know, and they are tracked: a key written by a test is indistinguishable
         # from one a feature added. `if: always()` so a dirty tree is reported even when a test above it failed.
