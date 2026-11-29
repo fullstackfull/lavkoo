@@ -3,6 +3,7 @@
     the lifecycle permission; the service refuses what may not be done, and the screen shows its words.
 --}}
 @use('App\Services\Storefront\StorefrontLifecycle')
+@use('App\Services\Storefront\StorefrontPermissionService')
 @use('App\Services\Storefront\StorefrontPreflight')
 @php
     $country = $storefront['country'];
@@ -23,6 +24,9 @@
     ];
     $modesOfThisStorefront = $storefront['is_default'] ? [StorefrontLifecycle::BROWSE_ONLY] : $modes;
     $typed = static fn (string $step, string $field): ?string => old('_step') === $step . '-' . $country ? old($field) : null;
+    // Asked here rather than passed in, because this partial is rendered on its own as well as from the page, and a permission variable
+    // that a caller forgot to pass is a step offered to somebody who may not take it.
+    $canMoveTheDefault = StorefrontPermissionService::can(StorefrontPermissionService::DEFAULT_STOREFRONT);
 @endphp
 <x-k.card :title="$country . ' · ' . $storefront['currency']" data-storefront="{{ $country }}" data-state="{{ $state }}">
     <x-slot:actions>
@@ -64,6 +68,33 @@
     @endif
     @if ($status['until'])
         <p class="fs-12 mb-1">{{ translate('the_stop_is_expected_to_end') }}: <span dir="ltr">{{ $status['until'] }} UTC</span></p>
+    @endif
+
+    {{--
+        I2-17: moving the platform's DEFAULT storefront, which is an authorised and audited admin action and no longer only a console
+        command. The service refuses a market that may not sell yet, so the form is offered only where it would be accepted; the market
+        that IS the default offers the withdrawal instead, which puts the configured default back in force.
+    --}}
+    @if ($canMoveTheDefault)
+        <div class="border-top pt-3 mt-3">
+            @if ($storefront['is_default'])
+                <form method="POST" action="{{ route('admin.storefronts.default.withdraw') }}">@csrf
+                    <input type="hidden" name="_step" value="default-withdraw">
+                    <label class="form-label fs-12" for="default-withdraw-reason">{{ translate('why_the_recorded_default_storefront_is_withdrawn') }}</label>
+                    <input class="form-control form-control-sm mb-2" id="default-withdraw-reason" name="reason" required maxlength="191" value="{{ $typed('default-withdraw', 'reason') }}">
+                    <x-k.step-up id="default-withdraw" />
+                    <button class="btn btn-outline-secondary btn-sm" type="submit">{{ translate('withdraw_the_recorded_default_storefront') }}</button>
+                </form>
+            @elseif ($state === StorefrontLifecycle::ACTIVE && $unmet === [])
+                <form method="POST" action="{{ route('admin.storefronts.default.change', $country) }}">@csrf
+                    <input type="hidden" name="_step" value="default-{{ $country }}">
+                    <label class="form-label fs-12" for="default-{{ $country }}-reason">{{ translate('why_it_becomes_the_default_storefront') }}</label>
+                    <input class="form-control form-control-sm mb-2" id="default-{{ $country }}-reason" name="reason" required maxlength="191" value="{{ $typed('default', 'reason') }}">
+                    <x-k.step-up :id="'default-' . $country" />
+                    <button class="btn btn-outline-primary btn-sm" type="submit">{{ translate('make_this_the_default_storefront') }}</button>
+                </form>
+            @endif
+        </div>
     @endif
 
     @if ($canChangeTheLifecycle)

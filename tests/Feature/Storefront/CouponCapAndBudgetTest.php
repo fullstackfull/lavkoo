@@ -292,6 +292,54 @@ class CouponCapAndBudgetTest extends ApiAddressTestCase
         });
     }
 
+    /**
+     * The other half of Q-04's sentence: a FIRST ORDER counted within one market.
+     *
+     * `limit` and `first_order` are two different questions about the same customer, and only the first was covered. A `first_order`
+     * coupon is refused once the customer has any order AT ALL, over every market -- so a customer who has bought in Saudi Arabia is not
+     * a first-time customer in Kuwait, which with six markets is not the same coupon the owner may have meant.
+     *
+     * The market the count reads is the ORDER's own record and not the request's, which is the part worth a test of its own: a customer's
+     * first order in Kuwait is a first order there whichever storefront they happen to be looking at now. The refusal half goes through
+     * the real apply route; the per-store half asks the rule's own question of the rows, because `customerHasOrderedBefore` is private and
+     * a coupon of the default storefront is not FOUND in Kuwait at all (I1-13), so driving it through the route there would be measuring
+     * the coupon's own market rather than the count's.
+     */
+    public function test_the_first_order_rule_counts_every_market_by_default_and_one_market_when_the_owner_asks_for_it(): void
+    {
+        $this->switchTheLimitsOn();
+        $this->giveCoupon(code: 'FIRST', country: null, attributes: ['coupon_type' => 'first_order', 'discount' => 5, 'limit' => 0]);
+        $customer = $this->makeCustomer();
+
+        $this->redeemItOnce($customer, 'FIRST');
+        DB::table('orders')->where('customer_id', $customer->id)->update(['storefront_country' => 'SA']);
+
+        $this->assertCouponRefused(
+            translate('sorry_this_coupon_is_not_valid_for_this_user') . '!',
+            $this->applyTheCoupon(customer: $customer, code: 'FIRST'),
+        );
+
+        config(['gcc.coupons.limits.per_store' => true, 'gcc.storefronts.enabled' => true, 'gcc.storefronts.countries.KW.active' => true]);
+        StorefrontCatalog::flush();
+        CouponCountry::flush();
+
+        // A coupon of the Kuwaiti market, because a coupon of the default storefront is not FOUND in Kuwait at all (I1-13) and applying one
+        // there would measure the coupon's own market rather than the count's.
+        $this->giveCoupon(code: 'FIRSTKW', country: 'KW', attributes: ['coupon_type' => 'first_order', 'discount' => 5, 'limit' => 0]);
+        $this->fillTheCartFrom($customer, 'KW', 3);
+
+        $applied = $this->asTheApp($customer, 'KW')->getJson(self::APPLY_ROUTE . '?code=FIRSTKW');
+        $this->flushHeaders();
+
+        $applied->assertOk();
+        self::assertSame(
+            'first_order',
+            $applied->json('coupon_type'),
+            'the customer has bought in Saudi Arabia and never in Kuwait, so counted per store this is still their first order there',
+        );
+        self::assertEqualsWithDelta(5, $applied->json('coupon_discount'), 0.000001);
+    }
+
     // ---- the world -------------------------------------------------------------------------------------------------------------------
 
     private function switchTheLimitsOn(): void

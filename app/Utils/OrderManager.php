@@ -77,6 +77,7 @@ use App\Services\Shipping\ShippingEligibility;
 use App\Services\Checkout\OrderRefused;
 use App\Exceptions\CouponNoLongerAvailableException;
 use App\Services\Coupon\CouponAllowance;
+use App\Services\Coupon\CouponEligibleItems;
 use App\Services\Coupon\CouponDiscount;
 use App\Services\Coupon\CouponGrant;
 use App\Services\Coupon\CouponRedemption;
@@ -708,10 +709,23 @@ class OrderManager
             ];
         }
 
+        /*
+         * I1-13: WHAT THE COUPON APPLIES TO, beyond the seller it names. A coupon limited to products, categories or brands discounts
+         * only those lines, so only those lines count towards the eligible total every figure below is worked out of. Null means the
+         * coupon carries no such rule -- which is every coupon on this platform and every coupon while the switch is off -- and then
+         * every line counts, exactly as before.
+         */
+        $coveredProductIds = CouponEligibleItems::coveredProductIds(
+            coupon: $coupon,
+            productIds: collect($cartList)->pluck('product_id')->filter()->map(static fn (mixed $id): int => (int) $id)->unique()->values()->all(),
+        );
+
         $onlyProductTotalAmount = 0;
         if ($coupon->coupon_type == 'first_order') {
             foreach ($cartList as $cartItem) {
-                $onlyProductTotalAmount += ($cartItem['price'] - $cartItem['discount']) * $cartItem['quantity'];
+                if (CouponEligibleItems::covers($coveredProductIds, $cartItem)) {
+                    $onlyProductTotalAmount += ($cartItem['price'] - $cartItem['discount']) * $cartItem['quantity'];
+                }
             }
         }
 
@@ -732,7 +746,7 @@ class OrderManager
 
         if ($coupon->coupon_type == 'discount_on_purchase') {
             foreach ($cartList as $cartItem) {
-                if (($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) {
+                if ((($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) && CouponEligibleItems::covers($coveredProductIds, $cartItem)) {
                     $onlyProductTotalAmount += ($cartItem['price'] - $cartItem['discount']) * $cartItem['quantity'];
                 }
             }
@@ -768,7 +782,7 @@ class OrderManager
             $discount = $discountTheCouponGives;
         } elseif ($coupon->coupon_type == 'free_delivery') {
             foreach ($cartList as $cartItem) {
-                if (($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) {
+                if ((($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) && CouponEligibleItems::covers($coveredProductIds, $cartItem)) {
                     $onlyProductTotalAmount += ($cartItem['price'] - $cartItem['discount']) * $cartItem['quantity'];
                 }
             }
@@ -776,7 +790,9 @@ class OrderManager
             foreach ($cartList->groupBy('cart_group_id') as $cartGroupItem) {
                 $cartItem = $cartGroupItem->first();
                 if ($cartItem) {
-                    if (($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) {
+                    // A delivery charge is of a PARCEL and not of a line, so a coupon limited to items frees the delivery of a group that
+                    // holds one of them and not the delivery of a group that holds none. Halving a parcel is not an answer.
+                    if ((($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) && CouponEligibleItems::coversAnyOf($coveredProductIds, $cartGroupItem)) {
                         $discount += CartManager::get_shipping_cost(groupId: $cartItem['cart_group_id'], type: 'checked');
                     }
                 }
@@ -913,12 +929,21 @@ class OrderManager
         $discountOnPurchaseCoupon = $coupon->coupon_type == 'discount_on_purchase';
         $freeDeliveryCoupon = $coupon->coupon_type == 'free_delivery';
 
+        // I1-13, the same rule asked in the function whose answer is WRITTEN onto the order: only the lines the coupon applies to count
+        // towards this group's share of the discount. Null means the coupon carries no such rule, which is every coupon today.
+        $coveredProductIds = CouponEligibleItems::coveredProductIds(
+            coupon: $coupon,
+            productIds: collect($cartListGroup)->flatten(1)->pluck('product_id')->filter()->map(static fn (mixed $id): int => (int) $id)->unique()->values()->all(),
+        );
+
         $onlyProductTotalAmount = 0;
         if ($firstOrderCoupon) {
             foreach ($cartListGroup as $cartListGroupKey => $cartList) {
                 if ($cartListGroupKey == $groupId) {
                     foreach ($cartList as $cartItem) {
-                        $onlyProductTotalAmount += ($cartItem['price'] - $cartItem['discount']) * $cartItem['quantity'];
+                        if (CouponEligibleItems::covers($coveredProductIds, $cartItem)) {
+                            $onlyProductTotalAmount += ($cartItem['price'] - $cartItem['discount']) * $cartItem['quantity'];
+                        }
                     }
                 }
             }
@@ -928,7 +953,7 @@ class OrderManager
             foreach ($cartListGroup as $cartListGroupKey => $cartList) {
                 if ($cartListGroupKey == $groupId) {
                     foreach ($cartList as $cartItem) {
-                        if (($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) {
+                        if ((($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) && CouponEligibleItems::covers($coveredProductIds, $cartItem)) {
                             $onlyProductTotalAmount += ($cartItem['price'] - $cartItem['discount']) * $cartItem['quantity'];
                         }
                     }
@@ -944,7 +969,7 @@ class OrderManager
                 if ($cartListGroupKey == $groupId) {
                     $cartItem = $cartList->first();
                     if ($cartItem) {
-                        if (($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) {
+                        if ((($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) && CouponEligibleItems::coversAnyOf($coveredProductIds, $cartList)) {
                             $discount += CartManager::get_shipping_cost(groupId: $groupId, type: 'checked');
                         }
                     }

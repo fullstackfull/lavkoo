@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\Storefront\StorefrontDefaultController;
 use App\Http\Controllers\Admin\Storefront\StorefrontLegalTextController;
 use App\Http\Controllers\Admin\Storefront\StorefrontLifecycleController;
 use App\Http\Middleware\EnsureStorefrontPermission;
@@ -31,6 +32,21 @@ Route::group([
         Route::post('{country}/activate', [StorefrontLifecycleController::class, 'activate'])->name('activate');
         Route::post('{country}/pause', [StorefrontLifecycleController::class, 'pause'])->name('pause');
         Route::post('{country}/resume', [StorefrontLifecycleController::class, 'resume'])->name('resume');
+    });
+
+    /*
+     * I2-17: moving the platform's DEFAULT storefront. Its own permission, because the act is of a different size from stopping one
+     * market -- it changes which market every visitor who names none is served -- and it also asks the employee to prove who they are
+     * again, for the reason the legal publish and revoke do: a panel session may be hours old, and this is the platform's front door.
+     * Inert while `gcc.staff.step_up.enabled` is off, which is how it ships; the forms carry the field.
+     */
+    Route::middleware([
+        EnsureStorefrontPermission::for(StorefrontPermissionService::DEFAULT_STOREFRONT),
+        'throttle:10,1,storefront-default',
+        'admin_step_up',
+    ])->group(function () {
+        Route::post('{country}/default', [StorefrontDefaultController::class, 'change'])->where('country', '[A-Za-z]{2}')->name('default.change');
+        Route::post('default/withdraw', [StorefrontDefaultController::class, 'withdraw'])->name('default.withdraw');
     });
 
     Route::middleware([EnsureStorefrontPermission::for(StorefrontPermissionService::LEGAL_WRITE), 'throttle:60,1,storefront-legal-write'])->group(function () {

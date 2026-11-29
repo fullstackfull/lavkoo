@@ -22,6 +22,7 @@ class StorefrontLifecycleCommand extends Command
         StorefrontPreflight::PAYMENT_ACCOUNT => 'switch on a gateway that can take this market\'s currency and is confirmed for it, with its credentials saved under the mode it runs in',
         StorefrontPreflight::CATALOGUE => 'give the storefront at least one product a customer of it could buy: php artisan gcc:catalog:copy-to-country',
         StorefrontPreflight::THEME => 'publish a theme for the storefront, or for the default storefront it falls back to, in the theme builder',
+        StorefrontPreflight::SHIPPING => 'give the storefront a shipping method of its own, in its own money, in the shipping settings: it reads no other market\'s',
     ];
 
     protected $signature = 'gcc:storefront:state

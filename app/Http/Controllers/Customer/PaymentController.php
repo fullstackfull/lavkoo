@@ -11,6 +11,7 @@ use App\Events\OrderEditDuePaymentEvent;
 use App\Services\Address\OrderAddressService;
 use App\Services\Analytics\Analytics;
 use App\Services\Payments\GatewayCurrencySupport;
+use App\Services\Payments\PaymentMethodsOnTheRoute;
 use App\Services\Payments\PaymentStartRefused;
 use App\Services\Storefront\StorefrontPaymentMethods;
 use App\Models\AdminWallet;
@@ -319,6 +320,20 @@ class PaymentController extends Controller
         return (new PaymentRoutingService())->hides(gateway: $method, availableGateways: $offered, amount: $amount, country: $country);
     }
 
+    /** Why this basket's route does not allow the chosen way of paying, or null when it does (D2-06, D2-18). */
+    private function routeRefusesTheChosenMethod(Request $request, int|string|null $addressId): ?string
+    {
+        if (!PaymentMethodsOnTheRoute::isAsked()) {
+            return null;
+        }
+
+        return app(PaymentMethodsOnTheRoute::class)->refusalForCheckout(
+            cartGroupIds: CartManager::get_cart_group_ids(request: $request, type: 'checked'),
+            destination: $addressId === null ? null : ShippingAddress::query()->whereKey($addressId)->value('country'),
+            method: (string) $request['payment_method'],
+        );
+    }
+
     function getRegisterNewCustomer($request, $address, $shippingId = null, $billingId = null): array
     {
         return [
@@ -518,6 +533,22 @@ class PaymentController extends Controller
             return new PaymentStartRefused(
                 code: 'payment-method',
                 message: translate('this_payment_method_is_not_available_for_this_order'),
+                route: 'checkout-payment',
+            );
+        }
+
+        /*
+         * And the ROUTE, which a routing rule cannot express (D2-06, D2-18): a rule names the destination, the amount and the shop, and
+         * a route is the PAIR -- the market the goods leave and the country they arrive in. A cross-border payment may use only the
+         * methods its route allows, and that has to be refused at the start as well as hidden in the list, for the same reason the rule
+         * above is: a customer who kept a page open, or who posts the method straight to this route, would otherwise be handed to a
+         * gateway the route does not allow and the money would move before anything noticed. Off by default, when it answers null
+         * before reading anything.
+         */
+        if ($routeRefusal = $this->routeRefusesTheChosenMethod(request: $request, addressId: $additionalData['address_id'] ?? null)) {
+            return new PaymentStartRefused(
+                code: 'payment-method',
+                message: translate($routeRefusal),
                 route: 'checkout-payment',
             );
         }

@@ -211,6 +211,7 @@ class AMarketIsNotReadyWithoutACatalogueOrAThemeTest extends TestCase
             StorefrontPreflight::PAYMENT_ACCOUNT,
             StorefrontPreflight::CATALOGUE,
             StorefrontPreflight::THEME,
+            StorefrontPreflight::SHIPPING,
         ], $prerequisites, 'a prerequisite added without a line in the report is how one went unprinted for a whole release');
 
         $howToMeet = $this->instructionsOfTheStatusCommand();

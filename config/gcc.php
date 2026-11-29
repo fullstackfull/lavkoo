@@ -439,6 +439,20 @@ return [
             'needs_a_catalogue' => filter_var(env('GCC_SALE_GATE_NEEDS_A_CATALOGUE', false), FILTER_VALIDATE_BOOLEAN),
             'needs_a_theme' => filter_var(env('GCC_SALE_GATE_NEEDS_A_THEME', false), FILTER_VALIDATE_BOOLEAN),
 
+            // `needs_shipping` adds the prerequisite I2-12 named that nothing asked: a customer of the market can be quoted a DELIVERY
+            // CHARGE (`App\Services\Storefront\StorefrontShippingReadiness`). Local shipping rules belong to a storefront and are
+            // never inherited, so a market with no shipping method of its own reads none -- deliberately -- and its customer reaches the
+            // delivery step, is offered nothing, and cannot finish. It asks the question the checkout asks: a market is ready whatever
+            // its method table holds while no shipping type is `order_wise`, because the charge then comes from the products and the
+            // method table quotes nothing. Whether a CARRIER serves a route stays with `ProviderRouteSupport`, asked per shipment,
+            // because it needs the product's own provider -- a fact a market does not have.
+            //
+            // OFF BY DEFAULT, like the three above and for the same reason: what "ready to sell" includes beyond the legal texts is the
+            // owner's open decision on D1-16. A market before the shipping-method migration has run is answered ready whatever this
+            // says, because while `shipping_methods` carries no market there is one set for the whole platform -- which is the Saudi
+            // platform of today. With it off it costs one config read and asks the database nothing.
+            'needs_shipping' => filter_var(env('GCC_SALE_GATE_NEEDS_SHIPPING', false), FILTER_VALIDATE_BOOLEAN),
+
             // Whether a TILL asks the sale gate before it opens a new sale (D1-16; `App\Services\Checkout\PointOfSaleSaleRule`).
             //
             // The owner's decision I2-09 is that it should: a new point-of-sale sale follows the country of its products and respects the
@@ -1040,6 +1054,25 @@ return [
             'per_store' => filter_var(env('GCC_COUPON_LIMITS_PER_STORE', false), FILTER_VALIDATE_BOOLEAN),
         ],
 
+        // WHAT A COUPON APPLIES TO, beyond the seller it already names (I1-13, GCC-17;
+        // `App\Services\Coupon\CouponEligibleItems`).
+        //
+        // `coupons.seller_id` is the only eligibility a coupon has ever had -- null for the shop's own goods, 0 for every seller, an id
+        // for one seller -- so a coupon could not be limited to a product, a category or a brand, and the eligible subtotal a discount
+        // is worked out of was every line of the matching SELLER. A campaign for one brand discounted the whole cart.
+        //
+        // With this on, a coupon's `eligible_items` column (additive, nullable, added by
+        // `2027_01_21_100001_add_eligible_items_to_coupons_table`) holds `{"products":[…],"categories":[…],"brands":[…]}`, and only the
+        // lines it covers count towards the coupon's eligible total and its discount. The three kinds are a UNION: a coupon naming a
+        // brand and a product covers a line of either. A coupon with no rule, or a rule naming nothing, covers every line its seller
+        // rule already covered -- which is every coupon that exists.
+        //
+        // OFF as it ships, and off it costs one config read and asks the database nothing: no coupon's discount moves by a halala.
+        // Turning it on changes what a coupon gives away, which is a commercial decision and the owner's.
+        'eligible_items' => [
+            'enabled' => filter_var(env('GCC_COUPON_ELIGIBLE_ITEMS', false), FILTER_VALIDATE_BOOLEAN),
+        ],
+
         // Whether a PERCENTAGE coupon is judged by the discount it would give rather than by its figure of per cent (the owner's decision
         // of 2026-11-26). `OrderManager::getTotalCouponAmount` refuses a coupon whose `discount` is larger than the eligible total, and
         // for a percentage coupon that column holds a figure of PER CENT: 31 means 31 per cent, and it was being compared with an amount
@@ -1205,6 +1238,33 @@ return [
             env('GCC_PAYMENT_AMOUNT_IN_THE_CURRENCYS_MINOR_UNIT', false),
             FILTER_VALIDATE_BOOLEAN,
         ),
+
+        // WHICH WAYS OF PAYING A ROUTE ALLOWS, and whether a courier on it can take cash (D2-06, D2-18;
+        // `App\Services\Payments\PaymentMethodsOnTheRoute`).
+        //
+        // `payment_routing_rules` judges the DESTINATION, the amount and the shop -- three facts an operator types. A ROUTE is the pair:
+        // which market the goods leave and which country they arrive in. Nothing compared a way of paying with that pair, so a Saudi
+        // shop selling into Kuwait could take a cash-on-delivery order whose courier banks cash in neither country -- the parcel
+        // delivered, the money handed to nobody. `ProviderRouteSupport::collectsCashOn()` has held that fact all along and nothing asked
+        // it.
+        //
+        // `routes` is keyed `SOURCE:DESTINATION`, `*` on either side meaning any country, and holds the methods that pair allows
+        // (`cash_on_delivery`, `offline_payment`, `wallet`, a gateway key, or `*` for every method). It ships EMPTY, so a cross-border
+        // order allows NO method: which methods a cross-border order may use is the owner's open decision on D2-06, and an undeclared
+        // route allowing nothing is the deny-by-default `ProviderRouteSupport` and `CrossBorderPolicy` already ship with. A LOCAL order
+        // is never judged against this list -- every order this platform has taken is local, and a deny-by-default list applied to them
+        // would refuse every payment there is.
+        //
+        // Cash on delivery is judged on EVERY order, local ones included, because the question is whether a courier banks the cash and
+        // not whether a border is crossed. A line with no provider is the shop's own delivery, which collects cash inside its own
+        // country and does not cross a border. A provider that declares no cash routes allows cash on its own domestic route, which is
+        // the Saudi arrangement that runs today, so nothing changes for it.
+        //
+        // OFF as it ships: off, the service answers before reading anything and not one query is made.
+        'route_methods' => [
+            'enabled' => filter_var(env('GCC_PAYMENT_METHODS_PER_ROUTE', false), FILTER_VALIDATE_BOOLEAN),
+            'routes' => [],
+        ],
 
         // WHICH PROVIDER SUPPORT HAS ACTUALLY BEEN CONFIRMED, per gateway, market, currency and method (D2-05).
         //

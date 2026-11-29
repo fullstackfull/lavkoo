@@ -261,10 +261,17 @@ class AdminStorefrontLifecycleScreenTest extends AdminStorefrontScreenTestCase
         $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $html);
     }
 
-    public function test_the_permission_keys_are_the_three_the_role_form_offers(): void
+    public function test_the_permission_keys_are_the_four_the_role_form_offers(): void
     {
         $this->assertSame(
-            [StorefrontPermissionService::LIFECYCLE, StorefrontPermissionService::LEGAL_WRITE, StorefrontPermissionService::LEGAL_APPROVE],
+            [
+                StorefrontPermissionService::LIFECYCLE,
+                StorefrontPermissionService::LEGAL_WRITE,
+                StorefrontPermissionService::LEGAL_APPROVE,
+                // I2-17: moving the platform's default storefront, which is its own permission because it changes which market every
+                // visitor who names none is served, not the state of one market.
+                StorefrontPermissionService::DEFAULT_STOREFRONT,
+            ],
             array_keys(StorefrontPermissionService::all()),
         );
 
