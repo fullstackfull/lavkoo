@@ -84,6 +84,39 @@ class ResolveStorefrontMiddlewareTest extends TestCase
         }
     }
 
+    /**
+     * A2-02: not one route of the customer API's `auth` group resolves a storefront, so none of them can answer differently per market.
+     *
+     * Asked of the ROUTER and derived from the prefix rather than from a list of endpoint names, because the hazard is a route added
+     * later: `register`, `login`, the one-time-code pair and the password-reset chain all write or read the one `users` row, which has
+     * no market and must not acquire one through a middleware. The group is also asserted to be non-empty, so a rename of the prefix
+     * fails this test instead of making it vacuously true -- the way a scan over a mistyped path passes while watching nothing.
+     *
+     * TEETH, measured: adding `'storefront'` to the auth group's middleware list in `routes/rest_api/v1/api.php` fails this test.
+     */
+    public function test_no_route_of_the_api_auth_group_resolves_a_storefront(): void
+    {
+        $authRoutes = [];
+        $resolvingAuthRoutes = [];
+
+        foreach (Route::getRoutes() as $route) {
+            if (!str_starts_with($route->uri(), 'api/v1/auth/')) {
+                continue;
+            }
+
+            $authRoutes[] = $route->uri();
+
+            if (in_array('storefront', $route->middleware(), true) || in_array(ResolveStorefront::class, $route->middleware(), true)) {
+                $resolvingAuthRoutes[] = $route->uri();
+            }
+        }
+
+        $this->assertNotEmpty($authRoutes, 'the auth group was renamed or unmounted: this scan is watching nothing');
+        $this->assertContains('api/v1/auth/login', $authRoutes);
+        $this->assertContains('api/v1/auth/register', $authRoutes);
+        $this->assertSame([], $resolvingAuthRoutes, 'an auth route resolves a storefront, so sign-in or sign-up can differ by market');
+    }
+
     public function test_while_switched_off_a_query_choice_and_a_path_prefix_resolve_to_saudi(): void
     {
         $this->registerProbeRoutes();

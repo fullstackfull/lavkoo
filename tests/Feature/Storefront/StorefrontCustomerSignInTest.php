@@ -283,6 +283,121 @@ class StorefrontCustomerSignInTest extends ApiAddressTestCase
         $this->assertNotContains($storefront ?? 'SA', array_values((array) $user), 'no column of the new row holds the storefront the registration came from');
     }
 
+    /**
+     * A2-01: an identity somebody already holds is refused through EVERY storefront, and through none.
+     *
+     * One account per identity is what makes "the same customer everywhere" mean anything: if a second row could be made for the same
+     * e-mail or phone from a market the first was not registered in, a customer would have one account per market by accident and a
+     * later sign-in would land on whichever row it found first. `unique:users` is global and knows nothing of storefronts, so the
+     * danger is not the rule but the REQUEST: a storefront alias on the auth group, or a market-scoped validator, would narrow the
+     * uniqueness check without anybody meaning to. Both identities are tried from each market, so a narrowing of either is caught.
+     *
+     * The spelling-insensitive half -- `+966...` against `00966...` for one number -- is `OneAccountPerPhone`, which sits beside
+     * `unique:users` in this same validator and has its own suite; A2-06's canonical column is the owner's open decision and is not
+     * asserted here. What these cases pin is the exact-string refusal, in every market.
+     *
+     * TEETH, measured: taking `unique:users` out of `register()`'s two rules fails all 14 of these cases. That it fails ALL of them
+     * rather than some is itself worth recording -- `OneAccountPerEmail` and `OneAccountPerPhone` stay in place and catch nothing here,
+     * because they compare CANONICAL forms behind a switch that ships off. On a platform of today the exact-string guard is the only
+     * one in force, which is what makes it worth a test of its own.
+     *
+     * @param  ?string  $storefront
+     */
+    #[DataProvider('channels')]
+    public function test_an_email_already_held_is_refused_through_every_storefront(?string $storefront): void
+    {
+        $this->registerTheBystander();
+
+        $response = $this->postJson(
+            uri: self::API_REGISTER,
+            data: ['f_name' => 'Noor', 'l_name' => 'Alsabah', 'email' => $this->bystander->email, 'phone' => '55599901', 'password' => self::PASSWORD],
+            headers: $this->storefrontHeader($storefront),
+        );
+
+        $response->assertStatus(403);
+        $this->assertContains('email', array_column((array) $response->json('errors'), 'code'), 'the refusal names the identity that is already held');
+        $this->assertSame(1, DB::table('users')->count(), 'no second account for the one e-mail, whichever market asked');
+        $this->assertTheBystanderIsUntouched();
+    }
+
+    #[DataProvider('channels')]
+    public function test_a_phone_already_held_is_refused_through_every_storefront(?string $storefront): void
+    {
+        $this->registerTheBystander();
+
+        $response = $this->postJson(
+            uri: self::API_REGISTER,
+            data: ['f_name' => 'Noor', 'l_name' => 'Alsabah', 'email' => 'noor@example.test', 'phone' => $this->bystander->phone, 'password' => self::PASSWORD],
+            headers: $this->storefrontHeader($storefront),
+        );
+
+        $response->assertStatus(403);
+        $this->assertContains('phone', array_column((array) $response->json('errors'), 'code'));
+        $this->assertSame(1, DB::table('users')->count(), 'no second account for the one number, whichever market asked');
+        $this->assertTheBystanderIsUntouched();
+    }
+
+    /**
+     * A2-02: the auth endpoints answer THE SAME for every `X-Storefront` value, which is a different claim from each of them answering
+     * correctly.
+     *
+     * The data-provider cases above check each market against the expected answer one at a time. A market could still answer
+     * differently from the others in a way nobody expected -- a message, a code, a flag -- and every one of those cases would stay
+     * green while the apps of six countries saw six different sign-in screens. So the seven answers (the six markets and no header)
+     * are collected and compared WITH EACH OTHER, field by field, which is the criterion's own wording.
+     *
+     * Four requests, chosen because they are the shapes an app actually meets: a sign-in that works, a wrong password, an identity
+     * nobody registered, and a sign-up for an identity somebody already holds. The token is removed before comparing, because a
+     * per-request token is the one thing that MUST differ. The structural half -- that no auth route resolves a storefront at all, so
+     * the endpoints not driven here cannot differ either -- is
+     * {@see ResolveStorefrontMiddlewareTest::test_no_route_of_the_api_auth_group_resolves_a_storefront}.
+     */
+    public function test_every_auth_endpoint_answers_the_same_through_all_six_storefronts_and_through_none(): void
+    {
+        $customer = $this->registeredCustomer();
+
+        $requests = [
+            'a sign-in that works' => fn (?string $storefront): TestResponse => $this->apiSignIn($storefront, (string) $customer->email),
+            'a wrong password' => fn (?string $storefront): TestResponse => $this->apiSignIn($storefront, (string) $customer->email, 'not-the-password'),
+            'an identity nobody registered' => fn (?string $storefront): TestResponse => $this->apiSignIn($storefront, 'nobody@example.test'),
+            'a sign-up for an identity already held' => fn (?string $storefront): TestResponse => $this->postJson(
+                uri: self::API_REGISTER,
+                data: ['f_name' => 'Noor', 'l_name' => 'Alsabah', 'email' => (string) $customer->email, 'phone' => '55599902', 'password' => self::PASSWORD],
+                headers: $this->storefrontHeader($storefront),
+            ),
+        ];
+
+        foreach ($requests as $what => $send) {
+            $answers = [];
+
+            foreach ([...self::STOREFRONTS, null] as $storefront) {
+                // The failed attempts of every market ADD UP on the one row, which is the right behaviour and is pinned by
+                // test_the_wrong_passwords_of_the_storefronts_add_up_on_the_one_account_and_a_sign_in_from_any_of_them_clears_them. Here
+                // it is noise: seven wrong passwords in a row temporarily block the account, and the seventh market would then answer
+                // "too many attempts" -- a difference caused by the counter and not by the market. The counter is cleared before each
+                // request so the header is the only thing that varies.
+                DB::table('users')->where('id', $customer->id)->update(['login_hit_count' => 0, 'is_temp_blocked' => 0, 'temp_block_time' => null]);
+
+                $response = $send($storefront);
+                $answers[$storefront ?? 'no storefront header'] = [
+                    'status' => $response->getStatusCode(),
+                    // The token is per request and must differ; whether one was issued at all must not.
+                    'body' => Arr::except((array) $response->json(), ['token']),
+                    'a token was issued' => $response->json('token') !== null,
+                ];
+            }
+
+            $first = array_key_first($answers);
+
+            foreach ($answers as $storefront => $answer) {
+                $this->assertSame($answers[$first], $answer, "{$what}: {$storefront} answers differently from {$first}");
+            }
+        }
+
+        $this->assertSame($customer->id, (int) DB::table('users')->where('email', $customer->email)->value('id'), 'and none of it made a second account');
+        $this->assertSame(2, DB::table('users')->count(), 'the one customer and the bystander');
+    }
+
     public function test_the_registrations_of_every_storefront_and_of_none_write_the_same_row(): void
     {
         $channels = [...self::STOREFRONTS, null];

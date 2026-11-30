@@ -158,6 +158,33 @@ class ProductCopyToCountryTest extends TestCase
 
     // ---- no stock and no price cross the border ----------------------------------------------------------------------------------
 
+    /**
+     * C-05: the copy is a ROW OF ITS OWN with STOCK OF ITS OWN, which is two claims and needs both directions.
+     *
+     * `test_editing_the_source_after_the_copy_does_not_touch_the_copy` shows one of them. This shows the other and is the one that
+     * matters commercially: once the Kuwaiti copy has stock, taking units off it must leave the Saudi shelf where it was. Each
+     * country's stock being its own product row is the whole row-per-country design, and the two rows share a code and a barcode, so a
+     * writer that reached for either would join them back together -- which is what
+     * {@see \Tests\Feature\Storefront\StorefrontStockIsolationTest} drives through the real checkout and the real restock path. Here it
+     * is the copy itself: a new id, both rows present, and the figures moving independently.
+     */
+    public function test_the_copy_is_a_row_of_its_own_whose_stock_moves_without_the_sources(): void
+    {
+        $this->trackCountries();
+        $source = $this->sourceProduct(extra: ['current_stock' => 42]);
+
+        $copy = $this->copier->copy(source: $source, targetCountry: 'KW')->product;
+
+        $this->assertNotSame((int) $source->id, (int) $copy->id, 'a copy is a new row and not an edit of the one it was copied from');
+        $this->assertSame(42, (int) Product::query()->findOrFail($source->id)->current_stock, 'the source kept its units');
+
+        DB::table('products')->where('id', $copy->id)->update(['current_stock' => 7]);
+        DB::table('products')->where('id', $copy->id)->decrement('current_stock', 3);
+
+        $this->assertSame(4, (int) Product::query()->findOrFail($copy->id)->current_stock, 'the copy keeps its own figure');
+        $this->assertSame(42, (int) Product::query()->findOrFail($source->id)->current_stock, 'and the source is untouched by what the other country sold');
+    }
+
     public function test_the_copy_carries_no_stock_and_no_price(): void
     {
         $this->trackCountries();
