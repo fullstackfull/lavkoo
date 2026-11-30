@@ -1199,6 +1199,76 @@ concurrency worker's stack trace.
 
 ## The open-defects register
 
+### OPEN, AND THE WORST ONE HERE — a wallet is debited for an order that was never written
+
+`tests/Feature/Wallet/WalletIsDebitedForAnOrderThatWasNeverWrittenTest` (6 tests / 15 assertions), green on SQLite
+AND on MariaDB 10.11.14. **No race is needed to reproduce it.**
+
+Measured, one request: balance `100.00`, cart `10.01`, the cart cleared between `generateOrder`'s two reads of it.
+Result: balance `89.99`, **zero `orders` rows**, stock untouched at 10, and a 403 telling the customer their cart is
+out of stock. The customer paid 10.01 for nothing and was told the order failed.
+
+`OrderManager.php:2322` asks `if ($walletPayment !== null)` and never whether an order was written. The statement
+immediately below, `:2332`, asks exactly that question -- `$orderPlacedIds === [] ? release() : record()` -- for the
+idempotency key, not for the money. The debit is even handed `LedgerOrigin::checkout(orderIds: $orderPlacedIds)`
+with that same empty array, so the ledger row records that it belongs to no order.
+
+**The transaction is not the problem and must not be blamed for it.** It commits normally; the refusal is the
+CALLER's `return` afterwards (`OrderController.php:618`, `WebController.php:1048`), so there is nothing left to roll
+back. Both halves of that boundary are measured: a refusal raised INSIDE the transaction (stock `:2345`, coupon
+`:2356`) writes zero wallet rows and leaves the balance to the cent.
+
+Why the amount is sometimes `0.00` instead of the full price: `getVendorWiseCartList` groups a fetched Collection
+and then RE-QUERIES every figure on the group, so a delete between the two leaves the group present with a total of
+0. The list is non-empty, the entry guard passes, and the amount is 0. `WalletOverdraft::refuses()` only refuses a
+debit above zero, so a zero debit is always written and a full debit is written whenever the balance still covers it.
+
+**The codebase already knew.** `OrderController::placeOrder`'s `empty($vendorWiseCartList)` guard carries this
+comment, written before any of this work: "an order of nothing must not reach the wallet: it would be charged 0.00
+and leave a committed ledger row saying an order was paid for, with no order behind it". The ENTRY read is guarded.
+`generateOrder`'s SECOND read is not.
+
+Recommended fix, not applied: one condition at `:2322`. No new lock, no new lock order, no query, no arithmetic
+change, no translation key, and it covers the app and the website together because both callers arrive there.
+Teeth confirmed: with the condition applied locally, 4 of the 6 tests go red; reverted. Full write-up, limits and
+the seven items of reviewer evidence: [`WALLET-DEBIT-WITHOUT-AN-ORDER-FIX-RECOMMENDATION.md`](WALLET-DEBIT-WITHOUT-AN-ORDER-FIX-RECOMMENDATION.md).
+
+**Option C of the commission recommendation does NOT also fix this**, and that was checked rather than assumed. C
+keys on the cart groups of `$vendorWiseCartList`; in this window that list is itself empty, so a guard that iterates
+it never fires. The two findings are the same window at different depths -- C covers the one where the re-read still
+SEES the cart (`$carts[0]`), not the one where it comes back empty. Extending C to treat `$vendorWiseCartList === []`
+as the same refusal would cover both with one condition.
+
+**Awaiting the owner. No runtime code has been touched.**
+
+### OPEN — the same defect's race variant: a phantom zero row in `wallet_transactions`
+
+`tests/Feature/Concurrency/WalletBalanceCurrencyConcurrencyTest::test_two_simultaneous_wallet_orders_for_the_whole_balance_place_one_and_never_overdraw_the_wallet`
+fails roughly 2 runs in 12 on a 4-core container, at its ledger assertion, which expects one wallet transaction and
+finds two:
+
+    id 1   debit 10.01000  balance 0.00  order_place  "order payment"   <- the winner
+    id 2   debit  0.00000  balance 0.00  order_place  "order payment"   <- no order behind it
+
+Exactly one `orders` row exists; the sum of debits is exactly 10.01 and the balance exactly 0, so **this run is not
+an overdraw or a double-spend**. It is the zero-amount case of the defect above.
+
+**That assertion is deliberately left STRICT and therefore red.** Widening it to accept two rows would hide a
+financial-record defect to make a gate green. The refusal-shape assertion beside it was widened, by one observed
+value, and that is a different thing: the branch next to it already accepted `=== 500`, which admits anything.
+
+This test SKIPS on SQLite. It had never run once before 2026-11-30.
+
+### CORRECTED RECORD — which refusal goes with which run
+
+`566d54ff`'s message claimed the loser's `[403, 'Cart is empty']` was the answer to the request that wrote the
+phantom row. It cannot be: `cart_is_empty` is returned only by the entry guard, which returns BEFORE the wallet is
+touched (which is why `EmptyCartWalletOrderTest` measures zero rows and passes on the engine). The phantom-row run
+was refused with the out-of-stock message further down. One run's refusal was read beside another run's rows,
+because the ledger assertion sits above the refusal assertion and a failing run never reaches the latter. Corrected
+in `7caa9f5c`.
+
+
 ### OPEN — wallet checkout concurrency, `Undefined array key 0` in a worker
 
 `tests/Feature/Concurrency/WalletCheckoutConcurrencyTest::test_two_simultaneous_checkouts_of_sixty_from_one_hundred_place_exactly_one_order`
@@ -1309,3 +1379,139 @@ The seller analytics screen prints one `revenue` figure from the event-sourced a
 currency column anywhere**, so that figure is a sum of riyals and dirhams presented as money,
 pre-aggregated, with no currency key to refuse on. It is K-04's last app-visible surface, it needs
 a migration plus a decision about historical rows, and it was deliberately not touched.
+
+
+## Round 6 (2026-11-30) — the instruments were wrong, and fixing them found the money defect
+
+Round 6 moved **no criterion**. Both tracks repaired the instruments the criteria are measured WITH, and that is
+what surfaced the worst defect in the register above. The figures are unchanged at **1628 in code (93%) / 1211
+proven (69%) / 130 missing of 1758**.
+
+### The finding that matters most: a green SQLite run does not prove a column exists
+
+Laravel's SQLite grammar quotes identifiers as `"col"`, and SQLite's double-quoted-string misfeature reads a
+double-quoted word it cannot resolve as a STRING LITERAL. So `where('refund_request', '!=', 0)` against a table
+WITHOUT that column becomes `'refund_request' != 0`, true of every row: the filter silently becomes a no-op and the
+query ANSWERS, wrongly. On MySQL the same query is a hard `SQLSTATE[42S22]`.
+
+Measured on `order_details` with the column absent: **MySQL 500, SQLite 200 and the count answered 5 of 5 rows.**
+
+It cost CI 684 its only red job, in a test that compared two ERROR bodies and reported that nothing had moved --
+they matched everywhere except inside their stack traces. Fixed in `b397dcb8`: the test opts into the columns the
+addresses it samples read, and `assertOk()`s each answer before recording it. `assertNotSame([], $before)` could
+never have caught it, because an error body is not empty.
+
+**The rule this leaves behind:** never compare two responses without first asserting each one SUCCEEDED, and do not
+treat a SQLite-only green as evidence that a query's columns are real. The real-engine gate is not a nicety.
+
+### The harness declared money columns production has never had
+
+`tests/Unit/Architecture/HarnessMoneyColumnsMatchProductionTest` + `tests/Support/MoneyColumnPrecisionScanner`
+(8 tests / 34 assertions, no database). It parses BOTH trees rather than carrying a list -- the ordinary migrations'
+`->change()` calls and the raw SQL of `2026_05_07_000001`, whose `down()` is what names each column's pre-sweep
+state. A typed list of "allowed" precisions would have been wrong: `(21,12)` is a real pre-sweep state of
+`payment_requests.payment_amount` and of no `users` column.
+
+**320 declarations in 41 shared fixtures were narrower than production**, now `decimal(40, 20)`: 124 at
+`decimal(16,2)`, 79 at `(24,2)`, 50 at `(24,6)`, 15 at `(24,3)`, 11 at `(21,12)`, plus 12 money columns declared
+`integer()` or `float()`. `users.wallet_balance` alone stood at six precisions against the two states production has
+ever had; four of the six model no state it has ever been in.
+
+**This is why the "three-decimal payments" question looked like a platform defect and was not.** The
+`payment_requests.payment_amount DECIMAL(24,2)` that was reported was the HARNESS's own column; the migrations give
+it `DECIMAL(40,20)`. Axis E's E-V1 criterion still justified its pinned defect with "because
+`payment_requests.payment_amount` is `decimal(24,2)` and there is nothing finer to lose" -- the defect stands, the
+stated reason was false, and on the real column the identity it relies on is not exact either. Corrected on axis D,
+flagged on axis E for its own track.
+
+**SQLite cannot see any of this** (it declares no decimal scale), so 435 test files / 7721 tests / 82137 assertions
+green on SQLite proves the traits still BUILD, not that the widened columns behave. Verified on the engine instead:
+`tests/Feature/Wallet` 523/2048 and the payments + Pos + Refund + Checkout + Cart + Coupon + Currency + Referral
+directories 1100/4987, both unchanged from before the widening.
+
+**The existence half was measured and deliberately NOT built.** 164 harness builds omit at least one money column of
+a table they create, 615 omissions in all (`orders` 304, `sellers` 71, `products` 62). Most are deliberate opt-in
+methods and a static scan cannot tell those from accidents, because what a table ends up with is decided at runtime.
+A blanket rule fires 615 times on day one. What would work is a different instrument: the columns a table actually
+has at the end of `setUp` against the columns the code under test names.
+
+**Still open, bigger than the above:** 469 more decimal declarations in 117 test files OUTSIDE `tests/Support`,
+built inline per file. The guard's docblock says it does not read them rather than implying coverage.
+
+### A seller's revenue no longer adds two currencies
+
+`GCC_SELLER_REVENUE_BY_CURRENCY` (`gcc.seller.revenue_by_currency`), default **false**. Still exactly two GCC
+switches default on, both owner-approved. Four figures were summing `order_amount` across every currency and
+printing the total under the store's own symbol: the vendor dashboard's revenue card and its period-over-period %,
+Seller Home's `sales` and `avg_order_value`, the sales trend, and the daily briefing's revenue. Three suspects named
+in the brief turned out to be per-currency already (`SellerReportService`, `AnalyticsReporting::forVendor`,
+`SellerReconciliationService`) and the record is corrected accordingly. New `SellerRevenueCurrency` decides, reads
+the config BEFORE the schema so the off path asks the database nothing, delegates the refusal to the existing
+`SellerMarketTotals` so the words match the six surfaces already using it, and converts nothing.
+
+Dormancy pin `tests/Feature/Storefront/SellerRevenueDormancyPinTest`: 27 statements across four paths, and the base
+figures were MEASURED against the services reverted to `fbc305f4`, not asserted. On a real engine it SKIPS with its
+reason rather than passing, because `information_schema` is asked what `sqlite_master` answers from.
+
+Three defects found there and correctly left unfixed: `HomeMetrics::topProducts()` **has never run on either
+engine** (ambiguous `created_at`, swallowed by `HomeController::safely()`, so that card has always shown its empty
+state); `VendorDashboardStatsService::salesSummary()` scopes on `seller_id` without `seller_is`, so seller 1's
+dashboard includes the in-house shop's orders; and nothing in the repository renders `seller-views/home.blade.php`.
+
+The owner's question about revenue already accumulated is written up with five costed options in
+[`SELLER-REVENUE-ACROSS-CURRENCIES.md`](SELLER-REVENUE-ACROSS-CURRENCIES.md). Its measurement: the recovery window
+is 90 days wide and moving, because `analytics_events` prunes at 90 days while the totals they feed are kept 400
+(`analytics_sessions`) and 1100 (`analytics_daily`), and `analytics_visitors` is never pruned. Today the question is
+empty -- one market means every accumulated figure IS in the store's currency as a matter of fact -- and it stops
+being empty the day the second market takes an order.
+
+### Both Flutter app branches were red on the tips reported as pushed
+
+Caught by checking CI rather than by re-reading the local test figures, which is what the owner's instruction asks
+for and what had not been done.
+
+- **Customer** `gcc/r3-customer-app` -> `6e7b107`. `analyze-whole-project` found 256 against the 255 in
+  `tool/analyze_baseline.txt`: a braceless `if` in `splash_controller.dart:367`. That exact lint on that exact guard
+  was already fixed at `0e4a3872` on `gcc/j-09-storefront-payment-methods`, and **that branch is not an ancestor of
+  this one**, so the fix never arrived. Braced it; analyzer back to 255, zero errors, baseline untouched -- the job
+  says raising it needs a reason and "my merge added a finding" is not one. Plus two files `dart format` disagreed
+  with. Suite green both ways CI runs it: 1099/108 off, 1169/38 on.
+- **Seller** `gcc/r3-seller-app` -> `4930579`. Formatting only: all six Dart files that arrived with `63b55483`.
+  `flutter analyze --no-fatal-infos` exits 0 there (40 infos, no warnings, no errors) and translations pass, and the
+  tests had already PASSED in the red run (2036/2) -- the job died on the format step before them. The six reformats
+  were checked by **stripping all whitespace and hashing**, not by `git diff -w`: `-w` ignores whitespace within a
+  line but not a reflow across lines, so it reported about a thousand changed lines and would have proved nothing.
+  All six are token-identical. `pubspec.lock` and `macos/Flutter/GeneratedPluginRegistrant.swift`, which
+  `flutter pub get` rewrites, are reverted; the seller repository tracks both.
+
+### The real-engine gate, and the two variables it cannot run without
+
+`scripts/ci/gate-chunks-real-engine.txt` + `scripts/ci/gate-in-chunks.sh --partial --config phpunit.mysql.xml`.
+Both omissions below cost a whole chunk and both read like broken code rather than a misconfigured runner, so the
+chunk file's header now states them:
+
+- **`EXPECT_DB_VERSION`.** `tests/Feature/CiDatabaseTest` defaults it to `^8\.`, MySQL 8, which is what CI runs. On
+  this container's MariaDB 10.11.14 the guard correctly reported the mismatch and took the fulfillment chunk with
+  it. Set `^10\.11\.` and it passes. The guard was right.
+- **`test` in the database name.** `tests/Support/RefusesToTouchALiveDatabase` requires it as an underscore-delimited
+  word before it will drop a table. A database called `gate_real_engine` produced **441 errors in one chunk**, one
+  per test, every one of them the guard doing its job. The guard is not loosened for a gate run; the database is
+  renamed.
+
+Results on `b397dcb8` (money and locking first, by design): `wallet` PASS 523/2048 · `concurrency-loyalty` FAIL 1
+(the phantom row, a real finding) · `payments-and-gateways` PASS · `till-and-refunds` PASS · `ledgers-and-costs`
+PASS · `fulfillment-and-inventory` FAIL 1 (the runner's `EXPECT_DB_VERSION`, not the code) ·
+`security-and-permissions` PASS 1099s · the rest in progress.
+
+One test can never run here and never will: `NothingReadsTheSharingKeyTest::test_the_installation_dump_is_scanned_where_a_checkout_carries_it`
+skips because `installation/backup/database.sql` is matched by `.gitignore`'s `*.sql` and has never been in the
+repository. It needs the owner's installed copy; its own skip message says exactly that.
+
+### Rules added to the ones learned the hard way
+
+- **A worktree being gated is frozen.** Two commits were put onto the tree mid-gate before this was corrected; both
+  files happened to be unread by the chunks already run, so that run's evidence survived. Round 6 was then staged on
+  `gcc/r6-integration` instead, and the gated tree left alone.
+- **Never compare two responses without asserting each one succeeded first.** Two failures of one address match.
+- **`git diff -w` does not prove a reformat is behaviour-neutral.** Compare token streams.
+- **Check CI on a branch before reporting its result**, however good the local figures are.
