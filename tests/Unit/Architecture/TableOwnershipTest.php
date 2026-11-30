@@ -2,7 +2,9 @@
 
 namespace Tests\Unit\Architecture;
 
+use Illuminate\Database\Eloquent\Model;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 
 /**
  * A migration that creates a table without an ownership classification fails CI (A1-10).
@@ -97,6 +99,88 @@ class TableOwnershipTest extends TestCase
             array_values(array_diff($frozen, $inherited)),
             'These tables left `inherited`. That is progress -- take them out of inherited_frozen_at so the bucket keeps shrinking.',
         );
+    }
+
+    /**
+     * DECISIONS guardrail 3, the half of A1-10 that was written down and never checked: the owner of a row is named by a scope of its
+     * own, never by hanging a `country_id` on everything. The register has the honest alternative -- `derived`, where the row reads its
+     * owner through the parent `by` names -- and 37 tables use it.
+     *
+     * Both halves are scanned, because the mistake can arrive from either side: a migration that adds the column, or a register entry
+     * that names one as the thing carrying the owner. The scan reads the quoted literal and not the substring, so an INDEX whose name
+     * happens to end `_country_idx` is not a finding (`storefront_legal_acceptances` has one).
+     */
+    public function test_no_migration_adds_a_blanket_country_id_and_no_entry_names_one(): void
+    {
+        $inMigrations = [];
+        foreach ($this->migrationFiles() as $file) {
+            foreach (file($file) ?: [] as $number => $line) {
+                if (preg_match('/[\'"]country_id[\'"]/', $line) === 1) {
+                    $inMigrations[] = basename($file) . ':' . ($number + 1) . ' ' . trim($line);
+                }
+            }
+        }
+
+        $this->assertSame([], $inMigrations, "A migration names a blanket `country_id`. Give the table a scope of its own, or classify it `derived` and name the parent:\n" . implode("\n", $inMigrations));
+
+        $named = [];
+        foreach ($this->register()['tables'] as $table => $entry) {
+            if (preg_match('/\bcountry_id\b/', (string) ($entry['by'] ?? '')) === 1) {
+                $named[] = $table . ' -> ' . $entry['by'];
+            }
+        }
+
+        $this->assertSame([], $named, 'These register entries say a `country_id` carries the owner, which DECISIONS guardrail 3 forbids.');
+    }
+
+    /**
+     * What the register can and cannot speak for, pinned so that "every table has a recorded owner scope" is never read as more than it
+     * is. The register classifies the tables THIS REPOSITORY's migrations create. The platform's original schema arrives from
+     * `installation/backup/database.sql`, which is not in version control, so a migration-source scan cannot see those tables and the
+     * guard above cannot require an entry for them.
+     *
+     * This is why A1-10's first criterion is not met by the guard alone: `users`, `shops`, `sellers`, `transactions` and the rest of the
+     * dump's tables have models in `app/Models` and no entry here. A test that demanded one would fail on arrival; a test that said
+     * nothing would let the register read as complete. So this one states the boundary and fails if the register ever classifies a table
+     * no migration creates -- which is the direction that would make it dishonest.
+     */
+    public function test_the_register_speaks_only_for_the_tables_this_repositorys_migrations_create(): void
+    {
+        $this->assertFileDoesNotExist($this->basePath() . '/installation/backup/database.sql', 'The platform dump is in the tree after all: the register can now be asked about its tables too, and this boundary should be revisited.');
+
+        $classified = array_keys($this->register()['tables']);
+        $created = array_keys($this->tablesCreatedByMigrations());
+
+        $this->assertSame([], array_values(array_diff($classified, $created)));
+        $this->assertNotEmpty(array_intersect(['users', 'shops', 'sellers', 'transactions'], $this->modelTables()), 'the model scan read nothing, so the sentence below would be vacuous');
+        $this->assertSame(
+            [],
+            array_values(array_intersect(['users', 'shops', 'sellers', 'transactions', 'warehouses', 'theme_versions'], $classified)),
+            'A dump table is now classified. That is progress for A1-10 -- say in the card which tables, and this list should shrink.',
+        );
+    }
+
+    /** @return list<string> the table every Eloquent model of the application and its modules points at */
+    private function modelTables(): array
+    {
+        $tables = [];
+        foreach ([...glob($this->basePath() . '/app/Models/*.php') ?: [], ...glob($this->basePath() . '/Modules/*/app/Models/*.php') ?: []] as $file) {
+            $source = (string) file_get_contents($file);
+            if (preg_match('/^namespace\s+([^;]+);/m', $source, $namespace) !== 1 || preg_match('/^(?:final\s+|abstract\s+)?class\s+(\w+)/m', $source, $name) !== 1) {
+                continue;
+            }
+            $class = trim($namespace[1]) . '\\' . $name[1];
+            if (!class_exists($class)) {
+                continue;
+            }
+            $reflection = new ReflectionClass($class);
+            if ($reflection->isAbstract() || !$reflection->isSubclassOf(Model::class)) {
+                continue;
+            }
+            $tables[] = (new $class)->getTable();
+        }
+
+        return array_values(array_unique($tables));
     }
 
     /** A declaration exists for a migration that cannot be read statically, and for no other. */
