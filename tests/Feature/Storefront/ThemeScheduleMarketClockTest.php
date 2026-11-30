@@ -6,6 +6,7 @@ use App\Models\Theme;
 use App\Models\ThemeVersion;
 use App\Services\Theme\ThemeScheduleClock;
 use App\Services\Theme\ThemeStorefrontSelection;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -194,6 +195,17 @@ class ThemeScheduleMarketClockTest extends TestCase
 
         $emirati = $this->giveTheme(name: 'Emirati', country: 'AE');
         $draft = $this->draftOf($emirati);
+
+        if (getenv('DB_STRICT_TESTS') === '1') {
+            // The other half of the same fact, and the one that says what hardening `config/database.php` would do here: with
+            // STRICT_TRANS_TABLES the engine REFUSES the moment (error 1292) instead of storing zero. So the defect
+            // ThemeScheduleClock's own refusal prevents is a silent immediate publish on a lenient server and a 500 on a strict one --
+            // which is why the application refuses it itself rather than relying on either.
+            $this->expectException(QueryException::class);
+            DB::table('theme_versions')->where('id', $draft->id)->update(['publish_at' => '2099-04-01 09:00:00']);
+
+            return;
+        }
 
         DB::table('theme_versions')->where('id', $draft->id)->update(['publish_at' => '2099-04-01 09:00:00']);
 

@@ -219,18 +219,27 @@ final class PlatformMarketFigures
         $market = $this->orderMarket();
         $entity = $this->orderEntityRecorded() ? 'orders.' . self::ENTITY_COLUMN : 'NULL';
         $priced = $this->pricedOrder();
-        $currency = "CASE WHEN {$priced} = 1 THEN UPPER(TRIM(orders.currency_code)) END";
+        $currency = $this->currencyOfAPricedOrder(priced: $priced);
 
         // The engine groups and adds up: every amount of one market, company and currency is summed in SQL, so no two amounts are ever added in PHP,
         // where a decimal of twenty places would become a float first.
+        //
+        // It GROUPS BY THE OUTPUT NAMES, not by the expressions repeated. Repeating them is what this statement used to do, and MariaDB's
+        // ONLY_FULL_GROUP_BY check matches a selected expression to a grouped one STRUCTURALLY: measured on 10.11.14, it matches a `CASE` whose
+        // `WHEN` is one comparison and fails as soon as that `WHEN` has an `AND` -- so `currency`, whose rule is three conditions, was error 1055 on
+        // `orders.currency_code` and the whole screen a 500 (23 failures and 13 errors in tests/Feature/PlatformAdmin under DB_STRICT_TESTS=1).
+        // Grouping by the name the select gives is the standard construct, needs no matcher, and is the same grouping. The premise it rests on is
+        // that `market`, `entity_id`, `currency` and `method` are NOT columns of `orders` -- an identifier in a GROUP BY resolves to a column of the
+        // FROM before a select alias -- and the order's own names are `storefront_country`, `legal_entity_id`, `currency_code`, `currency_rate` and
+        // `payment_method`. `tests/Feature/PlatformAdmin/MarketFiguresGroupByOutputNamesTest` is what keeps that true.
         $rows = DB::table('orders')
             ->where('orders.created_at', '>=', $from->format(self::DATE_FORMAT))
             ->where('orders.created_at', '<', $before->format(self::DATE_FORMAT))
             ->selectRaw(
                 "{$market} AS market, {$entity} AS entity_id, {$currency} AS currency,
-                COUNT(*) AS orders, SUM(CASE WHEN {$priced} = 1 THEN orders.order_amount ELSE 0 END) AS gross",
+                COUNT(*) AS orders, SUM(CASE WHEN ({$priced}) THEN orders.order_amount ELSE 0 END) AS gross",
             )
-            ->groupBy(DB::raw($market), DB::raw($entity), DB::raw($currency))
+            ->groupBy('market', 'entity_id', 'currency')
             ->get();
 
         return $this->salesRows(rows: $rows);
@@ -304,7 +313,7 @@ final class PlatformMarketFigures
         }
 
         $priced = $this->pricedOrder();
-        $currency = "CASE WHEN {$priced} = 1 THEN UPPER(TRIM(orders.currency_code)) END";
+        $currency = $this->currencyOfAPricedOrder(priced: $priced);
         $method = "CASE WHEN orders.payment_method IS NOT NULL AND TRIM(orders.payment_method) <> '' THEN LOWER(TRIM(orders.payment_method)) END";
         $received = "CASE WHEN LOWER(TRIM(orders.payment_status)) = '" . self::PAID . "' THEN 1 ELSE 0 END";
 
@@ -315,9 +324,9 @@ final class PlatformMarketFigures
             ->selectRaw(
                 "{$method} AS method, {$currency} AS currency, COUNT(*) AS orders,
                 SUM({$received}) AS paid_orders,
-                SUM(CASE WHEN {$priced} = 1 AND {$received} = 1 THEN orders.paid_amount ELSE 0 END) AS paid",
+                SUM(CASE WHEN ({$priced}) AND {$received} = 1 THEN orders.paid_amount ELSE 0 END) AS paid",
             )
-            ->groupBy(DB::raw($method), DB::raw($currency))
+            ->groupBy('method', 'currency')
             ->get();
 
         return $this->paymentRows(rows: $rows);
@@ -354,7 +363,7 @@ final class PlatformMarketFigures
         }
 
         $priced = $this->pricedOrder();
-        $currency = "CASE WHEN {$priced} = 1 THEN UPPER(TRIM(orders.currency_code)) END";
+        $currency = $this->currencyOfAPricedOrder(priced: $priced);
         $entity = $this->orderEntityRecorded() ? 'orders.' . self::ENTITY_COLUMN : 'NULL';
         $included = $this->includedTaxRecorded() ? 'orders.included_tax_amount' : 'NULL';
         $taxIncluded = $this->taxModelRecorded() ? "CASE WHEN LOWER(TRIM(orders.tax_model)) = '" . self::TAX_INCLUDED . "' THEN 1 ELSE 0 END" : 'NULL';
@@ -368,12 +377,12 @@ final class PlatformMarketFigures
             ->where('orders.created_at', '<', $before->format(self::DATE_FORMAT))
             ->selectRaw(
                 "{$entity} AS entity_id, {$currency} AS currency, COUNT(*) AS orders,
-                SUM(CASE WHEN {$priced} = 1 THEN orders.total_tax_amount ELSE 0 END) AS charged,
-                SUM(CASE WHEN {$priced} = 1 THEN COALESCE({$included}, 0) ELSE 0 END) AS included,
+                SUM(CASE WHEN ({$priced}) THEN orders.total_tax_amount ELSE 0 END) AS charged,
+                SUM(CASE WHEN ({$priced}) THEN COALESCE({$included}, 0) ELSE 0 END) AS included,
                 SUM({$taxIncluded}) AS tax_included_orders,
                 SUM({$unrecorded}) AS included_not_recorded",
             )
-            ->groupBy(DB::raw($entity), DB::raw($currency))
+            ->groupBy('entity_id', 'currency')
             ->get();
 
         return $this->taxRows(rows: $rows);
@@ -384,10 +393,30 @@ final class PlatformMarketFigures
      *
      * One place rather than three. `sales()` wrote this condition first and `paymentsOfMarket()` and `taxOfMarket()` must answer under exactly the same
      * rule, or a market's sales and the money it took would disagree about which orders were priced at all.
+     *
+     * It is a bare CONDITION and no longer `CASE WHEN … THEN 1 ELSE 0 END` compared with 1, because the three statements that read it also GROUP BY
+     * the currency expression built on it, and MariaDB's `ONLY_FULL_GROUP_BY` check matches a selected expression to a grouped one structurally: a
+     * simple `CASE` it matches, a CASE nested inside another CASE it does not, and the answer was error 1055 on `orders.currency_code` -- the whole
+     * platform overview, the sales-per-company screen, the payments and the tax screens, measured on MariaDB 10.11.14 (23 failures and 13 errors in
+     * tests/Feature/PlatformAdmin under DB_STRICT_TESTS=1). Which orders count is unchanged in every one of the seven places this is read:
+     * `CASE WHEN c THEN 1 ELSE 0 END = 1` answers exactly what `c` answers wherever a CASE or a SUM reads it, including when `c` is NULL (a CASE with
+     * no ELSE answers NULL either way, and a SUM's ELSE 0 takes 0 either way).
      */
     private function pricedOrder(): string
     {
-        return "CASE WHEN orders.currency_code IS NOT NULL AND TRIM(orders.currency_code) <> '' AND orders.currency_rate = 1 THEN 1 ELSE 0 END";
+        return "orders.currency_code IS NOT NULL AND TRIM(orders.currency_code) <> '' AND orders.currency_rate = 1";
+    }
+
+    /**
+     * The currency an order's amounts may be read in, or NULL where they may not be read as money at all.
+     *
+     * One place rather than three, for the same reason {@see self::pricedOrder()} is: `sales()`, `paymentsOfMarket()` and `taxOfMarket()`
+     * put a sale, the money taken and the tax under a currency, and a reader comparing those three screens is comparing figures that have
+     * to have been grouped by the same expression. `UPPER(TRIM())` because 'sar', 'SAR' and 'SAR ' are one currency and three groups.
+     */
+    private function currencyOfAPricedOrder(string $priced): string
+    {
+        return "CASE WHEN ({$priced}) THEN UPPER(TRIM(orders.currency_code)) END";
     }
 
     /**

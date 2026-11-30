@@ -601,7 +601,10 @@ class TransactionReportController extends Controller
 
         $transaction_query = OrderTransaction::with(['seller.shop', 'customer', 'order.deliveryMan'])
             ->with(['orderDetails' => function ($query) {
-                $query->selectRaw("*, sum(qty*price) as order_details_sum_price, sum(discount) as order_details_sum_discount")
+                // The same aggregate rows as the admin panel's transaction report, and the same reason for naming
+                // only the two sums and the key the relation matches on: `select *` over a GROUP BY is error 1055
+                // under ONLY_FULL_GROUP_BY and an arbitrary line without it.
+                $query->selectRaw('order_id, sum(qty*price) as order_details_sum_price, sum(discount) as order_details_sum_discount')
                     ->groupBy('order_id');
             }])
             ->when($search, function ($q) use ($search) {

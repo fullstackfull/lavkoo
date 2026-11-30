@@ -593,7 +593,7 @@ jobs:
         # own tables gone.
         run: |
           status=0
-          timeout --signal=TERM --kill-after=60 6600 vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/StrictModeTest.php tests/Feature/SalesChannels tests/Feature/OperationalCosts tests/Unit/Fulfillment tests/Feature/Fulfillment tests/Feature/Customer tests/Feature/Marketing tests/Feature/Loyalty tests/Feature/Api tests/Feature/Auth tests/Feature/Blog tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Inventory tests/Feature/Marketplace tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Payments tests/Feature/Permissions tests/Feature/Pos tests/Feature/Referral tests/Feature/Refund tests/Feature/Web tests/Unit/Architecture tests/Unit/Customer tests/Unit/Http tests/Unit/Marketplace tests/Unit/PlatformAdmin tests/Unit/Security tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Feature/Catalogue tests/Feature/Queue tests/Feature/Reports tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront --display-skipped || status=$?
+          timeout --signal=TERM --kill-after=60 6600 vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/StrictModeTest.php tests/Feature/SalesChannels tests/Feature/OperationalCosts tests/Unit/Fulfillment tests/Feature/Fulfillment tests/Feature/Customer tests/Feature/Marketing tests/Feature/Loyalty tests/Feature/Api tests/Feature/Auth tests/Feature/Blog tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Inventory tests/Feature/Marketplace tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Payments tests/Feature/Permissions tests/Feature/Pos tests/Feature/Referral tests/Feature/Refund tests/Feature/Web tests/Unit/Architecture tests/Unit/Customer tests/Unit/Http tests/Unit/Marketplace tests/Unit/PlatformAdmin tests/Unit/Security tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Feature/Catalogue tests/Feature/Queue tests/Feature/Reports tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront tests/Unit/OperationalCosts tests/Unit/Payments tests/Unit/SalesChannels tests/Feature/Seeders tests/Feature/Currency tests/Unit/Accounting tests/Feature/Accounting --display-skipped || status=$?
           if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
             echo "::error::TIMEOUT after 6600s in strict mode: the run named no failures, so this is not a pass."
           fi
@@ -659,6 +659,134 @@ jobs:
           timeout --signal=TERM --kill-after=60 3600 vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/Wallet --display-skipped || status=$?
           if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
             echo "::error::TIMEOUT after 3600s in the strict-mode wallet run: not a pass."
+          fi
+          exit "$status"
+      - name: The run left the language files as they were
+        # translate() appends a key the language files do not know, and they are tracked: a key written by a test is indistinguishable
+        # from one a feature added. `if: always()` so a dirty tree is reported even when a test above it failed.
+        if: always()
+        run: php scripts/ci/language-files-unchanged.php
+
+  # The third strict-mode job, and the first one either of these directories has ever had. tests/Feature/StaffScope was declared BLOCKED in
+  # tests/Unit/Ci/CiStrictModeCoverageIsDeclaredTest -- 14 failures in 50 tests of its three report files, every one error 1055 -- and
+  # tests/Feature/PlatformAdmin was declared NOT MEASURED, "a likely second instance of the 1055 below", which it was: 23 failures and 13
+  # errors of its own. Both are repaired and measured (docs/gcc/audits/2026-11-30-strict-sql-staff-scope). Their own job rather than lines
+  # appended to the serial run above, because that run measured 82.3 minutes of its 110 in run 682 and its own comment says to split rather
+  # than raise the bound; together these two are 1,922 tests and took 18m32s on one shared four-core box (8m41s and 9m51s).
+  tests-strict-mode-staff-scope:
+    name: Strict-mode staff scope and platform tests, MariaDB 11.4.2
+    needs: decide
+    if: needs.decide.outputs.documentation_only != 'true'
+    runs-on: ubuntu-latest
+    # 70 = the 60 the tests are allowed (`timeout 3600` below) + 10 of head-room, the same shape as the wallet job.
+    timeout-minutes: 70
+    services:
+      mysql:
+        image: mariadb:11.4.2
+        env:
+          MARIADB_ROOT_PASSWORD: ci-root-password
+          MARIADB_DATABASE: pharmacy_testing
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mariadb-admin ping -h 127.0.0.1 -uroot -pci-root-password"
+          --health-interval=10s --health-timeout=5s --health-retries=12
+    env:
+      EXPECT_DB_DRIVER: mysql
+      EXPECT_DB_VERSION: '^11\.4\.2-MariaDB'
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: pharmacy_testing
+      DB_USERNAME: root
+      DB_PASSWORD: ci-root-password
+      DB_STRICT_TESTS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+      - name: Cache Composer downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-8.3-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-8.3-
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist --no-scripts
+      - name: Environment
+        run: cp .env.example .env
+      - name: Staff scope and platform tests with the database connection in strict mode
+        run: |
+          status=0
+          timeout --signal=TERM --kill-after=60 3600 vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/StaffScope tests/Feature/PlatformAdmin --display-skipped || status=$?
+          if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+            echo "::error::TIMEOUT after 3600s in the strict-mode staff scope and platform run: the run named no failures, so this is not a pass."
+          fi
+          exit "$status"
+      - name: The run left the language files as they were
+        # translate() appends a key the language files do not know, and they are tracked: a key written by a test is indistinguishable
+        # from one a feature added. `if: always()` so a dirty tree is reported even when a test above it failed.
+        if: always()
+        run: php scripts/ci/language-files-unchanged.php
+
+  # The fourth strict-mode job, and the last GCC group that had never run with ONLY_FULL_GROUP_BY on: tests/Feature/Storefront, which M2-15
+  # names as the hole ("five of the six journey stages live there"). 5,266 tests, measured at 35m28s on one shared four-core box, so it is
+  # its own job for the same reason the wallet and staff-scope runs are: the serial strict job above measured 82.3 minutes of its 110 on a
+  # branch head and is CANCELLED at exactly its ceiling on `main` (run 45587619332), and this directory is a fifth of the suite.
+  tests-strict-mode-storefront:
+    name: Strict-mode storefront tests, MariaDB 11.4.2
+    needs: decide
+    if: needs.decide.outputs.documentation_only != 'true'
+    runs-on: ubuntu-latest
+    # 120 = the 110 the tests are allowed (`timeout 6600` below) + 10 of head-room.
+    timeout-minutes: 120
+    services:
+      mysql:
+        image: mariadb:11.4.2
+        env:
+          MARIADB_ROOT_PASSWORD: ci-root-password
+          MARIADB_DATABASE: pharmacy_testing
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mariadb-admin ping -h 127.0.0.1 -uroot -pci-root-password"
+          --health-interval=10s --health-timeout=5s --health-retries=12
+    env:
+      EXPECT_DB_DRIVER: mysql
+      EXPECT_DB_VERSION: '^11\.4\.2-MariaDB'
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: pharmacy_testing
+      DB_USERNAME: root
+      DB_PASSWORD: ci-root-password
+      DB_STRICT_TESTS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+      - name: Cache Composer downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-8.3-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-8.3-
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist --no-scripts
+      - name: Environment
+        run: cp .env.example .env
+      - name: Storefront tests with the database connection in strict mode
+        run: |
+          status=0
+          timeout --signal=TERM --kill-after=60 6600 vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/Storefront --display-skipped || status=$?
+          if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+            echo "::error::TIMEOUT after 6600s in the strict-mode storefront run: the run named no failures, so this is not a pass."
           fi
           exit "$status"
       - name: The run left the language files as they were

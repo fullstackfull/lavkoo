@@ -4,6 +4,7 @@ namespace Tests\Feature\Storefront;
 
 use App\Events\RefundEvent;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -555,6 +556,20 @@ class RefundGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
         $this->turnTheOriginalPaymentPayoutOn();
 
         $reference = '8ac7a4a08f7b1a9f018f7b2c3d4e5f60';
+
+        if (getenv('DB_STRICT_TESTS') === '1') {
+            // The THIRD behaviour of this one column, and the one a reader of the docblock above would not guess: with
+            // STRICT_TRANS_TABLES the engine does not truncate, it REFUSES (error 1406), so the order cannot be written at all and
+            // there is no sale to refund. Which means hardening `config/database.php` would turn a silently shortened reference into
+            // a failed order for every gateway whose id is longer than thirty characters -- an OPP or HyperPay id is thirty-two.
+            // That is the blast radius of the `strict => false` decision at this column, measured rather than described, and it is
+            // written up in docs/gcc/audits/2026-11-30-strict-sql-staff-scope.
+            $this->expectException(QueryException::class);
+            $this->sellPayAndAskForRefund([1], $reference);
+
+            return;
+        }
+
         [$customer, $orderId, , $refunds] = $this->sellPayAndAskForRefund([1], $reference);
 
         $kept = (string) DB::table('orders')->where('id', $orderId)->value('transaction_ref');

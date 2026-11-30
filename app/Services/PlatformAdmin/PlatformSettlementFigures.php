@@ -64,16 +64,22 @@ final class PlatformSettlementFigures
             return [];
         }
 
-        $priced = "CASE WHEN currency IS NOT NULL AND TRIM(currency) <> '' THEN 1 ELSE 0 END";
-        $currency = "CASE WHEN {$priced} = 1 THEN UPPER(TRIM(currency)) END";
+        $priced = "currency IS NOT NULL AND TRIM(currency) <> ''";
+        // `settled_currency` and not `currency`: this statement GROUPS BY the name its select gives, because MariaDB's ONLY_FULL_GROUP_BY
+        // check matches a selected expression to a grouped one structurally and fails on a `CASE` whose `WHEN` has an `AND` -- measured on
+        // 10.11.14, this report was error 1055 on `vendor_settlements.currency` and the screen a 500. An identifier in a GROUP BY resolves
+        // to a column of the FROM clause BEFORE a select alias, and this table HAS a `currency` column, so grouping by `currency` would
+        // group by the raw column instead: 'sar' and 'SAR ' would be two companies' two rows rather than one. The name is therefore one no
+        // column has, and `settlementRows()` below reads it; the key the API answers is still `currency`.
+        $currency = "CASE WHEN ({$priced}) THEN UPPER(TRIM(currency)) END";
 
         $rows = DB::table(self::TABLE)
             ->whereIn('legal_entity_id', $companies)
             ->whereIn('status', self::SETTLED_STATES)
             ->where('created_at', '>=', $window->startsAt()->format(self::DATE_FORMAT))
             ->where('created_at', '<', $window->endsBefore()->format(self::DATE_FORMAT))
-            ->selectRaw("legal_entity_id AS entity_id, {$currency} AS currency, COUNT(*) AS settlements, SUM(CASE WHEN {$priced} = 1 THEN net_amount ELSE 0 END) AS net")
-            ->groupBy('legal_entity_id', DB::raw($currency))
+            ->selectRaw("legal_entity_id AS entity_id, {$currency} AS settled_currency, COUNT(*) AS settlements, SUM(CASE WHEN ({$priced}) THEN net_amount ELSE 0 END) AS net")
+            ->groupBy('legal_entity_id', 'settled_currency')
             ->get();
 
         return $this->settlementRows(rows: $rows);
@@ -102,7 +108,7 @@ final class PlatformSettlementFigures
         $reported = [];
 
         foreach ($rows as $row) {
-            $currency = $row->currency === null ? null : (string) $row->currency;
+            $currency = $row->settled_currency === null ? null : (string) $row->settled_currency;
             $entityId = $row->entity_id === null ? null : (int) $row->entity_id;
 
             $reported[] = [

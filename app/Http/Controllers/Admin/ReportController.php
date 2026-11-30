@@ -1290,9 +1290,14 @@ class ReportController extends Controller
         //discount_given_bearer_admin
         $discount_given_bearer_admin = Order::where(['coupon_discount_bearer' => 'inhouse', 'discount_type' => 'coupon_discount', 'order_status' => 'delivered'])
             ->whereBetween('created_at', [$start_date, $end_date])
-            ->selectRaw('sum(discount_amount) as discount_amount, seller_id, YEAR(created_at) year, MONTH(created_at) month')
+            // This and the three statements below it (deliveryman incentive, tax, refund) are one row per seller or
+            // payer, and each one selected the year and month of an arbitrary order of that group and then sorted by
+            // an arbitrary order's date. Both are error 1055 on a server with ONLY_FULL_GROUP_BY, and neither value
+            // is read: every table built from these rows keeps the owner's id and the sum. The sums and the groups do
+            // not change; the sort becomes the newest row OF EACH GROUP, which is what `latest()` was reaching for.
+            ->selectRaw('sum(discount_amount) as discount_amount, seller_id')
             ->groupBy('seller_id')
-            ->latest('created_at')->get();
+            ->orderByRaw('max(created_at) desc')->get();
 
         $discount_given_bearer_admin_table = array();
         foreach ($discount_given_bearer_admin as $data) {
@@ -1338,9 +1343,9 @@ class ReportController extends Controller
             'seller_is' => 'seller',
         ])
             ->whereBetween('created_at', [$start_date, $end_date])
-            ->selectRaw('sum(CASE WHEN delivery_type="self_delivery" AND shipping_responsibility="sellerwise_shipping" THEN deliveryman_charge ELSE 0 END) as deliveryman_incentive, seller_id, YEAR(created_at) year, MONTH(created_at) month')
+            ->selectRaw('sum(CASE WHEN delivery_type="self_delivery" AND shipping_responsibility="sellerwise_shipping" THEN deliveryman_charge ELSE 0 END) as deliveryman_incentive, seller_id')
             ->groupBy('seller_id')
-            ->latest('created_at')->get();
+            ->orderByRaw('max(created_at) desc')->get();
 
         $deliveryman_incentive = [];
         foreach ($deliveryman_incentives as $data) {
@@ -1386,9 +1391,9 @@ class ReportController extends Controller
         //vat/tax
         $taxes = OrderTransaction::where(['seller_is' => 'seller', 'status' => 'disburse'])
             ->whereBetween('created_at', [$start_date, $end_date])
-            ->selectRaw('sum(tax) as total_tax, seller_id, YEAR(created_at) year, MONTH(created_at) month')
+            ->selectRaw('sum(tax) as total_tax, seller_id')
             ->groupBy('seller_id')
-            ->latest('created_at')->get();
+            ->orderByRaw('max(created_at) desc')->get();
 
         $total_tax_table = array();
         foreach ($taxes as $data) {
@@ -1403,9 +1408,9 @@ class ReportController extends Controller
         $refunds = RefundTransaction::where(['payment_status' => 'paid', 'paid_by' => 'seller'])
             ->whereHas('order')
             ->whereBetween('created_at', [$start_date, $end_date])
-            ->selectRaw('sum(amount) as refund_amount, payer_id, YEAR(created_at) year')
+            ->selectRaw('sum(amount) as refund_amount, payer_id')
             ->groupBy('payer_id')
-            ->latest('created_at')->get();
+            ->orderByRaw('max(created_at) desc')->get();
 
         $total_refund_table = array();
         foreach ($refunds as $data) {

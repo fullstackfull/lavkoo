@@ -2109,3 +2109,160 @@ Whole tracker: proven 1,211 -> 1,226 of 1,758 (69% -> 70%); launch-ready require
 which is the honest result of the re-measurement above: what remains on these axes is the owner's list, not engineering capacity.
 No application code was changed in this round -- fifteen criteria moved on proof alone, and the three defects found went to the
 owner with a reproducer, options and a recommendation each.
+
+---
+
+## Round 8, track M (2026-11-30): the strict-mode gate had three holes, and one of them was a money figure
+
+Branch `gcc/r8-m`, cut at `0814fdfe`. Axis M was the largest of the five tracks: 36 MISSING and 128 CODED of 315.
+
+### What a "declared hole" was worth, and what it cost to close two of them
+
+`tests/Unit/Ci/CiStrictModeCoverageIsDeclaredTest` is a register: for every test directory outside a strict-mode job
+it carries one of three states -- `ready:`, `blocked:` or `not measured:` -- and the measurement behind it. That
+register is the best artefact this programme has produced for this kind of work, and round 8 is the proof: it named
+exactly where to look twice, and was wrong about the shape both times.
+
+**`tests/Feature/StaffScope`, declared BLOCKED** ("14 failures in 50 tests ... every one error 1055 on
+`order_transactions.created_at` or its siblings"). The three report files it named held eight of the twelve statements;
+running the WHOLE directory found four more in two shapes nothing in those three files reaches: a single-row aggregate
+sorted by `created_at` (error **1140**, the wallet and loyalty report screens) and the bulk product import writing
+`''` into integer columns (error **1366** -- `STRICT_TRANS_TABLES`, not `ONLY_FULL_GROUP_BY` at all). 778 tests, 14
+failures to 0.
+
+**`tests/Feature/PlatformAdmin`, declared NOT MEASURED** ("a likely second instance of the 1055 below rather than a
+safe bet"). Right about where, wrong about what: 23 failures and 13 errors of 1,140 tests, from four statements that
+repeat their grouped expression in the GROUP BY -- and the cause is an **engine quirk**, not an application defect.
+MariaDB matches a selected expression to a grouped one structurally: measured on 10.11.14, a `CASE` whose `WHEN` is
+one comparison matches, and the same `CASE` with an `AND` in its `WHEN` does not. So no rewriting of the expression is
+trustworthy across versions, and the repair is to GROUP BY the name the select gives -- which rests on a premise worth
+writing down, because an identifier in a GROUP BY resolves to a column of the FROM clause BEFORE a select alias.
+`orders` has no column called `market`, `entity_id`, `currency` or `method`, and that is now guarded;
+`vendor_settlements` HAS a `currency` column, so the settlement report's output is named `settled_currency` instead.
+
+### The money figure, which is the owner's and not this track's
+
+`OrderRepository::getListWhereBetween` is one query feeding all three of the admin dashboard's order charts, grouped
+by `year, month, day_of_week`. The year chart and the week chart add up whole groups and are right. **The month chart
+looks its figure up by `day`, which is not grouped by**, so one date of each weekday carries that whole weekday's
+takings and every other date reads zero. The month total is right, which is why nobody has reported it.
+
+Measured: two paid orders, 10.00 on Sunday 2026-01-04 and 30.00 on Sunday 2026-01-11, read as 40.00 on the 4th and
+0.00 on the 11th. The repair that makes the statement legal (`MIN(DAY(created_at))`) changes no sum and -- measured --
+returns exactly the rows the lenient server already returned, `day` included. Correcting the CHART moves figures a
+reader is shown, so it is section 8 of `OPEN-FINANCIAL-DECISIONS.md` with both options costed, the recommendation
+(8A), and a characterisation test pinning today's answer so a change to it is read rather than slipped through.
+
+### Rules added
+
+- **A register entry that names three files is a measurement of three files.** Both holes closed this round hid
+  further defects outside the files their own reason named, in shapes the reason did not mention. Measure the
+  directory the gate will run, not the files the note points at.
+- **An engine's `ONLY_FULL_GROUP_BY` matcher is not a specification.** It matched a one-condition `CASE` and refused
+  the same `CASE` with an `AND`; a repair shaped to please it is a bet on one server version. Group by the output name.
+- **`GROUP BY <name>` resolves to a column before an alias.** Grouping by an output name is the right repair and it
+  acquires a premise: that no column of the FROM clause shares that name. Guard the premise in the same commit.
+
+### And a reading of `main`'s own CI, which nobody had taken since the ceilings were raised
+
+`main` is `ce536e2a` and its only run is
+[45587619332](https://github.com/fullstackfull/lavkoo/actions/runs/45587619332) (2026-11-25), read job by job on
+2026-11-30 from the check-runs endpoint: **45 success, 2 skipped by design, 2 CANCELLED**.
+
+| job | ran | ceiling |
+|---|---|---|
+| `Strict-mode tests, MariaDB 11.4.2` | 09:56:58Z to 11:47:13Z = **110.2 min** | 110 |
+| `Storefront tests, MySQL 8` | 09:54:21Z to 10:54:38Z = **60.3 min** | 60 |
+
+Two things follow, and the second is the one that matters.
+
+**`main` is not green, and it is not red either.** Nothing failed; two gates did not finish, and a cancelled job proves
+nothing. The strict-mode gate and the Storefront group on MySQL 8 have NO completed run on main's current head.
+M1-16's recorded evidence blamed `TorodShipmentDiscoveryTest`, which is long gone; the real state is this.
+
+**The figures this programme has been judging that criterion against were read on a tree that is not `main`.** Run 682
+(`c723eb2c`, success) measured the strict job at 82.3 minutes of 110 and Storefront-on-MySQL-8 at 57.0 of 60 -- on a
+BRANCH head that already carried the raised ceilings (120, with an inner `timeout 6600` that turns an overrun into a
+red job with an `::error::TIMEOUT` line instead of a cancellation). `main` @ `ce536e2a` still carries 110 and 60. So
+the repair exists and is not merged, and nothing about main's gate can be claimed until it is.
+
+It also settles a question this round had to answer for itself: whether to append `tests/Feature/StaffScope` and
+`tests/Feature/PlatformAdmin` (19 minutes) to the serial strict job's path list or give them their own. The serial job
+is being cancelled at its ceiling on main today. They have their own.
+
+### `tests/Feature/Storefront` was the last GCC group outside strict mode, and its two errors are a different animal
+
+M2-15's open criterion named it and said a run of it was "beyond what a worktree sharing four cores with the integration gate
+can measure". It is 236 files and **5,266 tests**, and it measured in **35m28s**. So it is a job
+(`tests-strict-mode-storefront`), and the fourth to set `DB_STRICT_TESTS: '1'`.
+
+**Two errors, and neither is `ONLY_FULL_GROUP_BY`.** Both are tests that deliberately measure what a LENIENT server does with
+a value the column cannot hold:
+
+- a 32-character gateway reference (an OPP or HyperPay id) cut to 30 by `orders.transaction_ref`, after which the refund
+  mechanism's join finds no payment and the buyer is paid at today's rate, silently. A strict server answers **1406 and
+  refuses the ORDER**;
+- a 2099 moment in `theme_versions.publish_at`, a `TIMESTAMP` whose range ends in 2038, stored as `0000-00-00` and read as
+  already due by `ThemeVersion::dueToPublish()`. A strict server answers **1292 and refuses the write**.
+
+Both now assert that third behaviour under `DB_STRICT_TESTS=1` and keep every assertion they had on a lenient server and on
+SQLite. Nothing was weakened: what was missing was the third reading, and it is the useful one, because it is the measured
+blast radius of hardening `config/database.php` at those two columns. The application already refuses the second itself
+(`ThemeScheduleClock::TOO_LATE_FOR_THE_COLUMN`). **Nothing refuses the first**, and that one is an order a gateway paid for.
+
+With this, no declaration in the strict-mode register names a GCC group. What the round did NOT do, and named instead, is the
+33 remaining `'%D'`-grouped report statements: nothing in the suite runs them, so repairing them would be unproven code, and
+`tests/Feature/Reports/ReportsAStrictServerStillRefusesTest` holds the count with teeth in both directions.
+
+### `tests/Feature/Security` under strict mode: a fixture that was lying, and a cart defect nobody had pinned
+
+The register's reason for this directory was cautious ("it runs a real queue worker and a shared cache store, so a strict
+connection is a second variable on top of the two it already varies"). Measuring it was worth more than the caution:
+**4,480 tests, 46 failures and 3 errors**, of three causes. Two are repaired here, which leaves the directory at
+**6 failures, all of them the third** -- so its declaration moves from NOT MEASURED to BLOCKED BY ONE NAMED DECISION, which
+is the most useful state a hole can be in.
+
+**A fixture narrower than production, which is why no test could see the truth.** 42 of the 49 are
+`order_edit_histories.u_id`: the real migration says `uuid('u_id')` and the application writes a UUID, while two test worlds
+declared the column `unsignedBigInteger`. On a lenient server the UUID was truncated to 0 and **every assertion still
+passed**. Corrected in `tests/Support/BuildsPanelOrderEditTables` and in `SellerApiOrderEditProductsTest`'s own world --
+fixture only -- after which those two files are green under strict mode (91 and 72 tests). The refund test's docblock had
+already named this hazard in the other direction ("the fixture used to declare the column wider than production so no test
+in the repository could see it at all"). **A fixture that differs from production hides exactly what a real-engine run exists
+to find, and the direction of the difference decides which defects it hides.**
+
+**And one more write a strict server refuses, repaired because every reader agrees it is inert.** `'temp_block_time' => 0` in
+`ForgotPasswordController::resendPhoneOTPRequest()`, where the column is a nullable `timestamp` and `0` is a zero date that
+`NO_ZERO_DATE` refuses (1292). **The code has already been texted to the customer four lines earlier**, so a refused write
+leaves them holding a code the server never stored. `null` now, which is what the same controller's other path already
+writes, with `tests/Unit/Security/ABlockTimeThatIsNotSetTest` proving it decides nothing: `OneTimeCodeBlock` and both of the
+controller's own comparisons read a zero date and `null` alike as "not blocked", and a row blocked a moment ago still is.
+
+**And a defect that is the owner's** (item 13 of `docs/gcc/tracker/owner-decisions.md`). `APIGuestMiddleware` passes a
+request on the PRESENCE of `guest_id` -- its own docblock says "the mobile API accepts any guest id a caller names" --
+`CartManager` takes that value as the owner of the cart row, and `carts.customer_id` is `bigInteger`. So `guest-1` and
+`guest-2` are both stored as owner **0**: two API callers with different guest ids hold each other's cart rows. Ids issued
+by the website are `guest_users` row ids and never zero, so it is reachable from the API and not the browser.
+`CartRowOwnershipTest` settled who may change a cart row and pins the NUMERIC cases; this one was outside it. Reproducer:
+`tests/Feature/Cart/AGuestIdThatIsNotANumberTest`, read on a lenient MariaDB, under strict mode and on SQLite. Nothing was
+changed: all three options change which requests are accepted.
+
+### Round 8, track M: what is left, with the figure the next reader needs
+
+**The strict-mode register is down from 20 declarations to 10**, and nine directories joined the gate: `tests/Feature/StaffScope`
+and `tests/Feature/PlatformAdmin` (one job, 1,922 tests, 18m32s), `tests/Feature/Storefront` (its own job, 5,266 tests,
+32m54s), and seven small ones appended to the serial job -- `tests/Unit/OperationalCosts`, `tests/Unit/Payments`,
+`tests/Unit/SalesChannels`, `tests/Feature/Seeders`, `tests/Feature/Currency`, `tests/Unit/Accounting` and
+`tests/Feature/Accounting`. **The figure for whoever adds the next one: those seven cost 5m36s together and
+`tests/Feature/Accounting` is 5m19s of it.** The serial job measured 82.3 minutes of its 110 on a branch head, so it is at
+about 88 now; on `main` it is CANCELLED at its ceiling (see the CI reading above), and that is the constraint to respect.
+
+**What remains declared, and why each is not just one line of YAML:** `tests/Feature/Security` is now **BLOCKED by one named
+owner decision** (the guest-id coercion, 6 failures of 4,480); `tests/Feature/Address` and `tests/Feature/Concurrency` are
+the two where a second engine setting could change what the tests MEASURE rather than only whether they pass;
+`tests/Feature/Localization` writes language files; `tests/Feature/Notifications` and the two MyFatoorah directories were
+not read; and three directories open no connection at all, so strict mode cannot reach them.
+
+**The three things this round found and did NOT decide** are items 12, 13 and 14 of `docs/gcc/tracker/owner-decisions.md`:
+the month chart's date, the guest cart shared between callers, and the gateway reference an order cannot hold. Each has a
+reproducer, each is costed, and none of them blocks anything.
