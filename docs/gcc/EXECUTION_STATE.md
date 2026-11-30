@@ -1559,3 +1559,87 @@ repository. It needs the owner's installed copy; its own skip message says exact
 - **Never compare two responses without asserting each one succeeded first.** Two failures of one address match.
 - **`git diff -w` does not prove a reformat is behaviour-neutral.** Compare token streams.
 - **Check CI on a branch before reporting its result**, however good the local figures are.
+
+---
+
+## Round 6 closed: the full real-engine gate, and the Channel Hub fixed
+
+### The gate finished: 13/13 chunks on `b397dcb8`, 22,721 tests, 908,818 assertions
+
+| chunk | verdict | tests | assertions | seconds |
+|---|---|---|---|---|
+| wallet | PASS | 523 | 2,048 | 105 |
+| concurrency-loyalty | **FAIL 1** | 218 | 1,946 | 954 |
+| payments-and-gateways | PASS | 727 | 3,636 | 183 |
+| till-and-refunds | PASS | 373 | 1,351 | 124 |
+| ledgers-and-costs | PASS | 1,072 | 4,973 | 972 |
+| fulfillment-and-inventory | **FAIL 1** | 2,076 | 9,684 | 693 |
+| security-and-permissions | PASS | 4,632 | 18,834 | 1,099 |
+| address | PASS | 1,258 | 5,762 | 721 |
+| staff-scope-and-reports | **FAIL 1** | 792 | 21,213 | 441 |
+| notifications-localization-queue | PASS | 416 | 1,674 | 104 |
+| marketplace-and-channels | PASS | 2,505 | 773,944 | 3,463 |
+| catalogue | PASS | 519 | 1,494 | 203 |
+| storefront-and-platform-admin | **FAIL 2** | 7,610 | 62,259 | 2,299 |
+
+Five failures across four chunks, and they are four different kinds of thing. Separating them is the point:
+
+1. **`concurrency-loyalty`** — the wallet debited for an order that was never written. A real financial defect in
+   runtime code, reproduced, recommended, still awaiting the owner. Unchanged by this round.
+2. **`fulfillment-and-inventory`** — `CiDatabaseTest` against `^8\.`, because the runner omitted
+   `EXPECT_DB_VERSION`. The guard was right; the invocation was wrong. Documented in the chunk file's header.
+3. **`staff-scope-and-reports`** — the Channel Hub `state` column. A real defect, **now fixed**, below.
+4. **`storefront-and-platform-admin`** — two `LegacyModeSafetyTest` tests, and this one is instructive.
+
+### The two Storefront failures were the runner again, and the test could not tell
+
+`LegacyModeSafetyTest::makeTheDatabaseUnreachable()` makes the database unreachable by setting `port => 1` on any
+non-SQLite connection. **A `unix_socket` DSN has no port in it.** Laravel's `MySqlConnector::hasSocket()` builds a
+socket DSN whenever one is configured, so a suite run over a socket — which is how the gate reaches this container's
+MariaDB — kept a perfectly good connection, and two tests that assert "the platform cannot tell what any market
+holds" were measuring a database that answered fine. CI connects over TCP, which is why its MySQL jobs were green on
+exactly these two tests and the local gate was not.
+
+Both of those two failed loudly, which is lucky rather than by design: a third test in the same file
+(`test_nothing_opens_a_market_while_the_database_is_unreachable`) expects a throw, and with a working connection the
+safety check refuses for its *own* reason — so it passed, vacuously, proving nothing.
+
+Fixed in the helper, not in the runner: the socket is dropped along with the port, and **the premise is now
+asserted** — a `select 1` that succeeds fails the test with "the connection still answers, so nothing below would be
+testing an unreadable database". Green on SQLite (13/13, 40 assertions) and on MariaDB over the socket, which is the
+configuration that was silently wrong.
+
+### The Channel Hub's two payments sources: fixed
+
+`stateColumn: 'status'` on `payment_mismatches` and `refunds` in `AttentionRegistry`, each with the reason beside it.
+Two words. No migration, no schema change, nothing else in the file touched. Applied under the standing development
+delegation of 2026-11-12 — branch coding on an isolated feature branch, where merge and release still need review.
+
+What it fixes is bigger than the count. On MySQL and MariaDB `AttentionCollector::summary()` raised
+`SQLSTATE[42S22] Unknown column 'state'` and `ChannelHubController::index` has nothing to catch it, so **the whole
+Channel Hub page answered 500 for every administrator**, not an under-count. CI 685 on `b397dcb8` is the independent
+confirmation: 40 jobs, 36 success, 2 skipped, and the only two failures were *Staff scope tests* on **MySQL 8** and
+on **MariaDB 11.4.2** — both real engines, the SQLite job green beside them.
+
+The characterisation test was rewritten rather than kept, which is what it was written to force:
+`AttentionPaymentSourcesNameAColumnTheirTablesDoNotHaveTest` → `AttentionPaymentSourcesCountTheRowsWaitingTest`
+(`git mv`, so history follows). It now asserts the real counts — 1, 2 and 3 — **on both engines with no engine
+skip**, and that a failed refund can be reviewed, that the review records the state the person saw, and that it does
+**not** settle the refund. The teeth check is inverted: a `RegressedAttentionRegistry` puts `state` back for one
+test and measures both failure modes, so the file still holds the evidence for why the column is named — 0/0/0 on
+SQLite, `42S22` and a 500 on a real engine. The guard now asserts `assertSame([], $missing)` with
+`assertCount(11, …)` still first.
+
+**What is still open, and is not blocked by the fix:** whether production holds rows in either table. The fix makes
+the page work; only `select status, count(*) from myfatoorah_refunds group by status` says whether a customer is
+owed money today. No production access was attempted.
+
+### Both app branches' CI verified green, not assumed
+
+- Customer `gcc/r3-customer-app` `6e7b107` — run 76, **success**.
+- Seller `gcc/r3-seller-app` `4930579` — run 84, **success**.
+
+### Rules added
+
+- **A `port` cannot break a socket connection.** When a test fakes an unreachable database, it must assert that the
+  database is in fact unreachable. A premise that can quietly not happen is worse than no test, because it passes.

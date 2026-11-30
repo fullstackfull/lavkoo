@@ -1,13 +1,27 @@
 # The attention screen's two payments sources query a `state` column neither table has
 
-**Status: a recommendation for the owner. No production code is changed by this document or by the branch that carries
-it.** The defect is root-caused, reproduced on both engines, and pinned by a characterisation test. The fix is two
-words and there is only one sensible shape for it, so what is open is the authorisation, not the design — this is a
-payments surface and this branch does not change one on its own authority.
+**Status: FIXED on `gcc/r6-integration`, under the standing development delegation of 2026-11-12 (branch coding on an
+isolated feature branch; merging and release still need review). Not merged to `main`, not released.** The defect was
+root-caused, reproduced on both engines, pinned by a characterisation test, and then corrected: `stateColumn: 'status'`
+on both sources, two words, no migration and no schema change.
 
-Read first: the reproducer
-`tests/Feature/SalesChannels/AttentionPaymentSourcesNameAColumnTheirTablesDoNotHaveTest`, whose docblock carries the
-same finding, and the red gate job on `tests/Feature/StaffScope/StaffSliceSixScreensTest`, which is how it was found.
+This document is kept as the record of the finding rather than rewritten, because the reasoning is what a reviewer of
+the fix needs. What changed since it was written:
+
+| Then | Now |
+|---|---|
+| The two sources took `AttentionSource`'s `state` default | Both pass `stateColumn: 'status'`, each with the reason beside it |
+| `AttentionPaymentSourcesNameAColumnTheirTablesDoNotHaveTest` asserted the wrong behaviour | `AttentionPaymentSourcesCountTheRowsWaitingTest` asserts the right one: 1, 2 and 3, on both engines, with no engine skip |
+| The guard listed two known-broken sources | The guard asserts the set is **empty**, with `assertCount(11, …)` still first |
+| The fix was measured through a `CorrectedAttentionRegistry` bound for one test | The defect is measured through a `RegressedAttentionRegistry`, which keeps both failure modes on record — silence on SQLite, 42S22 on a real engine — and is the teeth check for the counts |
+| `StaffSliceSixScreensTest` was red on the real-engine gate, and CI 685's two Staff-scope jobs failed on MySQL 8 and MariaDB 11.4.2 | Green on SQLite and on MariaDB locally; CI on the fixed tip is the confirmation |
+
+**The production question below is still open and still matters.** It is no longer a precondition for the fix — the
+fix is what makes the page work at all on a real engine — but it is what tells an operator whether anybody is owed
+money today.
+
+Read first: the reproducer `tests/Feature/SalesChannels/AttentionPaymentSourcesCountTheRowsWaitingTest`, whose
+docblock carries the same finding, and `tests/Feature/StaffScope/StaffSliceSixScreensTest`, which is how it was found.
 
 ## What is actually broken, in one paragraph
 
@@ -163,23 +177,33 @@ table to accommodate a typo, and would break every other reader of `status`.
   makes every column name in a `where` unverified by a green SQLite run. This is the second time it has cost this
   project a defect (the first was `order_details.refund_request`). The guard below closes it for this registry only.
 
-### What evidence a reviewer needs
+### What evidence a reviewer needs, and what was produced
 
-1. `tests/Feature/SalesChannels/AttentionPaymentSourcesNameAColumnTheirTablesDoNotHaveTest` green **before** the fix on
-   both engines — it characterises the broken behaviour, so it must pass on the unfixed tree. Measured: SQLite 8 tests
-   / 66 assertions / 1 skipped; MariaDB 10.11 8 tests / 57 assertions / 3 skipped.
-2. The same file **rewritten** by whoever applies the fix, so that every `assertSame(0, ...)` becomes the real count.
-   A characterisation test that still passes after the fix characterised nothing. The file says so in its docblock, and
-   `test_neither_payments_table_has_the_state_column_its_attention_source_queries` asserts
-   `$source->stateColumn === 'state'`, so the fix cannot land without this file going red first.
-3. `test_naming_the_status_column_makes_the_same_three_rows_count_on_both_engines` — already in that file, already
-   green on both engines. It binds a registry with the one-word correction applied and asserts the same three fixtures
-   then count 1, 2 and 3 with states `mismatch`, `failed`, `rejected`. **This is the proof the recommended fix works,
-   obtained without changing runtime code**, and it doubles as the teeth check for the zeros above.
-4. `StaffSliceSixScreensTest::test_the_hub_shows_only_the_accounts_of_the_employees_markets` green on the real engine.
-   The whole real-engine gate, not only that file: it is the only job that can see consequence 1.
-5. `test_every_registered_sources_state_column_is_real_except_the_two_this_file_characterises` with its exception list
-   emptied.
+Written as a prescription before the fix; each line now records what was actually measured.
+
+1. **The characterisation green BEFORE the fix, on both engines** — it asserted the broken behaviour, so it had to
+   pass on the unfixed tree or it was asserting nothing. Measured at `60e6e799`: SQLite 8 tests / 66 assertions /
+   1 skipped; MariaDB 10.11 8 tests / 57 assertions / 3 skipped.
+2. **The same file rewritten by whoever applied the fix**, so that every `assertSame(0, …)` became the real count.
+   Done: `AttentionPaymentSourcesNameAColumnTheirTablesDoNotHaveTest` → `AttentionPaymentSourcesCountTheRowsWaitingTest`
+   (`git mv`, so the history follows). It could not have been skipped: the old
+   `test_neither_payments_table_has_the_state_column_its_attention_source_queries` asserted
+   `$source->stateColumn === 'state'`, so the fix turned that file red on the first run.
+3. **The counts proven to come from the column and not from the fixtures.** The teeth check is now inverted — a
+   `RegressedAttentionRegistry` puts `state` back for the length of one test and measures *both* failure modes, so
+   this file still holds the evidence for why the column is named: 0/0/0 on SQLite, `42S22` and a 500 page on a real
+   engine.
+4. **`StaffSliceSixScreensTest::test_the_hub_shows_only_the_accounts_of_the_employees_markets` green on a real
+   engine** — the only test that reached consequence 1 by itself. Measured with the new characterisation alongside it:
+   46 tests / 307 assertions on SQLite, 46 / 306 on MariaDB 10.11 (the one-assertion difference is the engine branch
+   in the teeth check). Then the whole of `tests/Feature/SalesChannels`, `tests/Unit/SalesChannels`,
+   `tests/Feature/StaffScope` and `tests/Feature/Reports` on both engines, for anything else that read these sources.
+5. **The guard's exception list emptied.** `test_every_registered_sources_state_column_is_a_column_of_its_table` now
+   asserts `assertSame([], $missing)`, with `assertCount(11, …)` still first so a source this suite stops building is
+   reported rather than silently unchecked.
+
+Still open, and the reason this document stays: **the production question in the section above.** The fix makes the
+page work; only that query says whether anybody is owed money right now.
 
 ## Everything else that reads these two sources' state, and needs nothing
 
