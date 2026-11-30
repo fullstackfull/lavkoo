@@ -233,8 +233,8 @@ class TheCustomerAppsListsAskTheirOwnStorefrontTest extends TestCase
         $customer = new User();
         $customer->id = 5;
 
-        $body = $this->actingAs($customer, 'api')->withHeaders($this->appHeaders($storefront))
-            ->getJson('/api/v1/coupon/list?limit=50&offset=1')->assertOk()->json();
+        $body = $this->actingAs($customer, 'api')
+            ->getJson('/api/v1/coupon/list?limit=50&offset=1', $this->appHeaders($storefront))->assertOk()->json();
 
         $codes = array_map(static fn (array $row): string => (string) $row['code'], $body['coupons']);
         sort($codes);
@@ -265,10 +265,10 @@ class TheCustomerAppsListsAskTheirOwnStorefrontTest extends TestCase
     {
         $separator = str_contains($uri, '?') ? '&' : '?';
 
-        return $this->withHeaders($this->appHeaders($storefront))
-            ->getJson($uri . $separator . 'guest_id=7')
-            ->assertOk()
-            ->json();
+        // Per request, and never through `withHeaders()`: that merges into the test client's default headers and keeps sending them
+        // for the rest of the test, so a request meant to name NO market would carry the one named on the line above. The tests here
+        // that ask what a headerless request is answered would be green and worthless.
+        return $this->getJson($uri . $separator . 'guest_id=7', $this->appHeaders($storefront))->assertOk()->json();
     }
 
     /** @return array<string, string> */
