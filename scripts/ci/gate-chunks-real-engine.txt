@@ -7,10 +7,16 @@
 # a conditional decrement's affected-row count, a decimal's scale, an ascii_bin comparison, a json
 # column's key order -- have finished before the slow catalogue and storefront chunks are half done.
 #
-# PARTIAL by design, so run it with --partial. The six children CI also does not run on a real engine
+# PARTIAL by design, so run it with --partial. The seven children CI also does not run on a real engine
 # are left out and each has its own reason: tests/Unit/Ci and tests/Feature/StrictModeTest have their
 # own jobs, tests/Unit/Deploy has a root job of its own, tests/Feature/DeepLink touches no engine
-# behaviour, and the two ExampleTest files are the framework's stubs.
+# behaviour, tests/Unit/Money is string arithmetic over decimal text with no database at all, and the
+# two ExampleTest files are the framework's stubs.
+#
+# The list of names above is the whole of the exception: a child that is NOT on it and NOT in a chunk is
+# an accident, and `--partial` will carry it silently. So read the gate's "NOT IN ANY CHUNK" lines
+# against this paragraph on every run, and either put the new child in a chunk or name it here with its
+# reason.
 #
 # Run it as (the --config is NOT optional -- phpunit.xml pins SQLite with <server> entries that override the
 # environment, so without it this whole list runs on in-memory SQLite and reports a green engine gate that never
