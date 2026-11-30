@@ -245,6 +245,57 @@ class StorefrontOrderHistoryTest extends ApiAddressTestCase
         $this->assertSame([$orders['KW']], $this->orderIdsIn($this->historyOf($shopper, picked: 'KW')));
     }
 
+    /**
+     * A2-10: the list answers the signed-in customer's REGISTERED orders and nothing else, which is two clauses and not one.
+     *
+     * `test_the_history_of_one_customer_holds_the_orders_of_every_market` and `test_the_filter_never_reaches_another_customers_order`
+     * cover the markets and the stranger. The clause neither covers is the GUEST order, and it is the one with a trap in it: a guest
+     * checkout writes a `customer_id` out of its own id space, so the same integer can name a registered customer and a guest, and
+     * `is_guest = 0` is the ONLY thing keeping the two apart in the list's where clause. The row made here is that exact collision --
+     * the customer's own id, marked as a guest -- so dropping `is_guest` from the list would show one customer somebody else's order.
+     *
+     * TEETH, measured: taking `'is_guest' => '0'` out of `CustomerController::get_order_list` and of
+     * `UserProfileController::account_order` fails this case and the website one below, and nothing else in this file.
+     */
+    public function test_a_guest_order_carrying_the_same_id_never_appears_in_a_registered_history(): void
+    {
+        [$customer, $orders] = $this->placeOrdersIn('SA');
+        $guestOrderId = $this->aGuestOrderUnder((int) $customer->id, (int) $orders['SA']);
+
+        $listed = $this->orderIdsIn($this->historyOf($customer));
+
+        $this->assertSame([(int) $orders['SA']], $listed, 'the guest order of the same id is not this customer\'s history');
+        $this->assertNotContains($guestOrderId, $listed);
+    }
+
+    public function test_the_website_page_shows_this_customers_registered_orders_and_no_others(): void
+    {
+        [$customer, $orders] = $this->placeOrdersIn('SA', 'KW');
+        [, $strangers] = $this->placeOrdersIn('QA');
+        $guestOrderId = $this->aGuestOrderUnder((int) $customer->id, (int) $orders['SA']);
+
+        $page = $this->websiteHistoryOf($customer);
+
+        $page->assertSee($this->orderNumberOf((int) $orders['SA']), escape: false);
+        $page->assertSee($this->orderNumberOf((int) $orders['KW']), escape: false);
+        $page->assertDontSee($this->orderNumberOf((int) $strangers['QA']), escape: false);
+        $page->assertDontSee($this->orderNumberOf($guestOrderId), escape: false);
+    }
+
+    /**
+     * A guest's order filed under `$customerId`: a copy of a real order, with a new id and `is_guest` set.
+     *
+     * A copy rather than a hand-built row, so every column the list and the page read is filled the way a real checkout fills it --
+     * an order the page cannot render would be absent for the wrong reason and the test would pass while proving nothing.
+     */
+    private function aGuestOrderUnder(int $customerId, int $copyOf): int
+    {
+        $order = (array) DB::table('orders')->where('id', $copyOf)->first();
+        unset($order['id']);
+
+        return (int) DB::table('orders')->insertGetId(['customer_id' => $customerId, 'is_guest' => 1] + $order);
+    }
+
     public function test_the_single_order_answer_names_what_it_was_sold_in(): void
     {
         [$customer, $orders] = $this->placeOrdersIn('KW');
