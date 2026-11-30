@@ -183,6 +183,37 @@ class PanelOrderDisplayTest extends PanelAddressTestCase
         $this->assertSame(0, $this->blocks($html), 'while the form is the old one again');
     }
 
+    /**
+     * D1-08: the panel reads the ORDER'S COPY, not the saved address row -- the half the courier cases of OrderSnapshotTest already
+     * hold for the delivery app and nothing held for the two panels.
+     *
+     * Every other case on this page hands the pages an order with no saved address at all, so a page that read the live row would
+     * simply print nothing and pass. Here the saved row EXISTS and says something else: the customer has since moved, renamed
+     * themselves and changed their telephone number. Then the row is deleted outright, which is what a customer removing an address
+     * from their address book does, and the page must still print the sale that was made.
+     */
+    #[DataProvider('pages')]
+    public function test_the_panel_prints_the_address_the_order_was_placed_with_after_the_saved_one_is_changed_and_then_deleted(string $page): void
+    {
+        $saved = $this->makeLegacyAddress(overrides: ['address' => 'As it was when the order was placed']);
+        $order = $this->orderWithCopies($this->legacySnapshot(), $this->legacySnapshot(), ['shipping_address' => $saved->id, 'billing_address' => $saved->id]);
+
+        $saved->update(['address' => 'Somewhere else entirely', 'contact_person_name' => 'A different name', 'phone' => '0500000000', 'zip' => '99999']);
+
+        $card = $this->card($this->{$page}($order), 'Shipping address');
+
+        $this->assertStringContainsString('King Fahd Rd 12', $card, 'the address of the sale');
+        $this->assertStringContainsString('Sara Alharbi', $card);
+        $this->assertStringContainsString('0551234567', $card);
+        $this->assertStringContainsString('Zip code : 12211', $card);
+        $this->assertStringNotContainsString('Somewhere else entirely', $card, 'the saved row has moved and the order has not');
+        $this->assertStringNotContainsString('99999', $card);
+
+        $saved->delete();
+
+        $this->assertStringContainsString('King Fahd Rd 12', $this->card($this->{$page}($order->fresh() ?? $order), 'Shipping address'), 'deleting the saved address does not blank the order page');
+    }
+
     public function test_the_names_in_a_structured_copy_are_the_ones_of_the_day_it_was_made(): void
     {
         $this->setAddressMode(AddressSchema::MODE_SOFT);
