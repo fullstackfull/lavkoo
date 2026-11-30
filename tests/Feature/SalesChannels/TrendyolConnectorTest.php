@@ -490,6 +490,56 @@ class TrendyolConnectorTest extends TestCase
         $this->assertSame(RemoteFinancialEntry::UNCLASSIFIED, $mapper->other($row('x'), 'SomeFutureType', $this->account)[0]->category);
     }
 
+    /**
+     * H2-11: a statement row of Trendyol's carries NO currency, so the account's is used and the entry says that it was assumed.
+     *
+     * The premise is asserted and not trusted: the fixture is shaped after Trendyol's published settlement model and has no currency
+     * field of any spelling, which is why every entry is flagged rather than only the odd one. The flag is what tells a reader of the
+     * cost ledger that this figure's money came from a setting somebody typed and not from the statement, and the figure reaches the
+     * cost rows and the charge identity through it (`ChannelFeeImporter`), so the two have to be read together.
+     */
+    public function test_a_statement_row_names_no_currency_so_the_accounts_own_is_used_and_the_entry_says_it_was_assumed(): void
+    {
+        $row = Trendyol::settlement();
+        $this->assertSame([], array_filter(array_keys($row), static fn (string $key): bool => str_contains(strtolower($key), 'currency')), 'the premise: Trendyol prints no currency on a settlement row');
+
+        $entries = app(TrendyolFinanceMapper::class)->settlement($row, 'Sale', $this->account);
+
+        $this->assertSame(['SAR', 'SAR'], array_map(static fn ($entry): string => $entry->currency, $entries), 'the sale and its commission both take the account currency');
+        $this->assertSame([true, true], array_map(static fn ($entry): bool => (bool) ($entry->meta['currency_assumed'] ?? false), $entries), 'and both say where that currency came from');
+    }
+
+    public function test_another_markets_account_assumes_its_own_currency_and_not_the_riyal(): void
+    {
+        $this->account->forceFill(['currency' => 'KWD'])->save();
+
+        $entries = app(TrendyolFinanceMapper::class)->settlement(Trendyol::settlement(), 'Sale', $this->account->fresh());
+
+        $this->assertSame(['KWD', 'KWD'], array_map(static fn ($entry): string => $entry->currency, $entries), 'the assumption is the ACCOUNT\'s money, not the platform\'s default');
+        $this->assertTrue((bool) $entries[0]->meta['currency_assumed'], 'and it is still an assumption, because the row still says nothing');
+    }
+
+    /**
+     * TODAY'S BEHAVIOUR, pinned under a name that says it is not a decision.
+     *
+     * `currency` is NULLABLE on the account form (`AccountForm`: nullable, three letters), so an account can exist with none, and then
+     * the entry's currency is the empty string while `currency_assumed` still says true -- an assumption with nothing assumed. That
+     * empty string is not inert: `ChannelFeeImporter` keys its cost rows and its `ChargeIdentity` on the entry's currency, so two
+     * charges in two different real currencies would share an identity, and the ledger would hold rows whose money is unnamed.
+     *
+     * Refusing such a row, or falling back to the storefront's currency, changes WHICH statement rows are accepted and WHICH amounts
+     * land in the cost ledger, so it is not decided here. Recorded in docs/gcc/tracker/owner-decisions.md.
+     */
+    public function test_an_account_with_no_currency_leaves_the_entry_with_none_and_still_calls_it_assumed(): void
+    {
+        $this->account->forceFill(['currency' => null])->save();
+
+        $entries = app(TrendyolFinanceMapper::class)->settlement(Trendyol::settlement(), 'Sale', $this->account->fresh());
+
+        $this->assertSame(['', ''], array_map(static fn ($entry): string => $entry->currency, $entries), 'no currency anywhere, and nothing refuses the row');
+        $this->assertTrue((bool) $entries[0]->meta['currency_assumed'], 'the flag says an assumption was made when none could be');
+    }
+
     public function test_the_statement_is_walked_type_by_type_and_window_by_window(): void
     {
         Http::fake([self::API . '/*' => Http::response(Trendyol::statement([]))]);

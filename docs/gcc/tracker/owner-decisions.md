@@ -527,3 +527,23 @@ A first-time `inventory_pools` insert can raise a MySQL deadlock that nothing re
 failed publishing run. Seen once under machine contention and not reproduced in five isolated runs, so the one-line
 hardening is written out and deliberately **not** applied. The measurement that would justify it needs an idle
 machine. See `POOL-ROW-INSERT-CAN-DEADLOCK-UNDER-LOAD.md`.
+
+## 2026-11-30 — raised in round 8, Track H/A/C
+
+Each of these has a reproducer already in the suite, so a yes or a no needs no further measurement.
+
+1. **A channel account may have NO currency, and its statement rows then carry none either.** `currency` is NULLABLE
+   on the channel-account form (`AccountForm`: `nullable`, three letters), and a Trendyol settlement row carries no
+   currency of its own -- Trendyol's published model has no such field, which is why `TrendyolFinanceMapper` stamps
+   the ACCOUNT's and flags every entry `currency_assumed => true`. With no currency on the account the entry's
+   currency is the empty string and the flag still says an assumption was made. That empty string is not inert:
+   `ChannelFeeImporter` keys its cost rows and its `ChargeIdentity` on the entry's currency, so two charges in two
+   different real currencies would share an identity, and the cost ledger would hold rows whose money is unnamed.
+   Reproducer, pinned under a name that says it is today's behaviour and not a decision:
+   `TrendyolConnectorTest::test_an_account_with_no_currency_leaves_the_entry_with_none_and_still_calls_it_assumed`.
+   **Options:** (a) refuse a statement read for an account with no currency, which changes WHICH rows are accepted;
+   (b) require a currency on the account form, which changes which accounts can be SAVED and touches accounts that
+   already exist; (c) fall back to the market's currency through `StorefrontResolver::currencyOf()`, which puts a
+   figure in a currency nobody typed. **Recommendation: (b), with (a) as the guard behind it** -- the account form is
+   the one place a person can be asked, and a reconciliation is the wrong moment to discover the question. **Not
+   applied: all three change which requests are accepted or which amounts land in the cost ledger.**
