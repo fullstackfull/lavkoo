@@ -3,7 +3,9 @@
 namespace Tests\Feature\Catalogue;
 
 use App\Models\Brand;
+use App\Models\BrandClaim;
 use App\Models\Category;
+use App\Models\Product;
 use App\Utils\BrandManager;
 use App\Utils\CategoryManager;
 use App\Utils\ProductManager;
@@ -194,7 +196,7 @@ class CategoriesAndBrandsAreCentralPerMarketTest extends TestCase
      */
     public function test_a_brand_claim_names_a_seller_and_a_brand_and_no_market(): void
     {
-        $claim = new \App\Models\BrandClaim();
+        $claim = new BrandClaim();
 
         $this->assertSame([], array_values(array_intersect(self::COUNTRY_COLUMNS, $claim->getFillable())), 'a brand claim may not be filled with a market');
         $this->assertContains('brand_id', $claim->getFillable());
@@ -291,7 +293,7 @@ class CategoriesAndBrandsAreCentralPerMarketTest extends TestCase
     /** @return list<int> */
     private function websiteListsInCategory(int $category): array
     {
-        return $this->idsOf(\App\Models\Product::active()->tap(fn ($query) => ProductManager::whereInCategory($query, $category))->get());
+        return $this->idsOf(Product::active()->tap(fn ($query) => ProductManager::whereInCategory($query, $category))->get());
     }
 
     private function countedInCategory(int $category): int

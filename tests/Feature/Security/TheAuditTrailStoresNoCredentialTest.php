@@ -2,6 +2,10 @@
 
 namespace Tests\Feature\Security;
 
+use App\Models\Admin;
+use App\Models\AdminRole;
+use App\Models\Coupon;
+use App\Models\OfflinePaymentMethod;
 use App\Models\Setting;
 use App\Services\AuditTrail;
 use App\Services\Monitoring\Support\Redactor;
@@ -11,6 +15,8 @@ use App\Services\Settings\MaskedCredentials;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsAuditLogTable;
 use Tests\TestCase;
 
@@ -122,7 +128,7 @@ class TheAuditTrailStoresNoCredentialTest extends TestCase
         $this->assertNotContains('public_key', $names, 'the one credential name the platform deliberately shows must stay out, or the trail would hide a change for no gain');
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('credentialNames')]
+    #[DataProvider('credentialNames')]
     public function test_a_credential_is_not_written_into_the_trail_under_its_own_column(string $key): void
     {
         $summary = AuditTrail::summarise([$key => self::CANARY]);
@@ -130,7 +136,7 @@ class TheAuditTrailStoresNoCredentialTest extends TestCase
         $this->assertSame(Redactor::MASK, $summary[$key] ?? null, "a value stored under {$key} reaches audit_logs as it came");
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('credentialNames')]
+    #[DataProvider('credentialNames')]
     public function test_a_credential_is_not_written_into_the_trail_inside_a_settings_blob(string $key): void
     {
         $summary = AuditTrail::summarise(['key_name' => 'paymob_accept', 'live_values' => [$key => self::CANARY]]);
@@ -139,7 +145,7 @@ class TheAuditTrailStoresNoCredentialTest extends TestCase
         $this->assertStringContainsString($key, (string) $summary['live_values'], 'the NAME of the credential stays, or the line no longer says what changed');
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('readableNames')]
+    #[DataProvider('readableNames')]
     public function test_the_configuration_a_reader_needs_is_still_in_the_line(string $key): void
     {
         $blob = AuditTrail::summarise(['live_values' => [$key => 'readable']]);
@@ -195,7 +201,7 @@ class TheAuditTrailStoresNoCredentialTest extends TestCase
         $this->buildAddonSettingsTable();
 
         $gateway = Setting::create([
-            'id' => (string) \Illuminate\Support\Str::uuid(),
+            'id' => (string) Str::uuid(),
             'key_name' => 'paymob_accept',
             'settings_type' => 'payment_config',
             'live_values' => ['secret_key' => self::CANARY, 'hmac' => self::CANARY, 'gateway_title' => 'Paymob'],
@@ -239,8 +245,8 @@ class TheAuditTrailStoresNoCredentialTest extends TestCase
         $this->buildAuditLogTable();
         $this->buildAuditedPanelTables();
 
-        $role = \App\Models\AdminRole::create(['name' => 'Finance', 'module_access' => json_encode(['reports']), 'status' => 1]);
-        $employee = \App\Models\Admin::create([
+        $role = AdminRole::create(['name' => 'Finance', 'module_access' => json_encode(['reports']), 'status' => 1]);
+        $employee = Admin::create([
             'name' => 'Noura',
             'email' => 'noura@example.test',
             'admin_role_id' => $role->id,
@@ -252,8 +258,8 @@ class TheAuditTrailStoresNoCredentialTest extends TestCase
         // cast, so handing it a string double-encodes the value, and a double-encoded blob defeats both the trail's decode (it begins with a
         // quote, not a brace) and its free-text rules (every inner quote is escaped, so no name reads as joined to its value). That shape is
         // not one any writer in this repository produces, and it was this test's own mistake until MariaDB showed it -- SQLite had passed.
-        $method = \App\Models\OfflinePaymentMethod::create(['method_name' => 'Bank transfer', 'method_informations' => [['api_key' => self::CANARY]], 'status' => 1]);
-        $coupon = \App\Models\Coupon::create(['title' => 'Launch', 'code' => 'LAUNCH10', 'coupon_type' => 'discount_on_purchase', 'discount' => 10, 'discount_type' => 'percent', 'status' => 1]);
+        $method = OfflinePaymentMethod::create(['method_name' => 'Bank transfer', 'method_informations' => [['api_key' => self::CANARY]], 'status' => 1]);
+        $coupon = Coupon::create(['title' => 'Launch', 'code' => 'LAUNCH10', 'coupon_type' => 'discount_on_purchase', 'discount' => 10, 'discount_type' => 'percent', 'status' => 1]);
 
         $employee->update(['name' => 'Noura A.']);
 
