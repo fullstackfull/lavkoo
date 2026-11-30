@@ -1,0 +1,11 @@
+{
+    "endpoint": "GET /api/v3/seller/seller-center/finance/pricing-policy",
+    "shape": {
+        "binding": "bool",
+        "enforce": "bool",
+        "min_margin_percent": "null",
+        "min_price": "null",
+        "products_total": "int",
+        "products_with_a_cost": "int"
+    }
+}

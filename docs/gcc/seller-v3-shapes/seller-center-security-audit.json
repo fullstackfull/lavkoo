@@ -1,0 +1,9 @@
+{
+    "endpoint": "GET /api/v3/seller/seller-center/security/audit",
+    "shape": {
+        "entries": {
+            "[]": "empty"
+        },
+        "total": "int"
+    }
+}

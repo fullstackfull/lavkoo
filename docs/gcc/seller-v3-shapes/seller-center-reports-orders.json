@@ -1,0 +1,70 @@
+{
+    "endpoint": "GET /api/v3/seller/seller-center/reports/orders",
+    "shape": {
+        "amounts": "null",
+        "amounts_by_currency": {
+            "[]": {
+                "cash": "int",
+                "currency_code": "string",
+                "digital": "int",
+                "due": "int",
+                "offline": "int",
+                "returned": "int",
+                "settled": "int",
+                "total": "int",
+                "wallet": "int"
+            }
+        },
+        "chart": {
+            "labels": {
+                "[]": "string"
+            },
+            "values": "null"
+        },
+        "chart_by_currency": {
+            "[]": {
+                "currency_code": "string",
+                "values": {
+                    "[]": "int"
+                }
+            }
+        },
+        "counts": {
+            "canceled": "int",
+            "delivered": "int",
+            "ongoing": "int",
+            "total": "int"
+        },
+        "orders": {
+            "limit": "int",
+            "offset": "int",
+            "orders": {
+                "[]": {
+                    "commission": "int",
+                    "created_at": "string",
+                    "discount_amount": "int",
+                    "id": "int",
+                    "order_amount": "int",
+                    "order_status": "string",
+                    "payment_method": "string",
+                    "payment_status": "string",
+                    "product_discount": "int",
+                    "shipping_cost": "int",
+                    "tax": "int"
+                }
+            },
+            "total_size": "int"
+        },
+        "payments": "null",
+        "period": {
+            "bucket": "string",
+            "date_type": "string",
+            "date_types": {
+                "[]": "string"
+            },
+            "from": "string",
+            "to": "string"
+        },
+        "totals_refused_because": "string"
+    }
+}

@@ -1,0 +1,33 @@
+{
+    "files": {
+        "order-breakdown.json": "61badf1aa6fa86930c90e4ca91a9474a2dd5bda42b99ec600ebf04531b6a6e53",
+        "order-detail.json": "7f3d8421439deb99bd01ad63624f63df3f75b19b784df5484de1739865e32d97",
+        "order-list.json": "30d4ee9eac35331ce2171ddda158d234de0ab152639ca437b0071b50d48be56d",
+        "order-shipment-holds.json": "b1b6c01a62e799a0d758906d9ea64ab4d6eb5e8a6133c28eeeecc558e516f34d",
+        "pos-product-list.json": "ae1cefc59626792bf5672340648e68ee8476ae94d26c7e99f84d170321953cfa",
+        "product-list.json": "a68ee94d67109da4bab2bbf5b28119934fdf12ea350c00f0fc6e762e4165401c",
+        "refund-list.json": "ab01a105c496c63b47abf16e6972a7bb3fc1ff33cdeb593e5e3fb7c587a0b3db",
+        "refund-single-item.json": "4bc01d2137c4ddc50f07eecd5fa05427c7b22d0cf63057cef33a8cb7b0436955",
+        "seller-center-action-center.json": "c599860c9450e42818d991de48535a13a7b67bd1dcc34feca3e238799193229b",
+        "seller-center-automation-catalogue.json": "bda042f97ad96f1e6ee7095b6b009053aa7190cebbc796da4044827022aab355",
+        "seller-center-brand-claims.json": "a349b983899d6fbc18fa87638da3e48d304b59209d74e4ce2618e2a6285f0e4e",
+        "seller-center-bulk-jobs.json": "5dc0c4e842026a5c827f9b812ed001286c7ab9ebd10ce652e153e113a393e61d",
+        "seller-center-control-tower-briefing.json": "83852b02c6d6bc0866287f55363a7a7d50489b014c51e056ae1b9394c0f8f3a7",
+        "seller-center-finance-pricing-policy.json": "5e9111e72de09a8631632a499c3332808c5ad6243158ec0bc0fd53e28ae2937e",
+        "seller-center-finance-reconciliation.json": "a4f013724b8302ed2da893e55b28115a6a83196c74982c53e22ca39e21223663",
+        "seller-center-inventory-movements.json": "2e279cead9d3cb8f165f353cbd4d8ff33da12a54fc6cee9ba1f683cb5b6d8d1c",
+        "seller-center-inventory-overview.json": "b7730acef5631c70acb3121542b9edf056c4c5a977e2594ef2b570fb4bc2925f",
+        "seller-center-markets.json": "56eb2f8d372df0be5ef140b7a42fea01886cad6e4fb8108965b322b509a95181",
+        "seller-center-overview.json": "36937b3af3238b04870f92f9c5a61a11b5a8ad94d31174002d4cdbb8d3d9916c",
+        "seller-center-payouts.json": "b1d31db5483b59d1b4c52231d5c4cfcf10a1f642009f0b75357244b92c10b608",
+        "seller-center-reports-orders.json": "ba3df487a00165938034579940aba03089c514356382dca26eeffce8830528a2",
+        "seller-center-reports-products.json": "d825cdf19cdce73184b269ea6332024e358c0d6697e184af173968dca65f25fd",
+        "seller-center-reports-stock.json": "263640da97e70b26b84d64166021d526756d9e032caeb701babc3ebac5bf1035",
+        "seller-center-return.json": "cdbc73218eb013a330e4148843406ab2a2d0746e70e90d7b04a95ef2aa0cd491",
+        "seller-center-returns.json": "531cfc52b6802836b2378c4aa166b8b5f7b08c5f126721b4c13df5d915c600cd",
+        "seller-center-security-audit.json": "3b85493b0b91e4edb918a314e737c25840681bc09c397d23a1bbe577a0aafbd3",
+        "seller-center-security-me.json": "0030cb0bd2a7aa3a29f0efa9bc6c22efb8986062d4ce113e7e153c5588e02ff0",
+        "seller-center-statement.json": "205548d85f1b00228d82ddf9833ee43bd0fe40b1da2feece2bcdd21fbd016c17",
+        "shop-info.json": "0a30688008a025bf226049b6981f2b2951467f6afc916f8f32b62372b911099e"
+    }
+}

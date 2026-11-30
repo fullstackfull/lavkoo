@@ -1,0 +1,8 @@
+{
+    "endpoint": "GET /api/v3/seller/orders/101/shipment-holds",
+    "shape": {
+        "holds": {
+            "[]": "empty"
+        }
+    }
+}

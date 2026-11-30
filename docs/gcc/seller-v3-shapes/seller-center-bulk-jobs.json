@@ -1,0 +1,14 @@
+{
+    "endpoint": "GET /api/v3/seller/seller-center/bulk-jobs",
+    "shape": {
+        "jobs": {
+            "[]": "empty"
+        },
+        "limit": "int",
+        "offset": "int",
+        "total_size": "int",
+        "types": {
+            "[]": "string"
+        }
+    }
+}

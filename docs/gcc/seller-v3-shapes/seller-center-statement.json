@@ -1,0 +1,49 @@
+{
+    "endpoint": "GET /api/v3/seller/seller-center/statement",
+    "shape": {
+        "entries": {
+            "[]": {
+                "available_at": "null",
+                "balance_after": "int",
+                "created_at": "string",
+                "credit": "int",
+                "debit": "int",
+                "description": "null",
+                "entry_type": "string",
+                "id": "int",
+                "order_id": "null",
+                "payout_reference": "null",
+                "reference_id": "null",
+                "reference_type": "null",
+                "settlement_reference": "null",
+                "status": "string"
+            }
+        },
+        "entry_types": {
+            "[]": "string"
+        },
+        "limit": "int",
+        "offset": "int",
+        "statuses": {
+            "[]": "string"
+        },
+        "summary": {
+            "buckets": {
+                "available": "int",
+                "balance": "int",
+                "paid": "int",
+                "pending": "int",
+                "reserved": "int"
+            },
+            "currency": "string",
+            "range": {
+                "credits": "int",
+                "debits": "int",
+                "entries": "int",
+                "net": "int"
+            },
+            "withdrawable": "int"
+        },
+        "total_size": "int"
+    }
+}
