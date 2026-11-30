@@ -25,6 +25,18 @@ use PHPUnit\Framework\TestCase;
  *     roadmap to the code that implements it, and the work was done under other names -- so a citation that moved is exactly the failure
  *     it exists to prevent, and the one a reader cannot see.
  *
+ * Three more things the axis cites of this report are read here rather than in a second class, because they are the same document and
+ * the same format:
+ *
+ *   - SECTION 3, the summary table: all eighteen phases in order, each naming its repository, its proposed branch, its dependencies
+ *     and its approver. The approver column is the one that matters -- it is where "the owner and the financial officer" is written
+ *     instead of "the owner" -- and phase 17, the launch of a market, must still be the owner's alone;
+ *   - that the ORDER starts where the requirement says it starts: phase 1 is store context and reference data, not six countries at
+ *     once, and phase 1 depends on G0 rather than on another phase;
+ *   - SECTION 9, the ten production rules binding on every phase. Rule 9 of that list -- tests reach no external service and unfaked
+ *     outbound requests are forbidden -- is the one `NoTestReachesALiveProviderTest` now enforces, and a rule nobody can find is a
+ *     rule nobody enforces.
+ *
  * What is NOT checked, and cannot be: whether a risk is the RIGHT risk, or whether a phase's state is honestly reported. No test reads a
  * server or a judgement. This reads a format.
  */
@@ -59,6 +71,12 @@ class ImplementationRoadmapTest extends TestCase
     private const SHORTEST_RISKS_ROW = 300;
 
     private const APPENDIX_HEADING = '## ملحق أ';
+
+    /** Phases 0 to 17, as the summary table of section 3 must list them, in order. */
+    private const PHASES_IN_THE_SUMMARY = 18;
+
+    /** The ten production rules of section 9, binding on every phase. */
+    private const PRODUCTION_RULES = 10;
 
     /**
      * The only words a phase's state may use in the appendix. "Built" says the mechanism is in the tree, switched off; "partial" says part
@@ -250,6 +268,138 @@ class ImplementationRoadmapTest extends TestCase
                 'the appendix must cite at least one file of ' . $repository . ', prefixed with its repository because this tree cannot resolve it',
             );
         }
+    }
+
+    public function test_the_summary_table_orders_every_phase_and_names_who_approves_it(): void
+    {
+        $summary = $this->numberedSection(3);
+        $this->assertNotNull($summary, 'Section 3 of ' . self::DOCUMENT . ' is the summary table of the phases.');
+
+        $rows = [];
+        foreach (explode("\n", $summary) as $line) {
+            $line = trim($line);
+            if (!str_starts_with($line, '|') || preg_match('/^\|[\s|:-]+\|$/u', $line) === 1) {
+                continue;
+            }
+            $cells = array_map('trim', explode('|', trim($line, '|')));
+            if (preg_match('/^\d+$/', $cells[0]) !== 1) {
+                continue;
+            }
+            $rows[(int) $cells[0]] = $cells;
+        }
+
+        $this->assertSame(
+            range(0, self::PHASES_IN_THE_SUMMARY - 1),
+            array_keys($rows),
+            'The summary table must list phases 0 to ' . (self::PHASES_IN_THE_SUMMARY - 1) . ' in order, once each. A phase that is '
+            . 'out of order or missing is a phase whose dependencies nobody can follow.',
+        );
+
+        $silent = [];
+        foreach ($rows as $phase => $cells) {
+            if (count($cells) < 6) {
+                $silent[] = "phase {$phase}: fewer columns than phase, name, repository, branch, dependencies, approver";
+                continue;
+            }
+            // The dependency cell is legitimately short -- phase 1 depends on `G0` and phase 2 on `1` -- so it only has to be there.
+            foreach ([1 => 'name', 2 => 'repository', 3 => 'proposed branch', 5 => 'approver'] as $at => $what) {
+                if (mb_strlen($cells[$at]) < 3) {
+                    $silent[] = "phase {$phase}: no {$what}";
+                }
+            }
+            if ($cells[4] === '') {
+                $silent[] = "phase {$phase}: no dependencies, not even 'none'";
+            }
+        }
+
+        $this->assertSame([], $silent, "Rows of the summary table:\n  " . implode("\n  ", $silent));
+
+        $this->assertMatchesRegularExpression(
+            '/سياق المتجر/u',
+            $rows[1][1],
+            'Phase 1 has to be store context and reference data. The requirement is explicit that the programme does not start with '
+            . 'six countries at once, and the order of everything after it rests on this one.',
+        );
+
+        $this->assertStringContainsString(
+            'G0',
+            $rows[1][4],
+            'Phase 1 depends on G0 and on nothing else; a phase 1 that depended on another phase would mean the start moved.',
+        );
+
+        $this->assertMatchesRegularExpression(
+            '/المالك وحده/u',
+            $rows[self::PHASES_IN_THE_SUMMARY - 1][5],
+            'Launching a market is the owner\'s decision alone, and the last row of this table is where that is written.',
+        );
+    }
+
+    public function test_phase_zero_keeps_its_seven_tracks_and_the_gate_they_meet_at(): void
+    {
+        $phaseZero = $this->numberedSection(4);
+        $this->assertNotNull($phaseZero, 'Section 4 of ' . self::DOCUMENT . ' is phase 0.');
+
+        $absent = [];
+        foreach (['P0-A', 'P0-B', 'P0-C', 'P0-D', 'P0-E', 'P0-F', 'P0-G'] as $track) {
+            if (preg_match('/^#{3,4} 4\.\d+ ' . $track . '\b/mu', $phaseZero) !== 1) {
+                $absent[] = $track;
+            }
+        }
+
+        $this->assertSame(
+            [],
+            $absent,
+            'Phase 0 is seven independent tracks, each approved on its own, and these have no subsection: ' . implode(', ', $absent),
+        );
+
+        $this->assertMatchesRegularExpression(
+            '/بوابة G0/u',
+            $phaseZero,
+            'The seven tracks meet at the G0 gate, and section 4 is where the gate is defined. Without it the tracks lead nowhere.',
+        );
+    }
+
+    public function test_the_ten_production_rules_binding_on_every_phase_are_still_there(): void
+    {
+        $rules = $this->numberedSection(9);
+        $this->assertNotNull($rules, 'Section 9 of ' . self::DOCUMENT . ' is the production rules.');
+
+        $numbered = preg_match_all('/^\d+\. \S/mu', $rules);
+
+        $this->assertSame(
+            self::PRODUCTION_RULES,
+            $numbered,
+            'Section 9 carried ' . self::PRODUCTION_RULES . ' rules and now carries ' . $numbered . '. These are binding on every '
+            . 'phase, so a rule that went missing is a rule no phase is held to.',
+        );
+
+        $this->assertMatchesRegularExpression(
+            '/force push/u',
+            $rules,
+            'The rule against force push and rebase on main has to be one of them; it is the one the charter also keeps.',
+        );
+
+        $this->assertMatchesRegularExpression(
+            '/الاختبارات لا تصل إلى أي خدمة خارجية/u',
+            $rules,
+            'Rule 9 -- tests reach no external service and unfaked outbound requests are forbidden -- is the one '
+            . '`NoTestReachesALiveProviderTest` enforces. A rule nobody can find is a rule nobody enforces.',
+        );
+
+        $this->assertMatchesRegularExpression(
+            '/علم مطفأ افتراضياً/u',
+            $rules,
+            'Every behavioural change behind a switch that ships off is the rule `EveryGccSwitchShipsOffUnlessItIsDeclaredOnTest` '
+            . 'enforces, and this is where it is written.',
+        );
+    }
+
+    /** The body of a numbered top-level section, down to the next `##`. */
+    private function numberedSection(int $number): ?string
+    {
+        $pattern = '/^##[ \t]*' . $number . '\.[ \t][^\n]*\n(.*?)(?=^##[ \t]|\z)/msu';
+
+        return preg_match($pattern, $this->document(), $match) === 1 ? $match[1] : null;
     }
 
     /**
