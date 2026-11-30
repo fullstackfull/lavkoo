@@ -241,7 +241,14 @@ class ForgotPasswordController extends Controller
                     'token' => $token,
                     'otp_hit_count' => 0,
                     'is_temp_blocked' => 0,
-                    'temp_block_time' => 0,
+                    // `null` and not `0`: the column is a nullable `timestamp` (the migration of 2023-05-21), and `0` is a zero date that a
+                    // server enforcing NO_ZERO_DATE refuses outright -- which matters here more than anywhere, because the code has
+                    // ALREADY been texted to the customer four lines above, so a refused write leaves them holding a code the server never
+                    // stored. Measured: tests/Feature/Security/CustomerPasswordResetWebTest::test_the_code_sent_again_by_the_website_resets_the_password
+                    // fails under DB_STRICT_TESTS=1 and passes without it. `null` is also what this controller's own sibling path writes
+                    // for "not blocked" (`$password_reset->temp_block_time = null;` below), and every reader treats the two the same:
+                    // OneTimeCodeBlock answers not-blocked for null, and for a zero date the elapsed seconds exceed any block length.
+                    'temp_block_time' => null,
                     'created_at' => now(),
                 ]);
                 if (!$sentByFirebase) {

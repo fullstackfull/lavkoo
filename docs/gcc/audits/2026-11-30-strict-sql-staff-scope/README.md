@@ -157,7 +157,58 @@ missing was the third reading, and the third reading is the useful one, because 
 one silently becomes due. The application already refuses the second itself (`ThemeScheduleClock::TOO_LATE_FOR_THE_COLUMN`); nothing
 refuses the first.
 
-### What hardening `strict => false` would now cost, as far as it has been measured
+## And `tests/Feature/Security`, where strict mode found a fixture lying and a guest-id defect nobody had pinned
+
+The register's reason for this directory was cautious -- "it runs a real queue worker and a shared cache store, so a strict connection is a
+second variable on top of the two it already varies" -- and measuring it was worth more than the caution: **4,480 tests, 46 failures and 3
+errors**, of three causes and not one. Two are repaired here and the third is the owner's, so the directory's declaration moves from NOT
+MEASURED to **BLOCKED by one named decision**, measured after the repairs: **4,480 tests, 6 failures, 18,018 assertions, 19m59s** --
+`HiddenProductExposureTest` four times and `SellerApiSearchScopeTest` twice, every one of them that single defect.
+
+**1. A fixture that was narrower than production, which is why no test could see the truth.** 42 of the 49 are
+`1265 Data truncated for column 'u_id'` / `1366 Incorrect integer value: '<a UUID>'` on `order_edit_histories.u_id`. The real migration
+(`2026_01_11_211839_create_order_edit_histories_table`) declares `uuid('u_id')` and the application writes a UUID; two test worlds declared
+it `unsignedBigInteger`. On a lenient server the UUID was silently truncated to 0 and **every assertion still passed**. Corrected in
+`tests/Support/BuildsPanelOrderEditTables` and in `SellerApiOrderEditProductsTest`'s own world, which is a fixture correction and not a
+behaviour change: `VendorOrderEditProductsTest` 91 tests and `SellerApiOrderEditProductsTest` 72 tests are green under strict mode after it.
+This is the same class of defect the refund test's docblock already warned about ("the fixture used to declare the column wider than
+production so no test in the repository could see it at all") -- in the other direction.
+
+**1b. And one more write a strict server refuses, repaired because every reader agrees it is inert.** The seventh failure was
+`CustomerPasswordResetWebTest::test_the_code_sent_again_by_the_website_resets_the_password`, and the cause is
+`'temp_block_time' => 0` in `ForgotPasswordController::resendPhoneOTPRequest()`: the column is a nullable `timestamp`, and `0` is a zero
+date, which `NO_ZERO_DATE` -- part of what Laravel's strict mode asks for -- refuses with error 1292. **The code has already been TEXTED to
+the customer four lines earlier**, so a refused write leaves them holding a code the server never stored, and the reset cannot be
+completed. Written as `null` now, which is what the same controller's other path already writes for the same state, and
+`tests/Unit/Security/ABlockTimeThatIsNotSetTest` is the proof that it decides nothing: `OneTimeCodeBlock` and both of the controller's own
+comparisons answer "not blocked" for a zero date and for `null` alike, and a row blocked a moment ago is still blocked. Read in all three
+modes (34 tests with the two existing files, green on strict MariaDB, lenient MariaDB and SQLite).
+
+**2. A defect nobody had pinned, and it is the owner's.** The remaining failures are
+`1366 Incorrect integer value: 'guest-1' for column carts.customer_id`, through `POST /api/v1/cart/add`.
+`APIGuestMiddleware` passes a request on the PRESENCE of `guest_id` -- its own docblock says "the mobile API accepts any guest id a caller
+names" -- `CartManager` takes that value as the owner of the cart row, and `carts.customer_id` is `bigInteger`. So on the server as it runs
+today:
+
+- `guest-1` and `guest-2` are both stored as owner **0**: two API callers with different guest ids hold each other's cart rows. Ids issued
+  by the WEBSITE are row ids of `guest_users` and are never zero, so this is reachable from the API and not from the browser;
+- an id beginning with digits is cut at the first non-digit, which lands on a number the website does issue to a real guest.
+
+`tests/Feature/Cart/CartRowOwnershipTest` settled who may change a cart row and pins the NUMERIC cases (a guest id that is a customer's id,
+a guest who shares a customer's number). This one is outside it. **The reproducer is
+`tests/Feature/Cart/AGuestIdThatIsNotANumberTest`** (5 cases: the middleware's own check, the writer and the column type, the two coercions
+on a lenient MariaDB, and the refusal under strict mode -- read in all three modes), and it changes nothing.
+
+**Recommended, for the owner to decide, because each option changes which requests are accepted:**
+
+- **A -- refuse a `guest_id` that is not a positive integer** in `APIGuestMiddleware`, with the 401 it already answers when the field is
+  absent. Smallest change, and it closes the collision at the door. Cost: a client that has been sending a non-numeric id stops working,
+  and nobody here knows whether a released app does.
+- **B -- give guests their own column** (a string `guest_token`), leaving `customer_id` to customers. Correct, and a migration on a hot
+  table plus every cart read.
+- **C -- leave it.** Then the API's guest carts are shared between callers whose ids are not numbers, and `strict => false` must stay.
+
+## What hardening `strict => false` would now cost, as far as it has been measured
 
 | Found | Where | State |
 | --- | --- | --- |
@@ -166,6 +217,8 @@ refuses the first.
 | 1 order write refused | `orders.transaction_ref` is varchar(30) and gateway ids are longer | measured here; no fix, and the application does not notice today |
 | 1 schedule write refused | `theme_versions.publish_at` is a `TIMESTAMP` and the tables have no migration | measured here; the application refuses it itself already |
 | 2 endpoints that would undo the hardening | the TaxModule vendor tax report, admin screen and seller API, which `SET sql_mode` per request | recorded by the M track of 2026-11-25; guarded by `NoDirectSqlOutsideMigrationsTest`'s allow-list, not repaired |
+| every guest cart write of the mobile API whose `guest_id` is not a number | `carts.customer_id` is `bigInteger` and the API accepts any id a caller names | measured here, reproducer written, **three options for the owner** above; today those callers share one cart |
+| 2 test worlds that hid a truncation rather than a defect | `order_edit_histories.u_id` declared an integer where production says `uuid` | **corrected** on this branch (fixture only) |
 
 Everything else in `tests/Feature/StaffScope`, `tests/Feature/PlatformAdmin` and `tests/Feature/Storefront` -- **7,188 tests** of the three
 directories together -- runs under `ONLY_FULL_GROUP_BY` and `STRICT_TRANS_TABLES` with nothing else to say.

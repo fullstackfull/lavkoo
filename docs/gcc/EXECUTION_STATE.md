@@ -1923,3 +1923,36 @@ blast radius of hardening `config/database.php` at those two columns. The applic
 With this, no declaration in the strict-mode register names a GCC group. What the round did NOT do, and named instead, is the
 33 remaining `'%D'`-grouped report statements: nothing in the suite runs them, so repairing them would be unproven code, and
 `tests/Feature/Reports/ReportsAStrictServerStillRefusesTest` holds the count with teeth in both directions.
+
+### `tests/Feature/Security` under strict mode: a fixture that was lying, and a cart defect nobody had pinned
+
+The register's reason for this directory was cautious ("it runs a real queue worker and a shared cache store, so a strict
+connection is a second variable on top of the two it already varies"). Measuring it was worth more than the caution:
+**4,480 tests, 46 failures and 3 errors**, of three causes. Two are repaired here, which leaves the directory at
+**6 failures, all of them the third** -- so its declaration moves from NOT MEASURED to BLOCKED BY ONE NAMED DECISION, which
+is the most useful state a hole can be in.
+
+**A fixture narrower than production, which is why no test could see the truth.** 42 of the 49 are
+`order_edit_histories.u_id`: the real migration says `uuid('u_id')` and the application writes a UUID, while two test worlds
+declared the column `unsignedBigInteger`. On a lenient server the UUID was truncated to 0 and **every assertion still
+passed**. Corrected in `tests/Support/BuildsPanelOrderEditTables` and in `SellerApiOrderEditProductsTest`'s own world --
+fixture only -- after which those two files are green under strict mode (91 and 72 tests). The refund test's docblock had
+already named this hazard in the other direction ("the fixture used to declare the column wider than production so no test
+in the repository could see it at all"). **A fixture that differs from production hides exactly what a real-engine run exists
+to find, and the direction of the difference decides which defects it hides.**
+
+**And one more write a strict server refuses, repaired because every reader agrees it is inert.** `'temp_block_time' => 0` in
+`ForgotPasswordController::resendPhoneOTPRequest()`, where the column is a nullable `timestamp` and `0` is a zero date that
+`NO_ZERO_DATE` refuses (1292). **The code has already been texted to the customer four lines earlier**, so a refused write
+leaves them holding a code the server never stored. `null` now, which is what the same controller's other path already
+writes, with `tests/Unit/Security/ABlockTimeThatIsNotSetTest` proving it decides nothing: `OneTimeCodeBlock` and both of the
+controller's own comparisons read a zero date and `null` alike as "not blocked", and a row blocked a moment ago still is.
+
+**And a defect that is the owner's** (item 13 of `docs/gcc/tracker/owner-decisions.md`). `APIGuestMiddleware` passes a
+request on the PRESENCE of `guest_id` -- its own docblock says "the mobile API accepts any guest id a caller names" --
+`CartManager` takes that value as the owner of the cart row, and `carts.customer_id` is `bigInteger`. So `guest-1` and
+`guest-2` are both stored as owner **0**: two API callers with different guest ids hold each other's cart rows. Ids issued
+by the website are `guest_users` row ids and never zero, so it is reachable from the API and not the browser.
+`CartRowOwnershipTest` settled who may change a cart row and pins the NUMERIC cases; this one was outside it. Reproducer:
+`tests/Feature/Cart/AGuestIdThatIsNotANumberTest`, read on a lenient MariaDB, under strict mode and on SQLite. Nothing was
+changed: all three options change which requests are accepted.

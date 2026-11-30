@@ -62,7 +62,12 @@ trait BuildsPanelOrderEditTables
             $table->string('order_due_payment_status')->nullable();
             $table->decimal('order_return_amount', 40, 20)->default(0);
             $table->string('order_return_payment_status')->nullable();
-            $table->unsignedBigInteger('u_id')->nullable();
+            // The real migration (2026_01_11_211839_create_order_edit_histories_table) declares this `uuid('u_id')`, and the
+            // application writes a UUID into it. Declaring it an integer here made the fixture NARROWER than production: on a lenient
+            // server the UUID is silently truncated to 0 and every assertion still passed, which is why 42 tests of
+            // tests/Feature/Security only fell over when the connection was put in strict mode (error 1265/1366 on `u_id`). A fixture
+            // that differs from production hides exactly the defects a real-engine run exists to find.
+            $table->uuid('u_id')->nullable();
         });
         $this->createTableUnlessItExists('order_transactions', static function (Blueprint $table): void {
             $table->unsignedBigInteger('order_id')->nullable();
