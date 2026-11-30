@@ -94,6 +94,16 @@ class GccMigrationsContractTest extends TestCase
             => 'the same shape for address_city_aliases.normalized_alias, which was unique platform-wide: one country recording "al khobar" '
             . 'would have stopped every other country recording its own, and the legacy matcher would have resolved a typed city to ANOTHER '
             . "country's. Wide key first, narrow key dropped after, each guarded by hasIndex()",
+        '2026_11_30_120000_widen_orders_transaction_ref.php'
+            => 'LENGTHENS one varchar, orders.transaction_ref from 30 to 100, which is the one shape of change() that cannot narrow '
+            . 'anything: every stored reference is at most 30 characters and stays exactly as it is, nothing is truncated and nothing '
+            . 'is rewritten. A column beside it could not do it -- the order\'s own copy is what the original-payment refund joins '
+            . 'payment_requests on, and a short copy made the join miss and refunded the buyer at TODAY\'s rate instead of the rate '
+            . 'they paid at. 100 rather than 32 to match payment_requests.transaction_id, so a reader does not have to know two widths '
+            . 'for one reference; chosen by the owner on 2026-11-30 over joining through payment_requests instead. The migration asks '
+            . 'hasTable() and hasColumn() first and re-runs, and its down() is deliberately not a narrowing. The rule this entry is an '
+            . 'exception to reads change() and cannot see which direction it goes, which is the right way round for a guard: a '
+            . 'widening has to be argued, not assumed',
         '2027_01_07_100000_add_market_to_inventory_pools.php'
             => 'the third of this shape, and the owner chose it on 2026-11-26 over splitting the drop into a later migration '
             . '(docs/gcc/M-656-STOCK-POOL-UNIQUE-KEY-EXPAND-ONLY.md records both options and what was measured). It replaces the key '

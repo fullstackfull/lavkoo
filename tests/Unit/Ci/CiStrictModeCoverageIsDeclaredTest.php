@@ -129,15 +129,23 @@ class CiStrictModeCoverageIsDeclaredTest extends TestCase
             'must_not_say' => 'YEAR(created_at) year, MONTH(created_at) month,DAY(created_at) day,DAYNAME(created_at) day_of_week',
         ],
         'app/Repositories/OrderRepository.php' => [
-            // The one statement whose arbitrary value could not simply be dropped, because the chart of a month reads `day`.
+            // The one statement whose arbitrary value could not simply be dropped: the chart of a month reads `day`.
             //
-            // It was repaired as `MIN(DAY(created_at))` -- legal while `day` was ungrouped, and still reporting a whole weekday's
-            // takings under one date. The owner took option 8A on 2026-11-30 and the day is GROUPED BY now, so a bare
-            // `DAY(created_at)` is both legal and right, and the aggregate would put the wrong figure back. The invariant this
-            // register holds is therefore the grouping: with `day` in the GROUP BY there is nothing here for a strict server to
-            // refuse. See docs/gcc/OPEN-FINANCIAL-DECISIONS.md section 8.
-            'must_say' => "groupby('year', 'month', 'day', 'day_of_week')",
-            'must_not_say' => 'MIN(DAY(created_at)) day',
+            // **The round-8 repair of this statement was SUPERSEDED on 2026-11-30, not reverted, and this pin follows it.** That repair
+            // made the select `MIN(DAY(created_at)) day` while the grouping stayed `year, month, day_of_week`: legal, deterministic,
+            // and still one row per weekday rather than per date. The owner then took option 8A of
+            // `docs/gcc/OPEN-FINANCIAL-DECISIONS.md` -- group by the day as well -- which gives each date its own takings AND makes
+            // `DAY(created_at)` a grouped expression, so the aggregate is no longer needed for legality. The invariant this test
+            // protects is unchanged and is the only one that matters to a strict server: EVERY DATE PART THE SELECT NAMES IS IN THE
+            // GROUP BY. So the grouping is what is pinned now, and what must not come back is the grouping that left `day` out of it,
+            // which is the shape error 1055 refused.
+            //
+            // Two regressions are possible here and they are fenced in two places, because this register holds ONE forbidden shape
+            // per file. The one that belongs here is the strict-server one: the grouping that leaves `day` out, which is what 1055
+            // refused. The other -- re-adding `MIN(DAY(created_at)) day`, which is legal but puts a whole weekday's takings back
+            // under one date -- is forbidden by `MoneyReportsGroupOnlyWhatTheySelectTest`, where a reporting regression belongs.
+            'must_say' => "->groupby('year', 'month', 'day', 'day_of_week')",
+            'must_not_say' => "->groupby('year', 'month', 'day_of_week')",
         ],
         'app/Http/Controllers/Admin/TransactionReportController.php' => [
             'must_say' => "selectRaw('order_id, sum(qty*price) as order_details_sum_price",
