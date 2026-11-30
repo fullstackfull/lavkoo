@@ -46,6 +46,7 @@ out_dir=""
 per_chunk_timeout=3600
 only=()
 partial=false
+allow_concurrent=false
 config=""
 
 while [ $# -gt 0 ]; do
@@ -55,10 +56,36 @@ while [ $# -gt 0 ]; do
         --timeout) per_chunk_timeout="$2"; shift 2 ;;
         --only)    only+=("$2"); shift 2 ;;
         --partial) partial=true; shift ;;
+        --allow-concurrent) allow_concurrent=true; shift ;;
         --config)  config="$2"; shift 2 ;;
         *) echo "unknown argument: $1" >&2; exit 2 ;;
     esac
 done
+
+# A second phpunit already running in THIS worktree would race this gate, and the race is silent. Both processes write
+# resources/lang/*/new-messages.php through the same atomic replace and both put it back from their own once-per-process
+# copy, so one process's restore can land between the other's before-hash and its after-assert. Measured: a 3,053-test
+# sweep reported one language-file guard failure that the same test passed alone on BOTH engines, because a single
+# unrelated test had been started in the same worktree while the sweep ran. The result looked like a product defect and
+# was a process error, which is the expensive kind.
+#
+# It is also the frozen-tree rule with teeth: a gate measures the tree as it was when it started, and anything else
+# working in that tree while it runs makes its later chunks measure something else.
+tree_root=$(cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" && pwd -P)
+intruders=""
+for pid in $(pgrep -f 'vendor/bin/phpunit' 2>/dev/null || true); do
+    [ "$pid" = "$$" ] && continue
+    pid_cwd=$(readlink -f "/proc/$pid/cwd" 2>/dev/null) || continue
+    case "$pid_cwd" in
+        "$tree_root"|"$tree_root"/*) intruders="$intruders  pid $pid in $pid_cwd
+" ;;
+    esac
+done
+if [ -n "$intruders" ] && [ "$allow_concurrent" != true ]; then
+    printf 'phpunit is already running in this worktree, and a gate run shares its language files and its tree:\n%s' "$intruders" >&2
+    echo "run the gate in a worktree of its own, or pass --allow-concurrent if you have a reason this cannot race" >&2
+    exit 2
+fi
 
 [ -f "$chunk_file" ] || { echo "no chunk file at $chunk_file" >&2; exit 2; }
 [ -z "$config" ] || [ -f "$config" ] || { echo "no phpunit configuration at $config" >&2; exit 2; }
