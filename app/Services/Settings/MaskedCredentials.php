@@ -52,6 +52,10 @@ final class MaskedCredentials
      */
     private const CREDENTIAL_NAME_PARTS = [
         'key', 'secret', 'token', 'password', 'passwd', 'auth', 'sid', 'signature', 'hash', 'credential', 'private', 'salt', 'pin',
+        // `hmac` is the signing secret of Paymob and PayTabs and it is on no other fragment's path: `hash` is a fragment and `hmac` does
+        // not contain it. {@see \App\Services\Payments\GatewayAccountSecrets::NAMES} calls it a credential and encrypts it at rest, so
+        // the one screen that still renders the legacy blob was showing it in full while the key and the secret beside it were masked.
+        'hmac',
     ];
 
     /**
@@ -60,7 +64,7 @@ final class MaskedCredentials
      * Each is here because a screen shows it: the title of a gateway, the public half of a key pair, and the identifiers a support call
      * quotes. A public key is deliberately shown -- it is published to the customer's browser by the gateway's own script.
      */
-    private const NOT_CREDENTIALS = ['public_key', 'publishable_key', 'key_name', 'gateway_title', 'authorized_url', 'auth_url'];
+    public const NOT_CREDENTIALS = ['public_key', 'publishable_key', 'key_name', 'gateway_title', 'authorized_url', 'auth_url'];
 
     public function isEnabled(): bool
     {

@@ -75,8 +75,31 @@ class HarnessMoneyColumnsMatchProductionTest extends TestCase
      * no longer recognises the form the migrations are written in -- which is what going UNDER these numbers means.
      */
     private const MONEY_COLUMNS_AT_LEAST = 164;
-    private const HARNESS_DECIMALS_AT_LEAST = 506;
+    /**
+     * 506 before 2026-11-30, when 35 declarations across 29 fixtures stopped being decimals because production has
+     * never declared their column one: see `test_no_fixture_builds_a_decimal_for_a_column_the_migrations_make_a_string`.
+     */
+    private const HARNESS_DECIMALS_AT_LEAST = 471;
     private const COMPARISONS_AT_LEAST = 419;
+
+    /**
+     * The money-carrying columns the migrations declare a STRING, which is the other half of this guard's subject.
+     *
+     * Each is a column an early migration turned into a `varchar` and no later migration turned back: the currency
+     * rate (which `App\Services\Fulfillment\Readiness\Compatibility\ColumnExpectation::RATE` already documents as
+     * TEXT in production), a product's discount and tax, and a withdrawal's amount. They are named here so that the
+     * new guard fails when the scan stops finding them instead of passing on an empty set -- a guard that reads
+     * nothing reports nothing wrong.
+     */
+    private const PRODUCTION_STRING_MONEY_COLUMNS = [
+        'currencies.exchange_rate',
+        'products.discount',
+        'products.tax',
+        'withdraw_requests.amount',
+    ];
+
+    /** The Blueprint types that make a column a string in the database, whatever is written through it. */
+    private const STRING_TYPES = ['string', 'char', 'text'];
 
     /**
      * The harness declarations the scan cannot resolve, one entry per file, with what is unreadable and why.
@@ -113,6 +136,9 @@ class HarnessMoneyColumnsMatchProductionTest extends TestCase
 
     /** @var ?array<string, array{current: array{0: int, 1: int}, states: array<string, string>}> */
     private static ?array $production = null;
+
+    /** @var ?array<string, array{type: string, at: string}> */
+    private static ?array $productionStrings = null;
 
     /** @var ?list<array<string, mixed>> */
     private static ?array $harness = null;
@@ -232,6 +258,70 @@ class HarnessMoneyColumnsMatchProductionTest extends TestCase
             [],
             $wrongType,
             "A fixture builds a money column as something other than a decimal. An integer keeps no fraction and a float keeps an approximation of one, so money written through it is not the money the platform stores:\n - " . implode("\n - ", $wrongType),
+        );
+    }
+
+    /**
+     * A fixture must not build a decimal for a column the migrations make a string, which is the error this guard
+     * missed for as long as it only read production's decimals.
+     *
+     * `test_no_money_column_the_harness_builds_is_narrower_than_the_column_production_has` compares a harness decimal
+     * with a production decimal, and `..._is_declared_decimal` catches a harness integer or float on a production
+     * decimal. Neither can see a harness decimal whose column production declares a `varchar`, because such a column
+     * is not in the decimal map at all -- so 35 declarations in 29 fixtures sat on four columns unnoticed:
+     * `currencies.exchange_rate` (`2021_06_03_104531_ex_rate_update`), `products.discount`
+     * (`2021_06_04_195853_product_dis_tax`), `products.tax` (`2025_08_23_235027_modify_tax_related_column_in_products_table`)
+     * and `withdraw_requests.amount` (`2021_06_03_222413_amount_withdraw_req`).
+     *
+     * It is the same mistake as the narrow decimal and it loses money the same way round. A `varchar` keeps every
+     * digit it is given; `decimal(16,2)` keeps two. A fixture that declares the narrow decimal makes a 2.775 KWD
+     * product tax read back 2.78 and a 10.234 KWD flat discount read back 10.23, where production returns both whole
+     * -- so a three-decimal test measures a truncation production does not have, which is how
+     * `payment_requests.payment_amount` came to be recorded as a platform defect. It also hides the opposite risk: a
+     * `varchar` sorts and takes MAX lexicographically on MySQL and MariaDB, so '9' outranks '10', and a fixture that
+     * declares a decimal can never show it.
+     *
+     * The direction is one-way on purpose: declaring the string production has is always right, and a decimal is
+     * always wrong, so no exception list is needed.
+     */
+    public function test_no_fixture_builds_a_decimal_for_a_column_the_migrations_make_a_string(): void
+    {
+        $strings = $this->productionStrings();
+
+        $this->assertSame(
+            self::PRODUCTION_STRING_MONEY_COLUMNS,
+            array_values(array_intersect(self::PRODUCTION_STRING_MONEY_COLUMNS, array_keys($strings))),
+            'the migrations turn these four money columns into a varchar and the scan no longer reads one of them, so this guard would pass on an empty set',
+        );
+
+        $decimalsOnAString = [];
+        foreach ($this->harness() as $declaration) {
+            if ($declaration['type'] !== 'decimal' || $declaration['unresolved'] !== []) {
+                continue;
+            }
+
+            $column = $strings[$declaration['table'] . '.' . $declaration['column']] ?? null;
+            if ($column === null) {
+                continue;
+            }
+
+            $decimalsOnAString[] = sprintf(
+                '%s:%d declares %s.%s decimal(%d,%d); the migrations make it %s() at %s',
+                $declaration['file'],
+                $declaration['line'],
+                $declaration['table'],
+                $declaration['column'],
+                $declaration['precision'],
+                $declaration['scale'],
+                $column['type'],
+                $column['at'],
+            );
+        }
+
+        $this->assertSame(
+            [],
+            $decimalsOnAString,
+            "A fixture builds a decimal for a column production keeps as a string, so a test of it measures a rounding production does not do. Declare the string the migration declares:\n - " . implode("\n - ", $decimalsOnAString),
         );
     }
 
@@ -484,6 +574,45 @@ class HarnessMoneyColumnsMatchProductionTest extends TestCase
         }
 
         return self::$production = $columns;
+    }
+
+    /**
+     * The columns whose last forward migration declares them a string, with the declaration that did it.
+     *
+     * Read the same way `production()` reads a precision: forward declarations only, in migration order, so the
+     * `down()` of a later migration never counts as the state the column is in. A column a migration moves from a
+     * string to a decimal therefore leaves this map and appears in `production()` instead.
+     *
+     * @return array<string, array{type: string, at: string}>
+     */
+    private function productionStrings(): array
+    {
+        if (self::$productionStrings !== null) {
+            return self::$productionStrings;
+        }
+
+        $forward = [];
+        foreach (self::MIGRATION_TREES as $tree) {
+            foreach ($this->declarationsUnder($tree) as $declaration) {
+                if ($declaration['table'] === null || $declaration['column'] === null || $declaration['method'] === 'down') {
+                    continue;
+                }
+
+                $forward[$declaration['table'] . '.' . $declaration['column']][] = $declaration;
+            }
+        }
+
+        $strings = [];
+        foreach ($forward as $key => $rows) {
+            usort($rows, fn (array $a, array $b) => [basename($a['file']), $a['line']] <=> [basename($b['file']), $b['line']]);
+            $now = end($rows);
+
+            if (in_array($now['type'], self::STRING_TYPES, true)) {
+                $strings[$key] = ['type' => $now['type'], 'at' => $now['file'] . ':' . $now['line']];
+            }
+        }
+
+        return self::$productionStrings = $strings;
     }
 
     /** @return list<array<string, mixed>> */

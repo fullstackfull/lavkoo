@@ -48,7 +48,7 @@ trait BuildsMyFatoorahSchema
                 $t->string('name')->nullable();
                 $t->string('symbol')->nullable();
                 $t->string('code', 8);
-                $t->decimal('exchange_rate', 24, 8)->default(1);
+                $t->string('exchange_rate')->default(1);
                 $t->boolean('status')->default(true);
                 $t->timestamps();
             });

@@ -199,7 +199,7 @@ trait BuildsStaffOrderWorld
             $table->string('name')->nullable();
             $table->string('symbol')->nullable();
             $table->string('code')->nullable();
-            $table->decimal('exchange_rate', 24, 6)->default(1);
+            $table->string('exchange_rate')->default(1);
             $table->boolean('status')->default(true);
         });
         DB::table('currencies')->insert([['id' => 1, 'name' => 'Saudi riyal', 'symbol' => 'SAR', 'code' => 'SAR', 'exchange_rate' => 1]]);

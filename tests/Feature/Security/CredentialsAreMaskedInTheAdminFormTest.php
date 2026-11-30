@@ -55,6 +55,11 @@ class CredentialsAreMaskedInTheAdminFormTest extends TestCase
         $names = [
             'api_key', 'secret_key', 'app_key', 'auth_token', 'account_sid', 'password', 'hash_key', 'private_key', 'client_secret',
             'callback_token', 'signature_key', 'salt_key', 'merchant_pin', 'credential_id',
+            // The signing secret of Paymob and PayTabs, and the one credential name on no other fragment's path: `hash` is a fragment and
+            // `hmac` does not contain it, so this screen rendered it in full while the key and the secret beside it were masked.
+            // `App\Services\Payments\GatewayAccountSecrets::NAMES` is the platform's own word that it is a credential -- that class
+            // encrypts it at rest -- and `App\Services\AuditTrail` keeps it out of the trail for the same reason.
+            'hmac',
         ];
 
         return array_combine($names, array_map(static fn (string $name): array => [$name], $names));

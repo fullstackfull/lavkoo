@@ -32,7 +32,7 @@ trait BuildsSellerWithdrawSchema
             $table->string('name')->nullable();
             $table->string('symbol')->nullable();
             $table->string('code');
-            $table->decimal('exchange_rate', 16, 6)->default(1);
+            $table->string('exchange_rate')->default(1);
             $table->boolean('status')->default(true);
             $table->timestamps();
         });
@@ -68,7 +68,7 @@ trait BuildsSellerWithdrawSchema
             $table->unsignedBigInteger('seller_id')->nullable();
             $table->unsignedBigInteger('delivery_man_id')->nullable();
             $table->unsignedBigInteger('admin_id')->nullable();
-            $table->decimal('amount', 16, 2)->default(0);
+            $table->string('amount')->default(0);
             $table->unsignedBigInteger('withdrawal_method_id')->nullable();
             $table->text('withdrawal_method_fields')->nullable();
             $table->string('transaction_note')->nullable();

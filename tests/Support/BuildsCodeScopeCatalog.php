@@ -44,7 +44,7 @@ trait BuildsCodeScopeCatalog
             $table->integer('minimum_order_qty')->default(1);
             $table->boolean('refundable')->default(false);
             $table->decimal('purchase_price', 40, 20)->default(0);
-            $table->decimal('discount', 24, 2)->default(0);
+            $table->string('discount')->default(0);
             $table->string('discount_type')->nullable();
             $table->decimal('shipping_cost', 40, 20)->default(0);
             $table->integer('current_stock')->default(0);

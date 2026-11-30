@@ -83,3 +83,48 @@ decides the currency question is only issued while the switch is on.
 `unit_price`, `purchase_price` and `shipping_cost` beside it are `decimal(40, 20)`. Round 6 moved 320 declarations in
 41 fixtures to the production precision; this one looks like a straggler of the same kind. It is not touched here
 because it is not on this card's path and a precision change needs its own measurement.
+
+### Measured 2026-11-30: it was not a precision straggler, and it was not alone
+
+`products.discount` is not a decimal of ANY precision in production. `2021_06_04_195853_product_dis_tax` does
+`$table->string('discount')->change()` and no later migration moves it back, so the column is a `varchar` -- which is
+why `HarnessMoneyColumnsMatchProductionTest` passed on `decimal(24, 3)`: it compared harness decimals against
+production DECIMALS, and a column production declares a string is in neither map, so there was nothing to compare
+against and the declaration fell silently out of the guard.
+
+Reading the migrations for every money-carrying column of that shape found **35 declarations in 29 fixtures** on four
+columns, each one an early migration turned into a `varchar` and no later migration turned back:
+
+| column | the migration that made it a string | harness declarations |
+| --- | --- | --- |
+| `currencies.exchange_rate` | `2021_06_03_104531_ex_rate_update` | 23 |
+| `products.discount` | `2021_06_04_195853_product_dis_tax` | 9 |
+| `products.tax` | `2025_08_23_235027_modify_tax_related_column_in_products_table` | 4 |
+| `withdraw_requests.amount` | `2021_06_03_222413_amount_withdraw_req` | 1 |
+
+`App\Services\Fulfillment\Readiness\Compatibility\ColumnExpectation::RATE` already states the first of those in
+production code -- "the platform's own currency table keeps it as TEXT (its migration ex_rate_update.php made it a
+varchar)" -- so the harness was contradicting a fact the application had written down.
+
+**It is the same defect as a narrow decimal and it loses money the same way round.** A `varchar` keeps every digit it
+is given; `decimal(16,2)` keeps two. A fixture that declares the narrow decimal makes a 2.775 KWD product tax read
+back 2.78 and a 10.234 KWD flat discount read back 10.23, where production returns both whole -- the exact shape of
+the `payment_requests.payment_amount` mistake, where the harness's own truncation was recorded as a platform defect.
+It also hides the opposite risk: a `varchar` sorts and takes `MAX` lexicographically on MySQL and MariaDB, so `'9'`
+outranks `'10'`, and a fixture that declares a decimal can never show it. (No reader in `app/` or `Modules/` sums,
+maxes or orders by any of these four today; `products.discount` is read with `where('discount', '!=', 0)` and
+`where('discount', '>', 0)`, which MariaDB coerces numerically.)
+
+All 35 now declare the string the migration declares, and
+`HarnessMoneyColumnsMatchProductionTest::test_no_fixture_builds_a_decimal_for_a_column_the_migrations_make_a_string`
+is the guard that would have caught them: it reads the last forward declaration of every column in the four migration
+trees and fails on a harness decimal over any of them. Its tripwire names the four columns, so a scan that stops
+reading them fails instead of passing on an empty set. The direction is one-way and needs no exception list --
+declaring the string production has is always right.
+
+**One more fixture was wrong in a way only MariaDB could show.** `BuildsProductCatalog`'s `brands` table had no
+timestamps, and `BrandManager::getActiveBrandWithCountingAndPriorityWiseSorting()` orders the brand list with
+`latest()`. On MariaDB that is `Unknown column 'created_at' in 'ORDER BY'`; on SQLite the same query PASSES, because
+SQLite reads the unresolvable `"created_at"` of its ORDER BY as a STRING LITERAL and orders by a constant. The brand
+list test of `CategoriesAndBrandsAreCentralPerMarketTest` was green on SQLite and errored on MariaDB until the
+timestamps were added.
