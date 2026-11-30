@@ -21,6 +21,7 @@ use App\Services\CustomerWalletService;
 use App\Services\DigitalProductFileService;
 use App\Services\Loyalty\DeliveryEarnFacts;
 use App\Services\Loyalty\WhenADeliveryEarnsPoints;
+use App\Services\Money\DecimalAmount;
 use App\Services\Refund\RefundClaims;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Wallet\WalletCreditRefused;
@@ -260,7 +261,18 @@ class OrderController extends BaseController
         ]);
         try {
             $order = $this->orderRepo->getFirstWhere(params: ['id' => $validated['order_id']], relations: ['latestEditHistory']);
-            if ($validated['amount'] !== $order['edit_return_amount']) {
+            /*
+             * The amount in front of the operator must be the amount the order owes -- compared as MONEY, not as
+             * text. `!==` was true of two spellings of one amount: the column answers `"50.50"` as a DECIMAL(16,2),
+             * `"50.50000000000000000000"` once `2026_05_07_000001` has widened it, and `50.5` on SQLite or through a
+             * cast attribute, while the form posts whatever the page rendered. It held only while nothing on either
+             * side was cast, and a legitimate return was refused the moment the two spellings differed.
+             *
+             * This is a read, not the concurrency guard: `claimReturnAmount()` below is what makes a second
+             * submission of this screen pay nothing, and it compares in SQL. And no amount here is ever paid -- every
+             * sum that moves below is `$order['edit_return_amount']`, the stored one.
+             */
+            if (!DecimalAmount::same($validated['amount'], $order['edit_return_amount'])) {
                 ToastMagic::error(translate('Return amount must be equal to return amount'));
                 return redirect()->back();
             }
