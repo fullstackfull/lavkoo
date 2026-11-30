@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Seo;
+namespace Tests\Feature\Storefront;
 
 use App\Services\Seo\RedirectResolverService;
 use App\Services\Seo\SeoAuditService;
@@ -19,6 +19,9 @@ use Tests\TestCase;
 
 /**
  * A1-V2's first criterion: the SEO surfaces exist at all.
+ *
+ * It lives in the Storefront directory and not an Seo one of its own because that is the group CI runs on MySQL 8, MariaDB and in strict
+ * mode (`CiEveryTestDirectoryRunsOnARealEngineTest` refuses a directory that only ever sees SQLite), and because A1-V2 is a storefront card.
  *
  * It had stayed CODED on a measurement rather than a doubt -- "no test names any of these classes or mentions hreflang, a sitemap, a
  * canonical tag or the redirect rules", so a whole-suite run proved nothing about them. The requirement of this card is to give the SEO
