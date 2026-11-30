@@ -24,6 +24,7 @@
 7. [EXECUTIVE_ASSESSMENT.md](./EXECUTIVE_ASSESSMENT.md) — where the six-country platform stands today, in figures printed from the tracker, with every statement tagged VERIFIED, INFERRED or UNKNOWN, and the dependencies that unblock the most.
 8. [COVERAGE_GAPS.md](./COVERAGE_GAPS.md) — the current register of what could not be inspected, each row naming who can close it. Read it before believing any statement about what has been verified.
 9. [DEFERRED_RISKS.md](./DEFERRED_RISKS.md) — the risks the owner has decided not to act on (DR-1 to DR-5: tracked credentials, the live application key, the public repositories, unprotected `main`, the CI cost of a private repository). They are **open and not remediated**: read them before believing any statement about how safe the system is.
+10. [SECRET-SCAN-ACTION-ON-DETECTION.md](./SECRET-SCAN-ACTION-ON-DETECTION.md) — what happens when the secret and personal-data scan finds something, in all three repositories: the value is never published, a false alarm goes in the allow file with a reason, real data is reported to the owner privately, and rotation stays the owner's under DR-1.
 
 ## Working agreement
 
