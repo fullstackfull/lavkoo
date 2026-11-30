@@ -1643,3 +1643,95 @@ owed money today. No production access was attempted.
 
 - **A `port` cannot break a socket connection.** When a test fakes an unreachable database, it must assert that the
   database is in fact unreachable. A premise that can quietly not happen is worse than no test, because it passes.
+
+---
+
+## Round 7: three seller-facing defects, and a regression round 6 put on its own branch
+
+Branch `gcc/r7-seller-isolation`, cut from round 6's tip `320489d6` so that tip stayed frozen for its gates.
+
+### 1. A vendor's dashboard counted the platform's own in-house sales as that vendor's
+
+`orders` identifies a sale by a PAIR of columns, and three queries in `VendorDashboardStatsService` used one.
+`CartManager.php:593` and `OrderManager.php:3049` both write `'seller_id' => ($product->added_by == 'admin') ? 1 :
+$product->user_id`, so in-house orders are stored as `seller_id = 1, seller_is = 'admin'` — and **seller 1 is an
+ordinary registered vendor**, whoever registered first.
+
+Measured on the unfixed tree, six of eight new tests failing:
+
+| shown to the seller | true |
+|---|---|
+| 1,400.00 / 2 orders | 400.00 / 1 |
+| 1,000.00 in a month they sold nothing | 0.00 |
+| **no revenue at all**, "currencies differ" | 400.00 SAR |
+| previous month 9,200.00, **96% down** | 200.00, and 100% **up** |
+
+The third is the one to notice: with the currency switch on, a window of two currencies correctly carries no combined
+figure — so an in-house order in another currency did not inflate this seller's revenue, it **suppressed** it. The
+fourth is a fabricated trend of exactly the kind `salesWithComparison`'s own docblock refuses to print.
+
+Two things, therefore: a wrong financial figure in both directions, and a **disclosure** — a vendor could read the
+platform's in-house monthly revenue, order count and currencies off their own dashboard. Separate legal entities.
+
+The fix is `seller_is` on all three queries. The platform already knew this everywhere else, which is why it is that
+short: `OrderDetail::ofSeller` pairs them, `SellerApiOrderScopingTest` already asserts the seller API refuses the
+in-house order sharing its id, `inventoryAlerts()` pairs `user_id` with `added_by` in the method DIRECTLY ABOVE, and
+the schema carries `idx_orders_seller_is_seller_id`. Every `orders`/`Order::` query in `app/` and `Modules/`
+mentioning `seller_id` was then read: ten matched a first pass and all ten are something else (nine the DELIVERY
+MAN's `seller_id` or a relation definition, one `PurchaseOrder` matched inside its own name).
+`SellerRevenueDormancyPinTest`'s dashboard digest moved once, on purpose, with both values and the reason recorded in
+that file — still three statements, same order, same schema questions, verified by READING them.
+
+### 2. Seller Home's top-products card had never produced a row, on any engine
+
+`topProducts()` joined `products` onto `Revenue::lines()`, which filters `created_at` unqualified; `products` has one
+too. `ambiguous column name: created_at` on SQLite, `1052 ... is ambiguous` on MySQL/MariaDB. **One of the few
+findings here SQLite does not hide.**
+
+`safely()` returns `null` and the view renders `null` as `<x-sc.skeleton>`, so the card showed a loading shimmer that
+never resolved, and `[]` was unreachable.
+
+**Two corrections to this file's own earlier record**, both measured: the card did NOT show "its empty state", it
+showed the skeleton; and `seller-views/home.blade.php` is NOT unrendered — `routes/seller/routes.php:58` serves it as
+`seller/overview`. "Empty state" reads as "nothing sold" and "unrendered" reads as "latent"; neither was true.
+
+Fixed in two parts, because the first alone breaks the owner's rule. The query joins `products` as a derived table of
+four aliased columns (`Revenue::totalsByCurrency()` already does this for `orders` and its docblock names the trap);
+`Revenue::lines()` is untouched, since qualifying it would rewrite every caller's statement. And the currency, which
+the earlier record had set as the condition for any fix: the card now returns `{rows, currency_code,
+refused_because}` and **refuses across currencies** rather than ranking by a substitute quantity. Switch off, none of
+it runs.
+
+### 3. The regression round 6 introduced, found only here
+
+`SellerOrderMarketTest` went red on MariaDB — 10 failures — and neither gate could have caught it. The SQLite gate
+because **SQLite declares no scale**; the engine gate because it ran on `b397dcb8`, before round 6's harness change.
+
+The chain, because the conclusion inverted twice: the fixture had declared `orders.edit_due_amount` as `integer`, a
+shape production has never had. Round 6 corrected it to the production `decimal`. The recorded goldens then
+disagreed on MariaDB and still agreed on SQLite. First reading — round 6 broke a test. Second — a baseline needs
+re-recording. Both wrong.
+
+`edit_due_amount` and `edit_return_amount` are fillable and were **absent from `Order::$casts`**, while all eleven of
+their money siblings are cast to `float`, and so is `edited_status`, which the same migration added beside them. So
+the seller order list answers `"order_amount": 201.0` next to `"edit_due_amount": "0.000000000000"` from one record,
+and the decimals in that string depend on whether **`2026_05_07_000001` has run** — a question already open with the
+owner. An API whose JSON TYPES depend on a migration is cross-repo: both Flutter apps parse these fields.
+
+The goldens were right about the value; the API was inconsistent about the representation. So they are **not**
+re-recorded: with the casts they match on both engines unchanged, 38 tests / 189 assertions each.
+`OrderMoneyColumnsAreAllCastTest` guards the class — every DECIMAL column the migrations declare on `orders` that the
+model exposes must be cast, read through round 6's own `MoneyColumnPrecisionScanner`, no database, and asserting the
+scan is non-empty so an empty scan fails rather than passes.
+
+**`gcc/r6-integration` at `320489d6` is therefore red on a real engine on its own.** It is left as it is rather than
+rewritten; r7 carries round 6 plus this fix, so r7 is the tip to gate and integrate from.
+
+### Rules added
+
+- **A harness precision correction needs an engine run of its own.** Making a fixture match production can turn a
+  previously-green test red on a real engine ONLY, so such a change cannot inherit the gate that ran before it.
+- **Check the verdict line, not the shape of the output.** `--display-skipped` prints its skips as a numbered list
+  exactly like failures; a filter that matches `^[0-9]+\)` reports 67 skips as 67 failures.
+- **A pushed branch is not a verified branch.** `320489d6` went out while its engine verification was still running,
+  on complete SQLite evidence — and the run still pending is what found the defect in it.
