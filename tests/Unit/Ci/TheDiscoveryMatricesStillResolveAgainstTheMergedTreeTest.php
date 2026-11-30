@@ -3,6 +3,7 @@
 namespace Tests\Unit\Ci;
 
 use PHPUnit\Framework\TestCase;
+use Tests\Support\ReadsTheDiscoveryReports;
 
 /**
  * The four maps the programme designs against -- dependency, ownership, reuse, impact -- still carry what is cited of them, and the
@@ -30,7 +31,7 @@ use PHPUnit\Framework\TestCase;
  */
 class TheDiscoveryMatricesStillResolveAgainstTheMergedTreeTest extends TestCase
 {
-    private const DIRECTORY = 'docs/gcc/audits/2026-11-12-0115-discovery-01';
+    use ReadsTheDiscoveryReports;
 
     private const DEPENDENCY_MAP = '02-cross-repo-architecture-api-contracts.md';
 
@@ -84,7 +85,7 @@ class TheDiscoveryMatricesStillResolveAgainstTheMergedTreeTest extends TestCase
 
     public function test_the_dependency_map_draws_every_tier_of_the_chain(): void
     {
-        $diagram = $this->section('5.1', self::DEPENDENCY_MAP);
+        $diagram = $this->reportSection(self::DEPENDENCY_MAP, '5.1');
         $this->assertNotNull($diagram, 'Section 5.1 of ' . self::DEPENDENCY_MAP . ' is gone.');
 
         $this->assertStringContainsString(
@@ -195,14 +196,14 @@ class TheDiscoveryMatricesStillResolveAgainstTheMergedTreeTest extends TestCase
 
     public function test_every_table_group_of_the_ownership_matrix_names_an_owner_and_a_scope(): void
     {
-        $concepts = $this->section('1.', self::OWNERSHIP_MATRIX);
+        $concepts = $this->reportSection(self::OWNERSHIP_MATRIX, '1.');
         $this->assertNotNull($concepts, 'Section 1 of ' . self::OWNERSHIP_MATRIX . ' defines the concepts the matrix is keyed on.');
         $this->assertGreaterThan(2000, mb_strlen(trim($concepts)), 'Section 1 of ' . self::OWNERSHIP_MATRIX . ' says almost nothing.');
 
         $thin = [];
         $tables = 0;
         foreach (self::OWNERSHIP_GROUPS as $group) {
-            $body = $this->section($group, self::OWNERSHIP_MATRIX);
+            $body = $this->reportSection(self::OWNERSHIP_MATRIX, $group);
 
             if ($body === null) {
                 $thin[] = "section {$group} is gone";
@@ -232,14 +233,14 @@ class TheDiscoveryMatricesStillResolveAgainstTheMergedTreeTest extends TestCase
         );
 
         $this->assertNotNull(
-            $this->section('3.8', self::OWNERSHIP_MATRIX),
+            $this->reportSection(self::OWNERSHIP_MATRIX, '3.8'),
             'Section 3.8 is the roll-up of the whole matrix and is what report 01 and the phase plans quote.',
         );
     }
 
     public function test_the_id_columns_are_given_their_conflicting_meanings(): void
     {
-        $meanings = $this->section('2.1', self::OWNERSHIP_MATRIX);
+        $meanings = $this->reportSection(self::OWNERSHIP_MATRIX, '2.1');
         $this->assertNotNull($meanings, 'Section 2.1 of ' . self::OWNERSHIP_MATRIX . ' is the table of what each id column means.');
 
         $unexplained = [];
@@ -257,11 +258,11 @@ class TheDiscoveryMatricesStillResolveAgainstTheMergedTreeTest extends TestCase
         );
 
         $this->assertNotNull(
-            $this->section('2.2', self::OWNERSHIP_MATRIX),
+            $this->reportSection(self::OWNERSHIP_MATRIX, '2.2'),
             'Section 2.2 is the internal shop (the admin acting as a seller), which is the encoding every ownership read trips over.',
         );
 
-        $why = $this->section('2.3', self::OWNERSHIP_MATRIX);
+        $why = $this->reportSection(self::OWNERSHIP_MATRIX, '2.3');
         $this->assertNotNull($why, 'Section 2.3 says why none of these columns may be reused as a country key.');
         $this->assertGreaterThan(
             800,
@@ -272,7 +273,7 @@ class TheDiscoveryMatricesStillResolveAgainstTheMergedTreeTest extends TestCase
 
     public function test_every_entry_point_has_an_isolation_state(): void
     {
-        $transitions = $this->section('5.', self::OWNERSHIP_MATRIX);
+        $transitions = $this->reportSection(self::OWNERSHIP_MATRIX, '5.');
         $this->assertNotNull($transitions, 'Section 5 of ' . self::OWNERSHIP_MATRIX . ' is the context-transition matrix.');
 
         $absent = [];
@@ -307,7 +308,7 @@ class TheDiscoveryMatricesStillResolveAgainstTheMergedTreeTest extends TestCase
 
     public function test_no_blanket_country_id_is_proposed(): void
     {
-        $untouched = $this->section('4.3', self::OWNERSHIP_MATRIX);
+        $untouched = $this->reportSection(self::OWNERSHIP_MATRIX, '4.3');
         $this->assertNotNull($untouched, 'Section 4.3 of ' . self::OWNERSHIP_MATRIX . ' is what the report refuses to propose.');
 
         $this->assertMatchesRegularExpression(
@@ -332,7 +333,7 @@ class TheDiscoveryMatricesStillResolveAgainstTheMergedTreeTest extends TestCase
         $components = 0;
 
         for ($subsystem = 1; $subsystem <= self::SUBSYSTEMS; $subsystem++) {
-            $body = $this->section('3.' . $subsystem, self::REUSE_MATRIX);
+            $body = $this->reportSection(self::REUSE_MATRIX, '3.' . $subsystem);
 
             if ($body === null) {
                 $missing[] = '3.' . $subsystem;
@@ -371,7 +372,7 @@ class TheDiscoveryMatricesStillResolveAgainstTheMergedTreeTest extends TestCase
 
     public function test_the_reuse_matrix_states_its_base_and_keeps_its_do_not_touch_list(): void
     {
-        $document = $this->read(self::REUSE_MATRIX);
+        $document = $this->discoveryReport(self::REUSE_MATRIX);
 
         $this->assertStringContainsString(
             'lavkoo@7f42777',
@@ -379,7 +380,7 @@ class TheDiscoveryMatricesStillResolveAgainstTheMergedTreeTest extends TestCase
             'A classification of a subsystem is a reading of a tree, and the header is where ' . self::REUSE_MATRIX . ' names it.',
         );
 
-        $doNotTouch = $this->section('5.', self::REUSE_MATRIX);
+        $doNotTouch = $this->reportSection(self::REUSE_MATRIX, '5.');
         $this->assertNotNull($doNotTouch, 'Section 5 of ' . self::REUSE_MATRIX . ' is the do-not-touch list.');
 
         $entries = preg_match_all('/^- \*\*/mu', $doNotTouch);
@@ -403,7 +404,7 @@ class TheDiscoveryMatricesStillResolveAgainstTheMergedTreeTest extends TestCase
 
     public function test_the_impact_matrix_prices_every_surface(): void
     {
-        $matrix = $this->section('2.', self::IMPACT_MATRIX);
+        $matrix = $this->reportSection(self::IMPACT_MATRIX, '2.');
         $this->assertNotNull($matrix, 'Section 2 of ' . self::IMPACT_MATRIX . ' is the impact matrix itself.');
 
         $absent = [];
@@ -460,7 +461,7 @@ class TheDiscoveryMatricesStillResolveAgainstTheMergedTreeTest extends TestCase
     /** @return list<array{name: string, state: string, evidence: string}> the edges of section 5.2, header and rule rows dropped */
     private function edges(): array
     {
-        $table = $this->section('5.2', self::DEPENDENCY_MAP);
+        $table = $this->reportSection(self::DEPENDENCY_MAP, '5.2');
         $this->assertNotNull($table, 'Section 5.2 of ' . self::DEPENDENCY_MAP . ' is the edge table.');
 
         $edges = [];
@@ -474,56 +475,6 @@ class TheDiscoveryMatricesStillResolveAgainstTheMergedTreeTest extends TestCase
         return $edges;
     }
 
-    /**
-     * The body rows of every pipe table in a section, with the heading row and the `|---|` rule dropped.
-     *
-     * @return list<list<string>>
-     */
-    private function tableRows(string $section): array
-    {
-        $rows = [];
-        foreach (explode("\n", $section) as $line) {
-            $line = trim($line);
-            if (!str_starts_with($line, '|')) {
-                continue;
-            }
-            if (preg_match('/^\|[\s|:-]+\|$/u', $line) === 1) {
-                $rows[] = null;
-                continue;
-            }
 
-            $cells = array_map('trim', explode('|', trim($line, '|')));
-            $rows[] = $cells;
-        }
 
-        $body = [];
-        $afterRule = false;
-        foreach ($rows as $row) {
-            if ($row === null) {
-                $afterRule = true;
-                continue;
-            }
-            if ($afterRule) {
-                $body[] = $row;
-            }
-        }
-
-        return $body;
-    }
-
-    private function section(string $number, string $report): ?string
-    {
-        $number = rtrim($number, '.');
-        $pattern = '/^#{2,3}[ \t]*' . preg_quote($number, '/') . '\.?[ \t][^\n]*\n(.*?)(?=^#{1,3}[ \t]|\z)/msu';
-
-        return preg_match($pattern, $this->read($report), $match) === 1 ? $match[1] : null;
-    }
-
-    private function read(string $report): string
-    {
-        $path = dirname(__DIR__, 3) . '/' . self::DIRECTORY . '/' . $report;
-        $this->assertFileExists($path);
-
-        return (string) file_get_contents($path);
-    }
 }

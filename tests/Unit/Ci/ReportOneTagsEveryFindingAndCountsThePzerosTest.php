@@ -3,6 +3,7 @@
 namespace Tests\Unit\Ci;
 
 use PHPUnit\Framework\TestCase;
+use Tests\Support\ReadsTheDiscoveryReports;
 
 /**
  * Discovery-01 report 01 still states what exists, what is proposed and what is open, and tags every conclusion (M3-01).
@@ -30,7 +31,7 @@ use PHPUnit\Framework\TestCase;
  */
 class ReportOneTagsEveryFindingAndCountsThePzerosTest extends TestCase
 {
-    private const DIRECTORY = 'docs/gcc/audits/2026-11-12-0115-discovery-01';
+    use ReadsTheDiscoveryReports;
 
     private const REPORT = '01-executive-summary.md';
 
@@ -59,7 +60,7 @@ class ReportOneTagsEveryFindingAndCountsThePzerosTest extends TestCase
     {
         $thin = [];
         foreach (self::SECTIONS as $number => [$heading, $least]) {
-            $body = $this->numberedSection($number, self::REPORT);
+            $body = $this->reportSection(self::REPORT, (string) $number);
 
             if ($body === null) {
                 $thin[] = "section {$number} ({$heading}) is not a heading of the report";
@@ -75,7 +76,7 @@ class ReportOneTagsEveryFindingAndCountsThePzerosTest extends TestCase
 
     public function test_the_report_marks_its_recommendations_proposed_and_grants_nothing(): void
     {
-        $document = $this->read(self::REPORT);
+        $document = $this->discoveryReport(self::REPORT);
 
         $this->assertStringContainsString(
             'PROPOSED',
@@ -131,7 +132,7 @@ class ReportOneTagsEveryFindingAndCountsThePzerosTest extends TestCase
 
     public function test_the_limits_section_lists_the_unknown_items_rather_than_naming_the_word(): void
     {
-        $limits = $this->sectionNamed('حدود هذا التقرير وعناصر UNKNOWN', self::REPORT);
+        $limits = $this->reportSectionNamed(self::REPORT, 'حدود هذا التقرير وعناصر UNKNOWN');
         $this->assertNotNull($limits, self::REPORT . ' has no limits-and-UNKNOWN section.');
 
         preg_match('/\*\*UNKNOWN[^*]*\*\*(.*?)(?=\n\*\*|\z)/su', $limits, $block);
@@ -149,7 +150,7 @@ class ReportOneTagsEveryFindingAndCountsThePzerosTest extends TestCase
 
     public function test_the_critical_blockers_table_sums_to_the_total_it_states(): void
     {
-        $section = $this->numberedSection(4, self::REPORT);
+        $section = $this->reportSection(self::REPORT, '4');
         $this->assertNotNull($section, 'Section 4 of ' . self::REPORT . ' is gone.');
 
         preg_match_all('/^\|\s*([a-z-]+)\s*\|\s*(\d+)\s*\|\s*([^|]+)\|\s*([^|]+)\|/mu', $section, $rows, PREG_SET_ORDER);
@@ -190,7 +191,7 @@ class ReportOneTagsEveryFindingAndCountsThePzerosTest extends TestCase
 
     public function test_the_dependencies_are_the_ten_conditions_of_report_twelve(): void
     {
-        $section = $this->numberedSection(2, self::GO_NO_GO);
+        $section = $this->reportSection(self::GO_NO_GO, '2');
         $this->assertNotNull($section, 'Section 2 of ' . self::GO_NO_GO . ' is gone.');
 
         $without = [];
@@ -216,7 +217,7 @@ class ReportOneTagsEveryFindingAndCountsThePzerosTest extends TestCase
 
         $this->assertStringContainsString(
             self::GO_NO_GO,
-            $this->numberedSection(4, self::REPORT) ?? '',
+            $this->reportSection(self::REPORT, '4') ?? '',
             'Section 4 of ' . self::REPORT . ' must point at ' . self::GO_NO_GO . ', which is where the conditions are.',
         );
     }
@@ -224,7 +225,7 @@ class ReportOneTagsEveryFindingAndCountsThePzerosTest extends TestCase
     /** @return array<int, string> the numbered findings of section 3, keyed by the number they carry */
     private function findings(): array
     {
-        $section = $this->numberedSection(3, self::REPORT);
+        $section = $this->reportSection(self::REPORT, '3');
         $this->assertNotNull($section, 'Section 3 of ' . self::REPORT . ' is gone.');
 
         preg_match_all('/^(\d+)\. (\*\*.*?)(?=^\d+\. \*\*|\z)/msu', $section, $found, PREG_SET_ORDER);
@@ -237,25 +238,6 @@ class ReportOneTagsEveryFindingAndCountsThePzerosTest extends TestCase
         return $findings;
     }
 
-    private function numberedSection(int $number, string $report): ?string
-    {
-        $pattern = '/^##[ \t]*' . $number . '\.[^\n]*\n(.*?)(?=^#{1,2}[ \t]|\z)/msu';
 
-        return preg_match($pattern, $this->read($report), $match) === 1 ? $match[1] : null;
-    }
 
-    private function sectionNamed(string $heading, string $report): ?string
-    {
-        $pattern = '/^##[ \t]*(?:\d+\.[ \t]*)?' . preg_quote($heading, '/') . '[ \t]*\n(.*?)(?=^#{1,2}[ \t]|\z)/msu';
-
-        return preg_match($pattern, $this->read($report), $match) === 1 ? $match[1] : null;
-    }
-
-    private function read(string $report): string
-    {
-        $path = dirname(__DIR__, 3) . '/' . self::DIRECTORY . '/' . $report;
-        $this->assertFileExists($path);
-
-        return (string) file_get_contents($path);
-    }
 }

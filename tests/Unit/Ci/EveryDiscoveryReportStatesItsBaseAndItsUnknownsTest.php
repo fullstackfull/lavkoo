@@ -3,6 +3,7 @@
 namespace Tests\Unit\Ci;
 
 use PHPUnit\Framework\TestCase;
+use Tests\Support\ReadsTheDiscoveryReports;
 
 /**
  * The twelve Discovery-01 reports still say the four things every one of them is cited for (M3-13, M3-15).
@@ -30,7 +31,7 @@ use PHPUnit\Framework\TestCase;
  */
 class EveryDiscoveryReportStatesItsBaseAndItsUnknownsTest extends TestCase
 {
-    private const DIRECTORY = 'docs/gcc/audits/2026-11-12-0115-discovery-01';
+    use ReadsTheDiscoveryReports;
 
     /** The twelve reports of DISCOVERY_PROMPT_01, pinned here rather than globbed: a report that was deleted must fail, not vanish. */
     private const REPORTS = [
@@ -83,12 +84,12 @@ class EveryDiscoveryReportStatesItsBaseAndItsUnknownsTest extends TestCase
     {
         $absent = [];
         foreach (self::REPORTS as $report) {
-            if (!is_file($this->path($report))) {
+            if (!is_file($this->discoveryDirectory() . '/' . $report)) {
                 $absent[] = $report;
             }
         }
 
-        $this->assertSame([], $absent, 'These reports of ' . self::DIRECTORY . ' are gone: ' . implode(', ', $absent));
+        $this->assertSame([], $absent, 'These reports of the Discovery-01 batch are gone: ' . implode(', ', $absent));
     }
 
     public function test_every_report_names_the_commit_of_each_repository_it_was_read_at(): void
@@ -118,7 +119,7 @@ class EveryDiscoveryReportStatesItsBaseAndItsUnknownsTest extends TestCase
     {
         $thin = [];
         foreach (self::REPORTS as $report) {
-            $limits = $this->sectionNamed('حدود هذا التقرير وعناصر UNKNOWN', $report);
+            $limits = $this->reportSectionNamed($report, 'حدود هذا التقرير وعناصر UNKNOWN');
 
             if ($limits === null) {
                 $thin[] = "{$report}: no limits-and-UNKNOWN section";
@@ -140,7 +141,7 @@ class EveryDiscoveryReportStatesItsBaseAndItsUnknownsTest extends TestCase
     {
         $without = [];
         foreach (self::REPORTS as $report) {
-            if ($this->sectionNamed('سجل الأدلة الرئيسية', $report) === null) {
+            if ($this->reportSectionNamed($report, 'سجل الأدلة الرئيسية') === null) {
                 $without[] = $report;
             }
         }
@@ -170,7 +171,7 @@ class EveryDiscoveryReportStatesItsBaseAndItsUnknownsTest extends TestCase
     {
         $translated = [];
         foreach (self::TECHNICAL_NAMES as $report => $names) {
-            $document = $this->read($report);
+            $document = $this->discoveryReport($report);
             foreach ($names as $name) {
                 if (!str_contains($document, $name)) {
                     $translated[] = "{$report}: {$name}";
@@ -185,48 +186,22 @@ class EveryDiscoveryReportStatesItsBaseAndItsUnknownsTest extends TestCase
         );
     }
 
-    private function path(string $report): string
-    {
-        return dirname(__DIR__, 3) . '/' . self::DIRECTORY . '/' . $report;
-    }
 
-    private function read(string $report): string
-    {
-        $path = $this->path($report);
-        $this->assertFileExists($path);
-
-        return (string) file_get_contents($path);
-    }
 
     /** The quoted block above the first `##`, which is where the phase, the session, the base SHAs and the date are written. */
     private function header(string $report): string
     {
-        $document = $this->read($report);
+        $document = $this->discoveryReport($report);
         $firstSection = mb_strpos($document, "\n## ");
 
         return $firstSection === false ? $document : mb_substr($document, 0, $firstSection);
     }
 
-    /**
-     * The body under a top-level section, whether the report numbers its sections (report 11 writes `## 6. حدود ...`) or not.
-     *
-     * The body runs to the next `##`, not to the next heading of any depth: report 02 splits its limits into `### أ.` and `### ب.`,
-     * and a reader of that report has read its limits.
-     *
-     * @return string|null null when no such section is in the report
-     */
-    private function sectionNamed(string $heading, string $report): ?string
-    {
-        $document = $this->read($report);
-        $pattern = '/^##[ \t]*(?:\d+\.[ \t]*)?' . preg_quote($heading, '/') . '[ \t]*\n(.*?)(?=^#{1,2}[ \t]|\z)/msu';
-
-        return preg_match($pattern, $document, $match) === 1 ? $match[1] : null;
-    }
 
     /** The report with its code spans, fenced blocks and link targets removed, which is the part that has to be Arabic. */
     private function prose(string $report): string
     {
-        $document = $this->read($report);
+        $document = $this->discoveryReport($report);
         $document = (string) preg_replace('/```.*?```/su', ' ', $document);
         $document = (string) preg_replace('/`[^`]*`/u', ' ', $document);
 
