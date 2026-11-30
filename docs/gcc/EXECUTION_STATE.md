@@ -1872,3 +1872,30 @@ reader is shown, so it is section 8 of `OPEN-FINANCIAL-DECISIONS.md` with both o
   the same `CASE` with an `AND`; a repair shaped to please it is a bet on one server version. Group by the output name.
 - **`GROUP BY <name>` resolves to a column before an alias.** Grouping by an output name is the right repair and it
   acquires a premise: that no column of the FROM clause shares that name. Guard the premise in the same commit.
+
+### And a reading of `main`'s own CI, which nobody had taken since the ceilings were raised
+
+`main` is `ce536e2a` and its only run is
+[45587619332](https://github.com/fullstackfull/lavkoo/actions/runs/45587619332) (2026-11-25), read job by job on
+2026-11-30 from the check-runs endpoint: **45 success, 2 skipped by design, 2 CANCELLED**.
+
+| job | ran | ceiling |
+|---|---|---|
+| `Strict-mode tests, MariaDB 11.4.2` | 09:56:58Z to 11:47:13Z = **110.2 min** | 110 |
+| `Storefront tests, MySQL 8` | 09:54:21Z to 10:54:38Z = **60.3 min** | 60 |
+
+Two things follow, and the second is the one that matters.
+
+**`main` is not green, and it is not red either.** Nothing failed; two gates did not finish, and a cancelled job proves
+nothing. The strict-mode gate and the Storefront group on MySQL 8 have NO completed run on main's current head.
+M1-16's recorded evidence blamed `TorodShipmentDiscoveryTest`, which is long gone; the real state is this.
+
+**The figures this programme has been judging that criterion against were read on a tree that is not `main`.** Run 682
+(`c723eb2c`, success) measured the strict job at 82.3 minutes of 110 and Storefront-on-MySQL-8 at 57.0 of 60 -- on a
+BRANCH head that already carried the raised ceilings (120, with an inner `timeout 6600` that turns an overrun into a
+red job with an `::error::TIMEOUT` line instead of a cancellation). `main` @ `ce536e2a` still carries 110 and 60. So
+the repair exists and is not merged, and nothing about main's gate can be claimed until it is.
+
+It also settles a question this round had to answer for itself: whether to append `tests/Feature/StaffScope` and
+`tests/Feature/PlatformAdmin` (19 minutes) to the serial strict job's path list or give them their own. The serial job
+is being cancelled at its ceiling on main today. They have their own.
