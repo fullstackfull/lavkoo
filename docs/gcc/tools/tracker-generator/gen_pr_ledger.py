@@ -101,13 +101,16 @@ def main():
     rows = []
 
     for number in sorted(heads):
-        if number in EXTRA:
-            title, branch, base = EXTRA[number]
-            state = 'draft'
-        elif number in index:
+        # THE INDEX FIRST, and EXTRA only where the index does not reach. It was the other way round, and EXTRA hard-coded
+        # `state = 'draft'` for pull requests 87 to 134 -- so the ledger went on calling them drafts after they had been merged. The
+        # index is the remote's own record of state, title and base; a hand-written table may not overrule it (round 10, 2026-12-01).
+        if number in index:
             item = index[number]
             title, branch, base = item['title'], item['head'], item['base']
             state = 'merged' if item['merged'] else ('draft' if item['draft'] else item['state'])
+        elif number in EXTRA:
+            title, branch, base = EXTRA[number]
+            state = 'draft'
         else:
             title, branch, base, state = '(not in the stored index)', '', '', 'open'
         requirements = ', '.join(sorted(served.get(number, []), key=lambda value: (value.split('-')[0], int(''.join(ch for ch in value.split('-')[1] if ch.isdigit()) or 0))))
@@ -121,7 +124,7 @@ As of %s. One row for every pull request of `lavkoo`, with the branch, the base 
 pull request refs (`git ls-remote origin 'refs/pull/*/head'`), the stored index of the pull requests and the links of the tracker; `docs/gcc/tools/check_pr_ledger.py` compares the heads
 below with the remote and exits 1 when one moved or a pull request is missing.
 
-- **Nothing here is merged, deployed or verified in production.** Every pull request is a draft. A head in this table is not a claim that its CI passed: the state of CI of a head is
+- **Read the state column; do not read this list as a list of drafts.** It said "nothing here is merged ... every pull request is a draft" until 2026-12-01, and by then that was false: of the 170 pull requests, **78 are merged into `main`** and **not one is open**. The sentence survived because the generator hard-coded `draft` for the pull requests its stored index did not reach; the index is the remote's own record now and overrules the table. **Merged into `main` is still not deployed and still not verified in production**, which is the part of the old sentence that holds. A head in this table is not a claim that its CI passed: the state of CI of a head is
   read per job in the tracker and in the audit reports, never inferred from this table. Use the pull request's checks page for the run of a head.
 - The base column shows the stack: a pull request whose base is another pull request's branch cannot be merged before it (see [MERGE_ORDER.md](MERGE_ORDER.md)).
 - The title and the base of a pull request opened or changed after the stored index was taken are from this script's table of later pull requests (87 to 101); the head is always the remote's.
