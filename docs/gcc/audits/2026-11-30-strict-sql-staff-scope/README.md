@@ -165,8 +165,9 @@ refuses the first.
 | 33 statements, error 1055 | the six report controllers, reachable only with `date_type=this_month`, `this_week` or `today` | counted and bounded (`ReportsAStrictServerStillRefusesTest`), not repaired |
 | 1 order write refused | `orders.transaction_ref` is varchar(30) and gateway ids are longer | measured here; no fix, and the application does not notice today |
 | 1 schedule write refused | `theme_versions.publish_at` is a `TIMESTAMP` and the tables have no migration | measured here; the application refuses it itself already |
+| 2 endpoints that would undo the hardening | the TaxModule vendor tax report, admin screen and seller API, which `SET sql_mode` per request | recorded by the M track of 2026-11-25; guarded by `NoDirectSqlOutsideMigrationsTest`'s allow-list, not repaired |
 
-Everything else in `tests/Feature/StaffScope`, `tests/Feature/PlatformAdmin` and `tests/Feature/Storefront` -- 7,332 tests of the three
+Everything else in `tests/Feature/StaffScope`, `tests/Feature/PlatformAdmin` and `tests/Feature/Storefront` -- **7,188 tests** of the three
 directories together -- runs under `ONLY_FULL_GROUP_BY` and `STRICT_TRANS_TABLES` with nothing else to say.
 
 ## The one open question for the owner
@@ -210,14 +211,24 @@ repaired above. Counting a pattern is not the same as counting a defect, so what
 aggregate, and a grouping.
 
 `ReportGroupingMatchesWhatItSelectsTest` repaired the `'%M'` and `'%Y'` members of this family across eleven call sites and measured that
-the figures of every reachable path were unchanged. The `'%D'` members look the same way out: the dispatchers route a range by span
-(`order_report_chart_filter` to `*_different_year` if the years differ, `*_same_year` if the months differ, `*_same_month` only when both
-match), so a `'%D'`-grouped method is **single-month by contract** and `DATE_FORMAT(created_at, '%D')` is one-to-one with
-`DAY(created_at)` inside one month: the partition, and so every figure, would be identical.
+the figures of every reachable path were unchanged. **These thirty-three were already measured and recorded by the M track of
+2026-11-25**, in `docs/gcc/tracker/coverage-gaps.md` ("MEASURED, NOT FIXED"), and that record is more careful than the obvious argument, so
+it is adopted here rather than restated: the dispatchers do route a range by span, so a `'%D'`-grouped method is single-month by contract --
+but **several of these sites SELECT the weekday name (`'%W'`) while grouping by the day of the month with its ordinal suffix (`'%D'`), and
+their consumers key on the weekday name**, so whether a given site merges anything differs site by site and each needs its own figure
+measured before and after. Thirty-three sites with thirty-three figure checks is a batch of its own, and it is the money lane's.
 
-**That is an argument and not a measurement, which is why it was not done here.** Nothing in this suite runs those statements, and
-`tests/Feature/Reports` is in the serial strict-mode job and green, so a repair would be unproven code -- and thirty-three statements need
-the same measured cases the eleven got. `tests/Feature/Reports/ReportsAStrictServerStillRefusesTest` keeps the gap visible and bounded
-instead: the count per file with teeth in both directions (a new statement makes a count too high; a repair makes one too low and has to be
-recorded here, in the tracker and there, with what it measured), the `select *` pair held at zero, and the dispatcher's routing -- the
-reachability the whole figure argument rests on -- read out of the source rather than asserted in prose.
+Nothing in this suite runs them either: every report screen opens on `this_year`, and `tests/Feature/Reports` is in the serial strict-mode
+job and green. `tests/Feature/Reports/ReportsAStrictServerStillRefusesTest` is what this round adds -- not a repair and not a second
+analysis, but a count with teeth in both directions (a new statement makes a count too high; a repair makes one too low and has to be
+recorded in the coverage-gaps entry, in the tracker and there, with the figures it measured), the `select *` pair held at zero, and the
+dispatcher's routing read out of the source rather than asserted in prose.
+
+### And two endpoints that remove the rule from their own session
+
+`Modules/TaxModule/.../Admin/Reports/VendorTaxReportController.php:42` and `.../Api/v3/VendorTaxReportController.php:39` both execute, at
+REQUEST time, `SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''))` -- found and recorded by the M track of 2026-11-25, in
+the coverage-gaps register and in `NoDirectSqlOutsideMigrationsTest`'s allow-list, labelled **"DEFECT, recorded not accepted"** so the
+guard is honest about what is there. It matters to the table above: **hardening `config/database.php` would not make those two endpoints
+correct.** They would remove the protection again for their own session, and one of them is a seller-facing API rather than an admin
+screen.

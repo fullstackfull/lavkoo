@@ -21,12 +21,19 @@ use Tests\TestCase;
  *  1. **Nothing runs them.** Every report screen opens on `this_year`, and only `date_type=this_month`, `this_week` or `today` reaches
  *     these methods. Measured: `tests/Feature/Reports` is in the serial strict-mode job and green, so no test in this suite exercises one
  *     of these statements -- which also means a repair would be unproven code, and this register is what makes the gap visible instead.
- *  2. **The figures look safe but that is an argument, not a measurement.** The dispatchers route a range by span
- *     (`order_report_chart_filter`: different year to `*_different_year`, different month to `*_same_year`, otherwise `*_same_month`), so a
- *     `'%D'`-grouped method is single-month by contract and `DATE_FORMAT(created_at, '%D')` is one-to-one with `DAY(created_at)` inside one
- *     month -- the partition, and so every figure, would be identical. The previous family's repair came with cases that MEASURED that on
- *     every reachable path, which is what makes a figure claim worth anything, and thirty-three statements need the same.
+ *  2. **The figures are NOT obviously safe, and the record of that is older than this file.** `docs/gcc/tracker/coverage-gaps.md`
+ *     ("2026-11-25, D2-10/money reports, MEASURED, NOT FIXED") names all thirty-three and says why they were left: the dispatchers do
+ *     route a range by span (`order_report_chart_filter`: different year to `*_different_year`, different month to `*_same_year`, otherwise
+ *     `*_same_month`), so a `'%D'`-grouped method is single-month by contract -- but **several of these sites select the weekday NAME
+ *     (`'%W'`) while grouping by the day of the month with its ordinal suffix (`'%D'`), and their consumers key on the weekday name**, so
+ *     whether a given site merges anything differs site by site and each needs its own figure measured before and after. Thirty-three
+ *     sites with thirty-three figure checks is a batch of its own, and it belongs to the money lane.
  *  3. The repair is mechanical and the measurement is not, so doing it without the second is the half that goes wrong.
+ *
+ * **A related defect this file does NOT count, because another guard already holds it:** two TaxModule report endpoints execute
+ * `SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''))` at request time, so hardening `config/database.php` would not even
+ * make those two correct -- they would remove the protection again for their own session, and one is a seller-facing API.
+ * `tests/Unit/Architecture/NoDirectSqlOutsideMigrationsTest` lists both, labelled "DEFECT, recorded not accepted".
  *
  * So this file is a register with teeth in both directions: a report written the old way tomorrow makes a count too high, and a repair
  * makes one too low -- and that is the moment to move the number here, in the audit and in the tracker, rather than to discover later
