@@ -219,7 +219,7 @@ final class PlatformMarketFigures
         $market = $this->orderMarket();
         $entity = $this->orderEntityRecorded() ? 'orders.' . self::ENTITY_COLUMN : 'NULL';
         $priced = $this->pricedOrder();
-        $currency = "CASE WHEN ({$priced}) THEN UPPER(TRIM(orders.currency_code)) END";
+        $currency = $this->currencyOfAPricedOrder(priced: $priced);
 
         // The engine groups and adds up: every amount of one market, company and currency is summed in SQL, so no two amounts are ever added in PHP,
         // where a decimal of twenty places would become a float first.
@@ -313,7 +313,7 @@ final class PlatformMarketFigures
         }
 
         $priced = $this->pricedOrder();
-        $currency = "CASE WHEN ({$priced}) THEN UPPER(TRIM(orders.currency_code)) END";
+        $currency = $this->currencyOfAPricedOrder(priced: $priced);
         $method = "CASE WHEN orders.payment_method IS NOT NULL AND TRIM(orders.payment_method) <> '' THEN LOWER(TRIM(orders.payment_method)) END";
         $received = "CASE WHEN LOWER(TRIM(orders.payment_status)) = '" . self::PAID . "' THEN 1 ELSE 0 END";
 
@@ -363,7 +363,7 @@ final class PlatformMarketFigures
         }
 
         $priced = $this->pricedOrder();
-        $currency = "CASE WHEN ({$priced}) THEN UPPER(TRIM(orders.currency_code)) END";
+        $currency = $this->currencyOfAPricedOrder(priced: $priced);
         $entity = $this->orderEntityRecorded() ? 'orders.' . self::ENTITY_COLUMN : 'NULL';
         $included = $this->includedTaxRecorded() ? 'orders.included_tax_amount' : 'NULL';
         $taxIncluded = $this->taxModelRecorded() ? "CASE WHEN LOWER(TRIM(orders.tax_model)) = '" . self::TAX_INCLUDED . "' THEN 1 ELSE 0 END" : 'NULL';
@@ -405,6 +405,18 @@ final class PlatformMarketFigures
     private function pricedOrder(): string
     {
         return "orders.currency_code IS NOT NULL AND TRIM(orders.currency_code) <> '' AND orders.currency_rate = 1";
+    }
+
+    /**
+     * The currency an order's amounts may be read in, or NULL where they may not be read as money at all.
+     *
+     * One place rather than three, for the same reason {@see self::pricedOrder()} is: `sales()`, `paymentsOfMarket()` and `taxOfMarket()`
+     * put a sale, the money taken and the tax under a currency, and a reader comparing those three screens is comparing figures that have
+     * to have been grouped by the same expression. `UPPER(TRIM())` because 'sar', 'SAR' and 'SAR ' are one currency and three groups.
+     */
+    private function currencyOfAPricedOrder(string $priced): string
+    {
+        return "CASE WHEN ({$priced}) THEN UPPER(TRIM(orders.currency_code)) END";
     }
 
     /**
