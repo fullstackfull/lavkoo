@@ -518,6 +518,70 @@ class StorefrontStopContinuityTest extends ApiAddressTestCase
     }
 
     /**
+     * I2-16: "earlier orders stay READABLE and MANAGEABLE after their storefront is deactivated". The three cases above cover readable
+     * (the list and the details) and two of manageable (the refund and the cancellation); these three close the sentence -- the
+     * tracking, the choice of how a due amount is paid, and support -- for the two unconfigured states rather than for a pause.
+     *
+     * Each of them asks the platform about a market the configuration no longer has, which is the risk this section exists for: the
+     * tracking answer reads the order's own fulfilments, the due-payment writer reads its money and the support reply reads its
+     * customer, and any of the three resolving the ORDER'S country through the configuration would raise rather than answer.
+     */
+    #[DataProvider('everyWayAMarketStopsBeingConfigured')]
+    public function test_the_order_of_a_market_that_is_no_longer_configured_is_still_tracked(string $how): void
+    {
+        $this->skipInStrictModeUntilTheCouponCountIsFixed();
+        [$customer, $orderId] = $this->placeAnOrder(country: 'KW');
+        $this->stopConfiguringKuwait($how);
+
+        $this->asTheApp(customer: $customer, country: 'KW')->getJson(self::TRACK . '?order_id=' . $orderId)->assertOk()
+            ->assertJsonPath('id', $orderId)
+            ->assertJsonPath('order_status', 'pending');
+        $this->asTheApp(customer: $customer, country: 'KW')->getJson(self::TRACK_HISTORY . '?order_id=' . $orderId)->assertOk()
+            ->assertJsonPath('history.order_placed.status', true)
+            ->assertJsonPath('history.order_confirmed.status', false)
+            ->assertJsonPath('is_digital_order', false);
+    }
+
+    #[DataProvider('everyWayAMarketStopsBeingConfigured')]
+    public function test_the_due_amount_of_an_order_of_a_market_that_is_no_longer_configured_is_still_chosen_and_stored(string $how): void
+    {
+        $this->skipInStrictModeUntilTheCouponCountIsFixed();
+        [$customer, $orderId] = $this->placeAnOrder(country: 'KW');
+        OrderEditHistory::create(['order_id' => $orderId, 'order_amount' => self::PRODUCTS['KW']['price'], 'order_due_amount' => 10, 'order_due_payment_status' => 'unpaid']);
+        DB::table('offline_payment_methods')->insert(['id' => 1, 'method_name' => 'Bank transfer', 'method_informations' => json_encode([['customer_input' => 'transaction_id', 'customer_placeholder' => 'Transaction id']]), 'status' => 1]);
+        $this->stopConfiguringKuwait($how);
+
+        $this->asTheApp(customer: $customer, country: 'KW')->postJson(self::DUE_BY_COD, ['order_id' => $orderId, 'payment_method' => 'cash_on_delivery'])->assertOk();
+        $this->assertSame('cash_on_delivery', OrderEditHistory::where('order_id', $orderId)->value('order_due_payment_method'));
+
+        $this->asTheApp(customer: $customer, country: 'KW')->postJson(self::DUE_BY_OFFLINE, [
+            'order_id' => $orderId, 'payment_method' => 'offline_payment', 'method_id' => 1, 'order_due_payment_note' => 'Paid by transfer', 'method_informations' => base64_encode(json_encode(['transaction_id' => 'TR-1'])),
+        ])->assertOk();
+
+        $history = OrderEditHistory::where('order_id', $orderId)->firstOrFail();
+        $this->assertSame(['offline_payment', 'Paid by transfer', ['method_id' => 1, 'method_name' => 'Bank transfer', 'transaction_id' => 'TR-1']], [$history->order_due_payment_method, $history->order_due_payment_note, $history->order_due_payment_info]);
+        $this->assertEquals(10, $history->order_due_amount, 'the amount owed is the one the order recorded, in the money it was sold in');
+    }
+
+    #[DataProvider('everyWayAMarketStopsBeingConfigured')]
+    public function test_the_customer_of_an_order_of_a_market_that_is_no_longer_configured_still_reaches_support(string $how): void
+    {
+        $this->skipInStrictModeUntilTheCouponCountIsFixed();
+        [$customer, $orderId] = $this->placeAnOrder(country: 'KW');
+        $this->asTheApp(customer: $customer, country: 'KW')
+            ->postJson(self::SUPPORT_TICKET . '/create', ['subject' => 'Order ' . $orderId, 'type' => 'Complaint', 'priority' => 'Urgent', 'description' => 'Where is my order?'])
+            ->assertOk();
+        $ticketId = (int) DB::table('support_tickets')->value('id');
+        $this->stopConfiguringKuwait($how);
+
+        $this->asTheApp(customer: $customer, country: 'KW')->postJson(self::SUPPORT_TICKET . '/reply/' . $ticketId, ['message' => 'Any news on my order?'])->assertOk();
+        $conversation = $this->asTheApp(customer: $customer, country: 'KW')->getJson(self::SUPPORT_TICKET . '/conv/' . $ticketId)->assertOk();
+
+        $this->assertSame(['Where is my order?', 'Any news on my order?'], collect($conversation->json())->pluck('customer_message')->all());
+        $this->assertSame('open', DB::table('support_tickets')->where('id', $ticketId)->value('status'));
+    }
+
+    /**
      * And the other half of the same rule: no NEW sale is taken in a market that is no longer configured. The EFFECT is right -- no
      * order, no stock -- and the REASON given to the customer is not, which is measured here rather than corrected.
      *

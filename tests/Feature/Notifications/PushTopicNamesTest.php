@@ -391,6 +391,80 @@ class PushTopicNamesTest extends ApiAddressTestCase
         $this->assertSame(['sixvalley', 'sixvalley'], $this->topicsPublished());
     }
 
+    /**
+     * The other half of I1-10's sentence about the admin broadcast: "the admin broadcast to topic sixvalley AND THE SELLER TOKENS".
+     *
+     * The topic half was already held above. The token half was held by nothing, and the previous round measured exactly that: deleting
+     * the whole `sendPushNotificationToMultipleDevices` block from `NotificationController::add` left all 26 cases of this file green.
+     * Sellers are the only recipients of a campaign who are addressed by DEVICE rather than by topic, so a broadcast that stopped
+     * reaching them would look identical from every other assertion on this page.
+     *
+     * Five sellers, so the four ways a token is skipped are driven beside the one that is used: a second seller carrying the SAME token
+     * is sent to once (`array_unique`), a seller with no token and one with an empty token are skipped (`array_filter`), and a seller
+     * whose account is not approved is not in the query at all.
+     */
+    public function test_the_admin_broadcast_reaches_each_approved_sellers_device_once_and_no_other_device(): void
+    {
+        $this->createTheNotificationTables();
+        $this->givenFiveSellersOfWhichOneDeviceShouldBeReached();
+
+        app(NotificationController::class)->add(NotificationRequest::create(uri: '/admin/notification/add', method: 'POST', parameters: ['title' => 'Weekend sale', 'description' => 'Ten per cent off']));
+
+        // Not `topicsPublished()`: this is the one case on the page where a push is addressed to a DEVICE, and that helper reads a
+        // topic out of every push there is.
+        $this->assertSame(['sixvalley'], $this->topicsAddressed(), 'the topic half is unchanged');
+        $this->assertSame(['the-approved-token'], $this->tokensPushedTo(), 'one message per distinct token of an approved seller, and nothing for a blank token, a missing one or an account that is not approved');
+
+        $toTheDevice = $this->devicePushes()[0]['message'];
+        $this->assertSame(['Weekend sale', 'Ten per cent off'], [$toTheDevice['notification']['title'], $toTheDevice['notification']['body']]);
+        $this->assertSame(['Weekend sale', 'Ten per cent off', 'notification'], [$toTheDevice['data']['title'], $toTheDevice['data']['body'], $toTheDevice['data']['type']]);
+    }
+
+    private function givenFiveSellersOfWhichOneDeviceShouldBeReached(): void
+    {
+        foreach ([
+            ['id' => 11, 'status' => 'approved', 'cm_firebase_token' => 'the-approved-token'],
+            ['id' => 12, 'status' => 'approved', 'cm_firebase_token' => 'the-approved-token'],
+            ['id' => 13, 'status' => 'approved', 'cm_firebase_token' => null],
+            ['id' => 14, 'status' => 'approved', 'cm_firebase_token' => ''],
+            ['id' => 15, 'status' => 'pending', 'cm_firebase_token' => 'the-token-of-an-account-nobody-approved'],
+        ] as $seller) {
+            DB::table('sellers')->insert($seller + ['f_name' => 'Seller ' . $seller['id'], 'created_at' => now(), 'updated_at' => now()]);
+        }
+    }
+
+    /** @return list<string> the topic of every push that went to a topic rather than to a device */
+    private function topicsAddressed(): array
+    {
+        $topics = [];
+        foreach ($this->pushesSent() as $push) {
+            if (isset($push['message']['topic'])) {
+                $topics[] = (string) $push['message']['topic'];
+            }
+        }
+
+        return $topics;
+    }
+
+    /** @return list<\Illuminate\Http\Client\Request> every push addressed to a device rather than to a topic */
+    private function devicePushes(): array
+    {
+        $pushes = [];
+        foreach ($this->pushesSent() as $push) {
+            if (isset($push['message']['token'])) {
+                $pushes[] = $push;
+            }
+        }
+
+        return $pushes;
+    }
+
+    /** @return list<string> the device token of every push that went to a device */
+    private function tokensPushedTo(): array
+    {
+        return array_map(static fn (\Illuminate\Http\Client\Request $push): string => (string) $push['message']['token'], $this->devicePushes());
+    }
+
     public function test_the_demo_reset_alert_is_published_on_the_topic_demo_reset(): void
     {
         $this->publisher()->demoReset();

@@ -224,4 +224,66 @@ class PublicPaymentEndpointsAreRateLimitedTest extends TestCase
         $this->assertNotSame(429, $other->getStatusCode(), 'one address exhausting its allowance refused another address too');
         $this->assertSame('599', $other->headers->get('X-RateLimit-Remaining'), 'the other address did not start with its own full allowance');
     }
+
+    // ---- the per-company notification address, which has TWO limits (D2-09, D2-17) ----------------------------------------------
+
+    /**
+     * `payment-account-webhooks` is the only limiter on the platform that returns a LIST, and the shape is the point.
+     *
+     * Deliveries arrive from the gateway's own hosts, so every company's address and the platform's are a handful of source
+     * addresses between them. Under one bucket keyed by address alone, one market's retry storm spends the allowance of all the
+     * others and of the platform address with it. The per-account limit gives each address in the path its own allowance; the
+     * per-address limit is kept at the same 600 ceiling and sits around it, because a prober chooses the token in the path and a
+     * limit keyed by the token ALONE would be no limit at all.
+     *
+     * Both halves are asserted here, in both directions, because either one on its own is a defect: the account limit alone is
+     * unbounded per address, and the address limit alone is the shared bucket this limiter exists to leave.
+     */
+    public function test_the_company_notification_address_is_limited_per_account_and_per_source_address(): void
+    {
+        $limiter = RateLimiter::limiter('payment-account-webhooks');
+        $this->assertNotNull($limiter, 'the company notification route names a limiter that is not registered');
+
+        $limits = $limiter($this->aDeliveryTo(account: 'acct-kw', from: '203.0.113.7'));
+
+        $this->assertIsArray($limits, 'one limit is the shared bucket this limiter exists to leave');
+        $this->assertCount(2, $limits);
+        $this->assertSame([600, 600], array_map(static fn (Limit $limit) => $limit->maxAttempts, $limits), 'the ceilings moved; they are posture numbers and want saying out loud');
+        $this->assertSame(['account:acct-kw', 'ip:203.0.113.7'], array_map(static fn (Limit $limit) => $limit->key, $limits));
+    }
+
+    public function test_two_companies_notification_addresses_do_not_spend_each_others_allowance(): void
+    {
+        $limiter = RateLimiter::limiter('payment-account-webhooks');
+        $sameHost = '203.0.113.7';
+
+        $kuwait = $limiter($this->aDeliveryTo(account: 'acct-kw', from: $sameHost));
+        $emirates = $limiter($this->aDeliveryTo(account: 'acct-ae', from: $sameHost));
+
+        $this->assertNotSame($kuwait[0]->key, $emirates[0]->key, 'one market\'s retry storm would spend every market\'s allowance');
+        $this->assertSame($kuwait[1]->key, $emirates[1]->key, 'and the address ceiling around them is deliberately shared, so varying the token buys nothing');
+    }
+
+    public function test_the_platform_address_is_not_in_the_bucket_of_the_gateway_return_routes(): void
+    {
+        // A named limiter's key carries its own name, which is what takes this route out of the shared public-payment bucket. Both
+        // limiters count per source address and would otherwise be one allowance between them.
+        $perAccount = RateLimiter::limiter('payment-account-webhooks');
+        $public = RateLimiter::limiter('public-payment-endpoints');
+
+        $delivery = $this->aDeliveryTo(account: 'acct-kw', from: '203.0.113.7');
+        $return = Request::create('/payment/paymob/success', 'GET');
+        $return->server->set('REMOTE_ADDR', '203.0.113.7');
+
+        $this->assertNotSame($public($return)->key, $perAccount($delivery)[1]->key, 'a gateway return and a company webhook from one host share one allowance');
+    }
+
+    private function aDeliveryTo(string $account, string $from): Request
+    {
+        $request = Request::create('/api/payment-accounts/' . $account . '/myfatoorah/webhook', 'POST');
+        $request->server->set('REMOTE_ADDR', $from);
+        $request->setRouteResolver(static fn () => Route::post('api/payment-accounts/{account}/myfatoorah/webhook', static fn () => null)->bind($request));
+
+        return $request;
+    }
 }

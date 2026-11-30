@@ -5,6 +5,7 @@ namespace Tests\Feature\Storefront;
 use App\Models\StorefrontLegalDocument;
 use App\Services\Storefront\StorefrontLegalReadiness;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
@@ -472,4 +473,124 @@ class StorefrontLegalReadinessTest extends TestCase
         $this->assertFalse($this->readiness()->isReady('AE'));
         $this->assertTrue($this->readiness()->isReady('SA'));
     }
+
+    // ---- the ONLY-THROUGH half of I2-06: no other store of legal text decides this -------------------------------------------------
+
+    /**
+     * Every case above proves what the table and `gcc.storefronts.legal` DO decide. This criterion also says ONLY, and the platform
+     * holds legal text in a second place: the business pages of the installation (`business_settings` rows `terms_condition`,
+     * `privacy_policy`, `refund_policy`, `return_policy`, `cancellation_policy`), which is where the Saudi store's texts have always
+     * lived and which is exactly why the default storefront is grandfathered instead of being made to publish rows.
+     *
+     * So the dangerous answer is a market opened by the OLD pages: the operator fills them in, as they would for Saudi Arabia, and a
+     * reader that fell back to them would report a market ready whose own texts nobody has written, published, approved or dated.
+     */
+    public function test_a_market_with_the_platforms_old_legal_pages_filled_in_and_no_documents_of_its_own_is_not_ready(): void
+    {
+        $this->givenTheOldLegalPagesAreFilledIn();
+
+        $this->assertFalse($this->readiness()->isReady('AE'), 'the old pages are the installation\'s, not this market\'s');
+        $this->assertNull($this->readiness()->currentTextFor('AE', config('gcc.storefronts.legal.required_documents')[0], 'en'));
+        $this->assertSame([], $this->readiness()->visibleTextsFor('AE', 'en'), 'and a visitor of that market is shown none of them');
+    }
+
+    /** And the other direction: a market whose own documents are in order does not close because the old pages are emptied. */
+    public function test_a_market_whose_documents_are_in_order_stays_ready_when_the_old_legal_pages_are_emptied(): void
+    {
+        $this->givenTheOldLegalPagesAreFilledIn();
+        $this->publishRequiredDocuments(country: 'AE');
+        $this->assertTrue($this->readiness()->isReady('AE'));
+
+        DB::table('business_settings')->whereIn('type', self::OLD_LEGAL_PAGES)->update(['value' => '']);
+
+        $this->assertTrue($this->readiness()->isReady('AE'), 'readiness is the market\'s own rows and nothing else');
+    }
+
+    /**
+     * The STORED half of the same sentence, as a guard rather than as a reading: the table is reached through its model and the
+     * configuration through the legal services, and a new reader of either has to be added here deliberately.
+     *
+     * Named files rather than a rule, because the rule would be "only the legal code", and which code is legal code is the judgement
+     * this list makes explicit. A file added to either set is a file that has taken a decision about legal text, and whoever adds it
+     * reads this docblock while they do.
+     */
+    public function test_the_legal_table_and_its_configuration_are_read_in_no_file_but_the_legal_ones(): void
+    {
+        $readsTheTableByName = [
+            'app/Models/StorefrontLegalDocument.php',
+            'app/Services/Platform/PolicyRegistry.php',
+            'app/Services/Storefront/StorefrontLegalPublisher.php',
+            'app/Services/Storefront/StorefrontLegalReadiness.php',
+            'app/Services/Storefront/StorefrontLegalTextBoard.php',
+        ];
+        $readsTheConfiguration = [
+            'app/Services/PlatformAdmin/PlatformLegalEntities.php',
+            'app/Services/PlatformAdmin/PlatformMarketDirectory.php',
+            'app/Services/Storefront/CheckoutLegalAcceptance.php',
+            'app/Services/Storefront/StorefrontLegalAcceptanceRecorder.php',
+            'app/Services/Storefront/StorefrontLegalPages.php',
+            'app/Services/Storefront/StorefrontLegalReadiness.php',
+            'app/Services/Wallet/CustomerMarketBalances.php',
+        ];
+
+        $this->assertSame($readsTheTableByName, $this->sourceFilesNaming('storefront_legal_documents'), 'a new file names the legal table');
+        $this->assertSame($readsTheConfiguration, $this->sourceFilesNaming('gcc.storefronts.legal.'), 'a new file reads the legal configuration');
+    }
+
+    /** The old legal pages of the installation, written as richly as an operator would write them for a market they meant to open. */
+    private function givenTheOldLegalPagesAreFilledIn(): void
+    {
+        if (!Schema::hasTable('business_settings')) {
+            Schema::create('business_settings', function (Blueprint $table): void {
+                $table->id();
+                $table->string('type')->nullable();
+                $table->longText('value')->nullable();
+                $table->timestamps();
+            });
+        }
+
+        foreach (self::OLD_LEGAL_PAGES as $page) {
+            DB::table('business_settings')->insert([
+                'type' => $page,
+                'value' => 'The ' . str_replace('_', ' ', $page) . ' of this installation, in full, approved by the business.',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+    }
+
+    /**
+     * Every source file of the application whose text names this, in one sorted list.
+     *
+     * The scan asserts its own reach: a count that collapses to nothing would make the two lists above pass by finding no file at all,
+     * which is the failure mode every static guard in this suite has to rule out.
+     *
+     * @return list<string>
+     */
+    private function sourceFilesNaming(string $needle): array
+    {
+        $found = [];
+        $read = 0;
+
+        foreach (['app', 'Modules', 'routes'] as $directory) {
+            $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(base_path($directory)));
+            foreach ($files as $file) {
+                if (!$file->isFile() || $file->getExtension() !== 'php') {
+                    continue;
+                }
+                $read++;
+                if (str_contains((string) file_get_contents($file->getPathname()), $needle)) {
+                    $found[] = str_replace(base_path() . '/', '', $file->getPathname());
+                }
+            }
+        }
+
+        $this->assertGreaterThan(2000, $read, 'the scan read almost no file, so it proves nothing');
+        sort($found);
+
+        return $found;
+    }
+
+    /** Where the installation has always kept its legal text, and where this market's readiness must not be read from. */
+    private const OLD_LEGAL_PAGES = ['terms_condition', 'privacy_policy', 'refund_policy', 'return_policy', 'cancellation_policy'];
 }
