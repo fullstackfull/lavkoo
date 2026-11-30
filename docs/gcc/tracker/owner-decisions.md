@@ -560,3 +560,19 @@ Each of these has a reproducer already in the suite, so a yes or a no needs no f
    does not accumulate a block for a customer who mistypes once a week. **Not applied: it changes which sign-in requests are
    refused.** The same window is read the same way by `checkPasswordResetOTPBlockTimeOrInvalid` and by the two verification
    controllers, so whichever is chosen should be made in one place.
+
+3. **An Amazon account's marketplaces are withdrawn SILENTLY.** Found by following `ChannelAccountService::identityOf()`'s own
+   docblock, which says `AccountForm::IDENTITY_SETTINGS` "names the same thing for the screen, and must keep doing so ... a thing
+   withdrawn here and missing there is a silent withdrawal". The two lists do not name the same thing: `identityOf()` holds
+   `marketplaces`, `IDENTITY_SETTINGS['amazon']` holds `market` and `region`, and `ChannelAccountController::identity()` reads only
+   that list. So an operator who changes an Amazon account's marketplaces and nothing else has the connection result, every approval
+   and the write permission withdrawn, and the screen says nothing -- they discover it the next time a publish is refused.
+   Reproducer, pinned as today's behaviour:
+   `ChannelAccountServiceTest::test_current_behaviour_the_screens_identity_list_does_not_name_the_marketplaces_so_their_withdrawal_is_silent`.
+   **Why not fixed in one line:** adding `marketplace_ids` to the screen's list would also warn when the SAME ids are saved in another
+   order, because `identity()` compares the raw array while `identityOf()` sorts it -- a false warning in place of a silent true one.
+   **Recommendation: both halves at once** -- name the field on the screen AND compare the sorted set there, so the two lists agree in
+   substance and not only in spelling. **Not applied: it changes what an operator is told at the moment they save a form, and this
+   session has no way to see that screen.** The same question applies to noon's `country_code` and `warehouse_code`, which ARE on the
+   screen's list, and to `legal_entity_id`, which `identity()` reads as a column beside the list -- both already consistent, which is
+   how the Amazon gap stands out.

@@ -427,6 +427,55 @@ class TrendyolConnectorTest extends TestCase
         $this->assertSame([(string) $this->ms('2026-11-01 00:00:00'), 'VARIANT_MODIFIED_DATE', '100'], [$query['startDate'], $query['dateQueryType'], $query['size']]);
     }
 
+    /**
+     * H2-09: the tax a price already contains is derived from THE LINE'S rate and THE ACCOUNT'S included-tax setting -- two inputs,
+     * and the case above exercises one value of each (15 %, included), which on a Saudi-only platform is indistinguishable from a
+     * constant. These are the cases that tell a derivation from a hard-coded Saudi answer.
+     *
+     * TEETH, each measured and restored: making `includedTax()` use a fixed 15 % instead of the line's `vatRate` fails the two
+     * rate cases and NOT the 15 % one above, which is the point; and dropping `$includesTax` from its guard fails the
+     * excluded-tax case alone.
+     */
+    public function test_the_contained_tax_follows_the_lines_own_rate_and_not_the_saudi_one(): void
+    {
+        $order = app(TrendyolOrderMapper::class)->map(Trendyol::package(['lines' => [Trendyol::line(['vatRate' => 5])]]), $this->account);
+
+        $this->assertSame('8.571429', $order->taxTotal->toStorage(), 'the VAT contained in 180.00 at 5 %, which is the rate the LINE names');
+    }
+
+    public function test_each_line_contributes_the_tax_contained_at_its_own_rate(): void
+    {
+        $package = Trendyol::package([
+            'packageSellerDiscount' => 0.0, 'packageTyDiscount' => 0.0, 'packageTotalDiscount' => 0.0, 'packageGrossAmount' => 400.0,
+            'lines' => [
+                Trendyol::line(['lineId' => 1, 'quantity' => 1, 'lineGrossAmount' => 100.0, 'lineSellerDiscount' => 0.0, 'lineTyDiscount' => 0.0, 'vatRate' => 15]),
+                Trendyol::line(['lineId' => 2, 'quantity' => 1, 'lineGrossAmount' => 100.0, 'lineSellerDiscount' => 0.0, 'lineTyDiscount' => 0.0, 'vatRate' => 5]),
+            ],
+        ]);
+
+        $order = app(TrendyolOrderMapper::class)->map($package, $this->account);
+
+        // 100.00 at 15 % contains 13.043478; 100.00 at 5 % contains 4.761905. One rate for the package would give neither sum.
+        $this->assertSame('17.805383', $order->taxTotal->toStorage(), 'a package of two rates is the sum of each line at its own rate');
+    }
+
+    public function test_an_account_whose_prices_exclude_tax_has_no_contained_tax_to_report(): void
+    {
+        $this->account->forceFill(['settings' => ['prices_include_tax' => false] + (array) $this->account->settings])->save();
+
+        $order = app(TrendyolOrderMapper::class)->map(Trendyol::package(), $this->account->fresh());
+
+        $this->assertSame('0.000000', $order->taxTotal->toStorage(), 'nothing is contained in a price that excludes tax');
+        $this->assertFalse($order->pricesIncludeTax, 'and the answer says so, so a reader does not take the zero for a tax-free sale');
+    }
+
+    public function test_a_line_that_names_no_rate_contributes_nothing_rather_than_the_saudi_rate(): void
+    {
+        $order = app(TrendyolOrderMapper::class)->map(Trendyol::package(['lines' => [Trendyol::line(['vatRate' => null])]]), $this->account);
+
+        $this->assertSame('0.000000', $order->taxTotal->toStorage(), 'a rate nobody stated is not 15 %: guessing it would put a figure in somebody\'s books that no document supports');
+    }
+
     // ---- finances ---------------------------------------------------------------------------------------
 
     public function test_a_sale_row_gives_the_sale_and_the_commission_as_a_cost(): void

@@ -1821,3 +1821,80 @@ header now says the list IS the whole exception.
   for a platform that sells in Kuwaiti dinars.
 - **One observation of a concurrency test is not a defect.** Measure the rate idle and under load before touching the
   code; a hardening no test can be made to fail on is worth less than the record of why it is recommended.
+
+## Round 8, Track H/A/C: what had code and no proof, and the three defects writing the proof found
+
+Branch `gcc/r8-hac`, cut from round 7's tip `0814fdfe`. Database `pharmacy_testing_hac`.
+
+**The brief was 22 MISSING and 49 CODED across axes H, A and C.** The MISSING were re-measured first, and that measurement
+is the round's first result: of the 22, **seventeen wait on the owner or on an outside party, not on engineering** --
+A2-06's canonical phone column, A2-10's app screen, GCC-17's promotion owner, Q-11's tax regime, C-04's in-house marker,
+the per-account fulfilment currency, noon's absence of a listings operation, Amazon's undocumented per-marketplace
+write, and the three channel-mapping criteria that need a table and a chooser nobody has specified. Two more belong to
+the Flutter repositories. So the work went where it could move something: **the 49 criteria that had code and no proof.**
+
+### Fifteen criteria CODED -> MET, each with the proof measured on both engines
+
+| criterion | what was missing | what now proves it |
+|---|---|---|
+| C-16 ×2 | no test PLACED an order across two countries' copies | `StorefrontStockIsolationTest`: the real checkout, the real restock, the real cancel-and-reopen |
+| H1-07 ×2 | no test used a foreign address; the cart half was cited on a draft head | the same file's three foreign-destination cases; the cart guard re-read after the merge |
+| H2-12 | five switches unpinned | a SWEEP of every `*enabled` boolean of the shipped config, three named exemptions |
+| H2-11 | "no test found" | three cases, and a defect found |
+| H2-09 | 15 % and SAR only, indistinguishable from a constant | a second rate, two rates in one package, the account setting off, and no rate at all |
+| H2-03 | the criterion names four identity fields; three had tests | the fourth, marketplaces, with its sorted-order twin |
+| A2-01 | "no test" | 14 cases: both identities, six markets and none |
+| A2-02 | "no test" | the seven answers compared WITH EACH OTHER, plus the router asked for the whole auth prefix |
+| A2-05 | "no test" | the block reached by guessing, at the operator's own maximum, per number |
+| A2-10 | "no test of the list endpoints" | the guest order filed under the customer's own id |
+| A1-09 | "no CI scan asserts the absence" | 3,144 files, four shapes, zero offenders, scan proved discriminating |
+| C-15 | a DIFF, not a test | named migration files and a mention-level chain scan |
+| C-05 | "the copy-to-country tool is deferred" -- STALE | 31 tests; the copy's stock moves without the source's |
+
+### Four things that only writing the proof could find
+
+1. **A channel account may have no currency, and its statement rows then carry none either.** `currency` is nullable on
+   the account form; Trendyol prints no currency on a settlement row, so the mapper stamps the account's and flags every
+   entry `currency_assumed`. With no currency on the account the entry's currency is the EMPTY STRING and the flag still
+   says an assumption was made. `ChannelFeeImporter` keys its cost rows and its `ChargeIdentity` on that currency, so two
+   charges in two different real currencies would share an identity. Reproducer pinned, three options and a
+   recommendation recorded. **Not fixed: all three change which rows are accepted or which amounts land in the ledger.**
+2. **A slow one-time-code guesser is never blocked.** The block is applied only while the row's `updated_at` is newer
+   than `otp_resend_time`, so 61 seconds between attempts raises the count for ever and never closes the gate. Three
+   options and a recommendation recorded; the same window is read the same way by three other paths.
+3. **An Amazon account's marketplaces are withdrawn SILENTLY.** Found by following `ChannelAccountService::identityOf()`'s own
+   docblock, which says the screen's `AccountForm::IDENTITY_SETTINGS` "names the same thing ... a thing withdrawn here and missing
+   there is a silent withdrawal". The two lists do not name the same thing: the service holds `marketplaces`, the screen's Amazon list
+   holds `market` and `region`. So an operator who changes the marketplaces has the connection result, every approval and the write
+   permission withdrawn and is told nothing; they find out when a publish is refused. It is not a one-line repair, because naming the
+   field on the screen would then warn on a mere RE-ORDERING of the same ids -- the screen compares the raw array, the service sorts
+   it. Both halves at once, recommended and not applied.
+4. **`Product::$hidden` keeps `storefront_country` out of every array form of a product**, so an order line's frozen
+   product copy carries no market and `product_id` is the only thing tying a line to its market. Recorded in the test
+   rather than asserted backwards -- and it is the reason the id is the only safe key for a stock writer.
+
+### Rules this round adds
+
+- **A scan found by a write PATTERN can miss a real writer, and then it reads as a clean bill of health.** The one
+  legitimate writer of `products.current_stock` in the chain puts it in a constant merged into a `forceFill()` sixty
+  lines later; no statement-scoped pattern sees it. The guard asks the question that cannot be slipped past -- does this
+  file MENTION the figure -- and answers with a list of two.
+- **An allow-list of prefixes is not an allow-list.** `inventory_second_stock` walks through one. Name the files.
+- **A self-test on a scan earns its place immediately.** `NoCountryFromSellerOrShopTest`'s caught that my own filter
+  pattern matched `->where(` and not `Model::where(`, which is how half this application spells it. A scan that matches
+  nothing passes exactly as quietly as a tree that is clean.
+- **Two phpunit runs on ONE database destroy each other's schema.** Both reported ~25 errors and neither result meant
+  anything. Re-run as one process. The rule existed; this round paid for it anyway.
+
+### Measured, by `count.php` on this branch
+
+| axis | met before | met after | coded before | coded after | proven requirements |
+|---|---|---|---|---|---|
+| A | 136 | 141 | 28 | 23 | 18 |
+| C | 82 | 86 | 9 | 5 | 11 -> 13 |
+| H | 135 | 141 | 12 | 6 | 20 -> 25 |
+
+Whole tracker: proven 1,211 -> 1,226 of 1,758 (69% -> 70%); launch-ready requirements 20 -> 22. MISSING is unchanged at 130,
+which is the honest result of the re-measurement above: what remains on these axes is the owner's list, not engineering capacity.
+No application code was changed in this round -- fifteen criteria moved on proof alone, and the three defects found went to the
+owner with a reproducer, options and a recommendation each.
