@@ -107,6 +107,13 @@ class AdminOperationalCostsReportsTest extends AdminPagesTestCase
 
     public function test_a_cell_a_spreadsheet_would_run_as_a_formula_is_neutralised_and_a_negative_amount_stays_a_number(): void
     {
+        // A reversal belongs to the books of the day it is MADE, not to the day of the cost it reverses: `CostLedger::reverse()` gives it
+        // `periodDate: now()` deliberately, so a correction cannot be backdated into a month that has already been reported. This test
+        // reads the November export and asserts the reversal is in it, so the clock has to stand inside November for the assertion to mean
+        // anything -- without this the test passed in November and failed from 1 December on, measured: the reversal row simply fell
+        // outside the filtered range (CI runs 693 and 698).
+        $this->travelTo('2026-11-05 10:00:00');
+
         $original = $this->recordCost(CostState::Actual, '5', CostComponent::Shipping, '2026-11-05', ['reference' => '=HYPERLINK("http://evil.test","click")', 'note' => '@SUM(A1)']);
         $this->recordCost(CostState::Actual, '6', CostComponent::Picking, '2026-11-05', ['reference' => '+1+1', 'note' => '-2+3']);
         $this->recordCost(CostState::Actual, '7', CostComponent::Packing, '2026-11-05', ['reference' => "\t=cmd", 'note' => 'فاتورة مكررة']);
