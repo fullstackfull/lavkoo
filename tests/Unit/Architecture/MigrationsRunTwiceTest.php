@@ -33,6 +33,30 @@ class MigrationsRunTwiceTest extends TestCase
     /** The first migration of this programme, as the source scan defines it. */
     private const FIRST_OF_THIS_PROGRAMME = '2026_11_05_100000';
 
+    /**
+     * The migrations whose `down()` deliberately leaves the change in place, and why. Read by
+     * `test_down_puts_the_schema_back_as_up_found_it`, which asserts of these files that the schema does NOT come back -- so one that
+     * starts rolling itself back has to be taken off the list rather than sitting in it unread.
+     *
+     * @var array<string, string>
+     */
+    private const DOWN_DELIBERATELY_LEAVES = [
+        // `integration_settings` came with the installation dump and the Chatwoot integration already reads and writes it; no migration
+        // ever created it, so this one creates it ONLY where it is absent and its down() deliberately does not drop it. On a real host
+        // that table holds somebody's integration credentials and was never this migration's to remove. The other eleven tables it
+        // creates are its own and its down() does drop them.
+        '2026_11_05_100000_create_provider_fulfillment_tables.php'
+            => 'creates integration_settings only where the dump did not, and never drops it: on a real host it holds the Chatwoot '
+            . 'integration rows this programme did not write',
+        // Its up() creates `audit_logs` where there is none and otherwise only adds the two columns that name the market and the company.
+        // Its down() drops those two columns -- and refuses first if any line names either, because forgetting which market an audit line
+        // concerned is editing the trail -- but it does not drop the table. Deliberate: a rollback that deletes an audit trail destroys
+        // the one record of who did what, which is worse than a schema left one table wider.
+        '2026_12_29_100000_create_audit_logs_and_name_the_market_each_line_concerns.php'
+            => 'drops the two columns it added and refuses while any line names a market or a company, but never drops audit_logs itself: '
+            . 'a rollback that deletes the audit trail destroys the only record of who did what',
+    ];
+
     #[DataProvider('migrationsOfThisProgramme')]
     public function test_running_it_again_leaves_the_schema_as_the_first_run_left_it(string $file): void
     {
@@ -62,6 +86,66 @@ class MigrationsRunTwiceTest extends TestCase
             $afterOneRun,
             $afterTwoRuns,
             "{$file} does not leave the schema alone when it is run again, so a deploy that stopped half way cannot be resumed.",
+        );
+    }
+
+    /**
+     * `down()` on its own puts the schema back exactly as `up()` found it (M2-16: "down() removes only what up() added").
+     *
+     * The test above calls `down()` too, but only to clean up, and then force-drops whatever is left over -- so a `down()` that dropped
+     * nothing, dropped the wrong table, or left a column behind passed unnoticed for as long as the force-drop tidied after it. That is
+     * the half of the criterion no test asserted: it was recorded as "all 16 have down()", which is a count of methods, not a measurement
+     * of what they do.
+     *
+     * Here `down()` is the only thing that may put the schema back, and the fingerprint has to return to what it was before `up()`. The
+     * force-drop still runs afterwards, because a failed assertion must not leave the next case a dirty database -- but it runs AFTER the
+     * reading, so it can no longer cover for the rollback.
+     *
+     * A migration whose `down()` deliberately leaves the change in place is not a failure: it is a decision, and it belongs in
+     * DOWN_DELIBERATELY_LEAVES with its reason. Those are asserted the other way round -- the schema must NOT return -- so a file that
+     * quietly starts rolling itself back drops out of the list instead of sitting in it for ever.
+     */
+    #[DataProvider('migrationsOfThisProgramme')]
+    public function test_down_puts_the_schema_back_as_up_found_it(string $file): void
+    {
+        $before = $this->schemaFingerprint();
+
+        try {
+            $this->runTheMigration($file);
+        } catch (Throwable $refusal) {
+            $this->restore($before, $file);
+            $this->markTestSkipped("it needs a table this database has not got: {$refusal->getMessage()}");
+        }
+
+        if ($this->schemaFingerprint() === $before) {
+            $this->restore($before, $file);
+            $this->markTestSkipped('it changed nothing on a database built from the migrations alone, so there is nothing for down() to put back');
+        }
+
+        try {
+            (require database_path('migrations/' . $file))->down();
+            $afterTheRollback = $this->schemaFingerprint();
+        } finally {
+            $this->dropWhatWasNotThere($before);
+        }
+
+        if (array_key_exists($file, self::DOWN_DELIBERATELY_LEAVES)) {
+            $this->assertNotSame(
+                $before,
+                $afterTheRollback,
+                "{$file} is listed in DOWN_DELIBERATELY_LEAVES as a migration whose down() leaves its change in place, and it now rolls itself back. "
+                . 'Take it off the list rather than leaving a decision recorded that the code no longer makes.',
+            );
+
+            return;
+        }
+
+        $this->assertSame(
+            $before,
+            $afterTheRollback,
+            "{$file}'s down() did not put the schema back as up() found it: it dropped less than up() added, or something else. "
+            . 'If that is deliberate -- a rollback that would destroy data is worse than no rollback -- write the file into '
+            . 'DOWN_DELIBERATELY_LEAVES with the reason, so the decision is readable.',
         );
     }
 
