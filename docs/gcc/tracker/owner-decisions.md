@@ -547,3 +547,16 @@ Each of these has a reproducer already in the suite, so a yes or a no needs no f
    figure in a currency nobody typed. **Recommendation: (b), with (a) as the guard behind it** -- the account form is
    the one place a person can be asked, and a reconciliation is the wrong moment to discover the question. **Not
    applied: all three change which requests are accepted or which amounts land in the cost ledger.**
+
+2. **A slow code-guesser is never blocked.** `CustomerTrait::checkCustomerOTPBlockTimeOrInvalid` raises `otp_hit_count` on every
+   attempt but applies the block only while the row's `updated_at` is newer than `otp_resend_time` (60 seconds as it ships). So an
+   attacker who leaves 61 seconds between attempts drives the count past `maximum_otp_hit` for ever and is never blocked; the per-IP
+   `throttle:auth` is the only control left, and it is per address. Reproducer, pinned as today's behaviour:
+   `OneTimeCodeAttemptLimitTest::test_current_behaviour_attempts_spread_wider_than_the_resend_window_never_reach_the_block`.
+   **Options:** (a) drop the window from the block condition, so the count alone blocks -- one condition, and it starts refusing
+   requests this platform accepts today; (b) keep the window but RESET the count when it lapses, which is what the window reads as if
+   it meant and makes the gate a rate limit rather than a lifetime total; (c) accept it, on the ground that the per-IP throttle is the
+   intended answer to a distributed guesser. **Recommendation: (b)** -- it keeps the shape the code already has, blocks a burst and
+   does not accumulate a block for a customer who mistypes once a week. **Not applied: it changes which sign-in requests are
+   refused.** The same window is read the same way by `checkPasswordResetOTPBlockTimeOrInvalid` and by the two verification
+   controllers, so whichever is chosen should be made in one place.
