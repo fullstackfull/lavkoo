@@ -85,9 +85,36 @@ and the insert are separate, so two cancels that both miss the lookup both credi
 `edit_return_amount` has no cast on `Order`. MySQL returns the decimal as a string such as `"40.00"`, so the check passes only when the
 form posts exactly that string. A driver that returns a number (SQLite here) refuses even the exact amount.
 
-- Pinned: `test_current_behaviour_the_exact_return_amount_is_refused_when_the_driver_returns_a_number`.
-- Proposal: compare as numbers, rounded to the store's decimals.
-- **Owner decision:** approve a numeric comparison. It changes which requests are accepted, so it is a refund rule change.
+**Implemented on `gcc/r7-seller-isolation` and NOT approved. The branch must not merge before this entry is settled.**
+
+It was implemented without this entry being read, by someone who reached the same defect from the other end: the
+real-engine gate turned the wallet chunk red once a cast was added to `Order`, and the strict comparison was traced
+from there. That is a duplicate of work already done here, and the reason it matters is not the duplication -- it is
+that this entry had already reserved the decision.
+
+- Pinned, then re-pinned: `test_rf07_the_exact_return_amount_is_accepted_when_the_driver_returns_a_number`, which was
+  `test_current_behaviour_the_exact_return_amount_is_refused_...` and now asserts the change, because a
+  characterisation that still passes after the behaviour moved characterises nothing. Its companion
+  `test_rf07_a_different_return_amount_is_still_refused_...` holds the other side.
+- Proposal, as written here: compare as numbers, **rounded to the store's decimals**.
+- **What the branch actually does, which is NOT that rule:** `App\Services\Money\DecimalAmount::same()` compares
+  exact decimal TEXT -- trailing fraction zeros dropped, no float, and **no rounding at all**. The reason is that
+  rounding to "the store's decimals" is two for SAR and AED and **three for KWD**, so a rule rounded to two would
+  call 1.234 and 1.235 Kuwaiti dinars the same money on a six-market platform. The existing
+  `App\Services\MyFatoorah\Money::equal()` rounds to two, correctly, because that is what the gateway settles in,
+  and was deliberately not reused for this.
+- **Owner decision, still open, now with a choice of rule:**
+  (a) exact decimal comparison, no rounding -- what the branch does; a customer is owed 1.234 and 1.235 is refused;
+  (b) rounded to the store's decimals as originally proposed -- simpler to explain, and treats a KWD fils as noise;
+  (c) neither: revert and keep the strict comparison, accepting that a page rendering `50.5` against a column
+  holding `50.50` refuses a legitimate return.
+
+  Reverting is one line in each of `Admin\Order\OrderController` and `Vendor\Order\OrderController`, and the two
+  tests above go red first if anyone does it quietly.
+
+  Whichever is chosen, note what is NOT at stake: no amount compared here is ever paid. Every sum that moves is
+  `$order['edit_return_amount']`, the stored one, so the posted amount is a confirmation token. And the
+  double-submit guard is `RefundClaims::claimReturnAmount()`'s conditional UPDATE, which compares in SQL.
 
 ## RF-08
 

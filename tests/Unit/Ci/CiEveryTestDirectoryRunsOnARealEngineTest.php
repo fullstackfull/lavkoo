@@ -30,6 +30,7 @@ class CiEveryTestDirectoryRunsOnARealEngineTest extends TestCase
         'tests/Feature/ExampleTest.php' => 'the framework stub, skipped without the installation dump',
         'tests/Unit/ExampleTest.php' => 'the framework stub; no database',
         'tests/Unit/Deploy' => 'deployment tooling on the file system; it needs strace and, once more, root, which only the SQLite job installs and runs',
+        'tests/Unit/Money' => 'string arithmetic over decimal TEXT; it opens no connection, so there is no engine behaviour for a second one to contradict',
     ];
 
     public function test_every_test_directory_and_file_runs_on_a_real_engine_or_says_why_not(): void

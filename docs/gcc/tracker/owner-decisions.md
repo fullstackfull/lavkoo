@@ -484,6 +484,33 @@ seller app as the driver's raw DECIMAL string -- `"0.000000000000"` before that 
 `"0.00000000000000000000"` after. They are cast now, so the field is a number either way and both apps parse it the
 same; the question of whether the migration has run is still open but no longer changes an API's types.
 
+### New, and it is a correction to the entry above
+
+**RF-07 — the return-amount comparison. Implemented on `gcc/r7-seller-isolation` without approval, and the branch
+must not merge before you settle it.**
+
+`docs/wallet/refund-loyalty-idempotency-proposals.md#rf-07` had already found this defect, pinned it, proposed the
+fix and reserved the decision for you with the words *"approve a numeric comparison. It changes which requests are
+accepted, so it is a refund rule change."* I reached the same defect from the other end -- the real-engine gate
+turned red once a cast was added to `Order` -- implemented it, and only then found that entry. The code is on the
+branch, which the standing delegation permits; the decision was yours and I pre-empted it, which it did not.
+
+The defect is real either way: the check is a STRICT comparison between a posted value and a money column, so a
+driver returning a number refuses even the exact amount, and a page rendering `50.5` against a column holding
+`50.50` refuses a legitimate return.
+
+**And the rule on the branch is not the rule that was proposed**, which is the part needing your eye:
+
+- (a) **what the branch does** — exact decimal comparison, no rounding. `50.5` and `50.50` are one amount; 1.234 and
+  1.235 are two.
+- (b) **as originally proposed** — numeric, *rounded to the store's decimals*. Simpler to explain, but that is two
+  decimals for SAR and AED and **three for KWD**, so it treats a Kuwaiti fils as noise.
+- (c) **revert** — one line in each of two controllers; the two tests go red first if it is done quietly.
+
+Not at stake in any of the three: no amount compared there is ever paid (every sum that moves is the stored one, so
+the posted amount is a confirmation token), and the double-submit guard is `claimReturnAmount()`'s conditional
+UPDATE, which compares in SQL.
+
 ### Still yours, unchanged
 
 1. **`OrderManager.php:2322` debits a wallet for an order that was never written.** Reproduced: 100.00 → 89.99, zero

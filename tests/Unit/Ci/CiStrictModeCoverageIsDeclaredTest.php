@@ -72,6 +72,7 @@ class CiStrictModeCoverageIsDeclaredTest extends TestCase
         'tests/Feature/Seeders' => self::NOT_MEASURED . 'the staging seeder writes a whole world and is the directory most likely to be refused by a strict server, which makes it worth measuring and not worth guessing',
         'tests/Feature/StaffScope' => self::BLOCKED . 'three of its report files are 14 failures in 50 tests under strict mode on MariaDB 10.11.14, every one error 1055 on `order_transactions.created_at` or its siblings. See the test below for where the statements are',
         'tests/Feature/Storefront' => self::NOT_MEASURED . 'the largest directory in the suite (about 5,000 tests) and named as a known hole by M1-04; a group run of it is the coordinator\'s',
+        'tests/Unit/Money' => self::NOT_MEASURED . 'it opens no connection at all -- DecimalAmountTest extends PHPUnit\'s own TestCase and compares decimal text -- so a strict connection setting cannot reach anything in it; listed SQLITE_ONLY by the real-engine guard for the same reason',
         'tests/Unit/Accounting' => self::NOT_MEASURED . 'not run under strict mode here; it belongs to the accounting axis and was not read',
         'tests/Unit/Deploy' => self::NOT_MEASURED . 'deployment tooling on the file system; it needs strace and root, which only the SQLite job provides, so it is SQLITE_ONLY by its twin guard and strict mode has nothing to act on',
         'tests/Unit/MyFatoorah' => self::NOT_MEASURED . 'not run under strict mode here; the gateway unit tests were not read',
