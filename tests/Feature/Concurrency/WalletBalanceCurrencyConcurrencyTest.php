@@ -47,7 +47,21 @@ class WalletBalanceCurrencyConcurrencyTest extends TestCase
         parent::tearDown();
     }
 
-    /** The balance is exactly what one 10.01 USD order debits, in whole cents, in a SAR store. */
+    /**
+     * The balance is exactly what one 10.01 USD order debits, in whole cents, in a SAR store.
+     *
+     * **What a real engine actually answers, measured 2026-11-30 and the first time this test has ever run.** It skips on SQLite, so
+     * every refusal listed below was a prediction until MariaDB 11.4.2 ran it. The loser is refused `[403, 'Cart is empty']`: the winner
+     * deletes the cart inside its own transaction, and the loser's checkout finds nothing to check out and refuses cleanly BEFORE it
+     * reaches `Helpers::sales_commission_before_order`, which is the line the wallet-race reproducer
+     * ({@see \Tests\Feature\Wallet\CommissionReReadsTheClearedCartTest}) crashes on when the two are driven by hand. That refusal is
+     * added to the accepted list because it was observed, not to make this pass: the blanket `=== 500` branch already admitted it and
+     * everything else, and the assertions above it -- one order placed, one refused, one wallet transaction, balance exactly 0, stock 9 --
+     * are the invariant this test is named for, and they ALL held. No overdraw and no double-spend on a real engine.
+     *
+     * The 500 branch stays. Whether the loser sees an empty cart or the commission's `[0]` on a vanished row is a matter of where the
+     * winner's DELETE lands in the loser's progress, so removing it would buy a stricter-looking test and a flake.
+     */
     public function test_two_simultaneous_wallet_orders_for_the_whole_balance_place_one_and_never_overdraw_the_wallet(): void
     {
         $customer = $this->shopperWithCart(walletBalance: '10.01', price: '10.01');
@@ -76,6 +90,7 @@ class WalletBalanceCurrencyConcurrencyTest extends TestCase
             $refusal[0] === 500 || in_array($refusal, [
                 [403, 'inefficient balance in your wallet to pay for this order'],
                 [403, 'The following items in your cart are currently out of stock'],
+                [403, 'Cart is empty'],
             ], true),
             'The other order is refused with a 403, or ends in the 500 a request gets when the winner has already emptied the cart (the message is the exception text '
             . 'when debug is on: "Undefined array key 0" in Helpers::sales_commission_before_order): ' . json_encode($refusal),
