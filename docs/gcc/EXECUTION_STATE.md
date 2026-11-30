@@ -10,6 +10,65 @@ or financial control. A pending owner decision stops its own task, never the pro
 
 ---
 
+## Round 9 (2026-11-30) — track H/A/C: the most proven axes, and what their last CODED criteria were really waiting on
+
+**22 criteria raised, no application file touched.** The three axes came in at 368 MET / 34 CODED / 22 MISSING and
+went out at **387 / 15 / 22**; axis C now has **no CODED criteria left**.
+
+| axis | MET before | MET after | CODED before | CODED after | MISSING |
+|------|-----------|-----------|--------------|-------------|---------|
+| H (shipping and integrations) | 141 of 157 | 144 | 6 | 3 | 10 (unchanged) |
+| A (six-country base and identity) | 141 of 173 | 152 | 23 | 12 | 9 (unchanged) |
+| C (inventory and fulfilment) | 86 of 94 | 91 | 5 | 0 | 3 (unchanged) |
+
+Whole project: **1,319 → 1,338 MET, 313 → 294 CODED, 126 MISSING** (`count.php`, and
+`refresh_executive_assessment.php` run so the guard passes); launch-ready requirements **28 → 33**.
+
+**The pool split three ways, and only the first was a measurement problem.** Eleven criteria cited a test that is in
+this tree and had only ever been read on a pull-request head, so they were run here and recorded. Seven were held
+back by a blocker **another lane had closed without coming back to the card** — `MarketingConsentScope` fills the
+consent row's storefront and legal entity, `CheckoutLegalAcceptance` calls the legal recorder from inside
+`generateOrder`'s transaction, two storefronts record two different selling companies, and
+`SitemapHreflangGenerator` is no longer orphaned. Seven needed a test written: the routing decision as the only
+door to a provider, provider and channel staying two concepts, each channel's listing requirements read through its
+own account, the SEO surfaces' wiring, the nine-concepts glossary, the inventory flow map, and the balances and
+holds of an unmarked shelf.
+
+**C-11 needed a real engine and nothing else.** The whole of `tests/Feature/Checkout` on MariaDB 10.11.14, 88 tests
+/ 317 assertions, and the held-back clause measured from both sides: dropping `->lockForUpdate()` PASSES on SQLite
+and FAILS on MariaDB, dropping `->orderBy('id')` fails on both. The web checkout's lock is
+`app/Utils/OrderManager.php:2125`, not `InventoryService::lockProductsForSale()` (that is the three POS paths).
+
+**A documentation deliverable can be tested, and three criteria moved because of it.** `InventoryFlowMapIsTrueTest`
+and `NineConceptsGlossaryTest` take each document's own backticked names, resolve every one against the tree, and
+require a floor on how many were found, so a document cannot pass by saying nothing. Writing the first one found a
+citation that named **three** migrations: `2026_12_27_100000` is shared by three lanes' files. Fourteen timestamps
+in `database/migrations` are shared this way; no two touch the same table, so nothing is ordered wrongly today.
+
+**One finding for the owner** (`tracker/owner-decisions.md`, round 9 item 1): the admin's Zender test-send writes a
+one-time code and a phone number into the application log — the gateway SERVICE redacts the message and the SCREEN
+that uses the same gateway does not — and its SMS half sends the literal `'Test SMS from Postman'` instead of the
+configured template. Two reproducers pin it as today's behaviour. Not fixed: the same method decides what is really
+sent to a messaging gateway.
+
+**What the 22 MISSING wait on, re-measured: 20 of 22 are not engineering.** The table is in
+[`handoffs/2026-11-30-round-9-track-hac.md`](handoffs/2026-11-30-round-9-track-hac.md). The two that are:
+Delivery Syria's webhook (A1-13, one of four surfaces) and the fulfillment webhook's apply path — and A1-13's other
+two surfaces are decisions `StorefrontOrderWritersTest`'s own registry already records as the owner's (I2-09.0 and
+I2-09.1), so **that criterion should be split per surface** rather than attempted whole. A1-10's promotions wait on
+GCC-17, H1-05 and H1-10 on region and city data that exists in no repository, and the A1-V1 trio on the launch gate
+itself: `config/gcc.php` ships `active => false` for the five non-Saudi markets and `StorefrontResolver::isActive()`
+reads that literal, by design.
+
+**Also corrected, and it is bigger than the card said.** A1-10's register is machine-checked (and this round added
+the guardrail-3 half nothing checked: no blanket `country_id`, in the migrations and in the register's own `by`
+values). But it can only speak for tables **this repository's migrations create**, and the platform's schema arrives
+from an untracked dump: counted from the models' own `getTable()`, **119 model tables have no entry at all**
+(`users`, `shops`, `sellers`, `transactions`, `warehouses`, `theme_versions`, `shipping_methods` among them), and 70
+of the 161 that do are `inherited`, which the register itself calls undecided.
+
+---
+
 ## Round 8 (2026-11-30) — track K/L/J: what the two apps were missing was mostly EVIDENCE
 
 **The three app axes moved 59 criteria and 53 of them needed no code**, because both app branches had gone green
