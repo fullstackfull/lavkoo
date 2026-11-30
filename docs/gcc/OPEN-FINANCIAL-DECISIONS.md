@@ -490,11 +490,21 @@ returned, `day` included. That makes the screen legal under strict mode without 
   without an explanation is how a reporting change becomes a support question.
 - **8B — leave it as it is** (today). No figure moves. The month chart keeps showing a weekday's takings under one date of that weekday.
 
-### What is blocked until it is answered
+### DECIDED 2026-11-30 — 8A, and done
 
-Nothing. `tests/Feature/StaffScope` is strict-clean either way and runs in its own strict-mode job, and the characterisation test above
-pins today's behaviour so a change to it is read rather than slipped through. **8A is the recommendation**: the figure is wrong, not merely
-different, and the only reason it is not done is that this track does not move a figure a reader is shown.
+The owner took **8A**: group by the day as well. `OrderRepository::getListWhereBetween` now groups by
+`year, month, day, day_of_week` and selects `DAY(created_at)` plainly -- a grouped expression may be selected plainly, so the aggregate
+that only ever existed to be legal while ungrouped is gone, and the statement is strict-legal for the plain reason instead of the clever
+one.
+
+Measured after the change, on MariaDB 10.11.14 with `DB_STRICT_TESTS=1`: the 4th reads **10.00**, the 11th reads **30.00**, the month
+total is the same **40.00** it always was, and no other date of the month carries anything. The weekday total a week chart adds up is
+still 40.00, and the sum of every group is still 40.00 -- the claim 8A rested on, now asserted rather than reasoned about, because the
+instruction was to move each day to its own date WITHOUT changing the financial total.
+
+The characterisation test is rewritten to assert the fix, and the source guard beside it is inverted with it: it used to require
+`MIN(DAY(created_at))` and now requires the grouping and the absence of the aggregate, because either half alone would let the other slip
+back.
 
 ### Done already, needing no decision
 

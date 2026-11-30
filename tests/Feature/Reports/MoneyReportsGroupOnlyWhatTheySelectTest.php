@@ -33,8 +33,9 @@ use Tests\TestCase;
  * **What this file does NOT claim.** Only the figures of 1 and 2 are measured here, because those two are reachable from a
  * repository without building a world. The other six are proved end to end by `tests/Feature/StaffScope`, which visits the
  * screens that hold them, and they are guarded here against the shape coming back. And the per-day chart of 2 is still wrong
- * (`test_the_chart_of_one_month_still_puts_a_whole_weekdays_takings_under_one_date`): correcting it moves a figure a reader is
- * shown, so it is written up for the owner in docs/gcc/audits/2026-11-30-strict-sql-staff-scope/README.md and not decided here.
+ * (`test_the_chart_of_one_month_puts_each_days_takings_under_its_own_date`): the owner took option 8A of
+ * docs/gcc/OPEN-FINANCIAL-DECISIONS.md on 2026-11-30, the statement groups by the day as well, and each date of a month now
+ * carries its own takings while every total is the one it always was.
  */
 class MoneyReportsGroupOnlyWhatTheySelectTest extends TestCase
 {
@@ -268,18 +269,22 @@ class MoneyReportsGroupOnlyWhatTheySelectTest extends TestCase
     }
 
     /**
-     * THE CHARACTERISATION, and the one thing in this file that is pinned because it is WRONG.
+     * The chart of a month puts each date's takings under that date.
      *
-     * The chart of a month looks its figure up by `day`, and `day` is not grouped by: one date of each weekday group carries
-     * that weekday's whole takings and every other date of the month reads zero. `MIN(DAY(created_at))` is what the statement
-     * now says, which makes the value legal under `ONLY_FULL_GROUP_BY` and deterministic -- the earliest such date -- without
-     * changing any sum, and measured on MariaDB 10.11.14 it is the value the lenient server already answered.
+     * **This was the characterisation of a figure that was wrong, and it now asserts the fix.** The statement looked
+     * its figure up by `day` while grouping by `year, month, day_of_week`, so one date of each weekday carried that
+     * whole weekday's takings and every other date of the month read zero: 10.00 on Sunday the 4th and 30.00 on
+     * Sunday the 11th came back as 40.00 and 0.00. The month TOTAL was right, which is why it was never reported.
      *
-     * Correcting the chart means grouping by the day as well, which MOVES figures a reader is shown, so it is the owner's
-     * decision and not this track's: docs/gcc/audits/2026-11-30-strict-sql-staff-scope/README.md. Until it is taken, this is
-     * what the screen does, and a change to it will fail here and be read rather than slip through.
+     * The strict-SQL repair made it `MIN(DAY(created_at))` -- legal under `ONLY_FULL_GROUP_BY`, deterministic, and
+     * deliberately still wrong, because correcting a figure a reader is shown was the owner's decision rather than
+     * that track's. Taken on 2026-11-30 as option 8A of docs/gcc/OPEN-FINANCIAL-DECISIONS.md: group by the day too.
+     *
+     * The month total is asserted alongside each date, because the instruction was to put every day on its own date
+     * WITHOUT changing the financial total -- and a test that only checked the dates could not tell the difference
+     * between moving a figure and inventing one.
      */
-    public function test_the_chart_of_one_month_still_puts_a_whole_weekdays_takings_under_one_date(): void
+    public function test_the_chart_of_one_month_puts_each_days_takings_under_its_own_date(): void
     {
         $this->skipUnlessTheEngineHasTheseFunctions();
         $this->aPaidOrder('2026-01-04 10:00:00', 10.00);
@@ -293,9 +298,38 @@ class MoneyReportsGroupOnlyWhatTheySelectTest extends TestCase
             $byDay[$day] = $matching->count() > 0 ? (float) $matching->sum('sums') : 0.0;
         }
 
-        $this->assertEqualsWithDelta(40.00, $byDay[4], 0.0001, 'the 4th carries its own 10 and the 11th\'s 30, because the group is the weekday');
-        $this->assertEqualsWithDelta(0.00, $byDay[11], 0.0001, 'and the 11th, which took 30, reads nothing');
-        $this->assertEqualsWithDelta(40.00, array_sum($byDay), 0.0001, 'the month total is right, which is why this has gone unnoticed');
+        $this->assertEqualsWithDelta(10.00, $byDay[4], 0.0001, 'the 4th took 10 and reads 10');
+        $this->assertEqualsWithDelta(30.00, $byDay[11], 0.0001, 'the 11th took 30 and reads 30, where it used to read nothing');
+        $this->assertEqualsWithDelta(40.00, array_sum($byDay), 0.0001, 'and the month total is the same 40 it always was');
+        $this->assertSame(
+            [4, 11],
+            array_values(array_keys(array_filter($byDay))),
+            'and no other date of the month carries anything, so nothing was duplicated into a second group',
+        );
+    }
+
+    /**
+     * The year and the week charts are arithmetically unchanged by grouping one level finer.
+     *
+     * They add up whole groups, and finer groups sum to the same figure -- which is the claim option 8A rests on, so
+     * it is asserted rather than reasoned about. Two Sundays in one month: the week chart's Sunday is still their
+     * sum, where the month chart now keeps them apart.
+     */
+    public function test_grouping_by_the_day_leaves_the_weekday_total_alone(): void
+    {
+        $this->skipUnlessTheEngineHasTheseFunctions();
+        $this->aPaidOrder('2026-01-04 10:00:00', 10.00);
+        $this->aPaidOrder('2026-01-11 10:00:00', 30.00);
+
+        $rows = $this->theOrderRows(from: '2026-01-01', to: '2026-01-31');
+
+        $this->assertEqualsWithDelta(
+            40.00,
+            (float) $rows->where('day_of_week', 'Sunday')->sum('sums'),
+            0.0001,
+            'both Sundays together, which is what the week chart adds up',
+        );
+        $this->assertEqualsWithDelta(40.00, (float) $rows->sum('sums'), 0.0001, 'and the year chart sums every group to the same total');
     }
 
     // ---------------------------------------------------------------- the shapes, on every engine
@@ -331,13 +365,28 @@ class MoneyReportsGroupOnlyWhatTheySelectTest extends TestCase
         );
     }
 
-    /** The day of the order chart is the group's own, which is the half of the 1055 that could not be removed by deleting a column. */
-    public function test_the_order_chart_selects_the_day_as_an_aggregate_of_its_group(): void
+    /**
+     * The day of the order chart is GROUPED BY, which is what makes a bare `DAY(created_at)` both legal and right.
+     *
+     * This guard used to require `MIN(DAY(created_at))`, because `day` was not grouped and a bare selection of it is
+     * error 1055 on a strict server. Option 8A removed that premise: grouping by the day makes the aggregate
+     * unnecessary, and keeping it would put the month chart back under one date per weekday. So the invariant is now
+     * the grouping, and both halves are asserted -- the aggregate must be gone AND the group must be there, because
+     * either one alone would let the other slip back.
+     */
+    public function test_the_order_chart_groups_by_the_day_it_selects(): void
     {
-        $this->assertStringContainsString(
+        $source = (string) file_get_contents(base_path('app/Repositories/OrderRepository.php'));
+
+        $this->assertStringContainsString("groupby('year', 'month', 'day', 'day_of_week')", $source, 'the day is one of the grouped expressions');
+        $this->assertStringContainsString('DAY(created_at) day,DAYNAME(created_at) day_of_week', $source, 'and it is selected plainly, which a grouped expression may be');
+        // The ALIASED form, which is the code: `MIN(DAY(created_at)) day`. The bare expression also appears in that
+        // method's comment, where it records why the aggregate was there and why it went -- and that history is the
+        // thing most likely to stop somebody reinstating it, so the guard is narrowed rather than the comment cut.
+        $this->assertStringNotContainsString(
             'MIN(DAY(created_at)) day',
-            (string) file_get_contents(base_path('app/Repositories/OrderRepository.php')),
-            'a bare DAY(created_at) is not in this statement\'s GROUP BY, so a strict server refuses it',
+            $source,
+            'the aggregate was only ever a way to be legal while ungrouped, and it reported a whole weekday under one date',
         );
     }
 }

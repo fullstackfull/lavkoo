@@ -1059,21 +1059,30 @@ class OrderRepository implements OrderRepositoryInterface
     {
         return $this->order->with($relations)->where($filters)
             ->when($selectColumn == 'order_amount', function ($query) {
-                // `day` is NOT one of the grouped expressions, so this statement was error 1055 on a server with
-                // ONLY_FULL_GROUP_BY and an arbitrary day of the group on a server without it. MIN() is that same
-                // arbitrary value made explicit and deterministic: the groups and every `sums` are untouched, and
-                // measured on MariaDB 10.11.14 the rows come back identical, `day` included, to what the lenient
-                // server already answered. What it does NOT do is make the chart of a month right -- it reports a
-                // whole weekday's takings under one date -- and correcting that moves figures a reader is shown,
-                // so it is written up for the owner rather than decided here:
-                // docs/gcc/audits/2026-11-30-strict-sql-staff-scope/README.md.
+                /*
+                 * One query feeds all three of the admin dashboard's order charts and the caller picks its rows out of
+                 * the one answer. The YEAR and WEEK charts add up whole groups; the MONTH chart looks a row up BY DAY.
+                 *
+                 * `day` used not to be one of the grouped expressions, so each date of a weekday shared one group:
+                 * the month chart put that whole weekday's takings under one date and read zero on every other --
+                 * 10.00 on Sunday the 4th and 30.00 on Sunday the 11th came back as 40.00 and 0.00. The month TOTAL
+                 * was right, which is why nobody reported it. The same statement was also error 1055 on a server with
+                 * ONLY_FULL_GROUP_BY, and the strict-SQL repair made it `MIN(DAY(created_at))` -- deterministic, and
+                 * deliberately still wrong, because correcting a figure a reader is shown was the owner's to decide.
+                 *
+                 * Decided on 2026-11-30 (option 8A of docs/gcc/OPEN-FINANCIAL-DECISIONS.md): group by the day as well.
+                 * Each date now carries its own takings. `DAY(created_at)` is a grouped expression, so the aggregate
+                 * is gone and the statement is legal under strict mode for the plain reason rather than the clever
+                 * one. The YEAR and WEEK charts are arithmetically unchanged -- they sum whole groups, and finer
+                 * groups sum to the same figure.
+                 */
                 $query->select(
                     DB::raw('IFNULL(sum(order_amount),0) as sums'),
-                    DB::raw('YEAR(created_at) year, MONTH(created_at) month,MIN(DAY(created_at)) day,DAYNAME(created_at) day_of_week')
+                    DB::raw('YEAR(created_at) year, MONTH(created_at) month,DAY(created_at) day,DAYNAME(created_at) day_of_week')
                 );
             })
             ->whereBetween($whereBetween, $whereBetweenFilters)
-            ->groupby('year', 'month', 'day_of_week')
+            ->groupby('year', 'month', 'day', 'day_of_week')
             ->get();
     }
 
