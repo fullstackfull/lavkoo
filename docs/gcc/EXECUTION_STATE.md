@@ -2480,3 +2480,53 @@ Five tracks on `gcc/r10-{m,id,hac,klj,egbf}`, each in its own worktree with its 
 integration tip. The container has four cores, so they are started in waves rather than all at once; M is the
 coordinator's own and carries the CI contracts, the shared fixtures and the registers, which is why no other track
 may edit them.
+
+## Round 10 — the five tracks, and what the MISSING pool turned out to be (2026-12-01)
+
+MET **1,443 → 1,476 of 1,758 (82% → 84%)**, CODED **190 → 157**, MISSING **125 → 125**, launch-ready requirements
+45 → 48. Figures from `count.php` on `92fe7673`, not typed.
+
+| track | branch | raised | where |
+|---|---|---|---|
+| M (coordinator) | `gcc/r10-m` | 5 | M1-01, M1-V2, M2-16, M3-03, M3-04 |
+| I/D | `gcc/r10-id` | 12 | axis D, each a run that had never been read |
+| E/G/B/F | `gcc/r10-egbf` | 6 | B and F |
+| H/A/C | `gcc/r10-hac` | 5 | A and H, each a round-9 blocker re-measured |
+| K/L/J | `gcc/r10-klj` | 4 | J and K, plus the unreviewed J-12.2 work reviewed |
+
+### MISSING did not move, and five tracks established why independently
+
+Each track triaged its own MISSING pool **against the code rather than against its gap text**, and between them
+found **nothing closable by a test**: every one of the 125 needs production code (not a lane's to write), an owner
+decision, a read of production, a device, or an outside party. Two tracks said so in the same words — "what was
+closable had already moved to CODED". So the pool that pays is CODED, and **axis I (38) and axis M (69) hold 107 of
+the 157**.
+
+### What the tracks found that was not in their brief
+
+- **A worktree whose `vendor/` is a symlink runs the MAIN checkout's code.** PHP resolves `__DIR__` through the
+  symlink, so Composer's base directory is the other tree. Found by mutating a class in a worktree and watching the
+  worktree's tests stay green. Every lane re-ran its figures afterwards; none changed, because no lane had made a
+  mutation-based claim. `docs/gcc/OPEN-WORKTREE-RUNS-LOAD-THE-SHARED-CHECKOUT.md`.
+- **`bcmath` was missing from the container**, and two refund cases erroring with `Call to undefined function
+  bcadd()` read as a defect of the code. CI has had bcmath all along. Installed; D1-236 went from CODED to MET on a
+  run that had always been available to CI and never here.
+- **A test can pass vacuously and look like evidence.** K/L/J's own first draft of a seller edit test passed because
+  the route answered 500: "the market did not move" held of a product nothing had touched. A price assertion caught
+  it, and every case carries one now.
+- **Two silent cross-repository defects**, both latent only because `GCC_STOREFRONTS_ENABLED` ships off: the push
+  topic case mismatch (`sixvalley_KW` published, `sixvalley_kw` subscribed — accepted, delivered to nobody, reported
+  as sent) and a seventh market the customer app offers and then cannot serve. Each repository's own test pinned its
+  own spelling, which is why neither side noticed; the comparison is now itself a test.
+- **`main` has received 78 of the 170 pull requests and none is open**, while several documents still say nothing is
+  merged. `docs/gcc/OPEN-MAIN-HAS-RECEIVED-THE-WORK.md`.
+
+### Rules added this round
+
+- **Give every worktree a real `vendor/`** (`cp -al`), never a symlink.
+- **A skip is where a stale pin hides.** Two of this round's CI reds were green on SQLite because the case skipped
+  there; both were red on MySQL 8 and MariaDB 11.4.2.
+- **`1305 SAVEPOINT trans<n> does not exist` is the rollback failing, not the fault.** Look for the write that was
+  refused inside the transaction; the real error never reaches the log.
+- **A month in a test is a clock.** A reversal dated `now()` falls outside a November export in December. One such
+  test turned a whole chunk red on both engines.

@@ -1,215 +1,176 @@
 # Handoff to the next Claude account
 
-Written 2026-11-30 while work was still in flight, deliberately rather than at the end: the account can stop at any
-moment and a handoff written only when the credit runs out is a handoff that does not get written. **Everything named
-here is pushed.** Verified, not assumed: at the time of writing, all nine backend worktrees and both app checkouts
-reported zero uncommitted changes and zero unpushed commits.
+Rewritten 2026-12-01, during round 10, while work was still in flight — deliberately, because an account can stop at
+any moment and a handoff written only at the end is one that does not get written. **Everything named here is
+pushed.** The previous version of this file (round 9's) is in the history of this path; what it said about branches
+and CI is superseded below.
 
-## 1. The three repositories and where the work is
+## 1. Where the work is
 
 | repository | branch | head | what it is |
 |---|---|---|---|
-| `fullstackfull/lavkoo` | **`gcc/r8-integration`** | **`4da30304`** | **Start here.** Rounds 6, 7, 8 and **all five of round 9** merged, plus the owner's tasks A/B/C of 2026-11-30 |
-| `fullstackfull/lavkoo` | `gcc/development` | `b397dcb8` | NOT yet fast-forwarded to the integration branch. Older than it |
-| `fullstackfull/lavkooapp` | `gcc/r3-customer-app` | `b84ad8f7` | Customer Flutter. CI green as of run 79 on an earlier head |
-| `fullstackfull/lavkooappseller` | `gcc/r3-seller-app` | `bab29576` | Seller Flutter. CI green as of run 86 on an earlier head |
+| `fullstackfull/lavkoo` | **`gcc/r10-integration`** | **`92fe7673`** | **Start here.** Rounds 6–9 plus **all five round-10 tracks** |
+| `fullstackfull/lavkoo` | `gcc/r10-{m,id,hac,klj,egbf}` | see §4 | each track's own history, kept, all merged into the above |
+| `fullstackfull/lavkooapp` | `gcc/r10-customer-app` | `7b30be4` | Customer Flutter. One new test (J-09.5); CI read green |
+| `fullstackfull/lavkooappseller` | `gcc/r10-seller-app` | `bab2957` | Seller Flutter. Created, **no commits**: every open seller criterion is owner-blocked |
 
-`main` is untouched in all three. Nothing has been merged to it and nothing may be without the owner's word.
+**`main` is NOT what the older documents say.** Measured 2026-12-01: of the 170 pull requests of `lavkoo`, **none is
+open** and **78 are merged into `main`**, the last stage on 2026-11-25 (`ce536e2a`). The claim "nothing is merged,
+`main` is untouched" is false and load-bearing — a reader who believes it mis-reads every criterion that cites a
+draft pull request. `docs/gcc/OPEN-MAIN-HAS-RECEIVED-THE-WORK.md` has the measurement, what it does **not** establish
+(who merged them, under what authority — **this session merged nothing into `main`**), and the proof that the
+integration branch is missing none of `main`'s content (its four extra commits are all merge commits).
 
 ## 2. The numbers
 
-Measured with `php docs/gcc/audits/2026-11-24-post-merge-assessment/count.php` on `4da30304`:
+`php docs/gcc/audits/2026-11-24-post-merge-assessment/count.php` on `92fe7673`. **Never hand-type a figure**; if a
+written one disagrees with the script, the script is right.
 
-| | |
-|---|---|
-| in code | **1,632 of 1,758 — 93%** |
-| MET (proven) | **1,443 — 82%** |
-| CODED (written, unproven) | **190** |
-| MISSING | **125** |
-| launch-ready requirements | **45** |
+| | start of round 10 | now |
+|---|---|---|
+| MET (proven) | 1,443 — 82% | **1,476 — 84%** |
+| CODED (written, unproven) | 190 | **157** |
+| MISSING | 125 | **125** |
+| in code | 1,633 — 93% | 1,633 — 93% |
+| launch-ready requirements | 45 | **48** |
 
-The run of this session: 1,211 MET at its start (69%), 1,319 after round 8 (75%), **1,443 after round 9 (82%)**.
-CODED fell 417 → 190, MISSING 130 → 125. The three states always sum to 1,758; if they do not, something is wrong
-with the count and not with the plan.
+Per axis now: A 156/8/9, B 80/4/7, C 91/0/3, D 149/20/10, E 68/5/15, F 72/2/3, G 93/1/9, H 145/2/10, **I 141/38/6**,
+J 92/3/3, K 91/5/8, L 87/0/7, **M 211/69/35**.
 
-Round 9 per track, each verified by the coordinator on the track's own tree rather than taken from its report:
-axis **M 51% → 65% proven** (46 criteria, the largest single move of the session), **E/G/B/F 37**, **H/A/C 22**
-(axis C has no CODED left at all, 97%), **I/D 10**. None moved a criterion backwards and no track changed an
-application file in round 9.
+**MISSING did not move, and that is the finding of round 10, not a failure of it.** All five tracks triaged their own
+MISSING pool against the code rather than against its gap text, and between them found **nothing closable by a test**:
+every one needs production code (not a lane's to write), an owner decision, a production read, a device, or an outside
+party. The remaining work that a lane CAN do is in the CODED pool — **I (38) and M (69) hold 107 of the 157.**
 
-**What blocks 100% is the CODED pool, not the MISSING one.** Most of the 126 MISSING wait on an owner decision, a
-commercial choice or an outside party — all five tracks measured this independently in round 8 rather than assuming
-it. The 313 CODED are written code with no evidence a reader can still check, and that is where the next account's
-time pays best.
+## 3. CI, said precisely
 
-## 3. What is done and pushed
+- **Dispatched once per finished head, never twice on a moving one.** A dispatch does not cancel a previous dispatch
+  (`cancel-in-progress` is true only for `pull_request`), so a second one queues; it still costs a runner.
+- GitHub's shared runners were **hours behind all of 2026-12-01**. Run 697 sat queued for ~7 hours. Expect this.
+- **Run 697** (`gcc/r8-integration` `0c32a92c`, a round-9 head): failed. Read job by job, its failures are the same
+  four classes round 10 repaired, **plus one that was new information**: `Checkout, payment and permission tests` red
+  on both real engines over a stale pin (see §4, track M, item 5).
+- **Run 698** (`gcc/r9-klj` `ad26806c`): failed, same classes. **Run 699** was dispatched on `034a1a29` and was still
+  queued when this was written.
+- **A run on the current integration head has not been read.** That is the first task in §6.
+- **Read a failure job by job.** `There were N errors:` in a job log is followed by the SKIPPED list in the same
+  shape; counting those as faults is how 39 errors reads as 150.
 
-Rounds 6–8, all on `gcc/r8-integration`:
+## 4. What round 10 did, per track
 
-- **Four financial or security defects found and fixed**, each with a reproducer that fails without the fix: the
-  Channel Hub answering 500 on every real engine (two sources named a `state` column neither table has); a vendor's
-  dashboard counting the platform's own in-house sales as that vendor's (a disclosure between two legal entities);
-  Seller Home's top-products card that had never produced a row on any engine; and a credential leak — five
-  credential values written verbatim into `audit_logs`.
-- **RF-07, approved by the owner on 2026-11-30**: exact decimal comparison with no rounding
-  (`App\Services\Money\DecimalAmount`). The owner's correction is in it — `sprintf('%.20F', 1.234)` prints a float's
-  binary expansion, so floats are rendered by their shortest round-trip decimal; `null` and invalid values are not
-  amounts and equal nothing, not even themselves; and every sum that moves reads the raw column text, byte for byte
-  what it was before the cast.
-- **The strict-mode blockers opened at the query, not by relaxing the mode** (`config/database.php` untouched):
-  StaffScope 4 failures → 0, PlatformAdmin 23F+13E → 0, Storefront 2E → 0, Security 46F+3E → 6F. 16 statements in 11
-  files, errors 1055/1140/1366.
-- **The owner's tasks A, B and C of 2026-11-30**: a 40-character sentinel into a `varchar(32)` that only a strict
-  engine refused; `orders.transaction_ref` widened 30 → 100 so a 32-character gateway reference is not cut and a
-  refund finds its payment; and the month chart now puts each day's takings under its own date, with the month total
-  unchanged.
-- **Harness truth**: 35 fixture declarations across 29 fixtures corrected to the type production actually has —
-  including `products.discount`, which is a **varchar** and has been since 2021, so a guard comparing harness
-  decimals against production decimals could not see it.
-- **A measurement bug in `count.php` itself**: its evidence classifier ignored commit SHAs and feature branches, so
-  704 criteria whose proof cites a commit scored as "naming no evidence". 251/626/751 became 1060/130/438; the
-  MET/CODED/MISSING totals did not move.
+**Track M (coordinator, `gcc/r10-m`, merged).** Five CI repairs, each at its root cause, and five criteria raised:
 
-## 4. Work in flight, and the WIP branches
+1. Two registers were stale against the owner's task B; one had the same allow-list entry pasted twice under one key.
+2. The customer-table guard refused the owner's widening of `orders.transaction_ref`. The decision is now written
+   down twice — `NAMES_A_CUSTOMER_TABLE`, and a new `RETYPES_A_CUSTOMER_COLUMN` whose exact statement a test reads
+   back out of the migration, so a narrowing or a different width takes the allowance away.
+3. **A test that assumed the month it was written in.** The cost-reversal export test reads the NOVEMBER export and a
+   reversal is dated the day it is MADE. It is December. Measured at three clocks. The clock is frozen now. **Look
+   for more of these.**
+4. **Two fixtures declared as integers what the platform writes as text** — 39 errors and 4 failures of the
+   strict-mode storefront job, every one reported as `1305 SAVEPOINT trans<n> does not exist`. **That message is the
+   rollback failing, not the fault**: a write was refused with 1366, the rollback could not find its savepoint, and
+   the real error never reached the log. `audit_logs.subject_id` is a string in the platform's own migration (a
+   lifecycle decision's subject is the MARKET, `'AE'`); `vendor_ledger_entries.reference_id` is written as
+   `'pending-' . uniqid()` by `PayoutService`. 39+4 → **52 green**.
+5. A pin whose defect had been fixed: `PaymentsPanel::REFERENCE_WIDTH` is 100 now, so a 32-character capture with no
+   order is **reported**. The pin asserted the old exclusion and was red on both real engines while **passing as a
+   skip on SQLite** — which is how a stale pin hides.
+   Criteria raised: M1-V2 (the action on detection, now written for all three repositories), M2-16 (what `down()`
+   actually does — two deliberate exceptions found and recorded), M3-03 and M3-04 (a product from before the country
+   marker, read back as the database's own text), M1-01 (the PR ledger, regenerated: 170 rows, `check_pr_ledger.py`
+   exits 0, was 136 recorded / 5 moved / 34 missing).
+   Also: `docs/gcc/SECRET-SCAN-ACTION-ON-DETECTION.md`, and a characterisation test of the push-topic mismatch below.
 
-**All five round-9 branches are merged into `gcc/r8-integration` and every one is pushed.** The session ended on the
-account's weekly limit (resets 6 December, 15:00 UTC) while tracks I/D and K/L/J were mid-task; both had pushed after
-every completed task, so nothing was lost — verified, not assumed: at the end, all nine backend worktrees and both
-app checkouts reported zero uncommitted changes and zero unpushed commits.
+**Track I/D (`gcc/r10-id`, merged).** 12 criteria of axis D, each with "CI not read" replaced by a read run on SQLite
+and MariaDB, plus the nine suites run together under `DB_STRICT_TESTS=1` (100 tests / 287 assertions, zero skips).
+Raised nothing in axis I and said why: its reasons are owner decisions and Flutter work, not absent runs.
 
-Each track's branch is kept rather than deleted, so its own history is readable:
+**Track E/G/B/F (`gcc/r10-egbf`, merged).** 6 criteria (B, F). Full triage of its 34 MISSING: 17 need production
+code, 17 need an owner or an outside party, **none closable**. Correction worth keeping: B-168's creator list was
+stale — six writes in five files, not five.
 
-| track | axes | branch | state |
-|---|---|---|---|
-| M | security, CI, migrations | `gcc/r9-m` | **merged** into the integration branch |
-| I/D | marketing/ops, orders, payments | `gcc/r9-id` | **merged** |
-| H/A/C | shipping, countries, inventory | `gcc/r9-hac` | **merged** |
-| E/G/B/F | wallets, permissions, products, themes | `gcc/r9-egbf` | **merged** |
-| K/L/J | seller app, Super Admin, customer app | `gcc/r9-klj` | **merged** |
+**Track H/A/C (`gcc/r10-hac`, merged).** 5 criteria, each a round-9 blocker re-measured rather than carried over.
+**Two real defects, measured and not repaired** — see §5.
 
-**Check each branch's remote head before assuming these are current** — they were moving as this was written. None
-has been merged into `gcc/r8-integration`.
+**Track K/L/J (`gcc/r10-klj`, merged).** 4 criteria. **It reviewed the J-12.2 work the previous account left
+unreviewed and found it complete and honest** (CI 46483505794 green on its exact SHA, no skip, drives the real
+repository) — what was stale was the J-12 card's own fields, which read "none for the temporary_token hand-off" and
+now name the test and the run. Two evidence corrections on measurement, one of them its own first draft, which
+**passed vacuously** because the route answered 500. All seven L criteria are blocked on one thing:
+`PlatformAdminGrantService` refuses any level but 1 by design.
 
-## 5. Tests: what passes and what does not
+## 5. Open for the owner (nothing here is a lane's to decide)
 
-- **CI run 690** on `gcc/r8-klj` `98b456bd`: **green**, 28 jobs, 23,285 tests / 910,816 assertions on SQLite,
-  strict-mode MariaDB 11.4.2 8,083/49,160, Storefront on MySQL 8 7,095/61,181.
-- **CI run 691** on `gcc/r8-integration` `9eb17e3e`: 51 success, 1 failure, 2 skipped. The one failure was the
-  `varchar(32)` sentinel, fixed in `34e1ee85`. A run was dispatched on `b87ff08d` and its result is not in this
-  document — **read it; do not assume it**.
-- **The local real-engine gate** (MariaDB 10.11.14, `scripts/ci/gate-in-chunks.sh`): all five chunks run on
-  `0814fdfe` passed, including `marketplace-and-channels` (4,928s) and `storefront-and-platform-admin` (2,778s).
-- **`tests/Feature/Concurrency` is nondeterministic on a real engine.** Two different tests have each failed once
-  across two runs: `WalletBalanceCurrencyConcurrencyTest` and `CountryPoolPublishTest` (a MySQL deadlock on
-  `insert into inventory_pools`). Do not treat that chunk's verdict as a gate until the nondeterminism is understood.
-  The deadlock is written up in `docs/gcc/POOL-ROW-INSERT-CAN-DEADLOCK-UNDER-LOAD.md` with a one-line hardening that
-  was deliberately **not** applied on one unreproduced observation.
-- **`main`'s own CI is neither green nor red**: its only run has two jobs CANCELLED at their ceilings (strict mode
-  110.2 min of 110; Storefront on MySQL 8 60.3 of 60), so those two gates have no completed run on main's head.
+1. **`vendor_ledger_entries.reference_id`: varchar or integer in production?** One read-only `SHOW COLUMNS` settles
+   it. The owner authorised the read and set six conditions on 2026-12-01 (expand-only widening on a development
+   branch if it is an integer, proven against a double reserve, a double debit and both engines in strict mode; no
+   migration to production without separate approval; and **if the type cannot be read, the item stays open and no
+   money rule moves on a guess**). This session has no production access, so condition 6 governs.
+   `docs/gcc/OPEN-VENDOR-LEDGER-REFERENCE-ID-TYPE.md`.
+2. **The push topic case** — the server publishes `sixvalley_KW`, the app subscribes `sixvalley_kw`. An FCM topic
+   admits both and nothing folds them: a Kuwaiti push is accepted, delivered to a topic with no subscribers, and
+   **reported as sent**. Latent only because the flag is off. Must be settled before
+   `GCC_STOREFRONTS_ENABLED` goes on anywhere. `docs/gcc/OPEN-PUSH-TOPIC-CASE-MISMATCH.md`, and
+   `tests/Feature/Notifications/MarketPushTopicCaseMismatchTest` pins both spellings.
+3. **The seventh market** — the customer app lists and offers a market it cannot then serve, silently.
+   `docs/gcc/OPEN-SEVENTH-MARKET-CHOICE-REVERTS.md`.
+4. **Were the 78 merges into `main` all authorised?** The history shows them; this session can only report it.
+5. Still open from before: the wallet debit at `OrderManager.php:2322` with no order written; the mixed-currency
+   analytics history; the one-time-code block 60× shorter than configured; `CompatibilitySpec` versus the varchar
+   `products.discount`/`tax`; a channel account with no currency; **the Zender admin test-send still logs a live
+   one-time code and a phone number** (re-confirmed 2026-12-01); the three unconfirmed Amazon marketplace ids; and
+   the read-only production questions — `A-464` and `H-713` each unblock several other items.
 
-## 6. Decisions the owner has not made
+## 6. The first four tasks
 
-Read `docs/gcc/tracker/owner-decisions.md` and `docs/gcc/OPEN-FINANCIAL-DECISIONS.md` in full. The live ones:
+1. **Dispatch CI once on the integration head and read it.** Nothing about this tip is verified without that.
+2. **Sweep for more clocks that assume November.** One was found by CI; the whole suite has not been read since the
+   month rolled over. A local `vendor/bin/phpunit` run of the whole SQLite suite takes about two hours on this box.
+3. **Attack the CODED pool: axis I (38) and axis M (69) are 107 of the 157.** A criterion is CODED because its
+   evidence cites a head nobody can still name, or a run nobody read. Proving it is usually reading the code and
+   writing the test that was never written — not new features.
+4. **Do not spend the round on MISSING.** Five tracks measured it independently: nothing in it is closable by a test.
 
-1. **`OrderManager.php:2322` debits a wallet for an order that was never written.** Reproduced: 100.00 → 89.99, zero
-   orders, one request, no race. One condition fixes it. Nothing in that path has been changed.
-2. **The mixed-currency analytics history.** The recovery window is 90 days wide and moving, because
-   `analytics_events` prunes at 90 days while the totals they feed are kept 400 and 1,100 days.
-3. **The one-time-code block is 60× shorter than configured.** `temporary_block_time` is labelled minutes in the
-   admin settings and compared as seconds everywhere, so a five-minute block lasts five seconds. Pinned as an
-   unendorsed characterisation. Reading it as minutes makes every block 60× longer on the live Saudi login.
-4. **`CompatibilitySpec` declares `products.discount` and `products.tax` as MONEY** and production keeps both as
-   varchar, so a readiness report against a real schema warns on them for ever. Either the spec accepts text for
-   those two (the precedent is in the same file for `currencies.exchange_rate`) or the columns are migrated.
-5. **A channel account may have no currency**, and its statement rows then carry an empty one while still claiming an
-   assumption — and two charges in two different real currencies would share one `ChargeIdentity`.
-6. **The admin's Zender test-send writes a one-time code and a phone number into the application log.** The screen
-   builds a real six-digit code with `random_int`, substitutes it into the template and logs the whole payload with
-   only `secret` hidden, while `ZenderOtpService` beside it redacts the message — so criterion A2-05 is false in this
-   tree, in a file no test pinned. A second fault in the same method: `$testOtp` and `$message` are computed and
-   discarded and the payload carries the literal `'Test SMS from Postman'`, so an operator testing SMS settings never
-   exercises their own template. Pinned as today's behaviour in `OtpLoggingTest`, **not fixed**, because the same
-   method decides what is really sent to a messaging gateway. Recommendation: redact both payloads AND send the
-   configured template, in one change.
-7. **Three Amazon marketplaces appear absent** from `ChannelAccountCountry` (Belgium, Ireland, South Africa). All 20
-   listed ids read correctly, but an absent one reads as "country unknown" and matches every country's products. The
-   ids were deliberately not added from memory, because a wrong one could cut off a real account.
-8. **`PaymentsPanel`'s long-reference exclusion is now correct but the rows it reveals are new to the operator.** The
-   widening made a 32-character capture with no order against it a genuine finding, and the panel reported none
-   before. Expect the count on that page to rise once; it is not a regression.
-9. Plus the read-only production questions, each a single `select`: whether `myfatoorah_refunds` holds rows the hub
-   could not show; whether a vendor with id 1 exists; whether `2026_05_07_000001` has run; the live
-   `seller_app_version_control` value; and whether the four indexes the platform-admin overview needs are present
-   (without `orders.created_at` the same read scans 198,452 rows instead of 6,068).
+## 7. Working in this container
 
-## 7. The first three tasks
+- The three repositories are at `/home/user/{lavkoo,lavkooapp,lavkooappseller}`. Worktrees for the tracks at
+  `/home/user/wt/{m,id,hac,klj,egbf,int}`.
+- **Give every worktree a REAL `vendor/`**: `cp -al /home/user/lavkoo/vendor <worktree>/vendor` (hard links, no
+  disk). A SYMLINK makes PHP resolve `__DIR__` through it, so Composer's base directory is the main checkout and
+  **every `App\*` class loads from there** — a lane would measure code it did not write, and a mutation would prove
+  nothing. Found by track I/D by mutating a class and watching its tests stay green.
+  `docs/gcc/OPEN-WORKTREE-RUNS-LOAD-THE-SHARED-CHECKOUT.md`.
+- `composer install` falls back to git clones through the proxy and leaves ~10 GB of `.git` inside `vendor`. Delete
+  them (`find vendor -name .git -type d -exec rm -rf {} +`): 11 GB → 1.5 GB.
+- **`php8.3-bcmath` is needed** and is not in the base image. Without it two refund cases error with
+  `Call to undefined function bcadd()` and read as a defect; CI has had bcmath all along.
+- **The clone is shallow.** `docs/gcc/tools/tracker-generator/gen_pr_ledger.py` aborts with `baseline anchor no
+  longer holds at c5c04b7b...`, which does not say that the commit is simply absent. `git fetch --unshallow`.
+- MariaDB locally: `mariadbd --user=root --socket=/run/mysqld/mysqld.sock &`, root password `ci-root-password`, one
+  database per lane (`pharmacy_testing_<lane>`). It is **10.11.14**; CI's strict job is **11.4.2**, so a strict
+  result here is indicative and the job is the evidence.
+- A real-engine run: `DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=pharmacy_testing_<lane>
+  DB_USERNAME=root DB_PASSWORD=ci-root-password EXPECT_DB_DRIVER=mysql vendor/bin/phpunit -c phpunit.mysql.xml`, plus
+  `DB_STRICT_TESTS=1` for the strict gate.
+- **Run `tests/Unit/Ci` before every push.** It is the cheapest suite here and its whole job is to notice that a
+  change to a statement, a migration or a test directory is a change to a register. A new test directory must be
+  named in a real-engine group **and** in the strict-mode job, or declared with a reason.
+- `docs/gcc/EXECUTIVE_ASSESSMENT.md` is **generated**: `php docs/gcc/tools/refresh_executive_assessment.php`. Never
+  edit it, and never resolve a merge conflict in it by hand.
+- Four cores. Five lanes at once thrash; three heavy runs plus the coordinator is the practical ceiling.
 
-1. **Read the CI run dispatched on `b87ff08d`** and fix any failure at its root cause. Do not take run 690's green as
-   evidence for a newer head — that mistake is explicitly called out in the owner's instructions.
-2. **Merge the five `gcc/r9-*` branches into `gcc/r8-integration`**, in that order, and re-measure with `count.php`.
-   Expect conflicts only in `docs/gcc/EXECUTION_STATE.md` (every track appends a section — keep both) and
-   `docs/gcc/EXECUTIVE_ASSESSMENT.md` (**generated** — resolve by running
-   `php docs/gcc/tools/refresh_executive_assessment.php`, never by hand).
-3. **Attack the CODED pool, axis M first** (120 CODED, 51% proven, the lowest of thirteen). A criterion is CODED
-   because its evidence cites a head nobody can still name; proving it is usually reading the code and writing the
-   test that was never written, not new features.
+## 8. Rules that were each learned by paying for them
 
-## 8. Restoring the five tracks without repeating work
-
-The worktrees exist at `/home/user/wt/{m,id,hac,klj,egbf}`, each with `vendor/` already installed and its own
-throwaway database (`pharmacy_testing_{m,id,hac,klj,egbf}`). To restart a track:
-
-```bash
-cd /home/user/wt/<name> && git fetch origin && git checkout -B gcc/r10-<name> origin/gcc/r8-integration
-```
-
-Before briefing one, give it: its axes' real counts from `count.php`, what the previous round of that track already
-did (its branch log), and the file-ownership list so two tracks never edit one file. **Do not re-run Discovery and do
-not re-audit the architecture** — rounds 1–5 did that and the results are in `docs/gcc/`.
-
-Four things every track must be told, because each was learned by paying for it:
-
-- **A green SQLite run does not prove a column exists in a `WHERE`, nor a decimal's scale.** SQLite reads an
-  unresolvable double-quoted identifier as a string literal, so a filter on a missing column silently matches every
-  row. Every financial defect found this week hid behind exactly that.
-- **The tree being measured is never the tree being worked in.** `scripts/ci/gate-in-chunks.sh` now enforces it: it
-  reads `/proc/<pid>/cwd` for every other running phpunit and refuses if one is in the same worktree.
+- **A green SQLite run does not prove a column exists in a `WHERE`, nor a decimal's scale, nor that text is refused
+  by an integer column.** Every money defect of these rounds hid behind exactly that.
+- **A skip is not a pass, and a skipped case is where a stale pin hides.** Two of round 10's reds were green on
+  SQLite because the case skipped there.
 - **Before changing a behaviour, grep for a characterisation test OF THAT BEHAVIOUR**, not for callers of the
-  function. Names in this suite are sentences. RF-07 was already found, pinned and reserved for the owner, and a
-  track implemented it anyway because it searched for the mechanism instead of the behaviour.
+  function. Names in this suite are sentences.
 - **A run is evidence only once its result has been read.** A timeout is not a pass; an abandoned run is not a
-  result; and an unexecuted test is not proof.
-
-MariaDB crashed twice on 2026-11-30 with disk and memory free, taking a gate with it each time. On
-`Connection refused`, restart it with `mariadbd --user=root --socket=/run/mysqld/mysqld.sock` in the background and
-re-run only the chunks that did not finish.
-
----
-
-## 9. How this session ended, and the two tracks that were interrupted
-
-The account hit its **weekly limit on 2026-11-30 (resets 6 December, 15:00 UTC)**. Two tracks were mid-task:
-
-- **Track I/D** (`gcc/r9-id`) — its last report moved 10 criteria and it had pushed all of it; it then continued and
-  pushed more, which is merged. It was writing the push-payload half of I1-10 when it stopped.
-- **Track K/L/J** (`gcc/r9-klj`) — merged. It stopped partway through a J-12.2 test "driving the real repository".
-  **Its work was not reviewed before it ended**, so read its last commits before building on them.
-
-Neither left anything uncommitted. Both branches are on GitHub.
-
-Three CI runs were in flight and their results were never read: **697** on `0c32a92c` and **698** on
-`gcc/r9-klj` `ad26806c`. A dispatch on a ref cancels the previous one on that ref — runs 695 and 696 died that way —
-so dispatch **once**, on `4da30304`, and read it before trusting anything about this tip.
-
-## 10. What is NOT verified about `4da30304`
-
-Said plainly, because the temptation is to assume a merged branch is a tested one:
-
-- **No comprehensive CI run has been read on it.** `tests/Unit/Ci` is green (200 tests / 1,787 assertions) and
-  `EXECUTIVE_ASSESSMENT.md --check` passes, and that is all.
-- **No real-engine gate has been run on it.** The last full engine gate was on `0814fdfe`, five chunks, all PASS.
-- The round-9 tracks changed **ten application files** between them, all of them report or repository SQL plus
-  `AuditTrail` and `CustomerBalanceLock`. Each track measured its own on MariaDB 10.11.14; nothing has measured them
-  **together**.
-
-So the first task in §7 stands: dispatch CI once on `4da30304`, read it, and fix the root cause of anything red.
+  result.
+- **Assert against the database's own text** when the question is whether a value changed. `assertEquals` calls
+  `10.00` and `10.0` the same thing; a rewrite that changes a stored form is exactly what you are looking for.
+- **Never fix production code to make a test green.** Write the reproducer, record it in a
+  `docs/gcc/OPEN-*.md` with the exact measurement, leave the criterion honestly CODED or MISSING, and move on.
