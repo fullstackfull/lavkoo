@@ -77,6 +77,7 @@ class AnswerShapesTest extends TestCase
         $this->insertRefundRequest(id: self::REFUND_REQUEST, orderId: self::ORDER, productId: self::PRODUCT, amount: 50);
         $this->insertReturnShipment(id: self::RETURN_SHIPMENT, sellerId: self::SELLER, orderId: self::ORDER, productId: self::PRODUCT);
         $this->recordOneStockMovement();
+        $this->fillTheListsThatWouldOtherwiseBeEmpty();
     }
 
     protected function tearDown(): void
@@ -118,6 +119,9 @@ class AnswerShapesTest extends TestCase
             'the product report' => $get('seller-center-reports-products', 'seller-center/reports/products'),
             'the stock report' => $get('seller-center-reports-stock', 'seller-center/reports/stock'),
             'the bulk jobs' => $get('seller-center-bulk-jobs', 'seller-center/bulk-jobs'),
+            'one bulk job' => $get('seller-center-bulk-job', 'seller-center/bulk-jobs/1'),
+            'the automation rules' => $get('seller-center-automation-rules', 'seller-center/automation/rules'),
+            'the stock shelves' => $get('seller-center-inventory-warehouses', 'seller-center/inventory/warehouses'),
             'what an automation rule can be made of' => $get('seller-center-automation-catalogue', 'seller-center/automation/catalogue'),
             'the shop reconciliation' => $get('seller-center-finance-reconciliation', 'seller-center/finance/reconciliation'),
             'the price floor' => $get('seller-center-finance-pricing-policy', 'seller-center/finance/pricing-policy'),
@@ -271,6 +275,26 @@ class AnswerShapesTest extends TestCase
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
+    }
+
+    /**
+     * A row in each list an answer carries, because the SHAPE OF AN EMPTY LIST TEACHES NOTHING.
+     *
+     * Measured rather than assumed: with these rows absent, the recorded shape of the audit trail was two keys and of the bulk
+     * jobs five, and the app's own models read 37 and 17 keys that the recording therefore said nothing about. A fixture a
+     * contract cannot be checked against is a fixture that makes a green test mean less than it looks.
+     */
+    private function fillTheListsThatWouldOtherwiseBeEmpty(): void
+    {
+        $this->insertBulkJob(id: 1, sellerId: self::SELLER, productIds: [self::PRODUCT]);
+        $this->insertAutomationRule(id: 1, sellerId: self::SELLER, productIds: [self::PRODUCT]);
+        $this->insertAuditLine(sellerId: self::SELLER, action: 'seller.product.updated', market: 'SA');
+
+        DB::table('warehouses')->insert([
+            'id' => 1, 'seller_id' => self::SELLER, 'name' => 'Riyadh shelf', 'code' => 'RUH-1', 'address' => 'King Fahd Rd 12',
+            'is_default' => 1, 'status' => 'active', 'created_by' => self::SELLER,
+            'created_at' => '2026-11-01 09:00:00', 'updated_at' => '2026-11-01 09:00:00',
+        ]);
     }
 
     /** One movement of stock, so the movements answer is a list with a row in it rather than an empty one. */
