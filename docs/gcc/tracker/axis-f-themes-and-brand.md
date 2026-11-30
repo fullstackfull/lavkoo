@@ -1,6 +1,6 @@
 # Axis F: Themes and brand
 
-Detail cards of the master tracker ([`MASTER_IMPLEMENTATION_TRACKER.md`](../MASTER_IMPLEMENTATION_TRACKER.md)), as of 2026-11-23. Requirements: 16. Acceptance criteria: 77 (MET 69, CODED 5, MISSING 3) as re-counted 2026-11-30. Code completion 71%, proven by a passing test 90%, release readiness 4%.
+Detail cards of the master tracker ([`MASTER_IMPLEMENTATION_TRACKER.md`](../MASTER_IMPLEMENTATION_TRACKER.md)), as of 2026-11-23. Requirements: 16. Acceptance criteria: 77 (MET 70, CODED 4, MISSING 3) as re-counted 2026-11-30. Code completion 71%, proven by a passing test 91%, release readiness 4%.
 
 Independent verification: done for unit(s) F.
 
