@@ -158,5 +158,36 @@ Nothing here needs a decision to be safe; these are the questions the lane refus
 | `ThemeBuilderWritesOnlyToADraftTest` + `AdminThemeStorefrontSelectorTest` | 34 / 111, 0 failures |
 | `BalanceLockDeadlockConcurrencyTest` | 4 / 39 with the fix; 2 of 3 red without it |
 
-`php scripts/ci/leak-guard.php --base=origin/main` was run before every push and reported nothing both times it mattered and every
-time in between.
+| `tests/Unit` + `tests/Feature/Catalogue` + `Wallet` + `Refund` + `Loyalty` (the round's regression) | 3,447 / 758,181, 3 failures, all three the executive-assessment tripwire, fixed by its own one command; `tests/Unit/Ci` 142 / 1,425 green after it |
+
+`php scripts/ci/leak-guard.php --base=origin/main` was run before every push and reported nothing every time.
+
+## Two reds that are on `origin/gcc/r8-integration` itself, not on this branch
+
+The coordinator's two newest commits (`b87ff08d` the month chart, `90b875b9` the widened `transaction_ref`) make two CI guards red,
+and both are in coordinator-owned files, so this lane changed nothing and reports instead. **Verified at the integration tip itself**,
+not inferred from a merge: `git show origin/gcc/r8-integration:app/Repositories/OrderRepository.php | grep -c 'MIN(DAY(created_at))
+day'` answers `0`, and the new migration's line 41 is `$table->string('transaction_ref', self::WIDTH)->nullable()->change();`.
+
+1. **`CiStrictModeCoverageIsDeclaredTest::test_the_directory_that_was_blocked_is_in_a_job_and_its_statements_are_repaired`**: the
+   register still expects `MIN(DAY(created_at)) day` in `OrderRepository.php`, which the month-chart fix replaced, and it also reports
+   the new form as one "a strict server refuses". That second half is **no longer true**: `DAY(created_at)` is now IN the `GROUP BY`,
+   so the statement is legal under `ONLY_FULL_GROUP_BY` for the plain reason rather than the clever one — exactly as the fix's own
+   comment says. The REGISTER needs updating to the new form, and the guard must not be relaxed.
+2. **`GccMigrationsContractTest::test_no_migration_of_this_programme_drops_renames_or_changes_on_the_way_up`**: the new migration uses
+   `change()`, which that contract forbids on the way up unless the file is listed in `NOT_EXPAND_ONLY` with the decision that allowed
+   it. Widening a `varchar(30)` to `varchar(100)` is an expand and the owner decided it, so what is missing is the entry and its
+   reason, not a different migration.
+
+**A merge of the integration tip into this branch was made and then undone locally, before any push**, once it turned out to import
+those two reds: the branch's pushed history is untouched and `gcc/r9-egbf` is provably green on its own. Merging is the coordinator's
+step, and these two guards are waiting on the other side of it.
+
+## The coordinator's question, answered
+
+*"If any axis E or G criterion you are proving cites that chart's figures, it may now need re-reading."* **None does.** The only test
+in the repository that reads that query is `tests/Feature/Reports/MoneyReportsGroupOnlyWhatTheySelectTest`, which is
+coordinator-owned and already updated with it (`grep -rln` over `tests/Feature/StaffScope` and `tests/Feature/Reports` for
+`getDashboardOrders`, `day_of_week` and the chart's own names finds that file and nothing else). The four classes the axis-G criteria
+cite -- `StaffReportScreensTest`, `StaffSixCountryReportMatrixTest`, `StaffTaxAndAnalyticsTest`, `StaffProductListScopeTest` -- do not
+touch it, and axis E's summary criterion reads `PlatformMarketFigures` and `SettlementTotals`, which are different services.
