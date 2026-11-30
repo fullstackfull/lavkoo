@@ -1956,3 +1956,23 @@ by the website are `guest_users` row ids and never zero, so it is reachable from
 `CartRowOwnershipTest` settled who may change a cart row and pins the NUMERIC cases; this one was outside it. Reproducer:
 `tests/Feature/Cart/AGuestIdThatIsNotANumberTest`, read on a lenient MariaDB, under strict mode and on SQLite. Nothing was
 changed: all three options change which requests are accepted.
+
+### Round 8, track M: what is left, with the figure the next reader needs
+
+**The strict-mode register is down from 20 declarations to 10**, and nine directories joined the gate: `tests/Feature/StaffScope`
+and `tests/Feature/PlatformAdmin` (one job, 1,922 tests, 18m32s), `tests/Feature/Storefront` (its own job, 5,266 tests,
+32m54s), and seven small ones appended to the serial job -- `tests/Unit/OperationalCosts`, `tests/Unit/Payments`,
+`tests/Unit/SalesChannels`, `tests/Feature/Seeders`, `tests/Feature/Currency`, `tests/Unit/Accounting` and
+`tests/Feature/Accounting`. **The figure for whoever adds the next one: those seven cost 5m36s together and
+`tests/Feature/Accounting` is 5m19s of it.** The serial job measured 82.3 minutes of its 110 on a branch head, so it is at
+about 88 now; on `main` it is CANCELLED at its ceiling (see the CI reading above), and that is the constraint to respect.
+
+**What remains declared, and why each is not just one line of YAML:** `tests/Feature/Security` is now **BLOCKED by one named
+owner decision** (the guest-id coercion, 6 failures of 4,480); `tests/Feature/Address` and `tests/Feature/Concurrency` are
+the two where a second engine setting could change what the tests MEASURE rather than only whether they pass;
+`tests/Feature/Localization` writes language files; `tests/Feature/Notifications` and the two MyFatoorah directories were
+not read; and three directories open no connection at all, so strict mode cannot reach them.
+
+**The three things this round found and did NOT decide** are items 12, 13 and 14 of `docs/gcc/tracker/owner-decisions.md`:
+the month chart's date, the guest cart shared between callers, and the gateway reference an order cannot hold. Each has a
+reproducer, each is costed, and none of them blocks anything.
