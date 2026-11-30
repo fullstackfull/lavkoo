@@ -197,6 +197,43 @@ class TheIntegrityPanelListsTheMoneyThatDoesNotReconcileTest extends TestCase
         $this->createThePaymentRequestsTableForTheNextTest();
     }
 
+    /**
+     * **DEFECT FOUND AND NOT FIXED, 2026-11-30, by re-reading this file against the owner's widening of the column.**
+     *
+     * `orders.transaction_ref` was `varchar(30)` and is now `varchar(100)`
+     * (`2026_11_30_120000_widen_orders_transaction_ref`), because an OPP or HyperPay reference is thirty-two characters and the order
+     * kept a cut copy of a reference `payment_requests.transaction_id` kept whole -- which is what made the original-payment refund's
+     * join miss and the buyer be refunded at today's rate instead of the rate they paid.
+     *
+     * `PaymentsPanel::REFERENCE_WIDTH` still says 30, and it is used twice: the capture's reference is TRUNCATED to it before any
+     * order is looked up, and a reference longer than it is flagged `reference_too_long` and EXCLUDED from
+     * `captured_without_order` with the note "an order could not have been matched to them either way, so their absence is a
+     * column-width fact rather than a finding". That reasoning was true at 30 and is false at 100.
+     *
+     * So the exact class of reference the owner has just fixed is the one the operator's page now hides: a thirty-two character
+     * capture with no order against it -- money taken from a customer who has nothing -- is counted as unjoinable instead of being
+     * listed as the most expensive row on the page.
+     *
+     * This case asserts what the panel DOES, with the column proving it could have matched. Nothing is changed: raising the constant
+     * changes which rows an operator is shown, and which findings a dashboard reports is not a lane's decision to take on its own.
+     */
+    public function test_a_capture_with_a_thirty_two_character_reference_is_excluded_though_the_order_column_now_holds_it(): void
+    {
+        $reference = str_repeat('A', 32);
+        $this->assertGreaterThanOrEqual(32, self::referenceWidthTheMigrationDeclares(), 'the premise of this case is that the column holds such a reference');
+        $this->anOrder(id: 60, reference: $reference, amount: 100.00, paymentStatus: 'paid');
+        $this->assertSame($reference, DB::table('orders')->where('id', 60)->value('transaction_ref'), 'the column really keeps all 32 characters');
+        DB::table('orders')->where('id', 60)->delete();
+
+        $this->aCapture(reference: $reference, amount: 480.00);
+
+        $finding = $this->finding('captured_without_order');
+
+        $this->assertSame('ok', $finding['state']);
+        $this->assertSame(0, $finding['count'], 'RECORDED, NOT FIXED: the gateway took 480.00, no order carries the reference, and the page does not say so');
+        $this->assertStringContainsString('30 characters', (string) $finding['note'], 'and the note still explains the exclusion by a width the column no longer has');
+    }
+
     /** @return array<string, mixed> */
     private function finding(string $key): array
     {
@@ -254,9 +291,10 @@ class TheIntegrityPanelListsTheMoneyThatDoesNotReconcileTest extends TestCase
     /**
      * The five tables the nine reconciliations read.
      *
-     * `orders.transaction_ref` is `varchar(30)`, which is the width the panel pins as REFERENCE_WIDTH and the reason it carries a
-     * reference-too-long flag at all: `payment_requests.transaction_id` is wider, so a gateway reference an order could never have
-     * held is a column-width fact rather than a finding. A fixture that widened this column would hide exactly that distinction.
+     * `orders.transaction_ref` is built at the width THE MIGRATION declares, read out of that migration rather than typed, so this
+     * suite cannot be the one that lets the harness drift away from the platform. It was `varchar(30)` and
+     * `2026_11_30_120000_widen_orders_transaction_ref` makes it 100 on the owner's decision, which is what the reproducer below is
+     * about: the panel's own REFERENCE_WIDTH still says 30.
      *
      * `payment_requests` is built by the shared trait, which reads its own money column's precision out of the migration that sets
      * it, so this suite cannot be the one that lets the harness drift away from the platform again.
@@ -269,7 +307,7 @@ class TheIntegrityPanelListsTheMoneyThatDoesNotReconcileTest extends TestCase
             $table->string('payment_status')->default('unpaid');
             $table->string('order_status')->default('pending');
             $table->string('payment_method')->nullable();
-            $table->string('transaction_ref', 30)->nullable();
+            $table->string('transaction_ref', self::referenceWidthTheMigrationDeclares())->nullable();
             $table->decimal('order_amount', 40, 20)->default(0);
             $table->decimal('paid_amount', 40, 20)->default(0);
             $table->decimal('admin_commission', 40, 20)->default(0);
@@ -313,5 +351,23 @@ class TheIntegrityPanelListsTheMoneyThatDoesNotReconcileTest extends TestCase
     private function createThePaymentRequestsTableForTheNextTest(): void
     {
         $this->createPaymentRequestsTable(fresh: true);
+    }
+
+    /**
+     * The width `orders.transaction_ref` really has, read from the migration that sets it.
+     *
+     * Read rather than typed, for the reason `BuildsPaymentRequestsTable` gives about its own decimal column: a fixture narrower than
+     * production understates the platform exactly as badly as one wider than it overstates it, and this is the column the owner has
+     * just changed. A migration that stops naming the column is a failure here rather than a quiet fall back to the old width.
+     */
+    private static function referenceWidthTheMigrationDeclares(): int
+    {
+        $migration = (string) file_get_contents(database_path('migrations/2026_11_30_120000_widen_orders_transaction_ref.php'));
+
+        if (preg_match('/private const WIDTH = (\\d+);/', $migration, $matches) !== 1) {
+            throw new \RuntimeException('No migration says what width orders.transaction_ref has.');
+        }
+
+        return (int) $matches[1];
     }
 }
