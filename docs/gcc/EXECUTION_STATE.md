@@ -1821,3 +1821,78 @@ header now says the list IS the whole exception.
   for a platform that sells in Kuwaiti dinars.
 - **One observation of a concurrency test is not a defect.** Measure the rate idle and under load before touching the
   code; a hardening no test can be made to fail on is worth less than the record of why it is recommended.
+
+---
+
+## Round 8: the owner's decision on RF-07, and five tracks on the real numbers
+
+### The numbers, re-counted on `0814fdfe`
+
+`php docs/gcc/audits/2026-11-24-post-merge-assessment/count.php`:
+
+| | |
+|---|---|
+| in code | **1,628 of 1,758 — 93%** |
+| MET (proven) | **1,211 — 69%** |
+| CODED (written, unproven) | **417** |
+| MISSING | **130** |
+
+The three states sum to 1,758. The owner's quoted figures (1,604 / 1,188 / 154) were from before rounds 5-7.
+
+**What blocks 100% is the 417 CODED, not the 130 MISSING.** The evidence line says it: of the met-or-coded criteria,
+251 were read after the merge, 626 cite a draft head, and **751 name neither**. Three structural obstacles behind
+that, all measured rather than guessed:
+
+1. **SQLite cannot prove a column exists in a `WHERE`, nor a decimal's scale.** Every one of the four financial
+   defects found this week hid behind that, and a criterion whose only evidence is a green SQLite run is CODED, not
+   MET, however carefully it was written.
+2. **`tests/Feature/Concurrency` is nondeterministic on a real engine** — two different tests have each failed once
+   across two runs. A chunk whose verdict moves cannot promote anything to MET.
+3. **The strict-mode job does not cover `tests/Feature/Storefront` or `tests/Feature/PlatformAdmin`**, and
+   `tests/Feature/StaffScope` is declared BLOCKED there with 14 failures in 50 tests, every one error 1055.
+
+### RF-07, as the owner settled it
+
+Option (a): exact decimal comparison, no rounding, in the development branch and not a release. The approval carried
+a correction and three conditions, and the correction was a real bug:
+
+**`sprintf('%.20F', 1.234)` is `1.23399999999999998579`** — the float's binary expansion — so the class as first
+written answered `false` for `same('1.234', 1.234)`. A Kuwaiti fils amount posted as a number never matched the same
+amount stored as text. Floats are now rendered by their shortest round-trip decimal, and a float that genuinely is
+not the decimal it resembles still compares unequal (`0.1 + 0.2` reads `0.30000000000000004`), which is honest and
+is pinned.
+
+The other three conditions: the original decimal TEXT is used on both sides (`getRawOriginal()`, so the model's cast
+never touches the comparison); `null` and invalid values are **not** amounts and equal nothing, not even themselves,
+let alone `0` — two data-provider rows that asserted `null == 0` were deleted as wrong rather than skipped; and every
+sum that moves reads that same raw text, byte for byte what it was before the cast existed, with
+`RefundClaims::claimReturnAmount()` untouched as the double-submit guard.
+
+Tested at both scales the platform sells in: two decimals (SAR, AED) and three (KWD). 41 unit tests / 294
+assertions; 12 feature tests green on SQLite and on MariaDB 10.11.
+
+**And RF-07 was already found, pinned and reserved for the owner before this branch touched it.** It was reached from
+the other end — a red gate chunk — and implemented without that entry being read. The lesson is specific: before
+changing a behaviour, grep for a characterisation test OF THAT BEHAVIOUR, not for callers of the function. The names
+in this suite are sentences, so `grep -ri "return amount" tests/` would have found it in one call.
+
+### The container restarted mid-gate
+
+MariaDB and the gate both died with 31GB of disk and 15GB of memory free, after 10 of 13 chunks. Nine were PASS,
+including `staff-scope-and-reports`, which is the chunk that was red on the Channel Hub defect — so that fix is
+confirmed by the gate and not only by its own tests. The server was restarted and only the unfinished chunks were
+re-run, plus `wallet` and `till-and-refunds` because RF-07 changed the code they cover. The other seven were not
+repeated.
+
+### Round 8 distribution, by the real counts
+
+| track | axes | MISSING | CODED | branch |
+|---|---|---|---|---|
+| M | security, CI, migrations | 36 | 128 | `gcc/r8-m` |
+| I/D | marketing/ops, orders/payments | 16 | 95 | `gcc/r8-id` |
+| H/A/C | shipping, countries, inventory | 22 | 49 | `gcc/r8-hac` |
+| K/L/J | seller app, Super Admin, customer app | 22 | 79 | `gcc/r8-klj` |
+| E/G/B/F | wallets, permissions, products, themes | 34 | 66 | `gcc/r8-egbf` |
+
+M leads with the three structural obstacles above, because until strict mode covers Storefront and PlatformAdmin and
+StaffScope's 1055 errors are fixed at the query, no other track can promote its work past CODED on those surfaces.
