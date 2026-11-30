@@ -28,6 +28,16 @@ use PHPUnit\Framework\TestCase;
  * What this does NOT check: whether a claim is TRUE. It checks that a claim carries its citation and that the refusals are still
  * written. A document cannot be made honest by a test; it can be stopped from quietly becoming dishonest.
  *
+ * Two more readings of the same documents live here, because they are about the same refusal:
+ *
+ *   - the overlay job's failure is recorded SEPARATELY and never bypassed. Section 6 of the guide has to say what that job is (it
+ *     builds an artifact and deploys nothing) and what its red means (the server runs `698aa1e`, `main` is far ahead), and the
+ *     handoff has to say `Not bypassed` in as many words. A red gate explained away in prose is a gate that is gone;
+ *   - a job that was pending, queued or CANCELLED is never reported as green. The handoff's CI section is checked for recording
+ *     non-green states by name -- a cancelled job, a red head, a flake -- rather than summarising a set as green, which is the
+ *     reporting error this criterion exists against. `CiNoJobIsCancelledByItsOwnCeilingTest` is the living half of it and has to be
+ *     in the tree.
+ *
  * Teeth, each confirmed red before this was committed: "nothing is merged or deployed" struck from the guide's opening; the
  * not-verified half removed from section 7 of the release plan; the faked-provider sentence removed; the independent-verification
  * section renamed in the handoff; the pull-request numbers stripped from the seller app's compatibility audit.
@@ -174,6 +184,62 @@ class TheCurrentDocumentsNeverClaimMoreThanTheyShowTest extends TestCase
             $thin,
             "\"The apps were checked\" without a list of what was checked is a sentence, not an analysis:\n  "
             . implode("\n  ", $thin),
+        );
+    }
+
+    public function test_the_overlay_failure_is_recorded_separately_and_never_bypassed(): void
+    {
+        $ci = $this->sectionNamed(self::GUIDE, 6);
+        $this->assertNotNull($ci, 'Section 6 of ' . self::GUIDE . ' is the CI section.');
+
+        $this->assertMatchesRegularExpression(
+            '/Deployment overlay \(artifact, deploys nothing\)/u',
+            $ci,
+            'The overlay job\'s own name says it deploys nothing, and the guide has to carry it. A red job whose name a reader does '
+            . 'not know is a red job they will ask to be turned off.',
+        );
+
+        $this->assertMatchesRegularExpression(
+            '/What the overlay job is telling you/u',
+            $ci,
+            'The guide explains the overlay red separately rather than folding it into "CI is red". That paragraph is what keeps a '
+            . 'standing red from becoming noise.',
+        );
+
+        $this->assertMatchesRegularExpression(
+            '/Not bypassed/u',
+            $this->read(self::HANDOFF),
+            'The handoff has to say the overlay red was not bypassed, in as many words. A red gate explained away in prose is a gate '
+            . 'that is gone.',
+        );
+    }
+
+    public function test_a_cancelled_or_red_job_is_never_summarised_as_green(): void
+    {
+        $document = $this->read(self::HANDOFF);
+        $ci = preg_match('/^## CI, as read on[^\n]*\n(.*?)(?=^## )/msu', $document, $match) === 1 ? $match[1] : '';
+
+        $this->assertNotSame('', $ci, 'The handoff must carry its CI section.');
+
+        foreach (['cancelled', 'red', 'flake'] as $state) {
+            $this->assertMatchesRegularExpression(
+                '/\b' . $state . '\b/iu',
+                $ci,
+                'The CI section has to record a ' . $state . ' state BY NAME where one occurred. A section that reports a set of '
+                . 'heads as green, with the exceptions left out, is the reporting error this criterion exists against.',
+            );
+        }
+
+        $this->assertMatchesRegularExpression(
+            '/`main`[^\n]*(itself )?red/u',
+            $ci,
+            'When `main` itself was red the handoff said so. That is the hardest one to write down and the one a reader most needs.',
+        );
+
+        $this->assertFileExists(
+            dirname(__DIR__, 3) . '/tests/Unit/Ci/CiNoJobIsCancelledByItsOwnCeilingTest.php',
+            'The living half of this rule: a job killed by its own ceiling reports NO RESULT, which reads exactly like a job that was '
+            . 'never meant to run. The document records it; this test stops it happening.',
         );
     }
 
