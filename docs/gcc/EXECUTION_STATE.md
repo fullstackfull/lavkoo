@@ -2328,3 +2328,76 @@ not read; and three directories open no connection at all, so strict mode cannot
 **The three things this round found and did NOT decide** are items 12, 13 and 14 of `docs/gcc/tracker/owner-decisions.md`:
 the month chart's date, the guest cart shared between callers, and the gateway reference an order cannot hold. Each has a
 reproducer, each is costed, and none of them blocks anything.
+
+---
+
+## Round 9: 1,319 → 1,431 proven, and four defects the round found in its own work
+
+Five tracks from `gcc/r8-integration`. Four merged; `gcc/r9-klj` was still running when this was written.
+
+| | round 8 end | round 9 (four tracks) |
+|---|---|---|
+| MET | 1,319 — 75% | **1,431 — 81%** |
+| CODED | 313 | **201** |
+| MISSING | 126 | 126 |
+| launch-ready | 28 | **42** |
+
+Per track, each number re-measured by the coordinator on the track's own tree rather than taken from its report:
+axis **M 51% → 65% proven** (46 criteria — the largest single move of the session), **E/G/B/F 37** (B 64% → 84%,
+G → 90%, F → 91%), **H/A/C 22** (axis C has no CODED left: 97%), **I/D 10**. No criterion moved backwards and no
+track changed an application file.
+
+### Where axis M's 46 came from, which is the useful part
+
+Its 120 CODED split in two. **63 are about code and nearly all are CODED deliberately** — the criterion is about a
+production change, an operator's hands, a real server or a device, and each card says so. The other 57 were about
+**documents that existed and that nothing read**: the twelve Discovery-01 reports, the charter and its approvals, the
+release plan, the two gap registers, `config/gcc.php`. Nine guard classes closed 46 of them.
+
+Two of those guards are worth more than the criteria they close. `NoTestReachesALiveProviderTest` checks 29 real
+provider endpoints against the whole test tree and then keeps itself honest by requiring every host in `config/` to
+be classified — its sharpest finding is that **seven endpoints are in no config at all** (`fcm.googleapis.com` in
+`app/Utils/Helpers.php:488`, `translate.googleapis.com` in `app/Utils/language.php`, the Firebase and social hosts in
+their own services), which is the half no configuration review would find. And
+`EveryGccSwitchShipsOffUnlessItIsDeclaredOnTest` holds all 66 boolean `GCC_*` switches to defaulting false bar two
+declared with their reasoning: dozens of tests assert "the switch ships off" for the switch they are about, and
+nothing had asked whether a NEW switch arrived off.
+
+### Four recorded figures were wrong, and one was mine
+
+- **`main` has moved.** `ce536e2a` carries a merge of `gcc/development`, and `b397dcb8` is not in it. The
+  coordinator had reported main as untouched. M3-02's recorded evidence — "the map is still true of the merged code
+  (git diff: 7 files, all docs)" — is now **2,026 files and 309,575 insertions**, so a file count was never the right
+  instrument; it is replaced by whether every backend file the edge table rests on still resolves (15 of 21 edges
+  cite one, all 15 resolve).
+- M3-15's gap registers hold **146 and 137** rows, not 149 and 137. M3-01's tag figures were line counts, not
+  findings. M3-09's third criterion needed no new code: the appendix tests already asserted the mapping.
+
+### The consequence of a fix, found by re-reading rather than asserting
+
+Task B widened `orders.transaction_ref` 30 → 100. `PaymentsPanel::REFERENCE_WIDTH` still said 30, and three things
+read it: a capture's reference was truncated to it before any order was looked up, anything longer was flagged
+`reference_too_long`, and those rows were **excluded** from `captured_without_order` as "a column-width fact rather
+than a finding". Sound at 30 and false at 100 — **so the exact class of row the widening makes visible was the class
+the operator's page went on hiding.** Track I/D found it by re-reading its criteria against the new behaviour instead
+of asserting the old one, which is the discipline worth copying.
+
+### Two guards the coordinator's own tasks turned red
+
+Tasks B and C changed a statement and added a migration, and this repository keeps its CI contracts as tests — so
+both were register changes too, and `tests/Unit/Ci` was not run before the push. Track E/G/B/F found it by merging
+the integration tip into its branch, seeing two reds, undoing the merge before pushing, and reporting.
+
+Track M fixed the same two independently, which produced a semantic conflict in one register. Resolved by splitting
+the responsibility rather than merging two texts: the **strict-mode** register forbids the grouping that leaves
+`day` out (the shape 1055 refuses), and `MoneyReportsGroupOnlyWhatTheySelectTest` forbids the aggregate's return
+(a reporting regression, not a strict one). Each guard fences what it is about.
+
+### Rules added
+
+- **`tests/Unit/Ci` goes before a push, not after a report.** It is the cheapest suite in the project and its whole
+  job is to notice that a change to a statement or a migration is a change to a register.
+- **A dispatch on a ref cancels the one before it.** Two runs died that way this round. Dispatch once, when the batch
+  is complete, on the SHA that is finished.
+- **`pgrep -c phpunit` answers 0** — the process is named `php`. Only `pgrep -af phpunit` sees a run, yours or
+  another track's, which is how two tracks each destroyed their own schema this round.

@@ -9,9 +9,9 @@ reported zero uncommitted changes and zero unpushed commits.
 
 | repository | branch | head | what it is |
 |---|---|---|---|
-| `fullstackfull/lavkoo` | **`gcc/r8-integration`** | **`b87ff08d`** | **Start here.** Rounds 6, 7 and 8 merged, plus the owner's tasks A, B and C of 2026-11-30 |
+| `fullstackfull/lavkoo` | **`gcc/r8-integration`** | **`0c32a92c`** | **Start here.** Rounds 6–8 merged, the owner's tasks A/B/C of 2026-11-30, and four of round 9's five tracks |
 | `fullstackfull/lavkoo` | `gcc/development` | `b397dcb8` | NOT yet fast-forwarded to the integration branch. Older than it |
-| `fullstackfull/lavkoo` | `gcc/r9-m` … `gcc/r9-egbf` | see §4 | Round 9, five tracks, in flight when this was written |
+| `fullstackfull/lavkoo` | `gcc/r9-klj` | see §4 | The one round-9 track not yet merged |
 | `fullstackfull/lavkooapp` | `gcc/r3-customer-app` | `b84ad8f7` | Customer Flutter. CI green as of run 79 on an earlier head |
 | `fullstackfull/lavkooappseller` | `gcc/r3-seller-app` | `bab29576` | Seller Flutter. CI green as of run 86 on an earlier head |
 
@@ -19,18 +19,24 @@ reported zero uncommitted changes and zero unpushed commits.
 
 ## 2. The numbers
 
-Measured with `php docs/gcc/audits/2026-11-24-post-merge-assessment/count.php` on `b87ff08d`:
+Measured with `php docs/gcc/audits/2026-11-24-post-merge-assessment/count.php` on `0c32a92c`:
 
 | | |
 |---|---|
 | in code | **1,632 of 1,758 — 93%** |
-| MET (proven) | **1,319 — 75%** |
-| CODED (written, unproven) | **313** |
+| MET (proven) | **1,431 — 81%** |
+| CODED (written, unproven) | **201** |
 | MISSING | **126** |
-| launch-ready requirements | **28** |
+| launch-ready requirements | **42** |
 
-Round 8 moved this from 1,211 MET / 417 CODED / 130 MISSING. The three states always sum to 1,758; if they do not,
-something is wrong with the count and not with the plan.
+The run of this session: 1,211 MET at its start (69%), 1,319 after round 8 (75%), **1,431 after four of round 9's
+five tracks (81%)**. CODED fell 417 → 201. The three states always sum to 1,758; if they do not, something is wrong
+with the count and not with the plan.
+
+Round 9 per track, each verified by the coordinator on the track's own tree rather than taken from its report:
+axis **M 51% → 65% proven** (46 criteria, the largest single move of the session), **E/G/B/F 37**, **H/A/C 22**
+(axis C has no CODED left at all, 97%), **I/D 10**. None moved a criterion backwards and no track changed an
+application file in round 9.
 
 **What blocks 100% is the CODED pool, not the MISSING one.** Most of the 126 MISSING wait on an owner decision, a
 commercial choice or an outside party — all five tracks measured this independently in round 8 rather than assuming
@@ -70,13 +76,13 @@ Rounds 6–8, all on `gcc/r8-integration`:
 Five tracks were running when this was written. Each pushes after every completed task, so **its branch is the state
 of its work** — there is no local-only work to recover.
 
-| track | axes | branch | head when written |
+| track | axes | branch | state |
 |---|---|---|---|
-| M | security, CI, migrations | `gcc/r9-m` | `983d53b0` |
-| I/D | marketing/ops, orders, payments | `gcc/r9-id` | `75e4d437` |
-| H/A/C | shipping, countries, inventory | `gcc/r9-hac` | `3d93500f` |
-| K/L/J | seller app, Super Admin, customer app | `gcc/r9-klj` | `f9f7722a` |
-| E/G/B/F | wallets, permissions, products, themes | `gcc/r9-egbf` | `a8bae75b` |
+| M | security, CI, migrations | `gcc/r9-m` | **merged** into the integration branch |
+| I/D | marketing/ops, orders, payments | `gcc/r9-id` | **merged** |
+| H/A/C | shipping, countries, inventory | `gcc/r9-hac` | **merged** |
+| E/G/B/F | wallets, permissions, products, themes | `gcc/r9-egbf` | **merged** |
+| K/L/J | seller app, Super Admin, customer app | `gcc/r9-klj` | **NOT merged** — still running when this was written |
 
 **Check each branch's remote head before assuming these are current** — they were moving as this was written. None
 has been merged into `gcc/r8-integration`.
@@ -114,7 +120,21 @@ Read `docs/gcc/tracker/owner-decisions.md` and `docs/gcc/OPEN-FINANCIAL-DECISION
    those two (the precedent is in the same file for `currencies.exchange_rate`) or the columns are migrated.
 5. **A channel account may have no currency**, and its statement rows then carry an empty one while still claiming an
    assumption — and two charges in two different real currencies would share one `ChargeIdentity`.
-6. Plus the read-only production questions, each a single `select`: whether `myfatoorah_refunds` holds rows the hub
+6. **The admin's Zender test-send writes a one-time code and a phone number into the application log.** The screen
+   builds a real six-digit code with `random_int`, substitutes it into the template and logs the whole payload with
+   only `secret` hidden, while `ZenderOtpService` beside it redacts the message — so criterion A2-05 is false in this
+   tree, in a file no test pinned. A second fault in the same method: `$testOtp` and `$message` are computed and
+   discarded and the payload carries the literal `'Test SMS from Postman'`, so an operator testing SMS settings never
+   exercises their own template. Pinned as today's behaviour in `OtpLoggingTest`, **not fixed**, because the same
+   method decides what is really sent to a messaging gateway. Recommendation: redact both payloads AND send the
+   configured template, in one change.
+7. **Three Amazon marketplaces appear absent** from `ChannelAccountCountry` (Belgium, Ireland, South Africa). All 20
+   listed ids read correctly, but an absent one reads as "country unknown" and matches every country's products. The
+   ids were deliberately not added from memory, because a wrong one could cut off a real account.
+8. **`PaymentsPanel`'s long-reference exclusion is now correct but the rows it reveals are new to the operator.** The
+   widening made a 32-character capture with no order against it a genuine finding, and the panel reported none
+   before. Expect the count on that page to rise once; it is not a regression.
+9. Plus the read-only production questions, each a single `select`: whether `myfatoorah_refunds` holds rows the hub
    could not show; whether a vendor with id 1 exists; whether `2026_05_07_000001` has run; the live
    `seller_app_version_control` value; and whether the four indexes the platform-admin overview needs are present
    (without `orders.created_at` the same read scans 198,452 rows instead of 6,068).
