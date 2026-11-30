@@ -15,7 +15,7 @@
                 "created_at": "string",
                 "id": "int",
                 "ip_address": "string",
-                "subject_id": "int",
+                "subject_id": "string",
                 "subject_type": "string"
             }
         },
