@@ -59,6 +59,17 @@ class AProviderLineIsFrozenWhenTheOrderIsPlacedTest extends ApiAddressTestCase
         $this->customer = $this->makeCustomer();
     }
 
+    /**
+     * A provider code no installation has: it is neither `m5azn` nor `torod_point`, the only two `ProviderCode` cases.
+     *
+     * **Short on purpose.** `products.fulfillment_provider` is `string('fulfillment_provider', 32)`
+     * (`2026_11_05_100100`), and this was a 40-character sentence. SQLite stores a varchar overlong without
+     * complaint, so the suite was green; MariaDB under strict mode raised `1406 Data too long` and the two tests
+     * below errored in CI before they could assert anything. The value carries no meaning beyond "not a provider",
+     * so it is the length that had to give, not the column and not the assertions.
+     */
+    private const A_PROVIDER_NOBODY_HAS = 'no_such_provider';
+
     private function addProduct(int $productId, ?string $provider): void
     {
         DB::table('products')->insert([
@@ -161,7 +172,7 @@ class AProviderLineIsFrozenWhenTheOrderIsPlacedTest extends ApiAddressTestCase
         config(['fulfillment.unknown_source' => WhatAnUnknownSourceDoes::REFUSE]);
         $this->addProduct(self::PROVIDER_PRODUCT, ProviderCode::M5azn->value);
         $this->approvedMappingFor(self::PROVIDER_PRODUCT);
-        $this->addProduct(self::IN_HOUSE_PRODUCT, 'a_warehouse_this_shop_has_never_heard_of');
+        $this->addProduct(self::IN_HOUSE_PRODUCT, self::A_PROVIDER_NOBODY_HAS);
         $this->addCartLine(self::PROVIDER_PRODUCT);
         $this->addCartLine(self::IN_HOUSE_PRODUCT);
 
@@ -185,7 +196,7 @@ class AProviderLineIsFrozenWhenTheOrderIsPlacedTest extends ApiAddressTestCase
     public function test_with_the_default_rule_an_unresolvable_carrier_is_sold_and_frozen_to_nobody(): void
     {
         $this->assertSame(WhatAnUnknownSourceDoes::IN_HOUSE_TODAY, WhatAnUnknownSourceDoes::rule(), 'the shipped rule');
-        $this->addProduct(self::PROVIDER_PRODUCT, 'a_warehouse_this_shop_has_never_heard_of');
+        $this->addProduct(self::PROVIDER_PRODUCT, self::A_PROVIDER_NOBODY_HAS);
         $this->addCartLine(self::PROVIDER_PRODUCT);
 
         $this->assertCount(1, $this->placeOrder());
