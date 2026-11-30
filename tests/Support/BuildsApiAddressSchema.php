@@ -36,7 +36,7 @@ trait BuildsApiAddressSchema
             $table->string('apartment_no')->nullable();
             $table->string('referral_code')->nullable();
             $table->boolean('is_active')->default(true);
-            $table->decimal('wallet_balance', 16, 2)->default(0);
+            $table->decimal('wallet_balance', 40, 20)->default(0);
             $table->timestamps();
         });
 
@@ -145,28 +145,28 @@ trait BuildsApiAddressSchema
             $table->text('payment_note')->nullable();
             $table->string('order_group_id')->nullable();
             $table->string('order_type')->default('default_type');
-            $table->decimal('discount_amount', 16, 2)->nullable();
+            $table->decimal('discount_amount', 40, 20)->nullable();
             $table->string('discount_type')->nullable();
             $table->string('coupon_code')->nullable();
             $table->string('coupon_discount_bearer')->nullable();
-            $table->decimal('order_amount', 16, 2)->default(0);
-            $table->decimal('init_order_amount', 16, 2)->default(0);
-            $table->decimal('paid_amount', 16, 2)->default(0);
-            $table->decimal('total_tax_amount', 16, 2)->default(0);
+            $table->decimal('order_amount', 40, 20)->default(0);
+            $table->decimal('init_order_amount', 40, 20)->default(0);
+            $table->decimal('paid_amount', 40, 20)->default(0);
+            $table->decimal('total_tax_amount', 40, 20)->default(0);
             $table->string('tax_type')->nullable();
             $table->string('tax_model')->nullable();
-            $table->decimal('bring_change_amount', 16, 2)->nullable();
+            $table->decimal('bring_change_amount', 40, 20)->nullable();
             $table->string('bring_change_amount_currency')->nullable();
-            $table->decimal('admin_commission', 16, 2)->default(0);
+            $table->decimal('admin_commission', 40, 20)->default(0);
             $table->unsignedBigInteger('shipping_address')->nullable();
             $table->longText('shipping_address_data')->nullable();
             $table->unsignedBigInteger('billing_address')->nullable();
             $table->longText('billing_address_data')->nullable();
             $table->string('shipping_responsibility')->nullable();
-            $table->decimal('shipping_cost', 16, 2)->default(0);
-            $table->decimal('extra_discount', 16, 2)->default(0);
+            $table->decimal('shipping_cost', 40, 20)->default(0);
+            $table->decimal('extra_discount', 40, 20)->default(0);
             $table->string('extra_discount_type')->nullable();
-            $table->decimal('refer_and_earn_discount', 16, 2)->default(0);
+            $table->decimal('refer_and_earn_discount', 40, 20)->default(0);
             $table->string('free_delivery_bearer')->nullable();
             $table->boolean('is_shipping_free')->default(false);
             $table->unsignedBigInteger('shipping_method_id')->nullable();
@@ -188,10 +188,10 @@ trait BuildsApiAddressSchema
             $table->unsignedBigInteger('seller_id')->nullable();
             $table->longText('product_details')->nullable();
             $table->integer('qty')->default(1);
-            $table->decimal('price', 16, 2)->default(0);
-            $table->decimal('discount', 16, 2)->default(0);
+            $table->decimal('price', 40, 20)->default(0);
+            $table->decimal('discount', 40, 20)->default(0);
             $table->string('discount_type')->nullable();
-            $table->decimal('tax', 16, 2)->default(0);
+            $table->decimal('tax', 40, 20)->default(0);
             $table->string('tax_model')->nullable();
             $table->string('variant')->nullable();
             $table->longText('variation')->nullable();
@@ -313,7 +313,7 @@ trait BuildsApiAddressSchema
             $table->unsignedBigInteger('user_id')->nullable();
             $table->boolean('is_active')->default(false);
             $table->string('discount_type')->nullable();
-            $table->decimal('discount_amount', 16, 2)->default(0);
+            $table->decimal('discount_amount', 40, 20)->default(0);
             $table->unsignedBigInteger('product_id')->nullable();
             $table->unsignedBigInteger('setup_id')->nullable();
             $table->unsignedBigInteger('shop_id')->nullable();
@@ -398,13 +398,13 @@ trait BuildsApiAddressSchema
             $table->unsignedBigInteger('shop_id')->nullable();
             $table->string('seller_is')->nullable();
             $table->unsignedBigInteger('order_id')->nullable();
-            $table->decimal('order_amount', 16, 2)->default(0);
-            $table->decimal('seller_amount', 16, 2)->default(0);
-            $table->decimal('admin_commission', 16, 2)->default(0);
+            $table->decimal('order_amount', 40, 20)->default(0);
+            $table->decimal('seller_amount', 40, 20)->default(0);
+            $table->decimal('admin_commission', 40, 20)->default(0);
             $table->string('received_by')->nullable();
             $table->string('status')->nullable();
-            $table->decimal('delivery_charge', 16, 2)->default(0);
-            $table->decimal('tax', 16, 2)->default(0);
+            $table->decimal('delivery_charge', 40, 20)->default(0);
+            $table->decimal('tax', 40, 20)->default(0);
             $table->string('delivered_by')->nullable();
             $table->string('payment_method')->nullable();
             $table->timestamps();
@@ -413,12 +413,12 @@ trait BuildsApiAddressSchema
         $this->createTableOnce('admin_wallets', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('admin_id')->nullable();
-            $table->decimal('inhouse_earning', 16, 2)->default(0);
-            $table->decimal('withdrawn', 16, 2)->default(0);
-            $table->decimal('commission_earned', 16, 2)->default(0);
-            $table->decimal('delivery_charge_earned', 16, 2)->default(0);
-            $table->decimal('pending_amount', 16, 2)->default(0);
-            $table->decimal('total_tax_collected', 16, 2)->default(0);
+            $table->decimal('inhouse_earning', 40, 20)->default(0);
+            $table->decimal('withdrawn', 40, 20)->default(0);
+            $table->decimal('commission_earned', 40, 20)->default(0);
+            $table->decimal('delivery_charge_earned', 40, 20)->default(0);
+            $table->decimal('pending_amount', 40, 20)->default(0);
+            $table->decimal('total_tax_collected', 40, 20)->default(0);
             $table->timestamps();
         });
 
@@ -463,7 +463,7 @@ trait BuildsApiAddressSchema
             $table->unsignedBigInteger('creator_id')->nullable();
             $table->string('creator_type')->default('admin');
             $table->string('title')->nullable();
-            $table->decimal('cost', 16, 2)->default(0);
+            $table->decimal('cost', 40, 20)->default(0);
             $table->string('duration')->nullable();
             $table->boolean('status')->default(true);
             $table->timestamps();
@@ -480,7 +480,7 @@ trait BuildsApiAddressSchema
             $table->id();
             $table->string('cart_group_id')->nullable();
             $table->unsignedBigInteger('shipping_method_id')->nullable();
-            $table->decimal('shipping_cost', 16, 2)->default(0);
+            $table->decimal('shipping_cost', 40, 20)->default(0);
             $table->timestamps();
         });
 

@@ -184,7 +184,7 @@ trait BuildsStorefrontVisibilityWorld
             $table->id();
             $table->string('title')->nullable();
             $table->unsignedBigInteger('product_id')->nullable();
-            $table->decimal('discount', 24, 2)->default(0);
+            $table->decimal('discount', 40, 20)->default(0);
             $table->string('discount_type')->default('flat');
             $table->boolean('status')->default(true);
             $table->timestamps();
@@ -194,7 +194,7 @@ trait BuildsStorefrontVisibilityWorld
             $table->unsignedBigInteger('user_id')->nullable();
             $table->unsignedBigInteger('shop_id')->nullable();
             $table->string('discount_type')->nullable();
-            $table->decimal('discount_amount', 24, 2)->default(0);
+            $table->decimal('discount_amount', 40, 20)->default(0);
             $table->boolean('show_in_homepage')->default(false);
             $table->boolean('show_in_shop')->default(false);
         });

@@ -93,8 +93,8 @@ trait BuildsWalletAndVendorLedgerSchema
             $table->id();
             $table->bigInteger('user_id');
             $table->bigInteger('refer_by');
-            $table->decimal('ref_by_earning_amount', 21, 12)->default(0);
-            $table->decimal('customer_discount_amount', 21, 12)->default(0);
+            $table->decimal('ref_by_earning_amount', 40, 20)->default(0);
+            $table->decimal('customer_discount_amount', 40, 20)->default(0);
             $table->string('customer_discount_amount_type')->nullable();
             $table->boolean('is_used')->default(false);
             $table->timestamps();

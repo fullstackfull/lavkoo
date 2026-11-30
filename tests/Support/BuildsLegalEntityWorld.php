@@ -37,7 +37,7 @@ trait BuildsLegalEntityWorld
         $this->runStorefrontCountryMigration();
         Schema::create('orders', function (Blueprint $table) {
             $table->unsignedBigInteger('id')->primary();
-            $table->decimal('order_amount', 16, 3)->default(0);
+            $table->decimal('order_amount', 40, 20)->default(0);
             $table->timestamps();
         });
         Schema::create('order_details', function (Blueprint $table) {

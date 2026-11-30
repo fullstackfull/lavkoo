@@ -177,7 +177,7 @@ trait BuildsStorefrontAddressSchema
             $table->unsignedBigInteger('user_id')->nullable();
             $table->boolean('is_active')->default(false);
             $table->string('discount_type')->nullable();
-            $table->decimal('discount_amount', 16, 2)->default(0);
+            $table->decimal('discount_amount', 40, 20)->default(0);
             $table->unsignedBigInteger('product_id')->nullable();
             $table->unsignedBigInteger('setup_id')->nullable();
             $table->unsignedBigInteger('shop_id')->nullable();
@@ -208,7 +208,7 @@ trait BuildsStorefrontAddressSchema
             $table->unsignedBigInteger('creator_id')->nullable();
             $table->string('creator_type')->default('admin');
             $table->string('title')->nullable();
-            $table->decimal('cost', 16, 2)->default(0);
+            $table->decimal('cost', 40, 20)->default(0);
             $table->string('duration')->nullable();
             $table->boolean('status')->default(true);
             $table->timestamps();
@@ -218,7 +218,7 @@ trait BuildsStorefrontAddressSchema
             $table->id();
             $table->string('cart_group_id')->nullable();
             $table->unsignedBigInteger('shipping_method_id')->nullable();
-            $table->decimal('shipping_cost', 16, 2)->default(0);
+            $table->decimal('shipping_cost', 40, 20)->default(0);
             $table->timestamps();
         });
 

@@ -73,7 +73,7 @@ trait BuildsMyFatoorahSchema
                 $t->string('payment_status')->default('unpaid');
                 $t->string('payment_method')->nullable();
                 $t->string('transaction_ref')->nullable();
-                $t->decimal('order_amount', 24, 2)->default(0);
+                $t->decimal('order_amount', 40, 20)->default(0);
                 $t->string('seller_is')->default('admin');
                 $t->timestamps();
             });

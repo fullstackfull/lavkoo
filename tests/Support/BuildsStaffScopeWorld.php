@@ -169,7 +169,7 @@ trait BuildsStaffScopeWorld
             $table->unsignedBigInteger('product_id');
             $table->boolean('is_active')->default(true);
             $table->string('discount_type')->nullable();
-            $table->decimal('discount_amount', 24, 2)->default(0);
+            $table->decimal('discount_amount', 40, 20)->default(0);
             $table->timestamps();
         });
         Schema::create('digital_product_variations', function (Blueprint $table) {
@@ -259,7 +259,7 @@ trait BuildsStaffScopeWorld
             $table->id();
             $table->unsignedBigInteger('flash_deal_id');
             $table->unsignedBigInteger('product_id');
-            $table->decimal('discount', 24, 2)->default(0);
+            $table->decimal('discount', 40, 20)->default(0);
             $table->string('discount_type')->default('flat');
             $table->timestamps();
         });
@@ -268,7 +268,7 @@ trait BuildsStaffScopeWorld
             $table->id();
             $table->string('title')->nullable();
             $table->unsignedBigInteger('product_id')->nullable();
-            $table->decimal('discount', 24, 2)->default(0);
+            $table->decimal('discount', 40, 20)->default(0);
             $table->string('discount_type')->default('flat');
             $table->boolean('status')->default(true);
             $table->timestamps();
@@ -305,7 +305,7 @@ trait BuildsStaffScopeWorld
             $table->unsignedBigInteger('shop_id')->nullable();
             $table->boolean('is_active')->default(true);
             $table->string('discount_type')->nullable();
-            $table->decimal('discount_amount', 24, 2)->default(0);
+            $table->decimal('discount_amount', 40, 20)->default(0);
             $table->boolean('show_in_homepage')->default(false);
             $table->boolean('show_in_shop')->default(false);
             $table->date('duration_start_date')->nullable();
@@ -355,7 +355,7 @@ trait BuildsStaffScopeWorld
             $table->string('seller_is')->default('admin');
             $table->string('order_status')->default('pending');
             $table->string('payment_status')->default('unpaid');
-            $table->decimal('order_amount', 24, 2)->default(0);
+            $table->decimal('order_amount', 40, 20)->default(0);
             $table->timestamps();
         });
     }

@@ -37,7 +37,7 @@ trait BuildsPanelOrderEditTables
             $table->string('email')->nullable();
             $table->string('phone')->nullable();
             $table->string('cm_firebase_token')->nullable();
-            $table->integer('loyalty_point')->default(0);
+            $table->decimal('loyalty_point', 40, 20)->default(0);
         });
         $this->createTableUnlessItExists('colors', static function (Blueprint $table): void {
             $table->string('name')->nullable();
@@ -56,11 +56,11 @@ trait BuildsPanelOrderEditTables
             $table->string('edit_by')->nullable();
             $table->unsignedBigInteger('edited_user_id')->nullable();
             $table->string('edited_user_name')->nullable();
-            $table->decimal('order_amount', 16, 2)->default(0);
-            $table->decimal('order_due_amount', 16, 2)->default(0);
+            $table->decimal('order_amount', 40, 20)->default(0);
+            $table->decimal('order_due_amount', 40, 20)->default(0);
             $table->string('order_due_payment_method')->nullable();
             $table->string('order_due_payment_status')->nullable();
-            $table->decimal('order_return_amount', 16, 2)->default(0);
+            $table->decimal('order_return_amount', 40, 20)->default(0);
             $table->string('order_return_payment_status')->nullable();
             $table->unsignedBigInteger('u_id')->nullable();
         });
@@ -69,7 +69,7 @@ trait BuildsPanelOrderEditTables
             $table->unsignedBigInteger('seller_id')->nullable();
             $table->string('seller_is')->nullable();
             foreach (['order_amount', 'seller_amount', 'admin_commission', 'delivery_charge', 'tax'] as $column) {
-                $table->decimal($column, 16, 2)->default(0);
+                $table->decimal($column, 40, 20)->default(0);
             }
         });
         $this->createTableUnlessItExists('order_details_rewards', static function (Blueprint $table): void {
@@ -78,7 +78,7 @@ trait BuildsPanelOrderEditTables
             $table->unsignedBigInteger('order_details_id')->nullable();
             $table->boolean('reward_delivered')->default(false);
             $table->string('reward_type')->nullable();
-            $table->decimal('reward_amount', 16, 2)->default(0);
+            $table->decimal('reward_amount', 40, 20)->default(0);
         });
         $this->createTableUnlessItExists('order_taxes', static function (Blueprint $table): void {
             $table->unsignedBigInteger('order_id')->nullable();
@@ -141,7 +141,7 @@ trait BuildsPanelOrderEditTables
             Schema::table($table, static function (Blueprint $blueprint) use ($column, $type): void {
                 match ($type) {
                     'string' => $blueprint->string($column)->nullable(),
-                    'amount' => $blueprint->decimal($column, 16, 2)->default(0),
+                    'amount' => $blueprint->decimal($column, 40, 20)->default(0),
                     'id' => $blueprint->unsignedBigInteger($column)->nullable(),
                     'dateTime' => $blueprint->dateTime($column)->nullable(),
                     'flag' => $blueprint->boolean($column)->default(false),

@@ -61,9 +61,9 @@ trait BuildsStaffReportWorld
             $table->string('code')->nullable();
             $table->date('start_date')->nullable();
             $table->date('expire_date')->nullable();
-            $table->decimal('min_purchase', 24, 2)->default(0);
-            $table->decimal('max_discount', 24, 2)->default(0);
-            $table->decimal('discount', 24, 2)->default(0);
+            $table->decimal('min_purchase', 40, 20)->default(0);
+            $table->decimal('max_discount', 40, 20)->default(0);
+            $table->decimal('discount', 40, 20)->default(0);
             $table->string('discount_type')->nullable();
             $table->integer('limit')->nullable();
             $table->boolean('status')->default(true);
@@ -87,7 +87,7 @@ trait BuildsStaffReportWorld
             $table->unsignedBigInteger('creator_id')->nullable();
             $table->string('creator_type')->nullable();
             $table->string('title')->nullable();
-            $table->decimal('cost', 24, 2)->default(0);
+            $table->decimal('cost', 40, 20)->default(0);
             $table->boolean('status')->default(true);
             $table->timestamps();
         });
@@ -117,33 +117,33 @@ trait BuildsStaffReportWorld
         Schema::create('seller_wallets', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('seller_id')->nullable();
-            $table->decimal('total_earning', 24, 2)->default(0);
-            $table->decimal('withdrawn', 24, 2)->default(0);
-            $table->decimal('pending_withdraw', 24, 2)->default(0);
-            $table->decimal('commission_given', 24, 2)->default(0);
-            $table->decimal('delivery_charge_earned', 24, 2)->default(0);
-            $table->decimal('collected_cash', 24, 2)->default(0);
-            $table->decimal('total_tax_collected', 24, 2)->default(0);
+            $table->decimal('total_earning', 40, 20)->default(0);
+            $table->decimal('withdrawn', 40, 20)->default(0);
+            $table->decimal('pending_withdraw', 40, 20)->default(0);
+            $table->decimal('commission_given', 40, 20)->default(0);
+            $table->decimal('delivery_charge_earned', 40, 20)->default(0);
+            $table->decimal('collected_cash', 40, 20)->default(0);
+            $table->decimal('total_tax_collected', 40, 20)->default(0);
             $table->timestamps();
         });
         Schema::create('admin_wallets', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('admin_id')->nullable();
-            $table->decimal('inhouse_earning', 24, 2)->default(0);
-            $table->decimal('withdrawn', 24, 2)->default(0);
-            $table->decimal('commission_earned', 24, 2)->default(0);
-            $table->decimal('delivery_charge_earned', 24, 2)->default(0);
-            $table->decimal('pending_amount', 24, 2)->default(0);
-            $table->decimal('total_tax_collected', 24, 2)->default(0);
+            $table->decimal('inhouse_earning', 40, 20)->default(0);
+            $table->decimal('withdrawn', 40, 20)->default(0);
+            $table->decimal('commission_earned', 40, 20)->default(0);
+            $table->decimal('delivery_charge_earned', 40, 20)->default(0);
+            $table->decimal('pending_amount', 40, 20)->default(0);
+            $table->decimal('total_tax_collected', 40, 20)->default(0);
             $table->timestamps();
         });
         Schema::create('deliveryman_wallets', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('delivery_man_id')->nullable();
-            $table->decimal('current_balance', 24, 2)->default(0);
-            $table->decimal('cash_in_hand', 24, 2)->default(0);
-            $table->decimal('total_withdraw', 24, 2)->default(0);
-            $table->decimal('pending_withdraw', 24, 2)->default(0);
+            $table->decimal('current_balance', 40, 20)->default(0);
+            $table->decimal('cash_in_hand', 40, 20)->default(0);
+            $table->decimal('total_withdraw', 40, 20)->default(0);
+            $table->decimal('pending_withdraw', 40, 20)->default(0);
             $table->timestamps();
         });
         Schema::create('wishlists', function (Blueprint $table) {

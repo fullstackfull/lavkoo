@@ -24,17 +24,17 @@ final class OrderDueTables
             $table->unsignedBigInteger('customer_id')->nullable();
             $table->boolean('is_guest')->default(false);
             $table->string('payment_status')->default('unpaid');
-            $table->decimal('order_amount', 16, 2)->default(0);
-            $table->decimal('edit_due_amount', 16, 2)->default(0);
-            $table->decimal('edit_return_amount', 16, 2)->default(0);
+            $table->decimal('order_amount', 40, 20)->default(0);
+            $table->decimal('edit_due_amount', 40, 20)->default(0);
+            $table->decimal('edit_return_amount', 40, 20)->default(0);
             $table->timestamps();
         });
         Schema::create('order_edit_histories', function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('order_id');
-            $table->decimal('order_amount', 16, 2)->default(0);
-            $table->decimal('order_due_amount', 16, 2)->default(0);
-            $table->decimal('order_return_amount', 16, 2)->default(0);
+            $table->decimal('order_amount', 40, 20)->default(0);
+            $table->decimal('order_due_amount', 40, 20)->default(0);
+            $table->decimal('order_return_amount', 40, 20)->default(0);
             $table->string('order_due_payment_status')->nullable();
             $table->string('order_due_payment_method')->nullable();
             $table->string('order_return_payment_status')->nullable();
@@ -43,7 +43,7 @@ final class OrderDueTables
         Schema::create('admin_wallets', function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('admin_id')->nullable();
-            $table->decimal('pending_amount', 16, 2)->default(0);
+            $table->decimal('pending_amount', 40, 20)->default(0);
             $table->timestamps();
         });
         Schema::create('storages', function (Blueprint $table): void {

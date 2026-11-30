@@ -66,8 +66,8 @@ trait BuildsTheRefundPayoutWorld
 
         Schema::table('orders', function (\Illuminate\Database\Schema\Blueprint $table): void {
             $table->tinyInteger('edited_status')->default(0);
-            $table->decimal('edit_due_amount', 16, 2)->default(0);
-            $table->decimal('edit_return_amount', 16, 2)->default(0);
+            $table->decimal('edit_due_amount', 40, 20)->default(0);
+            $table->decimal('edit_return_amount', 40, 20)->default(0);
         });
     }
 
