@@ -254,7 +254,16 @@ trait GrantsSellerMarkets
             $table->decimal('balance_after', 24, 3)->default(0);
             $table->string('currency')->nullable();
             $table->string('reference_type')->nullable();
-            $table->unsignedBigInteger('reference_id')->nullable();
+            // `string(100)`, as the two fixtures written by the money tracks declare it
+            // (BuildsWalletAndVendorLedgerSchema, BuildsSellerLedgerWorld) -- NOT an integer. `PayoutService` reserves a payout against
+            // a reference of its own making, `'pending-' . uniqid()`, which is the only non-numeric reference any writer in this tree
+            // passes; against an integer column a strict server refuses the insert (error 1366) and the whole payout request 500s, which
+            // is four failures of this suite in CI run 698. Which type PRODUCTION has is an open question for the owner -- one read-only
+            // `SHOW COLUMNS FROM vendor_ledger_entries` settles it, and it is written up in
+            // docs/gcc/OPEN-VENDOR-LEDGER-REFERENCE-ID-TYPE.md -- because if production holds an integer then that one line is a live
+            // defect: the reserve's reference silently becomes 0, and idempotency, which asks for the reference of the event, then reads
+            // every reserve as the same event.
+            $table->string('reference_id', 100)->nullable();
             $table->timestamp('available_at')->nullable();
             $table->timestamps();
         });
@@ -372,7 +381,12 @@ trait GrantsSellerMarkets
             $table->string('actor_name')->nullable();
             $table->string('action')->nullable();
             $table->string('subject_type')->nullable();
-            $table->unsignedBigInteger('subject_id')->nullable();
+            // A string, as the platform's own migration declares it (2026_12_29_100000, `$table->string('subject_id')`): a subject is not
+            // always a row id. A storefront's lifecycle decision names the MARKET it concerns -- `subject_id` 'AE' -- and this fixture
+            // declared the column an integer, so a strict server refused the line with error 1366, the trail write failed inside the
+            // decision's transaction, and rolling that transaction back then failed with "SAVEPOINT trans2 does not exist" -- 39 errors in
+            // CI run 698, none of them visible on SQLite, which stores 'AE' in an integer column without complaint.
+            $table->string('subject_id')->nullable();
             $table->longText('before')->nullable();
             $table->longText('after')->nullable();
             $table->longText('context')->nullable();

@@ -139,7 +139,16 @@ trait BuildsSliceFiveMarketplaceSchema
             $table->dateTime('available_at')->nullable();
             $table->string('currency')->nullable();
             $table->string('reference_type')->nullable();
-            $table->unsignedBigInteger('reference_id')->nullable();
+            // `string(100)`, as the two fixtures written by the money tracks declare it
+            // (BuildsWalletAndVendorLedgerSchema, BuildsSellerLedgerWorld) -- NOT an integer. `PayoutService` reserves a payout against
+            // a reference of its own making, `'pending-' . uniqid()`, which is the only non-numeric reference any writer in this tree
+            // passes; against an integer column a strict server refuses the insert (error 1366) and the whole payout request 500s, which
+            // is four failures of this suite in CI run 698. Which type PRODUCTION has is an open question for the owner -- one read-only
+            // `SHOW COLUMNS FROM vendor_ledger_entries` settles it, and it is written up in
+            // docs/gcc/OPEN-VENDOR-LEDGER-REFERENCE-ID-TYPE.md -- because if production holds an integer then that one line is a live
+            // defect: the reserve's reference silently becomes 0, and idempotency, which asks for the reference of the event, then reads
+            // every reserve as the same event.
+            $table->string('reference_id', 100)->nullable();
             $table->string('description')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->string('created_by_type')->nullable();
