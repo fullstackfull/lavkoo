@@ -587,16 +587,27 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
                 });
 
                 Route::controller(SellerSecurityController::class)->group(function () {
-                    // Reading is gated as deliberately as writing. The audit trail carries the
-                    // before and after of a bank-details change, and the team list carries every
+                    // The shop's history, NARROWED to the markets the credential was granted rather
+                    // than withheld from it (K-09). It needs staff.manage like the rest of this
+                    // group, because the trail carries the before and after of what was changed;
+                    // it does not need every market, because a staff member of Dubai reading what
+                    // was done in Dubai is the thing the criterion asks for. A row that belongs to
+                    // no market is shop-wide — a bank-details change, an account deletion — and a
+                    // limited credential sees none of those, which is the same rule
+                    // `seller_all_markets` applies to the ACTIONS.
+                    Route::middleware(['seller_can:staff.manage'])->group(function () {
+                        Route::get('audit', 'audit');
+                    });
+
+                    // Reading is gated as deliberately as writing. The team list carries every
                     // employee's email and last login — a credential that may not manage the team
-                    // has no business reading either.
+                    // has no business reading it — and who works in the shop is not the work of one
+                    // market, so it takes every market as the writes below do.
                     Route::middleware(['seller_can:staff.manage', 'seller_all_markets'])->group(function () {
                         Route::get('permissions', 'permissions');
                         Route::get('roles', 'roles');
                         Route::get('staff', 'staff');
                         Route::get('access', 'access');
-                        Route::get('audit', 'audit');
 
                         Route::post('roles', 'storeRole');
                         Route::put('roles/{id}', 'updateRole')->whereNumber('id');

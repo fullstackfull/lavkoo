@@ -4,6 +4,7 @@ namespace App\Services\PlatformAdmin;
 
 use App\Models\InventoryReservation;
 use App\Services\Fulfillment\ProductSource;
+use App\Services\Marketplace\MarketShopFigures;
 use App\Services\Marketplace\SettlementTotals;
 use App\Services\Marketplace\SlaService;
 use Carbon\Carbon;
@@ -75,6 +76,7 @@ final class PlatformMarketFigures
         private readonly PlatformMarkets $markets,
         private readonly PlatformAdminSettings $settings,
         private readonly SettlementTotals $settlements,
+        private readonly MarketShopFigures $shops,
     ) {
     }
 
@@ -744,6 +746,69 @@ final class PlatformMarketFigures
             'has_more' => $rows->count() > $limit,
             'recorded' => $recorded,
         ];
+    }
+
+    /**
+     * The shops that sell in ONE market, as a LIST, the one holding most of its catalogue first (L-13): the vendor drill-down under the market card.
+     *
+     * **A shop is in a market because its PRODUCTS are.** The population handed over is `liveProducts()`, the same query the stock figures and the
+     * products list read, narrowed to the market -- so a market's vendors are exactly the shops behind the products the market already reports, and
+     * `live_products` of every row added to the platform's own count is that market's product list. A country is never equated with a seller
+     * (GCC-20): a shop is in a market when it sells there, and in two markets when it sells in two.
+     *
+     * **The platform's own products are NOT a vendor row.** They are `in_house_products`, apart, because the platform is not one of the market's shops
+     * and giving it an account id of nothing would make it read as one.
+     *
+     * **The rows themselves are read through `MarketShopFigures`**, which is in the marketplace area rather than here, because naming a shop means
+     * naming the column that ties it to its account and this area of the application may not mention the seller world at all (`ReverseIsolationTest`).
+     * The same indirection, and for the same reason, as the settlement totals above.
+     *
+     * One statement for the page, and one more for the platform's own count: a count of the shops' rows is not the platform's, and adding the platform
+     * to the grouped statement as a seventh shop is the equation this card forbids.
+     *
+     * @return array{sellers: list<array{seller_id: int, shop_id: ?int, shop_name: ?string, status: ?string, live_products: int}>, has_more: bool, in_house_products: int}
+     */
+    public function sellersOfMarket(string $market, int $offset, int $limit): array
+    {
+        return $this->shops->pageOfMarket(
+            population: $this->liveProducts()->whereRaw($this->productCountry() . ' = ?', [$market]),
+            offset: $offset,
+            limit: $limit,
+        ) + [
+            'in_house_products' => $this->liveProducts()
+                ->where('products.added_by', 'admin')
+                ->whereRaw($this->productCountry() . ' = ?', [$market])
+                ->count('products.id'),
+        ];
+    }
+
+    /**
+     * How the market's live products divide between the sources they would ship from, by `ProductSource`'s own reading rather than a second one, so
+     * that this and the products list cannot disagree about where a product comes from.
+     *
+     * Null, not an empty list, while the installation does not record a source at all: the column is added by its own migration, and `in_house` for
+     * every product would be a claim about the whole platform.
+     *
+     * @return array<string, int>|null the number of live products per source, in-house first, most products first after that
+     */
+    public function fulfillmentSourcesOfMarket(string $market): ?array
+    {
+        if (!ProductSource::isTracked()) {
+            return null;
+        }
+
+        $column = 'products.' . ProductSource::COLUMN;
+        $counted = [];
+
+        foreach ($this->liveProducts()->whereRaw($this->productCountry() . ' = ?', [$market])->groupBy($column)->selectRaw("{$column} AS source, COUNT(*) AS products")->get() as $row) {
+            // Two stored values may read as one source: every carrier this installation has forgotten reads as `unknown`, and their products are one figure.
+            $source = ProductSource::of($row->source ?? null);
+            $counted[$source] = ($counted[$source] ?? 0) + (int) $row->products;
+        }
+
+        uksort($counted, static fn (string $one, string $other): int => [$other === ProductSource::IN_HOUSE, $counted[$one]] <=> [$one === ProductSource::IN_HOUSE, $counted[$other]]);
+
+        return $counted;
     }
 
     /**

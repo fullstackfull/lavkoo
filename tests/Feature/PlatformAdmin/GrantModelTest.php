@@ -23,24 +23,32 @@ class GrantModelTest extends TestCase
         DB::table('admins')->insert(['id' => 7, 'name' => 'Owner', 'email' => 'owner@example.test', 'password' => 'x']);
     }
 
-    public function test_the_capabilities_that_exist_are_these_twelve_in_this_order(): void
+    public function test_the_capabilities_that_exist_are_exactly_these_in_this_order(): void
     {
-        $this->assertSame([
+        $expected = [
             'overview', 'markets', 'alerts', 'audit', 'sessions', 'health', 'reports', 'export',
-            // The four market drill-downs, newest last. `orders` came with the first of them; `returns`, `products` and `inventory`
-            // completed L-13 and were added without this declaration being updated with them -- which is what the coordinator's group
-            // run caught, because the track that added them did not run this file.
+            // The market drill-downs, newest last. `orders` came with the first of them; `returns`, `products` and `inventory`
+            // completed the first criterion of L-13 and were added without this declaration being updated with them -- which is what the
+            // coordinator's group run caught, because the track that added them did not run this file.
             'orders', 'returns', 'products', 'inventory',
-        ], PlatformAdminGrant::CAPABILITIES);
+            // The rest of the drill-down: the market's shops and who may work in it, whether it can deliver, and what it is configured to be.
+            'sellers', 'logistics', 'configuration',
+        ];
+
+        $this->assertSame($expected, PlatformAdminGrant::CAPABILITIES);
+        // The number is in the assertion and not in the name of this test: a count in a name is checked by nothing, and one of them said
+        // sixteen while the registry held fourteen.
+        $this->assertCount(15, PlatformAdminGrant::CAPABILITIES);
     }
 
     /**
      * Which of them a grant that names none does NOT get.
      *
-     * The first five were there when the first grant was made, so naming none meant all of them and still does. `health`, `reports`, `export`,
-     * `orders`, `returns`, `products` and `inventory` were added afterwards, and giving them to every existing grant the moment the code shipped
-     * would have widened what an operator may read -- for the export, what they may TAKE OFF the platform, and for the four drill-downs, a
-     * market's rows one by one rather than as a count -- without anybody deciding.
+     * The first five were there when the first grant was made, so naming none meant all of them and still does. Everything after them was added
+     * afterwards, and giving them to every existing grant the moment the code shipped would have widened what an operator may read -- for the
+     * export, what they may TAKE OFF the platform; for the four lists, a market's rows one by one rather than as a count; and for the three that
+     * complete the drill-down, who sells in a market, what it delivers with and which marketplaces and books it is wired to -- without anybody
+     * deciding.
      *
      * So this list grows with EVERY capability added after the first grant, and the assertion below is the thing that makes "no existing grant
      * acquires it by a merge" true rather than claimed.
@@ -49,6 +57,7 @@ class GrantModelTest extends TestCase
     {
         $this->assertSame([
             'health', 'reports', 'export', 'orders', 'returns', 'products', 'inventory',
+            'sellers', 'logistics', 'configuration',
         ], PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT);
         $this->assertSame([], array_diff(PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT, PlatformAdminGrant::CAPABILITIES), 'a capability that is not given by default has to be a capability');
 

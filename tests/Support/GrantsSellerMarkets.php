@@ -3,7 +3,9 @@
 namespace Tests\Support;
 
 use App\Models\ReturnShipment;
+use App\Services\AuditLogger;
 use App\Services\Marketplace\SellerMarketScope;
+use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -378,6 +380,11 @@ trait GrantsSellerMarkets
             $table->text('user_agent')->nullable();
             $table->timestamps();
         });
+        // The two columns that say which market and which company a line concerns, added by the platform's OWN migration rather
+        // than typed in here: that migration creates the trail where there is none and otherwise only adds the columns, so a world
+        // that builds the table by hand (the installation dump is not in this repository) still gets the shape production has.
+        (require database_path('migrations/2026_12_29_100000_create_audit_logs_and_name_the_market_each_line_concerns.php'))->up();
+        AuditLogger::forget();
 
         Schema::create('categories', function (Blueprint $table) {
             $table->id();
@@ -474,13 +481,17 @@ trait GrantsSellerMarkets
         ]);
     }
 
-    /** One line of the shop's own trail, recorded against the shop rather than against a market. */
-    protected function insertAuditLine(int $sellerId, string $action): void
+    /**
+     * One line of the shop's own trail. A line of no market is a shop-wide one, which is what every line was before the trail
+     * carried a market and what the panel and the console still write.
+     */
+    protected function insertAuditLine(int $sellerId, string $action, ?string $market = null): void
     {
         DB::table('audit_logs')->insert([
             'actor_type' => 'seller', 'actor_id' => $sellerId, 'actor_name' => 'Seller ' . $sellerId, 'action' => $action,
             'subject_type' => 'seller', 'subject_id' => $sellerId, 'before' => json_encode([]), 'after' => json_encode([]),
             'context' => json_encode(['seller_id' => $sellerId]), 'ip_address' => '127.0.0.1',
+            StorefrontCatalog::COLUMN => $market,
             'created_at' => '2026-11-01 11:00:00', 'updated_at' => '2026-11-01 11:00:00',
         ]);
     }

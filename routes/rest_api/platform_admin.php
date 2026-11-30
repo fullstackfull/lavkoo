@@ -3,10 +3,12 @@
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\AlertController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\AuditLogController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\AuthController;
+use App\Http\Controllers\RestAPI\PlatformAdmin\v1\ConfigurationController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\DeviceController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\ExportController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\HealthController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\InventoryController;
+use App\Http\Controllers\RestAPI\PlatformAdmin\v1\LogisticsController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\MarketController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\MeController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\OrderController;
@@ -15,6 +17,7 @@ use App\Http\Controllers\RestAPI\PlatformAdmin\v1\ProductController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\ReportController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\ReturnController;
 use App\Http\Controllers\RestAPI\PlatformAdmin\v1\SessionController;
+use App\Http\Controllers\RestAPI\PlatformAdmin\v1\VendorController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -60,6 +63,9 @@ Route::prefix('platform-admin/v1')->middleware('platform_admin')->name('platform
         Route::get('returns', ReturnController::class)->middleware('platform_admin_can:returns')->name('returns.view');
         Route::get('products', ProductController::class)->middleware('platform_admin_can:products')->name('products.view');
         Route::get('inventory', InventoryController::class)->middleware('platform_admin_can:inventory')->name('inventory.view');
+        Route::get('sellers', VendorController::class)->middleware('platform_admin_can:sellers')->name('sellers.view');
+        Route::get('logistics', LogisticsController::class)->middleware('platform_admin_can:logistics')->name('logistics.view');
+        Route::get('configuration', ConfigurationController::class)->middleware('platform_admin_can:configuration')->name('configuration.view');
         Route::get('reports', ReportController::class)->middleware('platform_admin_can:reports')->name('reports.view');
         Route::get('exports/orders', [ExportController::class, 'orders'])->middleware(['platform_admin_can:export', 'platform_admin_step_up'])->name('exports.orders');
     });

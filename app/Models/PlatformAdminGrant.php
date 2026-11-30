@@ -21,6 +21,7 @@ class PlatformAdminGrant extends Model
         'overview', 'markets', 'alerts', 'audit', 'sessions',
         self::CAPABILITY_HEALTH, self::CAPABILITY_REPORTS, self::CAPABILITY_EXPORT,
         self::CAPABILITY_ORDERS, self::CAPABILITY_RETURNS, self::CAPABILITY_PRODUCTS, self::CAPABILITY_INVENTORY,
+        self::CAPABILITY_SELLERS, self::CAPABILITY_LOGISTICS, self::CAPABILITY_CONFIGURATION,
     ];
 
     /** Operational health: payment attempts that never came back, and integrations that have stopped syncing (L-09). */
@@ -66,6 +67,34 @@ class PlatformAdminGrant extends Model
     public const CAPABILITY_INVENTORY = 'inventory';
 
     /**
+     * One market's shops, the catalogue each holds there, and how many people may work in it (L-13).
+     *
+     * Apart from `products`, because the two name different things about the same rows: one is what the market sells, the other is WHO sells it. A shop
+     * is a business the platform has a contract with, and reading the market's vendors a page at a time is how an operator would learn the shape of
+     * that side of a market -- which an operator trusted to watch the shelves has not thereby been trusted with.
+     */
+    public const CAPABILITY_SELLERS = 'sellers';
+
+    /**
+     * Whether one market can get a parcel to a customer, and where its stock would ship from (L-13).
+     *
+     * Its own capability because it is read by a different person: the delivery state of a market is operations, and it names the carriers the
+     * platform works with, which is commercial.
+     */
+    public const CAPABILITY_LOGISTICS = 'logistics';
+
+    /**
+     * What one market is CONFIGURED to be: its settings and activation state, its campaigns, its policies, its theme, its support and its
+     * integration state (L-13).
+     *
+     * Apart from every other capability, and the one that would be least obviously harmful to fold into `markets`. It is apart because it answers
+     * how a market is SET UP rather than how it is doing, which is the half an operator preparing a launch reads and an operator watching the day's
+     * orders has no use for -- and because the integration state says which marketplaces and which books a market is wired to, which is
+     * commercially sensitive in a way a count of pending orders is not.
+     */
+    public const CAPABILITY_CONFIGURATION = 'configuration';
+
+    /**
      * Capabilities a grant has only when it NAMES them.
      *
      * The rule for everything above is that naming none means all, which is right for a list that was fixed when the first grant was made and wrong for a
@@ -77,6 +106,7 @@ class PlatformAdminGrant extends Model
     public const NOT_GIVEN_BY_DEFAULT = [
         self::CAPABILITY_HEALTH, self::CAPABILITY_REPORTS, self::CAPABILITY_EXPORT,
         self::CAPABILITY_ORDERS, self::CAPABILITY_RETURNS, self::CAPABILITY_PRODUCTS, self::CAPABILITY_INVENTORY,
+        self::CAPABILITY_SELLERS, self::CAPABILITY_LOGISTICS, self::CAPABILITY_CONFIGURATION,
     ];
 
     protected $fillable = ['admin_id', 'admin_fingerprint', 'level', 'countries', 'capabilities', 'granted_by', 'granted_at', 'revoked_at', 'expires_at'];

@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Services\Platform\Policy;
 use App\Models\SellerApiKey;
 use App\Models\SellerStaff;
+use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Schema;
 
@@ -76,16 +77,34 @@ class SellerAuditTrailService
     }
 
     /**
-     * The shop's history, newest first.
+     * The shop's history, newest first, and -- for a credential granted some of the shop's markets -- only the part of it that
+     * happened in those markets (K-09).
+     *
+     * **The grant is the CALLER's, and is never read from the request here.** The phone API and the browser panel resolve a grant onto
+     * different attributes of the request, deliberately (see `SellerMarketScope`), so a service that read one of them would narrow the
+     * wrong surface or none. `null` is "not narrowed", which is every seller while the market scopes are off, and is what both callers
+     * passed before this existed.
+     *
+     * **A line that belongs to no market is shop-wide, and a limited credential sees none of them.** `storefront_country` is NULL on
+     * a line the panel or the console wrote, on every line written before the trail carried a market, and on anything recorded about the
+     * shop as a whole -- a bank-details change, an account deletion, a change to who may sign in. `whereIn` excludes NULL, which is the
+     * right answer rather than an accident: those are exactly the actions `seller_all_markets` refuses to a limited credential, and a
+     * trail that showed their before and after would hand over by reading what may not be done.
+     *
+     * @param list<string>|null $markets the markets the caller's grant allows, or null for a credential nothing limits
      *
      * @return array{entries: array<int, array>, total: int}
      */
-    public function recent(int|string $sellerId, int $limit = 50, ?string $action = null): array
+    public function recent(int|string $sellerId, int $limit = 50, ?string $action = null, ?array $markets = null): array
     {
         $query = $this->forSeller($sellerId);
 
         if (!$query) {
             return ['entries' => [], 'total' => 0];
+        }
+
+        if ($markets !== null) {
+            $query = $this->ofMarkets(query: $query, markets: $markets);
         }
 
         if ($action !== null && $action !== '') {
@@ -112,6 +131,27 @@ class SellerAuditTrailService
             ->all();
 
         return ['entries' => $entries, 'total' => $total];
+    }
+
+    /**
+     * The lines of these markets, and no line that belongs to none.
+     *
+     * A grant of nothing keeps nothing: `[]` is a scope that reaches no market, never read as "no limit". And a trail that does not say
+     * which market a line concerns cannot answer this question at all, so a limited credential reads nothing rather than everything --
+     * the direction that cannot leak while the column is being rolled out.
+     *
+     * @param Builder<AuditLog> $query
+     * @param list<string> $markets
+     *
+     * @return Builder<AuditLog>
+     */
+    private function ofMarkets(Builder $query, array $markets): Builder
+    {
+        if ($markets === [] || !Schema::hasColumn('audit_logs', StorefrontCatalog::COLUMN)) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->whereIn($query->qualifyColumn(StorefrontCatalog::COLUMN), $markets);
     }
 
     /**

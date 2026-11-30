@@ -143,7 +143,7 @@ leaves them fewer markets than the grant gives (section 12).
 
 ### Capabilities and expiry
 
-* **Capabilities** are the parts of the API a grant includes: `overview`, `markets`, `alerts`, `audit`, `sessions`, `health`, `reports`, `export`, `orders`, `returns`, `products`, `inventory`.
+* **Capabilities** are the parts of the API a grant includes: `overview`, `markets`, `alerts`, `audit`, `sessions`, `health`, `reports`, `export`, `orders`, `returns`, `products`, `inventory`, `sellers`, `logistics`, `configuration`.
   **A grant with none named has the first five and NOT the other seven.** That rule is the one thing to read twice: naming none meant "all" when the list was fixed, and a growing list would hand an operator trusted with yesterday's API
   tomorrow's the moment a release shipped, so every capability added after the first grant was made is in `PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT` and has to be named. Health reads payment and integration failures; reports and exports reach
   money and take rows off the platform; the four lists name rows an operator may then go looking for. Each of those is a decision rather than an inheritance.
@@ -379,7 +379,7 @@ Ends the session of the token used: `{"data": {"revoked": true}}`. The admin's o
 ### `GET /me`
 
 `{"data": {"admin_id", "name", "level", "scope", "markets", "token_expires_at", "capabilities", "grant_expires_at", "mfa": {"enrolled", "verified", "method"}, "contract": {"version", "min_supported"}}}`. `scope` is `all` (the platform owner) or `restricted` (the grant names markets, or the staff country scope restricts the admin: section 12); `markets` is what the server allows (the grant, narrowed by the staff scope while it is on), in
-configuration order; **`capabilities` is the list of the parts of the API the grant includes** (`overview`, `markets`, `alerts`, `audit`, `sessions`, `health`, `reports`, `export`, `orders`, `returns`, `products`, `inventory`, in that order: what the server enforces, so the app offers only those; the last seven are `NOT_GIVEN_BY_DEFAULT`, so a grant that names none does NOT hold them -- see section 3); `grant_expires_at` is when the grant ends (UTC, with a `Z`) or `null` for no end. **The app must never decide for itself what an admin may see; it reads this on every start, and right after a sign-in.** No e-mail is returned.
+configuration order; **`capabilities` is the list of the parts of the API the grant includes** (`overview`, `markets`, `alerts`, `audit`, `sessions`, `health`, `reports`, `export`, `orders`, `returns`, `products`, `inventory`, `sellers`, `logistics`, `configuration`, in that order: what the server enforces, so the app offers only those; the last ten are `NOT_GIVEN_BY_DEFAULT`, so a grant that names none does NOT hold them -- see section 3); `grant_expires_at` is when the grant ends (UTC, with a `Z`) or `null` for no end. **The app must never decide for itself what an admin may see; it reads this on every start, and right after a sign-in.** No e-mail is returned.
 
 `mfa.enrolled` is whether the admin has a confirmed factor made for their own admin row (whether or not it is required just now); `mfa.verified` is whether **this session** passed the second factor, and `mfa.method`
 is how: `"totp"`, `"recovery_code"`, or `null` (`verified` is then `false`: a session opened while the second factor was not required, which can only be seen while it is still not required). With the second factor
@@ -595,6 +595,101 @@ it names it**.
 * **No window**, for the reason the products list has none. Ordered by product id: which figure is worth sorting by differs by which half is recorded, and a
   list an operator pages through has to be stable before it is clever -- every row carries its own figures, so a page can be arranged by the app.
 
+### `GET /sellers?market=SA&page=&per_page=`
+
+ONE market's shops, the catalogue each holds there, and how many people may work in it (L-13). Capability `sellers`, which **a grant has only when it names
+it**.
+
+```json
+{"data": {
+  "market": "SA", "generated_at": "2026-11-17T09:00:00Z",
+  "sellers": [{"seller_id": 10, "shop_id": 2, "shop_name": "Approved shop", "status": "approved", "live_products": 2}],
+  "in_house_products": 4,
+  "allowed_staff": {
+    "admin": {"recorded": true, "enforced": false, "scoped_to_this_market": 1, "without_a_scope": 2, "reason": "scopes_are_not_enforced_so_every_principal_reaches_every_market"},
+    "seller": {"recorded": false, "enforced": false, "shops_granted_this_market": null, "staff_granted_this_market": null, "reason": "not_recorded"}
+  },
+  "attribution": {"rule": "product_market", "via": "products.storefront_country"}
+}, "meta": {"page": 1, "per_page": 25, "has_more": false}}
+```
+
+* **A country is never equated with a seller.** A shop is in this market because its PRODUCTS are, read from the same population the stock figures and the
+  products list use, so a shop that sells in three markets is in three lists and a market's shops and its product count cannot disagree.
+* **The platform's own products are not a seventh shop.** They are `in_house_products`, apart, because the platform is not one of the market's vendors and
+  giving it a seller id of nothing would make it read as one.
+* **The shop is named, the person behind it is not.** `shops.name` is the trading name the storefront publishes to every shopper, as a product's name is; the
+  account holder's own first name is neither shown nor read. An operator follows `seller_id` into the desktop panel for the rest.
+* **The rows are read through the marketplace area, not this one.** Naming a shop means naming the column that ties it to its account, which the platform-admin
+  code may not mention at all (`ReverseIsolationTest` scans it for the seller world, the session guards and the credentials, because that guard is what keeps the
+  platform principal from acquiring a seller credential by accident). So `MarketShopFigures` reads them and is handed the platform's own population query --
+  the same indirection, and for the same reason, as the settlement totals.
+* **`allowed_staff` counts and never names.** How many employees hold this market (`admin_country_scopes`) and how many of the shops' owners and staff were
+  granted it (`seller_market_scopes`), with `without_a_scope` for the employees who reach every market. No name, no e-mail, no id of a person.
+* **`enforced` is in the answer because a count cannot carry it.** Both scopes ship dormant: while a switch is off, or before its table exists, every
+  principal reaches every market. "Nobody is scoped to Kuwait" and "scopes are off here, so everybody reaches Kuwait" are opposite facts that look identical
+  in a number, so the switch is said; and an installation with no table at all answers null rather than zero.
+* **Largest holding first**, then by seller id, so the market's biggest vendor is the first row and a page cannot drop or repeat one.
+
+### `GET /logistics?market=SA`
+
+Whether ONE market can get a parcel to a customer, and what it would ship with (L-13). Capability `logistics`, which **a grant has only when it names it**.
+
+```json
+{"data": {
+  "market": "SA", "generated_at": "2026-11-17T09:00:00Z",
+  "delivery": {
+    "methods_kept_per_market": false, "has_methods_of_its_own": null,
+    "can_quote_a_delivery_charge": true,
+    "reason": "shipping_methods_are_not_kept_per_storefront_yet_so_every_market_reads_the_one_set",
+    "asked_before_a_market_may_sell": false
+  },
+  "fulfillment_sources": {"in_house": 3, "aramex": 2, "unknown": 1}
+}}
+```
+
+* **The verdict is the selling gate's own** (`StorefrontShippingReadiness`), never a count of rows, because the two readings a count gets wrong are both
+  markets that deliver perfectly well: a platform that charges delivery per product quotes nothing out of the method table, and a platform before the
+  shipping migration reads the one set of methods it has always had. The gate's own `reason` says which case a market is in.
+* **A method is a market's own or it is nobody's.** Local shipping rules belong to a storefront and are never inherited, so `has_methods_of_its_own` asks
+  about the rows that NAME this market; the unmarked rows are the default storefront's and count for it alone. Null while the table carries no market.
+* **`fulfillment_sources` is the products' own answer**, by the same reading as the products list: in house, a carrier this installation knows, or `unknown`
+  for a carrier it has forgotten while products still name it -- which is exactly the state an operator should see, and reading it as in-house would hide it.
+  An installation that records no source answers null rather than claiming the whole market ships in house.
+* **No window and no page**: whether a market can deliver is a state, not something that happened between two dates.
+
+### `GET /configuration?market=SA`
+
+What ONE market is configured to be (L-13). Capability `configuration`, which **a grant has only when it names it**.
+
+```json
+{"data": {
+  "market": "SA", "generated_at": "2026-11-17T09:00:00Z",
+  "settings": {"path": "sa", "currency": "SAR", "active": true, "storefronts_enabled": false,
+               "legal_entity": {"id": 1, "name": "Lavkoo Arabia", "trade_name": null},
+               "lifecycle": {"state": "active", "stop_mode": null, "changed_at": null, "implicit": true}},
+  "campaigns": {"recorded": true, "kept_per_market": true, "coupons_of_this_market": 2, "reason": null},
+  "policies": {"legal_ready": true, "grandfathered": true, "required_documents": 4, "next_text_takes_effect_at": null},
+  "theme": {"ready": true, "reason": "not_asked", "asked_before_a_market_may_sell": false},
+  "customer_service": {"recorded": false, "reason": "customer_service_is_not_kept_per_market_on_this_installation"},
+  "integrations": {
+    "marketplace": {"recorded": true, "kept_per_market": true, "accounts": 1, "enabled_accounts": 1, "reason": null},
+    "accounting": {"recorded": true, "connected": true, "own_connection": false, "reason": null}
+  }
+}}
+```
+
+* **Every verdict is read from the code that decides it**, never worked out again here: the activation state is `StorefrontLifecycle`'s own record, the legal
+  verdict is `StorefrontLegalReadiness`, the theme verdict is `StorefrontThemeReadiness`, which rows belong to a market is `StorefrontMarketRows`, and the
+  books are `OdooConnections`. A drill-down that recomputed any of them would eventually disagree with the thing it describes, and nothing would say which
+  half was lying.
+* **An absent record is said, never shown as a zero.** Each block carries `recorded`, and an unrecorded block's figures are null: a market with no campaigns
+  of its own and an installation whose campaign table carries no market at all are different facts, and only one of them is a problem.
+* **`customer_service` says that support is not kept per market on this installation.** That is a fact about the platform, not an omission in this answer:
+  there is one help desk, and a market has no support configuration of its own to report.
+* **Nothing a person wrote, no person, no credential.** Not the operator who paused a market, not the message written for its shoppers, not an integration's
+  keys. A configuration read needs none of them to say whether a market is set up.
+* **No window and no page**: this is a state.
+
 ### `GET /health?market=all|SA|...&from=YYYY-MM-DD&to=YYYY-MM-DD`
 
 Whether the MACHINERY of a market is working, where the overview says what it sold (L-09). Capability `health`, which **a grant has only when it names it**: these are payment and
@@ -739,7 +834,7 @@ order_id,placed_on,status,market,legal_entity_id,currency,amount
 `{"data": [{"id", "admin_id", "action", "market", "token_id", "ip", "user_agent", "context", "created_at"}], "meta": {"scope", "page", "per_page", "has_more"}}`. Newest first, 25 to a
 page, at most 100, and the page number is at most 1000. The **platform owner reads every line; a restricted admin reads only their own.** It never counts the table. `action` is one
 of `auth.login` (a session was opened; its context says how: `mfa` is `totp` or `recovery_code` when the second factor was passed), `auth.login_failed`, `auth.logout`, `auth.mfa_challenge` (a good password, a challenge given),
-`auth.mfa_failed`, `auth.mfa_locked`, `mfa.recovery_code_used` (its context holds `recovery_codes_left`), `me.view`, `sessions.list`, `session.revoke`, `sessions.end_others`, `session.evicted`, `session.idle_ended`, `session.grant_expired`, `markets.view`, `overview.view`, `orders.view`, `returns.view`, `products.view`, `inventory.view`, `alerts.view`,
+`auth.mfa_failed`, `auth.mfa_locked`, `mfa.recovery_code_used` (its context holds `recovery_codes_left`), `me.view`, `sessions.list`, `session.revoke`, `sessions.end_others`, `session.evicted`, `session.idle_ended`, `session.grant_expired`, `markets.view`, `overview.view`, `orders.view`, `returns.view`, `products.view`, `inventory.view`, `sellers.view`, `logistics.view`, `configuration.view`, `alerts.view`,
 `audit_logs.view`, `health.view`, `reports.view`, `exports.orders` (its context holds `rows`, `file`, `from`, `to`), `devices.list`, `devices.register` (context: `device_id`, `platform`, `topics`),
 `device.forget` (context: `device_id`, `removed`), `auth.step_up` (context: `method`, `fresh_minutes`), `grant.created`, `grant.updated`, `grant.reactivated`, `grant.revoked`, `tokens.revoked`, and the console's `mfa.enrolled`, `mfa.confirmed`, `mfa.confirm_failed`, `mfa.reset`, `mfa.status`, `audit.pruned`. The hashes of the chain are not part of a line as the API shows it.
 `context` of a request holds the status and the few parameters the API takes (`id`, `market`, `from`, `to`, `severity`, `page`, `per_page`; `ended` for `sessions.end_others`); never a password, a token, a challenge, a code, an e-mail or
