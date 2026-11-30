@@ -4,8 +4,10 @@ namespace Tests\Feature\Checkout;
 
 use App\Utils\OrderManager;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use RuntimeException;
 use Tests\TestCase;
 
 /**
@@ -177,5 +179,80 @@ class OrderIdPickerTest extends TestCase
         }
 
         return $code;
+    }
+
+    // ---- what happens when the number was taken anyway: OrderManager::writeOrderRetryingOnDuplicateId ------------------------------
+
+    /**
+     * The picker reserves nothing (the test above says so), so the retry is what actually carries two overlapping sales. It was
+     * exercised only sideways, by the concurrency test, where a pass says three orders came out and not which mechanism produced
+     * them -- so the number of attempts, and the kinds of failure that are retried, were measured by nothing.
+     *
+     * The collision here is a REAL one: the write inserts a primary key the database already holds and the engine raises it. Nothing
+     * is stubbed but the choice of number on the first attempt, which is the part another writer would have taken.
+     *
+     * @param list<int> $idsTheWriterTries the number each attempt tries to insert, in order
+     * @return array{attempts: int, result: mixed} how many times the write ran and what came back
+     */
+    private function writeTrying(array $idsTheWriterTries): array
+    {
+        $attempts = 0;
+
+        $result = OrderManager::writeOrderRetryingOnDuplicateId(function () use ($idsTheWriterTries, &$attempts) {
+            $id = $idsTheWriterTries[$attempts] ?? (int) OrderManager::generateNewOrderID();
+            $attempts++;
+            DB::table('orders')->insert(['id' => $id, 'customer_id' => 1, 'created_at' => now(), 'updated_at' => now()]);
+
+            return $id;
+        });
+
+        return ['attempts' => $attempts, 'result' => $result];
+    }
+
+    public function test_a_number_another_writer_took_is_written_again_with_the_next_one(): void
+    {
+        $this->booksHolding([self::FIRST_ID]);
+
+        $written = $this->writeTrying([self::FIRST_ID]);
+
+        $this->assertSame(2, $written['attempts'], 'the first write collided and the second was the retry');
+        $this->assertSame(100002, $written['result'], 'the retry asked the picker again and got the number after the highest');
+        $this->assertSame([self::FIRST_ID, 100002], DB::table('orders')->orderBy('id')->pluck('id')->map(fn ($id) => (int) $id)->all());
+    }
+
+    /** Three attempts and no more, and the collision is raised to the caller rather than leaving a checkout silently without an order. */
+    public function test_a_number_that_is_taken_every_time_is_tried_three_times_and_then_raised(): void
+    {
+        $this->booksHolding([self::FIRST_ID]);
+
+        try {
+            $this->writeTrying(array_fill(0, 10, self::FIRST_ID));
+            $this->fail('A write that cannot find a free number must not report success.');
+        } catch (UniqueConstraintViolationException $collision) {
+            $this->assertStringContainsString('orders', $collision->getSql());
+        }
+
+        $this->assertSame(1, DB::table('orders')->count(), 'nothing was written: the one row is the one that was already there');
+    }
+
+    /**
+     * The retry is for a taken number and for nothing else. Retrying any failure would run a checkout's writes three times over a
+     * fault that is not a collision, which on this path means the stock and the wallet of a sale nobody could complete.
+     */
+    public function test_a_failure_that_is_not_a_taken_number_is_not_retried(): void
+    {
+        $attempts = 0;
+
+        try {
+            OrderManager::writeOrderRetryingOnDuplicateId(function () use (&$attempts): void {
+                $attempts++;
+                throw new RuntimeException('the price could not be worked out');
+            });
+            $this->fail('A fault that is not a collision must be raised at once.');
+        } catch (RuntimeException $fault) {
+            $this->assertSame('the price could not be worked out', $fault->getMessage());
+        }
+
+        $this->assertSame(1, $attempts, 'tried once, not three times');
     }
 }
