@@ -30,6 +30,12 @@ use PHPUnit\Framework\TestCase;
  * added to the ONE existing key, never by a second key, and `test_every_test_directory_is_in_a_strict_mode_job_or_says_why_not` is what
  * notices if a merge drops the union again -- it would report the lost directories as undeclared.
  *
+ * **Three more were appended on 2026-11-30**, the ones whose reasons called them a likely quick win because their `tests/Feature` twin was
+ * already in the job: `tests/Unit/OperationalCosts` (229 tests, 830 assertions, 9.0s), `tests/Unit/Payments` (45, 220, 3.8s) and
+ * `tests/Unit/SalesChannels` (139, 747,869, 4.1s), green first time under `DB_STRICT_TESTS=1` on MariaDB 10.11.14. Seventeen seconds for
+ * three directories, which is the same order as the 68 the five above added -- the point of measuring rather than guessing is that a
+ * directory is cheap or expensive and the reason says which.
+ *
  * **The one BLOCKED declaration is gone, and it is gone the way the register intended: by changing the code.** `tests/Feature/StaffScope`
  * read "14 failures in 50 tests ... every one error 1055"; twelve statements in nine files carried them, they are repaired, and
  * the directory measures **778 tests, 0 failures, 21,182 assertions, 8m41s** under `DB_STRICT_TESTS=1` on MariaDB 10.11.14. It has its own
@@ -90,9 +96,6 @@ class CiStrictModeCoverageIsDeclaredTest extends TestCase
         'tests/Unit/Accounting' => self::NOT_MEASURED . 'not run under strict mode here; it belongs to the accounting axis and was not read',
         'tests/Unit/Deploy' => self::NOT_MEASURED . 'deployment tooling on the file system; it needs strace and root, which only the SQLite job provides, so it is SQLITE_ONLY by its twin guard and strict mode has nothing to act on',
         'tests/Unit/MyFatoorah' => self::NOT_MEASURED . 'not run under strict mode here; the gateway unit tests were not read',
-        'tests/Unit/OperationalCosts' => self::NOT_MEASURED . 'not run under strict mode here, although tests/Feature/OperationalCosts is in the job, which makes this one a likely quick win',
-        'tests/Unit/Payments' => self::NOT_MEASURED . 'not run under strict mode here, although tests/Feature/Payments and tests/Feature/Payment are both in the job',
-        'tests/Unit/SalesChannels' => self::NOT_MEASURED . 'not run under strict mode here, although tests/Feature/SalesChannels is in the job, which makes this one a likely quick win',
     ];
 
     /**
