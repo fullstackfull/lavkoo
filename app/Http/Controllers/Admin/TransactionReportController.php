@@ -586,7 +586,12 @@ class TransactionReportController extends Controller
 
         $transaction_query = OrderTransaction::with(['seller.shop', 'customer', 'order.deliveryMan', 'order'])
             ->with(['orderDetails' => function ($query) {
-                $query->selectRaw("*, sum(qty*price) as order_details_sum_price, sum(discount) as order_details_sum_discount")
+                // One aggregate row per order, so `select *` named every other column of an arbitrary line of it:
+                // error 1055 on `order_details.id` under ONLY_FULL_GROUP_BY, and a line picked at random without it.
+                // The only columns read off these rows are the two sums (TransactionReportService,
+                // TransectionReportPdfService and the order_wise_pdf views), plus `order_id`, which is what the
+                // relation matches on. The sums are the same sums.
+                $query->selectRaw('order_id, sum(qty*price) as order_details_sum_price, sum(discount) as order_details_sum_discount')
                     ->groupBy('order_id');
             }])
             ->whereHas('order')

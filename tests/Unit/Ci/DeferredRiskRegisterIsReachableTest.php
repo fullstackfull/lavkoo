@@ -33,6 +33,47 @@ class DeferredRiskRegisterIsReachableTest extends TestCase
     /** The rows the requirement names. A row that is dropped, renamed or added is a change to what the owner decided and is not silent. */
     private const RISKS = ['DR-1', 'DR-2', 'DR-3', 'DR-4', 'DR-5'];
 
+    /**
+     * Where each row's "where it is described" pointer leads, and the words that make that text a description of THAT risk.
+     *
+     * `test_every_pointer_that_names_a_document_leads_to_one_that_is_there` is the weaker half of this and was all there was:
+     * it asks whether the file exists. A pointer can name a document that is there and still not describe the risk -- which is
+     * exactly what DR-4 did until 2026-11-29, when it pointed at the owner guide's section 7, a section that does not mention
+     * branch protection at all, and the register was `[CODED]` for this criterion because nothing read the other end.
+     *
+     * Two rows point at "plan decision 15" rather than at a file name, and the plan is `SECURITY_RELEASE_PLAN.md`; the phrase is
+     * what carries the weight for those, since a pointer to a 500-line plan is only a pointer if the plan says the thing.
+     *
+     * @var array<string, array{document: string, path: string, says: string}>
+     */
+    private const POINTER_LEADS_TO = [
+        'DR-1' => [
+            'document' => 'security-findings.md',
+            'path' => 'docs/integrations/security-findings.md',
+            'says' => 'SEC-15 — Secrets committed to the repository',
+        ],
+        'DR-2' => [
+            'document' => 'SERVER_PREFLIGHT.md',
+            'path' => 'docs/gcc/SERVER_PREFLIGHT.md',
+            'says' => 'E. The application key (DR-2, read-only)',
+        ],
+        'DR-3' => [
+            'document' => 'plan',
+            'path' => 'docs/gcc/SECURITY_RELEASE_PLAN.md',
+            'says' => 'the repository is public today (decision 15)',
+        ],
+        'DR-4' => [
+            'document' => 'BRANCH_PROTECTION.md',
+            'path' => 'docs/gcc/BRANCH_PROTECTION.md',
+            'says' => 'branch protection',
+        ],
+        'DR-5' => [
+            'document' => 'plan',
+            'path' => 'docs/gcc/SECURITY_RELEASE_PLAN.md',
+            'says' => 'decision 15',
+        ],
+    ];
+
     public function test_the_register_is_reached_by_following_links_from_the_hub(): void
     {
         $reached = $this->documentsReachableFromTheHub();
@@ -102,6 +143,42 @@ class DeferredRiskRegisterIsReachableTest extends TestCase
         }
 
         $this->assertSame([], $missing, "A pointer that leads nowhere is the same as no pointer:\n  " . implode("\n  ", $missing));
+    }
+
+    /** The other end of every pointer: the text it leads to has to describe the risk of that row, not merely exist. */
+    public function test_every_pointer_leads_to_text_that_describes_its_own_risk(): void
+    {
+        $rows = $this->registerRows();
+        $wrong = [];
+
+        foreach (self::POINTER_LEADS_TO as $id => $pointer) {
+            $this->assertArrayHasKey($id, $rows, $id . ' has a declared pointer and no row in the register');
+
+            if (!str_contains($rows[$id][4] . ' ' . $rows[$id][2], $pointer['document'])) {
+                $wrong[] = $id . ' no longer points at ' . $pointer['document'] . ': ' . $rows[$id][4];
+
+                continue;
+            }
+
+            $path = $this->repositoryRoot() . '/' . $pointer['path'];
+
+            if (!is_file($path)) {
+                $wrong[] = $id . ' points at ' . $pointer['path'] . ', which is not in the tree';
+
+                continue;
+            }
+
+            if (!str_contains(strtolower((string) file_get_contents($path)), strtolower($pointer['says']))) {
+                $wrong[] = $id . ' points at ' . $pointer['path'] . ', which no longer says "' . $pointer['says'] . '"';
+            }
+        }
+
+        $this->assertSame(
+            [],
+            $wrong,
+            "A pointer that leads to text which does not describe the risk is how DR-4 spent a week pointing at a section about "
+            . "something else:\n  " . implode("\n  ", $wrong),
+        );
     }
 
     public function test_the_register_still_refuses_to_let_anything_claim_safety_while_a_risk_is_open(): void

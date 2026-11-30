@@ -1059,9 +1059,17 @@ class OrderRepository implements OrderRepositoryInterface
     {
         return $this->order->with($relations)->where($filters)
             ->when($selectColumn == 'order_amount', function ($query) {
+                // `day` is NOT one of the grouped expressions, so this statement was error 1055 on a server with
+                // ONLY_FULL_GROUP_BY and an arbitrary day of the group on a server without it. MIN() is that same
+                // arbitrary value made explicit and deterministic: the groups and every `sums` are untouched, and
+                // measured on MariaDB 10.11.14 the rows come back identical, `day` included, to what the lenient
+                // server already answered. What it does NOT do is make the chart of a month right -- it reports a
+                // whole weekday's takings under one date -- and correcting that moves figures a reader is shown,
+                // so it is written up for the owner rather than decided here:
+                // docs/gcc/audits/2026-11-30-strict-sql-staff-scope/README.md.
                 $query->select(
                     DB::raw('IFNULL(sum(order_amount),0) as sums'),
-                    DB::raw('YEAR(created_at) year, MONTH(created_at) month,DAY(created_at) day,DAYNAME(created_at) day_of_week')
+                    DB::raw('YEAR(created_at) year, MONTH(created_at) month,MIN(DAY(created_at)) day,DAYNAME(created_at) day_of_week')
                 );
             })
             ->whereBetween($whereBetween, $whereBetweenFilters)

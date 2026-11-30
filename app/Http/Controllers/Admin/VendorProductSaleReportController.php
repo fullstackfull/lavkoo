@@ -341,9 +341,14 @@ class VendorProductSaleReportController extends Controller
         $dateType = $request['date_type'] ?? 'this_year';
         $vendor = $request['seller_id'] ? $this->vendorRepo->getFirstWhere(params: ['id' => $request['seller_id']]) : 'all';
 
+        // A sum of the order lines' tax was loaded here and nothing read it: the export's view (file-exports/vendor-report)
+        // shows the order total, the commission and the refund rate, and no `details_sum_tax`. Its subquery
+        // correlates on `orders`.`id` while the statement groups by `seller_id`, which is error 1055 on a server with
+        // ONLY_FULL_GROUP_BY -- and on a server without it, one arbitrary order's tax standing for a seller's whole
+        // period. A dead column that cannot be right is worth less than no column, so it is gone rather than fixed;
+        // adding a tax column to this export is a product decision and belongs in a request for one.
         $ordersQuery = Order::with(['seller.shop'])
             ->selectRaw('seller_id, sum(order_amount) as total_order_amount, sum(admin_commission) as total_admin_commission')
-            ->withSum('details', 'tax')
             ->where(['seller_is' => 'seller', 'order_status' => 'delivered'])
             ->when($vendor && $vendor != 'all', function ($query) use ($vendor) {
                 $query->where('seller_id', $vendor['id']);

@@ -83,6 +83,11 @@ class WalletTransactionRepository implements WalletTransactionRepositoryInterfac
 
     public function getListWhereSelect(array $orderBy = [], ?string $searchValue = null, array $filters = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
     {
+        // Two sums over the whole filtered set and no GROUP BY, which is ONE row: a `latest()` on top of that sorted an
+        // implicit group by a column the group does not name, and a server with ONLY_FULL_GROUP_BY answers error 1140
+        // ("mixing of GROUP columns with no GROUP columns is illegal if there is no GROUP BY clause") -- the wallet report
+        // screen was a 500 under strict mode. Sorting one row changes nothing, so the sort is gone and the two figures are
+        // the two figures.
         $query = $this->walletTransaction->selectRaw('sum(credit) as total_credit, sum(debit) as total_debit')
             ->when((!empty($filters['from']) && !empty($filters['to'])), function ($query) use ($filters) {
                 $query->whereBetween('created_at', [$filters['from'] . ' 00:00:00', $filters['to'] . ' 23:59:59']);
@@ -92,7 +97,7 @@ class WalletTransactionRepository implements WalletTransactionRepositoryInterfac
             })
             ->when(!empty($filters['customer_id']) && $filters['customer_id'] != 'all', function ($query) use ($filters) {
                 $query->where('user_id', $filters['customer_id']);
-            })->latest();
+            });
 
         return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit)->appends(['searchValue' => $searchValue]);
     }

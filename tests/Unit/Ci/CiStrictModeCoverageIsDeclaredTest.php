@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
  * same question. `config/database.php` sets `strict => false`, which makes Laravel set `sql_mode='NO_ENGINE_SUBSTITUTION'` for the session
  * and so REMOVES `ONLY_FULL_GROUP_BY` even on a MySQL 8 server whose own global default includes it. So a directory can run green on MySQL 8
  * and MariaDB 11.4.2 all day and still hold statements a strict server refuses with error 1055. `DB_STRICT_TESTS=1`
- * ({@see \Tests\CreatesApplication}) is what turns that back on, and only the two strict-mode jobs set it.
+ * ({@see \Tests\CreatesApplication}) is what turns that back on, and only the three strict-mode jobs set it.
  *
  * M2-15 asks for "a strict-mode run of the GCC groups", and the card recording that said the job "omits Storefront, Catalog, Staff scope and
  * platform tests". Read against the workflow, that had drifted in both directions: `tests/Feature/Catalog` and `tests/Feature/Catalogue` are
@@ -24,11 +24,18 @@ use PHPUnit\Framework\TestCase;
  * directions: a directory that joins a strict job must come off this list, and a directory added to the tree must be put on it.
  *
  * **The five READY directories have now been APPENDED to the job** (`tests/Feature/Queue`, `tests/Feature/Reports`,
- * `tests/Feature/Retention`, `tests/Unit/Ci`, `tests/Unit/Storefront`), so nineteen declarations remain and not one of them says `ready:`.
+ * `tests/Feature/Retention`, `tests/Unit/Ci`, `tests/Unit/Storefront`), and not one declaration left says `ready:`.
  * Appended is the operative word: the comment above that YAML key records four merges each writing their own `run:`, with YAML keeping only
  * the last of a duplicated mapping key, which silently took eighteen directories out of strict mode. A directory joins this job by being
  * added to the ONE existing key, never by a second key, and `test_every_test_directory_is_in_a_strict_mode_job_or_says_why_not` is what
  * notices if a merge drops the union again -- it would report the lost directories as undeclared.
+ *
+ * **The one BLOCKED declaration is gone, and it is gone the way the register intended: by changing the code.** `tests/Feature/StaffScope`
+ * read "14 failures in 50 tests ... every one error 1055"; twelve statements in nine files carried them, they are repaired, and
+ * the directory measures **778 tests, 0 failures, 21,182 assertions, 8m41s** under `DB_STRICT_TESTS=1` on MariaDB 10.11.14. It has its own
+ * job (`tests-strict-mode-staff-scope`) rather than a line appended to the serial run, which measured 82.3 of its 110 minutes in run 682 and
+ * whose own comment says to split rather than raise the bound. What was repaired, what each repair does and does not move, and the one
+ * figure whose correction is the owner's, are in docs/gcc/audits/2026-11-30-strict-sql-staff-scope.
  *
  * It reads files only: no database. That used to be the reason its twin listed `tests/Unit/Ci` as SQLite-only, and putting this very
  * directory into the strict job made that entry stale by the twin's own rule ("an entry that is covered by a real-engine path ... is an
@@ -70,7 +77,6 @@ class CiStrictModeCoverageIsDeclaredTest extends TestCase
         'tests/Feature/PlatformAdmin' => self::NOT_MEASURED . 'sixty files, and the platform overview reads the same money reports the staff scope does, so it is a likely second instance of the 1055 below rather than a safe bet; a group run of it is the coordinator\'s',
         'tests/Feature/Security' => self::NOT_MEASURED . 'it runs a real queue worker and a shared cache store, so a strict connection is a second variable on top of the two it already varies',
         'tests/Feature/Seeders' => self::NOT_MEASURED . 'the staging seeder writes a whole world and is the directory most likely to be refused by a strict server, which makes it worth measuring and not worth guessing',
-        'tests/Feature/StaffScope' => self::BLOCKED . 'three of its report files are 14 failures in 50 tests under strict mode on MariaDB 10.11.14, every one error 1055 on `order_transactions.created_at` or its siblings. See the test below for where the statements are',
         'tests/Feature/Storefront' => self::NOT_MEASURED . 'the largest directory in the suite (about 5,000 tests) and named as a known hole by M1-04; a group run of it is the coordinator\'s',
         'tests/Unit/Money' => self::NOT_MEASURED . 'it opens no connection at all -- DecimalAmountTest extends PHPUnit\'s own TestCase and compares decimal text -- so a strict connection setting cannot reach anything in it; listed SQLITE_ONLY by the real-engine guard for the same reason',
         'tests/Unit/Accounting' => self::NOT_MEASURED . 'not run under strict mode here; it belongs to the accounting axis and was not read',
@@ -81,10 +87,66 @@ class CiStrictModeCoverageIsDeclaredTest extends TestCase
         'tests/Unit/SalesChannels' => self::NOT_MEASURED . 'not run under strict mode here, although tests/Feature/SalesChannels is in the job, which makes this one a likely quick win',
     ];
 
-    /** The statements measured to refuse a strict server, where they live, and what each group leaves functionally undetermined. */
-    private const STATEMENTS_A_STRICT_SERVER_REFUSES = [
-        'app/Repositories/OrderTransactionRepository.php' => 'getListWhereBetween selects YEAR, MONTH, DAY and DAYNAME of created_at and groups by a SUBSET of them in all three of its modes: `year, month` (so day and day_of_week are arbitrary within the month), `month, day` (so year is arbitrary, which merges two Januaries exactly as the DATE_FORMAT %M defect does) and `day_of_week` (so all three date parts are arbitrary). This is the money table.',
-        'app/Repositories/OrderRepository.php' => 'getListWhereBetween selects the same four and groups by `year, month, day_of_week`, leaving `day` functionally undetermined within the group.',
+    /**
+     * What the staff scope directory was BLOCKED by, and what each of those statements has to say now.
+     *
+     * The entry read: "three of its report files are 14 failures in 50 tests under strict mode on MariaDB 10.11.14, every one error 1055
+     * on `order_transactions.created_at` or its siblings". **Twelve statements in nine files** carried it, and the whole-directory run
+     * found two shapes the three report files never reached: a select naming date parts its GROUP BY does not (6 statements, error 1055), a
+     * `select *` over a GROUP BY (2, error 1055), a correlated subquery under a grouping that does not name the row it correlates on
+     * (1, error 1055), a single-row aggregate sorted by `created_at` (2, error **1140**), and an import writing `''` into integer columns
+     * (1, error **1366** -- not a GROUP BY problem at all, STRICT_TRANS_TABLES). Repaired and measured in
+     * docs/gcc/audits/2026-11-30-strict-sql-staff-scope, where every figure that does and does not move is written down;
+     * `test_the_directory_that_was_blocked_is_in_a_job_and_its_statements_are_repaired` keeps the repairs in place, because the only thing
+     * worse than a blocked directory is one that was unblocked and quietly broke again.
+     *
+     * @var array<string, array{must_say: string, must_not_say: string}>
+     */
+    private const STATEMENTS_THAT_BLOCKED_THE_STAFF_SCOPE = [
+        'app/Repositories/OrderTransactionRepository.php' => [
+            // It selected YEAR, MONTH, DAY and DAYNAME whatever it grouped by. Now each grouping selects its own parts and no others.
+            'must_say' => "'day_of_week' => 'DAYNAME(created_at) day_of_week'",
+            'must_not_say' => 'YEAR(created_at) year, MONTH(created_at) month,DAY(created_at) day,DAYNAME(created_at) day_of_week',
+        ],
+        'app/Repositories/OrderRepository.php' => [
+            // The one statement whose arbitrary value could not simply be dropped: the chart of a month reads `day`. See the audit.
+            'must_say' => 'MIN(DAY(created_at)) day',
+            'must_not_say' => 'MONTH(created_at) month,DAY(created_at) day,DAYNAME',
+        ],
+        'app/Http/Controllers/Admin/TransactionReportController.php' => [
+            'must_say' => "selectRaw('order_id, sum(qty*price) as order_details_sum_price",
+            'must_not_say' => 'selectRaw("*, sum(qty*price)',
+        ],
+        'app/Http/Controllers/Vendor/TransactionReportController.php' => [
+            'must_say' => "selectRaw('order_id, sum(qty*price) as order_details_sum_price",
+            'must_not_say' => 'selectRaw("*, sum(qty*price)',
+        ],
+        'app/Http/Controllers/Admin/VendorProductSaleReportController.php' => [
+            'must_say' => 'the export\'s view (file-exports/vendor-report)',
+            'must_not_say' => "withSum('details', 'tax')",
+        ],
+        'app/Http/Controllers/Admin/ReportController.php' => [
+            // Four statements, one per sum of the vendor earning report, each grouped by its owner's id.
+            'must_say' => "orderByRaw('max(created_at) desc')",
+            'must_not_say' => 'as discount_amount, seller_id, YEAR(created_at)',
+        ],
+        'app/Services/ProductService.php' => [
+            'must_say' => "'sub_category_id' => (int) \$collection['sub_category_id'],",
+            'must_not_say' => "'sub_category_id' => \$collection['sub_category_id'],",
+        ],
+    ];
+
+    /**
+     * The two single-row aggregates of the wallet and loyalty report screens, which were sorted by `created_at` with no GROUP BY.
+     *
+     * That is error 1140 and not 1055 -- "mixing of GROUP columns with no GROUP columns is illegal if there is no GROUP BY clause" -- and
+     * it is checked by reading the statement rather than the file, because `latest()` is right everywhere else in both repositories.
+     *
+     * @var list<string>
+     */
+    private const SINGLE_ROW_AGGREGATES = [
+        'app/Repositories/WalletTransactionRepository.php',
+        'app/Repositories/LoyaltyPointTransactionRepository.php',
     ];
 
     public function test_every_test_directory_is_in_a_strict_mode_job_or_says_why_not(): void
@@ -141,33 +203,47 @@ class CiStrictModeCoverageIsDeclaredTest extends TestCase
     }
 
     /**
-     * What blocks the one blocked directory, read out of the repositories rather than out of this register.
+     * The directory that WAS blocked is in a strict-mode job, and the eight statements that blocked it are still repaired.
      *
-     * The existing characterisation of this hazard ({@see \Tests\Feature\Reports\ReportGroupingMatchesWhatItSelectsTest}) describes a
-     * DIFFERENT shape -- `group by DATE_FORMAT(created_at, '%M')` with `order by created_at` -- across eleven call sites. The statements
-     * found here are a second family: four groupings that select more date expressions than they group by. So the blast radius of hardening
-     * `config/database.php` is larger than that document says, which is a finding for the owner rather than something to repair in a test.
+     * The existing characterisation of the first family ({@see \Tests\Feature\Reports\ReportGroupingMatchesWhatItSelectsTest}) describes a
+     * DIFFERENT shape -- `group by DATE_FORMAT(created_at, '%M')` with `order by created_at` -- across eleven call sites. These are the
+     * second family and its two neighbours, repaired and measured in docs/gcc/audits/2026-11-30-strict-sql-staff-scope: the figures that
+     * do and do not change are written down there, and one that would change is an open question for the owner rather than a repair.
+     *
+     * The behavioural proof is the job this test asserts the directory is in, plus
+     * {@see \Tests\Feature\Reports\MoneyReportsGroupOnlyWhatTheySelectTest} for the two repositories' own figures. What this adds is that
+     * a revert of any one of the eight is loud.
      */
-    public function test_the_statements_that_block_the_staff_scope_directory_are_still_where_this_register_says(): void
+    public function test_the_directory_that_was_blocked_is_in_a_job_and_its_statements_are_repaired(): void
     {
-        $this->assertStringStartsWith(
-            self::BLOCKED,
-            self::NOT_IN_A_STRICT_MODE_JOB['tests/Feature/StaffScope'],
-            'this test explains one blocked directory, so that is still what the register has to say about it',
+        $this->assertTrue(
+            $this->isCovered(path: 'tests/Feature/StaffScope', covered: $this->strictModePaths()),
+            'tests/Feature/StaffScope was measured strict-clean (778 tests, 0 failures, MariaDB 10.11.14) and belongs in a strict-mode job',
         );
 
-        foreach (array_keys(self::STATEMENTS_A_STRICT_SERVER_REFUSES) as $file) {
+        $wrong = [];
+
+        foreach (self::STATEMENTS_THAT_BLOCKED_THE_STAFF_SCOPE as $file => $shape) {
             $source = (string) file_get_contents($this->repositoryRoot() . '/' . $file);
 
-            $this->assertStringContainsString(
-                'DAYNAME(created_at) day_of_week',
-                $source,
-                $file . ' is recorded as holding a statement a strict server refuses; if it was repaired, re-measure the directory and move it off BLOCKED',
-            );
+            if (!str_contains($source, $shape['must_say'])) {
+                $wrong[] = $file . ' no longer says "' . $shape['must_say'] . '"';
+            }
+
+            if (str_contains($source, $shape['must_not_say'])) {
+                $wrong[] = $file . ' says "' . $shape['must_not_say'] . '" again, which a strict server refuses';
+            }
         }
 
-        // And the cause, so this does not pass merely because the string survived: the application's own connection is still not strict, which
-        // is the one line keeping those screens alive. If it is ever hardened, the register's whole premise changes.
+        $this->assertSame(
+            [],
+            $wrong,
+            "A statement a strict server refuses is back, and the staff scope job will be red rather than this test:\n  "
+            . implode("\n  ", $wrong),
+        );
+
+        // And the premise of the whole register, so this does not pass merely because the strings survived: the application's own
+        // connection is still lenient and the test connection is the strict one. If that is ever hardened, every reading here changes.
         $this->assertStringContainsString(
             "'strict' => false",
             (string) file_get_contents($this->repositoryRoot() . '/config/database.php'),
@@ -175,15 +251,37 @@ class CiStrictModeCoverageIsDeclaredTest extends TestCase
         );
     }
 
+    /** The two aggregates with no GROUP BY: a sort of them is error 1140, and `latest()` is right everywhere else in both files. */
+    public function test_the_single_row_aggregates_of_the_wallet_and_loyalty_reports_are_not_sorted(): void
+    {
+        foreach (self::SINGLE_ROW_AGGREGATES as $file) {
+            $source = (string) file_get_contents($this->repositoryRoot() . '/' . $file);
+            $start = strpos($source, "selectRaw('sum(credit) as total_credit, sum(debit) as total_debit')");
+
+            $this->assertNotFalse($start, $file . ' no longer holds the single-row aggregate this test is about');
+
+            $end = strpos($source, ';', $start);
+            $statement = substr($source, $start, (int) $end - $start);
+
+            $this->assertStringNotContainsString(
+                'latest(',
+                $statement,
+                $file . ' sorts an aggregate with no GROUP BY by a column that group does not name: error 1140 on a strict server, '
+                . 'and the wallet or loyalty report screen is a 500',
+            );
+        }
+    }
+
     /** If the strict-mode jobs stopped setting DB_STRICT_TESTS, every reading in this register would be a reading of an ordinary run. */
-    public function test_both_strict_mode_jobs_really_put_the_connection_in_strict_mode(): void
+    public function test_every_strict_mode_job_really_puts_the_connection_in_strict_mode(): void
     {
         $workflow = (string) file_get_contents($this->repositoryRoot() . '/' . self::WORKFLOW);
 
         $this->assertSame(
-            2,
+            3,
             substr_count($workflow, "DB_STRICT_TESTS: '1'"),
-            'two jobs put the test connection in strict mode (the serial run and the wallet run); a third or a missing one changes what this register covers',
+            'three jobs put the test connection in strict mode (the serial run, the wallet run and the staff scope run); one more or '
+            . 'one fewer changes what this register covers, so it is declared here',
         );
 
         $this->assertStringContainsString(

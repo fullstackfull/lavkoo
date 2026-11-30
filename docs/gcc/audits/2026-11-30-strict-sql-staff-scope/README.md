@@ -1,0 +1,139 @@
+# The second family of money statements a strict server refuses, and what it cost to measure it
+
+**Tree:** worktree of `gcc/r8-m`, branch cut at `0814fdfe`. **Engine:** MariaDB 10.11.14 (`/run/mysqld/mysqld.sock`), database
+`pharmacy_testing_m`, `DB_STRICT_TESTS=1`, `vendor/bin/phpunit -c phpunit.mysql.xml`. **Nothing here was run against production, and no
+migration was run anywhere but that throwaway database.** The pilot runs MariaDB 11.4.2, which this container cannot be given, so every
+reading below is evidence that the SQL is acceptable to a strict MariaDB and is not a substitute for the CI job itself.
+
+## Why this was done
+
+`tests/Unit/Ci/CiStrictModeCoverageIsDeclaredTest` declared `tests/Feature/StaffScope` **BLOCKED**: "14 failures in 50 tests under strict
+mode on MariaDB 10.11.14, every one error 1055 on `order_transactions.created_at` or its siblings". A directory declared blocked needs code
+changed before it can join a strict-mode job, and the register deliberately refuses to call that one line of YAML. The application's own
+connection is not strict (`config/database.php` sets `strict => false`, which makes Laravel send
+`sql_mode='NO_ENGINE_SUBSTITUTION'` and so REMOVES `ONLY_FULL_GROUP_BY` even on a MySQL 8 server whose own default has it), so none of
+these statements 500s today — they answer with a value taken from an arbitrary row of the group.
+
+**Twelve statements in nine files**, in five shapes. The first pass measured only the three report files the register's entry named, which
+found eight of the twelve; running the WHOLE directory found four more in two shapes that are not `ONLY_FULL_GROUP_BY` at all. That is the
+lesson of this batch: a register entry that names three files is a measurement of three files.
+
+## What the 14 failures were
+
+Measured before any change (`tests/Feature/StaffScope/StaffReportScreensTest`, `StaffSixCountryReportMatrixTest`,
+`StaffTaxAndAnalyticsTest`): **50 tests, 14 failures, 210 assertions, 33s**. Five distinct statements, counted by the error the engine
+reported:
+
+| Error 1055 on | Statement | Where |
+| --- | --- | --- |
+| `order_transactions.created_at` (4) | `select IFNULL(sum(seller_amount),0) sums, YEAR(), MONTH(), DAY(), DAYNAME() … group by year, month` | `OrderTransactionRepository::getListWhereBetween` |
+| `orders.created_at` (5) | the same four date parts `… group by year, month, day_of_week` | `OrderRepository::getListWhereBetween` |
+| `order_details.id` (3) | `select *, sum(qty*price), sum(discount) … group by order_id` | `Admin\TransactionReportController`, `Vendor\TransactionReportController` (eager-load closure) |
+| `orders.id` (1) | `withSum('details','tax')`, whose subquery correlates on `orders`.`id`, `… group by seller_id` | `Admin\VendorProductSaleReportController::exportVendorReport` |
+| `orders.created_at` | `select sum(discount_amount) …, YEAR(), MONTH() … group by seller_id order by created_at desc` | `Admin\ReportController` (vendor earning report, **four** statements of this shape) |
+
+Screens behind them: `/admin/dashboard`, `/admin/dashboard/earning-statistics`, `/admin/dashboard/order-statistics`,
+`/admin/transaction/order-transaction-list` and its Excel export, `/admin/report/vendor-earning-excel-export`,
+`/admin/report/vendor-report-export`, and the seller panel's and seller API's own earning charts.
+
+## What running the WHOLE directory then found: 4 more failures, two shapes 1055 would never have caught
+
+**778 tests, 4 failures, 21,172 assertions, 10m17s.** Neither failure is a GROUP BY problem, and neither was reachable from the three
+report files:
+
+| Error | Statement | Where | Screen |
+| --- | --- | --- | --- |
+| **1140** "Mixing of GROUP columns … illegal if there is no GROUP BY clause" (2) | `selectRaw('sum(credit) as total_credit, sum(debit) as total_debit')` … `->latest()` — an aggregate over the whole filtered set, with no GROUP BY, sorted by `created_at` | `WalletTransactionRepository::getListWhereSelect`, `LoyaltyPointTransactionRepository::getListWhereSelect` | the wallet and loyalty report screens (`StaffLedgerScopeTest`) |
+| **1366** `Incorrect integer value: '' for column products.sub_category_id` (2 tests, 6 inserts) | the bulk product import writes the empty cell of `sub_category_id`, `sub_sub_category_id` and `brand_id` straight into integer columns | `ProductService::getImportBulkProductData` → `ProductRepository::addArrayAndGetIds` | `/admin/products/bulk-import` (`StaffBulkImportTest`) |
+
+The 1366 is the one that is **not** about `ONLY_FULL_GROUP_BY` but about `STRICT_TRANS_TABLES`, which `DB_STRICT_TESTS=1` also switches on.
+Those three cells are explicitly allowed to be empty (`$skip` in the import), so this is the ordinary path of a sheet that has no
+sub-category, not an edge case.
+
+## What was changed, and why each change moves no money
+
+Every repair makes the statement legal by naming what it already meant, not by relaxing anything. `config/database.php` is **not**
+touched: the application connection stays lenient and the test connection stays the strict one, which is what the register assumes.
+
+1. **`OrderTransactionRepository::getListWhereBetween`** now selects the date parts of the grouping it was given and no others
+   (`month` → year and month, `day` → month and day, `day_of_week` → the day's name). Nothing read the others: every caller
+   (`Admin\DashboardController`, `Vendor\DashboardController`, `RestAPI/v3/seller/SellerController`) hands the rows to
+   `DashboardService::getDateWiseAmount()` or its USD twin, which read `sums` and the one key they grouped by. Same groups, same sums.
+2. **`OrderRepository::getListWhereBetween`** selects `MIN(DAY(created_at)) day` instead of `DAY(created_at) day`. The grouping
+   (`year, month, day_of_week`) is unchanged, so every `sums` is unchanged. See the open question below: this makes the statement legal
+   and the value deterministic, and it does not make the per-day chart right.
+3. **Both `TransactionReportController`s** select `order_id` and the two sums instead of `*`. These rows are one aggregate per order, so
+   every other column of them was already an arbitrary line's; the only columns anything reads are
+   `order_details_sum_price` and `order_details_sum_discount` (`TransactionReportService`, `TransectionReportPdfService`, the two
+   `order_wise_pdf` views) plus the key the relation matches on.
+4. **`exportVendorReport`**: `withSum('details', 'tax')` is removed. `resources/views/file-exports/vendor-report.blade.php` shows the
+   order total, the commission and the refund rate and never reads `details_sum_tax`. The column was dead, and it could not have been
+   right: correlated on one order's id under a grouping by seller, it was one arbitrary order's tax standing for a seller's whole period.
+   Adding a tax column to that export is a product decision and belongs in a request for one.
+5. **`Admin\ReportController`**, four statements (coupon discount borne by the admin, deliveryman incentive, tax, refund): the year and
+   month of an arbitrary order are no longer selected (no table built from these rows reads them — each keeps the owner's id and the sum),
+   and `latest('created_at')` becomes `orderByRaw('max(created_at) desc')`, which is the newest row OF EACH GROUP. Same groups, same sums.
+6. **`WalletTransactionRepository` and `LoyaltyPointTransactionRepository`**, `getListWhereSelect`: the `->latest()` is removed. These
+   statements are two sums over the whole filtered set with no GROUP BY, which is **one** row; sorting one row changes nothing, and sorting
+   an implicit group by a column it does not name is what error 1140 is. `latest()` is left alone everywhere else in both files, which is
+   why the guard reads the statement rather than the file.
+7. **`ProductService`**, the bulk import row: `sub_category_id`, `sub_sub_category_id` and `brand_id` are cast with `(int)`. That writes
+   what a lenient server already stores for an empty cell — **0** — so no imported row changes. Whether an absent sub-category or brand
+   should be stored as `NULL` instead, which is what the form path stores, is a data question and **not** decided here: it would change
+   stored values, and the strict-mode blocker does not require it. The `category_ids` JSON of the same row already records those positions
+   as `''`, so 0 is also the value the rest of the row is consistent with.
+
+## What it measures at now
+
+- The three report files: **50 tests, 0 failures, 515 assertions** under `DB_STRICT_TESTS=1` on MariaDB 10.11.14, and the same 50/515 on
+  SQLite, so nothing was traded for it. (Before: 50 tests, 14 failures, 210 assertions.)
+- `tests/Feature/StaffScope` whole, under `DB_STRICT_TESTS=1` on MariaDB 10.11.14: **778 tests, 0 failures, 21,182 assertions, 8m41s**.
+  (Before: 778 tests, 4 failures, 21,172 assertions, 10m17s.)
+- The directory now has its own CI job, `tests-strict-mode-staff-scope` ("Strict-mode staff scope tests, MariaDB 11.4.2"), rather than a
+  line appended to the serial strict run, which measured 82.3 of its 110 minutes in run 682 and whose own comment says to split rather than
+  raise the bound. It is the third job to set `DB_STRICT_TESTS: '1'`, and
+  `CiStrictModeCoverageIsDeclaredTest::test_every_strict_mode_job_really_puts_the_connection_in_strict_mode` now declares three.
+- New: `tests/Feature/Reports/MoneyReportsGroupOnlyWhatTheySelectTest` — the figures of the two repositories under each grouping, the
+  characterisation below, and a source guard per repaired shape, in a directory a strict-mode job already runs.
+
+## The one open question for the owner
+
+**Which date the admin dashboard's chart of a MONTH credits a day's takings to.** `OrderRepository::getListWhereBetween` is one query
+feeding all three charts, grouped by `year, month, day_of_week`; the caller then filters the rows in PHP by the key of the chart it is
+drawing. For the year chart and the week chart it adds up whole groups and is right. For the month chart it looks a row up by `day` —
+which is not grouped — so **one date of each weekday carries that whole weekday's takings and every other date of the month reads zero**.
+The month total is right, which is why this has gone unnoticed.
+
+Measured (`MoneyReportsGroupOnlyWhatTheySelectTest::test_the_chart_of_one_month_still_puts_a_whole_weekdays_takings_under_one_date`): two
+paid orders, 10.00 on Sunday 2026-01-04 and 30.00 on Sunday 2026-01-11, read as 40.00 on the 4th and 0.00 on the 11th.
+
+- **Option A — group by the day as well** (`year, month, day, day_of_week`). The month chart becomes right: each date shows its own
+  takings. The year and week charts are arithmetically unchanged (finer groups, summed in PHP by the caller). Cost: the figures the month
+  chart shows MOVE — a reader who screenshotted yesterday's chart sees different bars — and that is a figure a reader is shown, so it is
+  not this track's decision.
+- **Option B — leave it as it is** (today, after this batch). `MIN(DAY(created_at))` is the arbitrary value made explicit and
+  deterministic: measured on MariaDB 10.11.14 the lenient server already answered exactly these rows, `day` included. No figure moves, and
+  the month chart stays wrong in the way it has always been wrong.
+
+Nothing is blocked by this: `tests/Feature/StaffScope` is strict-clean either way. Option A is the recommendation.
+
+## The family this did NOT touch, measured and named
+
+The same two defects run through the six report controllers in a shape no test in the suite currently exercises, because every report
+screen opens on `this_year` and only `date_type=this_month`, `this_week` or `today` reaches it:
+
+| Shape | Count |
+| --- | --- |
+| `groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))` while the select names `YEAR()`, `MONTH()`, `DAY()` and the order names `created_at` | 33 |
+| `selectRaw("*, …")` over a GROUP BY | 20 |
+
+By file: `Admin\ReportController` 15 + 15, `Vendor\TransactionReportController` 6, `Admin\OrderReportController` 3,
+`Admin\ProductReportController` 3, `Admin\VendorProductSaleReportController` 3, `Admin\TransactionReportController` 3 + 5.
+
+`ReportGroupingMatchesWhatItSelectsTest` repaired the `'%M'` and `'%Y'` members of this family across eleven call sites and measured that
+the figures of every reachable path were unchanged. The `'%D'` members look the same way out: the dispatchers route a range by span
+(`order_report_chart_filter` → `*_different_year` if the years differ, `*_same_year` if the months differ, `*_same_month` only when both
+match), so a `'%D'`-grouped method is **single-month by contract** and `DATE_FORMAT(created_at, '%D')` is one-to-one with
+`DAY(created_at)` inside one month — the partition, and so every figure, is identical. The `select *` members need a per-site reading of
+which columns are consumed and are not mechanical. Neither was done here: this batch stopped at what `tests/Feature/StaffScope` reaches,
+so that the claim it supports is one somebody has run.

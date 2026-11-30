@@ -5,8 +5,9 @@ is not a technical one: each option moves real money in a different direction, a
 pays its customers and its couriers. Every figure below is **measured**, with the test or the line of code that produced it named, so the
 decision can be taken on numbers rather than on description.
 
-Section 7 was added on 2026-11-25 and is the one section whose **safe default is already running**: it is listed because a reporting
-property is open, not because a figure is.
+Sections 7 (2026-11-25) and 8 (2026-11-30) are the two whose **safe default is already running**: each is listed because a reporting
+property is open, not because money is waiting on it. Section 8 is the one place in this file where a figure a reader is shown is
+measurably wrong today, and the reason it is a question rather than a fix is that correcting it moves that figure.
 
 The owner's instruction of 2026-11-24: *do not assume the loyalty point price, the courier settlement currency, or change the refund
 behaviour automatically; implement the independent safe parts and prepare the cases that need a decision with the impact of each option.*
@@ -459,7 +460,50 @@ The **ledger**. The vendor and commission ledger is moved by the refund DECISION
 moving it at the send as well would reverse one refund twice — the seller debited for a return they gave back once — and the test holds
 both ledger tables empty across the send to keep it that way.
 
+## 8. Which date the dashboard's chart of a MONTH credits a day's takings to (M2-15, strict-SQL family 2)
+
+### What the platform does today
+
+One query feeds all three of the admin dashboard's order charts — `OrderRepository::getListWhereBetween`, grouped by
+`year, month, day_of_week` — and the caller (`Admin\DashboardController::getOrderStatisticsData`) then picks the rows it wants out of that
+one answer in PHP. For the YEAR chart it adds up whole groups, and for the WEEK chart it adds up whole groups: both are right. For the
+MONTH chart (`?type=MonthEarn`) it looks a row up by `day`, **which is not one of the grouped expressions**. So one date of each weekday
+carries that whole weekday's takings and every other date of the month reads zero.
+
+Measured (`tests/Feature/Reports/MoneyReportsGroupOnlyWhatTheySelectTest::test_the_chart_of_one_month_still_puts_a_whole_weekdays_takings_under_one_date`,
+MariaDB 10.11.14): two paid orders, 10.00 on Sunday 2026-01-04 and 30.00 on Sunday 2026-01-11, read as **40.00 on the 4th and 0.00 on the
+11th**. The month total is right, which is why this has never been reported.
+
+### Why it is listed rather than fixed
+
+Because correcting it moves figures a reader is shown. The repair of the batch this came from was a strict-SQL one: the statement selected
+`DAY(created_at)` while grouping by something else, which a server with `ONLY_FULL_GROUP_BY` refuses outright (error 1055) and a server
+without it answers from an arbitrary row of the group. It now selects `MIN(DAY(created_at))`, which is that arbitrary value made explicit
+and deterministic, changes no sum and no group, and — measured on MariaDB 10.11.14 — returns exactly the rows the lenient server already
+returned, `day` included. That makes the screen legal under strict mode without deciding what it should show.
+
+### The options
+
+- **8A — group by the day as well** (`year, month, day, day_of_week`). The month chart becomes right: each date shows its own takings. The
+  year and the week charts are arithmetically unchanged, because the caller sums whole groups and finer groups sum to the same figure.
+  Cost: the bars of the month chart MOVE. Anyone comparing against a chart they read last week sees different numbers, and a figure moving
+  without an explanation is how a reporting change becomes a support question.
+- **8B — leave it as it is** (today). No figure moves. The month chart keeps showing a weekday's takings under one date of that weekday.
+
+### What is blocked until it is answered
+
+Nothing. `tests/Feature/StaffScope` is strict-clean either way and runs in its own strict-mode job, and the characterisation test above
+pins today's behaviour so a change to it is read rather than slipped through. **8A is the recommendation**: the figure is wrong, not merely
+different, and the only reason it is not done is that this track does not move a figure a reader is shown.
+
+### Done already, needing no decision
+
+The eight statements of this family, repaired and measured: `tests/Feature/StaffScope` went from **14 failures in 50 tests** of its three
+report files to **778 tests and 0 failures** for the whole directory under `DB_STRICT_TESTS=1`. What each repair does and does not move is
+in `docs/gcc/audits/2026-11-30-strict-sql-staff-scope/README.md`, which also names the 33 + 20 statements of the same family that are only
+reachable with `date_type=this_month`, `this_week` or `today` and were deliberately left for a batch that can measure them.
+
 ## How to answer
 
-One line each is enough, e.g. *"1A with no back-credit"*, *"2B"*, *"3A"*, *"4B, new payments only"*, *"5C"*, *"7B"*. Each answer is written into
-`docs/gcc/DECISIONS.md` with the date, and the work it unblocks is listed above it.
+One line each is enough, e.g. *"1A with no back-credit"*, *"2B"*, *"3A"*, *"4B, new payments only"*, *"5C"*, *"7B"*, *"8A"*. Each answer is written
+into `docs/gcc/DECISIONS.md` with the date, and the work it unblocks is listed above it.

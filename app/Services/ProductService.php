@@ -912,9 +912,15 @@ class ProductService
                 'slug' => Str::slug($collection['name'], '-') . '-' . Str::random(6),
                 'category_ids' => json_encode([['id' => (string)$collection['category_id'], 'position' => 1], ['id' => (string)$collection['sub_category_id'], 'position' => 2], ['id' => (string)$collection['sub_sub_category_id'], 'position' => 3]]),
                 'category_id' => $collection['category_id'],
-                'sub_category_id' => $collection['sub_category_id'],
-                'sub_sub_category_id' => $collection['sub_sub_category_id'],
-                'brand_id' => $collection['brand_id'],
+                // `$skip` above lets these three cells be empty, and they are integer columns: a server with
+                // STRICT_TRANS_TABLES refuses the empty string with error 1366 and the whole import is a 500 (measured:
+                // tests/Feature/StaffScope/StaffBulkImportTest under DB_STRICT_TESTS=1 on MariaDB 10.11.14). The cast
+                // writes what a lenient server already stores for an empty cell -- 0 -- and nothing else changes. Whether an
+                // absent sub-category should be stored as NULL instead, as the form path stores it, is a data question
+                // written up in docs/gcc/audits/2026-11-30-strict-sql-staff-scope/README.md and not decided here.
+                'sub_category_id' => (int) $collection['sub_category_id'],
+                'sub_sub_category_id' => (int) $collection['sub_sub_category_id'],
+                'brand_id' => (int) $collection['brand_id'],
                 'unit' => $collection['unit'],
                 'minimum_order_qty' => $collection['minimum_order_qty'],
                 'refundable' => $collection['refundable'],
