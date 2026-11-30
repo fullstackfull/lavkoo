@@ -449,3 +449,54 @@ arose.**
 - **A2-04's two switches need measurements outside this repository**: `registration_proof.required`
   needs a `lavkooapp` build that returns the issued token, and `oauth_callback_state.checked`
   needs the in-app-browser and Safari measurement the card already names.
+
+---
+
+## 2026-11-30 — rounds 6 and 7: what left this list, and what is still yours
+
+**Three things that were on this list are now fixed on a branch and are no longer decisions.** Under the standing
+delegation of 2026-11-12 they were implemented on isolated feature branches; merging and release still need you.
+
+- **The Channel Hub's two payments sources** named a `state` column neither table has. On MySQL and MariaDB that was
+  not an under-count: `AttentionCollector::summary()` raised `42S22` and **the whole Channel Hub page answered 500
+  for every administrator**. CI 685 confirmed it independently -- its only two failures were *Staff scope tests* on
+  MySQL 8 and MariaDB 11.4.2, with the SQLite job green beside them. Fixed with `stateColumn: 'status'`.
+- **A vendor's dashboard counted the platform's own in-house sales as that vendor's.** In-house orders are stored as
+  `seller_id = 1` and seller 1 is an ordinary registered vendor, so three queries filtering on `seller_id` alone
+  showed that vendor the house's revenue, order count and -- with the currency switch on -- which currencies the
+  house sells in. A wrong financial figure in both directions and a disclosure between two legal entities. Fixed by
+  pairing `seller_is`, which is what the rest of the platform already does.
+- **Seller Home's top-products card had never produced a row on any engine**, and showed a loading skeleton for ever.
+  Fixed, and made currency-aware in the same change, because fixing only the query would have put a cross-currency
+  `SUM` on a seller's screen.
+
+**Two read-only production questions, neither blocking anything.** Both are answered with a single `select`; no
+production access was attempted.
+
+- `select status, count(*) from myfatoorah_refunds group by status;` — whether anybody is owed money that the hub
+  could not show. The fix no longer waits on this: it restores a dead page either way.
+- `select id, seller_is, count(*) from orders where seller_id = 1 group by seller_is;` — whether a vendor with id 1
+  exists, and so whether the house's figures were ever actually disclosed to anyone.
+
+**`2026_05_07_000001` is now visible in an API response, which raises its value rather than its urgency.**
+`edit_due_amount` and `edit_return_amount` were the only money columns on `Order` with no cast, so they reached the
+seller app as the driver's raw DECIMAL string -- `"0.000000000000"` before that migration and
+`"0.00000000000000000000"` after. They are cast now, so the field is a number either way and both apps parse it the
+same; the question of whether the migration has run is still open but no longer changes an API's types.
+
+### Still yours, unchanged
+
+1. **`OrderManager.php:2322` debits a wallet for an order that was never written.** Reproduced: 100.00 → 89.99, zero
+   orders, one request, no race. The recommendation is one condition. Nothing has been changed in that path.
+2. **The mixed-currency analytics history.** The recovery window is 90 days wide and moving, because
+   `analytics_events` prunes at 90 days while the totals they feed are kept 400 and 1,100 days. Empty today -- one
+   market means every accumulated figure IS in the store's currency as a matter of fact -- and it stops being empty
+   the day the second market takes an order.
+3. Everything above this section that was already open.
+
+### Recorded, not asked
+
+A first-time `inventory_pools` insert can raise a MySQL deadlock that nothing retries, which would surface as a
+failed publishing run. Seen once under machine contention and not reproduced in five isolated runs, so the one-line
+hardening is written out and deliberately **not** applied. The measurement that would justify it needs an idle
+machine. See `POOL-ROW-INSERT-CAN-DEADLOCK-UNDER-LOAD.md`.
