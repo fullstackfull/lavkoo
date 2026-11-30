@@ -2401,3 +2401,82 @@ the responsibility rather than merging two texts: the **strict-mode** register f
   is complete, on the SHA that is finished.
 - **`pgrep -c phpunit` answers 0** — the process is named `php`. Only `pgrep -af phpunit` sees a run, yours or
   another track's, which is how two tracks each destroyed their own schema this round.
+
+---
+
+## Round 10 — the CI repair that had to come first (2026-12-01, coordinator / track M)
+
+Round 9's tip `034a1a29` had **no CI run read on it**, and the two runs in flight when the previous account stopped
+(697 on `0c32a92c`, 698 on `ad26806c`) were on older heads. 698 completed: **failure**, ten jobs. Read job by job,
+its failures are four classes and not ten — the rest of each list is the job's skips, which is worth saying because a
+first reading of `There were N errors:` counts them as faults.
+
+**Dispatched once**, on `034a1a29`, under a new ref `gcc/r10-integration`, deliberately: a dispatch on a ref cancels
+the previous run of that ref, and 697 was still queued on `gcc/r8-integration`. GitHub's shared runners were hours
+behind all day; neither run had started by the time this was written.
+
+### The four classes, each repaired at its root
+
+1. **Two registers were stale against the owner's own task B** (CI 693 only, already corrected on the tip):
+   `CiStrictModeCoverageIsDeclaredTest` and `GccMigrationsContractTest` — the second had the same allow-list entry
+   pasted twice under one key, of which PHP was using the later. The duplicate is gone.
+2. **The customer-table guard refused the widening of `orders.transaction_ref`.** It refuses every `->change()` on a
+   customer table and cannot see which direction the retype goes, which is the right way round for a guard. So the
+   decision is written down twice — in `NAMES_A_CUSTOMER_TABLE`, and in a new `RETYPES_A_CUSTOMER_COLUMN` that
+   carries the exact statement, which a new test reads back out of the migration. A narrowing, a second changed
+   column or a different width each take the allowance away. 89 tests green.
+3. **A test that assumed the month it was written in.** The cost-reversal export test downloads the NOVEMBER export
+   and asserts the reversal is in it; a reversal is dated the day it is MADE (`CostLedger::reverse()` passes
+   `periodDate: now()`, so a correction cannot be backdated into a reported month). It is December. Measured at three
+   clocks: 2026-11-10 holds both rows, 2026-11-30 18:08 both, 2026-12-01 03:00 only the original. The clock is now
+   frozen at 2026-11-05. No application code involved.
+4. **Two fixtures declared as integers what the platform writes as text** — 39 errors and 4 failures of the
+   strict-mode storefront job, every one of them reported as `1305 SAVEPOINT trans<n> does not exist`. **That message
+   is the rollback failing, not the fault**: a write was refused with error 1366, the rollback of the enclosing
+   transaction could not then find its savepoint, and the real error never reached the log.
+   - `audit_logs.subject_id` — the platform's own migration declares `string`; a storefront's lifecycle decision
+     names the MARKET it concerns, `subject_id` 'AE'. So pausing a market threw inside `StorefrontDecisionRecord`.
+   - `vendor_ledger_entries.reference_id` — `PayoutService` reserves against `'pending-' . uniqid()`, the only
+     non-numeric reference any writer in this tree passes.
+   Neither is visible on SQLite, which stores text in an integer column without a word. 39 errors + 4 failures → **52
+   green** on MariaDB 10.11.14 with `DB_STRICT_TESTS=1`.
+
+### The half of that which is NOT a harness question
+
+`vendor_ledger_entries` comes with the installation dump, so no migration in this repository declares it and four
+fixtures disagreed about its type. If production holds an integer, that one line of `PayoutService` is a live defect:
+the reserve's reference is stored as `0` and idempotency, which asks for the reference of the event, reads **every**
+reserve as the same event. The owner authorised one read-only `SHOW COLUMNS` by an authorised administrator and set
+six conditions (expand-only widening on a development branch if it is an integer, proven against a double reserve, a
+double debit and both engines in strict mode; nothing applied to production without a separate approval; and if the
+type cannot be read, the item stays open and no money rule moves on a guess). **This session has no production
+access, so the read has not been made and nothing in `app/` has been changed.**
+`docs/gcc/OPEN-VENDOR-LEDGER-REFERENCE-ID-TYPE.md` and `tracker/owner-decisions.md` carry it.
+
+### Two criteria raised while the runners were queued
+
+- **M1-V2, the action on detection.** The triage asks for the scan AND a defined action; the action existed for the
+  backend only and in passing, and for the two apps nowhere. `docs/gcc/SECRET-SCAN-ACTION-ON-DETECTION.md` now carries
+  it for all three repositories — the value is never published, a re-run is not the answer, a false alarm goes in the
+  allow file with a reason, real data is reported to the owner privately, rotation stays the owner's under DR-1,
+  removal alone is not enough because the commit is published, and the branch advances by a new commit and never by a
+  force-push. It also says what is NOT true. A guard holds the document to each of those statements, walks the hub to
+  it, and reads the scanner back so a document describing a silence the code stopped keeping fails. One recorded
+  clause was wrong and is corrected: the apps' copies are not byte-identical to the backend's — paths and the fixture
+  and vendored rules differ by design in a Flutter repository — and the invariant is that the two APPS match.
+- **M2-16, what `down()` does.** It was CODED on "all 16 have down()", a count of methods. `down()` was called in the
+  old test only as cleanup, with a force-drop after it, so a rollback that dropped nothing passed unnoticed. Now
+  `down()` is the only thing allowed to put the schema back and the full column list has to return. Two deliberate
+  exceptions surfaced at once and are recorded with their reasons, asserted the other way round so a file that starts
+  rolling itself back comes off the list: `integration_settings` is created only where the dump did not and is never
+  dropped, because on a real host it holds the Chatwoot integration's rows; and `audit_logs` itself is never dropped,
+  because a rollback that deletes an audit trail destroys the only record of who did what — while the two columns it
+  added are dropped, and refused first if any line still names a market, which is the "refuses where it would merge
+  data" half nothing had asserted.
+
+### How round 10 is organised
+
+Five tracks on `gcc/r10-{m,id,hac,klj,egbf}`, each in its own worktree with its own throwaway database, cut from the
+integration tip. The container has four cores, so they are started in waves rather than all at once; M is the
+coordinator's own and carries the CI contracts, the shared fixtures and the registers, which is why no other track
+may edit them.
