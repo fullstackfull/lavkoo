@@ -258,6 +258,34 @@ return [
         // every installed build already reads from `GET api/v1/config`. It narrows no query and hides no row: the seller API stays
         // cross-country, and no route of it binds a storefront context. See {@see \App\Services\Marketplace\SellerStorefront}.
         'storefront_on_v3' => filter_var(env('GCC_SELLER_STOREFRONT_ON_V3', false), FILTER_VALIDATE_BOOLEAN),
+
+        // Whether the revenue figures a seller is shown say which currency they are in (E-18).
+        //
+        // Off by default, and off is today's platform in every detail: the seller dashboard's "revenue this month", Seller Home's sales and
+        // average-order KPIs, its trend line and its top-products list, and the daily briefing's revenue are each ONE number summed over
+        // every order of the window whatever currency the order was taken in, with no currency anywhere in the figure and the store's own
+        // currency printed beside it. No query is narrowed, no statement changes and no key is added to any answer while this is off --
+        // `App\Services\Marketplace\SellerRevenueCurrency::isEnabled()` reads this before it asks the database anything, which is what
+        // SellerRevenueDormancyPinTest measures.
+        //
+        // With it on, a figure carries its currency and the sum across currencies is withheld rather than printed: a seller whose window
+        // holds one currency reads the figure that was always right with `currency_code` beside it, and a seller whose window holds two
+        // reads no combined figure at all, each currency's own real figure, and `revenue_refused_because` saying why -- the same refusal, in
+        // the same words, that {@see \App\Services\Marketplace\SellerMarketTotals} already gives the payout screen, the ledger statement,
+        // the stock value, the two seller reports, the reconciliation and the seller analytics summary. The comparison against the previous
+        // period is withheld on the same rule: a percentage between a riyal figure and a dirham figure is not a percentage. Counts, units
+        // and rates are untouched, because a unit sold in Riyadh and a unit sold in Dubai are two units.
+        //
+        // **Saudi behaviour is unchanged either way.** A seller trading in one market -- which is every seller today, and every seller of
+        // the Saudi storefront after the other five open -- has one currency in every window, so the figure, the comparison and the trend
+        // are what they have always been; only the currency's code is added beside them. It is also inert until the orders table has its
+        // `currency_code` column, so an installation that has not run the GCC-05 snapshot migration is untouched whatever this says.
+        //
+        // What it does NOT do: it converts nothing. There is no exchange rate anywhere in it, because turning two currencies into one
+        // figure is a financial decision the owner has not made. Nor does it touch the running `revenue` already accumulated with no
+        // currency key in `analytics_sessions`, `analytics_visitors` and `analytics_campaigns`; that is the owner's and is written up in
+        // docs/gcc/SELLER-REVENUE-ACROSS-CURRENCIES.md.
+        'revenue_by_currency' => filter_var(env('GCC_SELLER_REVENUE_BY_CURRENCY', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
     'storefronts' => [
