@@ -104,14 +104,18 @@ and here is what was measured before deciding that:
 - **182 of the 241** files that fake already call `preventStrayRequests` themselves.
 - The remaining **53 test files** that fake WITHOUT preventing — the ones that could rely on an unmatched URL answering an empty 200 —
   were run with the prevention injected into the base `TestCase`: **1,348 tests, 8,967 assertions, 0 failures, 7m38s.**
-- A run of the WHOLE suite with it injected was started and **stopped after 3,953 of 23,551 tests**, with **one failure seen in
-  `tests/Unit` and not yet identified**. So the change is measured as safe for every file at risk and NOT measured for the suite as a
-  whole, and the base `TestCase` is left as it was.
+- **`tests/Unit` whole, with it injected: 2,818 tests, 755,957 assertions, 0 failures, 68 skipped, 2m25s.**
+- A run of the WHOLE suite with it injected was started and stopped after 3,953 of 23,551 tests. It showed **one failure, at position
+  ~502 of `tests/Unit`** -- and the `tests/Unit` run above, with the same prevention, passes that same position. The whole-suite run
+  had foreground runs of mine going in the SAME WORKTREE at the time, which is the likely cause; it is recorded rather than explained
+  away.
+- So the prevention is measured as safe for `tests/Unit` entire and for every `tests/Feature` file at risk, and NOT measured for
+  `tests/Feature` as a whole (about 20,700 tests). The base `TestCase` is left as it was.
 
-**Next session:** run `vendor/bin/phpunit tests/Unit` and then the whole suite with
-`\Illuminate\Support\Facades\Http::preventStrayRequests();` added to `Tests\TestCase::setUp()`, identify that one failure, and if it is
-a test relying on a stray request answering an empty 200, fix the test and enable the prevention. That turns M3-10's criterion from a
-grep into a runtime guarantee.
+**Next session:** add `\Illuminate\Support\Facades\Http::preventStrayRequests();` to `Tests\TestCase::setUp()` and run
+`tests/Feature` with nothing else running in the worktree. If it is green, enable it: that turns M3-10's criterion from a grep into a
+runtime guarantee, and it is the only thing that would catch a provider reached through a Guzzle client, `curl` or
+`file_get_contents` rather than the `Http` facade.
 
 ## What was NOT done, and why
 
