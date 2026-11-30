@@ -44,8 +44,10 @@ party. The remaining work that a lane CAN do is in the CODED pool — **I (38) a
 
 ## 3. CI, said precisely
 
-- **Dispatched once per finished head, never twice on a moving one.** A dispatch does not cancel a previous dispatch
-  (`cancel-in-progress` is true only for `pull_request`), so a second one queues; it still costs a runner.
+- **Dispatch once, on a head that is finished.** Measured on 2026-12-01, because the round-9 handoff had it half right: a second
+  dispatch on the same ref **CANCELS a run of that ref that is still queued** (run 700 died that way), while a run already **in
+  progress** survives, because `cancel-in-progress` is true only for `pull_request`. So the newest dispatch is the one that lives, and
+  a dispatch on a moving branch throws away the queued run you were waiting for.
 - GitHub's shared runners were **hours behind all of 2026-12-01**. Run 697 sat queued for ~7 hours. Expect this.
 - **Run 697** (`gcc/r8-integration` `0c32a92c`, a round-9 head): failed. Read job by job, its failures are the same
   four classes round 10 repaired, **plus one that was new information**: `Checkout, payment and permission tests` red

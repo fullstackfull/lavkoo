@@ -2530,3 +2530,6 @@ the 157**.
   refused inside the transaction; the real error never reaches the log.
 - **A month in a test is a clock.** A reversal dated `now()` falls outside a November export in December. One such
   test turned a whole chunk red on both engines.
+- **A second dispatch on a ref cancels that ref's QUEUED run, not its running one.** Measured: run 700 was cancelled
+  by the dispatch that created 701, while 699 kept running. `cancel-in-progress` is true only for `pull_request`,
+  which is what made the earlier note say a dispatch cancels nothing. Dispatch on a head that is finished.
