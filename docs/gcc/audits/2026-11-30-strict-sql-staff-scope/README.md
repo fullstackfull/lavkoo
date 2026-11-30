@@ -135,6 +135,40 @@ read it. Which orders count is unchanged, including when the condition is NULL: 
 After the repairs: **1,144 tests** (the four of the new guard included), **0 failures**, 29,003 assertions, 9m51s, `DB_STRICT_TESTS=1`, MariaDB 10.11.14. The two
 directories are one CI job, `tests-strict-mode-staff-scope`, 1,922 tests, 18m32s measured on one shared four-core box (8m41s and 9m51s).
 
+## Then `tests/Feature/Storefront`, the hole M2-15 names, and the two errors in it are a different animal
+
+M2-15's open criterion said it: "`tests/Feature/Storefront` ... where five of the six journey stages live ... is 223 files, which is beyond
+what a worktree sharing four cores with the integration gate can measure". It is 236 files and **5,266 tests**, and it measured in
+**35m28s** -- so it is a job (`tests-strict-mode-storefront`, 120 minutes over a 110-minute `timeout`) and not a coordinator's errand.
+After the two tests below were given their third reading: **5,266 tests, 0 failures, 0 errors, 29,338 assertions, 32m54s**, 15 skipped.
+
+**Two errors, and neither is `ONLY_FULL_GROUP_BY`.** Both are tests that deliberately measure what a LENIENT server does with a value the
+column cannot hold, and a strict server refuses instead of coercing:
+
+| Test | What it measures on a lenient server | What a strict server does |
+| --- | --- | --- |
+| `RefundGivesBackTheOriginalPaymentTest::test_a_gateway_reference_longer_than_the_order_can_hold_is_paid_as_before_and_records_nothing` | a 32-character gateway reference (an OPP or HyperPay id) is cut to 30 by `orders.transaction_ref`, so the refund mechanism's join finds no payment and the buyer is paid at today's rate, silently | **error 1406, and the ORDER IS REFUSED** |
+| `ThemeScheduleMarketClockTest::test_the_column_really_does_store_zero_and_the_runner_reads_zero_as_due` | a 2099 moment in `theme_versions.publish_at` (a `TIMESTAMP`, whose range ends in 2038) is stored as `0000-00-00`, which `ThemeVersion::dueToPublish()` reads as already due | **error 1292, and the write is refused** |
+
+Both tests now assert that third behaviour under `DB_STRICT_TESTS=1` and keep every assertion they had on a lenient server and on SQLite
+(29 tests: 181 assertions strict, 187 lenient, 184 on SQLite with one skip). Nothing was weakened to make the directory green: what was
+missing was the third reading, and the third reading is the useful one, because it is the **measured blast radius of hardening
+`config/database.php`** at those two columns -- an order refused where one is silently shortened today, and a theme schedule refused where
+one silently becomes due. The application already refuses the second itself (`ThemeScheduleClock::TOO_LATE_FOR_THE_COLUMN`); nothing
+refuses the first.
+
+### What hardening `strict => false` would now cost, as far as it has been measured
+
+| Found | Where | State |
+| --- | --- | --- |
+| 16 statements in 11 files, errors 1055, 1140 and 1366 | the staff scope and platform admin screens | **repaired** on this branch |
+| 33 statements, error 1055 | the six report controllers, reachable only with `date_type=this_month`, `this_week` or `today` | counted and bounded (`ReportsAStrictServerStillRefusesTest`), not repaired |
+| 1 order write refused | `orders.transaction_ref` is varchar(30) and gateway ids are longer | measured here; no fix, and the application does not notice today |
+| 1 schedule write refused | `theme_versions.publish_at` is a `TIMESTAMP` and the tables have no migration | measured here; the application refuses it itself already |
+
+Everything else in `tests/Feature/StaffScope`, `tests/Feature/PlatformAdmin` and `tests/Feature/Storefront` -- 7,332 tests of the three
+directories together -- runs under `ONLY_FULL_GROUP_BY` and `STRICT_TRANS_TABLES` with nothing else to say.
+
 ## The one open question for the owner
 
 **Which date the admin dashboard's chart of a MONTH credits a day's takings to.** `OrderRepository::getListWhereBetween` is one query

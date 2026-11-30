@@ -731,3 +731,66 @@ jobs:
         # from one a feature added. `if: always()` so a dirty tree is reported even when a test above it failed.
         if: always()
         run: php scripts/ci/language-files-unchanged.php
+
+  # The fourth strict-mode job, and the last GCC group that had never run with ONLY_FULL_GROUP_BY on: tests/Feature/Storefront, which M2-15
+  # names as the hole ("five of the six journey stages live there"). 5,266 tests, measured at 35m28s on one shared four-core box, so it is
+  # its own job for the same reason the wallet and staff-scope runs are: the serial strict job above measured 82.3 minutes of its 110 on a
+  # branch head and is CANCELLED at exactly its ceiling on `main` (run 45587619332), and this directory is a fifth of the suite.
+  tests-strict-mode-storefront:
+    name: Strict-mode storefront tests, MariaDB 11.4.2
+    needs: decide
+    if: needs.decide.outputs.documentation_only != 'true'
+    runs-on: ubuntu-latest
+    # 120 = the 110 the tests are allowed (`timeout 6600` below) + 10 of head-room.
+    timeout-minutes: 120
+    services:
+      mysql:
+        image: mariadb:11.4.2
+        env:
+          MARIADB_ROOT_PASSWORD: ci-root-password
+          MARIADB_DATABASE: pharmacy_testing
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mariadb-admin ping -h 127.0.0.1 -uroot -pci-root-password"
+          --health-interval=10s --health-timeout=5s --health-retries=12
+    env:
+      EXPECT_DB_DRIVER: mysql
+      EXPECT_DB_VERSION: '^11\.4\.2-MariaDB'
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: pharmacy_testing
+      DB_USERNAME: root
+      DB_PASSWORD: ci-root-password
+      DB_STRICT_TESTS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+      - name: Cache Composer downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-8.3-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-8.3-
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist --no-scripts
+      - name: Environment
+        run: cp .env.example .env
+      - name: Storefront tests with the database connection in strict mode
+        run: |
+          status=0
+          timeout --signal=TERM --kill-after=60 6600 vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/Storefront --display-skipped || status=$?
+          if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+            echo "::error::TIMEOUT after 6600s in the strict-mode storefront run: the run named no failures, so this is not a pass."
+          fi
+          exit "$status"
+      - name: The run left the language files as they were
+        # translate() appends a key the language files do not know, and they are tracked: a key written by a test is indistinguishable
+        # from one a feature added. `if: always()` so a dirty tree is reported even when a test above it failed.
+        if: always()
+        run: php scripts/ci/language-files-unchanged.php

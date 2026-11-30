@@ -1899,3 +1899,27 @@ the repair exists and is not merged, and nothing about main's gate can be claime
 It also settles a question this round had to answer for itself: whether to append `tests/Feature/StaffScope` and
 `tests/Feature/PlatformAdmin` (19 minutes) to the serial strict job's path list or give them their own. The serial job
 is being cancelled at its ceiling on main today. They have their own.
+
+### `tests/Feature/Storefront` was the last GCC group outside strict mode, and its two errors are a different animal
+
+M2-15's open criterion named it and said a run of it was "beyond what a worktree sharing four cores with the integration gate
+can measure". It is 236 files and **5,266 tests**, and it measured in **35m28s**. So it is a job
+(`tests-strict-mode-storefront`), and the fourth to set `DB_STRICT_TESTS: '1'`.
+
+**Two errors, and neither is `ONLY_FULL_GROUP_BY`.** Both are tests that deliberately measure what a LENIENT server does with
+a value the column cannot hold:
+
+- a 32-character gateway reference (an OPP or HyperPay id) cut to 30 by `orders.transaction_ref`, after which the refund
+  mechanism's join finds no payment and the buyer is paid at today's rate, silently. A strict server answers **1406 and
+  refuses the ORDER**;
+- a 2099 moment in `theme_versions.publish_at`, a `TIMESTAMP` whose range ends in 2038, stored as `0000-00-00` and read as
+  already due by `ThemeVersion::dueToPublish()`. A strict server answers **1292 and refuses the write**.
+
+Both now assert that third behaviour under `DB_STRICT_TESTS=1` and keep every assertion they had on a lenient server and on
+SQLite. Nothing was weakened: what was missing was the third reading, and it is the useful one, because it is the measured
+blast radius of hardening `config/database.php` at those two columns. The application already refuses the second itself
+(`ThemeScheduleClock::TOO_LATE_FOR_THE_COLUMN`). **Nothing refuses the first**, and that one is an order a gateway paid for.
+
+With this, no declaration in the strict-mode register names a GCC group. What the round did NOT do, and named instead, is the
+33 remaining `'%D'`-grouped report statements: nothing in the suite runs them, so repairing them would be unproven code, and
+`tests/Feature/Reports/ReportsAStrictServerStillRefusesTest` holds the count with teeth in both directions.

@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
  * same question. `config/database.php` sets `strict => false`, which makes Laravel set `sql_mode='NO_ENGINE_SUBSTITUTION'` for the session
  * and so REMOVES `ONLY_FULL_GROUP_BY` even on a MySQL 8 server whose own global default includes it. So a directory can run green on MySQL 8
  * and MariaDB 11.4.2 all day and still hold statements a strict server refuses with error 1055. `DB_STRICT_TESTS=1`
- * ({@see \Tests\CreatesApplication}) is what turns that back on, and only the three strict-mode jobs set it.
+ * ({@see \Tests\CreatesApplication}) is what turns that back on, and only the four strict-mode jobs set it.
  *
  * M2-15 asks for "a strict-mode run of the GCC groups", and the card recording that said the job "omits Storefront, Catalog, Staff scope and
  * platform tests". Read against the workflow, that had drifted in both directions: `tests/Feature/Catalog` and `tests/Feature/Catalogue` are
@@ -36,6 +36,16 @@ use PHPUnit\Framework\TestCase;
  * job (`tests-strict-mode-staff-scope`) rather than a line appended to the serial run, which measured 82.3 of its 110 minutes in run 682 and
  * whose own comment says to split rather than raise the bound. What was repaired, what each repair does and does not move, and the one
  * figure whose correction is the owner's, are in docs/gcc/audits/2026-11-30-strict-sql-staff-scope.
+ *
+ * **`tests/Feature/PlatformAdmin` and `tests/Feature/Storefront` came off the list in the same round**, which leaves no declaration that
+ * names a GCC group. The platform directory was 23 failures and 13 errors of 1,140 tests, from four statements that repeat a `CASE` in
+ * their GROUP BY -- MariaDB matches a selected expression to a grouped one structurally and refuses as soon as the `WHEN` has an `AND`.
+ * Storefront, the hole M2-15 names ("five of the six journey stages live there"), is 5,266 tests and 0 failures in 32m54s, and had **two** errors, neither
+ * of them `ONLY_FULL_GROUP_BY`: both are tests that deliberately measure what a LENIENT server does with a value it cannot hold, where a
+ * strict one refuses instead -- a 32-character gateway reference in `orders.transaction_ref` (varchar(30), error 1406) and a 2099 moment
+ * in `theme_versions.publish_at` (a TIMESTAMP, error 1292). Both assert that third behaviour now, which is the measured blast radius of
+ * hardening `config/database.php` at those two columns: an order REFUSED where one is silently shortened today, and a theme schedule
+ * refused where one silently becomes due.
  *
  * It reads files only: no database. That used to be the reason its twin listed `tests/Unit/Ci` as SQLite-only, and putting this very
  * directory into the strict job made that entry stale by the twin's own rule ("an entry that is covered by a real-engine path ... is an
@@ -76,7 +86,6 @@ class CiStrictModeCoverageIsDeclaredTest extends TestCase
         'tests/Feature/Notifications' => self::NOT_MEASURED . 'not run under strict mode here; it belongs to the notification axis',
         'tests/Feature/Security' => self::NOT_MEASURED . 'it runs a real queue worker and a shared cache store, so a strict connection is a second variable on top of the two it already varies',
         'tests/Feature/Seeders' => self::NOT_MEASURED . 'the staging seeder writes a whole world and is the directory most likely to be refused by a strict server, which makes it worth measuring and not worth guessing',
-        'tests/Feature/Storefront' => self::NOT_MEASURED . 'the largest directory in the suite (about 5,000 tests) and named as a known hole by M1-04; a group run of it is the coordinator\'s',
         'tests/Unit/Money' => self::NOT_MEASURED . 'it opens no connection at all -- DecimalAmountTest extends PHPUnit\'s own TestCase and compares decimal text -- so a strict connection setting cannot reach anything in it; listed SQLITE_ONLY by the real-engine guard for the same reason',
         'tests/Unit/Accounting' => self::NOT_MEASURED . 'not run under strict mode here; it belongs to the accounting axis and was not read',
         'tests/Unit/Deploy' => self::NOT_MEASURED . 'deployment tooling on the file system; it needs strace and root, which only the SQLite job provides, so it is SQLITE_ONLY by its twin guard and strict mode has nothing to act on',
@@ -103,6 +112,7 @@ class CiStrictModeCoverageIsDeclaredTest extends TestCase
      * platform overview reads the same money reports the staff scope does, so it is a likely second instance of the 1055". It was a
      * DIFFERENT instance -- four statements that repeat a `CASE` in their GROUP BY, which MariaDB matches structurally and refuses as soon
      * as the `WHEN` has an `AND` -- and 23 failures and 13 errors of 1,140 tests. Both directories are in one job, 1,922 tests.
+
      *
      * @var array<string, array{must_say: string, must_not_say: string}>
      */
@@ -293,10 +303,10 @@ class CiStrictModeCoverageIsDeclaredTest extends TestCase
         $workflow = (string) file_get_contents($this->repositoryRoot() . '/' . self::WORKFLOW);
 
         $this->assertSame(
-            3,
+            4,
             substr_count($workflow, "DB_STRICT_TESTS: '1'"),
-            'three jobs put the test connection in strict mode (the serial run, the wallet run and the staff scope run); one more or '
-            . 'one fewer changes what this register covers, so it is declared here',
+            'four jobs put the test connection in strict mode (the serial run, the wallet run, the staff scope and platform run and the '
+            . 'storefront run); one more or one fewer changes what this register covers, so it is declared here',
         );
 
         $this->assertStringContainsString(
