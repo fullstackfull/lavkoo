@@ -158,7 +158,7 @@ trait BuildsMarketAccountSchema
             $table->string('name')->nullable();
             $table->string('symbol')->nullable();
             $table->string('code')->nullable();
-            $table->decimal('exchange_rate', 20, 8)->default(1);
+            $table->string('exchange_rate')->default(1);
             $table->boolean('status')->default(true);
             $table->timestamps();
         });

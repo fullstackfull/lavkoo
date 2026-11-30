@@ -125,7 +125,7 @@ trait BuildsLedgerWorld
             $table->string('name')->nullable();
             $table->string('symbol', 20)->nullable();
             $table->string('code', 20)->nullable();
-            $table->decimal('exchange_rate', 20, 8)->default(1);
+            $table->string('exchange_rate')->default(1);
             $table->boolean('status')->default(true);
             $table->timestamps();
         });

@@ -422,7 +422,7 @@ trait BuildsSellerMarketWorld
             $table->string('name')->nullable();
             $table->string('symbol')->nullable();
             $table->string('code')->nullable();
-            $table->decimal('exchange_rate', 24, 6)->default(1);
+            $table->string('exchange_rate')->default(1);
             $table->unsignedTinyInteger('status')->default(1);
             $table->timestamps();
         });

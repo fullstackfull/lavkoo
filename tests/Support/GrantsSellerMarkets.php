@@ -71,7 +71,7 @@ trait GrantsSellerMarkets
             $table->integer('current_stock')->default(0);
             $table->decimal('unit_price', 40, 20)->default(0);
             $table->decimal('purchase_price', 40, 20)->default(0);
-            $table->decimal('discount', 24, 3)->default(0);
+            $table->string('discount')->default(0);
             $table->decimal('shipping_cost', 40, 20)->default(0);
             $table->unsignedTinyInteger('status')->default(1);
             $table->unsignedTinyInteger('request_status')->default(1);

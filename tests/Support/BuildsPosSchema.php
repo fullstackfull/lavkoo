@@ -106,10 +106,10 @@ trait BuildsPosSchema
             $table->integer('request_status')->default(1);
             $table->decimal('unit_price', 40, 20)->default(10);
             $table->decimal('purchase_price', 40, 20)->default(0);
-            $table->decimal('tax', 40, 20)->default(0);
+            $table->string('tax')->default(0);
             $table->string('tax_type')->nullable();
             $table->string('tax_model')->nullable();
-            $table->decimal('discount', 40, 20)->default(0);
+            $table->string('discount')->default(0);
             $table->string('discount_type')->nullable();
             $table->decimal('shipping_cost', 40, 20)->default(0);
             $table->integer('multiply_qty')->default(0);
@@ -292,7 +292,7 @@ trait BuildsPosSchema
             $table->string('name')->nullable();
             $table->string('symbol', 20)->nullable();
             $table->string('code', 20)->nullable();
-            $table->decimal('exchange_rate', 20, 8)->default(1);
+            $table->string('exchange_rate')->default(1);
             $table->boolean('status')->default(true);
             $table->timestamps();
         });

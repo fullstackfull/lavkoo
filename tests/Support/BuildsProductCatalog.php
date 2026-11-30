@@ -199,7 +199,7 @@ trait BuildsProductCatalog
             $table->string('name')->nullable();
             $table->string('symbol')->nullable();
             $table->string('code')->nullable();
-            $table->decimal('exchange_rate', 24, 6)->default(1);
+            $table->string('exchange_rate')->default(1);
             $table->boolean('status')->default(true);
             $table->timestamps();
         });
@@ -234,7 +234,7 @@ trait BuildsProductCatalog
             $table->integer('minimum_order_qty')->default(1);
             $table->decimal('unit_price', 40, 20)->default(10);
             $table->decimal('purchase_price', 40, 20)->default(4);
-            $table->decimal('discount', 24, 2)->default(0);
+            $table->string('discount')->default(0);
             $table->string('discount_type')->default('flat');
             $table->decimal('shipping_cost', 40, 20)->default(0);
             $table->boolean('multiply_qty')->default(false);
@@ -265,6 +265,9 @@ trait BuildsProductCatalog
             $table->string('name')->nullable();
             $table->string('slug')->nullable();
             $table->boolean('status')->default(true);
+            // `BrandManager` orders the brand list with `latest()`, so the list errors on MySQL and MariaDB without these -- and passes on
+            // SQLite, which reads the unresolvable `"created_at"` of its ORDER BY as a STRING LITERAL and orders by a constant instead.
+            $table->timestamps();
         });
         Schema::create('categories', function (Blueprint $table) {
             $table->id();

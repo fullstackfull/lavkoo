@@ -230,7 +230,7 @@ trait BuildsReferralRewardWorld
             $table->string('name');
             $table->string('symbol');
             $table->string('code');
-            $table->decimal('exchange_rate', 24, 12);
+            $table->string('exchange_rate');
             $table->boolean('status')->default(1);
             $table->timestamps();
         });

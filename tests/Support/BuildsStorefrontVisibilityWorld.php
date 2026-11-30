@@ -216,7 +216,13 @@ trait BuildsStorefrontVisibilityWorld
         });
     }
 
-    /** The columns the storefront answers select but the catalog builder does not need: the category icons, and the brand timestamps the brand list is ordered by. */
+    /**
+     * The columns the storefront answers select but the catalog builder does not need: the category icons.
+     *
+     * The brand timestamps the brand list is ordered by used to be added here too. They belong to the table, not to this world -- EVERY
+     * reader of the brand list is ordered by them -- so `BuildsProductCatalog` declares them where it creates `brands`, and adding them
+     * again here was a duplicate column.
+     */
     private function widenTheTablesTheStorefrontReadersSelectFrom(): void
     {
         Schema::table('categories', function (Blueprint $table): void {
@@ -224,9 +230,6 @@ trait BuildsStorefrontVisibilityWorld
             $table->string('mobile_icon')->nullable();
             $table->string('icon_storage_type')->nullable();
             $table->boolean('auction_home_status')->default(false);
-        });
-        Schema::table('brands', function (Blueprint $table): void {
-            $table->timestamps();
         });
     }
 }

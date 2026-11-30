@@ -119,7 +119,7 @@ trait BuildsStaffScopeWorld
             $table->integer('minimum_order_qty')->default(1);
             $table->decimal('unit_price', 40, 20)->default(10);
             $table->decimal('purchase_price', 40, 20)->default(4);
-            $table->decimal('discount', 24, 2)->default(0);
+            $table->string('discount')->default(0);
             $table->string('discount_type')->default('flat');
             $table->decimal('shipping_cost', 40, 20)->default(0);
             $table->decimal('temp_shipping_cost', 40, 20)->nullable();
