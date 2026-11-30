@@ -361,4 +361,75 @@ class StorefrontCouponRedemptionTest extends ApiAddressTestCase
         $this->assertEqualsWithDelta(0.0, (float) DB::table('orders')->value('discount_amount'), 0.000001, 'an amount typed in another currency is never deducted');
         $this->assertSame(0, DB::table('order_details_rewards')->count());
     }
+
+    /**
+     * The premise of the two cases below, pinned rather than assumed: this customer really does hold BOTH markets' rows at once, each
+     * ticked, in two cart groups. Read straight out of the table, past every scope, because the scopes are what the cases are about --
+     * a customer who turned out to hold one row would make them pass for the wrong reason.
+     */
+    private function assertHoldsBothMarketsRowsTicked(User $customer): void
+    {
+        $rows = DB::table('carts')->where('customer_id', $customer->id)->get();
+
+        $this->assertSame([1, 3], $rows->pluck('product_id')->map(fn ($id) => (int) $id)->sort()->values()->all(), 'the Saudi row and the Kuwaiti row');
+        $this->assertCount(2, $rows->pluck('cart_group_id')->unique(), 'in two cart groups, as two markets are');
+        $this->assertSame([1, 1], $rows->pluck('is_checked')->map(fn ($checked) => (int) $checked)->all(), 'both ticked, so both would count if the sum were pooled');
+    }
+
+    /**
+     * I1-13: the eligible subtotal a coupon is judged and worked out against is made from the rows of the storefront the request is
+     * served from, and from no other.
+     *
+     * This was read off the code and held by nothing. `StorefrontCartIsolationTest` pins that a cart ANSWERS only its own storefront's
+     * rows, which is a different claim: `OrderManager::getTotalCouponAmount()` builds `$onlyProductTotalAmount` out of
+     * `CartManager::getCartListQueryAPI()`, and nothing asked what that sum comes to for a customer who holds TWO markets' rows at once.
+     *
+     * The discount of a PERCENTAGE coupon is its share of that subtotal, so the figure the apply route answers says what the subtotal
+     * was: a tenth of the Saudi rows is 10.00 and a tenth of the Kuwaiti rows is 3.000, while a tenth of the two of them pooled would be
+     * 13.00 from either storefront. Neither answer can be produced by a cart that was read whole. The maximum discount is lifted out of
+     * the way (1000) so that what is measured is the share and not the cap.
+     */
+    #[DataProvider('platforms')]
+    public function test_the_discount_of_a_percentage_coupon_is_the_share_of_its_own_storefronts_rows(string $model): void
+    {
+        $this->runThePlatformAs($model);
+        DB::table('coupons')->update(['discount' => 10, 'discount_type' => 'percentage', 'max_discount' => 1000, 'min_purchase' => 0]);
+        $customer = $this->customerWithCartsIn('SA', 'KW');
+        $this->assertHoldsBothMarketsRowsTicked($customer);
+
+        $this->assertApplied(
+            discount: 10.0,
+            response: $this->applyFrom(storefront: 'SA', customer: $customer, code: self::SAUDI),
+            message: 'a tenth of the Saudi rows alone (100.00), never of 130',
+        );
+        $this->assertApplied(
+            discount: 3.0,
+            response: $this->applyFrom(storefront: 'KW', customer: $customer, code: self::KUWAITI),
+            message: 'a tenth of the Kuwaiti rows alone (30.000), to the dinar third decimal',
+        );
+    }
+
+    /**
+     * The same subtotal read a second way, through the other rule that depends on it. A minimum purchase of 50 is above the Kuwaiti
+     * rows (30.000) and below the Saudi rows (100.00); pooled, every eligible total would be about 130 and BOTH coupons would be
+     * accepted. So the Kuwaiti refusal is the measurement and the Saudi acceptance is the control that keeps it from being blanket.
+     */
+    #[DataProvider('platforms')]
+    public function test_a_minimum_purchase_is_judged_against_the_rows_of_its_own_storefront(string $model): void
+    {
+        $this->runThePlatformAs($model);
+        DB::table('coupons')->update(['min_purchase' => 50]);
+        $customer = $this->customerWithCartsIn('SA', 'KW');
+        $this->assertHoldsBothMarketsRowsTicked($customer);
+
+        $this->assertApplied(
+            discount: self::SAUDI_DISCOUNT,
+            response: $this->applyFrom(storefront: 'SA', customer: $customer, code: self::SAUDI),
+            message: 'the Saudi rows alone are 100.00, which meets the 50',
+        );
+        $this->assertRefusedWith(
+            message: translate('minimum_purchase_amount_not_reached_for_this_coupon.'),
+            response: $this->applyFrom(storefront: 'KW', customer: $customer, code: self::KUWAITI),
+        );
+    }
 }
