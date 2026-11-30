@@ -59,7 +59,24 @@ class SellerRevenueDormancyPinTest extends TestCase
      * @var array<string, array{statements: int, digest: string, schema: int}>
      */
     private const BASE = [
-        'dashboard' => ['statements' => 3, 'digest' => '5a48e1ab4074ec8659399f117d234d15bdbc1bdf9abede2f87e9f675d77705c5', 'schema' => 3],
+        /*
+         * The dashboard's digest MOVED, once and on purpose, and the old value is kept here so a reader can see what
+         * changed rather than take it on trust:
+         *
+         *   fbc305f4  5a48e1ab4074ec8659399f117d234d15bdbc1bdf9abede2f87e9f675d77705c5
+         *   this head ff05413bb957311489c2accc2eb036701b2b1cdc25b550920f953b871061208d
+         *
+         * `VendorDashboardStatsService` filtered its three order queries on `seller_id` alone, which counted the
+         * platform's in-house orders as this seller's, because an in-house order is stored under `seller_id = 1`.
+         * Each of those three statements now also carries `and seller_is = ?`. It is still three statements, in the
+         * same order, with the same columns and the same three schema questions -- the whole difference is that one
+         * predicate, which was verified by reading the statements and not by trusting the digest. The fix and its
+         * measurements: `tests/Feature/Security/VendorDashboardCountsOnlyTheSellersOwnOrdersTest`.
+         *
+         * Nothing about the SWITCH moved. This pin's subject is the dormant path, and the dormant path is still the
+         * only thing it measures; what changed is the base it is pinned to.
+         */
+        'dashboard' => ['statements' => 3, 'digest' => 'ff05413bb957311489c2accc2eb036701b2b1cdc25b550920f953b871061208d', 'schema' => 3],
         'kpis' => ['statements' => 10, 'digest' => '10323887acda8ad5141f88bae94101da092ba19cf6f19f4de2d69bb470cf55a3', 'schema' => 10],
         'trend' => ['statements' => 2, 'digest' => '9d353472408007797bcfee61536cd74014efec6d27cd00d9005d09831bfb1a15', 'schema' => 2],
         'briefing' => ['statements' => 12, 'digest' => 'b1a5e6ed81cccdb726b9160a8a35657cd5e699a69b94d8c4f6d2ba522ee2c446', 'schema' => 12],

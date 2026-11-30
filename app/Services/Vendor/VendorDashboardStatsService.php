@@ -32,6 +32,16 @@ class VendorDashboardStatsService
     /** No one figure and no comparison, because the window's orders were not all taken in the same currency. */
     public const STATE_CURRENCIES_DIFFER = 'currencies_differ';
 
+    /**
+     * An order belongs to a seller only when BOTH columns say so.
+     *
+     * `orders.seller_id` is not a seller id on its own: the cart and the order writer both store an in-house order as
+     * `seller_id = 1` (`CartManager.php:593`, `OrderManager.php:3049`, `($product->added_by == 'admin') ? 1 : ...`),
+     * and seller 1 is an ordinary registered vendor. `seller_is` is what separates the two, which is why the schema
+     * carries `idx_orders_seller_is_seller_id` and why `OrderDetail::ofSeller` pairs them.
+     */
+    private const A_SELLERS_OWN_ORDER = 'seller';
+
     public function __construct(private readonly SellerRevenueCurrency $currency)
     {
     }
@@ -129,6 +139,7 @@ class VendorDashboardStatsService
         try {
             $rows = DB::table('orders')
                 ->where('seller_id', $sellerId)
+                ->where('seller_is', self::A_SELLERS_OWN_ORDER)
                 ->whereBetween('created_at', [$from, $to])
                 ->selectRaw('COUNT(*) as order_count, COALESCE(SUM(order_amount), 0) as revenue')
                 ->first();
@@ -155,6 +166,7 @@ class VendorDashboardStatsService
         try {
             $rows = DB::table('orders')
                 ->where('seller_id', $sellerId)
+                ->where('seller_is', self::A_SELLERS_OWN_ORDER)
                 ->whereBetween('created_at', [$from, $to])
                 ->groupBy(SellerRevenueCurrency::CURRENCY_COLUMN)
                 ->selectRaw(
@@ -272,6 +284,7 @@ class VendorDashboardStatsService
         try {
             return DB::table('orders')
                 ->where('seller_id', $sellerId)
+                ->where('seller_is', self::A_SELLERS_OWN_ORDER)
                 ->where('created_at', '<', $before)
                 ->exists();
         } catch (\Throwable) {
