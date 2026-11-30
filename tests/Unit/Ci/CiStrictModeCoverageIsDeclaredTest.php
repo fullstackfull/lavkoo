@@ -74,7 +74,6 @@ class CiStrictModeCoverageIsDeclaredTest extends TestCase
         'tests/Feature/Localization' => self::NOT_MEASURED . 'not run under strict mode here; it writes language files and needs the translate guards, which makes it a poor first candidate',
         'tests/Feature/MyFatoorah' => self::NOT_MEASURED . 'the gateway directory has its own real-engine group and was not read under strict mode here',
         'tests/Feature/Notifications' => self::NOT_MEASURED . 'not run under strict mode here; it belongs to the notification axis',
-        'tests/Feature/PlatformAdmin' => self::NOT_MEASURED . 'sixty files, and the platform overview reads the same money reports the staff scope does, so it is a likely second instance of the 1055 below rather than a safe bet; a group run of it is the coordinator\'s',
         'tests/Feature/Security' => self::NOT_MEASURED . 'it runs a real queue worker and a shared cache store, so a strict connection is a second variable on top of the two it already varies',
         'tests/Feature/Seeders' => self::NOT_MEASURED . 'the staging seeder writes a whole world and is the directory most likely to be refused by a strict server, which makes it worth measuring and not worth guessing',
         'tests/Feature/Storefront' => self::NOT_MEASURED . 'the largest directory in the suite (about 5,000 tests) and named as a known hole by M1-04; a group run of it is the coordinator\'s',
@@ -99,6 +98,11 @@ class CiStrictModeCoverageIsDeclaredTest extends TestCase
      * docs/gcc/audits/2026-11-30-strict-sql-staff-scope, where every figure that does and does not move is written down;
      * `test_the_directory_that_was_blocked_is_in_a_job_and_its_statements_are_repaired` keeps the repairs in place, because the only thing
      * worse than a blocked directory is one that was unblocked and quietly broke again.
+     *
+     * `tests/Feature/PlatformAdmin` came off the list in the same pass, and its NOT MEASURED reason was right about where to look: "the
+     * platform overview reads the same money reports the staff scope does, so it is a likely second instance of the 1055". It was a
+     * DIFFERENT instance -- four statements that repeat a `CASE` in their GROUP BY, which MariaDB matches structurally and refuses as soon
+     * as the `WHEN` has an `AND` -- and 23 failures and 13 errors of 1,140 tests. Both directories are in one job, 1,922 tests.
      *
      * @var array<string, array{must_say: string, must_not_say: string}>
      */
@@ -129,6 +133,17 @@ class CiStrictModeCoverageIsDeclaredTest extends TestCase
             // Four statements, one per sum of the vendor earning report, each grouped by its owner's id.
             'must_say' => "orderByRaw('max(created_at) desc')",
             'must_not_say' => 'as discount_amount, seller_id, YEAR(created_at)',
+        ],
+        // And what the platform admin directory was NOT MEASURED for, found by measuring it: three statements of the platform summary and
+        // one of the settlement report group by an expression MariaDB's matcher cannot match to the one they select. They group by the name
+        // the select gives instead -- see tests/Feature/PlatformAdmin/MarketFiguresGroupByOutputNamesTest for the premise that makes that safe.
+        'app/Services/PlatformAdmin/PlatformMarketFigures.php' => [
+            'must_say' => "->groupBy('market', 'entity_id', 'currency')",
+            'must_not_say' => '->groupBy(DB::raw($currency))',
+        ],
+        'app/Services/PlatformAdmin/PlatformSettlementFigures.php' => [
+            'must_say' => "->groupBy('legal_entity_id', 'settled_currency')",
+            'must_not_say' => "->groupBy('legal_entity_id', DB::raw(\$currency))",
         ],
         'app/Services/ProductService.php' => [
             'must_say' => "'sub_category_id' => (int) \$collection['sub_category_id'],",

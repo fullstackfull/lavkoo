@@ -667,18 +667,19 @@ jobs:
         if: always()
         run: php scripts/ci/language-files-unchanged.php
 
-  # The third strict-mode job, and the first one this directory has ever had. tests/Feature/StaffScope was declared BLOCKED in
-  # tests/Unit/Ci/CiStrictModeCoverageIsDeclaredTest -- 14 failures in 50 tests of its three report files, every one error 1055 -- until the
-  # eight money statements behind them were repaired (docs/gcc/audits/2026-11-30-strict-sql-staff-scope). Its own job rather than a line
+  # The third strict-mode job, and the first one either of these directories has ever had. tests/Feature/StaffScope was declared BLOCKED in
+  # tests/Unit/Ci/CiStrictModeCoverageIsDeclaredTest -- 14 failures in 50 tests of its three report files, every one error 1055 -- and
+  # tests/Feature/PlatformAdmin was declared NOT MEASURED, "a likely second instance of the 1055 below", which it was: 23 failures and 13
+  # errors of its own. Both are repaired and measured (docs/gcc/audits/2026-11-30-strict-sql-staff-scope). Their own job rather than lines
   # appended to the serial run above, because that run measured 82.3 minutes of its 110 in run 682 and its own comment says to split rather
-  # than raise the bound; this directory is 778 tests and took 10m17s on one shared four-core box.
+  # than raise the bound; together these two are 1,922 tests and took 18m32s on one shared four-core box (8m41s and 9m51s).
   tests-strict-mode-staff-scope:
-    name: Strict-mode staff scope tests, MariaDB 11.4.2
+    name: Strict-mode staff scope and platform tests, MariaDB 11.4.2
     needs: decide
     if: needs.decide.outputs.documentation_only != 'true'
     runs-on: ubuntu-latest
-    # 40 = the 30 the tests are allowed (`timeout 1800` below) + 10 of head-room.
-    timeout-minutes: 40
+    # 70 = the 60 the tests are allowed (`timeout 3600` below) + 10 of head-room, the same shape as the wallet job.
+    timeout-minutes: 70
     services:
       mysql:
         image: mariadb:11.4.2
@@ -717,12 +718,12 @@ jobs:
         run: composer install --no-interaction --no-progress --prefer-dist --no-scripts
       - name: Environment
         run: cp .env.example .env
-      - name: Staff scope tests with the database connection in strict mode
+      - name: Staff scope and platform tests with the database connection in strict mode
         run: |
           status=0
-          timeout --signal=TERM --kill-after=60 1800 vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/StaffScope --display-skipped || status=$?
+          timeout --signal=TERM --kill-after=60 3600 vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/StaffScope tests/Feature/PlatformAdmin --display-skipped || status=$?
           if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
-            echo "::error::TIMEOUT after 1800s in the strict-mode staff scope run: the run named no failures, so this is not a pass."
+            echo "::error::TIMEOUT after 3600s in the strict-mode staff scope and platform run: the run named no failures, so this is not a pass."
           fi
           exit "$status"
       - name: The run left the language files as they were

@@ -96,6 +96,45 @@ touched: the application connection stays lenient and the test connection stays 
 - New: `tests/Feature/Reports/MoneyReportsGroupOnlyWhatTheySelectTest` — the figures of the two repositories under each grouping, the
   characterisation below, and a source guard per repaired shape, in a directory a strict-mode job already runs.
 
+## Then `tests/Feature/PlatformAdmin`, which the register called a likely second instance of the same 1055
+
+It said: "sixty files, and the platform overview reads the same money reports the staff scope does, so it is a likely second instance of the
+1055 below rather than a safe bet". Right about where to look, wrong about which defect: **1,140 tests, 23 failures and 13 errors**, all of
+them error 1055 on `orders.currency_code` or `vendor_settlements.currency`, from four statements that repeat their grouped expression in the
+GROUP BY.
+
+**The cause is an engine quirk, not a defect in the application, and that matters for how it is repaired.** MariaDB's
+`ONLY_FULL_GROUP_BY` check matches a selected expression against the grouped ones **structurally**, not by what they compute. Measured on
+10.11.14 in a probe database:
+
+| Statement | Answer |
+| --- | --- |
+| `SELECT CASE WHEN c IS NOT NULL THEN UPPER(TRIM(c)) END … GROUP BY CASE WHEN c IS NOT NULL THEN UPPER(TRIM(c)) END` | runs |
+| the same with two conditions (`c IS NOT NULL AND rate = 1`) | **1055** |
+| the same with the condition in a nested `CASE … = 1` | **1055** |
+| `IF(rate = 1 AND c IS NOT NULL, UPPER(TRIM(c)), NULL)` repeated | **1055** |
+| `SELECT <any of those> AS currency … GROUP BY currency` | runs |
+
+So a repair that rewrites the expression into a shape the matcher happens to like is a bet on one engine version, and the pilot runs 11.4.2,
+which this container cannot be given. Grouping by the NAME the select gives needs no matcher, is the same grouping, and works on MySQL 8 too.
+That is the repair, in `PlatformMarketFigures::sales()`, `paymentsOfMarket()` and `taxOfMarket()`, and in
+`PlatformSettlementFigures::forMarket()`.
+
+**It rests on one premise, and the premise is the interesting part.** An identifier in a GROUP BY resolves to a column of the FROM clause
+**before** a select alias. So if `orders` ever gained a column called `market`, `entity_id`, `currency` or `method`, those statements would
+silently group by that column and the figures would change with nothing failing. For `orders` the premise holds and is now guarded
+(`tests/Feature/PlatformAdmin/MarketFiguresGroupByOutputNamesTest`: no migration adds one of those four, the schema the tests build has
+none, and two currencies of one company still come back as two rows). For `vendor_settlements` it does **not** hold -- that table has a
+`currency` column -- so the settlement report's output is named `settled_currency` instead, which no column is, and the key the API answers
+is unchanged.
+
+`pricedOrder()` also stopped being `CASE WHEN … THEN 1 ELSE 0 END` compared with 1 and became the bare condition, in all seven places that
+read it. Which orders count is unchanged, including when the condition is NULL: a `CASE` with no `ELSE` answers NULL either way, and a
+`SUM`'s `ELSE 0` takes 0 either way.
+
+After the repairs: **1,144 tests** (the four of the new guard included), **0 failures**, 29,003 assertions, 9m51s, `DB_STRICT_TESTS=1`, MariaDB 10.11.14. The two
+directories are one CI job, `tests-strict-mode-staff-scope`, 1,922 tests, 18m32s measured on one shared four-core box (8m41s and 9m51s).
+
 ## The one open question for the owner
 
 **Which date the admin dashboard's chart of a MONTH credits a day's takings to.** `OrderRepository::getListWhereBetween` is one query

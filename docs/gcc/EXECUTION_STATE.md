@@ -1821,3 +1821,54 @@ header now says the list IS the whole exception.
   for a platform that sells in Kuwaiti dinars.
 - **One observation of a concurrency test is not a defect.** Measure the rate idle and under load before touching the
   code; a hardening no test can be made to fail on is worth less than the record of why it is recommended.
+
+## Round 8, track M (2026-11-30): the strict-mode gate had three holes, and one of them was a money figure
+
+Branch `gcc/r8-m`, cut at `0814fdfe`. Axis M was the largest of the five tracks: 36 MISSING and 128 CODED of 315.
+
+### What a "declared hole" was worth, and what it cost to close two of them
+
+`tests/Unit/Ci/CiStrictModeCoverageIsDeclaredTest` is a register: for every test directory outside a strict-mode job
+it carries one of three states -- `ready:`, `blocked:` or `not measured:` -- and the measurement behind it. That
+register is the best artefact this programme has produced for this kind of work, and round 8 is the proof: it named
+exactly where to look twice, and was wrong about the shape both times.
+
+**`tests/Feature/StaffScope`, declared BLOCKED** ("14 failures in 50 tests ... every one error 1055 on
+`order_transactions.created_at` or its siblings"). The three report files it named held eight of the twelve statements;
+running the WHOLE directory found four more in two shapes nothing in those three files reaches: a single-row aggregate
+sorted by `created_at` (error **1140**, the wallet and loyalty report screens) and the bulk product import writing
+`''` into integer columns (error **1366** -- `STRICT_TRANS_TABLES`, not `ONLY_FULL_GROUP_BY` at all). 778 tests, 14
+failures to 0.
+
+**`tests/Feature/PlatformAdmin`, declared NOT MEASURED** ("a likely second instance of the 1055 below rather than a
+safe bet"). Right about where, wrong about what: 23 failures and 13 errors of 1,140 tests, from four statements that
+repeat their grouped expression in the GROUP BY -- and the cause is an **engine quirk**, not an application defect.
+MariaDB matches a selected expression to a grouped one structurally: measured on 10.11.14, a `CASE` whose `WHEN` is
+one comparison matches, and the same `CASE` with an `AND` in its `WHEN` does not. So no rewriting of the expression is
+trustworthy across versions, and the repair is to GROUP BY the name the select gives -- which rests on a premise worth
+writing down, because an identifier in a GROUP BY resolves to a column of the FROM clause BEFORE a select alias.
+`orders` has no column called `market`, `entity_id`, `currency` or `method`, and that is now guarded;
+`vendor_settlements` HAS a `currency` column, so the settlement report's output is named `settled_currency` instead.
+
+### The money figure, which is the owner's and not this track's
+
+`OrderRepository::getListWhereBetween` is one query feeding all three of the admin dashboard's order charts, grouped
+by `year, month, day_of_week`. The year chart and the week chart add up whole groups and are right. **The month chart
+looks its figure up by `day`, which is not grouped by**, so one date of each weekday carries that whole weekday's
+takings and every other date reads zero. The month total is right, which is why nobody has reported it.
+
+Measured: two paid orders, 10.00 on Sunday 2026-01-04 and 30.00 on Sunday 2026-01-11, read as 40.00 on the 4th and
+0.00 on the 11th. The repair that makes the statement legal (`MIN(DAY(created_at))`) changes no sum and -- measured --
+returns exactly the rows the lenient server already returned, `day` included. Correcting the CHART moves figures a
+reader is shown, so it is section 8 of `OPEN-FINANCIAL-DECISIONS.md` with both options costed, the recommendation
+(8A), and a characterisation test pinning today's answer so a change to it is read rather than slipped through.
+
+### Rules added
+
+- **A register entry that names three files is a measurement of three files.** Both holes closed this round hid
+  further defects outside the files their own reason named, in shapes the reason did not mention. Measure the
+  directory the gate will run, not the files the note points at.
+- **An engine's `ONLY_FULL_GROUP_BY` matcher is not a specification.** It matched a one-condition `CASE` and refused
+  the same `CASE` with an `AND`; a repair shaped to please it is a bet on one server version. Group by the output name.
+- **`GROUP BY <name>` resolves to a column before an alias.** Grouping by an output name is the right repair and it
+  acquires a premise: that no column of the FROM clause shares that name. Guard the premise in the same commit.
