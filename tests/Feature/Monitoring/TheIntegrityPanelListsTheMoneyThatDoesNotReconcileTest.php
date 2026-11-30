@@ -198,7 +198,16 @@ class TheIntegrityPanelListsTheMoneyThatDoesNotReconcileTest extends TestCase
     }
 
     /**
-     * **DEFECT FOUND AND NOT FIXED, 2026-11-30, by re-reading this file against the owner's widening of the column.**
+     * **THE DEFECT THIS CASE RECORDED IS FIXED, AND THE PIN IS TURNED ROUND, 2026-12-01.**
+     *
+     * `PaymentsPanel::REFERENCE_WIDTH` is **100** in this tree, so the panel now truncates a capture's reference to the width the column
+     * really has and no longer excludes a thirty-two character reference as unjoinable: such a capture with no order against it is
+     * REPORTED, which is what an operator needs. This case asserted the old behaviour -- count 0 and a note explaining the exclusion by
+     * "30 characters" -- and so it failed on MySQL 8 and on MariaDB 11.4.2 in CI run 697 while passing (skipped) on SQLite. The assertions
+     * are now the corrected behaviour, and the history is kept on the line because the row class it reveals is new to whoever reads that
+     * page: expect the count there to RISE once, and that is not a regression.
+     *
+     * What the old note said, for the record:
      *
      * `orders.transaction_ref` was `varchar(30)` and is now `varchar(100)`
      * (`2026_11_30_120000_widen_orders_transaction_ref`), because an OPP or HyperPay reference is thirty-two characters and the order
@@ -214,10 +223,10 @@ class TheIntegrityPanelListsTheMoneyThatDoesNotReconcileTest extends TestCase
      * capture with no order against it -- money taken from a customer who has nothing -- is counted as unjoinable instead of being
      * listed as the most expensive row on the page.
      *
-     * This case asserts what the panel DOES, with the column proving it could have matched. Nothing is changed: raising the constant
-     * changes which rows an operator is shown, and which findings a dashboard reports is not a lane's decision to take on its own.
+     * The lane that found it deliberately changed nothing, because which rows an operator is shown is not a lane's decision; the constant
+     * was then raised to 100 on the owner's own widening, and this is the pin following the code rather than the other way about.
      */
-    public function test_a_capture_with_a_thirty_two_character_reference_is_excluded_though_the_order_column_now_holds_it(): void
+    public function test_a_capture_with_a_thirty_two_character_reference_and_no_order_is_reported_now_that_the_column_holds_it(): void
     {
         $reference = str_repeat('A', 32);
         $this->assertGreaterThanOrEqual(32, self::referenceWidthTheMigrationDeclares(), 'the premise of this case is that the column holds such a reference');
@@ -230,8 +239,30 @@ class TheIntegrityPanelListsTheMoneyThatDoesNotReconcileTest extends TestCase
         $finding = $this->finding('captured_without_order');
 
         $this->assertSame('ok', $finding['state']);
-        $this->assertSame(0, $finding['count'], 'RECORDED, NOT FIXED: the gateway took 480.00, no order carries the reference, and the page does not say so');
-        $this->assertStringContainsString('30 characters', (string) $finding['note'], 'and the note still explains the exclusion by a width the column no longer has');
+        $this->assertSame(
+            1,
+            $finding['count'],
+            'the gateway took 480.00 and no order carries the reference, so the panel has to say so: the column holds all 32 characters now '
+            . 'and REFERENCE_WIDTH matches it, which is exactly the class of row the exclusion used to hide',
+        );
+        $this->assertStringNotContainsString(
+            '30 characters',
+            (string) $finding['note'],
+            'the note still explains an exclusion by a width the column has not had since 2026_11_30_120000 widened it to 100',
+        );
+        $this->assertSame(
+            100,
+            self::referenceWidthThePanelUses(),
+            'the panel reads a width that is not the column\'s, so a reference it could have joined would be cut before any order was looked for',
+        );
+    }
+
+    /** The width the PANEL uses, read from its own source: a test that asserted the column's width alone could not see the two drift apart. */
+    private static function referenceWidthThePanelUses(): int
+    {
+        $source = (string) file_get_contents(base_path('app/Services/Monitoring/Panels/PaymentsPanel.php'));
+
+        return preg_match('/REFERENCE_WIDTH\s*=\s*(\d+)/', $source, $found) === 1 ? (int) $found[1] : 0;
     }
 
     /** @return array<string, mixed> */
