@@ -150,7 +150,11 @@
                 <x-sc.card :title="translate('top_products')" flush>
                     @if ($topProducts === null)
                         <div style="padding:14px 16px"><x-sc.skeleton :height="96" /></div>
-                    @elseif ($topProducts === [])
+                    @elseif ($topProducts['refused_because'])
+                        <div style="padding:14px 16px">
+                            <x-sc.alert tone="high" compact>{{ translate($topProducts['refused_because']) }}</x-sc.alert>
+                        </div>
+                    @elseif ($topProducts['rows'] === [])
                         <x-sc.empty glyph="tag" :title="translate('no_sales_in_this_period')"
                                     :text="translate('the_products_that_sell_appear_here_ranked_by_revenue')" />
                     @else
@@ -161,12 +165,16 @@
                                         <th>{{ translate('product') }}</th>
                                         <th style="width:130px">{{ translate('sku') }}</th>
                                         <th class="sc-cell--num" style="width:70px">{{ translate('units') }}</th>
-                                        <th class="sc-cell--num" style="width:120px">{{ translate('revenue') }}</th>
+                                        <th class="sc-cell--num" style="width:120px">
+                                            {{ translate('revenue') }}@if ($topProducts['currency_code'])
+                                                <span class="sc-muted">· {{ $topProducts['currency_code'] }}</span>
+                                            @endif
+                                        </th>
                                         <th class="sc-cell--num" style="width:80px">{{ translate('stock') }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach ($topProducts as $product)
+                                    @foreach ($topProducts['rows'] as $product)
                                         <tr>
                                             <td>{{ $product['name'] }}</td>
                                             <td class="sc-code sc-muted">{{ $product['sku'] }}</td>

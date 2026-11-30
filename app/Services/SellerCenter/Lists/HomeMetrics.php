@@ -247,41 +247,89 @@ class HomeMetrics
     }
 
     /**
-     * Top products for the period, by revenue.
+     * The period's best-selling products, ranked by revenue, with what the card prints for each.
      *
-     * @return array<int, array<string, mixed>>
+     * Returns `rows`, the `currency_code` those figures are in while the switch is on, and `refused_because` -- which
+     * is set, with no rows, when the window holds more than one currency and a ranking by revenue therefore has no
+     * meaning. The caller already renders `null` (the service did not answer) apart from an empty list, so the card
+     * now has four states rather than three: not answered, refused, nothing sold, and a list.
+     *
+     * @return array{rows: list<array<string, mixed>>, currency_code: string|null, refused_because: string|null}
      */
     public function topProducts(int $sellerId, string $period, int $limit = 6): array
     {
+        $empty = ['rows' => [], 'currency_code' => null, 'refused_because' => null];
         $window = $this->window($period);
         $lines = Revenue::lines($sellerId, $window['from'], $window['to']);
 
         if ($lines === null || !Schema::hasTable('products')) {
-            return [];
+            return $empty;
         }
 
-        return $lines
-            ->join('products', 'products.id', '=', 'order_details.product_id')
-            ->groupBy('order_details.product_id', 'products.name', 'products.code', 'products.current_stock')
+        /*
+         * "Top products BY REVENUE" needs one currency to be a ranking at all. With the switch on, a window whose
+         * orders were taken in more than one has no figure to rank by and no figure to print per row, and there is no
+         * rate to turn them into one -- so the card refuses, in the same words as the payout screen, the ledger
+         * statement, the stock value, the two seller reports, the reconciliation and the seller analytics summary.
+         * It does not rank by some other quantity instead: inventing a second meaning for "top" would be a product
+         * decision, and a refusal a seller can read is worth more than a list they cannot trust.
+         *
+         * Off, which is the default, nothing below runs and the card is the plain sum it has always meant to be.
+         */
+        if ($this->currency->isEnabled()) {
+            $money = $this->currency->revenue(Revenue::totalsByCurrency($sellerId, $window['from'], $window['to']));
+
+            if ($money['revenue_refused_because'] !== null) {
+                return ['rows' => [], 'currency_code' => null, 'refused_because' => $money['revenue_refused_because']];
+            }
+
+            $empty['currency_code'] = $money['currency_code'];
+        }
+
+        /*
+         * `products` arrives as a DERIVED table of the four columns this card reads, under aliases, rather than as
+         * `products` itself. Joining the table made the query fail on EVERY engine: {@see Revenue::lines()} filters
+         * `created_at`, `delivery_status` and `seller_id` unqualified, and `products` carries `created_at` too, so
+         * the predicate was ambiguous -- `ambiguous column name: created_at` on SQLite, `1052 Column 'created_at' in
+         * WHERE is ambiguous` on MySQL and MariaDB. Qualifying the columns inside `lines()` would rewrite the
+         * statement every other caller issues, which the dormancy pin exists to prevent, so the join is what changes.
+         * {@see Revenue::totalsByCurrency()} solves the same problem the same way for `orders`.
+         */
+        $rows = $lines
+            ->joinSub(
+                DB::table('products')->select([
+                    'id AS top_product_id',
+                    'name AS top_product_name',
+                    'code AS top_product_code',
+                    'current_stock AS top_product_stock',
+                ]),
+                'top_products',
+                'top_products.top_product_id',
+                '=',
+                'order_details.product_id',
+            )
+            ->groupBy('order_details.product_id', 'top_products.top_product_name', 'top_products.top_product_code', 'top_products.top_product_stock')
             ->orderByDesc(DB::raw('SUM(' . Revenue::NET_LINE . ')'))
             ->limit($limit)
             ->get([
                 'order_details.product_id',
-                'products.name',
-                'products.code',
-                'products.current_stock',
+                'top_products.top_product_name',
+                'top_products.top_product_code',
+                'top_products.top_product_stock',
                 DB::raw('SUM(order_details.qty) as units'),
                 DB::raw('SUM(' . Revenue::NET_LINE . ') as revenue'),
             ])
             ->map(fn ($row) => [
                 'id' => (int) $row->product_id,
-                'name' => $row->name,
-                'sku' => $row->code,
+                'name' => $row->top_product_name,
+                'sku' => $row->top_product_code,
                 'units' => (int) $row->units,
                 'revenue' => (float) $row->revenue,
-                'stock' => (int) $row->current_stock,
+                'stock' => (int) $row->top_product_stock,
             ])
             ->all();
+
+        return ['rows' => $rows, 'currency_code' => $empty['currency_code'], 'refused_because' => null];
     }
 
     private function orderCount(int $sellerId, Carbon $from, Carbon $to, ?array $statuses = null): int

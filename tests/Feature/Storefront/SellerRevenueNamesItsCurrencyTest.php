@@ -402,22 +402,27 @@ class SellerRevenueNamesItsCurrencyTest extends TestCase
         $this->assertStringContainsString('badge-soft-success', $card, 'the comparison against the month before is still made: 1,000 against 200');
     }
 
-    // ---- what the measurement found and did NOT fix --------------------------------------------------------------------
+    // ---- what the measurement found, and what became of it -------------------------------------------------------------
 
     /**
-     * `HomeMetrics::topProducts()` cannot run, on either engine, and so has never shown a seller anything.
+     * `HomeMetrics::topProducts()` could not run at all, on either engine, and so had never shown a seller anything.
      *
-     * This task was briefed to look at `HomeMetrics.php:148` -- `'revenue' => (float) $row->revenue`, the per-product revenue of Seller
-     * Home's top-products card -- as a figure that could be a sum across currencies. It is not, because the query is never answered:
-     * `Revenue::lines()` filters `created_at` UNQUALIFIED and `topProducts()` then joins `products`, which has a `created_at` of its own, so
-     * the statement is ambiguous. `HomeController::safely()` catches it and hands the view null, which the view renders as the card's empty
-     * state -- which is why nobody has reported it.
+     * This task was briefed to look at the per-product revenue of Seller Home's top-products card as a figure that could be a sum across
+     * currencies. It was not, because the query was never answered: `Revenue::lines()` filters `created_at` UNQUALIFIED and `topProducts()`
+     * then joined `products`, which has a `created_at` of its own, so the statement was ambiguous on every engine.
      *
-     * **Recorded here and deliberately not fixed.** Qualifying the column would make the card start working, which is a behaviour change on
-     * the path where this switch is OFF, and this task may not move what a seller is shown today. Whoever fixes it must make the figure
-     * currency-aware in the same change, because a product sold in Riyadh and in Dubai would then be one row of two currencies.
+     * It was recorded here and deliberately not fixed, because making the card start working is a behaviour change on the path where this
+     * switch is OFF, and this task could not move what a seller is shown. **It has since been fixed**, with the currency requirement this
+     * test's earlier note set as the condition: see `tests/Feature/Storefront/SellerHomeTopProductsCardTest`. What is kept here is the one
+     * assertion this file is still the right home for -- that the card's figures obey E-18 like every other figure in it.
+     *
+     * Two corrections to what the earlier note said, both measured since:
+     *
+     * - `HomeController::safely()` hands the view `null`, and the view renders `null` as `<x-sc.skeleton>`, NOT as the card's empty state.
+     *   Every seller saw a loading shimmer that never resolved, which is why nobody reported an empty card.
+     * - The page is live. `routes/seller/routes.php:58` serves it as `seller/overview`.
      */
-    public function test_the_top_products_card_cannot_run_at_all_and_is_recorded_rather_than_fixed(): void
+    public function test_the_top_products_card_obeys_the_same_currency_rule_as_every_other_figure_here(): void
     {
         Schema::table('products', function (Blueprint $table): void {
             $table->string('code')->nullable();
@@ -426,10 +431,19 @@ class SellerRevenueNamesItsCurrencyTest extends TestCase
         DB::table('products')->insert(['id' => 501, 'name' => 'A product', 'code' => 'SKU-1', 'current_stock' => 4]);
         $this->aDeliveredSale(orderId: 1, amount: 120, currency: 'SAR', on: Carbon::parse('2027-03-14 09:00:00'));
 
-        $this->expectException(QueryException::class);
-        $this->expectExceptionMessageMatches('/ambiguous/i');
+        $card = app(HomeMetrics::class)->topProducts(sellerId: self::SELLER, period: '7d');
 
-        app(HomeMetrics::class)->topProducts(sellerId: self::SELLER, period: '7d');
+        $this->assertSame('SAR', $card['currency_code'], 'one currency, and the card says which');
+        $this->assertNull($card['refused_because']);
+        $this->assertSame(120.0, $card['rows'][0]['revenue'], 'and the figure is the real one, which it could never reach before');
+
+        $this->aDeliveredSale(orderId: 2, amount: 90, currency: 'AED', on: Carbon::parse('2027-03-14 10:00:00'));
+        DB::table('order_details')->where('order_id', 2)->update(['product_id' => 501]);
+
+        $refused = app(HomeMetrics::class)->topProducts(sellerId: self::SELLER, period: '7d');
+
+        $this->assertSame(SellerMarketTotals::CURRENCIES_DIFFER, $refused['refused_because'], 'two currencies have no figure to rank by');
+        $this->assertSame([], $refused['rows'], 'and the riyals are not added to the dirhams to make one');
     }
 
     /** The revenue card of the vendor dashboard, rendered from the figures the dashboard service hands the view. */
