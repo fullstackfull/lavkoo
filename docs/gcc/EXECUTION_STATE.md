@@ -10,6 +10,140 @@ or financial control. A pending owner decision stops its own task, never the pro
 
 ---
 
+## Round 8 (2026-11-30) — track K/L/J: what the two apps were missing was mostly EVIDENCE
+
+**The three app axes moved 59 criteria and 53 of them needed no code**, because both app branches had gone green
+that morning and nobody had read either run per step. The criteria were CODED for one reason over and over: the test
+that pins them had no result on a head anybody could still name — a deleted integration branch, a draft pull
+request's head, or the words "runs in no CI job" about a file that the whole-suite job now runs.
+
+| axis | MET before | MET after | CODED before | CODED after | MISSING |
+|------|-----------|-----------|--------------|-------------|---------|
+| J (customer app) | 58 of 98 | 81 | 37 | 14 | 3 (unchanged) |
+| K (seller app) | 67 of 104 | 87 | 27 | 8 | 10 → 9 |
+| L (GCC-20) | 70 of 94 | 86 | 15 | 1 | 9 → 7 |
+
+Whole project: **1,211 → 1,270 MET, 417 → 361 CODED, 130 → 127 MISSING** (`count.php`); launch-ready requirements
+**20 → 23**.
+
+**Three of the moves were from MISSING**, and each needed something nobody had done rather than something nobody had
+read: **L-18.6** wanted a measurement (below), and **K-15.6** and **L-17.4** wanted both suites green on one tree —
+which they now are, because the backend conflict their evidence named (`#75` and `#83` in five files) is merged away.
+`gcc/r8-klj` **run 690** is green: **28 jobs success, 2 skipped by design, zero failures**, including the whole suite
+on SQLite under PHP 8.2 and 8.3 (**23,285 tests, 910,816 assertions, 308 skipped**), the strict-mode run on MariaDB
+11.4.2 (8,083 / 49,160 / 78), 'Storefront tests' on MySQL 8 (7,095 / 61,181 / 18) and 'Fulfillment + security tests'
+on MySQL 8 (6,960 / 29,711 / 12).
+
+### The runs that did it, and what they say when read per step
+
+* **lavkooappseller run 86** (id 46400290904, `gcc/r3-seller-app` `6902c04`): formatting of the changed Dart files
+  passed, `flutter analyze --no-fatal-infos` ended "40 issues found" with **no warning and no error**, "Translations
+  OK: 1417 keys used, 2043 keys defined per language", the flag-on step
+  `flutter test --dart-define=GCC_PLATFORM_ADMIN_ENABLED=true test/platform_admin` ended **757 passed / 1 skipped**
+  (the skip is `platform_admin_flag_test`'s flag-off case, by design), the full run ended **2,058 passed / 2 skipped
+  / 0 failed**, and `build-android` built app-debug.apk. **The `app_version_gate_test` failure that made every earlier
+  seller run red is gone** — main itself ships 2.0.1+4 and no branch of this plan touches the version.
+* **lavkooapp run 79** (id 46408925494, `gcc/r3-customer-app` `93fd803`): every job green, including
+  `analyze-whole-project` at "255 findings (0 errors); the recorded state is 255", and the two whole-suite jobs at
+  "storefronts off: +1123 ~123" and "storefronts on: +1193 ~53", both "All other tests passed!". A file with no named
+  step of its own therefore still has a result, which is what retires every "in no CI job" in axis J.
+
+### Six tests written, each for a criterion that said in as many words that it had none
+
+1. `tests/Feature/Security/SellerApiOwnerOnlyActionsTest` (38 tests) — the twelve seller v3 routes that carry
+   `seller_owner`, against the shop's most generous employee, an employee with no role, and an issued key, with the
+   market gate kept out of the way. `EnsureSellerIsOwner` had been on those routes since before this plan with **no
+   test at any ref**; the only neighbouring test accepts either `market_scope` or `owner_only`, so the owner-only rule
+   itself was unpinned.
+2. `tests/Feature/Security/SellerApiStaffSignInTest` (5 tests) — a staff member signs in as themselves, an owner's
+   address is never shadowed by a staff row, and one address employed by two shops lands in the shop whose password it
+   gave.
+3. `tests/Feature/PlatformAdmin/OverviewOnASaudiSizeDatasetTest` (1 test, 13 assertions) — 200,000 orders, 600,000
+   lines, 50,000 products, 20,000 refund requests; EXPLAIN of every statement the real endpoint runs, and the latency.
+   Closes L-18.6, the round's one MISSING.
+4. `lavkooappseller test/market_not_inferred_test.dart` (22 tests) — the market is never inferred from the phone.
+5. `lavkooapp test/storefront_cacheable_endpoints_test.dart` (17 passed / 15 skipped per build) — every endpoint the
+   client caches is cached per storefront, the list read out of the client's own source.
+6. `lavkooapp test/one_account_for_every_storefront_test.dart` (7 tests) — one account, one order history, and on the
+   real client the market travels in the header and never in the path.
+
+### What the overview costs, measured (L-18.6)
+
+MariaDB 10.11.14, recorded by the run itself into `storage/gate/platform-admin-overview-perf.json`:
+
+* **without** an index on `orders.created_at`, both statements that read the orders read the whole table (198,452
+  rows each). The suite's schema is INFERRED and declares no index on these tables, and the production dump is not in
+  the repository, so the four indexes the queries need are a list for the owner to check production against;
+* **with** them, the default thirty-day window is a `range` over the date index reading **6,068 rows of 200,000**;
+  the 600,000 order lines are reached `ref` by the order id, one row at a time, and are never read whole;
+* three reads are not bounded by a window and the engine is right about each: the backlog's 92 days are 39,026 orders
+  (a fifth of the table), `refund_requests` is 20,000 rows, and the products' population IS the live catalogue;
+* **latency 0.444s cold, 0.281s warm**, against a stated ceiling of 10s. The ceiling is the test's own and says so:
+  the acceptable budget is still the owner's.
+
+### Four traps, three of them paid for in this round
+
+* **The SQLite double-quoted-identifier trap, met in the wild.** `SellerApiStaffSignInTest` passed on SQLite and
+  answered **1054 Unknown column 'added_by'** on MariaDB. The sign-in counts a shop's products to fill a setup guide;
+  the seller-market world's `products` has only the columns its own tests need; and on SQLite a read of a missing
+  column is **not an error at all** — the grammar double-quotes the identifier and SQLite reads an unresolvable
+  double-quoted identifier as a STRING LITERAL. Every claim about a column needs the engine, and this is the second
+  defect in two rounds that only the engine showed.
+* **`dart format` without `--language-version` matched CI here.** Dart **3.14.1** was downloaded for the formatter
+  (the SDK alone, ~255MB) and, with no `.dart_tool/package_config.json` in either app, it still agreed with CI on the
+  six files CI had just accepted — and both app pushes passed the formatting gate. Pass `--language-version` anyway,
+  but the check that actually settles it is to format **the files the commit touches** and compare against files CI
+  has already accepted.
+* **The customer app's analyzer baseline is a gate on NEW files too.** `analyze-whole-project` fails if the count
+  rises above the 255 in `tool/analyze_baseline.txt`, so a new test file has to add zero findings. Two were added
+  this round and the count did not move.
+* **A backend push to `gcc/**` gets NO CI run.** The workflow fires on `pull_request`, on pushes to `main` and on
+  `workflow_dispatch`. Opening a pull request would have proposed forty commits of other tracks' rounds 6 and 7
+  along with this round's, so the whole matrix was asked for directly instead:
+
+      gh api -X POST repos/fullstackfull/lavkoo/actions/workflows/ci.yml/dispatches -f ref=gcc/r8-klj
+
+### The local real-engine gate, and why it was stopped
+
+`scripts/ci/gate-in-chunks.sh` ran three chunks on MariaDB 10.11.14 against `0814fdfe`:
+**security-and-permissions PASS (4,640 tests, 18,859 assertions, 0 failures, 0 errors, 0 skipped, 1,465s)** and
+**staff-scope-and-reports PASS (792 tests, 21,216 assertions, 0 failures, 0 errors, 0 skipped, 553s)**. The third,
+storefront-and-platform-admin (7,662 tests), was at 39% after forty minutes against six other phpunit processes on a
+four-core box, and its evidence is exactly what the dispatched CI run produces on two engines — so it was stopped
+deliberately rather than left to report a number nobody needed. `summary.tsv` holds two rows and no third, which is
+the honest record: a chunk that did not finish is not a chunk that passed.
+
+### Where this round's work is
+
+| repository | branch | head | its evidence |
+|---|---|---|---|
+| `fullstackfull/lavkoo` | `gcc/r8-klj` | see the branch | CI run 688, dispatched; two new Security tests and one PlatformAdmin performance test |
+| `fullstackfull/lavkooappseller` | `gcc/r3-seller-app` | `6902c04` | run 86, green, 2,058 passed / 2 skipped |
+| `fullstackfull/lavkooapp` | `gcc/r3-customer-app` | `93fd803` | run 79, green, +1123 ~123 off and +1193 ~53 on |
+
+No pull request was opened: every base a pull request could take would have proposed forty commits of other tracks'
+rounds 6 and 7 along with this round's, so the matrix was dispatched directly instead (see the trap above). The branch
+is ready for one against whichever base the owner wants.
+
+### What this round leaves for the owner, and nothing else blocks
+
+1. **The live `seller_app_version_control` value** (K-14.1, K-14.2). `app_version_gate_test` is GREEN now, because
+   main itself ships 2.0.1+4 — but the minimum it compares against is a `const String` in the test file, and the live
+   value is still UNKNOWN. Reading it is a production read. Confirm 2.0.1 or say what it is, and the two criteria
+   close with it.
+2. **The acceptable latency budget** for the platform admin API (L-18). The new performance test states its own
+   ceiling of 10s and measured 0.281s warm on 200,000 orders; the number that matters is the owner's.
+3. **The four indexes production must be checked against** — `orders.created_at`, `order_details.order_id`,
+   `order_details.product_id`, `refund_requests.created_at`. Without the first, the same read scans 198,452 rows.
+   Checking the real schema is a production read.
+4. **Staff push tokens** (K-08.5), **how long an unsent offline sale may wait and who may remove one** (K-06),
+   **whether a payout destination belongs to a market** (G1-13, K-09), **the Saudi decimals** and **the per-market
+   loyalty rate** (J-05, J-16, finance), **a deep link inside an alert** (L-10, which needs L-13's personal-data
+   decision first), and **levels 2 and 3 of the platform admin** (L-15, L-17) — all unchanged, each still waiting on
+   a decision and not on code.
+
+---
+
 ## Round 4 (2026-11-29) — the gate finished, and what finishing it was worth
 
 **The container was EMPTY.** No `vendor/`, no database server, no Flutter. Rebuilding it cost about forty minutes
