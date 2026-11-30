@@ -104,6 +104,35 @@ four-core box, and its evidence is exactly what the dispatched CI run produces o
 deliberately rather than left to report a number nobody needed. `summary.tsv` holds two rows and no third, which is
 the honest record: a chunk that did not finish is not a chunk that passed.
 
+### Where this round's work is
+
+| repository | branch | head | its evidence |
+|---|---|---|---|
+| `fullstackfull/lavkoo` | `gcc/r8-klj` | see the branch | CI run 688, dispatched; two new Security tests and one PlatformAdmin performance test |
+| `fullstackfull/lavkooappseller` | `gcc/r3-seller-app` | `6902c04` | run 86, green, 2,058 passed / 2 skipped |
+| `fullstackfull/lavkooapp` | `gcc/r3-customer-app` | `93fd803` | run 79, green, +1123 ~123 off and +1193 ~53 on |
+
+No pull request was opened: every base a pull request could take would have proposed forty commits of other tracks'
+rounds 6 and 7 along with this round's, so the matrix was dispatched directly instead (see the trap above). The branch
+is ready for one against whichever base the owner wants.
+
+### What this round leaves for the owner, and nothing else blocks
+
+1. **The live `seller_app_version_control` value** (K-14.1, K-14.2). `app_version_gate_test` is GREEN now, because
+   main itself ships 2.0.1+4 — but the minimum it compares against is a `const String` in the test file, and the live
+   value is still UNKNOWN. Reading it is a production read. Confirm 2.0.1 or say what it is, and the two criteria
+   close with it.
+2. **The acceptable latency budget** for the platform admin API (L-18). The new performance test states its own
+   ceiling of 10s and measured 0.281s warm on 200,000 orders; the number that matters is the owner's.
+3. **The four indexes production must be checked against** — `orders.created_at`, `order_details.order_id`,
+   `order_details.product_id`, `refund_requests.created_at`. Without the first, the same read scans 198,452 rows.
+   Checking the real schema is a production read.
+4. **Staff push tokens** (K-08.5), **how long an unsent offline sale may wait and who may remove one** (K-06),
+   **whether a payout destination belongs to a market** (G1-13, K-09), **the Saudi decimals** and **the per-market
+   loyalty rate** (J-05, J-16, finance), **a deep link inside an alert** (L-10, which needs L-13's personal-data
+   decision first), and **levels 2 and 3 of the platform admin** (L-15, L-17) — all unchanged, each still waiting on
+   a decision and not on code.
+
 ---
 
 ## Round 4 (2026-11-29) — the gate finished, and what finishing it was worth
