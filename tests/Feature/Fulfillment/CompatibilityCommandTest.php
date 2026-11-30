@@ -95,9 +95,32 @@ class CompatibilityCommandTest extends FulfillmentTestCase
         $this->assertSame(0, $report['counts']['fail']);
         $this->assertContains($report['verdict'], ['compatible', 'compatible_with_warnings']);
         $this->assertSame($before, $this->countEverything());
-        foreach (['orders', 'order_details', 'products', 'business_settings', 'currencies', 'admins', 'admin_roles', 'categories', 'carts', 'attributes'] as $table) {
+        foreach (['orders', 'order_details', 'business_settings', 'currencies', 'admins', 'admin_roles', 'categories', 'carts', 'attributes'] as $table) {
             $this->assertSame('pass', $this->check($report, 'structure', "{$table} column types")['status'], $table);
         }
+
+        /*
+         * `products` WARNS, and the schema is healthy all the same -- which is why this loop no longer claims it passes
+         * and why the assertions above still hold (`fail` is 0 and the verdict is compatible).
+         *
+         * `CompatibilitySpec` declares `products.discount` and `products.tax` as `ColumnExpectation::MONEY`, which
+         * accepts DECIMAL and FLOAT. **Production declares both as varchar** and has since
+         * `2021_06_04_195853_product_dis_tax` ran `$table->string('discount')->change()`; nothing moves them back. The
+         * fixtures used to declare them decimal and this check used to pass on a shape production has never had --
+         * round 8 corrected 35 such declarations across 29 fixtures, and the warn is what the truthful shape produces.
+         *
+         * So the warn is the SPEC disagreeing with production, not a schema problem, and it is the owner's decision
+         * which way it is settled: the spec accepts text for these two -- the precedent is in the same file, where
+         * `currencies.exchange_rate` is `ColumnExpectation::RATE` with the note "The platform keeps it as text; the
+         * values are judged separately" -- or the columns are migrated, which is a production migration. Pinned here
+         * as it stands rather than decided, so a readiness report run against a real schema is not a surprise.
+         */
+        $this->assertSame('warn', $this->check($report, 'structure', 'products column types')['status']);
+        $this->assertStringContainsString(
+            'discount',
+            (string) $this->check($report, 'structure', 'products column types')['detail'],
+            'and the warn names the column, so a reader is not left guessing which one',
+        );
     }
 
     public function test_the_table_output_names_the_verdict_and_what_it_does_not_prove(): void
