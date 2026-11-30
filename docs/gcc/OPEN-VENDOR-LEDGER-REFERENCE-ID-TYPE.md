@@ -92,3 +92,34 @@ what makes the strict-mode gate able to run at all.
 Under condition 4 the migration and its four tests may be *prepared* without being activated. If they are, they will
 be written as files that no deploy runs — not under `database/migrations/` — so that CI cannot apply a schema change
 to a column whose production type is still unknown, and the preparation will say so in its own header.
+
+---
+
+## Prepared under condition 4, and deliberately not active (2026-12-01)
+
+Condition 4 allows the fix to be **developed** on a development branch if the column turns out to be an integer. It is
+prepared, and it is kept **out of the migration chain** on purpose: CI applies every migration it finds, and applying
+a schema change to a column whose production type is unknown is what condition 6 forbids.
+
+- **The migration**: `docs/gcc/prepared/widen_vendor_ledger_reference_id.php.prepared` — expand-only, guarded by
+  `hasTable`/`hasColumn`, widening to `VARCHAR(100)` to match `payment_requests.transaction_id` and
+  `orders.transaction_ref`, with a deliberately empty `down()` (narrowing back would refuse or destroy every
+  non-numeric reference written since). Its header carries the three steps to adopt it, including the entry it would
+  need in `GccMigrationsContractTest::NOT_EXPAND_ONLY`, because a `change()` has to be argued.
+- **The proof**: `tests/Unit/Architecture/PreparedVendorLedgerReferenceWideningTest` builds the ledger with
+  `reference_id` **as an integer** — the shape the question is about, asserted to be that shape rather than assumed —
+  and drives the prepared file against it. **6 tests, green on MariaDB 10.11.14 both leniently (20 assertions) and
+  with `DB_STRICT_TESTS=1` (21), and skipped on SQLite, which stores text in an integer column without complaint so
+  the "before" half cannot exist there.**
+
+What it establishes, against the owner's conditions:
+
+| condition | what was measured |
+|---|---|
+| old references intact | the three rows written before the widening (`1`, `987654321`, `null`) read back byte for byte after it, and the column reads `varchar` |
+| new references accepted | the reference `PayoutService` writes is refused **before** (error 1366 under strict) or silently stored as **0** (lenient), and accepted and stored whole **after** |
+| idempotency, no double reserve | after the widening two different reserves are two entries and the SAME reserve asked twice is one entry; **before** it, leniently, two different reserves collapse into one event — the second payout of a seller's life reserves nothing and is answered with the first reserve's row — and strictly, neither is written and the request answers 500 |
+| no double debit | the repeated reserve leaves one row and one debit: 100 earned, 40 reserved, balance 60 |
+| both engines, strict mode | MariaDB in both strictnesses here; **MySQL 8 is not installed in this container**, so that half is CI's to run, and the directory is in both real-engine groups and in the strict-mode job |
+| the concurrent case | **NOT done**: two simultaneous reserves need the repository's own concurrent runner and belong in `tests/Feature/Concurrency` beside the other wallet races. It is named in the owner's conditions and is the first task if the read says "integer" |
+| nothing applied to production | nothing was: no production access, no migration in the chain, no `app/` change |
