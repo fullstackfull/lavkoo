@@ -579,3 +579,33 @@ Each of these has a reproducer already in the suite, so a yes or a no needs no f
    session has no way to see that screen.** The same question applies to noon's `country_code` and `warehouse_code`, which ARE on the
    screen's list, and to `legal_entity_id`, which `identity()` reads as a column beside the list -- both already consistent, which is
    how the Amazon gap stands out.
+
+## 2026-11-30 — raised in round 9, Track H/A/C
+
+One finding, with its reproducer already in the suite.
+
+1. **The admin's Zender test-send writes a one-time code and a phone number into the application log, and its SMS half
+   sends a message nobody configured.** `app/Http/Controllers/Admin/ZenderSettingController.php` is the screen an operator
+   uses to check their SMS and WhatsApp settings, and it sends through the same gateway as `ZenderOtpService`. The service
+   hides the message in its own debug payload (`$debugPayload['message'] = '***HIDDEN***'`, pinned by
+   `OtpLoggingTest::test_the_gateway_hides_the_message_in_the_whatsapp_debug_payload`). The screen does not: it builds a real
+   six-digit code with `random_int(100000, 999999)`, substitutes it into the configured template, and logs the whole payload
+   with only `secret` redacted -- so `Zender WhatsApp Request` carries the CODE and the RECIPIENT's number, and
+   `Zender SMS Request` carries the number. A2-05's criterion is "the application log never holds a one-time code or the SMS
+   text that carries it"; it is false in this tree, in a file no test pinned until now.
+   The SMS branch has a second fault of its own: `$testOtp` and `$message` are computed from the configured template and then
+   DISCARDED -- the payload carries the literal `'message' => 'Test SMS from Postman'`. An operator who tests their SMS
+   settings is told the gateway works without their own template ever being sent, and a template that the gateway would have
+   refused passes the test.
+   Reproducers, pinned under names that say they are today's behaviour and not a decision:
+   `OtpLoggingTest::test_current_behaviour_the_admin_whatsapp_test_send_writes_the_one_time_code_and_the_recipient_into_the_log`
+   and `::test_current_behaviour_the_admin_sms_test_send_logs_the_recipient_and_sends_a_message_nobody_configured`.
+   **Options:** (a) redact `message` and the recipient in both debug payloads, exactly as the service already does, and leave
+   the sends alone -- the smallest change, and it closes the log half of A2-05 outright; (b) (a) plus send the configured
+   template in the SMS branch, which makes the test send a real test of the settings; (c) drop the request-payload log calls
+   altogether, which loses the diagnostic the screen exists to give. **Recommendation: (b)** -- (a) is strictly necessary and
+   the hardcoded message makes the screen's own answer untrustworthy, so both belong in one change. **Not applied:** the
+   redaction is a safe one-file change, but (b) alters what is really sent to a messaging gateway from an admin screen, and
+   this account cannot see that screen or the gateway's answer; the two halves are in one method and should be decided
+   together rather than half-fixed. The dead `$testOtp` in the SMS branch is a symptom, not the fault: whoever takes (b)
+   should use it rather than delete it.
