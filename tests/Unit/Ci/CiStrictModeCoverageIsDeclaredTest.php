@@ -36,6 +36,13 @@ use PHPUnit\Framework\TestCase;
  * three directories, which is the same order as the 68 the five above added -- the point of measuring rather than guessing is that a
  * directory is cheap or expensive and the reason says which.
  *
+ * **And four more in the same round**, including the two the list had the most to say about: `tests/Feature/Seeders` (14 tests, 1,913
+ * assertions, 4.1s), which the reason called "the directory most likely to be refused by a strict server, which makes it worth measuring
+ * and not worth guessing" -- it was not refused at all; `tests/Feature/Currency` (8, 14, 0.8s), whose reason warned that it measures which
+ * row an UNORDERED query returns first, which is true and is a question about ENGINES rather than about `sql_mode`: strict mode does not
+ * reorder rows, so a pass here is a pass; and the accounting pair, `tests/Unit/Accounting` (132, 252, 0.03s) and `tests/Feature/Accounting`
+ * (233, 1,237, 5m19s -- the only one of the seven that costs real time, and the figure a reader needs before adding more to this job).
+ *
  * **The one BLOCKED declaration is gone, and it is gone the way the register intended: by changing the code.** `tests/Feature/StaffScope`
  * read "14 failures in 50 tests ... every one error 1055"; twelve statements in nine files carried them, they are repaired, and
  * the directory measures **778 tests, 0 failures, 21,182 assertions, 8m41s** under `DB_STRICT_TESTS=1` on MariaDB 10.11.14. It has its own
@@ -82,18 +89,14 @@ class CiStrictModeCoverageIsDeclaredTest extends TestCase
      * @var array<string, string>
      */
     private const NOT_IN_A_STRICT_MODE_JOB = [
-        'tests/Feature/Accounting' => self::NOT_MEASURED . 'not run under strict mode here; it belongs to the accounting axis and was not read',
         'tests/Feature/Address' => self::NOT_MEASURED . 'named as a known hole by M1-04 already ("the strict-mode job\'s list holds neither tests/Feature/Storefront nor tests/Feature/Address"); it is a large directory and a group run of it is the coordinator\'s',
         'tests/Feature/Concurrency' => self::NOT_MEASURED . 'it takes row locks and runs its own concurrent runner, so it is the one directory where a second engine setting could change what it measures rather than only whether it passes',
-        'tests/Feature/Currency' => self::NOT_MEASURED . 'it measures which row an UNORDERED query returns first, which two engines are free to answer differently, so a strict-mode reading of it needs its own thought rather than a pass/fail',
         'tests/Feature/DeepLink' => self::NOT_MEASURED . 'it reads no table at all and is listed SQLITE_ONLY by the real-engine guard, so strict mode cannot reach anything in it',
         'tests/Feature/Localization' => self::NOT_MEASURED . 'not run under strict mode here; it writes language files and needs the translate guards, which makes it a poor first candidate',
         'tests/Feature/MyFatoorah' => self::NOT_MEASURED . 'the gateway directory has its own real-engine group and was not read under strict mode here',
         'tests/Feature/Notifications' => self::NOT_MEASURED . 'not run under strict mode here; it belongs to the notification axis',
         'tests/Feature/Security' => self::NOT_MEASURED . 'it runs a real queue worker and a shared cache store, so a strict connection is a second variable on top of the two it already varies',
-        'tests/Feature/Seeders' => self::NOT_MEASURED . 'the staging seeder writes a whole world and is the directory most likely to be refused by a strict server, which makes it worth measuring and not worth guessing',
         'tests/Unit/Money' => self::NOT_MEASURED . 'it opens no connection at all -- DecimalAmountTest extends PHPUnit\'s own TestCase and compares decimal text -- so a strict connection setting cannot reach anything in it; listed SQLITE_ONLY by the real-engine guard for the same reason',
-        'tests/Unit/Accounting' => self::NOT_MEASURED . 'not run under strict mode here; it belongs to the accounting axis and was not read',
         'tests/Unit/Deploy' => self::NOT_MEASURED . 'deployment tooling on the file system; it needs strace and root, which only the SQLite job provides, so it is SQLITE_ONLY by its twin guard and strict mode has nothing to act on',
         'tests/Unit/MyFatoorah' => self::NOT_MEASURED . 'not run under strict mode here; the gateway unit tests were not read',
     ];
