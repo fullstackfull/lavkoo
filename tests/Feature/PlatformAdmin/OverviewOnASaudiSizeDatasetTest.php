@@ -60,15 +60,6 @@ class OverviewOnASaudiSizeDatasetTest extends PlatformAdminTestCase
         'refund_requests_created_at_index' => ['table' => 'refund_requests', 'columns' => ['created_at']],
     ];
 
-    /**
-     * The tables whose read is BOUNDED BY A DATE, and so the ones a full scan would be a regression of.
-     *
-     * `products` is deliberately not among them: the stock figures count the whole live catalogue, which is their population and not a
-     * window, so one pass over the products is the shape of that query rather than a fault in it. What would be a fault there is a pass
-     * PER ORDER, which the join type of the plan shows and the artefact records.
-     */
-    private const DATE_BOUNDED_TABLES = ['orders', 'order_details', 'refund_requests'];
-
     /** The tables this test makes big, so that a plan over them means something. */
     private const BIG_TABLES = ['orders', 'order_details', 'products', 'refund_requests'];
 
