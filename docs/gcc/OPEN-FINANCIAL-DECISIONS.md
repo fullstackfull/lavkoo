@@ -500,8 +500,9 @@ different, and the only reason it is not done is that this track does not move a
 
 The eight statements of this family, repaired and measured: `tests/Feature/StaffScope` went from **14 failures in 50 tests** of its three
 report files to **778 tests and 0 failures** for the whole directory under `DB_STRICT_TESTS=1`. What each repair does and does not move is
-in `docs/gcc/audits/2026-11-30-strict-sql-staff-scope/README.md`, which also names the 33 + 20 statements of the same family that are only
-reachable with `date_type=this_month`, `this_week` or `today` and were deliberately left for a batch that can measure them.
+in `docs/gcc/audits/2026-11-30-strict-sql-staff-scope/README.md`, which also counts the 33 statements of the same family that are only
+reachable with `date_type=this_month`, `this_week` or `today` and were deliberately left for a batch that can measure them
+(`tests/Feature/Reports/ReportsAStrictServerStillRefusesTest` is the register that keeps that number from growing unnoticed).
 
 ## How to answer
 

@@ -156,23 +156,34 @@ paid orders, 10.00 on Sunday 2026-01-04 and 30.00 on Sunday 2026-01-11, read as 
 
 Nothing is blocked by this: `tests/Feature/StaffScope` is strict-clean either way. Option A is the recommendation.
 
-## The family this did NOT touch, measured and named
+## The family this did NOT touch, counted and bounded
 
-The same two defects run through the six report controllers in a shape no test in the suite currently exercises, because every report
-screen opens on `this_year` and only `date_type=this_month`, `this_week` or `today` reaches it:
+One shape of this defect runs through the six report controllers and is reached by no test in the suite, because every report screen opens
+on `this_year` and only `date_type=this_month`, `this_week` or `today` goes near it:
 
 | Shape | Count |
 | --- | --- |
-| `groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))` while the select names `YEAR()`, `MONTH()`, `DAY()` and the order names `created_at` | 33 |
-| `selectRaw("*, …")` over a GROUP BY | 20 |
+| `groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))` while the select names `YEAR()`, `MONTH()`, `DAY()` or a `'%W'` day name, and the order names `created_at` | **33** |
+| `selectRaw("*, ...")` **with an aggregate** over a GROUP BY | **0** |
 
-By file: `Admin\ReportController` 15 + 15, `Vendor\TransactionReportController` 6, `Admin\OrderReportController` 3,
-`Admin\ProductReportController` 3, `Admin\VendorProductSaleReportController` 3, `Admin\TransactionReportController` 3 + 5.
+By file: `Admin\ReportController` 15, `Vendor\TransactionReportController` 6, `Admin\OrderReportController` 3,
+`Admin\ProductReportController` 3, `Admin\TransactionReportController` 3, `Admin\VendorProductSaleReportController` 3.
+
+**A correction to this document's own first draft, measured rather than argued.** It said the second shape numbered 20, counted as
+`selectRaw("*` occurrences. That number is wrong and the real one is **zero**: all twenty of those statements are plain row selects with
+one computed column and NO grouping, which a strict server accepts without complaint, and the two that did carry a `GROUP BY` are the ones
+repaired above. Counting a pattern is not the same as counting a defect, so what is now held at zero is the PAIR -- `select *`, an
+aggregate, and a grouping.
 
 `ReportGroupingMatchesWhatItSelectsTest` repaired the `'%M'` and `'%Y'` members of this family across eleven call sites and measured that
 the figures of every reachable path were unchanged. The `'%D'` members look the same way out: the dispatchers route a range by span
-(`order_report_chart_filter` → `*_different_year` if the years differ, `*_same_year` if the months differ, `*_same_month` only when both
+(`order_report_chart_filter` to `*_different_year` if the years differ, `*_same_year` if the months differ, `*_same_month` only when both
 match), so a `'%D'`-grouped method is **single-month by contract** and `DATE_FORMAT(created_at, '%D')` is one-to-one with
-`DAY(created_at)` inside one month — the partition, and so every figure, is identical. The `select *` members need a per-site reading of
-which columns are consumed and are not mechanical. Neither was done here: this batch stopped at what `tests/Feature/StaffScope` reaches,
-so that the claim it supports is one somebody has run.
+`DAY(created_at)` inside one month: the partition, and so every figure, would be identical.
+
+**That is an argument and not a measurement, which is why it was not done here.** Nothing in this suite runs those statements, and
+`tests/Feature/Reports` is in the serial strict-mode job and green, so a repair would be unproven code -- and thirty-three statements need
+the same measured cases the eleven got. `tests/Feature/Reports/ReportsAStrictServerStillRefusesTest` keeps the gap visible and bounded
+instead: the count per file with teeth in both directions (a new statement makes a count too high; a repair makes one too low and has to be
+recorded here, in the tracker and there, with what it measured), the `select *` pair held at zero, and the dispatcher's routing -- the
+reachability the whole figure argument rests on -- read out of the source rather than asserted in prose.
