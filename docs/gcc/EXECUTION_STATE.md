@@ -1735,3 +1735,89 @@ rewritten; r7 carries round 6 plus this fix, so r7 is the tip to gate and integr
   exactly like failures; a filter that matches `^[0-9]+\)` reports 67 skips as 67 failures.
 - **A pushed branch is not a verified branch.** `320489d6` went out while its engine verification was still running,
   on complete SQLite evidence — and the run still pending is what found the defect in it.
+
+### Round 7, continued: what the gate found on this branch's own commits
+
+The gate was moved to a worktree of its own (`wt/gate`, detached) partway through, for reasons recorded below.
+
+#### 4. A return to a customer's wallet was refused whenever the amount was spelled differently
+
+The gate's `wallet` chunk went red on `28bb5743`: the handler did nothing at all -- `edit_return_amount` still 50.50,
+`order_amount` still 300, no ledger row -- on MariaDB, passing on SQLite. **The cast in `a91e755b` exposed it; the
+defect is older.** Both order controllers guarded the handler with
+
+    $validated['amount'] !== $order['edit_return_amount']
+
+a STRICT comparison between an HTTP value and a money column, which is true of two spellings of one amount: `"50.50"`
+as a DECIMAL(16,2), `"50.50000000000000000000"` once `2026_05_07_000001` has widened it, `50.5` on SQLite or through
+a cast. It held only while nothing on either side was cast AND the page posted the stored string byte for byte, so a
+page rendering `50.5` against a column holding `50.50` refused a legitimate return. The test passed because it posted
+the stored value back unchanged -- which its own comment described as the design.
+
+`DecimalAmount::same()` answers it now: decimal text, trailing fraction zeros dropped, no float and no assumed scale.
+Deliberately NOT the existing `MyFatoorah\Money::equal()`, which is exact to the halala because that is what the
+gateway settles in -- **the Kuwaiti dinar has three decimals**, so on a six-market platform that helper would call
+1.234 and 1.235 KWD the same money. That pair is a test case.
+
+It widens nothing that protects money: no amount compared there is ever paid (every sum that moves is the stored
+one), and the double-submit guard is `claimReturnAmount()`'s conditional UPDATE, which compares in SQL. A different
+amount is still refused with nothing written, and that is a test. Teeth: with the strict comparison restored, the new
+test fails on SQLite and TWO fail on MariaDB -- the second being the original, which is the evidence that it only
+ever passed by coincidence.
+
+#### The process error that cost the most, and the guard that ends it
+
+Three times in one session the tree being measured was also the tree being worked in. Twice commits landed on a
+worktree mid-gate. The third was worse because it produced a phantom: a single test was started in `wt/r6` while a
+3,053-test sweep ran there, and the sweep then reported one failure -- `AdminSalesChannelsHygieneTest`'s language-file
+guard -- that the same test passes ALONE on both engines. It read as a product defect for half an hour.
+
+The mechanism is worth stating because the failure does not hint at it. `translate()` appends a placeholder for any
+key it does not know, so `Tests\TestCase` remembers the tracked language files once per process and restores them
+around every test, while `AdminPagesTestCase` hashes three of them in `setUp` and asserts them unchanged in
+`tearDown`. Two processes in one tree share those files and each restores from its OWN copy, so one process's restore
+lands between the other's before-hash and its after-assert. `Tests\Support\LanguageFiles` warns about exactly this,
+in a docblock you reach only after paying.
+
+So `scripts/ci/gate-in-chunks.sh` now reads `/proc/<pid>/cwd` for every other running `vendor/bin/phpunit` and
+refuses, naming the pid and directory, if one is inside the same worktree. Scoped to the worktree deliberately, since
+parallel mode runs a gate per tree; both directions measured. `--allow-concurrent` exists for someone who knows
+better.
+
+#### 5. A pool row insert can raise a deadlock nothing retries -- recorded, NOT fixed
+
+`concurrency-loyalty` failed with `1213 Deadlock` on `insert into inventory_pools`, in
+`PoolAllocationService::ensureRow()`. That insert sits outside the transaction wrapping the division for a sound
+documented reason, but `inventory_pools` has a unique key and two concurrent `INSERT IGNORE`s of one key is a known
+InnoDB deadlock -- and the division two lines below is already protected by `attempts: 3` while the insert is not.
+Neither caller retries (`DirtyPoolRun:59`, `StockPlanner:62` and `:89`), so it propagates out of a publishing run.
+
+Against that: it happened ONCE, five isolated runs passed 5/5, and the gate was not running alone. The one-line
+hardening is written out in [`POOL-ROW-INSERT-CAN-DEADLOCK-UNDER-LOAD.md`](POOL-ROW-INSERT-CAN-DEADLOCK-UNDER-LOAD.md)
+and not applied: a fix whose failure mode no test can be made to fail on is weak here, and the experiment that would
+settle it -- thirty runs idle against thirty under deliberate load -- needs the machine to itself.
+
+**And that chunk is nondeterministic on a real engine.** `WalletBalanceCurrencyConcurrencyTest` failed at
+`b397dcb8` and PASSED here; `CountryPoolPublishTest` passed there and failed here. Two tests, one failure each across
+two runs. Nobody should treat that chunk's verdict as a gate before that is understood.
+
+#### A correction: the engine gate's "NOT IN ANY CHUNK" lines were not a gap
+
+They were read as one and all six were closed, with `coverage: 0 not covered` verified, before the chunk file's own
+header -- amended earlier in this same session -- was re-read: each omission is a documented choice, because CI does
+not run those on a real engine either. Reverted. Only `tests/Unit/Money`, created two commits earlier, was an
+unintended omission, and it joins the exception list rather than a chunk because there is no database in it.
+
+The real lesson is that the list was doing two jobs and only one visibly: it explained the six, but nothing
+distinguished "left out for a reason" from "left out by accident", and `--partial` carries both without comment. The
+header now says the list IS the whole exception.
+
+### Rules added
+
+- **The tree being measured is never the tree being worked in.** Not a habit -- the gate enforces it now.
+- **A strict comparison between a request value and a money column is a coincidence, not a check.** It survives only
+  while nothing on either side is cast and the page posts the stored string byte for byte.
+- **A money helper carries the number of decimals its own domain settles in.** Two is right for a gateway and wrong
+  for a platform that sells in Kuwaiti dinars.
+- **One observation of a concurrency test is not a defect.** Measure the rate idle and under load before touching the
+  code; a hardening no test can be made to fail on is worth less than the record of why it is recommended.
