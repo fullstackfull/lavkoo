@@ -1241,6 +1241,50 @@ as the same refusal would cover both with one condition.
 
 **Awaiting the owner. No runtime code has been touched.**
 
+### OPEN — the admin Channel Hub counts a column the payments tables do not have, so money owed reads as zero
+
+`tests/Feature/SalesChannels/AttentionPaymentSourcesNameAColumnTheirTablesDoNotHaveTest`, 8 tests: 66 assertions on
+SQLite (1 skipped), 57 on MariaDB 10.11 (3 skipped). Found by the real-engine gate, which took
+`StaffScope\StaffSliceSixScreensTest::test_the_hub_shows_only_the_accounts_of_the_employees_markets` red.
+
+`AttentionRegistry`'s `payment_mismatches` and `refunds` sources take `AttentionSource::$stateColumn`'s `'state'`
+default. **Neither `myfatoorah_payment_attempts` nor `myfatoorah_refunds` has a `state` column** -- both have
+`status`, in their create migrations and nowhere amended since. The models' constants are `STATUS_*` and each
+source's own `columns` map already reads `'reason' => 'status'`.
+
+    MariaDB   SQLSTATE[42S22] Unknown column 'state'  ->  ChannelHubController::index answers 500
+    SQLite    the query does NOT fail: `"state" in ('mismatch')` compares the TEXT 'state' to 'mismatch'
+
+So on SQLite both sources count **0, always**, and the hub loads looking healthy. Measured with three rows that
+should all be flagged (a `mismatch` attempt, a `failed` refund, a `rejected` refund): `payment_mismatches` 0 against
+1, `refunds` 0 against 2, `by_domain['payments']` **absent**, `total` 0 against 3, `late` 0 against 3, and
+`items()` empty for both. The `refunds` source's own comment is "A customer is owed money and no machine tries
+again" -- a person is meant to read that list and is shown an empty one.
+
+`AttentionActions` is broken by the same cause (two of its filters), so a person who finds the refund another way
+cannot even record it: `review()` refuses with `attention_row_is_no_longer_waiting`, which is false.
+
+**The fix is two words** -- `stateColumn: 'status'` on both sources, no migration -- and it is proven without
+touching runtime code: the test binds a `CorrectedAttentionRegistry` derived from `parent::declared()` with that one
+field changed and gets 1, 2, 3 on BOTH engines. Same fixtures, same process, so the zeros are the column's doing.
+Recommendation: [`ATTENTION-PAYMENT-SOURCES-MISSING-STATE-COLUMN-FIX-RECOMMENDATION.md`](ATTENTION-PAYMENT-SOURCES-MISSING-STATE-COLUMN-FIX-RECOMMENDATION.md).
+
+**All eleven sources were then checked against the real schema, by two independent methods that agree**, because two
+being wrong is no reason to assume the rest are right. The other nine `stateColumn`s are real, all eleven `since`
+columns are real, and so are the other 44 column-map entries. The defect is exactly two words wide. A guard is in
+the same file: it resolves every registered source's state column against the schema, asserts `assertCount(11)`
+FIRST so a twelfth whose table the suite does not build fails rather than being skipped, and asserts the EXACT set
+of failures, so correcting these two empties the set and forces the exception list to be emptied with it. Its stated
+limit: it cannot catch a source naming the wrong EXISTING column -- `order_links` would pass either way, and only
+its comment says which is right.
+
+**For the owner, and it must be answered BEFORE the fix, not after:** does production hold any such rows? The fix is
+what makes them visible, so the hub's count will jump on the first page load afterwards and somebody should be told
+to expect that rather than read it as a regression. The gateway's own migration notes say it has never been enabled
+in production; if that is still true the blast radius is zero and this is latent. A read-only
+`select status, count(*) from myfatoorah_refunds group by status` settles it. **Not run here -- no production
+access.**
+
 ### OPEN — the same defect's race variant: a phantom zero row in `wallet_transactions`
 
 `tests/Feature/Concurrency/WalletBalanceCurrencyConcurrencyTest::test_two_simultaneous_wallet_orders_for_the_whole_balance_place_one_and_never_overdraw_the_wallet`
