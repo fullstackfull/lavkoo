@@ -69,10 +69,10 @@ trait GrantsSellerMarkets
             $table->unsignedBigInteger('user_id')->nullable();
             $table->unsignedBigInteger('shop_id')->nullable();
             $table->integer('current_stock')->default(0);
-            $table->decimal('unit_price', 24, 3)->default(0);
-            $table->decimal('purchase_price', 24, 3)->default(0);
+            $table->decimal('unit_price', 40, 20)->default(0);
+            $table->decimal('purchase_price', 40, 20)->default(0);
             $table->decimal('discount', 24, 3)->default(0);
-            $table->decimal('shipping_cost', 24, 3)->default(0);
+            $table->decimal('shipping_cost', 40, 20)->default(0);
             $table->unsignedTinyInteger('status')->default(1);
             $table->unsignedTinyInteger('request_status')->default(1);
             $table->unsignedTinyInteger('multiply_qty')->default(0);
@@ -138,7 +138,7 @@ trait GrantsSellerMarkets
                 $blueprint->text('max_image_preview_value')->nullable();
                 $blueprint->unsignedBigInteger('seller_id')->nullable();
                 $blueprint->string('added_by')->nullable();
-                $blueprint->decimal('discount_amount', 24, 3)->default(0);
+                $blueprint->decimal('discount_amount', 40, 20)->default(0);
                 $blueprint->string('discount_type')->nullable();
                 $blueprint->unsignedBigInteger('customer_id')->nullable();
                 $blueprint->unsignedBigInteger('delivery_man_id')->nullable();
@@ -410,7 +410,7 @@ trait GrantsSellerMarkets
             $table->string('status')->default('pending');
             $table->integer('approved_count')->default(0);
             $table->integer('denied_count')->default(0);
-            $table->decimal('amount', 16, 2)->default(0);
+            $table->decimal('amount', 40, 20)->default(0);
             $table->text('refund_reason')->nullable();
             $table->text('images')->nullable();
             $table->text('approved_note')->nullable();

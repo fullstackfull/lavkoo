@@ -56,10 +56,10 @@ trait BuildsSellerWithdrawSchema
         Schema::create('seller_wallets', static function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('seller_id');
-            $table->decimal('total_earning', 16, 2)->default(0);
-            $table->decimal('withdrawn', 16, 2)->default(0);
-            $table->decimal('commission_given', 16, 2)->default(0);
-            $table->decimal('pending_withdraw', 16, 2)->default(0);
+            $table->decimal('total_earning', 40, 20)->default(0);
+            $table->decimal('withdrawn', 40, 20)->default(0);
+            $table->decimal('commission_given', 40, 20)->default(0);
+            $table->decimal('pending_withdraw', 40, 20)->default(0);
             $table->timestamps();
         });
 

@@ -63,7 +63,7 @@ trait BuildsSellerLedgerWorld
         // store's setting and the real fallback path runs rather than being skipped for want of a table.
         Schema::create('sellers', static function (Blueprint $table): void {
             $table->id();
-            $table->decimal('sales_commission_percentage', 12, 4)->nullable();
+            $table->decimal('sales_commission_percentage', 40, 20)->nullable();
             $table->string('status')->nullable();
             $table->softDeletes();
             $table->timestamps();
@@ -71,7 +71,7 @@ trait BuildsSellerLedgerWorld
 
         Schema::create('orders', static function (Blueprint $table): void {
             $table->unsignedBigInteger('id')->primary();
-            $table->decimal('order_amount', 24, 4)->default(0);
+            $table->decimal('order_amount', 40, 20)->default(0);
             $table->timestamps();
         });
 

@@ -76,7 +76,7 @@ trait BuildsPanelAddressSchema
             $table->string('order_status')->default('pending');
             $table->string('payment_status')->default('unpaid');
             $table->string('order_type')->default('default_type');
-            $table->decimal('order_amount', 16, 2)->default(0);
+            $table->decimal('order_amount', 40, 20)->default(0);
             $table->unsignedBigInteger('shipping_address')->nullable();
             $table->longText('shipping_address_data')->nullable();
             $table->unsignedBigInteger('billing_address')->nullable();

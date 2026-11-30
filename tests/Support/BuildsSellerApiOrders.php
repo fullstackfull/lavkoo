@@ -40,16 +40,16 @@ trait BuildsSellerApiOrders
             $table->string('delivery_service_name')->nullable();
             $table->string('third_party_delivery_tracking_id')->nullable();
             $table->dateTime('deliveryman_assigned_at')->nullable();
-            $table->decimal('deliveryman_charge', 16, 2)->default(0);
+            $table->decimal('deliveryman_charge', 40, 20)->default(0);
             $table->dateTime('expected_delivery_date')->nullable();
             $table->string('order_status')->default('pending');
             $table->string('payment_status')->default('unpaid');
             $table->string('payment_method')->nullable();
             $table->string('order_type')->default('default_type');
-            $table->decimal('order_amount', 16, 2)->default(0);
-            $table->decimal('init_order_amount', 16, 2)->default(0);
-            $table->decimal('discount_amount', 16, 2)->default(0);
-            $table->decimal('refer_and_earn_discount', 16, 2)->default(0);
+            $table->decimal('order_amount', 40, 20)->default(0);
+            $table->decimal('init_order_amount', 40, 20)->default(0);
+            $table->decimal('discount_amount', 40, 20)->default(0);
+            $table->decimal('refer_and_earn_discount', 40, 20)->default(0);
             $table->boolean('is_guest')->default(false);
             $table->timestamps();
         });
@@ -58,9 +58,9 @@ trait BuildsSellerApiOrders
             $table->unsignedBigInteger('product_id')->nullable();
             $table->unsignedBigInteger('seller_id')->nullable();
             $table->integer('qty')->default(1);
-            $table->decimal('price', 16, 2)->default(0);
-            $table->decimal('tax', 16, 2)->default(0);
-            $table->decimal('discount', 16, 2)->default(0);
+            $table->decimal('price', 40, 20)->default(0);
+            $table->decimal('tax', 40, 20)->default(0);
+            $table->decimal('discount', 40, 20)->default(0);
             $table->longText('product_details')->nullable();
             $table->string('digital_file_after_sell')->nullable();
             $table->string('variant')->nullable();
@@ -144,7 +144,7 @@ trait BuildsSellerApiOrders
             $table->unsignedBigInteger('order_id');
             $table->string('order_due_payment_status')->nullable();
             $table->string('order_return_payment_status')->nullable();
-            $table->decimal('order_due_amount', 16, 2)->default(0);
+            $table->decimal('order_due_amount', 40, 20)->default(0);
             $table->timestamps();
         });
         $this->createSellerApiTable('products', function (Blueprint $table) {
@@ -156,7 +156,7 @@ trait BuildsSellerApiOrders
             $table->text('color_image')->nullable();
             $table->string('digital_file_ready')->nullable();
             $table->string('thumbnail')->nullable();
-            $table->decimal('unit_price', 16, 2)->default(0);
+            $table->decimal('unit_price', 40, 20)->default(0);
             $table->integer('current_stock')->default(0);
             $table->text('category_ids')->nullable();
             $table->text('colors')->nullable();

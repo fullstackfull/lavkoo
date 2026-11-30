@@ -55,7 +55,7 @@ trait BuildsPlatformAdminWorld
             $table->unsignedBigInteger('order_details_id')->default(0);
             $table->unsignedBigInteger('customer_id')->default(0);
             $table->string('status');
-            $table->decimal('amount', 24, 2)->default(0);
+            $table->decimal('amount', 40, 20)->default(0);
             $table->unsignedBigInteger('product_id');
             $table->unsignedBigInteger('order_id')->default(0);
             $table->text('refund_reason')->nullable();
