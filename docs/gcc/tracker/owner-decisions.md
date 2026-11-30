@@ -609,3 +609,30 @@ One finding, with its reproducer already in the suite.
    this account cannot see that screen or the gateway's answer; the two halves are in one method and should be decided
    together rather than half-fixed. The dead `$testOtp` in the SMS branch is a symptom, not the fault: whoever takes (b)
    should use it rather than delete it.
+
+## 2026-12-01 — `vendor_ledger_entries.reference_id`: the read is authorised, the fix is conditional
+
+**Asked:** whether production declares `vendor_ledger_entries.reference_id` a varchar or an integer. `PayoutService`
+reserves a payout against `'pending-' . uniqid()`, the only non-numeric reference any writer in this tree passes; on an
+integer column a strict server refuses the insert (error 1366) and the payout request answers 500, and on a lenient one
+the reference is stored as `0`, which makes every reserve look like the same event to the idempotency check. Four
+harness fixtures disagreed about the column's type. Full measurement: `docs/gcc/OPEN-VENDOR-LEDGER-REFERENCE-ID-TYPE.md`.
+
+**Owner's answer (verbatim conditions):**
+
+1. `SHOW COLUMNS FROM vendor_ledger_entries LIKE 'reference_id';` may be run, **read-only, by an authorised
+   administrator**.
+2. No modification of the production database, no migration, no change of balances.
+3. If the column is `VARCHAR`: adopt the fixture correction, once it is shown to match the real schema and the tests
+   pass.
+4. If the column is `INTEGER`: a safe fix may be developed **on a development branch only**, the owner preferring the
+   column widened to `VARCHAR(100)` by an **expand-only** migration that preserves all data and all old references,
+   conditional on: old and new references proven intact; an idempotency test against a double reserve; a concurrent-
+   request test against a double debit; MySQL and MariaDB both in strict mode; and no production balance changed.
+5. No migration may be applied to production without the owner's separate approval after reviewing the results.
+6. If the column's type cannot be read from production, the item **stays open**: do not assume the type and do not
+   change a money rule on a guess.
+
+**State:** OPEN. This session has no production access, so the read has not been made and condition 6 governs: no
+`app/` change. The harness correction is pushed as `8d582d8f` on `gcc/r10-m` (strict-mode suite 39 errors + 4 failures
+-> 52 green). Development of the rest is not to block the rest of round 10.

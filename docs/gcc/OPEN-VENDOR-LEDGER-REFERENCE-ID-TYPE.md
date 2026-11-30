@@ -61,3 +61,34 @@ SHOW COLUMNS FROM vendor_ledger_entries LIKE 'reference_id';
   programme (expand-only, lossless, the same shape as `2026_11_30_120000_widen_orders_transaction_ref`).
 
 Until that read is done, no code in `app/` has been changed on the strength of a guess.
+
+---
+
+## Owner decision, 2026-12-01
+
+The owner authorised the read and set the conditions. Recorded verbatim in
+`docs/gcc/tracker/owner-decisions.md`; in summary:
+
+1. `SHOW COLUMNS FROM vendor_ledger_entries LIKE 'reference_id';` may be run **read-only, by an authorised
+   administrator**. This session has no production access and did not run it.
+2. No production write, no migration on production, no balance movement.
+3. **If the column is `VARCHAR`**: the fixture correction stands, once it is shown to match the real schema and the
+   tests pass. (The correction is already pushed as `8d582d8f` on `gcc/r10-m`, with the strict-mode suite green.)
+4. **If the column is `INTEGER`**: a safe fix may be developed **on a development branch only**, and the owner
+   prefers widening the column to `VARCHAR(100)` with an **expand-only** migration that keeps every stored value and
+   every old reference, on five conditions: old and new references both shown intact; an idempotency test that a
+   reserve cannot be made twice; a concurrency test that nothing is debited twice; MySQL **and** MariaDB in strict
+   mode; and no production balance touched.
+5. No migration reaches production without the owner's separate approval after reading the results.
+6. **If the column's type cannot be read from production, the question stays open**: its type is not to be assumed and
+   no money rule is to be changed on a guess.
+
+### State of this item
+
+**Still open — pending the administrator's read.** Condition 6 therefore applies: nothing in `app/` has been changed,
+and nothing will be, on the strength of either hypothesis. What is pushed is the harness correction only, which is
+what makes the strict-mode gate able to run at all.
+
+Under condition 4 the migration and its four tests may be *prepared* without being activated. If they are, they will
+be written as files that no deploy runs — not under `database/migrations/` — so that CI cannot apply a schema change
+to a column whose production type is still unknown, and the preparation will say so in its own header.
