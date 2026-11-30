@@ -16,9 +16,19 @@
 # environment, so without it this whole list runs on in-memory SQLite and reports a green engine gate that never
 # touched an engine):
 #
-#   EXPECT_DB_DRIVER=mysql DB_CONNECTION=mysql DB_SOCKET=/run/mysqld/mysqld.sock \
-#   DB_DATABASE=<a throwaway database> DB_USERNAME=root DB_PASSWORD= \
+#   EXPECT_DB_DRIVER=mysql EXPECT_DB_VERSION='^10\.11\.' DB_CONNECTION=mysql DB_SOCKET=/run/mysqld/mysqld.sock \
+#   DB_DATABASE=<a throwaway database whose name contains 'test'> DB_USERNAME=root DB_PASSWORD= \
 #   scripts/ci/gate-in-chunks.sh --chunks scripts/ci/gate-chunks-real-engine.txt --partial --config phpunit.mysql.xml
+#
+# EXPECT_DB_VERSION is not optional either, and leaving it out costs a whole chunk. tests/Feature/CiDatabaseTest
+# defaults it to `^8\.` -- MySQL 8, which is what CI runs -- so on this container's MariaDB the guard correctly
+# reports `'10.11.14-MariaDB-...' does not match /^8\./` and the fulfillment chunk goes red for the runner's
+# configuration rather than for the code. Set it to the engine actually under you: `^10\.11\.` here, `^11\.4\.`
+# for the MariaDB CI job. Check with `mysqladmin --socket=/run/mysqld/mysqld.sock -uroot version`.
+#
+# The database NAME must contain 'test' as an underscore-delimited word. tests/Support/RefusesToTouchALiveDatabase
+# refuses to drop tables otherwise and every suite that builds its own schema errors -- 441 errors in one chunk,
+# reading exactly like broken code. `pharmacy_testing_engine` passes; `gate_real_engine` does not.
 #
 # DB_SOCKET, not DB_HOST: in this container `root` over TCP answers 1698 (Access denied) and only the unix socket
 # authenticates, so a run given DB_HOST=127.0.0.1 errors every test and reads exactly like broken code. CI is
