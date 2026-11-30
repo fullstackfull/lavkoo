@@ -22,7 +22,10 @@ went out at **387 / 15 / 22**; axis C now has **no CODED criteria left**.
 | C (inventory and fulfilment) | 86 of 94 | 91 | 5 | 0 | 3 (unchanged) |
 
 Whole project: **1,319 → 1,338 MET, 313 → 294 CODED, 126 MISSING** (`count.php`, and
-`refresh_executive_assessment.php` run so the guard passes); launch-ready requirements **28 → 33**.
+`refresh_executive_assessment.php` run so the guard passes); launch-ready requirements **28 → 33**. Those are this
+track's own figures; once `gcc/r8-integration` was merged back in -- with the other round-9 tracks' work and the
+coordinator's day-grouped month chart and widened `transaction_ref` -- the same counter reads **1,375 MET, 257
+CODED, 126 MISSING (78% proven), 37 launch-ready** on `gcc/r9-hac` at `392b951d`.
 
 **The pool split three ways, and only the first was a measurement problem.** Eleven criteria cited a test that is in
 this tree and had only ever been read on a pull-request head, so they were run here and recorded. Seven were held
