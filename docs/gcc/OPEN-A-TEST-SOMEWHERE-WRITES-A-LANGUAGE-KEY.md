@@ -56,3 +56,30 @@ runs the same order and will name it if it reproduces there. Run 701 is the one 
    than to change anything that renders.
 4. A guard worth adding once it is found: a test that asserts every test which renders an admin or web page either
    uses that trait or is listed with a reason — the same shape as the registers in `tests/Unit/Ci`.
+
+---
+
+## The hunt, and the method error in it (2026-12-01, same day)
+
+Two sweeps were run, each directory alone with the language files hashed before and after it: `tests/Unit` and every
+`tests/Feature/*` directory. **One came back CHANGED — `tests/Feature/MyFatoorah` — and a serial re-run of that
+directory was clean (249 tests, 1,196 assertions, files untouched), as was every one of its eleven files alone.**
+
+The reason is a mistake worth recording rather than hiding: **the second sweep was started while a strict-mode run of
+`tests/Feature/Address` was still running in the same worktree.** Two phpunit processes in one worktree share
+`resources/lang`, so the sweep attributed to whichever directory it was running the write that the other process had
+made. The repository already warns about exactly this — `scripts/ci/gate-in-chunks.sh` reads `/proc/<pid>/cwd` for
+every other running phpunit and refuses if one is in the same worktree — and the handoff carries the rule. The sweep
+did not go through that gate.
+
+So the sweep's attribution is void, and its "clean" verdicts are weakened too. What survives:
+
+- **The detector's finding stands.** The whole-suite run that produced it had the worktree to itself.
+- **The strict-mode `tests/Feature/Address` run is a live suspect**, because it was the other process at the moment of
+  the only CHANGED reading. It is worth re-running ALONE with the files hashed around it. (Run alone and leniently in
+  the first sweep, `tests/Feature/Address` was clean, and the strict run of it that followed ended with
+  `resources/lang` unchanged — so if it writes, it writes and then restores, which the hashing around a whole
+  directory cannot see.)
+- **The honest next step is unchanged and is now cheaper**: read CI run 701's `Tests, SQLite` job, which runs the
+  whole suite in one process with nothing else beside it, and bisect from there — one phpunit per worktree, every
+  time.
