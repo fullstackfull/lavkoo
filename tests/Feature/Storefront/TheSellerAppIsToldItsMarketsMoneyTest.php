@@ -51,6 +51,10 @@ class TheSellerAppIsToldItsMarketsMoneyTest extends TestCase
 
         $this->rememberLanguageFiles();
         $this->buildSellerMarketWorld();
+        // The seller answers sampled by `twoOtherSellerAnswers()` read columns the world builder leaves opt-in.
+        // Without them `seller-center/overview` cannot answer at all, and what it answers instead is not a seller
+        // answer this test may compare.
+        $this->giveOrdersTheColumnsItsWritersWrite();
         $this->createTheMarketGrantTable();
         $this->givePlatformItsMoneySettings();
     }
@@ -346,6 +350,12 @@ class TheSellerAppIsToldItsMarketsMoneyTest extends TestCase
 
         foreach (['/api/v3/seller/seller-center/markets', '/api/v3/seller/seller-center/overview'] as $address) {
             $answer = $this->asTheSeller(address: $address, market: $market);
+
+            // An answer is only worth comparing if it ANSWERED. Compared without this, two failures of the same
+            // address match each other and the comparison reports that nothing moved -- which is how a 500 from
+            // this very address survived a green suite: the bodies differed only inside their stack traces.
+            $answer->assertOk();
+
             $answers[$address] = [$answer->status(), $answer->json()];
         }
 
