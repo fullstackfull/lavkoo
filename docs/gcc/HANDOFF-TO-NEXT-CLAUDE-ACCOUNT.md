@@ -9,9 +9,8 @@ reported zero uncommitted changes and zero unpushed commits.
 
 | repository | branch | head | what it is |
 |---|---|---|---|
-| `fullstackfull/lavkoo` | **`gcc/r8-integration`** | **`0c32a92c`** | **Start here.** Rounds 6–8 merged, the owner's tasks A/B/C of 2026-11-30, and four of round 9's five tracks |
+| `fullstackfull/lavkoo` | **`gcc/r8-integration`** | **`4da30304`** | **Start here.** Rounds 6, 7, 8 and **all five of round 9** merged, plus the owner's tasks A/B/C of 2026-11-30 |
 | `fullstackfull/lavkoo` | `gcc/development` | `b397dcb8` | NOT yet fast-forwarded to the integration branch. Older than it |
-| `fullstackfull/lavkoo` | `gcc/r9-klj` | see §4 | The one round-9 track not yet merged |
 | `fullstackfull/lavkooapp` | `gcc/r3-customer-app` | `b84ad8f7` | Customer Flutter. CI green as of run 79 on an earlier head |
 | `fullstackfull/lavkooappseller` | `gcc/r3-seller-app` | `bab29576` | Seller Flutter. CI green as of run 86 on an earlier head |
 
@@ -19,18 +18,18 @@ reported zero uncommitted changes and zero unpushed commits.
 
 ## 2. The numbers
 
-Measured with `php docs/gcc/audits/2026-11-24-post-merge-assessment/count.php` on `0c32a92c`:
+Measured with `php docs/gcc/audits/2026-11-24-post-merge-assessment/count.php` on `4da30304`:
 
 | | |
 |---|---|
 | in code | **1,632 of 1,758 — 93%** |
-| MET (proven) | **1,431 — 81%** |
-| CODED (written, unproven) | **201** |
-| MISSING | **126** |
-| launch-ready requirements | **42** |
+| MET (proven) | **1,443 — 82%** |
+| CODED (written, unproven) | **190** |
+| MISSING | **125** |
+| launch-ready requirements | **45** |
 
-The run of this session: 1,211 MET at its start (69%), 1,319 after round 8 (75%), **1,431 after four of round 9's
-five tracks (81%)**. CODED fell 417 → 201. The three states always sum to 1,758; if they do not, something is wrong
+The run of this session: 1,211 MET at its start (69%), 1,319 after round 8 (75%), **1,443 after round 9 (82%)**.
+CODED fell 417 → 190, MISSING 130 → 125. The three states always sum to 1,758; if they do not, something is wrong
 with the count and not with the plan.
 
 Round 9 per track, each verified by the coordinator on the track's own tree rather than taken from its report:
@@ -73,8 +72,12 @@ Rounds 6–8, all on `gcc/r8-integration`:
 
 ## 4. Work in flight, and the WIP branches
 
-Five tracks were running when this was written. Each pushes after every completed task, so **its branch is the state
-of its work** — there is no local-only work to recover.
+**All five round-9 branches are merged into `gcc/r8-integration` and every one is pushed.** The session ended on the
+account's weekly limit (resets 6 December, 15:00 UTC) while tracks I/D and K/L/J were mid-task; both had pushed after
+every completed task, so nothing was lost — verified, not assumed: at the end, all nine backend worktrees and both
+app checkouts reported zero uncommitted changes and zero unpushed commits.
+
+Each track's branch is kept rather than deleted, so its own history is readable:
 
 | track | axes | branch | state |
 |---|---|---|---|
@@ -82,7 +85,7 @@ of its work** — there is no local-only work to recover.
 | I/D | marketing/ops, orders, payments | `gcc/r9-id` | **merged** |
 | H/A/C | shipping, countries, inventory | `gcc/r9-hac` | **merged** |
 | E/G/B/F | wallets, permissions, products, themes | `gcc/r9-egbf` | **merged** |
-| K/L/J | seller app, Super Admin, customer app | `gcc/r9-klj` | **NOT merged** — still running when this was written |
+| K/L/J | seller app, Super Admin, customer app | `gcc/r9-klj` | **merged** |
 
 **Check each branch's remote head before assuming these are current** — they were moving as this was written. None
 has been merged into `gcc/r8-integration`.
@@ -180,3 +183,33 @@ Four things every track must be told, because each was learned by paying for it:
 MariaDB crashed twice on 2026-11-30 with disk and memory free, taking a gate with it each time. On
 `Connection refused`, restart it with `mariadbd --user=root --socket=/run/mysqld/mysqld.sock` in the background and
 re-run only the chunks that did not finish.
+
+---
+
+## 9. How this session ended, and the two tracks that were interrupted
+
+The account hit its **weekly limit on 2026-11-30 (resets 6 December, 15:00 UTC)**. Two tracks were mid-task:
+
+- **Track I/D** (`gcc/r9-id`) — its last report moved 10 criteria and it had pushed all of it; it then continued and
+  pushed more, which is merged. It was writing the push-payload half of I1-10 when it stopped.
+- **Track K/L/J** (`gcc/r9-klj`) — merged. It stopped partway through a J-12.2 test "driving the real repository".
+  **Its work was not reviewed before it ended**, so read its last commits before building on them.
+
+Neither left anything uncommitted. Both branches are on GitHub.
+
+Three CI runs were in flight and their results were never read: **697** on `0c32a92c` and **698** on
+`gcc/r9-klj` `ad26806c`. A dispatch on a ref cancels the previous one on that ref — runs 695 and 696 died that way —
+so dispatch **once**, on `4da30304`, and read it before trusting anything about this tip.
+
+## 10. What is NOT verified about `4da30304`
+
+Said plainly, because the temptation is to assume a merged branch is a tested one:
+
+- **No comprehensive CI run has been read on it.** `tests/Unit/Ci` is green (200 tests / 1,787 assertions) and
+  `EXECUTIVE_ASSESSMENT.md --check` passes, and that is all.
+- **No real-engine gate has been run on it.** The last full engine gate was on `0814fdfe`, five chunks, all PASS.
+- The round-9 tracks changed **ten application files** between them, all of them report or repository SQL plus
+  `AuditTrail` and `CustomerBalanceLock`. Each track measured its own on MariaDB 10.11.14; nothing has measured them
+  **together**.
+
+So the first task in §7 stands: dispatch CI once on `4da30304`, read it, and fix the root cause of anything red.
