@@ -140,7 +140,10 @@ trait BuildsApiAddressSchema
             // The width the installed database has. App\Services\Monitoring\Panels\PaymentsPanel pins it (REFERENCE_WIDTH = 30, with a finding flag
             // for a gateway reference too long to be matched at all), and `payment_requests.transaction_id` is varchar(100): a wider fixture hides the
             // one column every order-to-payment join runs on being narrower in production than the reference a gateway hands back.
-            $table->string('transaction_ref', 30)->nullable();
+            // 100, as `2026_11_30_120000_widen_orders_transaction_ref` makes it and as `payment_requests.transaction_id`
+            // already was: the same gateway reference is written to both, and at 30 a 32-character OPP or HyperPay id
+            // was cut on the order and whole on the payment, so the original-payment refund's join found nothing.
+            $table->string('transaction_ref', 100)->nullable();
             $table->string('payment_by')->nullable();
             $table->text('payment_note')->nullable();
             $table->string('order_group_id')->nullable();
