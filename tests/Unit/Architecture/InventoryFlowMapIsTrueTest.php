@@ -2,7 +2,10 @@
 
 namespace Tests\Unit\Architecture;
 
+use FilesystemIterator;
 use PHPUnit\Framework\TestCase;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 
 /**
  * `docs/gcc/INVENTORY_FLOW_AND_COUNTRY_OVERLAP.md` is C-17's three criteria: the flow map with file references, where two countries can
@@ -168,7 +171,7 @@ class InventoryFlowMapIsTrueTest extends TestCase
     private function filesNamed(string $directory, string $file): array
     {
         $found = [];
-        $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->root() . '/' . $directory, \FilesystemIterator::SKIP_DOTS));
+        $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($this->root() . '/' . $directory, FilesystemIterator::SKIP_DOTS));
         foreach ($iterator as $candidate) {
             if ($candidate->getFilename() === $file) {
                 $found[] = $candidate->getPathname();

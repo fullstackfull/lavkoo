@@ -13,8 +13,12 @@ use App\Services\Seo\StorefrontSeo;
 use App\Services\Seo\StorefrontSitemap;
 use App\Services\Seo\StructuredDataBuilder;
 use App\View\Composers\ProductSeoSupplementComposer;
+use App\Http\Middleware\ApplySeoRedirects;
 use App\View\Composers\SeoHeadComposer;
+use FilesystemIterator;
 use Illuminate\Support\Facades\Route;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 use Tests\TestCase;
 
 /**
@@ -105,7 +109,7 @@ class TheSeoSurfacesExistAndAreWiredTest extends TestCase
     public function test_the_redirect_middleware_is_in_the_web_group_and_not_merely_present(): void
     {
         $this->assertContains(
-            \App\Http\Middleware\ApplySeoRedirects::class,
+            ApplySeoRedirects::class,
             app('router')->getMiddlewareGroups()['web'] ?? [],
             'the SEO redirect middleware is not in the web group, so no 301 or 302 rule is ever applied',
         );
@@ -148,7 +152,7 @@ class TheSeoSurfacesExistAndAreWiredTest extends TestCase
     private function phpFilesUnder(string $directory): array
     {
         $files = [];
-        $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(base_path($directory), \FilesystemIterator::SKIP_DOTS));
+        $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(base_path($directory), FilesystemIterator::SKIP_DOTS));
         foreach ($iterator as $file) {
             if ($file->getExtension() === 'php') {
                 $files[] = $file->getPathname();
