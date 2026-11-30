@@ -4,6 +4,7 @@ namespace Tests\Feature\Storefront;
 
 use App\Models\StorefrontLegalAcceptance;
 use App\Services\Storefront\StorefrontLegalAcceptanceRecorder;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use RuntimeException;
@@ -63,6 +64,37 @@ class StorefrontLegalAcceptanceTest extends TestCase
         $this->assertSame('ar', $acceptance->locale);
         $this->assertSame(1, $acceptance->document_version);
         $this->assertSame(hash('sha256', 'Approved ar text for terms'), $acceptance->document_hash);
+    }
+
+    /**
+     * The three parts of the criterion that no assertion held: the TEXT ID (an acceptance names the row it accepted, not only its
+     * version and hash -- two installations can share a version number, and the id is what a later reader follows back to the body),
+     * the ORDER ID when one is given, and the TIME. Without the id a receipt points at nothing; without the order id a checkout
+     * acceptance cannot be told from a browsing one.
+     */
+    public function test_an_acceptance_names_the_text_row_the_order_and_the_moment_it_was_accepted(): void
+    {
+        $this->requireExplicitAcceptanceFor('terms');
+        $this->publishRequiredLegalDocuments(country: 'AE');
+        $acceptedText = DB::table('storefront_legal_documents')
+            ->where(['country_code' => 'AE', 'document_type' => 'terms', 'locale' => 'ar'])
+            ->value('id');
+        $moment = CarbonImmutable::parse('2026-11-30 09:15:00');
+
+        $acceptance = $this->recorder()->recordIfRequired('AE', 'terms', 'ar', orderId: 100042, acceptedAt: $moment);
+
+        $this->assertSame((int) $acceptedText, (int) $acceptance->legal_document_id);
+        $this->assertSame(100042, (int) $acceptance->order_id);
+        $this->assertSame($moment->toDateTimeString(), CarbonImmutable::parse($acceptance->fresh()->accepted_at)->toDateTimeString());
+    }
+
+    /** The order id is a record of a checkout, never invented: an acceptance taken while browsing names no order. */
+    public function test_an_acceptance_taken_without_an_order_names_none(): void
+    {
+        $this->requireExplicitAcceptanceFor('terms');
+        $this->publishRequiredLegalDocuments(country: 'AE');
+
+        $this->assertNull($this->recorder()->recordIfRequired('AE', 'terms', 'ar')->order_id);
     }
 
     public function test_the_acceptance_records_the_newest_effective_text_not_a_superseded_one(): void

@@ -177,6 +177,28 @@ class StorefrontLegalReadinessTest extends TestCase
         $this->assertFalse($this->readiness()->isReady('AE'));
     }
 
+    /**
+     * The first half of the criterion -- "Arabic and English are BOTH required by default" -- was held by no assertion: the
+     * English-only case above proves Arabic is required, and nothing proved English is. A storefront that presents English and
+     * carries only Arabic texts is the mirror shape, and it must stay closed for the same reason.
+     */
+    public function test_arabic_only_does_not_satisfy_a_storefront_that_presents_english_too(): void
+    {
+        $this->assertSame([], config('gcc.storefronts.legal.locales_by_country'), 'the default configuration overrides no country');
+
+        foreach (config('gcc.storefronts.legal.required_documents') as $type) {
+            $this->publish(country: 'AE', type: $type, locale: 'ar');
+        }
+
+        $this->assertFalse($this->readiness()->isReady('AE'));
+    }
+
+    /** The default itself, so that dropping a locale from the shipped list is a failing test and not a silent relaxation. */
+    public function test_the_locales_a_storefront_needs_by_default_are_arabic_and_english(): void
+    {
+        $this->assertSame(['ar', 'en'], config('gcc.storefronts.legal.required_locales'));
+    }
+
     public function test_arabic_only_satisfies_a_country_configured_not_to_present_english(): void
     {
         config(['gcc.storefronts.legal.locales_by_country.QA' => ['ar']]);

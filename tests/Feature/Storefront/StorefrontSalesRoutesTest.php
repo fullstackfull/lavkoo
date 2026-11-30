@@ -136,6 +136,33 @@ class StorefrontSalesRoutesTest extends TestCase
         }
     }
 
+    /**
+     * The criterion names the gateway CALLBACK among the routes that must stay open, and the open list below cannot hold it: a callback
+     * is not an action a customer runs, it is whatever route each of the eighteen gateways declares for its own return and its own
+     * server-to-server trigger. Listing them would date the moment a gateway is added. So the set is closed from the other side --
+     * the routes carrying the sale gate are EXACTLY the ones that start a new sale -- which proves no callback carries it, and proves
+     * it for a gateway added next month as well.
+     *
+     * This is why it matters and not tidiness: a payment is taken while a market sells and reported back after it has been stopped. A
+     * sale gate on the callback would refuse the report, and the money would be taken with no order against it.
+     */
+    public function test_nothing_but_the_routes_that_start_a_new_sale_carries_the_sale_gate(): void
+    {
+        // The middleware a route is declared with, not gatherMiddleware(): see the note on the maintenance-gate twin above.
+        $carriers = collect(Route::getRoutes()->getRoutes())->filter(fn (RoutingRoute $route) => in_array(self::SALE_GATE, $route->middleware(), true));
+        $startsASale = static fn (RoutingRoute $route): bool => collect(self::NEW_SALE_ACTIONS)
+            ->contains(fn (string $action) => str_ends_with((string) $route->getActionName(), $action));
+
+        $this->assertNotEmpty($carriers);
+
+        foreach ($carriers as $route) {
+            $this->assertTrue(
+                $startsASale($route),
+                "{$route->methods()[0]} {$route->uri()} carries the sale gate without starting a new sale, so a stopped market would refuse an obligation it has already incurred.",
+            );
+        }
+    }
+
     public function test_no_route_that_starts_a_sale_is_refused_by_the_maintenance_gate_alone(): void
     {
         foreach (self::NEW_SALE_ACTIONS as $action) {
