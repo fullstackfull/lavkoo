@@ -744,6 +744,13 @@ jobs:
   # names as the hole ("five of the six journey stages live there"). 5,266 tests, measured at 35m28s on one shared four-core box, so it is
   # its own job for the same reason the wallet and staff-scope runs are: the serial strict job above measured 82.3 minutes of its 110 on a
   # branch head and is CANCELLED at exactly its ceiling on `main` (run 45587619332), and this directory is a fifth of the suite.
+  # tests/Feature/Address joins it in round 10. It was the last large hole the strict register named -- "a group run of it is the
+  # coordinator's" -- and the reason it had been left was that `ApiVendorSplitOrderTest` skipped itself under strict mode while main's
+  # coupon use count was a bare GROUP BY. That statement has been repaired (`OrderManager::countCouponUses` exists), so the skip condition
+  # is false and the directory really runs: MEASURED on MariaDB 10.11.14 with DB_STRICT_TESTS=1 at **1,270 tests, 5,799 assertions, green,
+  # no skips, 10m58s**, and the vendor-split test itself 4 tests / 18 assertions with no skip. Added here rather than to the serial strict
+  # job because that one measured 82.3 minutes of its 110 on a branch head and was CANCELLED at exactly its ceiling on main; this job
+  # measured 35m28s, so 11 more minutes is the safe home for it.
   tests-strict-mode-storefront:
     name: Strict-mode storefront tests, MariaDB 11.4.2
     needs: decide
@@ -792,7 +799,7 @@ jobs:
       - name: Storefront tests with the database connection in strict mode
         run: |
           status=0
-          timeout --signal=TERM --kill-after=60 6600 vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/Storefront --display-skipped || status=$?
+          timeout --signal=TERM --kill-after=60 6600 vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/Storefront tests/Feature/Address --display-skipped || status=$?
           if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
             echo "::error::TIMEOUT after 6600s in the strict-mode storefront run: the run named no failures, so this is not a pass."
           fi

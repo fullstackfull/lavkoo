@@ -89,7 +89,6 @@ class CiStrictModeCoverageIsDeclaredTest extends TestCase
      * @var array<string, string>
      */
     private const NOT_IN_A_STRICT_MODE_JOB = [
-        'tests/Feature/Address' => self::NOT_MEASURED . 'named as a known hole by M1-04 already ("the strict-mode job\'s list holds neither tests/Feature/Storefront nor tests/Feature/Address"); it is a large directory and a group run of it is the coordinator\'s',
         'tests/Feature/Concurrency' => self::NOT_MEASURED . 'it takes row locks and runs its own concurrent runner, so it is the one directory where a second engine setting could change what it measures rather than only whether it passes',
         'tests/Feature/DeepLink' => self::NOT_MEASURED . 'it reads no table at all and is listed SQLITE_ONLY by the real-engine guard, so strict mode cannot reach anything in it',
         'tests/Feature/Localization' => self::NOT_MEASURED . 'not run under strict mode here; it writes language files and needs the translate guards, which makes it a poor first candidate',
