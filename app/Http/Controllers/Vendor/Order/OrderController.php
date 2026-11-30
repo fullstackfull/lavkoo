@@ -232,6 +232,15 @@ class OrderController extends BaseController
                 return redirect()->back();
             }
             /*
+             * The amount as the DRIVER returned it, not as the model casts it. `edit_due_amount` and
+             * `edit_return_amount` are cast to float so they reach an API response as numbers like their eleven money
+             * siblings -- but a float is not a decimal, and every sum below has to be the stored one to the last
+             * digit. `getRawOriginal()` is the text the column holds, unaffected by the cast, so the money path here
+             * is byte for byte what it was before the cast existed.
+             */
+            $returnAmount = $order->getRawOriginal('edit_return_amount');
+
+            /*
              * The amount in front of the operator must be the amount the order owes -- compared as MONEY, not as
              * text. `!==` was true of two spellings of one amount: the column answers `"50.50"` as a DECIMAL(16,2),
              * `"50.50000000000000000000"` once `2026_05_07_000001` has widened it, and `50.5` on SQLite or through a
@@ -240,16 +249,16 @@ class OrderController extends BaseController
              *
              * This is a read, not the concurrency guard: `claimReturnAmount()` below is what makes a second
              * submission of this screen pay nothing, and it compares in SQL. And no amount here is ever paid -- every
-             * sum that moves below is `$order['edit_return_amount']`, the stored one.
+             * sum that moves below is `$returnAmount`, the stored text.
              */
-            if (!DecimalAmount::same($validated['amount'], $order['edit_return_amount'])) {
+            if (!DecimalAmount::same($validated['amount'], $returnAmount)) {
                 ToastMagic::error(translate('Return amount must be equal to return amount'));
                 return redirect()->back();
             }
             DB::beginTransaction();
 
             // RF-03, the vendor panel's half: the amount is claimed by zeroing it before the money moves. See the admin handler.
-            if (!$claims->claimReturnAmount(orderId: $validated['order_id'], amount: $order['edit_return_amount'])) {
+            if (!$claims->claimReturnAmount(orderId: $validated['order_id'], amount: $returnAmount)) {
                 DB::rollBack();
                 ToastMagic::error(translate('Return amount must be equal to return amount'));
                 return redirect()->back();
@@ -268,15 +277,15 @@ class OrderController extends BaseController
                 }
 
                 $sellerWallet = $this->vendorWalletRepo->getFirstWhere(params: ['seller_id' => $order['seller_id']]);
-                $this->vendorWalletRepo->updateWhere(params: ['seller_id' => $order['seller_id']], data: ['total_earning' => $sellerWallet['total_earning'] - $order['edit_return_amount']]);
+                $this->vendorWalletRepo->updateWhere(params: ['seller_id' => $order['seller_id']], data: ['total_earning' => $sellerWallet['total_earning'] - $returnAmount]);
 
-                $walletCredit = CustomerManager::create_wallet_transaction($order['customer_id'], $order['edit_return_amount'], 'return_order_amount_by_admin', 'add_wallet_amount', ['payment_method' => 'wallet'], origin: LedgerOrigin::order(id: $order['id'], by: LedgerActor::Seller));
+                $walletCredit = CustomerManager::create_wallet_transaction($order['customer_id'], $returnAmount, 'return_order_amount_by_admin', 'add_wallet_amount', ['payment_method' => 'wallet'], origin: LedgerOrigin::order(id: $order['id'], by: LedgerActor::Seller));
                 if ($walletCredit === false) {
-                    throw new WalletCreditRefused(customerId: $order['customer_id'], amount: (float) $order['edit_return_amount']);
+                    throw new WalletCreditRefused(customerId: $order['customer_id'], amount: (float) $returnAmount);
                 }
             }
 
-            $data = $orderEditReturnAmountService->getReturnAmountData($validated, $order['edit_return_amount']);
+            $data = $orderEditReturnAmountService->getReturnAmountData($validated, $returnAmount);
             $data += [
                 'edit_by' => 'seller',
                 'edited_user_id' => auth('seller')->id(),
@@ -286,7 +295,7 @@ class OrderController extends BaseController
             $this->orderEditHistoryRepo->updateWhere(params: ['id' => $order?->latestEditHistory['id']], data: $data);
             // `edit_return_amount` is not written again: the claim above has already zeroed it.
             $this->orderRepo->updateWhere(params: ['id' => $validated['order_id']], data: [
-                'order_amount' => ($order['order_amount'] - $order['edit_return_amount']),
+                'order_amount' => ($order['order_amount'] - $returnAmount),
             ]);
 
             DB::commit();
