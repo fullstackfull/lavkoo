@@ -124,6 +124,46 @@ class ReviewGatesHaveSomewhereToWriteTheOutcomeTest extends TestCase
     }
 
     /** Every gate is still open, and the register still says none was requested: a filled cell is a person's decision, never a session's. */
+    /**
+     * The GCC-20 document says in its own words that the work is NOT release ready, and says what has to happen first (M1-11).
+     *
+     * The criterion was recorded against "PR 71 body", and a pull request body is not something a test can hold -- the body is on GitHub,
+     * it is editable, and every pull request of this repository is closed now, so a reader following that citation finds a merged pull
+     * request and no statement in the tree. The statement that matters is the one in the DOCUMENT, which ships with the code: it is
+     * asserted here, so it cannot quietly go away while the feature stays off.
+     *
+     * Read on 2026-12-01 for the record: pull request 71's body still opens "**Not release ready.** The charter (section 5) requires a
+     * security review of GCC-20 privileged authentication before merge or release."
+     */
+    public function test_the_gcc20_document_says_it_is_not_release_ready_and_names_the_review_that_has_to_come_first(): void
+    {
+        $document = $this->contentsOf('GCC-20-PLATFORM-ADMIN-API.md');
+
+        $this->assertMatchesRegularExpression(
+            '/[Nn]ot release ready/',
+            $document,
+            'the GCC-20 document no longer says it is not release ready, while its security review is still unrequested in REVIEW_GATES.md',
+        );
+        $this->assertMatchesRegularExpression(
+            '/review gate|security review/i',
+            $document,
+            'it no longer names the review that has to come before a release, so "not release ready" does not say what would change it',
+        );
+        $this->assertMatchesRegularExpression(
+            '/switched off by default|off by default|dormant/i',
+            $document,
+            'it no longer says the feature ships off, which is the only reason an unreviewed privileged interface is safe to carry',
+        );
+
+        foreach (['R2-security-gcc20-server.md', 'R3-security-gcc20-seller-app.md'] as $pack) {
+            $this->assertStringContainsString(
+                'Not requested',
+                $this->contentsOf('reviews/' . $pack),
+                $pack . ' no longer says the review is unrequested -- if it has been requested or done, the outcome belongs in its own table',
+            );
+        }
+    }
+
     public function test_no_outcome_has_been_written_by_anything_that_is_not_a_person(): void
     {
         $register = $this->contentsOf(path: 'REVIEW_GATES.md');
