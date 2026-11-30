@@ -161,6 +161,12 @@
             "path": "scripts/ci/leak-guard.php",
             "line": 312,
             "reason": "A comment of this guard's own source, in commit b7e5f1809f, which explained why interpolation is STRIPPED rather than excused by naming the shape it would otherwise excuse. The comment has since been reworded and the current tree is clean, so this entry covers the history alone. Allowed by the owner on 2026-11-26. It is the third time in this repository that explaining a rule tripped it -- the convention the guard's own test file states is that a secret used in these files is assembled at run time from pieces, and a comment should describe a shape rather than spell one."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "docs/gcc/tracker/axis-m-security-tests-and-deployment.md",
+            "line": 562,
+            "reason": "M2-04 test-plan line: it illustrates \"each market's own national format\" and carried one fabricated sample number per market, two of them Saudi-mobile-shaped. The samples are a data provider's, not anybody's number -- the Kuwaiti and Qatari siblings are plainly sequential -- so nothing was rotated. All six are now FORMAT MASKS (SA 0XXXXXXXXX) in the current tree, which says what the sentence means without a number in it; this entry covers only the string left inside the earlier commit b259ccd5^ of this same change, which cannot be removed without rewriting published history. Owner-approved 2026-11-30. Narrowed to this one rule, this one file and this one line."
         }
     ]
 }
