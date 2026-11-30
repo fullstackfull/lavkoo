@@ -3,8 +3,11 @@
 namespace Tests\Feature\Storefront;
 
 use Illuminate\Routing\Route as RoutingRoute;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsStorefrontLegalDocuments;
 use Tests\TestCase;
 
@@ -189,6 +192,60 @@ class StorefrontSalesRoutesTest extends TestCase
         $this->postJson('/checkout-complete?storefront=AE')
             ->assertStatus(422)
             ->assertJsonPath('code', 'storefront_not_sellable');
+    }
+
+    /**
+     * I2-08: the refusal exists in both languages and the one a customer is shown follows the language they asked for.
+     *
+     * The keys were in `resources/lang/en` and `resources/lang/sa` and nothing read them under a locale: a refusal a customer cannot
+     * read is a support ticket, and an Arabic-speaking shopper being told in English that a shop is not open yet is the whole point of
+     * having the key twice. The app names its language in the `lang` header, which `APILocalizationMiddleware` folds and resolves
+     * against the store's own codes -- this installation files its Arabic under `sa`, so the asserted pair is `sa` and `en` and the
+     * resolution is part of what is under test, not something stepped around.
+     *
+     * @param string $header the language the app asks for
+     * @param string $locale  the store's own code for it
+     */
+    #[DataProvider('theTwoLanguagesTheRefusalExistsIn')]
+    public function test_the_refusal_is_answered_in_the_language_the_request_asks_for(string $header, string $locale): void
+    {
+        config(['gcc.storefronts.enabled' => true, 'gcc.storefronts.countries.AE.active' => true]);
+        DB::table('business_settings')->insert(['type' => 'language', 'value' => json_encode([
+            ['id' => 1, 'name' => 'English', 'code' => 'en', 'direction' => 'ltr', 'default' => true],
+            ['id' => 2, 'name' => 'Arabic', 'code' => 'sa', 'direction' => 'rtl', 'default' => false],
+        ])]);
+        Cache::flush();
+        $route = $this->routeRunning('\\Customer\\PaymentController@payment');
+        $wording = require base_path("resources/lang/{$locale}/messages.php");
+
+        $refused = $this->postJson('/' . $route->uri(), ['guest_id' => 'guest-1'], ['X-Storefront' => 'AE', 'lang' => $header])
+            ->assertStatus(422)
+            ->assertJsonPath('code', 'storefront_not_sellable');
+
+        $this->assertSame($wording['storefront_not_open_for_checkout_yet'], $refused->json('message'));
+    }
+
+    /** @return array<string, array{0: string, 1: string}> the header the app sends and the store's own code for that language */
+    public static function theTwoLanguagesTheRefusalExistsIn(): array
+    {
+        return [
+            'an app asking for English' => ['en', 'en'],
+            'an app asking for Arabic' => ['sa', 'sa'],
+            'an app asking for Arabic by its language code' => ['ar', 'sa'],
+        ];
+    }
+
+    /** The two wordings are different text, so a test that reads them from the files cannot pass on one file answering for both. */
+    public function test_the_refusal_is_written_in_both_languages_and_they_are_not_the_same_text(): void
+    {
+        $wordings = array_map(
+            static fn (string $locale): string => (require base_path("resources/lang/{$locale}/messages.php"))['storefront_not_open_for_checkout_yet'],
+            ['en' => 'en', 'sa' => 'sa'],
+        );
+
+        $this->assertNotSame($wordings['en'], $wordings['sa']);
+        $this->assertMatchesRegularExpression('/\p{Arabic}/u', $wordings['sa'], 'the Arabic wording is in Arabic script');
+        $this->assertDoesNotMatchRegularExpression('/\p{Arabic}/u', $wordings['en']);
     }
 
     public function test_a_web_checkout_post_in_a_browser_goes_back_with_a_message(): void

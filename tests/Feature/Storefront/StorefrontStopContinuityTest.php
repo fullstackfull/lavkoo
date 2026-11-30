@@ -433,6 +433,123 @@ class StorefrontStopContinuityTest extends ApiAddressTestCase
         return (int) DB::table('products')->where('id', self::PRODUCTS[$country]['id'])->value('current_stock');
     }
 
+    // ---- a market switched off, and a market taken out of the configuration altogether (D1-11) -----------------------------------------------
+
+    /**
+     * The two states this file did NOT cover, and the ones D1-11 asks for. Everything above is a market a person has PAUSED -- a
+     * lifecycle state, with a mode and a reason. These two are not that:
+     *
+     *   `deactivated`  `gcc.storefronts.countries.KW.active` turned off: the market is configured and no longer open.
+     *   `removed`      the entry deleted from `gcc.storefronts.countries` entirely, so the configuration has never heard of Kuwait.
+     *
+     * The second is the dangerous one and the reason it is driven at all: `StorefrontResolver` RAISES for a country it cannot find, so
+     * a reader that asks it about the market an older order was sold in -- and the order still carries `KW` in its own column -- is one
+     * unguarded call away from turning a customer's refund into a 500. An order is an obligation the platform has already incurred, and
+     * a configuration edit is not a reason to strand it.
+     *
+     * @return array<string, array{0: string}>
+     */
+    public static function everyWayAMarketStopsBeingConfigured(): array
+    {
+        return ['Kuwait switched off' => ['deactivated'], 'Kuwait taken out of the configuration' => ['removed']];
+    }
+
+    private function stopConfiguringKuwait(string $how): void
+    {
+        if ($how === 'removed') {
+            $countries = config('gcc.storefronts.countries');
+            unset($countries['KW']);
+            config(['gcc.storefronts.countries' => $countries]);
+        } else {
+            config(['gcc.storefronts.countries.KW.active' => false]);
+        }
+
+        \App\Services\Storefront\StorefrontCatalog::flush();
+    }
+
+    #[DataProvider('everyWayAMarketStopsBeingConfigured')]
+    public function test_the_customer_of_an_order_of_a_market_that_is_no_longer_configured_still_asks_for_a_refund(string $how): void
+    {
+        $this->skipInStrictModeUntilTheCouponCountIsFixed();
+        [$customer, $orderId] = $this->placeAnOrder(country: 'KW');
+        $this->markDelivered(orderId: $orderId);
+        $lineId = (int) DB::table('order_details')->where('order_id', $orderId)->value('id');
+        $this->stopConfiguringKuwait($how);
+
+        $this->asTheApp(customer: $customer, country: 'KW')->getJson(self::REFUND_INFO . '?order_details_id=' . $lineId)->assertOk();
+        $stored = $this->asTheApp(customer: $customer, country: 'KW')
+            ->postJson(self::REFUND_STORE, ['order_details_id' => $lineId, 'amount' => self::PRODUCTS['KW']['price'], 'refund_reason' => 'The box arrived damaged'])
+            ->assertOk();
+
+        $this->assertSame(translate('refunded_request_updated_successfully!!'), $stored->json());
+        $request = DB::table('refund_requests')->firstOrFail();
+        $this->assertSame([1, $orderId, 'pending'], [DB::table('refund_requests')->count(), (int) $request->order_id, $request->status]);
+        $this->assertEquals(self::PRODUCTS['KW']['price'], $request->amount, 'in the money the order was sold in, not converted by the market going away');
+    }
+
+    #[DataProvider('everyWayAMarketStopsBeingConfigured')]
+    public function test_the_customer_of_an_order_of_a_market_that_is_no_longer_configured_still_cancels_it_and_the_unit_goes_back(string $how): void
+    {
+        $this->skipInStrictModeUntilTheCouponCountIsFixed();
+        [$customer, $orderId] = $this->placeAnOrder(country: 'KW');
+        $this->assertSame(9, $this->stockOf(country: 'KW'), 'the order took one unit');
+        $this->stopConfiguringKuwait($how);
+
+        $cancelled = $this->asTheApp(customer: $customer, country: 'KW')->getJson(self::CANCEL . '?order_id=' . $orderId)->assertOk();
+
+        $this->assertSame(translate('order_canceled_successfully'), $cancelled->json());
+        $this->assertSame('canceled', DB::table('orders')->where('id', $orderId)->value('order_status'));
+        $this->assertSame(10, $this->stockOf(country: 'KW'), 'and the unit is back on the shelf of a market nobody sells in any more');
+    }
+
+    #[DataProvider('everyWayAMarketStopsBeingConfigured')]
+    public function test_the_order_of_a_market_that_is_no_longer_configured_is_still_listed_and_still_says_what_it_was_sold_in(string $how): void
+    {
+        $this->skipInStrictModeUntilTheCouponCountIsFixed();
+        [$customer, $orderId] = $this->placeAnOrder(country: 'KW');
+        $this->stopConfiguringKuwait($how);
+
+        $list = $this->asTheApp(customer: $customer, country: 'KW')->getJson(self::ORDER_LIST . '?limit=10&offset=1')->assertOk();
+
+        $this->assertSame([$orderId], collect($list->json('orders'))->pluck('id')->all());
+        $this->assertSame('KW', $list->json('orders.0.storefront_country'), 'the order keeps its own market whatever the configuration now says');
+        $this->asTheApp(customer: $customer, country: 'KW')->getJson(self::ORDER_DETAILS . '?order_id=' . $orderId)->assertOk()
+            ->assertJsonPath('0.order_id', $orderId);
+    }
+
+    /**
+     * And the other half of the same rule: no NEW sale is taken in a market that is no longer configured. The EFFECT is right -- no
+     * order, no stock -- and the REASON given to the customer is not, which is measured here rather than corrected.
+     *
+     * A market a person has PAUSED answers 422 `storefront_not_sellable` through the sale gate (every case above). A market that is
+     * switched off, or gone from the configuration, never reaches that gate: the catalogue narrowing empties the cart first, so the
+     * checkout answers 403 "The following items in your cart are currently out of stock" -- about goods that are in stock, in a market
+     * that no longer exists. A shopper is told the wrong thing and would wait for a restock that is not coming.
+     *
+     * PINNED AND NOT FIXED, deliberately: giving this path the sale gate's own refusal changes the status and the body a checkout
+     * answers, and which refusal a customer meets in which state is the owner's to settle, not a lane's. The reproducer is this test.
+     */
+    #[DataProvider('everyWayAMarketStopsBeingConfigured')]
+    public function test_no_new_sale_is_taken_in_a_market_that_is_no_longer_configured_though_the_reason_given_is_the_wrong_one(string $how): void
+    {
+        $this->skipInStrictModeUntilTheCouponCountIsFixed();
+        $shopper = $this->makeCustomer();
+        $this->fillTheCartFrom(customer: $shopper, country: 'KW', productId: self::PRODUCTS['KW']['id']);
+        $orders = DB::table('orders')->count();
+        $this->stopConfiguringKuwait($how);
+
+        $refused = $this->asTheApp(customer: $shopper, country: 'KW')->getJson(self::PLACE_ORDER)->assertStatus(403);
+
+        $this->assertSame($orders, DB::table('orders')->count(), 'a refused sale saves no order');
+        $this->assertSame(10, $this->stockOf(country: 'KW'), 'and takes no stock');
+        $this->assertSame(1, DB::table('carts')->where('customer_id', $shopper->id)->count(), 'and keeps the cart');
+        $this->assertSame(
+            translate('The following items in your cart are currently out of stock'),
+            $refused->json('message'),
+            'the stock message, which is not why this sale was refused: recorded for the owner, not corrected here',
+        );
+    }
+
     // ---- refunds ----------------------------------------------------------------------------------------------------------------------------
 
     #[DataProvider('everyStopAndItsControl')]
