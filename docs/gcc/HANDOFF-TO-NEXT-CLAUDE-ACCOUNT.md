@@ -174,5 +174,9 @@ now name the test and the run. Two evidence corrections on measurement, one of t
   result.
 - **Assert against the database's own text** when the question is whether a value changed. `assertEquals` calls
   `10.00` and `10.0` the same thing; a rewrite that changes a stored form is exactly what you are looking for.
+- **One phpunit per worktree, and check before you start one.** `pgrep -af phpunit` (not `pgrep -c phpunit`: the
+  process is named `php`). Two runs in one worktree share `resources/lang` and the schema, so a measurement taken
+  while another run is going attributes one process's writes to the other. It cost a false culprit in round 10's
+  language-key hunt, and `scripts/ci/gate-in-chunks.sh` exists to refuse exactly that.
 - **Never fix production code to make a test green.** Write the reproducer, record it in a
   `docs/gcc/OPEN-*.md` with the exact measurement, leave the criterion honestly CODED or MISSING, and move on.
