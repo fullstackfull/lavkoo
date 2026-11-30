@@ -1,0 +1,24 @@
+{
+    "endpoint": "GET /api/v3/seller/seller-center/payouts",
+    "shape": {
+        "balances": {
+            "available": "int",
+            "balance": "int",
+            "paid": "int",
+            "pending": "int",
+            "reserved": "int"
+        },
+        "in_cooling_period": "bool",
+        "limit": "int",
+        "offset": "int",
+        "payout_currencies": {
+            "[]": "empty"
+        },
+        "payout_eligible": "bool",
+        "requests": {
+            "[]": "empty"
+        },
+        "total_size": "int",
+        "withdrawable": "int"
+    }
+}

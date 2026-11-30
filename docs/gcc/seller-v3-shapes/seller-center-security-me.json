@@ -1,0 +1,15 @@
+{
+    "endpoint": "GET /api/v3/seller/seller-center/security/me",
+    "shape": {
+        "allowed_markets": "null",
+        "market_scope": "string",
+        "permissions": {
+            "[]": "string"
+        },
+        "principal_type": "string",
+        "role": "null",
+        "seller_id": "int",
+        "staff_id": "null",
+        "storefronts_enabled": "bool"
+    }
+}

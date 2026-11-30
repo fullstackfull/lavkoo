@@ -1,0 +1,39 @@
+{
+    "endpoint": "GET /api/v3/seller/seller-center/finance/reconciliation",
+    "shape": {
+        "credited": {
+            "amount": "int",
+            "entries": "int"
+        },
+        "delivered": {
+            "gross": "int",
+            "lines": "int",
+            "orders": "int"
+        },
+        "from": "string",
+        "gaps": {
+            "earnings_without_credit": {
+                "amount": "int",
+                "count": "int",
+                "sample": {
+                    "[]": "empty"
+                }
+            },
+            "lines_without_earning": {
+                "amount": "int",
+                "count": "int",
+                "sample": {
+                    "[]": "empty"
+                }
+            }
+        },
+        "reconciles": "bool",
+        "recorded": {
+            "commission": "int",
+            "lines": "int",
+            "net": "int",
+            "source": "string"
+        },
+        "to": "string"
+    }
+}
