@@ -114,6 +114,29 @@ class MarketPathProductPageTest extends TestCase
         $this->assertSame(1, $answer['product_id']);
     }
 
+    /**
+     * B-18: the other half of the bare address, and the one that decides whether a product can leak. The slug of a KUWAITI product,
+     * asked for WITHOUT a prefix, is served by the DEFAULT storefront -- so it must answer like a product that does not exist. Before
+     * this, only the API's by-id reads were measured; the website's own page read was covered by the narrowing inside
+     * `getWebFirstWhereActive` and by nothing that asked it through a URL.
+     */
+    public function test_an_unprefixed_address_of_another_markets_product_answers_like_an_unknown_product(): void
+    {
+        $answer = $this->get('/product/kuwaiti-lamp')->assertOk()->json();
+
+        $this->assertSame('SA', $answer['market'], 'a bare address is the default storefront');
+        $this->assertNull($answer['product_id'], 'the default storefront served a Kuwaiti product on its own bare address');
+    }
+
+    /** And a slug nothing holds answers the same way, so the line above is about the COUNTRY and not about the slug being odd. */
+    public function test_an_unprefixed_address_of_a_product_that_does_not_exist_answers_the_same_way(): void
+    {
+        $answer = $this->get('/product/no-such-lamp')->assertOk()->json();
+
+        $this->assertSame('SA', $answer['market']);
+        $this->assertNull($answer['product_id']);
+    }
+
     /** With the paths switch off a market's product address is a 404, as it is today. */
     public function test_nothing_is_served_under_a_market_path_while_the_switch_is_off(): void
     {
