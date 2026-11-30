@@ -129,9 +129,15 @@ class CiStrictModeCoverageIsDeclaredTest extends TestCase
             'must_not_say' => 'YEAR(created_at) year, MONTH(created_at) month,DAY(created_at) day,DAYNAME(created_at) day_of_week',
         ],
         'app/Repositories/OrderRepository.php' => [
-            // The one statement whose arbitrary value could not simply be dropped: the chart of a month reads `day`. See the audit.
-            'must_say' => 'MIN(DAY(created_at)) day',
-            'must_not_say' => 'MONTH(created_at) month,DAY(created_at) day,DAYNAME',
+            // The one statement whose arbitrary value could not simply be dropped, because the chart of a month reads `day`.
+            //
+            // It was repaired as `MIN(DAY(created_at))` -- legal while `day` was ungrouped, and still reporting a whole weekday's
+            // takings under one date. The owner took option 8A on 2026-11-30 and the day is GROUPED BY now, so a bare
+            // `DAY(created_at)` is both legal and right, and the aggregate would put the wrong figure back. The invariant this
+            // register holds is therefore the grouping: with `day` in the GROUP BY there is nothing here for a strict server to
+            // refuse. See docs/gcc/OPEN-FINANCIAL-DECISIONS.md section 8.
+            'must_say' => "groupby('year', 'month', 'day', 'day_of_week')",
+            'must_not_say' => 'MIN(DAY(created_at)) day',
         ],
         'app/Http/Controllers/Admin/TransactionReportController.php' => [
             'must_say' => "selectRaw('order_id, sum(qty*price) as order_details_sum_price",

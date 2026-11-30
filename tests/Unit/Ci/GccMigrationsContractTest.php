@@ -66,6 +66,15 @@ class GccMigrationsContractTest extends TestCase
 
     /** A migration that drops, renames or changes on the way up, and why that is what the change needed. */
     private const NOT_EXPAND_ONLY = [
+        '2026_11_30_120000_widen_orders_transaction_ref.php'
+            => 'widens orders.transaction_ref from varchar(30) to varchar(100), on the owner\'s decision of 2026-11-30. A column '
+            . 'beside it could not do this: every writer of an order writes THIS column, and the gateway reference it holds is the '
+            . 'key the original-payment refund joins on -- at 30 a 32-character OPP or HyperPay id was cut on the order while '
+            . 'payment_requests.transaction_id kept it whole, so the join found no payment and the buyer was refunded at today\'s '
+            . 'exchange rate instead of the rate they paid. Lengthening a varchar is lossless: no stored value is rewritten and '
+            . 'every existing reference is at most 30 characters. It re-runs, because change() to the width a column already has is '
+            . 'the same statement again, and down() is deliberately empty -- narrowing back would TRUNCATE every full-length '
+            . 'reference written since, and on a strict server refuse and leave the migration half applied',
         '2026_12_14_100000_carry_three_decimals_on_provider_fulfillment_money.php'
             => 'widens the SCALE of five decimal columns (14,2 -> 14,3) so a fils amount is not rounded away on the way in, which a new '
             . 'column beside them could not do: the existing writers write these. Widening a decimal is lossless (12.34 becomes 12.340) '
