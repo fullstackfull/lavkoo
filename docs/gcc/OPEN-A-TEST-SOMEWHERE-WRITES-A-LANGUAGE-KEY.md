@@ -83,3 +83,38 @@ So the sweep's attribution is void, and its "clean" verdicts are weakened too. W
 - **The honest next step is unchanged and is now cheaper**: read CI run 701's `Tests, SQLite` job, which runs the
   whole suite in one process with nothing else beside it, and bisect from there — one phpunit per worktree, every
   time.
+
+---
+
+## The suspect is cleared, and the hypothesis is sharper (2026-12-01, later)
+
+`tests/Feature/Address` under `DB_STRICT_TESTS=1`, re-run **alone** with nothing else in the worktree:
+**1,270 tests, 5,799 assertions, green, and it leaves the language files exactly as it found them.** So the only
+CHANGED reading of the sweep is fully explained by the two processes sharing the worktree, and nothing about that
+directory is suspect.
+
+Reading `tests/Support/RestoresLanguageFiles` and `Tests\TestCase` changes what the detector's failure can mean:
+
+- `Tests\TestCase` **remembers and restores the language files around EVERY test that boots the application**, before
+  it as well as after it, and the copy is taken **once per process**.
+- So an earlier test's write cannot still be on disk when a later test starts: the restore before that later test puts
+  the process's original copy back.
+- Therefore, when `RestockThroughTheRealRoutesTest` reports that *"rendering added an untranslated key"*, the key was
+  written **during its own test** — by its own rendering — and the question is not "who wrote it" but **what earlier
+  state made its own rendering meet a key that `translate()` does not know**. A setting, a cached translation table, a
+  locale or a template branch left by an earlier test in the same process is the shape of the answer.
+
+That is why both sweeps came back clean: hashing the files **around a whole directory** cannot see a write that the
+per-test restore undoes, and the per-directory runs never put the detector downstream of the state that provokes it.
+
+**The method that can find it** (one phpunit per worktree, every time): run each candidate directory and the detector
+**in the same process**, with the detector last —
+
+```bash
+vendor/bin/phpunit --no-coverage <dir> tests/Feature/Inventory/RestockThroughTheRealRoutesTest.php
+```
+
+— and bisect over the directories that come before `Inventory` in the suite's own order. Read run 701's
+`Tests, SQLite` job first: it runs the whole suite in one process with nothing beside it, so if the failure is there
+its ordering is the reproduction, and if it is NOT there, the local run's ordering is the only reproduction and the
+bisect starts from `tests/Unit` plus `tests/Feature/A*`.
