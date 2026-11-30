@@ -12,18 +12,27 @@ or financial control. A pending owner decision stops its own task, never the pro
 
 ## Round 8 (2026-11-30) — track K/L/J: what the two apps were missing was mostly EVIDENCE
 
-**The three app axes moved 51 criteria without most of them needing any code**, because both app branches had gone
-green that morning and nobody had read either run per step. The criteria were CODED for one reason over and over:
-the test that pins them had no result on a head anybody could still name — a deleted integration branch, a draft
-pull request's head, or the words "runs in no CI job" about a file that the whole-suite job now runs.
+**The three app axes moved 59 criteria and 53 of them needed no code**, because both app branches had gone green
+that morning and nobody had read either run per step. The criteria were CODED for one reason over and over: the test
+that pins them had no result on a head anybody could still name — a deleted integration branch, a draft pull
+request's head, or the words "runs in no CI job" about a file that the whole-suite job now runs.
 
 | axis | MET before | MET after | CODED before | CODED after | MISSING |
 |------|-----------|-----------|--------------|-------------|---------|
-| J (customer app) | 58 of 98 | 79 | 37 | 16 | 3 (unchanged) |
-| K (seller app) | 67 of 104 | 83 | 27 | 11 | 10 (unchanged) |
-| L (GCC-20) | 70 of 94 | 84 | 15 | 2 | 9 → 8 |
+| J (customer app) | 58 of 98 | 81 | 37 | 14 | 3 (unchanged) |
+| K (seller app) | 67 of 104 | 87 | 27 | 8 | 10 → 9 |
+| L (GCC-20) | 70 of 94 | 86 | 15 | 1 | 9 → 7 |
 
-Whole project: **1,211 → 1,262 MET, 417 → 367 CODED, 130 → 129 MISSING** (`count.php`).
+Whole project: **1,211 → 1,270 MET, 417 → 361 CODED, 130 → 127 MISSING** (`count.php`); launch-ready requirements
+**20 → 23**.
+
+**Three of the moves were from MISSING**, and each needed something nobody had done rather than something nobody had
+read: **L-18.6** wanted a measurement (below), and **K-15.6** and **L-17.4** wanted both suites green on one tree —
+which they now are, because the backend conflict their evidence named (`#75` and `#83` in five files) is merged away.
+`gcc/r8-klj` **run 690** is green: **28 jobs success, 2 skipped by design, zero failures**, including the whole suite
+on SQLite under PHP 8.2 and 8.3 (**23,285 tests, 910,816 assertions, 308 skipped**), the strict-mode run on MariaDB
+11.4.2 (8,083 / 49,160 / 78), 'Storefront tests' on MySQL 8 (7,095 / 61,181 / 18) and 'Fulfillment + security tests'
+on MySQL 8 (6,960 / 29,711 / 12).
 
 ### The runs that did it, and what they say when read per step
 
