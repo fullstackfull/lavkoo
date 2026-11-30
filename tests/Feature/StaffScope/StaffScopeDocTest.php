@@ -157,7 +157,9 @@ class StaffScopeDocTest extends TestCase
         $costs = array_sum(array_map(static fn (string $controller): int => count(StaffCostRoutes::rulesOf($controller)), StaffCostRoutes::controllers()));
         $this->assertStringContainsString(sprintf('the rule of each of their %d actions', $integrations), $this->doc);
         $this->assertStringContainsString(sprintf('the rule of each of their %d cost actions', $costs), $this->doc);
-        $this->assertSame(87, array_sum(array_map(static fn (string $controller): int => count(StaffPromotionRoutes::rulesOf($controller)), StaffPromotionRoutes::controllers())));
+        // 102 since G-10 put ThemeManagementController's fifteen actions in this registry: the library, the versions, the assets and the
+        // version export, each judged by the market of the theme it names rather than by the employee's list.
+        $this->assertSame(102, array_sum(array_map(static fn (string $controller): int => count(StaffPromotionRoutes::rulesOf($controller)), StaffPromotionRoutes::controllers())));
         $this->assertSame(49, array_sum(array_map(static fn (string $controller): int => count(StaffOrderRoutes::rulesOf($controller)), StaffOrderRoutes::orderScreenControllers())));
     }
 

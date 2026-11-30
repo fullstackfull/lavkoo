@@ -315,6 +315,7 @@ final class StaffProductInventory
         'App\Http\Controllers\Admin\Marketplace\FulfillmentController' => ['slice' => 'slice 5', 'reason' => 'The pick, pack and ship queue of the marketplace: a fulfilment names an ORDER and reads no product of its own (StaffMarketplaceRoutes).'],
         'App\Http\Controllers\Admin\Marketplace\SellerScorecardController' => ['slice' => 'slice 5', 'reason' => 'The seller scorecard, refused rather than narrowed: its figures are a seller\'s across the whole platform and it reads no product of its own (StaffMarketplaceRoutes, every action `unavailable`).'],
         'App\Http\Controllers\Admin\Marketplace\SettlementController' => ['slice' => 'slice 5', 'reason' => 'The settlements, refused rather than narrowed: a seller\'s money is not split by market and the page reads no product (StaffMarketplaceRoutes, every action `unavailable`).'],
+        'App\Http\Controllers\Admin\Settings\ThemeManagementController' => ['slice' => 'slice 4', 'reason' => 'The theme library, its versions, sections, blocks and assets, and the version EXPORT, each judged by the market of the theme it names (`themes.storefront_country`, F-01; StaffPromotionRoutes). It reads no product: a theme is a shop front, not a catalogue.'],
     ];
 
     /** @return array<string, int> how many controllers there are of each status: scoped in slice 1, 2, 3, 4 and 5, not needed, out */

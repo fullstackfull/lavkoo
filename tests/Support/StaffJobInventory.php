@@ -162,7 +162,10 @@ final class StaffJobInventory
      * non-command entry is a named heartbeat that writes a single setting. A closure added to the schedule could close over anything,
      * including a scope, so a second one fails the test and has to be read by a person.
      */
-    public const SCHEDULE_ENTRIES = 45;
+    // 48 since H2-04 put the Odoo outbox on the schedule: `odoo:enqueue`, `odoo:drain` and the reconciliation that was written and never
+    // scheduled. All three are sweeps over every company's books, so they are the sentence above and not an exception to it -- a scheduled
+    // run has no employee behind it and therefore runs for every country.
+    public const SCHEDULE_ENTRIES = 48;
 
     public const SCHEDULE_CLOSURE = 'call: scheduler-heartbeat';
 

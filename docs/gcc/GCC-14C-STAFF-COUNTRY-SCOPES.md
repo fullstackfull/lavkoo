@@ -651,6 +651,21 @@ country is not something an employee can find out by asking. The rules of the 87
 | `POST admin/theme/builder/media/upload` | `ThemeBuilderController::uploadMedia` | `theme_version.input:version_id` | module:themes_and_addons |
 | `POST admin/theme/builder/media/delete` | `ThemeBuilderController::deleteMedia` | `theme_asset.input:id` | module:themes_and_addons |
 | `GET admin/theme/builder/media/library` | `ThemeBuilderController::mediaLibrary` | `theme_version.input:version_id` | module:themes_and_addons |
+| `GET admin/theme` | `ThemeManagementController::index` | `none` | module:themes_and_addons |
+| `POST admin/theme/store` | `ThemeManagementController::store` | `none` | module:themes_and_addons |
+| `POST admin/theme/delete` | `ThemeManagementController::delete` | `theme.input:id` | module:themes_and_addons |
+| `POST admin/theme/activate` | `ThemeManagementController::activate` | `theme.input:id` | module:themes_and_addons |
+| `POST admin/theme/version/publish` | `ThemeManagementController::publishVersion` | `theme_version.input:version_id` | module:themes_and_addons |
+| `POST admin/theme/version/schedule` | `ThemeManagementController::scheduleVersion` | `theme_version.input:version_id` | module:themes_and_addons |
+| `POST admin/theme/version/duplicate` | `ThemeManagementController::duplicateVersion` | `theme_version.input:version_id` | module:themes_and_addons |
+| `POST admin/theme/version/restore` | `ThemeManagementController::restoreVersion` | `theme_version.input:version_id` | module:themes_and_addons |
+| `GET admin/theme/version/export` | `ThemeManagementController::exportVersion` | `theme_version.input:version_id` | module:themes_and_addons |
+| `GET admin/theme/example` | `ThemeManagementController::downloadExample` | `none` | module:themes_and_addons |
+| `POST admin/theme/import` | `ThemeManagementController::importTheme` | `none` | module:themes_and_addons |
+| `POST admin/theme/copy-to-market` | `ThemeManagementController::copyToMarket` | `theme_version.input:version_id` | module:themes_and_addons |
+| `POST admin/theme/import-preset` | `ThemeManagementController::importPreset` | `none` | module:themes_and_addons |
+| `POST admin/theme/asset/upload` | `ThemeManagementController::uploadAsset` | `theme.input:theme_id` | module:themes_and_addons |
+| `POST admin/theme/asset/delete` | `ThemeManagementController::deleteAsset` | `theme_asset.input:id` | module:themes_and_addons |
 | `GET admin/seo-settings/translations` | `SeoTranslationController::index` | `seo_entity:entity_type,entity_id` + `list` | module:business_settings |
 | `POST admin/seo-settings/translations/save` | `SeoTranslationController::save` | `seo_entity:entity_type,entity_id` | module:business_settings |
 | `GET admin/seo-settings/translations/delete` | `SeoTranslationController::delete` | `seo_entity:entity_type,entity_id` | module:business_settings |
@@ -785,7 +800,7 @@ inventory lane. Nor does it reach the vendor panel, the seller API staff or a le
 The sales channels, the fulfilment providers, the payment-gateway monitor and the operational costs.
 `ScopeIntegrationsToStaffCountries` is registered by the constructors of all fourteen controllers, after the sign-in check and the module
 permission of the route, and two registries hold the rules. `App\Services\Staff\StaffIntegrationRoutes` holds
-the rule of each of their 68 actions, and `App\Services\Staff\StaffCostRoutes` holds the rule of each of their 10 cost actions.
+the rule of each of their 80 actions, and `App\Services\Staff\StaffCostRoutes` holds the rule of each of their 12 cost actions.
 A route of one of them without a rule is
 REFUSED to a restricted employee, so an action added to one of these screens is unreachable to such an employee until somebody decides what
 market it belongs to.
@@ -1021,6 +1036,7 @@ still an admin controller, nothing more), with what is done about them:
 | `Admin\Marketplace\FulfillmentController` | scoped in slice 5 | The pick, pack and ship queue of the marketplace: a fulfilment names an ORDER and reads no product of its own (StaffMarketplaceRoutes). |
 | `Admin\Marketplace\SellerScorecardController` | scoped in slice 5 | The seller scorecard, refused rather than narrowed: its figures are a seller's across the whole platform and it reads no product of its own (StaffMarketplaceRoutes, every action `unavailable`). |
 | `Admin\Marketplace\SettlementController` | scoped in slice 5 | The settlements, refused rather than narrowed: a seller's money is not split by market and the page reads no product (StaffMarketplaceRoutes, every action `unavailable`). |
+| `Admin\Settings\ThemeManagementController` | scoped in slice 4 | The theme library, its versions, sections, blocks and assets, and the version EXPORT, each judged by the market of the theme it names (`themes.storefront_country`, F-01; StaffPromotionRoutes). It reads no product: a theme is a shop front, not a catalogue. |
 
 ## The survey: every admin route that reads orders or names one
 
