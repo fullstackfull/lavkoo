@@ -18260,6 +18260,7 @@ return [
 	'payment_gateways_page' => 'صفحة بوابات الدفع',
 	'payment_id' => 'معرّف الدفعة',
 	'payment_method_not_available_in_the_currency_of_this_storefront' => 'طريقة الدفع هذه غير متاحة بعملة هذا المتجر.',
+	'payment_method_not_confirmed_for_this_market' => 'طريقة الدفع هذه غير مُعتمدة لهذا السوق بعد.',
 	'payment_methods_refreshed' => 'تم تحديث وسائل الدفع',
 	'payment_methods_to_show_on_the_hosted_page' => 'وسائل الدفع التي تظهر في صفحة الدفع',
 	'payment_routing' => 'توجيه المدفوعات',
