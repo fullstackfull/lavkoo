@@ -205,6 +205,16 @@ return [
         // Uniqueness is deliberately NOT narrowed by it: with the feature off a code is taken when any country holds it, and refusing a
         // code that is free is safe where accepting one that is held is not. It is inert before the products column exists.
         'off_is_one_market' => filter_var(env('GCC_CATALOG_OFF_IS_ONE_MARKET', false), FILTER_VALIDATE_BOOLEAN),
+
+        // The option values an attribute is normally offered with, recorded once instead of typed again per product (B-18).
+        //
+        // Off by default, and off is today's behaviour exactly: the product forms show the free-text tags field they show now and nothing
+        // reads `attribute_option_values`. On, with values recorded, the same field is OFFERED those values beside it -- a suggestion and
+        // never a restriction, because a value that is not on the list must still be typeable. No product, variation, SKU or filter
+        // changes in either state, and it is inert before the table exists.
+        'option_values' => [
+            'enabled' => filter_var(env('GCC_CATALOG_OPTION_VALUES', false), FILTER_VALIDATE_BOOLEAN),
+        ],
     ],
 
     /*
