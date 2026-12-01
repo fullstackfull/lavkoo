@@ -879,6 +879,17 @@ return [
     ],
 
     'shipping' => [
+        // H1-07: what a ROUTE costs, by weight and by the value of the goods, in the selling market's own currency and at three decimals.
+        // `shipping_zones` rates a DESTINATION, in the platform's money, at two decimals -- and a route is not a destination: Riyadh to
+        // Kuwait City and Kuwait City to Riyadh are two prices, from two warehouses, in two currencies, and a rate rounded to two decimals
+        // loses a fils on every parcel in a dinar or a rial market. `cross_border_shipping_rates` holds a row per route and band and
+        // `App\Services\Shipping\CrossBorderRouteRate` reads it. SHIPS OFF with an empty table, so every basket is charged exactly what
+        // it is charged today: the zone rule where a zone serves the destination, the method's own cost otherwise. The rates are commercial
+        // figures and are the owner's to enter; the code invents none.
+        'cross_border_rates' => [
+            'enabled' => filter_var(env('GCC_CROSS_BORDER_RATES', false), FILTER_VALIDATE_BOOLEAN),
+        ],
+
         // H1-06: the one engine that decides whether a basket may be shipped to a destination and whether that crosses a border. OFF as it
         // ships, and with it off the engine answers "local, allowed" for everything, so every checkout surface behaves exactly as today --
         // which is right for a platform serving one country: it has no cross-border question to answer. Turning it on is what says a second
