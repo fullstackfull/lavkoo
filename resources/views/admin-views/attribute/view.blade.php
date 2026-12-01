@@ -105,6 +105,15 @@
                                                 data-action="{{route('admin.attribute.translation-data', ['id' => $attribute['id']] )}}">
                                             <x-k.icon name="edit" :size="15" />
                                         </button>
+                                        {{-- The option values this attribute is offered with (B-18). The link is drawn only while the
+                                             store records them; off, this row is exactly the row it has always been. --}}
+                                        @if(app(App\Services\Catalogue\AttributeOptionValues::class)->isEnabled())
+                                            <a class="k-btn k-btn--ghost k-btn--sm k-btn--icon"
+                                               title="{{ translate('option_values') }}"
+                                               href="{{ route('admin.attribute.option-values.index', ['attribute' => $attribute['id']]) }}">
+                                                <x-k.icon name="catalog" :size="15" />
+                                            </a>
+                                        @endif
                                         <span class="k-btn k-btn--ghost k-btn--sm k-btn--icon attribute-delete-button" role="button"
                                               title="{{ translate('delete') }}"
                                               id="{{ $attribute['id'] }}">

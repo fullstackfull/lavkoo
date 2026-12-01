@@ -39,6 +39,7 @@ use App\Http\Controllers\Admin\Settings\SiteMapController;
 use App\Http\Controllers\Admin\Customer\CustomerController;
 use App\Http\Controllers\Admin\Employee\EmployeeController;
 use App\Http\Controllers\Admin\Product\AttributeController;
+use App\Http\Controllers\Admin\Product\AttributeOptionValueController;
 use App\Http\Controllers\Admin\Settings\CurrencyController;
 use App\Http\Controllers\Admin\Settings\LanguageController;
 use App\Http\Requests\Admin\LanguageRequest;
@@ -526,6 +527,16 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::get('get-translation-data/{id}', 'getTranslationData')->name('translation-data');
             Route::post('update/{id}', 'update');
             Route::post('delete', 'delete')->name('delete');
+        });
+
+        // The option values an attribute is offered with (B-18). Every action answers 404 while
+        // `gcc.catalog.option_values.enabled` is off or the table is absent, so an installation that has not turned it
+        // on has no screen that answers.
+        Route::controller(AttributeOptionValueController::class)->prefix('{attribute}/option-values')->name('option-values.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('store', 'store')->name('store');
+            Route::post('{value}/status', 'status')->name('status');
+            Route::post('{value}/delete', 'delete')->name('delete');
         });
     });
 
