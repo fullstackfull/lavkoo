@@ -37,6 +37,22 @@ return [
     /*
     | Data files the `address:import` command reads. Each file records where its rows come from; nothing is imported silently.
     */
+    /*
+    |--------------------------------------------------------------------------
+    | The places of the markets that are not Saudi Arabia
+    |--------------------------------------------------------------------------
+    |
+    | Whether a region and city named for one of the other five markets is CHECKED against that market's own lists (H1-02).
+    |
+    | OFF by default, which is exactly today's behaviour: an address outside Saudi Arabia is given no region and no city, and ids it names
+    | are dropped. With it on, an address that NAMES a place in one of those markets must name a real one -- an active region of that very
+    | country and an active city of that region -- and a region of another market is refused because it exists. It never REQUIRES a place:
+    | an address of those markets may stay free text, as every one of them is today. It is inert while the unified address is off and while
+    | the market has no places of its own, so it cannot be switched on into an empty table and start refusing.
+    |
+    */
+    'other_markets_places' => filter_var(env('ADDRESS_OTHER_MARKETS_PLACES', false), FILTER_VALIDATE_BOOLEAN),
+
     'seed' => [
         'regions' => database_path('data/address/regions.json'),
         'cities' => database_path('data/address/cities.json'),
