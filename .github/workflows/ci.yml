@@ -174,7 +174,7 @@ jobs:
       fail-fast: false
       matrix:
         engine: ['MySQL 8', 'MariaDB 11.4.2']
-        group: ['Fulfillment + security tests', 'Address tests', 'Storefront tests', 'Catalog tests', 'Staff scope tests', 'Checkout, payment and permission tests', 'Saudi baseline pack', 'Report pagination tests', 'Notification and localization tests', 'Wallet tests', 'Marketplace and ledger tests', 'Marketing consent tests', 'Payment tests', 'Fulfillment, security and customer tests', 'Till stock tests']
+        group: ['Customer API answer shapes', 'Fulfillment + security tests', 'Address tests', 'Storefront tests', 'Catalog tests', 'Staff scope tests', 'Checkout, payment and permission tests', 'Saudi baseline pack', 'Report pagination tests', 'Notification and localization tests', 'Wallet tests', 'Marketplace and ledger tests', 'Marketing consent tests', 'Payment tests', 'Fulfillment, security and customer tests', 'Till stock tests']
         include:
           - engine: MySQL 8
             image: mysql:8.0
@@ -184,6 +184,13 @@ jobs:
             image: mariadb:11.4.2
             version: '^11\.4\.2-MariaDB'
             health: mariadb-admin ping -h 127.0.0.1 -uroot -pci-root-password
+          - group: Customer API answer shapes
+            # The committed shape of every customer v1 answer the customer app parses
+            # (docs/gcc/customer-v1-shapes), the customer half of what SellerV3 already had. On a real engine because
+            # part of the shape is the ENGINE's and not the code's: orders.currency_rate is a DECIMAL, so MySQL and
+            # MariaDB hand PHP the string '1.000000' where SQLite hands it the integer 1, and a device is served the
+            # first. The SQLite run checks the keys; only this job can check the types a device really gets.
+            paths: tests/Feature/CustomerApi
           - group: Fulfillment + security tests
             # tests/Feature/SellerV3 is the seller v3 answer-shape drift guard (K-V1.3). It belongs beside tests/Feature/Security,
             # where the rest of the seller API lives, and it belongs on a real engine because the shapes it records are the types the
@@ -601,7 +608,7 @@ jobs:
         # own tables gone.
         run: |
           status=0
-          timeout --signal=TERM --kill-after=60 6600 vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/StrictModeTest.php tests/Feature/SalesChannels tests/Feature/OperationalCosts tests/Unit/Fulfillment tests/Feature/Fulfillment tests/Feature/SellerV3 tests/Feature/Customer tests/Feature/Marketing tests/Feature/Loyalty tests/Feature/Api tests/Feature/Auth tests/Feature/Blog tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Inventory tests/Feature/Marketplace tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Payments tests/Feature/Permissions tests/Feature/Pos tests/Feature/Referral tests/Feature/Refund tests/Feature/Web tests/Unit/Architecture tests/Unit/Customer tests/Unit/Http tests/Unit/Marketplace tests/Unit/PlatformAdmin tests/Unit/Security tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Feature/Catalogue tests/Feature/Theme tests/Feature/Queue tests/Feature/Reports tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront tests/Unit/OperationalCosts tests/Unit/Payments tests/Unit/SalesChannels tests/Feature/Seeders tests/Feature/Currency tests/Unit/Accounting tests/Feature/Accounting --display-skipped || status=$?
+          timeout --signal=TERM --kill-after=60 6600 vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/StrictModeTest.php tests/Feature/SalesChannels tests/Feature/OperationalCosts tests/Unit/Fulfillment tests/Feature/Fulfillment tests/Feature/SellerV3 tests/Feature/Customer tests/Feature/Marketing tests/Feature/Loyalty tests/Feature/Api tests/Feature/Auth tests/Feature/Blog tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Inventory tests/Feature/Marketplace tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Payments tests/Feature/Permissions tests/Feature/Pos tests/Feature/Referral tests/Feature/Refund tests/Feature/Web tests/Unit/Architecture tests/Unit/Customer tests/Unit/Http tests/Unit/Marketplace tests/Unit/PlatformAdmin tests/Unit/Security tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Feature/Catalogue tests/Feature/Theme tests/Feature/Queue tests/Feature/Reports tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront tests/Unit/OperationalCosts tests/Unit/Payments tests/Unit/SalesChannels tests/Feature/Seeders tests/Feature/Currency tests/Unit/Accounting tests/Feature/Accounting tests/Feature/CustomerApi --display-skipped || status=$?
           if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
             echo "::error::TIMEOUT after 6600s in strict mode: the run named no failures, so this is not a pass."
           fi
