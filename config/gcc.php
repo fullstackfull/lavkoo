@@ -1527,6 +1527,16 @@ return [
         'amazon' => [
             'marketplace_of_the_write' => filter_var(env('GCC_AMAZON_MARKETPLACE_OF_THE_WRITE', false), FILTER_VALIDATE_BOOLEAN),
         ],
+
+        // What our taxonomy is called on each channel, per market (H2-08 to H2-10). The module looks a brand up by NAME on every draft and
+        // takes a product type as free text per draft, and a channel uses different category and brand ids in different countries -- which
+        // no lookup by name can express. `channel_taxonomy_mappings` holds the answer an operator records once, and
+        // `App\Services\SalesChannels\Listings\ChannelTaxonomyMap` reads it: a market's own row wins, a row with no market is the
+        // fallback. SHIPS OFF -- with it off, and with the table empty, every answer is null and every caller does exactly what it does
+        // today: the brand lookup by name runs as before and a product type stays the free-text field it is.
+        'taxonomy_mapping' => [
+            'enabled' => filter_var(env('GCC_CHANNEL_TAXONOMY_MAPPING', false), FILTER_VALIDATE_BOOLEAN),
+        ],
     ],
 
     /*

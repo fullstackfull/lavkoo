@@ -1,0 +1,163 @@
+<?php
+
+namespace App\Services\SalesChannels\Listings;
+
+use Illuminate\Container\Attributes\Singleton;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * What one of our categories, brands or product types is called on a channel, in one market (H2-08, H2-09, H2-10).
+ *
+ * The module looks a brand up by name on every draft and takes a product type as free text per draft, so the same answer is fetched again
+ * for every listing and two operators can type two different product types for one kind of product. A channel also uses DIFFERENT ids in
+ * different countries, which no lookup by name can express. This reads the answer an operator recorded once.
+ *
+ * Three kinds, one shape: `(channel, market, kind, local_id) -> remote_id`.
+ *
+ *  - **category**: our category's id -> the channel's category id in that market;
+ *  - **brand**: our brand's id -> the channel's brand id in that market;
+ *  - **product_type**: our category's id -> the channel's product type for products of that category. A product type has no local row,
+ *    because it is the channel's own vocabulary; the category is what an operator can reasonably map it from.
+ *
+ * **A market's own row wins, and a row with no market is the fallback**, so a shop whose taxonomy is the same everywhere records one row
+ * per channel instead of six, and a shop where Kuwait differs records only Kuwait.
+ *
+ * **It answers null rather than guessing.** No row, no table, the switch off, or an empty value all answer null, and every caller then does
+ * exactly what it does today — which is what makes this safe to ship before anything is mapped. It never writes.
+ */
+#[Singleton]
+final class ChannelTaxonomyMap
+{
+    public const TABLE = 'channel_taxonomy_mappings';
+
+    public const CATEGORY = 'category';
+
+    public const BRAND = 'brand';
+
+    public const PRODUCT_TYPE = 'product_type';
+
+    public const KINDS = [self::CATEGORY, self::BRAND, self::PRODUCT_TYPE];
+
+    /** @var array<string, string|null> answered once per process per key: a draft asks the same question for every line it checks */
+    private array $answers = [];
+
+    private ?bool $usable = null;
+
+    public function isEnabled(): bool
+    {
+        return $this->usable ??= (bool) config('gcc.sales_channels.taxonomy_mapping.enabled', false)
+            && Schema::hasTable(self::TABLE);
+    }
+
+    /** The channel's own category id for one of ours, or null when nobody has mapped it. */
+    public function categoryFor(string $channel, ?string $market, int|string|null $localCategoryId): ?string
+    {
+        return $this->remoteIdFor(channel: $channel, market: $market, kind: self::CATEGORY, localId: $localCategoryId);
+    }
+
+    /** The channel's own brand id for one of ours, or null when nobody has mapped it — in which case the connector's lookup by name runs as before. */
+    public function brandFor(string $channel, ?string $market, int|string|null $localBrandId): ?string
+    {
+        return $this->remoteIdFor(channel: $channel, market: $market, kind: self::BRAND, localId: $localBrandId);
+    }
+
+    /** The channel's product type for the products of one of our categories, or null when nobody has mapped it. */
+    public function productTypeFor(string $channel, ?string $market, int|string|null $localCategoryId): ?string
+    {
+        return $this->remoteIdFor(channel: $channel, market: $market, kind: self::PRODUCT_TYPE, localId: $localCategoryId);
+    }
+
+    /**
+     * The product types an operator has recorded for a channel, as `remote_id => label`, for a screen to offer instead of a free-text
+     * field. Empty where nothing is mapped, and a screen then keeps the field it has today.
+     *
+     * @return array<string, string>
+     */
+    public function productTypesOf(string $channel, ?string $market = null): array
+    {
+        if (!$this->isEnabled()) {
+            return [];
+        }
+
+        $rows = DB::table(self::TABLE)
+            ->where('channel', $this->normalisedChannel($channel))
+            ->where('kind', self::PRODUCT_TYPE)
+            ->when($market !== null, fn ($query) => $query->where(function ($inner) use ($market): void {
+                $inner->where('market', $this->normalisedMarket($market))->orWhereNull('market');
+            }))
+            ->orderBy('remote_id')
+            ->get(['remote_id', 'remote_label']);
+
+        $types = [];
+
+        foreach ($rows as $row) {
+            $remoteId = trim((string) $row->remote_id);
+
+            if ($remoteId === '' || array_key_exists($remoteId, $types)) {
+                continue;
+            }
+
+            $types[$remoteId] = trim((string) ($row->remote_label ?? '')) ?: $remoteId;
+        }
+
+        return $types;
+    }
+
+    /** Forgets what was read, for a console run or a test that records a mapping mid-process. */
+    public function forget(): void
+    {
+        $this->answers = [];
+        $this->usable = null;
+    }
+
+    private function remoteIdFor(string $channel, ?string $market, string $kind, int|string|null $localId): ?string
+    {
+        $local = trim((string) ($localId ?? ''));
+
+        if ($local === '' || !$this->isEnabled() || !in_array($kind, self::KINDS, true)) {
+            return null;
+        }
+
+        $channel = $this->normalisedChannel($channel);
+        $market = $this->normalisedMarket($market);
+        $key = $channel . '|' . ($market ?? '-') . '|' . $kind . '|' . $local;
+
+        if (array_key_exists($key, $this->answers)) {
+            return $this->answers[$key];
+        }
+
+        // The market's own row first, the market-less row second: `order by market is null` puts the specific answer before the general one
+        // on every engine this platform runs on, and `limit 1` then takes it.
+        $remoteId = DB::table(self::TABLE)
+            ->where('channel', $channel)
+            ->where('kind', $kind)
+            ->where('local_id', $local)
+            ->where(function ($query) use ($market): void {
+                $query->whereNull('market');
+
+                if ($market !== null) {
+                    $query->orWhere('market', $market);
+                }
+            })
+            ->orderByRaw('case when market is null then 1 else 0 end')
+            ->limit(1)
+            ->value('remote_id');
+
+        $remoteId = is_string($remoteId) ? trim($remoteId) : '';
+
+        return $this->answers[$key] = $remoteId === '' ? null : $remoteId;
+    }
+
+    private function normalisedChannel(string $channel): string
+    {
+        return strtolower(trim($channel));
+    }
+
+    private function normalisedMarket(?string $market): ?string
+    {
+        $market = strtoupper(trim((string) $market));
+
+        return $market === '' ? null : $market;
+    }
+}

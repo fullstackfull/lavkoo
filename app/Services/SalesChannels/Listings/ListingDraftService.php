@@ -11,6 +11,7 @@ use App\Services\SalesChannels\Contracts\DescribesListingRequirements;
 use App\Services\SalesChannels\Contracts\ResolvesChannelBrands;
 use App\Services\SalesChannels\Data\ListingRequirements;
 use App\Services\SalesChannels\Publishing\ChannelMarketMatch;
+use App\Services\SalesChannels\Support\ChannelAccountCountry;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -151,6 +152,29 @@ class ListingDraftService
 
     /** What the channel requires, from the draft when that answer is still fresh, else asked again and stored. */
     /**
+     * The channel's brand id an operator recorded for this product's brand, in this account's market (H2-09), or null when nothing is
+     * mapped, the switch is off or the product has no brand -- in which case the lookup by name runs exactly as it did.
+     *
+     * The product's brand is read only once the map is on, so a platform that has mapped nothing asks the database nothing extra.
+     */
+    private function theBrandIdAnOperatorRecorded(ChannelListingDraft $draft, SalesChannelAccount $account): ?string
+    {
+        $map = app(ChannelTaxonomyMap::class);
+
+        if (!$map->isEnabled()) {
+            return null;
+        }
+
+        $brandId = DB::table('products')->where('id', $draft->product_id)->value('brand_id');
+
+        return $map->brandFor(
+            channel: (string) $account->channel,
+            market: app(ChannelAccountCountry::class)->of($account),
+            localBrandId: is_numeric($brandId) ? (int) $brandId : null,
+        );
+    }
+
+    /**
      * Turns the brand NAME on a draft into the CHANNEL's own brand id, where the channel keeps a brand list and insists on the id.
      *
      * It resolves and never chooses. Exactly one match is written onto the draft; several are reported as a problem with the names, for a person to pick between, because
@@ -168,9 +192,24 @@ class ListingDraftService
         if (trim((string) ($payload['brandId'] ?? '')) !== '') {
             return $payload;
         }
-        $name = trim((string) ($payload['brand'] ?? $payload['brandName'] ?? ''));
         $account = $draft->account;
-        if ($name === '' || $account === null) {
+        if ($account === null) {
+            return $payload;
+        }
+
+        // H2-09: the answer an operator recorded for THIS channel in THIS market, before asking the channel again. A mapping is a decision
+        // somebody made once; the lookup below is a question asked afresh for every draft, and it cannot express a channel that uses
+        // different brand ids in different countries. Null -- nothing mapped, or the switch off -- falls through to exactly what ran before.
+        $mapped = $this->theBrandIdAnOperatorRecorded(draft: $draft, account: $account);
+
+        if ($mapped !== null) {
+            $payload['brandId'] = $mapped;
+
+            return $payload;
+        }
+
+        $name = trim((string) ($payload['brand'] ?? $payload['brandName'] ?? ''));
+        if ($name === '') {
             return $payload;
         }
 
