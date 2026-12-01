@@ -198,6 +198,16 @@ class SaudiRouteSurfaceTest extends TestCase
         // would leave a staff member printing another market's sign. On the Saudi platform it answers the platform's own configuration and
         // says `per_market` false, because the resolution ships off.
         'GET api/v3/seller/seller-center/market-config | (none)',
+
+        // The option values an operator records once for an attribute, so a product form offers them instead of free text (B-18). Four
+        // addresses under the attribute the values belong to -- the screen, recording one, switching one off and removing one -- all behind
+        // the admin panel's existing attribute group and all answering 404 while `gcc.catalog.option_values.enabled` is off or the table
+        // has not been migrated, which is every installation today. The Saudi platform is served nothing new: its product forms keep the
+        // free-text field they have, and the link to the screen is not drawn while the switch is off.
+        'GET admin/attribute/{attribute}/option-values | admin.attribute.option-values.index',
+        'POST admin/attribute/{attribute}/option-values/store | admin.attribute.option-values.store',
+        'POST admin/attribute/{attribute}/option-values/{value}/delete | admin.attribute.option-values.delete',
+        'POST admin/attribute/{attribute}/option-values/{value}/status | admin.attribute.option-values.status',
     ];
 
     /**
