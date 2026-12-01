@@ -191,7 +191,16 @@ class StorefrontPaymentMethodsOnTheConfigAnswerTest extends ApiAddressTestCase
     public function test_the_capability_register_ships_off_and_refuses_nothing_even_with_cells_written(): void
     {
         $this->assertSame(GatewayCapabilityRegistry::OFF, app(GatewayCapabilityRegistry::class)->mode(), 'the register ships off');
-        $this->assertSame([], (array) config('gcc.payments.capabilities.gateways'), 'and it ships with no cell');
+        // It ships with no CONFIRMED cell. Tabby and Tamara are listed unconfirmed on purpose (D2-09), so that a readiness report can name
+        // what is still to be obtained from the provider; a cell that granted anything in shipped code is what this guards against.
+        foreach ((array) config('gcc.payments.capabilities.gateways') as $gateway => $markets) {
+            foreach ((array) $markets as $market => $cell) {
+                $this->assertNotNull(
+                    app(GatewayCapabilityRegistry::class)->refusalFor(gateway: (string) $gateway, country: (string) $market),
+                    "{$gateway} ships confirmed for {$market}: a provider confirmation is written down with evidence, never shipped",
+                );
+            }
+        }
 
         // A cell written while the register is off decides nothing either: a configuration half-filled must not start hiding methods.
         config(['gcc.payments.capabilities.gateways' => ['paytabs' => ['KW' => $this->aConfirmation(currencies: ['KWD'])]]]);

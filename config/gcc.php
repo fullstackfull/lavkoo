@@ -1342,7 +1342,24 @@ return [
         // place to answer it on their behalf.
         'capabilities' => [
             'mode' => env('GCC_PAYMENT_CAPABILITIES_MODE', App\Services\Payments\GatewayCapabilityRegistry::OFF),
-            'gateways' => [],
+
+            // The cells of the register: one per gateway per market, each saying whether the PROVIDER has confirmed that gateway for that
+            // market, who confirmed it, when, and in which currencies and methods. A cell is confirmed deliberately or not at all.
+            //
+            // **Tabby and Tamara are listed here UNCONFIRMED on purpose (D2-09).** Buy-now-pay-later is asked for in the six markets and
+            // the platform has no adapter for either provider -- the owner's Q-09 (which provider, in which markets, on whose merchant
+            // account) and Q-33 (the written provider confirmation per market) are open. Listing them unconfirmed is what makes the
+            // absence READABLE: a readiness report names the cells an operator still has to obtain, instead of the gateway being missing
+            // from the register entirely and the question going unasked. Nothing is granted by a listed cell: `confirmed` is false, no
+            // provider and no date are named, and no currency is confirmed, so under `enforce` every one of these refuses, and while the
+            // register is `off` it refuses nothing and grants nothing because it is not consulted at all. Neither gateway is in the
+            // payment catalogue either, so no checkout, no app and no admin screen offers it in either mode.
+            //
+            // A cell is filled in only with the provider's written confirmation in hand, and an adapter is built only after Q-09.
+            'gateways' => [
+                'tabby' => App\Services\Payments\GatewayCapabilityRegistry::unconfirmedInEveryMarket(method: 'bnpl'),
+                'tamara' => App\Services\Payments\GatewayCapabilityRegistry::unconfirmedInEveryMarket(method: 'bnpl'),
+            ],
         ],
 
         // Finding the payments a gateway TOOK and this shop never heard about (D2-12, D2-16).

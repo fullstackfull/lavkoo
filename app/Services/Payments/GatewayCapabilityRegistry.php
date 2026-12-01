@@ -60,6 +60,37 @@ final class GatewayCapabilityRegistry
 
     public const METHOD_NOT_CONFIRMED = 'this_method_is_not_one_the_entry_confirms';
 
+    /**
+     * The six GCC markets, written here rather than read from `gcc.storefronts.countries` because this is called WHILE that file is being
+     * loaded and the configuration does not exist yet.
+     */
+    public const MARKETS = ['SA', 'AE', 'KW', 'QA', 'BH', 'OM'];
+
+    /**
+     * A gateway listed in every market with nothing confirmed: the shape of a provider the platform has not been confirmed for (D2-09).
+     *
+     * It grants nothing anywhere -- `confirmed` is false, no provider and no date are named, and no currency is confirmed -- so under
+     * `enforce` each cell refuses, and while the register is off it is not consulted at all. Its only effect is that a readiness report
+     * can NAME the cells an operator still has to obtain from the provider, instead of the gateway being absent from the register and the
+     * question going unasked.
+     *
+     * @param string|null $method the method the gateway would provide once confirmed, for a report to read; it confirms nothing
+     *
+     * @return array<string, array{confirmed: false, provider: null, confirmed_on: null, currencies: list<string>, methods: list<string>}>
+     */
+    public static function unconfirmedInEveryMarket(?string $method = null): array
+    {
+        $cell = [
+            'confirmed' => false,
+            'provider' => null,
+            'confirmed_on' => null,
+            'currencies' => [],
+            'methods' => $method === null ? [] : [$method],
+        ];
+
+        return array_combine(self::MARKETS, array_fill(0, count(self::MARKETS), $cell));
+    }
+
     public function mode(): string
     {
         return (string) config('gcc.payments.capabilities.mode') === self::ENFORCE ? self::ENFORCE : self::OFF;
