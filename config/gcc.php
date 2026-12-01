@@ -1562,6 +1562,17 @@ return [
     */
 
     'sales_channels' => [
+
+        // The market a CHANNEL ORDER is stamped with when it becomes an order of this platform (M2-13).
+        //
+        // Off by default, and off is today's behaviour exactly: the order row carries no market, as it does not now, and nothing is refused.
+        // On, the market is the one the ACCOUNT the order came through names (`ChannelAccountCountry`), and an account that names NO market
+        // has its dispatch refused with `account_names_no_market` rather than stamped with the default storefront -- guessing would put
+        // another market's order into Saudi Arabia's inventory and its figures into Saudi Arabia's reports, which is what the sale rule
+        // exists to prevent. Inert as well while `orders` has no `storefront_country` column.
+        'dispatch' => [
+            'stamp_market' => filter_var(env('GCC_CHANNEL_DISPATCH_STAMP_MARKET', false), FILTER_VALIDATE_BOOLEAN),
+        ],
         'amazon' => [
             'marketplace_of_the_write' => filter_var(env('GCC_AMAZON_MARKETPLACE_OF_THE_WRITE', false), FILTER_VALIDATE_BOOLEAN),
         ],
