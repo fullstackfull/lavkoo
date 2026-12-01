@@ -14,7 +14,12 @@
                        name="{{ $marketingConsent->fieldFor($marketingConsentChannel) }}" value="1"
                        @checked($marketingConsentCustomerId && $marketingConsent->holdsAGrant(customerId: (int) $marketingConsentCustomerId, channel: $marketingConsentChannel))>
                 <span class="custom-control-label">
-                    <span>{{ translate('send_me_offers_and_news_by_' . $marketingConsentChannel) }}</span>
+                    <span>{{ translate(match ($marketingConsentChannel) {
+                        'sms' => 'send_me_offers_and_news_by_sms',
+                        'whatsapp' => 'send_me_offers_and_news_by_whatsapp',
+                        'push' => 'send_me_offers_and_news_by_push',
+                        default => 'send_me_offers_and_news_by_email',
+                    }) }}</span>
                 </span>
             </label>
         </div>
