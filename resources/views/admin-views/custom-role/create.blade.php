@@ -99,6 +99,27 @@
                         @endforeach
                     </div>
 
+                    {{-- The reach of an employee's SCOPE (G1-11). One key: a role that holds it reads customer transactions -- wallet, loyalty, order and
+                         refund -- of every country, while its orders, products and every other screen stay narrowed to that employee's own markets. It exists so that a
+                         finance reader does not have to be made a master admin. No role holds it until it is granted here. --}}
+                    <h5 class="mb-2">{{ translate('staff_scope') }}</h5>
+                    <div class="row gy-2 mb-4">
+                        @foreach (\App\Services\Staff\StaffPermissionService::all() as $staffScopeKey => $staffScopeLabel)
+                            <div class="col-sm-6 col-lg-4">
+                                <div class="form-group d-flex gap-2">
+                                    <input type="checkbox" name="modules[]" value="{{ $staffScopeKey }}"
+                                           class="form-check-input checkbox--input module-permission"
+                                           id="{{ $staffScopeKey }}-permission"
+                                           >
+                                    <label class="" style="{{ $direction === "rtl" ? 'margin-right: 1.25rem;' : '' }};"
+                                           for="{{ $staffScopeKey }}-permission">
+                                        {{ translate($staffScopeLabel) }}
+                                    </label>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+
                     {{-- Analytics capabilities. Split the same way monitoring is, and for the same reason: the
                          reports are one thing, following an individual visitor, issuing a public campaign
                          link and changing what is collected are each another. Holding the Reports module

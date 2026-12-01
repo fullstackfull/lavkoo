@@ -368,7 +368,18 @@ final class StaffCountryScope
     {
         $bound = $this->boundCountries();
 
-        return $bound !== null && in_array($subject, $this->narrowedSubjects(), true) ? $bound : null;
+        if ($bound === null || !in_array($subject, $this->narrowedSubjects(), true)) {
+            return null;
+        }
+
+        // G1-11: a role may hold the named permission to read customer TRANSACTIONS of every country -- the finance reader the requirement
+        // names -- while the rest of that employee's panel stays narrowed. It lifts the four transaction subjects and nothing else, it is
+        // held by no role until an operator adds it, and it can only widen what this scope governs: see StaffEveryCountryTransactions.
+        if (app(StaffEveryCountryTransactions::class)->granted(admin: auth('admin')->user(), subject: $subject)) {
+            return null;
+        }
+
+        return $bound;
     }
 
     /** @return list<string> */
