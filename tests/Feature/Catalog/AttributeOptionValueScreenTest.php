@@ -144,7 +144,11 @@ class AttributeOptionValueScreenTest extends TestCase
     {
         $this->record(['value' => 'L', 'market' => 'ZZ']);
 
-        $this->assertNull($this->rows()[0]->market, 'a market the storefront config does not name was written onto the row');
+        $this->assertSame(
+            AttributeOptionValues::EVERY_MARKET,
+            $this->rows()[0]->market,
+            'a market the storefront config does not name was written onto the row',
+        );
     }
 
     public function test_one_answer_per_attribute_and_market(): void

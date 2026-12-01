@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Schema;
  * The values of an attribute live inside each product's `choice_options` JSON and are typed by hand, so one size is spelled three ways
  * across three products. This reads the list recorded once per attribute, and the forms offer it beside the field they already have.
  *
- * **A market's own values come first and values with no market follow**, so a shop whose values are the same everywhere records one row
+ * **A market's own values come first and the values offered everywhere follow**, so a shop whose values are the same everywhere records one row
  * per value rather than six, and a shop where Kuwait differs records only Kuwait. A value recorded for both is listed once, in the
  * market's own spelling.
  *
@@ -24,6 +24,13 @@ use Illuminate\Support\Facades\Schema;
 final class AttributeOptionValues
 {
     public const TABLE = 'attribute_option_values';
+
+    /**
+     * What `market` holds for a value offered in every market. The empty string and not NULL, because a unique key over a nullable column
+     * stops nothing in MySQL or MariaDB: two `(attribute, NULL, 'XL')` rows both insert, and the one-answer-per-market rule would rest on
+     * a check in PHP that two requests can both pass. `products.storefront_country` spells "no market" the same way.
+     */
+    public const EVERY_MARKET = '';
 
     /** @var array<string, array<string, string>> answered once per process per key: a product form asks for every attribute it shows */
     private array $answers = [];
@@ -50,7 +57,7 @@ final class AttributeOptionValues
         }
 
         $market = $this->normalisedMarket($market);
-        $key = $attribute . '|' . ($market ?? '-');
+        $key = $attribute . '|' . ($market === self::EVERY_MARKET ? '-' : $market);
 
         if (array_key_exists($key, $this->answers)) {
             return $this->answers[$key];
@@ -60,14 +67,14 @@ final class AttributeOptionValues
             ->where('attribute_id', $attribute)
             ->where('is_active', true)
             ->where(function ($query) use ($market): void {
-                $query->whereNull('market');
+                $query->where('market', self::EVERY_MARKET);
 
-                if ($market !== null) {
+                if ($market !== self::EVERY_MARKET) {
                     $query->orWhere('market', $market);
                 }
             })
-            // The market's own row before the market-less one, so a value recorded for both is listed in the market's own spelling.
-            ->orderByRaw('case when market is null then 1 else 0 end')
+            // The market's own row before the one offered everywhere, so a value recorded for both is listed in the market's own spelling.
+            ->orderByRaw('case when market = ? then 1 else 0 end', [self::EVERY_MARKET])
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get(['value', 'label']);
@@ -94,10 +101,9 @@ final class AttributeOptionValues
         $this->usable = null;
     }
 
-    private function normalisedMarket(?string $market): ?string
+    /** The market a question is asked for: a two-letter code, or {@see EVERY_MARKET} when it names none. */
+    public function normalisedMarket(?string $market): string
     {
-        $market = strtoupper(trim((string) $market));
-
-        return $market === '' ? null : $market;
+        return strtoupper(trim((string) $market));
     }
 }

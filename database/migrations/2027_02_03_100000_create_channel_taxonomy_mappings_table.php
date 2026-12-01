@@ -13,8 +13,8 @@ use Illuminate\Support\Facades\Schema;
  * Trendyol in Kuwait and something else on Amazon in Saudi Arabia — because the same channel uses different ids in different countries,
  * which is exactly what the three criteria are about.
  *
- * One row says one thing: on THIS channel, in THIS market, our `local_id` of this `kind` is their `remote_id`. `market` is nullable and a
- * row with none is the channel's answer wherever a market has no row of its own, so a shop that sells the same taxonomy everywhere writes
+ * One row says one thing: on THIS channel, in THIS market, our `local_id` of this `kind` is their `remote_id`. `market` names one market, and a row whose
+ * market is the EMPTY STRING is the channel's answer wherever a market has no row of its own, so a shop that sells the same taxonomy everywhere writes
  * one row per channel rather than six.
  *
  * `local_id` is text, not a foreign key, on purpose: a category and a brand are rows of this platform, but a PRODUCT TYPE has no local row
@@ -38,8 +38,10 @@ return new class extends Migration
         Schema::create(self::TABLE, function (Blueprint $table): void {
             $table->id();
             $table->string('channel', 32);
-            // Null means "wherever this channel has no row for the market": the answer for a shop whose taxonomy is the same everywhere.
-            $table->char('market', 2)->nullable();
+            // The empty string means "wherever this channel has no row for the market": the answer for a shop whose taxonomy is the same
+            // everywhere. NOT NULL, because a NULL is never equal to another NULL in MySQL or MariaDB, so the unique key below would not
+            // stop two different remote ids being recorded for one local id -- `products.storefront_country` spells it the same way.
+            $table->char('market', 2)->default('');
             // category, brand or product_type.
             $table->string('kind', 16);
             $table->string('local_id', 64);

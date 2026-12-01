@@ -12,8 +12,12 @@ use Illuminate\Support\Facades\Schema;
  * from them lists all three, and nobody can correct the spelling of a value once a hundred products carry it.
  *
  * One row here is one value an operator recorded for one attribute: `value` is what is written onto a product, `label` is what the screen
- * shows when the two differ, and `market` is nullable so a value may belong to one market (a Kuwaiti size chart) while a row with no market
- * is offered in all of them.
+ * shows when the two differ, and `market` names the one market a value belongs to (a Kuwaiti size chart) while the EMPTY STRING means it is
+ * offered in all of them.
+ *
+ * `market` is NOT NULL for the same reason `products.storefront_country` is: in MySQL and MariaDB a NULL is never equal to another NULL, so
+ * a unique key over a nullable column does not stop two identical rows -- measured, two `(attribute, NULL, 'XL')` rows both insert -- and
+ * "one answer per attribute and market" would then be enforced by nothing but a check in PHP that two requests can both pass.
  *
  * **Additive and dormant.** The table starts empty and `gcc.catalog.option_values.enabled` ships off, so nothing reads it in either state
  * until an operator fills it. The product forms keep their free-text tags field exactly as it is -- recorded values are offered BESIDE it,
@@ -32,8 +36,9 @@ return new class extends Migration
         Schema::create(self::TABLE, function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('attribute_id');
-            // Null means "offered wherever this attribute is offered": the answer for a shop whose values are the same in every market.
-            $table->char('market', 2)->nullable();
+            // The empty string means "offered wherever this attribute is offered": the answer for a shop whose values are the same in
+            // every market. Not nullable, so the unique key below really is unique -- see the note above.
+            $table->char('market', 2)->default('');
             // What is written onto the product. The product's own JSON keeps holding text, so this is text and not an id.
             $table->string('value', 191);
             // What a screen shows when it differs from the value; the value stands in when it is null.

@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Schema;
  *  - **product_type**: our category's id -> the channel's product type for products of that category. A product type has no local row,
  *    because it is the channel's own vocabulary; the category is what an operator can reasonably map it from.
  *
- * **A market's own row wins, and a row with no market is the fallback**, so a shop whose taxonomy is the same everywhere records one row
+ * **A market's own row wins, and the every-market row is the fallback**, so a shop whose taxonomy is the same everywhere records one row
  * per channel instead of six, and a shop where Kuwait differs records only Kuwait.
  *
  * **It answers null rather than guessing.** No row, no table, the switch off, or an empty value all answer null, and every caller then does
@@ -37,6 +37,14 @@ final class ChannelTaxonomyMap
      * chosen at run time is a write it cannot judge -- and a reader is not worth an exemption from that rule.
      */
     public const TABLE = 'channel_taxonomy_mappings';
+
+    /**
+     * What `market` holds for a mapping that answers in every market. The empty string and not NULL, because in MySQL and MariaDB a NULL is
+     * never equal to another NULL, so the unique key over `(channel, market, kind, local_id)` would not stop two different remote ids being
+     * recorded for one local id -- measured: two `(channel, NULL, kind, id)` rows both insert. `products.storefront_country` spells "no
+     * market" the same way.
+     */
+    public const EVERY_MARKET = '';
 
     public const CATEGORY = 'category';
 
@@ -91,7 +99,7 @@ final class ChannelTaxonomyMap
             ->where('channel', $this->normalisedChannel($channel))
             ->where('kind', self::PRODUCT_TYPE)
             ->when($market !== null, fn ($query) => $query->where(function ($inner) use ($market): void {
-                $inner->where('market', $this->normalisedMarket($market))->orWhereNull('market');
+                $inner->where('market', $this->normalisedMarket($market))->orWhere('market', self::EVERY_MARKET);
             }))
             ->orderBy('remote_id')
             ->get(['remote_id', 'remote_label']);
@@ -128,26 +136,26 @@ final class ChannelTaxonomyMap
 
         $channel = $this->normalisedChannel($channel);
         $market = $this->normalisedMarket($market);
-        $key = $channel . '|' . ($market ?? '-') . '|' . $kind . '|' . $local;
+        $key = $channel . '|' . ($market === self::EVERY_MARKET ? '-' : $market) . '|' . $kind . '|' . $local;
 
         if (array_key_exists($key, $this->answers)) {
             return $this->answers[$key];
         }
 
-        // The market's own row first, the market-less row second: `order by market is null` puts the specific answer before the general one
-        // on every engine this platform runs on, and `limit 1` then takes it.
+        // The market's own row first, the every-market row second: ordering on `market = ''` puts the specific answer before the general
+        // one on every engine this platform runs on, and `limit 1` then takes it.
         $remoteId = DB::table('channel_taxonomy_mappings')
             ->where('channel', $channel)
             ->where('kind', $kind)
             ->where('local_id', $local)
             ->where(function ($query) use ($market): void {
-                $query->whereNull('market');
+                $query->where('market', self::EVERY_MARKET);
 
-                if ($market !== null) {
+                if ($market !== self::EVERY_MARKET) {
                     $query->orWhere('market', $market);
                 }
             })
-            ->orderByRaw('case when market is null then 1 else 0 end')
+            ->orderByRaw('case when market = ? then 1 else 0 end', [self::EVERY_MARKET])
             ->limit(1)
             ->value('remote_id');
 
@@ -161,10 +169,9 @@ final class ChannelTaxonomyMap
         return strtolower(trim($channel));
     }
 
-    private function normalisedMarket(?string $market): ?string
+    /** The market a question is asked for: a two-letter code, or {@see EVERY_MARKET} when it names none. */
+    private function normalisedMarket(?string $market): string
     {
-        $market = strtoupper(trim((string) $market));
-
-        return $market === '' ? null : $market;
+        return strtoupper(trim((string) $market));
     }
 }

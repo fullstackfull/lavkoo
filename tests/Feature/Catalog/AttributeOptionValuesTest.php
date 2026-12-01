@@ -3,6 +3,7 @@
 namespace Tests\Feature\Catalog;
 
 use App\Services\Catalogue\AttributeOptionValues;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
@@ -42,7 +43,7 @@ class AttributeOptionValuesTest extends TestCase
     public function test_it_offers_nothing_while_it_is_switched_off(): void
     {
         config(['gcc.catalog.option_values.enabled' => false]);
-        $this->record(['attribute_id' => 7, 'market' => null, 'value' => 'XL']);
+        $this->record(['attribute_id' => 7, 'market' => AttributeOptionValues::EVERY_MARKET, 'value' => 'XL']);
 
         $values = app(AttributeOptionValues::class);
 
@@ -50,11 +51,11 @@ class AttributeOptionValuesTest extends TestCase
         $this->assertSame([], $values->valuesFor(7), 'a recorded value was offered while the switch is off, so a product form would change before anybody turned it on');
     }
 
-    public function test_a_markets_own_values_come_first_and_values_with_no_market_follow(): void
+    public function test_a_markets_own_values_come_first_and_the_values_offered_everywhere_follow(): void
     {
         config(['gcc.catalog.option_values.enabled' => true]);
-        $this->record(['attribute_id' => 7, 'market' => null, 'value' => 'XL', 'label' => 'Extra large', 'sort_order' => 2]);
-        $this->record(['attribute_id' => 7, 'market' => null, 'value' => 'L', 'sort_order' => 1]);
+        $this->record(['attribute_id' => 7, 'market' => AttributeOptionValues::EVERY_MARKET, 'value' => 'XL', 'label' => 'Extra large', 'sort_order' => 2]);
+        $this->record(['attribute_id' => 7, 'market' => AttributeOptionValues::EVERY_MARKET, 'value' => 'L', 'sort_order' => 1]);
         $this->record(['attribute_id' => 7, 'market' => 'KW', 'value' => '46', 'sort_order' => 1]);
 
         $values = app(AttributeOptionValues::class);
@@ -66,8 +67,8 @@ class AttributeOptionValuesTest extends TestCase
     public function test_it_offers_an_empty_list_rather_than_inventing_a_value(): void
     {
         config(['gcc.catalog.option_values.enabled' => true]);
-        $this->record(['attribute_id' => 7, 'market' => null, 'value' => 'XL']);
-        $this->record(['attribute_id' => 7, 'market' => null, 'value' => 'S', 'is_active' => false]);
+        $this->record(['attribute_id' => 7, 'market' => AttributeOptionValues::EVERY_MARKET, 'value' => 'XL']);
+        $this->record(['attribute_id' => 7, 'market' => AttributeOptionValues::EVERY_MARKET, 'value' => 'S', 'is_active' => false]);
 
         $values = app(AttributeOptionValues::class);
 
@@ -76,12 +77,35 @@ class AttributeOptionValuesTest extends TestCase
         $this->assertSame(['XL' => 'XL'], $values->valuesFor(7), 'a value an operator switched off was still offered');
     }
 
-    public function test_a_market_row_and_a_market_less_row_of_one_value_are_offered_once(): void
+    public function test_a_market_row_and_an_every_market_row_of_one_value_are_offered_once(): void
     {
         config(['gcc.catalog.option_values.enabled' => true]);
-        $this->record(['attribute_id' => 7, 'market' => null, 'value' => 'XL', 'label' => 'Extra large']);
+        $this->record(['attribute_id' => 7, 'market' => AttributeOptionValues::EVERY_MARKET, 'value' => 'XL', 'label' => 'Extra large']);
         $this->record(['attribute_id' => 7, 'market' => 'KW', 'value' => 'XL', 'label' => 'XL (KW)']);
 
         $this->assertSame(['XL' => 'XL (KW)'], app(AttributeOptionValues::class)->valuesFor(7, 'KW'), 'one value was offered twice, or in the wrong market\'s spelling');
+    }
+
+    /**
+     * The one-answer rule is the DATABASE's, not a check in PHP: `market` is NOT NULL and the empty string means every market, so the
+     * unique key stops a second identical row. With a nullable column it would not: measured on MariaDB 10.11.14, two
+     * `(attribute, NULL, 'XL')` rows both insert, because a NULL is never equal to another NULL -- and the rule would then rest on a check
+     * two requests can both pass.
+     */
+    public function test_the_unique_key_refuses_a_second_row_for_the_same_attribute_and_every_market(): void
+    {
+        $this->record(['attribute_id' => 7, 'market' => AttributeOptionValues::EVERY_MARKET, 'value' => 'XL']);
+
+        $this->expectException(QueryException::class);
+
+        $this->record(['attribute_id' => 7, 'market' => AttributeOptionValues::EVERY_MARKET, 'value' => 'XL']);
+    }
+
+    public function test_the_same_value_is_still_recorded_for_one_market_beside_the_every_market_row(): void
+    {
+        $this->record(['attribute_id' => 7, 'market' => AttributeOptionValues::EVERY_MARKET, 'value' => 'XL']);
+        $this->record(['attribute_id' => 7, 'market' => 'KW', 'value' => 'XL']);
+
+        $this->assertSame(2, DB::table(AttributeOptionValues::TABLE)->count(), 'a market\'s own spelling of a value could not be recorded beside the general one');
     }
 }

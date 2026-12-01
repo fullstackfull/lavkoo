@@ -69,7 +69,7 @@
                                     <tr>
                                         <td>{{ $value->value }}</td>
                                         <td>{{ $value->label ?? '-' }}</td>
-                                        <td>{{ $value->market ?? translate('every_market') }}</td>
+                                        <td>{{ $value->market !== "" ? $value->market : translate("every_market") }}</td>
                                         <td>{{ $value->sort_order }}</td>
                                         <td>
                                             <form action="{{ route('admin.attribute.option-values.status', ['attribute' => $attribute->id, 'value' => $value->id]) }}" method="post">

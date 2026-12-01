@@ -33,7 +33,7 @@ class AttributeOptionValueController extends Controller
         // time and cannot resolve another class's constant, so a name it cannot read has to be accounted for in its register instead.
         $values = DB::table('attribute_option_values')
             ->where('attribute_id', $attribute->id)
-            ->orderByRaw('case when market is null then 1 else 0 end')
+            ->orderByRaw('case when market = ? then 1 else 0 end', [AttributeOptionValues::EVERY_MARKET])
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get();
@@ -62,8 +62,7 @@ class AttributeOptionValueController extends Controller
         $taken = DB::table('attribute_option_values')
             ->where('attribute_id', $attribute->id)
             ->where('value', $value)
-            ->when($market === null, fn ($query) => $query->whereNull('market'))
-            ->when($market !== null, fn ($query) => $query->where('market', $market))
+            ->where('market', $market)
             ->exists();
 
         if ($taken) {
@@ -142,10 +141,13 @@ class AttributeOptionValueController extends Controller
         return $markets;
     }
 
-    private function market(mixed $market): ?string
+    /** The market a value is recorded for, or {@see AttributeOptionValues::EVERY_MARKET} for one the storefront config does not name. */
+    private function market(mixed $market): string
     {
         $code = strtoupper(trim((string) $market));
 
-        return preg_match('/^[A-Z]{2}$/', $code) === 1 && array_key_exists($code, $this->markets()) ? $code : null;
+        return preg_match('/^[A-Z]{2}$/', $code) === 1 && array_key_exists($code, $this->markets())
+            ? $code
+            : AttributeOptionValues::EVERY_MARKET;
     }
 }
