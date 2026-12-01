@@ -2595,3 +2595,38 @@ builder the array the model casts. `CredentialBlobsAreWrittenTest` is red before
   by counting the key before and after, every time.
 - `docs/gcc/CODE_COMPLETION_HANDOFF.md` is the handoff for this pass: what is coded, what is blocked and whose answer it needs, which tests
   were deferred and in what order to run them.
+
+---
+
+## Round 11 — verification and final completion (2026-12-01)
+
+The pass that followed round 10's code completion. Its handoff is [`VERIFICATION_HANDOFF.md`](VERIFICATION_HANDOFF.md); the classification
+of every remaining MISSING row is [`MISSING_CLASSIFICATION.md`](MISSING_CLASSIFICATION.md).
+
+**Figures:** MET 1,483 → 1,488, CODED 174 → 170, MISSING 101 → 100, in code 1,658 of 1,758 (94%), proven 85%.
+
+**Both Flutter CIs are green at the cause, not by skipping.** Customer app 6/6 on `016dc051` and `4c6c341`; seller app 4/4 on `bfbe0633`.
+The customer app's three locale failures were one defect: `StorefrontCountry` had identity equality only, so a market read from the server's
+list was "not" the built-in market of the same country.
+
+**Thirteen backend failures, each fixed at its cause.** A `$direction` the role-edit view never defines (a 500 on every staff and role
+form); three needless `'SA'` fallbacks replaced by one `defaultCountry()`; five registers brought up to this branch; nine language keys
+defined in all three locales.
+
+**One real defect only a real engine could show:** the FIRST invoice of a company's series deadlocked when two were issued at once, because
+a locking read of the highest number of an empty series holds the gap of the unique key rather than a record. `attempts: 5` on the
+allocator's transaction, and `InvoiceNumberConcurrencyTest` fails without it.
+
+**Four deferred verifications done by driving the behaviour:** the finance reader on the real wallet and loyalty report screens; a revoked
+scope honoured by `queue:work --once` with the index as a spy; one company's invoice series under four concurrent processes; and the two
+PANEL tills posting to their own place-order routes, which moved I2-09's creator row MISSING → CODED.
+
+**Rules this pass adds:**
+
+- A locking read that finds NO row locks the GAP of the unique key, so two inserts into each other's gap deadlock rather than wait. Any
+  allocator of a first number needs bounded retries, and only a real engine shows this: `lockForUpdate` is a no-op on SQLite.
+- `DB::transaction(..., attempts: N)` is this repository's convention for that, after `PoolAllocationService`.
+- A card that says a switch "ships off" has to be checked against `config/` before it is believed: `GCC_SALE_GATE_AT_THE_TILL` had been
+  turned on, with its reasoning comment, after the card was written.
+- Mutation-check every new guard test before committing it: four of the tests written in this pass were green on the first run, and the
+  mutation is what showed they had teeth.
