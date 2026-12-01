@@ -115,6 +115,7 @@ class AddressImporter
         $source = (string) $file['_meta']['source'];
         $snapshot = $this->snapshotDate($file);
         $now = now();
+        $country = $this->countryOf($file);
 
         foreach ($file['regions'] as $position => $row) {
             $problem = $this->regionProblem($row);
@@ -131,13 +132,13 @@ class AddressImporter
             $nameEn = $this->name($row['name_en']);
 
             $existing = AddressRegion::query()->where('source', $source)->where('source_ref', $ref)->first()
-                ?? AddressRegion::query()->where('country_code', 'SA')->where('code', $code)->first();
+                ?? AddressRegion::query()->where('country_code', $country)->where('code', $code)->first();
 
             if ($existing === null) {
                 $counts['created']++;
                 if ($apply) {
                     AddressRegion::create([
-                        'country_code' => 'SA', 'code' => $code, 'name_ar' => $nameAr, 'name_en' => $nameEn,
+                        'country_code' => $country, 'code' => $code, 'name_ar' => $nameAr, 'name_en' => $nameEn,
                         'normalized_ar' => AddressText::key($nameAr), 'normalized_en' => AddressText::key($nameEn),
                         'sort_order' => (int) ($row['sort'] ?? 0), 'is_active' => true,
                         'source' => $source, 'source_ref' => $ref, 'source_updated_at' => $snapshot ?? $now,
@@ -314,6 +315,30 @@ class AddressImporter
     }
 
     /** What keeps a row of the regions file from being stored (the same answer for a dry run and for the import), or null when it can be. */
+    /**
+     * The country a regions file is about: `_meta.country`, or Saudi Arabia when it names none.
+     *
+     * Saudi Arabia is the default because the only file that existed before the other five markets had their own was the Saudi one, and a
+     * file written then must keep importing into exactly the country it imported into. A code that is not two letters is refused rather
+     * than guessed, because a region written under the wrong country is a region every address of two markets can then match.
+     */
+    private function countryOf(array $file): string
+    {
+        $named = $file['_meta']['country'] ?? null;
+
+        if ($named === null) {
+            return 'SA';
+        }
+
+        $country = strtoupper(trim((string) $named));
+
+        if (preg_match('/^[A-Z]{2}$/', $country) !== 1) {
+            throw new InvalidArgumentException("`_meta.country` must be a two-letter country code; `{$named}` is not one.");
+        }
+
+        return $country;
+    }
+
     private function regionProblem(mixed $row): ?string
     {
         if (!is_array($row)) {
