@@ -466,6 +466,31 @@ return [
         // itself: the own warehouse's row is switched by the audited command `channels:stock-use-platform-for-own-warehouse`, and stock the store owns is not offered to a
         // channel until the owner decides how channel units leave it.
         'own_warehouse_source' => in_array(env('SALES_CHANNELS_OWN_WAREHOUSE_SOURCE', 'manual'), ['manual', 'platform'], true) ? env('SALES_CHANNELS_OWN_WAREHOUSE_SOURCE', 'manual') : 'manual',
+        // Where a MARKET's own warehouse reads its quantities from, where that market answers differently from the platform-wide value
+        // above (M2-07). One entry per market, keyed by ISO country code, each `manual` or `platform`; a market with no entry -- which is
+        // every market as this ships, because the list is empty -- reads `own_warehouse_source`, so nothing moves until an operator adds
+        // one. A value that is neither word is ignored rather than guessed at.
+        //
+        // It exists because `own_warehouse_source` is ONE platform-wide string: a second market could not read its shelf through from its
+        // own stock while Saudi Arabia kept typed balances, or the other way round, and the own warehouse of the six markets is not one
+        // shelf with one answer.
+        'own_warehouse_source_by_market' => array_filter(
+            array_map(
+                static fn (?string $source): ?string => in_array($source, ['manual', 'platform'], true) ? $source : null,
+                [
+                    'SA' => env('SALES_CHANNELS_OWN_WAREHOUSE_SOURCE_SA'),
+                    'AE' => env('SALES_CHANNELS_OWN_WAREHOUSE_SOURCE_AE'),
+                    'KW' => env('SALES_CHANNELS_OWN_WAREHOUSE_SOURCE_KW'),
+                    'QA' => env('SALES_CHANNELS_OWN_WAREHOUSE_SOURCE_QA'),
+                    'BH' => env('SALES_CHANNELS_OWN_WAREHOUSE_SOURCE_BH'),
+                    'OM' => env('SALES_CHANNELS_OWN_WAREHOUSE_SOURCE_OM'),
+                ],
+            ),
+        ),
+        // Whether each market may have an own-warehouse LOCATION of its own, made by `channels:inventory:ensure-market-locations` (M2-07).
+        // Off by default: the installation keeps the one own warehouse it has, which belongs to the default storefront, and no second row
+        // is made. Nothing reads a market's own location until it exists.
+        'own_warehouse_per_market' => filter_var(env('SALES_CHANNELS_OWN_WAREHOUSE_PER_MARKET', false), FILTER_VALIDATE_BOOLEAN),
         // Whether a unit a shipped channel order took off the own warehouse's shelf stops counting once the storefront's stock has been lowered for it (the reservation's
         // `applied_to_platform_at`). Nothing in this version lowers it: with this off, which is the only supported state, such a unit counts until its order is released.
         'apply_channel_orders_to_platform_stock' => filter_var(env('SALES_CHANNELS_APPLY_CHANNEL_ORDERS_TO_PLATFORM_STOCK', false), FILTER_VALIDATE_BOOLEAN),

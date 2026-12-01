@@ -37,7 +37,30 @@ class LocationStockReader
     /** Is this location's figure the storefront's own stock, read through? Both the location's source and the switch say so: neither alone changes what is read. */
     public function readsPlatform(InventoryLocation $location): bool
     {
-        return $location->isStorefrontOwned() && config('sales_channels.inventory.own_warehouse_source') === 'platform';
+        return $location->isStorefrontOwned() && $this->ownWarehouseSourceOf($location) === 'platform';
+    }
+
+    /**
+     * Where THIS location's own warehouse reads its quantities from (M2-07).
+     *
+     * `own_warehouse_source` is one platform-wide string, so a second market could not read its shelf through from its own stock while
+     * Saudi Arabia kept typed balances, or the other way round -- and the own warehouse of six markets is not one shelf with one answer.
+     * A market's own answer comes from `own_warehouse_source_by_market`, and a market with no entry of its own -- which is every market as
+     * this ships, because that list is empty -- reads the platform-wide value, so nothing moves until an operator adds one.
+     */
+    private function ownWarehouseSourceOf(InventoryLocation $location): string
+    {
+        $platformWide = (string) config('sales_channels.inventory.own_warehouse_source', 'manual');
+        $market = strtoupper(trim((string) ($location->getAttribute(InventoryLocationMarket::COLUMN) ?? '')));
+
+        if ($market === '') {
+            return $platformWide;
+        }
+
+        $perMarket = (array) config('sales_channels.inventory.own_warehouse_source_by_market', []);
+        $own = $perMarket[$market] ?? null;
+
+        return in_array($own, ['manual', 'platform'], true) ? $own : $platformWide;
     }
 
     /** The products of the store that the own warehouse can hold: the platform's own physical products that no provider holds. */

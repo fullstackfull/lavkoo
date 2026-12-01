@@ -35,6 +35,42 @@ class InventoryLocationService
         ];
     }
 
+    /**
+     * The own-warehouse location of ONE market, so that a second market has a shelf of its own (M2-07).
+     *
+     * `ensureDefaults()` makes exactly one own warehouse, which carries no market and therefore belongs to the default storefront: a
+     * second market had no shelf at all and no way of getting one. This makes `own-warehouse-<market>`, stamped with that market, beside
+     * the one that exists -- the default storefront's row is never touched, renamed or re-stamped, so Saudi Arabia keeps the very row it
+     * has.
+     *
+     * **Dormant.** It returns null unless `sales_channels.inventory.own_warehouse_per_market` is on and locations can carry a market at
+     * all, so an installation that has not turned it on keeps the one own warehouse it has and nothing reads a market's own.
+     */
+    public function ensureOwnWarehouseFor(string $market): ?InventoryLocation
+    {
+        $country = strtoupper(trim($market));
+
+        if (
+            !filter_var(config('sales_channels.inventory.own_warehouse_per_market', false), FILTER_VALIDATE_BOOLEAN)
+            || !$this->market->applies()
+            || preg_match('/^[A-Z]{2}$/', $country) !== 1
+            || $country === strtoupper((string) config('gcc.storefronts.default_country', 'SA'))
+        ) {
+            return null;
+        }
+
+        return $this->ensure(
+            self::OWN_CODE . '-' . strtolower($country),
+            'Own warehouse (' . $country . ')',
+            InventoryLocation::TYPE_OWN,
+            null,
+            InventoryLocation::TRUTH_MANUAL,
+            true,
+            ['storefront', 'trendyol', 'amazon_fbm'],
+            market: $country,
+        );
+    }
+
     /** Amazon's fulfilment centres for one account. Their stock is Amazon's: it can be seen and costed, never sold from the storefront and never published as ours. */
     public function ensureFbaLocation(SalesChannelAccount $account, ?string $marketplaceId = null): InventoryLocation
     {
