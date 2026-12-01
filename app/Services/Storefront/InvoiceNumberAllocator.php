@@ -68,6 +68,11 @@ final class InvoiceNumberAllocator
             return $existing;
         }
 
+        // `attempts: 5`, because the FIRST invoice of a series is a deadlock on any InnoDB engine: the locking read of the highest number
+        // finds no row, so it holds the GAP of the unique key on (series_key, number) rather than a record, and two allocations inserting
+        // into each other's gap are a deadlock rather than a wait. A deadlock here is transient and the work is idempotent -- the retry
+        // re-reads the order's own row first and then the highest number of the series, both of which the winner has by then committed --
+        // so the loser takes the next number instead of failing an invoice. Measured by InvoiceNumberConcurrencyTest on a real engine.
         return DB::transaction(function () use ($orderId, $series, $format, $order): ?string {
             // Asked again inside the transaction: two requests for one order's invoice can arrive together, and the second must find the
             // first one's row rather than take a second number. The unique key on order_id is the floor under this, not the check.
@@ -99,7 +104,7 @@ final class InvoiceNumberAllocator
             ]);
 
             return $formatted;
-        });
+        }, attempts: 5);
     }
 
     /** Whether a series may be read or written at all: the switch is on and the table is there. */
