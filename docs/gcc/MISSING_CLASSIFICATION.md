@@ -1,15 +1,15 @@
-# The 101 MISSING criteria, classified — round 11 verification
+# The MISSING criteria, classified — round 11 verification
 
-Written 2026-12-01 on `gcc/r10-integration`. Every row below is a tracker line that still reads `- [MISSING]`. The bucket is
+Written 2026-12-01 on `gcc/r10-integration`. Every row below is a tracker line that still reads `- [MISSING]`. It was written against the 101 rows of 2026-12-01; the one B row that has since been closed is struck through below and the counts are of what is left. The bucket is
 taken from what that line's own evidence note says blocks it, not from a guess about the work:
 
 | bucket | meaning | count |
 |---|---|---|
 | **A** | the row is stale: the work already exists on this branch and only the state and its evidence need correcting | 0 |
-| **B** | an independent technical change: closable in this repository with no decision, no production data, no provider account and no device | 3 |
+| **B** | an independent technical change: closable in this repository with no decision, no production data, no provider account and no device | 3, of which **1 is now closed** |
 | **C** | needs the owner's financial, tax, legal, pricing, policy or market-activation decision | 66 |
 | **D** | needs production data, a real external provider, a physical device, an app-store submission, a staging server or human review | 32 |
-| | **total** | **101** |
+| | **total** | **101**, now **100** MISSING |
 
 **A is empty, and that is the finding.** Several cards say their older evidence text was stale, and each of those was re-read;
 in every case the card still names a genuine remaining blocker, so the MISSING state is right even where the note needs
@@ -19,7 +19,7 @@ refreshing. No row was moved to CODED or MET by this classification: a classific
 
 | criterion | tracker line | what blocks it |
 |---|---|---|
-| Order creators outside the storefront | `axis-d-orders-checkout-and-payments.md`:377 | complete the six point-of-sale test worlds so each sells in an active market, then turn the key on |
+| ~~Order creators outside the storefront~~ **closed 2026-12-01: MISSING -> CODED** | `axis-d-orders-checkout-and-payments.md`:377 | the switch was already on and the two panel tills are now driven through their own routes |
 | The ALTER time is measured on EVERY engine in use | `axis-m-security-tests-and-deployment.md`:993 | MariaDB 11.4.2 has not been run with this migration: measure the ALTER there |
 | The open-PR state per integration is current | `axis-m-security-tests-and-deployment.md`:1166 | there is no integration-by-integration table: build one from the drafts' diffs |
 
