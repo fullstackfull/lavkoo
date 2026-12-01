@@ -89,7 +89,8 @@ concurrency file, which needs a real engine and skips on SQLite by design (and F
 
 ## 5. The 100 MISSING criteria, classified
 
-`docs/gcc/MISSING_CLASSIFICATION.md` sorts every MISSING row from its own card's words: **A 0, B 2 left, C 66, D 32**.
+`docs/gcc/MISSING_CLASSIFICATION.md` sorts every MISSING row from its own card's words: **A 0, B 3 (two closed, one re-read as
+needing production's own table shape), C 66, D 32**.
 
 **A being empty is the finding.** Several cards say their older evidence text was stale, and each was re-read; in every case the card still
 names a genuine remaining blocker, so the MISSING state is right even where the note needs refreshing.
@@ -102,8 +103,12 @@ production read, a provider account, a device, a staging rehearsal, a named revi
 ## 6. What is left, in order
 
 1. Read the final comprehensive backend run on the frozen head, job by job, and fix at cause whatever it shows.
-2. The two remaining B rows: the ALTER measured on **MariaDB 11.4.2** (the pilot's own engine, and the one engine the runbook has not
-   measured), and an integration-by-integration table of the draft pull requests.
+2. Of the three B rows, **two are closed** -- the per-integration pull-request table is generated and measured as empty, and I2-09's
+   creator row moved MISSING -> CODED once the two panel tills were driven. The third, the ALTER measured on **MariaDB 11.4.2**, was
+   re-read and is not independent after all: the engine exists here only as a CI service, and the measurement that matters is on a table
+   shaped like production's (the runbook's was 200,000 products, 62 columns, 15 indexes), so it waits on P0-C's authorised structure-only
+   copy like the other production-shape rows. A number taken on another engine, or on the test suite's narrower table, would not be the
+   measurement the pilot needs, and publishing one as though it were would be worse than the gap.
 3. The CODED rows whose only remaining gap is a CI citation can then be cited and flipped. Rows whose gap is a device, a provider,
    production data, a market activation, an owner decision or another repository's half must stay CODED; the flip rule is in section 7.
 4. Nothing here is a readiness statement. **No production readiness may be declared without staging, the launch gates and the owner's

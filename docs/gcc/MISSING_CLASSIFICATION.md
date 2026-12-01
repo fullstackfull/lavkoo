@@ -6,7 +6,7 @@ taken from what that line's own evidence note says blocks it, not from a guess a
 | bucket | meaning | count |
 |---|---|---|
 | **A** | the row is stale: the work already exists on this branch and only the state and its evidence need correcting | 0 |
-| **B** | an independent technical change: closable in this repository with no decision, no production data, no provider account and no device | 3, of which **2 are now closed** |
+| **B** | an independent technical change: closable in this repository with no decision, no production data, no provider account and no device | 3 found, **2 closed**, and the third re-read as needing production's own table shape (see its row) |
 | **C** | needs the owner's financial, tax, legal, pricing, policy or market-activation decision | 66 |
 | **D** | needs production data, a real external provider, a physical device, an app-store submission, a staging server or human review | 32 |
 | | **total** | **101**, now **99** MISSING |
@@ -20,7 +20,7 @@ refreshing. No row was moved to CODED or MET by this classification: a classific
 | criterion | tracker line | what blocks it |
 |---|---|---|
 | ~~Order creators outside the storefront~~ **closed 2026-12-01: MISSING -> CODED** | `axis-d-orders-checkout-and-payments.md`:377 | the switch was already on and the two panel tills are now driven through their own routes |
-| The ALTER time is measured on EVERY engine in use | `axis-m-security-tests-and-deployment.md`:993 | MariaDB 11.4.2 has not been run with this migration: measure the ALTER there |
+| The ALTER time is measured on EVERY engine in use | `axis-m-security-tests-and-deployment.md`:993 | **re-read 2026-12-01 and moved B → D in part**: the engine is MariaDB **11.4.2**, which exists only as a CI service here, and the measurement that matters is on a table shaped like production\'s (the runbook\'s was 200,000 products, 62 columns, 15 indexes). A number taken on another engine, or on the test suite\'s narrower table, would not be the measurement the pilot needs, so this waits on P0-C\'s authorised structure-only copy as the other production-shape rows do |
 | ~~The open-PR state per integration is current~~ **closed 2026-12-01: MISSING -> MET** | `axis-m-security-tests-and-deployment.md`:1166 | the table is now generated, and zero pull requests are open on all three repositories |
 
 ## C — the owner's decision
