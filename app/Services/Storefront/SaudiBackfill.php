@@ -47,7 +47,9 @@ final class SaudiBackfill
     /** The market the historical rows were sold in: the default storefront, and never a guess of this class's own. */
     public function country(): string
     {
-        return strtoupper(trim((string) config('gcc.storefronts.default_country', 'SA')));
+        $configured = strtoupper(trim((string) config('gcc.storefronts.default_country')));
+
+        return $configured !== '' ? $configured : StorefrontResolver::fromConfig()->defaultCountry();
     }
 
     /**

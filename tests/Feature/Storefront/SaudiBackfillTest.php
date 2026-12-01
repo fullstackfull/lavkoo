@@ -168,4 +168,40 @@ class SaudiBackfillTest extends TestCase
 
         $this->assertSame('AE', DB::table('orders')->value('storefront_country'), 'the backfill wrote a market other than the configured default storefront');
     }
+
+    public function test_on_a_ledger_it_writes_the_market_and_leaves_every_money_column_as_it_found_it(): void
+    {
+        Schema::dropIfExists('wallet_transactions');
+        Schema::create('wallet_transactions', function (Blueprint $table): void {
+            $table->id();
+            $table->string('transaction_id');
+            $table->unsignedBigInteger('user_id');
+            $table->decimal('credit', 24, 3)->default(0);
+            $table->decimal('debit', 24, 3)->default(0);
+            $table->decimal('balance', 24, 3)->default(0);
+            $table->string('transaction_type');
+            $table->char('storefront_country', 2)->nullable();
+        });
+
+        $movement = [
+            'transaction_id' => 'wt-1',
+            'user_id' => 4,
+            'credit' => '125.500',
+            'debit' => '0.000',
+            'balance' => '125.500',
+            'transaction_type' => 'add_fund',
+        ];
+        DB::table('wallet_transactions')->insert($movement + ['storefront_country' => null]);
+
+        $this->backfill()->fill(target: 'wallet', run: self::RUN, apply: true);
+
+        $row = (array) DB::table('wallet_transactions')->first();
+
+        $this->assertSame('SA', $row['storefront_country'], 'the market was not stamped on the historical movement');
+        foreach ($movement as $column => $value) {
+            $this->assertEquals($value, $row[$column], "the backfill changed {$column} on a money movement");
+        }
+
+        Schema::dropIfExists('wallet_transactions');
+    }
 }

@@ -4,6 +4,7 @@ namespace App\Services\SalesChannels\Inventory;
 
 use App\Models\InventoryLocation;
 use App\Models\SalesChannelAccount;
+use App\Services\Storefront\StorefrontResolver;
 
 /**
  * Creates and finds the places stock lives. Every location is separate: Torod Point's warehouse, M5AZN's supplier stock and each Amazon
@@ -46,6 +47,14 @@ class InventoryLocationService
      * **Dormant.** It returns null unless `sales_channels.inventory.own_warehouse_per_market` is on and locations can carry a market at
      * all, so an installation that has not turned it on keeps the one own warehouse it has and nothing reads a market's own.
      */
+    /** The market whose own warehouse the installation already has: the configured default storefront, and the resolver's own default when none is configured. */
+    public function defaultCountry(): string
+    {
+        $configured = strtoupper(trim((string) config('gcc.storefronts.default_country')));
+
+        return $configured !== '' ? $configured : StorefrontResolver::fromConfig()->defaultCountry();
+    }
+
     public function ensureOwnWarehouseFor(string $market): ?InventoryLocation
     {
         $country = strtoupper(trim($market));
@@ -54,7 +63,7 @@ class InventoryLocationService
             !filter_var(config('sales_channels.inventory.own_warehouse_per_market', false), FILTER_VALIDATE_BOOLEAN)
             || !$this->market->applies()
             || preg_match('/^[A-Z]{2}$/', $country) !== 1
-            || $country === strtoupper((string) config('gcc.storefronts.default_country', 'SA'))
+            || $country === $this->defaultCountry()
         ) {
             return null;
         }

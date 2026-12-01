@@ -29,7 +29,9 @@ class AttributeOptionValueController extends Controller
     {
         $attribute = $this->theAttribute($attributeId);
 
-        $values = DB::table(AttributeOptionValues::TABLE)
+        // The table is spelled out rather than read from AttributeOptionValues::TABLE: LedgerRowsAreAppendOnlyTest reads one file at a
+        // time and cannot resolve another class's constant, so a name it cannot read has to be accounted for in its register instead.
+        $values = DB::table('attribute_option_values')
             ->where('attribute_id', $attribute->id)
             ->orderByRaw('case when market is null then 1 else 0 end')
             ->orderBy('sort_order')
@@ -57,7 +59,7 @@ class AttributeOptionValueController extends Controller
         $market = $this->market($request->input('market'));
         $value = trim((string) $request->input('value'));
 
-        $taken = DB::table(AttributeOptionValues::TABLE)
+        $taken = DB::table('attribute_option_values')
             ->where('attribute_id', $attribute->id)
             ->where('value', $value)
             ->when($market === null, fn ($query) => $query->whereNull('market'))
@@ -70,7 +72,7 @@ class AttributeOptionValueController extends Controller
             return back();
         }
 
-        DB::table(AttributeOptionValues::TABLE)->insert([
+        DB::table('attribute_option_values')->insert([
             'attribute_id' => $attribute->id,
             'market' => $market,
             'value' => $value,
@@ -93,7 +95,7 @@ class AttributeOptionValueController extends Controller
     {
         $attribute = $this->theAttribute($attributeId);
 
-        DB::table(AttributeOptionValues::TABLE)
+        DB::table('attribute_option_values')
             ->where('attribute_id', $attribute->id)
             ->where('id', $valueId)
             ->update(['is_active' => (bool) $request->input('status'), 'updated_at' => now()]);
@@ -108,7 +110,7 @@ class AttributeOptionValueController extends Controller
     {
         $attribute = $this->theAttribute($attributeId);
 
-        DB::table(AttributeOptionValues::TABLE)
+        DB::table('attribute_option_values')
             ->where('attribute_id', $attribute->id)
             ->where('id', $valueId)
             ->delete();
@@ -123,7 +125,7 @@ class AttributeOptionValueController extends Controller
     private function theAttribute(int $attributeId): Attribute
     {
         abort_unless(app(AttributeOptionValues::class)->isEnabled(), 404);
-        abort_unless(Schema::hasTable(AttributeOptionValues::TABLE), 404);
+        abort_unless(Schema::hasTable('attribute_option_values'), 404);
 
         return Attribute::query()->findOrFail($attributeId);
     }

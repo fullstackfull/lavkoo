@@ -517,6 +517,7 @@ class StorefrontLegalReadinessTest extends TestCase
     public function test_the_legal_table_and_its_configuration_are_read_in_no_file_but_the_legal_ones(): void
     {
         $readsTheTableByName = [
+            'app/Console/Commands/StorefrontSaudiLegalBaselineCommand.php',
             'app/Models/StorefrontLegalDocument.php',
             'app/Services/Platform/PolicyRegistry.php',
             'app/Services/Storefront/StorefrontLegalPublisher.php',
@@ -524,6 +525,7 @@ class StorefrontLegalReadinessTest extends TestCase
             'app/Services/Storefront/StorefrontLegalTextBoard.php',
         ];
         $readsTheConfiguration = [
+            'app/Console/Commands/StorefrontSaudiLegalBaselineCommand.php',
             'app/Services/PlatformAdmin/PlatformLegalEntities.php',
             'app/Services/PlatformAdmin/PlatformMarketDirectory.php',
             'app/Services/Storefront/CheckoutLegalAcceptance.php',

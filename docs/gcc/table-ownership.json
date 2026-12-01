@@ -132,6 +132,10 @@
         "attachments": {
             "scope": "inherited"
         },
+        "attribute_option_values": {
+            "scope": "storefront",
+            "by": "market, and a null market is the answer every market gets"
+        },
         "audit_logs": {
             "scope": "storefront",
             "by": "storefront_country, with legal_entity_id beside it",
@@ -183,6 +187,10 @@
             "scope": "derived",
             "by": "location_id -> inventory_locations"
         },
+        "channel_taxonomy_mappings": {
+            "scope": "channel_account",
+            "by": "channel with market, and a null market is the answer every market gets"
+        },
         "checkout_idempotency_keys": {
             "scope": "customer",
             "by": "customer_scope",
@@ -192,6 +200,10 @@
             "scope": "storefront",
             "by": "storefront_country, NULL being a redemption of an order that recorded no market",
             "why": "I1-14: one row per coupon and order group -- the coupon, the code the order carries, the customer, the market the order was sold in, the discount it was given and the currency that discount is in. It is the ledger the per-customer limit, the total cap and the budget are counted from, where before a redemption was a COUNT over `orders` grouped by order_group_id and carried neither a market nor an amount. Scope storefront rather than country, on the A1-09 reading already settled for notification_send_attempts and notification_channel_profiles: a redemption belongs to the SHOP whose coupon it spent -- a coupon belongs to one storefront because its amounts are typed in that storefront's currency (CouponCountry) -- and not to the country as a jurisdiction. NULL means the order recorded no market, which is every order of the platform of today."
+        },
+        "cross_border_shipping_rates": {
+            "scope": "storefront",
+            "by": "source, the selling market the rate is quoted from"
         },
         "customer_market_loyalty_accounts": {
             "scope": "customer",
@@ -319,6 +331,10 @@
             "scope": "legal_entity",
             "by": "id, one row per country (country unique)"
         },
+        "legal_entity_invoice_numbers": {
+            "scope": "legal_entity",
+            "by": "legal_entity_id, with series_key carrying the series the number was drawn from"
+        },
         "login_setups": {
             "scope": "inherited"
         },
@@ -341,11 +357,6 @@
             "by": "external_identifier -> myfatoorah_payment_attempts",
             "why": "an inbound event is stored before its owner is known; the attempt it dedupes to carries the storefront"
         },
-        "notification_send_attempts": {
-            "scope": "storefront",
-            "by": "storefront_country, NULL being a message that belongs to no market",
-            "why": "Every attempt to send one notification (I1-09): the channel, the market, the template key, the recipient's KIND, the status, which attempt it was and the provider's error. It holds no message and no address -- `recipient_digest` is a SHA-256 of the address so one recipient's attempts can be counted together without the table becoming a second copy of the customer list, and `provider_error` has addresses and long digit runs removed, because an SMTP or FCM error quotes the address it failed on. Scope storefront rather than country on the same A1-09 reading settled for notification_channel_profiles: an attempt belongs to the SHOP whose message it was, as the sending account it left through does, and not to the country as a jurisdiction. NULL means the message belonged to no market -- the platform of today, with storefronts off -- and NOT every market: an undelivered message was addressed to one recipient of one shop."
-        },
         "notification_channel_profiles": {
             "scope": "storefront",
             "by": "country, '' being the shared row every market falls back to",
@@ -356,6 +367,11 @@
         },
         "notification_seens": {
             "scope": "inherited"
+        },
+        "notification_send_attempts": {
+            "scope": "storefront",
+            "by": "storefront_country, NULL being a message that belongs to no market",
+            "why": "Every attempt to send one notification (I1-09): the channel, the market, the template key, the recipient's KIND, the status, which attempt it was and the provider's error. It holds no message and no address -- `recipient_digest` is a SHA-256 of the address so one recipient's attempts can be counted together without the table becoming a second copy of the customer list, and `provider_error` has addresses and long digit runs removed, because an SMTP or FCM error quotes the address it failed on. Scope storefront rather than country on the same A1-09 reading settled for notification_channel_profiles: an attempt belongs to the SHOP whose message it was, as the sending account it left through does, and not to the country as a jurisdiction. NULL means the message belonged to no market -- the platform of today, with storefronts off -- and NOT every market: an undelivered message was addressed to one recipient of one shop."
         },
         "oauth_access_tokens": {
             "scope": "inherited"
@@ -637,6 +653,9 @@
         },
         "storages": {
             "scope": "inherited"
+        },
+        "storefront_backfill_journal": {
+            "scope": "global"
         },
         "storefront_destination_pairs": {
             "scope": "storefront",

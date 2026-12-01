@@ -326,9 +326,11 @@ class StorefrontCatalogTest extends TestCase
 
     /**
      * And the copy tool the card says does not exist: a sync between markets has to read a price and name the market column, so the
-     * files that do both are the only place one could live. There are six, and each writes or reads a product of ONE market.
+     * files that do both are the only place one could live. There are seven, and each writes or reads a product of ONE market. The
+     * seventh is the channel dispatch's materializer: it stamps the order with the market of the marketplace ACCOUNT the order came from
+     * and writes each line's price from that marketplace's own order line, so it reads no other market's price and converts nothing.
      */
-    public function test_the_files_that_name_both_a_product_price_and_the_market_column_are_the_six_on_record(): void
+    public function test_the_files_that_name_both_a_product_price_and_the_market_column_are_the_ones_on_record(): void
     {
         $this->assertSame([
             'app/Http/Controllers/Admin/Product/ProductController.php',
@@ -336,6 +338,7 @@ class StorefrontCatalogTest extends TestCase
             'app/Http/Requests/ProductAddRequest.php',
             'app/Models/Product.php',
             'app/Services/ProductService.php',
+            'app/Services/SalesChannels/Dispatch/ChannelOrderMaterializer.php',
             'app/Utils/OrderManager.php',
         ], $this->sourceFilesNamingAll(['unit_price', 'storefront_country']));
     }

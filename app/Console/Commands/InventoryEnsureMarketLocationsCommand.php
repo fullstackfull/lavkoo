@@ -25,7 +25,7 @@ class InventoryEnsureMarketLocationsCommand extends Command
 
     public function handle(InventoryLocationService $locations): int
     {
-        $markets = $this->markets();
+        $markets = $this->markets($locations->defaultCountry());
 
         if ($markets === []) {
             $this->warn('No market to make a location for: name one with --market, or activate a storefront besides the default one.');
@@ -63,7 +63,7 @@ class InventoryEnsureMarketLocationsCommand extends Command
     }
 
     /** @return list<string> */
-    private function markets(): array
+    private function markets(string $defaultCountry): array
     {
         $named = array_values(array_filter(array_map(
             static fn (mixed $market): string => strtoupper(trim((string) $market)),
@@ -74,13 +74,12 @@ class InventoryEnsureMarketLocationsCommand extends Command
             return $named;
         }
 
-        $default = strtoupper((string) config('gcc.storefronts.default_country', 'SA'));
         $markets = [];
 
         foreach ((array) config('gcc.storefronts.countries', []) as $country => $settings) {
             $country = strtoupper((string) $country);
 
-            if ($country !== $default && (bool) ($settings['active'] ?? false)) {
+            if ($country !== $defaultCountry && (bool) ($settings['active'] ?? false)) {
                 $markets[] = $country;
             }
         }

@@ -116,7 +116,7 @@ class SaudiLiteralsAllowListTest extends TestCase
             'sa' => ['count' => 1, 'category' => self::PROVIDER_DEFAULT, 'owner' => 'H2 sales channels; M2-09', 'why' => 'the Saudi default of a channel account\'s country_code setting'],
         ],
         'config/sales_channels.php' => [
-            'SA' => ['count' => 3, 'category' => self::MARKET_LIST, 'owner' => 'H2-07', 'why' => 'one row of each channel\'s `serves` list -- trendyol (SA, AE, KW), noon (SA, AE, EG) and amazon (SA, AE) -- beside the other markets of each. These are the markets a VENDOR says it serves, carried as data with their source and `verified: false` rather than hard-coded in a class, so Saudi Arabia appears once per channel and not as a default'],
+            'SA' => ['count' => 4, 'category' => self::MARKET_LIST, 'owner' => 'H2-07', 'why' => 'one row of each channel\'s `serves` list -- trendyol (SA, AE, KW), noon (SA, AE, EG) and amazon (SA, AE) -- beside the other markets of each. These are the markets a VENDOR says it serves, carried as data with their source and `verified: false` rather than hard-coded in a class, so Saudi Arabia appears once per channel and not as a default. The fourth occurrence is the SA row of `own_warehouse_source_by_market` (M2-07), which reads its own environment variable beside the other five and is empty until an operator sets one'],
         ],
         'app/Services/SalesChannels/Trendyol/TrendyolLookups.php' => [
             'SA' => ['count' => 2, 'category' => self::PROVIDER_DEFAULT, 'owner' => 'H2 sales channels; M2-09', 'why' => 'the storefronts whose carriers are known (SA, AE) and the Saudi default read from the account setting'],
@@ -196,8 +196,14 @@ class SaudiLiteralsAllowListTest extends TestCase
             'sa' => ['count' => 1, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'the address system (docs/address/README.md); M2-19', 'why' => 'one of the spellings by which an address book entry is recognised as Saudi'],
             'SA' => ['count' => 1, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'the address system (docs/address/README.md); M2-19', 'why' => 'the code isoCode() answers with once isSaudi() has recognised one of those spellings, before it looks through the five other markets'],
         ],
+        'app/Services/Payments/GatewayCapabilityRegistry.php' => [
+            'SA' => ['count' => 1, 'category' => self::MARKET_LIST, 'owner' => 'E-07/E-08 (gateway capabilities per market)', 'why' => 'one row of MARKETS, beside AE, KW, QA, BH and OM: the six the registry answers a gateway question for'],
+        ],
+        'app/Console/Commands/StorefrontSaudiLegalBaselineCommand.php' => [
+            'SA' => ['count' => 1, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'M3-01 (the Saudi legal baseline)', 'why' => 'COUNTRY: the market this command exists for -- it writes the pages the Kingdom already requires as the baseline, and the other five markets each need their own documents before they open'],
+        ],
         'app/Services/Address/AddressImporter.php' => [
-            'SA' => ['count' => 2, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'the address system (docs/address/README.md); M2-19', 'why' => 'the importer finds and creates the Saudi regions it seeds'],
+            'SA' => ['count' => 1, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'the address system (docs/address/README.md); M2-19', 'why' => 'the code the importer answers with for a Saudi region it seeds'],
         ],
     ];
 

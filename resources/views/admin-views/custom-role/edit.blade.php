@@ -113,7 +113,7 @@
                                            class="form-check-input checkbox--input module-permission"
                                            id="{{ $staffScopeKey }}-permission"
                                            {{ in_array($staffScopeKey, (array) json_decode($role['module_access'])) ? 'checked' : '' }}>
-                                    <label class="" style="{{ $direction === "rtl" ? 'margin-right: 1.25rem;' : '' }};"
+                                    <label class="" style="{{ session('direction') === "rtl" ? 'margin-right: 1.25rem;' : '' }};"
                                            for="{{ $staffScopeKey }}-permission">
                                         {{ translate($staffScopeLabel) }}
                                     </label>
