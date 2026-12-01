@@ -1,6 +1,6 @@
 # Coverage gaps — what could not be inspected, and who can close each
 
-Updated: 2026-11-30. Requirement **M3-15** of [the master tracker](./MASTER_IMPLEMENTATION_TRACKER.md): anything that could not be
+Updated: 2026-12-01. Requirement **M3-15** of [the master tracker](./MASTER_IMPLEMENTATION_TRACKER.md): anything that could not be
 inspected is named as a coverage gap. This is the **current** register. It is one table, it names a closing party for every row, and it says
 when each was first recorded.
 
@@ -55,6 +55,7 @@ ids or to named documents.
 | 21 | Views, themes and module routes not read for market dependence: `Modules/*` route by route, the Default and Aster Blade files beyond a country-chooser grep, webhook handlers outside `PANEL_PATHS`, 26 queued classes read as a count | Deferred static reading, not a permission | **A session** | 2026-11-12 | 03a section 6 [SD] (33 gaps); `tracker/coverage-gaps.md` (A1), (B) |
 | 22 | Services and controllers read partially: `SettlementEngine`, `OdooMappingController`, `OdooReconciliationController`, `OrderRepository::manageWalletOnOrderStatusChange`, `SellerInventoryController`, `BatchService`, `WarehouseService`, the Odoo outbox | Deferred static reading | **A session** | 2026-11-12 | `G2-E13-01` to `G2-E13-04`; `tracker/coverage-gaps.md` (C) |
 | 23 | Discovery counts that were never recounted at a current head: E08's 142 static product query starts and 67 raw `products` queries (2026-11-12); report 04's transcribed annex figures | Nobody re-ran the count | **A session** | 2026-11-12 | `tracker/coverage-gaps.md` (B); report 04's limits |
+| 24 | The order the website's payment page offers its gateways in is the engine's, not the platform's: `payment_gateways()` carries no `order by`, so the same two switched-on gateways come back `paytabs` first on SQLite and `stripe` first on MariaDB 10.11 | Measured while driving `/checkout-payment` for D2-06 (`ARoutingRuleTakesAGatewayOffTheWebPaymentPageTest`), which reads the natural order rather than assuming one. Whether the offered order should be deliberate -- and by what, priority or name -- is not a question this criterion asks | **A session**, once the owner says what order a customer should see | 2026-12-01 | `app/Utils/Helpers.php` `payment_gateways()`; D2-06 |
 
 ## Corrected since the earlier registers
 
