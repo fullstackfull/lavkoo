@@ -1,0 +1,127 @@
+{
+    "endpoint": "GET /api/v1/cart",
+    "shape": {
+        "[]": {
+            "applied_tax": "int",
+            "applied_tax_type": "string",
+            "cart_group_id": "string",
+            "choices": {
+                "[]": "empty"
+            },
+            "color": "null",
+            "created_at": "string",
+            "customer_id": "int",
+            "digital_product_type": "null",
+            "discount": "int",
+            "free_delivery_order_amount": {
+                "amount": "int",
+                "amount_need": "int",
+                "cart_id": "string",
+                "percentage": "int",
+                "responsibility": "string",
+                "shipping_cost_saved": "int",
+                "status": "int"
+            },
+            "id": "int",
+            "is_checked": "int",
+            "is_guest": "int",
+            "is_product_available": "int",
+            "minimum_order_amount_info": "int",
+            "name": "string",
+            "price": "int",
+            "product": {
+                "added_by": "string",
+                "attributes": "null",
+                "brand_id": "null",
+                "category": "null",
+                "category_ids": "string",
+                "choice_options": "string",
+                "clearance_sale": "null",
+                "code": "string",
+                "color_images_full_url": {
+                    "[]": "empty"
+                },
+                "colors": "null",
+                "created_at": "null",
+                "current_stock": "int",
+                "digital_file_ready": "null",
+                "digital_file_ready_full_url": {
+                    "key": "null",
+                    "path": "null",
+                    "status": "int"
+                },
+                "digital_product_type": "null",
+                "discount": "int",
+                "discount_type": "string",
+                "free_shipping": "int",
+                "id": "int",
+                "images": "string",
+                "images_full_url": {
+                    "[]": "empty"
+                },
+                "is_shop_temporary_close": "int",
+                "meta_image_full_url": {
+                    "key": "null",
+                    "path": "null",
+                    "status": "int"
+                },
+                "minimum_order_qty": "int",
+                "multiply_qty": "int",
+                "name": "string",
+                "preview_file_full_url": {
+                    "key": "null",
+                    "path": "null",
+                    "status": "int"
+                },
+                "product_type": "string",
+                "purchase_price": "int",
+                "request_status": "int",
+                "reviews": {
+                    "[]": "empty"
+                },
+                "scan_code": "string",
+                "shipping_cost": "int",
+                "slug": "string",
+                "status": "int",
+                "tax": "int",
+                "tax_model": "string",
+                "tax_type": "string",
+                "tax_vats": {
+                    "[]": "empty"
+                },
+                "thumbnail": "string",
+                "thumbnail_full_url": {
+                    "key": "string",
+                    "path": "null",
+                    "status": "int"
+                },
+                "total_current_stock": "int",
+                "translations": {
+                    "[]": "empty"
+                },
+                "unit_price": "int",
+                "updated_at": "string",
+                "user_id": "int"
+            },
+            "product_id": "int",
+            "product_type": "string",
+            "quantity": "int",
+            "seller_id": "int",
+            "seller_is": "string",
+            "shipping_cost": "int",
+            "shipping_cost_tax": "int",
+            "shipping_type": "string",
+            "shop": "null",
+            "shop_info": "string",
+            "slug": "string",
+            "tax": "int",
+            "tax_model": "null",
+            "thumbnail": "string",
+            "updated_at": "string",
+            "variant": "string",
+            "variations": {
+                "[]": "empty"
+            }
+        }
+    }
+}

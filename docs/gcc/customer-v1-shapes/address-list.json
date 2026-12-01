@@ -1,0 +1,6 @@
+{
+    "endpoint": "GET /api/v1/customer/address/list",
+    "shape": {
+        "[]": "empty"
+    }
+}

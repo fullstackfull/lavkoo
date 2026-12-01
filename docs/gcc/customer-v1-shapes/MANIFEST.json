@@ -1,0 +1,16 @@
+{
+    "files": {
+        "address-list.json": "287b6ba28e8ab6248cb8c917c254e88e09f16f8beb912ec695b0c26d37a00aec",
+        "cart.json": "9864cfe4a14a3579e1302d09d1d8dba25f373a9310a37eb9bc19f65b3d23362f",
+        "config.json": "2fa69d0871c833490aa79d67b74a82a54783d78870fc4c37ae202cd51e4e65df",
+        "customer-info.json": "76eaae6972ca9e495a1521228b0219e20a827d794afcac8671a1ed927a3d8009",
+        "loyalty-list.json": "5438ab73dd9051a72bb2022604eabfbcfe1bf390fe089dd4aadd1fd0382c29ec",
+        "notifications.json": "061b24b955b54c3fdc1e1d5da74e0c2ee4e7ae7e9d6ffc0009b839426d8256f6",
+        "order-by-id.json": "ffa6286c69632f16d346887fadafad62d4589c1b1de750ff6c928eeeba59a9d3",
+        "order-details.json": "5689f962ad2d081f4441f08dcd854fcc8ca6c3675aca47cc911b659b7740e167",
+        "order-list.json": "639ed5098cfc1add15028487343545aac59c2b596f277bf43464c14ddf310fb0",
+        "order-track.json": "bdaffebe3cd0a2307f9ad18cec2ea7dfaa49b85c3228512d53b54ce73658b38a",
+        "storefronts.json": "fbfdf8bd9d4dbd8928d888cf164028366c7aec1928ac77db902b670996a8fd7f",
+        "wallet-list.json": "e19ef3b25bcbfa8c7c92a97714866bef4b91c3bb0ea48e6f915ea172048ad40f"
+    }
+}

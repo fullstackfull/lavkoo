@@ -1,0 +1,11 @@
+{
+    "endpoint": "GET /api/v1/customer/loyalty/list",
+    "shape": {
+        "errors": {
+            "[]": {
+                "code": "string",
+                "message": "string"
+            }
+        }
+    }
+}

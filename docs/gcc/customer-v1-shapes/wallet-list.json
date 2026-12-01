@@ -1,0 +1,11 @@
+{
+    "endpoint": "GET /api/v1/customer/wallet/list",
+    "shape": {
+        "errors": {
+            "[]": {
+                "code": "string",
+                "message": "string"
+            }
+        }
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "endpoint": "GET /api/v1/notifications",
+    "shape": {
+        "limit": "int",
+        "new_notification": "int",
+        "notification": {
+            "[]": "empty"
+        },
+        "offset": "int",
+        "total_size": "int"
+    }
+}
