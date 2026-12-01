@@ -120,17 +120,38 @@ class ThemeManager
     }
 
     /** Publish a version: previous published version of the same theme is archived. Atomic. */
-    public function publish(ThemeVersion $version, ?string $changeNote = null): ThemeVersion
+    /**
+     * Puts a version live.
+     *
+     * `$channel` is null for every caller that has one today, and null means BOTH the website and the apps: the behaviour, the archiving
+     * and the cache flushes are then byte for byte what they were. Naming `web` or `app` publishes for that channel alone (F-02), so a
+     * shop can put a redesign on its website and leave its apps on the design they have until their release goes out -- and it does
+     * anything only while `gcc.theme.publish_per_channel` is on, because the live-version lookup ignores the column otherwise and a
+     * channel-only publish would then go live everywhere.
+     */
+    public function publish(ThemeVersion $version, ?string $changeNote = null, ?string $channel = null): ThemeVersion
     {
-        $published = DB::transaction(function () use ($version, $changeNote) {
+        $channel = $this->publishesPerChannel() && in_array($channel, ThemeVersion::CHANNELS, true) ? $channel : null;
+
+        $published = DB::transaction(function () use ($version, $changeNote, $channel) {
+            // What this publish replaces. For a publish of BOTH that is every other published version, as it always was. For a publish of
+            // ONE channel it is the version live on that channel and the version live on both -- the one live on the OTHER channel is
+            // deliberately left alone, which is the whole point.
             ThemeVersion::query()
                 ->where('theme_id', $version->theme_id)
                 ->where('status', ThemeVersion::STATUS_PUBLISHED)
                 ->where('id', '!=', $version->id)
+                ->when($channel !== null, fn ($query) => $query->where(function ($replaced) use ($channel): void {
+                    $replaced->whereNull('published_channel')->orWhere('published_channel', $channel);
+                }))
                 ->update(['status' => ThemeVersion::STATUS_ARCHIVED]);
 
             $version->status = ThemeVersion::STATUS_PUBLISHED;
             $version->published_at = now();
+
+            if (Schema::hasColumn($version->getTable(), 'published_channel')) {
+                $version->published_channel = $channel;
+            }
 
             // What this publish was for, in the merchant's words. Written here rather than on the
             // draft so the note describes what went live, and only when the column exists — a
@@ -163,14 +184,26 @@ class ThemeManager
         $themes = app(StorefrontThemeResolver::class);
         $theme = $themes->keepsThemesByStorefront() ? $published->theme : null;
         $storefronts = $theme === null ? null : $themes->storefrontsAffectedBy(theme: $theme);
-        app(StorefrontThemeRenderer::class)->flush(storefronts: $storefronts);
-        app(ThemeDelivery::class)->flush(storefronts: $storefronts);
+
+        // A publish for ONE channel flushes that channel's cache and leaves the other's alone: an app still serving the previous design
+        // must not be told to refetch, and a website still serving it must not be emptied. With no channel both are flushed, as always.
+        if ($channel !== ThemeVersion::CHANNEL_APP) {
+            app(StorefrontThemeRenderer::class)->flush(storefronts: $storefronts);
+        }
+
+        if ($channel !== ThemeVersion::CHANNEL_WEB) {
+            app(ThemeDelivery::class)->flush(storefronts: $storefronts);
+        }
 
         // Announced AFTER the commit, never inside it: a client woken by the beacon must find the
         // new revision, and a rolled-back transaction must announce nothing. The beacon's topic is
         // global on purpose (see ThemeSyncBeacon), so the markets this publish is for travel in the
         // payload instead: a client of another market can then ignore a revision that is not its own.
-        app(ThemeSyncBeacon::class)->announce(revision: (int) ($published->revision ?: 1), storefronts: $storefronts);
+        // The beacon wakes the APPS, so a publish for the website alone does not sound it: a phone woken by it would fetch a design that
+        // is not live for it.
+        if ($channel !== ThemeVersion::CHANNEL_WEB) {
+            app(ThemeSyncBeacon::class)->announce(revision: (int) ($published->revision ?: 1), storefronts: $storefronts);
+        }
 
         // The system-wide trail (spec §49). Publishing is the action that changes what every
         // customer sees, so it is the one that must always answer "who, and when".
@@ -181,11 +214,19 @@ class ThemeManager
                 'revision' => $published->revision,
                 'label' => $published->label,
                 'change_note' => $published->change_note ?? null,
+                // Said in the trail, because "the website only" and "everywhere" are different acts.
+                'published_channel' => $channel,
             ], static fn ($value) => $value !== null),
             context: ['theme_id' => $published->theme_id] + ($theme === null ? [] : $themes->auditContextOf(theme: $theme)),
         );
 
         return $published;
+    }
+
+    /** Whether a version may be published for one channel at a time (F-02). Off as it ships, and then every publish is for both. */
+    private function publishesPerChannel(): bool
+    {
+        return (bool) config('gcc.theme.publish_per_channel', false);
     }
 
     /** Duplicate a version (with its sections + blocks) into a new draft. */

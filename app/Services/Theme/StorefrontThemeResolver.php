@@ -223,6 +223,38 @@ final class StorefrontThemeResolver
         return $theme === null ? null : ThemeVersion::query()->where('theme_id', $theme->id)->published()->first();
     }
 
+    /**
+     * The version live for ONE channel (F-02): the one published for it, or the one published for both.
+     *
+     * While `gcc.theme.publish_per_channel` is off this is the same question as {@see publishedVersionOf()} and is answered by the same
+     * query, so a platform that has never switched it on resolves exactly the version it resolves today -- and so does one whose rows all
+     * carry a null channel, which is every row until something is published for a channel.
+     */
+    public function versionLiveFor(string $channel, ?Theme $theme): ?ThemeVersion
+    {
+        if ($theme === null) {
+            return null;
+        }
+
+        if (!(bool) config('gcc.theme.publish_per_channel', false)) {
+            return $this->publishedVersionOf(theme: $theme);
+        }
+
+        return ThemeVersion::query()->where('theme_id', $theme->id)->liveFor($channel)->first();
+    }
+
+    /** The version the WEBSITE of a storefront serves, which is what the renderer asks for. */
+    public function versionServedToTheWebBy(string $storefront): ?ThemeVersion
+    {
+        return $this->versionLiveFor(ThemeVersion::CHANNEL_WEB, $this->activeThemeServedBy(storefront: $storefront));
+    }
+
+    /** The version the APPS of a storefront are served, which is what the delivery payload is built from. */
+    public function versionServedToTheAppsBy(string $storefront): ?ThemeVersion
+    {
+        return $this->versionLiveFor(ThemeVersion::CHANNEL_APP, $this->activeThemeServedBy(storefront: $storefront));
+    }
+
     private function activeThemeOf(string $storefront): ?Theme
     {
         return $this->themesOf(storefront: $storefront)->where('is_active', true)->orderBy('id')->first();

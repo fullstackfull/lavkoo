@@ -1594,6 +1594,28 @@ return [
     |
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | Publishing a theme for the website and the apps apart (F-02)
+    |--------------------------------------------------------------------------
+    |
+    | A theme version is published or it is not, and publishing archives every other published version of the theme -- so a storefront
+    | cannot put a new design on its website while its apps keep the one they have, which is the ordinary way a shop releases a redesign:
+    | the web first, the apps when their release goes out.
+    |
+    | With this on, a publish may name `web` or `app`: it replaces the version live on that channel (and the one live on both), leaves the
+    | other channel's alone, flushes only that channel's cache, and sounds the app beacon only when the apps are part of it. The live
+    | version of a channel is then the one published for that channel, or the one published for both.
+    |
+    | SHIPS OFF. With it off, `publish()` ignores any channel it is given, `theme_versions.published_channel` stays null on every row --
+    | null meaning BOTH -- and the resolver asks the same question it asks today. Nothing about what a customer sees changes until the
+    | owner turns it on.
+    |
+    */
+    'theme' => [
+        'publish_per_channel' => filter_var(env('GCC_THEME_PUBLISH_PER_CHANNEL', false), FILTER_VALIDATE_BOOLEAN),
+    ],
+
     'invoice' => [
         'series' => [
             'enabled' => filter_var(env('GCC_INVOICE_SERIES_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
