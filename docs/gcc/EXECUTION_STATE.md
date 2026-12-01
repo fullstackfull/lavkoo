@@ -2557,3 +2557,41 @@ passed 2,121 tests in the same job. Each now asks one more question of an unform
 at the base, and reports rather than fails in that case. Verified against a stand-in for `dart format` over real git
 ranges, because no Flutter toolchain exists in this container.
 
+
+## Round 10 — the code-completion pass (2026-12-01)
+
+Mode: finish the remaining CODE, defer verification; a criterion implemented without proof moves MISSING → CODED and never to MET.
+
+**Figures, from `count.php` only.** Start: 1,483 MET / 166 CODED / 111 MISSING (1,647 in code). End: **1,483 MET / 174 CODED / 101
+MISSING (1,657 in code, 94%)**. MET did not move, by design: this pass wrote code and did not prove it.
+
+**Built, each off by default** (switch, table or column): B-18 central option values; D2-09 Tabby and Tamara listed unconfirmed; H1-11 the
+five markets' regions and cities plus a country-aware importer; H1-02 a place of another market checked against that market's lists; A2-13
+the registration form and account page asking for the marketing choice; M2-13 a channel order stamped with its account's market, or refused;
+M2-07 a market's own shelf and its own `manual`/`platform` answer; M3-02 the journalled Saudi backfill with `--verify`; M2-09
+`OPEN_QUESTIONS.md`; M1-04 and M3-13 `CI_PER_HEAD*.md`; M3-15 `MERGE_ORDER_BRANCHES.md`.
+
+**One real defect fixed** (G-16): a gateway or SMS credential save could not complete on any engine — `AuditedBuilder` handed the query
+builder the array the model casts. `CredentialBlobsAreWrittenTest` is red before the fix.
+
+**Measured rather than assumed, and the figures that came out:**
+
+- `main` has received the work: 78 pull requests merged, 0 open, 92 closed. 22 branches are ahead of `main`, 19 of them contained in
+  another, so the merge order is three branches and all three merge cleanly.
+- CI per job on every head: `lavkoo` 170 heads, 1 with every job success or skipped; customer app 22 (21 green, 1 with no run); seller app
+  22 (1 green, 14 not green, 7 with no run).
+- Branch protection: `rules/branches/main` answers **0 rules on all three repositories**; the classic endpoint is 403 for this session.
+  All three repositories are **public**.
+- The auction module is not in this repository at all (`Modules/` holds AI, Blog, TaxModule on this branch, on `main` and on
+  `gcc/development`), which is why nothing here scopes it.
+
+**Rules this pass adds to the ones already recorded:**
+
+- `DB::table(...)->whereKey($id)` is NOT the query builder's: `__call` turns it into `where('key', $id)`, which matches nothing and reports
+  no error. Found by an assertion that read the row back; use `where('id', ...)`.
+- A new test directory must be declared in the CI registers. Putting a test in an existing registered directory where it belongs is cheaper
+  than adding a register entry, and `tests/Unit/Ci` catches the mistake either way.
+- A config key added to an existing section must be merged into it: a second `'sales_channels' => [...]` silently drops the first. Checked
+  by counting the key before and after, every time.
+- `docs/gcc/CODE_COMPLETION_HANDOFF.md` is the handoff for this pass: what is coded, what is blocked and whose answer it needs, which tests
+  were deferred and in what order to run them.
