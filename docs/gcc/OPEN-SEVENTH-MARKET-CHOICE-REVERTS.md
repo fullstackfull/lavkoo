@@ -55,3 +55,21 @@ The code is in `fullstackfull/lavkooapp`, which this track neither owns nor may 
 that repository in this same round. The measurement above is exact and re-checkable from the three file references at commit
 `fe93cdbb`. A-429 stays **MISSING** in `docs/gcc/tracker/axis-a-six-country-base-and-customer-identity.md`, with this file named
 as the reason the customer-app half is not simply "done".
+
+---
+
+## Resolved in the customer app, 2026-12-01 (code completion)
+
+`StorefrontConfig.resolve()` reads the stored choice against the **server's own stored list first**, with the six
+built-in constants kept only as the floor for a device that has never been online
+(`fullstackfull/lavkooapp` `5d51a03`, branch `gcc/r10-customer-app`). So the sequence this file described —
+offered, chosen, stored, then silently reverted — ends with the market being **served**, and the market's currency
+and stop mode come from the server's entry rather than from a constant compiled months earlier.
+
+It works with the stale-choice cleaner added in the same round: a code the server **no longer** lists is cleared and
+the customer is told, and a code it **does** list is served.
+
+What is still open is the SELLER app, and it is a different kind of change: `MarketScope` is a Dart `enum` of six and
+`SellerMarketGrant.fromPrincipal()` drops a granted code the enum does not carry, so no server answer can extend it
+until that enum becomes a value object — which touches every screen that switches on a market. Recorded on A-429.
+
