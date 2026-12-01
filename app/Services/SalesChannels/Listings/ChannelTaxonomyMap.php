@@ -29,6 +29,13 @@ use Illuminate\Support\Facades\Schema;
 #[Singleton]
 final class ChannelTaxonomyMap
 {
+    /**
+     * The table, for a caller and a test to name.
+     *
+     * The queries below spell it out as a LITERAL rather than using this constant, deliberately: the module's own guard
+     * (`tests/Unit/SalesChannels/StockNeverWritesPlatformTablesTest`) refuses any `DB::table()` whose table it cannot read, because a table
+     * chosen at run time is a write it cannot judge -- and a reader is not worth an exemption from that rule.
+     */
     public const TABLE = 'channel_taxonomy_mappings';
 
     public const CATEGORY = 'category';
@@ -80,7 +87,7 @@ final class ChannelTaxonomyMap
             return [];
         }
 
-        $rows = DB::table(self::TABLE)
+        $rows = DB::table('channel_taxonomy_mappings')
             ->where('channel', $this->normalisedChannel($channel))
             ->where('kind', self::PRODUCT_TYPE)
             ->when($market !== null, fn ($query) => $query->where(function ($inner) use ($market): void {
@@ -129,7 +136,7 @@ final class ChannelTaxonomyMap
 
         // The market's own row first, the market-less row second: `order by market is null` puts the specific answer before the general one
         // on every engine this platform runs on, and `limit 1` then takes it.
-        $remoteId = DB::table(self::TABLE)
+        $remoteId = DB::table('channel_taxonomy_mappings')
             ->where('channel', $channel)
             ->where('kind', $kind)
             ->where('local_id', $local)
