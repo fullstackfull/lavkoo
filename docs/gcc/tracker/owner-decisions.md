@@ -636,3 +636,30 @@ harness fixtures disagreed about the column's type. Full measurement: `docs/gcc/
 **State:** OPEN. This session has no production access, so the read has not been made and condition 6 governs: no
 `app/` change. The harness correction is pushed as `8d582d8f` on `gcc/r10-m` (strict-mode suite 39 errors + 4 failures
 -> 52 green). Development of the rest is not to block the rest of round 10.
+
+## 2026-12-01 — round 12: one finding, from a Blade partial that had never been compiled
+
+**15. `_firebase-script.blade.php` reads one `web_config` key without a guard, and every admin page includes it.**
+Line 12 of `resources/views/layouts/admin/partials/_firebase-script.blade.php` is
+`$web_config['fav_icon']['path']`, while the six reads on the same HTML element are each `?? ''`. `fav_icon` is
+`getWebConfig(name: 'company_fav_icon')`, which is **null** when that `business_settings` row is absent -- and a null
+offset is a 500 on the layout of every page of the panel, for every employee, master admin included.
+
+**It is not reachable on an installation**, because the installer's dump writes the row, and that is also why no test
+had ever met it: finding it needs the real partial to be COMPILED, and until round 12 nothing compiled it --
+`StaffLayoutTest` renders a stand-in layout, deliberately and for good reasons of its own. The reproducer is
+`tests/Feature/StaffScope/StaffRealViewsTest` with its `theChromeSettingsEveryInstallationHolds()` call deleted; it
+was measured that way before the method was written.
+
+**Not fixed, and the reason is the charter:** a Blade file under `resources/views` is production runtime code, and
+the standing delegation says a real runtime defect gets a reproducer and stops for the owner. Options, with the
+recommendation first:
+
+- **A (recommended): add `?? ''`**, the way its six siblings already read, one character family on one line. It
+  cannot change a page that has the row, because the value is then a string either way.
+- B: leave it. Nothing today reaches it, and the row is written by the installer on every installation.
+- C: make the absence loud instead -- a readiness check that names a missing branding row before a page 500s. More
+  work, and it belongs with the other preflight checks rather than in a partial.
+
+Either way the suite now compiles the file, so the next absence of this kind is a red test rather than a page nobody
+can open.
