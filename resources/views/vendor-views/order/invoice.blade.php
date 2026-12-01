@@ -548,6 +548,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
                         <td class="px-2 pt-1 pb-1">{{ translate('Order_Id') }}</td>
                         <td class="px-2 pt-1 pb-1">: <span class="text-dark">#{{ $order->id }}</span></td>
                     </tr>
+                    @include('partials.invoice._series-number')
                     <tr>
                         <td class="px-2 pt-1 pb-1">{{ translate('Status') }}</td>
                         <td class="px-2 pt-1 pb-1">: <span class="text-dark"> {{ ucfirst(str_replace('_',' ', $order->order_status)) }}</span></td>

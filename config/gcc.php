@@ -1554,4 +1554,30 @@ return [
         'language_file_writes_are_failures' => filter_var(env('GCC_TEST_LANGUAGE_FILE_WRITES_ARE_FAILURES', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | The invoice series of each selling company (GCC-13, D1-03)
+    |--------------------------------------------------------------------------
+    |
+    | An invoice prints the order's id today, and six markets share that one sequence, so two companies' invoices interleave. A tax
+    | authority reads a company's series as the company's own. `App\Services\Storefront\InvoiceNumberAllocator` gives an order one
+    | number from the series of the company frozen on it, once, and the invoice prints it.
+    |
+    | SHIPS OFF, and the FORMAT HAS NO DEFAULT on purpose: the shape of an invoice number is a legal and fiscal choice, and a made-up one
+    | would be a made-up identifier on a tax document. With the switch off, or with no format, nothing is allocated and every invoice
+    | prints the order id exactly as it does today -- the Saudi invoice is unchanged.
+    |
+    | Tokens, each replaced once: {series} the company's series key, {number} the number, {number:N} the number zero-padded to N digits,
+    | {year} the year the order was PLACED in, {country} the market it was sold in. A format that names no {number} is not a series and is
+    | ignored. For example `{series}-{year}-{number:6}`.
+    |
+    */
+
+    'invoice' => [
+        'series' => [
+            'enabled' => filter_var(env('GCC_INVOICE_SERIES_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
+            'format' => env('GCC_INVOICE_SERIES_FORMAT'),
+        ],
+    ],
+
 ];
