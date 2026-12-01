@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
+use App\Services\Marketing\MarketingConsentChoice;
 use App\Contracts\Repositories\OrderDetailsRewardsRepositoryInterface;
 use App\Contracts\Repositories\OrderStatusHistoryRepositoryInterface;
 use App\Contracts\Repositories\RestockProductRepositoryInterface;
@@ -109,6 +110,10 @@ class UserProfileController extends Controller
             'image' => $imageName,
             'password' => strlen($request['password']) > 5 ? bcrypt($request['password']) : auth('customer')->user()->password,
         ]);
+
+        // The marketing choice of the account page: a grant per ticked channel, a withdrawal per channel unticked that held one (A2-13).
+        // It writes nothing while `marketing.consent.ask_on_the_forms` is off, which is how it ships.
+        app(MarketingConsentChoice::class)->recordOnTheAccountPage(customerId: (int) $user['id'], input: $request->all());
 
         Toastr::info(translate('updated_successfully'));
         return redirect()->back();
