@@ -9,10 +9,10 @@ it provable, and what is left and whose it is.
 | | before round 11 | now |
 |---|---|---|
 | TOTAL | 1,758 | 1,758 |
-| MET (proven) | 1,483 | 1,488 |
-| CODED | 174 | 170 |
-| MISSING | 101 | 100 |
-| in code | 1,657 (94%) | 1,658 (94%) |
+| MET (proven) | 1,483 | 1,493 |
+| CODED | 174 | 166 |
+| MISSING | 101 | 99 |
+| in code | 1,657 (94%) | 1,659 (94%) |
 | proven | 84% | 85% |
 
 Counted with `php docs/gcc/audits/2026-11-24-post-merge-assessment/count.php`, which is the only figure any document here may quote.
@@ -32,10 +32,19 @@ build; nothing else is skipped and no guard was weakened.
 `seller_v3_expected_keys.json` asked for `entries.[].subject_id: int` while the server writes text; the app already read it with
 `toString()`.
 
-**Backend (`lavkoo`):** run **46626518660** on `8a5ee4ec` failed 18 jobs, all of them on the same thirteen tests, every one of which is now
-fixed at its cause (section 3). Run **46645173425** on `02d14681` is the run of those fixes. Two commits land after it —
-`8ad7bbe5`, `8d595574`, `46771e4f`, `2a9b0567` — so one final comprehensive run on the frozen head is still owed, and is the last gate of
-this pass. **No claim of green may be made for the backend until that run has been read job by job.**
+**Backend (`lavkoo`): run 46668168127 on the frozen head `11504f78` is GREEN — 52 jobs success, 2 skipped, zero failures.** The two skips
+are by design: the deployment overlay, which deploys nothing, and the baseline-expectations check. Every job was read.
+
+Three runs got there. **46626518660** on `8a5ee4ec` failed 18 jobs on the same thirteen tests (section 3). **46645173425** on `02d14681`
+failed seven jobs on ONE cause: `SaudiRouteSurfaceTest` compares every route this chain adds against a list where each addition is written
+out, and the four addresses of the option-values screen were not in it — the test was right to fail, and the four are now declared with the
+note that each answers 404 while the switch is off. **46668168127** is the run with that declaration in it.
+
+What the green run covers, by name: the whole suite on SQLite under PHP 8.2 and 8.3; `Storefront`, `Catalog`, `Payment`, `Staff scope`,
+`Wallet`, `Marketplace and ledger`, `Checkout, payment and permission`, `Fulfillment + security`, `Notification and localization`,
+`Marketing consent`, `Address`, `Till stock`, `Report pagination` and the `Saudi baseline pack` on **MySQL 8 and MariaDB 11.4.2**; the six
+sales-channel and cost shards on both engines, the concurrency shard among them; and four strict-mode MariaDB jobs (general, storefront,
+wallet, staff scope and platform).
 
 ## 3. What was wrong and was fixed at its cause
 
@@ -80,6 +89,10 @@ Each of these was CODED with a stated gap; the gap was closed by driving the beh
   paused each write NOTHING — no order, no line, no stock taken, no stock movement — while the default market, goods that name no market
   and the rule switched off each still sell. Teeth: replacing the rule's answer with null in both controllers turns 4 of the 10 red. This
   moved the row **MISSING → CODED**.
+- **Four backend criteria → MET on the green run's evidence**: B-18's option-value screen (`Catalog tests` on both engines and SQLite);
+  D-420's Paymob characterisation suite, whose only stated gap was that MySQL 8 is absent from this container and no CI run had been read
+  (`Payment tests` on MySQL 8, MariaDB 11.4.2 and SQLite); and G1-11 and G1-13, whose deferrals were driven as described above
+  (`Staff scope tests` on both engines plus the strict-mode staff-scope job).
 - **Five app criteria → MET** with their own CI as the citation: `axis-b` 125 and 212 (seller app `test/pos_scan`, run 46626320742, job
   142568887189, `bfbe0633`); `axis-d` 328 and 630 and `axis-m` 224 (customer app run 46627290555, jobs 142572248589 and 142572248775,
   `4c6c341`).
@@ -102,14 +115,15 @@ production read, a provider account, a device, a staging rehearsal, a named revi
 
 ## 6. What is left, in order
 
-1. Read the final comprehensive backend run on the frozen head, job by job, and fix at cause whatever it shows.
+1. ~~Read the final comprehensive backend run on the frozen head.~~ **Done: 46668168127 on `11504f78`, green, read job by job.** Any commit
+   after that head needs its own run before the same can be said of it.
 2. Of the three B rows, **two are closed** -- the per-integration pull-request table is generated and measured as empty, and I2-09's
    creator row moved MISSING -> CODED once the two panel tills were driven. The third, the ALTER measured on **MariaDB 11.4.2**, was
    re-read and is not independent after all: the engine exists here only as a CI service, and the measurement that matters is on a table
    shaped like production's (the runbook's was 200,000 products, 62 columns, 15 indexes), so it waits on P0-C's authorised structure-only
    copy like the other production-shape rows. A number taken on another engine, or on the test suite's narrower table, would not be the
    measurement the pilot needs, and publishing one as though it were would be worse than the gap.
-3. The CODED rows whose only remaining gap is a CI citation can then be cited and flipped. Rows whose gap is a device, a provider,
+3. The CODED rows whose only remaining gap was a CI citation have been cited and flipped (four of them, above). Rows whose gap is a device, a provider,
    production data, a market activation, an owner decision or another repository's half must stay CODED; the flip rule is in section 7.
 4. Nothing here is a readiness statement. **No production readiness may be declared without staging, the launch gates and the owner's
    approval.** G0 remains open.
