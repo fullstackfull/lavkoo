@@ -6,6 +6,10 @@ use App\Http\Controllers\Admin\Fulfillment\LiveVerificationController;
 use App\Http\Controllers\Admin\Fulfillment\M5aznProductsController;
 use App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController;
 use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
+use App\Http\Controllers\Admin\Accounting\OdooConnectionController;
+use App\Http\Controllers\Admin\Accounting\OdooMappingController;
+use App\Http\Controllers\Admin\Accounting\OdooOutboxController;
+use App\Http\Controllers\Admin\Accounting\OdooReconciliationController;
 use App\Http\Controllers\Admin\MyFatoorah\SettingsController as MyFatoorahSettingsController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelAccountController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelAccountOperationsController;
@@ -188,6 +192,38 @@ final class StaffIntegrationRoutes
             'rerunHook' => ['unavailable'],
             'refund' => ['unavailable'],
             'markRefundExecuted' => ['unavailable'],
+        ],
+        // Odoo (G1-12, the fourth of the four): the cost ledger's settled figures go to ONE Odoo instance, with one connection, one chart
+        // of accounts, one posting outbox and one reconciliation. None of it can be told apart by market -- there is no per-market
+        // connection to narrow to -- so an employee restricted to a market is REFUSED here rather than shown the platform's own
+        // integration, which is what `unavailable` means and what the gateway monitor above already answers. An unrestricted employee
+        // reaches every screen exactly as before: the middleware returns before it reads a rule when nothing narrows the request.
+        //
+        // Until this, these routes were in no staff route map at all and carried no scope middleware, so an employee of one market
+        // reached every entity's Odoo connection, its API key form and its posting outbox.
+        OdooConnectionController::class => [
+            'index' => ['unavailable'],
+            'settings' => ['unavailable'],
+            'key' => ['unavailable'],
+            'test' => ['unavailable'],
+        ],
+        OdooMappingController::class => [
+            'index' => ['unavailable'],
+            'read' => ['unavailable'],
+            'store' => ['unavailable'],
+            'approve' => ['unavailable'],
+            'unapprove' => ['unavailable'],
+            'destroy' => ['unavailable'],
+        ],
+        OdooOutboxController::class => [
+            'index' => ['unavailable'],
+            'drain' => ['unavailable'],
+            'found' => ['unavailable'],
+            'closed' => ['unavailable'],
+        ],
+        OdooReconciliationController::class => [
+            'index' => ['unavailable'],
+            'build' => ['unavailable'],
         ],
     ];
 

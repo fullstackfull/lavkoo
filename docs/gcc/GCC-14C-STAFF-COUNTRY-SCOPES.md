@@ -827,10 +827,17 @@ inventory lane. Nor does it reach the vendor panel, the seller API staff or a le
 
 ## What slice 6 enforces (the integrations and the operational costs)
 
-The sales channels, the fulfilment providers, the payment-gateway monitor and the operational costs.
-`ScopeIntegrationsToStaffCountries` is registered by the constructors of all fourteen controllers, after the sign-in check and the module
-permission of the route, and two registries hold the rules. `App\Services\Staff\StaffIntegrationRoutes` holds
-the rule of each of their 80 actions, and `App\Services\Staff\StaffCostRoutes` holds the rule of each of their 12 cost actions.
+The sales channels, the fulfilment providers, the payment-gateway monitor, Odoo accounting and the operational costs.
+`ScopeIntegrationsToStaffCountries` is registered by the constructors of the sales-channel, provider, gateway and cost controllers and, for
+Odoo, by its route group in `routes/admin/odoo-accounting.php` -- after the sign-in check and the module permission of the route -- and two
+registries hold the rules. `App\Services\Staff\StaffIntegrationRoutes` holds
+the rule of each of their 96 actions, and `App\Services\Staff\StaffCostRoutes` holds the rule of each of their 12 cost actions.
+
+**Odoo (G1-12).** The cost ledger's settled figures go to ONE Odoo instance: one connection, one chart of accounts, one posting outbox, one
+reconciliation. None of it can be told apart by market -- there is no per-market connection to narrow to -- so every one of its sixteen
+actions is `unavailable` and a restricted employee is REFUSED them, exactly as the payment-gateway monitor already answers. An unrestricted
+employee reaches every Odoo screen as before. Until round 10 these routes were in no staff route map and carried no scope middleware at
+all, so an employee of one market reached the platform's Odoo connection, its API key form and its posting outbox.
 A route of one of them without a rule is
 REFUSED to a restricted employee, so an action added to one of these screens is unreachable to such an employee until somebody decides what
 market it belongs to.

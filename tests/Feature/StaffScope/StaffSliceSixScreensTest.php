@@ -598,7 +598,9 @@ class StaffSliceSixScreensTest extends AdminPagesTestCase
      *
      * The counts, and why they are what they are: ten and four when the slice was built; H2-06 put the sales-channel hub and the account
      * pages under the integration registry (+2); G-10 put the live-verification controller under it as well (+1) and added one to the cost
-     * registry. Thirteen and five.
+     * registry. Thirteen and five. G1-12 then put Odoo's four controllers under the integration registry (+4) -- the connection, the
+     * mapping, the outbox and the reconciliation, every action `unavailable` because there is one Odoo instance and nothing to narrow it
+     * to -- so seventeen and five.
      *
      * The number is no longer in this test's NAME. It used to be, and it was wrong -- it said sixteen while the registries held fourteen --
      * because a count in a name is not checked by anything and goes stale the first time somebody adds a controller. The assertions are the
@@ -606,7 +608,7 @@ class StaffSliceSixScreensTest extends AdminPagesTestCase
      */
     public function test_the_two_registries_name_every_controller_of_the_slice(): void
     {
-        $this->assertCount(13, StaffIntegrationRoutes::controllers());
+        $this->assertCount(17, StaffIntegrationRoutes::controllers());
         $this->assertCount(5, StaffCostRoutes::controllers());
     }
 }
