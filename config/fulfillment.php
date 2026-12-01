@@ -112,6 +112,20 @@ return [
     'market_own_goods_source' => [],
 
     /*
+    | C-04: whether a line the PLATFORM fulfils itself is written down with the source `in_house`, or left as an absence.
+    |
+    | Today a line nobody else fulfils writes no fulfillment row at all, and the absence IS the in-house default. That is unambiguous for
+    | an operator reading one order and useless for a reader of the records: "we packed it" and "nothing was recorded" look the same, and
+    | only one of them is a fact. With this on, such a line is frozen like any other -- same figures, same variation, same market -- with
+    | `provider` = `in_house`, no mapping, no external id and no supplier cost, because there is no supplier.
+    |
+    | FALSE as it ships, so the Saudi checkout writes exactly the rows it writes today and every test that counts them is unchanged.
+    | Turning it on writes one row per in-house line from that moment: it says nothing about the lines that came before, and nothing reads
+    | it as a routing instruction -- the source says who packs a line, not where it goes.
+    */
+    'record_in_house_source' => filter_var(env('FULFILLMENT_RECORD_IN_HOUSE_SOURCE', false), FILTER_VALIDATE_BOOLEAN),
+
+    /*
     | Codes the store's own currency table may use for a currency that providers know by its ISO code. This store's riyal is
     | stored as "KSA" (the country, not the currency): it is the same money as SAR, so an amount in it needs no conversion, and a
     | provider is always sent the ISO code. The map is read in one direction only (store spelling => ISO code); it never changes a

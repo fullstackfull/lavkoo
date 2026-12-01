@@ -64,7 +64,23 @@ class OrderItemOwnershipSnapshotter
         }
 
         if ($stored === '') {
-            return null;
+            // C-04: a line nobody else fulfils is the PLATFORM's own, and saying so explicitly is different from saying nothing. While
+            // `fulfillment.record_in_house_source` is off -- which is how it ships -- the absence of a row stays the in-house default and this
+            // writes nothing, exactly as before. With it on, the line is frozen with the source `in_house`, so a reader of the fulfillment
+            // records can tell "we packed it" from "nothing was recorded", which an absence cannot.
+            return $this->recordsItsOwnGoodsExplicitly()
+                ? $this->captureInHouse(
+                    orderId: $orderId,
+                    orderDetailId: $orderDetailId,
+                    product: $product,
+                    variant: $variant,
+                    quantity: $quantity,
+                    unitPrice: $unitPrice,
+                    netAmount: $netAmount,
+                    lineTax: $lineTax,
+                    taxModel: $taxModel,
+                )
+                : null;
         }
 
         $provider = $this->registry->identity($stored);
@@ -119,6 +135,75 @@ class OrderItemOwnershipSnapshotter
                     'supplier_cost' => $mapping->supplier_cost,
                     'supplier_cost_currency' => $mapping->supplier_cost_currency,
                 ],
+                'currency_converted' => $lineTotal !== null,
+            ],
+        ]);
+    }
+
+    /** Whether a line the platform packs itself is written down as `in_house` rather than left as an absence (C-04). Off as it ships. */
+    private function recordsItsOwnGoodsExplicitly(): bool
+    {
+        return (bool) config('fulfillment.record_in_house_source', false);
+    }
+
+    /**
+     * Freezes a line the platform fulfils itself, with the source named.
+     *
+     * It carries the same figures, the same variation and the same market as a provider line, and deliberately no mapping, no external
+     * id and no supplier cost: there is no supplier. `status` is the same `unrouted` a provider line starts in, because routing is what
+     * decides where it is packed, and the source says who packs it rather than where.
+     *
+     * @param array<string, mixed> $product
+     */
+    private function captureInHouse(
+        int $orderId,
+        int $orderDetailId,
+        array $product,
+        ?string $variant,
+        int $quantity,
+        float $unitPrice,
+        float $netAmount,
+        float $lineTax,
+        string $taxModel,
+    ): ?ProviderFulfillmentItem {
+        $variantKey = (string) ($variant ?? '');
+        $variation = $this->variationEntry($product, $variantKey);
+        $lineTotalStored = $netAmount + ($taxModel === 'exclude' ? $lineTax : 0.0);
+        $lineTotal = $this->currency->fromStored($lineTotalStored);
+        $market = $this->marketOf($product);
+
+        return ProviderFulfillmentItem::create($this->whereItWasPlaced($market, null) + [
+            'order_id' => $orderId,
+            'order_detail_id' => $orderDetailId,
+            'product_id' => (int) $product['id'],
+            'variant_key' => $variantKey,
+            'provider' => ProviderFulfillmentItem::SOURCE_IN_HOUSE,
+            'mapping_id' => null,
+            'external_product_id' => null,
+            'external_sku' => null,
+            'external_barcode' => null,
+            'sku' => $variation['sku'] ?? ($product['code'] ?? null),
+            'name' => (string) ($product['name'] ?? ''),
+            'quantity' => $quantity,
+            'unit_price' => $unitPrice,
+            'line_discount' => max(0.0, $unitPrice * $quantity - $netAmount),
+            'line_tax' => $lineTax,
+            'line_total' => $lineTotal ?? 0,
+            'unit_cost' => null,
+            'weight_kg' => isset($product['weight']) && is_numeric($product['weight']) ? (float) $product['weight'] : null,
+            'status' => ProviderFulfillmentItem::STATUS_UNROUTED,
+            'snapshot' => [
+                'captured_at' => now()->toIso8601String(),
+                'source' => ProviderFulfillmentItem::SOURCE_IN_HOUSE,
+                'product' => [
+                    'id' => (int) $product['id'],
+                    'code' => $product['code'] ?? null,
+                    'barcode' => $product['barcode'] ?? null,
+                    'purchase_price' => $product['purchase_price'] ?? null,
+                    'unit_price' => $product['unit_price'] ?? null,
+                ],
+                'variation' => $variation,
+                'mapping' => null,
                 'currency_converted' => $lineTotal !== null,
             ],
         ]);
