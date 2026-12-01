@@ -2,6 +2,8 @@
 
 Written 2026-12-01 in the code-completion phase, once, so that it is not re-asked after every batch.
 
+**Round 12, 2026-12-01: the owner asked for the comparison with the impacts, the risks, the transition and the way back.** It is [`OPEN-E01-DECISION-BRIEF.md`](OPEN-E01-DECISION-BRIEF.md), beside this file: this one states the question and what is built, that one states what each of the three options costs to carry out and to undo. Neither chooses.
+
 ## What is already built, and is not the question
 
 | | state |
