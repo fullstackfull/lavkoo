@@ -1,4 +1,26 @@
-# Measured 2026-12-01: in a whole-suite run, something writes a key into `resources/lang/en/new-messages.php`
+# RESOLVED 2026-12-01: an artifact of two runs sharing one worktree, not a defect in the suite
+
+**Verdict first, because the investigation below is long and its conclusion is short.** CI run 701's
+`Tests, SQLite (PHP 8.3)` job -- the whole suite, one process, nothing else on the machine, on the round-10
+integration head -- is **GREEN: 24,012 tests, 913,767 assertions, 409 skipped, no failures and no errors**. The
+detector did not fire. Neither did it fire in any of the local reproductions (7,033 tests with the detector last;
+`tests/Feature/Inventory` whole; `StrictModeTest` + `CiDatabaseTest` + `Inventory`; `tests/Feature/Address` alone
+under strict mode).
+
+What the original red run had that none of those had: **three other sessions running phpunit while it ran, and one
+of them in the same checkout**. `resources/lang` is per-worktree, not per-process, so a write by a neighbour lands
+in the files this run was hashing. That is the same root cause as the method error recorded further down, which was
+mine, and it is the second time in one round that concurrency in one tree produced a finding that was not there.
+
+**Nothing in `app/` or in any test needed a change.** What the episode is worth keeping for is the rule, which is now
+in the handoff: one phpunit per worktree, checked with `pgrep -af phpunit` before starting one. The detector itself
+is worth keeping exactly as it is -- it reported a real difference in the files it was given.
+
+---
+
+## The original measurement (kept for the record)
+
+In a whole-suite run, something appeared to write a key into `resources/lang/en/new-messages.php`
 
 Found by running the **whole SQLite suite** locally — 23,818 tests, 913,239 assertions — which had not been done
 since the month rolled over. The result was **64 errors and 1 failure**, and the two have nothing to do with each

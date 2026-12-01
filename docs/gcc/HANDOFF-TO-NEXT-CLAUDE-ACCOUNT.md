@@ -54,7 +54,11 @@ party. The remaining work that a lane CAN do is in the CODED pool — **I (38) a
   on both real engines over a stale pin (see §4, track M, item 5).
 - **Run 698** (`gcc/r9-klj` `ad26806c`): failed, same classes. **Run 699** was dispatched on `034a1a29` and was still
   queued when this was written.
-- **A run on the current integration head has not been read.** That is the first task in §6.
+- **Run 701 on `e1627e73` IS read, job by job: 47 success, 3 failure, 2 skipped, and the three failures are one
+  failure** — the seller-v3 shop-audit shape, `subject_id: int` against a `string` answer, which this round's harness
+  correction caused and which is fixed in `bb84eb2a` (backend) and `9bfff08` (seller app). **`Tests, SQLite (PHP 8.3)`
+  is green: 24,012 tests, 913,767 assertions, 409 skipped.** A run on the FIXED head has not been dispatched yet;
+  that is the first task in §6.
 - **Read a failure job by job.** `There were N errors:` in a job log is followed by the SKIPPED list in the same
   shape; counting those as faults is how 39 errors reads as 150.
 
@@ -126,9 +130,11 @@ now name the test and the run. Two evidence corrections on measurement, one of t
 
 ## 6. The first four tasks
 
-1. **Dispatch CI once on the integration head and read it.** Nothing about this tip is verified without that.
-2. **Sweep for more clocks that assume November.** One was found by CI; the whole suite has not been read since the
-   month rolled over. A local `vendor/bin/phpunit` run of the whole SQLite suite takes about two hours on this box.
+1. **Dispatch CI once on the current integration head and read it.** Run 701 is read and had one real failure, now
+   fixed; what has not been proven is a run with that fix in it. Dispatch on a head that is finished — a second
+   dispatch cancels the queued run of the same ref.
+2. **The November-clock sweep is done**: the whole suite has been read on both sides — locally (23,818 tests) and in
+   CI (24,012, green). One clock was found and frozen; no other test in the suite depends on the month.
 3. **Attack the CODED pool: axis I (38) and axis M (69) are 107 of the 157.** A criterion is CODED because its
    evidence cites a head nobody can still name, or a run nobody read. Proving it is usually reading the code and
    writing the test that was never written — not new features.

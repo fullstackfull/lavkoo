@@ -2533,3 +2533,27 @@ the 157**.
 - **A second dispatch on a ref cancels that ref's QUEUED run, not its running one.** Measured: run 700 was cancelled
   by the dispatch that created 701, while 699 kept running. `cancel-in-progress` is true only for `pull_request`,
   which is what made the earlier note say a dispatch cancels nothing. Dispatch on a head that is finished.
+
+### CI run 701, read job by job (the first comprehensive run on a round-10 head)
+
+Dispatched once on `e1627e73` and read rather than assumed. **47 success, 3 failure, 2 skipped** — and the three
+failures are **one** failure, the same case in three jobs:
+`SellerV3\AnswerShapesTest::test_the_answer_is_the_shape_the_app_was_written_against` with the shop audit trail,
+`subject_id: int` recorded against a `string` answer. It is a consequence of this round's harness correction and the
+correction is right: `audit_logs.subject_id` is a `string` in the platform's own migration, two fixtures had declared
+it an integer, and the recorded shape had inherited that — a contract the app was never served, which is the trap the
+guard's own README describes. Re-recorded on a real engine the only way that file may change (`SELLER_V3_SHAPES_UPDATE=1`,
+`phpunit.mysql.xml`), two lines of diff, carried into `lavkooappseller` with its own script: `bb84eb2a` here,
+`9bfff08` there.
+
+**`Tests, SQLite (PHP 8.3)`: 24,012 tests, 913,767 assertions, 409 skipped, GREEN** — the whole suite in one process,
+which also settles the language-key question (see `docs/gcc/OPEN-A-TEST-SOMEWHERE-WRITES-A-LANGUAGE-KEY.md`: resolved,
+an artifact of two runs sharing one worktree, nothing to fix in the suite).
+
+Two more CI defects were found and repaired in the app repositories, both the same shape: the formatting job of each
+app reads the change against `origin/main` when the event names no base a fresh clone has, so **the first push of any
+`gcc/**` branch went red on files it had not touched** — eight in the customer app, 25 in the seller app, whose suite
+passed 2,121 tests in the same job. Each now asks one more question of an unformatted file, was it already unformatted
+at the base, and reports rather than fails in that case. Verified against a stand-in for `dart format` over real git
+ranges, because no Flutter toolchain exists in this container.
+
