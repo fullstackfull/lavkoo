@@ -359,6 +359,23 @@ compiled it.
 source-market rule 3, without the decimals and band rules 2. Green on SQLite and on MariaDB 10.11.14 under
 `DB_STRICT_TESTS=1`.
 
+**Beside the owner's items, one rule that was proved twice in PHP and never once in a database.** `cart:remind-abandoned`
+writes a row to `abandoned_cart_reminders` keyed by `(cart_group_id, stage)` before the mail leaves, and **no migration
+or SQL file in this repository created that table**: the test built it itself, `CartManager` asks
+`Schema::hasTable()` before it marks a reminded cart recovered, and the card said in writing that "the live key stays
+unverified". That is the half PHP cannot hold — the guard in `AbandonedCartService::findAbandoned()` is a READ, and two
+workers of one schedule both pass a read before either writes, so the unique key is what stops a second reminder to the
+same customer about the same cart. `2027_02_08_100000_create_abandoned_cart_reminders_table.php` is that key, additive
+and guarded, and the test class now builds its table FROM the migration — which its own docblock had asked for in its
+last sentence. Teeth: without the key 2 of 8 red; without the `hasTable` guard 1 errors, which on an installation whose
+dump already made the table is a migration run that stops.
+
+**And the consequence of writing `sent_at` before the attempt is now on the record** as a characterisation: a reminder
+the mail server refused carries a `sent_at` exactly like a delivered one, so every counter that reads a not-null
+`sent_at` as "sent" is counting ATTEMPTS. Separating them needs a second column or a status, which changes what a
+shipped report means, so it stays the owner's. The criterion stays CODED: nothing here delivers a reminder after a run
+that died halfway, and nothing pins an idempotency key for any other channel.
+
 **F-07.1 is the first figure change of this batch, and the arithmetic is said plainly rather than left to look like
 two closures.** Splitting one criterion in two adds one criterion and two MET and takes one off CODED:
 **1,501 → 1,503 MET, 162 → 161 CODED, 95 MISSING unchanged, 1,758 → 1,759 criteria** (`count.php`; axis F goes from
