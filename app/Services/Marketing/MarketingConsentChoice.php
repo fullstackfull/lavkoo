@@ -63,6 +63,35 @@ final class MarketingConsentChoice
         ));
     }
 
+    /**
+     * What `GET api/v1/config` tells an app about this question, and NOTHING while the forms ask nothing (A2-13).
+     *
+     * The app has to know three things before it can show a box: whether to ask at all, which channels to ask about, and what to call
+     * the field it posts. The third is the one a build must not invent: the field name is this service's own
+     * ({@see fieldFor()}), so an app that reads it here cannot drift from the server that reads the answer.
+     *
+     * ABSENT, not false, while the forms switch or the consent gate is off -- which is every installation today. The config answer of
+     * such a platform is byte for byte the answer it gives now, and the recorded shape of that answer
+     * (`docs/gcc/customer-v1-shapes/config.json`) does not move.
+     *
+     * @return array{marketing_consent?: array{ask: bool, purpose: string, channels: list<string>, fields: array<string, string>}}
+     */
+    public function apiAsk(): array
+    {
+        if (!$this->offered()) {
+            return [];
+        }
+
+        $channels = $this->channels();
+
+        return ['marketing_consent' => [
+            'ask' => true,
+            'purpose' => $this->purpose(),
+            'channels' => $channels,
+            'fields' => array_combine($channels, array_map($this->fieldFor(...), $channels)),
+        ]];
+    }
+
     /** The purpose the forms ask about: one choice a customer can understand, and the purpose the newsletter already uses. */
     public function purpose(): string
     {

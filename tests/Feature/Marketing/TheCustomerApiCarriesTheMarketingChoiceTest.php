@@ -177,6 +177,48 @@ class TheCustomerApiCarriesTheMarketingChoiceTest extends ApiAddressTestCase
         $this->assertSame([], $this->decisionsOf((int) $customer->id), 'which is every installation today');
     }
 
+    // ---- and what the app is TOLD to ask, which is how a screen knows there is a question at all ----------------------
+
+    /**
+     * An app cannot show a box it was not told about, and must not invent the field name it posts.
+     *
+     * So `GET api/v1/config` carries the question itself once the forms ask it: whether to ask, the purpose, the channels in the order
+     * to show them, and the FIELD for each -- the server's own field names, from the same service that reads them back, which is what
+     * keeps a build from drifting from the endpoint.
+     */
+    public function test_the_config_answer_tells_an_app_to_ask_and_what_to_call_the_fields(): void
+    {
+        $this->askOnTheForms();
+
+        $answer = app(MarketingConsentChoice::class)->apiAsk();
+
+        $this->assertTrue($answer['marketing_consent']['ask']);
+        $this->assertSame(MarketingConsent::PURPOSE_NEWSLETTER, $answer['marketing_consent']['purpose']);
+        $this->assertSame([self::CHANNEL], $answer['marketing_consent']['channels'], 'the channels the store asks about, in its own order');
+        $this->assertSame(
+            [self::CHANNEL => $this->fieldFor(self::CHANNEL)],
+            $answer['marketing_consent']['fields'],
+            'the field name is the server\'s, so an app that reads it cannot post one the endpoint does not read',
+        );
+    }
+
+    /**
+     * ABSENT, not false, which is the whole of why today's answer does not move.
+     *
+     * The recorded shape of this answer (`docs/gcc/customer-v1-shapes/config.json`) is taken on a platform with these switches off, and
+     * an added key -- even `false` -- would make that contract red and every app's parser read a question nobody is asking.
+     */
+    public function test_the_config_answer_of_a_platform_that_asks_nothing_carries_no_such_key(): void
+    {
+        Config::set('marketing.consent.enabled', true);
+        Config::set('marketing.consent.ask_on_the_forms', false);
+        $this->assertSame([], app(MarketingConsentChoice::class)->apiAsk(), 'the forms ask nothing, so the answer says nothing');
+
+        Config::set('marketing.consent.enabled', false);
+        Config::set('marketing.consent.ask_on_the_forms', true);
+        $this->assertSame([], app(MarketingConsentChoice::class)->apiAsk(), 'and the gate itself off is the same silence');
+    }
+
     public function test_the_profile_is_still_saved_exactly_as_before(): void
     {
         $this->askOnTheForms();

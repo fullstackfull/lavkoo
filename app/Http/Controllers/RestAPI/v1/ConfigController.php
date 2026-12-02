@@ -12,6 +12,7 @@ use App\Services\Payments\GatewayCapabilityRegistry;
 use App\Services\Storefront\GatewayCurrencyPolicy;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontContext;
+use App\Services\Marketing\MarketingConsentChoice;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Storefront\StorefrontLifecycle;
 use App\Traits\CacheManagerTrait;
@@ -296,7 +297,11 @@ $metaAppTracking = MetaAppIntegration::where('app_type', 'customer')
             // a seller whose market is stopped and a seller whose market is selling were told the same thing, and a seller who works in both
             // could not tell which of them stopped. Keyed by country, because this answer resolves no storefront of its own; absent while
             // storefronts are off, and a market that is selling is not in the map.
-            + app(StorefrontLifecycle::class)->apiPause());
+            + app(StorefrontLifecycle::class)->apiPause()
+            // And whether to ASK the customer for their marketing choice, which channels, and what to call the fields it posts
+            // (A2-13). The field names are the server's own, so an app cannot drift from the endpoint that reads the answer.
+            // Absent entirely while the forms switch or the consent gate is off, which is every installation today.
+            + app(MarketingConsentChoice::class)->apiAsk());
     }
 
     /**
