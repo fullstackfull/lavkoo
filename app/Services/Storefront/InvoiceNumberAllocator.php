@@ -2,8 +2,11 @@
 
 namespace App\Services\Storefront;
 
+use Illuminate\Database\DetectsConcurrencyErrors;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Throwable;
 
 /**
  * The invoice number of an order, inside the series of the company that issued it (GCC-13, D1-03).
@@ -27,9 +30,21 @@ use Illuminate\Support\Facades\Schema;
  */
 final class InvoiceNumberAllocator
 {
+    use DetectsConcurrencyErrors;
+
     private const TABLE = 'legal_entity_invoice_numbers';
 
     private const MAXIMUM_PRINTED_LENGTH = 64;
+
+    /**
+     * How many times one allocation may be tried. Eight rather than five, which CI exhausted, and bounded rather than endless: an
+     * allocation that cannot get a number after eight tries with a growing pause is pathological contention, and failing is more honest
+     * than a number nobody can account for.
+     */
+    private const TRIES = 8;
+
+    /** The floor of the pause between tries, in microseconds. Multiplied by the try number and randomised within the first interval. */
+    private const LEAST_PAUSE_MICROSECONDS = 2000;
 
     /** The number this order's invoice prints, or null when the invoice prints the order id as it always has. Reads; never writes. */
     public function of(mixed $order): ?string
@@ -68,12 +83,7 @@ final class InvoiceNumberAllocator
             return $existing;
         }
 
-        // `attempts: 5`, because the FIRST invoice of a series is a deadlock on any InnoDB engine: the locking read of the highest number
-        // finds no row, so it holds the GAP of the unique key on (series_key, number) rather than a record, and two allocations inserting
-        // into each other's gap are a deadlock rather than a wait. A deadlock here is transient and the work is idempotent -- the retry
-        // re-reads the order's own row first and then the highest number of the series, both of which the winner has by then committed --
-        // so the loser takes the next number instead of failing an invoice. Measured by InvoiceNumberConcurrencyTest on a real engine.
-        return DB::transaction(function () use ($orderId, $series, $format, $order): ?string {
+        return $this->retryingTheDeadlockThatTheFirstNumberOfASeriesIs(fn (): ?string => DB::transaction(function () use ($orderId, $series, $format, $order): ?string {
             // Asked again inside the transaction: two requests for one order's invoice can arrive together, and the second must find the
             // first one's row rather than take a second number. The unique key on order_id is the floor under this, not the check.
             $taken = DB::table(self::TABLE)->where('order_id', $orderId)->lockForUpdate()->value('formatted');
@@ -104,7 +114,59 @@ final class InvoiceNumberAllocator
             ]);
 
             return $formatted;
-        }, attempts: 5);
+        }));
+    }
+
+    /**
+     * Runs one allocation, retrying the deadlock that the FIRST number of a series is, with a pause between tries.
+     *
+     * **Why a deadlock at all.** The locking read of the highest number of a series finds no row when the series is empty, so it holds the
+     * GAP of the unique key on (series_key, number) rather than a record -- and the gaps of two series are adjacent in that index, so a
+     * Kuwaiti allocation and a Saudi one inserting their first number can each wait for the other's gap. The read is still right: it is
+     * what makes two invoices of ONE series take two numbers instead of the same one. What is wrong is retrying in lockstep.
+     *
+     * **Why not `DB::transaction(..., attempts: 5)`, which this was.** Laravel's own retry is immediate, so two colliding allocations
+     * collide again at once, and five immediate tries is five collisions rather than five chances: CI run 46874463062 exhausted them on
+     * MariaDB 11.4.2 and failed an invoice, while eight runs of the same case on MariaDB 10.11.14 passed. A failed invoice is not a
+     * tolerable outcome of two orders being paid at the same moment, and the engine's timing is not something this code gets to choose.
+     *
+     * So each try waits a short RANDOM time before the next -- a few milliseconds, growing -- which is what breaks the lockstep: the two
+     * losers of a collision come back at different moments and one finds the other's row committed. The budget is deliberate rather than
+     * large: an allocation that cannot get a number after this many tries is a genuinely pathological contention and a failure is the
+     * honest answer, not a number nobody can account for.
+     *
+     * The work is idempotent, which is what makes a retry safe: each try re-reads the order's own row first (and returns the number the
+     * winner wrote, if there is one) and then the highest number of the series, both of which the winner has committed by then.
+     *
+     * @param callable(): ?string $allocate
+     */
+    private function retryingTheDeadlockThatTheFirstNumberOfASeriesIs(callable $allocate): ?string
+    {
+        $lastFailure = null;
+
+        for ($try = 1; $try <= self::TRIES; $try++) {
+            try {
+                return $allocate();
+            } catch (Throwable $failure) {
+                if (!$this->isTheGapLockCollision($failure)) {
+                    throw $failure;
+                }
+
+                $lastFailure = $failure;
+
+                if ($try < self::TRIES) {
+                    usleep(random_int(self::LEAST_PAUSE_MICROSECONDS, self::LEAST_PAUSE_MICROSECONDS * 2) * $try);
+                }
+            }
+        }
+
+        throw $lastFailure;
+    }
+
+    /** Whether this failure is the transient one this retry exists for, and not a schema, data or logic error wearing the same class. */
+    private function isTheGapLockCollision(Throwable $failure): bool
+    {
+        return $failure instanceof QueryException && $this->causedByConcurrencyError($failure);
     }
 
     /** Whether a series may be read or written at all: the switch is on and the table is there. */

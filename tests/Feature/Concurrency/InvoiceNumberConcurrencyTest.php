@@ -114,4 +114,46 @@ class InvoiceNumberConcurrencyTest extends TestCase
             'a company\'s series is its own: it starts at 1 and is not interleaved with another company\'s',
         );
     }
+
+    /**
+     * The shape CI failed on, amplified: FOUR companies issuing their FIRST invoice at the same instant, two orders each.
+     *
+     * Run 46874463062 failed the four-worker case above on MariaDB 11.4.2 with SQLSTATE 40001 on the insert of `KW01`'s first number,
+     * which means the allocator's five IMMEDIATE retries were all collisions rather than five chances. Eight local runs of that case on
+     * MariaDB 10.11.14 passed, so the budget was adequate for one engine's timing and not the other's -- which is not a property a money
+     * path may depend on. The allocator now pauses a short random time between tries, which is what breaks the lockstep, and this case is
+     * the one that would have caught the old behaviour sooner: eight workers over four empty series are eight first numbers whose gap
+     * locks are all adjacent in the unique key.
+     *
+     * What it asserts is what the criterion asks: every worker succeeded, each series starts at 1 and runs without a gap, and no two
+     * orders share a number.
+     */
+    public function test_four_companies_issuing_their_first_invoice_at_once_each_get_their_own_series(): void
+    {
+        $series = ['SA01', 'KW01', 'AE01', 'BH01'];
+        $arguments = [];
+        $order = 400;
+        foreach ($series as $key) {
+            foreach ([1, 2] as $ignored) {
+                $arguments[] = ['order' => ++$order, 'series' => $key, 'format' => self::FORMAT];
+            }
+        }
+
+        $reports = $this->allocateAtOnce($arguments);
+
+        $expected = [];
+        foreach ($series as $key) {
+            $expected[] = $key . '-2026-0001';
+            $expected[] = $key . '-2026-0002';
+        }
+        sort($expected);
+
+        $this->assertSame($expected, $this->numbersPrinted($reports), 'eight invoices of four companies did not come out as four series of two');
+        $this->assertSame(8, DB::table(self::TABLE)->distinct()->count('order_id'), 'eight orders did not get eight rows');
+        $this->assertSame(
+            [1, 1, 1, 1, 2, 2, 2, 2],
+            DB::table(self::TABLE)->orderBy('number')->pluck('number')->map(static fn (mixed $n): int => (int) $n)->all(),
+            'a series skipped a number or started somewhere other than 1',
+        );
+    }
 }
