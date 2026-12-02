@@ -6,14 +6,14 @@ covers and of how the 99 MISSING are classified is still the account that stands
 
 ## 1. The figures
 
-| | after round 11 | round 12 batch 2 | now (batch 3) |
-|---|---|---|---|
-| TOTAL | 1,758 | 1,758 | 1,758 |
-| MET (proven) | 1,493 | 1,499 | **1,499** |
-| CODED | 166 | 162 | **164** |
-| MISSING | 99 | 97 | **95** |
-| in code | 1,659 (94%) | 1,661 (94%) | **1,663** (95%) |
-| proven | 85% | 85% | 85% |
+| | after round 11 | r12 batch 2 | r12 batch 3 | now (batch 4) |
+|---|---|---|---|---|
+| TOTAL | 1,758 | 1,758 | 1,758 | 1,758 |
+| MET (proven) | 1,493 | 1,499 | 1,499 | **1,499** |
+| CODED | 166 | 162 | 164 | **164** |
+| MISSING | 99 | 97 | 95 | **95** |
+| in code | 1,659 (94%) | 1,661 (94%) | 1,663 (95%) | **1,663** (95%) |
+| proven | 85% | 85% | 85% | 85% |
 
 Counted with `php docs/gcc/audits/2026-11-24-post-merge-assessment/count.php`, which is the only figure any document here may quote.
 
@@ -124,6 +124,33 @@ Every suite below was run on SQLite **and** on MariaDB 10.11.14 (`-c phpunit.mys
     left; 17 with four processes), because the lock serialised the edits and told the second one nothing. Both fixed at the cause with the
     race as the test.
 
+### The fourth batch (2026-12-02): three guards that had each been proved alone
+
+**Two criteria are written up to MET and HELD at CODED for one reason: run 46874463062 on `f2882a01` was still in
+flight when this was written.** Everything else each of them asks for is on its card, on two engines, with its
+teeth measured; the flip is one read away and nothing else. Round 11's rule is that a partial read does not
+satisfy the gate, and this round has already seen a lane present a read taken while 16 jobs were unfinished.
+
+11. **The menu permission and the country scope, in one request (M2-03's last CODED criterion → MET).** Each guard was thoroughly proved
+    alone — `AdminRouteGatesTest` with a stub action and no scope, the 25 files of `tests/Feature/StaffScope` as employees who all hold the
+    permission of the screen they ask for — so the AND of the two, which is what an employee actually gets, was proved by nobody.
+    `TheGatesAndTheCountryScopeHoldTogetherTest`, 9 tests / 46 assertions: a CENSUS over the **516 scoped routes** of the ten `Staff*Routes`
+    registries (514 carry a menu permission; the 2 that do not are declared by name — the dashboard is the gate's own redirect target, and
+    the widget poller asks per widget inside the action — and a third fails the test); the ORDER read off the real route table, because it
+    decides what a refused caller LEARNS; one session in which the catalog employee restricted to Kuwait sees the Kuwaiti products and is
+    REFUSED the order list while the orders employee is the mirror image; a `DB::listen` spy proving a refused request never reads the scope
+    table, with the allowed request beside it as the control; and the two refusals' SILENCE — without the permission, an id in the market,
+    an id in another market and an id that is not a product all answer the same redirect. TEETH: removing `module:orders` turns 4 of 9 red;
+    making `StaffCountryScope::bind()` return null turns 3 of 9 red.
+12. **The website's payment page offers only what this market can collect with (D:500 → MET).** The criterion names "web and
+    /api/v1/config" in one sentence; the config half landed in round 11 and that row's own note said the web list "still reads the global
+    list". It did. `MethodsThisMarketCanCollectWith` is now the ONE service both ask, so they cannot drift — the shape this programme has
+    already paid for twice. 12 cases on the real `/checkout-payment`, dormancy first; teeth 7 of 12.
+13. **The clock's own census (M2-V7 and M-504's shared clause).** 38 scheduled commands, classified and enforced both ways, each
+    `the record it sweeps` entry naming the file and the token that is its evidence, and **five recorded `not read yet` and counted** so
+    the number can only go down deliberately. Both rows stay CODED, and what holds them now is what the census MADE VISIBLE: no scheduled
+    command asks whether its market is PAUSED.
+
 ## 4. CI — what was read, and what is outstanding
 
 **Run 46768518497 on `0f687117` is accounted for, failure by failure, and three of its four were closed here:**
@@ -203,9 +230,24 @@ the SHA it was run on.
 
 **And `56aa88a2` is not the final head of this batch**, so one more run was dispatched rather than letting an earlier green stand in for
 later code: `f9f2eead` (the profile answer's held state) and `d8abc658` (this documentation) came after it.
-**[Run 46856844176](https://github.com/fullstackfull/lavkoo/actions/runs/46856844176) on `d8abc658` is the run that covers the final head**
-— whoever reads this next reads that one before quoting this batch's criteria as proved in CI. CI success on an earlier SHA is not proof
-of later code: round 11's rule, and the rule that caught the register failure of batch 2.
+**[Run 46856844176](https://github.com/fullstackfull/lavkoo/actions/runs/46856844176) on `d8abc658`: 54 jobs success, 2 skipped by design,
+0 failures, conclusion `success`** — the run that covers batch 3's final head, read job by job.
+
+### The fourth batch's CI
+
+**[Run 46874463062](https://github.com/fullstackfull/lavkoo/actions/runs/46874463062) on `f2882a01`** is the comprehensive gate for batch 4,
+dispatched once `46856844176` had finished rather than beside it, so the two were not competing for runners — and dispatched ONCE for the
+batch's three code commits rather than after each, which is the round's instruction. `f2882a01` is the last head of this batch that changes
+code; the documentation commit that carries this section comes after it, and CI's own documentation-only filter
+(`DocumentationOnlyChangeTest`, which is tested like code rather than trusted like YAML) is why a Markdown-only head needs no run of its
+own. The two criteria this batch raised to MET cite that run by id, and the suites they name are in jobs that name their DIRECTORY rather
+than a file list — `Staff scope tests` (MySQL 8 and MariaDB 11.4.2), `Payments + currency tests`, the queue group and the strict-mode job —
+so a new file in those directories runs without the workflow being touched.
+
+CI success on an earlier SHA is not proof of later code: round 11's rule, and the rule that caught the register failure of batch 2 —
+which batch 4 then paid again, in the same way and from the same cause. `StorefrontListApiTest` keeps a register of what `ConfigController`
+may name, counted; moving the payment-method currency into the shared service made the controller ask the money service once instead of
+twice, the register went red, and the fix was to update the count and write the reason. The guard was right to ask.
 
 ## 5. The two defects, because the way they were found matters more than the fix
 

@@ -179,6 +179,45 @@ have to run before the commit. The copy fix of batch 2 added the market column t
 price, which is exactly what `StorefrontCatalogTest`'s price-and-market register is for — six CI jobs went red
 for one cause, and the register was right to ask.
 
+### The fourth batch of round 12 (2026-12-02): three guards that were each proved alone
+
+**Figures: 1,499 MET, 164 CODED, 95 MISSING, in code 1,663 of 1,758 (95%), proven 85%.** Two criteria are written
+up to MET and HELD at CODED until run 46874463062 on `f2882a01` has been read whole; two further rows are kept
+where they were with their remaining clause REPLACED by a smaller measured one.
+
+One theme ran through the whole batch: a guard proved alone is not a guard proved.
+
+| what was already proved | what nobody had measured | what this batch did |
+|---|---|---|
+| The admin panel's menu permissions (`AdminRouteGatesTest`, a stub action, no scope) and the staff country scopes (25 files, employees who all hold the permission of the screen they ask for) | the AND of the two, which is what an employee actually gets | `TheGatesAndTheCountryScopeHoldTogetherTest`: a CENSUS over **516 scoped routes** (514 gated; the 2 that are not are the dashboard, which is the gate's own redirect target, and the widget poller, declared with reasons), the ORDER read off the real route table, and one session in which an employee is narrowed where they may work and REFUSED where they may not. **written up to MET, held on the CI read** |
+| The customer app's `storefront_payment_methods` narrowed by currency and by the merchant's confirmed account (round 11) | the same question on the WEBSITE's payment page, which the criterion names in the same sentence and which still read the global list | `MethodsThisMarketCanCollectWith`, one service both lists ask, and 12 cases on the real `/checkout-payment`. **written up to MET, held on the CI read** |
+| Every queued class declares where its market comes from, enforced both ways (round 9) | the CLOCK: 38 scheduled commands, classified by nobody | `EveryScheduledCommandDeclaresItsMarketTest`, enforced both ways, each `the record it sweeps` entry naming the file and token that is its evidence, and **five commands recorded as `not read yet` and counted** |
+
+**What each refusal tells the caller, which is the part a composition test is for.** Without the permission, a
+product in the employee's own market, one in another market and one that is not a product all answer the same
+redirect: the gate says nothing about the id. With the permission, the foreign and the unknown both answer 404:
+the scope says nothing either. And a refused request never reads the scope table at all — proved with a
+`DB::listen` spy and the allowed request beside it as the control, so the spy cannot pass by never seeing
+anything.
+
+**Two rows kept at CODED on purpose, with better clauses than they had.** M2-V7 and M-504 were both held by "the
+schedule has no enforced market list". The list exists now, and what holds them is what the list MADE VISIBLE:
+**no scheduled command asks whether its market is paused.** `StorefrontQueues` holds a paused market's queued
+work and `StorefrontLifecycle::apiPause()` holds its storefront traffic, and the clock consults neither — so
+pausing Kuwait stops its shoppers and its jobs and does not stop its abandoned-cart mail. That is asserted as the
+current state, so the day a command does consult the pause the rows are re-read rather than rediscovered.
+
+**A thing recorded rather than changed, because a reader could mistake it for a defect:** the gateway capability
+register's `enforce` mode is DEFAULT DENY for every market, the platform's own included. A register holding one
+market's cell and nothing for Saudi offers the Saudi payment page nothing at all. That is `config/gcc.php`'s
+stated intent — an empty table is a platform that can take a payment nowhere — and it is why the mode ships off.
+Our change moves that refusal from the submit to the list, which is strictly better and still dormant.
+
+**The rule this batch adds:** when two guards are each proved alone, the composition is the thing to measure, and
+the first question to ask of it is not "do both run" but **which one answers first** — because that decides what
+a refused caller learns. `ScopeProductsToStaffCountries`'s docblock had claimed the order for months and no test
+held it.
+
 ---
 
 ## Round 9 (2026-11-30) — track H/A/C: the most proven axes, and what their last CODED criteria were really waiting on
