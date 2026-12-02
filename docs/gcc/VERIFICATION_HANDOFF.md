@@ -276,6 +276,27 @@ fixed, with its own 9 cases.
     screen switch 1 red, the module gate 1, the source-market rule 3, the decimals and band rules 2. Green on SQLite and on MariaDB
     10.11.14 under `DB_STRICT_TESTS=1`.
 
+22. **All twelve sale-gated routes are refused by a real request (CODED → MET), plus two axis-I cards closed on their own measurements.**
+    The gated-routes card said "the route-list test asserts the middleware on all 12; a real refused request exists for 2 of them". A list
+    of middleware says `storefront.sellable` is DECLARED on a route; it does not say the route answers a refusal, that the refusal reaches
+    the customer in the shape its surface uses, or that the gate runs before whatever would otherwise take the money — and the ORDER of a
+    route's middleware is where that is decided. `EveryGatedRouteIsRefusedByTheSaleGateTest` (5 tests / 52 assertions) asks all twelve,
+    with the list taken from the ROUTER in both directions and a case asserting the count is twelve. Both surfaces, both shapes, the
+    storefront's OWN message, and both BINDINGS — the app names its storefront in a header, the website names none and gets the default, so
+    "the storefront the request is bound to" is two bindings rather than one. A control drives all twelve with nothing stopped. Teeth: the
+    gate off one app route reddens 3 of 5, off one website route likewise 3. 1,504 → **1,505 MET**, 160 → **159 CODED**.
+
+    **`is_active` is the detail that cost the first run and is now a comment in the file:** `CustomerMiddleware` logs out a signed-in
+    customer whose account is not active, so `cart/order-again` answered a redirect to the login form and never reached the gate. A case
+    asserting only "a redirect" would have passed on it.
+
+    Beside it, two cards closed what they had themselves measured as open: the abandoned-cart ledger now has the MIGRATION its unique key
+    was only ever asserted in a test (the dedupe rule was proved twice in PHP and never once in a database, and the guard it rests on is a
+    READ), and the lifecycle screen now refuses PAUSE and RESUME to a role without the permission, records WHEN a change was made, and
+    asserts from/to/reason/by at the SCREEN. Both stay CODED, each for one named reason, and the lifecycle one's is a wording question put
+    to the owner: `gcc:storefront:state` takes the same four steps from a shell with no role check, which is either outside the criterion or
+    a change to an operational tool — the owner's call, not a code one.
+
 **Two measurements written into the code so nobody pays for them twice:** the cart check must read with the query BUILDER and not the
 `Cart` model, whose storefront scope answers "rows of this market" rather than "rows at all"; and the id to ask about is the group's own
 `cart_group_id`, not the key of the list it sits in, which is the vendor's — asking the key dropped every group and turned **33 checkout

@@ -370,6 +370,30 @@ and guarded, and the test class now builds its table FROM the migration — whic
 last sentence. Teeth: without the key 2 of 8 red; without the `hasTable` guard 1 errors, which on an installation whose
 dump already made the table is a migration run that stops.
 
+**All twelve sale-gated routes are now refused by a real request (CODED → MET).** The card's note was "the route-list
+test asserts the middleware on all 12; a real refused request exists for 2 of them", and the distance between those
+two is the whole point: a list of middleware says `storefront.sellable` is DECLARED on a route. It does not say the
+route answers a refusal, that the refusal reaches the customer in the shape its surface uses, or that the gate runs
+before whatever would otherwise take the money — and the ORDER of a route's middleware is where that is decided. Ten
+of the twelve had never been asked. Figures: **1,504 → 1,505 MET, 160 → 159 CODED**; axis I 143 → 144 and 40 → 39.
+
+**The list comes from the ROUTER, in both directions,** so a thirteenth gated route is a red case until somebody
+drives it and a stale entry cannot pass while proving nothing; a case of its own asserts the count is twelve, so if
+the number moves the card moves with it. Two surfaces, two shapes: the app's six get `422 storefront_not_sellable`
+and the website's six are sent back with the message in the `error` flash — and the message is the STOREFRONT'S OWN,
+which no route-list test can see.
+
+**The two bindings are the criterion's own words.** The app names its storefront in `X-Storefront`, so Kuwait is
+paused and Kuwait's routes refuse. A website request names none and `ResolveStorefront` binds the DEFAULT storefront,
+so the default is paused browse-only — the only stop it may take (I2-17) — and the website's six refuse in it. "The
+storefront the request is bound to" is two different bindings, not one.
+
+**And a measurement written into the code so nobody pays for it twice:** the shopper needs `is_active`, because
+`CustomerMiddleware` logs out a signed-in customer whose account is not active and sends them to the login form. So
+`cart/order-again` answered a redirect that never reached the gate at all, and a case asserting only "a redirect"
+would have passed on it. Teeth: taking the gate off one app route reddens 3 of the 5 cases; off one website route,
+likewise 3.
+
 **Three of the four gaps on "every lifecycle change is permission-gated and audited" are closed, and the fourth is a
 question for the owner rather than a defect.** The card had measured all three precisely, which is why they could be
 closed without re-deriving anything: no test refused a role without the permission on PAUSE or RESUME (and removing
