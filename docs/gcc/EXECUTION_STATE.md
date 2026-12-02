@@ -370,6 +370,20 @@ and guarded, and the test class now builds its table FROM the migration — whic
 last sentence. Teeth: without the key 2 of 8 red; without the `hasTable` guard 1 errors, which on an installation whose
 dump already made the table is a migration run that stops.
 
+**No Saudi literal reaches a Kuwaiti order, asserted on a placed order rather than scanned for (CODED → MET).** The Saudi-literals
+guard reads `app/`, `config/` and `Modules/` and holds the closed list of 58 literals in 28 files with a category for each. Its card said
+what was missing: "the second half of the criterion, that no Saudi literal reaches a non-Saudi order, is a behaviour no scan can show and
+no test asserts it". So the new evidence is an ORDER. A Kuwaiti customer, at a Kuwaiti address, with a Kuwaiti dialling code, buys a
+product of the Kuwaiti shop through the real route, and every column of the order and of its lines — 53 of them, not a chosen few — is
+read back and searched for `SAR`, `966`, `SA`/`sa` and the country's name. Nothing is found. `SA` is matched as a WHOLE WORD, because
+`SA` inside `Salmiya` is a street and not a market. 1,507 → **1,508 MET, 157 → 156 CODED**; axis M 223 → 224 and 64 → 63.
+
+**And the control is what makes an absence mean anything.** The same order with the switches off, on a platform whose default currency IS
+the riyal, DOES carry one: `orders.bring_change_amount_currency` reads `SAR` — named, not counted — where the Kuwaiti order reads `KWD`.
+That is not a defect but the design: a shop serving one country stores that country's money and nothing moves until a market is switched
+on. The two cases together say the literals are reachable by this scan and that a market of its own keeps them out. Teeth: making
+`StorefrontCurrency` answer that it is off reddens 1 of 4.
+
 **Every table this programme adds now applies, rolls back and re-applies, on both real engines (two criteria CODED → MET).** The two
 cards read "new tables are additive and their migrations apply and roll back on MySQL and MariaDB" and "every GCC migration runs on
 SQLite 8.2/8.3, MySQL 8 and MariaDB 11.4.2", and both rested on a note naming three test classes and the migrations four old pull
