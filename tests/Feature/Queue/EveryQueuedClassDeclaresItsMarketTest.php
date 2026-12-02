@@ -430,6 +430,45 @@ class EveryQueuedClassDeclaresItsMarketTest extends QueuedMarketTestCase
         }, array_filter($constructor->getParameters(), static fn (ReflectionParameter $parameter): bool => !$parameter->isOptional()));
     }
 
+    /**
+     * M2-V4 asks for a queued e-mail, SMS, WhatsApp or push message to use its storefront's sender, and its card said no test drives an
+     * SMS or a WhatsApp send FROM A QUEUED CLASS end to end. **It is not a missing test: there is no queued SMS or WhatsApp sender.**
+     *
+     * Measured here rather than asserted in prose. Every SMS this platform sends leaves synchronously through
+     * {@see \App\Utils\SMSModule::sendCentralizedSMS()}, called from the authentication and forgot-password controllers, and every
+     * WhatsApp message through {@see \App\Services\ZenderOtpService}, called from the same kind of place. Both already read the
+     * market's own account -- `SMSModule` asks `NotificationProfiles::for(channel: SMS)` before it chooses a gateway -- and
+     * `tests/Feature/Notifications/MarketMessagingAccountTest` drives that per market, including a market whose account names no
+     * gateway and one whose WhatsApp inbox is incomplete.
+     *
+     * So this case exists to make the ABSENCE a fact somebody has to come back to: the moment a queued class sends an SMS or a WhatsApp
+     * message, this is red, and the criterion's clause stops being vacuous for those two channels and needs the end-to-end test its card
+     * asks for. The mail and push halves ARE queued and are driven by `SharedStoreAndRealWorkerTest` and the push suites.
+     */
+    public function test_no_queued_class_sends_an_sms_or_a_whatsapp_message(): void
+    {
+        $senders = ['SMSModule', 'SmsGateway', 'ZenderOtpService', 'whatsapp'];
+        $queuedSenders = [];
+
+        foreach ($this->everyClassTheQueueRuns() as $class) {
+            $source = (string) file_get_contents((new ReflectionClass($class))->getFileName());
+
+            foreach ($senders as $sender) {
+                if (str_contains($source, $sender)) {
+                    $queuedSenders[] = $class . ' names ' . $sender;
+                }
+            }
+        }
+
+        $this->assertSame(
+            [],
+            $queuedSenders,
+            "A queued class now sends an SMS or a WhatsApp message, so M2-V4's clause is no longer vacuous for that channel:\n  "
+                . implode("\n  ", $queuedSenders)
+                . "\nDrive it end to end against a market's own account, the way SharedStoreAndRealWorkerTest does for mail.",
+        );
+    }
+
     /** @return list<class-string> every class under app/Jobs and app/Listeners whose file names the queue contract: the criteria's 27 and one more */
     private function everyClassThatNamesTheQueue(): array
     {
