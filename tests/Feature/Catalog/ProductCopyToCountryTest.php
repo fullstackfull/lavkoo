@@ -2,10 +2,12 @@
 
 namespace Tests\Feature\Catalog;
 
+use App\Exceptions\OrderMixesSellingCompaniesException;
 use App\Models\Product;
 use App\Services\Catalog\ProductCopyRefused;
 use App\Services\Catalog\ProductCopyToCountry;
 use App\Services\Catalog\ProductVariantSku;
+use App\Services\Storefront\OneSellingCompanyPerOrder;
 use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
@@ -558,6 +560,132 @@ class ProductCopyToCountryTest extends TestCase
         $id = $this->insertCodedProduct(code: $code, country: $country, barcode: $barcode, extra: ['slug' => 'serum-' . strtolower($code)] + $extra);
 
         return Product::query()->findOrFail($id);
+    }
+
+    // ---- the selling company does not cross the border either -------------------------------------------------------------------
+
+    /**
+     * D1-03 and B-07 together: a copy names NO selling company, although the product it was copied from named one.
+     *
+     * **Measured before it was repaired.** A Saudi product whose `legal_entity_id` was 7, copied into Kuwait, answered a selling scope of
+     * `{storefront_country: KW, legal_entity_id: 7}` -- a Kuwaiti product claiming to be sold by the Saudi company. The column was the one
+     * thing `NOT_CARRIED` had no entry for, and `forceFill` carries every column the source row has.
+     *
+     * The quieter consequence is the worse one. `legal_entity_id` is what {@see \App\Services\Storefront\InvoiceNumberAllocator} numbers
+     * invoices per and what {@see \App\Services\Storefront\LedgerAttribution} attributes money by, so an order of that copy would be
+     * invoiced and attributed to the Saudi company although the sale is Kuwaiti.
+     *
+     * The column is added here the way its own migration adds it, not with a `Schema::table()` of this file's own: a test that invents the
+     * column it then measures is measuring itself.
+     */
+    public function test_the_copy_names_no_selling_company_although_its_source_named_one(): void
+    {
+        $this->trackCountries();
+        $this->nameTheSellingCompanyColumn();
+        $source = $this->sourceProductOfCompany(company: 7);
+
+        $copy = $this->copier->copy(source: $source, targetCountry: 'KW')->product;
+
+        $this->assertNull($copy->{StorefrontCatalog::ENTITY_COLUMN}, 'a copy of another country names no selling company');
+        $this->assertSame(7, (int) Product::query()->findOrFail($source->id)->{StorefrontCatalog::ENTITY_COLUMN}, 'and the source keeps its own');
+        $this->assertSame(
+            [StorefrontCatalog::COLUMN => 'KW'],
+            StorefrontCatalog::sellingScopeOf(product: Product::query()->findOrFail($copy->id)),
+            'so the copy sells in Kuwait and claims no company, which is the state every product is in before one is registered',
+        );
+    }
+
+    public function test_the_audit_line_says_the_selling_company_did_not_cross_the_border(): void
+    {
+        $this->trackCountries();
+        $this->nameTheSellingCompanyColumn();
+
+        $this->copier->copy(source: $this->sourceProductOfCompany(company: 7), targetCountry: 'KW');
+
+        $this->assertFalse($this->auditContext()['selling_company_carried'], 'what did not cross the border is what the line has to say');
+    }
+
+    /**
+     * The false refusal the carried company would have caused, and it is inside ONE market.
+     *
+     * Two products of two source countries copied into Kuwait would each have carried their own source's company, so two Kuwaiti rows would
+     * have named two different selling companies -- and {@see OneSellingCompanyPerOrder} refuses an order whose rows disagree. A Kuwaiti
+     * shopper buying two Kuwaiti products would have been refused at order time for a disagreement neither product's own country has.
+     *
+     * This is the case that goes red without the repair, which is why it is here rather than a case asserting the copy against a NATIVE
+     * Kuwaiti row: a native row names no company, a null neither agrees nor disagrees, and that case passes whether the company is carried
+     * or not.
+     */
+    public function test_two_copies_made_from_two_countries_do_not_refuse_one_markets_order(): void
+    {
+        $this->trackCountries();
+        $this->nameTheSellingCompanyColumn();
+
+        $fromSaudi = $this->copier->copy(
+            source: $this->sourceProductOfCompany(company: 7, code: 'SKU100', country: 'SA'),
+            targetCountry: 'KW',
+        )->product;
+        $fromEmirates = $this->copier->copy(
+            source: $this->sourceProductOfCompany(company: 8, code: 'SKU200', country: 'AE'),
+            targetCountry: 'KW',
+        )->product;
+
+        $this->assertFalse(
+            OneSellingCompanyPerOrder::productsSpanMoreThanOne(products: [$fromSaudi, $fromEmirates]),
+            'two Kuwaiti rows are one selling scope, whatever the countries they were copied from sell under',
+        );
+    }
+
+    /**
+     * D1-02 observed on the schema the migrations build, with the second country's row written by the application.
+     *
+     * The criterion is that rows spanning two countries are refused at order time, and the suites that drive the checkout and the three
+     * tills make the second country by hand -- `DB::table('products')->update(['storefront_country' => 'AE'])` -- which is the one thing
+     * the tracker card says is not enough: a refusal measured against a column a test filled is a refusal measured against the test. Here
+     * the column comes from `2026_11_25_100000_add_storefront_country_to_products` and the second country's product is written by
+     * {@see ProductCopyToCountry}, which is the application's own path into another country's catalogue, through its own switch.
+     *
+     * What this does NOT claim: the refusal is read at the rule the order writers call, not through an HTTP route -- the routes are driven
+     * by {@see \Tests\Feature\Storefront\StorefrontCheckoutSingleCompanyTest} and {@see \Tests\Feature\Storefront\PosSingleCompanyTest},
+     * whose world has a cart and a checkout and this one does not. `assertProductsBelongToOne()` is the entry point the three tills call
+     * with the products they have already loaded, so it is the same question, asked of the same rows.
+     */
+    public function test_an_order_of_the_copy_and_its_source_is_refused_on_the_schema_the_migration_builds(): void
+    {
+        $this->trackCountries();
+        $source = $this->sourceProduct(code: 'SKU100', country: 'SA');
+
+        $copy = $this->copier->copy(source: $source, targetCountry: 'KW')->product;
+
+        $this->assertTrue(
+            OneSellingCompanyPerOrder::productsSpanMoreThanOne(products: [$source, $copy]),
+            'the application has now put two countries in one catalogue, which is what makes the refusal observable at all',
+        );
+
+        $this->expectException(OrderMixesSellingCompaniesException::class);
+        try {
+            OneSellingCompanyPerOrder::assertProductsBelongToOne(products: [$source, $copy]);
+        } catch (OrderMixesSellingCompaniesException $refusal) {
+            $this->assertStringContainsString(StorefrontCatalog::COLUMN . '=SA', $refusal->getMessage());
+            $this->assertStringContainsString(StorefrontCatalog::COLUMN . '=KW', $refusal->getMessage(), 'an operator reading the log needs both scopes');
+
+            throw $refusal;
+        }
+    }
+
+    /** Adds the selling-company column the way its own migration adds it. */
+    private function nameTheSellingCompanyColumn(): void
+    {
+        (require database_path('migrations/2026_11_27_100200_add_legal_entity_to_products_table.php'))->up();
+        StorefrontCatalog::flush();
+    }
+
+    private function sourceProductOfCompany(int $company, string $code = 'SKU100', string $country = 'SA'): Product
+    {
+        $source = $this->sourceProduct(code: $code, country: $country);
+        DB::table('products')->where('id', $source->id)->update([StorefrontCatalog::ENTITY_COLUMN => $company]);
+
+        return Product::query()->findOrFail($source->id);
     }
 
     private function buildAuditLogTable(): void
