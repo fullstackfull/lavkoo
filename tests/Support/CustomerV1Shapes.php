@@ -48,8 +48,11 @@ final class CustomerV1Shapes
             'one order, tracked' => $signedIn('order-track', '/api/v1/order/track?order_id=' . self::ORDER),
             'the cart' => $signedIn('cart', '/api/v1/cart'),
             'the address book' => $signedIn('address-list', '/api/v1/customer/address/list'),
-            'the wallet' => $signedIn('wallet-list', '/api/v1/customer/wallet/list'),
-            'the points' => $signedIn('loyalty-list', '/api/v1/customer/loyalty/list'),
+            // `limit` and `offset` are REQUIRED by both controllers and are validated before anything is read, so an
+            // address without them answers 200 with an `errors` body -- which is what these two files recorded the
+            // first time, and is why the suite now refuses a shape that is nothing but a refusal.
+            'the wallet' => $signedIn('wallet-list', '/api/v1/customer/wallet/list?limit=10&offset=1'),
+            'the points' => $signedIn('loyalty-list', '/api/v1/customer/loyalty/list?limit=10&offset=1'),
             'the notifications' => $signedIn('notifications', '/api/v1/notifications'),
         ];
     }

@@ -4,10 +4,13 @@ namespace Tests\Feature\CustomerApi;
 
 use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Address\ApiAddressTestCase;
+use Tests\Support\BuildsLedgerTables;
 use Tests\Support\BuildsSixStorefrontCheckoutWorld;
 use Tests\Support\BuildsStorefrontCart;
 use Tests\Support\BuildsStorefrontCatalog;
@@ -50,6 +53,7 @@ use Tests\Support\KeepsOrderDebugLogClean;
  */
 class AnswerShapesTest extends ApiAddressTestCase
 {
+    use BuildsLedgerTables;
     use BuildsSixStorefrontCheckoutWorld;
     use BuildsStorefrontCart;
     use BuildsStorefrontCatalog;
@@ -69,6 +73,9 @@ class AnswerShapesTest extends ApiAddressTestCase
         $this->buildSixStorefrontCheckoutWorld();
         $this->addWhatTheOrderAnswersRead();
         $this->addWhatTheseTwoAnswersAlsoRead();
+        // The two ledgers as their own migrations leave them, from the shared builder: a statement whose table this
+        // file invented would be a contract about this file.
+        $this->createWalletAndLoyaltyLedgers();
         $this->rememberOrderDebugLog();
     }
 
@@ -157,6 +164,10 @@ class AnswerShapesTest extends ApiAddressTestCase
     private function aCustomerWithAnOrder(): array
     {
         $customer = $this->makeCustomer();
+        // The address is made BEFORE the order, because the checkout copies it onto the order and the answer carries
+        // that copy: an order placed without one answers `shipping_address_data` as an EMPTY list, and the app's whole
+        // reading of the address block on an order screen then goes unchecked. It also gives the address book its row.
+        $this->makeLegacyAddress($customer->id);
         $this->fillTheCartFrom(customer: $customer, country: CustomerV1Shapes::MARKET, productId: self::PRODUCT);
 
         $orderId = (int) $this->asCustomer($customer)
@@ -166,8 +177,46 @@ class AnswerShapesTest extends ApiAddressTestCase
             ->json('order_ids.0');
 
         $this->fillTheCartFrom(customer: $customer, country: CustomerV1Shapes::MARKET, productId: self::PRODUCT);
+        $this->giveThemARowInEveryListThisContractCovers($customer);
         $this->flushHeaders();
 
         return [$customer, $orderId];
+    }
+
+    /**
+     * One row in each list whose answer would otherwise be EMPTY, and the two settings that let two of them answer at
+     * all.
+     *
+     * **A shape recorded from an empty list is a contract about nothing.** `"empty"` is what the recorder writes for a
+     * list it saw no element of -- the README says so in as many words -- so an address book, a wallet statement, a
+     * points statement and a notification list with nothing in them record the envelope and not one key of a row, and
+     * the app's whole reading of those rows goes unchecked. The first recording of this contract had exactly that in
+     * four of its twelve files, which is how this method came to exist.
+     *
+     * The wallet and the points also have to be SWITCHED ON: both controllers answer an empty list when their
+     * programme is off, so the two settings are part of what makes the answer an answer. The address book's row is
+     * made earlier, before the order, for the reason given there.
+     */
+    private function giveThemARowInEveryListThisContractCovers(User $customer): void
+    {
+        $this->setSetting('wallet_status', 1);
+        $this->setSetting('loyalty_point_status', 1);
+
+        DB::table('wallet_transactions')->insert([
+            'user_id' => $customer->id, 'transaction_id' => (string) Str::uuid(), 'credit' => 50, 'debit' => 0,
+            'admin_bonus' => 0, 'balance' => 50, 'transaction_type' => 'add_fund', 'payment_method' => 'ssl_commerz',
+            'reference' => 'a top-up', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        DB::table('loyalty_point_transactions')->insert([
+            'user_id' => $customer->id, 'transaction_id' => (string) Str::uuid(), 'credit' => 100, 'debit' => 0,
+            'balance' => 100, 'transaction_type' => 'order_place', 'reference' => 'an order', 'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        DB::table('notifications')->insert([
+            'sent_by' => 'admin', 'sent_to' => 'customer', 'title' => 'A notice', 'description' => 'what it says',
+            'notification_count' => 0, 'status' => 1, 'created_at' => now(), 'updated_at' => now(),
+        ]);
     }
 }

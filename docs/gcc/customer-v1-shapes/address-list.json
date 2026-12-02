@@ -1,6 +1,28 @@
 {
     "endpoint": "GET /api/v1/customer/address/list",
     "shape": {
-        "[]": "empty"
+        "[]": {
+            "address": "string",
+            "address_type": "string",
+            "city": "string",
+            "city_id": "null",
+            "contact_person_name": "string",
+            "country": "string",
+            "created_at": "string",
+            "customer_id": "string",
+            "district": "null",
+            "email": "string",
+            "id": "int",
+            "is_billing": "bool",
+            "is_guest": "bool",
+            "latitude": "string",
+            "longitude": "string",
+            "national_address": "null",
+            "phone": "string",
+            "region_id": "null",
+            "state": "null",
+            "updated_at": "string",
+            "zip": "string"
+        }
     }
 }

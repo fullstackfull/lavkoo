@@ -33,6 +33,19 @@ trait ComparesRecordedAnswerShapes
         $this->assertSame(200, $answer->status(), "{$endpoint} must answer before its shape means anything: " . substr((string) $answer->getContent(), 0, 300));
 
         $shape = $this->shapeOf($answer->json());
+
+        // **A REFUSAL IS NOT A CONTRACT, and 200 does not tell them apart on this API.** Several of these controllers
+        // validate their input and answer `{"errors": [...]}` with a status of 200, so a case that asserted only the
+        // status recorded the refusal as the shape the app was written against -- which is what `wallet-list` and
+        // `loyalty-list` recorded the first time they were taken, because both REQUIRE `limit` and `offset` and the
+        // addresses had neither. The contract then said nothing about the lists and the app's own record of them was
+        // a record of an error. So an answer whose shape is nothing but an errors block is refused here.
+        $this->assertNotSame(
+            ['errors'],
+            array_keys(is_array($shape) ? $shape : []),
+            "{$endpoint} answered a refusal rather than its content: " . substr((string) $answer->getContent(), 0, 300)
+                . '. A shape recorded from a refusal is a contract about nothing.',
+        );
         $file = base_path($directory . '/' . $name . '.json');
 
         if (getenv($updateVariable)) {

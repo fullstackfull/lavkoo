@@ -1,11 +1,29 @@
 {
-    "endpoint": "GET /api/v1/customer/loyalty/list",
+    "endpoint": "GET /api/v1/customer/loyalty/list?limit=10&offset=1",
     "shape": {
-        "errors": {
+        "end_date": "null",
+        "filter_by": "null",
+        "limit": "int",
+        "loyalty_point_list": {
             "[]": {
-                "code": "string",
-                "message": "string"
+                "balance": "int",
+                "created_at": "string",
+                "credit": "int",
+                "debit": "int",
+                "id": "int",
+                "reference": "string",
+                "transaction_id": "string",
+                "transaction_type": "string",
+                "updated_at": "string",
+                "user_id": "int"
             }
+        },
+        "offset": "int",
+        "start_date": "null",
+        "total_loyalty_point": "null",
+        "total_size": "int",
+        "transaction_types": {
+            "[]": "empty"
         }
     }
 }

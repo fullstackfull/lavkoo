@@ -4,7 +4,28 @@
         "limit": "int",
         "new_notification": "int",
         "notification": {
-            "[]": "empty"
+            "[]": {
+                "created_at": "string",
+                "description": "string",
+                "id": "int",
+                "image": "null",
+                "image_full_url": {
+                    "key": "null",
+                    "path": "null",
+                    "status": "int"
+                },
+                "notification_count": "int",
+                "notification_seen_by": "null",
+                "sent_by": "string",
+                "sent_to": "string",
+                "status": "int",
+                "storage": {
+                    "[]": "empty"
+                },
+                "storefront_countries": "null",
+                "title": "string",
+                "updated_at": "string"
+            }
         },
         "offset": "int",
         "total_size": "int"
