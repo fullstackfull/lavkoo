@@ -221,6 +221,29 @@ fixed, with its own 9 cases.
     red; without the reassurance exception, 2 go red; without the debit guard, 4 of the 6 wallet cases go red with the exact figures the
     characterisation used to assert.
 
+20. **Owner item 5: F-07.1 reworded, one CODED criterion into two MET ones.** "Any response carrying a preview token is noindex and
+    no-store" was one sentence over two mechanisms and could not be proved for either. On the WEB a middleware marks the response because
+    the REQUEST carries a token, live or not; in the API the CONTROLLER marks the PAYLOAD it is about, so a request whose token is not
+    live gets the published page with its ETag and its ordinary cacheability — and marking THAT would tell every client not to cache a
+    page that is public. The old sentence demanded of the API something that would be a defect if it were true.
+
+    **Figures, said plainly so this does not read as two closures:** 1,501 → **1,503 MET**, 162 → **161 CODED**, 95 MISSING unchanged,
+    1,758 → 1,759 criteria; axis F 77/72/3 → 78/74/2. The split adds a criterion; it does not close two.
+
+    **The verifier note on the card had the diagnosis right and its proposed wording stale** — it proposed that the API "carries no
+    noindex header", which was true when the note was written and is not now (`markAsDraft` sets `X-Robots-Tag: noindex, nofollow`, added
+    in `e2b21b89`). Taking it verbatim would have written yesterday's behaviour into the requirement.
+
+    **Evidence.** `tests/Feature/Storefront/ThePreviewMarksTheApiPutsOnADraftTest` (29 cases) closes what was actually unproven: the exact
+    and complete header values on BOTH API routes (the card's own gap — `private` on `/theme/home` only, `nofollow` nowhere); the absence
+    of the robots mark and of `no-store`, and the presence of the ETag, on the published page both routes serve for each of the ten tokens
+    that are not live; and a draft still marked with both storefront switches OFF, which is how every shop runs today and which the card
+    claimed without a test. One more case in `ThePreviewMarkIsWhereTheWebGroupPutsItTest` pins the whole of both web header values on a
+    real response. Green on SQLite and on MariaDB 10.11.14 under `DB_STRICT_TESTS=1` (35 tests / 239 assertions for the two classes).
+
+    **Old CI is not evidence for a new test.** Run 359 carried the 93 cases of the two older classes; both new classes are of this head
+    and have been in no run. The cards say so in those words.
+
 **Two measurements written into the code so nobody pays for them twice:** the cart check must read with the query BUILDER and not the
 `Cart` model, whose storefront scope answers "rows of this market" rather than "rows at all"; and the id to ask about is the group's own
 `cart_group_id`, not the key of the list it sits in, which is the vendor's — asking the key dropped every group and turned **33 checkout

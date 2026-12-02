@@ -193,6 +193,19 @@ class ThePreviewMarkIsWhereTheWebGroupPutsItTest extends TestCase
         $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
     }
 
+    /**
+     * The whole of both header values, which nothing asserted before: 44 cases assert that `noindex` is somewhere in `X-Robots-Tag`, and
+     * `nofollow` and `private` were asserted nowhere. A mark that lost `nofollow` would still pass a substring test while letting a
+     * crawler follow every link out of a draft.
+     */
+    public function test_the_web_marks_are_the_whole_of_what_the_middleware_sets(): void
+    {
+        $response = $this->get('/?theme_preview=' . $this->previewTokenOf(version: $this->saudiDraft));
+
+        $this->assertSame('noindex, nofollow', $response->headers->get('X-Robots-Tag'));
+        $this->assertSame('no-store, private', $response->headers->get('Cache-Control'));
+    }
+
     public function test_the_same_route_without_a_token_is_not_marked(): void
     {
         $response = $this->get('/');

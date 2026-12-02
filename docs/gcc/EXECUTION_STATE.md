@@ -318,6 +318,38 @@ three of its items closed a money defect that had been waiting for exactly this 
 | **15** | the `fav_icon` read gets `?? ''` and a test proving no 500 without the setting | done; and the teeth check LIED the first time, because `web_config` is built once per request by the provider and Blade caches its compiled template — a Blade guard cannot be teeth-checked without `view:clear` and a re-boot |
 | **16, option B** | tell the customer the cart changed; never claim an order that cannot be proven theirs; never debit a wallet twice | `OrderRefused::CART_CHANGED`, read by all seven paths; the debit guarded on `$orderPlacedIds !== []`; the "your cart has not been changed" reassurance left off this one refusal so it does not contradict itself |
 | **K-15.6** | do not raise the analyzer baseline from 39 to 40 — read the plugin and prove whether the warning is real | read: every use of `encryptedSharedPreferences` in the plugin's Java is guarded by `&& !config.shouldMigrateOnAlgorithmChange()`, and that setting defaults to true, so the option was inert. It is gone from the call site and the baseline is back at **39** — not raised |
+| **F-07.1** | reword the requirement to the behaviour actually proven, separating the API answer from the web pages' noindex controls | one CODED criterion that was true of the web and FALSE of the API became **two MET criteria**, one per mechanism, each with its exceptions written into the wording |
+
+**F-07.1 is the first figure change of this batch, and the arithmetic is said plainly rather than left to look like
+two closures.** Splitting one criterion in two adds one criterion and two MET and takes one off CODED:
+**1,501 → 1,503 MET, 162 → 161 CODED, 95 MISSING unchanged, 1,758 → 1,759 criteria** (`count.php`; axis F goes from
+77 criteria / 72 MET / 3 CODED to 78 / 74 / 2).
+
+**Why the sentence could not be proved as written.** "Any response carrying a preview token is noindex and no-store"
+was one sentence over two mechanisms. On the WEB a middleware marks the response because the REQUEST carries a
+token, live or not — right for a browser, whose history holds the URL whatever the token turned out to be, and which
+cannot tell a tampered token from a mistyped one. In the API the CONTROLLER marks the PAYLOAD it is about, so a
+request whose token is not live gets the published page with its ETag and its ordinary cacheability; marking that
+would tell every client not to cache a page that is public. The old sentence therefore demanded of the API something
+that would be a defect if it were true, which is why no amount of testing was going to raise it.
+
+**The verifier note on that card had the diagnosis right and the proposed wording stale.** It proposed that the API
+"carries no noindex header". It did not when the note was written and does now — `markAsDraft` sets
+`X-Robots-Tag: noindex, nofollow`, added in `e2b21b89`. Taking the proposal verbatim would have written yesterday's
+behaviour into the requirement. What separates the halves is not whether there is a robots mark but WHAT IS MARKED.
+
+**What was actually unproven, and is now.** `tests/Feature/Storefront/ThePreviewMarksTheApiPutsOnADraftTest` (29
+cases): the exact and complete header values on BOTH API routes (the card's own gap — `private` was asserted on
+`/theme/home` only, `nofollow` nowhere); the ABSENCE of the robots mark and of `no-store`, and the PRESENCE of the
+ETag, on the published page both routes serve for each of the ten tokens that are not live; and a draft still marked
+with both storefront switches OFF, which is how every shop runs today — the card claimed the marks do not depend on
+the switches and no test ran it. On the web side, one case pins the whole of both header values on a real response:
+44 cases asserted that `noindex` was SOMEWHERE in the header, so a mark that lost `nofollow` would have passed every
+one of them while letting a crawler follow every link out of a draft.
+
+**Old CI is not evidence for a new test, and the cards say so.** Run 359 carried the 93 cases of the two older
+classes; the two new classes are of this head and have been in no run. Both are green on SQLite and on MariaDB
+10.11.14 under `DB_STRICT_TESTS=1`.
 
 **Item 16 closed `WALLET-DEBIT-WITHOUT-AN-ORDER-FIX-RECOMMENDATION.md`, which is now marked RESOLVED.** A wallet
 checkout whose cart had been cleared debited the customer **in full** for an order that does not exist — 100.00
