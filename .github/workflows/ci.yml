@@ -734,9 +734,15 @@ jobs:
       - name: Environment
         run: cp .env.example .env
       - name: Staff scope and platform tests with the database connection in strict mode
+        # The two COUPON OWNERSHIP classes ride here by name, not their directory. `tests/Feature/Security` is declared in
+        # `CiStrictModeCoverageIsDeclaredTest::NOT_IN_A_STRICT_MODE_JOB` for a measured reason -- six failures that are one
+        # defect and the owner's (the mobile API's `guest_id`, owner-decisions item 13) -- so the directory cannot join a
+        # strict job yet, while I2-05's criterion asks for exactly these classes on a strict server. Named files do not make
+        # their directory "covered" for that guard, which matches a path prefix, so its declaration stays true.
+        # MEASURED 2026-12-02 on MariaDB 10.11.14 with DB_STRICT_TESTS=1: 86 tests, 364 assertions, green, no skips, 28s.
         run: |
           status=0
-          timeout --signal=TERM --kill-after=60 3600 vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/StaffScope tests/Feature/PlatformAdmin --display-skipped || status=$?
+          timeout --signal=TERM --kill-after=60 3600 vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/StaffScope tests/Feature/PlatformAdmin tests/Feature/Security/SellerAppCouponOwnershipTest.php tests/Feature/Security/VendorPanelCouponOwnershipTest.php --display-skipped || status=$?
           if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
             echo "::error::TIMEOUT after 3600s in the strict-mode staff scope and platform run: the run named no failures, so this is not a pass."
           fi
