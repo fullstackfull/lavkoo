@@ -184,6 +184,31 @@ existed. The claim was written from the backend's side of the feature without re
 this round's making — two consent writers and one reader, so a push grant given on the account page never reached the device — which is
 fixed, with its own 9 cases.
 
+### The sixth batch (2026-12-02): two services nothing called, and the defect batch 5 pinned
+
+17. **The cross-border route rate reaches the basket it is about (H1-07).** The row said "deferred to verification:
+    wiring it into the checkout surfaces", and the measurement behind that was worse: `CrossBorderRouteRate` had NO CALLER anywhere in
+    `app/`. The caller is `DestinationShippingCost::quoteFor()` rather than the two surfaces that call it, because that service exists
+    precisely because the website and the REST API were charging the same basket two different figures. The route is asked BEFORE the
+    zone, since a route is more specific than a destination and a zone that rates "Kuwait" cannot tell two directions apart, and it hangs
+    off its own switch rather than `zone_wise_shipping`. 12 cases, most of them the dormant states every shop is in; teeth 4 of 12; both
+    engines. The row's one remaining item is an operator's screen for the rates, which is why it is still CODED: without one there is
+    nowhere to enter a commercial figure but SQL.
+18. **Owner item 16, option A: a cart another process already ordered places nothing (`19530bd1`).** The loser of a checkout race used to
+    die with `Undefined array key 0`. It now skips the group and places no order, which is the `empty` outcome every caller already
+    understands and the only one that cannot double-charge. TEETH measured on the real races, because the stale list is real only there:
+    6 runs with the guard, 0 failures; 6 without it, 2 failures, both the original error. Option B — telling the customer WHY — stays the
+    owner's, and item 16 says so.
+
+**Two measurements written into the code so nobody pays for them twice:** the cart check must read with the query BUILDER and not the
+`Cart` model, whose storefront scope answers "rows of this market" rather than "rows at all"; and the id to ask about is the group's own
+`cart_group_id`, not the key of the list it sits in, which is the vendor's — asking the key dropped every group and turned **33 checkout
+tests red**, each answering 403 on a cart that was perfectly there.
+
+**A test's limit stated rather than implied:** the deterministic reproducer opens its window at the first transaction, which is earlier
+than the placement one, so `generateOrder`'s own read already comes up empty and the loop the guard sits in never runs. The case passes
+with the guard and without it, and says so in its own docblock.
+
 ## 4. CI — what was read, and what is outstanding
 
 **Run 46768518497 on `0f687117` is accounted for, failure by failure, and three of its four were closed here:**

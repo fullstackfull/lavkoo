@@ -701,4 +701,23 @@ Options, with the recommendation first:
   loser build a SECOND order out of its stale cart list, which is worse than the error.
 
 **What is not in question:** that the loser must not place a second order, and must not have its wallet debited. Both
-are true today only because the error happens first.
+were true before only because the error happened first.
+
+**UPDATE, 2026-12-02: OPTION A IS IMPLEMENTED** (`19530bd1`), because it needs no new vocabulary and a 500 on a money
+path is not a tolerable place to wait. `generateOrder` asks, per group and inside its transaction, whether that
+group's rows are still in the cart and skips a group whose rows are gone; a checkout left with no group places no
+order and returns no ids, which is the `empty` outcome the placement paths and the concurrency harness already name.
+The wallet debit and the order write are skipped together with the group, so the loser cannot be charged for an order
+it did not place. TEETH on the real races, 6 runs each on MariaDB 10.11.14: with the guard 0 failures, without it 2,
+both `Undefined array key 0`.
+
+**WHAT IS STILL YOURS IS OPTION B**: telling the customer WHY. "This basket has already been ordered" is the better
+answer for the person, and it needs a refusal shape every one of the seven placement paths understands -- the wallet
+paths throw `WalletPaymentRefused` and the cash, offline and digital paths have nothing of the kind. Option A is
+beneath it either way: B changes what the customer is TOLD, not whether the second order is placed.
+
+Two things were measured the hard way while doing A, and both are now written into the code: the check must read with
+the query BUILDER and not the `Cart` model (the model carries the storefront scope, so it answers "rows of this
+market" rather than "rows at all"), and the id to ask about is the group's own `cart_group_id` and not the key of the
+list it sits in, which is the vendor's -- asking the key dropped every group and turned 33 checkout tests red, each
+answering 403 on a cart that was perfectly there.

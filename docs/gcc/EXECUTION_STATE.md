@@ -272,6 +272,38 @@ been true for a while.
 already has. Two of this batch's five items exist because that was not done — one scheme built twice, and one
 claim about an app written from the backend's side of it.
 
+### The sixth batch of round 12 (2026-12-02): two services that nothing called, and the defect batch 5 pinned
+
+**Figures unchanged at 1,501 MET / 162 CODED / 95 MISSING, in code 1,663 (95%).** Two rows advanced without
+moving, and the defect batch 5 recorded as the owner's is fixed under option A.
+
+| what | what was wrong | what it is now |
+|---|---|---|
+| **The cross-border route rate** (H1-07) | the service was built with its table, its three decimals and its decimal arithmetic and had **no caller anywhere in `app/`** — the third time this programme has found that shape | called from `DestinationShippingCost::quoteFor()`, so the website and the REST API are told the same figure by construction. 12 cases, teeth 4 of 12, both engines. The row's one remaining item is an operator's screen |
+| **A cart another process already ordered** (owner item 16) | the loser of a checkout race DIED with `Undefined array key 0`, because the cart list is read before the transaction and re-queried inside it | the group is skipped and the checkout places nothing — the `empty` outcome every caller already understands, and the only one that cannot double-charge. Teeth on the real races: 0 failures in 6 runs with the guard, 2 without |
+
+**The route is asked before the zone, because a route is more specific than a destination.** Riyadh to Kuwait City
+and Kuwait City to Riyadh are two prices, from two warehouses, in two currencies, and a zone that rates "Kuwait"
+cannot tell them apart. It hangs off its own switch rather than `zone_wise_shipping`: a priced route tied to a
+setting about zones would be undiscoverable. The source is the basket's selling market with NO fallback, unlike
+the customs quote, which falls back deliberately — a duty of nothing is right for a domestic basket and a PRICE has
+no such safe default.
+
+**Two things the checkout guard cost before it worked, both now written into the code.** It must read with the
+query BUILDER and not the `Cart` model, because the model carries the storefront scope and so answers "rows of
+this market" rather than "rows at all" — whether another process deleted them is not a question about markets. And
+the id to ask about is the group's own `cart_group_id`, not the key of the list it sits in, which is the vendor's:
+asking the key dropped every group and turned **33 checkout tests red**, each answering 403 on a cart that was
+perfectly there.
+
+**A test's limit stated instead of implied.** The deterministic reproducer opens the race window at the first
+transaction, which is an earlier one than the placement transaction, so `generateOrder`'s own read already comes up
+empty and the loop the guard sits in never runs: the case passes with the guard and without it. It says so in its
+own words, and the teeth are measured on the races where the stale list is real.
+
+**The rule this batch adds:** when a card says a service was "deferred to wiring", check whether it has a caller at
+all before believing the word "deferred". Two of the three such services found this round had none.
+
 ---
 
 ## Round 9 (2026-11-30) — track H/A/C: the most proven axes, and what their last CODED criteria were really waiting on
