@@ -198,9 +198,9 @@ trait OrderEditManager
         if (empty($order) || empty($editedOrder)) {
             return;
         }
-        $this->lockTheLinesThisEditGivesBack($order);
+        $lockedLines = $this->lockTheLinesThisEditGivesBack($order);
         foreach (collect($order->details ?? []) as $detail) {
-            $this->adjustProductStock($detail['product_id'] ?? null, $detail['variant'] ?? null, $this->unitsThisEditMayGiveBack($detail), 'increment');
+            $this->adjustProductStock($detail['product_id'] ?? null, $detail['variant'] ?? null, $this->unitsThisEditMayGiveBack($detail, $lockedLines), 'increment');
         }
         // A line without a product is kept as it is, with its rewards: it is never written, and it counts in the total the rewards are shared over.
         $linesWithoutProduct = collect($order->details ?? [])->filter(fn ($detail) => empty($detail['product_id']));
@@ -306,18 +306,31 @@ trait OrderEditManager
      * ALL of them, in id order, and before the first product row is locked: `adjustProductStock` holds each
      * product lock until the edit's own transaction commits, so locking a line after a product would let an
      * edit hold a product another writer wants while waiting for a line that writer holds. Taking every line
-     * first means this writer never waits for a line while holding a product, which is what rules the cycle
-     * out rather than making it unlikely.
+     * first means this writer never waits for a line while holding a product.
+     *
+     * That ordering is DEFENSIVE rather than demonstrated-necessary, and the difference is worth the words:
+     * `RestockBudgetConcurrencyTest::test_four_order_edits_and_a_receipt_on_two_lines_deadlock_no_process` runs
+     * four processes against a receipt and reports no 1213 victim, and inverting the order here produced no
+     * deadlock either, in three runs of the same case. Showing the difference would need a hold between the
+     * receipt's line lock and its product lock, which is a delay in production code for a measurement.
+     *
+     * The rows it read are RETURNED rather than discarded, because the lock serialises two edits without telling
+     * the second one anything: the order and its lines were loaded from the request before any lock was taken, so
+     * the second edit holds a copy of a line the first has already given back and deleted. Measured, four
+     * processes on one order: the shelf reached 17 units where 13 had ever left it. One locking read answers both
+     * questions -- is the line still there, and is its claim still taken -- so there is no second round trip.
+     *
+     * @return array<int|string, object> the line rows as they are NOW, keyed by id: a line that is no longer there is absent
      */
-    private function lockTheLinesThisEditGivesBack(object|array $order): void
+    private function lockTheLinesThisEditGivesBack(object|array $order): array
     {
         $lineIds = collect($order->details ?? [])->pluck('id')->filter()->sort()->values()->all();
 
         if ($lineIds === []) {
-            return;
+            return [];
         }
 
-        DB::table('order_details')->whereIn('id', $lineIds)->orderBy('id')->lockForUpdate()->get();
+        return DB::table('order_details')->whereIn('id', $lineIds)->orderBy('id')->lockForUpdate()->get()->keyBy('id')->all();
     }
 
     /**
@@ -334,16 +347,35 @@ trait OrderEditManager
      * the order status writer -- and giving them back again puts units there that never left), and
      * RestockBudget is how many of the claimed units are still off it. Re-taking, below, is unbounded on
      * purpose: an edited line is live for all of its units again, which is OrderManager's rule too.
+     *
+     * BOTH ARE ASKED OF THE LOCKED ROW and not of the copy the request arrived with. The line this writer is
+     * handed came from a controller's own load, before the lock, so between that load and the lock another edit
+     * of the same order can have given the units back and DELETED the line -- the claim says 1 in a copy of a
+     * row that is gone, and `RestockBudget` reads `return_shipments`, which knows nothing about a line being
+     * deleted. Measured before this was closed: two edits of one order put 15 units on a shelf that 13 had left,
+     * and four processes reached 17. A line the locking read no longer finds gives back nothing, because its
+     * units have already been accounted for by whoever removed it.
+     *
+     * @param array<int|string, object> $lockedLines the order's lines as they are now, keyed by id
      */
-    private function unitsThisEditMayGiveBack(object|array $detail): int
+    private function unitsThisEditMayGiveBack(object|array $detail, array $lockedLines = []): int
     {
-        if ((int)($detail['is_stock_decreased'] ?? 1) !== 1) {
+        $lineId = $detail['id'] ?? null;
+        $line = $lineId === null ? null : ($lockedLines[$lineId] ?? null);
+
+        // An EMPTY locked set is the deleted-line case and not an absent lock: the only way this writer locks
+        // nothing is an order whose lines carry no ids, and such a line is not in the set either way.
+        if ($lineId !== null && $line === null) {
+            return 0;
+        }
+
+        if ((int) ($line->is_stock_decreased ?? $detail['is_stock_decreased'] ?? 1) !== 1) {
             return 0;
         }
 
         return app(RestockBudget::class)->unspentUnitsOf(
-            orderDetailsId: $detail['id'] ?? null,
-            lineQuantity: $detail['qty'] ?? 0,
+            orderDetailsId: $lineId,
+            lineQuantity: $line->qty ?? $detail['qty'] ?? 0,
         );
     }
 
