@@ -370,6 +370,36 @@ and guarded, and the test class now builds its table FROM the migration — whic
 last sentence. Teeth: without the key 2 of 8 red; without the `hasTable` guard 1 errors, which on an installation whose
 dump already made the table is a migration run that stops.
 
+**Every table this programme adds now applies, rolls back and re-applies, on both real engines (two criteria CODED → MET).** The two
+cards read "new tables are additive and their migrations apply and roll back on MySQL and MariaDB" and "every GCC migration runs on
+SQLite 8.2/8.3, MySQL 8 and MariaDB 11.4.2", and both rested on a note naming three test classes and the migrations four old pull
+requests happened to carry. What neither had is a WALK: nothing applied the programme's migrations as a set, and nothing rolled a single
+one of them BACK. That is the half that matters for a release, because a migration runs once on a real database and the only thing
+between a mistake and an outage is whether `down()` does what it says.
+
+`EveryNewTableAppliesAndRollsBackTest` walks all **59** create-migrations of 2026 and 2027, derived by glob in filename order — which is
+also dependency order, so one added next week is in the set the day it lands — and asserts what a release does: every one applies; what
+each one MADE is read off the SCHEMA rather than the file, so a migration that quietly stops creating something is caught; every one
+rolls back in REVERSE order; and the whole set applies AGAIN over what the rollback left, because a rollback nobody can re-apply strands
+the database between two releases. Figures: **1,505 → 1,507 MET, 159 → 157 CODED**; axis M 221 → 223 and 66 → 64.
+
+**Two tables are kept on purpose and each is declared with its reason**, with the list asserted to be the whole of the exception so a
+third that starts surviving a rollback is a red case with its name. `audit_logs`: the migration adds columns to the installation's own
+table, so its `down()` drops the columns and never the table — and refuses to run at all once any line names a market or a company,
+because "an audit line is not a thing to edit". `integration_settings`: it came with the installation dump and Chatwoot has always read
+it through its model, so dropping it would delete rows no migration put there.
+
+**Its own CI job, on both real engines, with `DB_STRICT_TESTS=1`.** A job of its own because the class DROPS EVERY TABLE of the database
+it is pointed at, so on a shared runner it would empty the schema under whatever class ran next and the failure would look like a flake;
+its own guard refuses to empty a database whose name does not say it is a test database. Both engines because the criterion names both and
+because they disagree about what a `down()` may do. Teeth: a `down()` that forgets its table reddens 1 of 5, an `up()` that creates
+nothing reddens 1.
+
+**And the two engines disagree about what a schema IS, which cost two runs and is now written into the file.** `Schema::getTables()`
+answers every schema the connection can see on MySQL and MariaDB, so a second test database on the same server was read as tables this
+walk had made — `currencies` and `orders` each appeared twice. Filtering by schema name then removed EVERY table on SQLite, where the
+schema is `main` and the database is `:memory:`, and the walk reported that no migration had created anything.
+
 **All twelve sale-gated routes are now refused by a real request (CODED → MET).** The card's note was "the route-list
 test asserts the middleware on all 12; a real refused request exists for 2 of them", and the distance between those
 two is the whole point: a list of middleware says `storefront.sellable` is DECLARED on a route. It does not say the

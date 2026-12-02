@@ -322,10 +322,11 @@ class CiStrictModeCoverageIsDeclaredTest extends TestCase
         $workflow = (string) file_get_contents($this->repositoryRoot() . '/' . self::WORKFLOW);
 
         $this->assertSame(
-            4,
+            5,
             substr_count($workflow, "DB_STRICT_TESTS: '1'"),
-            'four jobs put the test connection in strict mode (the serial run, the wallet run, the staff scope and platform run and the '
-            . 'storefront run); one more or one fewer changes what this register covers, so it is declared here',
+            'five jobs put the test connection in strict mode (the serial run, the wallet run, the staff scope and platform run, the '
+            . 'storefront run and the migration apply-and-rollback run); one more or one fewer changes what this register covers, so it '
+            . 'is declared here',
         );
 
         $this->assertStringContainsString(

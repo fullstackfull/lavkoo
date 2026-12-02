@@ -764,6 +764,91 @@ jobs:
   # no skips, 10m58s**, and the vendor-split test itself 4 tests / 18 assertions with no skip. Added here rather than to the serial strict
   # job because that one measured 82.3 minutes of its 110 on a branch head and was CANCELLED at exactly its ceiling on main; this job
   # measured 35m28s, so 11 more minutes is the safe home for it.
+  # Every table this programme adds, applied, rolled back in REVERSE order and applied again, on a real engine in strict mode (axis-M:
+  # "every GCC migration runs on SQLite 8.2/8.3, MySQL 8 and MariaDB 11.4.2", and "new tables are additive and their migrations apply and
+  # roll back"). SQLite cannot answer the half that matters: a `down()` a real server refuses -- a foreign key, an index another table's
+  # key depends on -- is green there and red here. BOTH real engines, because the criterion names both.
+  #
+  # A JOB OF ITS OWN, deliberately, and not a path added to one of the groups above: the class DROPS EVERY TABLE of the database it is
+  # pointed at, before and after itself, so on a shared runner it would empty the schema under whatever class ran next and the failure
+  # would look like a flake. It is five tests and about ten seconds; the runner is the price of not doing that. Its own guard refuses to
+  # empty a database whose name does not say it is a test database.
+  tests-strict-mode-migrations:
+    name: Strict-mode migration apply and rollback, ${{ matrix.engine }}
+    needs: decide
+    if: needs.decide.outputs.documentation_only != 'true'
+    runs-on: ubuntu-latest
+    # 30 = the 10 minutes the tests are allowed (`timeout 600` below) + head-room, the convention this workflow's own guard enforces.
+    # The run measures about ten seconds locally on MariaDB 10.11.14; the bound is there to report a hang, not to pace the tests.
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # BOTH engines, because the criterion's own words are "SQLite 8.2/8.3, MySQL 8 and MariaDB 11.4.2" and a walk that ran on one of
+        # the two real servers would not meet it. They also disagree about what a `down()` may do: MySQL 8 refuses to drop a column an
+        # index still names, MariaDB is looser about some foreign keys, and a rollback is exactly where that shows.
+        engine: ['MySQL 8', 'MariaDB 11.4.2']
+        include:
+          - engine: MySQL 8
+            image: mysql:8.0
+            version: '^8\.'
+            health: mysqladmin ping -h 127.0.0.1 -pci-root-password
+          - engine: MariaDB 11.4.2
+            image: mariadb:11.4.2
+            version: '^11\.4\.2-MariaDB'
+            health: mariadb-admin ping -h 127.0.0.1 -uroot -pci-root-password
+    services:
+      mysql:
+        image: ${{ matrix.image }}
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root-password
+          MYSQL_DATABASE: pharmacy_testing
+          MARIADB_ROOT_PASSWORD: ci-root-password
+          MARIADB_DATABASE: pharmacy_testing
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="${{ matrix.health }}"
+          --health-interval=10s --health-timeout=5s --health-retries=12
+    env:
+      EXPECT_DB_DRIVER: mysql
+      EXPECT_DB_VERSION: ${{ matrix.version }}
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: pharmacy_testing
+      DB_USERNAME: root
+      DB_PASSWORD: ci-root-password
+      DB_STRICT_TESTS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+      - name: Cache Composer downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-8.3-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-8.3-
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist --no-scripts
+      - name: Environment
+        run: cp .env.example .env
+      - name: Every new table applies and rolls back, with the connection in strict mode
+        run: |
+          status=0
+          timeout --signal=TERM --kill-after=60 600 vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/Migrations --display-skipped || status=$?
+          if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+            echo "::error::TIMEOUT after 600s in the strict-mode migration run: the run named no failures, so this is not a pass."
+          fi
+          exit "$status"
+      - name: The run left the language files as they were
+        if: always()
+        run: php scripts/ci/language-files-unchanged.php
+
   tests-strict-mode-storefront:
     name: Strict-mode storefront tests, MariaDB 11.4.2
     needs: decide
