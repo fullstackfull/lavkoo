@@ -193,15 +193,19 @@ with the switch off and on has to show.
 **The seller app is GREEN on `6d8a4e1e`**, the head that carries the `MarketScope` value object:
 [run 46834908685](https://github.com/fullstackfull/lavkooappseller/actions/runs/46834908685), **4 of 4**, `build-android` among them.
 
-**The backend run of this batch is [46838325132](https://github.com/fullstackfull/lavkoo/actions/runs/46838325132) on `56aa88a2`**, read
-job by job as it went: **51 of 56 success, 2 skipped by design (the deployment overlay and the Saudi baseline check), 0 failures** with the
-three longest jobs still running at the time of writing — the SQLite whole suite, the strict-mode MariaDB 11.4.2 job and the Storefront
-MySQL 8 job. It was NOT re-dispatched while running, because this workflow's `cancel-in-progress` applies to pull requests and a second
-dispatch would have queued behind it rather than replacing it, and because a run already covering the head is the run to read.
-**`56aa88a2` is not the final head of this batch**: `f9f2eead` (the profile answer's held state) and the documentation commit that carries
-this section came after it, so whoever reads this next must read the run dispatched on the final head before quoting this batch's
-criteria as proved in CI. CI success on an earlier SHA is not proof of later code — round 11's rule, and it is the rule that caught the
-register failure of batch 2.
+**The backend run the owner asked to be read first is GREEN.**
+[Run 46838325132](https://github.com/fullstackfull/lavkoo/actions/runs/46838325132) on **`56aa88a2`**: **54 jobs success, 2 skipped by
+design** (the deployment overlay, which deploys nothing, and the Saudi baseline-expectations check), **0 failures**, conclusion `success`.
+It was read job by job as it went rather than at the end, and it was deliberately NOT re-dispatched while running: this workflow's
+`cancel-in-progress` applies to pull requests, so a second dispatch would have queued behind it rather than replacing it, and a run
+already covering the head is the run to read. That is the answer to the first instruction of round 12's continuation, recorded against
+the SHA it was run on.
+
+**And `56aa88a2` is not the final head of this batch**, so one more run was dispatched rather than letting an earlier green stand in for
+later code: `f9f2eead` (the profile answer's held state) and `d8abc658` (this documentation) came after it.
+**[Run 46856844176](https://github.com/fullstackfull/lavkoo/actions/runs/46856844176) on `d8abc658` is the run that covers the final head**
+— whoever reads this next reads that one before quoting this batch's criteria as proved in CI. CI success on an earlier SHA is not proof
+of later code: round 11's rule, and the rule that caught the register failure of batch 2.
 
 ## 5. The two defects, because the way they were found matters more than the fix
 
