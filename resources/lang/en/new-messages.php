@@ -8693,6 +8693,7 @@ return [
 	'hold_route_unsupported' => 'The destination is outside the routes this carrier serves.',
 	'this_coupon_has_been_fully_redeemed' => 'This coupon has been fully redeemed.',
 	'this_coupons_discount_budget_has_been_used_up' => "This coupon's discount budget has been used up.",
+	'your_cart_has_changed_please_check_it_and_try_again' => "Your cart has changed. Please check it and try again.",
 	'discount_given_so_far' => 'Discount given so far',
 	'times_redeemed' => 'Times redeemed',
 	'this_coupons_discount_is_more_than_the_items_it_applies_to' => "This coupon's discount is more than the items it applies to, so it cannot be used on this cart.",

@@ -30,17 +30,26 @@ use Tests\Feature\Address\ApiAddressTestCase;
  * understands -- the `empty` result the placement paths and the concurrency harness both name -- and it is the only answer that cannot
  * double-charge, because the wallet debit and the order write are both skipped with the group.
  *
- * **What is still the owner's is option B**: telling the customer WHY. "This basket has already been ordered" is the better answer for
- * the person, and it needs a refusal shape every one of the seven placement paths understands; the wallet paths throw
- * `WalletPaymentRefused` and the cash, offline and digital paths have nothing of the kind.
+ * **Option B landed on 2026-12-02 too** (owner-decisions item 16): a checkout that placed nothing because its groups were gone sets
+ * `OrderRefused::CART_CHANGED`, which every one of the seven placement paths already reads, and the wallet debit is guarded on
+ * `$orderPlacedIds !== []` so a checkout that wrote no order takes no money.
+ * {@see WhatACustomerIsToldWhenTheirCartWasAlreadyOrderedTest} is that half.
  *
- * This file keeps the CAUSE pinned where it was found -- `sales_commission_before_order` still throws for an empty group, and nothing
- * should reach it with one -- and adds what the fix guarantees. **What it does NOT do, and the case says so in its own words:** exercise
- * the guard. The window this test opens is an earlier transaction than the placement one, so `generateOrder`'s own cart read already
- * comes up empty and the loop the guard sits in never runs; the case passes with the guard and without it. The guard's teeth are
- * MEASURED on the real races instead, where the stale list is real: `WalletCheckoutConcurrencyTest` and
- * `WalletBalanceCurrencyConcurrencyTest` on MariaDB 10.11.14 pass 6 of 6 runs with the guard and fail 2 of 6 without it, both failures
- * being this file's own `Undefined array key 0`.
+ * This file keeps the CAUSE pinned where it was found: `sales_commission_before_order` still throws for an empty group, and nothing
+ * should reach it with one.
+ *
+ * **CORRECTED 2026-12-02. What this file does not do, and the real reason.** It does not exercise the guard, and the account that stood
+ * here was wrong: it said "the window this test opens is an earlier transaction than the placement one". Measured instead of asserted --
+ * every `carts` select of this scenario is logged at transaction level 0 and the one `TransactionBeginning` follows the last of them --
+ * `generateOrder` opens exactly ONE transaction and opens it after its cart read, so the listener below fires in the right place. What
+ * makes the loop never run is something else: no customer is signed in, so `Helpers::getCustomerInformation()` finds nobody and the cart
+ * list comes back EMPTY whichever read ran first. The case therefore still pins the OUTCOME and not the guard, and it still passes with
+ * the guard and without it -- but for the reason given here.
+ *
+ * The guard's teeth are in {@see WhatACustomerIsToldWhenTheirCartWasAlreadyOrderedTest}, whose shopper IS signed in: take
+ * `theCartGroupIsStillThere` out and 5 of its 9 cases error with this file's own `Undefined array key 0`, deterministically, on SQLite,
+ * with no timing in it. On the real races as well: `WalletCheckoutConcurrencyTest` and `WalletBalanceCurrencyConcurrencyTest` on MariaDB
+ * 10.11.14 pass 6 of 6 runs with the guard and fail 2 of 6 without it, both failures being the same error.
  */
 class ACheckoutWhoseCartAnotherProcessTookTest extends ApiAddressTestCase
 {
@@ -78,11 +87,11 @@ class ACheckoutWhoseCartAnotherProcessTookTest extends ApiAddressTestCase
         DB::table('cart_shippings')->insert(['cart_group_id' => $group, 'shipping_method_id' => 1, 'shipping_cost' => 0]);
         $ordersBefore = DB::table('orders')->count();
 
-        // The cart goes at the first transaction this checkout opens. MEASURED LIMIT, stated rather than implied: that is NOT the
-        // placement transaction -- an earlier one fires first, so `generateOrder`'s own cart read already finds nothing and the loop the
-        // guard sits in never runs. This case therefore pins the OUTCOME (no order, no throw, whichever read came up empty) and not the
-        // guard. The guard's teeth are in the wallet races, where the stale list is real: with it, 6 of 6 runs pass; without it, 2 of 6
-        // fail with this file's own `Undefined array key 0`.
+        // The cart goes at the first transaction this checkout opens, which IS the placement transaction and is opened after the cart
+        // list is read -- measured, see the class docblock. MEASURED LIMIT all the same: nobody is signed in here, so the list this
+        // checkout reads is empty whatever the window, and the loop the guard sits in never runs. This case pins the OUTCOME (no order,
+        // no throw) and not the guard; the guard's own teeth are in WhatACustomerIsToldWhenTheirCartWasAlreadyOrderedTest, where the
+        // shopper is signed in and removing it errors 5 of 9 cases with this file's `Undefined array key 0`.
         Event::listen(TransactionBeginning::class, function () use ($group): void {
             DB::table('carts')->where('cart_group_id', $group)->delete();
         });

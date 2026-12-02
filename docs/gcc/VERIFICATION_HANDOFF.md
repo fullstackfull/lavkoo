@@ -196,18 +196,43 @@ fixed, with its own 9 cases.
     nowhere to enter a commercial figure but SQL.
 18. **Owner item 16, option A: a cart another process already ordered places nothing (`19530bd1`).** The loser of a checkout race used to
     die with `Undefined array key 0`. It now skips the group and places no order, which is the `empty` outcome every caller already
-    understands and the only one that cannot double-charge. TEETH measured on the real races, because the stale list is real only there:
-    6 runs with the guard, 0 failures; 6 without it, 2 failures, both the original error. Option B — telling the customer WHY — stays the
-    owner's, and item 16 says so.
+    understands and the only one that cannot double-charge. TEETH measured on the real races: 6 runs with the guard, 0 failures; 6
+    without it, 2 failures, both the original error — and now deterministically as well, see the next entry.
+19. **Owner item 16, option B: the customer is told, and the wallet is not taken.** Three things, on the owner's approval of 2026-12-02:
+    a checkout that placed nothing because every group of it was gone sets `OrderRefused::CART_CHANGED`, which all seven placement paths
+    already read; the wallet debit is guarded on `$orderPlacedIds !== []`, so a checkout that wrote no order takes no money; and
+    `OrderRefused::message()` leaves its "your cart has not been changed" reassurance off this one refusal, because beside it the two
+    sentences read "your cart has changed … your cart has not been changed".
+
+    **The message does NOT claim an order,** which is the owner's own condition: an order carries the `order_group_id` of the checkout
+    that wrote it, generated per checkout and never the cart group, so an order cannot be shown from here to belong to this customer. The
+    repeat of one SUBMIT is the case where the claim IS provable, and `OneOrderPerCheckoutSubmit` already answers that one WITH the
+    orders the first arrival placed.
+
+    **It closed a money defect that was awaiting the owner.** `docs/gcc/WALLET-DEBIT-WITHOUT-AN-ORDER-FIX-RECOMMENDATION.md` is now
+    marked RESOLVED: a wallet checkout whose cart had been cleared debited the customer **in full** for an order that does not exist —
+    100.00 became 89.99, with no `orders` row and stock untouched — because the debit asked whether a wallet payment was REQUESTED and
+    never whether an order was WRITTEN. Its characterisation test said a fix would turn it red and that the rewrite would be the proof;
+    the fix turned 4 of its 6 cases red and the rewrite is committed, with every old figure kept in the docblocks.
+
+    **Evidence, both halves.** `tests/Feature/Checkout/WhatACustomerIsToldWhenTheirCartWasAlreadyOrderedTest`, 9 cases, and
+    `tests/Feature/Wallet/WalletIsDebitedForAnOrderThatWasNeverWrittenTest`, 6. Teeth, one guard at a time on SQLite: without the group
+    guard, 5 of the 9 error with the original `Undefined array key 0` at `app/Utils/Helpers.php:606`; without the refusal block, 2 go
+    red; without the reassurance exception, 2 go red; without the debit guard, 4 of the 6 wallet cases go red with the exact figures the
+    characterisation used to assert.
 
 **Two measurements written into the code so nobody pays for them twice:** the cart check must read with the query BUILDER and not the
 `Cart` model, whose storefront scope answers "rows of this market" rather than "rows at all"; and the id to ask about is the group's own
 `cart_group_id`, not the key of the list it sits in, which is the vendor's — asking the key dropped every group and turned **33 checkout
 tests red**, each answering 403 on a cart that was perfectly there.
 
-**A test's limit stated rather than implied:** the deterministic reproducer opens its window at the first transaction, which is earlier
-than the placement one, so `generateOrder`'s own read already comes up empty and the loop the guard sits in never runs. The case passes
-with the guard and without it, and says so in its own docblock.
+**A test's limit stated rather than implied, and then CORRECTED:** `ACheckoutWhoseCartAnotherProcessTookTest` passes with the guard and
+without it, and its docblock said the reason was that "the window this test opens is an earlier transaction than the placement one". That
+was wrong, and option B's work measured it: `generateOrder` opens exactly ONE transaction and opens it AFTER its cart read (every `carts`
+select logs at transaction level 0 and the single `TransactionBeginning` follows the last of them). What makes that file's loop never run
+is that no customer is signed in, so `Helpers::getCustomerInformation()` finds nobody and the cart list comes back empty whichever read
+ran first. Both docblocks now say so, and the guard's deterministic teeth live in the signed-in world of
+`WhatACustomerIsToldWhenTheirCartWasAlreadyOrderedTest`.
 
 ## 4. CI — what was read, and what is outstanding
 

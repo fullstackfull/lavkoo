@@ -22,6 +22,22 @@ namespace App\Services\Checkout;
  */
 final class OrderRefused
 {
+    /**
+     * The cart this checkout was going to turn into an order is not there any more (owner-decisions item 16, option B).
+     *
+     * Said this way on purpose, and the owner's instruction is the reason: it must NOT tell the customer their order has already been
+     * placed. A cart group whose rows are gone was taken by SOMETHING -- another tab of their own, a retry, a second device -- and the
+     * order that took it cannot be shown to belong to them from here: an order carries the `order_group_id` of the checkout that wrote
+     * it, which is generated per checkout and is not the cart group. Claiming an order a customer cannot find is worse than saying
+     * nothing, and claiming one that is not theirs would be worse still. So what they are told is what is certainly true: the cart
+     * changed, look at it again.
+     *
+     * The repeat of one SUBMIT is a different thing and is already answered differently: `OneOrderPerCheckoutSubmit` answers a second
+     * arrival of the same submit WITH the orders the first one placed, because there the claim is provable -- the key is the customer's
+     * own submit.
+     */
+    public const CART_CHANGED = 'your_cart_has_changed_please_check_it_and_try_again';
+
     /** The translation key of the rule that refused the order, or null when the last order writer's call refused nothing. */
     private static ?string $reason = null;
 
@@ -43,7 +59,19 @@ final class OrderRefused
     }
 
     /**
-     * What the customer is told: the rule that refused, and that their cart is untouched.
+     * The refusals whose sentence is COMPLETE on its own, so the reassurance below is not appended to it.
+     *
+     * The reassurance -- "your cart has not been changed" -- is the sentence the website already appends to its stock refusal, and it is
+     * the right thing to say to a customer whose coupon was refused: nothing was taken from them and the cart they came with is the cart
+     * they still have. It is the WRONG thing to say beside {@see self::CART_CHANGED}, where the whole point is that the cart is not what
+     * it was. Appending it there reads "your cart has changed ... your cart has not been changed", which is worse than either sentence
+     * alone and is not the clear message the owner asked for.
+     */
+    private const SPEAKS_FOR_ITSELF = [self::CART_CHANGED];
+
+    /**
+     * What the customer is told: the rule that refused, and -- unless that rule's own sentence contradicts it -- that their cart is
+     * untouched.
      *
      * Null when no reason was carried, which is the signal for a caller to print the sentence it has always printed. The two halves are
      * separate keys because the second is the sentence the website already appends to its stock refusal, and a customer reading "the
@@ -51,6 +79,12 @@ final class OrderRefused
      */
     public static function message(): ?string
     {
-        return self::$reason === null ? null : translate(self::$reason) . ' ' . translate('your_cart_has_not_been_changed');
+        if (self::$reason === null) {
+            return null;
+        }
+
+        return in_array(self::$reason, self::SPEAKS_FOR_ITSELF, true)
+            ? translate(self::$reason)
+            : translate(self::$reason) . ' ' . translate('your_cart_has_not_been_changed');
     }
 }

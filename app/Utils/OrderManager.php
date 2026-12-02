@@ -2094,6 +2094,10 @@ class OrderManager
         // A customer who added a line and retried a stale key would otherwise lose that line to an order that never contained it.
         $answeredFromAnEarlierSubmit = false;
 
+        // How many cart groups this checkout found GONE -- taken by another checkout of the same cart between the read and the write. Set
+        // per attempt inside the transaction and read after it commits, which is why it is declared here and captured by reference.
+        $groupsThatWereGone = 0;
+
         // Order ids are chosen by generateNewOrderID(), not by the database, so two checkouts that
         // start together can pick the same number and the second insert dies on the primary key.
         // Observed on the running store: "Duplicate entry '100002' for key 'PRIMARY'" — a hard 500
@@ -2104,13 +2108,15 @@ class OrderManager
         try {
             DB::transaction(function () use (
                 $vendorWiseCartList, $taxConfig, $getCustomerInfo, $orderGroupId, $data, $stockPolicy, $walletPayment, $checkoutSubmit,
-                &$orderPlacedIds, &$orderPlacedNotificationEvents, &$orderPlacedMailEvents, &$answeredFromAnEarlierSubmit
+                &$orderPlacedIds, &$orderPlacedNotificationEvents, &$orderPlacedMailEvents, &$answeredFromAnEarlierSubmit,
+                &$groupsThatWereGone
             ) {
                 // Reset per attempt. DB::transaction retries on deadlock, and these accumulate —
                 // without this a retried attempt would report each order twice.
                 $orderPlacedIds = [];
                 $orderPlacedNotificationEvents = [];
                 $orderPlacedMailEvents = [];
+                $groupsThatWereGone = 0;
 
                 // One paid payment builds one order, even when two deliveries of its callback are in flight (D1-328). The settlement
                 // hook's own check is a read, and two deliveries both pass a read before either writes. The claim is made HERE, in the
@@ -2211,6 +2217,8 @@ class OrderManager
             // Telling the customer WHY -- "this basket has already been ordered" -- is the better answer for the person, and it needs a
             // refusal shape every one of the seven placement paths understands. That is option B of item 16 and is the owner's.
             if (!self::theCartGroupIsStillThere($vendorWiseCart['cart_group_id'] ?? $vendorWiseGroupId)) {
+                $groupsThatWereGone++;
+
                 continue;
             }
 
@@ -2366,7 +2374,16 @@ class OrderManager
             );
         }
 
-                if ($walletPayment !== null) {
+                // The debit pays for the orders this checkout wrote, so a checkout that wrote NONE must not take the money
+                // (owner-decisions item 16: never debit a wallet for an order that was not placed).
+                //
+                // This became reachable with option A. Before it, the loser of a cart race DIED inside the loop and the transaction took
+                // the debit back with everything else; now the loop finishes with nothing placed and execution carries on to here. The
+                // wallet races did not catch it, and the reason is worth writing down: in those races the winner takes the WHOLE balance,
+                // so the loser's debit is refused for want of funds and `WalletPaymentRefused` is thrown -- the balance was protected by
+                // arithmetic rather than by this rule. A winner that took half the balance would have left the loser debited for an order
+                // that does not exist.
+                if ($walletPayment !== null && $orderPlacedIds !== []) {
                     $walletDebit = CustomerManager::create_wallet_transaction($walletPayment['customerId'], $walletPayment['amount'], 'order_place', 'order payment', amountInUsd: $walletPayment['amountInUsd'], origin: LedgerOrigin::checkout(orderIds: $orderPlacedIds));
                     if ($walletDebit === false) {
                         throw new WalletPaymentRefused(customerId: $walletPayment['customerId'], amount: $walletPayment['amount']);
@@ -2378,6 +2395,25 @@ class OrderManager
                 // placed NOTHING gives the key back rather than burning it -- an empty cart is not a submit that was already honoured.
                 $orderPlacedIds === [] ? $checkoutSubmit?->release() : $checkoutSubmit?->record(orderIds: $orderPlacedIds);
             }, attempts: 3);
+
+            // What the customer is TOLD when this checkout placed nothing because its cart had been taken (owner-decisions item 16,
+            // option B). Set after the transaction has committed, so the figure is the winning attempt's and not a retried one's.
+            //
+            // It is deliberately NOT "your order has already been placed". A cart group whose rows are gone was taken by something -- a
+            // second tab, a retry, another device -- and the order that took it cannot be shown to belong to this customer from here: an
+            // order carries the `order_group_id` of the checkout that wrote it, generated per checkout, not the cart group. Claiming an
+            // order the customer cannot find would be worse than saying nothing. What they are told is what is certainly true.
+            //
+            // Only when NOTHING was placed. A multi-vendor cart that placed one group and found another gone has an order, and a customer
+            // with an order must be shown their order rather than a refusal.
+            if ($orderPlacedIds === [] && $groupsThatWereGone > 0) {
+                Log::warning('Order refused: every cart group of this checkout had already been ordered by another checkout.', [
+                    'order_group_id' => $orderGroupId,
+                    'customer_id' => $getCustomerInfo['customer_id'] ?? null,
+                    'groups_that_were_gone' => $groupsThatWereGone,
+                ]);
+                OrderRefused::because(OrderRefused::CART_CHANGED);
+            }
 
             break;
         } catch (\Illuminate\Database\UniqueConstraintViolationException $exception) {

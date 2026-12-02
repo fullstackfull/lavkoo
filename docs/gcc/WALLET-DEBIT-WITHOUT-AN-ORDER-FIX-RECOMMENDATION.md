@@ -1,9 +1,42 @@
 # A refused wallet checkout keeps the money — the window, the measurement, and the one-line fix
 
-**Status: a recommendation for the owner. No production code is changed by this document or by the test it cites.**
-The defect is root-caused, reproduced deterministically on both engines, and pinned by a characterisation test. What
-is open is only the owner's word, because the line to change is on the money path of every wallet checkout on this
-platform — the customer app's and the website's.
+**Status: RESOLVED 2026-12-02. The owner approved it as item 16 of the round-12 direction and the fix is on
+`gcc/r12-integration`.** Everything below is kept as the record of what was wrong, how it was measured and what was
+recommended; this header is the only part that has been added. The owner's words were "ممنوع إنشاء طلب أو خصم محفظة
+مرتين" — never place an order or debit a wallet twice.
+
+**What shipped,** and it is the one-line fix this document recommended, plus the group guard that stops the crash the
+same window caused:
+
+| where | the line | what it stops |
+|---|---|---|
+| `app/Utils/OrderManager.php`, the wallet debit | `if ($walletPayment !== null && $orderPlacedIds !== [])` | a checkout that wrote NO order taking the money |
+| `app/Utils/OrderManager.php`, the group loop | `if (!self::theCartGroupIsStillThere(...)) { $groupsThatWereGone++; continue; }` | a group another checkout already ordered being ordered again out of a stale copy, which used to die with `Undefined array key 0` |
+| `app/Utils/OrderManager.php`, after the commit | `OrderRefused::because(OrderRefused::CART_CHANGED)` | the customer being told to go and look for an item that never went out of stock |
+
+**Why `$orderPlacedIds !== []` and not "the cart was still there".** A multi-vendor cart can place one group and find
+another gone. That customer HAS an order and must pay for it, so the question the debit has to ask is not whether
+anything was lost but whether anything was written — which is the question the line directly under it,
+`$orderPlacedIds === [] ? $checkoutSubmit?->release() : …`, has always asked.
+
+**The proof.** `tests/Feature/Wallet/WalletIsDebitedForAnOrderThatWasNeverWrittenTest` said in its own last paragraph
+that "a fix turns this file red and the assertions have to be rewritten to the new behaviour. That rewrite is the
+proof the fix worked." The fix turned 4 of its 6 cases red and the file now asserts the fixed figures, with the old
+ones kept in each docblock for comparison. Teeth: put `&& $orderPlacedIds !== []` back to an unconditional
+`$walletPayment !== null` and those 4 go red again. The customer-facing half is
+`tests/Feature/Checkout/WhatACustomerIsToldWhenTheirCartWasAlreadyOrderedTest` (9 cases): remove the group guard and
+5 of them error with the original `Undefined array key 0` at `app/Utils/Helpers.php:606`, deterministically, on
+SQLite, with no timing in it.
+
+**What is NOT changed:** the source of any customer balance, the overdraft rule, the points rules, refund behaviour,
+currency conversion, and no production data or deployment. E-01 stays suspended.
+
+---
+
+**Original status (kept): a recommendation for the owner. No production code is changed by this document or by the
+test it cites.** The defect is root-caused, reproduced deterministically on both engines, and pinned by a
+characterisation test. What is open is only the owner's word, because the line to change is on the money path of
+every wallet checkout on this platform — the customer app's and the website's.
 
 Read first: the reproducer
 `tests/Feature/Wallet/WalletIsDebitedForAnOrderThatWasNeverWrittenTest`, whose docblock carries the path and the

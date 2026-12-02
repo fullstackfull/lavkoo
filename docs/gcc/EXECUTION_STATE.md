@@ -275,7 +275,7 @@ claim about an app written from the backend's side of it.
 ### The sixth batch of round 12 (2026-12-02): two services that nothing called, and the defect batch 5 pinned
 
 **Figures unchanged at 1,501 MET / 162 CODED / 95 MISSING, in code 1,663 (95%).** Two rows advanced without
-moving, and the defect batch 5 recorded as the owner's is fixed under option A.
+moving, and the defect batch 5 recorded as the owner's is fixed — option A here, option B in the batch below.
 
 | what | what was wrong | what it is now |
 |---|---|---|
@@ -296,13 +296,47 @@ the id to ask about is the group's own `cart_group_id`, not the key of the list 
 asking the key dropped every group and turned **33 checkout tests red**, each answering 403 on a cart that was
 perfectly there.
 
-**A test's limit stated instead of implied.** The deterministic reproducer opens the race window at the first
-transaction, which is an earlier one than the placement transaction, so `generateOrder`'s own read already comes up
-empty and the loop the guard sits in never runs: the case passes with the guard and without it. It says so in its
-own words, and the teeth are measured on the races where the stale list is real.
+**A test's limit stated instead of implied — and CORRECTED the next day.** The deterministic reproducer passes with
+the guard and without it, and this is where the reason was written down wrongly: "the window it opens is an earlier
+transaction than the placement one". It is not. Measured while option B was built: `generateOrder` opens exactly ONE
+transaction, after its own cart read. What makes that file's loop never run is that nobody is signed in, so
+`Helpers::getCustomerInformation()` finds no customer and the cart list is empty whichever read ran first. The
+corrected account is in both docblocks, and the deterministic teeth are in the signed-in world of the next batch.
 
 **The rule this batch adds:** when a card says a service was "deferred to wiring", check whether it has a caller at
 all before believing the word "deferred". Two of the three such services found this round had none.
+
+---
+
+### The seventh batch of round 12 (2026-12-02): the owner's direction, item by item
+
+**Figures unchanged at 1,501 MET / 162 CODED / 95 MISSING.** This batch is the owner's seven-item direction, and
+three of its items closed a money defect that had been waiting for exactly this word.
+
+| item | what it asked | what it is now |
+|---|---|---|
+| **15** | the `fav_icon` read gets `?? ''` and a test proving no 500 without the setting | done; and the teeth check LIED the first time, because `web_config` is built once per request by the provider and Blade caches its compiled template — a Blade guard cannot be teeth-checked without `view:clear` and a re-boot |
+| **16, option B** | tell the customer the cart changed; never claim an order that cannot be proven theirs; never debit a wallet twice | `OrderRefused::CART_CHANGED`, read by all seven paths; the debit guarded on `$orderPlacedIds !== []`; the "your cart has not been changed" reassurance left off this one refusal so it does not contradict itself |
+| **K-15.6** | do not raise the analyzer baseline from 39 to 40 — read the plugin and prove whether the warning is real | read: every use of `encryptedSharedPreferences` in the plugin's Java is guarded by `&& !config.shouldMigrateOnAlgorithmChange()`, and that setting defaults to true, so the option was inert. It is gone from the call site and the baseline is back at **39** — not raised |
+
+**Item 16 closed `WALLET-DEBIT-WITHOUT-AN-ORDER-FIX-RECOMMENDATION.md`, which is now marked RESOLVED.** A wallet
+checkout whose cart had been cleared debited the customer **in full** for an order that does not exist — 100.00
+became 89.99, no `orders` row, stock untouched — because the debit asked whether a wallet payment was REQUESTED and
+never whether an order was WRITTEN, and the refusal was a caller's `return` after the commit. The characterisation
+test that pinned it said a fix would turn it red and that the rewrite would be the proof; the fix turned 4 of its 6
+cases red and the rewrite is committed with every old figure kept for comparison.
+
+**Why the message does not say "your order has already been placed",** which was the owner's own condition: an order
+carries the `order_group_id` of the checkout that wrote it, generated per checkout and never the cart group, so from
+inside the writer no order can be shown to belong to this customer. Claiming one they cannot find would be worse
+than saying nothing. The repeat of one SUBMIT is the case where the claim IS provable, and `OneOrderPerCheckoutSubmit`
+already answers that one WITH the first arrival's orders.
+
+**Teeth, one guard at a time, SQLite.** Without the group guard, 5 of the 9 cases of
+`WhatACustomerIsToldWhenTheirCartWasAlreadyOrderedTest` error with the original `Undefined array key 0` at
+`app/Utils/Helpers.php:606` — the failure CI run 46874463062 produced in two wallet races, now reproduced with no
+timing in it. Without the refusal block, 2 go red. Without the reassurance exception, 2 go red. Without the debit
+guard, 4 of the 6 wallet cases go red with the exact figures the characterisation used to assert.
 
 ---
 
