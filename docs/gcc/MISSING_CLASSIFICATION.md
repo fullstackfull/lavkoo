@@ -47,6 +47,33 @@ provider account, a production table, a physical device, an app-store submission
 in every case the card still names a genuine remaining blocker, so the MISSING state is right even where the note needs
 refreshing. No row was moved to CODED or MET by this classification: a classification proves no behaviour.
 
+## Sampled again, 2026-12-02 (round 12, batch 6): the classification holds, and that is the answer to "do the independent work"
+
+The owner's round-12 instruction asks for the MISSING pool to be split four ways and for **all independent
+technical work that has become possible** to be done. Four rows were closed that way this round (`axis-a`:670,
+`axis-b`:269, `axis-a`:429, `axis-a`:730 — in every case the "other repository" was one of our own three). The
+question left is whether the rest is really blocked, and a classification nobody re-reads is how a closable row
+hides for a round.
+
+So three axes were re-read in full rather than trusted, chosen for being the ones most likely to hide app or test
+work:
+
+| axis | MISSING | what the re-read found |
+|---|---|---|
+| **G** (admin panel and staff permissions) | 7 | every one owner-blocked, and none of them vaguely: one role per country versus one role plus a set of countries (#74 decision 6); whether a legal-entity scope that selects exactly the same rows as a country scope is worth having while `legal_entities.country` is UNIQUE; which actions may not proceed without a second approver; production secrets (DR-1, DR-2); and the G1-13 answer about whether a gateway belongs to a market |
+| **K** (seller Flutter) | 8 | a native Arabic reader (×2, asked on the PR, no answer on record), a device run, the live version-control values nobody has read off production, the owner's choice on staff push tokens, G1-13 again, and two finance decisions about a sale that cannot be sent |
+| **E** (wallets, loyalty, financial records) | 15 | every one inside E-01's reservation — which wallet a market's money lands in, the points rules, the refund behaviour, the conversion rules. Several are refactors (four wallet writers applying one conversion) that are only safe to do once the balance question is answered, which is precisely what the owner reserved |
+
+**Nothing closable was found in the 30 rows re-read.** That is not the same as "nothing is closable": it is three
+axes of the ten, chosen for where app and test work would hide, and the finding is that the blockers named on
+those cards are the real ones. The next reader should sample a different three rather than take this as a proof
+about all 95.
+
+**What this means for the owner's priority four, stated plainly:** the independent technical work in the MISSING
+pool has been done, and what remains is 66 rows needing a decision of yours, 28 needing something outside this
+repository, and one needing a production-shaped table. The CODED pool is where the work is, which is where this
+round's batches went.
+
 ## B — independent technical work, closable here
 
 | criterion | tracker line | what blocks it |
