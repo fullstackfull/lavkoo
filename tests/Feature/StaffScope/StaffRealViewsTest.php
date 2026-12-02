@@ -152,9 +152,16 @@ class StaffRealViewsTest extends TestCase
      * `_firebase-script.blade.php` line 12 is `$web_config['fav_icon']['path']` while the six reads on the same
      * element are each `?? ''`. With no `company_fav_icon` row the partial is a 500 on every admin page. That is
      * unreachable on an installation, because the installer's dump writes the row -- which is also why no test had
-     * ever met it: it needs the real partial to be compiled, and nothing compiled it. Recorded as a finding rather
-     * than fixed: the charter forbids changing production runtime code on a find, and the reproducer is this suite
-     * with this method deleted.
+     * ever met it: it needs the real partial to be compiled, and nothing compiled it. It was recorded as a finding
+     * rather than fixed, because the charter asks for a reproducer and the owner's word before production runtime
+     * code changes -- and the reproducer was this suite with this method deleted.
+     *
+     * **The owner answered on 2026-12-02 (owner-decisions item 15, option A) and the read is guarded**: the partial
+     * now reads `$web_config['fav_icon']['path'] ?? ''`, the way its six siblings on the same element already read.
+     * This method stays, because every installation DOES hold those rows and the suite should render what an
+     * installation renders; what proves the guard is
+     * {@see test_the_real_admin_layout_compiles_for_an_installation_with_no_branding_rows_at_all}, which takes them
+     * away.
      */
     private function theChromeSettingsEveryInstallationHolds(): void
     {
@@ -202,6 +209,43 @@ class StaffRealViewsTest extends TestCase
         $page->assertOk();
         $this->assertStringContainsString('[screen ', (string) $page->getContent(), 'the screen inside the real layout did not render');
         $this->assertStringContainsString('<!DOCTYPE html>', (string) $page->getContent(), 'the real layout did not render around it');
+    }
+
+    /**
+     * The layout of an installation that holds NO branding rows at all, which is what owner-decisions item 15 was about.
+     *
+     * `_firebase-script.blade.php` is included by every admin page and read `$web_config['fav_icon']['path']` with no guard, while the six
+     * reads on the same HTML element were each `?? ''`. `fav_icon` is `getWebConfig(name: 'company_fav_icon')`, which is **null** when that
+     * `business_settings` row is absent -- and a null offset is a 500 on the layout of every page of the panel, for every employee, master
+     * admin included. It was unreachable on an installation, because the installer's dump writes the row, and that is also why no test had
+     * ever met it: finding it needs the real partial COMPILED, and until round 12 nothing compiled it.
+     *
+     * The owner chose option A -- `?? ''`, one character family on one line -- and this is the test that keeps it. It deletes every
+     * branding row this suite seeds and asks for the page: a 200 with the layout around the screen. Without the guard this is a 500, which
+     * is how the finding was measured before the method that seeds them was written.
+     *
+     * The other four rows go too, not only `company_fav_icon`: an installation missing one branding row is missing them for the same
+     * reason, and a guard that only covered the one somebody tripped over would leave the next one to be found in production.
+     */
+    public function test_the_real_admin_layout_compiles_for_an_installation_with_no_branding_rows_at_all(): void
+    {
+        DB::table('business_settings')
+            ->whereIn('type', ['company_name', 'company_fav_icon', 'company_web_logo', 'company_mobile_logo', 'company_footer_logo'])
+            ->delete();
+        Cache::flush();
+
+        // `web_config` is built ONCE, by the provider, and shared into every admin template. The suite boots that provider in setUp with
+        // the rows present, so deleting them afterwards changes the database and not the variable the layout reads -- which is how a first
+        // version of this case passed with the guard taken out. Booting it again is what puts the absence in front of the partial.
+        $this->bootTheProviderTheWayAnAdminRequestBootsIt();
+        $this->signInAsKuwaitEmployee();
+
+        $page = $this->get('/admin/zz-real-layout-probe');
+
+        $page->assertOk('the admin layout answered an error for an installation with no branding rows: owner-decisions item 15');
+        $this->assertStringContainsString('[screen ', (string) $page->getContent(), 'the screen inside the real layout did not render');
+        $this->assertStringContainsString('<!DOCTYPE html>', (string) $page->getContent());
+        $this->assertStringContainsString('data-favicon=""', (string) $page->getContent(), 'the guarded read did not render as the empty string the six reads beside it render');
     }
 
     public function test_the_real_admin_layout_compiles_for_the_master_admin_too(): void

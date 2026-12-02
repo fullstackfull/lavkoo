@@ -664,6 +664,21 @@ recommendation first:
 Either way the suite now compiles the file, so the next absence of this kind is a red test rather than a page nobody
 can open.
 
+**ANSWERED 2026-12-02: the owner chose option A, and it is done.** The partial reads
+`$web_config['fav_icon']['path'] ?? ''`, the way its six siblings on the same HTML element already read, and
+`StaffRealViewsTest::test_the_real_admin_layout_compiles_for_an_installation_with_no_branding_rows_at_all` keeps it:
+it deletes all five branding rows this suite seeds, re-boots the provider so `web_config` is built WITHOUT them, and
+asks for the page. 200, the layout around the screen, and `data-favicon=""` -- the empty string its six siblings
+render. All five rows go rather than only `company_fav_icon`, because an installation missing one is missing them for
+the same reason and a guard covering only the one somebody tripped over leaves the next to be found in production.
+
+TEETH, and the first attempt at them LIED, which is worth more than the fix: taking the `?? ''` out and re-running
+left the case GREEN, because `web_config` is built once by the provider in `setUp` and the compiled Blade template
+was still in `storage/framework/views`. With the provider re-booted after the delete and `view:clear` run, the case
+fails with exactly the defect -- `Trying to access array offset on null (View: _firebase-script.blade.php)`. **A
+Blade change cannot be teeth-checked without clearing the compiled view cache**, which is now written down here
+because the next person to mutate a template will otherwise measure the old one.
+
 **16. A checkout whose cart another process has already turned into an order DIES instead of refusing, and what it should do instead is a decision about every checkout path.**
 
 CI run [46874463062](https://github.com/fullstackfull/lavkoo/actions/runs/46874463062) failed both wallet races, and
