@@ -2,6 +2,7 @@
 
 namespace App\Services\Marketplace;
 
+use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Storefront\StorefrontResolver;
 
 /**
@@ -36,11 +37,12 @@ final class SellerMarketListing
 {
     public function __construct(
         private readonly SellerMarketScope $markets,
+        private readonly StorefrontCurrency $currency,
     ) {
     }
 
     /**
-     * @return array{enabled: bool, default_market: string, working_market: ?string, markets: list<array{country: string, currency: string, active: bool, is_default: bool}>, may_create: bool, refusal: ?string, refusal_message: ?string}
+     * @return array{enabled: bool, default_market: string, working_market: ?string, markets: list<array{country: string, currency: string, currency_decimals: int, active: bool, is_default: bool}>, may_create: bool, refusal: ?string, refusal_message: ?string}
      */
     public function payload(): array
     {
@@ -55,9 +57,18 @@ final class SellerMarketListing
             'default_market' => $default,
             'working_market' => $inForce ? $this->markets->workingMarket() : null,
             'markets' => array_map(
-                static fn (string $country): array => [
+                fn (string $country): array => [
                     'country' => $country,
                     'currency' => $resolver->currencyOf($country),
+                    // How many decimals that currency is written with: three for the dinars and the rial of Kuwait, Bahrain and Oman, two
+                    // for the rest (ISO 4217, through `gcc.storefronts.currency.decimals`). An app that is told a market's currency and not
+                    // its scale cannot PRINT a price in it, which is the whole reason a market the app has no constant for is unusable to
+                    // it; with both, the app needs no compiled list of the six.
+                    //
+                    // Deliberately NOT called `decimal_point_settings`, which is what `GET market-config` serves: that is the PLATFORM's
+                    // own setting for the market being worked in, and the two answer different questions. This is a fact about the
+                    // currency, the same one `StorefrontCurrency::decimalsOf()` gives every other reader.
+                    'currency_decimals' => $this->currency->decimalsOf($resolver->currencyOf($country)),
                     // Whether the market is serving visitors. A seller prepares a catalogue before a storefront opens (the same reason
                     // StaffCountryScope::configuredCountries() lists every market, open or not), so a market that is not yet active is
                     // offered and said to be inactive rather than left out.

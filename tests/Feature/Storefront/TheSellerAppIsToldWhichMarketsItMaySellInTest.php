@@ -203,9 +203,39 @@ class TheSellerAppIsToldWhichMarketsItMaySellInTest extends TestCase
         usort($rows, static fn (array $left, array $right): int => strcmp((string) $left['country'], (string) $right['country']));
 
         $this->assertSame([
-            ['country' => 'AE', 'currency' => 'AED', 'active' => false, 'is_default' => false],
-            ['country' => 'SA', 'currency' => 'SAR', 'active' => true, 'is_default' => true],
+            ['country' => 'AE', 'currency' => 'AED', 'currency_decimals' => 2, 'active' => false, 'is_default' => false],
+            ['country' => 'SA', 'currency' => 'SAR', 'currency_decimals' => 2, 'active' => true, 'is_default' => true],
         ], $rows);
+    }
+
+    /**
+     * A1-V3: the market's currency is given with the SCALE it is written in, so an app can print a price in a market it has no constant for.
+     *
+     * The seller app compiles the six markets and their decimals into a Dart enum, which is why a seventh market the shop opens is unusable
+     * to it even once the server lists it: an app told `KWD` and not `3` cannot print a Kuwaiti price, and one told both needs no list. This
+     * is the fact, not the platform's own `decimal_point_settings` -- `GET market-config` serves that for the market being worked in, and the
+     * two answer different questions.
+     *
+     * The three-decimal currencies are the dinars and the rial of Kuwait, Bahrain and Oman (ISO 4217).
+     */
+    public function test_each_market_says_how_many_decimals_its_currency_is_written_with(): void
+    {
+        $this->switchMarketScopesOn();
+        foreach (['KW', 'BH', 'OM', 'AE'] as $market) {
+            $this->grantMarket(sellerId: self::SELLER, market: $market);
+        }
+
+        $scales = [];
+        foreach ($this->theMarkets()->json('markets') as $row) {
+            $scales[(string) $row['currency']] = $row['currency_decimals'];
+        }
+        ksort($scales);
+
+        $this->assertSame(
+            ['AED' => 2, 'BHD' => 3, 'KWD' => 3, 'OMR' => 3],
+            $scales,
+            'the dinars and the rial are written with three places and the dirham with two, which is the fact an app cannot guess',
+        );
     }
 
     // ---- the endpoint is the seller's own, and nobody else's --------------------------------------------------------
