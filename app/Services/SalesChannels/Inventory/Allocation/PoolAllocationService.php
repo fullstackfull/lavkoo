@@ -50,11 +50,26 @@ class PoolAllocationService
     /**
      * The row is made when it is missing, and the check does not lock anything: `INSERT IGNORE` of a row that exists takes a shared lock on it, which would make every division
      * queue for a division that is being worked out before it has even begun. Two processes that both find it missing both try; the one that loses is ignored.
+     *
+     * **`attempts: 5`, because "the one that loses is ignored" was only true of a DUPLICATE, and a duplicate is not the only way two of these
+     * inserts can meet.** `INSERT IGNORE` of a row that is not there leaves the gap of the unique key on (product, variant, location, market)
+     * locked until the statement commits, so several processes inserting neighbouring keys into one gap form a lock cycle, and InnoDB answers
+     * the victim 1213 rather than ignoring it. Measured, not reasoned about: `CountryPoolPublishTest::test_four_processes_buying_and_dividing_in
+     * _two_markets_never_show_a_market_more_than_it_holds` lost worker 0 to exactly that on MySQL 8 in CI (run 46768518497, job 143075778042)
+     * and reproduces on MariaDB 10.11 in roughly two runs of seven. A deadlock here is transient and this work is idempotent -- the retry
+     * either inserts the row or is ignored because the winner has committed it -- so the loser gets its pool row instead of failing a
+     * division, which is a customer's purchase in one of six markets.
+     *
+     * The transaction is the retry and nothing else: it holds one statement, so it is no longer open than the statement already was. With no
+     * contention the first attempt commits and this costs the same as before.
      */
     private function ensureRow(PoolKey $key): void
     {
         if (!InventoryPool::where($key->poolColumns())->exists()) {
-            DB::table('inventory_pools')->insertOrIgnore($key->poolColumns() + ['created_at' => now(), 'updated_at' => now()]);
+            DB::transaction(
+                fn (): bool => DB::table('inventory_pools')->insertOrIgnore($key->poolColumns() + ['created_at' => now(), 'updated_at' => now()]) >= 0,
+                attempts: 5,
+            );
         }
     }
 

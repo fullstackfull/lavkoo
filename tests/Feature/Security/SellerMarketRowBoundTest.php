@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Services\Marketplace\SellerMarketTotals;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Carbon;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
@@ -73,6 +74,10 @@ class SellerMarketRowBoundTest extends TestCase
 
     protected function tearDown(): void
     {
+        // The clock is put back whether or not a case moved it: a frozen clock left behind narrows the next test's
+        // windows, and a suite that passes only when it runs first is worse than one that fails.
+        Carbon::setTestNow();
+
         $this->dropTheSellerCentreTables();
         $this->dropTheMarketGrantTable();
         $this->tearDownSellerMarketWorld();
@@ -381,11 +386,32 @@ class SellerMarketRowBoundTest extends TestCase
     }
 
     /**
+     * The clock the reconciliation's own window is measured from.
+     *
+     * **These two cases failed on 2026-12-02 and had nothing to do with the change that found them.** The shared seller
+     * world dates its orders `2026-11-01` in absolute terms, and `SellerReconciliationService::window()` defaults to
+     * `now()->subDays(reconciliation_lookback_days)`, which is 30 -- so the window began on exactly 2026-11-01 while
+     * the suite was written and slid past it the next day. Every figure then read as zero and the two cases below read
+     * that as the scoping having failed. A fixture dated absolutely against a sliding window is a test with a date on
+     * it, and this repository has met one before (main's own calendar-dated Torod test).
+     *
+     * So the clock is frozen inside the window instead, and these cases are about what they say they are about: which
+     * market's orders the reconciliation counts. The window arithmetic is still the service's own -- it is computed
+     * from this `now()` and not stubbed -- and nothing about the shared world or its recorded JSON fixtures changes,
+     * which 25 suites and four golden files depend on.
+     */
+    private function theClockTheWindowIsMeasuredFrom(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-11-05 12:00:00'));
+    }
+
+    /**
      * The seller's own reconciliation. `reconciles` is a comparison of `recorded.net` with `credited.amount`, so over two
      * currencies it was a verdict about whether one mixed-currency sum matched another.
      */
     public function test_the_reconciliation_refuses_a_verdict_it_cannot_reach_over_two_currencies(): void
     {
+        $this->theClockTheWindowIsMeasuredFrom();
         $this->sellInTwoCurrencies();
         $this->insertLedgerEntry(sellerId: self::SELLER, currency: 'SAR', credit: 100, debit: 0);
         $this->insertLedgerEntry(sellerId: self::SELLER, currency: 'AED', credit: 40, debit: 0);
@@ -413,6 +439,7 @@ class SellerMarketRowBoundTest extends TestCase
      */
     public function test_the_reconciliation_counts_only_the_orders_of_the_granted_markets(): void
     {
+        $this->theClockTheWindowIsMeasuredFrom();
         $this->grantSaudiAlone();
         $this->deliverOneLine(orderId: 101, productId: self::PRODUCT_INSIDE, price: 100, discount: 0);
         $this->deliverOneLine(orderId: 102, productId: self::PRODUCT_OUTSIDE, price: 55555, discount: 0);
