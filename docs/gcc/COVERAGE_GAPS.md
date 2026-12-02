@@ -28,6 +28,18 @@ ids or to named documents.
 | **A CI run** | Readable without any new permission, once a run exists on a current head. |
 | **A session** | Closable by reading or testing, by whoever takes the axis next. No permission needed. |
 
+## What has left this register
+
+A row that is CLOSED is taken OUT rather than marked closed: this is the register of what is still open, and its own guard refuses a row
+whose closing party is "closed". What has left it is recorded here instead.
+
+A row here must NOT begin with its number: the register's own reader takes any line starting `| <number> |` for an open gap, which is
+how this table first broke it. The gap's number is named in the prose of its row instead.
+
+| Gap | Closed | How |
+|---|---|---|
+| **was gap 19** — a strict-mode run of `tests/Feature/Storefront` (223 files) and `tests/Feature/Payments` | 2026-12-02 | **It was stale, not closed by this round's work.** Recorded 2026-11-29 when both were outside every strict-mode job; they are not any more and nobody came back to the row. `tests/Feature/Storefront` has a strict job of its own (`Strict-mode storefront tests, MariaDB 11.4.2`, the fourth, added in round 10 with `tests/Feature/Address`), and `tests/Feature/Payments` is in the main strict job's path list -- the one that is the union of the four `run:` keys an earlier merge had been silently overwriting. Read by name in run 46781990237 |
+
 ## The register
 
 | # | Gap | Why it could not be inspected | Who can close it | Since | Detail |
@@ -50,7 +62,6 @@ ids or to named documents.
 | 16 | Whether the gate is green on the current heads, per job | CI has not run on the integration heads these rounds produce; the last read table is dated | **A CI run** | 2026-11-18 | [`PR_LEDGER.md`](./PR_LEDGER.md); M1-16, M3-18 |
 | 17 | Every three-engine claim's **MySQL 8** half | Measured 2026-11-30: `mysql-server` 8.0.46 IS an apt candidate in the container, and installing it REMOVES the MariaDB 10.11.14 that the integration gate and four other worktrees share. So it is a resourcing choice, not an impossibility | **A session** given the container alone, or **a CI run** | 2026-11-30 | M2-05, M2-09, M1-03 |
 | 18 | MariaDB **11.4.2** and the pilot server's own engine | Apt here offers 10.11.14; an `ALTER` measured on 10.11 is not a measurement on the pilot's engine | **A session** with that engine, or **Owner (production read)** | 2026-11-29 | M2-V4 |
-| 19 | A strict-mode run of `tests/Feature/Storefront` (223 files) and `tests/Feature/Payments` | Declared outside both strict-mode jobs and beyond a worktree sharing four cores with the gate; the directories have to be measured under `DB_STRICT_TESTS=1` first | **A session** with the machine, or **a CI run** | 2026-11-29 | `CiStrictModeCoverageIsDeclaredTest`; M2-15 |
 | 20 | Whether the code of the five files PR 75 and PR 83 both change works together | No tree holds both; the overlap was computed from `git diff --name-only`, not from a merge | **A session** (merge them and run) | 2026-11-12 | `tracker/coverage-gaps.md` (A1), (A2), (C), (D1) |
 | 21 | Views, themes and module routes not read for market dependence: `Modules/*` route by route, the Default and Aster Blade files beyond a country-chooser grep, webhook handlers outside `PANEL_PATHS`, 26 queued classes read as a count | Deferred static reading, not a permission | **A session** | 2026-11-12 | 03a section 6 [SD] (33 gaps); `tracker/coverage-gaps.md` (A1), (B) |
 | 22 | Services and controllers read partially: `SettlementEngine`, `OdooMappingController`, `OdooReconciliationController`, `OrderRepository::manageWalletOnOrderStatusChange`, `SellerInventoryController`, `BatchService`, `WarehouseService`, the Odoo outbox | Deferred static reading | **A session** | 2026-11-12 | `G2-E13-01` to `G2-E13-04`; `tracker/coverage-gaps.md` (C) |
