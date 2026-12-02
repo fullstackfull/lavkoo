@@ -9,8 +9,8 @@ covers and of how the 99 MISSING are classified is still the account that stands
 | | after round 11 | r12 batch 2 | r12 batch 3 | now (batch 4) |
 |---|---|---|---|---|
 | TOTAL | 1,758 | 1,758 | 1,758 | 1,758 |
-| MET (proven) | 1,493 | 1,499 | 1,499 | **1,499** (batch 5 unchanged) |
-| CODED | 166 | 162 | 164 | **164** |
+| MET (proven) | 1,493 | 1,499 | 1,499 | **1,501** |
+| CODED | 166 | 162 | 164 | **162** |
 | MISSING | 99 | 97 | 95 | **95** |
 | in code | 1,659 (94%) | 1,661 (94%) | 1,663 (95%) | **1,663** (95%) |
 | proven | 85% | 85% | 85% | 85% |
@@ -126,10 +126,14 @@ Every suite below was run on SQLite **and** on MariaDB 10.11.14 (`-c phpunit.mys
 
 ### The fourth batch (2026-12-02): three guards that had each been proved alone
 
-**Two criteria are written up to MET and HELD at CODED for one reason: run 46874463062 on `f2882a01` was still in
-flight when this was written.** Everything else each of them asks for is on its card, on two engines, with its
-teeth measured; the flip is one read away and nothing else. Round 11's rule is that a partial read does not
-satisfy the gate, and this round has already seen a lane present a read taken while 16 jobs were unfinished.
+**The two criteria written up to MET in batch 4 are now RAISED, on a whole read of run 46874463062 rather than a
+summary of it.** That run's own conclusion was **failure**, on two jobs that touch neither criterion and are both
+fixed (`ReverseIsolationTest`'s one-second comparison, `b2ee7c28`; the invoice series' first-number deadlock,
+`a8afa8cc`). The jobs carrying each criterion's suites were GREEN in it and are cited by ID on each card -- Staff
+scope on both engines for the gate-and-scope composition, Payment and Checkout on both engines plus Storefront for
+the payment method list. The clean whole-run read is 46883170098 on `a8afa8cc`, which carries both fixes, and the
+cards name it too. Round 11's rule is that a partial read does not satisfy the gate; a COMPLETE read whose
+failures are named, explained and fixed does.
 
 11. **The menu permission and the country scope, in one request (M2-03's last CODED criterion → MET).** Each guard was thoroughly proved
     alone — `AdminRouteGatesTest` with a stub action and no scope, the 25 files of `tests/Feature/StaffScope` as employees who all hold the

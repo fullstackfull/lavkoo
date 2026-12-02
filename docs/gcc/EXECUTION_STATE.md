@@ -181,16 +181,18 @@ for one cause, and the register was right to ask.
 
 ### The fourth batch of round 12 (2026-12-02): three guards that were each proved alone
 
-**Figures: 1,499 MET, 164 CODED, 95 MISSING, in code 1,663 of 1,758 (95%), proven 85%.** Two criteria are written
-up to MET and HELD at CODED until run 46874463062 on `f2882a01` has been read whole; two further rows are kept
-where they were with their remaining clause REPLACED by a smaller measured one.
+**Figures after the read: 1,501 MET, 162 CODED, 95 MISSING, in code 1,663 of 1,758 (95%), proven 85%.** The two
+criteria written up in this batch were raised once run 46874463062 had been read WHOLE -- its conclusion was
+failure, on two jobs that touch neither of them and are both fixed in batch 5, and the jobs carrying each
+criterion's suites were green in it and are cited by id. Two further rows are kept where they were with their
+remaining clause REPLACED by a smaller measured one.
 
 One theme ran through the whole batch: a guard proved alone is not a guard proved.
 
 | what was already proved | what nobody had measured | what this batch did |
 |---|---|---|
-| The admin panel's menu permissions (`AdminRouteGatesTest`, a stub action, no scope) and the staff country scopes (25 files, employees who all hold the permission of the screen they ask for) | the AND of the two, which is what an employee actually gets | `TheGatesAndTheCountryScopeHoldTogetherTest`: a CENSUS over **516 scoped routes** (514 gated; the 2 that are not are the dashboard, which is the gate's own redirect target, and the widget poller, declared with reasons), the ORDER read off the real route table, and one session in which an employee is narrowed where they may work and REFUSED where they may not. **written up to MET, held on the CI read** |
-| The customer app's `storefront_payment_methods` narrowed by currency and by the merchant's confirmed account (round 11) | the same question on the WEBSITE's payment page, which the criterion names in the same sentence and which still read the global list | `MethodsThisMarketCanCollectWith`, one service both lists ask, and 12 cases on the real `/checkout-payment`. **written up to MET, held on the CI read** |
+| The admin panel's menu permissions (`AdminRouteGatesTest`, a stub action, no scope) and the staff country scopes (25 files, employees who all hold the permission of the screen they ask for) | the AND of the two, which is what an employee actually gets | `TheGatesAndTheCountryScopeHoldTogetherTest`: a CENSUS over **516 scoped routes** (514 gated; the 2 that are not are the dashboard, which is the gate's own redirect target, and the widget poller, declared with reasons), the ORDER read off the real route table, and one session in which an employee is narrowed where they may work and REFUSED where they may not. **CODED → MET** |
+| The customer app's `storefront_payment_methods` narrowed by currency and by the merchant's confirmed account (round 11) | the same question on the WEBSITE's payment page, which the criterion names in the same sentence and which still read the global list | `MethodsThisMarketCanCollectWith`, one service both lists ask, and 12 cases on the real `/checkout-payment`. **CODED → MET** |
 | Every queued class declares where its market comes from, enforced both ways (round 9) | the CLOCK: 38 scheduled commands, classified by nobody | `EveryScheduledCommandDeclaresItsMarketTest`, enforced both ways, each `the record it sweeps` entry naming the file and token that is its evidence, and **five commands recorded as `not read yet` and counted** |
 
 **What each refusal tells the caller, which is the part a composition test is for.** Without the permission, a
