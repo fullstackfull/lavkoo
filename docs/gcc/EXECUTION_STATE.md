@@ -76,6 +76,32 @@ Two things in it were not written down anywhere before: the shape of the decisio
 `users.wallet_balance`, and option 2 needs a guard it does not have (no market may be listed for writes until its
 accounts are filled and the reconciler reports zero for it).
 
+### The second batch of round 12 (2026-12-02): four defects, five criteria, two apps
+
+**Figures: 1,496 → 1,499 MET, 165 → 162 CODED, 97 MISSING, in code 1,661 (94%).** Every move is cited
+on its own card with a named test, a named head and a named green job.
+
+| what | where | how it was found |
+|---|---|---|
+| **The product copy carried the source country's SELLING COMPANY** into another market's row, so a Kuwaiti copy claimed to be sold by the Saudi company -- invoiced and attributed to it (`InvoiceNumberAllocator` numbers per entity, `LedgerAttribution` attributes by it), and two copies from two source countries would refuse each other's cart INSIDE one market | `app/Services/Catalog/ProductCopyToCountry.php`, `ProductCopyToCountryTest` 31 → 35 | asking whether D1-02's "nothing writes products.storefront_country" was still true. It was not: this copier does, which is what made the refusal observable on the real schema at last |
+| **Two edits of one order gave a line's units back TWICE**: 15 units on a shelf that 13 had left, 17 with four processes. The lock serialised the edits and told the second one nothing -- its claim came from a stale copy and its budget from `return_shipments`, which knows nothing about a line the first edit deleted | `app/Traits/OrderEditManager.php`, `RestockBudgetConcurrencyTest` 4 → 8 cases, new `returns.edit_order_lines` operation | writing the race axis-M:663 named as its own next step |
+| **A payment started after the order exists was never judged on the order's ROUTE.** `PaymentMethodsOnTheRoute::refusalForOrder()` was written for exactly that and had NO caller in `app/` or `Modules/`, so a cross-border order's due payment could use the very gateway its first payment was refused | `app/Traits/OrderEditManager.php`, new `ACrossBorderPaymentUsesItsSourcesAccountAndItsRoutesMethodsTest` | writing the one test D:785 asked for: one payment through the account, the currency and the method together |
+| **A market's currency was served without its SCALE**, so the seller app could not print a price in a market it has no constant for | `SellerMarketListing`, and in `lavkooappseller` `OfferedMarket` / `StoredServerMarkets` / `MarketMoney` / `MarketNames` | asking what A1-429's seller half would actually need |
+
+**Criteria moved:** D:232 (a refund names the original payment's merchant account — its one obstacle,
+`orders.transaction_ref` at 30 characters, was removed by the owner's own widening migration and the
+32-character case is pinned), M2-V5 and D1-V1 (both waited only on a CI read, which is done), and the
+two MISSING rows whose "other app" is ours (`axis-a`:670, `axis-b`:269) are CODED on app CI.
+
+**Three rows were read and deliberately NOT moved**, because a stale CI sentence is not a licence to
+move a row whose other clauses are open: M2-V4 (a queued SMS or WhatsApp send is still not driven end
+to end, and the Zender logging is the owner's), M2-V7 (the SCHEDULE still has no enforced market list),
+M2-V2 (the four classes declared "no market of its own" are declared, not proved).
+
+**A1-429 advanced without moving:** a market this build never heard of can now be NAMED (by its code)
+and PRICED (from the server's `currency_decimals`), which are both prerequisites of switching into one.
+What remains is the enum itself and a caller for the markets endpoint.
+
 ### CI, and which run covers what
 
 | run | head | result |

@@ -326,9 +326,16 @@ class StorefrontCatalogTest extends TestCase
 
     /**
      * And the copy tool the card says does not exist: a sync between markets has to read a price and name the market column, so the
-     * files that do both are the only place one could live. There are seven, and each writes or reads a product of ONE market. The
-     * seventh is the channel dispatch's materializer: it stamps the order with the market of the marketplace ACCOUNT the order came from
-     * and writes each line's price from that marketplace's own order line, so it reads no other market's price and converts nothing.
+     * files that do both are the only place one could live. There are eight, and each writes or reads a product of ONE market. The
+     * channel dispatch's materializer stamps the order with the market of the marketplace ACCOUNT the order came from and writes each
+     * line's price from that marketplace's own order line, so it reads no other market's price and converts nothing.
+     *
+     * The eighth is the one file on this list that really does copy a product from one market to another, and it is here deliberately:
+     * `ProductCopyToCountry` names the market column because it WRITES the target country on the new row, and it names the price columns
+     * because it writes them to ZERO -- `NOT_CARRIED` holds `unit_price`, `purchase_price` and `discount` at 0, which is the opposite of
+     * the dangerous feature this register exists to catch. No rate is read, no source price is carried, and
+     * `ProductCopyToCountryTest::test_the_copy_carries_no_stock_and_no_price` is the measurement of that. It joined this list in round 12
+     * when the copy stopped carrying the selling company, which added the market column's own constant to the file.
      */
     public function test_the_files_that_name_both_a_product_price_and_the_market_column_are_the_ones_on_record(): void
     {
@@ -337,6 +344,7 @@ class StorefrontCatalogTest extends TestCase
             'app/Http/Controllers/RestAPI/v3/seller/OrderController.php',
             'app/Http/Requests/ProductAddRequest.php',
             'app/Models/Product.php',
+            'app/Services/Catalog/ProductCopyToCountry.php',
             'app/Services/ProductService.php',
             'app/Services/SalesChannels/Dispatch/ChannelOrderMaterializer.php',
             'app/Utils/OrderManager.php',

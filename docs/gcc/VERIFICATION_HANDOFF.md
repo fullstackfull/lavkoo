@@ -9,8 +9,8 @@ covers and of how the 99 MISSING are classified is still the account that stands
 | | after round 11 | now |
 |---|---|---|
 | TOTAL | 1,758 | 1,758 |
-| MET (proven) | 1,493 | **1,496** |
-| CODED | 166 | **165** |
+| MET (proven) | 1,493 | **1,499** |
+| CODED | 166 | **162** |
 | MISSING | 99 | **97** |
 | in code | 1,659 (94%) | **1,661** (94%) |
 | proven | 85% | 85% |
@@ -45,9 +45,9 @@ moved the percentage and not the project.
 
 | repository | branch | head | CI |
 |---|---|---|---|
-| `fullstackfull/lavkoo` | `gcc/r12-integration` | `bb70372d` | **GREEN ON THE HEAD ITSELF**: run 46793670365 on `bb70372d`, 54 success / 2 skipped / 0 failures |
+| `fullstackfull/lavkoo` | `gcc/r12-integration` | see section 4 | last FULLY green head `bb70372d` (run 46793670365, 54 success / 2 skipped / 0 failures). Later commits are covered as section 4 records |
 | `fullstackfull/lavkooapp` | `gcc/r12-customer-app` | `127aff96` | **GREEN, 6 of 6**: run 46786801534 |
-| `fullstackfull/lavkooappseller` | `gcc/r12-seller-app` | `c29035c3` | **GREEN, 4 of 4**: run 46786805171, `build-android` among them |
+| `fullstackfull/lavkooappseller` | `gcc/r12-seller-app` | `8052e13` | `c29035c3` was **GREEN, 4 of 4** (run 46786805171, `build-android` among them); `8052e13` adds the market naming and money and needs its own run |
 
 ## 3. What was built, and how each is proved
 
@@ -113,6 +113,22 @@ the three cases the commit added, on both engines:
 Three tests more, 47 assertions more on MySQL and 47 on MariaDB, one declared skip either side of the change: the arithmetic is the
 citation. **Run 46793670365 is therefore the run that covers the current head of `gcc/r12-integration`**, and the earlier green run
 remains the one cited by the three criteria that flipped on it, which is where their own evidence lines point.
+
+### The second batch's CI, and the one failure it found
+
+A run was dispatched on `730a5d23` ([46826162174](https://github.com/fullstackfull/lavkoo/actions/runs/46826162174)) and it caught
+something a local run of the changed suites could not: **`StorefrontCatalogTest::test_the_files_that_name_both_a_product_price_and_the
+market_column_are_the_ones_on_record`**, in two jobs for one cause. That register exists because a cross-market price sync could only live
+in a file that writes a price AND names the market column, so the list of such files is kept where a human reads it -- and the copy fix
+added the market column's own constant to `ProductCopyToCountry`, which already writes prices (to ZERO, in `NOT_CARRIED`). The file is now
+on the register with that reasoning, which is the response the register asks for; the fix was NOT to loosen the scan.
+
+**The process lesson is recorded rather than glossed:** after touching a file under `app/`, the register guards in
+`tests/Feature/Storefront` have to run, not only the suites of the behaviour changed. The local runs of that batch were
+`tests/Feature/Catalog`, `tests/Unit/Storefront` and the five one-company suites, and none of them reads that register.
+
+A run covering every commit of this batch is dispatched at its end; whoever reads this next should read that run before quoting any of
+this batch's criteria as proved in CI. Round 11's rule stands.
 
 ## 5. The two defects, because the way they were found matters more than the fix
 
