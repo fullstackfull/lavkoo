@@ -110,9 +110,14 @@ approval.
 **PARTLY MET.** This repository: the `No secret or personal data added` job runs `scripts/ci/leak-guard.php` against the
 lines a change ADDS, by the form the value takes rather than by a list of names, and refuses files that must never be
 committed; `LeakGuardTest` pins it, including that a JWT is recognised and that only the example environment files are
-allowed. What is NOT met: neither Flutter repository has a scan on its default branch, and the customer app has no CI
-there at all (M1-V2) — the two repositories a leaked key is most likely to be committed to. The scan reads the lines a
-change adds, so the HISTORY of this repository has not been swept, and nothing has been rotated (DR-1).
+allowed. What is NOT met, re-read on 2026-12-02 and unchanged in substance: **neither Flutter repository has a
+scan on its default branch** — the two repositories a leaked key is most likely to be committed to. One clause of this
+was stale and is corrected: the customer app DOES have CI on `main` (`git ls-tree -r origin/main` prints
+`.github/workflows/ci.yml`), it simply has no secret-scan job in it; the seller app's `main` has CI and no scan either.
+Both GCC branches DO carry the scan — `leak-guard` / `No secret or personal data added`, running
+`.github/scripts/leak-guard.php` against the lines a change adds — so what C2 waits on for the apps is a MERGE to main,
+not a tool. The scan reads the lines a change adds, so the HISTORY of this repository has not been swept, and nothing
+has been rotated (DR-1).
 
 ### C3 — the ancestry of pull requests 1 to 18, the production commit and the applied migrations
 
