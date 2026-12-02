@@ -28,6 +28,7 @@ use App\Services\Fulfillment\FulfillmentOrderGuard;
 use App\Services\Marketplace\RestockBudget;
 use App\Services\OrderEditService;
 use App\Services\Payments\GatewayCurrencySupport;
+use App\Services\Payments\PaymentMethodsOnTheRoute;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\Storefront\StorefrontCurrency;
@@ -954,6 +955,35 @@ trait OrderEditManager
                 // the customer app clears the login token on ANY 401, so an ordinary refusal would sign
                 // them out mid-payment (measured in the Flutter client; found by both reviewers).
                 'refusal' => 'payment-currency',
+            ];
+        }
+
+        /*
+         * And the ROUTE (D2-18, D2-V2), which is the question `PaymentMethodsOnTheRoute::refusalForOrder()` was written for and
+         * which NOTHING asked. A route is the pair -- the market the goods leave and the country they arrive in -- and a rule an
+         * operator types names only the destination, the amount and the shop, so a cross-border order may be paid only by the
+         * methods its route allows. The six checkouts that MAKE an order each ask `refusalForCheckout()` from the cart; this is
+         * the other shape, a payment started when the order already exists, so the route comes from the order's own record -- the
+         * markets of its lines and the country of the address copy it keeps -- and not from a cart that has long since been
+         * emptied. Without it a cross-border order's DUE payment could be taken by a gateway the same order's first payment was
+         * refused, which is the same money crossing the same border by the method the route forbids.
+         *
+         * Dormant twice over: the switch ships off with an empty list and answers null before reading anything, and a LOCAL order
+         * is never judged against the list even with the switch on -- every order this platform has taken is local, and a
+         * deny-by-default list applied to local orders would refuse every payment there is.
+         */
+        $routeRefusal = app(PaymentMethodsOnTheRoute::class)->refusalForOrder(
+            orderId: $order['id'] ?? null,
+            method: (string) $request['payment_method'],
+        );
+        if ($routeRefusal !== null) {
+            return [
+                'status' => false,
+                'message' => translate($routeRefusal),
+                'redirect_link' => null,
+                // The same name the currency refusal uses, for the same reason: the app controller answers 403 rather than the
+                // 401 that would sign the customer out mid-payment.
+                'refusal' => 'payment-method',
             ];
         }
 
