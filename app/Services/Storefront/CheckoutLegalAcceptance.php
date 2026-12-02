@@ -126,6 +126,17 @@ final class CheckoutLegalAcceptance
      * The document types the client says it showed, from `accepted_documents`: a list of names, or one comma-separated string, because both
      * are what a form and a JSON client send. Anything else is read as none.
      *
+     * **A name may be the TYPE or the PAGE the client rendered**, and the mapping between them is the server's
+     * (`gcc.storefronts.legal.page_slugs`), never the client's. A checkout shows a page -- the apps and the website each link
+     * `terms-and-conditions`, `privacy-policy` and, where it exists, `refund-policy` -- and the type is this platform's own vocabulary for
+     * what that page IS. A client that had to send `terms` would be keeping a second copy of that map, and the copy that drifts is always
+     * the client's: a page renamed here would leave every installed app naming a type for a text it no longer shows. So the client says
+     * what it rendered and the server says what that means.
+     *
+     * Type names still work and are still the canonical form, so nothing that already sends them changes. A name that is neither a type
+     * nor a page of the map is dropped here rather than carried, because the required list filters it out anyway and a name nobody can
+     * resolve is not a claim about any text.
+     *
      * @return list<string>
      */
     private function typesTheClientShowed(Request $request): array
@@ -140,12 +151,38 @@ final class CheckoutLegalAcceptance
             return [];
         }
 
+        $typeOfPage = $this->theTypeEachPageStandsFor();
         $names = array_map(
-            static fn (mixed $entry): string => strtolower(trim((string) (is_array($entry) ? ($entry['type'] ?? '') : $entry))),
+            function (mixed $entry) use ($typeOfPage): string {
+                $name = strtolower(trim((string) (is_array($entry) ? ($entry['type'] ?? '') : $entry)));
+
+                return $typeOfPage[$name] ?? $name;
+            },
             $sent,
         );
 
         return array_values(array_unique(array_filter($names, static fn (string $name): bool => $name !== '')));
+    }
+
+    /**
+     * The server's own map read backwards: the document type each business page stands for.
+     *
+     * @return array<string, string>
+     */
+    private function theTypeEachPageStandsFor(): array
+    {
+        $types = [];
+
+        foreach ((array) config('gcc.storefronts.legal.page_slugs', []) as $type => $slug) {
+            $slug = strtolower(trim((string) $slug));
+            $type = strtolower(trim((string) $type));
+
+            if ($slug !== '' && $type !== '') {
+                $types[$slug] = $type;
+            }
+        }
+
+        return $types;
     }
 
     /**

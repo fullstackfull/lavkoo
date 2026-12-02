@@ -186,6 +186,58 @@ class CheckoutLegalAcceptanceTest extends ApiAddressTestCase
         $this->assertSame(['privacy', 'terms'], collect($this->receipts())->pluck('document_type')->sort()->values()->all());
     }
 
+    /**
+     * The client may name the PAGE it rendered instead of the type, and the server maps it.
+     *
+     * A checkout shows a page: both apps and the website link `terms-and-conditions`, `privacy-policy` and, where it exists,
+     * `refund-policy`. The TYPE is this platform's own word for what that page is, and the map between them lives in
+     * `gcc.storefronts.legal.page_slugs`. A client made to send `terms` would be keeping a second copy of that map, and the copy that
+     * drifts is always the client's -- a page renamed here would leave every installed app naming a type for a text it no longer shows.
+     */
+    public function test_the_page_the_checkout_rendered_is_recorded_as_the_type_it_stands_for(): void
+    {
+        $this->requireAcceptanceOf('terms', 'privacy');
+        $this->publishRequiredLegalDocuments(country: 'KW', reviewed: false);
+
+        $this->placeAnOrderOn('KW', showed: ['terms-and-conditions', 'privacy-policy']);
+
+        $this->assertSame(['privacy', 'terms'], collect($this->receipts())->pluck('document_type')->sort()->values()->all());
+    }
+
+    /** The two forms mean the same thing, so a client that sends both names for one document still gets one receipt. */
+    public function test_a_page_and_its_type_named_together_are_one_claim(): void
+    {
+        $this->requireAcceptanceOf('terms');
+        $this->publishRequiredLegalDocuments(country: 'KW', reviewed: false);
+
+        $this->placeAnOrderOn('KW', showed: ['terms', 'terms-and-conditions']);
+
+        $this->assertSame(['terms'], collect($this->receipts())->pluck('document_type')->all());
+    }
+
+    /** The map is the SERVER's: a page the configuration does not list stands for nothing, however much it looks like one. */
+    public function test_a_page_the_server_does_not_map_stands_for_no_type(): void
+    {
+        $this->requireAcceptanceOf('terms');
+        $this->publishRequiredLegalDocuments(country: 'KW', reviewed: false);
+
+        $this->placeAnOrderOn('KW', showed: ['terms-and-conditions-v2', 'our-terms']);
+
+        $this->assertSame([], $this->receipts());
+    }
+
+    /** And the mapping follows the configuration rather than a list in this service: rename the page and the new name is what counts. */
+    public function test_the_mapping_is_read_from_the_configuration_and_not_from_a_list_in_the_code(): void
+    {
+        $this->requireAcceptanceOf('terms');
+        $this->publishRequiredLegalDocuments(country: 'KW', reviewed: false);
+        config(['gcc.storefronts.legal.page_slugs.terms' => 'the-rules']);
+
+        $this->placeAnOrderOn('KW', showed: ['the-rules']);
+
+        $this->assertSame(['terms'], collect($this->receipts())->pluck('document_type')->all());
+    }
+
     /** A name the configuration does not require is ignored, whatever the client sends. */
     public function test_a_type_that_is_not_required_is_ignored(): void
     {
