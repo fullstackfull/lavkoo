@@ -2,9 +2,13 @@
 
 namespace Tests\Feature\Checkout;
 
+use App\Enums\Address\AddressChannel;
 use App\Utils\Helpers;
+use App\Utils\OrderManager;
 use ErrorException;
+use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Tests\Feature\Address\ApiAddressTestCase;
 
 /**
@@ -20,14 +24,23 @@ use Tests\Feature\Address\ApiAddressTestCase;
  * those rows by then, so the second read finds nothing and `$carts[0]` is an undefined index. The first read is stale and the second is
  * empty, and nothing between them says "somebody else has already checked this cart out".
  *
- * **Why this is pinned rather than fixed here.** The honest behaviour is a REFUSAL -- a cart another process consumed cannot be checked
- * out twice -- and a refusal has to be one the callers understand. The wallet paths throw `WalletPaymentRefused`, which the wallet
- * checkout catches; the cash, offline and digital paths have no such thing, and the same race on them would produce the same error. So
- * the fix is a refusal shape across every checkout path, which is a decision about checkout semantics on a money path, and this test is
- * the reproducer it should be built against. It asserts TODAY's behaviour, so whoever fixes it will see this go red and will be looking
- * at the one place that has to change.
+ * **FIXED, 2026-12-02, by option A of owner-decisions item 16: the checkout PLACES NOTHING for a group that is gone.** `generateOrder`
+ * now asks, inside its transaction and per group, whether that group's rows are still in the cart, and skips a group whose rows another
+ * process has taken. A checkout left with no group places no order and returns no ids, which is an outcome every caller already
+ * understands -- the `empty` result the placement paths and the concurrency harness both name -- and it is the only answer that cannot
+ * double-charge, because the wallet debit and the order write are both skipped with the group.
  *
- * It is deterministic, unlike the races that found it: the cart is emptied by this test rather than by another process.
+ * **What is still the owner's is option B**: telling the customer WHY. "This basket has already been ordered" is the better answer for
+ * the person, and it needs a refusal shape every one of the seven placement paths understands; the wallet paths throw
+ * `WalletPaymentRefused` and the cash, offline and digital paths have nothing of the kind.
+ *
+ * This file keeps the CAUSE pinned where it was found -- `sales_commission_before_order` still throws for an empty group, and nothing
+ * should reach it with one -- and adds what the fix guarantees. **What it does NOT do, and the case says so in its own words:** exercise
+ * the guard. The window this test opens is an earlier transaction than the placement one, so `generateOrder`'s own cart read already
+ * comes up empty and the loop the guard sits in never runs; the case passes with the guard and without it. The guard's teeth are
+ * MEASURED on the real races instead, where the stale list is real: `WalletCheckoutConcurrencyTest` and
+ * `WalletBalanceCurrencyConcurrencyTest` on MariaDB 10.11.14 pass 6 of 6 runs with the guard and fail 2 of 6 without it, both failures
+ * being this file's own `Undefined array key 0`.
  */
 class ACheckoutWhoseCartAnotherProcessTookTest extends ApiAddressTestCase
 {
@@ -49,6 +62,45 @@ class ACheckoutWhoseCartAnotherProcessTookTest extends ApiAddressTestCase
         $this->expectExceptionMessage('Undefined array key 0');
 
         Helpers::sales_commission_before_order(self::GROUP, 0);
+    }
+
+    /**
+     * What the fix guarantees: a checkout whose only cart group is gone places NO order and leaves no trace.
+     *
+     * The "does not throw" half matters as much as the count: the race's loser used to meet a 500 at the point where it could not tell
+     * whether it had been charged.
+     */
+    public function test_a_checkout_whose_cart_group_is_gone_places_no_order_and_does_not_throw(): void
+    {
+        $customer = $this->makeCustomer();
+        $this->putOneProductInTheCart($customer->id);
+        $group = (string) DB::table('carts')->where('customer_id', $customer->id)->value('cart_group_id');
+        DB::table('cart_shippings')->insert(['cart_group_id' => $group, 'shipping_method_id' => 1, 'shipping_cost' => 0]);
+        $ordersBefore = DB::table('orders')->count();
+
+        // The cart goes at the first transaction this checkout opens. MEASURED LIMIT, stated rather than implied: that is NOT the
+        // placement transaction -- an earlier one fires first, so `generateOrder`'s own cart read already finds nothing and the loop the
+        // guard sits in never runs. This case therefore pins the OUTCOME (no order, no throw, whichever read came up empty) and not the
+        // guard. The guard's teeth are in the wallet races, where the stale list is real: with it, 6 of 6 runs pass; without it, 2 of 6
+        // fail with this file's own `Undefined array key 0`.
+        Event::listen(TransactionBeginning::class, function () use ($group): void {
+            DB::table('carts')->where('cart_group_id', $group)->delete();
+        });
+
+        $placed = OrderManager::generateOrder(data: [
+            'is_guest' => 0,
+            'customer_id' => $customer->id,
+            'address_channel' => AddressChannel::Api,
+            'order_status' => 'confirmed',
+            'payment_method' => 'cash_on_delivery',
+            'payment_status' => 'unpaid',
+            'transaction_ref' => '',
+            'requestObj' => request(),
+        ]);
+
+        $this->assertSame([], $placed, 'a checkout whose cart another process took placed an order out of its stale copy');
+        $this->assertSame(0, DB::table('carts')->where('cart_group_id', $group)->count(), 'the window the race opens was not actually opened');
+        $this->assertSame($ordersBefore, DB::table('orders')->count(), 'an order row was written for a cart that was not there');
     }
 
     /** And with the cart still there it answers a number, so the case above is about the EMPTY group and not about the call itself. */

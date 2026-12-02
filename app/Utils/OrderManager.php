@@ -1054,6 +1054,35 @@ class OrderManager
      * The selection rule itself is left exactly as it was — this changes when the read happens,
      * not which number it produces.
      */
+    /**
+     * Whether the rows of this cart group are still in the cart (owner-decisions item 16).
+     *
+     * Asked INSIDE the placement transaction, per group, because the group's lines are what the order is built from and another checkout
+     * of the same cart deletes them when it places its own order. A group whose rows are gone is a group somebody else has already
+     * ordered, and this checkout places nothing for it.
+     *
+     * **Read with the query builder and NOT through the model**, which is the whole subtlety and was measured the hard way: the model
+     * carries the storefront's global scope, so `Cart::where(...)` answers "are there rows of THIS MARKET" while the question here is "are
+     * there rows AT ALL". Thirty-three checkout tests went red on that difference -- a checkout serving one market dropping a group whose
+     * rows the narrowing could not see, and answering 403 on a cart that was perfectly there. Whether another process has deleted the rows
+     * is not a question about markets.
+     *
+     * A missing table answers TRUE rather than false: a platform mid-migration must place orders exactly as it does now, and a guard that
+     * refused every checkout because a table was not there yet would be worse than the error it replaces.
+     *
+     * The id passed in is the group's OWN `cart_group_id` and not the key of the list it sits in. Measured the hard way too: the loop's
+     * key is the VENDOR's, so asking about it found no rows for any checkout and dropped every group -- 33 checkout tests, each answering
+     * 403 on a cart that was perfectly there. `getOrderAddData` reads the same field for the same reason.
+     */
+    private static function theCartGroupIsStillThere(string|int $cartGroupId): bool
+    {
+        if (!Schema::hasTable('carts')) {
+            return true;
+        }
+
+        return DB::table('carts')->where('cart_group_id', $cartGroupId)->exists();
+    }
+
     public static function generateNewOrderID()
     {
         // Read with the QUERY BUILDER and not the models, for three reasons that all point the same way.
@@ -2167,6 +2196,24 @@ class OrderManager
                 }
 
         foreach ($vendorWiseCartList as $vendorWiseGroupId => $vendorWiseCart) {
+            // A cart group ANOTHER PROCESS has already turned into an order is not this checkout's to place (owner-decisions item 16).
+            //
+            // The cart list was read BEFORE this transaction, and the commission read inside it re-queries the cart: the winner of a race
+            // deletes those rows when it places its order, so the loser's first read is stale and its second is empty. It used to die of
+            // that -- `Undefined array key 0` out of `Helpers::sales_commission_before_order`, on a wallet checkout that had got as far as
+            // the order data. A customer meeting a 500 at that point has no idea whether they have been charged.
+            //
+            // Placing NOTHING is the answer, and it is an outcome every caller already understands: a checkout that returns no order ids
+            // is the `empty` result the placement paths and the concurrency harness both name, and the customer is answered by the same
+            // path as any other failure. It is also the only answer that cannot double-charge: the wallet debit and the order write are
+            // both skipped for a group that is gone, because the whole group is skipped before either happens.
+            //
+            // Telling the customer WHY -- "this basket has already been ordered" -- is the better answer for the person, and it needs a
+            // refusal shape every one of the seven placement paths understands. That is option B of item 16 and is the owner's.
+            if (!self::theCartGroupIsStillThere($vendorWiseCart['cart_group_id'] ?? $vendorWiseGroupId)) {
+                continue;
+            }
+
             $vendorWiseCart['stock_policy'] = $stockPolicy;
             $order_id = OrderManager::generateNewOrderID();
             $orderPlacedIds[] = $order_id;
