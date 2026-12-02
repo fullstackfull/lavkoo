@@ -663,3 +663,42 @@ recommendation first:
 
 Either way the suite now compiles the file, so the next absence of this kind is a red test rather than a page nobody
 can open.
+
+**16. A checkout whose cart another process has already turned into an order DIES instead of refusing, and what it should do instead is a decision about every checkout path.**
+
+CI run [46874463062](https://github.com/fullstackfull/lavkoo/actions/runs/46874463062) failed both wallet races, and
+the loser of each did not refuse: it died with `Undefined array key 0` at `app/Utils/Helpers.php:606`, through
+`OrderManager::getOrderAddData` and `Helpers::sales_commission_before_order`.
+
+**The condition, measured rather than guessed.** `generateOrder` reads the vendor-wise cart list BEFORE its
+transaction and then, inside, asks `sales_commission_before_order` for the commission of the cart group -- which
+RE-QUERIES the cart. The winner's checkout has deleted those rows by then, so the second read finds nothing and
+`$carts[0]` is an undefined index. The first read is stale, the second is empty, and nothing between them says
+"somebody else has already checked this cart out".
+
+**Reproducer:** `tests/Feature/Checkout/ACheckoutWhoseCartAnotherProcessTookTest`, which is deterministic -- the cart
+is emptied by the test rather than by another process -- and asserts TODAY's behaviour, so whoever fixes it sees it go
+red at the one place that has to change. The two wallet races are the non-deterministic witnesses: they assert that
+both workers come back `ok`, one having placed and one having refused.
+
+**Why it is not fixed on this branch.** The honest behaviour is a REFUSAL: a cart another process consumed cannot be
+checked out twice. But a refusal has to be one the callers understand, and they do not all have one. The wallet paths
+throw `WalletPaymentRefused`, which the wallet checkout catches; the cash, offline and digital paths have nothing of
+the kind, and the same race on them produces the same error. So this is a decision about checkout refusal semantics on
+a money path rather than a line of code, and the standing delegation puts that behind review.
+
+Options, with the recommendation first:
+
+- **A (recommended): place nothing.** Inside the transaction, re-read each cart group and drop one whose rows are
+  gone; a checkout left with no group places no order and returns no ids. That outcome is ALREADY modelled -- the
+  concurrency harness's own wallet operation names three results, `placed`, `refused` and **`empty` when the writer
+  placed nothing** -- so no caller needs a new exception and the wallet debit never happens for a group that is gone.
+  Smallest change, and it is the same answer for every path.
+- B: a refusal exception of its own (`CartAlreadyCheckedOut`), thrown from the transaction and caught by each
+  placement path, so the customer is TOLD rather than shown an empty answer. Better for the person, more surface:
+  seven order-creating paths each need a message and a redirect.
+- C: guard only the commission read (return 0 for an empty cart). **Not recommended**: it stops the 500 and lets the
+  loser build a SECOND order out of its stale cart list, which is worse than the error.
+
+**What is not in question:** that the loser must not place a second order, and must not have its wallet debited. Both
+are true today only because the error happens first.
