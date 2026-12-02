@@ -15,10 +15,22 @@ or financial control. A pending owner decision stops its own task, never the pro
 **Branches.** `gcc/r12-integration` (backend), `gcc/r12-customer-app` (customer Flutter), `gcc/r12-seller-app`
 (seller Flutter), each cut from the round-10 head the owner verified (`143b8072`, `4c6c3412`, `bfbe0633`).
 
-**Figures: unchanged at 1,493 MET / 166 CODED / 99 MISSING, and that is deliberate.** Everything this round built is
-recorded CODED with its evidence, because the flip rule of round 11 section 7 asks for proof somebody else can re-run
-and the comprehensive CI read of the new head is the piece that is still outstanding. Nothing was raised on a local
-run.
+**Figures: 1,493 → 1,496 MET, 166 → 165 CODED, 99 → 97 MISSING, in code 1,659 → 1,661.** Everything this round built was recorded CODED
+with its evidence FIRST, because the flip rule of round 11 section 7 asks for proof somebody else can re-run. Three
+rows were then flipped, and only after the comprehensive run was read job by job — the three whose ONLY stated gap was
+that CI citation: D2-05's payment-start refusal, D2-06's web payment page, G-05's real admin layout with the poller's
+two rules. Each flip names the jobs that carry its suite, by id. **Nothing was raised on a local run**, and the rows
+that this round also touched stayed where they were on purpose: D:377 waits on an interpretation of the owner's I2-09
+rather than on a test, D:500's web method list is genuinely uncovered, and A:670's app half is built while the row also
+names the website.
+
+**Two rows left MISSING, which is the other half of the owner's instruction for this round** — re-check what waits on "the other app" and
+finish it where that app is one of our own three repositories. `axis-a`:670 (the order history filter) and `axis-b`:269 (the seller app
+naming its country when it asks for attributes) were both exactly that, and both are now built with a named test on a named head and a
+named green job on each side. Both are recorded **CODED, not MET**: the owner's standing direction is that these rows are not converted
+to MET in this pass, so each card cites what MET would need and leaves the promotion as a one-word decision. Bucket D of
+[`MISSING_CLASSIFICATION.md`](MISSING_CLASSIFICATION.md) loses both — it held them as "another repository's half", and that repository
+was ours.
 
 ### What was built, each with its teeth
 
@@ -64,15 +76,29 @@ Two things in it were not written down anywhere before: the shape of the decisio
 `users.wallet_balance`, and option 2 needs a guard it does not have (no market may be listed for writes until its
 accounts are filled and the reconciler reports zero for it).
 
+### CI, and which run covers what
+
+| run | head | result |
+|---|---|---|
+| [46781990237](https://github.com/fullstackfull/lavkoo/actions/runs/46781990237) | `71d4cd35` | **54 success / 2 skipped / 0 failures.** The run the three flips cite. It accounted for the four failures of 46768518497 on `0f687117`: the assessment guard (closed by `908b697a`), the two calendar-dated reconciliation cases and the pool deadlock (both closed by `5eab46f7`) |
+| [46793670365](https://github.com/fullstackfull/lavkoo/actions/runs/46793670365) | **`bb70372d`, the current head** | **54 success / 2 skipped / 0 failures.** Dispatched because `71d4cd35` predated `25827a8f` and CI success on an earlier SHA proves nothing about new code. The `concurrency` jobs went 756 → **759 tests** on both engines (MySQL 143162357569, MariaDB 143162357600): exactly the three cases that commit added, so the suite demonstrably ran |
+| 46786801534 (`lavkooapp` `127aff96`) | | **6 of 6** |
+| 46786805171 (`lavkooappseller` `c29035c3`) | | **4 of 4**, `build-android` among them — it had been SKIPPED on the two previous reds, so the format-gate repair is confirmed in CI and not only in a local simulation of it |
+
+The two skips are the ones every green run of this programme has: the deployment overlay, which deploys nothing, and
+the Saudi baseline-expectations check.
+
 ### What is next, in order
 
-1. **Read the comprehensive run on `5eab46f7`.** Until it is read, the five rows above stay CODED. The run on
-   `0f687117` (46768518497) accounted for four failures: the assessment guard (closed by `908b697a`), the two
-   calendar-dated reconciliation cases and the pool deadlock (both closed by `5eab46f7`).
-2. Six other bare `insertOrIgnore` calls on uniquely-keyed tables carry the same hazard as the pool one and not one of
-   them is measured. Named in `5eab46f7`'s message; whoever measures them owns them.
-3. The seller app's own half of the customer contract's third group — reading each bound model's source for the keys
+1. **Four bare `insertOrIgnore` sites are still unmeasured** — staff country scopes, referral grants,
+   one-account-per-registration, sales-channel sync states — and three of the four have small composite keys whose
+   concurrent values are adjacent, which is the half of the pool's shape that is cheap to check by reading the
+   migration. The two on a MONEY path were measured in `25827a8f` and are clear at six processes (14 local runs green,
+   and green in CI on both engines). Whoever measures the rest owns them.
+2. The seller app's own half of the customer contract's third group — reading each bound model's source for the keys
    it takes out of a JSON map — exists in `lavkooappseller` and not yet in `lavkooapp`.
+3. The seller app's `MarketScope` value object: sized and deliberately not attempted (19 lib + 29 test files), because
+   a refactor that wide wants a lane of its own rather than the tail of a batch.
 4. `main` is untouched. G0 is open. No market is activated and no production action was taken.
 
 ---

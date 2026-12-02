@@ -8,8 +8,8 @@ taken from what that line's own evidence note says blocks it, not from a guess a
 | **A** | the row is stale: the work already exists on this branch and only the state and its evidence need correcting | 0 |
 | **B** | an independent technical change: closable in this repository with no decision, no production data, no provider account and no device | 3 found, **2 closed**, and the third re-read as needing production's own table shape (see its row) |
 | **C** | needs the owner's financial, tax, legal, pricing, policy or market-activation decision | 66 |
-| **D** | needs production data, a real external provider, a physical device, an app-store submission, a staging server or human review | 32 |
-| | **total** | **101**, now **99** MISSING |
+| **D** | needs production data, a real external provider, a physical device, an app-store submission, a staging server or human review | 32 found, **2 left D on 2026-12-02**, so **30** remain: in both cases the thing outside this repository was one of our own three repositories and the work in it is now done (`axis-a`:670 and `axis-b`:269, both now CODED) |
+| | **total** | **101**, then **99**, now **97** MISSING -- 66 C + 30 D + the one B row that was re-read as needing production's own table shape |
 
 **Re-read in round 12 (2026-12-02) and the counts are unchanged, with one correction and one row that moved to CODED.**
 
@@ -17,10 +17,18 @@ The correction: `axis-a-six-country-base-and-customer-identity.md`:670's note sa
 or filter". The LABEL has been on each history row since J-13.1 (`order_widget.dart` reads `OrderCountryName.of`), so that half was stale.
 The FILTER was the remaining half and is now built in `lavkooapp` (A2-08, round 12), which moves that row out of **D** -- it was there as
 "another repository's half", and the other repository is one of ours, which the owner's round-12 instruction asked to be checked for
-exactly this. It is recorded CODED pending the app CI read rather than MET.
+exactly this. **The app CI read has since happened** (`127aff96`, run 46786801534, 6 of 6, the suite in both passes), so the row is CODED on
+evidence rather than on a promise. It is not MET only because the owner's standing round-12 direction is that these rows are not converted to MET
+in this pass; what MET would need is cited on the card.
 
-Three other rows were re-read for the same reason and stay where they are: `axis-b`:269 (the seller app sending the country), `axis-a`:429
-and `axis-a`:730 are the apps' halves too, and each needs a screen that does not exist rather than a label that was already there.
+Three other rows were re-read for the same reason, and **one of the three has since been closed the same way.** `axis-b`:269 was "the seller
+app sending the country", and that app is one of ours: the Add Product screen now names its market (`lavkooappseller` `c29035c3`, run 46786805171
+**4 of 4**), the backend half already had `StorefrontAttributeVisibilityTest`'s 19 cases, so the card's own stated condition is met and the row is
+**CODED**. The two that remain are genuinely larger than a label: `axis-a`:429 needs the seller app's compiled `MarketScope` enum replaced by what
+the server lists (19 lib and 29 test files, sized and not attempted in round 12) and carries a latent customer-app defect of its own
+([`OPEN-SEVENTH-MARKET-CHOICE-REVERTS.md`](OPEN-SEVENTH-MARKET-CHOICE-REVERTS.md): a seventh market is listed, offered, chosen, stored and then
+silently not served); `axis-a`:730 needs a marketing-consent screen that does not exist in `lavkooapp` plus its notification-topic half. Both are
+app work in our own repositories rather than external dependencies, so both belong in a lane and not in bucket D's reasoning.
 
 **A is empty, and that is the finding.** Several cards say their older evidence text was stale, and each of those was re-read;
 in every case the card still names a genuine remaining blocker, so the MISSING state is right even where the note needs
@@ -110,9 +118,7 @@ refreshing. No row was moved to CODED or MET by this classification: a classific
 | criterion | tracker line | what blocks it |
 |---|---|---|
 | The apps learn their markets FROM the backend, not from a list inside themselves | `axis-a-six-country-base-and-customer-identity.md`:429 | the card names production, a provider, a device or human review |
-| The website and the app can show or filter the history by market -- **the website and the API are built and proven; the APP's own screen is not, and t | `axis-a-six-country-base-and-customer-identity.md`:670 | the remaining half is the customer app's own history screen, in lavkooapp |
 | Registration and the account page show and store the choices in the website and the app | `axis-a-six-country-base-and-customer-identity.md`:730 | what is left is the app's, in fullstackfull/lavkooapp |
-| An attribute defined for one country is offered on that country's product forms and filters only | `axis-b-catalogue-and-products.md`:269 | it is the seller app sending the country, which lives in lavkooappseller |
 | After a switch the app renders the page the real server serves for the new storefront | `axis-f-themes-and-brand.md`:142 | fixtures are hand-written and no device run exists |
 | noon listings are read into the product-mapping table so they can be linked -- **blocked by what noon publishes, which this criterion assumed away.**  | `axis-h-shipping-and-integrations.md`:363 | noon publishes no listing enumeration: it needs an operation the vendor does not document |
 | The markets each channel serves are data verified against vendor documentation; QA, BH, OM accepted where the vendor serves them | `axis-h-shipping-and-integrations.md`:481 | the markets must be verified against vendor documentation, which is external evidence |

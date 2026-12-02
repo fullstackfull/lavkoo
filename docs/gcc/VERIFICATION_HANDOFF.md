@@ -10,9 +10,9 @@ covers and of how the 99 MISSING are classified is still the account that stands
 |---|---|---|
 | TOTAL | 1,758 | 1,758 |
 | MET (proven) | 1,493 | **1,496** |
-| CODED | 166 | **163** |
-| MISSING | 99 | 99 |
-| in code | 1,659 (94%) | 1,659 (94%) |
+| CODED | 166 | **165** |
+| MISSING | 99 | **97** |
+| in code | 1,659 (94%) | **1,661** (94%) |
 | proven | 85% | 85% |
 
 Counted with `php docs/gcc/audits/2026-11-24-post-merge-assessment/count.php`, which is the only figure any document here may quote.
@@ -23,16 +23,29 @@ whose ONLY stated gap was the CI citation were flipped once
 zero failures** — D2-05's payment-start refusal, D2-06's web payment page, and G-05's real admin layout with the poller's two rules. Each
 flip names the jobs that carry its suite, by id, so somebody else can re-read them.
 
-**The other rows this round touched stayed where they were**, and that is deliberate: D:377 also waits on an interpretation of the
-owner's I2-09 rather than on a test; D:500's web method list is genuinely uncovered; A:670's app half is built and the row also names the
-website, which is a judgement for whoever reads both halves. A round that moved the percentage on local runs would have moved the
-percentage and not the project.
+**And two rows left MISSING, which is the other half of the owner's round-12 instruction.** The instruction was to re-check any
+requirement that waits on "the other app" and to finish it where the other app is one of our own three repositories and nothing external
+is needed. Two were exactly that, and both are now built and cited rather than argued:
+
+| row | what it waited on | what closed it |
+|---|---|---|
+| `axis-a`:670 — the website **and the app** can filter the order history by market | the app's own history screen | the filter in `lavkooapp` (`127aff96`, run 46786801534, 6 of 6, the suite in both passes) beside the website's `StorefrontOrderHistoryTest` |
+| `axis-b`:269 — an attribute defined for one country is offered on that country's product forms | "the seller app sending the country" — the card's own words, and its own stated condition for moving | the Add Product screen naming its market in `lavkooappseller` (`c29035c3`, run 46786805171, 4 of 4) beside the backend's existing `StorefrontAttributeVisibilityTest`, 19 cases |
+
+**Both are recorded CODED and neither is MET, and that is an instruction rather than a missing measurement.** The owner's standing
+direction for this round is that the 99 MISSING rows are not converted to MET in this pass; the evidence MET would need is cited on each
+card, so promoting either is a one-word decision rather than more work. Bucket D of the classification loses both — it held them as
+"another repository's half", and that repository was ours.
+
+**The rows this round touched and did NOT move stayed put deliberately:** D:377 also waits on an interpretation of the owner's I2-09
+rather than on a test, and D:500's web method list is genuinely uncovered. A round that moved the percentage on local runs would have
+moved the percentage and not the project.
 
 ## 2. Heads and branches
 
 | repository | branch | head | CI |
 |---|---|---|---|
-| `fullstackfull/lavkoo` | `gcc/r12-integration` | `25827a8f` | **GREEN on `71d4cd35`**: run 46781990237, 54 success / 2 skipped / 0 failures. `25827a8f` adds one concurrency suite on top and needs its own run |
+| `fullstackfull/lavkoo` | `gcc/r12-integration` | `bb70372d` | **GREEN ON THE HEAD ITSELF**: run 46793670365 on `bb70372d`, 54 success / 2 skipped / 0 failures |
 | `fullstackfull/lavkooapp` | `gcc/r12-customer-app` | `127aff96` | **GREEN, 6 of 6**: run 46786801534 |
 | `fullstackfull/lavkooappseller` | `gcc/r12-seller-app` | `c29035c3` | **GREEN, 4 of 4**: run 46786805171, `build-android` among them |
 
@@ -83,10 +96,23 @@ deployment overlay, which deploys nothing, and the Saudi baseline-expectations c
 `Customer API answer shapes` on **MySQL 8 (143122436425) and MariaDB 11.4.2 (143122436518)**, the group added for the customer contract,
 and `tests/Feature/CustomerApi` inside the strict-mode job.
 
-**What it does NOT cover:** `25827a8f`, the concurrency measurement of the two money registers, which came after that head. The four
-commits between are documentation only by the repository's own rule (`scripts/ci/documentation-only-change.php`), so the run covers all
-the CODE at `25827a8f`'s parent; the new suite itself needs a run of its own before anything is claimed of it. Round 11's rule holds — CI
-success on an earlier SHA is not automatic proof of new code.
+**What that run did not cover has since been covered, on the head itself.** `71d4cd35` predated `25827a8f`, the concurrency measurement
+of the two money registers, and round 11's rule is that CI success on an earlier SHA is not automatic proof of new code. So a run was
+dispatched on the current head: [46793670365](https://github.com/fullstackfull/lavkoo/actions/runs/46793670365) on **`bb70372d`**, again
+**54 jobs success, 2 skipped, zero failures**, the same two by-design skips.
+
+**And the new suite demonstrably RAN in it rather than being counted as green while absent.** The `concurrency` group is the only job
+where these tests execute at all — they start several PHP processes at one instant and skip on SQLite — and its totals moved by exactly
+the three cases the commit added, on both engines:
+
+| job | run 46781990237 (`71d4cd35`) | run 46793670365 (`bb70372d`) |
+|---|---|---|
+| concurrency, MySQL 8.0 | 756 tests, 4,085 assertions (job 143122436428) | **759 tests, 4,132 assertions** (job 143162357569) |
+| concurrency, MariaDB 11.4.2 | 756 tests, 4,087 assertions (job 143122435880) | **759 tests, 4,134 assertions** (job 143162357600) |
+
+Three tests more, 47 assertions more on MySQL and 47 on MariaDB, one declared skip either side of the change: the arithmetic is the
+citation. **Run 46793670365 is therefore the run that covers the current head of `gcc/r12-integration`**, and the earlier green run
+remains the one cited by the three criteria that flipped on it, which is where their own evidence lines point.
 
 ## 5. The two defects, because the way they were found matters more than the fix
 
@@ -96,7 +122,15 @@ success on an earlier SHA is not automatic proof of new code.
    the statement commits, so processes inserting neighbouring keys into one gap form a lock cycle and InnoDB answers 1213. The same class
    as round 11's invoice deadlock, found the same way (a real engine under real concurrency), fixed the same way (`attempts: 5` over
    idempotent work). **Measured both ways, twelve runs each: before 7 green / 5 red, after 12 green / 0 red.** Six other bare
-   `insertOrIgnore` calls on uniquely-keyed tables carry the same hazard and not one is measured; they are named and left alone.
+   `insertOrIgnore` calls on uniquely-keyed tables carry the same hazard, and the two on a MONEY path were then measured for this exact
+   shape rather than reasoned about (`ADifferentPaymentEachIsNotADeadlockTest`, `25827a8f`): six DIFFERENT top-up payments handed over at
+   once, six references of one gateway claimed at once on the composite key whose entries really are neighbours, and — the case that
+   carries the weight — six payments settled at once through the real service, which holds that gap lock while it goes on to take a row
+   lock, the shape a cycle closes around. **14 local runs on MariaDB, 14 green, and green in CI on both engines** in the jobs cited in
+   section 4. Stated limits: no deadlock at six processes is not a proof at a thousand, and the remaining four sites (staff country
+   scopes, referral grants, one-account-per-registration, sales-channel sync states) are still unmeasured — three of them with small
+   composite keys whose concurrent values are adjacent, which is the half of the pool's shape that is cheap to check by reading the
+   migration.
 2. **A fixture dated absolutely against a sliding window.** The shared seller world dates its orders `2026-11-01`; the reconciliation
    window defaults to `now()->subDays(30)`. The window began on exactly that date when the suite was written and slid past it the day this
    round crossed midnight. The clock is frozen for the two cases that read money through that window; the shared world and its four
