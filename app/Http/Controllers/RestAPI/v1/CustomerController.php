@@ -116,7 +116,11 @@ class CustomerController extends Controller
         return response()->json(array_replace($user->toArray(), [
             'wallet_balance' => $balances->wallet($user),
             'loyalty_point' => $balances->points($user),
-        ]), 200);
+        // And the marketing choices this customer HOLDS, so the app's account page can show its boxes ticked the way the website's
+        // does -- it reads `holdsAGrant()` per channel as it renders, and an app has no such moment (A2-13). The held state, not the
+        // last decision: a grant then a withdrawal reads false. Absent entirely while the forms switch or the consent gate is off,
+        // which is every installation today, so the shape of this answer does not move.
+        ] + app(MarketingConsentChoice::class)->apiHeldBy((int) $user->id)), 200);
     }
 
     public function create_support_ticket(SupportTicketRequest $request)

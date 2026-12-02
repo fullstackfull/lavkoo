@@ -65,6 +65,10 @@ class TheCustomerApiCarriesTheMarketingChoiceTest extends ApiAddressTestCase
             $table->boolean('is_phone_verified')->default(false);
             $table->boolean('is_email_verified')->default(false);
             $table->timestamp('email_verified_at')->nullable();
+            $table->string('email_verification_token')->nullable();
+            // `customer/info` counts the people this customer referred, which is a WHERE on this column: a real engine answers
+            // "Unknown column" where SQLite is content, so it is added here rather than discovered in CI.
+            $table->unsignedBigInteger('referred_by')->nullable();
         });
     }
 
@@ -217,6 +221,55 @@ class TheCustomerApiCarriesTheMarketingChoiceTest extends ApiAddressTestCase
         Config::set('marketing.consent.enabled', false);
         Config::set('marketing.consent.ask_on_the_forms', true);
         $this->assertSame([], app(MarketingConsentChoice::class)->apiAsk(), 'and the gate itself off is the same silence');
+    }
+
+    // ---- and what the customer HOLDS, which is what an account page shows ticked ------------------------------------
+
+    /**
+     * The website's account page reads `holdsAGrant()` per channel as it renders the boxes. An app has no such moment, so the answer it
+     * already asks for carries the same reading.
+     *
+     * It is the HELD state and not the last decision, which is the distinction that matters on a screen: a grant followed by a
+     * withdrawal reads false, and a box that showed the last DECISION would be ticked for a customer who has opted out.
+     */
+    public function test_the_profile_answer_says_which_choices_the_customer_holds(): void
+    {
+        $this->askOnTheForms();
+        $customer = $this->makeCustomer();
+
+        $this->assertSame(
+            [self::CHANNEL => false],
+            $this->asCustomer($customer)->getJson('/api/v1/customer/info')->assertOk()->json('marketing_consent'),
+            'a customer who has decided nothing holds nothing',
+        );
+
+        $this->saveTheAccountPage($customer, [$this->fieldFor(self::CHANNEL) => 1])->assertOk();
+
+        $this->assertSame(
+            [self::CHANNEL => true],
+            $this->asCustomer($customer)->getJson('/api/v1/customer/info')->assertOk()->json('marketing_consent'),
+            'and a grant shows as held, which is what the box must be ticked from',
+        );
+
+        $this->saveTheAccountPage($customer)->assertOk();
+
+        $this->assertSame(
+            [self::CHANNEL => false],
+            $this->asCustomer($customer)->getJson('/api/v1/customer/info')->assertOk()->json('marketing_consent'),
+            'a withdrawal reads false: the HELD state, not the last decision',
+        );
+    }
+
+    public function test_the_profile_answer_of_a_platform_that_asks_nothing_carries_no_such_key(): void
+    {
+        Config::set('marketing.consent.enabled', true);
+        Config::set('marketing.consent.ask_on_the_forms', false);
+        $customer = $this->makeCustomer();
+
+        $answer = $this->asCustomer($customer)->getJson('/api/v1/customer/info')->assertOk();
+
+        $this->assertNull($answer->json('marketing_consent'), 'absent, so the recorded shape of this answer does not move');
+        $this->assertArrayHasKey('f_name', (array) $answer->json(), 'and everything the app already reads is still there');
     }
 
     public function test_the_profile_is_still_saved_exactly_as_before(): void

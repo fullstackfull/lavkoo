@@ -92,6 +92,34 @@ final class MarketingConsentChoice
         ]];
     }
 
+    /**
+     * What this customer currently holds, for an account page to show ticked, and NOTHING while the forms ask nothing (A2-13).
+     *
+     * The website's account page reads {@see holdsAGrant()} per channel while it renders the boxes; an app has no such moment, so the
+     * answer it already asks for -- `GET api/v1/customer/info` -- carries the same reading. Keyed by channel so an app does not have to
+     * know the order the channels were listed in, and it is the HELD state and not the last decision: a grant then a withdrawal reads
+     * false, which is what a box must show.
+     *
+     * ABSENT, not an empty map, while the forms switch or the consent gate is off -- which is every installation today, so the recorded
+     * shape of that answer (`docs/gcc/customer-v1-shapes/customer-info.json`) does not move.
+     *
+     * @return array{marketing_consent?: array<string, bool>}
+     */
+    public function apiHeldBy(int $customerId): array
+    {
+        if (!$this->offered()) {
+            return [];
+        }
+
+        $held = [];
+
+        foreach ($this->channels() as $channel) {
+            $held[$channel] = $this->holdsAGrant(customerId: $customerId, channel: $channel);
+        }
+
+        return ['marketing_consent' => $held];
+    }
+
     /** The purpose the forms ask about: one choice a customer can understand, and the purpose the newsletter already uses. */
     public function purpose(): string
     {
