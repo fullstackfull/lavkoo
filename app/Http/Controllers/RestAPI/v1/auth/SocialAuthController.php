@@ -8,6 +8,7 @@ use App\Contracts\Repositories\PhoneOrEmailVerificationRepositoryInterface;
 use App\Http\Controllers\Controller;
 use App\Models\BusinessSetting;
 use App\Models\User;
+use App\Services\Marketing\MarketingConsentChoice;
 use App\Rules\OneAccountPerEmail;
 use App\Rules\OneAccountPerPhone;
 use App\Services\Identity\RegistrationProof;
@@ -416,6 +417,11 @@ class SocialAuthController extends Controller
             'referral_code' => Helpers::generate_referer_code(),
             'login_medium' => 'social',
         ]);
+
+        // The marketing choice this form offered, through the one service the website's registration uses (I1-05, A1-V6):
+        // a grant per ticked channel, nothing for a box left unticked, and 0 before anything is read while the gate or the
+        // forms switch is off. A SOCIAL LOGIN that creates an account is not this: it shows no boxes, so it files no choice.
+        app(MarketingConsentChoice::class)->recordAtRegistration(customerId: (int) $user['id'], input: $request->all());
 
         $phoneVerificationStatus = getLoginConfig(key: 'phone_verification') ?? 0;
         if ($phoneVerificationStatus) {

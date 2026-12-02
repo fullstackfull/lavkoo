@@ -1,0 +1,193 @@
+<?php
+
+namespace Tests\Feature\Marketing;
+
+use App\Models\CustomerMarketingConsent;
+use App\Models\User;
+use App\Services\Marketing\MarketingConsent;
+use App\Services\Marketing\MarketingConsentChoice;
+use App\Services\Marketing\MarketingSubject;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Tests\Feature\Address\ApiAddressTestCase;
+use Tests\Support\BuildsMarketingConsentSchema;
+
+/**
+ * A2-13's remaining clause, the one its card named for two rounds: **the APP's half.** "Registration and the account page show and store
+ * the choices in the website and the app" -- the website's three clauses were built in round 10 and the fourth was "the app", which is
+ * another repository's screen AND an API that could not carry the answer.
+ *
+ * It could not carry it because nothing asked. `MarketingConsentChoice` is the one place a form's answer is read and filed, and it was
+ * wired into `RegisterController::submitRegisterData()` and `UserProfileController::getUserProfileUpdate()` -- the WEBSITE's registration
+ * and account page -- and into no API route at all. A customer app could post `marketing_consent_email=1` and the server would read it as
+ * it reads any unknown field: not at all.
+ *
+ * Now the same service is asked by the customer API's own registration paths and by its account page, so there is ONE rule and not a
+ * second for the app: a grant per ticked channel, nothing for a box left unticked (an untouched box is not a decision), a WITHDRAWAL only
+ * on the account page where the customer is deciding, and nothing at all while the consent gate or the forms switch is off -- which is
+ * every installation today.
+ *
+ * What this suite does NOT claim: the app's SCREENS. Showing the boxes is `fullstackfull/lavkooapp`'s work and the criterion's last
+ * clause; this is the half that had to exist first, because a screen that can send a choice no endpoint reads is a screen that does
+ * nothing. {@see TheApiRegistrationPathsAskForTheMarketingChoiceTest} is the census that keeps a new creation path from being added
+ * without the question.
+ */
+class TheCustomerApiCarriesTheMarketingChoiceTest extends ApiAddressTestCase
+{
+    use BuildsMarketingConsentSchema;
+
+    private const CHANNEL = MarketingConsent::CHANNEL_EMAIL;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // ONLY the consent table, from its real migration, on top of the API world this case drives the route through. Not
+        // `buildMarketingConsentSchema()`: that one empties the database and builds its own inferred `users` and `business_settings`,
+        // which is right for a suite that drives the service directly and is two worlds arguing here.
+        $this->runConsentMigration();
+        $this->theProfileColumnsThisScreenWrites();
+    }
+
+    /**
+     * The five `users` columns the profile screen writes that the API world does not infer.
+     *
+     * `BuildsApiAddressSchema` builds the narrowest `users` the address and checkout tests need -- a name, a phone, an address and a
+     * balance -- and this screen also writes an image and the four verification columns. Added here rather than in the shared trait,
+     * which more than twenty suites build on.
+     */
+    private function theProfileColumnsThisScreenWrites(): void
+    {
+        Schema::table('users', static function (Blueprint $table): void {
+            $table->string('image')->nullable();
+            $table->boolean('is_phone_verified')->default(false);
+            $table->boolean('is_email_verified')->default(false);
+            $table->timestamp('email_verified_at')->nullable();
+        });
+    }
+
+    private function askOnTheForms(): void
+    {
+        Config::set('marketing.consent.enabled', true);
+        Config::set('marketing.consent.ask_on_the_forms', true);
+    }
+
+    /** @return list<string> every decision filed for this customer, oldest first */
+    private function decisionsOf(int $customerId): array
+    {
+        return CustomerMarketingConsent::query()
+            ->where('subject_hash', MarketingSubject::forCustomer(customerId: $customerId))
+            ->orderBy('id')
+            ->pluck('decision')
+            ->all();
+    }
+
+    /** The field the forms use for a channel, from the service rather than from a literal this test made up. */
+    private function fieldFor(string $channel): string
+    {
+        return app(MarketingConsentChoice::class)->fieldFor($channel);
+    }
+
+    /** @param array<string, mixed> $extra */
+    private function saveTheAccountPage(User $customer, array $extra = []): \Illuminate\Testing\TestResponse
+    {
+        return $this->asCustomer($customer)->putJson('/api/v1/customer/update-profile', $extra + [
+            'f_name' => 'Noura',
+            'l_name' => 'Al Qahtani',
+            'phone' => $customer->phone,
+            'email' => $customer->email,
+        ]);
+    }
+
+    public function test_the_account_page_of_the_app_files_a_grant_for_a_ticked_channel(): void
+    {
+        $this->askOnTheForms();
+        $customer = $this->makeCustomer();
+
+        $this->saveTheAccountPage($customer, [$this->fieldFor(self::CHANNEL) => 1])->assertOk();
+
+        $this->assertSame(
+            [CustomerMarketingConsent::DECISION_GRANTED],
+            $this->decisionsOf((int) $customer->id),
+            'the app\'s account page could not file a choice at all before this: the endpoint read no such field',
+        );
+    }
+
+    public function test_unticking_a_channel_the_customer_holds_withdraws_it_on_the_account_page(): void
+    {
+        $this->askOnTheForms();
+        $customer = $this->makeCustomer();
+
+        $this->saveTheAccountPage($customer, [$this->fieldFor(self::CHANNEL) => 1])->assertOk();
+        $this->saveTheAccountPage($customer)->assertOk();
+
+        $this->assertSame(
+            [CustomerMarketingConsent::DECISION_GRANTED, CustomerMarketingConsent::DECISION_WITHDRAWN],
+            $this->decisionsOf((int) $customer->id),
+            'on the account page the customer is deciding, so unticking is a withdrawal and not a silence',
+        );
+    }
+
+    public function test_a_save_that_changes_nothing_writes_nothing(): void
+    {
+        $this->askOnTheForms();
+        $customer = $this->makeCustomer();
+
+        $this->saveTheAccountPage($customer, [$this->fieldFor(self::CHANNEL) => 1])->assertOk();
+        $this->saveTheAccountPage($customer, [$this->fieldFor(self::CHANNEL) => 1])->assertOk();
+
+        $this->assertSame(
+            [CustomerMarketingConsent::DECISION_GRANTED],
+            $this->decisionsOf((int) $customer->id),
+            'the store is append-only, so a row per save would be noise rather than a trail',
+        );
+    }
+
+    public function test_a_channel_nobody_ticked_is_not_a_decision(): void
+    {
+        $this->askOnTheForms();
+        $customer = $this->makeCustomer();
+
+        $this->saveTheAccountPage($customer)->assertOk();
+
+        $this->assertSame([], $this->decisionsOf((int) $customer->id), 'an untouched box is not a decision, on any surface');
+    }
+
+    public function test_the_api_writes_nothing_while_the_forms_switch_is_off(): void
+    {
+        Config::set('marketing.consent.enabled', true);
+        Config::set('marketing.consent.ask_on_the_forms', false);
+        $customer = $this->makeCustomer();
+
+        $this->saveTheAccountPage($customer, [$this->fieldFor(self::CHANNEL) => 1])->assertOk();
+
+        $this->assertSame([], $this->decisionsOf((int) $customer->id), 'the forms ask nothing, so a field posted anyway is read by nobody');
+    }
+
+    public function test_the_api_writes_nothing_while_the_consent_gate_itself_is_off(): void
+    {
+        Config::set('marketing.consent.enabled', false);
+        Config::set('marketing.consent.ask_on_the_forms', true);
+        $customer = $this->makeCustomer();
+
+        $this->saveTheAccountPage($customer, [$this->fieldFor(self::CHANNEL) => 1])->assertOk();
+
+        $this->assertSame([], $this->decisionsOf((int) $customer->id), 'which is every installation today');
+    }
+
+    public function test_the_profile_is_still_saved_exactly_as_before(): void
+    {
+        $this->askOnTheForms();
+        $customer = $this->makeCustomer();
+
+        $this->saveTheAccountPage($customer, ['f_name' => 'Hessa', $this->fieldFor(self::CHANNEL) => 1])->assertOk();
+
+        $this->assertSame(
+            'Hessa',
+            (string) DB::table('users')->where('id', $customer->id)->value('f_name'),
+            'the consent is additive: the screen it rides on answers and writes what it always did',
+        );
+    }
+}

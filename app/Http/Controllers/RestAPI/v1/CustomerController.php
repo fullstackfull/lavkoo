@@ -33,6 +33,7 @@ use App\Traits\CommonTrait;
 use App\Traits\PdfGenerator;
 use App\Traits\FileManagerTrait;
 use App\Models\User;
+use App\Services\Marketing\MarketingConsentChoice;
 use App\Utils\CustomerManager;
 use App\Utils\Helpers;
 use Illuminate\Database\Eloquent\Builder;
@@ -709,6 +710,14 @@ class CustomerController extends Controller
             'password' => $password,
             'updated_at' => now(),
         ]);
+
+        // The account page's half of the marketing choice (I1-05, A1-V6), through the one service the website's own account page uses:
+        // a grant per ticked channel, and a WITHDRAWAL per channel unticked that held a grant -- on this screen the customer is
+        // deciding, which is why it may withdraw where registration may not. A save that changes nothing writes nothing, because the
+        // store is append-only and a row per save is noise rather than a trail. It answers 0 before reading anything while the consent
+        // gate or the forms switch is off, which is every installation today.
+        app(MarketingConsentChoice::class)->recordOnTheAccountPage(customerId: (int) $request->user()->id, input: $request->all());
+
         return response()->json(['message' => translate('successfully updated!')], 200);
     }
 

@@ -6,6 +6,7 @@ use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Rules\OneAccountPerEmail;
 use App\Rules\OneAccountPerPhone;
 use App\Services\Identity\RegistrationProof;
+use App\Services\Marketing\MarketingConsentChoice;
 use App\Services\Platform\PasswordPolicy;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\LoginSetupRepositoryInterface;
@@ -82,6 +83,12 @@ class CustomerAPIAuthController extends Controller
             'referral_code' => Helpers::generate_referer_code(),
             'referred_by' => $referUser?->id ?? null,
         ]);
+
+        // The marketing choice this form offered, filed through the one service the website's own registration uses, so there is one
+        // rule and not a second for the app (I1-05, A1-V6). It writes a grant per ticked channel and NOTHING for a box left
+        // unticked -- an untouched box is not a decision -- and it answers 0 before reading anything while the consent gate or the
+        // forms switch is off, which is every installation today.
+        app(MarketingConsentChoice::class)->recordAtRegistration(customerId: (int) $user['id'], input: $request->all());
 
         $referralData = getWebConfig(name: 'ref_earning_customer');
         $referralEarningRate = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'ref_earning_exchange_rate']);
@@ -510,6 +517,12 @@ class CustomerAPIAuthController extends Controller
             'referred_by' => $refer_user->id ?? null,
         ]);
 
+        // The marketing choice this form offered, filed through the one service the website's own registration uses, so there is one
+        // rule and not a second for the app (I1-05, A1-V6). It writes a grant per ticked channel and NOTHING for a box left
+        // unticked -- an untouched box is not a decision -- and it answers 0 before reading anything while the consent gate or the
+        // forms switch is off, which is every installation today.
+        app(MarketingConsentChoice::class)->recordAtRegistration(customerId: (int) $user['id'], input: $request->all());
+
         $emailVerification = getLoginConfig(key: 'email_verification') ?? 0;
         $phoneVerification = getLoginConfig(key: 'phone_verification') ?? 0;
 
@@ -689,6 +702,12 @@ class CustomerAPIAuthController extends Controller
             'login_medium' => 'OTP',
         ]);
 
+        // The marketing choice this form offered, filed through the one service the website's own registration uses, so there is one
+        // rule and not a second for the app (I1-05, A1-V6). It writes a grant per ticked channel and NOTHING for a box left
+        // unticked -- an untouched box is not a decision -- and it answers 0 before reading anything while the consent gate or the
+        // forms switch is off, which is every installation today.
+        app(MarketingConsentChoice::class)->recordAtRegistration(customerId: (int) $user['id'], input: $request->all());
+
         $token = $user->createToken('LaravelAuthApp')->accessToken;
         return response()->json(['token' => $token], 200);
     }
@@ -828,6 +847,12 @@ class CustomerAPIAuthController extends Controller
             'referral_code' => Helpers::generate_referer_code(),
             'login_medium' => 'social',
         ]);
+
+        // The marketing choice this form offered, filed through the one service the website's own registration uses, so there is one
+        // rule and not a second for the app (I1-05, A1-V6). It writes a grant per ticked channel and NOTHING for a box left
+        // unticked -- an untouched box is not a decision -- and it answers 0 before reading anything while the consent gate or the
+        // forms switch is off, which is every installation today.
+        app(MarketingConsentChoice::class)->recordAtRegistration(customerId: (int) $user['id'], input: $request->all());
 
         $phoneVerificationStatus = getLoginConfig(key: 'phone_verification') ?? 0;
         if ($phoneVerificationStatus) {
