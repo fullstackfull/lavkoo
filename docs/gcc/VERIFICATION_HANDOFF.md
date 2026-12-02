@@ -6,14 +6,14 @@ covers and of how the 99 MISSING are classified is still the account that stands
 
 ## 1. The figures
 
-| | after round 11 | now |
-|---|---|---|
-| TOTAL | 1,758 | 1,758 |
-| MET (proven) | 1,493 | **1,499** |
-| CODED | 166 | **162** |
-| MISSING | 99 | **97** |
-| in code | 1,659 (94%) | **1,661** (94%) |
-| proven | 85% | 85% |
+| | after round 11 | round 12 batch 2 | now (batch 3) |
+|---|---|---|---|
+| TOTAL | 1,758 | 1,758 | 1,758 |
+| MET (proven) | 1,493 | 1,499 | **1,499** |
+| CODED | 166 | 162 | **164** |
+| MISSING | 99 | 97 | **95** |
+| in code | 1,659 (94%) | 1,661 (94%) | **1,663** (95%) |
+| proven | 85% | 85% | 85% |
 
 Counted with `php docs/gcc/audits/2026-11-24-post-merge-assessment/count.php`, which is the only figure any document here may quote.
 
@@ -46,8 +46,8 @@ moved the percentage and not the project.
 | repository | branch | head | CI |
 |---|---|---|---|
 | `fullstackfull/lavkoo` | `gcc/r12-integration` | see section 4 | last FULLY green head `bb70372d` (run 46793670365, 54 success / 2 skipped / 0 failures). Later commits are covered as section 4 records |
-| `fullstackfull/lavkooapp` | `gcc/r12-customer-app` | `127aff96` | **GREEN, 6 of 6**: run 46786801534 |
-| `fullstackfull/lavkooappseller` | `gcc/r12-seller-app` | `8052e13` | `c29035c3` was **GREEN, 4 of 4** (run 46786805171, `build-android` among them); `8052e13` adds the market naming and money and needs its own run |
+| `fullstackfull/lavkooapp` | `gcc/r12-customer-app` | **`6011a38`** | `127aff96` was **GREEN, 6 of 6** (run 46786801534); `6011a38` adds the marketing-consent screen — run 46853875871, section 4 |
+| `fullstackfull/lavkooappseller` | `gcc/r12-seller-app` | **`6d8a4e1e`** | **GREEN, 4 of 4**: run 46834908685, `build-android` among them. `MarketScope` is a value object on this head and the whole suite is 2,156 passed / 2 skipped |
 
 ## 3. What was built, and how each is proved
 
@@ -79,6 +79,50 @@ Every suite below was run on SQLite **and** on MariaDB 10.11.14 (`-c phpunit.mys
 5. **A customer can narrow their own order history to one market (A2-08's remaining half).** `lavkooapp`, both passes: 6 + 3 skipped dark,
    8 + 1 skipped lit, with the whole app suite green either way (1,206 / 130 and 1,280 / 56). Teeth: not sending the picked market turns 4
    of 9 red.
+
+### The third batch (2026-12-02): A1-429, A2-13, and the four inserts nobody had measured
+
+6. **A market this build was never compiled for can be sold in (A1-429, both apps).** The backend serves
+   `currency_decimals` per market (`SellerMarketListing`, from `StorefrontCurrency::decimalsOf()` — deliberately not named
+   `decimal_point_settings`, which is the platform-wide setting and a different fact), and the seller app's `MarketScope` stopped being an
+   enum: it is a value object with 7 static constants, `ofOfferedMarket({country, currency, decimals})`, equality by country code and
+   `isCompiledIntoThisBuild`. A market the server lists is now OFFERED in the picker, CHOSEN, STORED, RESTORED, NAMED (its code, when this
+   build has no translation) and PRICED (the server's decimals, not a client table of three currency codes). 19 lib and 29 test files;
+   three new suites (`the_picker_offers_a_market_the_server_opened_test.dart` 10,
+   `a_market_this_build_never_heard_of_is_still_written_in_its_own_money_test.dart` 12, `a_market_name_falls_back_to_its_code_test.dart` 5),
+   whole suite **2,156 passed / 2 skipped**, CI 4 of 4 on `6d8a4e1e`. The backend half is 39 cases in
+   `TheSellerAppIsToldWhichMarketsItMaySellInTest`. **CODED and not MET**: the backend serves exactly the six, so the seventh market is
+   proved by construction and by fakes and never by a real row.
+7. **The marketing question exists end to end (A2-13's fourth criterion).** In three increments, each asking what the next would need: the
+   customer API's four registration paths, the social registration and the account page now file an answer through the same
+   `MarketingConsentChoice` the website uses (it had been wired into no API route at all, so an app could post the field and the server
+   would read it as it reads any unknown field — not at all); `GET api/v1/config` carries `marketing_consent` — whether to ask, the purpose,
+   the channels in display order and **the field name for each**, from the same service that reads the answer back, ABSENT rather than
+   `false` while the switch is off; and `GET api/v1/customer/info` carries the held state per channel, so a screen can show a grant rather
+   than an empty box a customer would re-tick. Then the screen, in `lavkooapp` `6011a38`: boxes from the server's channels in the server's
+   order, never pre-ticked, keyed by the server's field names, and registration and the account page treated differently on purpose — an
+   untouched box at registration is not a decision, while unticking on the account page is a withdrawal just made. 11 + 6 backend cases,
+   18 app cases, app suite 1,236 passed / 130 skipped. **CODED and not MET**, on four named remainders: no sender reads the record (the
+   device still subscribes ONE GLOBAL PUSH TOPIC, so a refused push consent is recorded and not honoured), the platform has no newsletter
+   sender to skip anyone, WhatsApp has no footer for an unsubscribe link, and the purpose text has had neither legal nor native-Arabic
+   review.
+8. **A census, because a rule asked in four of five places is a rule nobody can rely on.**
+   `EveryApiPathThatMakesACustomerIsClassifiedTest` (6 cases) lists all ten controllers that create a customer row and requires each to ask
+   for the choice or to declare why it asks for none — a guest order and a guest checkout show no box, a till and the two panels are
+   somebody else typing, two controllers are routed nowhere — and it COUNTS the calls against the creations in the registration controller,
+   so a fifth path cannot be added silently. This programme has paid twice for the other shape (`crossBorderRefusal()` in one of three
+   checkouts; the capability register only a report asked).
+9. **The last four bare `insertOrIgnore` sites are accounted for.** Two were RACED in real separate processes: the referral grant
+   (`ReferralRewardConcurrencyTest`, 6 of 6 processes, one grant) and the registration claim (`ADifferentGuestEachIsNotADeadlockTest`,
+   6 of 6, adjacent distinct keys, no deadlock). Two were reasoned with the reason written down rather than raced: the operator console
+   command (one process by construction) and the `withoutOverlapping` schedule. The pool's gap-lock shape IS present in the claim's unique
+   key and does not deadlock, because each writer inserts one row and commits.
+10. **Two defects of batch 2, for the record of how they were found.** The product copy carried the SOURCE country's selling company into
+    another market's row (so a Kuwaiti copy claimed to be sold by the Saudi company — invoiced and attributed to it, and two copies from two
+    source countries would refuse each other's cart INSIDE one market), found by asking whether D1-02's "nothing writes
+    products.storefront_country" was still true; and two edits of one order gave a line's units back TWICE (15 units on a shelf that 13 had
+    left; 17 with four processes), because the lock serialised the edits and told the second one nothing. Both fixed at the cause with the
+    race as the test.
 
 ## 4. CI — what was read, and what is outstanding
 
@@ -129,6 +173,35 @@ on the register with that reasoning, which is the response the register asks for
 
 A run covering every commit of this batch is dispatched at its end; whoever reads this next should read that run before quoting any of
 this batch's criteria as proved in CI. Round 11's rule stands.
+
+### The third batch's CI
+
+**The customer app is GREEN on the head that carries the consent screen.**
+[Run 46853875871](https://github.com/fullstackfull/lavkooapp/actions/runs/46853875871) on **`6011a38`**: **6 of 6 success** —
+`analyze-whole-project`, `test-whole-suite (off)`, `test-whole-suite (on)`, `storefront-header`, `Changed Dart files are formatted`,
+`No secret or personal data added`. And the new cases demonstrably RAN rather than being counted as green while absent, by the same
+arithmetic this programme uses on the backend:
+
+| pass | run 46786801534 (`127aff96`) | run 46853875871 (`6011a38`) |
+|---|---|---|
+| storefronts **off** | 1,218 passed, 130 skipped (job 143365266999's predecessor) | **1,236 passed, 130 skipped** (143365266999) |
+| storefronts **on** | 1,292 passed, 56 skipped | **1,310 passed, 56 skipped** (143365267242) |
+
+**+18 in each pass and not one skip more** — exactly the 18 cases the commit adds, in both passes, which is what a feature that must work
+with the switch off and on has to show.
+
+**The seller app is GREEN on `6d8a4e1e`**, the head that carries the `MarketScope` value object:
+[run 46834908685](https://github.com/fullstackfull/lavkooappseller/actions/runs/46834908685), **4 of 4**, `build-android` among them.
+
+**The backend run of this batch is [46838325132](https://github.com/fullstackfull/lavkoo/actions/runs/46838325132) on `56aa88a2`**, read
+job by job as it went: **51 of 56 success, 2 skipped by design (the deployment overlay and the Saudi baseline check), 0 failures** with the
+three longest jobs still running at the time of writing — the SQLite whole suite, the strict-mode MariaDB 11.4.2 job and the Storefront
+MySQL 8 job. It was NOT re-dispatched while running, because this workflow's `cancel-in-progress` applies to pull requests and a second
+dispatch would have queued behind it rather than replacing it, and because a run already covering the head is the run to read.
+**`56aa88a2` is not the final head of this batch**: `f9f2eead` (the profile answer's held state) and the documentation commit that carries
+this section came after it, so whoever reads this next must read the run dispatched on the final head before quoting this batch's
+criteria as proved in CI. CI success on an earlier SHA is not proof of later code — round 11's rule, and it is the rule that caught the
+register failure of batch 2.
 
 ## 5. The two defects, because the way they were found matters more than the fix
 

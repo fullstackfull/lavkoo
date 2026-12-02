@@ -127,6 +127,58 @@ the Saudi baseline-expectations check.
    a refactor that wide wants a lane of its own rather than the tail of a batch.
 4. `main` is untouched. G0 is open. No market is activated and no production action was taken.
 
+### The third batch of round 12 (2026-12-02): the question reaches the app, and the four unmeasured inserts are measured
+
+**Figures: 1,499 MET, 164 CODED, 95 MISSING, in code 1,663 of 1,758 (95%), proven 85%.** The two moves of
+this batch are `axis-a`:429 (MISSING → CODED, A1-429) and `axis-a`:730 (MISSING → CODED, A2-13's fourth
+criterion). Nothing was raised to MET, and three rows that look finished were deliberately left where they are.
+
+**The three items batch 2 left as "what is next" are all done.**
+
+| item batch 2 listed | what this batch did |
+|---|---|
+| Four bare `insertOrIgnore` sites unmeasured | All four are now accounted for. TWO were RACED in real processes: the referral grant (`ReferralRewardConcurrencyTest`, 6 of 6 processes, one grant) and the registration claim (`ADifferentGuestEachIsNotADeadlockTest`, 6 of 6, no deadlock on adjacent keys). TWO were reasoned with the reason recorded rather than raced: the operator console command (one process by construction) and the `withoutOverlapping` schedule. The pool's gap-lock shape is present in the registration claim's key and does NOT deadlock, because every writer inserts one row and commits |
+| The seller app's `MarketScope` refactor, "deliberately not attempted" | Done. It is a value object now: 7 static constants, `ofOfferedMarket()`, equality by country code, `isCompiledIntoThisBuild`. 19 lib + 29 test files, whole suite **2,156 passed / 2 skipped**, CI 4 of 4 on `6d8a4e1e` |
+| `lavkooapp` has no answer-shape contract | Still true, and still the honest next item. The seller app has it; the customer app's own half was recorded as a contract this round but its models are not yet read for the keys they take |
+
+**A1-429 is CODED, in both apps, and the reason it is not MET is named.** A market the build was never
+compiled for can now be listed by the server, OFFERED in the picker, CHOSEN, STORED, RESTORED, NAMED (by its
+code when no translation exists) and PRICED (`currency_decimals` from the server, not from a table of three
+currency codes in the client). Three new seller-app suites cover it (27 cases) and the customer app's own
+resolver was fixed in round 10. What keeps it CODED: **the backend serves exactly the six**, so a seventh
+market is proved by construction and by fakes, never by a real seventh row.
+
+**A2-13's fourth criterion is CODED: the marketing question now exists end to end.** Three increments, each
+asking what the next one would need:
+
+1. The API could not CARRY a choice at all. `MarketingConsentChoice` was wired into the website's two forms
+   and into no API route, so an app could post `marketing_consent_email=1` and the server would read it as it
+   reads any unknown field — not at all. The customer API's four registration paths, the social registration
+   and the account page now file through the same service, with a CENSUS (`EveryApiPathThatMakesACustomerIsClassifiedTest`)
+   over all ten controllers that create a customer row, because a rule asked in four of five places is a rule
+   nobody can rely on and this programme has paid for that shape twice.
+2. The app had no way to KNOW there was a question. `GET api/v1/config` now carries `marketing_consent` once
+   the forms ask: whether to ask, the purpose, the channels in display order, and **the field name for each**,
+   from the same service that reads the answer back — so a build cannot post a field no endpoint reads. ABSENT
+   rather than `false` while the switch is off, which is why the recorded shape of that answer does not move.
+3. The app had no way to show what is HELD. `GET api/v1/customer/info` now carries the held state per channel,
+   so the account page can show a grant rather than an empty box a customer would re-tick.
+
+Then the screen itself, in `lavkooapp` `6011a38`: boxes drawn from the server's channels in the server's order,
+never pre-ticked, keyed by the server's field names, with registration and the account page treated
+differently on purpose — an untouched box at registration is not a decision, while unticking on the account
+page is a withdrawal the customer has just made. 18 cases; whole suite 1,236 passed / 130 skipped.
+
+**What keeps A2-13 off MET, and it is not the UI:** no sender reads the record yet (the device still subscribes
+the ONE GLOBAL PUSH TOPIC, so a refused push consent is recorded and not honoured), the platform has no
+newsletter sender to skip anyone, WhatsApp has no footer for an unsubscribe link, and the purpose text has had
+neither legal nor native-Arabic review. All four are on the card.
+
+**A rule this batch adds:** after touching a file under `app/`, the REGISTER guards in `tests/Feature/Storefront`
+have to run before the commit. The copy fix of batch 2 added the market column to a file that also writes a
+price, which is exactly what `StorefrontCatalogTest`'s price-and-market register is for — six CI jobs went red
+for one cause, and the register was right to ask.
+
 ---
 
 ## Round 9 (2026-11-30) — track H/A/C: the most proven axes, and what their last CODED criteria were really waiting on

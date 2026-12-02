@@ -8,8 +8,8 @@ taken from what that line's own evidence note says blocks it, not from a guess a
 | **A** | the row is stale: the work already exists on this branch and only the state and its evidence need correcting | 0 |
 | **B** | an independent technical change: closable in this repository with no decision, no production data, no provider account and no device | 3 found, **2 closed**, and the third re-read as needing production's own table shape (see its row) |
 | **C** | needs the owner's financial, tax, legal, pricing, policy or market-activation decision | 66 |
-| **D** | needs production data, a real external provider, a physical device, an app-store submission, a staging server or human review | 32 found, **2 left D on 2026-12-02**, so **30** remain: in both cases the thing outside this repository was one of our own three repositories and the work in it is now done (`axis-a`:670 and `axis-b`:269, both now CODED) |
-| | **total** | **101**, then **99**, now **97** MISSING -- 66 C + 30 D + the one B row that was re-read as needing production's own table shape |
+| **D** | needs production data, a real external provider, a physical device, an app-store submission, a staging server or human review | 32 found, **4 left D on 2026-12-02**, so **28** remain: in all four the thing outside this repository was one of our own three repositories and the work in it is now done (`axis-a`:670, `axis-b`:269, `axis-a`:429 and `axis-a`:730, all four now CODED) |
+| | **total** | **101**, then **99**, then **97**, now **95** MISSING -- 66 C + 28 D + the one B row that was re-read as needing production's own table shape |
 
 **Re-read in round 12 (2026-12-02) and the counts are unchanged, with one correction and one row that moved to CODED.**
 
@@ -24,11 +24,24 @@ in this pass; what MET would need is cited on the card.
 Three other rows were re-read for the same reason, and **one of the three has since been closed the same way.** `axis-b`:269 was "the seller
 app sending the country", and that app is one of ours: the Add Product screen now names its market (`lavkooappseller` `c29035c3`, run 46786805171
 **4 of 4**), the backend half already had `StorefrontAttributeVisibilityTest`'s 19 cases, so the card's own stated condition is met and the row is
-**CODED**. The two that remain are genuinely larger than a label: `axis-a`:429 needs the seller app's compiled `MarketScope` enum replaced by what
-the server lists (19 lib and 29 test files, sized and not attempted in round 12) and carries a latent customer-app defect of its own
-([`OPEN-SEVENTH-MARKET-CHOICE-REVERTS.md`](OPEN-SEVENTH-MARKET-CHOICE-REVERTS.md): a seventh market is listed, offered, chosen, stored and then
-silently not served); `axis-a`:730 needs a marketing-consent screen that does not exist in `lavkooapp` plus its notification-topic half. Both are
-app work in our own repositories rather than external dependencies, so both belong in a lane and not in bucket D's reasoning.
+**CODED**. The two that remained were genuinely larger than a label: `axis-a`:429 needed the seller app's compiled `MarketScope` enum replaced by what
+the server lists (19 lib and 29 test files, sized and not attempted when this was written) and carried a latent customer-app defect of its own
+([`OPEN-SEVENTH-MARKET-CHOICE-REVERTS.md`](OPEN-SEVENTH-MARKET-CHOICE-REVERTS.md): a seventh market was listed, offered, chosen, stored and then
+silently not served); `axis-a`:730 needed a marketing-consent screen that did not exist in `lavkooapp` plus its notification-topic half. Both were
+app work in our own repositories rather than external dependencies, so both belonged in a lane and not in bucket D's reasoning.
+
+**Both of those two lanes were then run, later on 2026-12-02, and both rows are CODED.** `axis-a`:429: `MarketScope` is a value object in
+`lavkooappseller` (`6d8a4e1e`, suite 2,156 passed / 2 skipped, CI 4 of 4) and the customer app's silent-revert defect was fixed in round 10, so a
+market the build was never compiled for is listed, offered, chosen, stored, restored, named by its code and priced from the server's
+`currency_decimals`. It is CODED and not MET because **the backend serves exactly the six**: a seventh market is proved by construction and by
+fakes, never by a real seventh row. `axis-a`:730: the consent screen exists in `lavkooapp` (`6011a38`, 18 cases, suite 1,236 passed / 130 skipped)
+against the API contract the same round built, and it is CODED and not MET because **the notification-topic half named above is still open** --
+the device subscribes one global push topic, so a refused push consent is recorded and not yet honoured -- and because the purpose text has had
+neither legal nor native-Arabic review. Both remainders are on the cards.
+
+**What this says about bucket D as a whole:** four of its 32 rows were there because "another repository has to do it", and in all four that
+other repository was one of our own three. Every such row has now been found and closed. The 28 that remain name a real external thing -- a
+provider account, a production table, a physical device, an app-store submission, a staging restore or a named human reviewer.
 
 **A is empty, and that is the finding.** Several cards say their older evidence text was stale, and each of those was re-read;
 in every case the card still names a genuine remaining blocker, so the MISSING state is right even where the note needs
@@ -117,8 +130,8 @@ refreshing. No row was moved to CODED or MET by this classification: a classific
 
 | criterion | tracker line | what blocks it |
 |---|---|---|
-| The apps learn their markets FROM the backend, not from a list inside themselves | `axis-a-six-country-base-and-customer-identity.md`:429 | the card names production, a provider, a device or human review |
-| Registration and the account page show and store the choices in the website and the app | `axis-a-six-country-base-and-customer-identity.md`:730 | what is left is the app's, in fullstackfull/lavkooapp |
+| ~~The apps learn their markets FROM the backend, not from a list inside themselves~~ **CLOSED 2026-12-02, now CODED** | `axis-a-six-country-base-and-customer-identity.md`:429 | was: the seller app's compiled enum. Now built in both apps; what is left is a real seventh market to prove it against, which is the backend's six |
+| ~~Registration and the account page show and store the choices in the website and the app~~ **CLOSED 2026-12-02, now CODED** | `axis-a-six-country-base-and-customer-identity.md`:730 | was: the app's screen, in fullstackfull/lavkooapp. Now built there against the API contract the same round added; what is left is the push-topic half and the two reviews |
 | After a switch the app renders the page the real server serves for the new storefront | `axis-f-themes-and-brand.md`:142 | fixtures are hand-written and no device run exists |
 | noon listings are read into the product-mapping table so they can be linked -- **blocked by what noon publishes, which this criterion assumed away.**  | `axis-h-shipping-and-integrations.md`:363 | noon publishes no listing enumeration: it needs an operation the vendor does not document |
 | The markets each channel serves are data verified against vendor documentation; QA, BH, OM accepted where the vendor serves them | `axis-h-shipping-and-integrations.md`:481 | the markets must be verified against vendor documentation, which is external evidence |
