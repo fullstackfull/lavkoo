@@ -146,7 +146,17 @@ this batch's criteria as proved in CI. Round 11's rule stands.
    section 4. Stated limits: no deadlock at six processes is not a proof at a thousand, and the remaining four sites (staff country
    scopes, referral grants, one-account-per-registration, sales-channel sync states) are still unmeasured — three of them with small
    composite keys whose concurrent values are adjacent, which is the half of the pool's shape that is cheap to check by reading the
-   migration.
+   migration. **ALL SIX ARE NOW ACCOUNTED FOR, 2026-12-02**, and the account is the useful part. FOUR were measured with real processes
+   on a real engine: the two money registers in `25827a8f` (gateway confirmations and the wallet top-up register, 14 runs green), the
+   REFERRAL GRANT -- four different rewards of one referrer granted at once, adjacent `(referee_id, beneficiary_id)` entries, each
+   holding its transaction open while it writes a wallet row -- **6 full runs green of 6**, and the REGISTRATION CLAIM, where a guest who
+   has paid gets an account: four different guests at once, two claim rows each in one unique index, the customer created inside the same
+   transaction, **6 full runs green of 6** across three cases (different guests, one guest four times, the whole batch replayed). TWO are
+   measured by reading what reaches them, with the reason recorded rather than a race written: `StaffCountryAssignments` is reached only
+   by the operator console command `gcc:staff-country:assign`, so two concurrent inserts need two operators typing at the same instant and
+   a victim is a visible command exit the operator re-runs; and `SyncStateStore` is written from a scheduled command that carries
+   `withoutOverlapping`, so two of them do not run at once by construction. Neither moves money and neither is reachable from a request,
+   which is what made the other four worth the processes.
 2. **A fixture dated absolutely against a sliding window.** The shared seller world dates its orders `2026-11-01`; the reconciliation
    window defaults to `now()->subDays(30)`. The window began on exactly that date when the suite was written and slid past it the day this
    round crossed midnight. The clock is frozen for the two cases that read money through that window; the shared world and its four
