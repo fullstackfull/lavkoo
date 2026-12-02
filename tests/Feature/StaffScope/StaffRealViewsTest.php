@@ -248,6 +248,52 @@ class StaffRealViewsTest extends TestCase
         $this->assertStringContainsString('data-favicon=""', (string) $page->getContent(), 'the guarded read did not render as the empty string the six reads beside it render');
     }
 
+    /**
+     * The real cross-border route rate screen, compiled inside the real admin layout (H1-07, the owner's item 4).
+     *
+     * Its own suite, `CrossBorderRouteRateScreenTest`, drives the real ROUTES and reads the view DATA through a stand-in -- the same
+     * arrangement the pair screen has, and for the same reason: the real screen needs the admin shell and the installation's settings
+     * rows. That leaves the real Blade uncompiled, which is exactly the hole owner-decisions item 15 came out of: `_firebase-script`
+     * had been included by every admin page for as long as the panel existed and no test had ever compiled it.
+     *
+     * So the Blade is compiled HERE, where the real layout is what renders around a screen, with the data the controller passes. A
+     * component that does not exist, a `route()` name that is not registered or a `translate()` key that is missing is a 500 on this
+     * case rather than something an operator finds.
+     */
+    public function test_the_real_route_rate_screen_compiles_inside_the_real_admin_layout(): void
+    {
+        config([
+            'gcc.storefronts.enabled' => true,
+            'gcc.storefronts.countries' => [
+                'SA' => ['path' => 'sa', 'currency' => 'SAR', 'active' => true],
+                'KW' => ['path' => 'kw', 'currency' => 'KWD', 'active' => true],
+            ],
+        ]);
+        Route::get('admin/zz-route-rate-screen-probe', fn () => view('admin-views.shipping.cross-border-route-rates', [
+            'ready' => true,
+            'charging' => false,
+            'sources' => ['SA', 'KW'],
+            'destinations' => ['SA', 'KW'],
+            'money' => ['SA' => ['currency' => null, 'decimals' => 2], 'KW' => ['currency' => 'KWD', 'decimals' => 3]],
+            'rates' => [(object) [
+                'id' => 1, 'source' => 'SA', 'destination' => 'KW', 'currency' => 'KWD', 'min_weight' => '0.000',
+                'max_weight' => null, 'min_order_value' => '0.000', 'max_order_value' => null, 'base_cost' => '2.000',
+                'per_kg_cost' => '0.250', 'free_over' => null, 'is_active' => 1,
+            ]],
+            'figures' => \App\Services\Shipping\CrossBorderRouteRateBook::FIGURES,
+            'openEnded' => \App\Services\Shipping\CrossBorderRouteRateBook::OPEN_ENDED,
+        ]))->middleware(['web', 'admin']);
+        $this->signInAsKuwaitEmployee();
+
+        $page = $this->get('/admin/zz-route-rate-screen-probe');
+
+        $page->assertOk('the route rate screen answered an error inside the real admin layout');
+        $content = (string) $page->getContent();
+        $this->assertStringContainsString('<!DOCTYPE html>', $content, 'the real layout did not render around it');
+        $this->assertStringContainsString('KW — KWD', $content, 'the destination does not say which money a route into it is priced in');
+        $this->assertStringNotContainsString('SA — ', $content, 'the default market was offered a currency it does not have of its own');
+    }
+
     public function test_the_real_admin_layout_compiles_for_the_master_admin_too(): void
     {
         $this->switchStaffScopesOn();

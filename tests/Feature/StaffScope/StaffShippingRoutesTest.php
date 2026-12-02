@@ -417,6 +417,16 @@ class StaffShippingRoutesTest extends TestCase
             // hold, and the screen lists only the markets they do). The middleware is registered on that controller for what it BINDS.
             'CrossBorderPairController::index' => 'acts_in_the_source_market',
             'CrossBorderPairController::record' => 'acts_in_the_source_market',
+            // H1-07's rate screen, and the reason is the SUBJECT rather than the absence of an id. The list and the form name no row, like
+            // the pair screen above. `switch` and `destroy` DO name one -- but this middleware judges ids against shipping METHODS
+            // (`coversEveryShippingMethod`) and a route rate is not a shipping method, so handing it a rate's id would ask whether a
+            // METHOD of that number is in the employee's countries, which is a guard that looks narrowed and answers about another table.
+            // So the check lives where the row is read: `CrossBorderRouteRateBook` looks the rate up and refuses it unless the employee
+            // holds the market it ships FROM, which is also what narrows the list and the form. Registered for what it BINDS.
+            'CrossBorderRouteRateController::index' => 'acts_in_the_source_market',
+            'CrossBorderRouteRateController::record' => 'acts_in_the_source_market',
+            'CrossBorderRouteRateController::switch' => 'acts_in_the_source_market',
+            'CrossBorderRouteRateController::destroy' => 'acts_in_the_source_market',
             'ShippingZoneController::index' => 'market_not_recorded',
             'ShippingZoneController::store' => 'market_not_recorded',
             'ShippingZoneController::toggle' => 'market_not_recorded',

@@ -898,6 +898,16 @@ return [
         // figures and are the owner's to enter; the code invents none.
         'cross_border_rates' => [
             'enabled' => filter_var(env('GCC_CROSS_BORDER_RATES', false), FILTER_VALIDATE_BOOLEAN),
+
+            // Whether the admin screen that ENTERS those rates exists at all (H1-07, the owner's item 4 of the round-12 direction:
+            // "prepare the shipping-route rate screen in the development environment, behind a closed switch"). A separate switch from
+            // the one above, deliberately: that one decides whether a rate is CHARGED, this one whether anybody can type one. Off, the
+            // routes are not there -- every one of them answers 404 -- so no shop reaches a screen nobody has decided to open.
+            //
+            // The two are independent on purpose, and the useful combination is this one on with the one above OFF: rates can be
+            // prepared and reviewed while every basket is still charged exactly what it is charged today. Turning the one above on is
+            // what makes a rate real, and the owner's words are that activating real rates or markets needs a later decision.
+            'screen' => filter_var(env('GCC_CROSS_BORDER_RATES_SCREEN', false), FILTER_VALIDATE_BOOLEAN),
         ],
 
         // H1-06: the one engine that decides whether a basket may be shipped to a destination and whether that crosses a border. OFF as it

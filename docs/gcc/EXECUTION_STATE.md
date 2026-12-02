@@ -319,6 +319,45 @@ three of its items closed a money defect that had been waiting for exactly this 
 | **16, option B** | tell the customer the cart changed; never claim an order that cannot be proven theirs; never debit a wallet twice | `OrderRefused::CART_CHANGED`, read by all seven paths; the debit guarded on `$orderPlacedIds !== []`; the "your cart has not been changed" reassurance left off this one refusal so it does not contradict itself |
 | **K-15.6** | do not raise the analyzer baseline from 39 to 40 — read the plugin and prove whether the warning is real | read: every use of `encryptedSharedPreferences` in the plugin's Java is guarded by `&& !config.shouldMigrateOnAlgorithmChange()`, and that setting defaults to true, so the option was inert. It is gone from the call site and the baseline is back at **39** — not raised |
 | **F-07.1** | reword the requirement to the behaviour actually proven, separating the API answer from the web pages' noindex controls | one CODED criterion that was true of the web and FALSE of the API became **two MET criteria**, one per mechanism, each with its exceptions written into the wording |
+| **H1-07** | prepare the route-rate admin screen in the development environment, behind a closed switch, with permissions, auditing, currency, decimal precision and input validation | built, and the criterion's last deferred item with it: `admin/shipping/route-rates`, 404 while its own switch is closed. **CODED → MET** |
+
+**H1-07's last blocker was not a test's, and the card said so in those words:** "there is no operator's screen for the
+rates. The figures are commercial and the owner enters them, and without a screen there is nowhere to enter them but
+SQL, which this programme does not do on production." The screen exists now, so the criterion's three deferred items
+— the caller (round 12, batch 6), the real engine (same), the operator's screen (here) — are each done. Figures:
+**1,503 → 1,504 MET, 161 → 160 CODED**; axis H 145 → 146 MET, 7 → 6 CODED.
+
+**Two switches, not one, and that is what "prepare but do not activate" needs.**
+`gcc.shipping.cross_border_rates.screen` decides whether anybody can TYPE a rate;
+`gcc.shipping.cross_border_rates.enabled` decides whether one is CHARGED. Both ship off. The combination the owner
+approved is the first on and the second off — rates prepared and reviewed while every basket is charged exactly what
+it is charged today — and the page says in words which of the two it is looking at, because an operator typing
+figures is owed the difference between "saved" and "being charged". The switch is declared BEFORE the permission in
+the route group: "does this screen exist on this installation" is a different question from "may you use it", and
+answering the second first would tell an employee who may not use it that it is there.
+
+**The currency is the DESTINATION market's, and working that out corrected a wrong first implementation.** The first
+version derived it from the SOURCE, which reads naturally — the goods leave there — and is wrong: the reader matches
+a row against `StorefrontCurrency::currencyCodeInForce()`, the money of the storefront SERVING the basket, which is
+the customer's. A customer buying Saudi goods for delivery in Kuwait is shopping the Kuwaiti storefront and paying
+dinars. So the SOURCE decides the price and the DESTINATION's money is what it is quoted in. Every Saudi-sourced test
+went red on the first version and that is how it was found, rather than by reading the reader more carefully — worth
+recording, because the two readings are equally plausible in prose and only one of them matches the code.
+
+**And it exposed a limit of the reader that is now said out loud:** a route INTO the default market can never be
+priced, because that storefront trades in the platform's own money and `currencyCodeInForce()` answers null for it,
+so no row could match a basket sold there. The screen refuses it in words instead of storing a figure for somebody to
+find later and read as a charge.
+
+**The real Blade is compiled inside the real admin layout**, by a case in `StaffRealViewsTest` rather than by the
+screen's own suite, which drives the real routes through a stand-in view as the pair screen's suite does. That is
+deliberate: leaving a screen's own template uncompiled is exactly the hole item 15 came out of, where
+`_firebase-script` had been included by every admin page for as long as the panel existed and no test had ever
+compiled it.
+
+**Teeth, one guard at a time:** without the screen switch 1 of 32 red, without the module gate 1, without the
+source-market rule 3, without the decimals and band rules 2. Green on SQLite and on MariaDB 10.11.14 under
+`DB_STRICT_TESTS=1`.
 
 **F-07.1 is the first figure change of this batch, and the arithmetic is said plainly rather than left to look like
 two closures.** Splitting one criterion in two adds one criterion and two MET and takes one off CODED:

@@ -244,6 +244,38 @@ fixed, with its own 9 cases.
     **Old CI is not evidence for a new test.** Run 359 carried the 93 cases of the two older classes; both new classes are of this head
     and have been in no run. The cards say so in those words.
 
+21. **Owner item 4: H1-07's operator screen for cross-border route rates, and the criterion's last deferred item with it (CODED → MET).**
+    The card's own words were that what kept it CODED "is not a test's: there is no operator's screen for the rates ... without a screen
+    there is nowhere to enter them but SQL, which this programme does not do on production." There is one now --
+    `admin/shipping/route-rates` -- so the three items the criterion deferred (the caller, a real engine, the screen) are each done.
+    Figures: 1,503 → **1,504 MET**, 161 → **160 CODED**; axis H 145 → 146 and 7 → 6.
+
+    **Two switches, which is what "prepare but do not activate" needs.** `gcc.shipping.cross_border_rates.screen` decides whether anybody
+    can TYPE a rate and `…enabled` whether one is CHARGED; both ship off, `OnlyWhileTheRouteRateScreenIsOpen` answers 404 to every route
+    of the screen while the first is closed, and the combination the owner approved is the first on with the second off. The switch is
+    declared BEFORE the permission, because "does this screen exist here" is a different question from "may you use it".
+
+    **The rules live in the SERVICE** (`CrossBorderRouteRateBook`) and not the controller, the arrangement `CrossBorderPairs` has, so a
+    second caller cannot disagree with the screen. Permissions are judged twice: `module:business_settings` and the staff country scope,
+    where only staff of the market the goods LEAVE may price what it ships and the two actions that name a row judge THAT ROW's source
+    rather than trusting an id. Every write goes through `recordOrFail`, filed under the source market, with every figure at three
+    decimals on both sides of the change -- `before` is otherwise whatever the driver hands back for a `decimal(24,3)` (MariaDB `2.000`,
+    SQLite `2`), and a trail should not depend on which database wrote it.
+
+    **A correction worth recording, because the two readings are equally plausible in prose.** The currency is the DESTINATION market's,
+    not the source's. The first implementation derived it from the source -- the goods leave there -- and every Saudi-sourced test went
+    red, which is how it was found: the reader matches a row against `StorefrontCurrency::currencyCodeInForce()`, the money of the
+    storefront SERVING the basket, which is the customer's. So the source decides the price and the destination's money is what it is
+    quoted in. That also exposed a limit of the reader now said out loud on the screen: a route INTO the default market can never be
+    priced, because that storefront trades in the platform's own money and no row could match a basket sold there.
+
+    **Evidence.** `tests/Feature/Storefront/CrossBorderRouteRateScreenTest`, 32 tests / 84 assertions, driving the REAL routes with an
+    unrestricted twin beside every refusal, and carrying the round trip: the rate this screen wrote is the rate the engine reads, and with
+    the charging switch off that same rate is quoted to nothing. The real Blade is compiled inside the REAL admin layout by a case in
+    `StaffRealViewsTest`, deliberately -- leaving a screen's own template uncompiled is the hole item 15 came out of. TEETH: without the
+    screen switch 1 red, the module gate 1, the source-market rule 3, the decimals and band rules 2. Green on SQLite and on MariaDB
+    10.11.14 under `DB_STRICT_TESTS=1`.
+
 **Two measurements written into the code so nobody pays for them twice:** the cart check must read with the query BUILDER and not the
 `Cart` model, whose storefront scope answers "rows of this market" rather than "rows at all"; and the id to ask about is the group's own
 `cart_group_id`, not the key of the list it sits in, which is the vendor's — asking the key dropped every group and turned **33 checkout

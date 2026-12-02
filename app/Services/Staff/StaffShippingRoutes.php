@@ -4,6 +4,7 @@ namespace App\Services\Staff;
 
 use App\Http\Controllers\Admin\CategoryShippingCostController;
 use App\Http\Controllers\Admin\Shipping\CrossBorderPairController;
+use App\Http\Controllers\Admin\Shipping\CrossBorderRouteRateController;
 use App\Http\Controllers\Admin\Marketplace\ShippingZoneController;
 use App\Http\Controllers\Admin\Shipping\ShippingMethodController;
 use App\Http\Controllers\Admin\Shipping\ShippingTypeController;
@@ -85,6 +86,16 @@ final class StaffShippingRoutes
         CrossBorderPairController::class => [
             'index' => 'acts_in_the_source_market',
             'record' => 'acts_in_the_source_market',
+        ],
+        // H1-07's rate screen, the same shape as the pair screen above and for the same reason: a route rate has no id to judge on the
+        // way in -- who may price it is decided from the SOURCE market by `CrossBorderRouteRateBook`, which asks `allows()`, and the two
+        // actions that DO name a row (`switch` and `destroy`) look the row up and judge its own source rather than trust the id. The
+        // registry entry is what BINDS the scope, so that `allows()` is asked on a request where something narrowed it.
+        CrossBorderRouteRateController::class => [
+            'index' => 'acts_in_the_source_market',
+            'record' => 'acts_in_the_source_market',
+            'switch' => 'acts_in_the_source_market',
+            'destroy' => 'acts_in_the_source_market',
         ],
         ShippingZoneController::class => [
             'index' => 'market_not_recorded',
