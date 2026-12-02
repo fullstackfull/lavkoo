@@ -1,4 +1,4 @@
-# Go / No-Go, as of 2026-11-25
+# Go / No-Go, as of 2026-11-25 (C4 re-read 2026-12-02)
 
 Report 12 of Discovery-01 (`audits/2026-11-12-0115-discovery-01/12-go-no-go-recommendation.md`, Arabic) answered the
 owner's seven questions and set ten conditions, C1 to C10, between the project and the G0 gate. That was thirteen days and
@@ -122,11 +122,18 @@ The part that could be done here has been: `PR_LEDGER.md` records every pull req
 
 ### C4 — a restore environment: staging, or an anonymised reproduction
 
-**NOT MET.** There is no staging server (M1-14), no seeder that builds six markets of invented data, and therefore no
-rehearsal of the release runbook or of the rollback anywhere but on a developer's throwaway database. The tooling that
-would use it exists and is tested: the overlay build, the drift check, the apply and the rollback
-(`OverlayDeploymentTest::test_a_rollback_puts_every_file_back_exactly_as_it_was`), and the backup scripts with a restore
-test (`BackupScriptsTest`). What is missing is the environment, not the tool.
+**NOT MET**, and the verdict stands although one clause of its evidence was stale (re-read 2026-12-02). There is no
+staging server (M1-14), and therefore no rehearsal of the release runbook or of the rollback anywhere but on a
+developer's throwaway database. The tooling that would use it exists and is tested: the overlay build, the drift check,
+the apply and the rollback (`OverlayDeploymentTest::test_a_rollback_puts_every_file_back_exactly_as_it_was`), and the
+backup scripts with a restore test (`BackupScriptsTest`).
+
+**The seeder is no longer missing**, which this paragraph used to say it was: `database/seeders/GccStagingSeeder.php`
+builds six storefronts of invented sellers, customers, products, orders and wallets, refuses outside a disposable
+environment as the first thing it does, is reachable only by name rather than by a bare `db:seed`, changes no setting and
+opens no market. `tests/Feature/Seeders/GccStagingSeederTest` covers it and is green on this line. So what is missing for
+C4 is the ENVIRONMENT and nothing else — which is what the last sentence of this condition already said, and is now true
+of every clause above it.
 
 ### C5 — a DDL snapshot without data, and every migration applied on MySQL 8 and MariaDB 11.4.2
 
