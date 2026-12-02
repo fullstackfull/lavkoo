@@ -4,6 +4,7 @@ namespace Tests\Feature\Storefront;
 
 use App\Services\Storefront\StorefrontLifecycle;
 use App\Services\Storefront\StorefrontPermissionService;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -189,6 +190,142 @@ class AdminStorefrontLifecycleScreenTest extends AdminStorefrontScreenTestCase
             $this->assertCount(1, $lines, "one audit line for {$step}");
             $this->assertSame([self::LIFECYCLE_ADMIN, 'Lifecycle admin', 'admin'], [(int) $lines[0]->actor_id, $lines[0]->actor_name, $lines[0]->actor_type], "{$step} names the admin who took it");
         }
+    }
+
+    /**
+     * Pause and resume refused to a role without the permission, which no test did.
+     *
+     * The card's own measurement said why this had to be written: with the permission middleware taken off those two routes, all 80 tests
+     * of the four screen classes stayed green and a catalog-only admin then paused and resumed a storefront. The middleware was there and
+     * nothing held it there. A criterion that reads "every change is permission-gated" cannot rest on two of its four steps.
+     *
+     * Both steps are driven from the state that makes them REAL: pause from an active storefront, resume from a paused one. A refusal of a
+     * step that could not have been taken anyway proves nothing about the permission.
+     */
+    #[DataProvider('adminsWhoHoldNoStorefrontPermission')]
+    public function test_an_admin_without_a_storefront_permission_cannot_pause_a_storefront(int $admin): void
+    {
+        $this->anActiveStorefront();
+        $linesBefore = DB::table('audit_logs')->count();
+        $this->signInAs($admin);
+
+        $this->post(route('admin.storefronts.pause', 'KW'), ['mode' => 'browse_only', 'reason' => 'A reason of my own'])
+            ->assertRedirect(route('admin.dashboard.index'));
+
+        $this->assertSame(StorefrontLifecycle::ACTIVE, $this->stateOf(), 'a market was paused by an employee who may not change its state');
+        $this->assertSame($linesBefore, DB::table('audit_logs')->count(), 'and nothing was audited, because nothing should have happened');
+    }
+
+    #[DataProvider('adminsWhoHoldNoStorefrontPermission')]
+    public function test_an_admin_without_a_storefront_permission_cannot_resume_a_storefront(int $admin): void
+    {
+        $this->anActiveStorefront();
+        $this->lifecycle()->pause(country: 'KW', mode: StorefrontLifecycle::BROWSE_ONLY, by: 'The head of the market', reason: self::REASON);
+        $linesBefore = DB::table('audit_logs')->count();
+        $this->signInAs($admin);
+
+        $this->post(route('admin.storefronts.resume', 'KW'), ['reason' => 'A reason of my own'])
+            ->assertRedirect(route('admin.dashboard.index'));
+
+        $this->assertSame(StorefrontLifecycle::PAUSED, $this->stateOf(), 'a paused market was resumed by an employee who may not change its state');
+        $this->assertSame($linesBefore, DB::table('audit_logs')->count());
+    }
+
+    /** And the twin, so the two refusals above are refusals of the EMPLOYEE and not of the route or the state. */
+    public function test_the_role_that_holds_the_permission_pauses_and_resumes_the_same_storefront(): void
+    {
+        $this->anActiveStorefront();
+        $this->signInAs(self::LIFECYCLE_ADMIN);
+
+        $this->post(route('admin.storefronts.pause', 'KW'), ['mode' => 'browse_only', 'reason' => 'The stock count'])->assertRedirect();
+        $this->assertSame(StorefrontLifecycle::PAUSED, $this->stateOf());
+
+        $this->post(route('admin.storefronts.resume', 'KW'), ['reason' => 'The count is done'])->assertRedirect();
+        $this->assertSame(StorefrontLifecycle::ACTIVE, $this->stateOf());
+    }
+
+    /**
+     * WHEN a change was made, which the criterion asks for by name ("who, when, from, to, reason") and which nothing asserted.
+     *
+     * Measured before it was written, the way the card measures: with either `changed_at` or the audit line's `created_at` removed, all 88
+     * tests of the five lifecycle classes stayed green. A trail without a time is not a trail -- "who paused this market" is answerable
+     * without it, "was it paused before or after the incident" is not.
+     *
+     * The clock is frozen so the assertion is an equality rather than a window: a case that asserts "within a minute of now" passes on a
+     * record whose time is the request's and on one whose time is the row's last touch.
+     */
+    public function test_a_change_records_when_it_was_made_on_the_record_and_on_the_audit_line(): void
+    {
+        $this->meetThePrerequisitesOf();
+        $this->signInAs(self::LIFECYCLE_ADMIN);
+        $theMoment = CarbonImmutable::parse('2026-12-02 09:41:00', 'UTC');
+        $this->travelTo($theMoment);
+
+        $this->post(route('admin.storefronts.ready', 'KW'), ['reason' => self::REASON])->assertRedirect();
+
+        // Compared as an INSTANT and not as text: the record writes `CarbonImmutable::now()->toIso8601String()`, which carries the
+        // application's own offset (this installation runs at +06:00), so the same moment is spelt two ways. What the criterion asks for is
+        // when the change was made.
+        $recorded = $this->lifecycle()->statusOf('KW')['changed_at'];
+        $this->assertNotNull($recorded, 'the record does not say when the market was marked ready');
+        $this->assertTrue(
+            CarbonImmutable::parse($recorded)->equalTo($theMoment),
+            'the record says ' . $recorded . ' and the change was made at ' . $theMoment->toIso8601String(),
+        );
+        $line = $this->auditLines('storefront.lifecycle.ready')[0];
+        $this->assertSame(
+            $theMoment->format('Y-m-d H:i:s'),
+            CarbonImmutable::parse($line->created_at)->utc()->format('Y-m-d H:i:s'),
+            'the audit line does not say when the change was made',
+        );
+    }
+
+    /**
+     * FROM, TO, REASON and BY on the audit line of every one of the four steps, read at the SCREEN.
+     *
+     * The card's note was precise about where this stood: "the from and to of the audit line are asserted only at the service, by PR 111's
+     * StorefrontLifecycleTest (40 tests, run by the same jobs, not a test of the screen), and its reason and by only on the ready line".
+     * A service test cannot say what a REQUEST wrote: the screen is where the reason comes off a form and the person comes off the session,
+     * and a controller that dropped either would leave the service's own tests green.
+     */
+    public function test_every_step_records_what_it_moved_from_and_to_with_its_reason_and_its_person(): void
+    {
+        $this->meetThePrerequisitesOf();
+        $this->signInAs(self::LIFECYCLE_ADMIN);
+        $person = 'Lifecycle admin (admin ' . self::LIFECYCLE_ADMIN . ')';
+
+        $this->post(route('admin.storefronts.ready', 'KW'), ['reason' => 'The launch meeting decided it'])->assertRedirect();
+        $this->post(route('admin.storefronts.activate', 'KW'), ['reason' => 'The board approved it', 'reference' => self::REFERENCE])->assertRedirect();
+        $this->post(route('admin.storefronts.pause', 'KW'), ['mode' => 'browse_only', 'reason' => 'The stock count'])->assertRedirect();
+        $this->post(route('admin.storefronts.resume', 'KW'), ['reason' => 'The count is done'])->assertRedirect();
+
+        $expected = [
+            'ready' => [StorefrontLifecycle::DRAFT, StorefrontLifecycle::READY, 'The launch meeting decided it'],
+            'activated' => [StorefrontLifecycle::READY, StorefrontLifecycle::ACTIVE, 'The board approved it'],
+            'paused' => [StorefrontLifecycle::ACTIVE, StorefrontLifecycle::PAUSED, 'The stock count'],
+            'resumed' => [StorefrontLifecycle::PAUSED, StorefrontLifecycle::ACTIVE, 'The count is done'],
+        ];
+
+        foreach ($expected as $step => [$from, $to, $reason]) {
+            $context = json_decode((string) $this->auditLines('storefront.lifecycle.' . $step)[0]->context, true);
+
+            $this->assertSame(
+                ['from' => $from, 'to' => $to, 'reason' => $reason, 'by' => $person],
+                [
+                    'from' => $context['from'] ?? null,
+                    'to' => $context['to'] ?? null,
+                    'reason' => $context['reason'] ?? null,
+                    'by' => $context['by'] ?? null,
+                ],
+                'the ' . $step . ' line does not say what it moved from and to, why, or who did it',
+            );
+        }
+
+        $this->assertSame(
+            self::REFERENCE,
+            json_decode((string) $this->auditLines('storefront.lifecycle.activated')[0]->context, true)['reference'] ?? null,
+            'activation is the step that asks for a reference, and its line does not carry it',
+        );
     }
 
     public function test_the_person_of_a_change_is_the_signed_in_admin_and_a_name_typed_in_is_ignored(): void

@@ -370,6 +370,27 @@ and guarded, and the test class now builds its table FROM the migration — whic
 last sentence. Teeth: without the key 2 of 8 red; without the `hasTable` guard 1 errors, which on an installation whose
 dump already made the table is a migration run that stops.
 
+**Three of the four gaps on "every lifecycle change is permission-gated and audited" are closed, and the fourth is a
+question for the owner rather than a defect.** The card had measured all three precisely, which is why they could be
+closed without re-deriving anything: no test refused a role without the permission on PAUSE or RESUME (and removing
+the middleware from those two routes kept all 80 tests of the four screen classes green, so a catalog-only admin
+paused and resumed a market); nothing asserted WHEN a change was made, on the record or on the audit line; and the
+`from`, `to`, `reason` and `by` of a line were asserted at the SERVICE, which cannot say what a REQUEST wrote. Five
+cases close them, with the twin beside the two refusals so they are refusals of the EMPLOYEE and not of the route.
+
+**The teeth are quoted precisely because a coarse mutation overstates them.** Moving pause and resume out of the
+permission group while KEEPING the throttle on them reddens 4 of 89, all four the new cases. Dropping the throttle
+with it reddens 6 — the other two being the throttle-bucket cases of `AdminStorefrontSafetyTest`, which is the
+throttle's teeth and not the permission's.
+
+**The fourth gap is a wording question and is put to the owner as one.** `gcc:storefront:state` takes the same four
+steps from a shell with a typed `--by` and no role check, and its audit line already files the SYSTEM as the actor
+with the typed name as context — so the change is recorded honestly, and it is ungated because a console command has
+no session to gate. Either the criterion means "every change made through the panel", in which case it is MET, or it
+means every change by any route, in which case the command must refuse without an authenticated employee — which
+takes the step away from an operator holding a shell and nothing else. That is an operational decision. Nothing was
+changed in the command.
+
 **And the consequence of writing `sent_at` before the attempt is now on the record** as a characterisation: a reminder
 the mail server refused carries a `sent_at` exactly like a delivered one, so every counter that reads a not-null
 `sent_at` as "sent" is counting ATTEMPTS. Separating them needs a second column or a status, which changes what a
