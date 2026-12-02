@@ -10,6 +10,73 @@ or financial control. A pending owner decision stops its own task, never the pro
 
 ---
 
+## Round 12 (2026-12-01/02) — four criteria driven, two real defects fixed, and the customer app gets the contract the seller app had
+
+**Branches.** `gcc/r12-integration` (backend), `gcc/r12-customer-app` (customer Flutter), `gcc/r12-seller-app`
+(seller Flutter), each cut from the round-10 head the owner verified (`143b8072`, `4c6c3412`, `bfbe0633`).
+
+**Figures: unchanged at 1,493 MET / 166 CODED / 99 MISSING, and that is deliberate.** Everything this round built is
+recorded CODED with its evidence, because the flip rule of round 11 section 7 asks for proof somebody else can re-run
+and the comprehensive CI read of the new head is the piece that is still outstanding. Nothing was raised on a local
+run.
+
+### What was built, each with its teeth
+
+| what | where | teeth |
+|---|---|---|
+| **The capability register now refuses a payment START**, not only a readiness report (D2-05). It held the one fact the foundation rule insists on and exactly one caller asked it, so it could report a market as not ready while that market's checkout handed payments to the gateway it refuses. `ConfirmedGatewayPolicy` is the third guard of `Payment::generate_link`; dormant on two counts (register mode off, no market served) | `app/Services/Payments/ConfirmedGatewayPolicy.php`, `app/Exceptions/GatewayNotConfirmedForMarketException.php`, `tests/Feature/Payments/APaymentStartNeedsAConfirmedGatewayTest.php` (13/47) | removing the call turns 8 of 13 red; dropping the no-market exemption turns the 2 Saudi-baseline cases red; not canonicalising the alias errors 1; dropping the currency dimension turns 1 red |
+| **The website's payment page is driven with a rule in the table** (D2-06). Three surfaces of the routing rule were driven and the one a customer chooses a method ON was not | `tests/Feature/Payments/ARoutingRuleTakesAGatewayOffTheWebPaymentPageTest.php` (9/25) | stopping the page applying the rules turns 4 of 9 red; stopping it reading the destination from the session address turns the country case red |
+| **The real admin layout is COMPILED for a restricted employee, and the dashboard poller's two rules run in one request** (G-05). `StaffLayoutTest` renders a stand-in, so the real 1,398-line sidebar had never been compiled; and #73's role sections and #82's country scope had never been asked for together | `tests/Feature/StaffScope/StaffRealViewsTest.php` (13/24), `tests/Support/staff-real-layout-views/` | disabling `narrowTo` turns 3 of 13 red; removing `module_permission_check` from the poller turns 2 red; deleting the branding rows turns the real `_firebase-script` partial into a 500 |
+| **The customer app gets the answer-shape contract the seller app has had since K-V1.3.** Twelve answers recorded from the real engine; the asymmetry was the defect | `docs/gcc/customer-v1-shapes/` (12 + manifest + README), `tests/Feature/CustomerApi/` (14/118), `lavkooapp` `test/customer_v1_answer_shapes_test.dart` (16), `tool/sync_customer_v1_shapes.sh` | renaming one key turns the suite red on both engines and names the path; a hand edit turns the manifest case red |
+| **A customer can narrow their own order history to one market** (A2-08's remaining half). The website could; the app had the market LABEL and no filter | `lavkooapp` `lib/features/order/**`, `test/order_history_market_filter_test.dart` (6+3 dark, 8+1 lit) | not sending the picked market turns 4 of 9 red; recomputing the chooser from the page in hand turns the narrowed-away-from case red; offering a filter for one market turns 1 red |
+
+### Two real defects, found by the engine and by the calendar
+
+1. **A deadlock on a market-isolation path.** `insert into inventory_pools` under four concurrent processes:
+   `INSERT IGNORE` of a row that is NOT there locks the gap of the unique key, so processes inserting neighbouring
+   keys into one gap form a lock cycle and InnoDB answers 1213 instead of ignoring the loser — which the method's own
+   docblock had ruled out in words. The same class as round 11's invoice deadlock and fixed the same way
+   (`attempts: 5` over idempotent work, in `PoolAllocationService::ensureRow` and `PoolSettings::save`). **Measured
+   both ways, twelve runs each on MariaDB 10.11.14: before 7 green / 5 red, after 12 green / 0 red.**
+2. **Two tests that depended on today's date.** `SellerMarketRowBoundTest`'s reconciliation cases read every figure as
+   zero on 2026-12-02: the shared seller world dates its orders `2026-11-01` and the reconciliation window defaults to
+   `now()->subDays(30)`, so the window began on exactly that date when the suite was written and slid past it when
+   this run crossed midnight. Confirmed pre-existing on an untouched worktree of `143b8072`. The clock is frozen
+   inside the window for those two cases and put back in `tearDown`; the shared world and its four recorded JSON
+   fixtures are untouched, which 25 suites depend on.
+
+### One finding for the owner, reproducer written and NOT fixed
+
+`resources/views/layouts/admin/partials/_firebase-script.blade.php` line 12 reads `$web_config['fav_icon']['path']`
+with no guard while its six siblings on the same element are `?? ''`, so a missing `company_fav_icon` row is a 500 on
+the layout of **every** admin page. Unreachable on an installation because the installer writes the row — which is
+why only a COMPILED partial could find it, and nothing compiled it until this round. A Blade file is production
+runtime code, so the charter stops here: three options with `?? ''` recommended, in
+[`tracker/owner-decisions.md`](tracker/owner-decisions.md) item 15.
+
+### The owner's E-01 question
+
+[`OPEN-E01-DECISION-BRIEF.md`](OPEN-E01-DECISION-BRIEF.md) is the comparison that was asked for: per option, what
+changes in code, whether the six MISSING criteria become achievable, whether the backfill on real data is needed,
+whether an app release is needed, the cost of being wrong, and whether it is reversible — then the four named risks of
+option 2, a seven-step transition plan as a chain of gates, and a way-back table per step. **It recommends nothing.**
+Two things in it were not written down anywhere before: the shape of the decision is 33 readers against 5 writers of
+`users.wallet_balance`, and option 2 needs a guard it does not have (no market may be listed for writes until its
+accounts are filled and the reconciler reports zero for it).
+
+### What is next, in order
+
+1. **Read the comprehensive run on `5eab46f7`.** Until it is read, the five rows above stay CODED. The run on
+   `0f687117` (46768518497) accounted for four failures: the assessment guard (closed by `908b697a`), the two
+   calendar-dated reconciliation cases and the pool deadlock (both closed by `5eab46f7`).
+2. Six other bare `insertOrIgnore` calls on uniquely-keyed tables carry the same hazard as the pool one and not one of
+   them is measured. Named in `5eab46f7`'s message; whoever measures them owns them.
+3. The seller app's own half of the customer contract's third group — reading each bound model's source for the keys
+   it takes out of a JSON map — exists in `lavkooappseller` and not yet in `lavkooapp`.
+4. `main` is untouched. G0 is open. No market is activated and no production action was taken.
+
+---
+
 ## Round 9 (2026-11-30) — track H/A/C: the most proven axes, and what their last CODED criteria were really waiting on
 
 **22 criteria raised, no application file touched.** The three axes came in at 368 MET / 34 CODED / 22 MISSING and

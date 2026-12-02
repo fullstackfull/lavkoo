@@ -11,6 +11,17 @@ taken from what that line's own evidence note says blocks it, not from a guess a
 | **D** | needs production data, a real external provider, a physical device, an app-store submission, a staging server or human review | 32 |
 | | **total** | **101**, now **99** MISSING |
 
+**Re-read in round 12 (2026-12-02) and the counts are unchanged, with one correction and one row that moved to CODED.**
+
+The correction: `axis-a-six-country-base-and-customer-identity.md`:670's note said the customer app's history screen "has no market label
+or filter". The LABEL has been on each history row since J-13.1 (`order_widget.dart` reads `OrderCountryName.of`), so that half was stale.
+The FILTER was the remaining half and is now built in `lavkooapp` (A2-08, round 12), which moves that row out of **D** -- it was there as
+"another repository's half", and the other repository is one of ours, which the owner's round-12 instruction asked to be checked for
+exactly this. It is recorded CODED pending the app CI read rather than MET.
+
+Three other rows were re-read for the same reason and stay where they are: `axis-b`:269 (the seller app sending the country), `axis-a`:429
+and `axis-a`:730 are the apps' halves too, and each needs a screen that does not exist rather than a label that was already there.
+
 **A is empty, and that is the finding.** Several cards say their older evidence text was stale, and each of those was re-read;
 in every case the card still names a genuine remaining blocker, so the MISSING state is right even where the note needs
 refreshing. No row was moved to CODED or MET by this classification: a classification proves no behaviour.

@@ -1,3 +1,107 @@
+# Verification handoff — round 12
+
+Branches `gcc/r12-integration` (backend), `gcc/r12-customer-app` (customer Flutter), `gcc/r12-seller-app` (seller Flutter), each cut from
+the round-10 head the owner verified. Written 2026-12-02. **Round 11's handoff is kept below this one**, because its account of what CI
+covers and of how the 99 MISSING are classified is still the account that stands.
+
+## 1. The figures
+
+| | after round 11 | now |
+|---|---|---|
+| TOTAL | 1,758 | 1,758 |
+| MET (proven) | 1,493 | 1,493 |
+| CODED | 166 | 166 |
+| MISSING | 99 | 99 |
+| in code | 1,659 (94%) | 1,659 (94%) |
+| proven | 85% | 85% |
+
+Counted with `php docs/gcc/audits/2026-11-24-post-merge-assessment/count.php`, which is the only figure any document here may quote.
+
+**They are unchanged on purpose, and that is the most important line of this handoff.** Round 12 built five things and fixed two defects,
+and every one of them is recorded CODED with its evidence rather than flipped. The flip rule is round 11 section 7 — proof somebody else
+can re-run, on a named head — and the piece still outstanding is the comprehensive CI read of the current head. A round that moved the
+percentage on local runs would have moved the percentage and not the project.
+
+## 2. Heads and branches
+
+| repository | branch | head | CI |
+|---|---|---|---|
+| `fullstackfull/lavkoo` | `gcc/r12-integration` | `5eab46f7` | comprehensive run outstanding on this head; see section 4 |
+| `fullstackfull/lavkooapp` | `gcc/r12-customer-app` | `3cb8cac2` | **green**, runs 46773996169 (`36a3c7e7`) and 46774263896 (`3cb8cac2`) |
+| `fullstackfull/lavkooappseller` | `gcc/r12-seller-app` | `bfbe0633` | unchanged from round 10; its 4-of-4 green stands |
+
+## 3. What was built, and how each is proved
+
+Every suite below was run on SQLite **and** on MariaDB 10.11.14 (`-c phpunit.mysql.xml`), and the payments and staff-scope ones under
+`DB_STRICT_TESTS=1` as well, with zero skips on either engine except where a skip is the case's own declared convention.
+
+1. **The capability register refuses a payment START (D2-05).** `GatewayCapabilityRegistry` held the one fact the foundation rule insists
+   on — that a country named in a provider's documentation counts for nothing until somebody obtained the confirmation — and exactly one
+   caller asked it: the readiness report. So the register could report a market as not ready to sell while that same market's checkout
+   went on handing payments to the very gateway it refuses. A default-deny record that only a report consults denies nothing.
+   `ConfirmedGatewayPolicy` is now the third guard of `Payment::generate_link`, before the `payment_requests` row is written, with a
+   refusal code of its own so a log says which record to go and obtain. Dormant on two counts: the register's mode ships `off`, and no
+   market is served while storefronts are off. `APaymentStartNeedsAConfirmedGatewayTest`, 13 tests / 47 assertions. Teeth: removing the
+   call turns 8 of 13 red; dropping the no-market exemption turns the 2 Saudi-baseline cases red; not canonicalising the alias errors 1;
+   dropping the currency dimension turns 1 red.
+2. **The website's payment page is driven with a rule in the table (D2-06).** The criterion's gap note was five words and they were right:
+   "no test with a rule". `ARoutingRuleTakesAGatewayOffTheWebPaymentPageTest`, 9 / 25, a real GET of `/checkout-payment` reading the list
+   the payment view is handed. Teeth: stopping the page applying the rules turns 4 of 9 red; stopping it reading the destination from the
+   session address turns exactly the country case red. A finding beside it, recorded as coverage gap 24 rather than changed:
+   `payment_gateways()` carries no `order by`, so the offered order is the engine's.
+3. **The real admin layout is COMPILED for a restricted employee, and the poller's two rules run in one request (G-05).** Both halves of
+   that criterion's gap were about something never executed. `StaffRealViewsTest`, 13 / 24, with `tests/Feature/StaffScope` and
+   `AdminRealTimeActivitiesTest` beside it at 817 tests / 21,289 assertions green on MariaDB strict. Teeth: disabling `narrowTo` turns 3
+   of 13 red; removing `module_permission_check` from the poller turns 2 red; deleting the branding rows turns the real partial into a 500.
+4. **The customer app gets the answer-shape contract the seller app has had since K-V1.3.** Twelve answers in
+   `docs/gcc/customer-v1-shapes`, written by `tests/Feature/CustomerApi` (14 / 118) from the real engine and read in `lavkooapp` by
+   `test/customer_v1_answer_shapes_test.dart` (16) against its own record of 754 key paths. Teeth: renaming one key turns both sides red
+   and names the path.
+5. **A customer can narrow their own order history to one market (A2-08's remaining half).** `lavkooapp`, both passes: 6 + 3 skipped dark,
+   8 + 1 skipped lit, with the whole app suite green either way (1,206 / 130 and 1,280 / 56). Teeth: not sending the picked market turns 4
+   of 9 red.
+
+## 4. CI — what was read, and what is outstanding
+
+**Run 46768518497 on `0f687117` is accounted for, failure by failure, and three of its four were closed here:**
+
+| failure | what it was | state |
+|---|---|---|
+| `ExecutiveAssessmentIsCurrentTest` | the document had drifted from `count.php` after this round's tracker edits | closed by `908b697a` |
+| `SellerMarketRowBoundTest` ×2 (in three jobs) | **a test that depended on today's date**, confirmed pre-existing on an untouched worktree of `143b8072` | closed by `5eab46f7` |
+| `CountryPoolPublishTest`, MySQL 8 concurrency | **a real deadlock on a market-isolation path** | closed by `5eab46f7` |
+
+**Outstanding: the comprehensive run on `5eab46f7`.** Until it is read, the five rows of section 3 stay CODED. Round 11's rule holds —
+CI success on an earlier SHA is not automatic proof of new application code.
+
+## 5. The two defects, because the way they were found matters more than the fix
+
+1. **`insert into inventory_pools` deadlocks under concurrency.** `PoolAllocationService::ensureRow` carried a docblock ruling this out in
+   words: "two processes that both find it missing both try; the one that loses is ignored". True of a DUPLICATE, and a duplicate is not
+   the only way two of these inserts can meet — `INSERT IGNORE` of a row that is NOT there leaves the gap of the unique key locked until
+   the statement commits, so processes inserting neighbouring keys into one gap form a lock cycle and InnoDB answers 1213. The same class
+   as round 11's invoice deadlock, found the same way (a real engine under real concurrency), fixed the same way (`attempts: 5` over
+   idempotent work). **Measured both ways, twelve runs each: before 7 green / 5 red, after 12 green / 0 red.** Six other bare
+   `insertOrIgnore` calls on uniquely-keyed tables carry the same hazard and not one is measured; they are named and left alone.
+2. **A fixture dated absolutely against a sliding window.** The shared seller world dates its orders `2026-11-01`; the reconciliation
+   window defaults to `now()->subDays(30)`. The window began on exactly that date when the suite was written and slid past it the day this
+   round crossed midnight. The clock is frozen for the two cases that read money through that window; the shared world and its four
+   recorded JSON fixtures are untouched, which 25 suites depend on.
+
+## 6. What is still the owner's
+
+- **E-01, which balance is the authority.** The comparison asked for is [`OPEN-E01-DECISION-BRIEF.md`](OPEN-E01-DECISION-BRIEF.md):
+  impacts, risks, a seven-step transition plan as a chain of gates, and a way-back table per step. It recommends nothing. It also states
+  two things that were not written down before — the decision's shape is 33 readers against 5 writers of `users.wallet_balance`, and
+  option 2 needs a guard it does not have.
+- **The unguarded `fav_icon` read** of the admin layout's firebase partial (`tracker/owner-decisions.md` item 15): three options, `?? ''`
+  recommended, reproducer written, not fixed, because a Blade file is production runtime code.
+- The 66 C rows and 32 D rows of [`MISSING_CLASSIFICATION.md`](MISSING_CLASSIFICATION.md), re-read this round and unchanged.
+
+**Nothing here is a readiness statement. G0 remains open, no market is activated, `main` is untouched and no production action was taken.**
+
+---
+
 # Verification handoff — round 11
 
 Branch `gcc/r10-integration` (backend), `gcc/r10-customer-app` (customer Flutter), `gcc/r10-seller-app` (seller Flutter). Written
