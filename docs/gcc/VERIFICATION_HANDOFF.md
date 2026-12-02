@@ -9,26 +9,32 @@ covers and of how the 99 MISSING are classified is still the account that stands
 | | after round 11 | now |
 |---|---|---|
 | TOTAL | 1,758 | 1,758 |
-| MET (proven) | 1,493 | 1,493 |
-| CODED | 166 | 166 |
+| MET (proven) | 1,493 | **1,496** |
+| CODED | 166 | **163** |
 | MISSING | 99 | 99 |
 | in code | 1,659 (94%) | 1,659 (94%) |
 | proven | 85% | 85% |
 
 Counted with `php docs/gcc/audits/2026-11-24-post-merge-assessment/count.php`, which is the only figure any document here may quote.
 
-**They are unchanged on purpose, and that is the most important line of this handoff.** Round 12 built five things and fixed two defects,
-and every one of them is recorded CODED with its evidence rather than flipped. The flip rule is round 11 section 7 — proof somebody else
-can re-run, on a named head — and the piece still outstanding is the comprehensive CI read of the current head. A round that moved the
-percentage on local runs would have moved the percentage and not the project.
+**Three rows moved, and only after the run was read.** Everything round 12 built was recorded CODED with its evidence first; the three
+whose ONLY stated gap was the CI citation were flipped once
+[run 46781990237](https://github.com/fullstackfull/lavkoo/actions/runs/46781990237) on `71d4cd35` came back **54 jobs success, 2 skipped,
+zero failures** — D2-05's payment-start refusal, D2-06's web payment page, and G-05's real admin layout with the poller's two rules. Each
+flip names the jobs that carry its suite, by id, so somebody else can re-read them.
+
+**The other rows this round touched stayed where they were**, and that is deliberate: D:377 also waits on an interpretation of the
+owner's I2-09 rather than on a test; D:500's web method list is genuinely uncovered; A:670's app half is built and the row also names the
+website, which is a judgement for whoever reads both halves. A round that moved the percentage on local runs would have moved the
+percentage and not the project.
 
 ## 2. Heads and branches
 
 | repository | branch | head | CI |
 |---|---|---|---|
-| `fullstackfull/lavkoo` | `gcc/r12-integration` | `5eab46f7` | comprehensive run outstanding on this head; see section 4 |
-| `fullstackfull/lavkooapp` | `gcc/r12-customer-app` | `3cb8cac2` | **green**, runs 46773996169 (`36a3c7e7`) and 46774263896 (`3cb8cac2`) |
-| `fullstackfull/lavkooappseller` | `gcc/r12-seller-app` | `bfbe0633` | unchanged from round 10; its 4-of-4 green stands |
+| `fullstackfull/lavkoo` | `gcc/r12-integration` | `25827a8f` | **GREEN on `71d4cd35`**: run 46781990237, 54 success / 2 skipped / 0 failures. `25827a8f` adds one concurrency suite on top and needs its own run |
+| `fullstackfull/lavkooapp` | `gcc/r12-customer-app` | `127aff96` | **GREEN, 6 of 6**: run 46786801534 |
+| `fullstackfull/lavkooappseller` | `gcc/r12-seller-app` | `c29035c3` | **GREEN, 4 of 4**: run 46786805171, `build-android` among them |
 
 ## 3. What was built, and how each is proved
 
@@ -71,8 +77,16 @@ Every suite below was run on SQLite **and** on MariaDB 10.11.14 (`-c phpunit.mys
 | `SellerMarketRowBoundTest` ×2 (in three jobs) | **a test that depended on today's date**, confirmed pre-existing on an untouched worktree of `143b8072` | closed by `5eab46f7` |
 | `CountryPoolPublishTest`, MySQL 8 concurrency | **a real deadlock on a market-isolation path** | closed by `5eab46f7` |
 
-**Outstanding: the comprehensive run on `5eab46f7`.** Until it is read, the five rows of section 3 stay CODED. Round 11's rule holds —
-CI success on an earlier SHA is not automatic proof of new application code.
+**And the run that followed is GREEN.** [46781990237](https://github.com/fullstackfull/lavkoo/actions/runs/46781990237) on `71d4cd35`:
+**54 jobs success, 2 skipped, zero failures**, every job read. The two skips are the ones every green run of this programme has — the
+deployment overlay, which deploys nothing, and the Saudi baseline-expectations check. It carries this round's new jobs among the rest:
+`Customer API answer shapes` on **MySQL 8 (143122436425) and MariaDB 11.4.2 (143122436518)**, the group added for the customer contract,
+and `tests/Feature/CustomerApi` inside the strict-mode job.
+
+**What it does NOT cover:** `25827a8f`, the concurrency measurement of the two money registers, which came after that head. The four
+commits between are documentation only by the repository's own rule (`scripts/ci/documentation-only-change.php`), so the run covers all
+the CODE at `25827a8f`'s parent; the new suite itself needs a run of its own before anything is claimed of it. Round 11's rule holds — CI
+success on an earlier SHA is not automatic proof of new code.
 
 ## 5. The two defects, because the way they were found matters more than the fix
 
