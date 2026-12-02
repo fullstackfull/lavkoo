@@ -9,7 +9,7 @@ covers and of how the 99 MISSING are classified is still the account that stands
 | | after round 11 | r12 batch 2 | r12 batch 3 | now (batch 4) |
 |---|---|---|---|---|
 | TOTAL | 1,758 | 1,758 | 1,758 | 1,758 |
-| MET (proven) | 1,493 | 1,499 | 1,499 | **1,499** |
+| MET (proven) | 1,493 | 1,499 | 1,499 | **1,499** (batch 5 unchanged) |
 | CODED | 166 | 162 | 164 | **164** |
 | MISSING | 99 | 97 | 95 | **95** |
 | in code | 1,659 (94%) | 1,661 (94%) | 1,663 (95%) | **1,663** (95%) |
@@ -151,6 +151,35 @@ satisfy the gate, and this round has already seen a lane present a read taken wh
     the number can only go down deliberately. Both rows stay CODED, and what holds them now is what the census MADE VISIBLE: no scheduled
     command asks whether its market is PAUSED.
 
+### The fifth batch (2026-12-02): what the run on batch 4's head found
+
+Batch 4's comprehensive run failed two jobs and **both were real**, which is the case for running it:
+
+14. **A test that failed on the clock.** `ReverseIsolationTest` asks every route twice, with and without a platform token, and says the two
+    answers are the same. With `APP_DEBUG` on — which CI runs with — the compared text is the exception's own message, and a database error
+    carries the SQL with `now()` rendered into it; the walk asks routes whose tables its world does not build on purpose, so those errors
+    are the normal answer there. The pair straddled a second and the run failed on `17:57:00` against `17:57:01`. A date and time is now
+    replaced by `<at>` before the comparison — replaced, not dropped, so a token that moved a timestamp would still be a difference — and a
+    case pins the fix on the two strings that actually failed. The second clock-dependent test this programme has found; the first was
+    round 11's calendar-dated one.
+15. **The retry that the first number of an invoice series needs was retrying in lockstep.** `DB::transaction(..., attempts: 5)` retries
+    IMMEDIATELY, so two colliding allocations collide again at once: five tries was five collisions. The locking read stays, because it is
+    what makes two invoices of one series take two numbers; what changed is a short random pause between tries, growing, and eight tries
+    rather than five. MEASURED on the new eight-worker case: no retry → 3 of 3 runs failed; eight immediate tries → 1 of 6 failed; eight
+    tries with the pause → 0 of 10 failed.
+16. **A third defect the same run found, pinned and not fixed.** Both wallet races failed and the loser of each DIED rather than refusing:
+    `generateOrder` reads the cart list before its transaction and then asks for the cart group's commission inside it, which re-queries a
+    cart the winner has already deleted. `ACheckoutWhoseCartAnotherProcessTookTest` is the deterministic reproducer and asserts today's
+    behaviour. The fix is a refusal every checkout path understands — the wallet paths have `WalletPaymentRefused` and the cash, offline
+    and digital paths have nothing of the kind — which is a decision about checkout semantics on a money path.
+
+**A correction to this round's own record, made on the card rather than quietly.** A2-13's batch-3 evidence claimed the customer app
+"still subscribes the ONE GLOBAL PUSH TOPIC" and that a refused push consent is not honoured. It is honoured: `StorefrontTopicSubscriber`
+has read the consent store for rounds, and the one global topic is the DORMANT state, which is what the app did before the feature
+existed. The claim was written from the backend's side of the feature without reading the app's. Reading it properly then found a defect of
+this round's making — two consent writers and one reader, so a push grant given on the account page never reached the device — which is
+fixed, with its own 9 cases.
+
 ## 4. CI — what was read, and what is outstanding
 
 **Run 46768518497 on `0f687117` is accounted for, failure by failure, and three of its four were closed here:**
@@ -243,6 +272,11 @@ code; the documentation commit that carries this section comes after it, and CI'
 own. The two criteria this batch raised to MET cite that run by id, and the suites they name are in jobs that name their DIRECTORY rather
 than a file list — `Staff scope tests` (MySQL 8 and MariaDB 11.4.2), `Payments + currency tests`, the queue group and the strict-mode job —
 so a new file in those directories runs without the workflow being touched.
+
+**[Run 46883170098](https://github.com/fullstackfull/lavkoo/actions/runs/46883170098) on `a8afa8cc`** is the gate for batch 5, dispatched on
+the batch's last code head and carrying the fixes for both of batch 4's failures. Batch 4's own run
+([46874463062](https://github.com/fullstackfull/lavkoo/actions/runs/46874463062) on `f2882a01`) is read above, failure by failure, and the
+two criteria it was to confirm are still written up to MET and HELD, now against this run.
 
 CI success on an earlier SHA is not proof of later code: round 11's rule, and the rule that caught the register failure of batch 2 —
 which batch 4 then paid again, in the same way and from the same cause. `StorefrontListApiTest` keeps a register of what `ConfigController`

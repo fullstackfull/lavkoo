@@ -218,6 +218,58 @@ the first question to ask of it is not "do both run" but **which one answers fir
 a refused caller learns. `ScopeProductsToStaffCountries`'s docblock had claimed the order for months and no test
 held it.
 
+### The fifth batch of round 12 (2026-12-02): CI found two real things, and one of my own claims was wrong
+
+**Figures unchanged at 1,499 MET / 164 CODED / 95 MISSING, in code 1,663 of 1,758 (95%).** Nothing was raised:
+this batch is two defects, one correction and one clause closed, which is what a batch that reads its own CI
+looks like.
+
+**The comprehensive run on batch 4's head failed two jobs, and both were real.**
+
+| what failed | what it was | what was done |
+|---|---|---|
+| `ReverseIsolationTest::test_a_platform_token_changes_nothing_...` | the two compared answers differed by ONE SECOND and nothing else: with `APP_DEBUG` on, the compared text is the exception's own message, and a database error carries the SQL with `now()` rendered into it. The walk asks routes whose tables its world does not build ON PURPOSE, so that was waiting for any run whose pair straddled a second | a date and time is replaced by `<at>` before the comparison, and a case pins the fix on the two strings that actually failed. The second clock-dependent test this programme has found |
+| `InvoiceNumberConcurrencyTest::test_two_companies_are_numbered_...` | SQLSTATE 40001 on the FIRST number of series `KW01`: the allocator's five retries were five COLLISIONS rather than five chances, because Laravel's own retry is immediate and two colliding allocations collide again at once | a bounded retry with a short random pause that grows, which breaks the lockstep. Measured, not assumed |
+
+**The measurement, on the new eight-worker case** (four companies issuing their first invoice at once, which is
+the shape CI failed on, amplified): no retry at all → **3 of 3 runs failed**; eight immediate tries → **1 of 6
+failed**; eight tries with the pause → **0 of 10 failed**. Both halves are load-bearing.
+
+**A third defect, found by the same run and PINNED rather than fixed**: both wallet races failed too, and the
+loser of each did not refuse — it died with `Undefined array key 0`. `generateOrder` reads the cart list before
+its transaction and then, inside, asks for the cart group's commission, which RE-QUERIES the cart; the winner has
+deleted those rows by then. The first read is stale, the second is empty, and nothing between them says somebody
+else has already checked this cart out. `ACheckoutWhoseCartAnotherProcessTookTest` is the deterministic
+reproducer. Not fixed here because the honest behaviour is a REFUSAL and a refusal has to be one every checkout
+path understands: the wallet paths throw `WalletPaymentRefused` and the cash, offline and digital paths have
+nothing of the kind, so it is a decision about checkout semantics on a money path.
+
+**And a claim written in batch 3 was wrong, so it is corrected on the card rather than quietly dropped.** A2-13's
+evidence said "the device still subscribes the ONE GLOBAL PUSH TOPIC, so a customer who refuses the push channel
+is recorded as refusing it and the topic still reaches them". That is not what the app does: `lavkooapp` has had
+`StorefrontTopicSubscriber` for rounds, which puts the device on the topics it belongs on and TAKES IT OFF the
+ones it does not, reading the consent store for the push channel — and the one global topic is what it subscribes
+to while storefronts are OFF, which is the dormant state. The claim came from reading the backend's work and not
+the app's.
+
+**Looking properly found a defect of this round's own making.** `lavkooapp` ALREADY had a marketing-consent
+feature: the channel and purpose vocabulary, an append-only device store with `pendingForServer()` waiting for a
+route to exist, a per-channel settings sheet, and the push answer acted on at once. The boxes this round added
+were wired to the new endpoint and to NOTHING ELSE, so a customer who ticked `push` on the account page was
+recorded on the server and stayed off that market's topic. `MarketingConsentAnswer.recordAll` is now the one
+writer both screens use. The sheet's docblock had said exactly what was missing — "that is one named endpoint
+missing, not a second scheme" — and this round built the endpoint and then the second scheme anyway.
+
+**J-15's app clause is closed too**: the order now carries which legal texts the checkout showed, named by the
+PAGE it rendered, because the type is the server's vocabulary and the map between them is the server's. And one
+of that row's three remaining items was ALREADY STALE when it was written: the recorder is called from
+`generateOrder`, which every order of every path passes through, so "the website checkout has no call" had not
+been true for a while.
+
+**The rule this batch adds, and it is the expensive one:** before building anything in an app, read what that app
+already has. Two of this batch's five items exist because that was not done — one scheme built twice, and one
+claim about an app written from the backend's side of it.
+
 ---
 
 ## Round 9 (2026-11-30) — track H/A/C: the most proven axes, and what their last CODED criteria were really waiting on
