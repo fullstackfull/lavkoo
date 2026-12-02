@@ -370,6 +370,18 @@ and guarded, and the test class now builds its table FROM the migration — whic
 last sentence. Teeth: without the key 2 of 8 red; without the `hasTable` guard 1 errors, which on an installation whose
 dump already made the table is a migration run that stops.
 
+**Owner item 7: three heads read per job, and every test attributed to the run that really carried it.** Run
+[714](https://github.com/fullstackfull/lavkoo/actions/runs/46903862881) on `6fda25de` and
+[715](https://github.com/fullstackfull/lavkoo/actions/runs/46934540925) on `e5006570` are each **54 success, 2
+skipped, zero failures**, the two skips being the deployment overlay and the Saudi baseline expectations check, both
+by design. Run 716 on `314dabba` was queued when this was written.
+
+**Which run is evidence for what, because that was the instruction.** 714 covers everything up to `6fda25de`. 715 is
+the first completed run to carry `ThePreviewMarkIsWhereTheWebGroupPutsItTest`, so 714's green says nothing about it.
+716 will carry the fav_icon guard, K-15.6, item 16 option B, F-07.1's rewording and the H1-07 screen. The five
+commits after `314dabba` have been in **no completed run** and every card citing them says so; each is green locally
+on SQLite and on MariaDB 10.11.14 under `DB_STRICT_TESTS=1`, which is a different claim and is written as one.
+
 **No Saudi literal reaches a Kuwaiti order, asserted on a placed order rather than scanned for (CODED → MET).** The Saudi-literals
 guard reads `app/`, `config/` and `Modules/` and holds the closed list of 58 literals in 28 files with a category for each. Its card said
 what was missing: "the second half of the criterion, that no Saudi literal reaches a non-Saudi order, is a behaviour no scan can show and

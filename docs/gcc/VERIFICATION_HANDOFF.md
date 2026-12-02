@@ -297,6 +297,25 @@ fixed, with its own 9 cases.
     to the owner: `gcc:storefront:state` takes the same four steps from a shell with no role check, which is either outside the criterion or
     a change to an operational tool — the owner's call, not a code one.
 
+23. **Owner item 7: the CI of three heads read, and each test attributed to the run that really carried it.** The instruction was to read
+    run 714 on `6fda25de`, then verify the tests and the later changes on `e5006570`, and NOT to attribute old CI success to a new test.
+    Read per job on 2026-12-02:
+
+    | run | head | outcome | what it is evidence FOR |
+    |---|---|---|---|
+    | [714](https://github.com/fullstackfull/lavkoo/actions/runs/46903862881) | `6fda25de` | **54 success, 2 skipped**, zero failures | everything up to and including `6fda25de` |
+    | [715](https://github.com/fullstackfull/lavkoo/actions/runs/46934540925) | `e5006570` | **54 success, 2 skipped**, zero failures | the three commits after it: `d4e3c177` (the preview-mark web-group scan), `8d22c5c4` (the 23 stale CI sentences) and `e5006570` itself |
+    | 716 | `314dabba` | QUEUED when this was written | the fav_icon guard, K-15.6, item 16 option B, F-07.1's rewording and the H1-07 screen |
+
+    The two skipped jobs are skipped by design in both runs and are named: `Deployment overlay (artifact, deploys nothing)` and
+    `Saudi baseline expectations unchanged`. Neither run has a failure.
+
+    **The attribution is the point of the entry.** `ThePreviewMarkIsWhereTheWebGroupPutsItTest` is carried by run **715** and by no earlier
+    one, so 714's green says nothing about it. The five commits after `314dabba` — the abandoned-cart ledger migration, the lifecycle
+    permission and audit cases, the twelve gated routes, the migration walk and the Saudi-literal order — have been in **no completed run**,
+    and the cards that cite them say so in those words. Each of the five is green locally on SQLite and on MariaDB 10.11.14 under
+    `DB_STRICT_TESTS=1`, which is a different claim from a CI reading and is written as one.
+
 **Two measurements written into the code so nobody pays for them twice:** the cart check must read with the query BUILDER and not the
 `Cart` model, whose storefront scope answers "rows of this market" rather than "rows at all"; and the id to ask about is the group's own
 `cart_group_id`, not the key of the list it sits in, which is the vendor's — asking the key dropped every group and turned **33 checkout
