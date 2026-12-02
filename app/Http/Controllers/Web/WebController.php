@@ -76,6 +76,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use App\Services\Marketplace\PaymentRoutingService;
+use App\Services\Payments\MethodsThisMarketCanCollectWith;
 use App\Services\Shipping\CheckoutCustomsQuote;
 use App\Services\Shipping\ShippingEligibility;
 use function App\Utils\payment_gateways;
@@ -596,19 +597,29 @@ class WebController extends Controller
     }
 
     /**
-     * Apply payment-routing rules to the storefront gateway list for the current order context.
+     * The payment methods this checkout may offer: the routing rules of this order, and then the methods this market can actually collect
+     * its money with (D2-06, D2-05, GCC-05).
      *
      * The resolver hides or floats gateways by rules that match this order's total and destination
      * country; it never invents a gateway that was not already offered. With no active routing rule it
      * returns the codes unchanged, so the list keeps its original order and checkout behaves exactly as
      * it did before this hook existed. The returned collection preserves the same model shape the
      * payment view iterates (`->key_name`, `count()`), so the view is untouched.
+     *
+     * `MethodsThisMarketCanCollectWith` then asks the two questions the customer app's own method list has been asking since J-09.4, and
+     * which this page was NOT asking: whether the gateway takes this market's currency at all, and whether the shop's account with that
+     * provider has been confirmed live in this market. Both were asked at the START of a payment and not when the list was drawn, so a
+     * Kuwaiti customer met the refusal after choosing a method rather than never seeing it. Being the same service, the website and the
+     * app cannot disagree about which methods a market has. Dormant on both counts while storefront currencies are off and the capability
+     * register's mode is `off`, which is every installation today, so this page's list is unchanged there.
      */
     private function resolvePaymentGateways(float $amount): \Illuminate\Support\Collection
     {
         $country = session('address_id') ? ShippingAddress::find(session('address_id'))?->country : null;
 
-        return (new PaymentRoutingService())->applyToModels(payment_gateways(), $amount, $country);
+        return app(MethodsThisMarketCanCollectWith::class)->keep(
+            (new PaymentRoutingService())->applyToModels(payment_gateways(), $amount, $country),
+        );
     }
 
     public function getCashOnDeliveryCheckoutComplete(Request $request): View|RedirectResponse|JsonResponse

@@ -9,7 +9,7 @@ use App\Services\Address\AddressSchema;
 use App\Services\Address\NationalAddress;
 use App\Services\DigitalFileAddressService;
 use App\Services\Payments\GatewayCapabilityRegistry;
-use App\Services\Storefront\GatewayCurrencyPolicy;
+use App\Services\Payments\MethodsThisMarketCanCollectWith;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Marketing\MarketingConsentChoice;
@@ -388,27 +388,18 @@ $metaAppTracking = MetaAppIntegration::where('app_type', 'customer')
      */
     private function paymentMethodsOfTheStorefront($paymentMethods)
     {
-        $policy = app(GatewayCurrencyPolicy::class);
-        $capabilities = app(GatewayCapabilityRegistry::class);
-        $currency = (string) (app(StorefrontCurrency::class)->currencyCodeInForce() ?? '');
-
         // StorefrontCatalog::country(), not StorefrontContext::current(): this route binds no storefront context, and the catalog's
         // reader is the one that falls back to resolving the REQUEST -- which is where the app's `X-Storefront` header is. Asking the
         // bound context would have answered the default market for every market, which is the trap this platform has paid for before.
         // Null while storefronts are off, where the one storefront there is answers.
         $country = StorefrontCatalog::country() ?? StorefrontContext::current()->country;
 
-        return (new PaymentRoutingService())
-            ->applyToModelsForStorefront($paymentMethods, $country)
-            ->filter(static fn ($method): bool => $policy->accepts(gateway: (string) ($method->key_name ?? ''), currencyCode: $currency))
-            // The currency is passed only when this request knows one: a market whose own currency is not in force has nothing for the
-            // register to compare, and asking against an empty string would refuse every confirmed cell there is.
-            ->filter(static fn ($method): bool => $capabilities->confirms(
-                gateway: (string) ($method->key_name ?? ''),
-                country: (string) $country,
-                currency: $currency === '' ? null : $currency,
-            ))
-            ->values();
+        // The currency and merchant-account halves are `MethodsThisMarketCanCollectWith`, which the WEBSITE's payment page asks too: one
+        // rule in one place, because a list the app is offered and a list the website offers must not be able to disagree about which
+        // methods this market can take money with.
+        return app(MethodsThisMarketCanCollectWith::class)->keep(
+            (new PaymentRoutingService())->applyToModelsForStorefront($paymentMethods, $country),
+        );
     }
 
     public function unifiedAddressConfig(): array

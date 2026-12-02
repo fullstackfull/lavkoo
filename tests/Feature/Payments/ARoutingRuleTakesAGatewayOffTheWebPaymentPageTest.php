@@ -10,11 +10,8 @@ use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Models\PaymentRoutingRule;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\View;
-use Tests\Support\RendersNoViews;
-use Illuminate\Support\Str;
+use Tests\Support\DrivesTheWebsitesPaymentPage;
 
 /**
  * A routing rule that hides a gateway takes it off the WEBSITE's payment page (D2-06).
@@ -46,103 +43,19 @@ use Illuminate\Support\Str;
  */
 class ARoutingRuleTakesAGatewayOffTheWebPaymentPageTest extends PaymentCurrencyTestCase
 {
-    use RendersNoViews;
-
-    /** The website's payment page. */
-    private const PAYMENT_PAGE = '/checkout-payment';
-
-    /** In the default gateway list and switched on below. */
-    private const GATEWAY = 'paytabs';
-
-    /** The other switched-on gateway, so a rule naming one is seen to leave the other on the page. */
-    private const OTHER_GATEWAY = 'stripe';
+    use DrivesTheWebsitesPaymentPage;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->theGatewaysThePlatformOffers();
-        $this->theRoutingRulesTable();
         $this->aSingleCurrencyStore();
-        $this->theSettingsThePaymentPageReads();
-
-        $this->theInstalledTheme();
-        $this->renderNoViews();
+        $this->buildTheWebPaymentPageWorld();
 
         $this->withoutMiddleware([
             Localization::class, DetectMobile::class, ApplySeoRedirects::class, NoIndexThemePreview::class,
             RecordHttpTelemetry::class, MonitorRequest::class, RecordAnalytics::class,
         ]);
-    }
-
-    /**
-     * The theme the website runs on, registered the way `ThemeServiceProvider` registers it.
-     *
-     * That provider does NOTHING while the application is running in the console, and a PHPUnit process is running in
-     * the console -- so the theme's view path and `VIEW_FILE_NAMES` are both absent, and the payment page's own view
-     * cannot be found. Both are read from the same theme the provider reads, never from a list this test invented: a
-     * test that names its own template proves the test.
-     */
-    private function theInstalledTheme(): void
-    {
-        $path = base_path('resources/themes/' . theme_root_path());
-
-        if (!defined('VIEW_FILE_NAMES')) {
-            define('VIEW_FILE_NAMES', include $path . '/file_names.php');
-        }
-
-        View::addLocation($path);
-    }
-
-    /** `addon_settings` is in the installed SQL dump rather than in a migration, so every suite that needs it builds it. */
-    private function theGatewaysThePlatformOffers(): void
-    {
-        Schema::dropIfExists('addon_settings');
-        Schema::create('addon_settings', function ($table): void {
-            $table->string('id', 36)->primary();
-            $table->string('key_name')->nullable();
-            $table->text('live_values')->nullable();
-            $table->text('test_values')->nullable();
-            $table->string('settings_type')->nullable();
-            $table->string('mode')->default('test');
-            $table->integer('is_active')->default(0);
-            $table->text('additional_data')->nullable();
-            $table->timestamps();
-        });
-
-        foreach ([self::GATEWAY, self::OTHER_GATEWAY] as $key) {
-            DB::table('addon_settings')->insert([
-                'id' => (string) Str::uuid(),
-                'key_name' => $key,
-                'settings_type' => 'payment_config',
-                'mode' => 'test',
-                'is_active' => 1,
-                'live_values' => json_encode(['status' => 1, 'gateway' => $key, 'mode' => 'live']),
-                'test_values' => json_encode(['status' => 1, 'gateway' => $key, 'mode' => 'test']),
-                // The two keys the admin form saves and the theme's payment page reads off every row.
-                'additional_data' => json_encode(['gateway_title' => $key, 'gateway_image' => null]),
-            ]);
-        }
-    }
-
-    /** The real migrations, never a shape this test invented. */
-    private function theRoutingRulesTable(): void
-    {
-        Schema::dropIfExists('payment_routing_rules');
-        (require database_path('migrations/2026_12_02_100000_create_payment_routing_rules_table.php'))->up();
-        (require database_path('migrations/2026_12_31_100000_add_storefront_to_payment_routing_rules.php'))->up();
-    }
-
-    /** Online payment on, so the page offers gateways at all; the wallet off, so it does not take the choice over. */
-    private function theSettingsThePaymentPageReads(): void
-    {
-        // `setSetting` json_encodes what it is given, and `getWebConfig` json_decodes it, so a setting the
-        // controller reads as an array is written here as an array -- a JSON STRING would come back as a string and
-        // `$status['status']` would be an offset of a string.
-        $this->setSetting('digital_payment', ['status' => 1]);
-        $this->setSetting('cash_on_delivery', ['status' => 0]);
-        $this->setSetting('wallet_status', 0);
-        $this->setSetting('offline_payment', ['status' => 0]);
     }
 
     private function aRule(array $overrides = []): PaymentRoutingRule
@@ -155,27 +68,6 @@ class ARoutingRuleTakesAGatewayOffTheWebPaymentPageTest extends PaymentCurrencyT
             'status' => PaymentRoutingRule::STATUS_ACTIVE,
             'priority' => 10,
         ]);
-    }
-
-    /**
-     * The gateways the website's payment page was handed, in its order.
-     *
-     * @return list<string>
-     */
-    private function theGatewaysOfferedOnThePage(?string $addressCountry = null): array
-    {
-        $customer = $this->makeCustomer();
-        $address = $this->makeLegacyAddress($customer->id, overrides: $addressCountry === null ? [] : ['country' => $addressCountry]);
-        $this->aCartReadyToPay($customer->id);
-
-        $response = $this->actingAs($customer, 'customer')
-            ->withSession(['address_id' => $address->id, 'billing_address_id' => $address->id])
-            ->from('/')
-            ->get(self::PAYMENT_PAGE);
-
-        $response->assertOk();
-
-        return collect($response->viewData('payment_gateways_list'))->pluck('key_name')->values()->all();
     }
 
     // ---------------------------------------------------------------- the control

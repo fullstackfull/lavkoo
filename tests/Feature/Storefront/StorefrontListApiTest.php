@@ -215,11 +215,13 @@ class StorefrontListApiTest extends TestCase
         $configControllerSource = (string) file_get_contents(base_path('app/Http/Controllers/RestAPI/v1/ConfigController.php'));
         $this->assertStringNotContainsString('gcc.', $configControllerSource, 'the controller reads no storefront flag of its own');
         $this->assertSame(
-            2,
+            1,
             preg_match_all('/StorefrontCurrency/', $configControllerSource) - 1,
-            'the only storefront service the controller names is the money service, and it asks it twice: the money of the market, and '
-            . 'the currency that market trades in so the payment-method list can be judged against it. A third ask, or any other '
-            . 'storefront service, is a decision somebody should make deliberately rather than discover here.',
+            'the only storefront service the controller names is the money service, and it asks it ONCE: for the money of the market. It '
+            . 'used to ask twice, the second time for the currency the payment-method list is judged against -- and that ask moved into '
+            . '`App\\Services\\Payments\\MethodsThisMarketCanCollectWith` when the WEBSITE\'s payment page had to judge its own list '
+            . 'the same way (D:500). One rule in one place; a second ask here, or any other storefront service, is a decision somebody '
+            . 'should make deliberately rather than discover here.',
         );
     }
 
