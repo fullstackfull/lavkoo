@@ -152,6 +152,32 @@ class StorefrontThemeTokensReachThePageHeadTest extends TestCase
     }
 
     /**
+     * AND THE HEAD WRITES NO VARIABLE THAT NOTHING COMPARES.
+     *
+     * The comparison with the app is a comparison of the nine variables `StorefrontThemeDesignTokensTest::WEB_VARIABLES` declares, so a
+     * tenth variable added to the partial would be written to every page of the storefront and compared with nothing. Reading the set
+     * is what makes the comparison complete in the other direction: a new variable fails here and has to be given its token and its
+     * value in the declaration, which is where the comparison with the app picks it up.
+     *
+     * The two RGB variables are in this set and not in that declaration, because they are a form of the primary colour rather than a
+     * token of their own; they have their own case below.
+     */
+    public function test_the_real_page_head_writes_exactly_the_variables_the_comparison_with_the_app_knows(): void
+    {
+        $this->serveRequestFromStorefront(country: 'SA');
+
+        $written = array_keys($this->cssVariablesOfTheRealPageHead());
+        sort($written);
+
+        $this->assertSame(
+            ['--base', '--base-2', '--bs-base-rgb', '--theme-base-font-size', '--theme-border-radius', '--web-primary', '--web-primary-10', '--web-primary-20', '--web-primary-40', '--web-primary-rgb', '--web-secondary'],
+            $written,
+            'the page head writes a CSS variable this class does not know. If it carries a design token, add it to'
+                . ' StorefrontThemeDesignTokensTest::WEB_VARIABLES so the comparison with the app covers it, and then add it here.',
+        );
+    }
+
+    /**
      * The RGB variables are the colour of the head in decimal, asserted as the digits rather than by applying the helper to both sides.
      *
      * `getHexToRGBColorCode` was on both sides of the comparison that existed, so a helper that answered nothing at all would have
