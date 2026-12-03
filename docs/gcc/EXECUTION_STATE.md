@@ -95,6 +95,36 @@ overdraw and no double-spend**, which is what the test is named for; only the wo
 the ledger assertion would have failed first. No sibling test pins a closed list of refusal messages, so nothing else carried this
 exposure.
 
+### A real defect a local run found: the shipping money code needs an extension nothing declared
+
+Running `tests/Feature/{Refund,Marketplace,Fulfillment}` locally — 1,924 tests — gave 7 errors, all
+`Call to undefined function App\Services\Shipping\bccomp()`.
+
+`app/Services/Shipping/CrossBorderRouteRate.php` and `CrossBorderRouteRateBook.php` use bcmath for **every** shipping amount, and
+deliberately: a rate added up in floats is wrong by a fraction of a halala and then wrong in a ledger. But `composer.json` declared nine
+extensions and not that one, and **`ext-bcmath` appears nowhere in `composer.lock` either** — no dependency asks for it. CI installs it
+through the workflow's `PHP_EXTENSIONS`, so every job has always been green and nothing ever said it was required.
+
+So on a host without bcmath, `composer install` **succeeds** and the first cross-border rate computed is a fatal error. It is declared
+now, which moves that failure to install time — the purpose of the `ext-` requirements and the convention the other nine follow.
+**Deployment-visible, and stated as such:** a deploy to a host lacking bcmath is now refused by composer rather than dying later. That is
+the intent, and it is one line to revert.
+
+Beside it, `tests/Unit/Architecture/EveryExtensionTheCodeNeedsIsDeclaredTest`, so the tenth is not forgotten the way this one was: it
+scans `app/`, `Modules/`, `routes/`, `config/` and `database/` for calls to functions that cannot run without their extension and fails
+naming the file and line. Red before the declaration naming the real call site, green after.
+
+Two things it taught, both kept in its docblock because both are the kind of mistake that recurs:
+
+- **It asks "would composer refuse this install", not "does the root name it".** The first draft read only the root `require` and
+  reported `ext-mbstring` as a finding. **That was wrong** — the lock shows mbstring required by twenty packages, so such a host is
+  refused already. Reading the root and every locked package together leaves bcmath as the only one genuinely unprotected.
+- The function map is written out **by hand** rather than read from `get_extension_funcs()`, which needs the extension *loaded* and so
+  returns false on the very machine that is missing one — silent exactly where the problem is.
+
+**This is also the answer to a question the environment kept raising:** this container has no bcmath, no MySQL, no MariaDB and no working
+Docker, so a local run is a partial read by construction. It is still worth doing — it found this.
+
 ### One clause of M1-14 closed, and the row still CODED
 
 The staging-seeder card said "no CI job has ever run the directory". Read off the job log rather than the workflow file: in run 717 the

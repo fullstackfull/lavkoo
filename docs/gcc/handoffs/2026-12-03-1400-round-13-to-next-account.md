@@ -132,6 +132,14 @@ commit on `gcc/r13-integration`, and push the same tip to `gcc/r13-tracker` with
 `git push origin gcc/r13-integration:gcc/r13-tracker`. Pushing a non-`main` branch with no PR triggers no run, so the work is
 safe on the remote and the comprehensive run survives. Push to the PR branch when no run is in flight.
 
+**This container has no bcmath, and that is how a real defect was found.** A local run of
+`tests/Feature/{Refund,Marketplace,Fulfillment}` gave 7 errors — `Call to undefined function App\Services\Shipping\bccomp()` — and the
+cause was not the container: `composer.json` never declared `ext-bcmath` and **no locked package requires it either**, while the shipping
+money code uses bcmath for every amount. CI installs it through `PHP_EXTENSIONS`, so every job was green and the gap was invisible. It is
+declared now, with a guard (`tests/Unit/Architecture/EveryExtensionTheCodeNeedsIsDeclaredTest`) that asks the real question — *would
+composer refuse this install* — by reading the root `require` and every locked package together. **Lesson: run the suite locally even
+though the container is incomplete. Its very incompleteness is a test of what the code assumes about its host.**
+
 **`composer install` takes about 45 minutes in this container and `vendor/` is 4.6 GB.** `api.github.com` and
 `codeload.github.com` both answer **403** through the egress proxy, so Composer falls back to `git clone --mirror` for every
 package. `get_environment` reports the environment's network as already `"unrestricted"`, so this is session egress policy and
