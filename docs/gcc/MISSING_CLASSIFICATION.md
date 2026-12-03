@@ -83,6 +83,18 @@ round's batches went.
 | The ALTER time is measured on EVERY engine in use | `axis-m-security-tests-and-deployment.md`:993 | **re-read 2026-12-01 and moved B → D in part**: the engine is MariaDB **11.4.2**, which exists only as a CI service here, and the measurement that matters is on a table shaped like production\'s (the runbook\'s was 200,000 products, 62 columns, 15 indexes). A number taken on another engine, or on the test suite\'s narrower table, would not be the measurement the pilot needs, so this waits on P0-C\'s authorised structure-only copy as the other production-shape rows do |
 | ~~The open-PR state per integration is current~~ **closed 2026-12-01: MISSING -> MET** | `axis-m-security-tests-and-deployment.md`:1166 | the table is now generated, and zero pull requests are open on all three repositories |
 
+**Re-read 2026-12-03 (round 13), answering the owner's "do what is technically achievable without further decisions".**
+**Bucket B is exhausted.** Both rows it held are closed, and its one survivor was re-read on 2026-12-01 and moved to D for a reason that
+still holds: the ALTER measurement that matters is on a table shaped like production's (200,000 products, 62 columns, 15 indexes) on
+MariaDB 11.4.2, which exists here only as a CI service. A number taken on the test suite's narrower table would not be the measurement
+the pilot needs, so inventing one would be worse than having none.
+
+So there is no row left in the 95 that this repository can close on its own evidence. What the round found instead was in the **CODED**
+pool, and by re-reading rather than building: four cards were stale, and one criterion (I2-16) had a flow it listed as undriven that had
+been driven since round 9. **That is where the available work is, and this file is the record that the MISSING pool is not it.** The
+honest reading of the 95 has not changed: they wait on an owner decision, a staging host, a device, an external provider, authorised
+production data, or a legal review — not on effort here.
+
 ## C — the owner's decision
 
 | criterion | tracker line | what blocks it |
