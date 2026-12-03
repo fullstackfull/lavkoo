@@ -372,6 +372,75 @@ row already marked MET -- which is the failure mode this tracker exists to preve
   could not see and watching it stay green. A guard that is green on the defect it exists to catch is worse than no
   guard, because its card is read as coverage.
 
+### The batch after that: two rows raised on run 724, the belt off the matrix bound, and a wide regression that found two faults in my own work
+
+| Row | Was | Is | What the read was |
+| --- | --- | --- | --- |
+| M2-14 (`axis-m`:802) | CODED | **MET** | `Storefront tests` on both engines, run 724 |
+| F-12 (`axis-f`:269) | CODED | **MET** | the same group, the same run |
+
+Both cards ended on the same sentence -- "flips to MET when a CI run reads the N tests on MySQL 8 and MariaDB 11.4.2" --
+and run 724 ([47187616928](https://github.com/fullstackfull/lavkoo/actions/runs/47187616928), head `cd94fac8`) is that
+read. MySQL 8 (job 144544056805) and MariaDB 11.4.2 (144544057590) each report **7,432 tests / 63,308 assertions, 18
+skipped**, both success, and both skip lists were read in full: neither names `StorefrontStopContinuityTest` nor
+`StorefrontThemeTokensReachThePageHeadTest`. The group-contains-the-directory proof is doubled -- the same four-directory
+selection run locally on SQLite returns 7,432 tests / 63,366 assertions / 18 skipped, the same test count on all three
+engines with 58 assertions more on SQLite, which are the engine-conditional ones. **MET 1,524 -> 1,526 of 1,759 (87%).**
+
+**The matrix bound came back down, as its own comment promised.** Round 13 raised `tests-mysql` from 110/120 to 140/150
+as a belt beside the fsync tuning, and wrote the condition for taking it off: two runs under 110. Both are now in --
+76m07s in run 723 and **86m34s in run 724** -- so it is 6600/120 again, with run 724 recorded as `MEASURED_IN_RUN_724` in
+`CiNoJobIsCancelledByItsOwnCeilingTest`. What the two measurements say besides "under 110" is written at the bound,
+because one number would be read as a guarantee and these two are not one: they are 14% apart on the same tuned engine
+and the group grew 32 tests between them, leaving about 23 minutes of head-room. So the comment now says what to do when
+that goes -- **split the group, do not raise it twice** -- since the fsync gain is already taken and a bound raised twice
+is not a bound. The strict-mode job keeps 140/150: run 724 is only its first reading.
+
+**The three transaction-row export documents now print each row in its own currency** (D1-06, still CODED). Measured
+through the real routes before and after, not inferred: `112.50SAR 0.00SAR 937.50SAR` -> `30.000KD 0.000KD 250.00AED
+0.00AED` on the settlement document, `112.50SAR 0.00SAR` -> `30.000KD 0.000KD` on the seller's copy of it, `18.75SAR` ->
+`5.000KD` on the expense document, `112.50SAR` -> `30.000KD` on the refund document. 19 cells across three documents
+through the `orderMoney()` helper PR 153 already built. The work was the ROW, not the printing: the refund document's
+rows carry their own `currency_code`, so it reads the ROW and not its order; the settlement document has two row shapes
+(a flat array on the admin path, the records themselves on the vendor path) and both now carry the order's currency,
+copied from the relation already loaded.
+
+### Three things this batch got wrong first, which is the part worth keeping
+
+- **A table added to a SHARED harness is an addition to every world that harness builds.** `refund_transactions` went
+  into `tests/Support/BuildsApiAddressSchema` because the refund route could not be driven without it. Its own 31 cases
+  stayed green and **180 tests across `tests/Feature/Storefront` went red**: `RefundTables`, `BuildsStaffOrderWorld` and
+  `DrivesTheAdminRefund` each create that table with a plain `Schema::create`, which throws once something else has made
+  it. The tell was that the broken tests were ones the change cannot reach. It now comes from
+  `BuildsOrderMoneyRowCurrency::createRefundWorld()` with its columns from `runOrderMoneyRowCurrencyMigration()` -- the
+  world already built for this same criterion, used by `OrderMoneyRowCurrencyTest` on the same base class with the same
+  trait set, every creation `hasTable`-guarded.
+- **An assertion on an order nothing guarantees.** The settlement export's query is `latest('created_at')` with no
+  tiebreaker and the two fixture sales are placed inside the same second, so the engine returns them in whichever order
+  it likes: the same tree printed KD-then-AED alone and AED-then-KD in the suite. `assertSame` was measuring the
+  engine's choice as well as the currency; it is `assertEqualsCanonicalizing` now, and the mutation still reddens
+  exactly the one case. The document's row order is `StableReportPaginationTest`'s subject, not this criterion's.
+- **A register guard did its job on me.** `OrderStorefrontSnapshotTest::test_this_service_is_the_only_place_in_the_application_that_names_the_rate_column`
+  lists every application file that names `orders.currency_rate` with what it does with it, so a second WRITER has to be
+  written down rather than merely intended. My two new readers were not in it and the test failed. The docblock's count
+  is corrected from eight to fourteen, with a note that these two entries were added **because the test failed and not
+  because anyone remembered**, which is the only evidence the guarantee rests on the list and not on goodwill.
+
+Regression after the fixes, on the suites that share the harness: **6,324 tests / 32,620 assertions, 0 failures, 0
+errors, 4 skipped**, all four skips read -- decimal scale, two collation checks and the 2038 TIMESTAMP, every one an
+engine-capability skip that runs for real in CI.
+
+### Rules this batch adds
+
+- **A shared fixture's blast radius is measured by running the suites that share it, before the commit and not after.**
+  A new test passing alone says nothing about what its fixture did to everything else on that fixture.
+- **Do not pipe a diagnostic run through `tail`.** The first regression's 180 errors were invisible for two runs because
+  the command ended in `| tail -5`, which keeps the summary and throws away the failure list PHPUnit prints before it.
+- **A test may assert WHICH figures a document prints without asserting their ORDER**, and should, when the query's own
+  ordering is not the property under test. Pinning the order couples the test to a sort it does not care about.
+- **A temporary raise needs its removal condition written at the raise.** The matrix bound came down on schedule only
+  because the comment that raised it said what would end it, in numbers, and where to record the measurement.
+
 
 ---
 

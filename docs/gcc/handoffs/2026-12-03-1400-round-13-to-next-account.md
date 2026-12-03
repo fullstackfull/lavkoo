@@ -775,6 +775,8 @@ Read them job by job and mind the skip lists; a green job is not a read.
 
 ## 17. The batch after section 16: run 724 read, three rows raised, and two guards weaker than their own cards
 
+> **Section 18 continues after this one; read both.**
+
 > **Section 17 is the last one written. Read 14 through 17 together; each is the batch after the one before it.**
 
 **MET 1,522 -> 1,524 of 1,759 (87%). CODED 143 -> 140. MISSING 95, unchanged.**
@@ -879,3 +881,86 @@ of this work were still outstanding when this section was written** -- do not ci
    are a harder, different question -- they aggregate over a period, so there is no single currency to put in force and
    they need the per-currency blocks the order report PDF got. `customer-transactions` is a wallet ledger and so is
    E-01's reserved question, not this one.
+
+---
+
+## 18. The batch after section 17: the last two CI-read rows raised, the matrix bound back down, and three mistakes of mine worth more than the fixes
+
+**This is the last section written. Pushed state: `origin/gcc/r13-tracker` and `origin/gcc/r13-integration` are both at
+`5f0165b0`, PR #171 (draft), and CI run 725 was launched on that SHA with nothing in flight to cancel.**
+
+### The two rows
+
+| Row | What its card demanded | The read |
+| --- | --- | --- |
+| M2-14 (`axis-m`:802) | a CI run reading the 103 tests on both engines | `Storefront tests`, run 724 |
+| F-12 (`axis-f`:269) | a CI run reading the 8 tests on both engines | the same group, the same run |
+
+Run 724 ([47187616928](https://github.com/fullstackfull/lavkoo/actions/runs/47187616928), head `cd94fac8`): MySQL 8 job
+144544056805 and MariaDB 11.4.2 job 144544057590, **7,432 tests / 63,308 assertions, 18 skipped each**, both success,
+both skip lists read in full and neither naming either class. The local SQLite run of the same four-directory selection
+returned the same 7,432, which is the group-contains-the-directory proof doubled. **MET 1,524 -> 1,526 of 1,759 (87%);
+CODED 140 -> 138; MISSING unchanged at 95.**
+
+F-12's card also now records that its one design fact is SCOPE and not a clause: the page head writes variables for four
+of the 23 tokens and none for the branding group, and whether the website should consume more of them is an owner's
+design question no test can decide.
+
+### The matrix bound came down on schedule
+
+Round 13 raised `tests-mysql` to 140/150 as a belt beside the fsync tuning and wrote its own removal condition: two runs
+under 110. Both are in -- 76m07s (run 723) and 86m34s (run 724) -- so it is **6600/120** again, recorded as
+`MEASURED_IN_RUN_724` in `CiNoJobIsCancelledByItsOwnCeilingTest`. The honest reading is written at the bound: the two
+measurements are 14% apart on the same tuned engine and the group grew 32 tests between them, so roughly 23 minutes of
+head-room remain. **If it goes over again, split the group; do not raise it twice** -- the fsync gain is already taken,
+and the cut that costs nothing is `tests/Feature/Storefront` in one matrix group and the other three directories in
+another. The strict-mode job KEEPS 140/150: run 724 is only its first reading there.
+
+### The money work
+
+The three transaction-row export documents print each row in its own currency now, measured through the real routes
+before and after: `112.50SAR 0.00SAR 937.50SAR` -> `30.000KD 0.000KD 250.00AED 0.00AED`, the seller's copy `112.50SAR
+0.00SAR` -> `30.000KD 0.000KD`, the expense document `18.75SAR` -> `5.000KD`, the refund document `112.50SAR` ->
+`30.000KD`. D1-06 STAYS CODED and its card says the CI read of this work was outstanding when it was written.
+
+### Three mistakes, and why they are the useful part of this section
+
+1. **`refund_transactions` put into `tests/Support/BuildsApiAddressSchema` turned 180 tests red.** Its own 31 cases
+   stayed green. `RefundTables`, `BuildsStaffOrderWorld` and `DrivesTheAdminRefund` each create that table with a plain
+   `Schema::create`, which throws once something else has made it. **A table added to a shared harness is an addition to
+   every world that harness builds.** The fix was to stop building it: `BuildsOrderMoneyRowCurrency::createRefundWorld()`
+   plus `runOrderMoneyRowCurrencyMigration()` is the world already built for this same criterion, every creation guarded.
+2. **The first two regressions hid their own evidence**, because the command ended in `| tail -5`: the summary survived
+   and the failure list PHPUnit prints before it did not. Two runs were spent before the errors were ever seen. **Do not
+   pipe a diagnostic run through `tail`.**
+3. **A register guard caught me, which is the only proof such a guard is load-bearing.**
+   `OrderStorefrontSnapshotTest::test_this_service_is_the_only_place_in_the_application_that_names_the_rate_column`
+   failed because my two new readers of `orders.currency_rate` were not written down in it. Its docblock now says they
+   were added because the test failed and not because anyone remembered.
+
+Also fixed: the settlement export case asserted a row ORDER nothing guarantees (`latest('created_at')`, both fixture
+sales in the same second), which passed alone and failed in the suite with the orders swapped. It is
+`assertEqualsCanonicalizing` now -- which figures, not what order -- and the mutation still reddens exactly that one case.
+
+Regression after the fixes: **6,324 tests / 32,620 assertions, 0 failures, 0 errors, 4 skipped**, all four skips read and
+every one an engine-capability skip.
+
+### What to pick up first
+
+1. **Read CI run 725** on `5f0165b0`. It is the first run covering the export work, the restored matrix bound and the two
+   fixes. Read every job to the end and every skip list in full. If `Storefront tests, MySQL 8` comes back near 110
+   minutes, the answer is the group split named above and not another raise.
+2. **`delivery-man-order-history.blade.php:61`** -- `$item?->deliveryman_charge` inside `@foreach ($data['orders'])`, the
+   last file-export document whose rows really are per-order money, and D1-06 names courier cash explicitly. Same
+   `orderMoney()` fix; check first whether the row the controller hands the loop carries `currency_code`/`currency_rate`,
+   because the settlement document needed both of its paths given them. Lines 25, 27 and 29 of that file are wallet
+   aggregates and are NOT part of it.
+3. **The two earning reports** (`admin-earning-report` 8 cells, `vendor-earning-report` 8) aggregate over a period, so
+   `orderMoney` is the wrong tool. `app/Services/Reports/OrderReportTotals.php` already computes per-currency totals, and
+   `PlatformSalesCombination`, `SellerRevenueCurrency` and `SellerLedgerStatementService` are the neighbours that already
+   answer "totals of a period across currencies". Read those and reuse. One scope question needs settling first: whether
+   a period mixing markets prints one block per currency or refuses to total at all.
+4. **`customer-transactions` is E-01's reserved question**, not this work's: a wallet ledger's unit is the owner's.
+5. **The three owner items are unchanged and none is code**: E-01 (`users.wallet_balance` authority), the terminal-command
+   switch staying OFF, `sent_at` on the abandoned-cart ledger. Items 18 and 19 of section 16 also still stand --
+   MyFatoorah declaring only `KWD`/`SAR`, and the two messages carried by no map entry.
