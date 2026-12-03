@@ -610,7 +610,14 @@ jobs:
     #    measured. Put both back to 110/120 once two runs have come in under the default, and record the measurement in
     #    tests/Unit/Ci/CiNoJobIsCancelledByItsOwnCeilingTest when you do.
     #
-    # IF THE TUNING DOES NOT BRING IT UNDER 110, the next step is structural and not another raise: split the path list into two matrix
+    # MEASUREMENT 1 OF 2, run 724 (47187616928) on cd94fac8, job 144544054442: THE TUNING BROUGHT IT UNDER 110. The test step took 93m14s
+    # (19:41:37 -> 21:14:51) where run 723 had not finished in 6,600s, and the tuning step is confirmed to have taken effect rather than
+    # assumed to: selecting both variables back printed "0  0". 9,630 tests and 804,781 assertions, 155 skipped, success. So the gain on
+    # MariaDB was NOT the smaller half the note above expected -- at least 1,006s, and more, since the run it is measured against never
+    # finished. ONE run under 110 is not two: leave 140/150 until a second one comes in, then put both back to 110/120 and record it in
+    # tests/Unit/Ci/CiNoJobIsCancelledByItsOwnCeilingTest.
+    #
+    # IF A LATER RUN GOES BACK OVER 110, the next step is structural and not another raise: split the path list into two matrix
     # entries the way the sales-channel group is already split, which halves the wall clock instead of buying more of it.
     timeout-minutes: 150
     services:
