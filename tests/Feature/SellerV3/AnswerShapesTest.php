@@ -2,14 +2,16 @@
 
 namespace Tests\Feature\SellerV3;
 
+use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsSellerMarketWorld;
+use Tests\Support\ComparesRecordedAnswerShapes;
 use Tests\Support\GrantsSellerMarkets;
-use Tests\Support\RecordsAnswerShapes;
 use Tests\TestCase;
 
 /**
@@ -43,13 +45,71 @@ use Tests\TestCase;
 class AnswerShapesTest extends TestCase
 {
     use BuildsSellerMarketWorld;
+    use ComparesRecordedAnswerShapes;
     use DatabaseTransactions;
     use GrantsSellerMarkets;
-    use RecordsAnswerShapes;
 
     private const DIRECTORY = 'docs/gcc/seller-v3-shapes';
 
     private const UPDATE = 'SELLER_V3_SHAPES_UPDATE';
+
+    private const CARRY_OVER = 'carry the file into lavkooappseller with tool/sync_seller_v3_shapes.sh.';
+
+    /** The market this shop's products are in, and the one the recorded shapes were taken on. */
+    private const MARKET = 'SA';
+
+    /**
+     * Every difference between the committed contract and the answer a scoped platform gives, per endpoint, and nothing else.
+     *
+     * An endpoint absent from here must answer the contract's own key paths exactly. These three do not, and in all three the
+     * cause is the MONEY and not the switch: a market in force narrows the orders and the stock to one market, so there is one
+     * currency where the recording world has several, and the several-currency mode -- which nulls each single figure and says
+     * in `*_refused_because` why -- gives way to the single-currency one. The app is written for both: the refusal keys are in
+     * the contract. Declared path by path so that a FOURTH endpoint moving, or a fourth path moving in one of these, is red.
+     *
+     * The three lists were measured on SQLite. The comparison itself is engine-independent -- it is made on key paths with the
+     * leaf types stripped, which is the half that belongs to the code -- but a path can still move with the DATA, because an
+     * empty list and a null are one path and a populated list is another. If a real engine renders a row this world does not,
+     * the difference arrives here as an undeclared one with the path named: read which engine and which row, and do not widen
+     * a list to make it quiet.
+     */
+    private const WHAT_A_MARKET_IN_FORCE_CHANGES = [
+        // The caller's own answer gains the grant: `allowed_markets` is null with the switch off and a list of the markets
+        // granted with it on, and `permissions_by_market` exists only where a market can narrow what the caller may do.
+        'seller-center-security-me' => [
+            'gone' => ['allowed_markets'],
+            'new' => ['allowed_markets.[]', 'permissions_by_market.SA.[]'],
+        ],
+        // The order report's TWO MODES, and the contract records only one of them. `SellerReportController::money()` answers
+        // `amounts`, `payments` and `chart.values` as null plus `amounts_by_currency`, `chart_by_currency` and
+        // `totals_refused_because` when the period carries more than one currency, and the single figures when it carries one
+        // -- so a market in force, which narrows the orders to one market and so to one currency, gets the mode the recorded
+        // file does not hold. The mode is older than this programme and every one-market shop already gets it; what is new is
+        // that these two cases are the only thing in either repository guarding it.
+        'seller-center-reports-orders' => [
+            'gone' => [
+                'amounts', 'amounts_by_currency.[].cash', 'amounts_by_currency.[].currency_code', 'amounts_by_currency.[].digital',
+                'amounts_by_currency.[].due', 'amounts_by_currency.[].offline', 'amounts_by_currency.[].returned',
+                'amounts_by_currency.[].settled', 'amounts_by_currency.[].total', 'amounts_by_currency.[].wallet', 'chart.values',
+                'chart_by_currency.[].currency_code', 'chart_by_currency.[].values.[]', 'payments', 'totals_refused_because',
+            ],
+            'new' => [
+                'amounts.due', 'amounts.settled', 'chart.values.[]', 'payments.cash', 'payments.digital', 'payments.offline',
+                'payments.returned', 'payments.total', 'payments.wallet',
+            ],
+        ],
+        // The stock overview is purely additive: nothing the app reads goes, and a scoped platform adds the per-market counts,
+        // the combined ones and the stock value per currency with its own refusal key.
+        'seller-center-inventory-overview' => [
+            'gone' => [],
+            'new' => [
+                'by_market.[].out_of_stock', 'by_market.[].products', 'by_market.[].running_low', 'by_market.[].storefront_country',
+                'by_market.[].units_on_hand', 'combined_counts.out_of_stock', 'combined_counts.products', 'combined_counts.running_low',
+                'combined_counts.units_on_hand', 'stock_value_by_currency.[].currency_code', 'stock_value_by_currency.[].stock_value',
+                'stock_value_combined.stock_value', 'stock_value_refused_because',
+            ],
+        ],
+    ];
 
     private const PRODUCT = 955;
 
@@ -140,31 +200,110 @@ class AnswerShapesTest extends TestCase
     #[DataProvider('everyAnswerTheAppReads')]
     public function test_the_answer_is_the_shape_the_app_was_written_against(string $name, string $method, string $uri, array $payload): void
     {
-        $answer = $this->sellerApi($method, $uri, $payload);
+        $this->assertAnswerIsTheRecordedShape(
+            answer: $this->sellerApi($method, $uri, $payload),
+            name: $name,
+            endpoint: self::endpointOf(method: $method, uri: $uri),
+            directory: self::DIRECTORY,
+            updateVariable: self::UPDATE,
+            carryOver: self::CARRY_OVER,
+        );
+    }
 
+    /**
+     * The same answers during the staged upgrade: market scopes ON, the shop granted the market it sells in, and the request
+     * NAMING that market in the `X-Storefront` header the seller app sends.
+     *
+     * **This is M2-17's staged-upgrade clause from the seller side, and the contract above cannot see it.** `sellerApi()` sends
+     * `Authorization` and `Accept` and nothing else, so every shape in `docs/gcc/seller-v3-shapes` is the answer to a request
+     * that names no market with the scope switch off -- which is exactly what a seller build released before this programme
+     * asks, and the half this file already proves. What it says nothing about is the build that DOES name one: `lavkooappseller`
+     * sends `AppConstants.storefrontHeader` from its market chooser and its till cart, and during the upgrade that build and the
+     * older ones are both on phones while the switch is being turned on market by market. So all three states are compared
+     * against the SAME committed files: the recorded one, the new build's, and an old build's with the switch on.
+     *
+     * Each compares and never records (`record: false`): a regeneration run drives all three, and without that the committed
+     * contract would be whichever ran last, which is a comparison of an answer with itself.
+     */
+    #[DataProvider('everyAnswerTheAppReads')]
+    public function test_a_seller_build_that_names_its_market_is_answered_the_same_shape(string $name, string $method, string $uri, array $payload): void
+    {
+        $this->openTheMarketTheShopSellsIn();
+
+        $this->assertTheAnswerDiffersFromTheContractOnlyWhereItIsDeclaredTo(
+            answer: $this->sellerApi($method, $uri, $payload, headers: [StorefrontResolver::HEADER => self::MARKET]),
+            name: $name,
+            uri: $uri,
+        );
+    }
+
+    /**
+     * And the build that has never heard of a market, asking the same questions of a platform whose scope switch is ON.
+     *
+     * The case above and this one are not the same question asked twice: a scoped platform decides the market of a request that
+     * names none from the grant itself (`SellerMarketScope::workingMarketOf`), so an old build is served through a branch the
+     * new build never reaches. An answer narrowed there -- a list that comes back empty, a key dropped because no market was
+     * resolved -- is a seller app that stops working the day the switch goes on, and nothing else in either repository is
+     * looking at it.
+     */
+    #[DataProvider('everyAnswerTheAppReads')]
+    public function test_an_old_seller_build_naming_no_market_is_answered_the_same_shape_once_the_switch_is_on(string $name, string $method, string $uri, array $payload): void
+    {
+        $this->openTheMarketTheShopSellsIn();
+
+        $this->assertTheAnswerDiffersFromTheContractOnlyWhereItIsDeclaredTo(
+            answer: $this->sellerApi($method, $uri, $payload),
+            name: $name,
+            uri: $uri,
+        );
+    }
+
+    /**
+     * **Why the two cases above see the SAME three differences, measured rather than assumed.** The first mutation tried here --
+     * `workingMarketOf()` resolving a headerless request to no market instead of the one market of the grant -- left all 98 green,
+     * and that is the mutation's fault and not this file's: with a grant of ONE market `permissionsAcross()` intersects one set
+     * and so equals `permissionsIn()` for that market, which makes naming it and not naming it the same request. Sharpened to
+     * resolving the headerless request to a market the shop was never granted, it turns 6 red and all 6 are the old-build case.
+     *
+     * The comparison the two cases above make: every key path of the committed contract is still there, at the same type, and
+     * every path the scoped answer adds or drops is one this file declares -- with the reason it changes.
+     *
+     * Path EQUALITY is the wrong assertion here and path equality is what the recorded case makes. Three of these answers change
+     * body with the MONEY rather than with the switch, and a market in force means one currency, so the figures the several-
+     * currency mode nulls come back filled. A subset check would let a key the app reads disappear, and equality would make the
+     * file red for a documented mode. So the difference itself is the thing compared.
+     */
+    private function assertTheAnswerDiffersFromTheContractOnlyWhereItIsDeclaredTo(TestResponse $answer, string $name, string $uri): void
+    {
         $this->assertSame(200, $answer->status(), "{$uri} must answer before its shape means anything: " . substr((string) $answer->getContent(), 0, 300));
 
-        $shape = $this->shapeOf($answer->json());
-        $file = base_path(self::DIRECTORY . '/' . $name . '.json');
+        $recorded = json_decode((string) file_get_contents(base_path(self::DIRECTORY . '/' . $name . '.json')), true);
+        $contract = $this->keysOf($recorded['shape']);
+        $served = $this->keysOf($this->shapeOf($answer->json()));
+        $declared = self::WHAT_A_MARKET_IN_FORCE_CHANGES[$name] ?? ['gone' => [], 'new' => []];
 
-        if (getenv(self::UPDATE)) {
-            $this->assertTrue($this->onTheEngineThePlatformRunsOn(), 'a shape is recorded on the engine the platform runs on: run the update with -c phpunit.mysql.xml');
-            file_put_contents($file, json_encode(['endpoint' => strtoupper($method) . ' /api/v3/seller/' . $uri, 'shape' => $shape], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
-        }
+        $difference = ['gone' => array_values(array_diff($contract, $served)), 'new' => array_values(array_diff($served, $contract))];
 
-        $this->assertFileExists($file, "no recorded shape for {$uri}; regenerate with " . self::UPDATE . '=1');
-        $recorded = json_decode((string) file_get_contents($file), true);
-        $drift = "the answer of {$uri} is no longer the shape the seller app was written against. Read the difference above key by key,"
-            . ' say which screen of the app reads the key that moved, then regenerate with ' . self::UPDATE . '=1 against'
-            . ' phpunit.mysql.xml and carry the file into lavkooappseller with tool/sync_seller_v3_shapes.sh.';
+        $this->assertSame(
+            $declared,
+            $difference,
+            "the answer of {$uri} differs from the contract in a way this file does not declare: " . json_encode($difference, JSON_UNESCAPED_SLASHES)
+                . '. A path under `gone` is a key the seller app reads and no longer gets, which is an app that stops working the day the'
+                . ' switch goes on; a path under `new` is a key no recorded shape carries. Read which it is, then either fix the answer or'
+                . ' declare the difference in WHAT_A_MARKET_IN_FORCE_CHANGES with the reason it changes.',
+        );
+    }
 
-        if ($this->onTheEngineThePlatformRunsOn()) {
-            $this->assertSame($this->pathsOf($recorded['shape']), $this->pathsOf($shape), $drift);
-        } else {
-            $this->assertSame($this->keysOf($recorded['shape']), $this->keysOf($shape), $drift . ' (keys only: see the note on the engine.)');
-        }
+    /** The world of the two cases above: the scope switch on, and the one market this shop's products are in granted to it. */
+    private function openTheMarketTheShopSellsIn(): void
+    {
+        $this->grantMarket(sellerId: self::SELLER, market: self::MARKET);
+        $this->switchMarketScopesOn();
+    }
 
-        $this->assertSame(strtoupper($method) . ' /api/v3/seller/' . $uri, $recorded['endpoint'], 'the recorded file names the endpoint it belongs to');
+    private static function endpointOf(string $method, string $uri): string
+    {
+        return strtoupper($method) . ' /api/v3/seller/' . $uri;
     }
 
     /** The recorded set is exactly the driven set: a file left behind by an endpoint that is gone is a shape nobody checks. */
@@ -205,30 +344,6 @@ class AnswerShapesTest extends TestCase
             $digests,
             (array) json_decode((string) file_get_contents($file), true)['files'],
             'the manifest is stale: regenerate with ' . self::UPDATE . '=1 and run tool/sync_seller_v3_shapes.sh in lavkooappseller',
-        );
-    }
-
-    /**
-     * Whether this run is on the engine the platform runs on, and so whether the LEAF TYPES of an answer are the ones a device gets.
-     *
-     * Part of the shape of an answer belongs to the engine and not to the code. `orders.currency_rate` is a DECIMAL: MySQL and
-     * MariaDB hand PHP the string '1.000000' and SQLite hands it the integer 1, so the app is served a string in production and
-     * this test would record whichever engine happened to run it. Measured, and it is the difference that made this run red on
-     * MariaDB after the files were recorded on SQLite. So the types are recorded and checked on the real engine, and the SQLite
-     * run -- which is the whole suite, and runs on every push -- checks the KEYS, which are the code's own and are the half that
-     * a rename or a dropped field moves.
-     */
-    private function onTheEngineThePlatformRunsOn(): bool
-    {
-        return in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true);
-    }
-
-    /** The key paths of a shape without the type at each leaf. @param mixed $shape @return list<string> */
-    private function keysOf($shape): array
-    {
-        return array_map(
-            static fn (string $path): string => str_contains($path, ': ') ? substr($path, 0, strrpos($path, ': ')) : $path,
-            $this->pathsOf($shape),
         );
     }
 

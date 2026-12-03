@@ -120,9 +120,10 @@ trait BuildsSellerMarketWorld
     }
 
     /** @param array<string, mixed> $data */
-    protected function sellerApi(string $method, string $uri, array $data = [], string $token = self::SELLER_TOKEN): TestResponse
+    /** @param array<string, string> $headers what the caller's build sends beside its token, such as the market it names. */
+    protected function sellerApi(string $method, string $uri, array $data = [], string $token = self::SELLER_TOKEN, array $headers = []): TestResponse
     {
-        return $this->withHeaders(['Authorization' => 'Bearer ' . $token, 'Accept' => 'application/json'])
+        return $this->withHeaders(['Authorization' => 'Bearer ' . $token, 'Accept' => 'application/json'] + $headers)
             ->json($method, '/api/v3/seller/' . $uri, $data);
     }
 
