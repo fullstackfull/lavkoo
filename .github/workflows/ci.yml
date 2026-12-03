@@ -169,7 +169,15 @@ jobs:
     #
     # 120 = the 110 the tests are allowed (`timeout 6600` below) + 10 of head-room, so the thing that stops an overrun is the bound
     # inside the job, which reports, and never this ceiling, which cancels. The tests' budget is unchanged.
-    timeout-minutes: 120
+    #
+    # RAISED IN ROUND 13, 110 -> 140 of bounds and 120 -> 150 of ceiling, for one reason, and it is meant to come back down. The
+    # Storefront group on MySQL 8 was MEASURED at 57.0 minutes in run 682 and ran past the 110-minute bound in run 722 without
+    # finishing, so the one engine that catches json key order, collation and unique-key behaviour read nothing on the largest group in
+    # this matrix. The fix is the tuning step below, which takes away the per-commit fsync that is the whole engine gap; the raised
+    # bound is the belt beside it, so one slow run cannot cost a read again while the tuning is being measured. Put both back to
+    # 110/120 once two runs have come in under the default, and record the new measurement in
+    # tests/Unit/Ci/CiNoJobIsCancelledByItsOwnCeilingTest when you do.
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
@@ -204,6 +212,7 @@ jobs:
           - group: Address tests
             paths: tests/Feature/Address
           - group: Storefront tests
+            # The largest group in this matrix: 7,390 tests on a real engine. See the ceiling comment above for its bound.
             # Also the platform admin API tests: the SQL they run for orders, products and refund requests has to meet a real engine, MariaDB included.
             # And tests/Feature/Seeders, which builds six storefronts with their own sellers, customers, products, orders and wallets: it
             # writes a currency row per market and a stamped order, so the columns it fills -- and the NOT NULL ones the proprietary dump
@@ -309,13 +318,32 @@ jobs:
         run: composer install --no-interaction --no-progress --prefer-dist --no-scripts
       - name: Environment
         run: cp .env.example .env
+      - name: The engine is tuned for a database that is thrown away, not for surviving a crash
+        # WHY, MEASURED. The comment on this job's ceiling already recorded that "MySQL 8 is several times slower than MariaDB on this
+        # suite" and left the cause unnamed. It is the service container's defaults. MySQL 8 writes a binary log and fsyncs on every
+        # commit (log_bin=ON since 8.0, sync_binlog=1, innodb_flush_log_at_trx_commit=1); MariaDB 11.4 writes no binary log at all. A
+        # suite that commits tens of thousands of times pays one fsync per commit on one engine and not on the other -- which is the
+        # whole gap. Run 715: the Storefront group took 37m05s on MariaDB 11.4.2 and 1h17m20s on MySQL 8. Run 722: 47m37s on MariaDB
+        # and MySQL 8 ran past the 110-minute budget without finishing, so the one engine that catches json key order, collation and
+        # unique-key behaviour read nothing.
+        #
+        # Both variables are dynamic on both engines, so they are set here rather than by restarting the server; log_bin cannot be
+        # turned off without a restart, so the log is still written, it is no longer fsynced. What is given up is crash durability of a
+        # database this job creates and throws away: if the runner dies, the job is re-run. It changes no SQL the tests issue and no
+        # answer the engine gives, which is what this matrix is here to read.
+        run: |
+          client=$(command -v mysql || command -v mariadb)
+          "$client" -h 127.0.0.1 -P 3306 -uroot -pci-root-password -e "
+            SET GLOBAL innodb_flush_log_at_trx_commit = 0;
+            SET GLOBAL sync_binlog = 0;
+            SELECT @@innodb_flush_log_at_trx_commit AS flush_at_commit, @@sync_binlog AS sync_binlog;"
       - name: Tests against real MySQL (locks, unique keys, collation, JSON, decimals, timestamps)
         # -c phpunit.mysql.xml: phpunit.xml pins SQLite with <server> entries, which override this job's DB_* variables.
         run: |
           status=0
-          timeout --signal=TERM --kill-after=60 6600 vendor/bin/phpunit -c phpunit.mysql.xml ${{ matrix.paths }} --display-skipped || status=$?
+          timeout --signal=TERM --kill-after=60 8400 vendor/bin/phpunit -c phpunit.mysql.xml ${{ matrix.paths }} --display-skipped || status=$?
           if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
-            echo "::error::TIMEOUT after 6600s on ${{ matrix.engine }} (${{ matrix.group }}): the group named no failures, so this is not a pass."
+            echo "::error::TIMEOUT after 8400s on ${{ matrix.engine }} (${{ matrix.group }}): the group named no failures, so this is not a pass."
           fi
           exit "$status"
       - name: The run left the language files as they were

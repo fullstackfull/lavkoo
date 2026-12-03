@@ -61,6 +61,28 @@ class CiNoJobIsCancelledByItsOwnCeilingTest extends TestCase
         'Storefront tests, MySQL 8' => ['job' => 'tests-mysql', 'minutes' => 57.0],
     ];
 
+    /**
+     * The same jobs re-measured in run 722 (`47140680446`, head `e4c67b54`), 40 runs later, because the figures above had gone stale
+     * in the direction this class exists to catch: **`Storefront tests, MySQL 8` is not in this list, because it did not finish.** It
+     * ran past the 110-minute bound it had, and the bound did exactly what the docblock above says it is for -- it stopped the run,
+     * exited 124 and left a red job with a log, rather than letting the ceiling cancel it and report nothing. That is the fifth time
+     * this workflow has reached a bound and the first time the bound reported.
+     *
+     * Two things were done about it, both recorded in the workflow's own ceiling comment: the engine is now started with the
+     * per-commit fsync off, which is the whole of the measured MySQL-8-against-MariaDB gap (37m05s against 1h17m20s on this group in
+     * run 715), and the bound went to 140 minutes while that is being measured. The figures below are the ones to beat when putting
+     * the bound back to 110.
+     *
+     * @var array<string, array{job: string, minutes: float}>
+     */
+    private const MEASURED_IN_RUN_722 = [
+        'Tests, SQLite (PHP 8.2)' => ['job' => 'tests-sqlite', 'minutes' => 62.3],
+        'Tests, SQLite (PHP 8.3)' => ['job' => 'tests-sqlite', 'minutes' => 96.1],
+        'Strict-mode tests, MariaDB 11.4.2' => ['job' => 'tests-strict-mode', 'minutes' => 93.5],
+        'Strict-mode storefront tests, MariaDB 11.4.2' => ['job' => 'tests-strict-mode-storefront', 'minutes' => 57.7],
+        'Storefront tests, MariaDB 11.4.2' => ['job' => 'tests-mysql', 'minutes' => 47.6],
+    ];
+
     public function test_every_job_declares_a_ceiling(): void
     {
         $missing = [];
@@ -167,12 +189,31 @@ class CiNoJobIsCancelledByItsOwnCeilingTest extends TestCase
         }
     }
 
+    /**
+     * Both records, keeping the SLOWEST reading of each name rather than the newest, so a run that happened to be quick cannot retire
+     * the measurement that is nearest the bound.
+     *
+     * @return array<string, array{job: string, minutes: float}>
+     */
+    private function theSlowestEachJobHasBeenMeasuredAt(): array
+    {
+        $slowest = self::MEASURED_IN_RUN_682;
+
+        foreach (self::MEASURED_IN_RUN_722 as $name => $measurement) {
+            if (!isset($slowest[$name]) || $measurement['minutes'] > $slowest[$name]['minutes']) {
+                $slowest[$name] = $measurement;
+            }
+        }
+
+        return $slowest;
+    }
+
     public function test_no_measured_wall_time_is_above_the_bound_of_the_job_that_produced_it(): void
     {
         $blocks = $this->jobBlocks();
         $over = [];
 
-        foreach (self::MEASURED_IN_RUN_682 as $name => $measurement) {
+        foreach ($this->theSlowestEachJobHasBeenMeasuredAt() as $name => $measurement) {
             $this->assertArrayHasKey(
                 $measurement['job'],
                 $blocks,
