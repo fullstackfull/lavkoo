@@ -293,6 +293,16 @@ class OneTimeCodesByAppModeTest extends ApiAddressTestCase
         putenv($process === false ? 'APP_MODE' : 'APP_MODE=' . $process);
     }
 
+    /**
+     * A live server's code is random, so what this case asserts is what can be asserted of a random code: every code has
+     * the shape of its issuer, they are not ALL the fixed test code, and three requests are not given the same one.
+     *
+     * It does not assert that an INDIVIDUAL code differs from the fixed one, although it did until round 13. Three of the
+     * ten issuers draw four digits and this class draws twelve four-digit codes per run, so `assertNotSame('1234', $code)`
+     * per draw failed about once in every 750 runs on a generator that was behaving perfectly -- and a case that goes red
+     * for being right teaches its reader to re-run it instead of to read it. On the SET the mutation it was there to catch
+     * is caught all the same: a live server that answers with the fixed code answers all three requests with it.
+     */
     #[DataProvider('issuers')]
     public function test_with_app_mode_live_the_codes_of_repeated_requests_differ_and_are_not_the_fixed_code(string $issuer, string $randomShape, string $fixedCode): void
     {
@@ -303,8 +313,8 @@ class OneTimeCodesByAppModeTest extends ApiAddressTestCase
 
         foreach ($codes as $code) {
             $this->assertMatchesRegularExpression($randomShape, $code);
-            $this->assertNotSame($fixedCode, $code, 'a live server issued the fixed test code');
         }
+        $this->assertNotSame([$fixedCode], array_values(array_unique($codes)), 'a live server issued the fixed test code to every request');
         $this->assertGreaterThan(1, count(array_unique($codes)), 'three requests were given the same code: ' . implode(', ', $codes));
     }
 
@@ -325,7 +335,7 @@ class OneTimeCodesByAppModeTest extends ApiAddressTestCase
 
         $codes = [$this->codeAskedToResetASellerPasswordByTheOlderApp(), $this->codeAskedToResetASellerPasswordByTheOlderApp(), $this->codeAskedToResetASellerPasswordByTheOlderApp()];
 
-        $this->assertNotContains('1234', $codes);
+        $this->assertNotSame(['1234'], array_values(array_unique($codes)), 'the older app was given the fixed code for every request in demo mode');
         $this->assertGreaterThan(1, count(array_unique($codes)));
     }
 
