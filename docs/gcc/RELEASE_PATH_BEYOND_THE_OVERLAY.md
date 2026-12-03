@@ -1,0 +1,189 @@
+# The release path for changes an overlay cannot carry
+
+**Written 2026-12-03 against `gcc/r13-integration` @ `5f0165b0`, from CI run 725's own refusal list
+([job 144641219556](https://github.com/fullstackfull/lavkoo/actions/runs/47214758841/job/144641219556)).**
+Nothing here deploys anything. Nothing here touches production, a production database or a real credential. G0 remains open and
+this document does not close any part of it.
+
+## 1. The question, and both halves of the answer
+
+The `Deployment overlay (artifact, deploys nothing)` check is red, and the owner asked whether that is an intentional refusal of
+the overlay mechanism or a problem to be solved in the release plan.
+
+**It is both, and the two halves must not be confused.**
+
+- **The refusal is the mechanism working exactly as designed, and it must not be softened.** `scripts/deploy/build-overlay.php`
+  refuses, rather than guesses, whenever a release does something an overlay cannot do faithfully. Every one of the 25 lines it
+  printed on `5f0165b0` is a case its own docblock already names, and each line states the remedy. A tool that had instead
+  packaged these changes silently would be the defect.
+- **The release plan did have a gap, and this document is it.** Nothing in the repository consumed that refusal list. The tool
+  names a remedy per line; no ordered procedure existed that applied those remedies with a verification and a rollback for each.
+  `docs/gcc/SECURITY_RELEASE_PLAN.md` is a runbook for a different release — the baseline hotfix of 24 security pull requests —
+  and does not cover these categories.
+
+## 2. What the job refuses on `5f0165b0`: 25 lines, five categories
+
+| # | Category | Count | The tool's own remedy |
+| --- | --- | --- | --- |
+| A | Under `Modules/` | 11 | `--outside=Modules`, after a person reads what changed |
+| B | Under `public/` | 8 | `--outside=public`, same |
+| C | Deleted by the release | 2 | by hand; an overlay adds and modifies, never deletes |
+| D | Dependency list changed | 2 | `composer install`, which an overlay does not do |
+| E | In no packaged directory | 2 | by hand, deliberately |
+
+### A. The eleven files under `Modules/`
+
+`Modules/` is loaded by `nwidart/laravel-modules` exactly as `app/` is, so an overlay can install it faithfully; what it may not
+do is decide on its own that a release meant to change it.
+
+- `Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php`, `Modules/Blog/routes/admin/routes.php`
+- `Modules/TaxModule/app/Http/Controllers/Admin/Reports/AdminTaxReportController.php`,
+  `.../Reports/VendorTaxReportController.php`, `Modules/TaxModule/app/Http/Controllers/SystemTaxVatSetupController.php`
+- `Modules/TaxModule/app/Models/SystemTaxSetup.php`, `Modules/TaxModule/app/Services/CalculateTaxService.php`,
+  `Modules/TaxModule/app/Services/OrderTaxRowsReconciler.php`, `Modules/TaxModule/app/Traits/VatTaxManagement.php`
+- `Modules/TaxModule/routes/vendor.php`, `Modules/TaxModule/routes/web.php`
+
+**These are tax computation, tax reporting and tax routes.** The reading a person owes before adding the flag is a tax reading,
+not a formality: what each file changes about how tax is computed, recorded and reported, for Saudi Arabia above all. Once
+`--outside=Modules` names them they are packaged with their baseline checksums and get the same drift refusal, backup and
+rollback as `app/` — the manifest records them as `outside` so a reader sees at a glance what the package carries beyond the
+application directories.
+
+### B. The eight files under `public/`
+
+`public/` is the document root.
+
+- `public/Modules/AI/module-assets/asset-version.php`, `public/Modules/AI/module-assets/thumbnail.png`
+- `public/Modules/Auction/module-assets/thumbnail.png`
+- `public/Modules/TaxModule/module-assets/asset-version.php`, `public/Modules/TaxModule/module-assets/thumbnail.png`
+- `public/assets/front-end/js/custom.js`, `public/assets/new/back-end/js/translate.js`
+- `public/firebase-messaging-sw.js`
+
+Two `asset-version.php` files decide which cached asset a browser is given, so installing them without the assets they version,
+or the assets without them, is the one ordering mistake in this category that a reader should look for.
+
+### C. The two deletions, measured rather than assumed
+
+The tool's message says "Remove it by hand after the deployment, once you are sure nothing needs it." Here is what being sure
+actually consists of, for these two files, measured on this tree:
+
+| File | What it is |
+| --- | --- |
+| `app/Http/Controllers/Payment/PaymeraController.php` | A **dead duplicate class declaration**, removed by `1a4d8730`. It declares `App\Http\Controllers\Payment_Methods\PaymeraController` — the **same fully-qualified class** as the file that stays — and it holds **four `dd()` calls, one of them `dd('test')`**. |
+| `app/Services/PaymentRoutingService.php` | The same shape: a duplicate of the Marketplace service that checkout uses, removed by the same commit. |
+
+Neither is a rename. Both the old and the new paths existed side by side at `698aa1e`, and this work removed the redundant copy;
+`git diff --find-renames` reports a plain `D` for each. At `5f0165b0` nothing in `app/`, `routes/`, `config/`, `Modules/`,
+`resources/` or `database/` references either removed path.
+
+**The hazard I expected is not there, and the measurement is why.** `composer.json` sets `optimize-autoloader: true`, so every
+`composer install` here builds an optimized classmap by scanning files for the classes they declare — which raised the question
+of whether the leftover `dd()` copy could win that scan and be the `PaymeraController` a payment callback loads. It cannot.
+Restoring the baseline file into this tree and running `composer dump-autoload -o` prints:
+
+```
+Class App\Http\Controllers\Payment_Methods\PaymeraController located in
+./app/Http/Controllers/Payment/PaymeraController.php does not comply with
+psr-4 autoloading standard (rule: App\ => ./app). Skipping.
+```
+
+and `vendor/composer/autoload_classmap.php` then holds **zero** entries pointing at that path, while the FQCN maps to
+`app/Http/Controllers/Payment_Methods/PaymeraController.php`. PSR-4 compliance is checked before classmap order is ever
+consulted, so the duplicate is excluded outright and the order of the delete and the `composer install` does not matter.
+
+**What remains true after that measurement:** a payment-provider file containing `dd('test')` must not survive a release. It is
+inert under the autoloader and, under the standard layout, is not under the document root and so is not reachable over HTTP —
+the commit that removed it recorded that these copies "were reachable only by including them by path". So removing them is
+cleanup with a security flavour, to be done and verified, not an emergency that changes the deployment's order.
+
+### D. The two dependency files
+
+`composer.json` and `composer.lock` differ from the baseline, so the release needs a `composer install` that an overlay does not
+perform. This is deliberate: installing dependencies is a step with its own failure modes, its own rollback (the previous
+`vendor/`) and its own need for a maintenance window.
+
+### E. The two files in no packaged directory
+
+- `robots.txt`
+- `firebase-messaging-sw.js` **at the repository root**
+
+The root service worker is **byte-identical** to `public/firebase-messaging-sw.js` (835 bytes each, `diff` reports no
+difference). Only the copy under the document root is served to a browser; the root copy is not reachable and is duplication
+rather than configuration. Removing it is a code change for a later round, not a release step — noted here so that a reader of
+the refusal list does not spend time deciding how to deploy a file that nothing serves.
+
+## 3. The ordered path
+
+Each step says what it proves and what it cannot undo. `deploy.php` needs only PHP — not Composer, git, artisan or a database —
+and it never prints the contents of a file.
+
+1. **Read the refusal list of the release you are shipping.** Run the builder with no flags, exactly as CI does, and keep the
+   output. It is the complete, current list of what this release does beyond an overlay's reach. Do not skip to step 2 with the
+   flags from a previous release: the list changes every round.
+2. **Read what the out-of-scope files change**, category A and B above, file by file. This is the step the refusal exists to
+   force. For the TaxModule files that means reading what they change about tax computation and reporting, and confirming the
+   Saudi behaviour is unchanged.
+3. **Build the package with the flags that name what you read**, e.g.
+   `php scripts/deploy/build-overlay.php --base=<baseline> --head=<release> --out=build/overlay --outside=Modules --outside=public --archive`.
+   Prefer naming individual files over a whole directory when the list is short enough to write out: `--outside=Modules` admits
+   every `Modules/` change in the diff, including one added after you read the list.
+4. **Take and verify a backup before anything is installed.** `scripts/deploy/backup.sh` and `verify-backup.sh` ship inside the
+   package under `tools/` precisely so they cannot be forgotten; they are never copied into the application.
+5. **`php deploy.php verify --app=…`.** Changes nothing. It reports drift: any file that differs from the baseline the release
+   was built against. Resolve every drift by reading it, not by passing `--accept-drift` to make the report quiet.
+6. **`php deploy.php apply --app=… --yes`.** Every replaced file is first copied to a backup directory outside the application
+   tree; `applied.json` is written before each file is touched, so a killed run is still recoverable; language files are merged,
+   never overwritten, because this application rewrites them at request time. A second `apply` is refused until an unfinished
+   one has been rolled back.
+7. **`composer install` for category D**, with the project's own optimize setting. This is the first step of the sequence that
+   the overlay's rollback does not cover: its undo is the previous `vendor/`, which step 4's backup must therefore include.
+8. **Remove the two category-C files by hand**, then confirm the removal: nothing references either path, and the surviving
+   `Payment_Methods\PaymeraController` and `Marketplace\PaymentRoutingService` are the files the classmap names. Per the
+   measurement in section 2, this may be done before or after step 7.
+9. **Install the category-E files by hand if the release means to change them** — on this release, `robots.txt` only.
+10. **Migrations, caches and restarts are separate, deliberate steps.** `deploy.php` does not run them, by design. They need
+    their own decision, their own order and their own rollback, and **a migration against a production database is forbidden
+    without the owner's explicit approval.**
+
+## 4. Rollback, by category
+
+| Category | How it is taken back | Covered by `deploy.php rollback`? |
+| --- | --- | --- |
+| A, B (with `--outside`) | the backup copy of each replaced file | **yes**, exactly as `app/` |
+| Application directories | the same | **yes** |
+| C (deletions) | restore the file from the release's `base/` copy or from git | **no** — a hand step, undone by hand |
+| D (dependencies) | the previous `vendor/`, from the step-4 backup | **no** |
+| E (unpackaged files) | the previous copy, from the step-4 backup | **no** |
+| Migrations | their own `down()`, where one exists and is safe | **no**, and some are refused by design |
+
+The categories the tool does not cover are exactly the ones that need the backup of step 4 to exist and to have been verified.
+That is the whole reason `verify-backup.sh` travels inside the package.
+
+## 5. One choice this leaves to the owner
+
+**Should the CI check stay red-by-design, or report instead of fail?**
+
+As it stands, the job runs the builder with no flags, so it fails on every pull request from the moment a release touches
+`Modules/` or `public/` — which is true of every round since the TaxModule work. The failure carries real information: the
+complete list above. But a check that is permanently red teaches readers to pass over it, and that is a slow way to lose the
+information it carries.
+
+- **Option 1 — leave it exactly as it is.** The guard is loud and nothing changes. Cost: a red check on every PR, explained in a
+  comment each round, and a reader who stops looking.
+- **Option 2 — split it in two: a report that lists the out-of-scope changes and passes, beside a guard test that asserts the
+  builder still REFUSES to package them without the flags.** The deploy guard itself is untouched — it keeps refusing — and red
+  then means something new has happened. Cost: a change to CI, and a reader must know that green no longer means "an overlay can
+  carry this release".
+
+**Recommended: option 2**, because it keeps the refusal and restores the signal, and because the guard test makes the refusal a
+tested property rather than a side effect of how CI invokes the tool. **Not done here**: the owner's instruction for this task
+was to determine what the failure is and document a safe path, and changing what a red check means is the owner's call, not a
+by-product of writing the document.
+
+## 6. What this document does not establish
+
+- It does not deploy, and it does not make the release ready. It describes a path.
+- It does not cover migrations beyond naming them as separate and owner-gated.
+- It does not close any G0 gate. The provider, legal and financial approvals those gates need are untouched by it.
+- It assumes the baseline is `698aa1e` because that is what CI pins as `PILOT_BASELINE`. A release built from a different
+  baseline has a different refusal list, and step 1 exists so that nobody reuses this one.
