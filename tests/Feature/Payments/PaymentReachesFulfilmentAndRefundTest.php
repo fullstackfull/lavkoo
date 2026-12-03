@@ -438,4 +438,94 @@ class PaymentReachesFulfilmentAndRefundTest extends ApiAddressTestCase
             'one payment, one submission',
         );
     }
+
+    // ---------------------------------------------------------------- C-04: a line the platform packs itself
+
+    /** The same product, owned by nobody: a line the platform picks and packs out of its own shelf. */
+    private function sellAProductThePlatformPacksItself(): void
+    {
+        DB::table('sellers')->insertOrIgnore(['id' => 7, 'f_name' => 'Hana', 'status' => 'approved']);
+        DB::table('seller_wallets')->insert(['seller_id' => 7, 'total_earning' => 500, 'withdrawn' => 0, 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('shops')->insertOrIgnore(['id' => 3, 'seller_id' => 7, 'author_type' => 'vendor', 'name' => 'Hana Pharmacy']);
+
+        DB::table('products')->insert([
+            'id' => 1, 'name' => 'Paracetamol', 'added_by' => 'seller', 'user_id' => 7, 'variation' => '[]',
+            'unit_price' => self::PRICE, 'current_stock' => 10, 'fulfillment_provider' => null,
+        ]);
+    }
+
+    /** @return array{customer: object, order_id: int} a real paid checkout of one in-house line */
+    private function checkoutOneInHouseLine(): array
+    {
+        $customer = $this->makeCustomer();
+        $this->sellAProductThePlatformPacksItself();
+        $this->fillTheCart($customer->id);
+
+        $orderIds = $this->settleThePayment($customer);
+        $this->assertCount(1, $orderIds, 'one payment, one order');
+
+        return ['customer' => $customer, 'order_id' => (int) $orderIds[0]];
+    }
+
+    /**
+     * C-04: a REAL CHECKOUT writes the in-house source down, which is the clause OwnershipSnapshotTest could not reach.
+     *
+     * That test calls `OrderItemOwnershipSnapshotter::capture()` with a product array of its own making. What it cannot say is whether
+     * the checkout EVER ASKS -- the snapshotter is reached from `OrderManager::generateOrder`, which builds the product array out of
+     * `order_details.product_details`, so a key the real checkout spells differently, or a call the real path does not make, would leave
+     * that test green and the records empty. This drives the real order writer, as the gateway's settlement hook calls it, over a
+     * product owned by nobody.
+     */
+    public function test_a_real_checkout_freezes_an_in_house_line_with_its_source_named(): void
+    {
+        config(['fulfillment.record_in_house_source' => true]);
+
+        $checkout = $this->checkoutOneInHouseLine();
+
+        $lines = ProviderFulfillmentItem::query()->where('order_id', $checkout['order_id'])->get();
+        $this->assertCount(1, $lines, 'the checkout packed the line itself and wrote nothing down');
+        $line = $lines->first();
+
+        $this->assertSame(ProviderFulfillmentItem::SOURCE_IN_HOUSE, $line->provider);
+        $this->assertSame(ProviderFulfillmentItem::SOURCE_IN_HOUSE, $line->snapshot['source'] ?? null, 'the frozen copy has to say the source too');
+        $this->assertSame(ProviderFulfillmentItem::STATUS_UNROUTED, $line->status);
+        $this->assertNull($line->mapping_id, 'an in-house line has no mapping, because there is no supplier');
+        $this->assertNull($line->unit_cost, 'an in-house line has no supplier cost');
+
+        // The figures are the LINE's, read off the order the checkout wrote rather than off anything the test arranged: this is the half
+        // a hand-built product array cannot vouch for.
+        $detail = DB::table('order_details')->where('order_id', $checkout['order_id'])->first();
+        $this->assertSame((int) $detail->id, (int) $line->order_detail_id);
+        $this->assertSame((int) $detail->product_id, (int) $line->product_id);
+        $this->assertSame((int) $detail->qty, (int) $line->quantity);
+        $this->assertSame('Paracetamol', $line->name);
+    }
+
+    /** The shipped default, and the reason the case above is not a regression: with the switch off the absence IS the in-house answer. */
+    public function test_the_same_checkout_writes_no_ownership_row_while_the_switch_is_off(): void
+    {
+        $checkout = $this->checkoutOneInHouseLine();
+
+        $this->assertSame(1, DB::table('order_details')->where('order_id', $checkout['order_id'])->count(), 'the checkout itself must still have happened');
+        $this->assertSame(0, ProviderFulfillmentItem::query()->where('order_id', $checkout['order_id'])->count());
+    }
+
+    /**
+     * The property worth more than the row itself: naming the source is a RECORD, not a routing instruction. Switching it on must not
+     * hand the platform's own shelf to a courier -- the line is written `unrouted` and the real router leaves it there.
+     */
+    public function test_naming_the_in_house_source_does_not_send_the_line_to_a_courier(): void
+    {
+        config(['fulfillment.record_in_house_source' => true]);
+
+        $checkout = $this->checkoutOneInHouseLine();
+        app(FulfillmentRouter::class)->route($checkout['order_id']);
+
+        $this->assertSame(0, DB::table('provider_fulfillments')->count(), 'an in-house line was made into a shipment');
+        $this->assertSame([], $this->courier->calls, 'the courier was told about goods the platform packs itself');
+        $this->assertSame(
+            ProviderFulfillmentItem::STATUS_UNROUTED,
+            ProviderFulfillmentItem::query()->where('order_id', $checkout['order_id'])->value('status'),
+        );
+    }
 }
