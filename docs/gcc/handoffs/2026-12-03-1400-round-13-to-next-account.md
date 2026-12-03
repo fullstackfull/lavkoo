@@ -25,10 +25,17 @@ Both Flutter heads are exactly the ones the round-12 handoff named: verified aga
 
 | commit | what |
 |---|---|
-| `cd10fb6d` | `abandoned_cart_reminders` classified `derived` in the table-ownership register |
-| `6174d357` | the lifecycle screen test's clock ordering, with an assertion added |
+| `cd10fb6d` | `abandoned_cart_reminders` classified `derived` in the table-ownership register (CI 717 failure A) |
+| `6174d357` | the lifecycle screen test's clock ordering, with an assertion added (CI 717 failure B) |
 | `d465b083` | A2-10 and the seller analyzer baseline raised CODED → MET |
 | `56b67a8c` | round-13 state, refreshed assessment, the console identity examination |
+| `f168e66b` | this handoff, and `MISSING_CLASSIFICATION` following the A2-10 flip |
+| `71885a1b` | I2-16 lists one undriven flow fewer, because it was already driven |
+| `3e8009d7` | the wallet race's loser now gets option B's refusal, so the list says so (CI 718) |
+| `3641106b` | M1-14's CI clause closed, read off the job log; the row stays CODED |
+| `722a6599` | **new test**: a refund of a stopped market's order is still decided and paid |
+| `cbde0861` | **new test**: a settlement still runs while a market is stopped |
+| `da52ad55` | round-13 state covers the I2-16 closure, the concurrency finding and M1-14 |
 
 ## 3. CI, read to the end
 
@@ -128,30 +135,40 @@ returns and the install is minutes; check before assuming. **There is no MySQL, 
 (`sudo service docker start` fails with `ulimit: error setting limit (Operation not permitted)`), so **real-engine coverage
 only exists in CI.** Run SQLite locally, then read CI.
 
-## 7. The precise next task, so nobody repeats the survey
+## 7. I2-16 is finished except for a CI read — pick it up there
 
-**`I2-16`, second criterion** — "For each stop mode, refunds, webhooks, settlements, shipments and support for earlier orders
-keep working, with a test per mode". Its card and its test's own docblock name the same gap verbatim: *"Not covered: a refund
-decision, a refund payout, the submission of a shipment to a courier and a settlement run while a storefront is stopped"*, and
-the card ends *"Not driven, so the criterion stays CODED"*. The file is
-`tests/Feature/Storefront/StorefrontStopContinuityTest.php` (63,755 bytes, 22 methods). I located the entry points and ran out
-of round; **start here, not at the survey:**
+When this file was first written, section 7 listed the entry points for the three flows `I2-16` still had undriven, so the next account
+would not repeat the survey. **They were then driven in the same round**, so this section now says where that leaves it instead.
 
-| the undriven flow | drive it at | what the world already has |
+The criterion — *for each stop mode, refunds, webhooks, settlements, shipments and support for earlier orders keep working* — had one
+stated hold, worded identically in its card and in its own test's docblock: *"Not driven: a refund decision, a refund payout, the
+submission of a shipment to a courier and a settlement run while a storefront is stopped."* All four are driven now:
+
+| flow | where | locally |
 |---|---|---|
-| a refund decision, and the payout | `Admin\Order\RefundController::updateRefundStatus` — **both are the same route**, through `RefundStatusService`, `RefundTransactionService` and `RefundClaims`, with the `refunded` claim taken inside one `DB::transaction` | `refund_requests` exists: the customer's *request* is already driven at `test_a_refund_of_an_earlier_order_is_asked_for_and_stored_in_every_stop_mode`. The **admin** world is not there — this class extends `ApiAddressTestCase`, and the admins are built by `AdminStorefrontScreenTestCase::buildTheAdmins()`. That is the real cost of this one |
-| the submission of a shipment to a courier | `ProviderOrderDispatcher::dispatch(fulfillmentId)` | **the cheapest of the four.** `handTheOrderToTheCourier()` already builds the provider world — `runFulfillmentMigrations()`, `ProviderConnectionManager::save()`, a `provider_fulfillments` row — but inserts it **already** `Submitted`. Insert one `Pending` instead and call `dispatch()`. Read `claim()` first: it refuses when `provider_reference` is set, asks `OrderEligibility`, and decides `dry_run` from the provider config |
-| a settlement run | `SettlementEngine::calculate()` / `approve()` / `markPaid()` | needs `vendor_settlements` and the ledger chain, which this class does **not** build. `tests/Support/BuildsWalletAndVendorLedgerSchema.php` and `BuildsSliceFiveMarketplaceSchema.php` are the traits; check they compose with `BuildsSixStorefrontCheckoutWorld` before committing to it |
+| the submission of a shipment to a courier | `tests/Feature/Fulfillment/ShipmentsLeaveWhileAMarketIsStoppedTest` — **already existed**, written in round 9 *because of this very note*, then cited under axis-K instead of here | 16/16, 104 assertions. Teeth re-measured: a gate in `ProviderOrderDispatcher::dispatch` turns 9 red; the 7 green are exactly the 4 selling-neighbour cases plus the 3 controls |
+| a refund decision, and a refund payout | `tests/Feature/Refund/RefundsAreDecidedWhileAMarketIsStoppedTest` — **new**. Real controllers via `Tests\Support\Refund\RefundFlows` | 8/8, 50 assertions. A stop check in either controller turns 6 of 8 red, controls green |
+| a settlement run | `tests/Feature/Marketplace/SettlementsRunWhileAMarketIsStoppedTest` — **new**. Real `SettlementEngine` via `WritesSellerLedger` | 8/8, 98 assertions. A check in `calculate()` turns 6 of 8 red, controls green |
 
-Follow the file's established pattern: drive it **below the route** with a `Closure` writer, exactly as
-`assertTheEarningsAreBookedWhenTheOrderIsDeliveredAfterTheStop()` does for the two earnings writers, and run every case
-through `everyStopAndItsControl()` so each stop mode has its control. End each case with
-`assertANewSaleFollowsTheStop()` — that is what keeps the test honest about the stop still being in force.
+**So the row is one CI read from MET, and that is the whole of what is left on it.** Both new files sit in directories already in the
+real-engine path lists (`tests/Feature/Refund` and `tests/Feature/Marketplace` at `.github/workflows/ci.yml:611`). When a run on a head
+that carries them comes back green, flip `axis-i`:788 to MET citing the jobs by id — the card already says that is the only thing
+between it and MET, so the flip needs no fresh judgement, only the citation.
 
-**My judgement, for what it is worth:** the courier submission is a session's work; the refund pair needs the admin world
-imported into this class and is the expensive one; the settlement run depends on whether those two schema traits compose. I
-chose to finish the owner's reporting deliverables rather than start a four-part fixture job I could not finish, verify on two
-engines and push in the round I had. That was a judgement about the round's remaining time, not a view that the work is hard.
+**The method that produced three of these four, and the one to carry forward:** the cheapest honest progress in this programme is not
+writing tests, it is **re-reading a card against the code**. One of the four flows was already driven and the card could not see it.
+Four cards were found stale this round. Before building anything for a CODED row, read its evidence again.
+
+**A finding worth keeping:** `vendor_ledger_entries` carries **no market**. The settlement test's first draft stamped the earning with
+the stopped market and failed on `no such column: country` (the `country` on that schema helper is the customer's, on `users`). So an
+earning cannot be tied to a storefront today, and "settling one market's earnings" is not something the schema can express. Relevant to
+any future criterion about per-market settlement or per-market seller payouts.
+
+**Also found by CI this round, and not a defect:** `WalletBalanceCurrencyConcurrencyTest` went red on MariaDB because the loser of the
+wallet race is now refused with round 12's option B message (`OrderRefused::CART_CHANGED`) rather than the `500` the list was measured
+against on 2026-11-30. The invariant held in that run — one order placed, one refused, balance exactly `0.000000`, stock 9: **no overdraw
+and no double-spend** — so the fourth refusal shape was added to the accepted list, with the measurement and the date in the docblock.
+If you touch that file, do not narrow the `500` branch: the docblock says why, and it is still true.
 
 ## 8. With the owner, unchanged
 
