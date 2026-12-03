@@ -51,7 +51,7 @@ use Tests\Support\KeepsOrderDebugLogClean;
  * nowhere else, and the maintenance gate on the cart, the catalogue and the theme and nowhere else): the staff side of a refund (the decision of the admin, the vendor and the seller, the
  * MyFatoorah refund), the routes that mark an order delivered and so book its earnings (the delivery-man API, the seller API, the admin and the vendor panels), the website's own pages and actions
  * on an order, the due payment by wallet and by digital payment, the other gateways and couriers (a whole address family each), and the withdrawal, payout and settlement routes of sellers, vendors,
- * couriers and the staff. Not covered: a refund decision, a refund payout and a settlement run while a storefront is stopped; a stop gate declared in
+ * couriers and the staff. Not covered: a settlement run while a storefront is stopped; a stop gate declared in
  * the constructor of a controller (the controllers of this table cannot all be built here, so only the middleware a route is declared with is read).
  *
  * Covered ELSEWHERE, and this note is here so the gap above is not read as wider than it is: the submission of a shipment to a courier while a market is stopped is driven by
@@ -59,7 +59,10 @@ use Tests\Support\KeepsOrderDebugLogClean;
  * ROUTED BEFORE THE STOP -- status Pending, the parcel in the warehouse on the morning the market was paused -- stops the market, and calls the real `ProviderOrderDispatcher::dispatch()`
  * against the scriptable provider fake: the shipment reaches Submitted with the reference the courier gave it, the courier is asked exactly once, and no hold reason and no error are
  * written. Each of its cases runs in the three stop modes with no stop as the control, for the market that stopped AND for a market selling beside it. Teeth: a storefront gate in
- * `ProviderOrderDispatcher::dispatch` turns 9 of its 16 red and leaves its controls green.
+ * `ProviderOrderDispatcher::dispatch` turns 9 of its 16 red and leaves its controls green. The refund DECISION and the refund PAYOUT while a market is stopped are driven by
+ * `Tests\Feature\Refund\RefundsAreDecidedWhileAMarketIsStoppedTest` (8 cases), on the real controllers through `Tests\Support\Refund\RefundFlows`: the admin approves the refund of a
+ * delivered order of the stopped market and the customer is paid, and the amount returned on an edited order reaches the wallet, each in the three stop modes with no stop as the
+ * control. A stop check on the order's market in either controller turns 6 of its 8 red with both controls green.
  */
 class StorefrontStopContinuityTest extends ApiAddressTestCase
 {
