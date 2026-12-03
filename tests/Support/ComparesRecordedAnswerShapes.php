@@ -21,6 +21,10 @@ trait ComparesRecordedAnswerShapes
      * @param string $directory where the contract lives, relative to the application root
      * @param string $updateVariable the environment variable that regenerates it
      * @param string $carryOver what somebody has to do in the app repository after a regeneration
+     * @param bool $record whether a regeneration run may write the contract FROM this answer. A suite that drives a
+     *     recorded answer a SECOND way -- the same endpoint asked differently, to show the two agree -- passes false,
+     *     because otherwise whichever of the two ran last would be the committed contract and the comparison would be
+     *     a comparison of an answer against itself.
      */
     protected function assertAnswerIsTheRecordedShape(
         TestResponse $answer,
@@ -29,6 +33,7 @@ trait ComparesRecordedAnswerShapes
         string $directory,
         string $updateVariable,
         string $carryOver,
+        bool $record = true,
     ): void {
         $this->assertSame(200, $answer->status(), "{$endpoint} must answer before its shape means anything: " . substr((string) $answer->getContent(), 0, 300));
 
@@ -48,7 +53,7 @@ trait ComparesRecordedAnswerShapes
         );
         $file = base_path($directory . '/' . $name . '.json');
 
-        if (getenv($updateVariable)) {
+        if ($record && getenv($updateVariable)) {
             $this->assertTrue($this->onTheEngineThePlatformRunsOn(), 'a shape is recorded on the engine the platform runs on: run the update with -c phpunit.mysql.xml');
             file_put_contents($file, json_encode(['endpoint' => $endpoint, 'shape' => $shape], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
         }

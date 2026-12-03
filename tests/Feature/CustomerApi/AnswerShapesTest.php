@@ -131,7 +131,7 @@ class AnswerShapesTest extends ApiAddressTestCase
     public function test_the_answer_is_the_shape_the_app_was_written_against(string $name, string $method, string $uri, bool $signedIn): void
     {
         $this->assertAnswerIsTheRecordedShape(
-            answer: $this->answerOf(uri: $uri, signedIn: $signedIn),
+            answer: $this->answerOf(uri: $uri, signedIn: $signedIn, storefront: CustomerV1Shapes::MARKET),
             name: $name,
             endpoint: strtoupper($method) . ' ' . $uri,
             directory: CustomerV1Shapes::DIRECTORY,
@@ -140,16 +140,44 @@ class AnswerShapesTest extends ApiAddressTestCase
         );
     }
 
-    private function answerOf(string $uri, bool $signedIn): TestResponse
+    /**
+     * The same answers, asked by an app that has never heard of a storefront: NO `X-Storefront` header, anywhere in
+     * the journey -- not on the checkout that places the order and not on the read that follows it.
+     *
+     * **This is M2-17's staged-upgrade clause, and it is the half the contract above cannot see.** Every case above
+     * names the market in a header, so all of them would stay green on a platform that answered a headerless app
+     * with a 500, an empty list or a narrower body -- and a headerless app is every version of `lavkooapp` released
+     * before this programme, still on phones while the flag is being turned on market by market. What makes the two
+     * comparable is that the contract is recorded on the DEFAULT market and a request that names no storefront
+     * resolves to that same default, so the answer a phone from last year gets has to be the answer in the file.
+     *
+     * It compares and never records (`record: false`): a regeneration run drives both cases, and without that the
+     * committed contract would be whichever of the two ran last, which is the comparison comparing an answer with
+     * itself.
+     */
+    #[DataProvider('everyAnswerTheAppReads')]
+    public function test_an_app_that_names_no_storefront_is_answered_the_same_shape(string $name, string $method, string $uri, bool $signedIn): void
     {
-        [$customer, $orderId] = $this->aCustomerWithAnOrder();
+        $this->assertAnswerIsTheRecordedShape(
+            answer: $this->answerOf(uri: $uri, signedIn: $signedIn, storefront: null),
+            name: $name,
+            endpoint: strtoupper($method) . ' ' . $uri,
+            directory: CustomerV1Shapes::DIRECTORY,
+            updateVariable: CustomerV1Shapes::UPDATE,
+            carryOver: 'carry the file into lavkooapp.',
+            record: false,
+        );
+    }
+
+    /** @param string|null $storefront the market the app names, or null for an app that names none. */
+    private function answerOf(string $uri, bool $signedIn, ?string $storefront): TestResponse
+    {
+        [$customer, $orderId] = $this->aCustomerWithAnOrder($storefront);
         $uri = str_replace(CustomerV1Shapes::ORDER, (string) $orderId, $uri);
 
-        $request = $signedIn
-            ? $this->asCustomer($customer)->withHeader('X-Storefront', CustomerV1Shapes::MARKET)
-            : $this->withHeader('X-Storefront', CustomerV1Shapes::MARKET);
+        $request = $signedIn ? $this->asCustomer($customer) : $this;
 
-        return $request->getJson($uri);
+        return $request->withHeaders($this->storefrontHeader($storefront))->getJson($uri);
     }
 
     /**
@@ -159,9 +187,10 @@ class AnswerShapesTest extends ApiAddressTestCase
      * cart answer would otherwise be the shape of an EMPTY cart -- which is a different shape, and not the one the
      * app's cart screen is written against.
      *
+     * @param string|null $storefront the market the checkout names, or null for an app that names none
      * @return array{0: User, 1: int}
      */
-    private function aCustomerWithAnOrder(): array
+    private function aCustomerWithAnOrder(?string $storefront): array
     {
         $customer = $this->makeCustomer();
         // The address is made BEFORE the order, because the checkout copies it onto the order and the answer carries
@@ -171,7 +200,7 @@ class AnswerShapesTest extends ApiAddressTestCase
         $this->fillTheCartFrom(customer: $customer, country: CustomerV1Shapes::MARKET, productId: self::PRODUCT);
 
         $orderId = (int) $this->asCustomer($customer)
-            ->withHeader('X-Storefront', CustomerV1Shapes::MARKET)
+            ->withHeaders($this->storefrontHeader($storefront))
             ->getJson(self::PLACE_ORDER)
             ->assertOk()
             ->json('order_ids.0');
