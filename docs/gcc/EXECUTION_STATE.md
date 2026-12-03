@@ -314,6 +314,65 @@ in strict mode. Recorded, not quietly added.
   recording world made true that a real one may not. Where two states must both hold, compare the DIFFERENCE and declare
   it: equality is red for a documented mode, and a subset check is silent when a key goes.
 
+### The batch after that: two weaker guards found, one of them under a MET row, and three more money documents put right
+
+Three rows raised, taking **MET 1,522 -> 1,524 of 1,759 (87%)**, CODED 143 -> 140, MISSING unchanged at 95.
+
+- **A published evidence figure was wrong and the arithmetic found it** (`13aa801b`). The M2-14 card and this file both
+  said `StorefrontStopContinuityTest` went from 65 tests to 103. It went from **79**. What caught it was that both
+  Storefront-carrying groups report exactly **+32** tests over run 723, and 24 new cases there plus 8 in the theme-head
+  file is 32, where the published figures implied +46 -- fourteen cases that never ran. So the discrepancy had to be
+  either a wrong count or a real gap in what CI reads, and reading it was the only way to know which. Measured by
+  checking that head's copy of the file out and running it. **The rule it leaves: check a group's growth against the sum
+  of its parts, and do not trust either number alone.**
+- **M1-05's APP_MODE clause is MET** (`447ea612`), on run 724's `Fulfillment + security tests` on MySQL 8 (7,272 tests /
+  30,865 assertions, 12 skipped) and MariaDB 11.4.2 (7,272 / 30,868, 11 skipped). Both skip lists read in full, neither
+  names the class. The three-assertion difference between the two figures is the compressed-column case that only
+  MariaDB runs, which is also the tell that the two jobs really ran different engines.
+- **M2-17's staged-upgrade row is MET** (`2def0e84`), read on three engines: the two above plus the strict-mode MariaDB
+  job (9,630 / 804,781, 155 skipped, none of them a `SellerV3` case). The caveat that card wrote for itself was
+  discharged rather than forgotten -- it said an undeclared shape difference on a real engine was to be READ and not
+  quieted by widening a list, and none appeared.
+- **The strict-mode job's fsync tuning worked, and by more than predicted.** Its test step took **93m14s** where run 723
+  had not finished in 6,600s, and the tuning is confirmed in the job rather than assumed: selecting both variables back
+  printed `0  0`. The comment had guessed MariaDB's gain would be the smaller half because only the InnoDB flush is
+  removed and not a binlog fsync as well; the measured gain is at least 1,006s and really more, since the run it is
+  measured against never finished. **One run under 110 minutes is not two**, so 140/150 stays until a second comes in.
+
+### Two guards that were weaker than their own cards read
+
+Both were found by asking what a guard would MISS rather than by reading what it asserts, and one of them sat under a
+row already marked MET -- which is the failure mode this tracker exists to prevent.
+
+- **The order-creator register's census could not see a new creator** (`c861aa50`, card corrected in `ebeb4d91`).
+  `OrderCreatorsAreAccountedForTest` exists to notice a sixth path that writes an order. It found them with three
+  regular expressions of its own, and a class put in `app/Services/Checkout` writing `$customer->orders()->create()`
+  left all nine of its tests GREEN while turning `StorefrontOrderWritersTest` red, naming the class and the spelling.
+  **Two registers of order writers existed in this repository with different rigour, and the weaker one was the one
+  whose whole purpose is that.** Both halves now ask the scanner that already existed, `tests/Support/OrderWriterScanner`
+  -- `writersIn()` for a file that makes the row, `callersIn()` for one that asks the shared creator, which also follows
+  the declared TYPE where `orderRepo->add(` matched one property name. The two censuses still answer DIFFERENT questions
+  on purpose: `OrderRepository::add()` makes the row for both panel tills, so a census of what MAKES rows names that
+  file and not theirs, while this register asks which SALE recorded its market. The repository is excluded and the tills
+  are the entries, and that exclusion is now a test of its own instead of an accident of a pattern list. On this tree
+  both censuses agree on the same five files, which is what made the change safe as well as worth making.
+- **The card under that guard also carried stale figures**: 6 tests / 13 assertions and "TEETH 3 of 3" were its state
+  before round 12 added the sale-rule half. 10 tests / 30 assertions and eight mutations now. The row stays MET, and the
+  reason is worth saying rather than glossing: the criterion asserts that the five paths each get a storefront or an
+  explicit exemption, and all five do; what the guard adds is that the claim stays true as the code changes, and that is
+  where the hole was.
+
+### Rules this batch adds
+
+- **A mutation whose restore is `git checkout --` is only valid once the thing being mutated is committed.** Three
+  mutations of uncommitted work silently discarded the FIX along with the mutation, so two of them reported two reds and
+  neither measured what it meant to. Re-run against file snapshots they separated cleanly. The tell was a mutation in
+  one file reddening a case that file cannot reach.
+- **Ask what a guard would MISS, not what it asserts.** Both findings above came from writing the construct the guard
+  could not see and watching it stay green. A guard that is green on the defect it exists to catch is worse than no
+  guard, because its card is read as coverage.
+
+
 ---
 
 ## Round 12 (2026-12-01/02) — four criteria driven, two real defects fixed, and the customer app gets the contract the seller app had
