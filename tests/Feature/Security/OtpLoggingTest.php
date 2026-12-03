@@ -55,67 +55,87 @@ class OtpLoggingTest extends TestCase
         }
     }
 
-    public function test_the_gateway_hides_the_message_in_the_whatsapp_debug_payload(): void
+    /**
+     * The three replacements the gateway used to write out by hand (`secret`, `message`, and nothing for the destination) are now one
+     * call, so that the admin screen below could be held to the same rule rather than to a copy of it. What the call DOES is read in
+     * {@see \Tests\Unit\Security\LoggableMessagingPayloadTest}; what is read here is that the sender still uses it.
+     */
+    public function test_the_gateway_builds_its_whatsapp_log_payload_with_the_shared_redaction(): void
     {
         $source = (string) file_get_contents(base_path(self::GATEWAY));
 
-        $this->assertStringContainsString("\$debugPayload['message'] = '***HIDDEN***';", $source);
+        $this->assertStringContainsString('$debugPayload = LoggableMessagingPayload::of(payload: $payload);', $source);
+        $this->assertStringContainsString('use App\Services\Security\LoggableMessagingPayload;', $source);
     }
 
     /**
-     * TODAY'S BEHAVIOUR, NOT A DECISION. The gateway SERVICE hides the message in its debug payload, and the admin screen that sends
-     * through the same gateway does not: `ZenderSettingController::testSend` builds a real six-digit code, substitutes it into the
-     * configured template, and writes the whole payload -- message and recipient -- to the log with only `secret` hidden.
-     *
-     * So A2-05's criterion ("the application log never holds a one-time code or the SMS text that carries it") is false in this tree,
-     * in a file no test pinned. The code is a TEST code rather than a customer's, which is why this is a reported finding and not a
-     * stopped line, and it is for the owner: see `docs/gcc/tracker/owner-decisions.md`.
-     *
-     * The assertions name the exact lines, so whoever redacts them has to come back here and turn this into the ban it should be.
+     * **The general ban, and the one that catches a log call nobody thought about.** Neither the sender nor the admin screen may hand
+     * a `Log::` call the payload that goes to the gateway: that array holds the credential, the message that carries the code and the
+     * destination number. A new log site has to build its loggable copy first, whatever it calls it.
      */
-    public function test_current_behaviour_the_admin_whatsapp_test_send_writes_the_one_time_code_and_the_recipient_into_the_log(): void
+    public function test_no_log_call_in_either_file_is_handed_the_payload_that_goes_to_the_gateway(): void
+    {
+        foreach ([self::GATEWAY, self::ADMIN_SCREEN] as $file) {
+            foreach ($this->logCalls($file) as $call) {
+                $this->assertDoesNotMatchRegularExpression(
+                    '/=>\s*\$payload\b/',
+                    $call,
+                    "a log call in {$file} writes the payload that is sent to the gateway, which holds the credential, the message and the number",
+                );
+            }
+        }
+    }
+
+    /**
+     * **This was false and is a ban now.** `ZenderSettingController` is the screen an operator uses to check the SAME gateway, and it
+     * built a real six-digit code, substituted it into the configured template and logged the whole payload with only `secret`
+     * hidden -- so `Zender WhatsApp Request` held the CODE and the RECIPIENT's number, in a file no test pinned until round 9. Both
+     * of its log sites now build their payload with the shared redaction, which is option (a) of
+     * `docs/gcc/tracker/owner-decisions.md` round 9 item 1, the half of that item that changes no outbound message.
+     */
+    public function test_the_admin_test_sends_write_neither_the_one_time_code_nor_the_recipient_to_the_log(): void
+    {
+        $source = (string) file_get_contents(base_path(self::ADMIN_SCREEN));
+
+        $this->assertSame(
+            2,
+            substr_count($source, '$debugPayload = LoggableMessagingPayload::of(payload: $payload);'),
+            'one of the two admin test sends no longer redacts its log payload, or a third has appeared without doing so',
+        );
+        $this->assertStringNotContainsString(
+            '$debugPayload[\'secret\'] = \'***HIDDEN***\';',
+            $source,
+            'the admin screen is hiding fields by hand again, which is how the message and the recipient were missed the first time',
+        );
+
+        $logged = 0;
+
+        foreach ($this->logCalls(self::ADMIN_SCREEN) as $call) {
+            if (str_contains($call, 'Request')) {
+                $this->assertStringContainsString("'payload' => \$debugPayload,", $call, 'a request log call writes something other than the redacted copy');
+                $logged++;
+            }
+        }
+
+        $this->assertSame(2, $logged, 'the two request log calls of the admin screen are not both there: this guard needs re-measuring');
+    }
+
+    /**
+     * TODAY'S BEHAVIOUR, NOT A DECISION, and the half of round 9 item 1 that is still open. The SMS branch computes `$testOtp` and
+     * `$message` from the configured template and then sends NEITHER: the payload carries the literal `'Test SMS from Postman'`. An
+     * operator who tests their SMS settings is told the gateway works without their own template ever being sent, and a template the
+     * gateway would have refused passes the test.
+     *
+     * The log half of that item is closed above. This half is not touched here because it changes what is really sent to a messaging
+     * gateway from an admin screen, which is option (b) and the owner's to take; the dead `$testOtp` is the symptom, and whoever
+     * takes (b) should use it rather than delete it.
+     */
+    public function test_current_behaviour_the_admin_sms_test_send_sends_a_message_nobody_configured(): void
     {
         $source = (string) file_get_contents(base_path(self::ADMIN_SCREEN));
 
         $this->assertStringContainsString("\$testOtp = random_int(100000, 999999);", $source);
-        $this->assertStringContainsString("'message' => \$message,", $source, 'the WhatsApp payload no longer carries the substituted template');
-        $this->assertStringContainsString("'recipient' => \$request->phone,", $source);
-        $this->assertStringContainsString("\$debugPayload = \$payload;\n    \$debugPayload['secret'] = '***HIDDEN***';", $source, 'only the secret is hidden: the message and the recipient are not');
-        $this->assertStringNotContainsString("\$debugPayload['message'] = '***HIDDEN***';", $source, 'the admin screen now hides the message too -- make this test the ban, as the service\'s is');
-
-        foreach ($this->logCalls(self::ADMIN_SCREEN) as $call) {
-            if (str_contains($call, 'WhatsApp Request')) {
-                $this->assertStringContainsString("'payload' => \$debugPayload,", $call, 'the WhatsApp request log no longer writes the payload');
-
-                return;
-            }
-        }
-
-        $this->fail('the WhatsApp request log call is gone: this finding needs re-measuring');
-    }
-
-    /**
-     * TODAY'S BEHAVIOUR, NOT A DECISION, and a second thing in the same method: the SMS branch computes `$testOtp` and `$message` from
-     * the configured template and then sends neither. The payload carries the literal `'Test SMS from Postman'`, so an operator testing
-     * their SMS settings is told the gateway works without the template they configured ever being exercised -- and the destination
-     * phone number still reaches the log.
-     */
-    public function test_current_behaviour_the_admin_sms_test_send_logs_the_recipient_and_sends_a_message_nobody_configured(): void
-    {
-        $source = (string) file_get_contents(base_path(self::ADMIN_SCREEN));
-
-        $this->assertStringContainsString("'message' => 'Test SMS from Postman',", $source, 'the SMS test send now sends something configured: re-measure this finding');
-        $this->assertStringContainsString("'phone' => \$request->phone,", $source);
-
-        foreach ($this->logCalls(self::ADMIN_SCREEN) as $call) {
-            if (str_contains($call, 'Zender SMS Request')) {
-                $this->assertStringContainsString("'payload' => \$debugPayload,", $call);
-
-                return;
-            }
-        }
-
-        $this->fail('the SMS request log call is gone: this finding needs re-measuring');
+        $this->assertStringContainsString("'message' => 'Test SMS from Postman',", $source, 'the SMS test send now sends something configured: re-measure this finding and close owner item 1');
     }
 
     /** @return list<string> the source text of every Log:: call of the file, from the call to its closing brackets */

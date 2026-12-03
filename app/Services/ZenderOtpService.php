@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\ZenderSetting;
 use App\Services\Notification\NotificationProfiles;
+use App\Services\Security\LoggableMessagingPayload;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -166,7 +167,7 @@ class ZenderOtpService
 
             Log::info('Zender OTP SMS Request', [
                 'url' => $url,
-                'phone' => $phone,
+                'phone' => LoggableMessagingPayload::maskedDestination(phone: $phone),
                 'mode' => $settings->mode,
                 'device' => $settings->device,
                 'gateway' => $settings->gateway,
@@ -189,7 +190,12 @@ class ZenderOtpService
 
             Log::info('Zender OTP SMS Response', [
                 'status' => $response->status(),
-                'body' => $data ?? $response->body(),
+                'body' => LoggableMessagingPayload::ofResponse(
+                    body: $data ?? $response->body(),
+                    message: $message,
+                    code: (string) $otp,
+                    destination: $phone,
+                ),
             ]);
 
             return $response->successful()
@@ -264,9 +270,7 @@ class ZenderOtpService
 
     try {
 
-        $debugPayload = $payload;
-        $debugPayload['secret'] = '***HIDDEN***';
-        $debugPayload['message'] = '***HIDDEN***';
+        $debugPayload = LoggableMessagingPayload::of(payload: $payload);
 
         Log::info('Zender WhatsApp Request', [
             'url' => $url,
@@ -293,7 +297,12 @@ class ZenderOtpService
 
         Log::info('Zender WhatsApp Response', [
             'status' => $response->status(),
-            'body' => $data ?? $response->body(),
+            'body' => LoggableMessagingPayload::ofResponse(
+                body: $data ?? $response->body(),
+                message: $message,
+                code: (string) $otp,
+                destination: $phone,
+            ),
         ]);
 
         return $response->successful()

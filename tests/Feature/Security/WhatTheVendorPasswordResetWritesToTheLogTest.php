@@ -35,6 +35,13 @@ class WhatTheVendorPasswordResetWritesToTheLogTest extends TestCase
 
     private const CODE = '481593';
 
+    /**
+     * What the faked gateway answers. A property read by one closure stub rather than a `Http::fake()` per case: `fake()` APPENDS
+     * stubs and the FIRST match wins, so a catch-all registered in setUp silently shadows anything a case registers later -- which
+     * is how the echo case below first passed its own fake and read the setUp answer.
+     */
+    private array $gatewayAnswer = ['status' => 200];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -57,7 +64,7 @@ class WhatTheVendorPasswordResetWritesToTheLogTest extends TestCase
             $table->timestamps();
         });
 
-        Http::fake(['*' => Http::response(['status' => 200], 200)]);
+        Http::fake(fn () => Http::response($this->gatewayAnswer, 200));
     }
 
     private function gatewayOfType(string $type): void
@@ -113,32 +120,89 @@ class WhatTheVendorPasswordResetWritesToTheLogTest extends TestCase
     }
 
     /**
-     * TODAY'S BEHAVIOUR, NOT A DECISION, and the half of the criterion that is false.
+     * **This was the half of the criterion that was false, and it is a ban now.** The SMS sender logged `'phone' => $phone` outright
+     * and the WhatsApp sender logged a payload whose `secret` and `message` were hidden and whose `recipient` was not -- so the
+     * destination of every seller password reset was in the log in clear, the telephone number of a seller of this platform next to
+     * the fact that their password was being reset. Both now pass the payload through
+     * {@see \App\Services\Security\LoggableMessagingPayload}, which is the owner's recommended option 1 of
+     * `docs/gcc/tracker/owner-decisions.md` item 18: mask, do not drop.
      *
-     * The SMS sender logs `'phone' => $phone` outright and the WhatsApp sender logs a payload whose `secret` and `message` are hidden
-     * and whose `recipient` is not. So the destination of every seller password reset is written to the log in clear, which is the
-     * telephone number of a seller of this platform next to the fact that their password was being reset.
-     *
-     * It is pinned rather than redacted because redacting it is a change to production code on a security path, which this branch may
-     * not make without the owner. Whoever does it comes here and turns these two cases into the ban the two above already are:
-     * `docs/gcc/tracker/owner-decisions.md`.
+     * The second assertion of each pair is why masking rather than dropping was chosen, and it is the one that would catch somebody
+     * taking option 2 by accident: the log must still show that a send was attempted, and to which number it went as far as the last
+     * three digits, because that is the only record there is of the attempt.
      */
-    public function test_current_behaviour_both_senders_write_the_sellers_phone_number_to_the_log(): void
+    public function test_neither_sender_writes_the_sellers_phone_number_to_the_log(): void
     {
-        $this->gatewayOfType('sms');
-        $this->assertStringContainsString(
-            self::PHONE,
-            $this->theLogOfSendingTheCode(),
-            'the SMS sender no longer writes the phone: make this case the ban it should be',
-        );
+        foreach (['sms', 'whatsapp'] as $type) {
+            ZenderSetting::query()->delete();
+            $this->gatewayOfType($type);
 
-        ZenderSetting::query()->delete();
-        $this->gatewayOfType('whatsapp');
-        $this->assertStringContainsString(
-            self::PHONE,
-            $this->theLogOfSendingTheCode(),
-            'the WhatsApp sender no longer writes the recipient: make this case the ban it should be',
-        );
+            $log = $this->theLogOfSendingTheCode();
+
+            $this->assertStringNotContainsString(
+                self::PHONE,
+                $log,
+                "the {$type} sender writes the seller's telephone number to the log beside the fact that their password was being reset",
+            );
+            $this->assertStringNotContainsString(
+                '51234',
+                $log,
+                "enough of the seller's number survives in the {$type} log to dial it",
+            );
+            $this->assertStringContainsString(
+                '987',
+                $log,
+                "the {$type} send is no longer recorded at all: the masked destination is the only record that it was attempted",
+            );
+        }
+    }
+
+    /**
+     * **The far side of the round trip, which redacting the request alone does not cover.** Both senders write the gateway's answer to
+     * the log verbatim, and a gateway is free to echo back what it was handed -- Zender's send endpoints return the queued message. So
+     * the answer is faked here the way a gateway that echoes would really answer, and the log is read for the same two nouns. Without
+     * {@see \App\Services\Security\LoggableMessagingPayload::ofResponse} these cases hold the code in full.
+     */
+    public function test_neither_sender_writes_a_code_the_gateway_echoed_back(): void
+    {
+        foreach (['sms', 'whatsapp'] as $type) {
+            $this->gatewayAnswer = [
+                'status' => 200,
+                'message' => 'API call success',
+                'data' => [
+                    'id' => 9182,
+                    'message' => 'Your code is ' . self::CODE,
+                    'recipient' => self::PHONE,
+                    'status' => 'queued',
+                ],
+            ];
+
+            ZenderSetting::query()->delete();
+            $this->gatewayOfType($type);
+
+            $log = $this->theLogOfSendingTheCode();
+
+            $this->assertStringNotContainsString(
+                self::CODE,
+                $log,
+                "the {$type} gateway echoed the code back and it was written to the log, so the round trip leaks what the request no longer does",
+            );
+            $this->assertStringNotContainsString(
+                self::PHONE,
+                $log,
+                "the {$type} gateway echoed the destination back and it was written to the log in clear",
+            );
+            $this->assertStringContainsString(
+                'API call success',
+                $log,
+                "the {$type} answer is no longer readable in the log at all, which is what the response log call exists for",
+            );
+            $this->assertStringContainsString(
+                '9182',
+                $log,
+                "the gateway's own identifier for the {$type} send was removed too: only what we sent it should be",
+            );
+        }
     }
 
     public function test_the_reset_hands_this_sender_the_sellers_phone_and_the_code(): void
