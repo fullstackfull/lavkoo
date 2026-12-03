@@ -353,6 +353,21 @@ declaration in `tests/Support` with the migrations' own, by table and column: 17
 latent at the moment — no test outside `tests/Support` reads either value and most inserts omit them — which is why it is recorded here
 rather than changed in the same breath as a CI fix.
 
+**(i) A flip makes `EXECUTIVE_ASSESSMENT.md` stale, and a stale assessment REDDENS A CI JOB. Regenerate it in the same commit.**
+
+`tests/Unit/Ci/ExecutiveAssessmentIsCurrentTest` runs `count.php` and compares its figures with the document's, and `tests/Unit/Ci` is in
+the path list of the **strict-mode MariaDB** job (`ci.yml:611`) — the job that also runs `tests/Feature/Queue`,
+`tests/Feature/Payments`, `tests/Feature/Refund`, `tests/Feature/Marketplace` and `tests/Unit/Architecture`. So an unrefreshed assessment
+does not merely read wrong: it takes the strict-mode read of every one of those directories down with it.
+
+Measured on `e4c67b54`, the head run 722 covers: `count.php` says **1,511 MET** and the document says **1,510**, because the D2-18 flip
+(`68fa1841`) raised the count and nothing regenerated the document. Three of that test's eight cases fail on it. Fixed in `2b75c005`
+(`php docs/gcc/tools/refresh_executive_assessment.php`, eight of eight green), which is why that commit has to be in the next push to the
+PR branch before anything is cited from a strict-mode job.
+
+The rule, for the next account: **a commit that changes a `  - [MET]`/`  - [CODED]`/`  - [MISSING]` line also regenerates the
+assessment.** It takes one command and it is the difference between a green strict-mode job and a red one.
+
 ## 13. Before you finish your own round
 
 `git status` clean in all worktrees, every branch pushed, `check_citations.php` at `unresolved: 0`, `count.php` re-run and the
