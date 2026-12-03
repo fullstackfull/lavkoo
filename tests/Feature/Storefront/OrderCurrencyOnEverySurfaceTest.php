@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\Seller;
 use App\Services\SellerInvoiceService;
 use App\Utils\OrderManager;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -43,6 +44,9 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
 
     /** The seller whose panel and app read one of these orders. */
     private const VENDOR = 1;
+
+    /** The courier whose order history is one row per delivery. */
+    private const COURIER = 1;
 
     /** 30 dinars, charged. What the platform's rate turns the same stored 30 into, and the sign it puts on it: the figure nobody was charged. */
     private const KUWAITI_ORDER_IN_ITS_OWN_MONEY = '30.000KD';
@@ -416,9 +420,128 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
         );
         $this->assertSame(['18.75SAR'], $expense, 'and so is the expense figure. Printed: ' . implode(', ', $expense));
         $this->assertSame([self::KUWAITI_ORDER_AT_TODAYS_SAUDI_RATE], $refund, 'and the refund. Printed: ' . implode(', ', $refund));
+
     }
 
     /** A settlement row for an order, which is all the admin transaction report asks for beside the order itself and a date in this year. */
+    /**
+     * The courier's own copy of what they are owed, which D1-06 names in as many words: "courier-cash figures". One row per order, each row a
+     * single order's `deliveryman_charge`, so each is that order's money and is printed in the currency that order was sold in.
+     *
+     * THE THREE FIGURES IN THE HEADER ARE NOT THIS, and the assertion keeps them in view rather than filtering them out: total earning,
+     * withdrawable balance and already withdrawn are sums over a period and over however many markets the courier delivered in, so there is no
+     * one order and no one currency to put in force. They are the same question as the two earning reports, they still print in the platform's
+     * currency, and what they SHOULD say is an owner's decision about whether a mixed period prints per-currency blocks or refuses to total.
+     * Asserting them here means that question cannot be closed by accident.
+     */
+    public function test_the_courier_order_history_prints_each_delivery_in_the_currency_its_order_was_sold_in(): void
+    {
+        $order = $this->placeOrderFrom(country: 'KW', productId: self::KUWAITI_PRODUCT);
+        $this->giveTheDeliveryTo(courier: self::COURIER, order: $order, charge: 2.5);
+        $this->openTheAdminPanel();
+
+        $printed = $this->moneyPrintedIn($this->captureRender(
+            'file-exports.delivery-man-order-history',
+            fn () => $this->get(route('admin.delivery-man.order-history-log-export', ['id' => self::COURIER, 'type' => 'earn'])),
+        ));
+
+        $this->assertEqualsCanonicalizing(
+            ['2.500KD', '9.37SAR', '0.00SAR'],
+            $printed,
+            'the delivery row is the order\'s own money and prints in its currency; the three header totals are sums over a period and stay '
+                . 'in the platform\'s currency, which is the open question this assertion keeps visible rather than hiding',
+        );
+    }
+
+    /**
+     * The same document for an order that recorded nothing, which is every order on this platform today: the delivery charge is the platform
+     * conversion it has always been. Its own case and its own order rather than a fourth read inside the three-document one, because marking an
+     * order delivered and paid changes what the SETTLEMENT document prints of it -- a courier fixture in that case moved a figure there, which
+     * is the kind of coupling that makes a dormancy assertion mean something other than it says.
+     */
+    public function test_the_courier_order_history_prints_a_record_less_delivery_as_it_always_did(): void
+    {
+        $order = $this->placeOrderFrom(country: 'KW', productId: self::KUWAITI_PRODUCT);
+        $this->giveTheDeliveryTo(courier: self::COURIER, order: $order, charge: 2.5);
+        DB::table('orders')->where('id', $order->id)->update(['currency_code' => null, 'currency_rate' => null]);
+        $this->openTheAdminPanel();
+
+        $printed = $this->moneyPrintedIn($this->captureRender(
+            'file-exports.delivery-man-order-history',
+            fn () => $this->get(route('admin.delivery-man.order-history-log-export', ['id' => self::COURIER, 'type' => 'earn'])),
+        ));
+
+        $this->assertEqualsCanonicalizing(
+            ['9.37SAR', '0.00SAR'],
+            $printed,
+            'with nothing recorded on the order, 2.5 x 3.75 in riyals as before -- and it collapses onto the header total\'s own string, '
+                . 'because both are riyals again. Printed: ' . implode(', ', $printed),
+        );
+    }
+
+    /**
+     * The courier tables, built HERE and not in a shared trait on purpose. Several supports create `delivery_men` -- most with a plain
+     * `Schema::create` -- and putting a table into a harness this base class shares is what turned 180 tests of this directory red earlier in
+     * this round. None of those supports is the courier world for THIS criterion, so a guarded pair of tables in the one class that needs them
+     * is the smaller change: nothing outside this file can see it.
+     */
+    private function giveTheDeliveryTo(int $courier, object $order, float $charge): void
+    {
+        if (!Schema::hasTable('delivery_men')) {
+            Schema::create('delivery_men', function (Blueprint $table): void {
+                $table->id();
+                $table->unsignedBigInteger('seller_id')->default(0);
+                $table->string('f_name')->nullable();
+                $table->string('l_name')->nullable();
+                $table->string('email')->nullable();
+                $table->string('phone')->nullable();
+                $table->boolean('is_active')->default(true);
+                $table->timestamps();
+                $table->softDeletes();
+            });
+        }
+
+        if (!Schema::hasTable('deliveryman_wallets')) {
+            Schema::create('deliveryman_wallets', function (Blueprint $table): void {
+                $table->id();
+                $table->unsignedBigInteger('delivery_man_id');
+                $table->decimal('current_balance', 40, 20)->default(0);
+                $table->decimal('cash_in_hand', 40, 20)->default(0);
+                $table->decimal('pending_withdraw', 40, 20)->default(0);
+                $table->decimal('total_withdraw', 40, 20)->default(0);
+                $table->timestamps();
+            });
+        }
+
+        // The document also averages the courier's review rating, so the column it averages has to be there for the page to render at all.
+        if (Schema::hasTable('reviews') && !Schema::hasColumn('reviews', 'rating')) {
+            Schema::table('reviews', fn (Blueprint $table) => $table->integer('rating')->default(0));
+        }
+
+        // The column the courier's charge is kept in, as `orders` really declares it. Guarded and local for the same reason as the two tables:
+        // each test of this class gets its own in-memory database, so nothing here reaches another test, let alone another suite.
+        if (!Schema::hasColumn('orders', 'deliveryman_charge')) {
+            Schema::table('orders', fn (Blueprint $table) => $table->decimal('deliveryman_charge', 40, 20)->default(0));
+        }
+
+        DB::table('delivery_men')->updateOrInsert(['id' => $courier], ['f_name' => 'Courier', 'is_active' => true]);
+        // A courier who has already been paid for earlier work, so the header's period totals are not zero and the assertion below can show
+        // what this change does and does not touch: `delivery_man_total_earn()` is this wallet's current balance plus what it has paid out.
+        DB::table('deliveryman_wallets')->updateOrInsert(
+            ['delivery_man_id' => $courier],
+            ['current_balance' => $charge, 'total_withdraw' => 0],
+        );
+
+        // What an assignment and a delivery leave on the order. How the charge gets written is the courier-assignment flow's own criterion; what
+        // this case measures is the unit the document prints it in.
+        DB::table('orders')->where('id', $order->id)->update([
+            'delivery_man_id' => $courier,
+            'deliveryman_charge' => $charge,
+            'order_status' => 'delivered',
+            'payment_status' => 'paid',
+        ]);
+    }
+
     private function settle(object $order, string $sellerIs = 'admin'): object
     {
         DB::table('order_transactions')->insert([

@@ -58,7 +58,7 @@
             <td> {{$item->total_qty}} </td>
             @endif
             @if ($data['type'] == 'earn')
-                <td> {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $item?->deliveryman_charge ?? 0)) }}</td>
+                <td> {{ orderMoney(order: $item, amount: $item?->deliveryman_charge ?? 0) }}</td>
             @endif
             @if ($data['type'] == 'earn')
                 <td> {{translate($item->order_status == 'delivered' && $item->payment_status == 'paid' ? translate('received') : translate('not_received'))}} </td>
