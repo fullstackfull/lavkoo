@@ -56,8 +56,14 @@ database built from the migrations alone". Those are not failures.)
 **The round-12 handoff was wrong about the second failure** and this is the correction that matters: it said the failure was
 specific to MariaDB in strict mode. The whole-suite SQLite job failed on it too. It was never an engine-specific problem.
 
-**Run 718** (`47118536583`, head `6174d357`) is the comprehensive run of the fixes. When you read it, **one job is red by
-design**: `Deployment overlay (artifact, deploys nothing)`. `scripts/deploy/build-overlay.php` exits 1 because the diff against
+**Run 718** (`47118536583`, head `6174d357`) finished **cancelled**: 43 success, 2 failure, **13 cancelled**. It was superseded on
+purpose. Its concurrency job found a real failure (see below), which was fixed, and then the branch moved on twelve commits; pushing the
+final tree started run **719** and GitHub's `cancel-in-progress` cut 718's remaining jobs. The thirteen cancelled ones include every job
+that would have confirmed the two 717 fixes on a real engine — `Storefront tests` on both engines, `Strict-mode storefront tests`, and
+both whole-suite SQLite jobs — so **718 never confirmed them, and nothing in this round should be read as saying it did.** Run **719**
+(`47125944445`, head `908e3021`) is the comprehensive run on the final tree, and it is the one to read.
+
+When you read either, **one job is red by design**: `Deployment overlay (artifact, deploys nothing)`. `scripts/deploy/build-overlay.php` exits 1 because the diff against
 `PILOT_BASELINE=698aa1e` touches `Modules/`, `public/`, `robots.txt` and `.htaccess` and deletes two files, on the stated rule
 that "a release that silently starts writing to Modules must not install itself because nobody looked". It deploys nothing and
 runs only on pull requests. **Do not "fix" it into green** and do not report the backend as green without saying it is red.

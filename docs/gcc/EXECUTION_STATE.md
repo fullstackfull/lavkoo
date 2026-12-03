@@ -113,8 +113,12 @@ column without deciding what it means.
 
 ### CI
 
-Run **718** (`47118536583`, head `6174d357`) is the comprehensive run of the fixes. One job is red — **`Deployment overlay
-(artifact, deploys nothing)`** — and it is red *by design*: `build-overlay.php` exits 1 because the diff against
+Run **718** (`47118536583`, head `6174d357`) ended **cancelled**: 43 success, 2 failure, 13 cancelled. Its concurrency job found the
+option-B failure above, that was fixed, and the branch then moved on twelve commits; pushing the final tree started run **719** and
+`cancel-in-progress` cut 718's remainder. The thirteen cancelled jobs include every one that would have confirmed the two 717 fixes on a
+real engine, so **718 did not confirm them.** Run **719** (`47125944445`, head `908e3021`) is the comprehensive run on the final tree.
+
+In both, one job is red — **`Deployment overlay (artifact, deploys nothing)`** — and it is red *by design*: `build-overlay.php` exits 1 because the diff against
 `PILOT_BASELINE=698aa1e` touches `Modules/`, `public/`, `robots.txt` and `.htaccess` and deletes two files, on the rule that
 "a release that silently starts writing to Modules must not install itself because nobody looked". It deploys nothing and it
 runs only on pull requests. It is not a regression and it is not to be "fixed" into green.
