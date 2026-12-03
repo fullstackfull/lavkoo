@@ -643,7 +643,7 @@ Local evidence, all on SQLite unless said: `StorefrontStopContinuityTest` 103/2,
 
 ## 16. The batch after section 15: two rows raised from run 723, and the seller contract's unguarded half
 
-> **Section 16 is the last one written. Read 14, 15 and 16 together; each is the batch after the one before it.**
+> **Section 17 continues after this one; read both.**
 
 ### Two rows raised, and the read that raised them
 
@@ -770,3 +770,112 @@ Four rows wait on it, and so does the strict-mode measurement:
 | **M2-17**'s staged-upgrade row (`axis-m`:881) | `SellerV3/AnswerShapesTest`, 98 tests | Fulfillment + security, both engines, and strict mode |
 
 Read them job by job and mind the skip lists; a green job is not a read.
+
+---
+
+## 17. The batch after section 16: run 724 read, three rows raised, and two guards weaker than their own cards
+
+> **Section 17 is the last one written. Read 14 through 17 together; each is the batch after the one before it.**
+
+**MET 1,522 -> 1,524 of 1,759 (87%). CODED 143 -> 140. MISSING 95, unchanged.**
+
+### The three rows raised, and what read them
+
+| Row | What held it | What read it in run 724 (`cd94fac8`) |
+|---|---|---|
+| **M1-05** (`axis-m`:132) | a CI read of `OneTimeCodesByAppModeTest`, 33 tests | `Fulfillment + security tests`: MySQL 8 **7,272 / 30,865, 12 skipped**; MariaDB **7,272 / 30,868, 11 skipped** |
+| **M2-17**'s staged-upgrade row (`axis-m`:881) | a CI read of `SellerV3/AnswerShapesTest`, 98 tests | the same two, plus strict-mode MariaDB **9,630 / 804,781, 155 skipped** |
+| **M2-14**, **F-12** (`axis-m`:802, `axis-f`:269) | a CI read of the Storefront groups | MariaDB in; **`Storefront tests, MySQL 8` was still running when this section was written** |
+
+Both engine skip lists were read in full for every one of these and none names the class in question. The
+three-assertion difference between the two `Fulfillment + security` figures is the compressed-column case that only
+MariaDB runs -- which is also the tell that the two jobs really ran different engines rather than the same one twice.
+
+### The fsync tuning worked, and by more than the comment predicted
+
+`Strict-mode tests, MariaDB 11.4.2` took **93m14s** (19:41:37 -> 21:14:51) where in run 723 it had not finished in
+6,600s. The tuning is confirmed in the job rather than assumed: the step selects both variables back and printed `0  0`.
+The ci.yml comment had guessed MariaDB's share of the gain would be the smaller half, since only the InnoDB flush is
+removed and not a binlog fsync as well; the measured gain is at least 1,006s and really more, because the run it is
+measured against never finished. **One run under 110 minutes is not two.** 140/150 stays until a second comes in, and
+then both go back to 110/120 with the measurement recorded in `CiNoJobIsCancelledByItsOwnCeilingTest`.
+
+### A published figure of mine was wrong, and the arithmetic is what found it
+
+The M2-14 card and `EXECUTION_STATE.md` both said `StorefrontStopContinuityTest` went from 65 tests to 103. It went from
+**79**. Both Storefront-carrying groups report exactly **+32** tests over run 723, and 24 new cases there plus 8 in the
+theme-head file is 32, where the published figures implied +46 -- fourteen cases that never ran. So the discrepancy had
+to be either a wrong count or a real gap in what CI reads, and only reading it said which. Corrected in `13aa801b`.
+**Check a group's growth against the sum of its parts; do not trust either number alone.**
+
+### Two guards weaker than their own cards, and one of them under a MET row
+
+Both were found by asking what a guard would MISS rather than reading what it asserts. **If you take one thing from this
+section, take that question.**
+
+`OrderCreatorsAreAccountedForTest` exists to notice a sixth path that writes an order. It found them with three regular
+expressions of its own, and a class put in `app/Services/Checkout` writing `$customer->orders()->create()` left all nine
+of its tests GREEN while turning `StorefrontOrderWritersTest` red, naming the class and the spelling. Two registers of
+order writers existed here with different rigour, and the weaker one was the one whose whole purpose is that. Fixed in
+`c861aa50` by asking the scanner that already existed (`tests/Support/OrderWriterScanner`), `writersIn()` for a file that
+makes the row and `callersIn()` for one that asks the shared creator -- which also follows the declared TYPE, where
+`orderRepo->add(` matched one property name.
+
+**The two censuses answer different questions on purpose, which is why the fix was not simply to use the other one.**
+`OrderRepository::add()` makes the row for both panel tills, so a census of what MAKES rows names that file and not
+theirs; this register asks which SALE recorded its market, and that belongs to the call site that knows what sale it is.
+The repository is excluded and the tills are the entries, and that exclusion is now a test of its own instead of an
+accident of a pattern list. On this tree both censuses agree on the same five files.
+
+The card under it (`axis-d`:27, **MET**) also carried stale figures -- 6 tests / 13 assertions and "TEETH 3 of 3" were
+its state before round 12 added the sale-rule half. Corrected in `ebeb4d91`, and the row stays MET: the criterion
+asserts the five paths each get a storefront or an explicit exemption and all five do; what the guard adds is that the
+claim stays true as the code changes, and that is where the hole was.
+
+### A rule that cost two wrong measurements
+
+**A mutation whose restore is `git checkout --` is only valid once the thing being mutated is committed.** Three
+mutations of uncommitted work discarded the FIX along with the mutation, so two of them reported two reds and neither
+measured what it meant to. Re-run against file snapshots they separated cleanly: one red each, in the right case. The
+tell was a mutation in one file reddening a case that file cannot reach.
+
+### Where the transaction-row export work stands
+
+`axis-d`:142 names three export documents whose rows are TRANSACTION rows and which still printed every figure through
+the session currency. All three are now on the per-cell `orderMoney(order, amount)` helper PR 153 built -- nineteen
+cells across them -- with the before and after measured through the real routes:
+
+| Document | Before | After |
+|---|---|---|
+| `order-transaction-report-export` (admin) | `112.50SAR, 0.00SAR, 937.50SAR` | `30.000KD, 0.000KD, 250.00AED, 0.00AED` |
+| the same, the seller's own panel | `112.50SAR, 0.00SAR` | `30.000KD, 0.000KD` |
+| `expense-transaction-report-export` | `18.75SAR` | `5.000KD` |
+| `refund-transaction-report` | `112.50SAR` | `30.000KD` |
+
+**What needed building was the ROW and not the printing.** The expense document's rows are orders; the refund document's
+rows carry their own `currency_code` and `currency_rate`, so it reads the ROW and not its order, which is right for a
+refund of an order whose record is later changed and is driven as such. The settlement document's rows knew nothing, and
+there are TWO of them: the admin path hands the template a flat array from `TransactionReportService`, the vendor path
+hands it the `OrderTransaction` records themselves. Both now carry the two columns, copied from the order already on the
+relation at no extra query.
+
+**A live HTTP 500 found by driving the refund route for the first time, recorded and NOT fixed.** Both of
+`RefundTransactionController`'s reads call `getListWhere(dataLimit: getWebConfig(WebConfigKey::PAGINATION_LIMIT))` into
+a parameter declared `int|string`, so an installation whose `pagination_limit` row is missing or empty gets
+`Argument #5 ($dataLimit) must be of type string|int, null given` on both the list and the export. The dump has the row,
+which is why nobody has met it; it is the same shape as the `getCurrencyCode()` fault that made the customer invoice a
+500 until round 11. What an unset limit should mean is somebody's decision, so the fixture writes the row the dump has.
+
+**Six mutations, each discriminating**, and a Saudi dormancy case of its own: an order recording no currency is printed
+by all three documents exactly as before. 31 tests / 172 assertions in the class. **The wider suite run and the CI read
+of this work were still outstanding when this section was written** -- do not cite it as proven until both are in.
+
+### What to pick up first
+
+1. `Storefront tests, MySQL 8` of run 724 settles **M2-14** and **F-12**. `axis-f`:269's remaining "ONE DESIGN FACT" is
+   declared on the card as scope and not a gap, and the card says in terms that the clause flips on the CI read alone.
+2. The transaction-row export work above needs its own comprehensive run read before anything is claimed of it there.
+3. `delivery-man-order-history` is the one remaining export whose rows really are order money. The two EARNING reports
+   are a harder, different question -- they aggregate over a period, so there is no single currency to put in force and
+   they need the per-currency blocks the order report PDF got. `customer-transactions` is a wallet ledger and so is
+   E-01's reserved question, not this one.
