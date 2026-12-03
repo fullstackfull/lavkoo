@@ -202,6 +202,68 @@ In both, one job is red — **`Deployment overlay (artifact, deploys nothing)`**
 "a release that silently starts writing to Modules must not install itself because nobody looked". It deploys nothing and it
 runs only on pull requests. It is not a regression and it is not to be "fixed" into green.
 
+
+### The batch after the CI section: three CODED clauses closed, and the CODED pool measured honestly
+
+Seven commits on `gcc/r13-tracker` (`b2cdfb19`, `9489e994`, `6bce1018`, `ee58e57d`, `a22284ec`, `90396bc5`, `73076f76`), each pushed as
+it was made. All three clauses are proven locally and wait on one CI read.
+
+**M2-14 - the end-to-end scenario on ONE order, and a third market.** Every driven case of
+`tests/Feature/Storefront/StorefrontStopContinuityTest` placed its own order and ran one action on it, which answers *does this action
+still work while a market is stopped* and not *does an obligation the platform took on before the stop run to the end*. One order now goes
+the whole way with the market stopped under it: the courier has it, reports it on the way, it is delivered, the earnings are booked, the
+customer asks for their money back, and an administrator gives it back through the real admin screen. The card's named obstacle was the
+whole of the difficulty: `Tests\Support\Refund\RefundFlows` recreates this file's entire world and seeds its own order by fixed id, so
+`Tests\Support\DrivesTheAdminRefund` - the refund desk alone, laid on an order that already exists - is what makes the scenario
+possible. Qatar went into the SHARED provider, so nine of the ten driven flows run on a market that is neither Kuwait nor the default.
+65 tests -> 103.
+
+**M1-05 - "every one-time code" closed by a census.** The two scans could not answer *is there a code issuer nobody has looked at*, and
+the card had the proof: a constant written at the e-mail resend as `(int) str_pad('9', 4, '9')` left all 27 cases green. Every
+`random_int(` in `app/` and `Modules/` is now counted per file and must be a mode decider (12 draws), a code issuer that never asks the
+mode (13 draws, random in live because random in every mode), or a draw that is not a one-time code (14 draws, each named): **39,
+accounted for one by one**. The two deciders no case drives are now pinned as reached by **no route at all**, which is a stronger answer
+than a driven case. 27 tests -> 33.
+
+**F-12 - the real page head rendered.** A layout whose `@if` guard is always false passed all sixteen cases of
+`StorefrontThemeDesignTokensTest`, and nothing else covered it either. Rendering a storefront page in a test does not help: every such
+test renders through a test-only stand-in shell, and `ThemeServiceProvider::register()` adds the theme's view path only
+`if (!App::runningInConsole())`. So `StorefrontThemeTokensReachThePageHeadTest` renders the real layout's own two lines, located in the
+real file and handed to `Blade::render()`. The guard mutation now reddens 6 of 8 and dropping the `@include` reddens 8 of 8. The
+draft-preview branch is compared across both surfaces as well.
+
+### Rules this batch adds
+
+- **A test against `/api/v1/auth` may make three requests and no more.** That prefix carries `throttle:auth`
+  (`auth_attempts_per_minute` of the platform policy) and answers 429 from the fourth request of a minute. Nine requests in one case
+  measured the limiter and not the mechanism, and the symptom reads exactly like a code issuer that has stopped being random.
+- **A storefront page cannot be rendered in a test**, so a claim about what a page's head emits has to be made another way: locate the
+  lines in the real layout and render them. Both reasons are mechanical and permanent - the stand-in shell at
+  `tests/Support/views/storefront/layouts/front-end/app.blade.php`, and the theme view path that is only added outside the console.
+- **An inert mutation is the mutation's fault more often than the test's**, and that is now four occurrences in this round. The newest:
+  `StorefrontContext::current()` returns the context object, so `!== 'QA'` compared an object to a string and was always true.
+- **A tracker card edit alone can trip the assessment freshness guard.** This batch's F-12 edit moved the cited-test-file count from 264
+  to 265, `ExecutiveAssessmentIsCurrentTest` went red, and the refresh belongs in the same commit.
+
+### The CODED pool, measured rather than guessed
+
+Of the 148 CODED criteria, 34 carry a phrase like "no test" or "not driven". Reading all of them, the three above were the ones a test
+could close. The rest divide by what actually holds each: **an owner decision** (`axis-i`:329 waits on Q-04 with both halves built and
+driven; `axis-d`:53 needs a writer for `products.legal_entity_id` and what a product's company should be is the owner's; `axis-m`:775
+needs the list of document types), **the app repositories' own CI** (`axis-m`:130 and M2-14's first clause, whose five Dart tests belong
+to the app track), **production or staging access** (`axis-m`:288, :332, :1011, :1148), and **process criteria no repository test can
+see** (`axis-m`:24, :45, :46, :48, :428, :1382, :1402 - what somebody typed at a shell, the order of approvals in git history). That is
+where the next round's test effort should NOT go; those belong in front of the owner as decisions.
+
+### One finding for the owner, reproducer in the test file and NOT fixed
+
+`App\Traits\PaymentGatewayTrait` declares MyFatoorah as taking exactly `KWD` and `SAR`, and `GatewayCurrencyPolicy` refuses a gateway
+whose declared list lacks the storefront's own currency. So a Qatari storefront in QAR - and an Emirati, a Bahraini and an Omani one -
+**cannot start a MyFatoorah payment at all**, and the customer app hides the method: four of the six approved markets cannot take the one
+gateway this programme has integrated. The policy is behaving exactly as its docblock says it must; the two-entry list is the question,
+and which currencies this merchant account is verified to settle is a commercial fact. Widening a payment gateway's currency list is a
+production money change, so it is owner item 19 with three options and the recommendation first.
+
 ---
 
 ## Round 12 (2026-12-01/02) — four criteria driven, two real defects fixed, and the customer app gets the contract the seller app had
