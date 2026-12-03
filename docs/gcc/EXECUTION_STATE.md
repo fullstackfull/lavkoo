@@ -16,11 +16,24 @@ or financial control. A pending owner decision stops its own task, never the pro
 `gcc/r13-tracker` so no push to the PR branch cancels a run in flight. Draft PR
 [lavkoo#171](https://github.com/fullstackfull/lavkoo/pull/171). The two Flutter repositories were read, not written, this round.
 
-**Figures, re-measured after each batch: 1,508 → 1,512 MET, 156 → 152 CODED, 95 MISSING unchanged, in code 1,664 unchanged,
-proven 86%.** All four flips are re-reads of evidence that already existed: nothing was built to earn them, and nothing was raised
-on a local run. `check_citations.php` stays at `unresolved: 0`. Five more cards say in their own text that the only thing left is a
-CI read on the two real engines (`axis-i`:788, `axis-c`:102, `axis-i`:234, `axis-m`:513, `axis-m`:664), and a sixth became one this
-round (`axis-d`:799); the runs that read them are named on each card rather than promised here.
+**Figures, re-measured after each batch: 1,508 → 1,516 MET, 156 → 148 CODED, 95 MISSING unchanged, in code 1,664 unchanged,
+proven 86%.** `check_citations.php` stays at `unresolved: 0` throughout.
+
+The first four flips were re-reads of evidence that already existed. The next four were earned by run
+[722](https://github.com/fullstackfull/lavkoo/actions/runs/47140680446) on frozen head `e4c67b54` and by one new guard, and each
+names its jobs on its own card:
+
+| card | what closed it |
+|---|---|
+| `axis-m`:664 one SKU in two markets, both engines | concurrency jobs `144375419102` (MySQL 8.0) and `144375419143` (MariaDB 11.4.2), **plus their skip lists**: `CountryPoolPublishTest` skips its whole class on SQLite, and a skipped class also reports green |
+| `axis-c`:102 an in-house line records its source | `Payment tests` `144375419852` / `144375420791`, 440 tests each, no skipped test in either |
+| `axis-i`:788 refunds, settlements and shipments while a market is stopped | six jobs across Checkout, Marketplace and Fulfillment on both engines, none of them skipping the three classes |
+| `axis-i`:831 the storefront runbook states the four things | a new guard rather than a run: `tests/Unit/Ci/TheStorefrontRunbookStillTellsAnOperatorWhatToDoTest` |
+
+**Three cards are now held by the run that reads the integration push, and nothing else:** `axis-d`:799 (a payment start takes its
+currency from its storefront), `axis-i`:234 and `axis-m`:513 (both ride the Notification/Queue matrix group, which run 722 reported
+red for the fixture fixed in `00025c7d`). Two more became CI-held this round by being built: M2-17's product-inheritance clause and
+its old-app answer clause (`axis-m`:876 and `axis-m`:881).
 
 ### CI 717 held exactly two failures, and both were real
 
