@@ -147,6 +147,27 @@ declared now, with a guard (`tests/Unit/Architecture/EveryExtensionTheCodeNeedsI
 composer refuse this install* — by reading the root `require` and every locked package together. **Lesson: run the suite locally even
 though the container is incomplete. Its very incompleteness is a test of what the code assumes about its host.**
 
+**bcmath CAN BE INSTALLED HERE, in one line, and it is worth the minute — round 13, later in the round.** The paragraph above says
+this container has no bcmath, which is true of a fresh one and is how the missing `ext-bcmath` declaration was found. What it does not
+say is that the package is in the distribution's own archive:
+
+```
+apt-get update -qq && apt-get install -y --no-install-recommends php8.3-bcmath
+```
+
+That took under a minute and no proxy allowance. It matters because without it a local run of the money classes does not merely skip:
+it ERRORS, with twenty lines that name a property rather than the extension. `CrossBorderRouteRateScreenTest` alone gives 13 errors
+and 7 failures, the first of them `Attempt to read property "id" on null`, and the actual cause is a 500 from
+`Call to undefined function App\Services\Shipping\bcadd()` at `CrossBorderRouteRateBook.php:316`. Half an hour was spent in this
+round reading that as an order dependence between test classes, because both MariaDB storefront jobs of run 722 are green on the same
+tree. With the package installed the class is **32 tests / 84 assertions green standalone, nothing skipped**. Install it before
+concluding anything about a money class that fails only here.
+
+**And one weakness it exposed, not yet fixed:** that class writes through the real route and then asserts `assertSessionHasNoErrors()`,
+which **passes on a 500** — a thrown request writes no session errors. So the first thing a reader is told is a null property twenty
+lines later. A route-driving case wants `assertStatus` or `assertRedirect` beside it, and the same shape is worth looking for in the
+other screen classes.
+
 **`composer install` takes about 45 minutes in this container and `vendor/` is 4.6 GB.** `api.github.com` and
 `codeload.github.com` both answer **403** through the egress proxy, so Composer falls back to `git clone --mirror` for every
 package. `get_environment` reports the environment's network as already `"unrestricted"`, so this is session egress policy and
