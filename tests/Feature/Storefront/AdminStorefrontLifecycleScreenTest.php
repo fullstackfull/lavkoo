@@ -253,15 +253,26 @@ class AdminStorefrontLifecycleScreenTest extends AdminStorefrontScreenTestCase
      *
      * The clock is frozen so the assertion is an equality rather than a window: a case that asserts "within a minute of now" passes on a
      * record whose time is the request's and on one whose time is the row's last touch.
+     *
+     * The clock is set BEFORE the prerequisites, which is the whole of what this test got wrong when it was written and what CI 717 caught
+     * on its first real-engine run. `publishRequiredLegalDocuments` dates its texts RELATIVE to the clock (`effective_from` is
+     * `now()->subDay()`), and `StorefrontLegalReadiness` picks the text whose `effective_from` is `<= now()`. Written against the real
+     * clock and then read at a frozen moment in the past, the texts are dated in the FUTURE of that moment, no text is effective, and the
+     * ready step is refused -- so nothing was recorded and `changed_at` was null. The test said "the record does not say when the market was
+     * marked ready", which was true and was not the defect. It was green for whoever ran it before 2026-12-03 09:41 UTC and red after,
+     * which is the signature of a clock set after the rows it has to agree with: `Tests\Support\SeedsPlatformMarketData` travels first for
+     * this reason. The step is now asserted to have been TAKEN before its time is read, so a refusal reports itself as a refusal.
      */
     public function test_a_change_records_when_it_was_made_on_the_record_and_on_the_audit_line(): void
     {
-        $this->meetThePrerequisitesOf();
-        $this->signInAs(self::LIFECYCLE_ADMIN);
         $theMoment = CarbonImmutable::parse('2026-12-02 09:41:00', 'UTC');
         $this->travelTo($theMoment);
+        $this->meetThePrerequisitesOf();
+        $this->signInAs(self::LIFECYCLE_ADMIN);
 
         $this->post(route('admin.storefronts.ready', 'KW'), ['reason' => self::REASON])->assertRedirect();
+
+        $this->assertSame(StorefrontLifecycle::READY, $this->stateOf(), 'the ready step was refused, so there is no change whose time could be read: the toasts were ' . $this->toasts());
 
         // Compared as an INSTANT and not as text: the record writes `CarbonImmutable::now()->toIso8601String()`, which carries the
         // application's own offset (this installation runs at +06:00), so the same moment is spelt two ways. What the criterion asks for is
