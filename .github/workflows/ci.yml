@@ -181,9 +181,25 @@ jobs:
     # MEASUREMENT 1 OF 2, run 723 (47166228548) on 1c6d62ce: the Storefront group on MySQL 8 finished in 76m07s (17:51:48 ->
     # 19:07:55, job 144467117082), 7,400 tests / 62,768 assertions, success, the same figures as the MariaDB half -- so the tuning
     # took it from "past 110 minutes without finishing" to comfortably inside the old bound, and the gap this comment blamed on the
-    # per-commit fsync was the per-commit fsync. ONE run under 110 is not two: leave 140/150 until a second one comes in, then put
-    # both back.
-    timeout-minutes: 150
+    # per-commit fsync was the per-commit fsync.
+    #
+    # MEASUREMENT 2 OF 2, run 724 (47187616928) on cd94fac8, job 144544056805: 86m34s (19:56:31 -> 21:23:05), 7,432 tests / 63,308
+    # assertions, 18 skipped, success, again the same figures as the MariaDB half. TWO RUNS ARE IN AND BOTH ARE UNDER 110, SO THE BELT
+    # COMES OFF AS THIS COMMENT PROMISED: back to 6600 of bound and 120 of ceiling.
+    #
+    # WHAT THE TWO MEASUREMENTS SAY BESIDES "UNDER 110", because a single number would be read as a guarantee and these two are not one.
+    # They are 76m07s and 86m34s on the same tuned configuration: 10m27s apart, 14% of the smaller. Carry that spread forward from the
+    # slower of the two and the next run is expected somewhere under 99 minutes, which leaves about 23 minutes of head-room against the
+    # restored bound -- real head-room, but not much, and it shrinks every round: this batch alone put 32 more tests into this group
+    # (7,400 -> 7,432). The bound is restored because the raise was explicitly temporary and a 150-minute ceiling makes a genuinely hung
+    # job burn 150 minutes of a runner before anyone finds out, which is the whole reason a tight bound exists.
+    #
+    # SO IF THIS GROUP GOES OVER AGAIN, DO NOT RAISE IT A SECOND TIME. The tuning is already applied, so there is no cheap gain left to
+    # take, and a bound raised twice is not a bound. Split 'Storefront tests' into two matrix groups: ci.yml declares it as four
+    # directories (tests/Unit/Storefront tests/Feature/Storefront tests/Feature/PlatformAdmin tests/Feature/Seeders), and
+    # tests/Feature/Storefront alone is the bulk of it, so the cut that costs nothing is that directory in one group and the other three
+    # in another. Both halves keep running on both engines, which is what this matrix is for.
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -347,9 +363,9 @@ jobs:
         # -c phpunit.mysql.xml: phpunit.xml pins SQLite with <server> entries, which override this job's DB_* variables.
         run: |
           status=0
-          timeout --signal=TERM --kill-after=60 8400 vendor/bin/phpunit -c phpunit.mysql.xml ${{ matrix.paths }} --display-skipped || status=$?
+          timeout --signal=TERM --kill-after=60 6600 vendor/bin/phpunit -c phpunit.mysql.xml ${{ matrix.paths }} --display-skipped || status=$?
           if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
-            echo "::error::TIMEOUT after 8400s on ${{ matrix.engine }} (${{ matrix.group }}): the group named no failures, so this is not a pass."
+            echo "::error::TIMEOUT after 6600s on ${{ matrix.engine }} (${{ matrix.group }}): the group named no failures, so this is not a pass. The tuning above is already applied, so do not raise this bound a second time: split the group (see the comment on timeout-minutes)."
           fi
           exit "$status"
       - name: The run left the language files as they were

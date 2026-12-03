@@ -83,6 +83,26 @@ class CiNoJobIsCancelledByItsOwnCeilingTest extends TestCase
         'Storefront tests, MariaDB 11.4.2' => ['job' => 'tests-mysql', 'minutes' => 47.6],
     ];
 
+    /**
+     * Run 724 (`47187616928`, head `cd94fac8`), which is the run that let the raised bounds come back down. The two jobs raised in round 13
+     * were raised on a promise -- put them back once TWO runs come in under the old bound -- and this is the second run for the engine matrix:
+     * `Storefront tests, MySQL 8` finished in 86m34s here against 76m07s in run 723, so the matrix bound is 6600 again and this figure is the
+     * one it has to stay under.
+     *
+     * TWO MEASUREMENTS ARE A SPREAD AND NOT A NUMBER: 76m07s and 86m34s are 14% apart on the same tuned engine, and the group grew by 32 tests
+     * between them. The restored bound leaves about 23 minutes over the slower reading, which this class will report the moment a later
+     * measurement eats it -- and the answer then is to split the group, not to raise the bound a second time, because the fsync gain has already
+     * been taken.
+     *
+     * The strict-mode job is NOT in this list and keeps its raised bound: run 724 is only its first reading (93m14s, which `MEASURED_IN_RUN_722`
+     * already covers at 93.5), so it is still waiting for a second one.
+     *
+     * @var array<string, array{job: string, minutes: float}>
+     */
+    private const MEASURED_IN_RUN_724 = [
+        'Storefront tests, MySQL 8' => ['job' => 'tests-mysql', 'minutes' => 86.6],
+    ];
+
     public function test_every_job_declares_a_ceiling(): void
     {
         $missing = [];
@@ -190,8 +210,10 @@ class CiNoJobIsCancelledByItsOwnCeilingTest extends TestCase
     }
 
     /**
-     * Both records, keeping the SLOWEST reading of each name rather than the newest, so a run that happened to be quick cannot retire
-     * the measurement that is nearest the bound.
+     * Every record, keeping the SLOWEST reading of each name rather than the newest, so a run that happened to be quick cannot retire
+     * the measurement that is nearest the bound. The records are walked one after another rather than merged into a single literal: a
+     * name that appears in two of them would keep only the later reading if they were spread together, which is the one thing this
+     * method exists to prevent.
      *
      * @return array<string, array{job: string, minutes: float}>
      */
@@ -199,9 +221,11 @@ class CiNoJobIsCancelledByItsOwnCeilingTest extends TestCase
     {
         $slowest = self::MEASURED_IN_RUN_682;
 
-        foreach (self::MEASURED_IN_RUN_722 as $name => $measurement) {
-            if (!isset($slowest[$name]) || $measurement['minutes'] > $slowest[$name]['minutes']) {
-                $slowest[$name] = $measurement;
+        foreach ([self::MEASURED_IN_RUN_722, self::MEASURED_IN_RUN_724] as $record) {
+            foreach ($record as $name => $measurement) {
+                if (!isset($slowest[$name]) || $measurement['minutes'] > $slowest[$name]['minutes']) {
+                    $slowest[$name] = $measurement;
+                }
             }
         }
 
