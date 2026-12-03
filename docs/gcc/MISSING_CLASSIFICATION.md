@@ -8,7 +8,7 @@ taken from what that line's own evidence note says blocks it, not from a guess a
 | **A** | the row is stale: the work already exists on this branch and only the state and its evidence need correcting | 0 |
 | **B** | an independent technical change: closable in this repository with no decision, no production data, no provider account and no device | 3 found, **2 closed**, and the third re-read as needing production's own table shape (see its row) |
 | **C** | needs the owner's financial, tax, legal, pricing, policy or market-activation decision | 66 |
-| **D** | needs production data, a real external provider, a physical device, an app-store submission, a staging server or human review | 32 found, **4 left D on 2026-12-02**, so **28** remain: in all four the thing outside this repository was one of our own three repositories and the work in it is now done (`axis-a`:670, `axis-b`:269, `axis-a`:429 and `axis-a`:730, all four now CODED) |
+| **D** | needs production data, a real external provider, a physical device, an app-store submission, a staging server or human review | 32 found, **4 left D on 2026-12-02**, so **28** remain: in all four the thing outside this repository was one of our own three repositories and the work in it is now done (`axis-a`:670, `axis-b`:269, `axis-a`:429 and `axis-a`:730, all four now CODED, and `axis-a`:670 went CODED -> **MET** on 2026-12-03 when the CI read its card was waiting for was done: lavkoo run 46793670365 @ `bb70372d` and lavkooapp run 46786801534 @ `127aff96`) |
 | | **total** | **101**, then **99**, then **97**, now **95** MISSING -- 66 C + 28 D + the one B row that was re-read as needing production's own table shape |
 
 **Re-read in round 12 (2026-12-02) and the counts are unchanged, with one correction and one row that moved to CODED.**
@@ -51,7 +51,8 @@ refreshing. No row was moved to CODED or MET by this classification: a classific
 
 The owner's round-12 instruction asks for the MISSING pool to be split four ways and for **all independent
 technical work that has become possible** to be done. Four rows were closed that way this round (`axis-a`:670,
-`axis-b`:269, `axis-a`:429, `axis-a`:730 — in every case the "other repository" was one of our own three). The
+`axis-b`:269, `axis-a`:429, `axis-a`:730 — in every case the "other repository" was one of our own three; the
+first of them is MET as of 2026-12-03). The
 question left is whether the rest is really blocked, and a classification nobody re-reads is how a closable row
 hides for a round.
 

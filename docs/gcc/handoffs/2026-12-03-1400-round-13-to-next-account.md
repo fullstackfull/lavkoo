@@ -1,0 +1,179 @@
+# Round 13 → the next account
+
+**Written 2026-12-03.** Read this file, then [`../EXECUTION_STATE.md`](../EXECUTION_STATE.md) round-13 section. Everything below
+is checkable: every SHA, run id and figure in it was read from GitHub or printed by a tool in this repository, not remembered.
+
+---
+
+## 1. Where the work is
+
+| repository | branch | head | state |
+|---|---|---|---|
+| `fullstackfull/lavkoo` | `gcc/r13-integration` | see §2 | round-13 work; draft PR [lavkoo#171](https://github.com/fullstackfull/lavkoo/pull/171) |
+| `fullstackfull/lavkoo` | `gcc/r13-tracker` | same tip | **safety ref.** Every commit is pushed here first; see §6 for why |
+| `fullstackfull/lavkooapp` | `gcc/r12-customer-app` | `a76131e3` | unchanged this round. Read, not written |
+| `fullstackfull/lavkooappseller` | `gcc/r12-seller-app` | `637caf13` | unchanged this round. Read, not written |
+
+`gcc/r13-integration` was cut from `gcc/r12-integration` @ `3f2c1e33`, which is the head the previous account handed over.
+Both Flutter heads are exactly the ones the round-12 handoff named: verified against GitHub today, not assumed.
+
+## 2. Figures and commits
+
+**1,510 MET / 154 CODED / 95 MISSING** of 1,759, in code 1,664 (95%), proven 86%. Printed by
+`php docs/gcc/audits/2026-11-24-post-merge-assessment/count.php` — note the path, it is *not* `docs/gcc/tools/count.php`.
+`php docs/gcc/tools/check_citations.php` → `unresolved: 0`.
+
+| commit | what |
+|---|---|
+| `cd10fb6d` | `abandoned_cart_reminders` classified `derived` in the table-ownership register |
+| `6174d357` | the lifecycle screen test's clock ordering, with an assertion added |
+| `d465b083` | A2-10 and the seller analyzer baseline raised CODED → MET |
+| `56b67a8c` | round-13 state, refreshed assessment, the console identity examination |
+
+## 3. CI, read to the end
+
+**Run 717** (`47105308350`, head `e2ab6099`) — the run the brief pointed at. Final: **46 success / 10 failure / 2 skipped**
+jobs. The brief said "at least four failing jobs"; it was ten. But ten failing *jobs* is not ten failures: the job that runs
+the whole suite, `Tests, SQLite (PHP 8.3)`, reported
+
+```
+Tests: 24404, Assertions: 915577, Failures: 2, PHPUnit Deprecations: 9, Skipped: 432.
+```
+
+so the run held **exactly two distinct failures**, and the other nine failing jobs are those same two tests reached through
+narrower engine groups. Reading that one job is what settles the count — and it is the method to repeat, because a count of
+red jobs over-reports by a factor of five here. (When you grep such a log for `N)` lines, note that PHPUnit lists skipped
+tests in the same shape: 432 of them, nine being `MigrationsRunTwiceTest` data sets skipped with "it changed nothing on a
+database built from the migrations alone". Those are not failures.)
+
+**The round-12 handoff was wrong about the second failure** and this is the correction that matters: it said the failure was
+specific to MariaDB in strict mode. The whole-suite SQLite job failed on it too. It was never an engine-specific problem.
+
+**Run 718** (`47118536583`, head `6174d357`) is the comprehensive run of the fixes. When you read it, **one job is red by
+design**: `Deployment overlay (artifact, deploys nothing)`. `scripts/deploy/build-overlay.php` exits 1 because the diff against
+`PILOT_BASELINE=698aa1e` touches `Modules/`, `public/`, `robots.txt` and `.htaccess` and deletes two files, on the stated rule
+that "a release that silently starts writing to Modules must not install itself because nobody looked". It deploys nothing and
+runs only on pull requests. **Do not "fix" it into green** and do not report the backend as green without saying it is red.
+
+## 4. The two CI 717 failures, and why neither fix weakened a test
+
+**`TableOwnershipTest` — `abandoned_cart_reminders` classified nowhere.** The round-12 ledger migration landed without its
+register entry. Classified **`derived`**: the table has no country column, and its market is read through
+`cart_group_id -> carts.product_id -> products.storefront_country`, which is what `StorefrontCatalog::countryOfCartGroup()`
+already does and the only place that answer lives. The entry records the derivation's known end — the `carts` rows are deleted
+when the order is placed, so a row that had to answer for its market *after* that moment would need a column of its own.
+All five of the guard's assertions were re-derived independently in Python before PHPUnit was run, because the guard is the
+thing being satisfied and a test that passes is not evidence that the answer is right.
+
+**`AdminStorefrontLifecycleScreenTest` — the readiness timestamp read `null`.** Not a defect in the code under test: a
+**clock-ordering bug in the test**. `travelTo('2026-12-02 09:41:00')` ran *after* `meetThePrerequisitesOf()`, whose legal
+texts `BuildsStorefrontLegalDocuments` dates `now()->subDay()`. Under the frozen clock no text was yet effective,
+`StorefrontLegalReadiness` (line 137, `effective_from <= now()`) refused the market, `markReady` never ran, and the test then
+read the `changed_at` of a change that was never made. `travelTo` moved before the prerequisites — the convention
+`Tests\Support\SeedsPlatformMarketData` already follows — **and an assertion added that the ready step was actually taken**, so
+the next time the step is refused the test says which prerequisite failed instead of reporting a null timestamp. The fix makes
+the test stricter by one assertion; no time was stubbed.
+
+**Teeth, both proved locally on SQLite.** Reverting the register entry turns `TableOwnershipTest` red on the unclassified
+table. Reverting the clock order turns the lifecycle test red **at the new assertion**, with
+`KW does not meet what it needs to sell: legal_texts` and `-'ready' +'draft'` — the failure the old test could not report.
+
+**The lesson worth carrying:** a test that freezes the clock to an absolute moment must do it *before* building any fixture
+dated relative to `now()`. Nothing in the suite enforces this, and the same mistake will land again.
+
+## 5. The CODED pool: what is actually available, honestly
+
+Two rows were raised this round, both by reading evidence that already existed rather than building anything:
+
+- **A2-10** (order history filtered by market) — its card stated the condition in as many words: "BOTH halves are built and
+  each has a named passing test on a named head". lavkoo run `46793670365` @ `bb70372d` (54 success / 2 skipped / 0 failures)
+  and lavkooapp run `46786801534` @ `127aff96` (all six jobs) are that. The two caveats stay on the card: the feature ships
+  dark, and what to show when no market is picked is the owner's.
+- **the seller app's analyzer baseline** — the card said "STILL CODED and not MET for one reason only: the CI read on that
+  head". lavkooappseller run `46935284108` (run 99) @ `637caf13`: `success`, four jobs success, the guard printing
+  `39 issues found.` and `The analyzer found 39 findings (0 errors); the recorded state is 39.`, 39 `info` lines and zero
+  `warning` lines, `tool/analyze_baseline.txt` = `39`.
+
+**Then I surveyed all of the remaining pool, and this is the finding the next account should start from rather than repeat:**
+the available set is small and the reason is structural, not lack of effort. The remaining CODED rows are held, in order of
+frequency, by (a) an owner decision, (b) a staging host, a physical device or an external provider, (c) a pull request in
+another repository that has not merged, (d) a clause that genuinely needs a test written. Only (d) is ours, and it is the
+minority. **Several notes are stale and re-reading primary evidence is the cheapest honest progress available** — four were
+found stale this round (`M2-13`'s "no checkout code calls it" is false: `OrderManager.php:2305` calls
+`CheckoutLegalAcceptance`; `M2-08`'s fifth-writer note is false: `OrderEditManager::unitsThisEditMayGiveBack()` already asks
+both questions off the locked row; and the two rows above). Re-reading a card against the code costs minutes and sometimes
+closes it outright.
+
+**`M1-14`, the staging seeder, is the shape to recognise.** Its note names two holds. One is now closable —
+`tests/Feature/Seeders` *is* in a real-engine CI group since `25621bd0`, so "no CI job has ever run the directory" is no longer
+true. The other is not: "the seeder has never run on a staging server or against the proprietary dump's schema" needs a host
+nobody has given us. **The row stays CODED**, because a criterion is not raised while one of its clauses is unproven. Expect
+this shape repeatedly; do not be tempted by the closable half.
+
+## 6. Two mechanical things that will cost you time if you do not know them
+
+**Pushing cancels CI.** `.github/workflows/ci.yml` sets `concurrency: group: ci-${{ github.ref }}` with
+`cancel-in-progress: ${{ github.event_name == 'pull_request' }}`. So any push to a branch with an open PR **kills the run in
+flight on it**. That collides with the owner's instruction to leave no local commit unpushed. The resolution used this round:
+commit on `gcc/r13-integration`, and push the same tip to `gcc/r13-tracker` with
+`git push origin gcc/r13-integration:gcc/r13-tracker`. Pushing a non-`main` branch with no PR triggers no run, so the work is
+safe on the remote and the comprehensive run survives. Push to the PR branch when no run is in flight.
+
+**`composer install` takes about 45 minutes in this container and `vendor/` is 4.6 GB.** `api.github.com` and
+`codeload.github.com` both answer **403** through the egress proxy, so Composer falls back to `git clone --mirror` for every
+package. `get_environment` reports the environment's network as already `"unrestricted"`, so this is session egress policy and
+no allowlist change fixes it. **I deliberately did not propose a setup script**: the same 45 minutes would be paid on every
+container build, which is worse than paying it once per session. If a future session has working `codeload` the dist path
+returns and the install is minutes; check before assuming. **There is no MySQL, no MariaDB and no working Docker here**
+(`sudo service docker start` fails with `ulimit: error setting limit (Operation not permitted)`), so **real-engine coverage
+only exists in CI.** Run SQLite locally, then read CI.
+
+## 7. The precise next task, so nobody repeats the survey
+
+**`I2-16`, second criterion** — "For each stop mode, refunds, webhooks, settlements, shipments and support for earlier orders
+keep working, with a test per mode". Its card and its test's own docblock name the same gap verbatim: *"Not covered: a refund
+decision, a refund payout, the submission of a shipment to a courier and a settlement run while a storefront is stopped"*, and
+the card ends *"Not driven, so the criterion stays CODED"*. The file is
+`tests/Feature/Storefront/StorefrontStopContinuityTest.php` (63,755 bytes, 22 methods). I located the entry points and ran out
+of round; **start here, not at the survey:**
+
+| the undriven flow | drive it at | what the world already has |
+|---|---|---|
+| a refund decision, and the payout | `Admin\Order\RefundController::updateRefundStatus` — **both are the same route**, through `RefundStatusService`, `RefundTransactionService` and `RefundClaims`, with the `refunded` claim taken inside one `DB::transaction` | `refund_requests` exists: the customer's *request* is already driven at `test_a_refund_of_an_earlier_order_is_asked_for_and_stored_in_every_stop_mode`. The **admin** world is not there — this class extends `ApiAddressTestCase`, and the admins are built by `AdminStorefrontScreenTestCase::buildTheAdmins()`. That is the real cost of this one |
+| the submission of a shipment to a courier | `ProviderOrderDispatcher::dispatch(fulfillmentId)` | **the cheapest of the four.** `handTheOrderToTheCourier()` already builds the provider world — `runFulfillmentMigrations()`, `ProviderConnectionManager::save()`, a `provider_fulfillments` row — but inserts it **already** `Submitted`. Insert one `Pending` instead and call `dispatch()`. Read `claim()` first: it refuses when `provider_reference` is set, asks `OrderEligibility`, and decides `dry_run` from the provider config |
+| a settlement run | `SettlementEngine::calculate()` / `approve()` / `markPaid()` | needs `vendor_settlements` and the ledger chain, which this class does **not** build. `tests/Support/BuildsWalletAndVendorLedgerSchema.php` and `BuildsSliceFiveMarketplaceSchema.php` are the traits; check they compose with `BuildsSixStorefrontCheckoutWorld` before committing to it |
+
+Follow the file's established pattern: drive it **below the route** with a `Closure` writer, exactly as
+`assertTheEarningsAreBookedWhenTheOrderIsDeliveredAfterTheStop()` does for the two earnings writers, and run every case
+through `everyStopAndItsControl()` so each stop mode has its control. End each case with
+`assertANewSaleFollowsTheStop()` — that is what keeps the test honest about the stop still being in force.
+
+**My judgement, for what it is worth:** the courier submission is a session's work; the refund pair needs the admin world
+imported into this class and is the expensive one; the settlement run depends on whether those two schema traits compose. I
+chose to finish the owner's reporting deliverables rather than start a four-part fixture job I could not finish, verify on two
+engines and push in the round I had. That was a judgement about the round's remaining time, not a view that the work is hard.
+
+## 8. With the owner, unchanged
+
+- **E-01** suspended. The source of `users.wallet_balance` is not to change and market accounts are not the authoritative
+  write source.
+- **The console switch.** `GCC_STOREFRONT_STATE_REQUIRES_AN_EMPLOYEE` stays **OFF**. The examination the owner asked for is
+  [`../CONSOLE_IDENTITY_AND_THE_AS_FLAG.md`](../CONSOLE_IDENTITY_AND_THE_AS_FLAG.md), written this round, changing no code.
+  Its finding in one line: the switch is **authorization without authentication** — it proves the identity *named* by `--as`
+  is an active admin holding the permission, and nothing authenticates the person typing it. It grants no new capability (a
+  shell already reaches the database three shorter ways), so what it changes is what the audit trail *says*: closed, the row
+  files `system` and is honest; open, the row names a specific human on the strength of an unverified string. Recommendation:
+  leave it closed until shell access is itself per-person and attributed, and until a break-glass path exists so a market can
+  still be paused during an incident.
+- **`sent_at`** on the abandoned-cart ledger: still the owner's. A send attempt and a successful delivery are different
+  facts; changing what an existing report means is their call. The register entry written this round records the column
+  without deciding what it means.
+
+## 9. Before you finish your own round
+
+`git status` clean in all worktrees, every branch pushed, `check_citations.php` at `unresolved: 0`, `count.php` re-run and the
+figures in `EXECUTIVE_ASSESSMENT.md` refreshed with `php docs/gcc/tools/refresh_executive_assessment.php` (it takes its date
+from the document's own `As of **YYYY-MM-DD**` line — update that line first or the figures will be stamped with the old
+date). Then write the next one of these.
+
+**G0 is still open.** Nothing merges to `main`, nothing deploys, no market opens, no production data is touched.
