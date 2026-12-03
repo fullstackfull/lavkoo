@@ -10,6 +10,71 @@ or financial control. A pending owner decision stops its own task, never the pro
 
 ---
 
+## Round 13 (2026-12-03) — the two CI 717 failures fixed at the root, and the two rows whose only hold was a CI read
+
+**Branches.** `gcc/r13-integration` (backend, cut from `gcc/r12-integration` at `3f2c1e33`), pushed in step with a safety ref
+`gcc/r13-tracker` so no push to the PR branch cancels a run in flight. Draft PR
+[lavkoo#171](https://github.com/fullstackfull/lavkoo/pull/171). The two Flutter repositories were read, not written, this round.
+
+**Figures: 1,508 → 1,510 MET, 156 → 154 CODED, 95 MISSING unchanged, in code 1,664 unchanged, proven 86%.** Both flips are
+re-reads of evidence that already existed: nothing was built to earn them, and nothing was raised on a local run.
+`check_citations.php` stays at `unresolved: 0`.
+
+### CI 717 held exactly two failures, and both were real
+
+Run 717 (`47105308350`, head `e2ab6099`) was read job by job. The handoff that named it said the second failure was specific to
+MariaDB in strict mode; **that is wrong, and the correction matters more than the fix**: the job that runs the whole suite on
+SQLite failed on the same test. Reading that one job is what establishes the count — 58 jobs, two distinct failures, no others.
+
+| failure | root cause | fix |
+|---|---|---|
+| `TableOwnershipTest::test_every_table_a_migration_creates_is_classified` — `abandoned_cart_reminders` is created by a migration and classified nowhere | the round-12 ledger migration landed without its register entry. The guard is the one that would catch exactly this | `docs/gcc/table-ownership.json`: the table is **`derived`**, because it holds no country column and its market is read through `cart_group_id -> carts.product_id -> products.storefront_country`, which is what `StorefrontCatalog::countryOfCartGroup()` already does and the only place that answer lives. The entry records the derivation's known end: the `carts` rows are deleted when the order is placed, so a row that had to answer for its market *after* that moment would need a column of its own |
+| `AdminStorefrontLifecycleScreenTest::test_a_change_records_when_it_was_made_on_the_record_and_on_the_audit_line` — the market-readiness timestamp read `null` | **a clock-ordering bug in the test, not a defect in the code under test.** `travelTo('2026-12-02 09:41:00')` ran *after* `meetThePrerequisitesOf()`, whose legal texts are dated `now()->subDay()` by `BuildsStorefrontLegalDocuments`. Under the frozen clock no text was yet effective, `StorefrontLegalReadiness` refused the market, `markReady` never ran, and the test then read the `changed_at` of a change that was never made | `travelTo` moved before the prerequisites — the convention `Tests\Support\SeedsPlatformMarketData` already follows — and **an assertion added that the ready step was actually taken**, so the next time the step is refused the test says so instead of reporting a null timestamp. The docblock now names the mechanism and the computable green window |
+
+Neither fix weakens a test. The timestamp was not stubbed and no artificial time was inserted: the second fix makes the test
+*stricter* by one assertion. Teeth, both proved locally on SQLite: reverting the register entry turns `TableOwnershipTest` red on
+the unclassified table; reverting the clock order turns the lifecycle test red at the **new** assertion with
+`KW does not meet what it needs to sell: legal_texts` and `-'ready' +'draft'` — which is the failure the old test could not report.
+
+### The two rows raised, and why these two and no others
+
+Both were held by a sentence that said so in as many words. The rule of round 11 section 7 is that a flip needs proof somebody
+else can re-run, and in both cases that proof had been produced and not read.
+
+| row | what it had been waiting for | what closed it |
+|---|---|---|
+| **A2-10** — order history filtered by market, both halves | "BOTH halves are built and each has a named passing test on a named head" was the stated condition | lavkoo run `46793670365` @ `bb70372d` (54 success / 2 skipped / 0 failures; each of the three Storefront jobs success; `StorefrontOrderHistoryTest`, 24 methods) and lavkooapp run `46786801534` @ `127aff96` (all six jobs; `test/order_history_market_filter_test.dart` present). The card keeps its two caveats: the feature ships dark, and what to show when no market is picked stays the owner's |
+| **K — the seller app's analyzer baseline** | the card said it in one line: "STILL CODED and not MET for one reason only: the CI read on that head" | lavkooappseller run `46935284108` (run 99) @ `637caf13`: `success`, four jobs success, the guard job printing `39 issues found.` and `The analyzer found 39 findings (0 errors); the recorded state is 39.`, **39 `info` lines and zero `warning` lines** in the dumped finding list, `tool/analyze_baseline.txt` = `39` at that commit, and both guard test files present |
+
+### What was examined and deliberately not raised
+
+- **M1-14, the staging seeder.** Its note named two holds, and only one is now closable: `tests/Feature/Seeders` *is* in a
+  real-engine CI group since `25621bd0`. The other clause — "the seeder has never run on a staging server or against the
+  proprietary dump's schema" — needs a staging host, so the row **stays CODED**. A criterion is not raised while one of its
+  clauses is unproven, and this is the shape most of the remaining pool has.
+- **I2-16, continuity in each stop mode.** The criterion's gap is named identically in its card and in its own test's docblock:
+  *a refund decision, a refund payout, the submission of a shipment to a courier and a settlement run while a storefront is
+  stopped* are not driven. The entry points were located this round so the next account does not repeat the survey — they are
+  written down in the handoff. Not driven, so **it stays CODED**.
+
+### Still with the owner, unchanged and not worked around
+
+E-01 (the source of `users.wallet_balance`) stays suspended. `GCC_STOREFRONT_STATE_REQUIRES_AN_EMPLOYEE` stays **OFF**; the
+security distinction the owner asked to have examined is written up in
+[`CONSOLE_IDENTITY_AND_THE_AS_FLAG.md`](CONSOLE_IDENTITY_AND_THE_AS_FLAG.md) and changes nothing in code. The meaning of
+`sent_at` on the abandoned-cart ledger is still the owner's to decide; the register entry written this round records the
+column without deciding what it means.
+
+### CI
+
+Run **718** (`47118536583`, head `6174d357`) is the comprehensive run of the fixes. One job is red — **`Deployment overlay
+(artifact, deploys nothing)`** — and it is red *by design*: `build-overlay.php` exits 1 because the diff against
+`PILOT_BASELINE=698aa1e` touches `Modules/`, `public/`, `robots.txt` and `.htaccess` and deletes two files, on the rule that
+"a release that silently starts writing to Modules must not install itself because nobody looked". It deploys nothing and it
+runs only on pull requests. It is not a regression and it is not to be "fixed" into green.
+
+---
+
 ## Round 12 (2026-12-01/02) — four criteria driven, two real defects fixed, and the customer app gets the contract the seller app had
 
 **Branches.** `gcc/r12-integration` (backend), `gcc/r12-customer-app` (customer Flutter), `gcc/r12-seller-app`
