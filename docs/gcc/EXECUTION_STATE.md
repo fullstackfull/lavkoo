@@ -444,6 +444,82 @@ engine-capability skip that runs for real in CI.
 
 ---
 
+### The batch after that: run 725 read to the end, the overlay's release path written, three rows raised, and the 134 that are left counted
+
+**Run 725 (`5f0165b0`) finished: 57 of 58 jobs SUCCESS.** The one failure is `Deployment overlay (artifact, deploys nothing)`, which is
+red by design. Read job by job rather than by the run's own conclusion, which says only "failure".
+
+**What the overlay refusal actually is, and what was missing.** Both halves matter and they are not the same half. The refusal is
+`build-overlay.php` working exactly as its docblock says -- it refuses rather than guesses whenever a release does something an overlay
+cannot do faithfully -- and it must not be softened. What was missing is that NOTHING CONSUMED THE REFUSAL LIST: the tool names a remedy
+per line and no ordered procedure applied those remedies with a verification and a rollback each.
+`docs/gcc/RELEASE_PATH_BEYOND_THE_OVERLAY.md` is that procedure. It classifies all 25 lines into five categories with their exact file
+lists, gives the ordered operator steps, and says per category what `deploy.php rollback` does and does not take back.
+
+Two of its findings were measured rather than assumed, and one of them **disproved what I expected**. `composer.json` sets
+`optimize-autoloader: true`, which raised the question of whether the removed `Payment/PaymeraController.php` -- same FQCN as the
+survivor, four `dd()` calls, one of them `dd('test')` -- could win the classmap scan if a release installed dependencies before the file
+was removed by hand. Restoring it and running `composer dump-autoload -o` prints `does not comply with psr-4 autoloading standard (rule:
+App\ => ./app). Skipping.` and the classmap holds ZERO entries for that path: PSR-4 compliance is checked before classmap order is
+consulted, so the order of the delete and the install does not matter. The removal is cleanup of a payment file carrying a debug call,
+not a load-order hazard. The root `firebase-messaging-sw.js` is byte-identical to the served copy, so it is duplication for a later round
+and not a release step.
+
+**Three rows raised, and two of them by fixing what a row had proven false rather than by re-reading it.**
+
+`axis-a:553` (A2-05) and `axis-m:106` both recorded a security defect as PROVEN FALSE and left it, under the older rule that a runtime
+defect gets a reproducer and stops. The charter supersedes that for isolated-branch work and names security-sensitive development as
+permitted there, so the recommended option was implemented instead of waited for. What leaked: `'phone' => $phone` in clear; `recipient`
+left unhidden in the WhatsApp payload; the admin screen that checks the SAME gateway building a real six-digit code and logging the whole
+payload with only `secret` hidden. **And a fourth leak no round had named**, found by censusing all 25 log calls in the application that
+mention a code, a token, a message, a phone or a channel -- each read WITH THE ARGUMENT THAT ENCLOSES IT: all four Response log calls
+write `$response->body()` verbatim, and a gateway is free to echo back what it was handed, so redacting the request half alone leaves the
+round trip open. One pure class now does all six sites, reusing `SecretRedactor::maskPhone` rather than a fourth hand-written redaction.
+
+`axis-m:775` was stale in the way three rows have now been stale: "no checkout code calls it" when `OrderManager.php:2305` calls it
+inside `generateOrder`'s transaction. Of its four clauses three were already driven; the VERSION clause was not really proven, because
+asserting `'document_version' => 1` on a shop that has published once cannot tell a receipt that tracks the text IN FORCE from one that
+names whatever was published first. Two cases now publish a revision and a not-yet-effective revision, and their teeth are taken on the
+production selection in `StorefrontLegalReadiness::currentTextsOf`, not on the fixture.
+
+### What is actually left: the 134 CODED rows, counted by what blocks them
+
+Mechanically bucketed from each row's own text, then checked by reading the rows each bucket turns on:
+
+| what blocks it | rows | what that means |
+|---|---|---|
+| work on another lane's branch or draft PR | 53 | closing it here would mean merging or copying another account's work |
+| an owner decision | 22 | one word each; the register is `tracker/owner-decisions.md` |
+| external evidence | 12 | a staging environment, a physical device, a provider's contract, production data |
+| this tree, no owner, no external | 49 | the only bucket this session can close by itself |
+
+**And the 49 are mostly not what the number suggests**, which is the useful finding. Reading them: `d:801` and `e:255` are owner-blocked
+in substance although their text names no owner -- both end in a deliberate, test-pinned design choice plus work living on a draft PR;
+`f:69` is blocked on an admin screen that does not exist; `m:309`'s honest closure needs a tool re-run against 134 remote refs that CI
+cannot reach. Roughly twenty of the 49 are documentation-correspondence rows whose evidence is a document and whose closure needs a
+dated re-run or a named reader, not code. The rows this session could close were the three above, and they were found by the same signal
+every time: **a row whose text makes a claim about the tree, which is no longer true of the tree.**
+
+### One defect found in the decision register itself
+
+Two different round-13 findings were both written as item 18 -- the seller notifications nobody receives and the password reset that
+writes a seller's telephone number to the log -- and 19 was already the MyFatoorah item. "Approve item 18" named two things, one of them
+a security decision. The log finding is now item 20, with a note at its heading saying what happened, because an owner who has already
+quoted the old number needs to be told rather than find it silently changed. Item 19 KEEPS its number although it is written below 20: it
+was already quoted in three places, and renumbering a quoted item breaks every reference to buy nothing -- a number here is an identifier,
+not a position, which is why the new guard deliberately does not check file order.
+
+### Rules this batch adds
+
+- **A grep is not a census until each hit has been read with the argument that encloses it.** The fourth log leak was in a call whose
+  first line mentions nothing of interest; it was found by printing every candidate call WITH its arguments and reading all 25.
+- **A case that cannot fail on the mutation it exists to catch is not evidence.** One was written here, its own mutation left it green
+  because an item's options are spelled exactly like an item, and it was removed rather than left looking like cover.
+- **`Http::fake()` appends stubs and the FIRST match wins.** A per-case fake is silently shadowed by a catch-all registered in `setUp`,
+  which is how a new case first passed while reading the wrong answer. One closure stub reading a property fixes it for a whole class.
+- **Fixing a row that is PROVEN FALSE is worth more than re-reading a row that is merely unproven**, and the charter allows it on a
+  branch. Two of the three rows raised this batch had been sitting with a working reproducer and an unimplemented recommendation.
+
 ## Round 12 (2026-12-01/02) — four criteria driven, two real defects fixed, and the customer app gets the contract the seller app had
 
 **Branches.** `gcc/r12-integration` (backend), `gcc/r12-customer-app` (customer Flutter), `gcc/r12-seller-app`
