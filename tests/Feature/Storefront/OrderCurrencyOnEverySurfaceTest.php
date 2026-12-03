@@ -601,6 +601,69 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
     }
 
     /** A refund row of its own currency, as the refund writer makes one. */
+    /**
+     * A refund REQUEST is the customer's claim against one line of one order, so both figures the document prints belong to that order: the
+     * price that line was sold at, and the amount being claimed back. Each is read off the row that owns it -- the order line for the sale,
+     * the request for the claim -- which is the same rule the refund transaction document follows.
+     */
+    public function test_the_refund_request_list_prints_the_sale_and_the_claim_in_the_currency_the_order_was_sold_in(): void
+    {
+        $order = $this->placeOrderFrom(country: 'KW', productId: self::KUWAITI_PRODUCT);
+        $this->requestARefundFor($order, amount: 12.5);
+        $this->openTheAdminPanel();
+
+        $printed = $this->moneyPrintedIn($this->captureRender(
+            'file-exports.refund-request-list',
+            fn () => $this->get(route('admin.refund-section.refund.export', ['status' => 'pending'])),
+        ));
+
+        $this->assertEqualsCanonicalizing(
+            ['30.000KD', '12.500KD'],
+            $printed,
+            'the 30 dinar sale and the 12.5 dinar claim were printed as 112.50SAR and 46.87SAR before this -- and 46.875 truncated to 46.87, so '
+                . 'the document lost a fil as well as naming the wrong currency. Printed: ' . implode(', ', $printed),
+        );
+    }
+
+    /** The same document for a Saudi order, which is the case that must not move: three cells, two figures, exactly as before. */
+    public function test_the_refund_request_list_prints_a_saudi_claim_as_it_always_did(): void
+    {
+        $order = $this->placeOrderFrom(country: 'SA', productId: self::SAUDI_PRODUCT);
+        $this->requestARefundFor($order, amount: 4.25);
+        $this->openTheAdminPanel();
+
+        $printed = $this->moneyPrintedIn($this->captureRender(
+            'file-exports.refund-request-list',
+            fn () => $this->get(route('admin.refund-section.refund.export', ['status' => 'pending'])),
+        ));
+
+        $this->assertEqualsCanonicalizing(
+            ['375.00SAR', '15.93SAR'],
+            $printed,
+            'the Saudi claim is converted from the stored base at 3.75 and printed in riyals exactly as it was before this change: 100 base is '
+                . '375.00SAR and 4.25 is 15.9375 truncated to 15.93. Printed: ' . implode(', ', $printed),
+        );
+    }
+
+    private function requestARefundFor(object $order, float $amount): void
+    {
+        $line = DB::table('order_details')->where('order_id', $order->id)->first();
+
+        DB::table('refund_requests')->insert([
+            'order_details_id' => $line->id,
+            'customer_id' => $order->customer_id,
+            'status' => 'pending',
+            'amount' => $amount,
+            'product_id' => $line->product_id,
+            'order_id' => $order->id,
+            'refund_reason' => 'measured by a test',
+            'currency_code' => $order->currency_code,
+            'currency_rate' => $order->currency_rate,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
     private function refund(object $order, float $amount): object
     {
         DB::table('refund_transactions')->insert([
