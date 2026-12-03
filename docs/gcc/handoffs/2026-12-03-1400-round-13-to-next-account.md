@@ -722,5 +722,7 @@ shared `ComparesRecordedAnswerShapes` trait and lost its private copies of `onTh
   same selection, which is the tell. The database cannot be the cause -- `phpunit.xml` pins `DB_DATABASE=:memory:`, so
   each process has its own -- but `resources/lang`, `storage/framework/cache` and `bootstrap/cache` are one copy shared
   by both, and `translate()` writes language files (which is why `RestoresLanguageFiles` exists). A phantom failure of
-  this shape costs a real debugging session if it is taken at face value. Serial, or separate worktrees.
+  this shape costs a real debugging session if it is taken at face value. Serial, or separate worktrees. Confirmed twice:
+  the whole `Fulfillment + security` group -- which is where the concurrent run put its one failure -- is **7,271 tests /
+  30,846 assertions green with 57 documented skips** when it is the only thing running.
 
