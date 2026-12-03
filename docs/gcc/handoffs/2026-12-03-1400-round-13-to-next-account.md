@@ -503,6 +503,8 @@ the whole point of each clause is that local green on SQLite is not the claim th
 
 ## 15. The batch after section 14: three CODED clauses closed, one owner finding, and a wall worth naming
 
+> **Section 16 continues after this one; read both.**
+
 Commits, in order, all on `gcc/r13-tracker` and all pushed as they were made:
 
 | SHA | what |
@@ -636,3 +638,82 @@ Local evidence, all on SQLite unless said: `StorefrontStopContinuityTest` 103/2,
 `StorefrontThemeTokensReachThePageHeadTest` 8/55 with 142 green across the four theme classes together;
 `tests/Unit/Ci` 225/2,107; `tests/Unit/Customer` and `tests/Unit/Architecture` green (640 together); citations
 `unresolved: 0`; counts unchanged at **MET 1,516 / CODED 148 / MISSING 95**.
+
+---
+
+## 16. The batch after section 15: two rows raised from run 723, and the seller contract's unguarded half
+
+> **Section 16 is the last one written. Read 14, 15 and 16 together; each is the batch after the one before it.**
+
+### Two rows raised, and the read that raised them
+
+Run 723 ([47166228548](https://github.com/fullstackfull/lavkoo/actions/runs/47166228548)) on head `1c6d62ce` ran
+`tests/Feature/Notifications`, `Retention`, `Localization` and `tests/Feature/Queue` as ONE group on both real engines --
+jobs `Notification and localization tests, MySQL 8` (144467117149) and `... MariaDB 11.4.2` (144467117580), **347 tests /
+1,529 assertions each with `--display-skipped`, success, one skip** and that skip is `MarketPushTopicCaseMismatchTest`'s
+own documented one. The CI read was the last clause of two rows, so both are now MET (`1038f10a`):
+
+- **I1-02** (`axis-i`:234, the push payload per order-status key and user type). All 33 resolver keys, five user-type
+  payloads through real events, `deviceData()`'s fixed 20-key list, four discriminating mutations, and the two keys
+  production passes that the map does not carry recorded as owner item 18 rather than fixed.
+- **M-504** (`axis-m`:513, orders/wallets/loyalty/queued mail/push/console runs carry or honour the market). The engine
+  was not a formality for this one: the stock drain RUNS the pool migration that re-keys the unique index its upsert
+  names as a conflict target.
+
+The judgement I1-02 turns on is written ON the card rather than left in a commit message: the 33 keys are proved through
+the RESOLVER, the one code path every sender of a body uses, and not through 33 separate events. If you decide that is
+too thin, the file to extend is named and the mark comes back down. **Counts: MET 1,516 -> 1,518, CODED 148 -> 146.**
+
+### The seller contract was recording only one of two bodies, and nothing guarded the other
+
+`tests/Feature/SellerV3/AnswerShapesTest` records 32 seller v3 answers. Reading it to settle `axis-m`:881's seller half
+turned up what it does NOT ask: `sellerApi()` sends `Authorization` and `Accept` and nothing else, and the scope switch
+is off, so every committed shape is the answer to an UNSCOPED, HEADERLESS request. Two things follow.
+
+1. **The old seller build is already the recorded contract** -- which answers half of :881 for free, and is worth knowing
+   before anybody writes a test for it. What was unguarded is the platform with the switch ON: both the build that names
+   its market (`lavkooappseller` sends `AppConstants.storefrontHeader` from its market chooser and its till cart) and the
+   older build that names none, which a scoped platform serves through a different branch
+   (`SellerMarketScope::workingMarketOf`).
+2. **Three of the 32 answers change body, and `seller-center-reports-orders` changes it in a way the contract cannot
+   see.** `SellerReportController::money()` has two modes: more than one currency in the period gives `amounts`,
+   `payments` and `chart.values` as **null** plus `amounts_by_currency`, `chart_by_currency` and
+   `totals_refused_because`; one currency gives the single figures and **drops those three keys**. The recording world
+   has several currencies, so the committed file holds the several-currency mode -- and the single-currency mode, which
+   is what every one-market shop already gets today and what any market in force produces, was recorded nowhere and
+   guarded by nothing.
+
+So both states are now driven against the SAME committed files, comparing and never recording (`record: false`), and what
+is compared is the DIFFERENCE: `WHAT_A_MARKET_IN_FORCE_CHANGES` declares, path by path, the three endpoints that move
+and why, and every other endpoint must answer the contract's own key paths exactly. Equality would be red for a
+documented mode; a subset check would let a key the app reads disappear. 34 tests -> 98.
+
+**TEETH, three mutations, each discriminating, and one inert first attempt that was sharpened rather than accepted:**
+
+| mutation | red | where |
+| --- | --- | --- |
+| `EnforceSellerMarketScope` refuses a request that names no market ("every build must name one") | **32** | all of them the old-build case; the market-naming case and the recorded case stay green |
+| a headerless request resolved to a market the shop was never granted | **6** | all of them the old-build case |
+| the single-currency branch of the order report loses its `payments` breakdown | **2** | one in each new case, and **the recorded case stays GREEN** -- which is the hole these cases exist to fill, demonstrated |
+
+The inert one: `workingMarketOf()` resolving a headerless request to NO market instead of the grant's one market left all
+98 green. That is the mutation's fault, and the fifth such this round. With a grant of one market `permissionsAcross()`
+intersects a single set and so equals `permissionsIn()` for that market, which makes naming it and not naming it the same
+request -- and is exactly why both new cases see the same three differences. Sharpened to an UNGRANTED market, it bites.
+
+`tests/Support/BuildsSellerMarketWorld::sellerApi()` gained an optional `headers` parameter; the class also moved onto the
+shared `ComparesRecordedAnswerShapes` trait and lost its private copies of `onTheEngineThePlatformRunsOn()` and
+`keysOf()`, because two copies of a comparison are two comparisons and the one nobody updates is the one that passes.
+
+### Rules this batch adds
+
+- **A contract recorded from one world records one of its modes.** Before trusting a golden-shape file, ask what the
+  recording world made true that a real one may not: here it was *more than one currency*, and the mode it hid is the
+  mode every shop gets.
+- **When two states of a contract must both hold, compare the DIFFERENCE and declare it**, rather than asserting equality
+  (red for a documented mode) or a subset (silent when a key goes). The declared list is then the thing a reader argues
+  with.
+- The engine caveat is written into the file: the declared lists were measured on SQLite, the comparison is on key paths
+  with leaf types stripped, but a path can still move with the DATA, and an undeclared difference on a real engine is to
+  be READ, not quieted by widening a list.
+

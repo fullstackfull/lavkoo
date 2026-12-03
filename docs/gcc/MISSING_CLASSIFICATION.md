@@ -211,3 +211,30 @@ programming task. They are gathered, question by question, in [`OPEN_QUESTIONS.m
 The **D** rows need an act outside this repository -- a production read, a provider account, a device, a staging rehearsal, a
 reviewer. None of them can be closed by writing code, and none may be closed by inventing the data they ask for.
 
+
+## Re-read in round 13 (2026-12-03): MISSING unchanged at 95, and the CODED pool measured beside it
+
+Nothing in round 13 raised or lowered a MISSING row, and that is the honest answer rather than a gap in the work: the round's
+effort went into the CODED pool, where a test can still change the mark, and every MISSING row re-read still names the same
+blocker it named on 2026-12-01. **66 C + 28 D + the one B row that needs production's own table shape = 95.**
+
+What round 13 adds is a measurement of the OTHER pool, so the next round does not spend its test budget where no test can
+help. Of the 148 CODED criteria at the start of the round, **34 carry a phrase like "no test" or "not driven"**. Reading all
+34, three could be closed by a test and were (M2-14's end-to-end clause, M1-05's census clause, F-12's page-head clause; two
+more, I1-02 and M-504, were closed by a CI read the same day). The rest are held by the same four things the MISSING rows
+are held by, which is why they are listed here and not only on their cards:
+
+| what holds it | rows |
+|---|---|
+| an **owner decision** (C in this file's buckets) | `axis-i`:329 (waits on Q-04, both halves built and driven), `axis-d`:53 (needs a writer for `products.legal_entity_id`, and what a product's company should be is the owner's), `axis-m`:775 (needs the list of document types) |
+| **another of our own repositories' CI** (D, and the kind this file's round-12 note asked to be checked) | `axis-m`:130 and M2-14's first clause, whose five Dart tests belong to the app track |
+| **production or staging access** (D) | `axis-m`:288, :332, :1011, :1148 |
+| a **process fact no repository test can see** (D) | `axis-m`:24, :45, :46, :48, :428, :1382, :1402 -- what somebody typed at a shell, the order of approvals in git history |
+
+**One new C-bucket fact, and it is larger than a criterion.** `App\Traits\PaymentGatewayTrait` declares MyFatoorah as taking
+exactly `KWD` and `SAR`, and `GatewayCurrencyPolicy` refuses a gateway whose declared list lacks the storefront's own
+currency -- so a Qatari, Emirati, Bahraini or Omani storefront **cannot start a MyFatoorah payment at all**, and the customer
+app hides the method. Four of the six approved markets cannot take the one gateway this programme has integrated. The policy
+is behaving exactly as its docblock says it must; the two-entry list is the question, and which currencies the merchant
+account is verified to settle is a commercial fact. It is [item 19 of the owner's register](tracker/owner-decisions.md) with
+three options and the recommendation first, and it bears on market activation rather than on any single row's mark.
