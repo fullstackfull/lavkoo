@@ -155,7 +155,7 @@ failures are named, explained and fixed does.
     the number can only go down deliberately. Both rows stay CODED, and what was recorded as holding them was "no scheduled command asks
     whether its market is PAUSED" — **which round 13 measured and found false**, in a test that was green because it read each command's
     own file instead of what the command calls. Five of the thirty-eight do consult it, through two gates (the marketing stop, and
-    `ChannelHttp` → `ChannelAccountMarketStop`). M2-V7 is now held only by the five commands recorded `not read yet`.
+    `ChannelHttp` → `ChannelAccountMarketStop`). Those five were then READ, later on 2026-12-03, by the same method that corrected the pause claim — following what each command calls — so the census answers for all 38: `fulfillment:poll`, `costs:refresh` and `myfatoorah:reconcile` sweep every market at once over tables that carry no market, `fulfillment:sync` pulls one account's reference data and declares no market, and `costs:accrue-storage` takes the market of the WAREHOUSE it accrues, which carries one since G1-05. **M2-V7 is now held only by the CI read**, like M-504.
 
 ### The fifth batch (2026-12-02): what the run on batch 4's head found
 

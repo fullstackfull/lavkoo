@@ -142,12 +142,12 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
             'evidence' => ['app/Services/Accounting/Odoo/OdooConnections.php', 'storefront_country'],
         ],
         'fulfillment:poll' => [
-            'market' => self::NOT_READ_YET,
-            'reason' => 'It asks a provider about shipments nobody has heard of. A provider CONNECTION carries a country -- `ProviderConnectionManager` names "the row that belongs to no country in particular" -- but whether the poll must ask per connection or may ask once for the platform is axis H\'s question and nobody has read it for this purpose.',
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'READ 2026-12-03. It sweeps `provider_fulfillments` with no country condition at all -- the table carries none of its own, a shipment following the market of its ORDER through `StaffCountryOrderScope` -- so one pass asks about every market\'s open shipments, which for a safety net under a missed webhook is the only right outcome. WHICH ACCOUNT it asks is a second question and the answer is the platform-wide one: `FulfillmentRecovery` calls `canCall($code)` and every adapter calls `config()` with no country, which `ProviderConnectionManager` answers from the `\'\'` row.',
         ],
         'fulfillment:sync' => [
-            'market' => self::NOT_READ_YET,
-            'reason' => 'As the poll: products, inventory and cities are synced per provider connection, and whether a second market\'s connection must be synced separately is the same unread question.',
+            'market' => self::NO_MARKET_OF_ITS_OWN,
+            'reason' => 'READ 2026-12-03. It iterates PROVIDERS and never countries -- `ProviderCode::cases()` filtered by `connections->config($code)->enabled` -- and `ProviderSyncService` reads `config($provider)` with no country too, so what it pulls is the product list, the stock figures and the city list OF THE PLATFORM-WIDE ACCOUNT. Reference data of one account is not one market\'s work, which is why this is a declaration of none rather than of all.',
         ],
         'fulfillment:recover' => [
             'market' => self::THE_JOB_IT_QUEUES,
@@ -230,16 +230,17 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
             'reason' => 'It records the shape of this platform\'s API so a later snapshot can be compared with it. One API, one snapshot.',
         ],
         'costs:refresh' => [
-            'market' => self::NOT_READ_YET,
-            'reason' => 'Operational costs. Scheduled only while two switches are on, both off as shipped. Whether a cost entry and its FIFO consumption belong to one market is the operational-costs axis\'s question and nobody has read it for this purpose.',
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'READ 2026-12-03. `SaleDocumentReader::storeOrdersChangedSince()` and `channelOrdersChangedSince()` filter on TIME and on nothing else, so one run brings every market\'s recently changed sales up to date. A finding worth keeping beside the classification: the operational-cost tables carry NO market column (`2026_11_07_100000_create_operational_cost_tables`), so a cost entry cannot be attributed to a storefront even after the fact -- the same shape as `vendor_ledger_entries`.',
         ],
         'costs:accrue-storage' => [
-            'market' => self::NOT_READ_YET,
-            'reason' => 'As the refresh: a storage charge is money, and whose money it is depends on an answer this census has not read.',
+            'market' => self::THE_RECORD_IT_SWEEPS,
+            'reason' => 'READ 2026-12-03. It accrues per WAREHOUSE -- `InventoryLocation::where(is_active)->whereNotNull(provider)` -- and a warehouse carries its own market since G1-05, so the storage charge of a day belongs to the market of the shelf the stock was kept on whatever started the run. Unlike the refresh, this one HAS a record with a market on it.',
+            'evidence' => ['app/Models/InventoryLocation.php', 'storefront_country'],
         ],
         'myfatoorah:reconcile' => [
-            'market' => self::NOT_READ_YET,
-            'reason' => 'It verifies payments in flight and settles the ones that turn out to be paid. A payment belongs to one market and the settling writes money -- but which account the verification asks, and whether a market\'s attempts may be verified by another market\'s credentials, is the payments axis\'s question and is not read here.',
+            'market' => self::EVERY_MARKET_AT_ONCE,
+            'reason' => 'READ 2026-12-03. `MyFatoorahPaymentAttempt::inFlight()` is narrowed by age and by the interval between verifications and by nothing else, and the attempts table carries no market, so one sweep verifies every market\'s payments in flight -- which is right, since a customer who paid must get their order whichever market they paid in. The credentials question the earlier note reserved has an answer: there is ONE deployment-wide configuration (`GatewayAvailability` reads `config(\'myfatoorah.*\')` and nothing in that namespace reads a storefront), so no market\'s attempt can be verified with another market\'s account because no second account exists.',
         ],
     ];
 
@@ -401,8 +402,11 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
         sort($classes);
 
         $this->assertSame(
-            [self::EVERY_MARKET_AT_ONCE, self::NO_MARKET_OF_ITS_OWN, self::NOT_READ_YET, self::THE_JOB_IT_QUEUES, self::THE_RECORD_IT_SWEEPS],
+            [self::EVERY_MARKET_AT_ONCE, self::NO_MARKET_OF_ITS_OWN, self::THE_JOB_IT_QUEUES, self::THE_RECORD_IT_SWEEPS],
             $classes,
+            self::NOT_READ_YET . ' is the fifth class and no entry uses it any more: every command the clock runs has a market answer read'
+                . ' out of the code. A new command nobody has read would put it back and redden this case AND the count below, which is the'
+                . ' point -- the number of unread commands moves only deliberately, in both places.',
         );
     }
 
@@ -420,13 +424,27 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
     // ---- what the census has not read ---------------------------------------------------------------------------
 
     /**
-     * The number this census cannot answer, pinned so it can only go DOWN deliberately. FIVE commands across three
-     * axes, each of which has to be read before a market can be declared: the two fulfilment sweeps (axis H's
-     * provider connections, which do carry a country), the two cost commands (operational costs) and MyFatoorah's
-     * reconciliation (payments). Lowering this number means reading that axis and writing the reason, which is the
-     * work; raising it means a new command nobody classified.
+     * The number this census cannot answer, and it is now ZERO. It was FIVE, across three axes nobody had read for this purpose, and each
+     * was read on 2026-12-03 by following what the command actually calls rather than by reasoning about what it is for:
+     *
+     * - `fulfillment:poll` sweeps `provider_fulfillments` with no country condition, so EVERY MARKET AT ONCE. The account it asks through
+     *   is the platform-wide `integration_settings` row, because `FulfillmentRecovery` and every adapter resolve `canCall()` and `config()`
+     *   with no country.
+     * - `fulfillment:sync` iterates `ProviderCode::cases()` and reads `config($provider)` with no country, so what it pulls is one
+     *   account's reference data: NO MARKET OF ITS OWN.
+     * - `costs:refresh` reads sales changed since a time and nothing else, so EVERY MARKET AT ONCE — and the cost tables carry no market
+     *   column at all, which is recorded on the entry because it is the more useful half of the answer.
+     * - `costs:accrue-storage` accrues per warehouse, and a warehouse carries its own market since G1-05: THE RECORD IT SWEEPS, with the
+     *   file and token that prove it, which the evidence case above reads.
+     * - `myfatoorah:reconcile` sweeps in-flight attempts by age alone, and the gateway has one deployment-wide configuration, so EVERY
+     *   MARKET AT ONCE and the cross-credentials question cannot arise until a second account exists.
+     *
+     * TWO LATENT GAPS FOUND WHILE READING, neither a defect today because `''` is the only `integration_settings` row an installation has:
+     * the day an operator gives a carrier a second market's account, `fulfillment:sync` would keep syncing only the platform-wide one and
+     * `fulfillment:poll` would keep asking through it. Recorded here rather than fixed, because which account a sweep should ask is axis H's
+     * decision and not a test's.
      */
-    public function test_the_commands_whose_market_question_is_unread_are_the_five_on_record(): void
+    public function test_no_commands_market_question_is_unread_any_more(): void
     {
         $unread = [];
         foreach (self::WHERE_ITS_MARKET_COMES_FROM as $command => $entry) {
@@ -437,8 +455,11 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
         sort($unread);
 
         $this->assertSame(
-            ['costs:accrue-storage', 'costs:refresh', 'fulfillment:poll', 'fulfillment:sync', 'myfatoorah:reconcile'],
+            [],
             $unread,
+            'a command\'s market question is recorded as unread. That is allowed -- a new command nobody has read belongs here rather than'
+                . ' in a guessed class -- but it is not allowed silently: read the axis, write the reason on the entry, and this case and the'
+                . ' class list above both say so.',
         );
     }
 
