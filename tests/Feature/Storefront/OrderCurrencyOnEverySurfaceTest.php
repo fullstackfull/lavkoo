@@ -279,7 +279,12 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
             fn () => $this->get(route('admin.transaction.order-transaction-export-excel')),
         ));
 
-        $this->assertSame(
+        // WHICH figures the document prints, not in WHAT ORDER: the controller's query is `latest('created_at')` with no tiebreaker, and two
+        // sales placed inside the same second are returned in whichever order the engine likes -- this assertion was written as assertSame and
+        // passed alone, then failed in the full suite on the same tree with the two orders swapped. The document's row order belongs to
+        // StableReportPaginationTest, which is the test for it; this criterion is about the unit each figure is printed in. Do not "fix" this
+        // back to assertSame by giving the fixture two different seconds: that would pin this test to a sort order it does not care about.
+        $this->assertEqualsCanonicalizing(
             ['30.000KD', '0.000KD', '250.00AED', '0.00AED'],
             $printed,
             'EVERY figure this document prints, and not only the ones a reader thought to name: three decimals of dinars beside two of '
