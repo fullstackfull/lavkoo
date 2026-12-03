@@ -36,6 +36,13 @@ Both Flutter heads are exactly the ones the round-12 handoff named: verified aga
 | `722a6599` | **new test**: a refund of a stopped market's order is still decided and paid |
 | `cbde0861` | **new test**: a settlement still runs while a market is stopped |
 | `da52ad55` | round-13 state covers the I2-16 closure, the concurrency finding and M1-14 |
+| `5d5cc6ae` | **production fix**: the branding reads on the wallet top-up and the due-payment start (item 17) |
+| `b495f06d` | the branding defect written up in the owner register and the round-13 state |
+| `e3bcc961` | **new tests**: C-04 driven through a real checkout, with both mutations |
+| `6f8a4d68` | **new test**: the push payload pinned per key and user type; two keys resolve to nothing (item 18) |
+| `ca06533a` | the schedule's pause census was green on a FALSE claim; measured and corrected |
+| `d3ceeb08` | **new tests**: three of the four `no market of its own` declarations proved |
+| `74f03bba` | **new test**: the fourth proved, and one inert mutation sharpened — M-504's last clause closed |
 
 ## 3. CI, read to the end
 
@@ -184,7 +191,78 @@ against on 2026-11-30. The invariant held in that run — one order placed, one 
 and no double-spend** — so the fourth refusal shape was added to the accepted list, with the measurement and the date in the docblock.
 If you touch that file, do not narrow the `500` branch: the docblock says why, and it is still true.
 
-## 8. With the owner, unchanged
+## 8. What this round built after this file was first written
+
+Five pieces, each pushed on its own commit to `gcc/r13-tracker` as soon as it was reviewed. Two are findings that are now the owner's,
+two are tests that close a clause, and one is a correction to this programme's own records.
+
+**(a) A production defect, found by asking what a shop whose website-setup screen nobody has opened can pay with.** Three payment
+starts read the shop's name and logo. `getCustomerPaymentRequest()` reads them through `getWebConfig()`; the wallet top-up read the name
+off `BusinessSetting::...->first()->value` and the logo out of `getWebConfig('company_web_logo')['path']`, and the order-edit due payment
+indexed the same null. A shop with no `company_name` row and no `company_web_logo` row therefore answered **four distinct 500s at the
+moment the customer pressed pay**. Both starts now read it the way the checkout does, `getStorageImages()` answers a placeholder for a
+shop with no logo, and `tests/Feature/Payments/EveryPaymentStartSurvivesAMissingBrandingRowTest` (7 tests / 29 assertions) drives each
+start with the rows deleted, with the checkout beside them as the control that already survived.
+`tests/Unit/Architecture/EveryPaymentStartReadsItsBrandingThroughAHelperTest` keeps a fourth start from being written the old way, and
+its docblock names the **eight** other reads of the same shape that were left alone. Why a fix and not a reproducer-and-stop, which was
+round 12's item 15 precedent: the charter at the top of `CLAUDE.md` supersedes the narrower Phase 0-B clause for isolated-branch coding,
+and the change stays on the branch behind a draft PR. **Whether it merges is item 17 of the owner register.**
+
+**(b) C-04 driven through a real checkout.** The card's own pinned absence was that no test placed an order and read the ownership row
+it wrote. Three cases appended to `PaymentReachesFulfilmentAndRefundTest`: a real checkout freezes an in-house line with its source
+named, the same checkout writes no ownership row while the switch is off, and naming the in-house source does not send the line to a
+courier.
+
+**(c) The push payload pinned per key and user type** — I1-02's first clause. All 33 entries of `pushNotificationMessage`'s map, each
+seeded with a text that names it so a mis-pointed entry returns the WRONG text rather than no text; the payload per recipient through
+the real events, because it is not the same for the four; and `deviceData()`'s fixed 20-key list, which is why a key a sender adds never
+leaves the server. 43 tests / 71 assertions. **It also found two keys production code passes that the map does not carry** —
+`refund_request_message` and `order_edit_due_payment_message` — so the lookup raises, `catch (Exception)` swallows it and the seller is
+sent nothing. Today's behaviour is pinned rather than changed, because adding the entries would START sending two messages to real
+sellers: **item 18 of the owner register.**
+
+**(d) The schedule's pause census was green on a FALSE claim.** `test_no_scheduled_command_asks_whether_its_market_is_paused` asserted
+that none of the 38 does, and passed — because it read each command's **own file**, and a command class names no market service
+(`SendAbandonedCartReminders` mentions none of the four names once). The consultation is one call further in. M2-V7 contradicted itself
+eleven sentences earlier, recording that `cart:remind-abandoned` already skips a market that may not sell, with the suite that proves it.
+Measured now over everything a command CALLS — imports **and** the bare names resolved against the file's own namespace, which is the
+half that was missing, because `StorefrontMarketingStop` reaches the gate through `StorefrontSellingGate` and the two share a namespace —
+**five of the thirty-eight consult the pause, through two gates**: `cart:remind-abandoned` via the marketing stop (I1-07.2), and
+`channels:amazon-reports`, `channels:decisions`, `odoo:drain` and `odoo:reconcile` via `ChannelHttp` → `ChannelAccountMarketStop`
+(H2-12/I2-09). `StorefrontQueues` is deliberately **not** counted: a market's queue name is how its queued work is held by `queue:pause`,
+which is the framework's pause of a *queue*, not the lifecycle's pause of a *market*, and counting it would have answered that most of
+the schedule consults the pause. The suite also states what it does **not** claim — that the other thirty-three *cannot* reach the pause
+— because a connector is chosen per channel at runtime and no static closure can see it. Corrected in `axis-m` 513 and 902,
+`EXECUTION_STATE.md` and `VERIFICATION_HANDOFF.md`.
+
+**(e) All four classes declared `no market of its own` are now proved**, which was M-504's last clause and the one it has been held by
+since round 9. The existing census proves the *wiring* — that such a class binds no market — and says nothing about whether it is right
+not to. Each is now driven with ONE market in force (what `ServeInItsStorefront` does for the 22 classes that do carry one) and shown to
+reach every market anyway, and each is paired with a **control** that the bound market really would have narrowed, because a market bound
+in a world where nothing narrows looks identical from outside. `TheSearchIndexRebuildReachesEveryMarketTest`,
+`TheTwoListenersThatDeclareNoMarketAreAskedToProveItTest`, `TheStockDrainWorksEveryMarketsRowsInOnePassTest` — 13 tests / 26 assertions;
+`tests/Feature/Queue` 62 → 75 tests / 588 assertions. **One mutation came back inert and was sharpened rather than accepted:** stamping
+the market in force on every pool key still answered `pools === 2`, because two products make two keys whichever market is written on
+them. The markets the drain actually *hands over* are now read, through `Tests\Support\RecordsThePoolsItWasGiven` — the real
+`DirtyPoolRun` with the keys written down on the way through, so the publisher's behaviour is unchanged.
+
+## 9. The five cards that are one CI read from MET
+
+Each of these says, in its own text, that the only thing left is a job on the two real engines reading what is already written and green
+locally. Nothing else is outstanding on any of them. Flip them as the runs report, and cite the job ids.
+
+| card | criterion | the evidence | the run that reads it |
+|---|---|---|---|
+| `axis-d`:785 | D2-18 criterion 3 — a cross-border payment uses the source company's account | `ACrossBorderPaymentUsesItsSourcesAccountAndItsRoutesMethodsTest` | run 720, head `329ebe14` |
+| `axis-i`:788 | I2-16 — every stop mode keeps refunds, settlements, shipments working | `722a6599`, `cbde0861` | run 720, head `329ebe14` |
+| `axis-c`:102 | C-04 — an in-house line records an explicit source | `e3bcc961` | the run on the integration head |
+| `axis-i`:234 | I1-02 — the push payload per key and user type | `6f8a4d68` | the run on the integration head |
+| `axis-m`:513 | M-504 — orders, wallets, loyalty, queued mail, push and console runs carry the market | `d3ceeb08`, `74f03bba` | the run on the integration head |
+
+Five flips takes MET from **1,510 to 1,515** with no further code. Do not raise any of them before reading the named job: the whole
+point of the clause is that local green on SQLite is not the claim the card makes.
+
+## 10. With the owner, unchanged
 
 - **E-01** suspended. The source of `users.wallet_balance` is not to change and market accounts are not the authoritative
   write source.
@@ -200,7 +278,7 @@ If you touch that file, do not narrow the `500` branch: the docblock says why, a
   facts; changing what an existing report means is their call. The register entry written this round records the column
   without deciding what it means.
 
-## 9. Before you finish your own round
+## 11. Before you finish your own round
 
 `git status` clean in all worktrees, every branch pushed, `check_citations.php` at `unresolved: 0`, `count.php` re-run and the
 figures in `EXECUTIVE_ASSESSMENT.md` refreshed with `php docs/gcc/tools/refresh_executive_assessment.php` (it takes its date
