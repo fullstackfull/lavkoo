@@ -216,7 +216,7 @@ customer asks for their money back, and an administrator gives it back through t
 whole of the difficulty: `Tests\Support\Refund\RefundFlows` recreates this file's entire world and seeds its own order by fixed id, so
 `Tests\Support\DrivesTheAdminRefund` - the refund desk alone, laid on an order that already exists - is what makes the scenario
 possible. Qatar went into the SHARED provider, so nine of the ten driven flows run on a market that is neither Kuwait nor the default.
-65 tests -> 103.
+79 tests -> 103 (the figure first written here was "65 -> 103" and it was wrong: 65 was this file's count earlier in the round, not at `1c6d62ce`. Measured by checking that head's copy of the file out and running it: **79**. The arithmetic is the reason to care -- 24 new cases here plus 8 in the theme-head file is the +32 both Storefront-carrying groups report in run 724, where +46 would have meant fourteen cases that never ran.)
 
 **M1-05 - "every one-time code" closed by a census.** The two scans could not answer *is there a code issuer nobody has looked at*, and
 the card had the proof: a constant written at the e-mail resend as `(int) str_pad('9', 4, '9')` left all 27 cases green. Every
