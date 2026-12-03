@@ -288,7 +288,72 @@ beyond the payment group.
   facts; changing what an existing report means is their call. The register entry written this round records the column
   without deciding what it means.
 
-## 11. Before you finish your own round
+## 11. Run 722, the comprehensive read on `e4c67b54`, and the one failure that cost two cards
+
+Run **722** (`47140680446`) is the comprehensive read of this round, on the frozen head `e4c67b54`. Two jobs failed. One is the
+`Deployment overlay (artifact, deploys nothing)`, which is red by design on a pull-request run against `PILOT_BASELINE`. The other is
+real and worth reading carefully, because of what it blocked:
+
+**`Notification and localization tests, MySQL 8` (job `144375419715`): 346 tests, 1,521 assertions, ONE failure.**
+
+```
+ThePushPayloadIsPinnedPerKeyAndUserTypeTest::test_the_payload_a_delivery_man_receives_carries_the_charge_and_the_date_and_no_message_key
+-'2026-12-25'
++'2026-12-25 00:00:00'
+```
+
+The real cause is the FIXTURE and not the test. `PushNotificationTrait` sends a rider `$order['expected_delivery_date']` with no cast on
+the model and no format, so the string a phone receives is whatever the column hands back, and the column's TYPE decides it. Production
+declares that column `date` (`2022_10_18_084245_add_deliveryman_charge_and_expected_delivery_date`), which answers `2026-12-25`; three
+shared harness builders declared it `dateTime`, and on MySQL a DATETIME answers `2026-12-25 00:00:00`. SQLite keeps whatever string it
+was given whatever the column says, which is why this was green locally for as long as it existed and red only on the real engine. **The
+test was right about production.** Fixed in `00025c7d` by aligning `BuildsApiAddressSchema`, `BuildsOrderPipelineSchema` and
+`BuildsSellerApiOrders` with the migration; no fixture anywhere writes a time into that column, and the assertion the job failed on is
+untouched. A guard went in beside it that asks the BUILT table what type the column actually is and compares that with the type read out
+of the migration's own source — mutation-proved: with the builder put back to `dateTime` the guard reddens on SQLite while the payload
+assertion stays green, which is exactly the gap it closes.
+
+**What that one failure cost, and the mechanical lesson in it.** `tests/Feature/Queue` rides in the SAME matrix group as
+`tests/Feature/Notifications` (`ci.yml:240`: Notifications, Retention, Localization, Queue). So a red in a notification file takes the
+Queue read down with it, and **two cards** that were one CI read from MET — `axis-i`:234 (I1-02) and `axis-m`:513 (M-504) — could not be
+flipped from 722's MySQL side although nothing of theirs was wrong. When you pick a card whose hold is a CI read, check which GROUP its
+directory sits in, not just whether its own tests pass.
+
+## 12. What this round built after section 8
+
+**(f) The harness built the rider's date column as a DATETIME — `00025c7d`.** Above.
+
+**(g) A payment start derives its currency from the storefront — `cf45c79d`, card updated in `20f73268`.** `axis-d`:799's hold, in its own
+words, was that `GatewayCurrencyPolicyTest` passes `currency_code:` into `Payment::generate_link()` as an argument, so the derivation —
+`app/Utils/settings.php`, `StorefrontCurrency::override()`, `Customer/PaymentController` — was never exercised, and a fixture cannot be
+wrong. `tests/Feature/Storefront/APaymentStartTakesItsCurrencyFromTheStorefrontItStartsOnTest` (5 tests / 23 assertions) drives the
+customer app's own checkout payment start, `POST /api/v1/digital-payment`, through its middleware with the storefront named in the header
+and NO currency anywhere in the request: the Emirati storefront is charged AED although the platform's default is SAR. One gateway for
+every case (`hyper_pay`, which declares all six markets' currencies) so only the storefront varies. Two mutations red, three controls
+green.
+
+Three things learned writing it, each worth keeping:
+
+- **A hand-bound `StorefrontContext` does not survive a request.** The `storefront` middleware rebinds it per request, so a test that
+  binds the context itself and then posts is measuring the DEFAULT storefront whatever it asked for. The first draft did exactly that and
+  read SAR in the Emirates. Bind by hand only for reading a hook; name the storefront in the header for anything that goes through a
+  route.
+- **The wallet top-up cannot be the vehicle for a currency test.** `add_funds_to_wallet` is one of `StorefrontCurrency::CLOSED_SETTINGS`,
+  so a storefront in force answers it CLOSED and `/api/v1/add-to-fund` refuses with 403 before any currency is derived. That is the
+  platform's own rule, not a defect; the suite pins it with the Saudi wallet as the control so nobody spends an hour on it again.
+- **The gateway currency refusal is off by default** (`gateway_currency_refusal` must be the single character `1`), but
+  `BuildsSixStorefrontCheckoutWorld` switches it on, so a gateway that declares no dirham refuses an Emirati start in that world.
+
+**(h) Eight more date-family drifts found by the same scan, and they are NOT fixed yet.** Comparing every `date`/`dateTime`/`timestamp`
+declaration in `tests/Support` with the migrations' own, by table and column: 17 pairs meet, and 8 declarations disagree — all of them
+`stock_clearance_setups.duration_start_date` and `duration_end_date`, built `date()` in `BuildsProductCatalog`, `BuildsStaffOrderWorld`,
+`BuildsStaffScopeWorld` and `BuildsStorefrontAddressSchema` where production declares `timestamp()`
+(`2024_11_02_075917_create_stock_clearance_setups_table.php:28-29`). It is not cosmetic: `ProductManager.php:2504` compares
+`duration_end_date >= now()` raw, so a date-only column drops a clearance that ends TODAY while production's timestamp keeps it. It is
+latent at the moment — no test outside `tests/Support` reads either value and most inserts omit them — which is why it is recorded here
+rather than changed in the same breath as a CI fix.
+
+## 13. Before you finish your own round
 
 `git status` clean in all worktrees, every branch pushed, `check_citations.php` at `unresolved: 0`, `count.php` re-run and the
 figures in `EXECUTIVE_ASSESSMENT.md` refreshed with `php docs/gcc/tools/refresh_executive_assessment.php` (it takes its date
