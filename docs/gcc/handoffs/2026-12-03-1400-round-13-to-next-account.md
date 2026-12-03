@@ -726,3 +726,47 @@ shared `ComparesRecordedAnswerShapes` trait and lost its private copies of `onTh
   the whole `Fulfillment + security` group -- which is where the concurrent run put its one failure -- is **7,271 tests /
   30,846 assertions green with 57 documented skips** when it is the only thing running.
 
+
+### Run 723 read to the end, and the one real failure in it
+
+**56 success, 2 failure.** Every job a card was waiting on passed, and the reads raised five rows in all (I1-02, M-504,
+D2-19, M2-17's migration clause, I1-02.1): **MET 1,516 -> 1,521, CODED 148 -> 143, MISSING 95.** Of the two failures one
+is `Deployment overlay`, red by design against `PILOT_BASELINE` and not to be made green. The other was real.
+
+**`Strict-mode tests, MariaDB 11.4.2` reported `TIMEOUT after 6600s in strict mode` and exited 124** (job 144467116033),
+so the whole strict-mode read of `1c6d62ce` was lost. Its own comment had called its margin the second-tightest in the
+workflow -- run 651 cancelled at exactly 110 minutes, run 682 measured 82.3 -- and the path list has grown by six
+directories since. **The cause is the one the engine matrix job had, and this was the only real-engine job in the
+workflow without the fix:** MariaDB 11.4 writes no binary log, which is why it is the faster engine here, but it still
+ships `innodb_flush_log_at_trx_commit=1`, so a list that commits tens of thousands of times pays one fsync per commit.
+Fixed in `cd94fac8` with the same tuning step, the caveat written beside it that MariaDB's share of the gain is the
+smaller half (only the InnoDB flush is removed, not a binlog fsync as well), the bound raised 110 -> 140 and the ceiling
+120 -> 150 as a belt, and the next step named in the comment in case the tuning is not enough: **split the path list into
+two matrix entries the way the sales-channel group already is, which halves the wall clock instead of buying more of it.**
+Proved the guard reads the new literals rather than skipping them: with the ceiling set equal to the bound,
+`CiNoJobIsCancelledByItsOwnCeilingTest` reddens.
+
+**And one stale comment in that job turned out to hide a coverage gap.** It says the list ends with
+`tests/Feature/Wallet` "because it starts from an empty database and anything after it would find its own tables gone" --
+and `tests/Feature/Wallet` is not in the list at all; `tests/Unit/Wallet` is, and the feature directory has a real-engine
+group of its own. So **`tests/Feature/Wallet` has never run in strict mode.** Left out deliberately and recorded rather
+than quietly added: the directory that empties the database is the wrong thing to add in the same breath as the change
+meant to speed this job up. Give it its own strict-mode matrix entry when the list is split.
+
+The measurement the sibling job gave, for whoever takes the raise back down: `Storefront tests, MySQL 8` went from "past
+110 minutes without finishing" in run 722 to **76m07s** in run 723, 7,400 tests / 62,768 assertions, the same figures as
+its MariaDB half. That is **one** run under the old bound. Two are wanted before 140/150 goes back to 110/120, in both
+jobs, and the number belongs in `CiNoJobIsCancelledByItsOwnCeilingTest` when it does.
+
+### What run 724 (`cd94fac8`) is for
+
+Four rows wait on it, and so does the strict-mode measurement:
+
+| row | file the job must read | job |
+| --- | --- | --- |
+| **M2-14** (`axis-m`:802) | `StorefrontStopContinuityTest`, 103 tests | Storefront groups, both engines |
+| **F-12** (`axis-f`:269) | `StorefrontThemeTokensReachThePageHeadTest` | Storefront groups, both engines |
+| **M1-05** (`axis-m`:132) | `OneTimeCodesByAppModeTest`, 33 tests | Fulfillment + security, both engines |
+| **M2-17**'s staged-upgrade row (`axis-m`:881) | `SellerV3/AnswerShapesTest`, 98 tests | Fulfillment + security, both engines, and strict mode |
+
+Read them job by job and mind the skip lists; a green job is not a read.
