@@ -125,7 +125,7 @@ class WhatTheVendorPasswordResetWritesToTheLogTest extends TestCase
      * destination of every seller password reset was in the log in clear, the telephone number of a seller of this platform next to
      * the fact that their password was being reset. Both now pass the payload through
      * {@see \App\Services\Security\LoggableMessagingPayload}, which is the owner's recommended option 1 of
-     * `docs/gcc/tracker/owner-decisions.md` item 18: mask, do not drop.
+     * `docs/gcc/tracker/owner-decisions.md` item 20: mask, do not drop.
      *
      * The second assertion of each pair is why masking rather than dropping was chosen, and it is the one that would catch somebody
      * taking option 2 by accident: the log must still show that a send was attempted, and to which number it went as far as the last

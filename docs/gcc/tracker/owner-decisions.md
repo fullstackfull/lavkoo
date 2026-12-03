@@ -743,7 +743,7 @@ market" rather than "rows at all"), and the id to ask about is the group's own `
 list it sits in, which is the vendor's -- asking the key dropped every group and turned 33 checkout tests red, each
 answering 403 on a cart that was perfectly there.
 
-## 2026-12-03 — round 13: one finding, from a shop whose branding screen nobody had opened
+## 2026-12-03 — round 13, first findings: a shop whose branding screen nobody had opened, and two notifications nobody receives
 
 **17. Two of the three payment starts 500 for a shop that never uploaded a web logo or typed a company name, and the
 third does not.**
@@ -865,7 +865,11 @@ silence. Not changed here, because widening what it rethrows could turn a notifi
 
 ## 2026-12-03 — round 13, second finding: the seller password reset writes the seller's phone number to the log
 
-**18. Every seller password reset puts the destination telephone number in the application log in clear, and the test
+> **Numbered 20, not 18.** This finding was written as item 18 and so was the seller-notifications finding above it, so
+> "approve item 18" named two different things; 19 was already the MyFatoorah item below. The number here was moved and
+> nothing else was touched. If a message of yours says item 18 and means the log, it means this.
+
+**20. Every seller password reset puts the destination telephone number in the application log in clear, and the test
 that was supposed to catch this was scanning a file with no log calls in it.**
 
 A2-05 asks that the vendor password reset write "no code and no phone" to the log. The code half holds. The phone half
