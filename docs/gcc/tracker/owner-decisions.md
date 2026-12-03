@@ -903,3 +903,55 @@ reproducer and stops). The three options, with the recommendation first:
    A2-05 then has a stated exception rather than an unnoticed failure, and the criterion stays open on purpose.
 
 The criterion stays **CODED** either way until a decision lands: it is now proven false rather than unproven.
+
+## 2026-12-03 — round 13, third finding: four of the six markets cannot take the one gateway we have integrated
+
+**Item 19. Which currencies this MyFatoorah account is contracted and verified to settle.** Found while widening
+`tests/Feature/Storefront/StorefrontStopContinuityTest` to a third market (Qatar) for M2-14. The two MyFatoorah cases
+went red there, and the message was not about a stop: `Gateway [fatoorah] cannot take a payment in [QAR] in this
+storefront.`
+
+**The mechanism, read rather than guessed.** `App\Traits\PaymentGatewayTrait::getPaymentGatewaySupportedCurrencies()`
+declares, for `fatoorah`, exactly two currencies:
+
+```php
+"fatoorah" => [
+    "KWD" => "Kuwaiti Dinar",
+    "SAR" => "Saudi Riyal"
+],
+```
+
+`App\Services\Storefront\GatewayCurrencyPolicy` is the single place every payment start asks (`Payment::generate_link()`
+calls `assertAcceptable()`, and the customer app's method list calls `accepts()` — one rule asked two ways). It refuses
+a gateway whose declared list does not hold the storefront's own currency, because a storefront that trades in its own
+money never converts to dollars to pay. So on a Qatari storefront in QAR — and on an Emirati one in AED, a Bahraini in
+BHD and an Omani in OMR — the payment start raises `StorefrontPaymentNotSupportedException` and the app hides the
+method. **Saudi Arabia and Kuwait can pay; the other four approved markets cannot pay at all by this gateway.**
+
+**Nothing here is broken.** The policy is behaving exactly as its docblock says it must, and refusing a currency the
+gateway has not been declared for is the safe direction to fail in: the alternative is asking a gateway for an amount
+in a unit it will misread. The three-decimal guard (`verified_three_decimal_gateways`) is a separate and stricter rule
+and is already satisfied for `fatoorah`. The question is only whether the two-entry list is the truth about **this
+merchant account**.
+
+**Why this branch did not widen it.** The real MyFatoorah settles across the GCC, so the list is very probably short
+rather than wrong — but which currencies *our* account is contracted, onboarded and verified for is a commercial fact
+the owner holds, not something a test can read, and adding a currency to a payment gateway's list is a production
+money change on a path that moves customers' money. `CLAUDE.md` reserves exactly this: real payments need separate
+approval, and a runtime finding gets a reproducer and stops.
+
+**What you are asked for**, with the recommendation first:
+
+1. **RECOMMENDED — tell us which of `AED`, `QAR`, `BHD`, `OMR` this account is verified to settle**, and we add those
+   and only those to the `fatoorah` list, with a test per market that the start of a payment is accepted and the
+   amount reaches the gateway in that currency with that market's decimals. Each market stays behind its own closed
+   switch, so nothing changes for Saudi Arabia or Kuwait.
+2. Leave the list at two and treat AE, QA, BH and OM as markets that need a second gateway before they can open. Then
+   say so here, because the market-readiness criteria should record a known gap rather than discover it at launch.
+3. Widen the list to all six on the assumption that the account covers the GCC. **Not recommended**: if the account is
+   not onboarded for a currency, the refusal moves from our checkout, where it is a clean 422 and a hidden method, to
+   the gateway's own error after the customer has committed to pay.
+
+**Where this is recorded in the tracker.** `axis-m` M2-14 (the two gateway cases and the provider that names the
+reason), and it belongs to the launch gate of each of the four markets. Not a blocker for M2-14 itself, whose subject
+is a stop and not a gateway.
