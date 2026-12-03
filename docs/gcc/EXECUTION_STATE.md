@@ -264,6 +264,56 @@ gateway this programme has integrated. The policy is behaving exactly as its doc
 and which currencies this merchant account is verified to settle is a commercial fact. Widening a payment gateway's currency list is a
 production money change, so it is owner item 19 with three options and the recommendation first.
 
+
+### The batch after that: run 723 read to the end, five rows raised, and the last untuned CI job found
+
+Run 723 ([47166228548](https://github.com/fullstackfull/lavkoo/actions/runs/47166228548)) on `1c6d62ce` finished **56
+success, 2 failure**, and every job a card was waiting on passed. Five rows raised on its reads, each on the clause its own
+card had named as the last one: **I1-02** and **I1-02.1** (the push payload per order-status key and user type, now pinned
+for all 33 resolver keys and per user type through real events, on the criterion's own three engines), **M-504** (the six
+nouns, the four `no market of its own` declarations proved behaviourally, the schedule register enforced both ways),
+**D2-19** (a payment start derives its currency from the storefront, driven through the app's own route with no currency in
+the request) and **M2-17's migration clause** (a product that predates the column is Saudi after the migration with no row
+rewritten -- and whether an existing row gets a column default is engine behaviour, so the two-engine read was the question
+and not a formality). **MET 1,516 -> 1,521, CODED 148 -> 143, MISSING 95.**
+
+Worth recording about the reads themselves: the MySQL 8 half of the two Storefront rows came from the **Marketplace and
+ledger** group, whose `paths:` carries `tests/Feature/Storefront` as well as `tests/Feature/Marketplace`. A card that names
+only `Storefront tests` as its job sends the next reader looking in the wrong place.
+
+**The seller v3 contract was recording one of two bodies.** Reading `AnswerShapesTest` to settle M2-17's staged-upgrade row
+turned up that `sellerApi()` sends `Authorization` and `Accept` and nothing else with the scope switch off, so all 32
+committed shapes already are an old seller build's answers -- the opposite of what the card assumed -- while the scoped
+platform was driven by nothing. And `SellerReportController::money()` has two bodies: more than one currency in the period
+nulls `amounts`, `payments` and `chart.values` and adds `amounts_by_currency`, `chart_by_currency` and
+`totals_refused_because`; one currency gives the single figures and drops those three keys. The recording world has several
+currencies, so the single-currency mode -- what every one-market shop already gets today -- was recorded nowhere. Both
+scoped states now drive all 32 answers against the same files, comparing the DECLARED DIFFERENCE rather than equality, 34
+tests -> 98, with three discriminating mutations and one inert one sharpened.
+
+**The one real CI failure: the strict-mode job was the only real-engine job in the workflow with no engine tuning.** It
+reported `TIMEOUT after 6600s in strict mode` and exited 124, losing the whole strict-mode read of that head. MariaDB 11.4
+writes no binary log, which is why it is the faster engine here, but it still ships
+`innodb_flush_log_at_trx_commit=1`. Fixed with the same tuning step, the bound raised 110 -> 140 as a belt, the honest
+caveat that MariaDB's share of the gain is the smaller half, and the structural next step named in case it is not enough.
+The sibling job's measurement: `Storefront tests, MySQL 8` went from past 110 minutes without finishing to **76m07s** with
+7,400 tests and the same figures as its MariaDB half. One run under the old bound, not two.
+
+**And a stale comment in that job was hiding a coverage gap:** it says the list ends with `tests/Feature/Wallet` because
+that directory empties the database, and the directory is not in the list at all -- so `tests/Feature/Wallet` has never run
+in strict mode. Recorded, not quietly added.
+
+### Two rules this batch adds
+
+- **Do not run two phpunit suites at once in this checkout, and do not believe a failure that came out of one.** Two
+  concurrent runs produced one error and one failure between them; serially the same selection is green at 2,460 tests /
+  14,054 assertions and the whole group at 7,271 / 30,846. The databases cannot collide (`DB_DATABASE=:memory:`), but
+  `resources/lang`, `storage/framework/cache` and `bootstrap/cache` are one shared copy and `translate()` writes language
+  files. The assertion count differing between two runs of the identical selection is the tell.
+- **A contract recorded from one world records one of its modes.** Before trusting a golden-shape file, ask what the
+  recording world made true that a real one may not. Where two states must both hold, compare the DIFFERENCE and declare
+  it: equality is red for a documented mode, and a subset check is silent when a key goes.
+
 ---
 
 ## Round 12 (2026-12-01/02) — four criteria driven, two real defects fixed, and the customer app gets the contract the seller app had
