@@ -41,7 +41,7 @@ trait BuildsSellerApiOrders
             $table->string('third_party_delivery_tracking_id')->nullable();
             $table->dateTime('deliveryman_assigned_at')->nullable();
             $table->decimal('deliveryman_charge', 40, 20)->default(0);
-            $table->dateTime('expected_delivery_date')->nullable();
+            $table->date('expected_delivery_date')->nullable();
             $table->string('order_status')->default('pending');
             $table->string('payment_status')->default('unpaid');
             $table->string('payment_method')->nullable();

@@ -169,7 +169,7 @@ trait BuildsOrderPipelineSchema
             $table->unsignedBigInteger('seller_id')->nullable();
             $table->string('seller_is')->default('admin');
             $table->unsignedBigInteger('delivery_man_id')->nullable();
-            $table->dateTime('expected_delivery_date')->nullable();
+            $table->date('expected_delivery_date')->nullable();
             $table->boolean('is_pause')->default(false);
             $table->boolean('checked')->default(false);
             $table->timestamps();

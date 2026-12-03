@@ -342,6 +342,29 @@ class ThePushPayloadIsPinnedPerKeyAndUserTypeTest extends ApiAddressTestCase
         $this->assertSame('12', rtrim(rtrim($payload['deliveryman_charge'], '0'), '.'), 'the charge is the order\'s, converted to the store currency');
     }
 
+    /**
+     * The date above is read straight off the order -- `PushNotificationTrait` sends `$order['expected_delivery_date']` with no cast on
+     * the model and no format -- so the string a rider's phone receives is whatever the column hands back, and the column's TYPE decides
+     * it. Production declares `date` (`2022_10_18_084245_add_deliveryman_charge_and_expected_delivery_date`), which answers `2026-12-25`.
+     *
+     * The harness declared `dateTime`, and that is invisible on SQLite, which keeps the string it was given whatever the column says. On
+     * MySQL 8 a DATETIME answers `2026-12-25 00:00:00`, so the assertion above went red on the real engine and nowhere else -- the test
+     * was right about production and the fixture was wrong about the column. This is the guard that would have said so first, on either
+     * engine, and it is here rather than in a static scan because only a built table can be asked what it actually is.
+     */
+    public function test_the_order_date_column_this_suite_builds_is_the_type_the_migrations_give_production(): void
+    {
+        $migration = (string) file_get_contents(database_path('migrations/2022_10_18_084245_add_deliveryman_charge_and_expected_delivery_date.php'));
+        $this->assertSame(1, preg_match('/->(\w+)\(\x27expected_delivery_date\x27\)/', $migration, $declared), 'the migration no longer declares the column this way, so this guard is reading nothing');
+        $this->assertSame('date', $declared[1], 'production stopped declaring the column a date, and the string a rider receives changes with it');
+
+        $this->assertSame(
+            'date',
+            Schema::getColumnType('orders', 'expected_delivery_date'),
+            'the harness builds the column as something production does not, so what a rider is told here is not what a rider is told in production',
+        );
+    }
+
     // ---------------------------------------------------------------- 3. deviceData's fixed key list
 
     public function test_a_device_is_sent_exactly_the_keys_the_payload_names(): void
