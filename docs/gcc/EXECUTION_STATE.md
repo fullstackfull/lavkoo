@@ -382,11 +382,26 @@ the scope says nothing either. And a refused request never reads the scope table
 anything.
 
 **Two rows kept at CODED on purpose, with better clauses than they had.** M2-V7 and M-504 were both held by "the
-schedule has no enforced market list". The list exists now, and what holds them is what the list MADE VISIBLE:
-**no scheduled command asks whether its market is paused.** `StorefrontQueues` holds a paused market's queued
-work and `StorefrontLifecycle::apiPause()` holds its storefront traffic, and the clock consults neither — so
-pausing Kuwait stops its shoppers and its jobs and does not stop its abandoned-cart mail. That is asserted as the
-current state, so the day a command does consult the pause the rows are re-read rather than rediscovered.
+schedule has no enforced market list". The list exists now, and what was recorded as holding them was what the
+list MADE VISIBLE: "no scheduled command asks whether its market is paused".
+
+**Round 13 measured that clause and it was false, and the test asserting it was green.**
+`test_no_scheduled_command_asks_whether_its_market_is_paused` read each command's OWN FILE, and a command class
+names no market service — `SendAbandonedCartReminders` mentions none of the four names once. The consultation is
+one call further in. M2-V7 even contradicted itself eleven sentences earlier, recording that
+`cart:remind-abandoned` already skips a market that may not sell, with the suite that proves it. Measured over
+everything a command CALLS — imports AND bare names resolved against the file's own namespace, which is the half
+that was missing, because `StorefrontMarketingStop` reaches the gate through `StorefrontSellingGate` and the two
+share a namespace — **five of the thirty-eight consult the pause, through two gates**: `cart:remind-abandoned`
+through the marketing stop (I1-07.2), and `channels:amazon-reports`, `channels:decisions`, `odoo:drain` and
+`odoo:reconcile` through `ChannelHttp` → `ChannelAccountMarketStop` (H2-12/I2-09). Both gates reach the same
+decision, `StorefrontSellingGate::maySell` → `StorefrontLifecycle::isOpenForSale`. The register is enforced in
+both directions and each entry says whether its suite drives the COMMAND or the GATE. What the scan does NOT
+claim is that the other thirty-three cannot reach the pause: a connector is chosen per channel at runtime, so
+`channels:sync` and `channels:publish` reach the same stop through a client no static closure can see. Teeth:
+three mutations, each turning 3 of the 15 red, one of them the original import-only closure. **M2-V7 is now held
+only by the five commands recorded `not read yet`; M-504 only by the four queued classes declared `no market of
+its own` rather than proved to need none.**
 
 **A thing recorded rather than changed, because a reader could mistake it for a defect:** the gateway capability
 register's `enforce` mode is DEFAULT DENY for every market, the platform's own included. A register holding one

@@ -152,8 +152,10 @@ failures are named, explained and fixed does.
     already paid for twice. 12 cases on the real `/checkout-payment`, dormancy first; teeth 7 of 12.
 13. **The clock's own census (M2-V7 and M-504's shared clause).** 38 scheduled commands, classified and enforced both ways, each
     `the record it sweeps` entry naming the file and the token that is its evidence, and **five recorded `not read yet` and counted** so
-    the number can only go down deliberately. Both rows stay CODED, and what holds them now is what the census MADE VISIBLE: no scheduled
-    command asks whether its market is PAUSED.
+    the number can only go down deliberately. Both rows stay CODED, and what was recorded as holding them was "no scheduled command asks
+    whether its market is PAUSED" — **which round 13 measured and found false**, in a test that was green because it read each command's
+    own file instead of what the command calls. Five of the thirty-eight do consult it, through two gates (the marketing stop, and
+    `ChannelHttp` → `ChannelAccountMarketStop`). M2-V7 is now held only by the five commands recorded `not read yet`.
 
 ### The fifth batch (2026-12-02): what the run on batch 4's head found
 

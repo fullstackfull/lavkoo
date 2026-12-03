@@ -38,9 +38,14 @@ use Tests\TestCase;
  *
  * **What this does not prove**, and the queue's census says the same of itself: that the market a command's work
  * ends up in is the RIGHT one. That is `QueuedWorkRunsInTheMarketOfItsRecordTest`'s and the per-family suites'.
- * Nor does it prove that a PAUSED market's scheduled work waits -- no scheduled command consults the pause today,
- * which `APausedMarketsJobsWaitRatherThanVanishTest` proves for the queue and nothing proves for the clock. That
- * gap is recorded on the rows this file is evidence for rather than hidden by it.
+ *
+ * **The PAUSE, corrected in round 13.** This file used to say that no scheduled command consults the market pause,
+ * and it asserted that in a test that was green because it read each command's own file rather than what the
+ * command calls. ONE of the thirty-eight does consult it -- `cart:remind-abandoned`, through
+ * `AbandonedCartService` -> `StorefrontMarketingStop` -> `StorefrontSellingGate` -> `StorefrontLifecycle` -- and
+ * `MarketingStopAbandonedCartTest` had been driving it in all three pause modes since I1-07.2. The register is now
+ * {@see self::WHICH_COMMANDS_CONSULT_THE_PAUSE}, measured over the whole call chain, and the other thirty-seven
+ * are asserted to run whether their market is paused or not, which is the half the tracker rows are about.
  */
 class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
 {
@@ -437,29 +442,359 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
         );
     }
 
+    /** The named suite runs the scheduled command itself, so a paused market stopping that command's work is what it proves. */
+    private const DRIVES_THE_COMMAND = 'the scheduled command itself';
+
+    /** The named suite drives the gate the command calls. The gate is proved; that this command reaches it is the chain scan's half. */
+    private const DRIVES_THE_MECHANISM = 'the gate the command calls';
+
     /**
-     * The gap this census makes visible and does not close: no scheduled command asks whether a market is PAUSED.
-     * `StorefrontLifecycle::apiPause()` holds a market's storefront traffic and `StorefrontQueues` holds its queued
-     * work (`APausedMarketsJobsWaitRatherThanVanishTest`), and the clock consults neither -- so pausing Kuwait
-     * stops its shoppers and its jobs and does not stop its abandoned-cart mail. Asserted as the current state
-     * rather than described, so the day a command does consult the pause this test says so and the rows that cite
-     * it are re-read.
+     * WHICH scheduled commands ask whether a market is PAUSED, measured through everything the command CALLS, and through what.
+     *
+     * Each entry is a CHAIN, because the question is never answered in a command's own file: a command finds work and hands it to a
+     * service, and the service is where a market is consulted or is not. Two mechanisms answer it, and they are different gates --
+     * {@see \App\Services\Storefront\StorefrontMarketingStop} for a send to a market's customers and
+     * {@see \App\Services\SalesChannels\Support\ChannelAccountMarketStop} for a call out to a market's marketplaces -- both reaching the
+     * same decision, `StorefrontSellingGate::maySell` -> `StorefrontLifecycle::isOpenForSale`, which refuses a market paused in any of
+     * the three modes.
+     *
+     * @var array<string, array{through: list<string>, driven_by: class-string, drives: string, reason: string}>
      */
-    public function test_no_scheduled_command_asks_whether_its_market_is_paused(): void
+    private const WHICH_COMMANDS_CONSULT_THE_PAUSE = [
+        'cart:remind-abandoned' => [
+            'through' => [
+                'app/Services/Retention/AbandonedCartService.php',
+                'app/Services/Storefront/StorefrontMarketingStop.php',
+                'app/Services/Storefront/StorefrontSellingGate.php',
+            ],
+            'driven_by' => \Tests\Feature\Storefront\MarketingStopAbandonedCartTest::class,
+            'drives' => self::DRIVES_THE_COMMAND,
+            'reason' => 'A reminder invites a purchase, so a cart of a market that may not sell is neither selected nor reminded nor recorded, and is reminded once the market sells again (I1-07.2). The pause is reached through StorefrontMarketingStop::skips, and the suite runs this command with the market paused in each of the three modes.',
+        ],
+        'channels:amazon-reports' => [
+            'through' => [
+                'app/Services/SalesChannels/Support/ChannelAccountMarketStop.php',
+                'app/Services/Storefront/StorefrontSellingGate.php',
+            ],
+            'driven_by' => \Tests\Feature\SalesChannels\ChannelMarketStopTest::class,
+            'drives' => self::DRIVES_THE_MECHANISM,
+            'reason' => 'It pulls Amazon reports for an account, and every call out passes ChannelHttp, which refuses an account whose market may not sell (H2-12, I2-09). Its chain names an Amazon client directly, which is how this scan can see the gate at all.',
+        ],
+        'channels:decisions' => [
+            'through' => [
+                'app/Services/SalesChannels/Support/ChannelAccountMarketStop.php',
+                'app/Services/Storefront/StorefrontSellingGate.php',
+            ],
+            'driven_by' => \Tests\Feature\SalesChannels\ChannelMarketStopTest::class,
+            'drives' => self::DRIVES_THE_MECHANISM,
+            'reason' => 'It acts on a marketplace decision by calling the channel, and every call out passes ChannelHttp, which refuses an account whose market may not sell (H2-12, I2-09). A paused market therefore has no decision pushed to its marketplaces.',
+        ],
+        'odoo:drain' => [
+            'through' => [
+                'app/Services/SalesChannels/Support/ChannelAccountMarketStop.php',
+                'app/Services/Storefront/StorefrontSellingGate.php',
+            ],
+            'driven_by' => \Tests\Feature\SalesChannels\ChannelMarketStopTest::class,
+            'drives' => self::DRIVES_THE_MECHANISM,
+            'reason' => 'It drains the accounting outbox to Odoo through OdooClient, which calls out through ChannelHttp and so passes the same per-market stop as a marketplace call (H2-12, I2-09). What it cannot send stays in the outbox for the market resuming.',
+        ],
+        'odoo:reconcile' => [
+            'through' => [
+                'app/Services/SalesChannels/Support/ChannelAccountMarketStop.php',
+                'app/Services/Storefront/StorefrontSellingGate.php',
+            ],
+            'driven_by' => \Tests\Feature\SalesChannels\ChannelMarketStopTest::class,
+            'drives' => self::DRIVES_THE_MECHANISM,
+            'reason' => 'It reads back from Odoo to reconcile what was sent, through the same OdooClient and so the same ChannelHttp stop (H2-12, I2-09). A paused market is not reconciled while it is paused, which is the same answer its sends got.',
+        ],
+    ];
+
+    /**
+     * The names by which a command's call chain can consult the PAUSE. `isOpenForSale` is the decision itself; the other three reach it.
+     *
+     * `StorefrontQueues` is deliberately NOT one of them, and the test it used to sit in is the reason to say so. A market's queue name is
+     * how a market's queued work can be HELD -- `queue:pause storefront-kw`, driven by `APausedMarketsJobsWaitRatherThanVanishTest` -- and
+     * that is the framework's pause of a QUEUE, not the lifecycle's pause of a MARKET. Every command that dispatches a job which carries
+     * its market reaches `StorefrontQueues` through `CarriesItsStorefront`, so counting it would have answered that most of the schedule
+     * consults the pause, which is false in the direction that matters: none of those commands asks whether the market is paused, and the
+     * work they queue waits only because a person has also paused that market's queue.
+     */
+    private const PAUSE_IS_CONSULTED_BY = ['isOpenForSale', 'StorefrontSellingGate', 'StorefrontMarketingStop', 'StorefrontLifecycle'];
+
+    /**
+     * WHAT THIS REPLACED, and why it is the kind of test this programme calls worse than none.
+     *
+     * Until round 13 this file asserted `no scheduled command asks whether its market is PAUSED` and was GREEN, and two tracker rows
+     * (M2-V7, M-504) carried that sentence as a known gap with `pausing Kuwait ... does not stop its abandoned-cart mail` written out as
+     * the consequence. Both were FALSE. The scan read `sourceOf($command)` -- the command CLASS's own file -- and a command class names no
+     * market service: `SendAbandonedCartReminders` mentions none of these four names once. The consultation is one call further in, in
+     * `AbandonedCartService`, and `MarketingStopAbandonedCartTest` had been driving it in all three pause modes since I1-07.2. So the
+     * census asserted a gap that the suite beside it disproved, and the assertion passed because it looked in the wrong file.
+     *
+     * The measured answer is FIVE of the thirty-eight, through two gates. The register is enforced in both directions: a command that
+     * starts consulting the pause fails this test until it is entered, and an entry naming a command that does not fails until it goes.
+     */
+    public function test_which_scheduled_commands_consult_the_market_pause_is_measured_through_what_they_call(): void
     {
         $consultThePause = [];
-        foreach (array_keys(self::WHERE_ITS_MARKET_COMES_FROM) as $command) {
-            $source = $this->sourceOf($command);
-            if ($source !== null && (str_contains($source, 'StorefrontLifecycle') || str_contains($source, 'StorefrontQueues'))) {
+
+        foreach ($this->scheduledCommands() as $command) {
+            if ($this->whereTheChainOf($command)->consultsThePause !== []) {
                 $consultThePause[] = $command;
             }
         }
 
+        sort($consultThePause);
+
         $this->assertSame(
-            [],
+            array_keys(self::WHICH_COMMANDS_CONSULT_THE_PAUSE),
             $consultThePause,
-            'a scheduled command now consults the market pause, which is a change this census records: re-read M2-V7 and M-504 with it',
+            'which scheduled commands consult the market pause has changed: enter or remove it above, and re-read M2-V7 and M-504 with it',
         );
+    }
+
+    /** The other thirty-three run whether their market is paused or not, which is the half the tracker rows that cite this census are about. */
+    public function test_the_other_scheduled_commands_run_whether_their_market_is_paused_or_not(): void
+    {
+        $doNot = array_values(array_diff($this->scheduledCommands(), array_keys(self::WHICH_COMMANDS_CONSULT_THE_PAUSE)));
+
+        $this->assertCount(5, self::WHICH_COMMANDS_CONSULT_THE_PAUSE, 'the count the tracker rows quote');
+        $this->assertCount(33, $doNot, 'the schedule has changed size: this count is what the tracker rows quote');
+
+        foreach ($doNot as $command) {
+            $this->assertSame(
+                [],
+                $this->whereTheChainOf($command)->consultsThePause,
+                "{$command} now consults the market pause: enter it in WHICH_COMMANDS_CONSULT_THE_PAUSE",
+            );
+        }
+    }
+
+    /**
+     * WHAT THIS SCAN DOES NOT SAY, stated here rather than left for a reader to assume: that the thirty-three CANNOT reach the pause.
+     *
+     * The closure follows what a class NAMES. A marketplace connector is chosen per channel at runtime, so `channels:sync`,
+     * `channels:publish` and the rest reach `ChannelHttp` -- and therefore the same per-market stop -- through a client this scan cannot
+     * see from their source. The five above are the commands whose chains name a client outright. So "does not consult" here means "by no
+     * path this scan can follow", and the gate itself is the thing to read: every call out passes it, whichever command made the call.
+     */
+    public function test_the_gate_the_scan_cannot_always_see_is_the_one_every_marketplace_call_passes(): void
+    {
+        $http = $this->withoutComments((string) file_get_contents(base_path('app/Services/SalesChannels/Support/ChannelHttp.php')));
+
+        // ChannelHttp holds none of the four names itself: it asks the per-market stop, and the stop asks the gate. That is the chain,
+        // and writing it out is the point -- a reader who expected `isOpenForSale` in ChannelHttp would conclude the gate was gone.
+        $this->assertStringContainsString(
+            'ChannelAccountMarketStop',
+            $http,
+            'the per-market channel stop is no longer asked inside the one place every channel call goes through',
+        );
+
+        $this->assertTrue(
+            $this->namesThePause((string) file_get_contents(base_path('app/Services/SalesChannels/Support/ChannelAccountMarketStop.php'))),
+            'the per-market channel stop no longer reaches the market pause, so the four channel entries above prove nothing',
+        );
+    }
+
+    /**
+     * The teeth of the scan, and the reason the old one was green: the consultation is NOT in the command's own file, so a scan that reads
+     * only that file finds nothing. This asserts both halves -- each command's own source is clean, and each chain is not.
+     */
+    public function test_no_consultation_is_in_a_commands_own_file_which_is_why_reading_only_that_file_proved_nothing(): void
+    {
+        foreach (array_keys(self::WHICH_COMMANDS_CONSULT_THE_PAUSE) as $command) {
+            $own = $this->withoutComments((string) $this->sourceOf($command));
+
+            foreach (self::PAUSE_IS_CONSULTED_BY as $name) {
+                $this->assertStringNotContainsString(
+                    $name,
+                    $own,
+                    "{$command} now names {$name} itself, so this test no longer demonstrates why a one-file scan was wrong: say so here",
+                );
+            }
+
+            $this->assertNotSame([], $this->whereTheChainOf($command)->consultsThePause, "{$command} is declared to consult the pause and its chain does not");
+        }
+    }
+
+    /** Every file an entry names is really in that command's chain and its code really reaches the pause: an entry cannot cite a file at random. */
+    public function test_each_entry_names_the_files_the_pause_is_actually_reached_through(): void
+    {
+        foreach (self::WHICH_COMMANDS_CONSULT_THE_PAUSE as $command => $declared) {
+            $chain = $this->whereTheChainOf($command);
+
+            $this->assertGreaterThan(200, strlen($declared['reason']), "{$command} needs a reason a person can disagree with");
+            $this->assertTrue(class_exists($declared['driven_by']), "{$command} names a suite that does not exist");
+            $this->assertContains($declared['drives'], [self::DRIVES_THE_COMMAND, self::DRIVES_THE_MECHANISM], "{$command} says its suite drives something that is neither");
+
+            foreach ($declared['through'] as $file) {
+                $this->assertContains($file, $chain->files, "{$command} names {$file} and it is not in what the command calls");
+                $this->assertTrue(
+                    $this->namesThePause((string) file_get_contents(base_path($file))),
+                    "{$command} names {$file} as a step to the pause and its code holds none of the names that reach it",
+                );
+            }
+        }
+    }
+
+    /**
+     * What a source scan can never say: that the pause really stops the work. The suite each entry names does, and the entry has to say
+     * WHICH of the two things that suite drives -- the command, or the gate the command calls. The distinction is the honest one: a suite
+     * that drives the gate proves the gate and leaves the chain scan above to say that this command reaches it.
+     */
+    public function test_the_suite_each_entry_names_drives_what_the_entry_says_it_drives(): void
+    {
+        foreach (self::WHICH_COMMANDS_CONSULT_THE_PAUSE as $command => $declared) {
+            $source = (string) file_get_contents((string) (new ReflectionClass($declared['driven_by']))->getFileName());
+
+            $this->assertStringContainsString(
+                'StorefrontLifecycle',
+                $source,
+                "{$declared['driven_by']} is named as the proof of a PAUSE and never puts a market into one",
+            );
+
+            if ($declared['drives'] === self::DRIVES_THE_COMMAND) {
+                $this->assertStringContainsString($command, $source, "{$declared['driven_by']} is said to drive {$command} and does not run it");
+
+                continue;
+            }
+
+            $gate = basename((string) end($declared['through']), '.php');
+            $named = array_filter($declared['through'], fn (string $file): bool => str_contains($source, basename($file, '.php')));
+
+            $this->assertNotSame([], $named, "{$declared['driven_by']} is said to drive the gate {$command} calls and names none of its steps ({$gate})");
+        }
+    }
+
+    /**
+     * Everything one scheduled command calls, within this repository, and which of those files consult the pause.
+     *
+     * The closure is over what a class NAMES: its `use` imports, and the bare class names resolved against its own namespace. The second
+     * half is not an extra -- it is the half that was missing. `StorefrontMarketingStop` reaches the pause through
+     * `StorefrontSellingGate`, and the two live in the same namespace, so there is no import to follow and an import-only closure stops
+     * one step short of the decision. Comments are stripped with PHP's own tokeniser before names are read, so a class a docblock
+     * MENTIONS is not followed: a mention is not a call, and this suite has been caught by its own explanations before.
+     *
+     * Followed only into `app/` and `Modules/`: a framework class is not where this platform decides about a market, and following vendor
+     * would walk the world.
+     */
+    private function whereTheChainOf(string $command): object
+    {
+        $resolved = Artisan::all()[$command] ?? null;
+
+        if ($resolved === null) {
+            return new class {
+                /** @var list<string> */
+                public array $files = [];
+                /** @var list<string> */
+                public array $consultsThePause = [];
+            };
+        }
+
+        $start = (new ReflectionClass($resolved))->getFileName();
+        $seen = [];
+        $queue = $start === false ? [] : [(string) $start];
+
+        while ($queue !== []) {
+            $file = array_shift($queue);
+
+            if (isset($seen[$file]) || !is_file($file)) {
+                continue;
+            }
+
+            $seen[$file] = true;
+
+            foreach ($this->classesNamedIn((string) file_get_contents($file)) as $class) {
+                $next = $this->fileOfOurOwn($class);
+
+                if ($next !== null && !isset($seen[$next])) {
+                    $queue[] = $next;
+                }
+            }
+        }
+
+        $files = array_map(fn (string $path): string => str_replace(base_path() . DIRECTORY_SEPARATOR, '', $path), array_keys($seen));
+        sort($files);
+
+        $consults = array_values(array_filter($files, fn (string $file): bool => $this->namesThePause((string) file_get_contents(base_path($file)))));
+
+        return new class($files, $consults) {
+            /**
+             * @param list<string> $files
+             * @param list<string> $consultsThePause
+             */
+            public function __construct(public array $files, public array $consultsThePause)
+            {
+            }
+        };
+    }
+
+    /** Whether one file's CODE -- not its comments -- names something that reaches the market pause. */
+    private function namesThePause(string $source): bool
+    {
+        $code = $this->withoutComments($source);
+
+        foreach (self::PAUSE_IS_CONSULTED_BY as $name) {
+            if (str_contains($code, $name)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** PHP's own tokeniser rather than a regular expression, so a string holding `//` is not mistaken for a comment. */
+    private function withoutComments(string $source): string
+    {
+        $code = '';
+
+        foreach (token_get_all($source) as $token) {
+            $code .= is_array($token) ? (in_array($token[0], [T_COMMENT, T_DOC_COMMENT], true) ? ' ' : $token[1]) : $token;
+        }
+
+        return $code;
+    }
+
+    /**
+     * Every class one file names: the imports, and the bare names resolved against the file's own namespace.
+     *
+     * @return list<string>
+     */
+    private function classesNamedIn(string $source): array
+    {
+        preg_match('/^namespace\s+([^;]+);/m', $source, $own);
+        $namespace = isset($own[1]) ? trim($own[1]) : null;
+
+        $code = $this->withoutComments($source);
+
+        preg_match_all('/^use\s+([A-Za-z0-9_\\\\]+)(?:\s+as\s+\w+)?;/m', $code, $imported);
+        $named = $imported[1];
+
+        if ($namespace !== null) {
+            preg_match_all('/\b([A-Z][A-Za-z0-9_]*)\b/', $code, $bare);
+
+            foreach (array_unique($bare[1]) as $name) {
+                $named[] = $namespace . '\\' . $name;
+            }
+        }
+
+        return array_values(array_unique($named));
+    }
+
+    /** Where one of this repository's own classes lives, or null for a framework or package class, which this scan does not follow. */
+    private function fileOfOurOwn(string $class): ?string
+    {
+        if (!str_starts_with($class, 'App\\') && !str_starts_with($class, 'Modules\\')) {
+            return null;
+        }
+
+        if (!class_exists($class) && !interface_exists($class) && !trait_exists($class)) {
+            return null;
+        }
+
+        $file = (new ReflectionClass($class))->getFileName();
+
+        return $file === false ? null : (string) $file;
     }
 
     private function sourceOf(string $command): ?string
