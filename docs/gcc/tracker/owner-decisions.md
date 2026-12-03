@@ -818,3 +818,41 @@ value they do not, which is how the test caught it.
   the settings they read — recaptcha and the three payment-method switches — are, as far as can be told without the
   dump, rows the dump creates, which is the item-15 risk and not this one. `ConfigController` is the first call every
   customer app makes, so if any of the four payment-method rows can be absent, that one is worth an answer.
+
+**18. Two seller notifications the installer seeds, the registry calls necessary and a vendor can switch on are never sent, because
+the one function that resolves a notification key does not carry them.**
+
+`PushNotificationTrait::pushNotificationMessage()` holds a map of 33 entries from the key a sender passes to the
+`notification_messages` row it reads. Two keys that production code really passes are not in it:
+
+| the key | who passes it | when |
+|---|---|---|
+| `refund_request_message` | `RefundListener` | a refund is REQUESTED on a seller's order |
+| `order_edit_due_payment_message` | `OrderManager::sendPushNotificationAfterDuePayment()` → `OrderEditDuePaymentEvent` → `OrderEditDuePaymentListener` | a seller's order edit has its due amount paid |
+
+Both are seeded by `InstallationTrail`, both are classified `NECESSARY` by `NotificationTypeRegistry`, and both are offered to a
+vendor by `PushNotificationService`'s own settings screen. So an installation has the row, the vendor can switch the message on,
+the vendor's screen says it is on — and the lookup `$notificationKey[$key]` raises an undefined-key warning, the method's
+`catch (Exception)` swallows it, `pushNotificationMessage()` returns null, and `sendOrderNotification()` sends nothing. No log
+line, no failed job, no attempt row: the message simply does not exist as far as the seller is concerned.
+
+**Measured, not inferred.** Pinned as today's behaviour by
+`tests/Feature/Notifications/ThePushPayloadIsPinnedPerKeyAndUserTypeTest::test_two_keys_production_code_passes_resolve_to_nothing`,
+which seeds the row the installer would seed and asserts the resolver does not return it. Adding
+`'refund_request_message' => 'refund_request_message'` to the map turns exactly two cases red — that one and the map-sync guard —
+which is how the fix is already proved to work.
+
+**NOT FIXED, and the reason is not the charter this time.** Adding the two entries would START sending two messages that are not
+being sent, to real sellers' phones, as soon as it reached a server. That is a change in what a person receives rather than a
+crash to stop, so it is yours:
+
+- **A (recommended): add both entries.** The rows, the registry and the settings screen all already say these messages exist; the
+  map is the only thing that disagrees, and a vendor who switched the message on asked for it. Two lines, and the test above turns
+  red on arrival so it would be updated in the same commit.
+- B: add neither, and take the two keys OUT of `PushNotificationService`'s vendor list and out of `InstallationTrail`, so the
+  settings screen stops offering a message the platform cannot send. Also honest, and smaller than it sounds.
+- C: leave it. Nothing is broken that anybody has reported, and a seller who has never received these pushes will not miss them.
+  **Not recommended**: the state it leaves is a screen that lies.
+
+Either way the `catch (Exception)` around that method is worth a look of its own: it is what turned a missing map entry into
+silence. Not changed here, because widening what it rethrows could turn a notification failure into a failed order.
