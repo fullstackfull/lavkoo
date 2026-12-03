@@ -98,6 +98,11 @@
         "withdrawal_methods"
     ],
     "tables": {
+        "abandoned_cart_reminders": {
+            "scope": "derived",
+            "by": "cart_group_id -> carts.product_id -> products.storefront_country (StorefrontCatalog::countryOfCartGroup)",
+            "why": "The ledger holds no market and no country column of its own: the reminder reads the cart group's market through the products its rows name, which is the one place that answer lives (the recovery link carries it so the website does not open the cart in the default storefront). The customer is `customer_id` for an account and `email` with `is_guest` for a guest, so neither column alone owns the row. The derivation has a known end: the `carts` rows are deleted when the order is placed, and after that moment -- the moment a recovery is written against this row -- the market can no longer be derived from the parent. Nothing reads it then, and a row that had to answer for its market after the order would need a column of its own."
+        },
         "add_fund_bonus_categories": {
             "scope": "inherited"
         },
