@@ -177,6 +177,12 @@ jobs:
     # bound is the belt beside it, so one slow run cannot cost a read again while the tuning is being measured. Put both back to
     # 110/120 once two runs have come in under the default, and record the new measurement in
     # tests/Unit/Ci/CiNoJobIsCancelledByItsOwnCeilingTest when you do.
+    #
+    # MEASUREMENT 1 OF 2, run 723 (47166228548) on 1c6d62ce: the Storefront group on MySQL 8 finished in 76m07s (17:51:48 ->
+    # 19:07:55, job 144467117082), 7,400 tests / 62,768 assertions, success, the same figures as the MariaDB half -- so the tuning
+    # took it from "past 110 minutes without finishing" to comfortably inside the old bound, and the gap this comment blamed on the
+    # per-commit fsync was the per-commit fsync. ONE run under 110 is not two: leave 140/150 until a second one comes in, then put
+    # both back.
     timeout-minutes: 150
     strategy:
       fail-fast: false
