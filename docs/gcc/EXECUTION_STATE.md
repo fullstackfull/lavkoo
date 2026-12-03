@@ -16,9 +16,11 @@ or financial control. A pending owner decision stops its own task, never the pro
 `gcc/r13-tracker` so no push to the PR branch cancels a run in flight. Draft PR
 [lavkoo#171](https://github.com/fullstackfull/lavkoo/pull/171). The two Flutter repositories were read, not written, this round.
 
-**Figures: 1,508 → 1,510 MET, 156 → 154 CODED, 95 MISSING unchanged, in code 1,664 unchanged, proven 86%.** Both flips are
-re-reads of evidence that already existed: nothing was built to earn them, and nothing was raised on a local run.
-`check_citations.php` stays at `unresolved: 0`.
+**Figures, re-measured after each batch: 1,508 → 1,512 MET, 156 → 152 CODED, 95 MISSING unchanged, in code 1,664 unchanged,
+proven 86%.** All four flips are re-reads of evidence that already existed: nothing was built to earn them, and nothing was raised
+on a local run. `check_citations.php` stays at `unresolved: 0`. Five more cards say in their own text that the only thing left is a
+CI read on the two real engines (`axis-i`:788, `axis-c`:102, `axis-i`:234, `axis-m`:513, `axis-m`:664), and a sixth became one this
+round (`axis-d`:799); the runs that read them are named on each card rather than promised here.
 
 ### CI 717 held exactly two failures, and both were real
 
