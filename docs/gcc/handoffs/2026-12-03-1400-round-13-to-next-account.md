@@ -716,4 +716,11 @@ shared `ComparesRecordedAnswerShapes` trait and lost its private copies of `onTh
 - The engine caveat is written into the file: the declared lists were measured on SQLite, the comparison is on key paths
   with leaf types stripped, but a path can still move with the DATA, and an undeclared difference on a real engine is to
   be READ, not quieted by widening a list.
+- **Do not run two phpunit suites at once in this checkout, and do not believe a failure that came out of one.** Two
+  concurrent runs here produced one error and one failure between them; the same selection re-run on its own is green at
+  2,460 tests / 14,054 assertions with 8 documented skips, and the assertion COUNT differed between the two runs of the
+  same selection, which is the tell. The database cannot be the cause -- `phpunit.xml` pins `DB_DATABASE=:memory:`, so
+  each process has its own -- but `resources/lang`, `storage/framework/cache` and `bootstrap/cache` are one copy shared
+  by both, and `translate()` writes language files (which is why `RestoresLanguageFiles` exists). A phantom failure of
+  this shape costs a real debugging session if it is taken at face value. Serial, or separate worktrees.
 
