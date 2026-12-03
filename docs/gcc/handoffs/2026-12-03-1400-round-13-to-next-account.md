@@ -403,6 +403,8 @@ date). Then write the next one of these.
 
 ## 14. The batch after section 12: four rows raised, two CODED clauses built, one defect found
 
+> **Section 15 continues after this one; read both.**
+
 **Section 9's table is superseded by this section.** Three of its four open rows are now MET and cite their jobs; the two that remain
 are named at the end.
 
@@ -498,3 +500,139 @@ console runs carry the market). Both ride the **Notification/Queue matrix group*
 harness date column fixed in `00025c7d` — a fixture, on a head that predates the fix. They are read by the run that covers the
 integration push, with `axis-d`:799 and M2-17's two new clauses. Do not raise any of the five before reading the named job:
 the whole point of each clause is that local green on SQLite is not the claim the card makes.
+
+## 15. The batch after section 14: three CODED clauses closed, one owner finding, and a wall worth naming
+
+Commits, in order, all on `gcc/r13-tracker` and all pushed as they were made:
+
+| SHA | what |
+|---|---|
+| `b2cdfb19` | M2-14: one order from the checkout to the money back, and Qatar in the shared provider |
+| `9489e994` | M2-14 card + owner item 19 |
+| `6bce1018` | M1-05: every random draw of the application is classified |
+| `ee58e57d` | M1-05 card |
+| `a22284ec` | F-12: the real page head rendered, so the guard in front of the tokens is measured |
+| `90396bc5` | F-12: and the head writes no variable that nothing compares |
+| `73076f76` | F-12 card + `EXECUTIVE_ASSESSMENT.md` refreshed (cited test files 264 → 265) |
+
+### (a) M2-14 — `axis-m`:802 — the end-to-end scenario, and it was smaller than the card feared
+
+The card's own measurement of what was left was right: "ONE end-to-end scenario on ONE order and a market other than
+Kuwait and the default". Both are done.
+
+`StorefrontStopContinuityTest::test_one_order_placed_before_a_stop_is_shipped_delivered_settled_and_refunded_after_it`
+takes one order the real API checkout placed and runs it to the end with the market stopped under it: courier holds it
+→ last-mile webhook reports it on the way → the worker applies the stored notice → the customer's tracking says
+`on_the_way` → delivered → `OrderRepository::manageWalletOnOrderStatusChange` books the earnings → the customer asks
+for a refund through `refund-store` → **an administrator gives the money back through the real admin screen** → the
+refund row is `refunded`, the line reads 4, the customer's wallet holds an `order_refund` credit of the line's own
+money referenced `refund_request_<id>`, `refund_transactions` carries the row, `admin_wallets.inhouse_earning` is back
+to 0, the order still carries its own market and currency — and the new sale the stop exists to refuse is still refused.
+
+**The fixture obstacle the card named was the whole of the difficulty, and `tests/Support/DrivesTheAdminRefund` is the
+answer to it.** `Tests\Support\Refund\RefundFlows` recreates `users`, `orders`, `order_details`, `products` and
+`currencies` — that file's entire world — and seeds its own order by fixed id, so it cannot be laid on a checkout that
+has already run. `DrivesTheAdminRefund` builds only the refund desk (`wallet_transactions`, `refund_statuses`,
+`refund_transactions`, `seller_wallets`, the decision columns of `refund_requests` behind `Schema::hasColumn`, and the
+signing administrator) and lays on top of an order that already exists. It is built **inside the one case** and not in
+`setUp()`, so the other 95 cases keep the narrower world they were measured on.
+
+Qatar went into the shared `everyStopAndItsControl` provider (stopped and as its own control), not only into the new
+case, so nine of the ten driven flows now run on a market that is neither Kuwait nor the default. 65 tests → **103**,
+2,247 assertions, 40 seconds on SQLite.
+
+Teeth: a stop check in the admin refund decision reddens 5 of the 8 end-to-end cases and leaves its 3 controls green;
+the platform keeping its earnings on a refunded line reddens 8 of 8; the wallet credit not naming the refund reddens
+8 of 8; Qatar exempted from the sale gate reddens 9 cases, every one of them the Qatari stopped case.
+
+### (b) M1-05 — `axis-m`:132 — "every one-time code" closed by a census, not by more routes
+
+The two scans answered *is a fixed code written somewhere it should not be*. Neither could answer *is there a code
+issuer nobody has looked at*, and the card had the proof: `(int) str_pad('9', 4, '9')` at the e-mail resend left all
+27 cases green. So every `random_int(` in `app/` **and `Modules/`** is now counted per file and must be one of three
+declared things — a mode decider (12 draws, 9 files), a code issuer that never asks the mode (**13 draws, 9 files**,
+random in live because random in every mode), or a draw that is not a one-time code at all (14 draws, each named).
+**39 draws, accounted for one by one.**
+
+Two readings beside the census: each declared un-moded file really holds its draw and **no line of it reads
+`app.mode`**; and the two deciders no case drives are **reached by no route at all** — the other hole this card named,
+answered the stronger way round. The e-mail resend is driven behaviourally in live, demo and dev.
+
+**One mode per case, and the reason is worth knowing before you write a case against `/api/v1/auth`:** that prefix
+carries `throttle:auth` (`auth_attempts_per_minute` of the platform policy) and answers **429 from the fourth request
+of a minute**. Nine requests in one case measured the limiter and not the draw — the first three codes differed and
+the next six were the third code read back, which reads exactly like an issuer that has stopped being random.
+
+Teeth: five mutations, the recorded escape among them, each reddening the case that should catch it.
+
+### (c) F-12 — `axis-f`:269 — the real page head, and why nothing could have caught this
+
+The card said a layout whose `@if` guard is always false passes all sixteen cases of
+`StorefrontThemeDesignTokensTest`. It does, and **nothing else in the repository covered it either**, for two reasons
+worth writing down because they will catch the next person who tries to render a storefront page in a test:
+
+1. Every test that renders a storefront page renders it through
+   `tests/Support/views/storefront/layouts/front-end/app.blade.php` — a **test-only stand-in** for the shell, written
+   so a page's own markup can be drawn without the shell's database. The design tokens are not in it.
+2. `ThemeServiceProvider::register()` adds the theme's view location only `if (!App::runningInConsole())`, so under
+   PHPUnit the real shell is **not even on the view path**.
+
+So the answer is not to render a page. `StorefrontThemeTokensReachThePageHeadTest` renders **the real layout's own two
+lines**, located in the real file and handed to `Blade::render()`: the `@php` that asks
+`publishedGlobalSettings`, the `@if` guard, the `@include`. They need the renderer and the partial and nothing of the
+shell. 8 tests, 55 assertions. The guard mutation reddens 6 of 8; dropping the `@include` reddens 8 of 8.
+
+The draft-preview branch is compared across both surfaces as well — the previewed head's variables are the tokens
+`GET /api/v1/theme/home?preview=<token>` gives the app. **The order of those two reads matters:** a test request
+replaces the request the container holds, and the head reads its token off `request()->query('theme_preview')`, so
+asking the app first leaves the head reading the app's own request and writing the published colours. Render the head
+first.
+
+### (d) Owner item 19: four of the six markets cannot take the one gateway we have integrated
+
+`App\Traits\PaymentGatewayTrait::getPaymentGatewaySupportedCurrencies()` declares `fatoorah` as taking exactly `KWD`
+and `SAR`. `GatewayCurrencyPolicy` refuses a gateway whose declared list lacks the storefront's own currency — so a
+Qatari storefront in QAR, an Emirati in AED, a Bahraini in BHD and an Omani in OMR **cannot start a MyFatoorah payment
+at all**, and the customer app hides the method. The policy is behaving exactly as documented; the two-entry list is
+the question, and which currencies this merchant account is verified to settle is a commercial fact the owner holds.
+Not fixed here: widening a payment gateway's currency list is a production money change. Written up in
+`tracker/owner-decisions.md` with three options, the recommendation first.
+
+The two gateway cases of the continuity suite therefore run on
+`everyStopAndItsControlWhereTheGatewayTakesTheMoney`, which says in the file itself why Qatar is not among them.
+
+### (e) The wall, named so you do not spend a round rediscovering it
+
+I went through the CODED pool looking for more clauses a test could close, and the honest finding is that **the three
+above were the available ones**. Of the 148, 34 carry a phrase like "no test" or "not driven"; reading them, the
+remainder divide into:
+
+- **held by an owner decision** — `axis-i`:329 (Q-04 unmade, both halves built and driven, switches off),
+  `axis-d`:53 (nothing writes `products.legal_entity_id` and what a product's company should be is the owner's),
+  `axis-m`:775 (which document types need explicit acceptance);
+- **held by the app repositories' own CI** — `axis-m`:130 and the five Dart tests of M2-14's first CODED clause, which
+  belong to the app track and whose `flutter test` rewrites a lockfile this track does not own;
+- **held by production or staging access** — `axis-m`:288, :332, :1011, :1148 (a rollback nobody has restored, an
+  audit never run on a staging, a migration never applied);
+- **process criteria no repository test can see** — `axis-m`:24, :45, :46, :48, :428, :1382, :1402 (what somebody
+  typed at a shell, the order of approvals in git history, how CI was read on a given day).
+
+That is not a reason to stop; it is a reason to **spend the next round's test effort where a test can still move a
+row**, and to put the rest in front of the owner as decisions rather than as work. Sections 10 and the owner-decisions
+tracker are where they go.
+
+### (f) Three clauses are one CI read from MET
+
+None of the three is pushed to `gcc/r13-integration` yet, because run **723** was in flight on `1c6d62ce` and a push
+to a branch with an open PR cancels its run (`concurrency: cancel-in-progress` on `pull_request`). Once 723 has
+finished: `git push origin gcc/r13-tracker:gcc/r13-integration`, read the Storefront groups (M2-14, F-12) and the
+Fulfillment + security groups (M1-05) on **MySQL 8 and MariaDB 11.4.2**, then flip all three in one commit and refresh
+`EXECUTIVE_ASSESSMENT.md` in the same commit — the freshness guard reddens every job whose path list holds
+`tests/Unit/Ci` otherwise, and a card edit alone can trip it: this batch's F-12 edit moved the cited-test-file count
+and the guard caught it.
+
+Local evidence, all on SQLite unless said: `StorefrontStopContinuityTest` 103/2,247; `OneTimeCodesByAppModeTest`
+33/134 with `tests/Feature/Security` 4,652 tests / 18,835 assertions / 18 documented skips green around it;
+`StorefrontThemeTokensReachThePageHeadTest` 8/55 with 142 green across the four theme classes together;
+`tests/Unit/Ci` 225/2,107; `tests/Unit/Customer` and `tests/Unit/Architecture` green (640 together); citations
+`unresolved: 0`; counts unchanged at **MET 1,516 / CODED 148 / MISSING 95**.
