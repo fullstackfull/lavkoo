@@ -341,6 +341,10 @@ class TransactionReportController extends Controller
             $transaction['delivered_by'] =  $transaction?->delivered_by ?? '';
             $transaction['customer'] = !$transaction?->order?->is_guest && $transaction?->customer ? $transaction->customer : null;
             $transaction['customer_name'] = $customer ? $customer?->f_name . ' ' . $customer?->l_name : ($transaction?->order?->is_guest ? translate('guest_customer') : translate('not_found'));
+            // The same two the admin path's formatted row carries, for the same document: what the order recorded its money in, so the
+            // seller's copy prints the dinars of a Kuwaiti sale and not the platform's conversion of them (D1-06).
+            $transaction['currency_code'] = $transaction?->order?->currency_code;
+            $transaction['currency_rate'] = $transaction?->order?->currency_rate;
         });
 
         $data = [

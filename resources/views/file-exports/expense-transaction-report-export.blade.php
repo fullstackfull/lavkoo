@@ -40,9 +40,9 @@
             <td>{{ $transaction->id }}</td>
             <td>
                 @if(isset($data['data-from']) && $data['data-from'] == 'vendor')
-                    {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: ($transaction->coupon_discount_bearer == 'seller' ? $transaction->discount_amount:0) + ($transaction->free_delivery_bearer=='seller'?$transaction->extra_discount:0)), currencyCode: getCurrencyCode()) }}
+                    {{ orderMoney(order: $transaction, amount: ($transaction->coupon_discount_bearer == 'seller' ? $transaction->discount_amount:0) + ($transaction->free_delivery_bearer=='seller'?$transaction->extra_discount:0)) }}
                 @else
-                    {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: ($transaction?->refer_and_earn_discount ?? 0) + (($transaction['seller_is'] == 'admin' || $transaction->coupon_discount_bearer == 'inhouse') ? $transaction->discount_amount : 0) + ($transaction->free_delivery_bearer=='admin' ? $transaction->extra_discount : (($transaction->coupon_discount_bearer == 'seller' ? $transaction->discount_amount : 0) + ($transaction->free_delivery_bearer == 'seller' ? $transaction->extra_discount:0)))), currencyCode: getCurrencyCode()) }}
+                    {{ orderMoney(order: $transaction, amount: ($transaction?->refer_and_earn_discount ?? 0) + (($transaction['seller_is'] == 'admin' || $transaction->coupon_discount_bearer == 'inhouse') ? $transaction->discount_amount : 0) + ($transaction->free_delivery_bearer=='admin' ? $transaction->extra_discount : (($transaction->coupon_discount_bearer == 'seller' ? $transaction->discount_amount : 0) + ($transaction->free_delivery_bearer == 'seller' ? $transaction->extra_discount:0)))) }}
                 @endif
             </td>
             <td>

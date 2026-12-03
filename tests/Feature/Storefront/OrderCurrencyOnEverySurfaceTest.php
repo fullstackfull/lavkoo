@@ -6,11 +6,13 @@ use App\Models\Order;
 use App\Models\Seller;
 use App\Services\SellerInvoiceService;
 use App\Utils\OrderManager;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\BuildsOrderCurrencySurfaces;
+use Tests\Support\BuildsOrderMoneyRowCurrency;
 use Tests\Support\BuildsSixStorefrontCheckoutWorld;
 use Tests\Support\BuildsStorefrontCart;
 use Tests\Support\BuildsStorefrontCatalog;
@@ -28,6 +30,7 @@ use Tests\Support\BuildsStorefrontCatalog;
 class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
 {
     use BuildsOrderCurrencySurfaces;
+    use BuildsOrderMoneyRowCurrency;
     use BuildsSixStorefrontCheckoutWorld;
     use BuildsStorefrontCart;
     use BuildsStorefrontCatalog;
@@ -51,6 +54,12 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
         parent::setUp();
 
         $this->buildOrderCurrencySurfaceWorld();
+        // The refund tables and the currency columns on the money rows come from the world that already builds them for this same criterion and
+        // from the shipped migration itself, which is the only thing that ever adds those columns. Building them here instead -- and above all
+        // putting refund_transactions into the shared address harness -- breaks every other suite: three supports create that table with a plain
+        // Schema::create, which throws the moment something else has already made it.
+        $this->createRefundWorld();
+        $this->runOrderMoneyRowCurrencyMigration();
     }
 
     /**
@@ -252,6 +261,241 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
     }
 
     /** The e-mail is written by a queue worker, which has no storefront and no session: the order's record is the only thing left that knows. */
+    /**
+     * A transaction row is the settlement of ONE order, so its money is that order's money -- and the three documents whose rows are
+     * transaction rows were left out of the work that put the four order-row documents right (D1-06, recorded on this axis as the remainder of
+     * that criterion). Each of them printed every row through `usdToDefaultCurrency` and labelled it with `getCurrencyCode()`, so a Kuwaiti
+     * settlement arrived as riyals at today's rate, in a column beside an Emirati one converted the same way: two sales in two currencies,
+     * printed as one.
+     */
+    public function test_the_order_transaction_export_prints_each_row_in_the_currency_that_row_was_sold_in(): void
+    {
+        $this->settle($this->placeOrderFrom(country: 'KW', productId: self::KUWAITI_PRODUCT));
+        $this->settle($this->placeOrderFrom(country: 'AE', productId: self::EMIRATI_PRODUCT));
+        $this->openTheAdminPanel();
+
+        $printed = $this->moneyPrintedIn($this->captureRender(
+            'file-exports.order-transaction-report-export',
+            fn () => $this->get(route('admin.transaction.order-transaction-export-excel')),
+        ));
+
+        $this->assertSame(
+            ['30.000KD', '0.000KD', '250.00AED', '0.00AED'],
+            $printed,
+            'EVERY figure this document prints, and not only the ones a reader thought to name: three decimals of dinars beside two of '
+                . 'dirhams, in one page. Before this change the same two sales printed 112.50SAR and 937.50SAR -- 30 x 3.75 and 250 x 3.75, '
+                . 'figures nobody was charged. The whole set is asserted so that a seventeenth money cell added to the document cannot reach '
+                . "every report uncompared. Printed: " . implode(', ', $printed),
+        );
+    }
+
+    /** The same document, reached from the seller's own panel, where the rows are the transaction records themselves and not a formatted copy. */
+    public function test_the_vendor_order_transaction_export_prints_each_row_in_the_currency_that_row_was_sold_in(): void
+    {
+        $kuwaiti = $this->placeOrderFrom(country: 'KW', productId: self::KUWAITI_PRODUCT);
+        $this->settle($this->sellTheOrderToTheVendor($kuwaiti, vendorId: self::VENDOR), sellerIs: 'seller');
+        $this->openTheVendorPanel(vendorId: self::VENDOR);
+
+        $printed = $this->moneyPrintedIn($this->captureRender(
+            'file-exports.order-transaction-report-export',
+            fn () => $this->get(route('vendor.transaction.order-transaction-export-excel')),
+        ));
+
+        $this->assertSame(
+            ['30.000KD', '0.000KD'],
+            $printed,
+            'the seller is shown the dinars their sale was made in, and 112.50SAR appears nowhere. This path matters on its own because its '
+                . 'rows are the transaction RECORDS, where the panel sends a formatted copy, so the two reach the same document by different '
+                . "shapes. Printed: " . implode(', ', $printed),
+        );
+    }
+
+    /** The expense document's rows are orders, so each row already knows its own currency; nothing but the printing was in the way. */
+    public function test_the_expense_transaction_export_prints_each_row_in_the_currency_that_row_was_sold_in(): void
+    {
+        $this->settle($this->asAnExpenseBearingOrder($this->placeOrderFrom(country: 'KW', productId: self::KUWAITI_PRODUCT)));
+        $this->openTheAdminPanel();
+
+        $printed = $this->moneyPrintedIn($this->captureRender(
+            'file-exports.expense-transaction-report-export',
+            fn () => $this->get(route('admin.transaction.expense-transaction-export-excel')),
+        ));
+
+        $this->assertSame(
+            ['5.000KD'],
+            $printed,
+            "the platform's share of a Kuwaiti sale's discount is 5 dinars, not the 18.75SAR of 5 x 3.75, which nobody bore. Printed: "
+                . implode(', ', $printed),
+        );
+    }
+
+    /**
+     * A refund row states its own unit: `refund_transactions.currency_code` and `currency_rate` are its own columns, written beside the order's
+     * when the row is made. So this document asks the ROW and not its order, which is also what makes it right for a refund of an order whose
+     * own currency was later changed.
+     */
+    public function test_the_refund_transaction_export_prints_each_row_in_the_currency_it_was_refunded_in(): void
+    {
+        $this->givenTheInstallationsPaginationLimit();
+        $this->refund($this->placeOrderFrom(country: 'KW', productId: self::KUWAITI_PRODUCT), amount: 30);
+        $this->openTheAdminPanel();
+
+        $printed = $this->moneyPrintedIn($this->captureRender(
+            'file-exports.refund-transaction-report',
+            fn () => $this->get(route('admin.report.transaction.refund-transaction-export')),
+        ));
+
+        $this->assertSame(
+            ['30.000KD'],
+            $printed,
+            'the refund is the 30 dinars it was taken in, not the 112.50SAR this document printed before. Read off the ROW and not its '
+                . "order, which is what makes it right for a refund of an order whose own currency was later changed. Printed: "
+                . implode(', ', $printed),
+        );
+    }
+
+    /**
+     * The claim the refund document rests on, driven rather than asserted in a comment: it reads the ROW's recorded currency and not its
+     * order's. The two are written together, so they agree in every ordinary case and no ordinary case can tell them apart -- which is why
+     * this one makes them disagree. A refund taken in dinars against an order whose record now says dirhams prints dinars.
+     */
+    public function test_a_refund_is_printed_in_the_currency_the_refund_recorded_and_not_the_one_its_order_now_carries(): void
+    {
+        $this->givenTheInstallationsPaginationLimit();
+        $order = $this->placeOrderFrom(country: 'KW', productId: self::KUWAITI_PRODUCT);
+        $this->refund($order, amount: 30);
+        DB::table('orders')->where('id', $order->id)->update(['currency_code' => 'AED']);
+        $this->openTheAdminPanel();
+
+        $printed = $this->moneyPrintedIn($this->captureRender(
+            'file-exports.refund-transaction-report',
+            fn () => $this->get(route('admin.report.transaction.refund-transaction-export')),
+        ));
+
+        $this->assertSame(['30.000KD'], $printed, 'the refund row states its own unit and the document reads it. Printed: ' . implode(', ', $printed));
+    }
+
+    /**
+     * The Saudi half, which is the one that must not move: on a platform where the order records no currency -- every order on this platform
+     * today -- these three documents print exactly what they printed before, through the platform's own settings. `withinOrderCurrency` returns
+     * the callback untouched when the record is absent, so the dormancy is in the helper and not in a condition at each of the nineteen cells.
+     */
+    public function test_an_order_recording_no_currency_is_printed_by_the_three_documents_as_it_was(): void
+    {
+        $this->givenTheInstallationsPaginationLimit();
+        $order = $this->placeOrderFrom(country: 'KW', productId: self::KUWAITI_PRODUCT);
+        $this->settle($this->asAnExpenseBearingOrder($order));
+        $this->refund($order, amount: 30);
+        DB::table('orders')->where('id', $order->id)->update(['currency_code' => null, 'currency_rate' => null]);
+        DB::table('refund_transactions')->where('order_id', $order->id)->update(['currency_code' => null, 'currency_rate' => null]);
+        $this->openTheAdminPanel();
+
+        $settlement = $this->moneyPrintedIn($this->captureRender(
+            'file-exports.order-transaction-report-export',
+            fn () => $this->get(route('admin.transaction.order-transaction-export-excel')),
+        ));
+        $expense = $this->moneyPrintedIn($this->captureRender(
+            'file-exports.expense-transaction-report-export',
+            fn () => $this->get(route('admin.transaction.expense-transaction-export-excel')),
+        ));
+        $refund = $this->moneyPrintedIn($this->captureRender(
+            'file-exports.refund-transaction-report',
+            fn () => $this->get(route('admin.report.transaction.refund-transaction-export')),
+        ));
+
+        $this->assertSame(
+            [self::KUWAITI_ORDER_AT_TODAYS_SAUDI_RATE, '0.00SAR', '18.75SAR'],
+            $settlement,
+            'a record-less order is the platform conversion it has always been: 30 x 3.75 for the sale and 5 x 3.75 for the discount this '
+                . 'order carries, both in riyals. Printed: ' . implode(', ', $settlement),
+        );
+        $this->assertSame(['18.75SAR'], $expense, 'and so is the expense figure. Printed: ' . implode(', ', $expense));
+        $this->assertSame([self::KUWAITI_ORDER_AT_TODAYS_SAUDI_RATE], $refund, 'and the refund. Printed: ' . implode(', ', $refund));
+    }
+
+    /** A settlement row for an order, which is all the admin transaction report asks for beside the order itself and a date in this year. */
+    private function settle(object $order, string $sellerIs = 'admin'): object
+    {
+        DB::table('order_transactions')->insert([
+            'seller_id' => $order->seller_id ?? self::VENDOR,
+            'shop_id' => 0,
+            'order_id' => $order->id,
+            'order_amount' => $order->order_amount,
+            'seller_amount' => $order->order_amount,
+            'admin_commission' => 0,
+            'received_by' => 1,
+            'status' => 'disburse',
+            'delivery_charge' => $order->shipping_cost ?? 0,
+            'tax' => 0,
+            'customer_id' => $order->customer_id,
+            'seller_is' => $sellerIs,
+            'delivered_by' => 'admin',
+            'payment_method' => $order->payment_method ?? 'cash_on_delivery',
+            'transaction_id' => 'tx-' . $order->id,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return $order;
+    }
+
+    /** What the expense report selects: a delivered order of the platform's own discount, which is the condition its query names. */
+    private function asAnExpenseBearingOrder(object $order): object
+    {
+        DB::table('orders')->where('id', $order->id)->update([
+            'order_status' => 'delivered',
+            'order_type' => 'default_type',
+            'coupon_discount_bearer' => 'inhouse',
+            'coupon_code' => 'KW-WELCOME',
+            'discount_amount' => 5,
+        ]);
+
+        return DB::table('orders')->where('id', $order->id)->first();
+    }
+
+    /**
+     * A LATENT FAULT WORKED AROUND HERE AND RECORDED RATHER THAN FIXED, found by driving this route for the first time.
+     *
+     * Both of `RefundTransactionController`'s reads -- the refund transaction LIST and this export -- call
+     * `getListWhere(dataLimit: getWebConfig(WebConfigKey::PAGINATION_LIMIT))`, and that parameter is declared `int|string`. The setting is read
+     * from `business_settings`, so an installation whose `pagination_limit` row is missing or empty gets a TypeError and an HTTP 500 on both,
+     * not a short page: `RefundTransactionRepository::getListWhere(): Argument #5 ($dataLimit) must be of type string|int, null given`. The
+     * installed dump has the row, which is why nobody has met it, and it is the same shape as the `getCurrencyCode()` fault that made the
+     * customer invoice a 500 until round 11 -- a nullable setting handed to a non-nullable parameter. Not fixed here because this change is
+     * about what the document PRINTS and a parameter default is somebody's decision about what an unset limit means; the fixture writes the
+     * row the dump has, as the APP_MODE work did for `mail_config`.
+     */
+    private function givenTheInstallationsPaginationLimit(): void
+    {
+        DB::table('business_settings')->updateOrInsert(['type' => 'pagination_limit'], ['value' => json_encode(25)]);
+
+        Cache::forget('business_settings');
+    }
+
+    /** A refund row of its own currency, as the refund writer makes one. */
+    private function refund(object $order, float $amount): object
+    {
+        DB::table('refund_transactions')->insert([
+            'order_id' => $order->id,
+            'payment_for' => 'customer',
+            'payer_id' => 1,
+            'payment_receiver_id' => $order->customer_id,
+            'paid_by' => 'admin',
+            'paid_to' => 'customer',
+            'payment_method' => 'manual',
+            'payment_status' => 'paid',
+            'amount' => $amount,
+            'transaction_type' => 'refund',
+            'order_details_id' => 0,
+            'currency_code' => $order->currency_code,
+            'currency_rate' => $order->currency_rate,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return $order;
+    }
+
     public function test_the_order_mail_a_queue_worker_sends_prints_dinars(): void
     {
         $this->openTheAdminPanel();
