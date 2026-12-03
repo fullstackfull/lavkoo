@@ -18,6 +18,21 @@ class OtpLoggingTest extends TestCase
     /** The admin screen that sends through the same gateway, and which no test pinned until round 9. */
     private const ADMIN_SCREEN = 'app/Http/Controllers/Admin/ZenderSettingController.php';
 
+    /**
+     * **This scan is over an EMPTY SET, and saying so is the point.** The vendor reset makes no `Log::` call at all, so the loop below
+     * runs zero times and could not fail; the count is asserted so that the day somebody adds a log call there, this case stops being
+     * vacuous and starts being a ban. What the reset actually puts in the log is measured by driving its sender:
+     * {@see WhatTheVendorPasswordResetWritesToTheLogTest}.
+     */
+    public function test_the_vendor_password_reset_makes_no_log_call_at_all(): void
+    {
+        $this->assertCount(
+            0,
+            $this->logCalls(self::VENDOR_RESET),
+            'the vendor password reset now logs something: read it, and if it may stay, make the case below the ban it is written as',
+        );
+    }
+
     public function test_the_vendor_password_reset_logs_no_code(): void
     {
         foreach ($this->logCalls(self::VENDOR_RESET) as $call) {

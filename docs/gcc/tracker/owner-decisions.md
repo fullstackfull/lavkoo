@@ -856,3 +856,50 @@ crash to stop, so it is yours:
 
 Either way the `catch (Exception)` around that method is worth a look of its own: it is what turned a missing map entry into
 silence. Not changed here, because widening what it rethrows could turn a notification failure into a failed order.
+
+## 2026-12-03 — round 13, second finding: the seller password reset writes the seller's phone number to the log
+
+**18. Every seller password reset puts the destination telephone number in the application log in clear, and the test
+that was supposed to catch this was scanning a file with no log calls in it.**
+
+A2-05 asks that the vendor password reset write "no code and no phone" to the log. The code half holds. The phone half
+does not, on both gateway branches:
+
+| the sender | what it writes | the line |
+|---|---|---|
+| `ZenderOtpService::sendSms()` | `Log::info('Zender OTP SMS Request', ['url' => ..., 'phone' => $phone, ...])` | `app/Services/ZenderOtpService.php:167` |
+| `ZenderOtpService::sendWhatsApp()` | `Log::info('Zender WhatsApp Request', ['payload' => $debugPayload])`, where `secret` and `message` are replaced with `***HIDDEN***` and `recipient` is not | `app/Services/ZenderOtpService.php:265` |
+
+So the log holds the telephone number of a seller of this platform beside the fact that their password was being
+reset, for every reset that goes through the Zender gateway. The default gateway (`SMSModule::sendCentralizedSMS`)
+makes no log call, so this is the Zender path only — which is the path a server with a `zender_settings` row takes.
+
+**Why no test saw it.** `OtpLoggingTest::test_the_vendor_password_reset_logs_no_code` reads
+`Vendor\Auth\ForgotPasswordController` and loops over its `Log::` calls. That controller makes **zero** of them, so
+the loop ran over an empty set and the case could not fail. It was green for the whole of its life while saying
+nothing: the reset does not log, it hands the phone and the code to the sender, and the sender logs. The scan is now
+preceded by `test_the_vendor_password_reset_makes_no_log_call_at_all`, which asserts the count, so the emptiness is
+stated and the day a log call is added there the case stops being vacuous.
+
+**What was built instead, and it is a measurement rather than an opinion.**
+`tests/Feature/Security/WhatTheVendorPasswordResetWritesToTheLogTest` drives `ZenderOtpService::send()` with the HTTP
+layer faked, collects every `MessageLogged` event of the send with its context flattened, and searches it for the code
+and for the phone: the code is absent on both branches (two cases written as bans) and the phone is present on both
+(one case written as `current_behaviour`, which turns red the moment somebody redacts it). The composition is pinned
+separately by reading the one controller line that hands the sender `$request['identity']` and `$token`, so the
+measurement is about the reset and not only about a service. Three mutations, each reddening exactly one case: the SMS
+log carrying `$message`; the WhatsApp payload no longer hiding it; the phone redacted.
+
+**THE DECISION IS YOURS AND NOTHING WAS CHANGED.** Redacting a destination number is a one-line change on a security
+path in production code, which this branch may not make without you (`CLAUDE.md`: a real runtime defect gets a
+reproducer and stops). The three options, with the recommendation first:
+
+1. **RECOMMENDED — hash or mask the number in both log calls** (`'phone' => substr($phone, -4)` or a one-way digest),
+   keeping the log useful for matching a support ticket to a send without holding the number. One line in each sender,
+   no behaviour change, and the two `current_behaviour` cases become bans.
+2. Drop the two request log calls entirely. Cheapest, and it loses the only record that a send was attempted at all —
+   which is the thing the abandoned-reminder work had to add elsewhere.
+3. Leave it and accept it, with the log's own access controls as the compensating control. Then say so here, because
+   A2-05 then has a stated exception rather than an unnoticed failure, and the criterion stays open on purpose.
+
+The criterion stays **CODED** either way until a decision lands: it is now proven false rather than unproven.
