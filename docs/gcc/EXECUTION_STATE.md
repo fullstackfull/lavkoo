@@ -133,6 +133,40 @@ tests/Feature/Seeders` and reported `Tests: 7390, Assertions: 62699, Failures: 1
 screen test fixed in `6174d357`, none of the 18 skips in that directory. So the seeder's tests ran on MySQL 8 and passed. **The row stays
 CODED** on the clause no CI run can close: the seeder has never run on a staging server or against the proprietary dump's schema.
 
+### A second real defect, found by asking what a shop that has never opened a screen can pay with
+
+Two of the three payment starts put the shop's name and logo into a gateway's `additional_data` by indexing the setting
+directly — `getWebConfig('company_web_logo')['path']`, and on the wallet top-up
+`BusinessSetting::where(['type' => 'company_name'])->first()->value` — while the third, the checkout start in the same
+controller, read both through helpers that answer for a shop that has neither row. `company_web_logo` and `company_name` are
+written by the admin panel's website-setup screen and by **nothing else**: no migration and no seeder in this repository
+creates either. So on a shop whose operator has not opened that screen, the wallet top-up and an order edit's due payment were
+a **500 at the moment the customer pressed pay**, while that same customer's checkout went through.
+
+Four distinct 500s were measured, not inferred: `Trying to access array offset on null` for the logo on both starts, and
+`Attempt to read property "value" on null` for the name on the top-up. A fifth case is not a crash but a disagreement — with
+the rows present the top-up told the gateway `"Lavkoo"` where the checkout told it `Lavkoo`, because the raw `->value` read
+skipped the JSON decode `getWebConfig()` does.
+
+**Why no test had ever met it, which is the part worth keeping:** every harness that drives a payment start seeds both rows
+first. `PaymentCurrencyTestCase::aStoreWithBranding()` says so in as many words, and `StorefrontPaymentMethodCheckoutTest`
+seeds them again. The fixtures were standing in for a screen nobody had opened — the same shape of blindness as round 12's
+item 15, where nothing compiled the partial.
+
+Both starts now read the branding the way the checkout start already read it, and the change is confined to the broken cases:
+`storageLink()` answers status 200 with a path when the file is on the disk, so that case is passed through untouched; it
+answers 404 with a **null** path when the file is gone, which the old read handed the gateway as a null; and a missing row
+raised. One case unchanged, two changed and both broken. Evidence
+`tests/Feature/Payments/EveryPaymentStartSurvivesAMissingBrandingRowTest` (7 / 29) and
+`tests/Unit/Architecture/EveryPaymentStartReadsItsBrandingThroughAHelperTest` (3 / 15). **TEETH: reverting the two files
+turns 5 of the 7 behaviour cases and 2 of the 3 scans red**; the two that stay green are the control that drives the CHECKOUT
+start, which was never broken, and the scan's own anti-vacuity check.
+
+It is a production read on a money path, so it is on the branch and in the draft pull request and **not merged**. The finding,
+the three cases, the teeth and the eight further reads of the same shape that were deliberately NOT touched are
+[item 17 of the owner's register](tracker/owner-decisions.md). Three of those eight look guarded and are not, because a `??`
+after a cast or a comparison guards the result rather than the index — measured in a one-line script rather than assumed.
+
 ### Still with the owner, unchanged and not worked around
 
 E-01 (the source of `users.wallet_balance`) stays suspended. `GCC_STOREFRONT_STATE_REQUIRES_AN_EMPLOYEE` stays **OFF**; the

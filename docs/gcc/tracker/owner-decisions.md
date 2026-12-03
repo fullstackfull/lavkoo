@@ -736,3 +736,85 @@ the query BUILDER and not the `Cart` model (the model carries the storefront sco
 market" rather than "rows at all"), and the id to ask about is the group's own `cart_group_id` and not the key of the
 list it sits in, which is the vendor's -- asking the key dropped every group and turned 33 checkout tests red, each
 answering 403 on a cart that was perfectly there.
+
+## 2026-12-03 — round 13: one finding, from a shop whose branding screen nobody had opened
+
+**17. Two of the three payment starts 500 for a shop that never uploaded a web logo or typed a company name, and the
+third does not.**
+
+Each of the three payment starts puts the shop's name and logo into the `additional_data` a gateway is handed, and
+each read them a DIFFERENT way:
+
+| the start | the name | the logo |
+|---|---|---|
+| `PaymentController::getCustomerPaymentRequest()` — the checkout | `getWebConfig(name: 'company_name')` | `getStorageImages(path: getWebConfig('company_web_logo'), type: 'shop')` |
+| `PaymentController::customer_add_to_fund_request()` — the wallet top-up | `BusinessSetting::where(['type' => 'company_name'])->first()->value` | `getWebConfig('company_web_logo')['path']` |
+| `OrderEditManager::payEditOrderDueByDigitalPayment()` — an order edit's due amount | `getWebConfig(name: 'company_name')` | `getWebConfig('company_web_logo')['path']` |
+
+`getWebConfig()` answers **null** for a setting with no row and `->first()` answers **null** for a missing one, so on
+a shop with neither row the wallet top-up and the due payment are a 500 at the moment the customer presses pay, while
+that same customer's checkout goes through. Measured, four distinct 500s:
+`Trying to access array offset on null` for the logo on both starts, and `Attempt to read property "value" on null`
+for the name on the top-up.
+
+**This row is NOT like `company_fav_icon` (item 15), and that is the whole reason it matters.** Item 15's row is
+written by the installer's dump, which is why nothing could reach it on a real installation. `company_web_logo` and
+`company_name` are written by the admin panel's **website-setup screen and by nothing else** — no migration and no
+seeder in this repository creates either — so a shop whose operator has not opened that screen has no row to read.
+The repository does not carry the platform dump, so whether the dump itself writes them cannot be checked from here:
+that is the one thing about this finding that is UNKNOWN rather than measured.
+
+**Why no test had ever seen it:** every harness that drives a payment start seeds both rows first.
+`PaymentCurrencyTestCase::aStoreWithBranding()` says so in as many words — "the company name and logo every payment
+start puts in the gateway's additional_data" — and `StorefrontPaymentMethodCheckoutTest::setUp()` seeds them again.
+The fixtures were standing in for a screen nobody had opened.
+
+**FIXED ON THIS BRANCH, under the charter's grant of isolated-branch coding, and NOT merged.** Both starts now read
+the branding the way the checkout start already read it. Item 15 took the more cautious route — reproducer, stop,
+owner chooses — and this one does not, for one reason: the charter's standing delegation covers branch coding and
+keeps the merge gate, so the owner is handed a fix that has been measured rather than three options to reason about.
+**It must not reach `main` without your review**, and that is what the draft pull request is for.
+
+- `app/Http/Controllers/Customer/PaymentController.php`: the two reads become
+  `getWebConfig(name: 'company_name')` and `getStorageImages(path: getWebConfig('company_web_logo'), type: 'shop')`.
+  The now-unused `App\Models\BusinessSetting` import goes with them.
+- `app/Traits/OrderEditManager.php`: the logo read becomes the same `getStorageImages()` call.
+
+**WHAT CHANGES AND WHAT DOES NOT, because the change is only worth its risk if it is confined to the broken cases.**
+`storageLink()` answers `['key', 'path', 'status']` — status 200 with a path when the file is on the disk, and 404
+with a **null** path when it is not. So there are three cases and only two of them move:
+
+1. **File on the disk:** `getStorageImages()` hands back that same `path`. Nothing changes.
+2. **Row present, file gone:** the old read handed the gateway a `null`; the new one hands it the placeholder image
+   the checkout start has always sent. Changed, and it was broken.
+3. **No row at all:** the old read raised. Changed, and it was broken.
+
+The per-market brand override (F-13) is not a new risk: `StorefrontBrand::shapedOverridesOf()` runs an override
+through the same `setWebConfigCache()` the global row goes through, so both paths answer the same shape.
+
+**EVIDENCE.** `tests/Feature/Payments/EveryPaymentStartSurvivesAMissingBrandingRowTest`, 7 tests / 29 assertions,
+and `tests/Unit/Architecture/EveryPaymentStartReadsItsBrandingThroughAHelperTest`, 3 / 15. The behaviour test drives
+the real routes — `/customer/customer-add-fund-request`, `/api/v1/edit-order/due-payment-by-digital-payment` and
+`/api/v1/digital-payment` — with the rows deleted rather than emptied, and asserts a `payment_requests` row is
+written and a redirect link comes back, because a placeholder logo is not what anybody would file a bug about and a
+customer who cannot pay is.
+
+**TEETH, measured by reverting the two files and re-running: 5 of the 7 behaviour cases go red and 2 of the 3 scans
+go red.** The two that stay green are the ones that should: the control case that drives the CHECKOUT start, which
+was never broken, and the scan's own anti-vacuity check. One of the five is not a 500 at all but a disagreement —
+with the rows present, the top-up told the gateway `"Lavkoo"` where the checkout told it `Lavkoo`, because the raw
+`->value` read skipped the JSON decode `getWebConfig()` does. On production data the two spellings coincide, because
+`json_decode('Lavkoo')` fails and `setWebConfigCache()` then returns the raw string; in a fixture that encodes the
+value they do not, which is how the test caught it.
+
+**WHAT IS STILL YOURS.** Two things, and neither blocks the branch:
+
+- **Whether this merges.** It is a production read on a money path. The draft pull request is the gate.
+- **Eight more reads of the same shape, not touched.** `LoginController:67`, `RestAPI/v1/ConfigController:62`, `:153`
+  and `:154`, `Web/UserProfileController:414`, `:417` and `:764`, and `RecaptchaTrait:14` all index a setting that may
+  be null. **Three of them LOOK guarded and are not**, because the `??` binds after a cast or a comparison and so
+  guards the result rather than the index — measured rather than assumed: `(boolean) $null['k'] ?? 0` and
+  `$null['k'] == 1 ?? 0` both warn, while `$null['k'] ?? 0` and `$a ? $a['k'] : 0` do not. They are left alone because
+  the settings they read — recaptcha and the three payment-method switches — are, as far as can be told without the
+  dump, rows the dump creates, which is the item-15 risk and not this one. `ConfigController` is the first call every
+  customer app makes, so if any of the four payment-method rows can be absent, that one is worth an answer.
