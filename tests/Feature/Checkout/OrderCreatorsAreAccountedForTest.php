@@ -4,6 +4,7 @@ namespace Tests\Feature\Checkout;
 
 use App\Services\Checkout\OrderCreatorRegister;
 use App\Services\Storefront\OrderStorefrontSnapshot;
+use Tests\Support\OrderWriterScanner;
 use Tests\TestCase;
 
 /**
@@ -16,8 +17,10 @@ use Tests\TestCase;
  *
  * So this reads `OrderCreatorRegister` against the repository, in both directions:
  *
- *   - every file in the tree that writes an `orders` row is in the register, so a new order creator fails here rather than being
- *     discovered later by a market whose orders came out blank;
+ *   - every file in the tree that places an order is in the register, so a new order creator fails here rather than being
+ *     discovered later by a market whose orders came out blank. WHAT COUNTS AS PLACING ONE is asked of {@see OrderWriterScanner}, the
+ *     token scanner `StorefrontOrderWritersTest` reads the tree with, and not of patterns of this test's own: see
+ *     {@see filesThatWriteAnOrder} for the construct that used to walk past these nine tests untouched;
  *   - every file the register says records its market actually calls the recorder, so a stamp taken out of a till during a tidy-up
  *     fails here too;
  *   - every exemption says why it is one and names the owner decision it waits on, because an exemption with no reason is
@@ -35,22 +38,39 @@ use Tests\TestCase;
  * `EachSubOrderCarriesItsOwnMarketTest`; the tills have their own tests. What cannot be proved behaviourally is the negative -- that
  * nothing ELSE writes an order -- and that is what reading the tree is for.
  *
- * TEETH, each mutation applied and restored: a new class in `app/Services/Checkout` that writes an order row and is in no entry -> 1 red;
- * taking the stamp out of the administrator's till -> 1 red; making the exempt marketplace dispatcher stamp after all -> 1 red; and, for
- * the sale-rule half, taking the rule's call out of the seller app's till -> 1 red here (and 2 more in the till's own test). 9 tests / 25
- * assertions, and it needs no database, so it is the same answer on every engine.
+ * TEETH, eight mutations, each applied and restored with `git status` clean afterwards. The first is the one that matters, because it was
+ * GREEN before this class asked {@see OrderWriterScanner} instead of three regular expressions: a class in `app/Services/Checkout` writing
+ * `$customer->orders()->create([...])` -> 1 red (it used to be 0, while `StorefrontOrderWritersTest` named it). The same class asking the
+ * shared creator through a property called something other than `$orderRepo` -> 2 red, the census and the shared-creator test together.
+ * `Order::create(` -> 1 red, which is the check that the constructs the patterns DID catch are still caught. Then the four this class
+ * already had: the stamp taken out of the administrator's till -> 1 red; the exempt marketplace dispatcher stamping after all -> 1 red; the
+ * rule's call taken out of the seller app's till -> 1 red here (and 2 more in the till's own test); and two on the new test: the shared
+ * creator added as a register ENTRY as well as an exclusion -> 1 red, and the shared creator no longer making a row at all -> 1 red.
+ *
+ * One attempt came back INERT and the mutation was at fault rather than the test, which is worth writing down because the next person will
+ * try the same one: `$this->order->create($data)` changed to `->newInstance($data)` left all ten green, because `newInstance` is ON the
+ * scanner's `CREATING` list. That is deliberate conservatism in the scanner and not a false positive to fix -- an unsaved model is one
+ * `->save()` away from a row, so it is flagged. A mutation of that line has to use a method on none of the scanner's lists
+ * (`->getFirstWhere($data)` does, and reddens).
+ *
+ * 10 tests / 30 assertions, and it needs no database, so it is the same answer on every engine.
  */
 class OrderCreatorsAreAccountedForTest extends TestCase
 {
     /**
-     * How an `orders` row is written in this repository. Read as patterns rather than as a list of files, because a list of files is the
-     * very thing this test exists to check.
+     * The one shared creator whose own file is NOT in the register, and the reason it is not.
+     *
+     * `OrderRepository::add()` is the function that makes the row for both panel tills, so a census of the code that MAKES rows names this
+     * file and not theirs. This register answers a different question -- which SALE recorded its market -- and the answer belongs to the
+     * call site that knows what sale it is, not to a repository method shared between two of them. So the two tills are the entries and
+     * this file is left out, which is asserted by a test of its own rather than left to be inferred from a pattern list.
      */
-    private const WRITES_AN_ORDER_ROW = [
-        "#DB::table\('orders'\)->insert#",
-        '#\bOrder::create\(#',
-        '#orderRepo->add\(#',
-    ];
+    private const THE_SHARED_CREATOR = 'app/Repositories/OrderRepository.php';
+
+    /** The types and method of that shared creator, in the spelling {@see OrderWriterScanner} takes. */
+    private const SHARED_CREATOR_TYPES = ['OrderRepositoryInterface', 'OrderRepository'];
+
+    private const SHARED_CREATOR_METHOD = 'add';
 
     /** @return list<string> every PHP file of app/ and Modules/, relative to the project root. */
     private function sourceFiles(): array
@@ -66,9 +86,19 @@ class OrderCreatorsAreAccountedForTest extends TestCase
 
             /** @var \SplFileInfo $file */
             foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($directory)) as $file) {
-                if ($file->isFile() && $file->getExtension() === 'php') {
-                    $files[] = ltrim(str_replace(base_path(), '', $file->getPathname()), DIRECTORY_SEPARATOR);
+                if (!$file->isFile() || $file->getExtension() !== 'php') {
+                    continue;
                 }
+
+                $path = ltrim(str_replace(base_path(), '', $file->getPathname()), DIRECTORY_SEPARATOR);
+
+                // A module's own test directory is not an application order creator, and `Modules/TaxModule/tests` exists. It holds no PHP
+                // file today, so this changes nothing now and stops a fixture that places an order from being demanded in this register.
+                if (preg_match('#^Modules/[^/]+/tests/#', $path) === 1) {
+                    continue;
+                }
+
+                $files[] = $path;
             }
         }
 
@@ -78,28 +108,46 @@ class OrderCreatorsAreAccountedForTest extends TestCase
     }
 
     /**
-     * The files that write an order row, with comments stripped first.
+     * The files that place an order: one that makes the row itself, or one that asks the shared creator to make it.
      *
-     * Stripping them matters here more than it looks: three of these files TALK about the other writers in their comments -- one of them
-     * names `DB::table()->insertGetId()` and the two tills in a sentence explaining why it does not use a model event -- so a scanner
-     * reading raw text finds order creators that are prose.
+     * Both halves are asked of {@see OrderWriterScanner}, the token scanner `StorefrontOrderWritersTest` already reads the tree with,
+     * rather than of a regular expression of this test's own. THE REASON IS MEASURED AND NOT STYLISTIC. This census used to be three
+     * patterns -- `DB::table('orders')->insert`, `Order::create(` and `orderRepo->add(` -- and a class put in `app/Services/Checkout`
+     * that writes `$customer->orders()->create([...])` left all nine of these tests GREEN while turning
+     * `StorefrontOrderWritersTest::test_every_place_that_makes_a_row_of_orders_is_on_the_list_and_every_listed_one_is_still_there` red,
+     * naming the class and the spelling. A register whose guard cannot see a new creator is the one failure mode this register exists to
+     * prevent, and the repository already held the scanner that sees it. Asking the scanner for the caller half too is the same gain in the
+     * other direction: `orderRepo->add(` matched one property name, where `callersIn()` follows the declared type, so the same call through
+     * a differently named property, a static call or an instance the container hands over is no longer invisible.
+     *
+     * The two censuses stay DIFFERENT where they are meant to: see {@see THE_SHARED_CREATOR} for why the file that makes the row for both
+     * panel tills is not an entry and the tills are. On the tree as it stands the two agree exactly -- this method answers the same five
+     * files the patterns did, which is what makes the change safe to make as well as worth making.
      *
      * @return list<string>
      */
     private function filesThatWriteAnOrder(): array
     {
+        $scanner = new OrderWriterScanner();
         $found = [];
 
         foreach ($this->sourceFiles() as $file) {
-            $source = (string) file_get_contents(base_path($file));
-            $code = $this->withoutComments($source);
+            if ($file === self::THE_SHARED_CREATOR) {
+                continue;
+            }
 
-            foreach (self::WRITES_AN_ORDER_ROW as $pattern) {
-                if (preg_match($pattern, $code) === 1) {
-                    $found[] = $file;
+            $code = (string) file_get_contents(base_path($file));
 
-                    continue 2;
-                }
+            $makesTheRowItself = $scanner->writersIn(code: $code, file: $file) !== [];
+            $asksTheSharedCreator = $scanner->callersIn(
+                code: $code,
+                types: self::SHARED_CREATOR_TYPES,
+                method: self::SHARED_CREATOR_METHOD,
+                file: $file,
+            ) !== [];
+
+            if ($makesTheRowItself || $asksTheSharedCreator) {
+                $found[] = $file;
             }
         }
 
@@ -141,6 +189,64 @@ class OrderCreatorsAreAccountedForTest extends TestCase
             ...$gone,
             'Take the entry out, or correct it: a register that lists paths which are gone stops being read.',
         ]));
+    }
+
+    /**
+     * The one creator this register leaves out is left out on purpose, and the code that asks it is in instead.
+     *
+     * Without this, the exclusion in {@see filesThatWriteAnOrder} is a line of code that quietly shrinks what the register is checked
+     * against -- and a shared creator that stopped being shared, or stopped making a row at all, would shrink it further with nothing
+     * said. So all three facts are asserted: the file does make an order row, it is deliberately not an entry, and every file that asks
+     * it for one is.
+     */
+    public function test_the_one_shared_creator_is_left_out_on_purpose_and_the_tills_that_ask_it_are_in(): void
+    {
+        $scanner = new OrderWriterScanner();
+        $shared = (string) file_get_contents(base_path(self::THE_SHARED_CREATOR));
+
+        $this->assertNotSame(
+            [],
+            $scanner->writersIn(code: $shared, file: self::THE_SHARED_CREATOR),
+            self::THE_SHARED_CREATOR . ' is skipped by this register\'s census as the shared creator and no longer makes an order row. '
+                . 'Take the exclusion out, because it is now hiding nothing and would hide the next creator written there.',
+        );
+
+        $this->assertArrayNotHasKey(
+            self::THE_SHARED_CREATOR,
+            OrderCreatorRegister::CREATORS,
+            'The shared creator is an entry as well as an exclusion, so one order would be accounted for twice: once by the till that '
+                . 'made the sale and once by the method it borrowed.',
+        );
+
+        $askers = [];
+
+        foreach ($this->sourceFiles() as $file) {
+            if ($file === self::THE_SHARED_CREATOR) {
+                continue;
+            }
+
+            $asks = $scanner->callersIn(
+                code: (string) file_get_contents(base_path($file)),
+                types: self::SHARED_CREATOR_TYPES,
+                method: self::SHARED_CREATOR_METHOD,
+                file: $file,
+            );
+
+            if ($asks !== []) {
+                $askers[] = $file;
+            }
+        }
+
+        $this->assertSame([
+            'app/Http/Controllers/Admin/POS/POSOrderController.php',
+            'app/Http/Controllers/Vendor/POS/POSOrderController.php',
+        ], $askers, 'The code that asks the shared creator for an order row is not the two panel tills any more. Whatever asks it now has '
+            . 'to say what it does about the market it sold in, like every other creator in this register.');
+
+        foreach ($askers as $asker) {
+            $this->assertArrayHasKey($asker, OrderCreatorRegister::CREATORS, $asker . ' asks ' . self::THE_SHARED_CREATOR
+                . ' for an order row and is in no register entry.');
+        }
     }
 
     public function test_every_creator_that_claims_to_record_its_market_calls_the_recorder(): void
@@ -220,8 +326,9 @@ class OrderCreatorsAreAccountedForTest extends TestCase
             // it compared the POSITION of the two calls in the source, which passed for the two panels and failed for the seller app
             // because that controller asks the rule from a private helper DEFINED BELOW the method that writes the order. Source order
             // is not call order, so the measurement was wrong rather than the code. It is proved where it can be -- behaviourally, by
-            // `ATillOfAStoppedMarketSellsNothingTest`, which refuses a sale and then asserts no order, no stock movement and no wallet
-            // debit.
+            // `TheTillOfAStoppedMarketSellsNothingTest` (the seller app's till, through its real route) and
+            // `ThePanelTillsOfAStoppedMarketSellNothingTest` (the two panels, through the routes their own JavaScript posts to), each of
+            // which refuses a sale and then asserts no order, no order line, no stock movement and no wallet debit.
         }
     }
 
