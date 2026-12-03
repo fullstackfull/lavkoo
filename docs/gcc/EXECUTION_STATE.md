@@ -57,6 +57,52 @@ else can re-run, and in both cases that proof had been produced and not read.
   stopped* are not driven. The entry points were located this round so the next account does not repeat the survey — they are
   written down in the handoff. Not driven, so **it stays CODED**.
 
+### I2-16: the four undriven flows were four, then three, then one, then none
+
+The criterion — *for each stop mode, refunds, webhooks, settlements, shipments and support for earlier orders keep working* — had one
+stated hold, named identically in its card and in its own test's docblock: **"Not driven: a refund decision, a refund payout, the
+submission of a shipment to a courier and a settlement run while a storefront is stopped."** All four are now driven, and the first of
+them cost nothing but a re-read.
+
+| flow | how it was closed |
+|---|---|
+| the submission of a shipment to a courier | **it was already driven** and nobody could find it. `tests/Feature/Fulfillment/ShipmentsLeaveWhileAMarketIsStoppedTest` (16 cases) was written in round 9 *because* of this very note, and then cited under axis-K instead of here, so both readers of I2-16 were told the flow was uncovered. Verified rather than taken on trust: 16/16 green, 104 assertions, and the teeth re-measured — a gate in `ProviderOrderDispatcher::dispatch` turns 9 red, and the 7 that stay green are exactly the 4 selling-neighbour cases plus the 3 no-stop controls |
+| a refund decision, and a refund payout | **`tests/Feature/Refund/RefundsAreDecidedWhileAMarketIsStoppedTest`** (8 cases, new). The customer's question: the Emirates storefront was paused on Tuesday, and on Wednesday the platform owes me a hundred for the order I returned. *A stop must close the till, not the cash drawer.* Both actions run on the real controllers through `Tests\Support\Refund\RefundFlows`, the helper the sequential characterization tests and the refund concurrency workers already share. Payment is asserted, not the absence of an exception: the wallet balance, the ledger row naming `refund_<id>`, the loyalty points taken back, the refund transaction, and for the payout that the order stops owing it. 8/8, 50 assertions; a stop check in either controller turns 6 of 8 red with both controls green |
+| a settlement run | **`tests/Feature/Marketplace/SettlementsRunWhileAMarketIsStoppedTest`** (8 cases, new). The seller's side of the same principle. Driven on the real `SettlementEngine`: calculated with the earning claimed, approved, paid with its reference, nothing left owing — once with one market stopped, and once with **every** market stopped at once, which no configuration can answer by accident. 8/8, 98 assertions; a check in `calculate()` turns 6 of 8 red, controls green |
+
+**A finding kept rather than worked around:** `vendor_ledger_entries` carries **no market**. The first draft of the settlement test
+stamped the earning with the stopped market and failed on `no such column: country` (the `country` on that schema helper is the
+customer's, on `users`). So an earning cannot be tied to a storefront today, and "settling the stopped market's earnings" is not
+something the schema can express — which is worth knowing before anyone writes a criterion about per-market settlement.
+
+**The row still reads CODED in this commit**, for one reason: these files are green locally and no CI job has read them. That is the
+only thing between it and MET, and it is the shape the flip rule asks for.
+
+### A real failure CI 718 found, and why the fix is not a weakening
+
+`WalletBalanceCurrencyConcurrencyTest` went red on MariaDB: the loser of the wallet race was refused
+`[403, 'Your cart has changed. Please check it and try again.']`, which was not on its accepted list.
+
+Not a defect and not a flake. That list was measured on 2026-11-30 — the file says so, and says it was the first time the test had ever
+run — and the thing that answers the loser this way landed **after** it, in round 12: owner-decisions **item 16 option B**. `OrderManager`
+now sees that every cart group of the checkout was already ordered by another checkout and refuses with `OrderRefused::CART_CHANGED`
+instead of walking into `Helpers::sales_commission_before_order` and dying on `[0]`. It is the same race the already-accepted `500`
+branch covers, **answered better**: a clean 403 with a sentence a customer can act on, in place of a crash.
+
+So the fourth shape was added because it was observed and because it is correct. The evidence that it is correct is that every assertion
+above it held in that run — one order placed, one refused, one wallet transaction, `wallet_balance` exactly `0.000000`, stock 9. **No
+overdraw and no double-spend**, which is what the test is named for; only the words the loser was given differed. Had the ledger moved,
+the ledger assertion would have failed first. No sibling test pins a closed list of refusal messages, so nothing else carried this
+exposure.
+
+### One clause of M1-14 closed, and the row still CODED
+
+The staging-seeder card said "no CI job has ever run the directory". Read off the job log rather than the workflow file: in run 717 the
+job `Storefront tests, MySQL 8` invoked phpunit over `tests/Unit/Storefront tests/Feature/Storefront tests/Feature/PlatformAdmin
+tests/Feature/Seeders` and reported `Tests: 7390, Assertions: 62699, Failures: 1, Skipped: 18` — the one failure being the lifecycle
+screen test fixed in `6174d357`, none of the 18 skips in that directory. So the seeder's tests ran on MySQL 8 and passed. **The row stays
+CODED** on the clause no CI run can close: the seeder has never run on a staging server or against the proprietary dump's schema.
+
 ### Still with the owner, unchanged and not worked around
 
 E-01 (the source of `users.wallet_balance`) stays suspended. `GCC_STOREFRONT_STATE_REQUIRES_AN_EMPLOYEE` stays **OFF**; the
