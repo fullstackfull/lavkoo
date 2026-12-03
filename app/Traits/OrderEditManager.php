@@ -991,7 +991,9 @@ trait OrderEditManager
 
         $additional_data = [
             'business_name' => getWebConfig(name: 'company_name'),
-            'business_logo' => getWebConfig('company_web_logo')['path'],
+            // As PaymentController::getCustomerPaymentRequest() reads it: a shop with no `company_web_logo` row answered null
+            // here, and indexing that was a 500 on the due payment of an order that was already placed.
+            'business_logo' => getStorageImages(path: getWebConfig('company_web_logo'), type: 'shop'),
             'payment_mode' => $request->payment_platform ?? 'web',
             'payment_method' => $request['payment_method'],
             'order_id' => $order['id'],

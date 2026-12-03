@@ -36,7 +36,6 @@ use App\Models\CartShipping;
 use App\Models\ShippingType;
 use FontLib\Table\Type\name;
 use Illuminate\Http\Request;
-use App\Models\BusinessSetting;
 use App\Models\ShippingAddress;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Redirector;
@@ -652,8 +651,12 @@ class PaymentController extends Controller
         }
 
         $additional_data = [
-            'business_name' => BusinessSetting::where(['type' => 'company_name'])->first()->value,
-            'business_logo' => getWebConfig('company_web_logo')['path'],
+            // Read the way getCustomerPaymentRequest() reads them. A shop whose website-setup screen nobody has opened has no
+            // `company_name` and no `company_web_logo` row at all: the name was read off `->first()->value`, which raised on
+            // the missing row, and the logo was indexed out of a null -- a 500 at the moment the customer pressed pay.
+            // getStorageImages() answers a placeholder for a shop with no logo.
+            'business_name' => getWebConfig(name: 'company_name'),
+            'business_logo' => getStorageImages(path: getWebConfig('company_web_logo'), type: 'shop'),
             'payment_mode' => $request->has('payment_platform') ? $request->payment_platform : 'web',
         ];
 
