@@ -248,6 +248,9 @@ them. The markets the drain actually *hands over* are now read, through `Tests\S
 
 ## 9. The five cards that are one CI read from MET
 
+> **Superseded by section 14.** Three of the four rows open here are MET and cite their jobs; two remain. Read section 14's last
+> paragraph for which.
+
 Each of these says, in its own text, that the only thing left is a job on the two real engines reading what is already written and green
 locally. Nothing else is outstanding on any of them. Flip them as the runs report, and cite the job ids.
 
@@ -376,3 +379,101 @@ from the document's own `As of **YYYY-MM-DD**` line — update that line first o
 date). Then write the next one of these.
 
 **G0 is still open.** Nothing merges to `main`, nothing deploys, no market opens, no production data is touched.
+
+## 14. The batch after section 12: four rows raised, two CODED clauses built, one defect found
+
+**Section 9's table is superseded by this section.** Three of its four open rows are now MET and cite their jobs; the two that remain
+are named at the end.
+
+### The figures, re-measured
+
+`count.php` on `f12255b4`: **1,516 MET / 148 CODED / 95 MISSING** of 1,759, in code 1,664 (95%), proven 86%. `check_citations.php`
+at `unresolved: 0`. `tests/Unit/Ci` 225 tests / 2,103 assertions green, `ExecutiveAssessmentIsCurrentTest` eight of eight.
+
+### The rows raised, and the job that reads each
+
+| row | commit | what closed it |
+|---|---|---|
+| `axis-m`:664 — one SKU in two markets, on both engines | `383ffcb5` | concurrency jobs `144375419102` (MySQL 8.0) and `144375419143` (MariaDB 11.4.2) — **and their skip lists**, because `CountryPoolPublishTest` skips its whole class on SQLite and a skipped class reports green |
+| `axis-c`:102 — an in-house line records an explicit source | `383ffcb5` | `Payment tests` `144375419852` and `144375420791`, 440 tests each, nothing skipped in either |
+| `axis-i`:788 — refunds, settlements and shipments survive every stop mode | `67abb085` | six jobs across the Checkout, Marketplace and Fulfillment groups on both engines, none of them skipping the three classes |
+| `axis-i`:831 — the storefront runbook still states the four things an operator needs | `0c8af153` | not a run: a new guard, below |
+
+### Two CODED clauses built rather than argued (M2-17)
+
+**(j) A product that predates the storefront column — `7f0e413c`.** `axis-m`:876 said the inheritance clause was unproven, and
+`StorefrontCatalogTest` *cannot* see it: its `setUp()` runs the migration before it inserts a product, so every product it has was
+born with the column. `tests/Feature/Storefront/TheStorefrontColumnLeavesTheCatalogueItInheritsAloneTest` builds the world **before**
+the migration — three products including a 20-decimal price, a zero-stock row and an id past 2^32 — then runs it. 5 tests / 43
+assertions. One case asserts every inherited product reads `SA`; a separate case asserts **no row is rewritten** to get that answer,
+by listening to `QueryExecuted` and collecting every `insert|update|delete|replace|truncate` the migration issues; a third asserts no
+id moved and no column lost or gained a value, and says nothing about the new column on purpose, so a missing default reddens one case
+and not three. The last case rolls back and compares the catalogue byte for byte with what the migration inherited.
+
+**(k) The customer answer contract is now also asked by an app that names no market — `ffa287ab`.** `axis-m`:881's hold was that
+`AnswersShapesTest` named `X-Storefront: SA` in every case, so **no case covered the app already in the stores**, which sends no such
+header. The storefront is now a parameter and a second pass drives all eleven answers with no header at all, asserting the same
+committed shapes. The recording path needed one change to make that honest: `ComparesRecordedAnswerShapes::assertAnswerIsTheRecordedShape()`
+takes `bool $record = true`, and the second pass passes **false** — otherwise whichever pass ran last would become the committed
+contract and the comparison would be an answer compared with itself. 22 tests / 220 assertions; the directory 25 / 228.
+
+### A guard for the runbook, because prose rots silently
+
+**(l) `tests/Unit/Ci/TheStorefrontRunbookStillTellsAnOperatorWhatToDoTest` — `0c8af153`.** 7 tests / 57 assertions. It reads
+`docs/gcc/STOREFRONT_FLAG_RUNBOOK.md` and fails when: a command it tells an operator to run does not exist (every `$signature` any
+class under `app/Console/Commands` declares is collected in PHP — **not** with `grep -o "\$signature"` through `shell_exec`, where the
+shell expands `$signature` to nothing and the test silently reads an empty set); a config key it names is not a key `config/gcc.php`
+has; a test it says pins a behaviour is gone; a section that should say something has shrunk below 300 characters; or the two
+statements that keep the flag honest disappear — that it is **not** a kill switch, and that nothing in it was run on the pilot or on
+production.
+
+Worth keeping, because it is the ordinary way a mutation measurement lies: removing the **first** occurrence of "not a kill switch"
+left the guard green, because the runbook says it twice. The mutation was wrong, not the test. Replacing every occurrence turns it
+red. When a mutation comes back inert, check the mutation before you sharpen the test.
+
+### A vacuous security test, and the real defect behind it (owner item 18)
+
+**(m) `tests/Feature/Security/WhatTheVendorPasswordResetWritesToTheLogTest` — `20c5c6e2`.** `axis-m`:106 — *the vendor password
+reset writes no code and no phone to the log*, the log half of A2-05 — was carried by `OtpLoggingTest`, which scans `app/Http/Controllers/Vendor/Auth/ForgotPasswordController.php` for a `Log::` call that writes a code.
+**That controller makes no log call at all**, so the scan was over an empty set and would have stayed green through any change to the
+code that actually logs. Two things were done and no production code was touched:
+
+- `OtpLoggingTest` gained `test_the_vendor_password_reset_makes_no_log_call_at_all`, which asserts the empty set **is** empty, so the
+  day that controller starts logging, the vacuity is reported instead of being passed over.
+- A new class drives `ZenderOtpService::send()` — the sender the reset actually hands the code to — with `Event::listen` on
+  `MessageLogged`, and asserts the code is nowhere in what was written. It also asserts, as current behaviour, that **both the SMS and
+  the WhatsApp sender write the seller's phone number to the log** (`app/Services/ZenderOtpService.php:167` and `:265`; the WhatsApp
+  path already hides the message body as `***HIDDEN***` and leaves `recipient` in place). 4 tests / 10 assertions; with
+  `OtpLoggingTest`, 10 / 37.
+
+The phone number in the log is a real finding, it is not a code, and masking it changes production behaviour, so it is
+**owner item 18** in `docs/gcc/tracker/owner-decisions.md` with three options, the recommendation first (mask or digest the number in
+both calls). No production file was edited.
+
+### A claim three cards made that was not true
+
+**(n) `216772d2`.** `axis-m`:802, `axis-i`:282 and `axis-i`:787 each said the strict-mode server job does not run
+`tests/Feature/Storefront`, so a storefront claim could not be read on a real engine in strict mode. That is false twice over:
+`ci.yml` has a dedicated **`Strict-mode storefront tests, MariaDB 11.4.2`** job running `tests/Feature/Storefront` and
+`tests/Feature/Address`; and the strict-mode skip in `BuildsSixStorefrontCheckoutWorld::skipInStrictModeUntilTheCouponCountIsFixed()`
+is now **self-disarmed**, because `OrderManager::countCouponUses()` landed with PR 89 and lives at `app/Utils/OrderManager.php:597`.
+All three cards were corrected. A tracker sentence about CI is evidence like any other and goes stale the same way.
+
+**(o) `axis-m`:802 is scoped, not closed — `f12255b4`.** Four of the five flows its card called untested are now driven, and the
+configuration item is covered by `StorefrontStopContinuityTest::everyWayAMarketStopsBeingConfigured`, which already walks
+`deactivated` and `removed`. What is left is one clause: refund, settlement and shipment **end to end on a single order**. That is a
+fixture job, and the card now says what it costs: `Tests\Support\Refund\RefundFlows` and `RefundTables`, and
+`Tests\Support\Wallet\WalletTables`, each `create()` **recreates** `users`, `business_settings`, `currencies`, `orders`,
+`order_details` and `products`, so they cannot simply be mixed into the continuity world. The recipe on the card: add
+`'QA' => ['id' => 4, 'price' => 45, 'currency' => 'QAR']` to `StorefrontStopContinuityTest::PRODUCTS`, build the refund side into
+that world directly (`refund_statuses`, `refund_transactions`, `order_details_rewards`, `admin_wallets`, `seller_wallets`,
+`order_transactions`, `referral_customers`, `wallet_transactions`, `loyalty_point_transactions` and four settings), then call
+`RefundController::updateRefundStatus` on the checkout's own order.
+
+### The two rows still held by a CI read, and nothing else
+
+`axis-i`:234 (I1-02, the push payload per key and user type) and `axis-m`:513 (M-504, orders, wallets, loyalty, queued mail, push and
+console runs carry the market). Both ride the **Notification/Queue matrix group**, which run 722 reported red on `e4c67b54` for the
+harness date column fixed in `00025c7d` — a fixture, on a head that predates the fix. They are read by the run that covers the
+integration push, with `axis-d`:799 and M2-17's two new clauses. Do not raise any of the five before reading the named job:
+the whole point of each clause is that local green on SQLite is not the claim the card makes.
