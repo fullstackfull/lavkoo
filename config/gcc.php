@@ -406,6 +406,25 @@ return [
             'OM' => ['country_code' => '968', 'national_length' => 8, 'trunk_zero' => false, 'pattern' => null],
         ],
 
+        // The lifecycle of a storefront: draft, ready, active, paused (I2-11).
+        'lifecycle' => [
+            // Whether `gcc:storefront:state` asks for an EMPLOYEE before it takes one of the four steps, instead of recording whatever
+            // `--by` carried (the owner's decision of 2026-12-02 on "every change is permission-gated and audited").
+            //
+            // The screens have always had this right: the person of a change is the admin who is signed in, a name typed into the form is
+            // ignored, and the route carries `storefront_lifecycle`. The command did not -- it took the same four steps from a shell with a
+            // typed name and no role check. Honestly recorded (its audit line files the system as the actor and keeps the typed name as
+            // context) but not gated. With this ON, the command asks for `--as=<admin id or e-mail>`, signs that employee in on the admin
+            // guard so the rule it meets is the PANEL's own, and refuses an employee who is missing, suspended or holds no lifecycle
+            // permission; the person recorded is then that employee and `--by` is ignored, exactly as the form's typed name is.
+            //
+            // OFF as the platform ships, and this one really is the owner's to open rather than a default to tidy up: turning it on takes
+            // the step away from an operator who holds a shell and nothing else, which on a platform where the shell may be the only way in
+            // during an incident is an operational decision and not a code one. `status` is never gated either way -- it reads and writes
+            // nothing, and an operator who cannot see what a market still needs cannot fix it.
+            'console_requires_an_employee' => filter_var(env('GCC_STOREFRONT_STATE_REQUIRES_AN_EMPLOYEE', false), FILTER_VALIDATE_BOOLEAN),
+        ],
+
         'legal_entities' => [
             // Off by default: no order records who sold it, as before. When it is on, each order of a storefront is stamped with the id of that country's
             // company in the legal_entities table and a frozen copy of its identity. The table ships empty: the companies are facts the owner and counsel

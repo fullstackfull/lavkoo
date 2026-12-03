@@ -182,6 +182,17 @@ class SaudiRouteSurfaceTest extends TestCase
         'GET admin/shipping/cross-border-pairs | admin.shipping.cross-border-pairs.index',
         'POST admin/shipping/cross-border-pairs | admin.shipping.cross-border-pairs.record',
 
+        // What a cross-border route COSTS, and who may price it (H1-07, the owner's item 4 of the round-12 direction). The screen reads
+        // and the three writes record a commercial figure; all four sit behind admin + a CLOSED SWITCH of their own
+        // (`gcc.shipping.cross_border_rates.screen`, off as the platform ships, so every one of them answers 404 until somebody opens it)
+        // and then behind actch:admin_panel and module:business_settings, and every write is audited. They serve the Saudi platform
+        // nothing twice over: the screen does not exist while its switch is closed, and a route rate is only ever charged while the
+        // separate `cross_border_rates.enabled` is open, which it is not.
+        'GET admin/shipping/route-rates | admin.shipping.route-rates.index',
+        'POST admin/shipping/route-rates | admin.shipping.route-rates.record',
+        'POST admin/shipping/route-rates/{id}/switch | admin.shipping.route-rates.switch',
+        'DELETE admin/shipping/route-rates/{id} | admin.shipping.route-rates.destroy',
+
         // Copying a theme's own rows into another market (F-04). One address, POST only, because it is an action and not a screen: the
         // theme builder already has the screen. It is inert on a single-market platform, which has no other market to copy into.
         'POST admin/theme/copy-to-market | admin.theme.copy-to-market',

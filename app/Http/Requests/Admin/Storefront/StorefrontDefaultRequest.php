@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin\Storefront;
 
+use App\Services\Storefront\LifecycleActor;
 use App\Services\Storefront\StorefrontDecisionRecord;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -26,11 +27,10 @@ class StorefrontDefaultRequest extends FormRequest
     }
 
     /** The person making the change: the admin who is signed in, by name and number. */
+    /** The one format every surface records an actor in, so the console and the screens cannot spell the same person two ways. */
     public function person(): string
     {
-        $admin = auth('admin')->user();
-
-        return trim(sprintf('%s (admin %s)', (string) $admin?->name, (string) $admin?->getKey()));
+        return LifecycleActor::nameOf(auth('admin')->user());
     }
 
     public function reason(): string

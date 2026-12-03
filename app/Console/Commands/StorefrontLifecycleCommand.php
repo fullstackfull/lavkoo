@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Storefront\LifecycleActor;
 use App\Services\Storefront\StorefrontLaunchChecks;
 use App\Services\Storefront\StorefrontLifecycle;
 use App\Services\Storefront\StorefrontPreflight;
@@ -28,7 +29,8 @@ class StorefrontLifecycleCommand extends Command
     protected $signature = 'gcc:storefront:state
         {country? : the storefront, for example KW; with none, status reports every configured storefront}
         {action=status : status, ready, activate, pause or resume}
-        {--by= : the person with the authority who makes the change}
+        {--as= : the employee making the change: an admin id or e-mail. Asked for while GCC_STOREFRONT_STATE_REQUIRES_AN_EMPLOYEE is on, and then --by is ignored}
+        {--by= : the person with the authority who makes the change (ignored once --as is asked for)}
         {--reason= : why the change is made}
         {--reference= : where the approval is written down: the decision, the ticket or the minutes (activate)}
         {--mode= : how a paused storefront is stopped: browse_only, maintenance or redirect (pause)}
@@ -37,11 +39,12 @@ class StorefrontLifecycleCommand extends Command
 
     protected $description = 'The lifecycle of a storefront: draft, ready, active, paused. status is read-only and says what each storefront still needs before it can sell (it exits 1 while one is blocked); ready, activate, pause and resume record a decision of the person who makes it, with an audit line. Works while the switches are off, and then nothing reads the state yet';
 
-    public function handle(StorefrontLifecycle $lifecycle, StorefrontPreflight $preflight, StorefrontLaunchChecks $checks): int
+    public function handle(StorefrontLifecycle $lifecycle, StorefrontPreflight $preflight, StorefrontLaunchChecks $checks, LifecycleActor $actor): int
     {
         $action = strtolower(trim((string) $this->argument('action')));
         $country = $this->argument('country') === null ? null : strtoupper(trim((string) $this->argument('country')));
 
+        // `status` is never gated: it reads and writes nothing, and an operator who cannot see what a market still needs cannot fix it.
         if ($action === 'status') {
             return $this->report(lifecycle: $lifecycle, preflight: $preflight, checks: $checks, country: $country);
         }
@@ -53,7 +56,13 @@ class StorefrontLifecycleCommand extends Command
         }
 
         try {
-            $record = $this->change(lifecycle: $lifecycle, action: $action, country: $country);
+            // WHO is making this change, before anything is changed: with the gate open, an employee of the panel who holds the lifecycle
+            // permission, and `--by` is then ignored exactly as the form's typed name is. With it closed -- how the platform ships -- this
+            // answers `--by` and nothing else happens. The refusals arrive here as the same RuntimeException the steps themselves throw,
+            // so a refused change prints one line and writes nothing.
+            $person = $actor->forTheConsole(named: $this->option('as'), typedBy: $this->text(option: 'by'));
+
+            $record = $this->change(lifecycle: $lifecycle, action: $action, country: $country, person: $person);
         } catch (InvalidArgumentException|RuntimeException $failure) {
             $this->error($failure->getMessage());
 
@@ -72,13 +81,13 @@ class StorefrontLifecycleCommand extends Command
     /**
      * @return array<string, mixed>
      */
-    private function change(StorefrontLifecycle $lifecycle, string $action, string $country): array
+    private function change(StorefrontLifecycle $lifecycle, string $action, string $country, string $person): array
     {
         return match ($action) {
-            'ready' => $lifecycle->markReady(country: $country, by: $this->text(option: 'by'), reason: $this->text(option: 'reason')),
-            'activate' => $lifecycle->activate(country: $country, by: $this->text(option: 'by'), reference: $this->text(option: 'reference'), reason: $this->text(option: 'reason')),
-            'pause' => $lifecycle->pause(country: $country, mode: $this->text(option: 'mode'), by: $this->text(option: 'by'), reason: $this->text(option: 'reason'), message: $this->option('message'), until: $this->option('until')),
-            'resume' => $lifecycle->resume(country: $country, by: $this->text(option: 'by'), reason: $this->text(option: 'reason')),
+            'ready' => $lifecycle->markReady(country: $country, by: $person, reason: $this->text(option: 'reason')),
+            'activate' => $lifecycle->activate(country: $country, by: $person, reference: $this->text(option: 'reference'), reason: $this->text(option: 'reason')),
+            'pause' => $lifecycle->pause(country: $country, mode: $this->text(option: 'mode'), by: $person, reason: $this->text(option: 'reason'), message: $this->option('message'), until: $this->option('until')),
+            'resume' => $lifecycle->resume(country: $country, by: $person, reason: $this->text(option: 'reason')),
             default => throw new InvalidArgumentException("Unknown action [{$action}]: status, ready, activate, pause or resume."),
         };
     }
