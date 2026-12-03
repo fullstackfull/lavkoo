@@ -176,6 +176,55 @@ class CheckoutLegalAcceptanceTest extends ApiAddressTestCase
         );
     }
 
+    /**
+     * **The version clause of the criterion, which the case above proves only for a shop that has published once.** Asserting
+     * `'document_version' => 1` on a first publication shows the column is written; it cannot tell the difference between a receipt that
+     * tracks the text in force and one that names whatever was published first. A text that is revised is the whole reason a receipt
+     * carries a version at all: a dispute asks which wording the customer agreed to, and the answer must be the wording the shop was
+     * serving that day.
+     */
+    public function test_a_receipt_names_the_version_in_force_and_not_the_one_published_first(): void
+    {
+        $this->requireAcceptanceOf('terms');
+        $this->publishRequiredLegalDocuments(country: 'KW', reviewed: false);
+
+        $revised = 'The revised KW terms, version two';
+        $this->publishLegalDocument(country: 'KW', type: 'terms', overrides: [
+            'version' => 2,
+            'body' => $revised,
+            'body_hash' => hash('sha256', $revised),
+            'effective_from' => now()->subHour(),
+        ]);
+
+        $this->placeAnOrderOn('KW', showed: ['terms']);
+
+        $this->assertSame(2, (int) StorefrontLegalAcceptance::query()->value('document_version'), 'the receipt names the first version ever published rather than the one the shop serves');
+        $this->assertSame(
+            hash('sha256', $revised),
+            (string) StorefrontLegalAcceptance::query()->value('document_hash'),
+            'the receipt carries the version number of the revised text and the hash of the old one, so the two disagree about what was shown',
+        );
+    }
+
+    /** A revision that has not come into force yet is not what the customer was shown, so it is not what the receipt may name. */
+    public function test_a_revision_that_is_not_yet_in_force_is_not_the_version_recorded(): void
+    {
+        $this->requireAcceptanceOf('terms');
+        $this->publishRequiredLegalDocuments(country: 'KW', reviewed: false);
+
+        $future = 'The KW terms that start next month';
+        $this->publishLegalDocument(country: 'KW', type: 'terms', overrides: [
+            'version' => 3,
+            'body' => $future,
+            'body_hash' => hash('sha256', $future),
+            'effective_from' => now()->addMonth(),
+        ]);
+
+        $this->placeAnOrderOn('KW', showed: ['terms']);
+
+        $this->assertSame(1, (int) StorefrontLegalAcceptance::query()->value('document_version'), 'a text that does not take effect until next month was recorded as the one the customer accepted');
+    }
+
     public function test_every_required_type_the_client_named_gets_its_own_receipt(): void
     {
         $this->requireAcceptanceOf('terms', 'privacy');
