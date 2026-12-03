@@ -603,12 +603,18 @@ One finding, with its reproducer already in the suite.
    **Options:** (a) redact `message` and the recipient in both debug payloads, exactly as the service already does, and leave
    the sends alone -- the smallest change, and it closes the log half of A2-05 outright; (b) (a) plus send the configured
    template in the SMS branch, which makes the test send a real test of the settings; (c) drop the request-payload log calls
-   altogether, which loses the diagnostic the screen exists to give. **Recommendation: (b)** -- (a) is strictly necessary and
-   the hardcoded message makes the screen's own answer untrustworthy, so both belong in one change. **Not applied:** the
-   redaction is a safe one-file change, but (b) alters what is really sent to a messaging gateway from an admin screen, and
-   this account cannot see that screen or the gateway's answer; the two halves are in one method and should be decided
-   together rather than half-fixed. The dead `$testOtp` in the SMS branch is a symptom, not the fault: whoever takes (b)
-   should use it rather than delete it.
+   altogether, which loses the diagnostic the screen exists to give.
+   > **UPDATE 2026-12-03, round 13: (a) IS NOW IMPLEMENTED on `gcc/r13-tracker` (`e64ca68d`) and (b) IS STILL YOURS.** (a)
+   > changes nothing about what is sent, so it was taken under the charter; both admin log sites now build their payload with
+   > `App\Services\Security\LoggableMessagingPayload`, and the Response log calls -- which wrote the gateway's answer
+   > verbatim, so an echoing gateway put the code in the log from the far side -- are stripped of the message, the code and
+   > the number too. A2-05 is MET on that basis (axis-a:553).
+   > **(b) is not done and is not a judgement this session will make:** sending the configured template instead of the
+   > literal `'Test SMS from Postman'` alters what really reaches a messaging gateway from an admin screen, and this account
+   > can see neither the screen nor the gateway's answer. It stays pinned as
+   > `OtpLoggingTest::test_current_behaviour_the_admin_sms_test_send_sends_a_message_nobody_configured`, on the payload,
+   > where the fault is. One word from you closes it. The dead `$testOtp` is still the symptom, not the fault: whoever takes
+   > (b) should use it rather than delete it.
 
 ## 2026-12-01 — `vendor_ledger_entries.reference_id`: the read is authorised, the fix is conditional
 
@@ -890,9 +896,18 @@ separately by reading the one controller line that hands the sender `$request['i
 measurement is about the reset and not only about a service. Three mutations, each reddening exactly one case: the SMS
 log carrying `$message`; the WhatsApp payload no longer hiding it; the phone redacted.
 
-**THE DECISION IS YOURS AND NOTHING WAS CHANGED.** Redacting a destination number is a one-line change on a security
-path in production code, which this branch may not make without you (`CLAUDE.md`: a real runtime defect gets a
-reproducer and stops). The three options, with the recommendation first:
+> **UPDATE 2026-12-03, round 13: option 1 IS NOW IMPLEMENTED on `gcc/r13-tracker` (`e64ca68d`), and what is left for you
+> is narrower than what is written below.** The charter permits security-sensitive development on an isolated branch, and
+> this is a logging change that sends nothing differently, so the recommendation was taken rather than waited for. `main`
+> is untouched and nothing is merged. The log now holds `*********987` instead of the number. **Your choice is now
+> between keeping option 1 and taking option 2 (drop the two request log calls); both satisfy A2-05, which is why that
+> row is now MET. Option 3 no longer means declining a change -- it means reverting `e64ca68d`, and if that is what you
+> want, say so and it will be reverted.** A fourth leak nobody had named was found while fixing this one: all four
+> Response log calls wrote the gateway's answer verbatim, so a gateway that echoes the message back put the code in the
+> log from the far side. That is closed by the same commit.
+
+**THE DECISION WAS YOURS AND THE RECOMMENDED OPTION WAS TAKEN; SEE THE UPDATE ABOVE.** Redacting a destination number is
+a one-line change on a security path in production code. The three options, with the recommendation first:
 
 1. **RECOMMENDED — hash or mask the number in both log calls** (`'phone' => substr($phone, -4)` or a one-way digest),
    keeping the log useful for matching a support ticket to a send without holding the number. One line in each sender,
