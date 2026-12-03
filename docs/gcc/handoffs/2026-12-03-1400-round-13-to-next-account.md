@@ -253,14 +253,24 @@ locally. Nothing else is outstanding on any of them. Flip them as the runs repor
 
 | card | criterion | the evidence | the run that reads it |
 |---|---|---|---|
-| `axis-d`:785 | D2-18 criterion 3 — a cross-border payment uses the source company's account | `ACrossBorderPaymentUsesItsSourcesAccountAndItsRoutesMethodsTest` | run 720, head `329ebe14` |
-| `axis-i`:788 | I2-16 — every stop mode keeps refunds, settlements, shipments working | `722a6599`, `cbde0861` | run 720, head `329ebe14` |
-| `axis-c`:102 | C-04 — an in-house line records an explicit source | `e3bcc961` | the run on the integration head |
-| `axis-i`:234 | I1-02 — the push payload per key and user type | `6f8a4d68` | the run on the integration head |
-| `axis-m`:513 | M-504 — orders, wallets, loyalty, queued mail, push and console runs carry the market | `d3ceeb08`, `74f03bba` | the run on the integration head |
+| ~~`axis-d`:785~~ | ~~D2-18 criterion 3~~ **MET `68fa1841`** | `ACrossBorderPaymentUsesItsSourcesAccountAndItsRoutesMethodsTest` | **done**: run 720's `Payment tests` green on both engines |
+| `axis-i`:788 | I2-16 — every stop mode keeps refunds, settlements, shipments working | `722a6599`, `cbde0861` | run **721**, head `68fa1841` |
+| `axis-c`:102 | C-04 — an in-house line records an explicit source | `e3bcc961` | run **721**, head `68fa1841` |
+| `axis-i`:234 | I1-02 — the push payload per key and user type | `6f8a4d68` | run **721**, head `68fa1841` |
+| `axis-m`:513 | M-504 — orders, wallets, loyalty, queued mail, push and console runs carry the market | `d3ceeb08`, `74f03bba` | run **721**, head `68fa1841` |
 
-Five flips takes MET from **1,510 to 1,515** with no further code. Do not raise any of them before reading the named job: the whole
+Four flips left takes MET from **1,511 to 1,515** with no further code. Do not raise any of them before reading the named job: the whole
 point of the clause is that local green on SQLite is not the claim the card makes.
+
+**Why run 720 is not the run for I2-16, although it was reading the right directory.** The nine commits were pushed to
+`gcc/r13-integration` while 720 still had six jobs going, and `.github/workflows/ci.yml` sets
+`cancel-in-progress: ${{ github.event_name == 'pull_request' }}` on `concurrency: ci-${{ github.ref }}` — so updating PR 171's head
+cancelled them: both `Tests, SQLite` jobs, `Fulfillment, security and customer tests, MySQL 8` and **both `Storefront tests` jobs**,
+which are the ones `tests/Feature/Storefront` runs in. Nothing was lost: run **721** covers every directory 720 did, on a head that also
+holds the round's nine commits, which is the single fixed SHA a comprehensive read wants anyway. D2-18 was already banked because its
+four jobs had completed green before the push. **Fifty-five of 720's jobs succeeded and its only failure was the deployment overlay,
+which is red by design against `PILOT_BASELINE`** — but a cancelled job proves nothing, so none of 720's reads are cited for new code
+beyond the payment group.
 
 ## 10. With the owner, unchanged
 
