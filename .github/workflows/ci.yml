@@ -595,7 +595,24 @@ jobs:
     runs-on: ubuntu-latest
     # 120 = the 110 the tests are allowed (`timeout 6600` below) + 10 of head-room. Run 651 was cancelled at exactly the old 110 and run
     # 682 measured 82.3 minutes here, the second-tightest margin in the workflow.
-    timeout-minutes: 120
+    #
+    # AND IN ROUND 13 IT RAN OUT. Run 723 (47166228548, job 144467116033) reported `TIMEOUT after 6600s in strict mode` and exited 124,
+    # so the whole strict-mode read of that head was lost -- the margin this comment called the second-tightest finally closed, after the
+    # path list below grew by six directories since 682. Two changes, in the order they matter:
+    #
+    # 1. THE CAUSE, and it is the same one the engine matrix job had: this was the ONLY real-engine job in the workflow with no engine
+    #    tuning step. MariaDB 11.4 writes no binary log, which is why it is the faster engine here, but it still ships
+    #    innodb_flush_log_at_trx_commit=1 -- one fsync per commit -- and this list commits tens of thousands of times. The tuning step
+    #    below takes that away. The measured gain on the sibling job was the Storefront group going from "past 110 minutes without
+    #    finishing" to 76m07s on MySQL 8 (run 723, job 144467117082); MariaDB's share of that gain is the smaller half, since only the
+    #    InnoDB flush is being removed and not a binlog fsync as well, so it is a real gain and not a certain one.
+    # 2. THE BELT: 110 -> 140 of bound and 120 -> 150 of ceiling, so one slow run cannot cost this read again while the tuning is being
+    #    measured. Put both back to 110/120 once two runs have come in under the default, and record the measurement in
+    #    tests/Unit/Ci/CiNoJobIsCancelledByItsOwnCeilingTest when you do.
+    #
+    # IF THE TUNING DOES NOT BRING IT UNDER 110, the next step is structural and not another raise: split the path list into two matrix
+    # entries the way the sales-channel group is already split, which halves the wall clock instead of buying more of it.
+    timeout-minutes: 150
     services:
       mysql:
         image: mariadb:11.4.2
@@ -634,17 +651,37 @@ jobs:
         run: composer install --no-interaction --no-progress --prefer-dist --no-scripts
       - name: Environment
         run: cp .env.example .env
+      - name: The engine is tuned for a database that is thrown away, not for surviving a crash
+        # The same step the engine matrix job carries, and for the same reason: see the ceiling comment above. MariaDB 11.4 writes no
+        # binary log, so sync_binlog is already 0 here and setting it changes nothing; the one that matters is
+        # innodb_flush_log_at_trx_commit, which ships at 1 and costs this list one fsync per commit. Dynamic, so it is set here rather
+        # than by restarting the server. What is given up is crash durability of a database this job creates and throws away: if the
+        # runner dies, the job is re-run. It changes no SQL the tests issue, no answer the engine gives and -- the point of this job --
+        # not one thing about ONLY_FULL_GROUP_BY or the rest of the strict SQL mode, which is what DB_STRICT_TESTS turns on.
+        run: |
+          client=$(command -v mariadb || command -v mysql)
+          "$client" -h 127.0.0.1 -P 3306 -uroot -pci-root-password -e "
+            SET GLOBAL innodb_flush_log_at_trx_commit = 0;
+            SET GLOBAL sync_binlog = 0;
+            SELECT @@innodb_flush_log_at_trx_commit AS flush_at_commit, @@sync_binlog AS sync_binlog;"
       - name: Tests with the database connection in strict mode
         # FOUR merges each wrote their own `run:` here. YAML keeps the LAST key of a mapping, so this gate silently ran only
         # StrictModeTest, SalesChannels, OperationalCosts, Unit/Fulfillment, Fulfillment and Customer -- Wallet, Loyalty, Marketing,
         # Marketplace, Payments, Pos, Refund, Web and fourteen more were being skipped in strict mode altogether. One key, the union
         # of all four, with tests/Feature/Wallet LAST because it starts from an empty database and anything after it would find its
         # own tables gone.
+        #
+        # THAT LAST SENTENCE IS STALE, read 2026-12-03: tests/Feature/Wallet is NOT in the list below -- tests/Unit/Wallet is, and the
+        # feature directory has a real-engine group of its own (`Wallet tests`). So the ordering constraint it describes does not apply
+        # here, and the thing it was protecting is now a COVERAGE GAP instead: tests/Feature/Wallet has never run in strict mode. It is
+        # left out deliberately for now rather than quietly added, because this job just overran its budget and adding the directory
+        # that empties the database is the wrong change to make in the same breath as the one that is meant to speed it up. Give it its
+        # own strict-mode matrix entry when this list is split.
         run: |
           status=0
-          timeout --signal=TERM --kill-after=60 6600 vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/StrictModeTest.php tests/Feature/SalesChannels tests/Feature/OperationalCosts tests/Unit/Fulfillment tests/Feature/Fulfillment tests/Feature/SellerV3 tests/Feature/Customer tests/Feature/Marketing tests/Feature/Loyalty tests/Feature/Api tests/Feature/Auth tests/Feature/Blog tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Inventory tests/Feature/Marketplace tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Payments tests/Feature/Permissions tests/Feature/Pos tests/Feature/Referral tests/Feature/Refund tests/Feature/Web tests/Unit/Architecture tests/Unit/Customer tests/Unit/Http tests/Unit/Marketplace tests/Unit/PlatformAdmin tests/Unit/Security tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Feature/Catalogue tests/Feature/Theme tests/Feature/Queue tests/Feature/Reports tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront tests/Unit/OperationalCosts tests/Unit/Payments tests/Unit/SalesChannels tests/Feature/Seeders tests/Feature/Currency tests/Unit/Accounting tests/Feature/Accounting tests/Feature/CustomerApi --display-skipped || status=$?
+          timeout --signal=TERM --kill-after=60 8400 vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/StrictModeTest.php tests/Feature/SalesChannels tests/Feature/OperationalCosts tests/Unit/Fulfillment tests/Feature/Fulfillment tests/Feature/SellerV3 tests/Feature/Customer tests/Feature/Marketing tests/Feature/Loyalty tests/Feature/Api tests/Feature/Auth tests/Feature/Blog tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Inventory tests/Feature/Marketplace tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Payments tests/Feature/Permissions tests/Feature/Pos tests/Feature/Referral tests/Feature/Refund tests/Feature/Web tests/Unit/Architecture tests/Unit/Customer tests/Unit/Http tests/Unit/Marketplace tests/Unit/PlatformAdmin tests/Unit/Security tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Feature/Catalogue tests/Feature/Theme tests/Feature/Queue tests/Feature/Reports tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront tests/Unit/OperationalCosts tests/Unit/Payments tests/Unit/SalesChannels tests/Feature/Seeders tests/Feature/Currency tests/Unit/Accounting tests/Feature/Accounting tests/Feature/CustomerApi --display-skipped || status=$?
           if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
-            echo "::error::TIMEOUT after 6600s in strict mode: the run named no failures, so this is not a pass."
+            echo "::error::TIMEOUT after 8400s in strict mode: the run named no failures, so this is not a pass."
           fi
           exit "$status"
       - name: The run left the language files as they were
