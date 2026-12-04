@@ -2,7 +2,10 @@
 
 namespace Tests\Unit\Ci;
 
+use FilesystemIterator;
 use PHPUnit\Framework\TestCase;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 use Tests\Support\WalksTheDocsHub;
 
 /**
@@ -191,6 +194,141 @@ class DeferredRiskRegisterIsReachableTest extends TestCase
             $text,
             'the sentence that stops a document or a pull request calling the system secure has gone',
         );
+    }
+
+    /**
+     * The other half of that sentence: it is TRUE.
+     *
+     * The case above checks that the register still SAYS no document may claim the system is secure while a risk is open. A register can
+     * say that while a document three directories away says the opposite, and then the register is the thing that is wrong. So every
+     * Markdown document under `docs/` is read for a claim that the system, the platform, the repositories, the application or the code
+     * base IS secure, safe, hardened or protected.
+     *
+     * **A sentence that FORBIDS the claim contains the claim**, which is why the refusal markers below exist rather than a hand-written
+     * list of the three documents that carry the sentence today: the register, the executive assessment and `axis-m` all say "no document
+     * or PR claims the system is secure while they stay open", and a list of files would go stale the moment a fourth document quoted it.
+     * A match counts as a claim unless the text just before it refuses, forbids or defers it. `test_the_scan_tells_a_claim_from_a_refusal`
+     * is the control: the filter is shown to flag a real claim and to leave each refusal shape alone, so "no claims found" cannot be the
+     * filter swallowing everything.
+     */
+    public function test_no_document_claims_the_system_is_secure_while_a_risk_is_open(): void
+    {
+        $documents = $this->everyDocument();
+        $claims = [];
+
+        $this->assertArrayHasKey(
+            'docs/gcc/' . self::REGISTER,
+            $documents,
+            'the walk did not even reach the register whose sentence this case is checking',
+        );
+        $this->assertGreaterThan(
+            300,
+            count($documents),
+            'the documentation tree held 311 Markdown files when this was written. A walk that reads far fewer has stopped early, and '
+            . '"no document claims the system is secure" would then be a statement about the part of the tree it happened to read.',
+        );
+        $this->assertNotSame(
+            [],
+            array_filter(array_keys($documents), static fn (string $path): bool => count(explode('/', $path)) > 4),
+            'no document deeper than four directories was read, which is exactly what the glob this walk replaced got wrong',
+        );
+
+        foreach ($documents as $path => $text) {
+            foreach ($this->claimsIn($text) as $line => $claim) {
+                $claims[] = $path . ':' . $line . ' says "' . $claim . '"';
+            }
+        }
+
+        $this->assertSame(
+            [],
+            $claims,
+            'a document claims the system is secure while DR-1 to DR-5 are open, which is the one thing the register says nothing may do. '
+            . 'Either the risk was closed -- close its row and say so -- or the sentence has to go.',
+        );
+    }
+
+    /** The control, because a scan that finds nothing has to be shown capable of finding something. */
+    public function test_the_scan_tells_a_claim_from_a_refusal(): void
+    {
+        $this->assertSame(
+            ['the system is secure'],
+            array_values($this->claimsIn('After this stage the system is secure and the keys have been replaced.')),
+            'a plain claim must be flagged',
+        );
+        $this->assertSame(
+            ['the repositories are hardened'],
+            array_values($this->claimsIn('We can report that the repositories are hardened.')),
+            'the other subjects and the other adjectives count too',
+        );
+
+        foreach ([
+            'no document or pull request claims the system is secure while they stay open',
+            'nothing here may claim the system is safe',
+            'this does not mean the platform is secure',
+            'not until the application is hardened does this change',
+        ] as $refusal) {
+            $this->assertSame([], $this->claimsIn($refusal), 'a sentence that refuses the claim is not the claim: ' . $refusal);
+        }
+    }
+
+    /**
+     * Every Markdown document of the documentation tree, by path. Not only `docs/gcc`: the register's sentence is about every document.
+     *
+     * **It walks rather than globs, and that was a correction.** The first version used a braced `glob` with four directory levels
+     * written into the pattern. It read 288 of the 311 Markdown files in this tree: the 23 at the fifth level went unread, and the scan
+     * was green over a corpus it had quietly truncated. The case that uses this asserts the reach for that reason -- a scan that finds no
+     * claims has to be shown to have looked everywhere before that means anything.
+     *
+     * @return array<string, string>
+     */
+    private function everyDocument(): array
+    {
+        $documents = [];
+
+        $walk = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($this->repositoryRoot() . '/docs', FilesystemIterator::SKIP_DOTS),
+        );
+
+        foreach ($walk as $entry) {
+            if (!$entry->isFile() || $entry->getExtension() !== 'md') {
+                continue;
+            }
+
+            $documents[ltrim(str_replace($this->repositoryRoot(), '', $entry->getPathname()), '/')] = (string) file_get_contents($entry->getPathname());
+        }
+
+        ksort($documents);
+
+        return $documents;
+    }
+
+    /**
+     * The claims in one text, by line number. A match whose preceding words refuse, forbid or defer it is not a claim.
+     *
+     * @return array<int, string>
+     */
+    private function claimsIn(string $text): array
+    {
+        $subject = '(?:the\s+)?(?:system|platform|repositor(?:y|ies)|application|code\s?base)';
+        $state = '(?:secure|safe|hardened|protected)';
+        $refuses = '/\b(?:no|not|never|nothing|cannot|can\'t|without|unless|until|claims?|claiming|may\s+claim|believe|believing|assume)\b/i';
+        $claims = [];
+
+        foreach (explode("\n", $text) as $index => $line) {
+            if (preg_match_all('/' . $subject . '\s+(?:is|are)\s+(?:now\s+)?' . $state . '\b/i', $line, $found, PREG_OFFSET_CAPTURE) < 1) {
+                continue;
+            }
+
+            foreach ($found[0] as $match) {
+                if (preg_match($refuses, substr($line, max(0, $match[1] - 90), min(90, $match[1])) ) === 1) {
+                    continue;
+                }
+
+                $claims[$index + 1] = trim((string) $match[0]);
+            }
+        }
+
+        return $claims;
     }
 
     /**
