@@ -21,7 +21,7 @@ the overlay mechanism or a problem to be solved in the release plan.
   `docs/gcc/SECURITY_RELEASE_PLAN.md` is a runbook for a different release — the baseline hotfix of 24 security pull requests —
   and does not cover these categories.
 
-## 2. What the job refuses: 36 lines, five categories — **37 after the tax `sql_mode` repair**
+## 2. What the job refuses: 36 lines, five categories — **37 with the tax `sql_mode` repair (read from run 731), 38 with the duplicate-controller deletion**
 
 > **CORRECTED 2026-12-04. THIS SECTION SAID 25 LINES AND ELEVEN FILES UNDER `Modules/`, AND BOTH WERE UNDERCOUNTS OF THE SAME JOB.**
 > The overlay job of run [725](https://github.com/fullstackfull/lavkoo/actions/runs/47214758841) on `5f0165b0` -- the run this
@@ -35,19 +35,27 @@ the overlay mechanism or a problem to be solved in the release plan.
 | --- | --- | --- | --- |
 | A | Under `Modules/` | 21, **22 after the `sql_mode` repair** | `--outside=Modules`, after a person reads what changed |
 | B | Under `public/` | 8 | `--outside=public`, same |
-| C | Deleted by the release | 2 | by hand; an overlay adds and modifies, never deletes |
+| C | Deleted by the release | 2, **3 with the duplicate-controller deletion** | by hand; an overlay adds and modifies, never deletes |
 | D | Dependency list changed | 2 | `composer install`, which an overlay does not do |
 | E | In no packaged directory | 3 | by hand, deliberately |
 
 ### A. The twenty-one files under `Modules/`, and the twenty-second added 2026-12-04
 
-> **ADDED 2026-12-04 BY THE TAX `sql_mode` REPAIR, AND THIS COUNT IS A PREDICTION UNTIL A RUN READS IT.**
+> **ADDED 2026-12-04 BY THE TAX `sql_mode` REPAIR. THE PREDICTION BELOW WAS CHECKED AGAINST A JOB AND IT HELD.**
 > `Modules/TaxModule/app/Http/Controllers/Api/v3/VendorTaxReportController.php` was NOT among the 21 of runs 725, 726 and 727 --
 > measured, by reading run 727's own refusal lines -- because it was identical between the baseline and the branch. The repair that
 > deletes its `SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''))` changes it, so the job should refuse **22** files and
 > **37** lines on the next head that carries it. Its sibling `.../Admin/Reports/VendorTaxReportController.php` was already in the 21, so
 > it adds nothing. **The next reader of an overlay job must check this number against the log rather than against this sentence** -- the
 > block at the top of this section exists because a count written from memory of a job was wrong twice.
+>
+> **READ, and it is exactly 22 and 37.** The overlay job of run
+> [731](https://github.com/fullstackfull/lavkoo/actions/runs/47290374685) on `00b68242` -- the first head to carry the repair -- refuses
+> **37** lines: **22** under `Modules/`, 8 under `public/`, 2 deletions, 2 dependency files and 3 in no packaged directory, which is every
+> category count in the table above. `Modules/TaxModule/app/Http/Controllers/Api/v3/VendorTaxReportController.php` is among them and
+> `.../Admin/Reports/VendorTaxReportController.php` is too, as predicted: the second was already in the 21 and the first is the 22nd. The
+> prediction is therefore retired as a prediction; what replaces it is a reading, and the instruction to check the log rather than the
+> sentence stands for the next change, not just for this one.
 
 `Modules/` is loaded by `nwidart/laravel-modules` exactly as `app/` is, so an overlay can install it faithfully; what it may not
 do is decide on its own that a release meant to change it.
@@ -95,7 +103,7 @@ branch, and the overlay has been refusing them since the baseline was set. Measu
 Two `asset-version.php` files decide which cached asset a browser is given, so installing them without the assets they version,
 or the assets without them, is the one ordering mistake in this category that a reader should look for.
 
-### C. The two deletions, measured rather than assumed
+### C. The deletions, measured rather than assumed — two, and a third added 2026-12-04
 
 The tool's message says "Remove it by hand after the deployment, once you are sure nothing needs it." Here is what being sure
 actually consists of, for these two files, measured on this tree:
@@ -104,10 +112,31 @@ actually consists of, for these two files, measured on this tree:
 | --- | --- |
 | `app/Http/Controllers/Payment/PaymeraController.php` | A **dead duplicate class declaration**, removed by `1a4d8730`. It declares `App\Http\Controllers\Payment_Methods\PaymeraController` — the **same fully-qualified class** as the file that stays — and it holds **four `dd()` calls, one of them `dd('test')`**. |
 | `app/Services/PaymentRoutingService.php` | The same shape: a duplicate of the Marketplace service that checkout uses, removed by the same commit. |
+| `app/Packages/PaystackGateway/NewPaystackController.php` | **Added 2026-12-04, and this count is a prediction until a run reads it.** An unrouted duplicate of `app/Http/Controllers/Payment_Methods/PaystackController.php` — same five methods, 160 lines against 158 — present both at `698aa1e` and on `main`, so deleting it is a category-C line that the overlay did not refuse before. Measured below. |
 
-Neither is a rename. Both the old and the new paths existed side by side at `698aa1e`, and this work removed the redundant copy;
+None of the three is a rename. Each old and new path existed side by side at `698aa1e`, and this work removed the redundant copy;
 `git diff --find-renames` reports a plain `D` for each. At `5f0165b0` nothing in `app/`, `routes/`, `config/`, `Modules/`,
-`resources/` or `database/` references either removed path.
+`resources/` or `database/` references either of the first two removed paths.
+
+**The third one had to be measured differently, and the difference matters.** The Paymera duplicate is excluded from the
+autoloader by PSR-4 (below), so "nothing can load it" follows from the autoloader itself. `NewPaystackController` is the
+opposite: `App\Packages\PaystackGateway\NewPaystackController` maps correctly under `App\ => ./app`, so it **is** in the
+optimized classmap and **is** loadable. Nothing loading it is therefore a fact about references, not about autoloading, and it
+was established by searching for them rather than inferred: `routes/web/routes.php` wires
+`App\Http\Controllers\Payment_Methods\PaystackController`, no `routes/` file names the class, no config or database file
+holds it as a string, no gateway registry stores a controller class name, and the only two places that mentioned it at all were
+a monitoring panel's description text and the architecture census test — both updated by the same commit that deletes it.
+
+**And it is not a copy worth keeping, which is why it is deleted rather than recorded.** Diffed against the routed controller
+with the casing of one private method normalised, it differs in four places: a typed `private User $user`, `=== true` for
+`== true`, import order — and `'currency' => $data['currency'] ?? 'XOF'` where the routed controller reads
+`$data['currency_code']`. `currency_code` is the column `payment_requests` has, so **every payment through this copy would have
+taken the `'XOF'` fallback**, and XOF has no minor unit, which turns its `* 100` (line 71) into a hundredfold OVERCHARGE rather
+than the undercharge of a tenth that the gateway census is otherwise about. It reads as a modernisation of the routed file that
+introduced a currency defect, and its one plausible future — somebody wiring up "the new one" — is the bad one.
+`docs/gcc/audits/2026-11-12-0115-discovery-01/evidence/E10-payments-gateways.md:293` dispositioned this file as *refactor,
+cleanup, deferred, document it only for now*, which was right while the programme was discovery-only; the deletion applies the
+same reasoning PR 3 applies to the two files above, now that branch work is authorised.
 
 **The hazard I expected is not there, and the measurement is why.** `composer.json` sets `optimize-autoloader: true`, so every
 `composer install` here builds an optimized classmap by scanning files for the classes they declare — which raised the question

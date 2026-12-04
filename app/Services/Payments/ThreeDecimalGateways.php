@@ -34,7 +34,7 @@ use App\Services\Storefront\StorefrontCurrency;
  * no answer anywhere; what it changes is what happens on the day somebody fills it in.
  *
  * **IT DOES NOT ANSWER WHETHER THE GATEWAY'S OWN CODE WAS MOVED**, because no runtime check can: four gateway controllers still hold a
- * hardcoded hundred (Bkash, Paystack, RazorPay and Stripe, eight sites), and a gateway of that set put into the verified list would pass
+ * hardcoded hundred (Bkash, Paystack, RazorPay and Stripe, seven sites), and a gateway of that set put into the verified list would pass
  * everything here and still send a tenth. That half is held by
  * {@see \Tests\Unit\Architecture\NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest}, which censuses those sites and fails on a
  * verified gateway that has one.

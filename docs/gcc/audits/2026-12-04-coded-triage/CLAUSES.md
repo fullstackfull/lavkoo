@@ -63,7 +63,7 @@ This is an EXTRACT, not a classification: see the file's docblock for the rule s
 - **d:801** — No payment path falls back to USD or to the first active currency
   - not proved: that any installation runs with the switch on (it ships off and no admin screen turns it on), and that the whole application is unchanged with the switch off -- tests/Feature/Payments, tests/Feature/Address (1,045 tests) and tests/Unit/Payments were measured, not the whole suite. AND getPaymentGatewayCurrencyCode() IS STILL THERE, unchanged byte for byte, holding its own copy of the "declares it and the r
 - **d:802** — Amounts and fixed decimals follow the storefront's currency through the whole payment
-  - … STORED unit**: nothing here reads a production column, and whether the `DECIMAL(40,20)` sweep has run on a given installation stays the owner's open question. Enabling either row is the owner's (register items 19 and 21); nothing was merged, no market opened.
+  - …the same reasoning PR 3 applies to the two dead payment copies recorded at line 470. Its release cost is one more by-hand deletion on the overlay path and is written into `docs/gcc/RELEASE_PATH_BEYOND_THE_OVERLAY.md` rather than left for a release to discover.
 
 ## Axis E — wallets loyalty and financial records (5)
 
