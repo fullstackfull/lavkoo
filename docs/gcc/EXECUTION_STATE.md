@@ -4031,3 +4031,55 @@ from the scan (the census drops back to 9, which is what proves the follower is 
   earlier defeats it, and that is ordinary code rather than evasion.
 - When a widened guard finds more than it was told to expect, the number in the test is the finding. The count moving from 9 to 11 with no
   application change is the whole result; had it been written as `assertGreaterThan`, there would have been nothing to notice.
+
+## Round 13 — the test named for the whole seller API read one prefix of three (2026-12-04)
+
+`tests/Feature/Security/SellerMarketGateCoversTheWholeSellerApiTest` was written to answer the question a refusal
+matrix cannot: not "do these fourteen surfaces refuse an ungranted market" but "does any authenticated seller route
+escape the gate at all". It answered it well for what it read, and what it read was
+`str_starts_with($route->uri(), 'api/v3/seller')`.
+
+The table serves three seller prefixes. 265 routes under `api/v3/seller`, 235 of them gated. 7 under
+`api/v1/seller`, which are the public shop pages a shopper browses and carry no seller credential. **58 under
+`api/v2/seller`, authenticated, reading and writing orders, products, refunds and withdrawals, and not one of them
+carrying `seller_market`.** No tracker row and no document in `docs/gcc` named that surface — `grep -rn 'api/v2/seller'`
+across the tracker and the docs returns nothing. The record that said "21 authenticated seller routes carry the token
+gate and not the market gate" and "a 22nd route outside the gate fails its first case by name" was true of v3 and read
+as true of the API.
+
+**Three facts, each read on both sides rather than argued.** Declaring the gate on those 58 routes would do nothing:
+`EnforceSellerMarketScope::handle()` returns `$next($request)` unless the request carries a `SellerPrincipal` that
+`SellerApiAuthMiddleware` set, and v2 authenticates inside each controller with `Helpers::get_seller_by_token()`.
+Giving it a principal would not be enough either: the gate refuses a request that NAMES a market outside the grant,
+while narrowing what an answer HOLDS is each v3 controller reading the bound market, and all 11 handler files under
+`app/Http/Controllers/RestAPI/v2/seller` are market-blind — not one names `storefront_country`, `storefront`,
+`SellerMarketScope`, `SellerPrincipal` or `marketsGrantedTo`. Its five order lookups are
+`Order::where(['seller_id' => ..., 'seller_is' => 'seller'])` with no third term.
+
+**Measured on the answers, not on the middleware.** Scope on, grant of Saudi Arabia alone, one token:
+`POST v3/seller/orders/list` answers 101 and withholds 102 (AE) and 103 (KW); `GET v2/seller/orders/list` answers all
+three, with each listed order's market read off its own row; `POST v3/seller/orders/update-payment-status` on 103 is
+refused 404 and leaves it unpaid; **the same write on v2 marks it PAID.** Order 103 is set `delivered` first, so a
+precondition cannot be what let it through. Dormant while the switch is off or the seller holds no grant row, so
+Saudi behaviour is untouched and nothing regresses today; live the moment K-09's gate is switched on.
+
+Nothing in production changed. The surface is counted and reproduced by
+`tests/Feature/Security/TheLegacySellerApiIsOutsideTheMarketGateTest` (7 cases, six mutations), the census now asserts
+that no seller API prefix exists which it neither reads nor names, and the choice between binding v2 and retiring it
+is register item 4 — it needs a read of the access logs, which this branch is not authorised to do.
+
+**Rules this leaves.**
+
+- **A test named for a surface makes its claim in its filter, not in its name.** `CoversTheWholeSellerApi` covered a
+  third of it for as long as nobody read the one line that chose what to look at. When a file's name is a claim about
+  extent, assert the extent: the census now fails if a prefix exists that it neither reads nor names, so the next
+  `api/v4/seller` arrives as a red test instead of as a silent exemption.
+- **Counting the opening of a statement does not count the statement.** The lookup guard first counted occurrences of
+  `Order::where(['seller_id' => ..., 'seller_is' => 'seller'])` and stood at five; inserting
+  `->where('storefront_country', 'SA')` between that call and its `->find()` left all five occurrences in place, so the
+  case stayed green while the thing it described had been narrowed. A mutation found it. Read each statement to its
+  semicolon and fail on a second term.
+- **A gate that reads an attribute nobody sets is not a gate.** The shortest reading of this finding was "v2 is missing
+  one middleware declaration", and it is wrong twice over: the middleware would no-op for want of a principal, and the
+  queries behind it read no market to narrow by. Before calling a guard absent, check what the guard needs; before
+  calling it sufficient, check what it actually does.

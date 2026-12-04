@@ -982,3 +982,58 @@ approval, and a runtime finding gets a reproducer and stops.
 **Where this is recorded in the tracker.** `axis-m` M2-14 (the two gateway cases and the provider that names the
 reason), and it belongs to the launch gate of each of the four markets. Not a blocker for M2-14 itself, whose subject
 is a stop and not a gateway.
+
+## 2026-12-04 — round 13, fourth finding: the legacy seller API answers every market, and the choice is to bind it or retire it
+
+**Nothing is broken today and nothing needs doing today.** This is dormant: it becomes live the moment the seller
+market scope is switched on for the six markets, which is the thing K-09 exists to do. It is on this list because the
+fix has two honest shapes and only the owner can choose between them.
+
+**What was measured.** The backend serves three seller API prefixes. `api/v3/seller` has 265 routes, 235 of them
+carrying the market gate; `api/v1/seller` has 7 and they are public shop pages a shopper browses, with no seller
+credential on them. **`api/v2/seller` has 58 authenticated routes and not one of them carries the gate.** Driven with
+the scope on and a grant of Saudi Arabia alone, on the same seller token:
+
+| asked | answer |
+| --- | --- |
+| `POST api/v3/seller/orders/list` | order 101 (SA). Withholds 102 (AE) and 103 (KW) |
+| `GET api/v2/seller/orders/list` | **101, 102 and 103** — the markets read off each order's own row |
+| `POST api/v3/seller/orders/update-payment-status` on 103 | 404, and `payment_status` stays `unpaid` |
+| `POST api/v2/seller/orders/update-payment-status` on 103 | **200, and the order is PAID** |
+
+That last write is the one the K-09 record calls the sharpest it closed on the v3 lane. The identical write exists on
+v2, on an order set `delivered` first so nothing but the market stood in its way, and it went through.
+
+**Why declaring the gate on those 58 routes is not the fix.** Two reasons, both read rather than assumed.
+`EnforceSellerMarketScope` acts only when the request carries a `SellerPrincipal` that `SellerApiAuthMiddleware` put
+there — and v2 authenticates *inside each controller* with `Helpers::get_seller_by_token()`, setting no principal, so
+the gate would pass straight through. And even with a principal, the gate refuses a request that NAMES a market
+outside the grant; narrowing what an answer HOLDS is each v3 controller reading the bound market. All 11 handler files
+under `app/Http/Controllers/RestAPI/v2/seller` are market-blind — not one names `storefront_country`, `storefront`,
+`SellerMarketScope`, `SellerPrincipal` or `marketsGrantedTo` — and its five order lookups are
+`Order::where(['seller_id' => ..., 'seller_is' => 'seller'])` with no third term.
+
+**Who still calls it.** The current seller Flutter app calls v3 only: 187 v3 paths in `lib/utill/app_constants.dart`
+and zero v2. So nothing we ship uses this surface. What we cannot read from here is whether an older installed build,
+a seller's own script or an integration still does — that is a server-log question, and reading production logs is not
+authorised on this branch.
+
+**What you are asked for**, with the recommendation first:
+
+1. **RECOMMENDED — retire `api/v2/seller`**, after one read of the access logs to see whether anything still calls it.
+   If nothing does, the 58 routes go, and 58 ungated authenticated routes stop being a thing anyone has to remember.
+   If something does, the log says exactly which paths, and only those get bound.
+2. **Bind it per endpoint.** Give v2 the principal (its own middleware, or `SellerApiAuthMiddleware` in front of the
+   in-controller check), then narrow every query across the surface the way v3 is narrowed. Honest and complete, and
+   it is real work on money paths: five order lookups, the product, refund and withdrawal lists, and a test per route.
+3. **Leave it and gate the switch on it.** Make the seller market scope refuse to turn on while v2 is routed, so the
+   exposure cannot be reached by accident. Cheapest, and it means K-09 cannot ship until 1 or 2 is done anyway.
+
+**Not recommended: switching the market scope on with v2 as it is.** Every market's orders, and the power to mark
+them paid, would be one older endpoint away from a token granted one market.
+
+**Where this is recorded.** `axis-k` K-09, both CODED criteria (the first gains it as a fourth unbound server path;
+the second carries a correction, because its '21 routes outside the gate' was a count of v3 alone). Reproduced and
+counted by `tests/Feature/Security/TheLegacySellerApiIsOutsideTheMarketGateTest` (7 cases, six mutations), and the
+census test now asserts that no seller API prefix exists that it neither reads nor names. **No production code was
+changed for this finding.**
