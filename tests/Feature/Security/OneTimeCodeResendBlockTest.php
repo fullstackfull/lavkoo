@@ -104,6 +104,7 @@ class OneTimeCodeResendBlockTest extends CustomerAuthTestCase
     public function test_a_resend_after_the_block_has_run_out_is_allowed_and_clears_it(): void
     {
         $id = $this->aBlockedCode(self::PHONE, secondsAgo: self::BLOCK_LENGTH + 1);
+        $stampBefore = PhoneOrEmailVerification::query()->findOrFail($id)->created_at;
 
         $this->postJson(self::RESEND_PHONE, ['temporary_token' => self::TEMPORARY_TOKEN, 'phone' => self::PHONE])
             ->assertOk()
@@ -114,8 +115,14 @@ class OneTimeCodeResendBlockTest extends CustomerAuthTestCase
         $this->assertSame(0, $after['is_temp_blocked']);
         // A new code WAS issued; its value cannot be compared, because this test case runs in dev mode and a dev-mode phone code is the
         // fixed 1234 (OneTimeCodesByAppModeTest pins that). What moved is the row's own clock, which is what the resend cooldown reads.
+        //
+        // Measured against the stamp THIS ROW carried before the resend, not against a second read of the wall clock. The assertion was
+        // `greaterThan(now()->subSecond())`, which asks that the write have landed within one second of the test looking -- so it failed
+        // whenever the request took longer than that, which on a loaded runner it does: red on PR 188's head in CI, green here, nothing
+        // about the product different between them. The row's own earlier stamp is six seconds back, so this comparison has no margin to
+        // be unlucky in, and it still fails for the one reason it is here to catch -- a resend that does not rewrite the row.
         $this->assertTrue(
-            PhoneOrEmailVerification::query()->findOrFail($id)->created_at->greaterThan(now()->subSecond()),
+            PhoneOrEmailVerification::query()->findOrFail($id)->created_at->greaterThan($stampBefore),
             'the code row was written again',
         );
     }
