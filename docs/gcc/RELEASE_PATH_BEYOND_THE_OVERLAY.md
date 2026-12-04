@@ -35,7 +35,7 @@ the overlay mechanism or a problem to be solved in the release plan.
 | --- | --- | --- | --- |
 | A | Under `Modules/` | 21, **22 after the `sql_mode` repair** | `--outside=Modules`, after a person reads what changed |
 | B | Under `public/` | 8 | `--outside=public`, same |
-| C | Deleted by the release | 2 | by hand; an overlay adds and modifies, never deletes |
+| C | Deleted by the release | **4 on this branch's head**, 2 before it | by hand; an overlay adds and modifies, never deletes |
 | D | Dependency list changed | 2 | `composer install`, which an overlay does not do |
 | E | In no packaged directory | 3 | by hand, deliberately |
 
@@ -95,10 +95,20 @@ branch, and the overlay has been refusing them since the baseline was set. Measu
 Two `asset-version.php` files decide which cached asset a browser is given, so installing them without the assets they version,
 or the assets without them, is the one ordering mistake in this category that a reader should look for.
 
-### C. The two deletions, measured rather than assumed
+### C. The four deletions, in two pairs, measured rather than assumed
+
+> **THIS COUNT CHANGED, AND THE TEXT HERE USED TO SAY TWO.** Runs 725, 726 and 727 refused **2** deletions, both from the
+> payment cleanup. The unwired-middleware work deletes **two more**, so the job's own output on `aa2813ea` lists **4** --
+> read line by line from
+> [run 47343495623](https://github.com/fullstackfull/lavkoo/actions/runs/47343495623/job/145077085219), not from a grep and
+> not from memory. The warning at the top of section A applies here in the same way: **check this number against the log
+> rather than against this sentence.** A release path that under-counts what it must undo by hand is worse than no release
+> path, because it is trusted.
 
 The tool's message says "Remove it by hand after the deployment, once you are sure nothing needs it." Here is what being sure
-actually consists of, for these two files, measured on this tree:
+actually consists of, for each of these files, measured on this tree.
+
+#### The payment pair, refused by runs 725, 726 and 727
 
 | File | What it is |
 | --- | --- |
@@ -128,6 +138,30 @@ consulted, so the duplicate is excluded outright and the order of the delete and
 inert under the autoloader and, under the standard layout, is not under the document root and so is not reachable over HTTP —
 the commit that removed it recorded that these copies "were reachable only by including them by path". So removing them is
 cleanup with a security flavour, to be done and verified, not an emergency that changes the deployment's order.
+
+#### The middleware pair, added by the unwired-middleware work
+
+| File | What it is |
+| --- | --- |
+| `app/Http/Middleware/SellerApiMiddleware.php` | `return $next($request);` and nothing else — a pass-through sitting one word away from `SellerApiAuthMiddleware`, which is the actual seller API gate behind the `seller_api_auth` alias. Aliasing the wrong one of the two onto the seller routes would have authenticated nobody, silently. |
+| `app/Http/Middleware/AuthorizationToolMiddleware.php` | Set the `Authorization` header from `X-Access-Token` **unconditionally**, so a request that sent no `X-Access-Token` had its `Authorization` header overwritten with nothing — stripping bearer authentication from everything passing through it. |
+
+**Neither was ever wired, and that is measured rather than argued.** Of the 72 middleware classes the application declares,
+these two were named by nothing that could put them in front of a request: not `bootstrap/app.php` as a global entry, a group
+entry or an alias, not a route table, not a service provider, not a controller, not the config. `git log -S` finds neither was
+ever registered. Re-measured on this head for this document: `git ls-tree -r` shows both files absent, and
+`git grep -I -E 'AuthorizationToolMiddleware|SellerApiMiddleware' -- app Modules routes config bootstrap resources database public`
+returns **nothing** — the only remaining mentions anywhere are in `docs/` and in the guard test that forbids a third one.
+
+**Why the hand step is still a hand step, and is easier than the payment pair's.** Autoloading for these is PSR-4 with no
+classmap entry, so unlike `PaymeraController` there is no dump-autoload question to answer: a class nothing names cannot be
+loaded, and no map can go stale. The overlay is nonetheless right to refuse. An overlay that deleted files would be an overlay
+that could delete the wrong one, and the thing being removed here is a security hazard whose removal someone should witness
+rather than infer from a green job. So: deploy the overlay, then remove these two paths by hand, then confirm the suite's own
+`EveryMiddlewareIsWiredTest` still passes — it carries no allow-list, so it is the check that nothing was restored by accident.
+
+**What does NOT need doing:** nothing has to be wired in their place. Both were deleted rather than wired because nothing
+wanted either, and neither Flutter application sends `X-Access-Token`.
 
 ### D. The two dependency files
 
