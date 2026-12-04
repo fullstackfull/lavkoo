@@ -12,8 +12,10 @@ use Illuminate\Container\Attributes\Singleton;
  * Whether a payment gateway may take the money of a storefront that trades in its own currency (GCC-05). The amount of such a storefront is
  * in its own currency, so the gateway has to take that very currency: a payment is never converted to dollars, and never goes to a gateway
  * whose list of currencies does not have it. A currency with three decimals (KWD, BHD, OMR) goes only to a gateway that somebody has verified
- * for it (gcc.storefronts.currency.verified_three_decimal_gateways, empty at first) AND only while the shared arithmetic is counting that
- * currency in its own places, because most gateways multiply the amount by one hundred and would ask for a tenth of the price. Those two
+ * for it (gcc.storefronts.currency.verified_three_decimal_gateways, empty at first) AND only while the arithmetic that will actually handle
+ * that gateway's amounts is counting that currency in its own places, because most gateways multiply the amount by one hundred and would ask
+ * for a tenth of the price. Which switch answers that is per gateway: the shared count-of-coins row for the gateways that are sent a count
+ * of coins, and MyFatoorah's own row for MyFatoorah, which is handed a decimal. Those two
  * conditions are one question, asked in one place: {@see \App\Services\Payments\ThreeDecimalGateways}, which StorefrontPaymentReadiness
  * asks as well so a market is never called ready to sell on a rule the payment start would refuse. Every payment starts in
  * Payment::generate_link(), which asks first.

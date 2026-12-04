@@ -6,6 +6,7 @@ use App\Exceptions\StorefrontPaymentNotSupportedException;
 use App\Library\Payer;
 use App\Library\Payment as PaymentInfo;
 use App\Library\Receiver;
+use App\Services\MyFatoorah\Money;
 use App\Services\Payments\CurrencyMinorUnit;
 use App\Services\Payments\ThreeDecimalGateways;
 use App\Services\Storefront\GatewayCurrencyPolicy;
@@ -221,7 +222,9 @@ class GatewayCurrencyPolicyTest extends TestCase
 
     public function test_the_second_name_of_myfatoorah_is_judged_like_the_first(): void
     {
-        config([CurrencyMinorUnit::SWITCH => true]);
+        // This gateway's own row, because this gateway's own class decides its scale. The shared count-of-coins row is deliberately not
+        // set, so these four assertions fail if the rule goes back to asking it about a gateway it never handles.
+        config([Money::SWITCH => true]);
 
         $this->assertFalse($this->acceptable('KW', 'my_fatoorah', 'KWD'));
         $this->assertFalse($this->acceptable('KW', 'fatoorah', 'KWD'));
@@ -230,6 +233,65 @@ class GatewayCurrencyPolicyTest extends TestCase
 
         $this->assertTrue($this->acceptable('KW', 'my_fatoorah', 'KWD'));
         $this->assertTrue($this->acceptable('KW', 'fatoorah', 'KWD'));
+    }
+
+    /**
+     * An alias cannot borrow another gateway's arithmetic, asked the way the READINESS path asks.
+     *
+     * The two callers of this rule differ, and the difference is what made this reachable. `GatewayCurrencyPolicy::accepts()`
+     * canonicalises the gateway key before asking, so on the payment-start path an alias never arrives as an alias. `canTake()` in
+     * `StorefrontPaymentReadiness` canonicalises nothing: it passes whatever `payment_gateways()` holds as `key_name`. Both `fatoorah` and
+     * `my_fatoorah` are live spellings in `PaymentGatewayCatalog`'s route map, so an owner filling in the verified list can reasonably
+     * write either, and a stored `key_name` can be either.
+     *
+     * **The hole, measured on 2026-12-04 and closed in the same commit.** While `ThreeDecimalGateways` chose the arithmetic on the key AS
+     * WRITTEN, `my_fatoorah` in the list with the shared count-of-coins switch ON passed the list and was then judged by
+     * `CurrencyMinorUnit`, which answers THREE for a dinar -- so a market would be called ready to take dinars on arithmetic MyFatoorah
+     * does not run, while `Money` still counted hundredths. That is the undercharge this whole rule exists to refuse, reached by writing
+     * one of two valid spellings. The arithmetic is now chosen on the CANONICAL key, so a spelling cannot pick which code answers.
+     */
+    public function test_an_alias_cannot_borrow_another_gateways_arithmetic_on_the_readiness_path(): void
+    {
+        $rule = app(ThreeDecimalGateways::class);
+
+        config([
+            'gcc.storefronts.currency.verified_three_decimal_gateways' => ['my_fatoorah'],
+            CurrencyMinorUnit::SWITCH => true,
+            Money::SWITCH => false,
+        ]);
+
+        $this->assertFalse($rule->mayBeHandedAnAmountIn(gateway: 'my_fatoorah', currencyCode: 'KWD'),
+            'the shared arithmetic answers three for a dinar, but it is not the arithmetic that would handle a MyFatoorah payment');
+
+        config([Money::SWITCH => true]);
+
+        $this->assertTrue($rule->mayBeHandedAnAmountIn(gateway: 'my_fatoorah', currencyCode: 'KWD'),
+            'and once MyFatoorah itself counts fils the spelling the owner wrote is honoured, so this refuses a state and not a name');
+    }
+
+    /**
+     * The payment start is safe here for a different reason, and the reason is recorded rather than conflated with the one above.
+     *
+     * It canonicalises the REQUEST, so a list holding only the alias matches nothing at all -- the arithmetic is never even reached. That
+     * is not the same protection as the test above, and a reader who assumed one covered the other would have left the readiness path
+     * open, which is what happened.
+     */
+    public function test_the_payment_start_canonicalises_the_request_so_an_alias_only_list_matches_nothing(): void
+    {
+        config([
+            'gcc.storefronts.currency.verified_three_decimal_gateways' => ['my_fatoorah'],
+            CurrencyMinorUnit::SWITCH => true,
+            Money::SWITCH => true,
+        ]);
+
+        $this->assertFalse($this->acceptable('KW', 'my_fatoorah', 'KWD'),
+            'the request is canonicalised to fatoorah, which the alias-only list does not name');
+        $this->assertFalse($this->acceptable('KW', 'fatoorah', 'KWD'));
+
+        config(['gcc.storefronts.currency.verified_three_decimal_gateways' => ['fatoorah']]);
+
+        $this->assertTrue($this->acceptable('KW', 'my_fatoorah', 'KWD'),
+            'and the canonical name in the list covers both spellings of the request, which is the alias rule this path already had');
     }
 
     public function test_nothing_is_refused_while_storefront_currencies_are_off(): void
