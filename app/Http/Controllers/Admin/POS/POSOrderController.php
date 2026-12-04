@@ -24,6 +24,7 @@ use App\Services\OrderService;
 use App\Services\POSService;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\OneSellingCompanyPerOrder;
+use App\Services\Storefront\StorefrontCatalog;
 use App\Traits\CalculatorTrait;
 use App\Traits\CustomerTrait;
 use App\Utils\CartManager;
@@ -529,6 +530,7 @@ class POSOrderController extends BaseController
     protected function calculateCartItemsData(string $cartName, array $customerCartData): array
     {
         $cartItemValue = [];
+        $cartProductsOnScreen = [];
         $subTotalCalculation = [
             'countItem' => 0,
             'totalQuantity' => 0,
@@ -560,6 +562,7 @@ class POSOrderController extends BaseController
                             $cartItem['productSubtotal'] = $cartSubTotalCalculation['productSubtotal'];
                             $subTotalCalculation['customerOnHold'] = $cartItem['customerOnHold'];
                             $cartItemValue[] = $cartItem;
+                            $cartProductsOnScreen[] = $product;
 
                             $subTotalCalculation['countItem'] += $cartSubTotalCalculation['countItem'];
                             $subTotalCalculation['totalQuantity'] += $cartSubTotalCalculation['totalQuantity'];
@@ -586,6 +589,9 @@ class POSOrderController extends BaseController
             'couponDiscount' => $totalCalculation['couponDiscount'],
             'extraDiscount' => $totalCalculation['extraDiscount'],
             'customerOnHold' => $subTotalCalculation['customerOnHold'] ?? false,
+            // The one market the goods on the counter belong to, so the screen prices the sale in the money it will be
+            // written and invoiced in. Read off the lines actually shown, which are this customer's alone.
+            StorefrontCatalog::COLUMN => StorefrontCatalog::soleMarketOf(products: $cartProductsOnScreen),
         ];
     }
 

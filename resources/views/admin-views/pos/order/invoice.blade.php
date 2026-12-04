@@ -83,7 +83,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
 
                         @if(isset($detail['discount']) && $detail['discount'] > 0)
                             {{ translate('discount') }} :
-                            {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $detail['discount']), currencyCode: getCurrencyCode()) }}
+                            {{ orderMoney(order: $order, amount: $detail['discount']) }}
                         @endif
                     </td>
                     <td colspan="2"></td>
@@ -94,7 +94,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
                     <td class="text-end text-dark">
                         @php($amount=($detail['price']*$detail['qty'])-$detail['discount'])
                         @php($product_price = $detail['price']*$detail['qty'])
-                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $amount), currencyCode: getCurrencyCode()) }}
+                        {{ orderMoney(order: $order, amount: $amount) }}
                     </td>
                 </tr>
                 @php($sub_total+=$amount)
@@ -109,22 +109,22 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
         <tr>
             <td>{{ translate('items_Price') }}:</td>
             <td colspan="2"></td>
-            <td class="text-end text-dark">{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['itemPrice']), currencyCode: getCurrencyCode()) }}</td>
+            <td class="text-end text-dark">{{orderMoney(order: $order, amount: $orderTotalPriceSummary['itemPrice']) }}</td>
         </tr>
         <tr>
             <td>{{ translate('item_discount') }}:</td>
             <td colspan="2"></td>
-            <td class="text-end text-dark">{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['itemDiscount']), currencyCode: getCurrencyCode()) }}</td>
+            <td class="text-end text-dark">{{orderMoney(order: $order, amount: $orderTotalPriceSummary['itemDiscount']) }}</td>
         </tr>
         <tr>
             <td>{{ translate('extra_discount') }}:</td>
             <td colspan="2"></td>
-            <td class="text-end text-dark">{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['extraDiscount']), currencyCode: getCurrencyCode()) }}</td>
+            <td class="text-end text-dark">{{orderMoney(order: $order, amount: $orderTotalPriceSummary['extraDiscount']) }}</td>
         </tr>
         <tr>
             <td>{{ translate('subtotal') }}:</td>
             <td colspan="2"></td>
-            <td class="text-end text-dark">{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['subTotal']), currencyCode: getCurrencyCode()) }}</td>
+            <td class="text-end text-dark">{{orderMoney(order: $order, amount: $orderTotalPriceSummary['subTotal']) }}</td>
         </tr>
 
         @php($systemTaxConfig = getTaxModuleSystemTypesConfig())
@@ -132,20 +132,20 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
             <tr>
                 <td>{{ translate('tax') }} / {{ translate('VAT') }}:</td>
                 <td colspan="2"></td>
-                <td class="text-end text-dark">{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['taxTotal']), currencyCode: getCurrencyCode()) }}</td>
+                <td class="text-end text-dark">{{orderMoney(order: $order, amount: $orderTotalPriceSummary['taxTotal']) }}</td>
             </tr>
         @endif
 
         <tr>
             <td>{{ translate('coupon_discount') }}:</td>
             <td colspan="2"></td>
-            <td class="text-end text-dark">-{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['couponDiscount']), currencyCode: getCurrencyCode()) }}</td>
+            <td class="text-end text-dark">-{{ orderMoney(order: $order, amount: $orderTotalPriceSummary['couponDiscount']) }}</td>
         </tr>
         @if($orderTotalPriceSummary['referAndEarnDiscount'] > 0)
             <tr>
                 <td>{{ translate('referral_discount') }}:</td>
                 <td colspan="2"></td>
-                <td class="text-end text-dark">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['referAndEarnDiscount']), currencyCode: getCurrencyCode()) }}</td>
+                <td class="text-end text-dark">{{ orderMoney(order: $order, amount: $orderTotalPriceSummary['referAndEarnDiscount']) }}</td>
             </tr>
         @endif
         <tr>
@@ -156,7 +156,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
             </td>
             <td colspan="2"></td>
             <td class="text-end text-dark">
-                {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['totalAmount']), currencyCode: getCurrencyCode()) }}
+                {{ orderMoney(order: $order, amount: $orderTotalPriceSummary['totalAmount']) }}
             </td>
         </tr>
         @if ($order->order_type == 'pos' || $order->order_type == 'POS')
@@ -181,7 +181,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
                 </td>
                 <td colspan="2"></td>
                 <td class="text-end">
-                    {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['paidAmount']), currencyCode: getCurrencyCode()) }}
+                    {{ orderMoney(order: $order, amount: $orderTotalPriceSummary['paidAmount']) }}
                 </td>
             </tr>
 
@@ -191,7 +191,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
                 </td>
                 <td colspan="2"></td>
                 <td class="text-end">
-                    {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['changeAmount']), currencyCode: getCurrencyCode()) }}
+                    {{ orderMoney(order: $order, amount: $orderTotalPriceSummary['changeAmount']) }}
                 </td>
             </tr>
         @endif
