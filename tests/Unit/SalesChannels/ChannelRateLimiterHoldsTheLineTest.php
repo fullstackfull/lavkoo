@@ -56,13 +56,13 @@ class ChannelRateLimiterHoldsTheLineTest extends TestCase
     }
 
     /** @return int the number admitted before one was refused */
-    private function spend(int $calls, string $bucket = 'account-1:trendyol.orders_list'): int
+    private function spend(int $calls, string $bucket = 'account-1:trendyol.orders_list', int $max = self::MAX, int $perSeconds = self::WINDOW): int
     {
         $admitted = 0;
 
         for ($call = 0; $call < $calls; $call++) {
             try {
-                $this->limiter->acquire($bucket, self::MAX, self::WINDOW);
+                $this->limiter->acquire($bucket, $max, $perSeconds);
                 $admitted++;
             } catch (ChannelRateLimitedException) {
                 break;
@@ -72,10 +72,10 @@ class ChannelRateLimiterHoldsTheLineTest extends TestCase
         return $admitted;
     }
 
-    private function refusalOf(string $bucket = 'account-1:trendyol.orders_list'): ChannelRateLimitedException
+    private function refusalOf(string $bucket = 'account-1:trendyol.orders_list', int $max = self::MAX, int $perSeconds = self::WINDOW): ChannelRateLimitedException
     {
         try {
-            $this->limiter->acquire($bucket, self::MAX, self::WINDOW);
+            $this->limiter->acquire($bucket, $max, $perSeconds);
         } catch (ChannelRateLimitedException $refusal) {
             return $refusal;
         }
@@ -147,6 +147,30 @@ class ChannelRateLimiterHoldsTheLineTest extends TestCase
         $this->limiter->acquire('account-1:trendyol.orders_list', self::MAX, self::WINDOW);
 
         Sleep::assertSlept(fn (\DateInterval $slept): bool => $slept->s === 72, 1);
+    }
+
+    /**
+     * The failure that was already running in CI before any of this was changed, pinned as a case.
+     *
+     * `ChannelHttpTest::test_our_own_limiter_makes_a_short_wait_and_hands_back_a_long_one` sets a limit of ONE call per 3600 seconds and
+     * asserts the second call is handed back. In run 735's strict-mode MariaDB job that test's block ran from 10:59:36 to 11:00:48 and it
+     * FAILED: *"Failed asserting that exception of type ChannelRateLimitedException is thrown."* A window of 3600 seconds IS the clock
+     * hour: the first call fell in the 10:00 window, the second in the 11:00 one, the count began again at one, and `1 <= 1` let it
+     * through. **Not a flake and not an engine's doing** -- the boundary defect, in the wild, on an hourly quota, which is exactly the
+     * quota Amazon publishes for `orders_search`. A test nobody could explain had been telling the truth.
+     *
+     * One second apart, across that boundary, and the call is refused -- for 3600 seconds, because with a budget of one and one call
+     * already made, no room returns until that window has fully aged out.
+     */
+    public function test_the_hour_boundary_that_failed_in_ci_still_refuses_the_second_call(): void
+    {
+        $bucket = 'account-1:amazon.orders_search';
+
+        Carbon::setTestNow(Carbon::parse('2026-12-04 10:59:59'));
+        $this->assertSame(1, $this->spend(1, $bucket, max: 1, perSeconds: 3600), 'the hour\'s one call');
+
+        Carbon::setTestNow(Carbon::parse('2026-12-04 11:00:00'));
+        $this->assertSame(3600, $this->refusalOf($bucket, max: 1, perSeconds: 3600)->retryAfterSeconds);
     }
 
     public function test_two_buckets_do_not_share_a_budget(): void
