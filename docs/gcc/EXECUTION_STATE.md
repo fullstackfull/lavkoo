@@ -3986,3 +3986,48 @@ is written the exemption lapses and the test fails with what to do about it.
   worker the platform's settings are whatever the last job left behind.
 - An exemption must name the fact that earns it AND re-check that fact on every run. "Nothing dispatches this" was true when written and is
   one commit from false; a test that only remembers the conclusion becomes the hole it documented.
+
+## Round 13 — a census that could not see two of its own writes (2026-12-04)
+
+`OnePriceWriteTouchesOneRowTest` is B-02's structural half: every statement in `app/` and `Modules/` that writes `unit_price`, `discount`,
+`discount_type` or `current_stock`, and whether it names the row it changes. It reported **9 writes, 2 of them unscoped** (one statement in
+`UpdateClass`, written twice, setting every digital product's stock to a sentinel — global by intent). The count is asserted precisely so
+that a write appearing without being read cannot pass unnoticed.
+
+**It is 11.** The scan decided whether a statement touched money by looking for the column name IN THAT STATEMENT. Two writes in this
+application build their column list first and pass the variable:
+
+```php
+$values['current_stock'] = $after;
+$values['updated_at'] = now();
+DB::table('products')->where('id', $product->id)->update($values);
+```
+
+The update statement names no column, so a scan reading one statement at a time reads straight past it. One of the two was known —
+`ReturnLogisticsService`'s restock — and was handled by reading that file by name in a case of its own, so that the census count could not
+quietly drop when the returns lane refactored it. **The other, `InventorySyncService:336`, had never been named anywhere.** It was simply
+not in the census, and nobody knew.
+
+**No price or stock was ever written unscoped.** Both invisible writes key on `where('id', ...)`, so the conclusion the card rests on
+survives. What did not survive is the census that produced it: a guard claiming to have read every write had read nine of eleven, and a
+THIRD write in that shape, unscoped, would have passed without a word — which is the whole failure mode B-02 exists to prevent, since two
+copies of one product in two countries are two rows and an unscoped write moves both.
+
+**Fixed by following the variable, not by naming the second site.** `namesAMoneyColumnThroughAVariable()` takes the variable passed to
+`update()` or `forceFill()`, reads every assignment to it in the same file (`$x = [...]`, `$x['col'] = ...`, `$x += [...]`), and counts the
+statement as a money write when any of them names one of the four columns. The row-keying check still reads the update statement itself,
+which is where the row is named. The hand-named case stays, retargeted: it now asserts what the scan cannot — that the restock LOCKED the
+row before reading the balance it adds to, which an unlocked read would lose under concurrency while looking perfectly scoped.
+
+Three mutations: an unscoped price write whose column list is built in a variable (caught twice, by the count AND by the row-naming
+statement — the defect the old scan would have missed entirely); a scoped one in the same shape (moves the count); and the follower removed
+from the scan (the census drops back to 9, which is what proves the follower is what finds the two).
+
+**Rules this increment adds:**
+
+- A census that names its own blind spot has not closed it. Reading one known site by hand keeps the COUNT honest and leaves the SCAN
+  blind; the next site in that shape is invisible, and invisible reads as safe.
+- `str_contains($statement, "'column'")` is a test of the statement, not of the write. Any column list that exists as a value one line
+  earlier defeats it, and that is ordinary code rather than evasion.
+- When a widened guard finds more than it was told to expect, the number in the test is the finding. The count moving from 9 to 11 with no
+  application change is the whole result; had it been written as `assertGreaterThan`, there would have been nothing to notice.

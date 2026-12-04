@@ -158,17 +158,18 @@ class OnePriceWriteTouchesOneRowTest extends TestCase
         $this->assertSame($untouched, $this->rowOf(2), 'the other copy moved when one copy was discounted');
     }
 
-    public function test_the_one_stock_write_this_scan_cannot_see_is_still_scoped_and_locked(): void
+    public function test_the_returns_restock_names_its_row_and_locks_it_before_reading_the_balance(): void
     {
-        // The returns restock, which priceAndStockWrites() cannot see because the column is named in the
-        // assignment before the update. Read here by name instead: the write names the row it changes,
-        // and the row was locked before the balance it adds to was read.
+        // The returns restock. The scan above CAN see it now -- it follows the variable the column list is built in -- so this case no
+        // longer exists to cover a blind spot. It stays because it asserts something the scan does not and cannot: that the row was LOCKED
+        // before the balance being added to was read. A restock that reads an unlocked balance loses a concurrent movement, which is a
+        // stock defect the row-keying check would call perfectly scoped.
         $source = (string) file_get_contents(dirname(__DIR__, 3) . '/app/Services/Marketplace/ReturnLogisticsService.php');
 
         $this->assertStringContainsString(
             "DB::table('products')->where('id', \$rma->product_id)->update(\$restock);",
             $source,
-            'the returns restock no longer names the row it changes, and the scan above cannot see it either',
+            'the returns restock no longer names the row it changes',
         );
         $this->assertStringContainsString(
             "DB::table('products')->where('id', \$rma->product_id)->lockForUpdate()->first()",
@@ -186,24 +187,23 @@ class OnePriceWriteTouchesOneRowTest extends TestCase
     {
         $writes = $this->priceAndStockWrites();
 
-        // Measured on this head, not chosen: 12 statements write one of these four columns, and 10 of
-        // them name the row they change. The figure is asserted so a write that appears without being
-        // read here cannot pass unnoticed.
-        //
-        // It was 13, and the thirteenth did NOT go away. ReturnLogisticsService still writes
-        // current_stock when a restockable return is received; the returns lane rewrote it to build the
-        // column list one statement earlier -- `$restock = ['current_stock' => ...]` and then
-        // `->update($restock)` -- and this scan reads one statement at a time, so a column named in the
-        // assignment before the update is invisible to it. That is a blind spot of the reader, not an
-        // improvement in the code, which is why
-        // test_the_one_stock_write_this_scan_cannot_see_is_still_scoped_and_locked reads that one site
-        // by name rather than letting the count quietly drop.
-        // It is 9, and it was 9 before the open branches were assembled into main: the same nine files, measured by running this
-        // scan against pre-session main in a worktree. The 12 above it was already stale, so this is a census catching up with
-        // the code rather than the code having changed. The nine are OrderManager, M5aznProductImporter,
-        // ProductProviderAssignmentService, BulkPriceOperation, PurchaseOrderService, InventoryService, OrderEditManager and
-        // UpdateClass twice.
-        $this->assertCount(9, $writes, 'the number of price and stock writes moved; each new one wants reading');
+        /*
+         * ELEVEN statements write one of these four columns, and NINE of them name the row they change.
+         *
+         * The figure has been 12, then 9, and is now 11. The last move is not the application changing: it is this scan learning to see
+         * two writes it had been blind to all along. Both pass a column list built EARLIER -- `$values['current_stock'] = $after;` and
+         * then `->update($values)` -- so the update statement itself names no column, and a scan reading one statement at a time read
+         * right past them. One was known and read by name in the case above; THE OTHER, `InventorySyncService`, had never been named
+         * anywhere. Both happen to name their row, so no price or stock was ever written unscoped -- but the census that said so was
+         * incomplete, and a third write in that shape, unscoped, would have passed without a word.
+         *
+         * The nine that name their row: OrderManager, M5aznProductImporter, InventorySyncService, ProductProviderAssignmentService,
+         * BulkPriceOperation, ReturnLogisticsService, PurchaseOrderService, InventoryService and OrderEditManager. The two that do not
+         * are one statement in UpdateClass, written twice.
+         *
+         * The figure is asserted so a write that appears without being read here cannot pass unnoticed.
+         */
+        $this->assertCount(11, $writes, 'the number of price and stock writes moved; each new one wants reading');
 
         $unscoped = array_values(array_filter($writes, static fn (array $w): bool => !$w['scoped']));
 
@@ -271,6 +271,50 @@ class OnePriceWriteTouchesOneRowTest extends TestCase
         return preg_match("/where\\(\\s*\\[?\\s*'id'\\s*(,|=)|whereKey\\(|->find\\(|->findOrFail\\(/", $statement) === 1;
     }
 
+    /** Does this statement spell one of the four columns out? */
+    private function namesAMoneyColumn(string $text): bool
+    {
+        foreach (self::MONEY_AND_STOCK as $column) {
+            if (str_contains($text, "'" . $column . "'")) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Does this statement write one of the four columns through a column list built EARLIER?
+     *
+     * `DB::table('products')->where(...)->update($restock);` names no column, so a scan reading one statement at a time is blind to it --
+     * and two writes in this application are in exactly that shape. The first version of this scan could not see either. One was known and
+     * read by name in a case of its own so that the count could not quietly drop; the other was named nowhere at all.
+     *
+     * Naming one site by hand is not a guard: the SECOND write in that shape is invisible, and a write made invisible is reported as safe.
+     * So the variable is followed instead. Every assignment to it in the same file is read -- `$x = [...]`, `$x['col'] = ...`, `$x += [...]`
+     * -- and the statement counts as a money write when any of them names one of the four columns. The row-keying check still reads the
+     * update statement itself, which is where the row is named.
+     */
+    private function namesAMoneyColumnThroughAVariable(string $statement, string $source): bool
+    {
+        if (preg_match('/->(?:update|forceFill)\(\s*(\$[A-Za-z_][A-Za-z0-9_]*)\s*\)/', $statement, $passed) !== 1) {
+            return false;
+        }
+
+        $variable = preg_quote($passed[1], '/');
+
+        // Every assignment to that variable in this file, whole-array and per-key alike, with the assigned expression after it.
+        preg_match_all('/' . $variable . '\s*(?:\[[^\]]*\])?\s*(?:=|\+=|\[\]\s*=)[^;]{0,800};/s', $source, $assignments);
+
+        foreach ($assignments[0] as $assignment) {
+            if ($this->namesAMoneyColumn($assignment)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /**
      * Every statement in app/ and Modules/ that writes one of the four columns, and whether it names
      * its row.
@@ -298,12 +342,7 @@ class OnePriceWriteTouchesOneRowTest extends TestCase
                 preg_match_all("/(Product::|\\\$product->|\\\$products->|DB::table\('products'\))[^;]{0,400};/s", $source, $matches);
 
                 foreach ($matches[0] as $statement) {
-                    $touchesMoney = false;
-                    foreach (self::MONEY_AND_STOCK as $column) {
-                        if (str_contains($statement, "'" . $column . "'")) {
-                            $touchesMoney = true;
-                        }
-                    }
+                    $touchesMoney = $this->namesAMoneyColumn($statement) || $this->namesAMoneyColumnThroughAVariable($statement, $source);
                     $writes = str_contains($statement, '->update(') || str_contains($statement, '->forceFill(') || str_contains($statement, '->save()');
 
                     if (!$touchesMoney || !$writes) {
