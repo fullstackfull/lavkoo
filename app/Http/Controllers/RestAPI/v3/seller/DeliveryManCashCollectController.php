@@ -52,12 +52,17 @@ class DeliveryManCashCollectController extends Controller
         $seller = $request->seller;
         $lang = Helpers::default_lang();
 
+        // The seller types the figure in the money they see; `cash_in_hand` is kept in the base money, which is what every credit of it
+        // adds (the order's stored `order_amount`). Converted once here so that the guard, the ledger row and the debit cannot drift into
+        // different units, which is how the debit came to move the typed figure against a base-money balance.
+        $received = BackEndHelper::currency_to_usd($request->input('amount'));
+
         $wallet = DeliverymanWallet::where('delivery_man_id', $id)
             ->whereHas('deliveryMan', function ($query) use ($seller) {
                 $query->where('seller_id', $seller->id);
             })->first();
 
-        if (empty($wallet) || BackEndHelper::currency_to_usd($request->input('amount')) > $wallet->cash_in_hand) {
+        if (empty($wallet) || $received > $wallet->cash_in_hand) {
             return response()->json(['message' => translate('receive_amount_can_not_be_more_than_cash_in_hand!')], 403);
         }
 
@@ -68,7 +73,7 @@ class DeliveryManCashCollectController extends Controller
             $value_delivery_man = Helpers::push_notificatoin_message('cash_collect_by_seller_message', 'delivery_man', $lang);
             if ($value_delivery_man != null) {
                 $data = [
-                    'title' => BackEndHelper::set_symbol((BackEndHelper::currency_to_usd($request->input('amount')))) . ' ' . translate('_cash_deposit'),
+                    'title' => BackEndHelper::set_symbol($received) . ' ' . translate('_cash_deposit'),
                     'description' => $value_delivery_man,
                     'image' => '',
                     'type' => 'notification'
@@ -77,12 +82,12 @@ class DeliveryManCashCollectController extends Controller
             }
         }
 
-        $wallet->cash_in_hand -= $request->input('amount');
+        $wallet->cash_in_hand -= $received;
         DeliveryManTransaction::create([
             'delivery_man_id' => $id,
             'user_id' => $seller->id,
             'user_type' => 'seller',
-            'credit' => BackEndHelper::currency_to_usd($request->input('amount')),
+            'credit' => $received,
             'transaction_type' => 'cash_in_hand'
         ]);
 
