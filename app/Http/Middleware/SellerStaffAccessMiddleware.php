@@ -79,7 +79,11 @@ class SellerStaffAccessMiddleware
             return 'payouts.request';
         }
 
-        $area = $request->segment(2);          // the part after /vendor/
+        // The part after /vendor/, taken from the ROUTE's own address rather than from the path the client typed -- for the reason the
+        // money rule above gives in its own comment. No route of this tree has a parameter where the area goes (which
+        // VendorStaffAreaComesFromTheRouteTest pins), so this changes no answer today; it stops a route added later with a parameter
+        // there from letting a client name a mapped area, as `/vendor/dashboard/...` would have named the dashboard.
+        $area = $this->routeSegment(request: $request, position: 2);
         $isWrite = (!$request->isMethod('get') && !$request->isMethod('head')) || in_array($request->route()->getName(), self::STATE_CHANGING_GET_ROUTES, true);
 
         return match ($area) {
@@ -97,7 +101,7 @@ class SellerStaffAccessMiddleware
             // gate. Changing the shop (details, vacation, temporary close, order settings) takes shop_settings.manage, as its
             // `seller_can` gate does. The profile index is the bank information card (holder, bank, branch, account number), so it asks for
             // payouts.request, as the bank information page beside it does.
-            'profile' => $isWrite ? self::DENY : ($request->segment(3) === 'index' ? 'payouts.request' : self::ALLOW),
+            'profile' => $isWrite ? self::DENY : ($this->routeSegment(request: $request, position: 3) === 'index' ? 'payouts.request' : self::ALLOW),
             'shop' => $isWrite ? 'shop_settings.manage' : self::ALLOW,
 
             // The Seller Center's own screens. They sit on the same `/vendor` prefix as the classic
@@ -123,7 +127,7 @@ class SellerStaffAccessMiddleware
             'products', 'product' => $isWrite ? 'products.manage' : 'products.view',
 
             // The AI helpers of the auction product form: an auction product is a product of the shop. Nothing else under /vendor/auction is mapped, so it stays refused.
-            'auction' => $request->segment(3) === 'product' ? ($isWrite ? 'products.manage' : 'products.view') : self::DENY,
+            'auction' => $this->routeSegment(request: $request, position: 3) === 'product' ? ($isWrite ? 'products.manage' : 'products.view') : self::DENY,
 
             // Orders and everything that acts on an order.
             'orders', 'get-order-data' => $isWrite ? 'orders.manage' : 'orders.view',
@@ -149,11 +153,25 @@ class SellerStaffAccessMiddleware
             'audit' => 'staff.manage',
 
             // Settings — the staff area itself needs staff.manage; the rest needs shop settings.
-            'business-settings' => $request->segment(3) === 'staff' ? 'staff.manage' : 'shop_settings.manage',
+            'business-settings' => $this->routeSegment(request: $request, position: 3) === 'staff' ? 'staff.manage' : 'shop_settings.manage',
 
             // Anything not explicitly mapped is refused for staff.
             default => self::DENY,
         };
+    }
+
+    /**
+     * One segment of the ROUTE's address, counted as `$request->segment()` counts: `vendor/products/edit/{id}` answers `products` at
+     * position 2. Null where the route has no such segment, which the map refuses by default, exactly as a missing path segment did.
+     *
+     * The route's address is also the one thing a rewrite cannot move: `ServeStorefrontPathPrefix` takes a market's segment off the path
+     * before routing, so the path and the route can differ in how many segments precede the area.
+     */
+    private function routeSegment(Request $request, int $position): ?string
+    {
+        $segments = explode('/', trim($request->route()->uri(), '/'));
+
+        return $segments[$position - 1] ?? null;
     }
 
     /**
