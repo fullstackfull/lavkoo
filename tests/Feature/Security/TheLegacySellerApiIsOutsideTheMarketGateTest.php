@@ -55,6 +55,17 @@ class TheLegacySellerApiIsOutsideTheMarketGateTest extends TestCase
      */
     private const LEGACY_ROUTES = 58;
 
+    /** Where the legacy surface's handlers live, read whole so that a controller added beside them cannot arrive unexamined. */
+    private const LEGACY_HANDLERS = 'app/Http/Controllers/RestAPI/v2/seller';
+
+    private const LEGACY_HANDLER_FILES = 11;
+
+    /** Any mention of a market at all, in any of the spellings the current lane uses. Not one of them appears on the legacy surface. */
+    private const NAMES_A_MARKET = ['storefront_country', 'storefront', 'SellerMarketScope', 'SellerPrincipal', 'marketsGrantedTo'];
+
+    /** The legacy order lookups, each `Order::where(['seller_id' => ..., 'seller_is' => 'seller'])` and no third term. */
+    private const ORDER_LOOKUPS_KEYED_ON_SELLER_ALONE = 5;
+
     /** The order of the ungranted market the writes below aim at, and the one the granted token may read. */
     private const ORDER_OUTSIDE = 103;
 
@@ -204,6 +215,92 @@ class TheLegacySellerApiIsOutsideTheMarketGateTest extends TestCase
             count($this->marketsOf($listed)),
             'the legacy order list answered one market only. If something now narrows it, find out WHAT: it may be the gate, or it may '
             . 'be an unrelated filter that would not survive a configuration change.',
+        );
+    }
+
+    /**
+     * Why declaring the gate on these routes would not be the fix, stated as a fact about the handlers rather than as an argument: the
+     * whole legacy surface is market-blind. Eleven files, and not one of them so much as names a market in any spelling the current lane
+     * uses -- so there is nothing for a bound market to narrow even once one is bound.
+     */
+    public function test_no_legacy_seller_handler_names_a_market_at_all(): void
+    {
+        $files = glob(base_path(self::LEGACY_HANDLERS) . '/{,*/}*.php', GLOB_BRACE);
+        sort($files);
+
+        $this->assertCount(
+            self::LEGACY_HANDLER_FILES,
+            $files,
+            'a handler has been added to or removed from the legacy seller API. Read it: this file says of the whole directory that it '
+            . 'is market-blind, and that is a claim about every file in it.',
+        );
+
+        $aware = [];
+
+        foreach ($files as $file) {
+            $source = (string) file_get_contents($file);
+
+            foreach (self::NAMES_A_MARKET as $spelling) {
+                if (str_contains($source, $spelling)) {
+                    $aware[] = basename($file) . ' names ' . $spelling;
+                }
+            }
+        }
+
+        $this->assertSame(
+            [],
+            $aware,
+            'a legacy seller handler now reads a market. That is the beginning of the fix this file defers -- finish it for the whole '
+            . 'surface, then replace this characterization with the narrowing the current lane has.',
+        );
+    }
+
+    /**
+     * The shape of the exposure, read on the whole statement: every order this surface finds is found by its seller and by nothing else.
+     *
+     * **Counting the opening is not enough, and a mutation proved it.** `Order::where([...'seller_is' => 'seller'])` still appears five
+     * times when a `->where('storefront_country', ...)` is inserted between that call and the `->find()`, so a count of the opening stays
+     * green while the lookup it describes has been narrowed. Each statement is therefore read from the lookup to its semicolon, and a
+     * second term anywhere in it fails this case.
+     */
+    public function test_every_order_the_legacy_api_finds_is_found_by_seller_and_nothing_else(): void
+    {
+        $source = (string) file_get_contents(base_path(self::LEGACY_HANDLERS . '/OrderController.php'));
+        $lookup = "Order::where(['seller_id' => \$seller['id'], 'seller_is' => 'seller'])";
+
+        $statements = [];
+        $offset = 0;
+
+        while (($found = strpos($source, $lookup, $offset)) !== false) {
+            $end = strpos($source, ';', $found);
+            $statements[] = substr($source, $found, ($end === false ? strlen($source) : $end) - $found);
+            $offset = $found + 1;
+        }
+
+        $this->assertCount(
+            self::ORDER_LOOKUPS_KEYED_ON_SELLER_ALONE,
+            $statements,
+            'the legacy order lookups have changed in number. Each one reads an order by its seller and no market, which is what lets '
+            . 'the writes on this surface reach every market, so read the new shape before trusting any count here.',
+        );
+
+        $narrowed = [];
+
+        foreach ($statements as $statement) {
+            $beyondTheLookup = substr($statement, strlen($lookup));
+
+            foreach ([...self::NAMES_A_MARKET, '->where(', '->whereIn('] as $term) {
+                if (str_contains($beyondTheLookup, $term)) {
+                    $narrowed[] = trim($beyondTheLookup) . ' adds ' . $term;
+                }
+            }
+        }
+
+        $this->assertSame(
+            [],
+            $narrowed,
+            'a legacy order lookup now carries a second term. If it is a market bound that is the fix this file defers -- do it for all '
+            . 'five and for the list, then replace this characterization; if it is anything else, say what it is here.',
         );
     }
 
