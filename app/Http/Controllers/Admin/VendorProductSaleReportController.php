@@ -70,6 +70,7 @@ class VendorProductSaleReportController extends Controller
         $orders = self::date_wise_common_filter($orders_query, $date_type, $from, $to)
             ->groupBy($perCurrency ? ['seller_id', 'currency_code', 'currency_rate'] : ['seller_id'])
             ->orderBy('seller_id')
+            ->when($perCurrency, fn ($query) => $query->orderBy('currency_code')->orderBy('currency_rate'))
             ->paginate(Helpers::pagination_limit())
             ->appends($query_param);
 
@@ -380,6 +381,8 @@ class VendorProductSaleReportController extends Controller
             });
         $orders = self::date_wise_common_filter($ordersQuery, $dateType, $from, $to)
             ->groupBy($perCurrency ? ['seller_id', 'currency_code', 'currency_rate'] : ['seller_id'])
+            ->orderBy('seller_id')
+            ->when($perCurrency, fn ($query) => $query->orderBy('currency_code')->orderBy('currency_rate'))
             ->get();
 
         $refundsQuery = RefundTransaction::where(['paid_by' => 'seller', 'transaction_type' => 'Refund'])

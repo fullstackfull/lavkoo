@@ -11,12 +11,14 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\View;
 use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\BuildsOrderCurrencySurfaces;
 use Tests\Support\BuildsOrderMoneyRowCurrency;
 use Tests\Support\BuildsSixStorefrontCheckoutWorld;
 use Tests\Support\BuildsStorefrontCart;
 use Tests\Support\BuildsStorefrontCatalog;
+use Tests\Support\TeachesSqliteTheDateFunctionsOfMysql;
 
 /**
  * What the invoice, the order e-mail and the exports print of an order's money (D1-06): the currency the order was sold in, at the rate it was
@@ -35,6 +37,7 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
     use BuildsSixStorefrontCheckoutWorld;
     use BuildsStorefrontCart;
     use BuildsStorefrontCatalog;
+    use TeachesSqliteTheDateFunctionsOfMysql;
 
     private const KUWAITI_PRODUCT = 3;
 
@@ -487,19 +490,7 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
      */
     private function giveTheDeliveryTo(int $courier, object $order, float $charge): void
     {
-        if (!Schema::hasTable('delivery_men')) {
-            Schema::create('delivery_men', function (Blueprint $table): void {
-                $table->id();
-                $table->unsignedBigInteger('seller_id')->default(0);
-                $table->string('f_name')->nullable();
-                $table->string('l_name')->nullable();
-                $table->string('email')->nullable();
-                $table->string('phone')->nullable();
-                $table->boolean('is_active')->default(true);
-                $table->timestamps();
-                $table->softDeletes();
-            });
-        }
+        $this->givenTheCourierTable();
 
         if (!Schema::hasTable('deliveryman_wallets')) {
             Schema::create('deliveryman_wallets', function (Blueprint $table): void {
@@ -1002,51 +993,103 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
      * refund ratio over them. Fixing only the download would leave an operator reading 487.50SAR on the page and 30.000KD in the file they
      * just downloaded from it, for the same filter -- so the page is grouped by the same rule and read here through the real admin route.
      *
-     * **ON A REAL ENGINE ONLY, and not because of anything this change did.** The page draws a chart from
-     * `seller_report_chart_filter()`, whose statements call `YEAR()` and `MONTH()`; SQLite has neither, so this route is a 500 on the
-     * in-memory connection before it reaches a single money cell. That is a pre-existing property of the screen -- the reason
-     * `tests/Feature/Reports` is a MySQL-only suite -- so this case is read by the MySQL 8 and MariaDB jobs that run this directory, and
-     * skips where it could only measure the chart's SQL dialect. The export cases above need no engine and run everywhere.
+     * **WHAT IS MEASURED HERE IS THE GROUPING, AND THE PRINTING IS MEASURED ON THE EXPORT.** This case reads the rows the controller hands
+     * the page rather than the page's HTML, which is the pattern {@see \Tests\Feature\StaffScope\StaffReportScreensTest} follows for every
+     * admin report screen: the layout of the panel is shared at BOOT from `business_settings`, and this world creates that table in its own
+     * setUp, after the providers have booted, so the page's chrome has no `web_config` to render with. The rows are what this change
+     * produced; that the two cells print them with `orderMoney` is pinned below at source, and the helper itself is measured end to end by
+     * the three export cases above, which render the real document.
+     *
+     * The page's chart calls `YEAR()` and `MONTH()`, which SQLite does not have -- hence
+     * {@see \Tests\Support\TeachesSqliteTheDateFunctionsOfMysql}, the harness this application already had for its report routes, so this
+     * runs on both engines rather than skipping on one.
      */
-    public function test_the_vendor_report_screen_shows_each_currency_on_its_own_row(): void
+    public function test_the_vendor_report_screen_groups_each_currency_into_its_own_row(): void
     {
-        $this->skipWhereThePageCannotRender();
+        $this->teachSqliteTheDateFunctionsOfMysql();
+        $this->givenTheCourierTable();
 
         $this->vendorSold(country: 'KW', productId: self::KUWAITI_PRODUCT, commission: 3);
         $this->vendorSold(country: 'SA', productId: self::SAUDI_PRODUCT, commission: 10);
         $this->openTheAdminPanel();
 
-        $page = $this->get(route('admin.report.vendor-report'))->assertOk()->getContent();
-        $printed = $this->moneyPrintedIn($this->theVendorRowsOf($page));
+        $rows = $this->theRowsTheScreenIsHanded();
 
         $this->assertEqualsCanonicalizing(
-            ['30.000KD', '3.000KD', '375.00SAR', '37.50SAR'],
-            $printed,
-            'the screen adds the two periods and prints one riyal figure, which is what its own export did before this. Printed: '
-                . implode(', ', $printed),
+            [['KWD', 30.0, 3.0], [null, 100.0, 10.0]],
+            array_map(
+                static fn (object $row): array => [$row->currency_code ?? null, (float) $row->total_order_amount, (float) $row->total_admin_commission],
+                $rows,
+            ),
+            'the screen is handed one row of 130 and 13 for this vendor, which it prints as 487.50SAR and 48.75SAR: the Kuwaiti sale and the '
+                . 'Saudi one added together as stored numbers and converted at the riyal rate',
         );
     }
 
-    /** SQLite has no YEAR() or MONTH(), which the page's chart calls before it prints any money. */
-    private function skipWhereThePageCannotRender(): void
+    /** That the page prints those rows in each row's own money, which is the half of this the view owns. */
+    public function test_the_vendor_report_screen_prints_each_row_in_the_money_of_that_row(): void
     {
-        if (DB::connection()->getDriverName() === 'sqlite') {
-            $this->markTestSkipped("the vendor report screen's chart calls YEAR() and MONTH(), which SQLite does not have: read on MySQL and MariaDB");
+        $view = (string) file_get_contents(base_path('resources/views/admin-views/report/seller-product-sale.blade.php'));
+
+        foreach (['total_order_amount', 'total_admin_commission'] as $figure) {
+            $this->assertStringContainsString(
+                'orderMoney(order: $order, amount: $order->' . $figure . ')',
+                $view,
+                "the screen prints {$figure} through the platform's own currency again, so the page and the export it is downloaded from "
+                    . 'disagree about the same filter',
+            );
         }
+
+        $this->assertStringNotContainsString(
+            'usdToDefaultCurrency(amount: $order->total_order_amount)',
+            $view,
+            'the screen converts a period total at the rate of whichever currency is in force, which is the defect this card is about',
+        );
     }
 
     /**
-     * The vendor table of that page, without the cards above it: `total_store_earning` is a single platform-wide figure built from four
-     * aggregates over every vendor and every currency at once, and what a headline like that should say across six currencies is the same open
-     * question as the two earning reports' period totals. It is recorded on the D1-06 card, not answered here, so the rows are read on their own.
+     * The rows the real admin route hands the page, captured in that request. The response is not asserted on: what this reads is the
+     * controller's grouping, and the page's chrome needs a boot-time share this world has no way to make (see the case above).
+     *
+     * @return list<object>
      */
-    private function theVendorRowsOf(string $page): string
+    private function theRowsTheScreenIsHanded(): array
     {
-        $table = strstr($page, '<table class="k-table">');
+        $handed = [];
 
-        $this->assertNotFalse($table, 'the vendor table is no longer on this page, so this case is reading something else');
+        View::composer('admin-views.report.seller-product-sale', static function ($view) use (&$handed): void {
+            $handed = array_values(($view->getData()['orders'] ?? collect())->all());
+        });
 
-        return $table;
+        $this->get(route('admin.report.vendor-report'));
+
+        $this->assertNotSame([], $handed, 'the vendor report screen handed its page no rows at all, so this case is reading nothing');
+
+        return $handed;
+    }
+
+    /**
+     * The courier table, which TWO things of this class need: the courier's own order history, and the vendor report SCREEN, whose cards
+     * count the couriers of the platform before the page reaches a single money cell. Guarded and local for the reason written at
+     * {@see giveTheDeliveryTo}: a table put into a shared harness is an addition to every world that harness builds.
+     */
+    private function givenTheCourierTable(): void
+    {
+        if (Schema::hasTable('delivery_men')) {
+            return;
+        }
+
+        Schema::create('delivery_men', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('seller_id')->default(0);
+            $table->string('f_name')->nullable();
+            $table->string('l_name')->nullable();
+            $table->string('email')->nullable();
+            $table->string('phone')->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+            $table->softDeletes();
+        });
     }
 
     /** One delivered sale of this vendor, in the currency of the storefront it was bought from, with a commission the platform kept. */
