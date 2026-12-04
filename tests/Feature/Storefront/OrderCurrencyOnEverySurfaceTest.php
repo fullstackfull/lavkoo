@@ -19,6 +19,7 @@ use Tests\Support\BuildsSixStorefrontCheckoutWorld;
 use Tests\Support\BuildsStorefrontCart;
 use Tests\Support\BuildsStorefrontCatalog;
 use Tests\Support\TeachesSqliteTheDateFunctionsOfMysql;
+use Tests\Support\TeachesSqliteTheStringFunctionsOfMysql;
 
 /**
  * What the invoice, the order e-mail and the exports print of an order's money (D1-06): the currency the order was sold in, at the rate it was
@@ -38,6 +39,7 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
     use BuildsStorefrontCart;
     use BuildsStorefrontCatalog;
     use TeachesSqliteTheDateFunctionsOfMysql;
+    use TeachesSqliteTheStringFunctionsOfMysql;
 
     private const KUWAITI_PRODUCT = 3;
 
@@ -221,6 +223,114 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
         $this->assertContains('250.00AED', $printed, 'the Emirati row is in dirhams, to two');
         $this->assertNotContains(self::KUWAITI_ORDER_AT_TODAYS_SAUDI_RATE, $printed);
         $this->assertNotContains('937.50SAR', $printed, 'and neither is re-converted into the platform currency');
+    }
+
+    /**
+     * The order LIST of both panels, which is the screen an operator opens first and the one place a Kuwaiti sale sits beside an Emirati one.
+     *
+     * `$orderTotalPriceSummary` is computed INSIDE the row loop, from that row's own `$order`, so it is one order's total and not a period's.
+     * The record of the increment that converted the detail screens named this cell among the cross-order aggregates it deliberately left for
+     * the owner's mixed-period question, and that was a misreading of a variable name: the genuine aggregates of the lane -- the courier
+     * history's three period totals and the vendor dashboard's chart average -- are still untouched and still that question.
+     *
+     * Asserted per row rather than per page, because a page holding a Saudi order legitimately holds riyals: "no riyals anywhere" would be
+     * satisfied by a list with one order on it and would fail for the right reasons on a list with two.
+     */
+    public function test_the_order_list_prints_each_row_in_the_money_that_row_was_sold_in(): void
+    {
+        $kuwaiti = $this->placeOrderFrom(country: 'KW', productId: self::KUWAITI_PRODUCT);
+        $emirati = $this->placeOrderFrom(country: 'AE', productId: self::EMIRATI_PRODUCT);
+        $this->theListScreensCanPaginate();
+        $this->openTheAdminPanel();
+
+        $screen = $this->captureRender(
+            'admin-views.order.list',
+            fn () => $this->get(route('admin.orders.list', ['status' => 'all']))->assertOk(),
+        );
+
+        $dinars = $this->moneyPrintedIn($this->theRowOf($screen, $kuwaiti, 'admin'));
+        $dirhams = $this->moneyPrintedIn($this->theRowOf($screen, $emirati, 'admin'));
+
+        $this->assertContains(self::KUWAITI_ORDER_IN_ITS_OWN_MONEY, $dinars, 'the Kuwaiti row states the dinars that were charged');
+        $this->assertNotContains(self::KUWAITI_ORDER_AT_TODAYS_SAUDI_RATE, $dinars, 'and never the riyals today would turn them into');
+        $this->assertContains('250.00AED', $dirhams, 'the Emirati row states the dirhams that were charged');
+        $this->assertNotContains('937.50SAR', $dirhams, 'and never the riyals today would turn them into');
+    }
+
+    /** The seller's own list of the same orders, which is a different template reading the same per-row figure. */
+    public function test_the_sellers_order_list_prints_each_row_in_the_money_that_row_was_sold_in(): void
+    {
+        $kuwaiti = $this->placeOrderFrom(country: 'KW', productId: self::KUWAITI_PRODUCT);
+        $emirati = $this->placeOrderFrom(country: 'AE', productId: self::EMIRATI_PRODUCT);
+        $this->sellTheOrderToTheVendor(order: $kuwaiti, vendorId: self::VENDOR);
+        $this->sellTheOrderToTheVendor(order: $emirati, vendorId: self::VENDOR);
+        $this->theListScreensCanPaginate();
+        $this->openTheVendorPanel(vendorId: self::VENDOR);
+
+        $screen = $this->captureRender(
+            'vendor-views.order.list',
+            fn () => $this->get(route('vendor.orders.list', ['status' => 'all']))->assertOk(),
+        );
+
+        $dinars = $this->moneyPrintedIn($this->theRowOf($screen, $kuwaiti, 'vendor'));
+        $dirhams = $this->moneyPrintedIn($this->theRowOf($screen, $emirati, 'vendor'));
+
+        $this->assertContains(self::KUWAITI_ORDER_IN_ITS_OWN_MONEY, $dinars, "the seller's Kuwaiti row states the dinars that were charged");
+        $this->assertNotContains(self::KUWAITI_ORDER_AT_TODAYS_SAUDI_RATE, $dinars);
+        $this->assertContains('250.00AED', $dirhams, "the seller's Emirati row states the dirhams that were charged");
+        $this->assertNotContains('937.50SAR', $dirhams);
+    }
+
+    /**
+     * Both list screens page their rows through `getWebConfig(PAGINATION_LIMIT)` and hand the answer to a repository that takes `string|int`,
+     * so an installation where that setting is missing serves a 500 rather than a list. Every shipped installation has it -- it comes with
+     * `installation/backup/database.sql` -- so this is the harness supplying what a real platform already has, set here rather than in the
+     * shared world because these two cases are the only readers of it in this suite.
+     */
+    private function theListScreensCanPaginate(): void
+    {
+        $this->setSetting('pagination_limit', '25');
+        $this->teachSqliteTheStringFunctionsOfMysql();
+    }
+
+    /**
+     * A Saudi order of the default storefront, which is every order on the platform as it stands: it records no currency, `orderMoney()` runs
+     * its callback untouched, and the row prints the platform's own money exactly as it did before this cell was touched.
+     */
+    public function test_the_order_list_prints_a_saudi_row_as_it_always_did(): void
+    {
+        $saudi = $this->placeOrderFrom(country: 'SA', productId: self::SAUDI_PRODUCT);
+        $this->theListScreensCanPaginate();
+        $this->openTheAdminPanel();
+
+        $printed = $this->moneyPrintedIn($this->theRowOf($this->captureRender(
+            'admin-views.order.list',
+            fn () => $this->get(route('admin.orders.list', ['status' => 'all']))->assertOk(),
+        ), $saudi, 'admin'));
+
+        $this->assertNotEmpty($printed, 'the Saudi row prints no figure at all, so nothing was measured');
+
+        foreach ($printed as $figure) {
+            $this->assertStringContainsString('SAR', $figure, 'a Saudi row of the default storefront is in the platform currency, as it always was');
+        }
+    }
+
+    /**
+     * Everything one list page says about ONE of its orders: the table row, and the per-order return-amount modal the page appends in a second
+     * loop over the same collection. Both are figures of that one order, so both belong in the same reading and a page that got the row right
+     * and the modal wrong would not pass.
+     *
+     * Found by the link each fragment carries to its own order, with the id bounded by the closing quote of the `href`, because `details/1` is
+     * a prefix of `details/10` and a list of ten orders would otherwise read the money of whichever matched first.
+     */
+    private function theRowOf(string $screen, object $order, string $panel): string
+    {
+        $link = '/' . $panel . '/orders/details/' . $order->id . '"';
+        $fragments = array_filter(explode('<tr', $screen), static fn (string $row): bool => str_contains($row, $link));
+
+        $this->assertNotEmpty($fragments, "the list says nothing about order {$order->id}, so no figure can be read off it");
+
+        return implode('', $fragments);
     }
 
     /**

@@ -3853,3 +3853,47 @@ guard overreaching and charging nothing where tax is due (1 failure), and each B
   first, six frames before any view. A census after the stack trace found three times what a census before it would have.
 - Prove a guard in both directions. Forcing the new predicate false still passed every render case, because an empty rate list charges
   nought either way; only a case with a real rate behind it can tell a guard from a suppression.
+
+## Round 13 — a variable called a summary was one order's total (2026-12-04)
+
+The order LIST of both panels printed each row's total in the platform's money while the detail screen, the invoice and every export of that
+same order printed the order's own. One admin list holding a Kuwaiti sale and an Emirati one labelled both in riyals.
+
+**This corrects a misclassification made by this round's own order-screen increment.** That increment's record names
+`order/list.blade.php`'s `$orderTotalPriceSummary['totalAmount']` among the cross-order aggregates it deliberately left for the owner's
+open mixed-period question. It is not an aggregate. `$orderTotalPriceSummary = OrderManager::getOrderTotalPriceSummary(order: $order)` is
+computed INSIDE `@foreach ($orders as $key => $order)`, from that row's own order — one sale's total, on one row, exactly the figure the
+exports already print with `orderMoney()`. The name read like a period summary and was classified from the name. The genuine aggregates of
+that lane — the courier history's three period totals and the vendor dashboard's chart average — are untouched and remain that question.
+
+**The reproducer said it in one line before anything was changed.** The Kuwaiti row of the admin list carried BOTH `30.000KD` and
+`112.50SAR`: the dinars came from the per-order return-amount modal the page appends in a second loop over the same collection, which the
+order-screen increment had already converted, and the riyals from the row beside it. One order, one page, two currencies.
+
+**Two cells**, one per panel, each to `orderMoney(order: $order, amount: $orderTotalPriceSummary['totalAmount'])`.
+
+**What the test had to be taught to reach the screen at all**, both of which are the harness supplying what a shipped installation already
+has rather than anything about this change:
+
+- `pagination_limit`. Both list actions hand `getWebConfig(PAGINATION_LIMIT)` to a repository typed `string|int`, so on an installation
+  where that setting is absent the order list is a 500 and not a list. Every installation has it from `installation/backup/database.sql`.
+  Set in the two cases rather than in the shared world, because they are its only readers in that suite.
+- `IF` and `CONCAT`. `getCustomerNameList()`, which fills the customer filter of both screens, is written in them, and SQLite has neither.
+  `Tests\Support\TeachesSqliteTheStringFunctionsOfMysql` supplies them with MySQL's semantics, not PHP's: `CONCAT` answers NULL when any
+  argument is NULL — which is why the statement wraps `l_name` in `COALESCE` — and `IF` treats neither-NULL-nor-zero as true.
+
+**Evidence.** 3 cases in `OrderCurrencyOnEverySurfaceTest`: the admin list and the seller list each holding a Kuwaiti order beside an
+Emirati one, read per row rather than per page (a page holding a Saudi order legitimately holds riyals), and a Saudi-only row proving the
+default storefront prints what it always did. Red before the two cells changed on exactly the assertion that names the defect, green after.
+170 tests / 13,718 assertions green across `SaudiGoldenResponsesTest` and the staff-screen suites that render these same two templates.
+
+**Rules this increment adds:**
+
+- A money cell is classified by the SCOPE its figure is computed in, not by the name of the variable holding it. `$orderTotalPriceSummary`
+  reads like a period summary and is one order's total; a summary-shaped name inside a row loop is a row.
+- A surface can already be in the order's money without a single `orderMoney(` in its template. The order PDF invoice has 47 cells written
+  as `setCurrencySymbol(usdToDefaultCurrency(...))` and prints dinars correctly, because all three of its renderers wrap the whole render in
+  `withinOrderCurrency` and `getCurrencyCode()` asks `currencyCodeInForce()` first. A census of the cells alone nearly rewrote 47 correct
+  ones: read the renderer before the cell.
+- One row of a list page is not one `<tr>`. Both these pages carry each order twice — the row and the per-order modal appended in a second
+  loop — so a reading that takes the first match measures whichever came first and can pass while the other half is wrong.
