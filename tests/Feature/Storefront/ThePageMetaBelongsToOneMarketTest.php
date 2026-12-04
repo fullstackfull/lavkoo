@@ -4,9 +4,12 @@ namespace Tests\Feature\Storefront;
 
 use App\Contracts\Repositories\RobotsMetaContentRepositoryInterface;
 use App\Http\Middleware\ResolveStorefront;
+use App\Services\Seo\StorefrontPageMeta;
 use App\Services\Storefront\StorefrontMarketRows;
+use App\Traits\CacheManagerTrait;
 use FilesystemIterator;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -34,10 +37,19 @@ use Tests\TestCase;
  * that reads a bound context proves nothing until something on that route binds it, and every assertion there passed while the narrowing was inert on
  * every page of the live shop.
  *
- * **What this file does NOT cover, named rather than left to be discovered.** `AppServiceProvider` reads the `default` row at BOOT, into
- * `web_config['default_meta_content']`, which the page falls back to when no row is found. Boot is before every middleware, so nothing is bound there
- * and narrowing that read would be exactly the inert kind. It needs the render-time treatment the market's branding already has (F-13's
- * `View::composer`), which is the next increment; until it lands, a market with no row of its own still falls back to the platform's.
+ * **The fallback row, and why it needed two separate fixes.** `AppServiceProvider` reads the `default` row at BOOT into
+ * `web_config['default_meta_content']`, which a page falls back to when it has no row of its own. Boot precedes every middleware, so narrowing that
+ * read cannot make it the request's market -- that would be exactly the inert kind. But it had a second fault that narrowing DOES fix: `firstWhere`
+ * on an unnarrowed collection returned whichever row the engine put first, so with two markets' rows present the DEFAULT market could be served
+ * another market's words. So the boot read is narrowed (deterministic, the default market's) AND the market being served is dressed at render time by
+ * {@see \App\Services\Seo\StorefrontPageMeta}, which is after the middleware.
+ *
+ * **What is NOT proven here, named rather than left to be assumed.** No test observes the dressing through a RENDERED view, and none can:
+ * `AppServiceProvider:185` wraps the whole block in `if (!App::runningInConsole())`, which is true under PHPUnit, so neither
+ * `View::share('web_config')` nor the `View::composer('*')` registration runs in a test -- a simulated HTTP request does not change the process's SAPI.
+ * The behaviour is therefore driven through `dress()` directly, as F-13's own tests do, and the WIRING is proven structurally by
+ * {@see test_both_market_dressings_are_registered_on_the_view_composer}. That structural case also closes a gap it found: F-13's composer had no test
+ * at all, so `StorefrontBrand` could have been dropped from it and every test would have stayed green.
  *
  * **Why the writes are closed here and not after the admin can choose a market.** Every admin screen keys a save on `page_name` ALONE, so an
  * update whose WHERE named only the page would rewrite EVERY market's row for that page: one operator saving the words of `/offers` would
@@ -93,9 +105,16 @@ class ThePageMetaBelongsToOneMarketTest extends TestCase
      * hands back is whichever market's comes first by id; that is remainder (2) on a:445's card and it needs the render-time treatment the
      * market's branding already has (F-13's `View::composer`), not a narrowing here.
      */
-    private const READS_THAT_CANNOT_GO_THROUGH_THE_REPOSITORY = [
-        'app/Traits/CacheManagerTrait.php' => 'read at boot, which no middleware precedes',
-    ];
+    /**
+     * Reads of this table that cannot go through the repository.
+     *
+     * **It is empty, and that is the point.** It had one entry -- the boot-time read in `CacheManagerTrait` -- until that read was routed
+     * through the repository too, so there is now no read of `robots_meta_contents` anywhere outside it. An empty register means the test
+     * below admits no exception at all, which is a stronger claim than a register with something in it.
+     *
+     * @var array<string, string>
+     */
+    private const READS_THAT_CANNOT_GO_THROUGH_THE_REPOSITORY = [];
 
     protected function setUp(): void
     {
@@ -347,6 +366,222 @@ class ThePageMetaBelongsToOneMarketTest extends TestCase
      *
      * What it cannot see: a read reached through a variable holding the model, and raw SQL in a string. Neither occurs here.
      */
+    // ---- the fallback row: deterministic at boot, the market's own at render time ------------------------------
+
+    public function test_the_boot_read_takes_the_default_markets_row_and_not_whichever_the_engine_returned_first(): void
+    {
+        // Kuwait's row is written FIRST, so it is the one an unnarrowed `firstWhere('page_name', 'default')` meets first.
+        $this->aFallbackRowFor(market: 'KW', title: self::KUWAIT);
+        $this->aFallbackRowFor(market: null, title: self::SAUDI);
+
+        $this->assertSame(
+            self::SAUDI,
+            $this->theRowBootBakesIn()?->meta_title,
+            'the row shared with every view at boot must be the DEFAULT market\'s deterministically. Unnarrowed, it was whichever row the '
+            . 'engine happened to return first, so the platform could show another market\'s words',
+        );
+    }
+
+    public function test_the_boot_read_is_what_it_always_was_before_the_migration_has_run(): void
+    {
+        $this->theMarketMigration()->down();
+        app(StorefrontMarketRows::class)->forget();
+        $this->aFallbackRowForWithoutTheColumn(title: self::SAUDI);
+
+        $this->assertSame(self::SAUDI, $this->theRowBootBakesIn()?->meta_title, 'the code ships dormant: with no column there is nothing to narrow by');
+    }
+
+    public function test_a_market_with_its_own_fallback_row_is_dressed_in_it(): void
+    {
+        $this->aFallbackRowFor(market: null, title: self::SAUDI);
+        $this->aFallbackRowFor(market: 'KW', title: self::KUWAIT);
+        $bakedAtBoot = $this->theRowBootBakesIn();
+        $this->serve('KW');
+
+        $this->assertSame(self::KUWAIT, $this->theDressedFallbackTitle($bakedAtBoot), 'the market being served has words of its own and must be given them when the view renders');
+    }
+
+    public function test_a_market_with_no_fallback_row_of_its_own_keeps_the_platforms(): void
+    {
+        $this->aFallbackRowFor(market: null, title: self::SAUDI);
+        $bakedAtBoot = $this->theRowBootBakesIn();
+        $this->serve('KW');
+
+        $this->assertSame(self::SAUDI, $this->theDressedFallbackTitle($bakedAtBoot), 'a market that has not been given its own words shows the platform\'s, which is the intended fallback and not a gap');
+    }
+
+    public function test_the_default_market_is_left_alone_because_boot_already_read_its_row(): void
+    {
+        $this->aFallbackRowFor(market: null, title: self::SAUDI);
+        $this->serve('SA');
+
+        $this->assertFalse(
+            app(StorefrontPageMeta::class)->overridesAnything(),
+            'the row boot baked in IS the default market\'s, so dressing it would be the same read twice. The reason differs from '
+            . 'StorefrontBrand\'s, where the global settings ARE the default market\'s brand',
+        );
+    }
+
+    public function test_a_panel_sees_no_storefront_and_keeps_the_platforms_head(): void
+    {
+        $this->aFallbackRowFor(market: null, title: self::SAUDI);
+        $this->aFallbackRowFor(market: 'KW', title: self::KUWAIT);
+
+        $this->assertSame(self::SAUDI, $this->theDressedFallbackTitle($this->theRowBootBakesIn()), 'nothing binds a storefront in a panel or a queue, so they keep the platform\'s own head');
+    }
+
+    public function test_with_storefronts_off_nothing_is_dressed(): void
+    {
+        $this->aFallbackRowFor(market: null, title: self::SAUDI);
+        $this->aFallbackRowFor(market: 'KW', title: self::KUWAIT);
+        config(['gcc.storefronts.enabled' => false]);
+        app(StorefrontMarketRows::class)->forget();
+        app(StorefrontPageMeta::class)->flush();
+
+        $config = ['default_meta_content' => 'untouched'];
+        $this->assertSame($config, app(StorefrontPageMeta::class)->dress(webConfig: $config), 'the switch is off, so the array comes back exactly as it went in');
+    }
+
+    public function test_a_market_with_no_row_is_remembered_so_a_page_of_many_views_asks_once(): void
+    {
+        $this->aFallbackRowFor(market: null, title: self::SAUDI);
+        $this->serve('KW');
+        $pageMeta = app(StorefrontPageMeta::class);
+        $pageMeta->flush();
+
+        DB::enableQueryLog();
+        DB::flushQueryLog();
+
+        for ($view = 0; $view < 20; $view++) {
+            $pageMeta->dress(webConfig: []);
+        }
+        // A schema lookup names the table too (`pragma_table_info('robots_meta_contents')`), so counting every query that MENTIONS it
+        // counted four. Only a SELECT from it is this class asking for the row.
+        $asked = count(array_filter(
+            DB::getQueryLog(),
+            static fn (array $query): bool => preg_match('/^select .* from ["`\[]?' . self::TABLE . '/i', $query['query']) === 1,
+        ));
+        DB::disableQueryLog();
+
+        $this->assertSame(
+            1,
+            $asked,
+            'a market with NO row of its own must be remembered as having none. `??=` treats null as nothing cached, so a page rendering a '
+            . 'layout and its partials would ask twenty times for the same absent row',
+        );
+    }
+
+    public function test_both_market_dressings_are_registered_on_the_view_composer(): void
+    {
+        $applied = $this->whatTheViewComposerDresses();
+
+        $this->assertSame(
+            ['StorefrontBrand', 'StorefrontPageMeta'],
+            $applied,
+            "both dressings must be ON the composer, because neither can correct \$web_config any other way: the array is built and shared at "
+            . "boot, before the storefront middleware. This case exists because F-13's composer had NO test -- StorefrontBrand could have been "
+            . 'dropped from it and the whole suite would have stayed green',
+        );
+    }
+
+    /**
+     * The classes whose `dress()` the `View::composer('*')` registration actually APPLIES, read from `AppServiceProvider`'s tokens.
+     *
+     * It asks for two things per class, not one, and the second was added because a mutation proved the first was not enough: dropping
+     * `$pageMeta->dress(...)` from the registration while leaving `$pageMeta = app(StorefrontPageMeta::class)` in place reddened NOTHING.
+     * So a class counts only when it is resolved into a variable inside the registration AND `dress()` is called on that variable.
+     *
+     * @return list<string>
+     */
+    private function whatTheViewComposerDresses(): array
+    {
+        $file = 'app/Providers/AppServiceProvider.php';
+        $stream = TokenStream::of(code: (string) file_get_contents(base_path($file)), file: $file);
+        $types = ['StorefrontBrand', 'StorefrontPageMeta'];
+        $dressed = [];
+
+        foreach ($stream->tokens as $index => $token) {
+            $isTheRegistration = $token['text'] === 'composer'
+                && $stream->id($index - 1) === T_DOUBLE_COLON
+                && $stream->isNameOf(index: $index - 2, types: ['View'])
+                && $stream->text($index + 1) === '('
+                && $stream->id($index + 2) === T_CONSTANT_ENCAPSED_STRING
+                && trim((string) $stream->text($index + 2), '\'"') === '*';
+
+            if (!$isTheRegistration) {
+                continue;
+            }
+
+            $close = $stream->closingParenthesis($index + 1);
+            $heldIn = [];
+
+            for ($inside = $index + 1; $inside < $close; $inside++) {
+                foreach ($types as $type) {
+                    $resolvedIntoAVariable = $stream->isContainerCall(index: $inside, types: [$type])
+                        && $stream->text($inside - 1) === '='
+                        && $stream->id($inside - 2) === T_VARIABLE;
+
+                    if ($resolvedIntoAVariable) {
+                        $heldIn[(string) $stream->text($inside - 2)] = $type;
+                    }
+                }
+            }
+
+            for ($inside = $index + 1; $inside < $close; $inside++) {
+                $isADressCall = $stream->id($inside) === T_VARIABLE
+                    && isset($heldIn[(string) $stream->text($inside)])
+                    && $stream->isArrow($inside + 1)
+                    && $stream->text($inside + 2) === 'dress'
+                    && $stream->text($inside + 3) === '(';
+
+                if ($isADressCall && !in_array($heldIn[(string) $stream->text($inside)], $dressed, true)) {
+                    $dressed[] = $heldIn[(string) $stream->text($inside)];
+                }
+            }
+        }
+
+        sort($dressed);
+
+        return $dressed;
+    }
+
+    /** What `AppServiceProvider` bakes into `web_config['default_meta_content']` at boot, read through the trait that reads it. */
+    private function theRowBootBakesIn(): ?object
+    {
+        Cache::forget(CACHE_ROBOTS_META_CONTENT_TABLE);
+
+        return (new class { use CacheManagerTrait; })->cacheRobotsMetaContent(page: StorefrontPageMeta::FALLBACK_PAGE);
+    }
+
+    /**
+     * The title a view would actually render, given the row boot baked in.
+     *
+     * The baked row is passed IN rather than read here, and that is not a convenience. Boot reads it with nothing bound, which is why it is
+     * the default market's; reading it after the middleware has bound a market would narrow it to THAT market and model a sequence the
+     * application never performs. An earlier version of this helper did exactly that and returned null for a market with no row of its own.
+     */
+    private function theDressedFallbackTitle(?object $bakedAtBoot): ?string
+    {
+        app(StorefrontPageMeta::class)->flush();
+        $dressed = app(StorefrontPageMeta::class)->dress(webConfig: ['default_meta_content' => $bakedAtBoot]);
+
+        return $dressed['default_meta_content']?->meta_title;
+    }
+
+    private function aFallbackRowFor(?string $market, string $title): void
+    {
+        DB::table(self::TABLE)->insert([
+            'page_name' => StorefrontPageMeta::FALLBACK_PAGE,
+            'meta_title' => $title,
+            StorefrontMarketRows::COLUMN => $market,
+        ]);
+    }
+
+    private function aFallbackRowForWithoutTheColumn(string $title): void
+    {
+        DB::table(self::TABLE)->insert(['page_name' => StorefrontPageMeta::FALLBACK_PAGE, 'meta_title' => $title]);
+    }
+
     public function test_no_code_reads_the_page_meta_table_outside_the_repository(): void
     {
         $found = $this->filesThatReadTheTableDirectly();
