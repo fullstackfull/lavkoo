@@ -6,6 +6,8 @@ use App\Exceptions\StorefrontPaymentNotSupportedException;
 use App\Library\Payer;
 use App\Library\Payment as PaymentInfo;
 use App\Library\Receiver;
+use App\Services\Payments\CurrencyMinorUnit;
+use App\Services\Payments\ThreeDecimalGateways;
 use App\Services\Storefront\GatewayCurrencyPolicy;
 use App\Services\Storefront\StorefrontResolver;
 use App\Traits\Payment;
@@ -147,7 +149,14 @@ class GatewayCurrencyPolicyTest extends TestCase
 
     public function test_a_three_decimal_currency_goes_to_a_gateway_that_was_verified_for_it_and_only_to_that_one(): void
     {
-        config(['gcc.storefronts.currency.verified_three_decimal_gateways' => ['tap']]);
+        // BOTH switches, which this test set only one of until the second became part of the rule: being verified says the PROVIDER
+        // takes the dinar in fils, and the arithmetic switch says this platform is counting it in fils rather than in hundredths.
+        // Either alone charges a tenth of the basket, and `test_being_verified_is_not_enough_while_the_arithmetic_counts_in_hundredths`
+        // is the case that pins it.
+        config([
+            'gcc.storefronts.currency.verified_three_decimal_gateways' => ['tap'],
+            CurrencyMinorUnit::SWITCH => true,
+        ]);
 
         $this->assertTrue($this->acceptable('KW', 'tap', 'KWD'));
         $this->assertFalse($this->acceptable('KW', 'hyper_pay', 'KWD'));
@@ -155,8 +164,65 @@ class GatewayCurrencyPolicyTest extends TestCase
         $this->assertFalse($this->acceptable('BH', 'tap', 'KWD'), 'the dinar of Kuwait is not the currency of Bahrain');
     }
 
+    /**
+     * The conjunct `ThreeDecimalGateways` adds, and the reason it is worth a test of its own: the verified list is a claim about the
+     * PROVIDER and the arithmetic switch is a claim about THIS PLATFORM, they are two independent config rows, and nothing used to
+     * require them to agree. Verified while the arithmetic counts in hundredths, the dinar payment was allowed through and charged at a
+     * tenth: `CurrencyMinorUnit::of()` is `round($amount * 100)` for every currency there is while its switch is off.
+     */
+    public function test_being_verified_is_not_enough_while_the_arithmetic_counts_in_hundredths(): void
+    {
+        config([
+            'gcc.storefronts.currency.verified_three_decimal_gateways' => ['tap'],
+            CurrencyMinorUnit::SWITCH => false,
+        ]);
+
+        $this->assertFalse(
+            $this->acceptable('KW', 'tap', 'KWD'),
+            'a verified gateway handed a dinar counted in hundredths is charged a tenth of the basket',
+        );
+        $this->assertTrue(
+            $this->acceptable('AE', 'foloosi', 'AED'),
+            'a two-place currency turns on none of this: a hundred is its own answer whatever the switch says',
+        );
+    }
+
+    /** What the refusal above is worth, measured rather than recalled: the figure each half of the pair produces for one basket. */
+    public function test_the_undercharge_the_conjunct_prevents_is_a_tenth_of_the_basket(): void
+    {
+        config([CurrencyMinorUnit::SWITCH => false]);
+        $inHundredths = CurrencyMinorUnit::of(amount: '10.234', currencyCode: 'KWD');
+
+        config([CurrencyMinorUnit::SWITCH => true]);
+        $inFils = CurrencyMinorUnit::of(amount: '10.234', currencyCode: 'KWD');
+
+        $this->assertSame(1023.0, $inHundredths, 'a basket of 10.234 KWD asked for as 1.023 dinars');
+        $this->assertSame(10234, $inFils);
+        $this->assertSame(10, (int) round($inFils / $inHundredths), 'a factor of ten, which is the whole reason for the rule');
+    }
+
+    /** Both readers of the list answer the one rule, so a market cannot be judged ready to take money a payment start would refuse. */
+    public function test_the_readiness_check_and_the_payment_start_answer_the_same_rule(): void
+    {
+        $rule = app(ThreeDecimalGateways::class);
+
+        config([
+            'gcc.storefronts.currency.verified_three_decimal_gateways' => ['tap'],
+            CurrencyMinorUnit::SWITCH => false,
+        ]);
+        $this->assertFalse($rule->mayBeHandedAnAmountIn(gateway: 'tap', currencyCode: 'KWD'));
+
+        config([CurrencyMinorUnit::SWITCH => true]);
+        $this->assertTrue($rule->mayBeHandedAnAmountIn(gateway: 'tap', currencyCode: 'KWD'));
+        $this->assertFalse($rule->mayBeHandedAnAmountIn(gateway: 'hyper_pay', currencyCode: 'KWD'));
+        $this->assertTrue($rule->mayBeHandedAnAmountIn(gateway: 'hyper_pay', currencyCode: 'AED'),
+            'two places need no verification');
+    }
+
     public function test_the_second_name_of_myfatoorah_is_judged_like_the_first(): void
     {
+        config([CurrencyMinorUnit::SWITCH => true]);
+
         $this->assertFalse($this->acceptable('KW', 'my_fatoorah', 'KWD'));
         $this->assertFalse($this->acceptable('KW', 'fatoorah', 'KWD'));
 

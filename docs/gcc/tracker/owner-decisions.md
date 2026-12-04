@@ -982,3 +982,112 @@ approval, and a runtime finding gets a reproducer and stops.
 **Where this is recorded in the tracker.** `axis-m` M2-14 (the two gateway cases and the provider that names the
 reason), and it belongs to the launch gate of each of the four markets. Not a blocker for M2-14 itself, whose subject
 is a stop and not a gateway.
+
+## 2026-12-04 — round 13, fourth finding: MyFatoorah accepts a dinar payment to the nearest ten fils
+
+**Item 20. Whether the MyFatoorah amount comparison may be moved to the currency's own decimal places.** Found while
+widening the three-decimal gateway census for `d:802` from one directory to the whole gateway money surface. The
+earlier census read `app/Http/Controllers/Payment_Methods` alone and reported four gateways at seven sites; the wider
+one found two more, and this is the one that matters.
+
+**The mechanism, read rather than guessed.** `App\Services\MyFatoorah\Money` compares two amounts by converting both
+to whole **halalas** and comparing integers:
+
+```php
+return (int) round(((float) $amount) * 100);
+```
+
+Its docblock says why in plain terms and is honest about its scope: floats are not safely comparable, `bccomp` needs an
+extension that may be absent, and *"SAR has two decimal places, so the amounts are compared as whole halalas in integer
+arithmetic, which is exact on every build of PHP."* **For the riyal, the dirham and the Qatari riyal that is exactly
+right and nothing here is wrong.** For a currency with three places it is a comparison to the nearest hundredth, which
+is a tolerance of **five fils either way**: a gateway reporting 10.229 KWD against an expected 10.234 gives 1,023 on
+both sides and reads as exact, and `greaterThan` cannot see an overpayment that does not cross into the next hundredth.
+`format()` likewise prints a dinar amount with two decimals, so the third is dropped from the mismatch message a human
+reads.
+
+**Who decides money with it.** `PaymentVerificationService` (lines 221-224 and 341-346) decides whether a captured
+payment matches the invoice and writes the mismatch message; `PaymentInitiationService` (line 198) reuses an existing
+payment attempt when the amount is "the same", so two baskets differing by under five fils would share one invoice.
+
+**Nothing is wrong today, and the reason is worth stating precisely rather than relying on.** A dinar can reach
+MyFatoorah only when a storefront trades in its own currency (`GCC_STOREFRONT_CURRENCY`, off) **and** `fatoorah` is
+named in `gcc.storefronts.currency.verified_three_decimal_gateways` (empty). It is now also refused by construction:
+`Tests\Unit\Architecture\NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest` records this site and fails if
+`fatoorah` is put in that list, so the list cannot be opened for it by accident.
+
+**A CORRECTION to item 19 above, which this supersedes on one point.** Item 19 says the three-decimal guard "is already
+satisfied for `fatoorah`". That was read off a test that sets the verified list itself, not off the shipped state, and
+it is not true of the guard as it now stands: `fatoorah` is **refused**, for the reason measured here. Item 19's
+substance is unaffected — which currencies this merchant account settles is still the owner's commercial fact — but the
+two items are now coupled, and that coupling is the reason this is being raised rather than filed: of the two
+currencies the `fatoorah` list declares, one is **KWD**. So the most likely next market to open by this gateway is
+precisely the one whose amounts it compares to the nearest ten fils.
+
+**What you are asked for**, with the recommendation first:
+
+1. **RECOMMENDED — authorise moving this comparison to the currency's own places behind a new closed switch**, exactly
+   as the refund path was already done (`App\Services\MyFatoorah\RefundMoney` and
+   `gcc.refunds.gateway_refunds_in_the_currencys_minor_unit`, which ships off and whose first test asserts the off
+   state is byte-identical to the old behaviour). The places would come from `StorefrontCurrency::decimalsOf()`, the
+   one authority this platform already uses, so SAR, AED and QAR stay at two places and nothing changes for Saudi
+   Arabia while the switch is off. Development can proceed on a feature branch under the standing delegation; what is
+   asked here is approval to **enable** it for a market, since it changes whether a payment is accepted.
+2. Leave the comparison as it is and keep `fatoorah` permanently out of the three-decimal list, so Kuwait, Bahrain and
+   Oman need a different gateway. Then say so here, because the Kuwaiti market's launch gate should record a known
+   gap rather than meet it at launch.
+3. Open KWD on MyFatoorah with the comparison unchanged. **Not recommended**: it accepts a payment up to five fils
+   short of the invoice as exact, which is a small amount per order and the wrong answer to the question
+   "was this paid in full".
+
+**What was NOT done, deliberately.** No line of `Money` was changed, no switch was added, and no gateway's arithmetic
+was moved. Changing how a payment is accepted is a financial change, and `CLAUDE.md` reserves it. What exists is the
+measurement, the census entry that names the site and the line, and the guard that refuses the list.
+
+**Where this is recorded in the tracker.** `axis-d` `d:802` (the three-decimal criterion), beside the four gateways
+that still multiply an outbound amount by a hardcoded hundred.
+
+## 2026-12-04 — round 13, fifth finding: one criterion's wording contradicts another criterion you have already accepted
+
+**Item 21. Whether `i:652`'s last clause means "a request that starts a sale" or "any order, payment or top-up
+request at all".** This is a wording decision and nothing else. No code needs writing either way, which is why it is
+worth one word of yours: it is the only thing holding the row.
+
+**The criterion**, in axis I: *"The cart and checkout screens show the notice and disable Proceed, and no order,
+payment or wallet top-up request leaves the app."* The screen half is proven behaviour on the real screens and it
+discriminates — four one-line mutations, each killed. The last clause is what the row waits on.
+
+**Measured, and the measurement is new.** Five paths do send a request on a browse-only storefront: the four
+`OrderDetailsController.duePayment*` requests and `ReOrderController.reorder`. Read one by one today:
+
+- **The four due-payment paths are open BY DESIGN, and the design is a criterion you have already accepted.**
+  `axis-d` holds, as **MET**, *"Refund, cancel, due-payment, callback and status-check routes of placed orders do not
+  carry the sale gate"*, and its test
+  `::test_nothing_but_the_routes_that_start_a_new_sale_carries_the_sale_gate` asserts from the other side that only
+  new-sale routes carry the gate. Guarding those four in the app would make the app refuse exactly what the server
+  deliberately allows — the two-halves-disagreeing failure this programme keeps finding — and would stop a customer
+  paying money they already owe on an order placed before the market was stopped.
+- **"Order again" does not place an order.** `lib/features/reorder/controllers/re_order_controller.dart` calls the
+  reorder endpoint, sets the cart loading and then **pushes the CART screen**
+  (`RouterHelper.getCartScreenRoute`). It refills the cart; the sale is started afterwards from the cart or the
+  checkout, which is the gate that is already proven. So it is not an unguarded path to a sale, and the open question
+  the card recorded against it is answered: nothing needs guarding there either.
+
+**So on the narrow reading the clause is TRUE and proven, and on the literal reading it is FALSE and contradicts a MET
+criterion.** No third possibility was found.
+
+**What you are asked for**, with the recommendation first:
+
+1. **RECOMMENDED — read it as "no request that STARTS a sale leaves the app"**, which is what the gate is for and what
+   `axis-d` already says the server does. The row then flips to MET on the evidence that exists, the five paths are
+   recorded as deliberately open, and the test that measured them is kept as that record. Nothing is built.
+2. Read it literally and guard all five. Then say so, because it also needs the server's own rule changed to match, it
+   stops a customer settling a debt while their market is paused, and it reverses a decision already recorded as MET.
+3. Read it literally for "order again" alone. **Not recommended, because it is now moot**: that path does not start a
+   sale, it fills the cart and lands the customer on the screen that already refuses.
+
+**This was not decided here.** Editing a criterion's text so that it becomes true is the one move that would make the
+percentage meaningless, so the measurement is recorded on the card and the wording is left to you.
+
+**Where this is recorded in the tracker.** `axis-i` `i:652`, whose card now carries the measurement; and `axis-d`'s
+placed-order criterion, which is the design it would be aligned with.

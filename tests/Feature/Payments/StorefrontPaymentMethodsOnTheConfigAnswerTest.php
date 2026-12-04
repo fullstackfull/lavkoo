@@ -3,6 +3,7 @@
 namespace Tests\Feature\Payments;
 
 use App\Models\PaymentRoutingRule;
+use App\Services\Payments\CurrencyMinorUnit;
 use App\Services\Payments\GatewayCapabilityRegistry;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -170,6 +171,7 @@ class StorefrontPaymentMethodsOnTheConfigAnswerTest extends ApiAddressTestCase
         config([
             'gcc.storefronts.currency.enabled' => true,
             'gcc.storefronts.currency.verified_three_decimal_gateways' => ['paytabs'],
+            CurrencyMinorUnit::SWITCH => true,
         ]);
 
         $this->assertSame(['paytabs'], $this->methodsOf('KW'), 'the one gateway that both lists the dinar and has been verified for a third decimal');
@@ -231,6 +233,7 @@ class StorefrontPaymentMethodsOnTheConfigAnswerTest extends ApiAddressTestCase
         config([
             'gcc.storefronts.currency.enabled' => true,
             'gcc.storefronts.currency.verified_three_decimal_gateways' => ['paytabs'],
+            CurrencyMinorUnit::SWITCH => true,
             'gcc.payments.capabilities.mode' => GatewayCapabilityRegistry::ENFORCE,
             'gcc.payments.capabilities.gateways' => ['paytabs' => ['KW' => $this->aConfirmation(currencies: ['AED'])]],
         ]);

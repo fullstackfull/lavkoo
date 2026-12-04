@@ -388,6 +388,15 @@ return [
             // A payment gateway takes the amount of a storefront with its own currency only when that currency exists in the gateway's list of currencies
             // (App\Traits\PaymentGatewayTrait) and has two decimals. A currency with three (KWD, BHD, OMR) goes only to a gateway listed here, after
             // somebody has read what that gateway does with a third decimal. Empty until then: a payment in such a currency is refused before it starts.
+            //
+            // LISTING A GATEWAY HERE IS NOT ON ITS OWN ENOUGH, and the two further conditions are not this row's to state, so they are enforced rather
+            // than trusted. `payments.amount_in_the_currencys_minor_unit` must ALSO be on, because while it is off every amount on this platform is
+            // `round($amount * 100)` whatever the currency -- so a gateway verified here with that switch off is handed a tenth of the price, which is
+            // the one failure this list exists to prevent. `App\Services\Payments\ThreeDecimalGateways` asks both questions in one place. And the
+            // gateway's OWN code must have been moved off its hardcoded hundred. Nine sites still hold one, across five gateways: four multiply an
+            // OUTBOUND amount (Bkash, Paystack -- in two controllers, one of them unrouted -- RazorPay and Stripe), and MyFatoorah compares a
+            // CAPTURED amount in hundredths, which for a dinar accepts a payment five fils short as exact (owner register item 20).
+            // `Tests\Unit\Architecture\NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest` censuses them and fails rather than let one be named here.
             'verified_three_decimal_gateways' => [],
         ],
 
@@ -1318,6 +1327,12 @@ return [
         //
         // A second gate stands in front of this one either way: `App\Services\Storefront\GatewayCurrencyPolicy` lets a three-decimal
         // currency reach only a gateway named in `storefronts.currency.verified_three_decimal_gateways`, which is empty.
+        //
+        // THE TWO ROWS ARE CONJOINED, not independent, and this comment used to read as though only the other one mattered. Being verified
+        // there while this switch is off was once sufficient to let a dinar payment start, and it would then have been charged at a tenth by
+        // this very fallback. `App\Services\Payments\ThreeDecimalGateways` now requires both: a verified gateway AND an arithmetic that is
+        // counting that currency in its own places. So turning this on does not open anything by itself, and filling in that list does not
+        // either.
         'amount_in_the_currencys_minor_unit' => filter_var(
             env('GCC_PAYMENT_AMOUNT_IN_THE_CURRENCYS_MINOR_UNIT', false),
             FILTER_VALIDATE_BOOLEAN,

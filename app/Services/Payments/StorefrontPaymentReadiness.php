@@ -53,6 +53,7 @@ final class StorefrontPaymentReadiness
         private readonly GatewayCapabilityRegistry $capabilities,
         private readonly PaymentGatewayCatalog $catalog,
         private readonly StorefrontCurrency $currencies,
+        private readonly ThreeDecimalGateways $threeDecimals,
     ) {
     }
 
@@ -127,7 +128,6 @@ final class StorefrontPaymentReadiness
             return false;
         }
 
-        return $this->currencies->decimalsOf($currency) === 2
-            || in_array($gateway, (array) config('gcc.storefronts.currency.verified_three_decimal_gateways'), true);
+        return $this->threeDecimals->mayBeHandedAnAmountIn(gateway: $gateway, currencyCode: $currency);
     }
 }
