@@ -182,13 +182,35 @@ class WalletBalanceWritersTest extends TestCase
     }
 
     /**
-     * A file the scan can read past without reading it: to write a balance a file has to name its column, and to name it the file has to spell `wallet` or `loyalty`, or escape a
-     * character of one. Nothing else the scanner resolves -- a constant, a list a constant holds, a concatenation, a property, the variable a loop binds -- can produce the name
-     * out of a file that holds none of those three. It is an optimisation and nothing more, and it is pinned as one: the whole scan was measured with it and without it over all
-     * 4511 files, byte-identical both ways (md5 094e7856fb41f03533b0606ebdec8038), 24.3s down to 7.8s with 4219 files skipped. The roots stay as they are; reading less is
-     * not how this test is made affordable.
+     * The writes of one column in one file, or nothing when the file cannot be naming a balance column at all.
+     *
+     * The skip is an optimisation and nothing more, and it reads the file THE WAY THE SCANNER READS IT -- [namesABalanceColumn], which spells
+     * indirect names out first and is the same reading the migration list above is held to. One reading, asked once, is the whole point: a file
+     * is skipped only where the scanner's own reader cannot find the name in it.
+     *
+     * **WHAT STOOD HERE LOST MONEY WRITES, and how is worth keeping.** The skip matched the RAW source for `wallet`, `loyalty` or an escape of a
+     * character of one, under a docblock asserting that nothing the scanner resolves -- a constant, a list a constant holds, a concatenation, a
+     * property, the variable a loop binds -- could produce the name out of a file holding none of the three. A CONCATENATION can, and WHERE it is
+     * cut is the whole of it: `'wallet' . '_balance'` the skip finds, because the file spells `wallet` whole, and `'wal' . 'let_balance'` it does
+     * not, because the file spells no part of the name whole while the scanner joins it back together.
+     * Measured over this tree on 2026-12-04: of the two-piece splits of the two names, **5 of the 13 splits of `wallet_balance` and 6 of the 12
+     * of `loyalty_point` -- eleven forms -- were SEEN by the scanner and SKIPPED before it ever saw them**, which is every split that cuts the
+     * first word before it is complete. e:71 proved a planted write in such a file taking a `decimal(40,20)` balance to zero with this guard
+     * green at 121 tests.
+     *
+     * The measurement that bought the raw skip compared the SCANNER's output over the tree, not the GUARD's behaviour on a file the skip
+     * excludes, and those are two different questions. Re-measured here over all 5,200 files: the three readings give byte-identical output on
+     * today's tree (md5 `2e12ad16a6ac3c2cd37affdd9cd6cb3a`), at no skip 30.2s with 5,200 files handed to the scanner, the raw skip 10.0s with
+     * 402, and **this reading 7.4s with 58**. The correct skip is the cheapest of the three, because it hands over a seventh of what the raw one
+     * did, so there was never a trade here to make. And byte-identical output TODAY is exactly what the raw skip could claim as well: that claim
+     * is worth the eleven forms, which is to say it holds until somebody writes one of them.
+     *
+     * @return list<string>
      */
-    private const NAMES_OR_ESCAPES_A_BALANCE_COLUMN = '/wallet|loyalty|\\\\x[0-9a-fA-F]|\\\\[0-7]{2}/i';
+    private static function writesFoundIn(string $source, string $column): array
+    {
+        return self::namesABalanceColumn($source) ? self::writesOf($column, $source) : [];
+    }
 
     /** @return array<string, list<string>> relative path => the writes of the column found in it */
     private function writersOf(string $column): array
@@ -196,11 +218,7 @@ class WalletBalanceWritersTest extends TestCase
         $found = [];
 
         foreach ($this->scannedFiles() as $file) {
-            $source = (string) file_get_contents(self::root() . '/' . $file);
-            if (preg_match(self::NAMES_OR_ESCAPES_A_BALANCE_COLUMN, $source) !== 1) {
-                continue;
-            }
-            $writes = self::writesOf($column, $source);
+            $writes = self::writesFoundIn((string) file_get_contents(self::root() . '/' . $file), $column);
             if ($writes !== []) {
                 $found[$file] = $writes;
             }
@@ -291,6 +309,59 @@ class WalletBalanceWritersTest extends TestCase
             $this->assertSame([], self::writesOf('wallet_balance', $source), $migration);
             $this->assertSame([], self::writesOf('loyalty_point', $source), $migration);
         }
+    }
+
+    /**
+     * EVERY two-piece split of both column names reaches the scanner, which is the hole e:71 proved and the only thing the skip above may not do.
+     *
+     * This drives [writesFoundIn], the guard's own per-file path -- the skip and the scan together, in that order -- and not the scanner alone.
+     * Calling the scanner directly is what the round that introduced the raw skip did, and it is why its four-way harness could not have caught
+     * this: `columnWritesIn()` has no skip in front of it, so a test that calls it proves nothing about a file the guard never opens.
+     *
+     * Each case plants ONE write of the column, under a name cut in two, in a source that holds nothing else. 25 forms: 13 splits of
+     * `wallet_balance` and 12 of `loyalty_point`. Eleven of them were skipped before this change -- every split that cuts the first word short --
+     * and a raw-source skip reinstated in any spelling turns those eleven red here. There is no prefix of either name that a two-piece split
+     * cannot straddle, so widening a substring is not a cure and this case is what says so.
+     */
+    #[DataProvider('everySplitOfABalanceColumn')]
+    public function test_a_balance_column_cut_in_two_still_reaches_the_scanner(string $column, string $source, bool $theRawSkipSawIt): void
+    {
+        $this->assertSame(
+            ['array key given a value'],
+            self::writesFoundIn($source, $column),
+            $theRawSkipSawIt
+                ? "the guard must find this write of {$column}"
+                : "the guard must find this write of {$column}, and the raw-source skip this replaced did NOT: the file spells no part of the name whole",
+        );
+    }
+
+    /**
+     * Both column names, split at every position, with whether the RAW-source skip would have handed the file over.
+     *
+     * The flag is not an assertion about dead code: it is what makes the eleven forms legible in the failure message, so that a future round
+     * reinstating a cheap skip reads WHY its red cases are red instead of re-deriving it.
+     *
+     * @return array<string, array{string, string, bool}>
+     */
+    public static function everySplitOfABalanceColumn(): array
+    {
+        $cases = [];
+
+        foreach (['wallet_balance', 'loyalty_point'] as $column) {
+            $firstWord = strstr($column, '_', true);
+
+            for ($at = 1; $at < strlen($column); $at++) {
+                $left = substr($column, 0, $at);
+                $right = substr($column, $at);
+                $cases["{$left}|{$right}"] = [
+                    $column,
+                    "<?php\n\$column = '{$left}' . '{$right}';\nDB::table('users')->update([\$column => 0]);\n",
+                    $at >= strlen((string) $firstWord),
+                ];
+            }
+        }
+
+        return $cases;
     }
 
     public function test_a_file_that_spells_a_balance_column_indirectly_still_names_one(): void
