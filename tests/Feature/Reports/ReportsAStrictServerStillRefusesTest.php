@@ -69,10 +69,12 @@ use Tests\TestCase;
  *     by site and each needed its own figure. Thirty-three sites meant thirty-three figure checks, which is a batch of its own.
  *  3. The repair is mechanical and the measurement is not, so doing it without the second is the half that goes wrong.
  *
- * **A related defect this file does NOT count, because another guard already holds it:** two TaxModule report endpoints execute
+ * **A related defect this file did NOT count, now also repaired, 2026-12-04:** two TaxModule report endpoints executed
  * `SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''))` at request time, so hardening `config/database.php` would not even
- * make those two correct -- they would remove the protection again for their own session, and one is a seller-facing API.
- * `tests/Unit/Architecture/NoDirectSqlOutsideMigrationsTest` lists both, labelled "DEFECT, recorded not accepted".
+ * have made those two correct -- they would have removed the protection again for their own session, and one is a seller-facing API. Both
+ * statements are deleted, and `tests/Feature/StaffScope/TaxReportsNeedNoLooseSqlModeTest` drives both endpoints with rows to prove the
+ * queries never needed them: identical figures on SQLite, MariaDB and MariaDB under `DB_STRICT_TESTS=1`. It also holds the register they
+ * may not come back, which `NoDirectSqlOutsideMigrationsTest` used to carry as "DEFECT, recorded not accepted".
  *
  * So this file is now a register at zero, and its teeth point one way: a report written the old way tomorrow makes a count too high. The
  * other direction has been exercised three times this day and the rule it taught is written into the failure message below -- a count that
@@ -173,10 +175,12 @@ class ReportsAStrictServerStillRefusesTest extends TestCase
         $this->assertStringContainsString(
             "'strict' => false",
             (string) file_get_contents(base_path('config/database.php')),
-            'the application connection is still lenient. The thirty-three statements this register was opened for are repaired, so they '
-            . 'are no longer what blocks hardening it -- what does is the two TaxModule endpoints that strip ONLY_FULL_GROUP_BY from their '
-            . 'own session at request time (NoDirectSqlOutsideMigrationsTest lists both), one of them a seller-facing API. Hardening a '
-            . 'production connection is an owner decision either way, and this assertion exists so it cannot happen silently.',
+            'the application connection is still lenient. Both reasons it had to stay that way are gone as of 2026-12-04: the '
+            . 'thirty-three statements this register was opened for are repaired, and the two TaxModule endpoints that stripped '
+            . 'ONLY_FULL_GROUP_BY from their own session at request time are deleted (TaxReportsNeedNoLooseSqlModeTest). What is NOT '
+            . 'established is that the whole application is strict-conformant: the strict CI jobs run named directories, not every suite. '
+            . 'So hardening this is now an owner decision with a full strict-mode run as its evidence, and this assertion exists so it '
+            . 'cannot happen silently instead.',
         );
 
         if (!in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {

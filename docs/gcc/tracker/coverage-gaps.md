@@ -186,7 +186,43 @@ Coverage gaps stated by the assessors (section 8 of the master tracker), as of 2
 - (2026-11-25, D1-16, **BUILT, WIRED, SHIPPED OFF, and the reason is six measured test worlds**) The sale gate at the till is the one piece of this batch whose adoption is NOT this track's to make, and the obstacle is not the owner -- I2-09 settled it -- but the blast radius. `App\Services\Checkout\PointOfSaleSaleRule` asks `StorefrontSellingGate::maySell()` for the market of the goods on the counter and is called in all three tills beside the one-company rule; `gcc.storefronts.sale_gate.at_the_till` ships off. **Why:** `StorefrontLifecycle::statusOf()` answers DRAFT for a non-default market with no lifecycle record (`StorefrontLifecycle.php:144-146`), so adopting the rule refuses a till sale in any market nobody has made active -- and six existing test worlds sell at a till in exactly such a market: `tests/Feature/Storefront/PosOrderRecordsItsMarketTest`, `StorefrontOrderWritersTest`, `OrderCurrencyOnEverySurfaceTest`, `OrderMoneyRowCurrencyTest`, `StorefrontStopContinuityTest` and `tests/Feature/Notifications/PushMarketTest`. Several of those are the EVIDENCE cited for other criteria of axis D, so breaking them would cost more than the criterion is worth. The worlds are legitimately incomplete rather than wrong -- a CUSTOMER could not check out in any of them either, because the gate would refuse a market in DRAFT -- so the work that has to come first is two lines of world-building in each (`approveNoTaxFor` + `activateStorefrontFor`, which is exactly what `BuildsStorefrontCart::switchStorefrontsOn()` already does for the Emirati market), in lanes this track does not own and cannot validate here: the container runs one suite at a time beside four other tracks, and the storefront group is 5,000 tests. **What to do to close D1-16:** complete those six worlds, run the storefront and notification groups, then set `GCC_SALE_GATE_AT_THE_TILL=true`. The refusal behaviour is already proved with the key on, including that a refused sale writes no order, no line, takes no stock and leaves the wallet where it was.
 - (2026-11-25, i18n, **NOT MINE, reported for track 4**) `resources/lang/ae/messages.php` is `return []` -- the Emirati locale has ZERO keys, against 6,816 in `en` and 7,312 in `sa` -- and `resources/lang/ae/new-messages.php` is where `translate()` has been writing them one at a time as screens are opened. So on that locale EVERY key is a `translate()`-writes-a-file event, not just a new one. This was found while checking that the till refusal reuses an existing key rather than inventing one (`storefront_not_open_for_checkout_yet`, present in `en` and `sa`): no language file was touched by this batch and no key was added, and the gap is reported rather than papered over with a single key in an otherwise empty file, which would make the locale look populated.
 
-## A request REMOVES `ONLY_FULL_GROUP_BY` from the session so a broken GROUP BY will run (reported by the M track, 2026-11-25)
+## A request REMOVED `ONLY_FULL_GROUP_BY` from the session so a broken GROUP BY would run — **REPAIRED 2026-12-04** (reported by the M track, 2026-11-25)
+
+**BOTH STATEMENTS ARE DELETED, AND THE MEASUREMENT SAYS NEITHER QUERY EVER NEEDED THEM.** Every `groupBy` in `Modules/TaxModule` but one
+is a COLLECTION `groupBy` — `$orderTransactions->groupBy('shop_id')`, `->groupBy('tax_on')`, `->groupBy('tax_name')` — which happens in PHP
+after the rows are fetched and cannot raise a database error at all. The one SQL grouping in the module,
+`OrderTaxRowsReconciler::recordedTaxOf()`, groups by `order_id` and selects `order_id, SUM(tax_amount)`, which is exactly what
+`ONLY_FULL_GROUP_BY` asks for. The only aggregate in either controller, `getVendortaxData()`'s
+`COUNT(*), SUM(order_amount), SUM(total_tax_amount)`, has no `GROUP BY` and selects nothing else, which a strict server accepts as one
+group. So the statement was protecting nothing, and the paragraph below that said "the repair is the query" was wrong about these two: the
+repair was the deletion.
+
+`tests/Feature/StaffScope/TaxReportsNeedNoLooseSqlModeTest` is the proof, and it drives the real path of both endpoints with rows rather
+than reading their source: `getVendorWiseTaxes()` and the raw shop sum of the admin screen, and `vendorWiseTaxes()` of the seller API v3
+(`GET get-vat-tax-report-list`), asserting the order ids, the totals (2 orders, 300.0, 15.0) and the per-tax figures
+(`Municipality fee` 2.0, `VAT` 13.0).
+
+| | statements present | deleted |
+| --- | --- | --- |
+| SQLite | **1 ERROR + 1 failure**, 5 assertions reached | **4 of 4 pass**, 7 assertions |
+| MariaDB 10.11.14, `DB_STRICT_TESTS=1` | 1 failure (the register), 7 assertions — the data cases passed only because the statement had just stripped the mode | **4 of 4 pass**, 7 assertions, the mode enforced |
+| MariaDB 10.11.14 lenient | — | **4 of 4 pass**, 7 assertions |
+
+**The SQLite ERROR is a second defect the deletion fixes.** The seller API's statement carried NO driver guard, so
+`DB::statement("SET sql_mode=…")` ran on SQLite too and threw `near "SET": syntax error` — that endpoint could not be CONSTRUCTED on any
+connection but MySQL or MariaDB. The admin copy had a guard added later. With both gone, both endpoints build on every engine.
+
+Two registers moved with the repair: `NoDirectSqlOutsideMigrationsTest` no longer carries the pair as "DEFECT, recorded not accepted", and
+`StaffTaxAndAnalyticsTest`'s case that REQUIRED the driver guard now requires the absence of `sql_mode` instead.
+
+**What this changes about `strict => false`, precisely.** Both reasons it had to stay are now gone — the thirty-three `'%D'` groupings are
+repaired and this pair is deleted. What is NOT established is that the whole application is strict-conformant: the strict CI jobs run named
+directories, not every suite. So hardening `config/database.php` is now an owner decision whose evidence is a full strict-mode run, and
+`ReportsAStrictServerStillRefusesTest` asserts the setting so it cannot change silently instead.
+
+The original report follows, unedited.
+
+### As reported, 2026-11-25
 
 `Modules/TaxModule/app/Http/Controllers/Admin/Reports/VendorTaxReportController.php:42` and
 `Modules/TaxModule/app/Http/Controllers/Api/v3/VendorTaxReportController.php:39` both execute, at REQUEST time:
@@ -206,3 +242,6 @@ accepted"** rather than letting the guard pass it silently.
 
 **Consequence to keep in view:** `config/database.php`'s `'strict' => false` still must not be hardened, and this pair means that even
 hardening it would not make these two endpoints correct — they would simply remove the protection again for their own session.
+
+*(That consequence is discharged: the pair is deleted. What replaces it is the paragraph at the top of this section — hardening now needs a
+full strict-mode run and the owner's decision, not a code repair.)*

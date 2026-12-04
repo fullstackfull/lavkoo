@@ -347,10 +347,31 @@ it and keep their own two tables.
 (6 / 3 / 3 / 3 / 3), beside the nineteen it already counted in that file, so a revert of any one of them fails a test rather than waiting
 for a strict server to find it.
 
-**What this does NOT license.** `config/database.php` keeps `'strict' => false`, and this family is no longer the reason. The reason now is
-the pair of TaxModule endpoints that strip `ONLY_FULL_GROUP_BY` from their own session at request time — one of them a seller-facing API —
-recorded in `NoDirectSqlOutsideMigrationsTest` as "DEFECT, recorded not accepted" and still open. Hardening a production connection is the
-owner's decision either way, and `ReportsAStrictServerStillRefusesTest` asserts the setting so it cannot change silently.
+### 2026-12-04 — and the two endpoints that stripped the mode themselves, deleted the same day
+
+`Modules/TaxModule`'s admin and seller-API tax reports each ran `SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''))` in
+their CONSTRUCTOR, on every request. Both statements are deleted, and the measurement is that neither query ever needed one: every
+`groupBy` in the module but one is a COLLECTION `groupBy` done in PHP after the rows are fetched, the one SQL grouping
+(`OrderTaxRowsReconciler::recordedTaxOf`) groups by `order_id` and selects `order_id, SUM(tax_amount)`, and the only aggregate in either
+controller has no `GROUP BY` and selects nothing else.
+
+`tests/Feature/StaffScope/TaxReportsNeedNoLooseSqlModeTest` drives the real path of both — the admin screen's query and raw shop sum, and
+the seller API v3 `GET get-vat-tax-report-list` — and asserts the order ids, the totals (2 orders, 300.0, 15.0) and the per-tax figures.
+
+| | statements present | deleted |
+| --- | --- | --- |
+| SQLite | **1 ERROR + 1 failure** | **4 of 4**, 7 assertions |
+| MariaDB 10.11.14, `DB_STRICT_TESTS=1` | 1 failure; the data cases passed only because the statement had just stripped the mode | **4 of 4**, 7 assertions, the mode enforced |
+| MariaDB 10.11.14 lenient | — | **4 of 4**, 7 assertions |
+
+The SQLite ERROR is a second defect the deletion fixes: the seller API's statement had NO driver guard, so it threw `near "SET": syntax
+error` and that endpoint could not be CONSTRUCTED on any connection but MySQL or MariaDB. It lives in `tests/Feature/StaffScope` so the
+strict-mode MariaDB job runs it.
+
+**What this does NOT license.** `config/database.php` keeps `'strict' => false`. Both reasons it had to stay are now gone — this family is
+repaired and that pair is deleted — but nobody has established that the WHOLE application is strict-conformant: the strict CI jobs run
+named directories, not every suite. So hardening it is an owner decision whose evidence is a full strict-mode run that does not exist yet,
+and `ReportsAStrictServerStillRefusesTest` asserts the setting so it cannot change silently instead.
 
 **A correction to this document's own first draft, measured rather than argued.** It said the second shape numbered 20, counted as
 `selectRaw("*` occurrences. That number is wrong and the real one is **zero**: all twenty of those statements are plain row selects with

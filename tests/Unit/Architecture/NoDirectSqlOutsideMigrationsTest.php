@@ -57,13 +57,15 @@ class NoDirectSqlOutsideMigrationsTest extends TestCase
         // A switch an operator turns on, which adds or drops an index rather than a column.
         'app/Services/Catalog/ProductCodeIndex.php' => 'adds and drops the country-scoped code index when the operator turns GCC-14b on or off, including the generated column MySQL needs for it: it is an administrative action on a live table, not a release',
 
-        // **Found by this guard, and a defect rather than a decision.** Both report controllers REMOVE `ONLY_FULL_GROUP_BY` from the
-        // session so that a query grouping by `DATE_FORMAT(created_at, '%M')` while selecting `YEAR(created_at)` will run. That is the
-        // same shape `config/database.php`'s `'strict' => false` hides for the other thirty-odd day-grouped report queries, except that
-        // here a request does it to the server explicitly. It is listed so the guard is honest about what is there, NOT because it is
-        // right: the repair is the query, and it changes figures an operator reads, so it belongs to the money-report lane and not here.
-        'Modules/TaxModule/app/Http/Controllers/Admin/Reports/VendorTaxReportController.php' => 'DEFECT, recorded not accepted: removes ONLY_FULL_GROUP_BY from the session so a day-grouped report query runs (see coverage-gaps; the repair is the query)',
-        'Modules/TaxModule/app/Http/Controllers/Api/v3/VendorTaxReportController.php' => 'DEFECT, recorded not accepted: the same statement on the seller API\'s copy of that report',
+        // **REMOVED FROM THIS LIST ON 2026-12-04, BECAUSE THE DEFECT IS GONE RATHER THAN RECLASSIFIED.** Both tax report controllers
+        // used to run `SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''))` in their CONSTRUCTOR, on every request, and
+        // this list carried them as "DEFECT, recorded not accepted" so the guard would be honest about what was there. The statements are
+        // deleted. They never protected a query: every `groupBy` in `Modules/TaxModule` but one is a COLLECTION groupBy that happens in
+        // PHP after the rows are fetched, the one SQL grouping (`OrderTaxRowsReconciler::recordedTaxOf`) groups by `order_id` and selects
+        // `order_id, SUM(tax_amount)`, and the only aggregate in either controller has no GROUP BY at all. Measured, not argued:
+        // `tests/Feature/StaffScope/TaxReportsNeedNoLooseSqlModeTest` drives both endpoints with rows and asserts their figures, and it
+        // answers identically on SQLite, MariaDB and MariaDB under `DB_STRICT_TESTS=1`. That file also holds the register that neither
+        // controller may ask for the mode again -- which is this list's old entry, moved to where the queries are driven.
     ];
 
     /** @return list<string> every scanned file, by its path relative to the repository */

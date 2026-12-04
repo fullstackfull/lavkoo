@@ -21,7 +21,7 @@ the overlay mechanism or a problem to be solved in the release plan.
   `docs/gcc/SECURITY_RELEASE_PLAN.md` is a runbook for a different release — the baseline hotfix of 24 security pull requests —
   and does not cover these categories.
 
-## 2. What the job refuses: 36 lines, five categories
+## 2. What the job refuses: 36 lines, five categories — **37 after the tax `sql_mode` repair**
 
 > **CORRECTED 2026-12-04. THIS SECTION SAID 25 LINES AND ELEVEN FILES UNDER `Modules/`, AND BOTH WERE UNDERCOUNTS OF THE SAME JOB.**
 > The overlay job of run [725](https://github.com/fullstackfull/lavkoo/actions/runs/47214758841) on `5f0165b0` -- the run this
@@ -33,13 +33,21 @@ the overlay mechanism or a problem to be solved in the release plan.
 
 | # | Category | Count | The tool's own remedy |
 | --- | --- | --- | --- |
-| A | Under `Modules/` | 21 | `--outside=Modules`, after a person reads what changed |
+| A | Under `Modules/` | 21, **22 after the `sql_mode` repair** | `--outside=Modules`, after a person reads what changed |
 | B | Under `public/` | 8 | `--outside=public`, same |
 | C | Deleted by the release | 2 | by hand; an overlay adds and modifies, never deletes |
 | D | Dependency list changed | 2 | `composer install`, which an overlay does not do |
 | E | In no packaged directory | 3 | by hand, deliberately |
 
-### A. The twenty-one files under `Modules/`
+### A. The twenty-one files under `Modules/`, and the twenty-second added 2026-12-04
+
+> **ADDED 2026-12-04 BY THE TAX `sql_mode` REPAIR, AND THIS COUNT IS A PREDICTION UNTIL A RUN READS IT.**
+> `Modules/TaxModule/app/Http/Controllers/Api/v3/VendorTaxReportController.php` was NOT among the 21 of runs 725, 726 and 727 --
+> measured, by reading run 727's own refusal lines -- because it was identical between the baseline and the branch. The repair that
+> deletes its `SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''))` changes it, so the job should refuse **22** files and
+> **37** lines on the next head that carries it. Its sibling `.../Admin/Reports/VendorTaxReportController.php` was already in the 21, so
+> it adds nothing. **The next reader of an overlay job must check this number against the log rather than against this sentence** -- the
+> block at the top of this section exists because a count written from memory of a job was wrong twice.
 
 `Modules/` is loaded by `nwidart/laravel-modules` exactly as `app/` is, so an overlay can install it faithfully; what it may not
 do is decide on its own that a release meant to change it.
@@ -67,10 +75,12 @@ branch, and the overlay has been refusing them since the baseline was set. Measu
 - `Modules/Blog/app/Http/Controllers/Admin/BlogController.php`, `.../BlogDownloadAppController.php`,
   `Modules/Blog/app/Http/Controllers/Web/FrontendBlogController.php`, `Modules/Blog/app/Models/Blog.php`,
   `Modules/Blog/app/Models/BlogCategory.php`, `Modules/Blog/app/Services/Frontend/FrontendBlogService.php`
-- `Modules/TaxModule/app/Http/Controllers/Admin/Reports/VendorTaxReportController.php` -- worth naming on its own, because it is one
-  of the two controllers that run `SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''))` per request. Any repair of
-  those two lands under `Modules/`, so it needs `--outside=Modules` and a person reading it, which is the dependency to state when
-  that work is proposed rather than to discover at release time.
+- `Modules/TaxModule/app/Http/Controllers/Admin/Reports/VendorTaxReportController.php` -- worth naming on its own, because it was one
+  of the two controllers that ran `SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''))` per request. **That repair was
+  made on 2026-12-04 and it did land under `Modules/`, exactly as this line predicted**: both statements are deleted, the seller API's
+  copy joins this list as the twenty-second file, and a release carrying either needs `--outside=Modules` and a person reading it. What
+  a reader owes here is now smaller than a tax reading: the diff is the deletion of one statement in each constructor, and
+  `tests/Feature/StaffScope/TaxReportsNeedNoLooseSqlModeTest` drives both endpoints with rows to show the figures did not move.
 
 ### B. The eight files under `public/`
 
