@@ -43,7 +43,8 @@ class TwoApiVersionsCreditARidersWalletAlikeTest extends TestCase
 
     private const ORDER = 101;
 
-    private const LINE = 1;
+    /** A second delivery by the same rider, which is how every wallet but the first reaches the `+=` branch rather than the create. */
+    private const SECOND_ORDER = 105;
 
     private const RIDER = 8;
 
@@ -54,6 +55,11 @@ class TwoApiVersionsCreditARidersWalletAlikeTest extends TestCase
 
     /** What the rider earns for the delivery, as the order records it: base money. */
     private const INCENTIVE = 20.0;
+
+    /** The second delivery, deliberately a different pair of figures so that one standing in for the other is visible. */
+    private const PAID_IN_CASH_AGAIN = 150.0;
+
+    private const INCENTIVE_AGAIN = 8.0;
 
     private const DELIVERED = 'delivered';
 
@@ -123,6 +129,37 @@ class TwoApiVersionsCreditARidersWalletAlikeTest extends TestCase
         );
     }
 
+    /**
+     * The second delivery, which is the branch every rider but a brand-new one takes. Worth its own case because the create and the add
+     * are separate statements: three mutations of the add stayed green against the first four cases here, which only ever reached the
+     * create.
+     */
+    public function test_the_current_api_adds_to_a_wallet_the_rider_already_holds(): void
+    {
+        $this->markItDeliveredOn(version: 3);
+        $this->markItDeliveredOn(version: 3, order: self::SECOND_ORDER);
+
+        $this->assertSame(
+            self::PAID_IN_CASH + self::PAID_IN_CASH_AGAIN,
+            $this->cashInHand(),
+            'Two collections are the two sums added, not the second converted.',
+        );
+        $this->assertSame(self::INCENTIVE + self::INCENTIVE_AGAIN, $this->earned(), 'And two incentives likewise.');
+    }
+
+    public function test_the_legacy_api_adds_the_same_to_a_wallet_the_rider_already_holds(): void
+    {
+        $this->markItDeliveredOn(version: 2);
+        $this->markItDeliveredOn(version: 2, order: self::SECOND_ORDER);
+
+        $this->assertSame(
+            self::PAID_IN_CASH + self::PAID_IN_CASH_AGAIN,
+            $this->cashInHand(),
+            'The legacy version adds the same two sums to a wallet that already exists.',
+        );
+        $this->assertSame(self::INCENTIVE + self::INCENTIVE_AGAIN, $this->earned(), 'And the same two incentives.');
+    }
+
     /** The Saudi baseline: one currency, so the conversion is the identity and both versions always agreed. Green either way. */
     public function test_with_a_single_currency_both_versions_credit_the_stored_figure(): void
     {
@@ -134,10 +171,10 @@ class TwoApiVersionsCreditARidersWalletAlikeTest extends TestCase
         $this->assertSame(self::INCENTIVE, $this->earned(), 'For the incentive too.');
     }
 
-    private function markItDeliveredOn(int $version): void
+    private function markItDeliveredOn(int $version, int $order = self::ORDER): void
     {
-        $uri = 'orders/order-detail-status/' . self::ORDER;
-        $body = ['id' => self::ORDER, 'order_status' => self::DELIVERED];
+        $uri = 'orders/order-detail-status/' . $order;
+        $body = ['id' => $order, 'order_status' => self::DELIVERED];
 
         $answer = $version === 2
             ? $this->legacySellerApi('put', $uri, $body)
@@ -147,8 +184,9 @@ class TwoApiVersionsCreditARidersWalletAlikeTest extends TestCase
 
         $this->assertSame(
             self::DELIVERED,
-            DB::table('orders')->where('id', self::ORDER)->value('order_status'),
-            'v' . $version . ' should have recorded the delivery; a status that did not move credits nothing and proves nothing.',
+            DB::table('orders')->where('id', $order)->value('order_status'),
+            'v' . $version . ' should have recorded delivery of ' . $order
+                . '; a status that did not move credits nothing and proves nothing.',
         );
     }
 
@@ -340,15 +378,22 @@ class TwoApiVersionsCreditARidersWalletAlikeTest extends TestCase
             'created_at' => '2026-11-01 08:00:00', 'updated_at' => '2026-11-01 08:00:00',
         ]);
 
-        DB::table('orders')->where('id', self::ORDER)->update([
-            'delivery_man_id' => self::RIDER,
-            'payment_method' => 'cash_on_delivery',
-            'order_amount' => self::PAID_IN_CASH,
-            'deliveryman_charge' => self::INCENTIVE,
-            'order_status' => 'processing',
-            // Both versions refuse to deliver an unpaid order, so the payment is settled first and the market is left out of it.
-            'payment_status' => 'paid',
-        ]);
+        $delivered = [
+            self::ORDER => [self::PAID_IN_CASH, self::INCENTIVE],
+            self::SECOND_ORDER => [self::PAID_IN_CASH_AGAIN, self::INCENTIVE_AGAIN],
+        ];
+
+        foreach ($delivered as $order => [$cash, $incentive]) {
+            DB::table('orders')->where('id', $order)->update([
+                'delivery_man_id' => self::RIDER,
+                'payment_method' => 'cash_on_delivery',
+                'order_amount' => $cash,
+                'deliveryman_charge' => $incentive,
+                'order_status' => 'processing',
+                // Both versions refuse to deliver an unpaid order, so the payment is settled first and the market is left out of it.
+                'payment_status' => 'paid',
+            ]);
+        }
     }
 
     private function setSetting(string $type, string $value): void
