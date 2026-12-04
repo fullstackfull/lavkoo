@@ -374,6 +374,45 @@ class MoneyReportsGroupOnlyWhatTheySelectTest extends TestCase
     }
 
     /**
+     * The same sort, in the five report controllers this file does not otherwise drive, so a revert of any of the eighteen is caught here.
+     *
+     * The thirty-three `'%D'`-grouped statements were all repaired on 2026-12-04 and `ReportsAStrictServerStillRefusesTest` holds the
+     * grouping half of that at zero per file. This is the sort half for the eighteen outside `Admin/ReportController`: each of them had
+     * sorted by `latest('created_at')`, a column no group names, and now sorts by `max(created_at)`, which every group can answer.
+     *
+     * A count here is a census of a repair, not of a behaviour, so it is deliberately separate from the cases above that run a chart and
+     * read its figures. The figures of all eighteen are measured by `VendorTransactionReportFiguresPerDateFilterTest` (six) and
+     * `AdminChartFiguresPerDateFilterTest` (twelve); what this guard adds is that nobody puts `latest('created_at')` back without them.
+     */
+    public function test_the_eighteen_repaired_sorts_of_the_other_report_controllers_are_still_there(): void
+    {
+        $expected = [
+            'app/Http/Controllers/Vendor/TransactionReportController.php' => 6,
+            'app/Http/Controllers/Admin/OrderReportController.php' => 3,
+            'app/Http/Controllers/Admin/ProductReportController.php' => 3,
+            'app/Http/Controllers/Admin/TransactionReportController.php' => 3,
+            'app/Http/Controllers/Admin/VendorProductSaleReportController.php' => 3,
+        ];
+
+        $counted = [];
+
+        foreach (array_keys($expected) as $file) {
+            $counted[$file] = preg_match_all(
+                "/orderByRaw\\('max\\(created_at\\) desc'\\)/",
+                (string) file_get_contents(base_path($file)),
+            );
+        }
+
+        $this->assertSame(
+            $expected,
+            $counted,
+            "A count that is LOWER means a grouped statement went back to sorting by a column its grouping does not name, which is error "
+            . '1055 on a strict server. A count that is HIGHER is a new grouped statement, which is welcome, but its figures have to be '
+            . 'measured before and after the way the two files named in this docblock measure theirs, and then the number moved here.',
+        );
+    }
+
+    /**
      * The day of the order chart is GROUPED BY, which is what makes a bare `DAY(created_at)` both legal and right.
      *
      * This guard used to require `MIN(DAY(created_at))`, because `day` was not grouped and a bare selection of it is

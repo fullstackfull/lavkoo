@@ -251,12 +251,14 @@ on `this_year` and only `date_type=this_month`, `this_week` or `today` goes near
 
 | Shape | Count |
 | --- | --- |
-| `groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))` while the select names `YEAR()`, `MONTH()`, `DAY()` or a `'%W'` day name, and the order names `created_at` | **18** (was 33) |
+| `groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))` while the select names `YEAR()`, `MONTH()`, `DAY()` or a `'%W'` day name, and the order names `created_at` | **0** (was 33) |
 | `selectRaw("*, ...")` **with an aggregate** over a GROUP BY | **0** |
 
 By file: `Admin\ReportController` **0 (was 15)**, `Vendor\TransactionReportController` **0 (was 6)**,
-`Admin\OrderReportController` 3, `Admin\ProductReportController` 3, `Admin\TransactionReportController` 3,
-`Admin\VendorProductSaleReportController` 3. **Twelve remain, across four controllers.**
+`Admin\OrderReportController` **0 (was 3)**, `Admin\ProductReportController` **0 (was 3)**,
+`Admin\TransactionReportController` **0 (was 3)**, `Admin\VendorProductSaleReportController` **0 (was 3)**.
+**NONE REMAIN: the whole family of thirty-three is repaired, 2026-12-04, each with its figures measured on both sides.** All six keys stay
+in the register at zero so a report written the old way tomorrow makes a count too high.
 
 ### 2026-12-04 — fifteen of the thirty-three repaired, and the measurement that made it possible
 
@@ -307,9 +309,48 @@ admin report**: these consumers ASSIGN (`$order_amount[$inc] = $match[...]`) whe
 one of the admin's buckets would still add up, while here the last matching row would simply win. That makes the single-month guarantee
 load-bearing rather than incidental, which is why it was checked at the dispatcher instead of being taken from the method's name.
 
-**The twelve that remain still need a figure each** — `Admin\OrderReportController` 3, `Admin\ProductReportController` 3,
-`Admin\TransactionReportController` 3, `Admin\VendorProductSaleReportController` 3 — and the "a range can span a month" prediction has to
-be re-tested per controller rather than assumed for the group, because it has now been wrong once.
+**The twelve that remained needed a figure each**, and the "a range can span a month" prediction had to be re-tested per controller
+rather than assumed for the group, because it had been wrong once. Both were done the same day: the section below is that work.
+
+### 2026-12-04 — the last twelve, in four admin controllers, and every one of the thirty-three now has a figure
+
+`Admin\OrderReportController` 3, `Admin\ProductReportController` 3, `Admin\TransactionReportController` 3 and
+`Admin\VendorProductSaleReportController` 3 are gone, which closes the family. Measured by
+`tests/Feature/Reports/AdminChartFiguresPerDateFilterTest`, in two passes, because the order-report three went first and the other nine
+followed:
+
+| pass | `DB_STRICT_TESTS=1`, MariaDB 10.11.14, before | after |
+| --- | --- | --- |
+| `Admin\OrderReportController` (3) | **5 of 6 cases ERROR**, the `this_year` control passing | 6 of 6 pass |
+| the other nine, in three controllers | **6 of 12 cases ERROR** — exactly the six belonging to the three unrepaired controllers, while the six already repaired passed | **12 of 12 pass** |
+
+and the figures, which are what the repair had to leave alone: **19 assertions, identical on SQLite, MariaDB 10.11.14 lenient and
+MariaDB 10.11.14 strict, before and after.** The 1055 in all six was on `created_at` — `products.created_at` for the product chart,
+`orders.created_at` for the other two — raised by the ORDER BY that no group named, which is why the sort is half of every one of these
+repairs.
+
+**The "harder half" prediction was wrong about all eighteen outside `Admin\ReportController`, and each was re-tested rather than grouped
+with the six that disproved it first.** Every one of the four dispatchers here carries the same guard the vendor pair does —
+`all_product_chart_filter`, `order_transaction_chart_filter`, `expense_transaction_chart_filter` and `seller_report_chart_filter` reach
+their month method only when `$from_year == $to_year` AND `$from_month == $to_month` — and `this_month` is `date('Y-m-01')` to
+`date('Y-m-t')` in each. So the month branch never sees two months, and `YEAR/MONTH/DAY` groups exactly as `'%D'` did.
+
+**What the fixture had to prove, and what it cost to prove it.** These four consumers ASSIGN, like the vendor's and unlike the admin
+earning report's, so each month case puts **two sales of one day** in the fixture and asserts their SUM: a grouping that split that day
+would keep the last row and lose the other, silently. The product chart also forced a harness decision worth recording — it counts rows
+through the `Product` MODEL, whose global scopes eager-load translations and reviews and whose locale comes from a business setting, so a
+bare `products` table answers `no such table: business_settings`. Rather than copy a product world, the file reuses
+`Tests\Support\BuildsProductCatalog`, the builder the storefront visibility tests already maintain; the three money charts need none of
+it and keep their own two tables.
+
+`MoneyReportsGroupOnlyWhatTheySelectTest` now holds the sort half of all eighteen outside `Admin\ReportController` in a per-file census
+(6 / 3 / 3 / 3 / 3), beside the nineteen it already counted in that file, so a revert of any one of them fails a test rather than waiting
+for a strict server to find it.
+
+**What this does NOT license.** `config/database.php` keeps `'strict' => false`, and this family is no longer the reason. The reason now is
+the pair of TaxModule endpoints that strip `ONLY_FULL_GROUP_BY` from their own session at request time — one of them a seller-facing API —
+recorded in `NoDirectSqlOutsideMigrationsTest` as "DEFECT, recorded not accepted" and still open. Hardening a production connection is the
+owner's decision either way, and `ReportsAStrictServerStillRefusesTest` asserts the setting so it cannot change silently.
 
 **A correction to this document's own first draft, measured rather than argued.** It said the second shape numbered 20, counted as
 `selectRaw("*` occurrences. That number is wrong and the real one is **zero**: all twenty of those statements are plain row selects with

@@ -16,54 +16,57 @@ use Tests\TestCase;
  * each selecting date parts the grouping does not name (`YEAR()`, `MONTH()`, `DAY()`, or a `'%W'` day name) and ordering by `created_at`,
  * which no group names either.
  *
- * **FIFTEEN OF THE THIRTY-THREE ARE NOW REPAIRED, 2026-12-04, AND THE REASONS BELOW ARE WHY IT TOOK A MEASUREMENT FIRST.** All fifteen in
- * `ReportController` are gone -- five each in `getEarningDataForToday`, `earningReportThisWeek` and `earningReportSameMonth` -- so this
- * register stood at **eighteen statements across five controllers**, with `ReportController` kept in the list at zero so a return
- * cannot pass unnoticed. What made the repair provable was `EarningReportFiguresPerDateFilterTest`, which calls
- * `earningReportCommonFilter()` once per date filter and asserts every non-zero figure in its buckets. It answered reason 1 by running
- * them, and reason 2 by measuring them: **three of its four cases ERRORED under `DB_STRICT_TESTS=1` on MariaDB 10.11.14 before the repair
- * -- today, this_week, this_month -- while the this_year control passed, and all four pass after it, with the figures identical on SQLite
- * and MariaDB either side.** That is the register's own demand met in both directions.
+ * **ALL THIRTY-THREE ARE NOW REPAIRED, 2026-12-04, AND THE REASONS BELOW ARE WHY EACH TOOK A MEASUREMENT FIRST.** The census this file
+ * keeps is **zero in every one of the six files**, and the six keys stay so a report written the old way tomorrow makes a count too high.
+ * What makes the number trustworthy is not the repair, which is mechanical, but that every one of the thirty-three now has a figure
+ * measured on both sides of it, by four files that did not exist before the repair:
  *
- * The repair itself was figure-preserving by construction, and that is why these fifteen could go first. Two shapes, both grouping by the
+ *  - `EarningReportFiguresPerDateFilterTest` -- the fifteen in `Admin/ReportController` (five each in `getEarningDataForToday`,
+ *    `earningReportThisWeek`, `earningReportSameMonth`). **Three of its four cases ERRORED under `DB_STRICT_TESTS=1` on MariaDB 10.11.14
+ *    before, all four pass after**, figures identical on SQLite and MariaDB either side.
+ *  - `VendorTransactionReportFiguresPerDateFilterTest` -- the six in `Vendor/TransactionReportController` (the order chart and the expense
+ *    chart, each `*_same_month`, `*_this_week`, `getFor*Today`). **Six of seven cases ERRORED before, seven of seven pass after**, the same
+ *    ten assertions answering identically on SQLite and MariaDB.
+ *  - `AdminChartFiguresPerDateFilterTest` -- the remaining twelve, three each in `Admin/OrderReportController`,
+ *    `Admin/ProductReportController`, `Admin/TransactionReportController` and `Admin/VendorProductSaleReportController`. Measured in two
+ *    passes: **five of six cases ERRORED before the order-report three were repaired**, then **six of twelve ERRORED before the other nine
+ *    were** -- the six belonging to the three unrepaired controllers, while the already-repaired six passed -- and **twelve of twelve pass
+ *    after, with 19 assertions identical on SQLite, MariaDB and MariaDB strict.**
+ *  - `MoneyReportsGroupOnlyWhatTheySelectTest` counts the sort half of the repair.
+ *
+ * The repair was figure-preserving by construction, and the construction is what the measurement checked. Two shapes, both grouping by the
  * day ordinal while selecting something else:
  *
- *  - ten statements (today, this_week) selected `DATE_FORMAT(created_at, '%W')` -- the weekday NAME, which their consumers key on -- so
- *    the grouping became `'%W'`. Within one day there is one group, and within one week seven distinct weekdays, so nothing merges.
- *  - five statements (this_month) selected `YEAR(created_at), MONTH(created_at), DAY(created_at)`, and their consumer keys on the day
+ *  - twenty-one statements (today, this_week) selected `DATE_FORMAT(created_at, '%W')` -- the weekday NAME, which their consumers key on --
+ *    so the grouping became `'%W'`. Within one day there is one group, and within one week seven distinct weekdays, so nothing merges.
+ *  - twelve statements (this_month) selected `YEAR(created_at), MONTH(created_at), DAY(created_at)`, and their consumers key on the day
  *    NUMBER, so the grouping became those three expressions. Within one month the day number and the day ordinal are one for one, so
  *    nothing merges there either.
  *
- * Both now also order by `max(created_at) desc` instead of `latest('created_at')`, which named a column no group named -- the same repair
- * the four statements of `seller_earning_query_table` already carried, now nineteen in this file and counted by
- * {@see MoneyReportsGroupOnlyWhatTheySelectTest::test_every_grouped_statement_of_this_file_sorts_by_the_newest_row_of_its_group}.
+ * All thirty-three now also order by `max(created_at) desc` instead of `latest('created_at')`, which named a column no group named.
  *
- * **SIX MORE REPAIRED THE SAME DAY, AND THE PREDICTION ABOUT THEM WAS WRONG.** `Vendor/TransactionReportController`'s six are gone --
- * three in the order chart and three in the expense chart, each of them `*_same_month`, `*_this_week` and `getFor*Today` -- so this register
- * now stands at **TWELVE statements across four controllers**. They were expected to be the harder half, "where a range can span a month and
- * the day ordinal stops being unique", and for these six that is FALSE: both dispatchers send a range to the month method only when
- * `$from_year == $to_year` AND `$from_month == $to_month`, a wider range going to `*_same_year` or `*_different_year` instead, and
- * `this_month` is built as `date('Y-m-01')` to `date('Y-m-t')`. The month branch never sees two months, so `YEAR/MONTH/DAY` groups exactly
- * as `'%D'` did. Measured by `VendorTransactionReportFiguresPerDateFilterTest`, which went from **six of its seven cases ERRORING** under
- * `DB_STRICT_TESTS=1` to seven of seven passing, with the same ten assertions answering identically on SQLite and MariaDB before and after.
- * That file also records the one real difference from the admin report: these consumers ASSIGN where the admin's accumulate, so the
- * single-month guarantee is load-bearing rather than incidental, and it was checked at the dispatcher rather than taken from a method name.
+ * **THE PREDICTION ABOUT THE EIGHTEEN OUTSIDE `Admin/ReportController` WAS WRONG, AND THAT IS WHY EACH WAS RE-TESTED.** They were called
+ * the harder half, "where a range can span a month and the day ordinal stops being unique". Measured FALSE for all eighteen: every one of
+ * the five dispatchers sends a range to its month method only when `$from_year == $to_year` AND `$from_month == $to_month`, a wider range
+ * going to `*_same_year` or `*_different_year` instead, and `this_month` is built as `date('Y-m-01')` to `date('Y-m-t')`. The month branch
+ * never sees two months, so `YEAR/MONTH/DAY` groups exactly as `'%D'` did. It was checked at each dispatcher rather than taken from a method
+ * name, because a prediction about this group had already been wrong once.
  *
- * **The twelve that remain still need a figure each**, and the prediction above has to be re-tested per controller rather than assumed for
- * the group -- it has now been wrong once. Reason 2 below is about them.
+ * One real difference from the admin earning report, recorded because it changes what the guarantee is worth: the consumers of the
+ * eighteen ASSIGN (`$bucket[$key] = $match['amount']`) where the admin earning report's accumulate (`+=`), so for them the single-month
+ * routing is load-bearing rather than incidental -- two rows in one bucket would silently keep the last, not the sum. The month cases of
+ * `AdminChartFiguresPerDateFilterTest` put two sales of one day in one fixture for exactly that reason.
  *
- * **Why the remaining twelve are counted rather than fixed.** Three reasons, in order of weight:
+ * **Why the thirty-three were counted here for a week before being fixed.** Three reasons, recorded because they are the reasons the
+ * register existed and the standard any future entry has to clear:
  *
- *  1. **Nothing runs them.** Every report screen opens on `this_year`, and only `date_type=this_month`, `this_week` or `today` reaches
- *     these methods. Measured: `tests/Feature/Reports` is in the serial strict-mode job and green, so no test in this suite exercises one
- *     of these statements -- which also means a repair would be unproven code, and this register is what makes the gap visible instead.
- *  2. **The figures are NOT obviously safe, and the record of that is older than this file.** `docs/gcc/tracker/coverage-gaps.md`
- *     ("2026-11-25, D2-10/money reports, MEASURED, NOT FIXED") names all thirty-three and says why they were left: the dispatchers do
- *     route a range by span (`order_report_chart_filter`: different year to `*_different_year`, different month to `*_same_year`, otherwise
- *     `*_same_month`), so a `'%D'`-grouped method is single-month by contract -- but **several of these sites select the weekday NAME
- *     (`'%W'`) while grouping by the day of the month with its ordinal suffix (`'%D'`), and their consumers key on the weekday name**, so
- *     whether a given site merges anything differs site by site and each needs its own figure measured before and after. Thirty-three
- *     sites with thirty-three figure checks is a batch of its own, and it belongs to the money lane.
+ *  1. **Nothing ran them.** Every report screen opens on `this_year`, and only `date_type=this_month`, `this_week` or `today` reaches these
+ *     methods. `tests/Feature/Reports` was in the serial strict-mode job and green, which proved no test exercised one of them -- so a
+ *     repair would have been unproven code, and the register is what made the gap visible instead of invisible.
+ *  2. **The figures were NOT obviously safe.** `docs/gcc/tracker/coverage-gaps.md` ("2026-11-25, D2-10/money reports, MEASURED, NOT
+ *     FIXED") named all thirty-three and said why: several of them select the weekday NAME (`'%W'`) while grouping by the day of the month
+ *     with its ordinal suffix (`'%D'`), and their consumers key on the weekday name, so whether a given site merged anything differed site
+ *     by site and each needed its own figure. Thirty-three sites meant thirty-three figure checks, which is a batch of its own.
  *  3. The repair is mechanical and the measurement is not, so doing it without the second is the half that goes wrong.
  *
  * **A related defect this file does NOT count, because another guard already holds it:** two TaxModule report endpoints execute
@@ -71,24 +74,27 @@ use Tests\TestCase;
  * make those two correct -- they would remove the protection again for their own session, and one is a seller-facing API.
  * `tests/Unit/Architecture/NoDirectSqlOutsideMigrationsTest` lists both, labelled "DEFECT, recorded not accepted".
  *
- * So this file is a register with teeth in both directions: a report written the old way tomorrow makes a count too high, and a repair
- * makes one too low -- and that is the moment to move the number here, in the audit and in the tracker, rather than to discover later
- * that "thirty-three" was true in November.
+ * So this file is now a register at zero, and its teeth point one way: a report written the old way tomorrow makes a count too high. The
+ * other direction has been exercised three times this day and the rule it taught is written into the failure message below -- a count that
+ * drops is good news that still has to be moved here, in the audit and in the tracker, with what it measured.
  */
 class ReportsAStrictServerStillRefusesTest extends TestCase
 {
-    /** How many statements of the `'%D'` shape each file still holds. */
+    /**
+     * How many statements of the `'%D'` shape each file still holds. All six were repaired on 2026-12-04 -- fifteen, then six, then
+     * three, then nine -- and every key stays at zero so a count cannot climb back unnoticed, and so the second case below still has
+     * these six files to read.
+     */
     private const STILL_GROUPED_BY_THE_DAY_ORDINAL = [
-        // Repaired 2026-12-04: fifteen to zero. The key stays so the count cannot climb back unnoticed and so the second case
-        // below still reads this file. See the repair paragraph in this class's docblock.
+        // Fifteen to zero, measured by EarningReportFiguresPerDateFilterTest.
         'app/Http/Controllers/Admin/ReportController.php' => 0,
-        // Repaired 2026-12-04: six to zero, measured by VendorTransactionReportFiguresPerDateFilterTest. The key stays so the
-        // count cannot climb back unnoticed, and so the second case below still reads this file.
+        // Six to zero, measured by VendorTransactionReportFiguresPerDateFilterTest.
         'app/Http/Controllers/Vendor/TransactionReportController.php' => 0,
-        'app/Http/Controllers/Admin/OrderReportController.php' => 3,
-        'app/Http/Controllers/Admin/ProductReportController.php' => 3,
-        'app/Http/Controllers/Admin/TransactionReportController.php' => 3,
-        'app/Http/Controllers/Admin/VendorProductSaleReportController.php' => 3,
+        // Three each to zero, all four measured by AdminChartFiguresPerDateFilterTest.
+        'app/Http/Controllers/Admin/OrderReportController.php' => 0,
+        'app/Http/Controllers/Admin/ProductReportController.php' => 0,
+        'app/Http/Controllers/Admin/TransactionReportController.php' => 0,
+        'app/Http/Controllers/Admin/VendorProductSaleReportController.php' => 0,
     ];
 
     private const DAY_ORDINAL_GROUPING = 'groupBy(DB::raw("DATE_FORMAT(created_at, \'%D\')"))';
@@ -104,9 +110,11 @@ class ReportsAStrictServerStillRefusesTest extends TestCase
         $this->assertSame(
             self::STILL_GROUPED_BY_THE_DAY_ORDINAL,
             $counted,
-            'A count that is HIGHER means a report was written the old way: group by the expressions the select uses, as the eleven call '
-            . "sites of ReportGroupingMatchesWhatItSelectsTest do. A count that is LOWER means one was repaired, which is good news that "
-            . 'has to be recorded here, in docs/gcc/audits/2026-11-30-strict-sql-staff-scope and in the tracker, with what it measured.',
+            'Every one of these is ZERO as of 2026-12-04. A count that is HIGHER means a report was written the old way: group by the '
+            . 'expressions the select uses, as the eleven call sites of ReportGroupingMatchesWhatItSelectsTest do, and sort by '
+            . "max(created_at) rather than latest('created_at'). Before changing this number, measure the figures the statement answers "
+            . 'on both sides of the change -- the four files named in this class docblock are the pattern -- and record it here, in '
+            . 'docs/gcc/audits/2026-11-30-strict-sql-staff-scope and in the tracker.',
         );
     }
 
@@ -139,8 +147,9 @@ class ReportsAStrictServerStillRefusesTest extends TestCase
     }
 
     /**
-     * And the reachability claim this register rests on, read out of the dispatcher rather than asserted in prose: a range that spans two
-     * months never reaches a `'%D'`-grouped method, so what they merge is latent.
+     * The routing the repair rests on, read out of a dispatcher rather than asserted in prose: a range that spans two months never reaches
+     * a month-grouped method, so grouping that method by `YEAR, MONTH, DAY` cannot merge two months into one bucket. This was the latent
+     * safety of the old `'%D'` grouping and it is now the correctness of the new one, which is why the case outlives the repair.
      */
     public function test_a_range_that_spans_two_months_is_routed_away_from_the_day_grouped_methods(): void
     {
@@ -164,7 +173,10 @@ class ReportsAStrictServerStillRefusesTest extends TestCase
         $this->assertStringContainsString(
             "'strict' => false",
             (string) file_get_contents(base_path('config/database.php')),
-            'if the application connection is hardened, these thirty-three statements are thirty-three 500s and this register becomes urgent',
+            'the application connection is still lenient. The thirty-three statements this register was opened for are repaired, so they '
+            . 'are no longer what blocks hardening it -- what does is the two TaxModule endpoints that strip ONLY_FULL_GROUP_BY from their '
+            . 'own session at request time (NoDirectSqlOutsideMigrationsTest lists both), one of them a seller-facing API. Hardening a '
+            . 'production connection is an owner decision either way, and this assertion exists so it cannot happen silently.',
         );
 
         if (!in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {

@@ -441,8 +441,8 @@ class TransactionReportController extends Controller
         $month = substr(date("F", strtotime("$year_month")), 0, 3);
         $orders = self::order_transaction_date_common_query($request, $start_date, $end_date)
             ->selectRaw('sum(CASE WHEN delivery_type="self_delivery" AND shipping_responsibility="inhouse_shipping" THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount, YEAR(created_at) year, MONTH(created_at) month, DAY(created_at) day')
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))
-            ->latest('created_at')->get();
+            ->groupBy(DB::raw('YEAR(created_at), MONTH(created_at), DAY(created_at)'))
+            ->orderByRaw('max(created_at) desc')->get();
 
         for ($inc = $default_inc; $inc <= $number; $inc++) {
             $order_amount[$inc] = 0;
@@ -466,7 +466,7 @@ class TransactionReportController extends Controller
             ->select(
                 DB::raw('sum(CASE WHEN delivery_type="self_delivery" AND shipping_responsibility="inhouse_shipping" THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount'),
                 DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
-            )->groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))->latest('created_at')->get();
+            )->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))->orderByRaw('max(created_at) desc')->get();
 
         return array(
             'order_amount' => $this->transactionReportService->getThisWeekOrderAmount($orders),
@@ -485,8 +485,8 @@ class TransactionReportController extends Controller
                 DB::raw('sum(CASE WHEN delivery_type="self_delivery" AND shipping_responsibility="inhouse_shipping" THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount'),
                 DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
             )
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))
-            ->latest('created_at')->get();
+            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))
+            ->orderByRaw('max(created_at) desc')->get();
 
         for ($inc = 0; $inc < $number; $inc++) {
             $order_amount[$dayName[$inc]] = 0;

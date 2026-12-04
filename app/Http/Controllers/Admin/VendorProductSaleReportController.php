@@ -233,8 +233,8 @@ class VendorProductSaleReportController extends Controller
 
         $orders = self::seller_report_chart_common_query($request, $start_date, $end_date)
             ->selectRaw('sum(order_amount) as order_amount, YEAR(created_at) year, MONTH(created_at) month, DAY(created_at) day')
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))
-            ->latest('created_at')->get();
+            ->groupBy(DB::raw('YEAR(created_at), MONTH(created_at), DAY(created_at)'))
+            ->orderByRaw('max(created_at) desc')->get();
         $default_inc = (int)$default_inc;
 
         for ($inc = $default_inc; $inc <= $number; $inc++) {
@@ -267,8 +267,8 @@ class VendorProductSaleReportController extends Controller
                 DB::raw('sum(order_amount) as order_amount'),
                 DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
             )
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))
-            ->latest('created_at')->get();
+            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))
+            ->orderByRaw('max(created_at) desc')->get();
 
         for ($inc = 0; $inc <= $number; $inc++) {
             $order_amount[$day_name[$inc]] = 0;
@@ -299,8 +299,8 @@ class VendorProductSaleReportController extends Controller
                 DB::raw('sum(order_amount) as order_amount'),
                 DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
             )
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))
-            ->latest('created_at')->get();
+            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))
+            ->orderByRaw('max(created_at) desc')->get();
 
         for ($inc = 0; $inc < $number; $inc++) {
             $orderAmount[$dayName[$inc]] = 0;
