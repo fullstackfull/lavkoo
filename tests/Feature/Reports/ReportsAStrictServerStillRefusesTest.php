@@ -16,7 +16,32 @@ use Tests\TestCase;
  * each selecting date parts the grouping does not name (`YEAR()`, `MONTH()`, `DAY()`, or a `'%W'` day name) and ordering by `created_at`,
  * which no group names either.
  *
- * **Why counted rather than fixed.** Three reasons, in order of weight:
+ * **FIFTEEN OF THE THIRTY-THREE ARE NOW REPAIRED, 2026-12-04, AND THE REASONS BELOW ARE WHY IT TOOK A MEASUREMENT FIRST.** All fifteen in
+ * `ReportController` are gone -- five each in `getEarningDataForToday`, `earningReportThisWeek` and `earningReportSameMonth` -- so this
+ * register now stands at **eighteen statements across five controllers**, with `ReportController` kept in the list at zero so a return
+ * cannot pass unnoticed. What made the repair provable was `EarningReportFiguresPerDateFilterTest`, which calls
+ * `earningReportCommonFilter()` once per date filter and asserts every non-zero figure in its buckets. It answered reason 1 by running
+ * them, and reason 2 by measuring them: **three of its four cases ERRORED under `DB_STRICT_TESTS=1` on MariaDB 10.11.14 before the repair
+ * -- today, this_week, this_month -- while the this_year control passed, and all four pass after it, with the figures identical on SQLite
+ * and MariaDB either side.** That is the register's own demand met in both directions.
+ *
+ * The repair itself was figure-preserving by construction, and that is why these fifteen could go first. Two shapes, both grouping by the
+ * day ordinal while selecting something else:
+ *
+ *  - ten statements (today, this_week) selected `DATE_FORMAT(created_at, '%W')` -- the weekday NAME, which their consumers key on -- so
+ *    the grouping became `'%W'`. Within one day there is one group, and within one week seven distinct weekdays, so nothing merges.
+ *  - five statements (this_month) selected `YEAR(created_at), MONTH(created_at), DAY(created_at)`, and their consumer keys on the day
+ *    NUMBER, so the grouping became those three expressions. Within one month the day number and the day ordinal are one for one, so
+ *    nothing merges there either.
+ *
+ * Both now also order by `max(created_at) desc` instead of `latest('created_at')`, which named a column no group named -- the same repair
+ * the four statements of `seller_earning_query_table` already carried, now nineteen in this file and counted by
+ * {@see MoneyReportsGroupOnlyWhatTheySelectTest::test_every_grouped_statement_of_this_file_sorts_by_the_newest_row_of_its_group}.
+ *
+ * **The eighteen that remain are the ones whose merging is NOT one for one** and which therefore still need a figure each: the five
+ * remaining controllers' statements, where a range can span a month and the day ordinal stops being unique. Reason 2 below is about them.
+ *
+ * **Why the remaining eighteen are counted rather than fixed.** Three reasons, in order of weight:
  *
  *  1. **Nothing runs them.** Every report screen opens on `this_year`, and only `date_type=this_month`, `this_week` or `today` reaches
  *     these methods. Measured: `tests/Feature/Reports` is in the serial strict-mode job and green, so no test in this suite exercises one
@@ -43,7 +68,9 @@ class ReportsAStrictServerStillRefusesTest extends TestCase
 {
     /** How many statements of the `'%D'` shape each file still holds. */
     private const STILL_GROUPED_BY_THE_DAY_ORDINAL = [
-        'app/Http/Controllers/Admin/ReportController.php' => 15,
+        // Repaired 2026-12-04: fifteen to zero. The key stays so the count cannot climb back unnoticed and so the second case
+        // below still reads this file. See the repair paragraph in this class's docblock.
+        'app/Http/Controllers/Admin/ReportController.php' => 0,
         'app/Http/Controllers/Vendor/TransactionReportController.php' => 6,
         'app/Http/Controllers/Admin/OrderReportController.php' => 3,
         'app/Http/Controllers/Admin/ProductReportController.php' => 3,

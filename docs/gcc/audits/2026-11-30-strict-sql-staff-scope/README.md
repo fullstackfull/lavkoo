@@ -213,7 +213,7 @@ on a lenient MariaDB, and the refusal under strict mode -- read in all three mod
 | Found | Where | State |
 | --- | --- | --- |
 | 16 statements in 11 files, errors 1055, 1140 and 1366 | the staff scope and platform admin screens | **repaired** on this branch |
-| 33 statements, error 1055 | the six report controllers, reachable only with `date_type=this_month`, `this_week` or `today` | counted and bounded (`ReportsAStrictServerStillRefusesTest`), not repaired |
+| 33 statements, error 1055 | the six report controllers, reachable only with `date_type=this_month`, `this_week` or `today` | **15 REPAIRED 2026-12-04** (`Admin\ReportController`, measured by `EarningReportFiguresPerDateFilterTest`); the other 18 counted and bounded (`ReportsAStrictServerStillRefusesTest`), not repaired |
 | 1 order write refused | `orders.transaction_ref` is varchar(30) and gateway ids are longer | measured here; no fix, and the application does not notice today |
 | 1 schedule write refused | `theme_versions.publish_at` is a `TIMESTAMP` and the tables have no migration | measured here; the application refuses it itself already |
 | 2 endpoints that would undo the hardening | the TaxModule vendor tax report, admin screen and seller API, which `SET sql_mode` per request | recorded by the M track of 2026-11-25; guarded by `NoDirectSqlOutsideMigrationsTest`'s allow-list, not repaired |
@@ -251,11 +251,40 @@ on `this_year` and only `date_type=this_month`, `this_week` or `today` goes near
 
 | Shape | Count |
 | --- | --- |
-| `groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))` while the select names `YEAR()`, `MONTH()`, `DAY()` or a `'%W'` day name, and the order names `created_at` | **33** |
+| `groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))` while the select names `YEAR()`, `MONTH()`, `DAY()` or a `'%W'` day name, and the order names `created_at` | **18** (was 33) |
 | `selectRaw("*, ...")` **with an aggregate** over a GROUP BY | **0** |
 
-By file: `Admin\ReportController` 15, `Vendor\TransactionReportController` 6, `Admin\OrderReportController` 3,
+By file: `Admin\ReportController` **0 (was 15)**, `Vendor\TransactionReportController` 6, `Admin\OrderReportController` 3,
 `Admin\ProductReportController` 3, `Admin\TransactionReportController` 3, `Admin\VendorProductSaleReportController` 3.
+
+### 2026-12-04 — fifteen of the thirty-three repaired, and the measurement that made it possible
+
+`Admin\ReportController`'s fifteen are gone, five each in `getEarningDataForToday`, `earningReportThisWeek` and
+`earningReportSameMonth`. The file stays in the register's list at zero so a return cannot pass unnoticed.
+
+What was missing was never the repair but the measurement, which is what the paragraphs below correctly insisted on.
+`tests/Feature/Reports/EarningReportFiguresPerDateFilterTest` supplies it: it calls `earningReportCommonFilter()` once per date filter and
+asserts every non-zero figure of its buckets, with a fixture holding two delivered orders **seven days apart in the same month**, so they
+share a weekday and a wrong repair would merge them.
+
+| | before the repair | after |
+| --- | --- | --- |
+| figures, SQLite and MariaDB 10.11.14 | `earn_from_order [1 => 90, 8 => 180]`, `commission [1 => 1, 8 => 2]`, `total_tax [1 => 10, 8 => 20]` | identical |
+| `DB_STRICT_TESTS=1`, MariaDB 10.11.14 | **3 of 4 cases ERROR** — today, this_week, this_month; the this_year control passes | **4 of 4 pass** |
+
+The repair was figure-preserving by construction, which is why these fifteen could go first while the other eighteen cannot:
+
+- **ten statements** (today, this_week) selected `DATE_FORMAT(created_at, '%W')`, the weekday NAME their consumers key on, so the grouping
+  became `'%W'`. One group within a day; seven distinct weekdays within a week. Nothing merges.
+- **five statements** (this_month) selected `YEAR(created_at), MONTH(created_at), DAY(created_at)`, and their consumer keys on the day
+  NUMBER, so the grouping became those three. Within one month the day number and the day ordinal are one for one. Nothing merges.
+
+All fifteen also now order by `max(created_at) desc` rather than `latest('created_at')`, which named a column no group named -- the repair
+the four vendor-earning statements already carried. `MoneyReportsGroupOnlyWhatTheySelectTest` counts nineteen of them in this file now,
+up from four, with the composition written at the assertion.
+
+**The eighteen that remain are the harder half, and deliberately so**: in the other five controllers a range can span a month, so the day
+ordinal stops being unique and merging is no longer one for one. Those still need their figure each, exactly as this document says below.
 
 **A correction to this document's own first draft, measured rather than argued.** It said the second shape numbered 20, counted as
 `selectRaw("*` occurrences. That number is wrong and the real one is **zero**: all twenty of those statements are plain row selects with
@@ -271,8 +300,9 @@ but **several of these sites SELECT the weekday name (`'%W'`) while grouping by 
 their consumers key on the weekday name**, so whether a given site merges anything differs site by site and each needs its own figure
 measured before and after. Thirty-three sites with thirty-three figure checks is a batch of its own, and it is the money lane's.
 
-Nothing in this suite runs them either: every report screen opens on `this_year`, and `tests/Feature/Reports` is in the serial strict-mode
-job and green. `tests/Feature/Reports/ReportsAStrictServerStillRefusesTest` is what this round adds -- not a repair and not a second
+Nothing in this suite ran them either, and that is no longer true of the fifteen: `EarningReportFiguresPerDateFilterTest` runs them, which
+is what made their repair provable. Every report screen still opens on `this_year`, and `tests/Feature/Reports` is in the serial
+strict-mode job and green -- now including that file, which before the repair would have made it red. `tests/Feature/Reports/ReportsAStrictServerStillRefusesTest` is what this round adds -- not a repair and not a second
 analysis, but a count with teeth in both directions (a new statement makes a count too high; a repair makes one too low and has to be
 recorded in the coverage-gaps entry, in the tracker and there, with the figures it measured), the `select *` pair held at zero, and the
 dispatcher's routing read out of the source rather than asserted in prose.

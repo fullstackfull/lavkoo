@@ -348,15 +348,23 @@ class MoneyReportsGroupOnlyWhatTheySelectTest extends TestCase
         $this->assertSame([], $found, 'these statements name columns their GROUP BY does not, which is error 1055 on a strict server');
     }
 
-    /** And the repair is where the defect was: one row per owner, the sum, and a sort the grouping can answer. */
-    public function test_the_vendor_earning_report_groups_four_sums_by_their_owner_and_sorts_by_the_newest_of_each_group(): void
+    /**
+     * And the repair is where the defect was: one row per owner or per day, the sum, and a sort the grouping can answer.
+     *
+     * Nineteen, not four. Four are the vendor earning report's tables, grouped by `seller_id` or `payer_id`. The other fifteen are the
+     * admin earning report's day-grouped statements, repaired on 2026-12-04 together with their groupings -- five each in
+     * `getEarningDataForToday`, `earningReportThisWeek` and `earningReportSameMonth`, measured figure for figure by
+     * `EarningReportFiguresPerDateFilterTest` and proven under `DB_STRICT_TESTS=1`. All nineteen had sorted by `latest('created_at')`,
+     * which names a column no group names.
+     */
+    public function test_every_grouped_statement_of_this_file_sorts_by_the_newest_row_of_its_group(): void
     {
         $source = (string) file_get_contents(base_path('app/Http/Controllers/Admin/ReportController.php'));
 
         $this->assertSame(
-            4,
+            19,
             preg_match_all("/orderByRaw\\('max\\(created_at\\) desc'\\)/", $source),
-            'the four statements grouped by seller_id or payer_id sort by the newest row of each group; `latest()` sorted by an arbitrary one',
+            'every statement of this file that groups sorts by the newest row of each group; `latest()` sorted by an arbitrary one',
         );
         $this->assertSame(
             0,

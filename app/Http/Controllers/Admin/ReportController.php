@@ -290,8 +290,8 @@ class ReportController extends Controller
                 DB::raw('sum(admin_commission) as commission'),
                 DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
             )
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))
-            ->latest('created_at')->get();
+            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))
+            ->orderByRaw('max(created_at) desc')->get();
 
         $commission = $this->earningReportsService->getCommissionFromOrderForEarningReport(
             query: $commissions,
@@ -327,8 +327,8 @@ class ReportController extends Controller
             )
             ->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereBetween('created_at', [Carbon::now()->startOfDay(), Carbon::now()->endOfDay()])
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))
-            ->latest('created_at')->get();
+            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))
+            ->orderByRaw('max(created_at) desc')->get();
 
         $deliverymanIncentive = $this->earningReportsService->getDeliverymanIncentiveFromOrderForEarningReport(
             query: $deliverymanIncentives,
@@ -343,8 +343,8 @@ class ReportController extends Controller
                 DB::raw('sum(CASE WHEN is_shipping_free=1 AND free_delivery_bearer="admin" THEN extra_discount ELSE 0 END) as free_shipping_admin_bearer'),
                 DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
             )
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))
-            ->latest('created_at')->get();
+            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))
+            ->orderByRaw('max(created_at) desc')->get();
 
         $adminBearerFreeShipping = [];
         for ($increment = 0; $increment < $number; $increment++) {
@@ -374,8 +374,8 @@ class ReportController extends Controller
                 DB::raw('sum(tax) as total_tax'),
                 DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
             )
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))
-            ->latest('created_at')->get();
+            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))
+            ->orderByRaw('max(created_at) desc')->get();
 
         $totalTax = $this->earningReportsService->getVatTAxFromOrderForEarningReport(
             query: $taxes,
@@ -392,8 +392,8 @@ class ReportController extends Controller
                 DB::raw('sum(amount) as refund_amount'),
                 DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
             )
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))
-            ->latest('created_at')->get();
+            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))
+            ->orderByRaw('max(created_at) desc')->get();
 
         $refundGiven = $this->earningReportsService->getRefundGivenFromOrderForEarningReport(
             query: $refunds,
@@ -461,8 +461,8 @@ class ReportController extends Controller
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
             ->selectRaw('sum(admin_commission) as commission, YEAR(created_at) year, MONTH(created_at) month, DAY(created_at) day')
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))
-            ->latest('created_at')->get();
+            ->groupBy(DB::raw('YEAR(created_at), MONTH(created_at), DAY(created_at)'))
+            ->orderByRaw('max(created_at) desc')->get();
 
         $commission = $this->earningReportsService->getCommissionFromOrderForEarningReport(
             query: $commissions,
@@ -502,8 +502,8 @@ class ReportController extends Controller
             ->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))
-            ->latest('created_at')->get();
+            ->groupBy(DB::raw('YEAR(created_at), MONTH(created_at), DAY(created_at)'))
+            ->orderByRaw('max(created_at) desc')->get();
 
         $deliverymanIncentive = $this->earningReportsService->getDeliverymanIncentiveFromOrderForEarningReport(
             query: $deliverymanIncentives,
@@ -519,8 +519,8 @@ class ReportController extends Controller
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
             ->selectRaw('sum(CASE WHEN is_shipping_free=1 AND free_delivery_bearer="admin" THEN extra_discount ELSE 0 END) as free_shipping_admin_bearer, YEAR(created_at) year, MONTH(created_at) month, DAY(created_at) day')
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))
-            ->latest('created_at')->get();
+            ->groupBy(DB::raw('YEAR(created_at), MONTH(created_at), DAY(created_at)'))
+            ->orderByRaw('max(created_at) desc')->get();
 
         $adminBearerFreeShipping = [];
         for ($inc = (int)$defaultInc; $inc <= $number; $inc++) {
@@ -552,8 +552,8 @@ class ReportController extends Controller
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
             ->selectRaw('sum(tax) as total_tax, YEAR(created_at) year, MONTH(created_at) month, DAY(created_at) day')
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))
-            ->latest('created_at')->get();
+            ->groupBy(DB::raw('YEAR(created_at), MONTH(created_at), DAY(created_at)'))
+            ->orderByRaw('max(created_at) desc')->get();
 
         $totalTax = $this->earningReportsService->getVatTAxFromOrderForEarningReport(
             query: $taxes,
@@ -570,8 +570,8 @@ class ReportController extends Controller
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
             ->selectRaw('sum(amount) as refund_amount, YEAR(created_at) year, MONTH(created_at) month, DAY(created_at) day')
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))
-            ->latest('created_at')->get();
+            ->groupBy(DB::raw('YEAR(created_at), MONTH(created_at), DAY(created_at)'))
+            ->orderByRaw('max(created_at) desc')->get();
 
         $refundGiven = $this->earningReportsService->getRefundGivenFromOrderForEarningReport(
             query: $refunds,
@@ -623,8 +623,8 @@ class ReportController extends Controller
                 DB::raw('sum(admin_commission) as commission'),
                 DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
             )
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))
-            ->latest('created_at')->get();
+            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))
+            ->orderByRaw('max(created_at) desc')->get();
 
         $commission = $this->earningReportsService->getCommissionFromOrderForEarningReport(
             query: $commissions,
@@ -661,8 +661,8 @@ class ReportController extends Controller
             )
             ->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereBetween('created_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()])
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))
-            ->latest('created_at')->get();
+            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))
+            ->orderByRaw('max(created_at) desc')->get();
 
         $deliverymanIncentive = $this->earningReportsService->getDeliverymanIncentiveFromOrderForEarningReport(
             query: $deliverymanIncentives,
@@ -678,8 +678,8 @@ class ReportController extends Controller
                 DB::raw('sum(CASE WHEN is_shipping_free=1 AND free_delivery_bearer="admin" THEN extra_discount ELSE 0 END) as free_shipping_admin_bearer'),
                 DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
             )
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))
-            ->latest('created_at')->get();
+            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))
+            ->orderByRaw('max(created_at) desc')->get();
 
         $adminBearerFreeShipping = [];
         for ($inc = 0; $inc <= $number; $inc++) {
@@ -710,8 +710,8 @@ class ReportController extends Controller
                 DB::raw('sum(tax) as total_tax'),
                 DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
             )
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))
-            ->latest('created_at')->get();
+            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))
+            ->orderByRaw('max(created_at) desc')->get();
 
         $totalTax = $this->earningReportsService->getVatTAxFromOrderForEarningReport(
             query: $taxes,
@@ -728,8 +728,8 @@ class ReportController extends Controller
                 DB::raw('sum(amount) as refund_amount'),
                 DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
             )
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))
-            ->latest('created_at')->get();
+            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))
+            ->orderByRaw('max(created_at) desc')->get();
 
         $refundGiven = $this->earningReportsService->getRefundGivenFromOrderForEarningReport(
             query: $refunds,
