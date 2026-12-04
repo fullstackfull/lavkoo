@@ -165,3 +165,38 @@ Nothing here reformats anything. Making the gate bite means a 359-file diff acro
 decision about a quality gate and a large diff rather than a defect to repair, and it is recorded as such in
 `../../OWNER_DECISION_REGISTER.md`. The `analysis_options.yaml` used for the measurement was restored and
 `diff`-verified.
+
+---
+
+## What CI said about the two repairs this run produced, read the same day
+
+A container run is not a CI run, so both repairs were pushed and both runs were read job by job.
+
+**The seller app's lit suite, which had never run anywhere.** `fullstackfull/lavkooappseller`
+[PR 23](https://github.com/fullstackfull/lavkooappseller/pull/23) (draft), head `3585d84`, CI run
+[47269378364](https://github.com/fullstackfull/lavkooappseller/actions/runs/47269378364): five jobs, all success.
+
+| job | measured |
+|---|---|
+| `analyze-and-test` (dark, the build that ships) | **2,161 passed, 2 skipped, 0 failed**, and the named market steps 5 + 60 + 3 |
+| **The whole suite with storefronts on** (new) | **2,149 passed, 14 skipped, 0 failed** |
+| `No analyzer finding added` | success — 39, the recorded baseline |
+| `build-android`, `No secret or personal data added` | success |
+
+So the ten cases that failed in a lit build, unseen because nothing ran the whole suite lit, pass in CI with the
+build they are about named in each of them — and the job that would catch the next ten now exists. The figures are
+the container's figures, which is the point: the two measurements agree.
+
+**The customer app's topic-case repair.** `fullstackfull/lavkooapp`
+[PR 23](https://github.com/fullstackfull/lavkooapp/pull/23) (draft), head `c8ecc7d`, CI run
+[47271314082](https://github.com/fullstackfull/lavkooapp/actions/runs/47271314082): six jobs, all success —
+`test-whole-suite (off)` **1,260 / 0**, `test-whole-suite (on)` **1,334 / 0**, `storefront-header` (8 + 9 + 9),
+`analyze-whole-project`, the formatting gate, the secret scan. On that evidence `a:386` and `i:110` were raised
+CODED → MET, and the census moved **MET 1531 → 1533, CODED 133 → 131**, MISSING unchanged at 95.
+
+**And the two callers that were missing.** The dead code this audit found — `MarketLanguageChoice` and
+`StorefrontController.droppedStorefront` with no reader in `lib/` — is built in
+[PR 24](https://github.com/fullstackfull/lavkooapp/pull/24) (draft), head `9a0a916`: the language step inside
+`StorefrontSwitcher._settleOn` and `DroppedStorefrontNotice` mounted in the dashboard. Whole suite **1,277 / 0**
+dark and **1,351 / 0** lit, analyze 255 (the baseline), five mutations each reddening between one and five cases.
+Those two tracker cards (`i:381`, `i:766`) stay CODED until that run is read as well.
