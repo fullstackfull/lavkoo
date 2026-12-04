@@ -128,7 +128,7 @@ $orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(ord
         </tr>
 
         @php($systemTaxConfig = getTaxModuleSystemTypesConfig())
-        @if($systemTaxConfig['SystemTaxVat']['is_active'] && !$systemTaxConfig['is_included'])
+        @if(($systemTaxConfig['SystemTaxVat']['is_active'] ?? false) && !$systemTaxConfig['is_included'])
             <tr>
                 <td>{{ translate('tax') }} / {{ translate('VAT') }}:</td>
                 <td colspan="2"></td>

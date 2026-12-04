@@ -146,7 +146,7 @@ $cartCurrency = cartCurrencySymbol(cart: $cartItems);
                     </div>
 
                     @php($systemTaxConfig = getTaxModuleSystemTypesConfig())
-                    @if($systemTaxConfig['SystemTaxVat']['is_active'] && !$systemTaxConfig['is_included'])
+                    @if(($systemTaxConfig['SystemTaxVat']['is_active'] ?? false) && !$systemTaxConfig['is_included'])
                         <div class="d-flex gap-2 justify-content-between px-3 py-2">
                             <dt class="text-dark text-capitalize fw-normal">{{ translate('VAT/TAX') }} :</dt>
                             <dd class="text-dark">{{ cartMoney(cart: $cartItems, amount: round($cartItems['totalTax'] ?? 0, 2)) }}</dd>

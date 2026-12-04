@@ -1099,9 +1099,26 @@ class CartManager
         return $status;
     }
 
+    /**
+     * Whether there is a tax setup for the figures below to be worked out from.
+     *
+     * `getTaxModuleSystemTypesConfig()` answers `SystemTaxVat => null` on every installation where the tax add-on is not published -- the
+     * module absent, switched off in `modules_statuses.json`, or its `Addon/info.php` unpublished -- and pairs that null with the
+     * `order_wise` type and `is_included => 0`. Every order-wise reader below then reaches into the null for its rate list, PHP warns on the
+     * offset, Laravel's handler turns the warning into an `ErrorException`, and a cart calculation dies. There is no tax to charge without a
+     * setup, so each entry answers that instead of raising. A null setup is always `order_wise` (the type is read off the same null object),
+     * so this can never suppress a product-wise or category-wise rate that comes from the product rather than from the setup.
+     *
+     * @param array<string, mixed> $taxConfig
+     */
+    private static function hasATaxSetup(array $taxConfig): bool
+    {
+        return ($taxConfig['SystemTaxVat'] ?? null) !== null;
+    }
+
     public static function getAppliedTaxIds($product = null, $taxConfig = []): array
     {
-        if (!isset($taxConfig['is_included']) || $taxConfig['is_included']) {
+        if (!isset($taxConfig['is_included']) || $taxConfig['is_included'] || !self::hasATaxSetup($taxConfig)) {
             return [];
         }
         $taxType = $taxConfig['SystemTaxVatType'] ?? 'order_wise';
@@ -1123,7 +1140,7 @@ class CartManager
 
     public static function getAppliedShippingTaxIds($taxConfig = []): array
     {
-        if (!isset($taxConfig['is_included']) || $taxConfig['is_included']) {
+        if (!isset($taxConfig['is_included']) || $taxConfig['is_included'] || !self::hasATaxSetup($taxConfig)) {
             return [];
         }
 
@@ -1132,7 +1149,7 @@ class CartManager
 
     public static function getAppliedTaxAmount($product = null, $taxConfig = [], $totalDiscountedPrice = 0, $appliedDiscountedAmount = 0): float|int
     {
-        if (!isset($taxConfig['is_included']) || $taxConfig['is_included']) {
+        if (!isset($taxConfig['is_included']) || $taxConfig['is_included'] || !self::hasATaxSetup($taxConfig)) {
             return 0;
         }
 
@@ -1143,7 +1160,7 @@ class CartManager
 
     public static function getAppliedShippingTaxAmount($taxConfig = [], $totalShippingCost = 0, $totalDiscountedPrice = 0, $applicableShippingAmount = 0): float|int
     {
-        if (!isset($taxConfig['is_included']) || $taxConfig['is_included']) {
+        if (!isset($taxConfig['is_included']) || $taxConfig['is_included'] || !self::hasATaxSetup($taxConfig)) {
             return 0;
         }
 
@@ -1168,7 +1185,7 @@ class CartManager
      */
     public static function getIncludedTaxAmount($product = null, $taxConfig = [], $totalDiscountedPrice = 0, $appliedDiscountedAmount = 0): float|int
     {
-        if (empty($taxConfig['is_included'])) {
+        if (empty($taxConfig['is_included']) || !self::hasATaxSetup($taxConfig)) {
             return 0;
         }
 
@@ -1181,7 +1198,7 @@ class CartManager
     /** The tax inside the share of the shipping charge this line carries, on a tax-included order (D1-07). */
     public static function getIncludedShippingTaxAmount($taxConfig = [], $totalShippingCost = 0, $totalDiscountedPrice = 0, $applicableShippingAmount = 0): float|int
     {
-        if (empty($taxConfig['is_included']) || $totalShippingCost <= 0 || $applicableShippingAmount <= 0) {
+        if (empty($taxConfig['is_included']) || !self::hasATaxSetup($taxConfig) || $totalShippingCost <= 0 || $applicableShippingAmount <= 0) {
             return 0;
         }
 
