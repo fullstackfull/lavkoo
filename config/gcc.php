@@ -395,7 +395,7 @@ return [
             // the one failure this list exists to prevent. `App\Services\Payments\ThreeDecimalGateways` asks both questions in one place. And the
             // gateway's OWN code must have been moved off its hardcoded hundred. Nine sites still hold one, across five gateways: four multiply an
             // OUTBOUND amount (Bkash, Paystack -- in two controllers, one of them unrouted -- RazorPay and Stripe), and MyFatoorah compares a
-            // CAPTURED amount in hundredths, which for a dinar accepts a payment five fils short as exact (owner register item 20).
+            // CAPTURED amount in hundredths, which for a dinar accepts a payment five fils short as exact (owner register item 21).
             // `Tests\Unit\Architecture\NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest` censuses them and fails rather than let one be named here.
             'verified_three_decimal_gateways' => [],
         ],

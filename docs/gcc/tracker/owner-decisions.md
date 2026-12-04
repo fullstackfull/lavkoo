@@ -985,7 +985,7 @@ is a stop and not a gateway.
 
 ## 2026-12-04 — round 13, fourth finding: MyFatoorah accepts a dinar payment to the nearest ten fils
 
-**Item 20. Whether the MyFatoorah amount comparison may be moved to the currency's own decimal places.** Found while
+**Item 21. Whether the MyFatoorah amount comparison may be moved to the currency's own decimal places.** *(Written as item 20 in commit `88849d4d` and renumbered here: 20 was already the seller password reset's log finding, quoted by three places, and `OwnerDecisionsCanBeApprovedByNumberTest` caught the collision. A reference to "item 20" written on 2026-12-04 about MyFatoorah means this item.)* Found while
 widening the three-decimal gateway census for `d:802` from one directory to the whole gateway money surface. The
 earlier census read `app/Http/Controllers/Payment_Methods` alone and reported four gateways at seven sites; the wider
 one found two more, and this is the one that matters.
@@ -1049,8 +1049,8 @@ that still multiply an outbound amount by a hardcoded hundred.
 
 ## 2026-12-04 — round 13, fifth finding: one criterion's wording contradicts another criterion you have already accepted
 
-**Item 21. Whether `i:652`'s last clause means "a request that starts a sale" or "any order, payment or top-up
-request at all".** This is a wording decision and nothing else. No code needs writing either way, which is why it is
+**Item 22. Whether `i:652`'s last clause means "a request that starts a sale" or "any order, payment or top-up
+request at all".** *(Written as item 21 and renumbered one up with it, for the same reason.)* This is a wording decision and nothing else. No code needs writing either way, which is why it is
 worth one word of yours: it is the only thing holding the row.
 
 **The criterion**, in axis I: *"The cart and checkout screens show the notice and disable Proceed, and no order,
