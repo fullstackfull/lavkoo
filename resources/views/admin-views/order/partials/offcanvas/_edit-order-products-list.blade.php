@@ -43,12 +43,12 @@
                             </div>
                             <div class="d-flex gap-2 align-items-center lh-1">
                                 <span class="text-body">{{ translate('Unit_Price') }} : </span>
-                                <span>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $detail['price'])) }}</span>
+                                <span>{{ orderMoney(order: $order, amount: $detail['price']) }}</span>
                             </div>
                             @if($detail['discount'] > 0)
                                 <div class="d-flex gap-2 align-items-center lh-1">
                                     <span class="text-body">{{ translate('Discount') }} : </span>
-                                    <span>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $detail['discount'])) }}</span>
+                                    <span>{{ orderMoney(order: $order, amount: $detail['discount']) }}</span>
                                 </div>
                             @endif
                             @if($detail['variant'])
@@ -104,7 +104,7 @@
                     </div>
                 </td>
                 <td class="text-end">
-                    {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: ($detail['price'] - $detail['discount']) * $detail['qty']), currencyCode: getCurrencyCode()) }}
+                    {{ orderMoney(order: $order, amount: ($detail['price'] - $detail['discount']) * $detail['qty']) }}
                 </td>
                 <td>
                     <div class="d-flex justify-content-center gap-3">

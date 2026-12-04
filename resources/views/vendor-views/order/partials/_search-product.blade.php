@@ -26,12 +26,11 @@
                                         <span class="opacity-75">
                                             {{ translate('Price') }}:
                                         </span>
-                                        <strong>{{ webCurrencyConverter(amount:
-                                            $product->unit_price-(getProductDiscount(product: $product, price: $product->unit_price))) }}
+                                        <strong>{{ orderMoney(order: $order, amount: $product->unit_price-(getProductDiscount(product: $product, price: $product->unit_price))) }}
                                         </strong>
                                          @if($product->discount > 0)
                                             <del class="opacity-75">
-                                            {{ webCurrencyConverter(amount: $product->unit_price) }}
+                                            {{ orderMoney(order: $order, amount: $product->unit_price) }}
                                         </del>
                                         @endif
                                     </span>

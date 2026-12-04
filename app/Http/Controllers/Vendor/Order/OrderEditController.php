@@ -161,7 +161,7 @@ class OrderEditController extends BaseController
 
         return response()->json([
             'count' => $products->count(),
-            'result' => view('vendor-views.order.partials._search-product', compact('products', 'orderId'))->render(),
+            'result' => view('vendor-views.order.partials._search-product', compact('products', 'orderId', 'order'))->render(),
         ]);
     }
 
@@ -181,6 +181,7 @@ class OrderEditController extends BaseController
         return response()->json([
             'htmlView' => view('vendor-views.order.partials._quick-view', [
                 'orderId' => $request['order_id'],
+                'order' => $order,
                 'product' => $product,
                 'digitalProductAuthors' => $digitalProductAuthors,
                 'productAuthorIds' => $productAuthorIds,
@@ -224,6 +225,7 @@ class OrderEditController extends BaseController
             'currentVariation' => $currentVariation,
             'product_quick_view_details' => view('vendor-views.order.partials._quick-view-details', [
                 'orderId' => $request['order_id'],
+                'order' => $order,
                 'product' => $product,
                 'digitalProductAuthors' => $digitalProductAuthors,
                 'productAuthorIds' => $productAuthorIds,
@@ -237,7 +239,7 @@ class OrderEditController extends BaseController
                 'order' => $order,
                 'orderProductsSession' => $orderSession,
             ])->render(),
-            'edit_order_total_amount' => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $editOrderSummary['order_amount']), currencyCode: getCurrencyCode()),
+            'edit_order_total_amount' => orderMoney(order: $order, amount: $editOrderSummary['order_amount']),
         ]);
     }
 
@@ -261,7 +263,7 @@ class OrderEditController extends BaseController
                 'order' => $order,
                 'orderProductsSession' => $orderSession,
             ])->render(),
-            'edit_order_total_amount' => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $editOrderSummary['order_amount']), currencyCode: getCurrencyCode()),
+            'edit_order_total_amount' => orderMoney(order: $order, amount: $editOrderSummary['order_amount']),
         ]);
     }
 
@@ -284,7 +286,7 @@ class OrderEditController extends BaseController
                 'order' => $order,
                 'orderProductsSession' => $orderSession,
             ])->render(),
-            'edit_order_total_amount' => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $editOrderSummary['order_amount']), currencyCode: getCurrencyCode()),
+            'edit_order_total_amount' => orderMoney(order: $order, amount: $editOrderSummary['order_amount']),
         ]);
     }
 
@@ -307,7 +309,7 @@ class OrderEditController extends BaseController
                 'order' => $order,
                 'orderProductsSession' => $orderSession,
             ])->render(),
-            'edit_order_total_amount' => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $editOrderSummary['order_amount']), currencyCode: getCurrencyCode()),
+            'edit_order_total_amount' => orderMoney(order: $order, amount: $editOrderSummary['order_amount']),
         ]);
     }
 
