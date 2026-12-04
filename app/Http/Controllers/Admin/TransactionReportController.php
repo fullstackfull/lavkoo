@@ -11,6 +11,7 @@ use App\Services\Admin\Reports\TransactionReportService;
 use App\Services\Admin\Reports\TransectionReportPdfService;
 use App\Utils\Helpers;
 use App\Http\Controllers\Controller;
+use App\Services\Storefront\StorefrontCurrency;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Models\BusinessSetting;
 use App\Models\Order;
@@ -327,8 +328,14 @@ class TransactionReportController extends Controller
             ->withSum('orderDetails', 'qty')
             ->where('order_id', $request->order_id)->first();
 
-        $mpdf_view = View::make('admin-views.transaction.order_wise_pdf', compact('company_phone', 'company_name', 'company_email', 'company_web_logo', 'transaction'));
-        Helpers::gen_mpdf($mpdf_view, 'order_transaction_', $request->order_id);
+        // One order's document, so one order's money is in force for all of it -- the same scoping
+        // `Admin\Order\OrderController::generateInvoice` puts around an invoice, rather than a call per cell: every figure in this PDF
+        // belongs to this one sale, including the sums the view computes from it, and a figure added to the document later is right
+        // without being found first. An order that records no currency is printed exactly as it was.
+        app(StorefrontCurrency::class)->withinOrderCurrency(order: $transaction?->order, callback: function () use ($request, $company_phone, $company_name, $company_email, $company_web_logo, $transaction): void {
+            $mpdf_view = View::make('admin-views.transaction.order_wise_pdf', compact('company_phone', 'company_name', 'company_email', 'company_web_logo', 'transaction'));
+            Helpers::gen_mpdf($mpdf_view, 'order_transaction_', $request->order_id);
+        });
     }
 
     public function order_transaction_count_query($query, $request)
@@ -882,8 +889,14 @@ class TransactionReportController extends Controller
         $company_web_logo = getWebConfig('company_web_logo');
 
         $transaction = Order::with(['orderTransaction', 'coupon'])->where('id', $request['id'])->first();
-        $mpdf_view = View::make('admin-views.transaction.order_wise_expense_pdf', compact('company_phone', 'company_name', 'company_email', 'company_web_logo', 'transaction'));
-        Helpers::gen_mpdf($mpdf_view, 'expense_transaction_', $request['id']);
+        // One order's document, so one order's money is in force for all of it -- the same scoping
+        // `Admin\Order\OrderController::generateInvoice` puts around an invoice, rather than a call per cell: every figure in this PDF
+        // belongs to this one sale, including the sums the view computes from it, and a figure added to the document later is right
+        // without being found first. An order that records no currency is printed exactly as it was.
+        app(StorefrontCurrency::class)->withinOrderCurrency(order: $transaction, callback: function () use ($request, $company_phone, $company_name, $company_email, $company_web_logo, $transaction): void {
+            $mpdf_view = View::make('admin-views.transaction.order_wise_expense_pdf', compact('company_phone', 'company_name', 'company_email', 'company_web_logo', 'transaction'));
+            Helpers::gen_mpdf($mpdf_view, 'expense_transaction_', $request['id']);
+        });
     }
 
     public function expense_transaction_chart_filter($request)

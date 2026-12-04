@@ -397,6 +397,68 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
         }
     }
 
+    /**
+     * The per-order PDFs, which are ONE order's document and so have that order's money in force for all of it.
+     *
+     * These five actions -- the order-wise transaction PDF and the order-wise expense PDF, in the admin panel and in the vendor's, plus the
+     * expense report's own copy -- print thirty-one money cells between them, and every one of those cells belongs to the single sale the
+     * document is about, including the sums the views compute from it (`$adminNetIncome`, the bearer totals). So the repair is the scoping
+     * `Admin\Order\OrderController::generateInvoice` already puts around an invoice -- `withinOrderCurrency` once, around the render --
+     * and NOT a call per cell: a figure added to one of these documents later is then right without anyone having to find it.
+     *
+     * Rendered, not pinned: these PDFs carry their own CSS and never load the panel's chrome, so unlike the report PAGES they can be read
+     * end to end here.
+     */
+    public function test_the_per_order_pdfs_print_one_sale_in_the_money_that_sale_was_made_in(): void
+    {
+        $this->givenTheCompanyDetailsEveryPdfHeaderReads();
+
+        $kuwaiti = $this->placeOrderFrom(country: 'KW', productId: self::KUWAITI_PRODUCT);
+        $this->settle($kuwaiti);
+        $this->openTheAdminPanel();
+
+        $printed = $this->moneyPrintedIn($this->captureRender(
+            'admin-views.transaction.order_wise_pdf',
+            fn () => $this->callRouteThatWritesAFile(
+                fn () => $this->get(route('admin.transaction.pdf-order-wise-transaction', ['order_id' => $kuwaiti->id])),
+            ),
+        ));
+
+        $this->assertContains(self::KUWAITI_ORDER_IN_ITS_OWN_MONEY, $printed, 'the sale is printed in the dinars it was made in');
+        $this->assertNotContains(
+            self::KUWAITI_ORDER_AT_TODAYS_SAUDI_RATE,
+            $printed,
+            'the whole document was converted at the rate of whichever currency the reader was in. Printed: ' . implode(', ', $printed),
+        );
+
+        foreach ($printed as $figure) {
+            $this->assertStringNotContainsString('SAR', $figure, 'no cell of a Kuwaiti order\'s own document is in riyals');
+        }
+    }
+
+    /** The same scoping on the expense PDF, whose document is one order too and whose rows the expense sheet already printed correctly. */
+    public function test_the_order_wise_expense_pdf_prints_that_orders_discounts_in_that_orders_money(): void
+    {
+        $this->givenTheCompanyDetailsEveryPdfHeaderReads();
+
+        $kuwaiti = $this->asAnExpenseBearingOrder($this->placeOrderFrom(country: 'KW', productId: self::KUWAITI_PRODUCT));
+        $this->settle($kuwaiti);
+        $this->openTheAdminPanel();
+
+        $printed = $this->moneyPrintedIn($this->captureRender(
+            'admin-views.transaction.order_wise_expense_pdf',
+            fn () => $this->callRouteThatWritesAFile(
+                fn () => $this->get(route('admin.transaction.pdf-order-wise-expense-transaction', ['id' => $kuwaiti->id])),
+            ),
+        ));
+
+        $this->assertNotSame([], $printed, 'the document prints at least one figure, or this case would pass on an empty page');
+
+        foreach ($printed as $figure) {
+            $this->assertStringNotContainsString('SAR', $figure, 'an expense borne on a Kuwaiti sale is a dinar expense');
+        }
+    }
+
     /** The same document, reached from the seller's own panel, where the rows are the transaction records themselves and not a formatted copy. */
     public function test_the_vendor_order_transaction_export_prints_each_row_in_the_currency_that_row_was_sold_in(): void
     {
@@ -627,6 +689,20 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
             'order_status' => 'delivered',
             'payment_status' => 'paid',
         ]);
+    }
+
+    /**
+     * The three settings rows every one of these PDF headers reads, which an installed shop always has and this world does not build.
+     *
+     * Needed because each action reads them as `BusinessSetting::where('type', …)->first()->value` with nothing between it and a missing
+     * row, so without them the route is a 500 and a currency assertion would be passing on an empty document. That unguarded read is
+     * older than this work and is recorded in the audit rather than changed here.
+     */
+    private function givenTheCompanyDetailsEveryPdfHeaderReads(): void
+    {
+        foreach (['company_phone' => '+966500000000', 'company_email' => 'shop@example.test', 'company_name' => 'Lavkoo'] as $type => $value) {
+            DB::table('business_settings')->updateOrInsert(['type' => $type], ['value' => $value, 'created_at' => now(), 'updated_at' => now()]);
+        }
     }
 
     private function settle(object $order, string $sellerIs = 'admin'): object

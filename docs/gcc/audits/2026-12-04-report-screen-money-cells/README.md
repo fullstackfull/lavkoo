@@ -19,17 +19,17 @@ So the census below is not a count of calls, it is a count of each cell's SUBJEC
 | `report/all-product` | 4 → 1 | 3 (`unit_price`, total sold, average) | 1 (`total_discount_given`) | **closed 2026-12-04** |
 | `transaction/order-list` | 21 → 5 | 16 (the settlement's own columns) | 5 (`payment_data`) | **closed 2026-12-04** |
 | `report/order-index` | 18 → 8 | 10 (`$order?->…`) | 8 (`payment_data`, due/settled totals) | **closed 2026-12-04** |
-| `transaction/order_wise_pdf` | 14 | to read | to read | open, unexamined |
-| `transaction/order_transaction_summary_report_pdf` | 14 | to read | to read | open, unexamined |
+| `transaction/order_wise_pdf` (+ vendor copy) | 15 + 14 | all of them — ONE order | 0 | **closed 2026-12-04, by scoping** |
+| `transaction/order_transaction_summary_report_pdf` (+ vendor copy) | 14 + 13 | 0 | all of them — a PERIOD | open: needs the per-currency row model |
 | `report/admin-earning` | 9 | 0 | 9 (3 earning totals, 5 payment, 1 `array_sum`) | **correct as it stands** |
 | `transaction/list` | 5 → 0 | 5 (`$transaction[…]`) | 0 | **closed 2026-12-04** |
 | `admin-views/vendor/view/transaction` | 5 → 0 | 5 (the same five, on a vendor's own record) | 0 | **closed 2026-12-04** |
 | `transaction/expense-list` | 5 → 4 | 1 (`refer_and_earn_discount` + the two bearers) | 4 (summary) | **closed 2026-12-04** |
-| `transaction/expense_transaction_summary_report_pdf` | 5 | to read | to read | open, unexamined |
+| `transaction/expense_transaction_summary_report_pdf` | 5 | 0 | all 5 — a PERIOD | open: needs the per-currency row model |
 | `report/seller-earning` | 4 | 0 | 4 (withdrawable, pending, withdrawn, total) | wallet — E-01 |
 | `report/seller-product-sale` | 1 | 0 | 1 (`total_store_earning`) | **correct as it stands** |
 | `vendor-views/report/order-report` | 16 → 8 | 8 (`$order->…`) | 8 (`payment_data`, due/settled totals) | **closed 2026-12-04** |
-| `transaction/order_wise_expense_pdf` | 1 | to read | to read | open, unexamined |
+| `transaction/order_wise_expense_pdf` (3 actions) | 1 | it — ONE order | 0 | **closed 2026-12-04, by scoping** |
 
 `file-exports/coupon-list`'s three calls are NOT in this lane: the coupon value decision is settled in
 `GCC-05-STOREFRONT-CURRENCY.md` and those uses sit inside `CouponCountry::inMoneyOf`.
@@ -119,13 +119,51 @@ It replaced two narrower cases that named their columns one by one. Naming a col
 disappearing; a count of zero conversions catches a cell appearing — which is the failure this criterion is
 actually about — and it does it for every document at once rather than the two that had been thought of.
 
+## The per-order PDFs, closed by scoping the document rather than its cells
+
+Four of the PDF documents are ONE order's document. Every money cell in them belongs to the single sale the
+document is about — `$transaction->order->order_amount`, `$transaction['tax']`, and the sums the views compute
+from that order (`$adminNetIncome`, `$vendorNetIncome`, the bearer totals). None of them was scoped at all, so the
+whole document was converted at the rate of whichever currency the reader happened to be in.
+
+So the repair is **not** a call per cell. It is the scoping
+`Admin\Order\OrderController::generateInvoice` already puts around an invoice — `withinOrderCurrency` once,
+around the render — applied to the five actions that produce these documents:
+
+| action | the order |
+|---|---|
+| `Admin\TransactionReportController::pdf_order_wise_transaction` | `$transaction?->order` |
+| `Vendor\TransactionReportController` (order-wise transaction) | `$transaction?->order` |
+| `Admin\TransactionReportController::pdf_order_wise_expense_transaction` | `$transaction` (it IS an order) |
+| `Admin\ExpenseTransactionReportController::generateOrderWiseExpenseTransactionPdf` | `$transaction` |
+| `Vendor\TransactionReportController` (order-wise expense) | `$transaction` |
+
+**Thirty-one cells closed by five changes**, and a figure added to any of these documents later is right without
+anyone having to find it. An order recording no currency is printed exactly as it was.
+
+**Rendered, not pinned.** These PDFs carry their own CSS and never load the panel's bundle, so unlike the report
+PAGES they can be read end to end from the real route. Measured, reverted: the expense PDF of a Kuwaiti sale
+printed **`18.75SAR`** where the shop charged 5 dinars — five at the riyal rate — and the order-wise transaction
+PDF failed `contains '30.000KD'`. Both pass with the scoping, and every figure in both documents is asserted to
+carry no `SAR` at all, so a cell left behind inside the document fails even though the rest are right.
+
+### Found and NOT changed here: each of these actions 500s on a missing settings row
+
+All five read their header as `BusinessSetting::where('type', 'company_phone')->first()->value`, with nothing
+between that and a shop whose row is absent. It surfaced because this world does not build those rows and every
+one of these routes answered 500 — which is also why the new cases insert them: a currency assertion against a
+blank document would pass for the wrong reason. An installed shop always has the rows, so this is robustness
+rather than a live defect; it is older than this work and is not what this criterion asks about, so it is written
+down here instead of being changed in the same commit.
+
 ## What is left in this lane, precisely
 
-1. **The four PDF documents, 34 calls** — `order_wise_pdf`, `order_transaction_summary_report_pdf`,
-   `expense_transaction_summary_report_pdf`, `order_wise_expense_pdf`, and the two vendor copies of the first.
-   A per-order PDF may already have one order's currency in force for the whole document, which would make its
-   cells correct as they stand; that has to be read rather than assumed, and a count of calls says nothing about
-   it.
+1. **The three SUMMARY PDFs, 32 calls** — `order_transaction_summary_report_pdf` (admin 14 and vendor 13) and
+   `expense_transaction_summary_report_pdf` (5). Every cell in them is a PERIOD total over every market at once,
+   so none can be scoped to an order and none is wrong in the way the per-order documents were. What they need is
+   the **per-currency row model** the admin earning report was given earlier this round: one line per currency
+   instead of one converted total. That is buildable with no new decision, and it is the largest single piece left
+   in this lane.
 2. **`report/seller-earning`, 4 cells** — a vendor's withdrawable balance, pending and withdrawn. These are the
    wallet question, blocked on **E-01** exactly as the 8 remaining export cells are: `seller_wallets` and
    `withdraw_requests` carry no currency column, so there is no record to read a currency from.
