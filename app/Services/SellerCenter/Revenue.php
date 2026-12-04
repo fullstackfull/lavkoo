@@ -3,6 +3,7 @@
 namespace App\Services\SellerCenter;
 
 use App\Models\OrderDetail;
+use App\Services\Marketplace\SellerRevenueCurrency;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -46,6 +47,49 @@ class Revenue
         $lines = self::lines($sellerId, $from, $to);
 
         return $lines === null ? 0.0 : (float) $lines->sum(DB::raw(self::NET_LINE));
+    }
+
+    /**
+     * The same revenue, kept apart by the currency of the order each line belongs to (E-18).
+     *
+     * One query, so the split and the total are counted from the same rows and cannot disagree. The orders arrive as a DERIVED table of two
+     * columns rather than as `orders` itself, because {@see lines()} filters `delivery_status`, `seller_id` and `created_at` unqualified and
+     * the last two exist on `orders` as well: joining the table would make the predicate ambiguous on a real engine, and qualifying the
+     * columns in `lines()` would rewrite the statement every existing caller issues -- the one thing a dormant path may not do.
+     *
+     * @return array<string, float> currency code => revenue, in a settled order
+     */
+    public static function totalsByCurrency(int|string $sellerId, ?\DateTimeInterface $from = null, ?\DateTimeInterface $to = null): array
+    {
+        $lines = self::lines($sellerId, $from, $to);
+
+        if ($lines === null) {
+            return [];
+        }
+
+        $currency = app(SellerRevenueCurrency::class);
+
+        $rows = $lines
+            ->joinSub(
+                DB::table('orders')->select(['id AS revenue_order_id', SellerRevenueCurrency::CURRENCY_COLUMN . ' AS revenue_currency']),
+                'revenue_orders',
+                'revenue_orders.revenue_order_id',
+                '=',
+                'order_details.order_id',
+            )
+            ->groupBy('revenue_orders.revenue_currency')
+            ->get(['revenue_orders.revenue_currency', DB::raw('COALESCE(SUM(' . self::NET_LINE . '), 0) AS revenue')]);
+
+        $byCurrency = [];
+
+        foreach ($rows as $row) {
+            $code = $currency->codeOf($row->revenue_currency);
+            $byCurrency[$code] = (float) ($byCurrency[$code] ?? 0) + (float) $row->revenue;
+        }
+
+        ksort($byCurrency);
+
+        return $byCurrency;
     }
 
     public static function units(int|string $sellerId, ?\DateTimeInterface $from = null, ?\DateTimeInterface $to = null): int

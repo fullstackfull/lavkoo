@@ -6,7 +6,7 @@ As of 2026-11-18. **Not requested. No reviewer is named. No outcome is recorded.
 
 Whether the app side of the platform-admin interface (the shell, the second factor, capabilities, sessions) keeps the secret where the platform keeps it and shows nothing a role may not see.
 
-## Pull requests (all drafts, repository `lavkooappseller`)
+## Pull requests (state read on 2026-12-01 from the remote, not drafts, repository `lavkooappseller`)
 
 | PR | Head | What it is | CI of that head |
 |---|---|---|---|

@@ -46,7 +46,7 @@
                     @if(isset($data['data-from']) && $data['data-from'] == 'admin')
                     <td> {{ucwords($item?->product?->seller?->shop->name ?? translate('store_not_found'))}}	</td>
                     @endif
-                    <td> {{$item?->product ? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $item?->product->unit_price ?? 0)) : translate('not_found')}}</td>
+                    <td> {{$item?->product ? productMoney($item?->product, $item?->product->unit_price ?? 0) : translate('not_found')}}</td>
                     <td> {{$item?->rating}}</td>
                     <td> {{$item?->comment}}</td>
                 </tr>

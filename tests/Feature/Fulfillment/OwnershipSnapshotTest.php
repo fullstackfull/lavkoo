@@ -45,6 +45,28 @@ class OwnershipSnapshotTest extends FulfillmentTestCase
         $this->assertSame(0, ProviderFulfillmentItem::count());
     }
 
+    /**
+     * C-04: with the switch on, a line the platform packs itself is written down as `in_house` instead of being an absence.
+     *
+     * The case above is the other half and is the one that ships: off, an in-house line writes nothing, and the absence is the default.
+     */
+    public function test_with_the_switch_on_an_in_house_line_is_frozen_with_the_source_named(): void
+    {
+        config(['fulfillment.record_in_house_source' => true]);
+        $this->makeOrder(1);
+
+        $item = $this->capture(1, 10, null);
+
+        $this->assertNotNull($item, 'the line was left as an absence while the platform was asked to record its own goods explicitly');
+        $this->assertSame(ProviderFulfillmentItem::SOURCE_IN_HOUSE, $item->provider);
+        $this->assertNull($item->mapping_id, 'an in-house line has no mapping, because there is no supplier');
+        $this->assertNull($item->unit_cost, 'an in-house line has no supplier cost');
+        $this->assertSame(ProviderFulfillmentItem::STATUS_UNROUTED, $item->status);
+        $this->assertSame(2, (int) $item->quantity);
+        $this->assertSame(ProviderFulfillmentItem::SOURCE_IN_HOUSE, $item->snapshot['source'] ?? null, 'the frozen copy has to say the source too, because that is what a reader of the records reads');
+        $this->assertSame(1, ProviderFulfillmentItem::count());
+    }
+
     public function test_an_unknown_provider_value_falls_back_to_in_house_rather_than_guessing(): void
     {
         $this->makeOrder(1);

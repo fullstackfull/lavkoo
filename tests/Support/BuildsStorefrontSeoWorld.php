@@ -39,7 +39,7 @@ trait BuildsStorefrontSeoWorld
             $table->boolean('request_status')->default(true);
             $table->integer('current_stock')->default(0);
             $table->decimal('unit_price', 40, 20)->default(0);
-            $table->decimal('discount', 40, 20)->default(0);
+            $table->string('discount')->default(0);
             $table->string('discount_type')->nullable();
             $table->string('code')->nullable();
             $table->string('barcode')->nullable();

@@ -38,7 +38,7 @@ class AuditedBuilder extends Builder
     public function update(array $values): int
     {
         $before = $this->snapshot();
-        $affected = parent::update($values);
+        $affected = parent::update($this->encodedForTheQueryBuilder($values));
 
         $this->record('updated', $before, $values);
 
@@ -60,7 +60,11 @@ class AuditedBuilder extends Builder
      */
     public function insert(array $values): bool
     {
-        $inserted = $this->toBase()->insert($values);
+        $inserted = $this->toBase()->insert(
+            array_is_list($values)
+                ? array_map(fn (mixed $row): mixed => is_array($row) ? $this->encodedForTheQueryBuilder($row) : $row, $values)
+                : $this->encodedForTheQueryBuilder($values),
+        );
 
         // One row arrives as a flat map of columns, several as a list of them.
         $rows = array_is_list($values) ? $values : [$values];
@@ -78,7 +82,10 @@ class AuditedBuilder extends Builder
     public function updateOrInsert(array $attributes, array|callable $values = []): bool
     {
         $existing = $this->clone()->where($attributes)->first();
-        $result = $this->toBase()->updateOrInsert($attributes, $values);
+        $result = $this->toBase()->updateOrInsert(
+            $attributes,
+            is_callable($values) ? $values : $this->encodedForTheQueryBuilder($values),
+        );
 
         $resolved = is_callable($values) ? [] : $values;
 
@@ -91,6 +98,32 @@ class AuditedBuilder extends Builder
         );
 
         return $result;
+    }
+
+    /**
+     * A settings write goes to the QUERY builder, which binds a value as it is given, while the columns that hold a gateway's or an SMS
+     * provider's credentials are ONE value the model casts to an array. An array bound raw is refused -- "Array to string conversion" --
+     * so a credential save could not complete at all, on any engine, although the model declares the cast that would have encoded it.
+     *
+     * So the cast the model declares is applied here, where the write leaves Eloquent. A value that is already text is left exactly as it
+     * is, so a caller that encoded the blob itself does not get it encoded twice, and a column with no such cast is never touched.
+     *
+     * @param  array<string, mixed>  $values
+     * @return array<string, mixed>
+     */
+    private function encodedForTheQueryBuilder(array $values): array
+    {
+        $casts = $this->model->getCasts();
+
+        foreach ($values as $column => $value) {
+            $cast = $casts[$column] ?? null;
+
+            if (is_array($value) && in_array($cast, ['array', 'json', 'object', 'collection'], true)) {
+                $values[$column] = json_encode($value);
+            }
+        }
+
+        return $values;
     }
 
     /**

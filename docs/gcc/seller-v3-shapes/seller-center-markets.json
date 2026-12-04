@@ -1,0 +1,20 @@
+{
+    "endpoint": "GET /api/v3/seller/seller-center/markets",
+    "shape": {
+        "default_market": "string",
+        "enabled": "bool",
+        "markets": {
+            "[]": {
+                "active": "bool",
+                "country": "string",
+                "currency": "string",
+                "currency_decimals": "int",
+                "is_default": "bool"
+            }
+        },
+        "may_create": "bool",
+        "refusal": "null",
+        "refusal_message": "null",
+        "working_market": "null"
+    }
+}

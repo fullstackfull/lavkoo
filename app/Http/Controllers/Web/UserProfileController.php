@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
+use App\Services\Marketing\MarketingConsentChoice;
 use App\Contracts\Repositories\OrderDetailsRewardsRepositoryInterface;
 use App\Contracts\Repositories\OrderStatusHistoryRepositoryInterface;
 use App\Contracts\Repositories\RestockProductRepositoryInterface;
@@ -21,6 +22,7 @@ use App\Services\CustomerAccountDeletionGuardService;
 use App\Services\CustomerAccountDeletionService;
 use App\Services\Fulfillment\Support\SaudiPhone;
 use App\Services\OrderStatusHistoryService;
+use App\Services\Storefront\OrderMarketReading;
 use App\Services\Storefront\StorefrontPaymentMethods;
 use App\Traits\PdfGenerator;
 use App\Http\Controllers\Controller;
@@ -79,6 +81,7 @@ class UserProfileController extends Controller
         private readonly StorefrontPaymentMethods                  $storefrontPaymentMethods,
         private readonly CustomerAccountDeletionGuardService       $accountDeletionGuard,
         private readonly CustomerAccountDeletionService            $customerAccountDeletionService,
+        private readonly OrderMarketReading                        $orderMarketReading,
     )
     {
         // The address book is the signed-in customer's: nobody else can add, open, change or remove an address.
@@ -107,6 +110,10 @@ class UserProfileController extends Controller
             'image' => $imageName,
             'password' => strlen($request['password']) > 5 ? bcrypt($request['password']) : auth('customer')->user()->password,
         ]);
+
+        // The marketing choice of the account page: a grant per ticked channel, a withdrawal per channel unticked that held one (A2-13).
+        // It writes nothing while `marketing.consent.ask_on_the_forms` is off, which is how it ships.
+        app(MarketingConsentChoice::class)->recordOnTheAccountPage(customerId: (int) $user['id'], input: $request->all());
 
         Toastr::info(translate('updated_successfully'));
         return redirect()->back();
@@ -338,11 +345,17 @@ class UserProfileController extends Controller
         $offlinePaymentMethods = OfflinePaymentMethod::where('status', 1)->get();
         $offlinePaymentStatus = getWebConfig(name: 'offline_payment');
         $cashOnDeliveryStatus = getWebConfig(name: 'cash_on_delivery');
+        $pickedMarket = $request['storefront'];
         $orders = $this->order->with('orderEditHistory', 'details', 'seller.shop')
             ->withSum('orderDetails', 'qty')
             ->where(['customer_id' => auth('customer')->id(), 'is_guest' => '0'])
+            ->when($pickedMarket, fn ($query) => $this->orderMarketReading->narrowToPickedMarket($query, $pickedMarket))
             ->orderBy('id', $order_by)
             ->paginate(10)->appends($request->all());
+        $this->orderMarketReading->nameOn($orders);
+        // Empty while storefronts are off and while the customer has bought in one market only, which is what leaves the page as it is today.
+        $marketsToOffer = $this->orderMarketReading->marketsOfCustomer(customerId: auth('customer')->id());
+
         return view(VIEW_FILE_NAMES['account_orders'], compact(
             'orders',
             'order_by',
@@ -350,6 +363,8 @@ class UserProfileController extends Controller
             'offlinePaymentMethods',
             'offlinePaymentStatus',
             'cashOnDeliveryStatus',
+            'marketsToOffer',
+            'pickedMarket',
         ));
     }
 

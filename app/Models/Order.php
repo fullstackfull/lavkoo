@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\SellerMarketOrderScope;
 use App\Models\Scopes\StaffCountryOrderScope;
 use App\Traits\HidesCustomerBalances;
 use App\Services\Address\AddressSnapshot;
@@ -190,7 +191,14 @@ class Order extends Model
         'delivery_type' => 'string',
         'delivery_service_name' => 'string',
         'third_party_delivery_tracking_id' => 'string',
-        'edited_status' => 'integer'
+        'edited_status' => 'integer',
+        // The two amounts an order edit leaves behind. Cast like every other money column on this model -- without it
+        // these two are the only ones that reach an API response as the raw DECIMAL STRING the driver returns, so the
+        // seller app reads `order_amount: 201.0` beside `edit_due_amount: "0.000000000000"` from the same row, and the
+        // number of decimals depends on whether `2026_05_07_000001` has been run. `edited_status`, added by the same
+        // migration as these two, was cast; they were missed.
+        'edit_due_amount' => 'float',
+        'edit_return_amount' => 'float',
     ];
 
     /** A guest order stores the guest_id in customer_id, so a registered customer's id alone can match a guest's order. */
@@ -373,6 +381,7 @@ class Order extends Model
     {
         parent::boot();
         static::addGlobalScope(new StaffCountryOrderScope());
+        static::addGlobalScope(new SellerMarketOrderScope());
         //static::addGlobalScope(new RememberScope);
     }
 }

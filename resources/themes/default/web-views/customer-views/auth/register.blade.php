@@ -142,6 +142,8 @@ background-image: url('{{ asset("public/assets/backend/libs/intl-tel-input/img/f
                                     </label>
                                 </div>
                             </div>
+                            {{-- The marketing choice, shown only while the store asks for one (A2-13); it draws nothing by default. --}}
+                            @include('web-views.partials._marketing-consent-boxes')
                             <div class="col-sm-6">
                                 @if ($web_config['firebase_otp_verification'] && $web_config['firebase_otp_verification']['status'])
                                     <div class="generate-firebase-auth-recaptcha" id="firebase-auth-recaptcha-{{ rand(111, 999) }}"></div>

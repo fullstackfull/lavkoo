@@ -1,0 +1,256 @@
+{
+    "endpoint": "GET /api/v1/config",
+    "shape": {
+        "about_us": "null",
+        "active_auction_for_customer": "bool",
+        "active_auction_for_vendor": "bool",
+        "active_theme": "string",
+        "add_funds_to_wallet": "int",
+        "announcement": "null",
+        "auction_commission_percentage": "null",
+        "auction_commitments": "null",
+        "auction_entry_fee_amount_status": "null",
+        "auction_entry_fee_amount_value": "null",
+        "auction_expired_visibility_duration": "null",
+        "auction_feature_status": "null",
+        "auction_home_bg_image": "null",
+        "auction_home_page_setup": "null",
+        "auction_upcoming_visibility_duration": "null",
+        "auction_winner_claim_time_limit": "null",
+        "base_urls": {
+            "banner_image_url": "string",
+            "brand_image_url": "string",
+            "category_image_url": "string",
+            "chatting_image_url": "string",
+            "customer_image_url": "string",
+            "delivery_man_image_url": "string",
+            "digital_product_url": "string",
+            "notification_image_url": "string",
+            "product_image_url": "string",
+            "product_thumbnail_url": "string",
+            "review_image_url": "string",
+            "seller_image_url": "string",
+            "shop_image_url": "string",
+            "support_ticket_image_url": "string"
+        },
+        "billing_input_by_customer": "int",
+        "blog_page": "string",
+        "brand_setting": "string",
+        "business_mode": "null",
+        "cancellation_policy": "null",
+        "cash_on_delivery": "bool",
+        "colors": {
+            "[]": "empty"
+        },
+        "company_cover_image": "null",
+        "company_email": "string",
+        "company_fav_icon": "null",
+        "company_logo": "null",
+        "company_name": "string",
+        "company_phone": "string",
+        "company_reliability": "null",
+        "country_code": "null",
+        "currency_list": {
+            "[]": {
+                "code": "string",
+                "created_at": "null",
+                "exchange_rate": "string",
+                "id": "int",
+                "name": "string",
+                "status": "bool",
+                "symbol": "string",
+                "updated_at": "null"
+            }
+        },
+        "currency_model": "string",
+        "currency_symbol_position": "string",
+        "customer_login": {
+            "login_option": {
+                "manual_login": "int",
+                "otp_login": "int",
+                "social_login": "int"
+            },
+            "social_media_login_options": {
+                "apple": "int",
+                "facebook": "int",
+                "google": "int"
+            }
+        },
+        "customer_verification": {
+            "email": "int",
+            "firebase": "int",
+            "phone": "int",
+            "status": "int"
+        },
+        "decimal_point_settings": "int",
+        "default_location": "null",
+        "delivery_country_restriction": "int",
+        "delivery_man_app_version_control": "null",
+        "delivery_zip_code_area_restriction": "int",
+        "deliveryman_forgot_password_method": "string",
+        "digital_payment": "bool",
+        "digital_product_setting": "string",
+        "email_verification": "bool",
+        "faq": {
+            "[]": "empty"
+        },
+        "forgot_password_verification": "null",
+        "free_delivery_over_amount": "null",
+        "free_delivery_over_amount_seller": "null",
+        "free_delivery_responsibility": "null",
+        "free_delivery_status": "int",
+        "guest_checkout": "int",
+        "in_house_shop": {
+            "author_type": "string",
+            "banner_full_url": {
+                "key": "null",
+                "path": "null",
+                "status": "int"
+            },
+            "bottom_banner_full_url": {
+                "key": "null",
+                "path": "null",
+                "status": "int"
+            },
+            "created_at": "null",
+            "id": "int",
+            "image_full_url": {
+                "key": "null",
+                "path": "null",
+                "status": "int"
+            },
+            "name": "string",
+            "offer_banner_full_url": {
+                "key": "null",
+                "path": "null",
+                "status": "int"
+            },
+            "seller_id": "null",
+            "tin_certificate_full_url": {
+                "key": "null",
+                "path": "null",
+                "status": "int"
+            },
+            "updated_at": "null"
+        },
+        "inhouse_selected_shipping_type": "string",
+        "inhouse_temporary_close": "null",
+        "inhouse_vacation_add": "null",
+        "is_ai_features_enabled": "int",
+        "language": {
+            "[]": {
+                "code": "string",
+                "name": "string"
+            }
+        },
+        "loyalty_point_exchange_rate": "int",
+        "loyalty_point_item_purchase_point": "int",
+        "loyalty_point_minimum_point": "int",
+        "loyalty_point_status": "int",
+        "maintenance_mode": {
+            "maintenance_messages": {
+                "[]": "empty"
+            },
+            "maintenance_status": "int",
+            "maintenance_type_and_duration": {
+                "[]": "empty"
+            },
+            "selected_maintenance_system": {
+                "[]": "empty"
+            }
+        },
+        "map_api_status": "int",
+        "maximum_add_fund_amount": "null",
+        "meta_app_tracking": {
+            "android": "null",
+            "ios": "null"
+        },
+        "minimum_add_fund_amount": "null",
+        "minimum_order_amount": "null",
+        "minimum_order_amount_by_seller": "int",
+        "minimum_order_amount_status": "int",
+        "minimum_order_limit": "int",
+        "offline_payment": {
+            "image": "string",
+            "name": "string"
+        },
+        "order_verification": "int",
+        "otp_resend_time": "int",
+        "payment_method_image_path": "string",
+        "payment_methods": {
+            "[]": {
+                "additional_datas": {
+                    "gateway_image": "string",
+                    "gateway_title": "string"
+                },
+                "key_name": "string"
+            }
+        },
+        "phone_verification": "bool",
+        "pixel_analytics": "null",
+        "popular_tags": {
+            "[]": "empty"
+        },
+        "pos_active": "string",
+        "primary_color": "string",
+        "primary_color_light": "string",
+        "privacy_policy": "null",
+        "product_max_unit_price_range": "int",
+        "product_min_unit_price_range": "int",
+        "ref_earning_status": "int",
+        "referral_customer_signup_url": "string",
+        "refund_day_limit": "int",
+        "refund_policy": "null",
+        "return_policy": "null",
+        "secondary_color": "string",
+        "seller_app_version_control": "null",
+        "seller_registration": "string",
+        "server_post_max_size": "string",
+        "server_upload_max_filesize": "string",
+        "shipping_method": "null",
+        "shipping_policy": "null",
+        "social_login": {
+            "[]": "empty"
+        },
+        "software_version": "string",
+        "static_urls": {
+            "brands": "string",
+            "categories": "string",
+            "contact_us": "string",
+            "customer_account": "string"
+        },
+        "storefront_payment_methods": {
+            "[]": {
+                "additional_datas": {
+                    "gateway_image": "string",
+                    "gateway_title": "string"
+                },
+                "key_name": "string"
+            }
+        },
+        "system_default_currency": "int",
+        "system_general_file_upload_max_size": "int",
+        "system_image_file_upload_max_size": "int",
+        "system_tax_include_status": "int",
+        "system_tax_type": "string",
+        "system_timezone": "null",
+        "terms_&_conditions": "null",
+        "theme_comfortable_panel_version": "string",
+        "unified_address": {
+            "cities_url": "string",
+            "mode": "string",
+            "national_address_pattern": "string",
+            "regions_url": "string"
+        },
+        "unit": {
+            "[]": "string"
+        },
+        "upload_picture_on_delivery": "null",
+        "user_app_version_control": "null",
+        "vendor_can_edit_order_status": "int",
+        "vendor_forgot_password_method": "string",
+        "vendor_forgot_password_sms_method": "string",
+        "vendor_review_reply_status": "int",
+        "wallet_status": "int"
+    }
+}

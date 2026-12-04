@@ -1,0 +1,53 @@
+{
+  "_meta": {
+    "source": "kw_iso3166_2",
+    "country": "KW",
+    "snapshot_date": "2026-12-01",
+    "origin": "https://www.iso.org/obp/ui/#iso:code:3166 (ISO 3166-2 subdivision codes and names) with the Arabic names as each country's own government publishes them",
+    "description": "The top-level administrative divisions of Kuwait, with their ISO 3166-2 codes. Nothing is imported until an operator runs address:import against this file."
+  },
+  "regions": [
+    {
+      "ref": "KW-R01",
+      "code": "KW-KU",
+      "name_ar": "العاصمة",
+      "name_en": "Al Asimah",
+      "sort": 1
+    },
+    {
+      "ref": "KW-R02",
+      "code": "KW-HA",
+      "name_ar": "حولي",
+      "name_en": "Hawalli",
+      "sort": 2
+    },
+    {
+      "ref": "KW-R03",
+      "code": "KW-FA",
+      "name_ar": "الفروانية",
+      "name_en": "Al Farwaniyah",
+      "sort": 3
+    },
+    {
+      "ref": "KW-R04",
+      "code": "KW-JA",
+      "name_ar": "الجهراء",
+      "name_en": "Al Jahra",
+      "sort": 4
+    },
+    {
+      "ref": "KW-R05",
+      "code": "KW-AH",
+      "name_ar": "الأحمدي",
+      "name_en": "Al Ahmadi",
+      "sort": 5
+    },
+    {
+      "ref": "KW-R06",
+      "code": "KW-MU",
+      "name_ar": "مبارك الكبير",
+      "name_en": "Mubarak Al-Kabeer",
+      "sort": 6
+    }
+  ]
+}

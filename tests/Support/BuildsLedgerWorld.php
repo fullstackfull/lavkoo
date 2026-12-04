@@ -73,8 +73,8 @@ trait BuildsLedgerWorld
             $table->id();
             $table->string('f_name')->nullable();
             $table->string('email')->nullable();
-            $table->decimal('wallet_balance', 18, 12)->default(0);
-            $table->decimal('loyalty_point', 18, 4)->nullable()->default(0);
+            $table->decimal('wallet_balance', 40, 20)->default(0);
+            $table->decimal('loyalty_point', 40, 20)->nullable()->default(0);
             $table->timestamps();
         });
         Schema::create('business_settings', function (Blueprint $table): void {
@@ -88,9 +88,9 @@ trait BuildsLedgerWorld
             $table->string('title')->nullable();
             $table->text('description')->nullable();
             $table->string('bonus_type', 50);
-            $table->float('bonus_amount', 14, 2)->default(0);
-            $table->float('min_add_money_amount', 14, 2)->default(0);
-            $table->float('max_bonus_amount', 14, 2)->default(0);
+            $table->decimal('bonus_amount', 40, 20)->default(0);
+            $table->decimal('min_add_money_amount', 40, 20)->default(0);
+            $table->decimal('max_bonus_amount', 40, 20)->default(0);
             $table->dateTime('start_date_time')->nullable();
             $table->dateTime('end_date_time')->nullable();
             $table->boolean('is_active')->default(0);
@@ -100,20 +100,20 @@ trait BuildsLedgerWorld
             $table->unsignedBigInteger('id')->primary();
             $table->unsignedBigInteger('customer_id')->nullable();
             $table->string('order_group_id')->default('def-order-group');
-            $table->decimal('order_amount', 16, 3)->default(0);
+            $table->decimal('order_amount', 40, 20)->default(0);
             $table->timestamps();
         });
         Schema::create('refund_requests', function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('order_id')->nullable();
             $table->unsignedBigInteger('customer_id')->nullable();
-            $table->decimal('amount', 16, 3)->default(0);
+            $table->decimal('amount', 40, 20)->default(0);
             $table->timestamps();
         });
         Schema::create('payment_requests', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->string('payer_id')->nullable();
-            $table->decimal('payment_amount', 24, 2)->default(0);
+            $table->decimal('payment_amount', 40, 20)->default(0);
             $table->string('currency_code', 10)->default('SAR');
             $table->string('payment_method')->nullable();
             $table->longText('additional_data')->nullable();
@@ -125,7 +125,7 @@ trait BuildsLedgerWorld
             $table->string('name')->nullable();
             $table->string('symbol', 20)->nullable();
             $table->string('code', 20)->nullable();
-            $table->decimal('exchange_rate', 20, 8)->default(1);
+            $table->string('exchange_rate')->default(1);
             $table->boolean('status')->default(true);
             $table->timestamps();
         });

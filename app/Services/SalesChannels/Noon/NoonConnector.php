@@ -29,6 +29,8 @@ use App\Services\SalesChannels\Dispatch\ChannelRecipient;
 use App\Services\SalesChannels\Exceptions\ChannelPermissionDenied;
 use App\Services\SalesChannels\Exceptions\ChannelUnavailableException;
 use App\Services\SalesChannels\Exceptions\RecipientUnavailable;
+use App\Services\SalesChannels\Support\ChannelMoney;
+use App\Services\SalesChannels\Support\ChannelSettings;
 use App\Services\SalesChannels\Support\ChannelOperations;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -510,9 +512,17 @@ class NoonConnector implements ChannelConnector, ConfirmsShipments, CreatesListi
      */
     public function publishPrices(SalesChannelAccount $account, array $updates): PublishResult
     {
+        // H2-07: the country has to be one noon SERVES and not merely non-empty. A stored value nobody checked -- a typo, an import, a
+        // country noon has no marketplace in -- used to be sent as the key a price is set under, so the price was set against nothing.
         $country = mb_strtolower(trim((string) $account->setting('country_code', '')));
-        if ($country === '') {
-            return new PublishResult([], array_fill_keys(array_map(static fn (PublishUpdate $u): int => $u->mappingId, $updates), 'No noon country is chosen for this account, and a noon price belongs to a country.'), null, false, []);
+        $refusal = $country === ''
+            ? 'No noon country is chosen for this account, and a noon price belongs to a country.'
+            : (in_array(strtoupper($country), ChannelSettings::marketsOf('noon'), true)
+                ? null
+                : "noon does not serve '{$country}', so a price cannot be set against it.");
+
+        if ($refusal !== null) {
+            return new PublishResult([], array_fill_keys(array_map(static fn (PublishUpdate $u): int => $u->mappingId, $updates), $refusal), null, false, []);
         }
 
         $items = [];
@@ -524,7 +534,9 @@ class NoonConnector implements ChannelConnector, ConfirmsShipments, CreatesListi
                 $failed[$update->mappingId] = $update->price === null ? 'No price to publish.' : 'No partner SKU to publish it against.';
                 continue;
             }
-            if (!$update->price->round(scale: 2)->isPositive()) {
+            // At the decimals the account's currency has, which is three for the dinar and the rial (H2-08).
+            $price = ChannelMoney::round($update->price, ChannelMoney::currencyOf($account, $update->currency));
+            if (!$price->isPositive()) {
                 $failed[$update->mappingId] = 'A price of zero or less (or one that rounds to zero) is refused.';
                 continue;
             }
@@ -533,8 +545,8 @@ class NoonConnector implements ChannelConnector, ConfirmsShipments, CreatesListi
             $items[] = array_filter([
                 'partner_sku' => $sku,
                 'country_code' => $country,
-                'price' => $update->price->round(scale: 2)->toFloat(),
-                'msrp' => $update->listPrice?->round(scale: 2)->toFloat(),
+                'price' => $price->toFloat(),
+                'msrp' => $update->listPrice === null ? null : ChannelMoney::round($update->listPrice, ChannelMoney::currencyOf($account, $update->currency))->toFloat(),
             ], static fn ($value): bool => $value !== null);
             $byKey[$sku . '|' . $country] = $update->mappingId;
         }
@@ -1303,8 +1315,11 @@ class NoonConnector implements ChannelConnector, ConfirmsShipments, CreatesListi
     {
         $wanted = $quantity;
         $country = mb_strtolower(trim($countryCode ?? (string) $account->setting('country_code', '')));
-        if ($wanted < 1 || $wanted > 1000 || $country === '') {
-            throw new RuntimeException('noon issues between 1 and 1 000 waybills for one named country, and this call would have asked for ' . $wanted . ($country === '' ? ' with no country' : ' for ' . $country) . '.');
+        $served = $country !== '' && in_array(strtoupper($country), ChannelSettings::marketsOf('noon'), true);
+        if ($wanted < 1 || $wanted > 1000 || !$served) {
+            // This call MINTS numbers, so a country noon does not serve is refused before it is asked rather than after: a refused
+            // request that still burned a thousand waybill numbers is the one failure here that cannot be undone.
+            throw new RuntimeException('noon issues between 1 and 1 000 waybills for one country it serves, and this call would have asked for ' . $wanted . ($served ? ' for ' . $country : ($country === '' ? ' with no country' : " for '{$country}', which noon does not serve")) . '.');
         }
 
         $response = $this->client->call(

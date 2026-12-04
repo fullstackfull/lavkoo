@@ -96,15 +96,15 @@ trait BuildsSellerMarketWorld
             $table->string('delivery_type')->nullable();
             $table->string('delivery_service_name')->nullable();
             $table->string('third_party_delivery_tracking_id')->nullable();
-            $table->decimal('deliveryman_charge', 16, 2)->default(0);
+            $table->decimal('deliveryman_charge', 40, 20)->default(0);
             $table->timestamp('deliveryman_assigned_at')->nullable();
             $table->date('expected_delivery_date')->nullable();
             $table->longText('shipping_address_data')->nullable();
             $table->longText('billing_address_data')->nullable();
             $table->unsignedBigInteger('shipping_address')->nullable();
             $table->unsignedBigInteger('billing_address')->nullable();
-            $table->decimal('discount_amount', 16, 2)->default(0);
-            $table->decimal('admin_commission', 16, 2)->default(0);
+            $table->decimal('discount_amount', 40, 20)->default(0);
+            $table->decimal('admin_commission', 40, 20)->default(0);
         });
 
         Schema::table('order_details', function (Blueprint $table) {
@@ -120,9 +120,10 @@ trait BuildsSellerMarketWorld
     }
 
     /** @param array<string, mixed> $data */
-    protected function sellerApi(string $method, string $uri, array $data = [], string $token = self::SELLER_TOKEN): TestResponse
+    /** @param array<string, string> $headers what the caller's build sends beside its token, such as the market it names. */
+    protected function sellerApi(string $method, string $uri, array $data = [], string $token = self::SELLER_TOKEN, array $headers = []): TestResponse
     {
-        return $this->withHeaders(['Authorization' => 'Bearer ' . $token, 'Accept' => 'application/json'])
+        return $this->withHeaders(['Authorization' => 'Bearer ' . $token, 'Accept' => 'application/json'] + $headers)
             ->json($method, '/api/v3/seller/' . $uri, $data);
     }
 
@@ -340,18 +341,18 @@ trait BuildsSellerMarketWorld
             $table->string('transaction_ref')->nullable();
             $table->string('order_group_id')->nullable();
             $table->string('order_type')->default('default_type');
-            $table->decimal('order_amount', 16, 2)->default(0);
-            $table->decimal('init_order_amount', 16, 2)->default(0);
-            $table->decimal('paid_amount', 16, 2)->default(0);
-            $table->decimal('total_tax_amount', 16, 2)->default(0);
-            $table->decimal('shipping_cost', 16, 2)->default(0);
+            $table->decimal('order_amount', 40, 20)->default(0);
+            $table->decimal('init_order_amount', 40, 20)->default(0);
+            $table->decimal('paid_amount', 40, 20)->default(0);
+            $table->decimal('total_tax_amount', 40, 20)->default(0);
+            $table->decimal('shipping_cost', 40, 20)->default(0);
             $table->unsignedBigInteger('shipping_method_id')->nullable();
             $table->unsignedBigInteger('seller_id')->nullable();
             $table->string('seller_is')->default('admin');
             $table->unsignedBigInteger('delivery_man_id')->nullable();
             $table->integer('edited_status')->default(0);
-            $table->integer('edit_due_amount')->default(0);
-            $table->integer('edit_return_amount')->default(0);
+            $table->decimal('edit_due_amount', 40, 20)->default(0);
+            $table->decimal('edit_return_amount', 40, 20)->default(0);
             $table->timestamps();
         });
 
@@ -362,9 +363,9 @@ trait BuildsSellerMarketWorld
             $table->unsignedBigInteger('seller_id')->nullable();
             $table->longText('product_details')->nullable();
             $table->integer('qty')->default(1);
-            $table->decimal('price', 16, 2)->default(0);
-            $table->decimal('discount', 16, 2)->default(0);
-            $table->decimal('tax', 16, 2)->default(0);
+            $table->decimal('price', 40, 20)->default(0);
+            $table->decimal('discount', 40, 20)->default(0);
+            $table->decimal('tax', 40, 20)->default(0);
             $table->string('tax_model')->nullable();
             $table->string('variant')->nullable();
             $table->longText('variation')->nullable();
@@ -404,9 +405,9 @@ trait BuildsSellerMarketWorld
         Schema::create('order_edit_histories', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('order_id');
-            $table->integer('order_due_amount')->default(0);
+            $table->decimal('order_due_amount', 40, 20)->default(0);
             $table->string('order_due_payment_status')->nullable();
-            $table->integer('order_return_amount')->default(0);
+            $table->decimal('order_return_amount', 40, 20)->default(0);
             $table->string('order_return_payment_status')->nullable();
             $table->timestamps();
         });
@@ -422,7 +423,7 @@ trait BuildsSellerMarketWorld
             $table->string('name')->nullable();
             $table->string('symbol')->nullable();
             $table->string('code')->nullable();
-            $table->decimal('exchange_rate', 24, 6)->default(1);
+            $table->string('exchange_rate')->default(1);
             $table->unsignedTinyInteger('status')->default(1);
             $table->timestamps();
         });

@@ -8,6 +8,7 @@ use App\Models\AddFundBonusCategories;
 use App\Models\BusinessSetting;
 use App\Models\User;
 use App\Services\Customer\CustomerBalanceLock;
+use App\Services\Customer\WalletMinorUnit;
 use App\Services\Storefront\LedgerAttribution;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Wallet\WalletOverdraft;
@@ -82,6 +83,11 @@ class WalletTransactionRepository implements WalletTransactionRepositoryInterfac
 
     public function getListWhereSelect(array $orderBy = [], ?string $searchValue = null, array $filters = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
     {
+        // Two sums over the whole filtered set and no GROUP BY, which is ONE row: a `latest()` on top of that sorted an
+        // implicit group by a column the group does not name, and a server with ONLY_FULL_GROUP_BY answers error 1140
+        // ("mixing of GROUP columns with no GROUP columns is illegal if there is no GROUP BY clause") -- the wallet report
+        // screen was a 500 under strict mode. Sorting one row changes nothing, so the sort is gone and the two figures are
+        // the two figures.
         $query = $this->walletTransaction->selectRaw('sum(credit) as total_credit, sum(debit) as total_debit')
             ->when((!empty($filters['from']) && !empty($filters['to'])), function ($query) use ($filters) {
                 $query->whereBetween('created_at', [$filters['from'] . ' 00:00:00', $filters['to'] . ' 23:59:59']);
@@ -91,7 +97,7 @@ class WalletTransactionRepository implements WalletTransactionRepositoryInterfac
             })
             ->when(!empty($filters['customer_id']) && $filters['customer_id'] != 'all', function ($query) use ($filters) {
                 $query->where('user_id', $filters['customer_id']);
-            })->latest();
+            });
 
         return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit)->appends(['searchValue' => $searchValue]);
     }
@@ -126,14 +132,24 @@ class WalletTransactionRepository implements WalletTransactionRepositoryInterfac
                 $debit = $amount;
             }
 
-            $credit_amount = currencyConverter(amount: $credit);
+            // One unit for the credit, whichever writer is asked (E-16). Off as it ships: the amount is handed straight back.
+            $credit_amount = WalletMinorUnit::credited(currencyConverter(amount: $credit));
             $debit_amount = currencyConverter(amount: $debit);
             if (WalletOverdraft::refuses($currentBalance, $debit_amount)) {
                 return false;
             }
+            // The row carries the balance the account ENDS with, bonus included (E-16). All four copies of this write set the
+            // account to `previous + bonus + credit - debit` and wrote `previous + credit - debit` on the row, so an `add_fund`
+            // row that earned a bonus understated the account by exactly the bonus it was printing in the next column -- on the
+            // admin wallet report, which prints both on one line, and in the add-fund email, which prints the row's balance as
+            // the customer's new balance. One figure, used twice, is why the two cannot disagree again
+            // (App\Services\Customer\CustomerWalletWriter already writes it this way). Rows written before this are NOT
+            // rewritten and keep the understated figure; they stay reconcilable, because `admin_bonus` is on the row in both
+            // eras.
+            $balanceAfter = $currentBalance + $addFundToWalletBonus + $credit_amount - $debit_amount;
             $wallet_transaction['credit'] = $credit_amount;
             $wallet_transaction['debit'] = $debit_amount;
-            $wallet_transaction['balance'] = $currentBalance + $credit_amount - $debit_amount;
+            $wallet_transaction['balance'] = $balanceAfter;
             $wallet_transaction['created_at'] = now();
             $wallet_transaction['updated_at'] = now();
             // What stands behind the row (E-05). Dormant until its migration runs: of() answers [] while none of the
@@ -141,9 +157,7 @@ class WalletTransactionRepository implements WalletTransactionRepositoryInterfac
             // records the write rather than deciding it.
             $wallet_transaction->fill(app(LedgerAttribution::class)->of(table: $wallet_transaction->getTable(), origin: $origin));
 
-            $this->user->where('id', $user_id)->update([
-                'wallet_balance' => $currentBalance + $addFundToWalletBonus + $credit_amount - $debit_amount,
-            ]);
+            $this->user->where('id', $user_id)->update(['wallet_balance' => $balanceAfter]);
             $wallet_transaction->save();
 
             if (in_array($transactionType, ['loyalty_point', 'order_place', 'add_fund_by_admin'])) return $wallet_transaction;

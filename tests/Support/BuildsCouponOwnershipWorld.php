@@ -103,9 +103,9 @@ trait BuildsCouponOwnershipWorld
             $table->string('code')->nullable();
             $table->date('start_date')->nullable();
             $table->date('expire_date')->nullable();
-            $table->decimal('min_purchase', 18, 12)->default(0);
-            $table->decimal('max_discount', 18, 12)->default(0);
-            $table->decimal('discount', 18, 12)->default(0);
+            $table->decimal('min_purchase', 40, 20)->default(0);
+            $table->decimal('max_discount', 40, 20)->default(0);
+            $table->decimal('discount', 40, 20)->default(0);
             $table->string('discount_type')->default('percentage');
             $table->boolean('status')->default(true);
             $table->integer('limit')->nullable();

@@ -3,8 +3,9 @@
 namespace App\Console\Commands;
 
 use App\Console\Commands\Concerns\SkipsUntilSalesChannelsMigrated;
-use App\Enums\OperationalCosts\CostComponent;
 use App\Models\SalesChannelAccount;
+use App\Enums\OperationalCosts\CostComponent;
+use App\Services\Accounting\Odoo\OdooConnections;
 use App\Services\Accounting\Odoo\OdooSchema;
 use App\Services\Accounting\Odoo\OdooThreeWayReconciliation;
 use Carbon\CarbonImmutable;
@@ -24,13 +25,14 @@ class OdooReconcileCommand extends Command
     protected $signature = 'odoo:reconcile
         {--from= : the first day of the period (default: the first day of last month)}
         {--to= : the last day (default: the last day of last month)}
-        {--currency=SAR : the currency to reconcile}
+        {--currency= : the currency to reconcile (default: the money the books of the company are kept in)}
+        {--entity= : the legal entity whose books to reconcile; omit for every company the platform keeps books for}
         {--channel= : only this channel; omit for every channel together}
         {--component=* : only these cost components; omit for every one the ledger can produce}';
 
     protected $description = 'Build the three-way reconciliation (channel document / our ledger / Odoo) for a period. Reads only; closes no difference.';
 
-    public function handle(OdooThreeWayReconciliation $reconciliation): int
+    public function handle(OdooThreeWayReconciliation $reconciliation, OdooConnections $connections): int
     {
         if (!config('odoo.enabled')) {
             $this->line('The Odoo integration is switched off (ODOO_ENABLED); nothing to do.');
@@ -43,8 +45,13 @@ class OdooReconcileCommand extends Command
             return self::SUCCESS;
         }
 
-        $connection = SalesChannelAccount::where('channel', 'odoo')->orderBy('id')->first();
-        if ($connection === null) {
+        // EVERY company's books, or the one the run names (H2-10). A scheduled run that reconciled only the platform-wide connection
+        // would leave a second company's period never compared, with nothing saying so.
+        $books = $this->option('entity') === null || $this->option('entity') === ''
+            ? $connections->all()->all()
+            : array_filter([$connections->forEntity($this->option('entity'))]);
+
+        if ($books === []) {
             $this->line('No Odoo connection has been saved yet; nothing to do.');
 
             return self::SUCCESS;
@@ -52,11 +59,27 @@ class OdooReconcileCommand extends Command
 
         $from = CarbonImmutable::parse($this->option('from') ?: now()->subMonthNoOverflow()->startOfMonth()->toDateString());
         $to = CarbonImmutable::parse($this->option('to') ?: now()->subMonthNoOverflow()->endOfMonth()->toDateString());
-        $currency = (string) $this->option('currency');
-        $channel = $this->option('channel') ?: null;
         $components = $this->components();
 
+        foreach ($books as $connection) {
+            $this->reconcileOne($reconciliation, $connections, $connection, $from, $to, $components);
+        }
+
+        // A disagreement is a thing to look at, not a failure of this command: it did its job by finding one.
+        return self::SUCCESS;
+    }
+
+    /** @param list<string> $components */
+    private function reconcileOne(OdooThreeWayReconciliation $reconciliation, OdooConnections $connections, SalesChannelAccount $connection, CarbonImmutable $from, CarbonImmutable $to, array $components): void
+    {
+        // **The money the company's BOOKS are kept in, not a global SAR (H2-11).** `--currency=SAR` was the default, so reconciling a
+        // Kuwaiti company compared its dinar ledger against a riyal figure and reported a difference that was a unit error. A
+        // connection naming no company answers the platform's configured cost currency, which is SAR on this installation, so a
+        // one-company platform reconciles exactly as it did.
+        $currency = strtoupper(trim((string) $this->option('currency'))) ?: $connections->currencyOf($connection);
+        $channel = $this->option('channel') ?: null;
         $disagreements = 0;
+
         foreach ($components as $component) {
             $row = $reconciliation->build($connection, $from, $to, $component, $currency, $channel === null ? null : (string) $channel);
             $missing = $row->missingLegs();
@@ -76,10 +99,16 @@ class OdooReconcileCommand extends Command
             ));
         }
 
-        $this->line(sprintf('%d components reconciled for %s..%s; %d disagree.', count($components), $from->toDateString(), $to->toDateString(), $disagreements));
-
-        // A disagreement is a thing to look at, not a failure of this command: it did its job by finding one.
-        return self::SUCCESS;
+        $this->line(sprintf(
+            '%s #%d: %d components reconciled in %s for %s..%s; %d disagree.',
+            $connection->name,
+            $connection->id,
+            count($components),
+            $currency,
+            $from->toDateString(),
+            $to->toDateString(),
+            $disagreements,
+        ));
     }
 
     /** @return list<string> */

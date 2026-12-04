@@ -194,10 +194,10 @@
                                 {{ $product['name'] }}
                             </a>
                         </td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $product->unit_price), currencyCode: getCurrencyCode()) }}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $soldAmount), currencyCode: getCurrencyCode()) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ productMoney($product, $product->unit_price) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ productMoney($product, $soldAmount) }}</span></td>
                         <td class="k-table__num"><span class="k-num">{{ $soldQuantity }}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $soldAmount / max(1, $soldQuantity)), currencyCode: getCurrencyCode()) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ productMoney($product, $soldAmount / max(1, $soldQuantity)) }}</span></td>
                         <td class="k-table__num">
                             @if ($product->product_type == 'digital')
                                 <x-k.badge :tone="$product->status == 1 ? 'success' : 'danger'">

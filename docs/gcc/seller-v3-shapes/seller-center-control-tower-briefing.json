@@ -1,0 +1,41 @@
+{
+    "endpoint": "GET /api/v3/seller/seller-center/control-tower/briefing",
+    "shape": {
+        "balance": {
+            "currency": "string",
+            "pending": "int",
+            "withdrawable": "int"
+        },
+        "change": {
+            "cancelled": "null",
+            "orders": "null",
+            "returned": "null",
+            "revenue": "null"
+        },
+        "date": "string",
+        "issues": {
+            "affected": "int",
+            "critical": "int",
+            "due_today": "int",
+            "total": "int"
+        },
+        "previous_day": {
+            "cancelled": "int",
+            "orders": "int",
+            "returned": "int",
+            "revenue": "int"
+        },
+        "today": {
+            "cancelled": "int",
+            "orders": "int",
+            "returned": "int",
+            "revenue": "int"
+        },
+        "waiting": {
+            "awaiting_shipment": "int",
+            "low_stock_products": "int",
+            "returns_to_answer": "int",
+            "sla_at_risk": "int"
+        }
+    }
+}

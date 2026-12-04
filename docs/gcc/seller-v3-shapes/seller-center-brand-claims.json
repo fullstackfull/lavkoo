@@ -1,0 +1,8 @@
+{
+    "endpoint": "GET /api/v3/seller/seller-center/brand-claims",
+    "shape": {
+        "claims": {
+            "[]": "empty"
+        }
+    }
+}

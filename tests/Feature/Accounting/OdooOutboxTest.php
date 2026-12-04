@@ -371,7 +371,7 @@ class OdooOutboxTest extends TestCase
             function () {
                 // While this run waits on Odoo, its claim runs out and another run takes the row.
                 OdooPosting::query()->update(['claimed_at' => now()->subMinutes((int) config('odoo.outbox.claim_minutes') + 1)]);
-                (new OdooOutbox())->claim();
+                app(OdooOutbox::class)->claim();
 
                 return Http::response($this->odooXml([]));
             },
@@ -408,7 +408,7 @@ class OdooOutboxTest extends TestCase
     public function test_the_fence_renews_the_lease_so_it_covers_the_call_it_fences(): void
     {
         $this->enqueued('10');
-        $outbox = new OdooOutbox();
+        $outbox = app(OdooOutbox::class);
         $claimed = $outbox->claim()[0];
         $minutes = (int) config('odoo.outbox.claim_minutes');
         $this->travel($minutes - 1)->minutes();
@@ -518,7 +518,7 @@ class OdooOutboxTest extends TestCase
         // `reclaimAbandoned()` used to set the state back to `pending`. That single line is what turned a crashed run into a
         // duplicate entry, so it now clears the claim and nothing else.
         $row = $this->enqueued('10');
-        $outbox = new OdooOutbox();
+        $outbox = app(OdooOutbox::class);
         $claimed = $outbox->claim()[0];
         $outbox->aboutToCreate($claimed);
         $this->travel((int) config('odoo.outbox.claim_minutes') + 1)->minutes();
@@ -536,8 +536,8 @@ class OdooOutboxTest extends TestCase
         // A slow run whose lease ran out, coming back to report. It is speaking about a world it stopped observing, and every
         // settle is guarded by the run that owns the row, so its word is a no-op.
         $this->enqueued('10');
-        $slow = new OdooOutbox();
-        $live = new OdooOutbox();
+        $slow = app(OdooOutbox::class);
+        $live = app(OdooOutbox::class);
         $heldBySlow = $slow->claim()[0];
         $slow->aboutToCreate($heldBySlow);
         $this->travel((int) config('odoo.outbox.claim_minutes') + 1)->minutes();
@@ -573,7 +573,7 @@ class OdooOutboxTest extends TestCase
     {
         // The invariant, stated as a count: once the fence is up, no number of runs produces a second create.
         $this->enqueued('10');
-        $outbox = new OdooOutbox();
+        $outbox = app(OdooOutbox::class);
         $outbox->aboutToCreate($outbox->claim()[0]);
         $this->travel((int) config('odoo.outbox.claim_minutes') + 1)->minutes();
         $this->fakeSequence([$this->odooXml([]), $this->odooXml([]), $this->odooXml([])]);
@@ -720,7 +720,7 @@ class OdooOutboxTest extends TestCase
     private function fenceAsACrashedRunWould(OperationalCostEntry $entry): void
     {
         app(OdooOutbox::class)->enqueue($entry, self::ODOO_COMPANY);
-        $outbox = new OdooOutbox();
+        $outbox = app(OdooOutbox::class);
         $outbox->aboutToCreate($outbox->claim()[0]);
         $this->travel((int) config('odoo.outbox.claim_minutes') + 1)->minutes();
     }

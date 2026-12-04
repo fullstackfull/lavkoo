@@ -16,7 +16,9 @@ use App\Models\Seller;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Illuminate\Contracts\View\View as ViewResponse;
@@ -43,8 +45,12 @@ class VendorProductSaleReportController extends Controller
 
         $chart_data = self::seller_report_chart_filter($request);
 
+        $perCurrency = $this->reportGroupsByCurrency();
+
         $orders_query = Order::with(['seller.shop'])
-            ->selectRaw('seller_id, sum(order_amount) as total_order_amount, sum(admin_commission) as total_admin_commission')
+            ->selectRaw($perCurrency
+                ? 'seller_id, currency_code, currency_rate, sum(order_amount) as total_order_amount, sum(admin_commission) as total_admin_commission'
+                : 'seller_id, sum(order_amount) as total_order_amount, sum(admin_commission) as total_admin_commission')
             ->where(['seller_is' => 'seller', 'order_status' => 'delivered'])
             ->when($seller_id && $seller_id != 'all', function ($query) use ($seller_id) {
                 $query->where('seller_id', $seller_id);
@@ -61,14 +67,25 @@ class VendorProductSaleReportController extends Controller
                     });
                 });
             });
-        $orders = self::date_wise_common_filter($orders_query, $date_type, $from, $to)->groupBy('seller_id')->orderBy('seller_id')->paginate(Helpers::pagination_limit())->appends($query_param);
+        $orders = self::date_wise_common_filter($orders_query, $date_type, $from, $to)
+            ->groupBy($perCurrency ? ['seller_id', 'currency_code', 'currency_rate'] : ['seller_id'])
+            ->orderBy('seller_id')
+            ->when($perCurrency, fn ($query) => $query->orderBy('currency_code')->orderBy('currency_rate'))
+            ->paginate(Helpers::pagination_limit())
+            ->appends($query_param);
 
         $refunds_query = RefundTransaction::where(['paid_by' => 'seller', 'transaction_type' => 'Refund'])
-            ->selectRaw('payer_id, sum(amount) as total_refund_amount')
+            ->selectRaw($perCurrency
+                ? 'payer_id, currency_code, sum(amount) as total_refund_amount'
+                : 'payer_id, sum(amount) as total_refund_amount')
             ->when($seller_id && $seller_id != 'all', function ($query) use ($seller_id) {
                 $query->where('payer_id', $seller_id);
             });
-        $refunds = self::date_wise_common_filter($refunds_query, $date_type, $from, $to)->groupBy('payer_id')->get()->toArray();
+        $refunds = self::date_wise_common_filter($refunds_query, $date_type, $from, $to)
+            ->groupBy($perCurrency ? ['payer_id', 'currency_code'] : ['payer_id'])
+            ->get();
+
+        $this->attachRefundTotals(orders: $orders, refunds: $refunds, perCurrency: $perCurrency);
 
         $product_query = Product::where(['added_by' => 'seller'])
             ->when($seller_id && $seller_id != 'all', function ($query) use ($seller_id) {
@@ -136,7 +153,7 @@ class VendorProductSaleReportController extends Controller
             return $item;
         })->toArray());
 
-        return view('admin-views.report.seller-product-sale', compact('sellers', 'refunds', 'total_product', 'deliveryman',
+        return view('admin-views.report.seller-product-sale', compact('sellers', 'total_product', 'deliveryman',
             'delivered_order', 'total_store_earning', 'ongoing_order', 'canceled_order', 'chart_data', 'orders', 'seller_id', 'date_type', 'from', 'to', 'search', 'chartDataOrderAmountLabel'));
     }
 
@@ -190,8 +207,8 @@ class VendorProductSaleReportController extends Controller
     {
         $orders = self::seller_report_chart_common_query($request, $start_date, $end_date)
             ->selectRaw('sum(order_amount) as order_amount, YEAR(created_at) year, MONTH(created_at) month')
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%M')"))
-            ->latest('created_at')->get();
+            ->groupBy(DB::raw('YEAR(created_at), MONTH(created_at)'))
+            ->orderByRaw('YEAR(created_at) DESC, MONTH(created_at) DESC')->get();
 
         $order_amount = [];
         for ($inc = $default_inc; $inc <= $number; $inc++) {
@@ -216,8 +233,8 @@ class VendorProductSaleReportController extends Controller
 
         $orders = self::seller_report_chart_common_query($request, $start_date, $end_date)
             ->selectRaw('sum(order_amount) as order_amount, YEAR(created_at) year, MONTH(created_at) month, DAY(created_at) day')
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))
-            ->latest('created_at')->get();
+            ->groupBy(DB::raw('YEAR(created_at), MONTH(created_at), DAY(created_at)'))
+            ->orderByRaw('max(created_at) desc')->get();
         $default_inc = (int)$default_inc;
 
         for ($inc = $default_inc; $inc <= $number; $inc++) {
@@ -250,8 +267,8 @@ class VendorProductSaleReportController extends Controller
                 DB::raw('sum(order_amount) as order_amount'),
                 DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
             )
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))
-            ->latest('created_at')->get();
+            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))
+            ->orderByRaw('max(created_at) desc')->get();
 
         for ($inc = 0; $inc <= $number; $inc++) {
             $order_amount[$day_name[$inc]] = 0;
@@ -282,8 +299,8 @@ class VendorProductSaleReportController extends Controller
                 DB::raw('sum(order_amount) as order_amount'),
                 DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
             )
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))
-            ->latest('created_at')->get();
+            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))
+            ->orderByRaw('max(created_at) desc')->get();
 
         for ($inc = 0; $inc < $number; $inc++) {
             $orderAmount[$dayName[$inc]] = 0;
@@ -303,8 +320,8 @@ class VendorProductSaleReportController extends Controller
     {
         $orders = self::seller_report_chart_common_query($request, $start_date, $end_date)
             ->selectRaw('sum(order_amount) as order_amount, YEAR(created_at) year')
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%Y')"))
-            ->latest('created_at')->get();
+            ->groupBy(DB::raw('YEAR(created_at)'))
+            ->orderByRaw('YEAR(created_at) DESC')->get();
 
         for ($inc = $from_year; $inc <= $to_year; $inc++) {
             $order_amount[$inc] = 0;
@@ -341,9 +358,18 @@ class VendorProductSaleReportController extends Controller
         $dateType = $request['date_type'] ?? 'this_year';
         $vendor = $request['seller_id'] ? $this->vendorRepo->getFirstWhere(params: ['id' => $request['seller_id']]) : 'all';
 
+        // A sum of the order lines' tax was loaded here and nothing read it: the export's view (file-exports/vendor-report)
+        // shows the order total, the commission and the refund rate, and no `details_sum_tax`. Its subquery
+        // correlates on `orders`.`id` while the statement groups by `seller_id`, which is error 1055 on a server with
+        // ONLY_FULL_GROUP_BY -- and on a server without it, one arbitrary order's tax standing for a seller's whole
+        // period. A dead column that cannot be right is worth less than no column, so it is gone rather than fixed;
+        // adding a tax column to this export is a product decision and belongs in a request for one.
+        $perCurrency = $this->reportGroupsByCurrency();
+
         $ordersQuery = Order::with(['seller.shop'])
-            ->selectRaw('seller_id, sum(order_amount) as total_order_amount, sum(admin_commission) as total_admin_commission')
-            ->withSum('details', 'tax')
+            ->selectRaw($perCurrency
+                ? 'seller_id, currency_code, currency_rate, sum(order_amount) as total_order_amount, sum(admin_commission) as total_admin_commission'
+                : 'seller_id, sum(order_amount) as total_order_amount, sum(admin_commission) as total_admin_commission')
             ->where(['seller_is' => 'seller', 'order_status' => 'delivered'])
             ->when($vendor && $vendor != 'all', function ($query) use ($vendor) {
                 $query->where('seller_id', $vendor['id']);
@@ -353,14 +379,25 @@ class VendorProductSaleReportController extends Controller
                     $q->where('name', 'like', "%{$search}%");
                 });
             });
-        $orders = self::date_wise_common_filter($ordersQuery, $dateType, $from, $to)->groupBy('seller_id')->get();
+        $orders = self::date_wise_common_filter($ordersQuery, $dateType, $from, $to)
+            ->groupBy($perCurrency ? ['seller_id', 'currency_code', 'currency_rate'] : ['seller_id'])
+            ->orderBy('seller_id')
+            ->when($perCurrency, fn ($query) => $query->orderBy('currency_code')->orderBy('currency_rate'))
+            ->get();
 
         $refundsQuery = RefundTransaction::where(['paid_by' => 'seller', 'transaction_type' => 'Refund'])
-            ->selectRaw('payer_id, sum(amount) as total_refund_amount')
+            ->selectRaw($perCurrency
+                ? 'payer_id, currency_code, sum(amount) as total_refund_amount'
+                : 'payer_id, sum(amount) as total_refund_amount')
             ->when($vendor && $vendor != 'all', function ($query) use ($vendor) {
                 $query->where('payer_id', $vendor['id']);
             });
-        $refunds = self::date_wise_common_filter($refundsQuery, $dateType, $from, $to)->groupBy('payer_id')->get();
+        $refunds = self::date_wise_common_filter($refundsQuery, $dateType, $from, $to)
+            ->groupBy($perCurrency ? ['payer_id', 'currency_code'] : ['payer_id'])
+            ->get();
+
+        $this->attachRefundTotals(orders: $orders, refunds: $refunds, perCurrency: $perCurrency);
+
         $data = [
             'search' => $request['search'],
             'from' => $from,
@@ -368,11 +405,48 @@ class VendorProductSaleReportController extends Controller
             'vendor' => $vendor,
             'dateType' => $dateType,
             'orders' => $orders,
-            'refunds' => $refunds,
-
         ];
         return Excel::download(new VendorReportExport($data), Report::VENDOR_REPORT);
 
+    }
+
+    /**
+     * Whether this report may total a period by the currency each order was sold in.
+     *
+     * It asks for the refund rows' currency as well as the orders' own, because the refund rate is a ratio: a seller's refunds summed across
+     * every currency, divided by the orders of one of them, is a rate of nothing, and on a shop with orders in two currencies it reads over a
+     * hundred per cent. So the two sides are grouped together or neither is, and until both migrations have run this report prints the single
+     * converted summary it has always printed, figure for figure.
+     */
+    private function reportGroupsByCurrency(): bool
+    {
+        return Schema::hasColumns('orders', ['currency_code', 'currency_rate'])
+            && Schema::hasColumn('refund_transactions', 'currency_code');
+    }
+
+    /**
+     * Each vendor row carrying the refunds of its own currency, so that the rate the view prints divides two figures in one money.
+     *
+     * A vendor with NO refund row in a currency carries null, not zero, because the view prints those two differently: the document has always
+     * printed a bare `0%` for a vendor it found no refund row for, and `0.00%` only for one it did. That is what its array_key_exists decided,
+     * over every refund row of the period, once per vendor row, and it is kept so that this change moves no cell it was not about.
+     *
+     * @param iterable<object> $orders the rows of the report, a paginator on the screen and a collection in the export
+     * @param Collection<int, object> $refunds
+     */
+    private function attachRefundTotals(iterable $orders, Collection $refunds, bool $perCurrency): void
+    {
+        $refunded = $refunds->keyBy(fn (object $refund): string => $perCurrency
+            ? $refund->payer_id . '|' . (string) ($refund->currency_code ?? '')
+            : (string) $refund->payer_id);
+
+        foreach ($orders as $order) {
+            $key = $perCurrency
+                ? $order->seller_id . '|' . (string) ($order->currency_code ?? '')
+                : (string) $order->seller_id;
+
+            $order->total_refund_amount = $refunded->get($key)?->total_refund_amount;
+        }
     }
 
     public function date_wise_common_filter($query, $date_type, $from, $to)

@@ -42,13 +42,14 @@ class OdooPostingRun
         private readonly OdooClient $client,
         private readonly OdooOutbox $outbox,
         private readonly OdooDraftBuilder $builder,
+        private readonly OdooEntryAttribution $attribution,
     ) {
     }
 
     /**
      * Works one batch.
      *
-     * @return array{claimed: int, posted: int, found: int, failed: int, needs_review: int, not_postable: int, lost_the_row: int, waiting: int, stopped: string|null}
+     * @return array{claimed: int, posted: int, found: int, failed: int, needs_review: int, not_postable: int, lost_the_row: int, waiting: int, another_companys_books: int, stopped: string|null}
      */
     public function drain(SalesChannelAccount $connection, OdooPreflight $preflight, int $limit = 50): array
     {
@@ -56,10 +57,12 @@ class OdooPostingRun
         // nothing was written, which is a different outcome from a failure and is counted as its own.
         // `waiting` is a row that is not postable YET because another row is not: a reversal or a return whose original entry
         // is queued and not in Odoo. It spends no attempt, so it is counted apart from a failure.
-        $stats = ['claimed' => 0, 'posted' => 0, 'found' => 0, 'failed' => 0, 'needs_review' => 0, 'not_postable' => 0, 'lost_the_row' => 0, 'waiting' => 0, 'stopped' => null];
+        $stats = ['claimed' => 0, 'posted' => 0, 'found' => 0, 'failed' => 0, 'needs_review' => 0, 'not_postable' => 0, 'lost_the_row' => 0, 'waiting' => 0, 'another_companys_books' => 0, 'stopped' => null];
         $this->outbox->reclaimAbandoned();
 
-        $rows = $this->outbox->claim($limit);
+        // Only the rows of the company whose books this connection keeps (H2-10). The guard in `work()` is what makes it safe; this
+        // is what stops a two-company platform's runs claiming each other's rows and holding them for a lease.
+        $rows = $this->outbox->claim($limit, $connection->legal_entity_id);
         foreach ($rows as $position => $row) {
             $stats['claimed']++;
             try {
@@ -82,6 +85,26 @@ class OdooPostingRun
         return $stats;
     }
 
+    /**
+     * Whether this connection keeps the books the row belongs in. Both sides read the same way: no company named is the
+     * platform-wide connection's, which is every row and every connection of every installation today.
+     *
+     * It answers TRUE while the queue does not record a company at all, because then there is no fact to disagree with -- an
+     * installation that has attributed its connection but has not yet run the queue's migration would otherwise stop posting
+     * entirely, which is a worse answer than the one it had before any of this existed.
+     */
+    private function keepsTheBooksFor(OdooPosting $row, SalesChannelAccount $connection): bool
+    {
+        if (!$this->attribution->queueRecordsIt()) {
+            return true;
+        }
+
+        $ofTheRow = $row->legal_entity_id === null ? null : (int) $row->legal_entity_id;
+        $ofTheConnection = $connection->legal_entity_id === null ? null : (int) $connection->legal_entity_id;
+
+        return $ofTheRow === $ofTheConnection;
+    }
+
     /** @param array<string, mixed> $stats */
     private function work(OdooPosting $row, SalesChannelAccount $connection, OdooPreflight $preflight, array &$stats): void
     {
@@ -95,6 +118,21 @@ class OdooPostingRun
         //
         // What our own ledger now says about the fact cannot change what Odoo may already hold. So a fenced row is ASKED about,
         // always, whatever has happened to its source -- and once Odoo's answer settles it, the source can be judged.
+        // **A ROW OF ANOTHER COMPANY IS NEVER TOUCHED THROUGH THIS CONNECTION (H2-10), and that is read before the fence.**
+        //
+        // The queue row names the company whose books the fact belongs in, and the connection names the company whose books it
+        // keeps. If they disagree, this run has no business with the row at ALL -- not to create from it, and not even to ASK Odoo
+        // about it, because the reference it would search for belongs to another company's journal and a lagging or empty answer
+        // from the wrong instance is worse than no answer. It goes back untouched, with no attempt counted, for the run that keeps
+        // the right books; `claim()` already narrows to them, so reaching here means a caller resolved the connection some other
+        // way, which is exactly the case this exists for.
+        if (!$this->keepsTheBooksFor($row, $connection)) {
+            $this->outbox->release($row, 'another_companys_books');
+            $stats['another_companys_books']++;
+
+            return;
+        }
+
         if ($row->mayHavePosted()) {
             $this->verifyOnly($row, $connection, 'an earlier create for this reference is unaccounted for', $stats);
 

@@ -199,7 +199,7 @@ trait BuildsProductCatalog
             $table->string('name')->nullable();
             $table->string('symbol')->nullable();
             $table->string('code')->nullable();
-            $table->decimal('exchange_rate', 24, 6)->default(1);
+            $table->string('exchange_rate')->default(1);
             $table->boolean('status')->default(true);
             $table->timestamps();
         });
@@ -232,11 +232,11 @@ trait BuildsProductCatalog
             $table->boolean('featured')->default(false);
             $table->integer('current_stock')->default(5);
             $table->integer('minimum_order_qty')->default(1);
-            $table->decimal('unit_price', 24, 2)->default(10);
-            $table->decimal('purchase_price', 24, 2)->default(4);
-            $table->decimal('discount', 24, 2)->default(0);
+            $table->decimal('unit_price', 40, 20)->default(10);
+            $table->decimal('purchase_price', 40, 20)->default(4);
+            $table->string('discount')->default(0);
             $table->string('discount_type')->default('flat');
-            $table->decimal('shipping_cost', 24, 2)->default(0);
+            $table->decimal('shipping_cost', 40, 20)->default(0);
             $table->boolean('multiply_qty')->default(false);
             $table->text('colors')->nullable();
             $table->text('attributes')->nullable();
@@ -265,6 +265,9 @@ trait BuildsProductCatalog
             $table->string('name')->nullable();
             $table->string('slug')->nullable();
             $table->boolean('status')->default(true);
+            // `BrandManager` orders the brand list with `latest()`, so the list errors on MySQL and MariaDB without these -- and passes on
+            // SQLite, which reads the unresolvable `"created_at"` of its ORDER BY as a STRING LITERAL and orders by a constant instead.
+            $table->timestamps();
         });
         Schema::create('categories', function (Blueprint $table) {
             $table->id();
@@ -315,7 +318,7 @@ trait BuildsProductCatalog
             $table->id();
             $table->unsignedBigInteger('product_id');
             $table->string('variant_key')->nullable();
-            $table->decimal('price', 24, 2)->default(0);
+            $table->decimal('price', 40, 20)->default(0);
             $table->string('sku')->nullable();
             $table->string('file')->nullable();
             $table->timestamps();
@@ -355,7 +358,7 @@ trait BuildsProductCatalog
             $table->string('street_address')->nullable();
             $table->string('city')->nullable();
             $table->string('zip')->nullable();
-            $table->decimal('wallet_balance', 24, 2)->default(0);
+            $table->decimal('wallet_balance', 40, 20)->default(0);
             $table->string('referral_code')->nullable();
             $table->string('social_id')->nullable();
             $table->timestamps();
@@ -419,9 +422,9 @@ trait BuildsProductCatalog
             $table->string('color')->nullable();
             $table->text('choices')->nullable();
             $table->text('variations')->nullable();
-            $table->decimal('price', 24, 2)->default(0);
-            $table->decimal('tax', 24, 2)->default(0);
-            $table->decimal('discount', 24, 2)->default(0);
+            $table->decimal('price', 40, 20)->default(0);
+            $table->decimal('tax', 40, 20)->default(0);
+            $table->decimal('discount', 40, 20)->default(0);
             $table->string('tax_model')->nullable();
             $table->string('variant')->nullable();
             $table->integer('quantity')->default(1);
@@ -431,7 +434,7 @@ trait BuildsProductCatalog
             $table->unsignedBigInteger('seller_id')->nullable();
             $table->string('seller_is')->nullable();
             $table->text('shop_info')->nullable();
-            $table->decimal('shipping_cost', 24, 2)->default(0);
+            $table->decimal('shipping_cost', 40, 20)->default(0);
             $table->string('shipping_type')->nullable();
             $table->boolean('is_guest')->default(false);
             $table->boolean('is_checked')->default(true);
@@ -448,7 +451,7 @@ trait BuildsProductCatalog
             $table->unsignedBigInteger('creator_id')->nullable();
             $table->string('creator_type')->nullable();
             $table->string('title')->nullable();
-            $table->decimal('cost', 24, 2)->default(0);
+            $table->decimal('cost', 40, 20)->default(0);
             $table->boolean('status')->default(true);
             $table->timestamps();
         });
@@ -456,7 +459,7 @@ trait BuildsProductCatalog
             $table->id();
             $table->unsignedBigInteger('seller_id')->default(0);
             $table->unsignedBigInteger('category_id')->nullable();
-            $table->decimal('cost', 24, 2)->default(0);
+            $table->decimal('cost', 40, 20)->default(0);
             $table->boolean('multiply_qty')->default(false);
         });
     }
@@ -500,7 +503,7 @@ trait BuildsProductCatalog
             $table->id();
             $table->unsignedBigInteger('flash_deal_id');
             $table->unsignedBigInteger('product_id');
-            $table->decimal('discount', 8, 2)->default(0);
+            $table->decimal('discount', 40, 20)->default(0);
             $table->string('discount_type')->default('flat');
             $table->timestamps();
         });

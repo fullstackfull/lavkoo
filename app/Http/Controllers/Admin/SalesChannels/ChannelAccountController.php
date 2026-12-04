@@ -9,12 +9,14 @@ use App\Http\Controllers\Admin\SalesChannels\Support\CapabilityLadder;
 use App\Http\Controllers\Admin\SalesChannels\Support\SyncResources;
 use App\Http\Controllers\Admin\SalesChannels\Support\WriteState;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Models\SalesChannelAccount;
 use App\Models\SalesChannelProductMapping;
 use App\Services\Fulfillment\Support\SafeToast;
 use App\Services\SalesChannels\ChannelAccountService;
 use App\Services\SalesChannels\ChannelConnectorRegistry;
 use App\Services\SalesChannels\Exceptions\ChannelUnavailableException;
+use App\Services\SalesChannels\Support\ChannelAccountEntity;
 use App\Services\SalesChannels\Support\ChannelCredentialStore;
 use App\Services\SalesChannels\Support\ChannelOperations;
 use App\Services\SalesChannels\Trendyol\TrendyolWebhookManager;
@@ -46,7 +48,12 @@ class ChannelAccountController extends Controller
         private readonly SyncResources $syncResources,
         private readonly AccountForm $form,
         private readonly ChannelLabels $labels,
+        private readonly ChannelAccountEntity $entities,
     ) {
+        // Slice 6 of the staff country scopes, extended to the accounts themselves (H2-06): a restricted employee opens, edits and
+        // switches only the accounts of their own markets, and the list is narrowed by StaffCountryChannelAccountScope. Inert while the
+        // switch is off.
+        $this->middleware(ScopeIntegrationsToStaffCountries::class);
     }
 
     public function create(Request $request): View
@@ -101,6 +108,7 @@ class ChannelAccountController extends Controller
             'rungs' => $this->ladder->rungs($account),
             'extraScopes' => $this->ladder->extraScopeApprovals($account),
             'settings' => $this->form->settingsFor($channel, $account),
+            'sellingCompany' => $this->entities->forAccount($account),
             'mayDecideReturns' => $this->form->mayChange('auto_restock_accepted_returns'),
             'carrierCodesText' => $this->form->carrierCodesText($account->setting('carrier_codes', [])),
             'secretFields' => $secretFields,
@@ -263,7 +271,9 @@ class ChannelAccountController extends Controller
     /** @return array<string, mixed> what identifies the seller account the connection was tested against */
     private function identity(SalesChannelAccount $account, SalesChannel $channel): array
     {
-        return [$account->external_account_id, ...array_map(fn (string $setting): mixed => $account->setting($setting), AccountForm::IDENTITY_SETTINGS[$channel->value])];
+        // The company is a COLUMN and not a setting, so it is read here beside the settings: `ChannelAccountService::identityOf()` withdraws
+        // the connection result, the approvals and the write permission when it changes, and this is what makes the screen say so.
+        return [$account->external_account_id, $account->legal_entity_id, ...array_map(fn (string $setting): mixed => $account->setting($setting), AccountForm::IDENTITY_SETTINGS[$channel->value])];
     }
 
     /** @return array{listings: int, mapped: int, stock: int, price: int} */

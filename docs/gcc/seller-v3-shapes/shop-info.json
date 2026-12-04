@@ -1,0 +1,41 @@
+{
+    "endpoint": "GET /api/v3/seller/shop-info",
+    "shape": {
+        "banner_full_url": {
+            "key": "null",
+            "path": "null",
+            "status": "int"
+        },
+        "bottom_banner_full_url": {
+            "key": "null",
+            "path": "null",
+            "status": "int"
+        },
+        "created_at": "string",
+        "id": "int",
+        "image_full_url": {
+            "key": "null",
+            "path": "null",
+            "status": "int"
+        },
+        "name": "string",
+        "offer_banner_full_url": {
+            "key": "null",
+            "path": "null",
+            "status": "int"
+        },
+        "rating": "int",
+        "rating_count": "int",
+        "seller_id": "int",
+        "stock_limit": "int",
+        "tin_certificate_full_url": {
+            "key": "null",
+            "path": "null",
+            "status": "int"
+        },
+        "total_orders": "int",
+        "total_products": "int",
+        "total_reviews": "int",
+        "updated_at": "string"
+    }
+}

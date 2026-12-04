@@ -4,7 +4,10 @@ namespace App\Services\Analytics\Reporting;
 
 use App\Services\Analytics\AnalyticsEvent;
 use App\Services\Analytics\Support\AnalyticsPolicy;
+use App\Services\Marketplace\SellerMarketTotals;
+use App\Services\Marketplace\VendorLedger;
 use App\Services\Telemetry\ClientIdentity;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -30,6 +33,12 @@ use Illuminate\Support\Facades\Schema;
  */
 class AnalyticsReporting
 {
+    public function __construct(
+        private readonly SellerMarketTotals $totals,
+        private readonly VendorLedger $ledger,
+    ) {
+    }
+
     /** Dimensions the rollup writes, so a screen can never ask for one that does not exist. */
     public const DIMENSIONS = [
         'source', 'medium', 'campaign', 'device', 'os', 'browser', 'country', 'language',
@@ -709,6 +718,9 @@ class AnalyticsReporting
             ->limit(25)
             ->get();
 
+        $money = $this->revenueByCurrency(clone $events);
+        $refused = $money['refused_because'];
+
         return [
             'state' => ($summary->sessions ?? 0) > 0 ? 'ok' : $this->emptyReason($window),
             'summary' => [
@@ -717,10 +729,69 @@ class AnalyticsReporting
                 'product_views' => (int) ($summary->product_views ?? 0),
                 'cart_adds' => (int) ($summary->cart_adds ?? 0),
                 'orders' => (int) ($summary->orders ?? 0),
-                'revenue' => round((float) ($summary->revenue ?? 0), 2),
-            ],
+                // Withheld, not zeroed, where the window's sales were taken in more than one currency: see revenueByCurrency().
+                'revenue' => $refused === null ? round((float) ($summary->revenue ?? 0), 2) : null,
+            ] + ($refused === null ? [] : [
+                'revenue_by_currency' => $money['by_currency'],
+                'revenue_refused_because' => $refused,
+            ]),
             'products' => $products->all(),
         ];
+    }
+
+    /**
+     * The window's revenue grouped by the currency each sale was taken in, and the reason there is no one figure (K-04.2).
+     *
+     * `revenue` was `SUM(value)` over every `order_placed` event of the window whatever currency the order was in, so a seller trading in
+     * Riyadh and Dubai read one money figure that was riyals plus dirhams -- the surface of this programme's money rule that nobody had
+     * named. The sum is withheld the moment a second currency is present and each currency keeps its own real figure, which is the same
+     * refusal {@see SellerMarketTotals} already gives the payout screen, the ledger statement, the stock value and the two reports, in the
+     * same words, so the app has one shape to handle rather than five.
+     *
+     * **This is the DISPLAY half and deliberately only that.** The currency is read from `analytics_events.currency`, the one analytics
+     * table that has the column; the pre-aggregated rows of `analytics_sessions`, `analytics_visitors` and `analytics_campaigns` carry a
+     * `revenue` accumulated with no currency key at all, and giving them one is a migration plus a decision about the rows already
+     * written, which is the owner's. Nothing here migrates anything and nothing here re-reads those rows.
+     *
+     * A value that is not a three-letter code is read as the store's base currency, the same reading `SellerReportService` takes of an
+     * order recorded before the storefront snapshot: rows that never recorded a currency do not become a currency of their own and do not,
+     * by themselves, withhold a figure that was always right. **That is also why this refuses nothing on today's data**, and the reason is
+     * a defect of the WRITER, recorded rather than fixed here: `Analytics::currency()` answers
+     * `config('currency_code') ?? getWebConfig(name: 'currency_model')`, and `currency_model` is `single_currency` or `multi_currency` --
+     * the currency MODEL, not a currency code -- so every event of an installation that sets no `currency_code` is stamped with a word
+     * that is no currency. No reader of the column existed before this one, so the mislabelling has cost nothing yet.
+     *
+     * @param  QueryBuilder  $events  the vendor's real events of the window
+     * @return array{by_currency: list<array<string, mixed>>, combined: array<string, float|int>|null, refused_because: string|null}
+     */
+    private function revenueByCurrency(QueryBuilder $events): array
+    {
+        $base = (string) ($this->ledger->baseCurrency() ?? '');
+
+        $rows = $events
+            ->where('name', AnalyticsEvent::ORDER_PLACED)
+            ->selectRaw('currency, COALESCE(SUM(value), 0) revenue')
+            ->groupBy('currency')
+            ->get();
+
+        $byCurrency = [];
+
+        foreach ($rows as $row) {
+            $code = self::currencyCodeOf($row->currency ?? null, $base);
+            $byCurrency[$code]['revenue'] = round((float) ($byCurrency[$code]['revenue'] ?? 0) + (float) $row->revenue, 2);
+        }
+
+        ksort($byCurrency);
+
+        return $this->totals->money($byCurrency);
+    }
+
+    /** The currency a stored event names, or the store's base currency for a row that names nothing a currency code could be. */
+    private static function currencyCodeOf(mixed $stored, string $base): string
+    {
+        $code = strtoupper(trim((string) $stored));
+
+        return preg_match('/^[A-Z]{3}$/', $code) === 1 ? $code : $base;
     }
 
     // -------------------------------------------------------------------------------------------

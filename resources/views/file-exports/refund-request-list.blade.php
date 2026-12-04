@@ -56,9 +56,9 @@
                 {{translate('qty') .'-'. $item?->orderDetails->qty}}
             </td>
             <td>
-                {{setCurrencySymbol(amount:usdToDefaultCurrency(amount: $product->unit_price - getProductDiscount(product: (array)$product, price: $product->unit_price)))}}
+                {{ orderMoney(order: $item?->orderDetails, amount: $product->unit_price - getProductDiscount(product: (array)$product, price: $product->unit_price)) }}
             </td>
-            <td> {{ setCurrencySymbol(amount:usdToDefaultCurrency(amount: $item->amount ?? 0))}}</td>
+            <td> {{ orderMoney(order: $item, amount: $item->amount ?? 0) }}</td>
             <td> {{ucwords(($item?->customer?->f_name ?? translate('not_found')) .' '. $item?->customer?->l_name)}}    </td>
             @if(isset($data['data-from']) && $data['data-from'] == 'admin')
             <td> {{ucwords($item?->order?->seller_is == 'seller' ? ($item?->order?->seller?->shop?->name ?? translate('not_found')) : translate('inhouse'))}}</td>

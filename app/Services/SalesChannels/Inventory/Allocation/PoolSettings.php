@@ -33,10 +33,16 @@ class PoolSettings
     public function save(PoolKey $key, array $input, ?int $adminId): InventoryPool
     {
         $values = $this->validator->pool($input);
-        DB::table('inventory_pools')->insertOrIgnore($key->columns() + ['created_at' => now(), 'updated_at' => now()]);
+        // `attempts: 5` for the reason {@see PoolAllocationService::ensureRow} measures: `INSERT IGNORE` of a row that is not there locks the
+        // GAP of the unique key, so two of these inserts can deadlock rather than one being ignored. Idempotent work, so a retry either
+        // inserts the row or finds the winner's.
+        DB::transaction(
+            fn (): bool => DB::table('inventory_pools')->insertOrIgnore($key->poolColumns() + ['created_at' => now(), 'updated_at' => now()]) >= 0,
+            attempts: 5,
+        );
 
         $pool = DB::transaction(function () use ($key, $values, $adminId): InventoryPool {
-            $pool = InventoryPool::where($key->columns())->lockForUpdate()->firstOrFail();
+            $pool = InventoryPool::where($key->poolColumns())->lockForUpdate()->firstOrFail();
             $before = $pool->only(array_keys($values));
             $pool->forceFill($values)->save();
             $this->audit->record(action: 'sales_channel.pool_settings_changed', subject: $pool, before: $before, after: $pool->only(array_keys($values)), context: ['by' => $adminId, 'pool' => (string) $key]);

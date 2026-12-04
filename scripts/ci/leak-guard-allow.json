@@ -149,6 +149,24 @@
             "path": "scripts/ci/leak-guard-allow.json",
             "line": 139,
             "reason": "This file's own line. The entry recorded above quoted the fixture number inside the sentence explaining it, so the guard -- which reads every line a commit adds, this file included -- reported the explanation as the thing it was explaining. The sentence no longer quotes it, but the commit that added it is in the history, so it is recorded here rather than rewritten. A fixture, not anyone's number, and nothing to rotate."
+        },
+        {
+            "rule": "private-key",
+            "path": "tests/Feature/SalesChannels/AdminNoonAccountTest.php",
+            "line": 42,
+            "reason": "The noon form fixture's private_key value is a PEM header and footer with nothing whatever between them: the rule matches the delimiter lines, which is what the form's validation needs to see, and there is no key material on the line to match. Allowed by the owner on 2026-11-26 after the finding was reproduced and read. Rewriting the line would not clear it, because the guard scans what the branch ADDS against origin/main, so a rewrite only turns a current-tree finding into a history one. Re-addressed from line 41 to 42 when track H+A+C added seven lines above it in the same file (merge 1b23e084): an entry is matched on rule, path AND line, so the line is the address of the finding and not part of the decision. Line 41 is deliberately NOT left allowed as well -- it no longer holds a PEM literal, and a stale entry would allow a real secret that landed there later."
+        },
+        {
+            "rule": "api-token",
+            "path": "scripts/ci/leak-guard.php",
+            "line": 312,
+            "reason": "A comment of this guard's own source, in commit b7e5f1809f, which explained why interpolation is STRIPPED rather than excused by naming the shape it would otherwise excuse. The comment has since been reworded and the current tree is clean, so this entry covers the history alone. Allowed by the owner on 2026-11-26. It is the third time in this repository that explaining a rule tripped it -- the convention the guard's own test file states is that a secret used in these files is assembled at run time from pieces, and a comment should describe a shape rather than spell one."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "docs/gcc/tracker/axis-m-security-tests-and-deployment.md",
+            "line": 562,
+            "reason": "M2-04 test-plan line: it illustrates \"each market's own national format\" and carried one fabricated sample number per market, two of them Saudi-mobile-shaped. The samples are a data provider's, not anybody's number -- the Kuwaiti and Qatari siblings are plainly sequential -- so nothing was rotated. All six are now FORMAT MASKS (SA 0XXXXXXXXX) in the current tree, which says what the sentence means without a number in it; this entry covers only the string left inside the earlier commit b259ccd5^ of this same change, which cannot be removed without rewriting published history. Owner-approved 2026-11-30. Narrowed to this one rule, this one file and this one line."
         }
     ]
 }

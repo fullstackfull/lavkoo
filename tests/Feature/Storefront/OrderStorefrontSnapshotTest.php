@@ -320,9 +320,11 @@ class OrderStorefrontSnapshotTest extends TestCase
      * here or open the model up to it. Either way this test says so, and what a record means, an amount stored as it is in the currency the
      * order names, stops resting on a sentence.
      *
-     * The list grew from two to eight as the refund (D1-10) and order-currency (D1-06) lanes landed, and every one of the six it grew by READS
-     * the rate the sale recorded -- which is the whole point of recording it -- or declares a rate column of its own on another table. They are
-     * named one by one rather than allowed as a pattern, so a new name still fails this test and still has to be accounted for.
+     * The list grew from two to fourteen as the refund (D1-10) and order-currency (D1-06) lanes landed, and every one of the twelve it grew by
+     * READS the rate the sale recorded -- which is the whole point of recording it -- or declares a rate column of its own on another table.
+     * They are named one by one rather than allowed as a pattern, so a new name still fails this test and still has to be accounted for: the
+     * two export readers at the top and in the middle of the list were added because this test failed on them and not because anyone
+     * remembered to, which is the only evidence that the guarantee is carried by the list and not by goodwill.
  *
  * Deliberately NOT a read-versus-write scan of the text: this service writes the column as `self::RATE => ...`, through a constant, so a
  * one-file reader cannot tell its write from a mention, and a detector with that blind spot would pass a real second writer that used a
@@ -342,9 +344,37 @@ class OrderStorefrontSnapshotTest extends TestCase
         sort($naming);
 
         $this->assertSame([
+            // Reads the rate as part of the KEY that keeps one vendor's earnings in one currency apart from the same vendor's in another:
+            // the eight tables of the vendor earning report are joined by a string, so the rate is normalised into it rather than compared
+            // as a float. Also carries it onto the formatted row so the screen and the Excel export can print each line in its own money.
+            // Writes nothing: `earningReportSeparatesCurrencies()` will not even read the columns unless all three exist.
+            'app/Http/Controllers/Admin/ReportController.php',
+            // Reads the rate into the GROUP BY of the per-vendor product-sale totals, for the same reason and with the same guard: without
+            // it two currencies of one vendor would be summed into a single figure. Writes nothing.
+            'app/Http/Controllers/Admin/VendorProductSaleReportController.php',
+            // Reads the order's rate onto the seller's copy of the settlement document's row, for the same reason as the admin path below;
+            // writes nothing, and the two values travel as plain attributes because the template is handed the records themselves here.
+            'app/Http/Controllers/Vendor/TransactionReportController.php',
             // Reads the order's rate to decide whether the row's stored amount can be shown in the order's own currency; writes nothing.
             'app/Models/RefundTransaction.php',
-            // The one WRITER of orders.currency_rate, and the subject of this class.
+            // Reads the order's rate onto the flat row the settlement document is handed, so every figure on that row is printed in the
+            // currency the settled order recorded rather than converted at today's rate (D1-06). Copied from the order already on the
+            // relation, so it costs no query, and written nowhere.
+            'app/Services/Admin/Reports/TransactionReportService.php',
+            // A SECOND WRITER, and the only one admitted on real orders: the backfill of orders placed before this column existed. It writes
+            // the rate ONLY where the country and the currency are both still null, so it never overwrites a recorded rate and running it
+            // twice stamps the same orders once; it REFUSES outright under `multi_currency` rather than stamping a currency an invoice could
+            // later be reprinted from; `plan()` writes nothing and is what the command runs by default; and it touches no column of money,
+            // proving that by comparing the sum of order_amount before and after. Those four properties are why a backfill does not make the
+            // record stop meaning what it says -- it fills rows that said nothing, and says so where it cannot know.
+            'app/Services/Checkout/OrderCurrencyBackfill.php',
+            // READS it to decide whether a stored amount may be counted as money of the recorded currency: an amount is priced only while the
+            // rate is one, and any other rate is counted UNPRICED rather than re-scaled by a conversion rule nobody has approved.
+            'app/Services/PlatformAdmin/PlatformMarketFigures.php',
+            // Names it in the PUBLISHED rule beside the figure (`priced_when: currency_rate = 1`), so a reader of the number knows what makes
+            // it safe to read. A string in an answer, not a query.
+            'app/Services/PlatformAdmin/PlatformOverviewService.php',
+            // The one WRITER of orders.currency_rate on a NEW order, and the subject of this class.
             'app/Services/Storefront/OrderStorefrontSnapshot.php',
             // D1-10: copies the order's record onto a REFUND row when that row is made. Reads orders.currency_rate; writes the refund table's own column, not this one.
             'app/Services/Storefront/RefundFromOriginalPayment.php',
@@ -356,6 +386,9 @@ class OrderStorefrontSnapshotTest extends TestCase
             // D1-06 and D1-10: declare a currency_rate of their own on the four money-row tables and the two refund tables. Neither names orders.
             'database/migrations/2026_11_27_100000_add_order_currency_to_order_money_rows.php',
             'database/migrations/2026_12_03_100000_add_order_money_to_refund_tables.php',
+            // A WRITER of INVENTED rows only: the six-market staging seeder sets the rate to one on the orders it makes up, and refuses to run
+            // outside staging, testing and local as the first statement of run(). No order of a real shop passes through it.
+            'database/seeders/GccStagingSeeder.php',
         ], $naming, 'A file names the order rate that is not accounted for. If it WRITES orders.currency_rate the record stops meaning what it says; if it reads it, add it here with what it reads it for.');
         $this->assertSame([], array_intersect(self::SNAPSHOT_COLUMNS, (new Order())->getFillable()), 'none of the three may be filled from a request');
     }

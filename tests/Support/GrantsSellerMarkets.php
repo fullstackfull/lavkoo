@@ -3,7 +3,9 @@
 namespace Tests\Support;
 
 use App\Models\ReturnShipment;
+use App\Services\AuditLogger;
 use App\Services\Marketplace\SellerMarketScope;
+use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -67,10 +69,10 @@ trait GrantsSellerMarkets
             $table->unsignedBigInteger('user_id')->nullable();
             $table->unsignedBigInteger('shop_id')->nullable();
             $table->integer('current_stock')->default(0);
-            $table->decimal('unit_price', 24, 3)->default(0);
-            $table->decimal('purchase_price', 24, 3)->default(0);
-            $table->decimal('discount', 24, 3)->default(0);
-            $table->decimal('shipping_cost', 24, 3)->default(0);
+            $table->decimal('unit_price', 40, 20)->default(0);
+            $table->decimal('purchase_price', 40, 20)->default(0);
+            $table->string('discount')->default(0);
+            $table->decimal('shipping_cost', 40, 20)->default(0);
             $table->unsignedTinyInteger('status')->default(1);
             $table->unsignedTinyInteger('request_status')->default(1);
             $table->unsignedTinyInteger('multiply_qty')->default(0);
@@ -136,7 +138,7 @@ trait GrantsSellerMarkets
                 $blueprint->text('max_image_preview_value')->nullable();
                 $blueprint->unsignedBigInteger('seller_id')->nullable();
                 $blueprint->string('added_by')->nullable();
-                $blueprint->decimal('discount_amount', 24, 3)->default(0);
+                $blueprint->decimal('discount_amount', 40, 20)->default(0);
                 $blueprint->string('discount_type')->nullable();
                 $blueprint->unsignedBigInteger('customer_id')->nullable();
                 $blueprint->unsignedBigInteger('delivery_man_id')->nullable();
@@ -252,7 +254,16 @@ trait GrantsSellerMarkets
             $table->decimal('balance_after', 24, 3)->default(0);
             $table->string('currency')->nullable();
             $table->string('reference_type')->nullable();
-            $table->unsignedBigInteger('reference_id')->nullable();
+            // `string(100)`, as the two fixtures written by the money tracks declare it
+            // (BuildsWalletAndVendorLedgerSchema, BuildsSellerLedgerWorld) -- NOT an integer. `PayoutService` reserves a payout against
+            // a reference of its own making, `'pending-' . uniqid()`, which is the only non-numeric reference any writer in this tree
+            // passes; against an integer column a strict server refuses the insert (error 1366) and the whole payout request 500s, which
+            // is four failures of this suite in CI run 698. Which type PRODUCTION has is an open question for the owner -- one read-only
+            // `SHOW COLUMNS FROM vendor_ledger_entries` settles it, and it is written up in
+            // docs/gcc/OPEN-VENDOR-LEDGER-REFERENCE-ID-TYPE.md -- because if production holds an integer then that one line is a live
+            // defect: the reserve's reference silently becomes 0, and idempotency, which asks for the reference of the event, then reads
+            // every reserve as the same event.
+            $table->string('reference_id', 100)->nullable();
             $table->timestamp('available_at')->nullable();
             $table->timestamps();
         });
@@ -370,7 +381,12 @@ trait GrantsSellerMarkets
             $table->string('actor_name')->nullable();
             $table->string('action')->nullable();
             $table->string('subject_type')->nullable();
-            $table->unsignedBigInteger('subject_id')->nullable();
+            // A string, as the platform's own migration declares it (2026_12_29_100000, `$table->string('subject_id')`): a subject is not
+            // always a row id. A storefront's lifecycle decision names the MARKET it concerns -- `subject_id` 'AE' -- and this fixture
+            // declared the column an integer, so a strict server refused the line with error 1366, the trail write failed inside the
+            // decision's transaction, and rolling that transaction back then failed with "SAVEPOINT trans2 does not exist" -- 39 errors in
+            // CI run 698, none of them visible on SQLite, which stores 'AE' in an integer column without complaint.
+            $table->string('subject_id')->nullable();
             $table->longText('before')->nullable();
             $table->longText('after')->nullable();
             $table->longText('context')->nullable();
@@ -378,6 +394,11 @@ trait GrantsSellerMarkets
             $table->text('user_agent')->nullable();
             $table->timestamps();
         });
+        // The two columns that say which market and which company a line concerns, added by the platform's OWN migration rather
+        // than typed in here: that migration creates the trail where there is none and otherwise only adds the columns, so a world
+        // that builds the table by hand (the installation dump is not in this repository) still gets the shape production has.
+        (require database_path('migrations/2026_12_29_100000_create_audit_logs_and_name_the_market_each_line_concerns.php'))->up();
+        AuditLogger::forget();
 
         Schema::create('categories', function (Blueprint $table) {
             $table->id();
@@ -403,7 +424,7 @@ trait GrantsSellerMarkets
             $table->string('status')->default('pending');
             $table->integer('approved_count')->default(0);
             $table->integer('denied_count')->default(0);
-            $table->decimal('amount', 16, 2)->default(0);
+            $table->decimal('amount', 40, 20)->default(0);
             $table->text('refund_reason')->nullable();
             $table->text('images')->nullable();
             $table->text('approved_note')->nullable();
@@ -474,13 +495,17 @@ trait GrantsSellerMarkets
         ]);
     }
 
-    /** One line of the shop's own trail, recorded against the shop rather than against a market. */
-    protected function insertAuditLine(int $sellerId, string $action): void
+    /**
+     * One line of the shop's own trail. A line of no market is a shop-wide one, which is what every line was before the trail
+     * carried a market and what the panel and the console still write.
+     */
+    protected function insertAuditLine(int $sellerId, string $action, ?string $market = null): void
     {
         DB::table('audit_logs')->insert([
             'actor_type' => 'seller', 'actor_id' => $sellerId, 'actor_name' => 'Seller ' . $sellerId, 'action' => $action,
             'subject_type' => 'seller', 'subject_id' => $sellerId, 'before' => json_encode([]), 'after' => json_encode([]),
             'context' => json_encode(['seller_id' => $sellerId]), 'ip_address' => '127.0.0.1',
+            StorefrontCatalog::COLUMN => $market,
             'created_at' => '2026-11-01 11:00:00', 'updated_at' => '2026-11-01 11:00:00',
         ]);
     }
