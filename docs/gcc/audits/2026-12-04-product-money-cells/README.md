@@ -48,6 +48,28 @@ that sum over its quantity. A product sells only from the storefront whose catal
 product's own sales is a total in one currency — its own. Where an order recorded nothing, the row reads as before,
 as everywhere else.
 
+## The SCREEN of the same report, which disagreed with the sheet
+
+The census counted export documents. Examining the SCREENS afterwards found the all-product report's own page
+printing the same three figures the sheet prints — `unit_price`, the total the product sold for, and that total
+over its quantity — and printing them in the wrong money, because the sheet had been corrected and the page had
+not. A reader who opened `admin-views/report/all-product.blade.php` and then downloaded
+`file-exports/product-report-export.blade.php` was shown one Kuwaiti sale as **SAR13.12** on the page and
+**KD3.500** in the sheet.
+
+Those three cells now call `productMoney($product, …)` too, so the two views of one report cannot drift apart. The
+fourth raw call on that page is the `total_discount_given` CARD above the table — a sum over every market at once,
+which has no one product and no one currency to be written in. It stays as it is, for the same reason the admin
+earning screen's cards do.
+
+`admin-views/report/seller-product-sale.blade.php`'s single call is the same kind: a `total_store_earning` card.
+Also untouched.
+
+The case asserting the page is in `AdminProductMoneyTest`, and it reads BOTH documents in one assertion loop, so
+the next correction to one of them cannot leave the other behind. Reverted, it fails
+`contains "KD3.500"` against the page; the switch-off case passes in both states and asserts `SAR13.12` is what
+the page printed before, which is the before-figure measured rather than remembered.
+
 ## Measured, before and after
 
 Each cell was reverted on its own, the suite re-run, and the figure read out of the rendered template. The world is
