@@ -79,6 +79,16 @@ class OrderWriterScannerTest extends TestCase
             'a relation through a condition' => ['public function run($customer) { $customer->orders()->where(\'paid\', 1)->firstOrCreate([]); }', ['->orders()->firstOrCreate()']],
             'inside a closure' => ['public function run() { DB::transaction(function () { DB::table(\'orders\')->insert([]); }); }', ["table('orders')->insert()"]],
             'inside an arrow function' => ['public function run() { return array_map(fn ($data) => Order::create($data), []); }', ['Order::create()']],
+            // A constant where the literal table name would go, and a class named by a string. Both were on the list above until CI proved a scratch
+            // writer spelled either way left all 21 of StorefrontOrderWritersTest green, which is a writer of orders that carries no gate and no
+            // exemption and is called no writer at all.
+            'a table named by a constant of the Order model' => ['public function run() { DB::table(Order::TABLE)->insert($row); }', ["table('orders')->insert()"]],
+            'a table named by a constant the file declares' => ['private const TABLE = \'orders\'; public function run() { DB::table(self::TABLE)->insert([]); }', ["table('orders')->insert()"]],
+            'a table named by a constant the file declares, through static' => ['const ORDERS = \'orders\'; public function run() { DB::table(static::ORDERS)->insertGetId([]); }', ["table('orders')->insertGetId()"]],
+            'the container asked by the name of the class as a string' => ['public function run() { app(\'App\Models\Order\')->create([]); }', ['container Order ->create()']],
+            'the container asked to resolve the name of the class as a string' => ['public function run() { resolve(\'\App\Models\Order\')->forceCreate([]); }', ['container Order ->forceCreate()']],
+            'a class named by a string kept in a variable' => ['public function run() { $class = \'App\Models\Order\'; $class::create([]); }', ['a class name of Order ::create()']],
+            'a class named by a string kept in a property' => ['public function __construct() { $this->model = \'App\Models\Order\'; } public function run() { $this->model::insert([]); }', ['a class name of Order ::insert()']],
         ];
 
         foreach (self::CREATING as $method) {
@@ -175,6 +185,15 @@ class OrderWriterScannerTest extends TestCase
             'a select from the orders table' => ['public function run() { DB::select(\'select * from orders\'); DB::statement(\'update orders set id = 1\'); DB::statement(\'delete from orders\'); }'],
             'the container asked for another class' => ['public function run() { app(OrderDetail::class)->create([]); resolve(Product::class)->create([]); }'],
             'a call named like the container on something else' => ['public function run($cart) { $cart->make(Order::class); app(\'orders\')->create([]); }'],
+            // The other side of reading a constant and a string: broadening a scan is how a scan starts crying wolf, so each new reading is pinned
+            // from both ends. A constant belonging to another model, a constant this file declares as another table, and a string naming another
+            // class are all still nothing.
+            'a table named by a constant of another model' => ['public function run() { DB::table(OrderDetail::TABLE)->insert([]); DB::table(Product::TABLE)->insert([]); }'],
+            'a table named by a constant the file declares as another table' => ['private const TABLE = \'order_details\'; public function run() { DB::table(self::TABLE)->insert([]); }'],
+            'the container asked for another class by a string' => ['public function run() { app(\'App\Models\Product\')->create([]); resolve(\'App\Models\OrderDetail\')->create([]); }'],
+            'a class named by a string that is another model' => ['public function run() { $class = \'App\Models\Product\'; $class::create([]); }'],
+            'a string that names the model where no class is expected' => ['public function run() { $note = \'App\Models\Order\'; return $note; }'],
+            'a constant of the Order model outside a table call' => ['public function run() { return [Order::TABLE, Order::CREATED_AT]; }'],
         ];
 
         foreach (self::LEAVES_THE_BUILDER as $method) {
@@ -196,11 +215,11 @@ class OrderWriterScannerTest extends TestCase
     public static function whatTheScanCannotSee(): array
     {
         return [
-            'a table named by a constant' => ['private const TABLE = \'orders\'; public function run() { DB::table(self::TABLE)->insert([]); }'],
+            'a table named by a constant no file here declares' => ['public function run() { DB::table(self::TABLE)->insert([]); }'],
+            'a table named by a constant of another class' => ['public function run() { DB::table(Schema::ORDERS)->insert([]); }'],
             'a table named by a variable' => ['public function run() { $table = \'orders\'; DB::table($table)->insert([]); }'],
             'raw SQL that names the table by a variable' => ['public function run($table) { DB::statement("insert into {$table} (id) values (1)"); }'],
             'raw SQL made of pieces' => ['public function run() { DB::statement(\'insert into \' . \'orders\' . \' (id) values (1)\'); }'],
-            'a class named by a string' => ['public function run() { $class = \'App\Models\Order\'; $class::create([]); }'],
             'a class named by a string in a call' => ['public function run() { return call_user_func([\App\Models\Order::class, \'create\'], []); }'],
             'a method named by a variable' => ['public function run($method) { Order::{$method}([]); }'],
             'a model created by the name of its class' => ['public function run() { $class = Order::class; return new $class([]); }'],
@@ -210,7 +229,6 @@ class OrderWriterScannerTest extends TestCase
             'a receiver typed as the base model' => ['public function __construct(private readonly Model $model) {} public function run() { $this->model->create([]); }'],
             'a property declared in a parent class' => ['public function run() { $this->order->create([]); }'],
             'a variable assigned from a method' => ['public function run() { $order = $this->factory->order(); $order->create([]); }'],
-            'the container asked by the name of the class as a string' => ['public function run() { app(\'App\Models\Order\')->create([]); }'],
             'a relation kept in a variable' => ['public function run($customer) { $orders = $customer->orders(); $orders->create([]); }'],
             'a builder of the Order kept in a variable' => ['public function run() { $query = Order::query(); $query->create([]); }'],
             'a model that extends the Order, called by its own name from another class' => ['public function run() { return SpecialOrder::create([]); }'],
