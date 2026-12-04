@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\PlatformAdmin;
 
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
@@ -16,6 +17,9 @@ use Illuminate\Support\Str;
 class StepUpTest extends MfaTestCase
 {
     private const STEP_UP = self::PREFIX . '/auth/step-up';
+
+    /** The freshness window `platform_admin.step_up_minutes` is set to in these tests; the refusal case asserts the same number. */
+    private const FRESH_MINUTES = 5;
 
     /** A route that exists only in this test, so that the middleware is proved by a request and not by reading the route file. */
     private const PROBE = '/api/platform-admin/v1/zz-step-up-probe';
@@ -37,8 +41,22 @@ class StepUpTest extends MfaTestCase
         $response = $this->postJson(self::STEP_UP, ['code' => $this->totpFor($admin['factor'], steps: 1)], $this->bearer($token));
 
         $response->assertOk()->assertJsonPath('data.stepped_up', true);
-        $this->assertSame(now()->addMinutes(5)->utc()->toIso8601ZuluString(), $response->json('data.fresh_until'));
-        $this->assertNotNull(DB::table('platform_admin_tokens')->where('token_hash', hash('sha256', $token))->value('stepped_up_at'));
+
+        // Compared against the stamp the SERVER wrote, not against a second reading of the clock. `PlatformAdminStepUp` derives the window
+        // from `stepped_up_at` itself, so that is the invariant -- and asserting it this way is both stronger and not a race: `now()` read
+        // here after the request is a DIFFERENT instant, and one second of drift between the two failed this test on both engines in CI
+        // run 737 (7465 of 7466 passing). Freezing the clock would have hidden the second reading rather than removed it.
+        $steppedUpAt = DB::table('platform_admin_tokens')->where('token_hash', hash('sha256', $token))->value('stepped_up_at');
+
+        $this->assertNotNull($steppedUpAt);
+        $this->assertSame(
+            Carbon::parse($steppedUpAt)->addMinutes(self::FRESH_MINUTES)->utc()->toIso8601ZuluString(),
+            $response->json('data.fresh_until'),
+            'the freshness window must be the configured minutes after the moment the server recorded, or the window and the stamp are two different facts',
+        );
+
+        // And the stamp is of this request rather than of any moment at all: a window five minutes after 1970 would satisfy the equality above.
+        $this->assertLessThanOrEqual(60, abs(Carbon::parse($steppedUpAt)->diffInSeconds(now())), 'the session was stamped at a moment that is not now');
     }
 
     public function test_the_export_route_is_refused_until_the_session_has_stepped_up_and_then_let_through(): void
