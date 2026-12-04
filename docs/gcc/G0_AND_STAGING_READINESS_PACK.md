@@ -58,9 +58,22 @@ on `main`:
   naming `ReportController` and `VendorProductSaleReportController` as unregistered readers), fixed and pushed in
   `b9ead35c`; and the Deployment overlay, which fails by its own scope limitation and is what
   `RELEASE_PATH_BEYOND_THE_OVERLAY.md` exists to answer.
-* Run **728** on `cde86b3c` carries that fix. At the time of writing it is still running, with the overlay job
-  already failed for the same documented reason. **This document does not call it green**; whoever reads 728 to
-  the end records the result here.
+* Run **728** on `cde86b3c` carries that fix and is now **read to the end**:
+  [47261575149](https://github.com/fullstackfull/lavkoo/actions/runs/47261575149), conclusion failure, **58 jobs,
+  57 success, 1 failure**. The one failure is the **Deployment overlay**, and the register case that took seven
+  jobs down in 727 is green on every engine. So 727's eight failures are closed, and what is left is the overlay
+  guard alone.
+* **The overlay guard's refusal is read, not assumed.** Its job log lists **37 refusal lines**, and they are the
+  37 `RELEASE_PATH_BEYOND_THE_OVERLAY.md` §2 already carries, category for category: **22** under `Modules/`,
+  **8** under `public/`, **2** deletions, **2** dependency files, **3** in no packaged directory. The 22nd
+  `Modules/` file is `Modules/TaxModule/app/Http/Controllers/Api/v3/VendorTaxReportController.php`, which that
+  section named in advance as the one the `sql_mode` repair would add. Nothing new appeared, no category is
+  unaccounted for, and **the guard is not weakened**: the release path answers it with
+  `--outside=Modules --outside=public`, a person reading each list, the two deletions by hand after the
+  deployment, and a `composer install` the overlay does not do. Baseline `698aa1e`, release `cde86b3c`.
+* **This does not make 728 a green run and does not raise C7.** A comprehensive run with a failing job is a
+  failing run; what the read establishes is that the single failure is a scope statement about release packaging,
+  not a defect in the release, and that it is documented rather than discovered.
 
 So C7's verdict is unchanged — **PARTLY MET** — and for the reason it already gave: a branch ahead of the SHA that
 was proved, each push earning its own run, and no written acceptance of the baseline.
