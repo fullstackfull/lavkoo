@@ -4132,3 +4132,43 @@ sentence itself, in the register, the executive assessment and `axis-m`.
   by the cgroup at 92% (`Memory cgroup out of memory: Killed process ... anon-rss:8903468kB`). The partial read is
   still evidence for what it covered and is not evidence of a green suite; CI's matrix groups are what prove the whole,
   and a local whole-suite claim needs chunking rather than patience.
+
+## Round 13 — two wallet defects in one confusion about what a stored figure is (2026-12-04)
+
+Found while reading i:138's NOT PROVED clause about cash collect. The clause itself is about a push; what was beside it
+is money. Neither defect is named by any criterion of any axis, so neither was going to be found by working the tracker.
+
+**A rider's cash in hand is kept in base money, and the seller app was debiting it with the figure the seller typed.**
+`RestAPI/v3/seller/DeliveryManCashCollectController::cash_receive` made three statements about one sum and converted
+for two: the guard compared `currency_to_usd($request->input('amount'))` against `cash_in_hand`, the ledger row stored
+that figure, and the debit subtracted `$request->input('amount')` as typed. With the riyal at 3.75 and a rider holding
+100, a seller receiving the whole 375 passed the guard, was recorded in the ledger as 100 and left the wallet at
+**−275**: the rider shown as owing money they had already handed over, and every later guard on that wallet reading a
+balance the ledger disagrees with by the rate. The two surfaces a human uses — the admin screen and the vendor panel —
+both convert once into a local figure and use it for all three statements, which is the shape the fix takes.
+
+**The same endpoint on two API versions credited a rider different sums for one delivery.**
+`orders/order-detail-status/{id}` is served on v2 and v3 and is the same method twice. v2 wrapped all five of its money
+figures in `currency_to_usd()`; v3, the vendor panel and the delivery man's own API add them as stored. Both columns are
+base already — `order_amount` is computed at checkout from base-money prices, `deliveryman_charge` is converted INTO
+base by the admin write — so v2 was converting a converted figure. Driven through both endpoints: one cash-on-delivery
+order of 375 with a 20 incentive credits 375 and 20 through v3, and credited **100 and 5.33** through v2. That is the
+arithmetic of "twenty dinars typed became five and a third" from earlier this round, in another place.
+
+Both are invisible under one currency, where `currency_to_usd` is the identity, which is why they survived. The Saudi
+baseline is a case in each file and was green before the change as well as after.
+
+**Rules this leaves.**
+
+- **Four sites that write one column have to be read together, not one at a time.** Each of these defects looks
+  defensible alone. They are only obviously wrong beside the other three writers of the same column, and the question
+  that settles them is not "does this convert?" but "what unit is this column in?" — which the codebase had already
+  answered, in a commit message, this round.
+- **A test that reaches only the create branch proves nothing about the add.** Three mutations of
+  `cash_in_hand +=` stayed green against four cases that drove one delivery each: with no wallet row yet, every case
+  took the `create` arm. The branch every rider but a brand-new one takes needed a second delivery of its own, and the
+  two figures in it differ so that one standing in for the other is visible.
+- **A census rule must be about the unit, not about the mention.** "No debit names `$request`" reddened the admin
+  surface, which subtracts `currencyConverter(amount: $request['amount'])` and is right to. The rule that holds is
+  "a debit may name the request if it converts what it names", and it still reddens the defect and a stripped
+  conversion anywhere else.
