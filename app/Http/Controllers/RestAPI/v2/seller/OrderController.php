@@ -18,7 +18,6 @@ use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\ReferralCustomer;
 use App\Traits\CommonTrait;
-use App\Utils\BackEndHelper;
 use App\Utils\Convert;
 use App\Utils\CustomerManager;
 use App\Utils\Helpers;
@@ -261,19 +260,23 @@ class OrderController extends Controller
 
         if ($order->delivery_man_id && $request->order_status == 'delivered') {
             $dm_wallet = DeliverymanWallet::where('delivery_man_id', $order->delivery_man_id)->first();
+            // Both of these columns are base money already: `order_amount` is computed at checkout from base-money prices, and
+            // `deliveryman_charge` is converted INTO base by the admin write. Converting them again here credited a rider 100 for a
+            // 375 collection and paid 5.33 of a 20 incentive, while v3 of this same endpoint, the vendor panel and the delivery man's
+            // own API all add them as stored.
             $cash_in_hand = $order->payment_method == 'cash_on_delivery' ? $order->order_amount : 0;
 
             if (empty($dm_wallet)) {
                 DeliverymanWallet::create([
                     'delivery_man_id' => $order->delivery_man_id,
-                    'current_balance' => BackEndHelper::currency_to_usd($order->deliveryman_charge) ?? 0,
-                    'cash_in_hand' => BackEndHelper::currency_to_usd($cash_in_hand),
+                    'current_balance' => $order?->deliveryman_charge ?? 0,
+                    'cash_in_hand' => $cash_in_hand,
                     'pending_withdraw' => 0,
                     'total_withdraw' => 0,
                 ]);
             } else {
-                $dm_wallet->current_balance += BackEndHelper::currency_to_usd($order->deliveryman_charge) ?? 0;
-                $dm_wallet->cash_in_hand += BackEndHelper::currency_to_usd($cash_in_hand);
+                $dm_wallet->current_balance += $order?->deliveryman_charge ?? 0;
+                $dm_wallet->cash_in_hand += $cash_in_hand;
                 $dm_wallet->save();
             }
 
@@ -282,7 +285,7 @@ class OrderController extends Controller
                     'delivery_man_id' => $order->delivery_man_id,
                     'user_id' => $seller->id,
                     'user_type' => 'seller',
-                    'credit' => BackEndHelper::currency_to_usd($order->deliveryman_charge) ?? 0,
+                    'credit' => $order?->deliveryman_charge ?? 0,
                     'transaction_id' => Uuid::uuid4(),
                     'transaction_type' => 'deliveryman_charge'
                 ]);
