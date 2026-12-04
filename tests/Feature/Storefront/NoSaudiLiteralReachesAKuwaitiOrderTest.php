@@ -173,22 +173,13 @@ class NoSaudiLiteralReachesAKuwaitiOrderTest extends ApiAddressTestCase
     }
 
     /**
-     * Every Saudi literal in what the platform stored about the order, by column.
-     *
-     * The literals are the scanner's own -- the riyal, the dialling code, the two spellings of the country code -- plus the country's name,
-     * which a stored value can carry where source code would not. The country code is matched as a WHOLE WORD, because `SA` inside
-     * `Salmiya` is a street and not a market: a scan that called that a hit would be a scan nobody could keep green.
+     * Every Saudi literal in what the platform stored about the order, by column. Every column of the order and of its lines; nothing
+     * is excluded, because a Saudi default leaking into a field nobody thought of is the thing this looks for.
      *
      * @return array<string, string> "table.column" => the value that carries a Saudi literal
      */
     private function theSaudiLiteralsStoredOnTheOrder(): array
     {
-        $literals = [
-            SaudiLiteralScanner::RIYAL,
-            SaudiLiteralScanner::DIALLING_CODE,
-            ...SaudiLiteralScanner::COUNTRY_CODES,
-            'Saudi',
-        ];
         $found = [];
 
         foreach (['orders', 'order_details'] as $table) {
@@ -198,14 +189,8 @@ class NoSaudiLiteralReachesAKuwaitiOrderTest extends ApiAddressTestCase
                         continue;
                     }
 
-                    foreach ($literals as $literal) {
-                        $pattern = in_array($literal, SaudiLiteralScanner::COUNTRY_CODES, true)
-                            ? '/\b' . preg_quote($literal, '/') . '\b/'
-                            : '/' . preg_quote($literal, '/') . '/i';
-
-                        if (preg_match($pattern, (string) $value) === 1) {
-                            $found[$table . '.' . $column] = (string) $value;
-                        }
+                    if ($this->saudiLiteralsIn(value: (string) $value) !== []) {
+                        $found[$table . '.' . $column] = (string) $value;
                     }
                 }
             }
@@ -214,7 +199,94 @@ class NoSaudiLiteralReachesAKuwaitiOrderTest extends ApiAddressTestCase
         return $found;
     }
 
+    /**
+     * The Saudi literals one STORED value carries, each matched the way that literal means something in a stored value.
+     *
+     * **A substring is not a literal, and CI proved it.** `orders.order_group_id` is `rand(1000, 9999) . '-' . Str::random(5) . '-' .
+     * time()` (`OrderManager::generateUniqueOrderID()`), and 19 of the 9000 possible prefixes carry the digits 966 -- the ten of the
+     * form `966X` and the nine of the form `X966` -- so about one checkout in 474 minted a "Saudi dialling code" that was a random
+     * number. Run 737's `Storefront tests, MariaDB 11.4.2` job failed on exactly that: `orders.order_group_id` was
+     * `9966-bkJmw-1796389904`. A timestamp can carry them too, and `Str::random(5)` can spell the riyal.
+     *
+     * So each literal is matched AS ITSELF:
+     *  - the DIALLING CODE as a dialling code: `966` with no digit before it, either standing alone (`966`, `+966-50...`, `00966 50...`)
+     *    or followed by a subscriber number of eight or nine digits (`966501234567`);
+     *  - the RIYAL as a currency code, with no LETTER either side, so `SAR`, `"sar"`, `100 SAR` and `SAR100.00` are all found while
+     *    `9966-sArqx-...` is not;
+     *  - the COUNTRY CODE as a whole word, which it already was, because `SA` inside `Salmiya` is a street and not a market;
+     *  - the country's NAME anywhere, which five random alphanumerics will spell about once in a billion orders.
+     *
+     * **The two limits of that, named rather than hidden.** A riyal run together with letters on both sides (`XSARX`) is not found, and
+     * a random string that spells `sar` with a digit after it (`-sar12-`) is still called a riyal -- about five in a million orders,
+     * against the one in 474 this replaces. Narrowing a search is how a search goes quietly blind, so
+     * `test_the_scan_knows_a_dialling_code_from_a_random_number` pins the verdict on both sides: every shape a real leak takes is still
+     * found, and the identifier that failed CI is not.
+     *
+     * @return list<string> the literals this value carries
+     */
+    private function saudiLiteralsIn(string $value): array
+    {
+        $patterns = [
+            SaudiLiteralScanner::RIYAL => '/(?<![A-Za-z])' . preg_quote(SaudiLiteralScanner::RIYAL, '/') . '(?![A-Za-z])/i',
+            SaudiLiteralScanner::DIALLING_CODE => '/(?<!\d)(?:\+|00)?' . preg_quote(SaudiLiteralScanner::DIALLING_CODE, '/') . '(?:(?!\d)|\d{8,9}(?!\d))/',
+            'Saudi' => '/Saudi/i',
+        ];
+
+        foreach (SaudiLiteralScanner::COUNTRY_CODES as $code) {
+            $patterns[$code] = '/\b' . preg_quote($code, '/') . '\b/';
+        }
+
+        $carried = [];
+
+        foreach ($patterns as $literal => $pattern) {
+            if (preg_match($pattern, $value) === 1) {
+                $carried[] = (string) $literal;
+            }
+        }
+
+        return $carried;
+    }
+
     // ---- the market's own order carries none of them -----------------------------------------------------------
+
+    /**
+     * The scan's own verdicts, because narrowing a search is how a search goes quietly blind.
+     *
+     * The left column is every shape a real leak takes in a stored value; the right is what a generated identifier looks like, with the
+     * value that actually failed CI run 737 among them. Neither list is about an order: it asks the matcher directly, so a change to it
+     * that blinded the scan would be red here rather than silently green over there.
+     */
+    public function test_the_scan_knows_a_dialling_code_from_a_random_number(): void
+    {
+        $leaks = [
+            ['966', 'the dialling code on its own'],
+            ['+966501234567', 'a Saudi number in international form'],
+            ['00966 50 123 4567', 'a Saudi number with the trunk prefix and spaces'],
+            ['966501234567', 'a Saudi number with no separators at all'],
+            ['SAR', 'the riyal as a currency code'],
+            ['{"currency":"sar"}', 'the riyal in a stored payload, lower case'],
+            ['SAR100.00', 'the riyal in front of an amount'],
+            ['100 SAR', 'the riyal after an amount'],
+            ['SA', 'the country code'],
+            ['Saudi Arabia', 'the country by name'],
+        ];
+
+        $generatedIdentifiers = [
+            ['9966-bkJmw-1796389904', 'the order group id that failed CI run 737'],
+            ['1966-abcde-1796389904', 'the other shape of prefix that carries those digits'],
+            ['19660', 'the digits with a digit on each side'],
+            ['9966-sArqx-1796389904', 'a group id whose random part spells the riyal between letters'],
+            ['Salmiya, Block 10', 'a Kuwaiti street, which is not a market'],
+        ];
+
+        foreach ($leaks as [$value, $what]) {
+            $this->assertNotSame([], $this->saudiLiteralsIn(value: $value), "a real leak went unseen: {$what}");
+        }
+
+        foreach ($generatedIdentifiers as [$value, $what]) {
+            $this->assertSame([], $this->saudiLiteralsIn(value: $value), "the scan called this a Saudi literal: {$what}");
+        }
+    }
 
     public function test_nothing_stored_about_a_kuwaiti_order_carries_a_saudi_literal(): void
     {

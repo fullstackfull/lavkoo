@@ -437,6 +437,24 @@ class WalletBalanceWritersTest extends TestCase
             'the column held by a static property' => ["class X { private static \$col = 'wallet_balance';\npublic function z() { DB::table('users')->update([self::\$col => 0]); } }", 'wallet_balance', 1],
             'the column read out of a list a constant holds' => ["class X { private const MONEY = ['wallet' => 'wallet_balance'];\npublic function z() { DB::table('users')->update([self::MONEY['wallet'] => 0]); } }", 'wallet_balance', 1],
             'raw SQL behind a block comment' => ['DB::statement("/* nightly reset */ update users set wallet_balance = 0");', 'wallet_balance', 1],
+
+            // An EXECUTABLE comment is not a comment: MySQL and MariaDB run what is inside it, and MariaDB runs a /*M! one too. Each of
+            // these was measured writing on MariaDB 10.11.14, and they are in the loss ledger (NoRoundMayLoseABalanceWriteFormTest)
+            // because 61899f41 named them and left them open. ExecutableCommentsRunOnTheEngineTest re-reads them on the CI engines.
+            'raw SQL inside an executable comment' => ['DB::statement("/*! update users set wallet_balance = 0 */");', 'wallet_balance', 1],
+            'raw SQL inside an executable comment gated below the server' => ['DB::statement("/*!50000 update users set loyalty_point = 0 */");', 'loyalty_point', 1],
+            'raw SQL inside a MariaDB-only executable comment' => ['DB::statement("/*M!100000 update users set wallet_balance = 0 */");', 'wallet_balance', 1],
+            'raw SQL where only the balance assignment is inside the executable comment' => ['DB::statement("update users set /*! wallet_balance = 0, */ loyalty_point = 1 where id = 1");', 'wallet_balance', 1],
+            'raw SQL that inserts the column inside an executable comment' => ['DB::unprepared("/*!40000 insert into users (id, wallet_balance) values (1, 0) */");', 'wallet_balance', 1],
+            // Reported although the gate is shut on BOTH engines we run (999999 is above MySQL 8.0's number and above MariaDB 11.4.2's):
+            // a gate opens on the SERVER's number, and no server is attached to a file being read, so the reader assumes the worst. This
+            // is the false alarm that choice costs, and it is cheaper than the write it would otherwise lose. Not in the loss ledger,
+            // which is for forms that move money.
+            'raw SQL inside an executable comment whose gate is shut on both our engines' => ['DB::statement("/*!999999 update users set wallet_balance = 0 */");', 'wallet_balance', 1],
+            // The two markers no engine runs, both measured inert on MariaDB 10.11.14: the M is case-sensitive and no space is allowed
+            // before the marker. These are comments, so they are stripped, so nothing is reported -- which is what the engine does too.
+            'a comment whose executable marker is lowercase, which no engine runs' => ['DB::statement("/*m! update users set wallet_balance = 0 */");', 'wallet_balance', 0],
+            'a comment with a space before its executable marker, which no engine runs' => ['DB::statement("/* ! update users set wallet_balance = 0 */");', 'wallet_balance', 0],
             'raw SQL behind a comment line' => ['DB::unprepared("-- reset\nupdate users set wallet_balance = 0");', 'wallet_balance', 1],
             'raw SQL with a semicolon inside one of its literals' => ['DB::statement("update users set remark = \'cleared; see ticket\', wallet_balance = 0");', 'wallet_balance', 1],
             // The eight below set the balance to zero on MariaDB 10.11.14 and were each read as no write at all while the reader cut the statement at its first `where` instead of
