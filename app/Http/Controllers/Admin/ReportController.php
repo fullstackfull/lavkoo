@@ -21,6 +21,7 @@ use Carbon\CarbonPeriod;
 use Illuminate\Contracts\View\View as PageView;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -1199,6 +1200,11 @@ class ReportController extends Controller
             $sellerEarnFormattedData[] = [
                 'vendor_id' => isset($seller_earn['seller_id']) ? $seller_earn['seller_id'] : "",
                 'vendor_info' => isset($seller_earn['seller_id']) && isset($seller_earn['name']) ? $seller_earn['name'] : 'vendor_not_found',
+                // What this row's eight figures are counted in, carried so the screen and the export can print each row in its own
+                // money instead of converting every vendor's sales into today's default. Null while the currency columns are dormant,
+                // which is what `orderMoney()` reads as "print this exactly as it was printed before".
+                'currency_code' => $seller_earn['currency_code'] ?? null,
+                'currency_rate' => $seller_earn['currency_rate'] ?? null,
                 'earn_from_order' => $seller_earn['amount'],
                 'earn_from_shipping' => $shipping_earn,
                 'deliveryman_incentive' => $deliveryman_incentive,
@@ -1255,10 +1261,42 @@ class ReportController extends Controller
     }
 
     /**
+     * Whether this report can tell one sale's currency from another's: the dormant columns the six-market work adds, ALL of them or none.
+     *
+     * All three together on purpose. A report that split its order columns by currency while its tax and refund columns stayed on one
+     * converted figure would put two currencies in one row and be worse than a report that splits nowhere, so until every table this
+     * method builds can name its own currency, none of them does and the report reads exactly as it always has.
+     */
+    private function earningReportSeparatesCurrencies(): bool
+    {
+        return Schema::hasColumns('orders', ['currency_code', 'currency_rate'])
+            && Schema::hasColumn('order_transactions', 'currency_code')
+            && Schema::hasColumn('refund_transactions', 'currency_code');
+    }
+
+    /**
+     * The key each of this report's eight tables is built under, so `getSellerEarningFormattedData()` can join them back into one row.
+     *
+     * One helper for all eight because the join is by STRING: `1.000000` out of one table and `1.00` out of another are the same rate
+     * and have to produce the same key, which `(string) (float)` settles in one place rather than eight. A row that records no currency
+     * -- history from before the backfill -- keys on the owner and an empty currency, so it stays its own group and is printed the way
+     * it always was instead of being claimed for a currency nobody recorded.
+     */
+    private function earningRowKey(int|string|null $ownerId, ?string $currencyCode, float|int|string|null $currencyRate, bool $perCurrency): string
+    {
+        if (!$perCurrency) {
+            return (string) $ownerId;
+        }
+
+        return $ownerId . '|' . (string) $currencyCode . '|' . ($currencyRate === null ? '' : (string) (float) $currencyRate);
+    }
+
+    /**
      *   seller earning query for table
      */
     public function seller_earning_query_table($start_date, $end_date)
     {
+        $perCurrency = $this->earningReportSeparatesCurrencies();
         $orders = Order::where(['order_status' => 'delivered', 'seller_is' => 'seller'])
             ->whereBetween('created_at', [$start_date, $end_date])
             ->orderBy('created_at', 'desc')
@@ -1269,22 +1307,27 @@ class ReportController extends Controller
 
         foreach ($orders as $order) {
             $sellerId = $order->seller_id;
+            $key = $this->earningRowKey($sellerId, $order->currency_code, $order->currency_rate, $perCurrency);
 
-            if (!isset($seller_earn_table[$sellerId])) {
+            if (!isset($seller_earn_table[$key])) {
                 $seller = Seller::find($sellerId);
-                $seller_earn_table[$sellerId] = [
+                $currency = [
+                    'currency_code' => $perCurrency ? $order->currency_code : null,
+                    'currency_rate' => $perCurrency ? $order->currency_rate : null,
+                ];
+                $seller_earn_table[$key] = [
                     'seller_id' => $sellerId,
                     'name' => $seller ? $seller->f_name . ' ' . $seller->l_name : '',
                     'amount' => 0
-                ];
-                $commission_given_table[$sellerId] = [
+                ] + $currency;
+                $commission_given_table[$key] = [
                     'name' => $seller ? $seller->f_name . ' ' . $seller->l_name : '',
                     'amount' => 0
-                ];
+                ] + $currency;
             }
 
-            $seller_earn_table[$sellerId]['amount'] += $this->earningReportsService->getEarnFormOrderAmount(order: $order, type: 'seller');
-            $commission_given_table[$sellerId]['amount'] += $order->admin_commission;
+            $seller_earn_table[$key]['amount'] += $this->earningReportsService->getEarnFormOrderAmount(order: $order, type: 'seller');
+            $commission_given_table[$key]['amount'] += $order->admin_commission;
         }
 
         //discount_given_bearer_admin
@@ -1295,14 +1338,19 @@ class ReportController extends Controller
             // an arbitrary order's date. Both are error 1055 on a server with ONLY_FULL_GROUP_BY, and neither value
             // is read: every table built from these rows keeps the owner's id and the sum. The sums and the groups do
             // not change; the sort becomes the newest row OF EACH GROUP, which is what `latest()` was reaching for.
-            ->selectRaw('sum(discount_amount) as discount_amount, seller_id')
-            ->groupBy('seller_id')
+            ->selectRaw($perCurrency
+                ? 'sum(discount_amount) as discount_amount, seller_id, currency_code, currency_rate'
+                : 'sum(discount_amount) as discount_amount, seller_id')
+            ->groupBy($perCurrency ? ['seller_id', 'currency_code', 'currency_rate'] : ['seller_id'])
             ->orderByRaw('max(created_at) desc')->get();
 
+        // Nothing reads this table: `getSellerEarningFormattedData()` takes it out of the array and never uses it. It is keyed like the
+        // seven that ARE read so that it cannot be joined against them wrongly by whoever reads it next, and it is kept rather than
+        // deleted because its `max(created_at)` is one of the four repairs MoneyReportsGroupOnlyWhatTheySelectTest counts.
         $discount_given_bearer_admin_table = array();
         foreach ($discount_given_bearer_admin as $data) {
             $seller = Seller::find($data->seller_id);
-            $discount_given_bearer_admin_table[$data->seller_id] = array(
+            $discount_given_bearer_admin_table[$this->earningRowKey($data->seller_id, $data->currency_code ?? null, $data->currency_rate ?? null, $perCurrency)] = array(
                 'name' => !empty($seller) ? $seller->f_name . ' ' . $seller->l_name : '',
                 'amount' => $data->discount_amount
             );
@@ -1325,19 +1373,20 @@ class ReportController extends Controller
                 // whichever vendor came last out of that first query and every other vendor was shown nothing. Its own name, because
                 // the defect was a shared one: VendorEarningReportAttributesEachFigureToItsOwnVendorTest measures both.
                 $shippingSellerId = $order->seller_id;
+                $shippingKey = $this->earningRowKey($shippingSellerId, $order->currency_code, $order->currency_rate, $perCurrency);
 
-                if (!isset($shippingEarnTable[$shippingSellerId])) {
+                if (!isset($shippingEarnTable[$shippingKey])) {
                     $seller = Seller::find($shippingSellerId);
-                    $shippingEarnTable[$shippingSellerId] = [
+                    $shippingEarnTable[$shippingKey] = [
                         'name' => $seller ? $seller->f_name . ' ' . $seller->l_name : '',
                         'amount' => 0
                     ];
                 }
 
                 if ($order->is_shipping_free == 0) {
-                    $shippingEarnTable[$shippingSellerId]['amount'] += $order->shipping_cost;
+                    $shippingEarnTable[$shippingKey]['amount'] += $order->shipping_cost;
                 } elseif ($order->is_shipping_free == 1) {
-                    $shippingEarnTable[$shippingSellerId]['amount'] += $order->extra_discount;
+                    $shippingEarnTable[$shippingKey]['amount'] += $order->extra_discount;
                 }
             }
         }
@@ -1349,14 +1398,15 @@ class ReportController extends Controller
             'seller_is' => 'seller',
         ])
             ->whereBetween('created_at', [$start_date, $end_date])
-            ->selectRaw('sum(CASE WHEN delivery_type="self_delivery" AND shipping_responsibility="sellerwise_shipping" THEN deliveryman_charge ELSE 0 END) as deliveryman_incentive, seller_id')
-            ->groupBy('seller_id')
+            ->selectRaw('sum(CASE WHEN delivery_type="self_delivery" AND shipping_responsibility="sellerwise_shipping" THEN deliveryman_charge ELSE 0 END) as deliveryman_incentive, seller_id'
+                . ($perCurrency ? ', currency_code, currency_rate' : ''))
+            ->groupBy($perCurrency ? ['seller_id', 'currency_code', 'currency_rate'] : ['seller_id'])
             ->orderByRaw('max(created_at) desc')->get();
 
         $deliveryman_incentive = [];
         foreach ($deliveryman_incentives as $data) {
             $seller = Seller::find($data->seller_id);
-            $deliveryman_incentive[$data->seller_id] = array(
+            $deliveryman_incentive[$this->earningRowKey($data->seller_id, $data->currency_code ?? null, $data->currency_rate ?? null, $perCurrency)] = array(
                 'name' => !empty($seller) ? $seller->f_name . ' ' . $seller->l_name : '',
                 'amount' => $data->deliveryman_incentive
             );
@@ -1369,10 +1419,11 @@ class ReportController extends Controller
             })
             ->where(['seller_is' => 'seller'])
             ->whereBetween('created_at', [$start_date, $end_date])
-            ->latest('created_at')->get()->groupBy('seller_id');
+            ->latest('created_at')->get()
+            ->groupBy(fn (Order $order): string => $this->earningRowKey($order->seller_id, $order->currency_code, $order->currency_rate, $perCurrency));
 
         $discount_given_table = [];
-        foreach ($discountsGivenOrders as $ordersGroup) {
+        foreach ($discountsGivenOrders as $groupKey => $ordersGroup) {
             $sellerId = $ordersGroup->first()?->seller_id;
             $sellerFirstName = $ordersGroup->first()?->seller?->f_name;
             $sellerLastName = $ordersGroup->first()?->seller?->l_name;
@@ -1388,7 +1439,7 @@ class ReportController extends Controller
                 }
             }
 
-            $discount_given_table[$sellerId] = [
+            $discount_given_table[$groupKey] = [
                 'name' => $sellerName,
                 'amount' => $discountAmount,
             ];
@@ -1397,14 +1448,14 @@ class ReportController extends Controller
         //vat/tax
         $taxes = OrderTransaction::where(['seller_is' => 'seller', 'status' => 'disburse'])
             ->whereBetween('created_at', [$start_date, $end_date])
-            ->selectRaw('sum(tax) as total_tax, seller_id')
-            ->groupBy('seller_id')
+            ->selectRaw($perCurrency ? 'sum(tax) as total_tax, seller_id, currency_code, currency_rate' : 'sum(tax) as total_tax, seller_id')
+            ->groupBy($perCurrency ? ['seller_id', 'currency_code', 'currency_rate'] : ['seller_id'])
             ->orderByRaw('max(created_at) desc')->get();
 
         $total_tax_table = array();
         foreach ($taxes as $data) {
             $seller = Seller::find($data->seller_id);
-            $total_tax_table[$data->seller_id] = array(
+            $total_tax_table[$this->earningRowKey($data->seller_id, $data->currency_code ?? null, $data->currency_rate ?? null, $perCurrency)] = array(
                 'name' => !empty($seller) ? $seller->f_name . ' ' . $seller->l_name : '',
                 'amount' => $data->total_tax
             );
@@ -1414,24 +1465,36 @@ class ReportController extends Controller
         $refunds = RefundTransaction::where(['payment_status' => 'paid', 'paid_by' => 'seller'])
             ->whereHas('order')
             ->whereBetween('created_at', [$start_date, $end_date])
-            ->selectRaw('sum(amount) as refund_amount, payer_id')
-            ->groupBy('payer_id')
+            ->selectRaw($perCurrency ? 'sum(amount) as refund_amount, payer_id, currency_code, currency_rate' : 'sum(amount) as refund_amount, payer_id')
+            ->groupBy($perCurrency ? ['payer_id', 'currency_code', 'currency_rate'] : ['payer_id'])
             ->orderByRaw('max(created_at) desc')->get();
 
         $total_refund_table = array();
         foreach ($refunds as $data) {
             $seller = Seller::find($data->payer_id);
-            $total_refund_table[$data->payer_id] = array(
+            $total_refund_table[$this->earningRowKey($data->payer_id, $data->currency_code ?? null, $data->currency_rate ?? null, $perCurrency)] = array(
                 'name' => !empty($seller) ? $seller->f_name . ' ' . $seller->l_name : '',
-                'amount' => $data->refund_amount
+                'amount' => $data->refund_amount,
+                'seller_id' => $data->payer_id,
+                'currency_code' => $perCurrency ? $data->currency_code : null,
+                'currency_rate' => $perCurrency ? $data->currency_rate : null,
             );
         }
 
+        // A vendor whose only row in the period is a refund still gets a line, and now in the currency the refund was paid in --
+        // otherwise a refund recorded in one currency would be printed in whatever the platform's settings say today.
+        //
+        // `seller_id` is deliberately NOT set here, which is how this row has always been built: the formatter below reads its absence
+        // and prints `vendor_not_found`, and the screen's `@if($seller_earn['vendor_id'])` drops the row altogether. Both are wrong --
+        // the vendor's name is in `$data['name']`, found by id a few lines up -- but that is a defect of its own and not something to
+        // change while adding a currency, so it is left exactly as it was and written up separately.
         foreach ($total_refund_table as $key => $data) {
             if (!array_key_exists($key, $seller_earn_table)) {
                 $seller_earn_table[$key] = array(
                     'name' => $data['name'],
                     'amount' => 0,
+                    'currency_code' => $data['currency_code'],
+                    'currency_rate' => $data['currency_rate'],
                 );
             }
         }

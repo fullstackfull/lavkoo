@@ -945,6 +945,71 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
     }
 
     /**
+     * The VENDOR EARNING report, whose eight columns are a different question from the vendor report's two: every one of them is a period total
+     * of one vendor's money, and a vendor who sells in two storefronts has two currencies in that period. Eight tables are built and joined by
+     * vendor id; per currency they are joined by vendor AND currency, so the vendor gets a line per currency instead of one line adding dinars
+     * to riyals through today's rate.
+     */
+    public function test_the_vendor_earning_report_gives_each_currency_its_own_line(): void
+    {
+        $this->vendorSold(country: 'KW', productId: self::KUWAITI_PRODUCT, commission: 3);
+        $this->vendorSold(country: 'SA', productId: self::SAUDI_PRODUCT, commission: 10);
+        $this->openTheAdminPanel();
+
+        $printed = $this->moneyPrintedIn($this->theVendorEarningReport());
+
+        $this->assertEqualsCanonicalizing(
+            ['30.000KD', '0.000KD', '3.000KD', '27.000KD', '375.00SAR', '0.00SAR', '37.50SAR', '337.50SAR'],
+            $printed,
+            'the dinar line is 30 sold, 3 of commission and 27 earned, and the riyal line is the 100 riyal sale at 3.75 -- 375.00 sold, '
+                . '37.50 of commission, 337.50 earned. Before this the two were added as stored numbers and printed as ONE riyal line: '
+                . '130 sold is 487.50SAR, 13 of commission is 48.75SAR and 117 earned is 438.75SAR, over a vendor who was paid 30 '
+                . 'dinars. Printed: ' . implode(', ', $printed),
+        );
+    }
+
+    /**
+     * The SCREEN of the same report, because a download and the page it is downloaded from must not disagree. Read the way this suite reads
+     * the vendor report screen -- the rows the page is handed, not its HTML -- so the assertion is about the figures and not about a layout.
+     */
+    public function test_the_vendor_earning_screen_hands_the_page_one_row_per_currency(): void
+    {
+        $this->vendorSold(country: 'KW', productId: self::KUWAITI_PRODUCT, commission: 3);
+        $this->vendorSold(country: 'SA', productId: self::SAUDI_PRODUCT, commission: 10);
+        $this->openTheAdminPanel();
+
+        $rows = $this->theRowsTheEarningScreenIsHanded();
+
+        $this->assertSame(
+            [['KWD', 30.0, 3.0], [null, 100.0, 10.0]],
+            array_map(static fn (array $row): array => [
+                $row['currency_code'],
+                (float) $row['earn_from_order'],
+                (float) $row['commission_given'],
+            ], $rows),
+            'the screen was handed one row adding 30 dinars to 100 riyals as stored numbers',
+        );
+    }
+
+    /**
+     * The earning report's case that must not move: a vendor who sold only in the default storefront records no currency, so its eight
+     * columns are one group and the document is the converted summary it has always been.
+     */
+    public function test_the_vendor_earning_report_prints_a_saudi_only_vendor_as_it_always_did(): void
+    {
+        $this->vendorSold(country: 'SA', productId: self::SAUDI_PRODUCT, commission: 10);
+        $this->openTheAdminPanel();
+
+        $printed = $this->moneyPrintedIn($this->theVendorEarningReport());
+
+        $this->assertEqualsCanonicalizing(
+            ['375.00SAR', '0.00SAR', '37.50SAR', '337.50SAR'],
+            $printed,
+            'a Saudi-only vendor must read exactly as it did before the per-currency keys. Printed: ' . implode(', ', $printed),
+        );
+    }
+
+    /**
      * The case that must not move. A vendor who sold only in the default storefront records no currency on any order, so the period is one group
      * and the document is the single converted summary it has always been, figure for figure.
      */
@@ -1125,6 +1190,75 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+    }
+
+    /**
+     * The rows the earning screen hands its page. It captures the view's data rather than asserting the response, for the reason the vendor
+     * report screen's helper gives: that page reads `$web_config`, shared at boot from `business_settings`, which this world writes in setUp.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function theRowsTheEarningScreenIsHanded(): array
+    {
+        $this->givenTheOrderColumnsTheEarningReportReads();
+        // This page reaches the admin earning report's own machinery before it reaches a vendor row: it counts the platform's couriers
+        // and charts the year, so it needs the courier table and MySQL's date functions.
+        $this->givenTheCourierTable();
+        $this->teachSqliteTheDateFunctionsOfMysql();
+
+        $handed = [];
+
+        View::composer('admin-views.report.seller-earning', static function ($view) use (&$handed): void {
+            $handed = array_values($view->getData()['seller_earn_table'] ?? []);
+        });
+
+        $this->get(route('admin.report.vendor-earning'));
+
+        // The response is deliberately NOT asserted, and the rows are: this page's layout reads `$web_config`, which AppServiceProvider
+        // shares at BOOT out of `business_settings` -- a table this world creates in setUp, after boot -- so the page is handed its
+        // figures and then dies in its own header for a reason that has nothing to do with currency. The data reaches the composer
+        // first, which is what this case is about, and an empty capture fails here rather than asserting about nobody.
+        $this->assertNotSame([], $handed, 'the earning screen handed its page no rows at all, so this case is reading nothing');
+
+        return $handed;
+    }
+
+    /**
+     * The columns the vendor earning report reads that this world's `orders` table does not have. Guarded and LOCAL for the reason written
+     * at {@see givenTheCourierTable}: a column put into a shared harness is a column in every world that harness builds, and
+     * `deliveryman_charge` is money, which `HarnessMoneyColumnsMatchProductionTest` has an opinion about.
+     *
+     * Without them the report's deliveryman-incentive statement is a 500 on this world, which is why no case here had ever driven it.
+     */
+    private function givenTheOrderColumnsTheEarningReportReads(): void
+    {
+        $missing = array_filter(
+            ['delivery_type' => 'string', 'deliveryman_charge' => 'money'],
+            static fn (string $type, string $column): bool => !Schema::hasColumn('orders', $column),
+            ARRAY_FILTER_USE_BOTH,
+        );
+
+        if ($missing === []) {
+            return;
+        }
+
+        Schema::table('orders', function (Blueprint $table) use ($missing): void {
+            foreach ($missing as $column => $type) {
+                $type === 'money'
+                    ? $table->decimal($column, 24, 2)->default(0)
+                    : $table->string($column)->nullable();
+            }
+        });
+    }
+
+    private function theVendorEarningReport(): string
+    {
+        $this->givenTheOrderColumnsTheEarningReportReads();
+
+        return $this->captureRender(
+            'file-exports.vendor-earning-report',
+            fn () => $this->get(route('admin.report.vendor-earning-excel-export')),
+        );
     }
 
     private function theVendorReport(): string
