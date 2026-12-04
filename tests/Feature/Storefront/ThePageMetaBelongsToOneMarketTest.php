@@ -30,9 +30,16 @@ use Tests\TestCase;
  * **What this file does NOT cover, named rather than left to be discovered.** `AppServiceProvider` reads the `default` row at BOOT, into
  * `web_config['default_meta_content']`, which the page falls back to when no row is found. Boot is before every middleware, so nothing is bound there
  * and narrowing that read would be exactly the inert kind. It needs the render-time treatment the market's branding already has (F-13's
- * `View::composer`), which is the next increment; until it lands, a market with no row of its own still falls back to the platform's. The write paths
- * (`add`, `update`, `updateByParams`, `updateOrInsert`, `delete`) are not narrowed either and stamp no market, so no row names a market yet on any
- * installation -- which is why this increment cannot change what any shop serves today.
+ * `View::composer`), which is the next increment; until it lands, a market with no row of its own still falls back to the platform's.
+ *
+ * **Why the writes are closed here and not after the admin can choose a market.** Every admin screen keys a save on `page_name` ALONE, so an
+ * update whose WHERE named only the page would rewrite EVERY market's row for that page: one operator saving the words of `/offers` would
+ * silently replace another market's. That is latent rather than live -- it needs two markets' rows, which needs a stamping write -- so the
+ * ORDER is forced. The keying is closed first and the stamp arrives in the same change; stamping first would have built the overwrite.
+ *
+ * No admin screen chooses a market yet, so a panel is served the default storefront (the convention `CouponCountry` states: a panel and a
+ * queue see no storefront and work in the platform's money). It therefore edits the unmarked rows IN PLACE, exactly as today, and the
+ * per-market typing is the increment after this one.
  */
 class ThePageMetaBelongsToOneMarketTest extends TestCase
 {
@@ -150,6 +157,120 @@ class ThePageMetaBelongsToOneMarketTest extends TestCase
         $this->expectExceptionMessage('Robots and meta rows of another storefront exist');
 
         $this->theMarketMigration()->down();
+    }
+
+    public function test_one_markets_save_does_not_rewrite_another_markets_row(): void
+    {
+        $this->aRowFor(market: null, title: self::SAUDI);
+        $this->aRowFor(market: 'KW', title: self::KUWAIT);
+        $saudi = $this->rowOf(market: null);
+
+        $this->saveAs('KW', ['meta_title' => 'Kuwait, rewritten']);
+
+        $this->assertSame('Kuwait, rewritten', $this->rowOf(market: 'KW')->meta_title);
+        $this->assertEquals($saudi, $this->rowOf(market: null), 'the Saudi row must come back byte for byte: a save keyed on the page alone would have rewritten it too');
+    }
+
+    public function test_a_market_with_no_row_of_its_own_is_given_one_rather_than_editing_anothers(): void
+    {
+        $this->aRowFor(market: null, title: self::SAUDI);
+
+        $this->saveAs('KW', ['meta_title' => self::KUWAIT]);
+
+        $this->assertSame(self::SAUDI, $this->rowOf(market: null)->meta_title, 'Kuwait had no row, and the one it found was not its to edit');
+        $this->assertSame(self::KUWAIT, $this->rowOf(market: 'KW')?->meta_title, 'so a row of its own was written');
+        $this->assertSame(2, DB::table('robots_meta_contents')->count());
+    }
+
+    public function test_the_default_market_edits_the_unmarked_row_in_place_rather_than_adding_a_second(): void
+    {
+        $this->aRowFor(market: null, title: self::SAUDI);
+
+        $this->saveAs('SA', ['meta_title' => 'Riyadh, rewritten']);
+
+        $this->assertSame(1, DB::table('robots_meta_contents')->count(), 'the row every installation already has is the default market\'s own, so a save edits it and does not leave it orphaned beside a new one');
+        $this->assertSame('Riyadh, rewritten', $this->rowOf(market: null)->meta_title);
+    }
+
+    public function test_a_new_row_names_the_market_it_was_typed_for(): void
+    {
+        $this->serve('KW');
+
+        app(RobotsMetaContentRepositoryInterface::class)->add(data: ['page_name' => self::PAGE, 'meta_title' => self::KUWAIT]);
+
+        $this->assertSame('KW', $this->rowOf(market: 'KW')?->storefront_country);
+    }
+
+    public function test_a_caller_naming_the_market_itself_is_not_overruled(): void
+    {
+        $this->serve('KW');
+
+        app(RobotsMetaContentRepositoryInterface::class)->add(data: ['page_name' => self::PAGE, 'meta_title' => self::SAUDI, 'storefront_country' => 'SA']);
+
+        $this->assertSame('SA', $this->rowOf(market: 'SA')?->storefront_country, 'an explicit market outranks the one the request happens to be served from');
+    }
+
+    public function test_a_delete_cannot_reach_another_markets_row(): void
+    {
+        $this->aRowFor(market: 'KW', title: self::KUWAIT);
+        $kuwaitiRow = (int) $this->rowOf(market: 'KW')->id;
+        $this->serve('SA');
+
+        app(RobotsMetaContentRepositoryInterface::class)->delete(params: ['id' => $kuwaitiRow]);
+
+        $this->assertNotNull($this->rowOf(market: 'KW'), 'an id is not a licence: the Saudi panel was given Kuwait\'s row id and must not have removed it');
+    }
+
+    public function test_an_update_by_id_cannot_reach_another_markets_row(): void
+    {
+        $this->aRowFor(market: 'KW', title: self::KUWAIT);
+        $kuwaitiRow = (string) $this->rowOf(market: 'KW')->id;
+        $this->serve('SA');
+
+        $reported = app(RobotsMetaContentRepositoryInterface::class)->update(id: $kuwaitiRow, data: ['meta_title' => 'overwritten from the Saudi panel']);
+
+        $this->assertFalse($reported, 'and it must say it changed nothing rather than report a success it did not have');
+        $this->assertSame(self::KUWAIT, $this->rowOf(market: 'KW')->meta_title);
+    }
+
+    public function test_with_storefronts_off_a_save_writes_what_it_writes_today_and_stamps_nothing(): void
+    {
+        config(['gcc.storefronts.enabled' => false]);
+        app(StorefrontMarketRows::class)->forget();
+        $this->aRowFor(market: null, title: self::SAUDI);
+
+        $this->saveAs('KW', ['meta_title' => 'rewritten with the switch off']);
+
+        $this->assertSame(1, DB::table('robots_meta_contents')->count(), 'with the switch off a save is the save this platform has always made: it finds the one row and edits it');
+        $this->assertSame('rewritten with the switch off', $this->rowOf(market: null)->meta_title);
+        $this->assertNull($this->rowOf(market: null)->storefront_country, 'and it stamps no market, so nothing a shop serves can change');
+    }
+
+    public function test_before_the_migration_a_save_writes_no_market_column(): void
+    {
+        $this->theMarketMigration()->down();
+        app(StorefrontMarketRows::class)->forget();
+        $this->serve('KW');
+
+        app(RobotsMetaContentRepositoryInterface::class)->add(data: ['page_name' => self::PAGE, 'meta_title' => self::KUWAIT]);
+
+        $this->assertFalse(Schema::hasColumn('robots_meta_contents', StorefrontMarketRows::COLUMN));
+        $this->assertSame(self::KUWAIT, DB::table('robots_meta_contents')->value('meta_title'), 'the code ships dormant: a stamp into a column that does not exist would have thrown');
+    }
+
+    /** A save through the path the admin screens use: keyed on the page name ALONE, which is exactly what must not cross a market. */
+    private function saveAs(string $market, array $data): void
+    {
+        $this->serve($market);
+
+        app(RobotsMetaContentRepositoryInterface::class)->updateOrInsert(params: ['page_name' => self::PAGE], data: $data);
+    }
+
+    private function rowOf(?string $market): ?object
+    {
+        $rows = DB::table('robots_meta_contents')->where('page_name', self::PAGE);
+
+        return ($market === null ? $rows->whereNull(StorefrontMarketRows::COLUMN) : $rows->where(StorefrontMarketRows::COLUMN, $market))->first();
     }
 
     private function titleRead(?string $serving = null): ?string
