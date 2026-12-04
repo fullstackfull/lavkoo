@@ -1320,18 +1320,24 @@ class ReportController extends Controller
         $shippingEarnTable = array();
         foreach ($shipping_earns as $order) {
             if ($order->shipping_responsibility == 'sellerwise_shipping') {
-                if (!isset($shippingEarnTable[$sellerId])) {
-                    $seller = Seller::find($sellerId);
-                    $shippingEarnTable[$sellerId] = [
+                // The vendor of the order being read. This loop used to key on `$sellerId`, which is bound only by the FIRST loop of
+                // this method, over a different query, and is never rebound here -- so every vendor's shipping earnings were added to
+                // whichever vendor came last out of that first query and every other vendor was shown nothing. Its own name, because
+                // the defect was a shared one: VendorEarningReportAttributesEachFigureToItsOwnVendorTest measures both.
+                $shippingSellerId = $order->seller_id;
+
+                if (!isset($shippingEarnTable[$shippingSellerId])) {
+                    $seller = Seller::find($shippingSellerId);
+                    $shippingEarnTable[$shippingSellerId] = [
                         'name' => $seller ? $seller->f_name . ' ' . $seller->l_name : '',
                         'amount' => 0
                     ];
                 }
 
                 if ($order->is_shipping_free == 0) {
-                    $shippingEarnTable[$sellerId]['amount'] += $order->shipping_cost;
+                    $shippingEarnTable[$shippingSellerId]['amount'] += $order->shipping_cost;
                 } elseif ($order->is_shipping_free == 1) {
-                    $shippingEarnTable[$sellerId]['amount'] += $order->extra_discount;
+                    $shippingEarnTable[$shippingSellerId]['amount'] += $order->extra_discount;
                 }
             }
         }

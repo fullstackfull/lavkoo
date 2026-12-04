@@ -1,0 +1,214 @@
+<?php
+
+namespace Tests\Feature\Reports;
+
+use App\Http\Controllers\Admin\ReportController;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Tests\TestCase;
+
+/**
+ * Every figure of the vendor earning report belongs to the vendor it is printed against.
+ *
+ * **ONE COLUMN OF THE EIGHT DID NOT, AND THIS IS THE MEASUREMENT OF IT.** `ReportController::seller_earning_query_table()` builds eight
+ * tables, each keyed by the id of the vendor whose money it is. Seven key on the row they are reading. The shipping one keys on
+ * `$sellerId` -- a variable bound ONLY inside the FIRST loop of the method, over a different query, and never rebound in the shipping
+ * loop -- so every vendor's shipping earnings were added to whichever vendor happened to come last out of that first query, and every
+ * other vendor was shown nothing. MEASURED, before the fix: two vendors earning 10 and 20 of shipping were reported as one vendor
+ * earning 30.
+ *
+ * **WHAT IT IS NOT, checked rather than assumed:** it is never an undefined variable. The shipping statement asks for
+ * `order_type = default_type` on top of the first statement's conditions, so its rows are a SUBSET of the first statement's, and
+ * `$sellerId` is therefore always set by the time this loop can run. The figure is attributed to a real vendor -- just not the one who
+ * earned it -- which is why nothing has ever raised a warning about it.
+ *
+ * Which vendor receives everyone's earnings is an artefact of `orderBy('created_at', 'desc')` on an unrelated query: it is the OLDEST
+ * delivered vendor order of the period. It is money attributed to the wrong vendor in an administrator's financial report, on today's
+ * single-market platform as much as on a six-market one, so it is measured here before the currency work on this method touches it.
+ */
+class VendorEarningReportAttributesEachFigureToItsOwnVendorTest extends TestCase
+{
+    private const FIRST_VENDOR = 11;
+
+    private const SECOND_VENDOR = 22;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Schema::dropIfExists('orders');
+        Schema::create('orders', function (Blueprint $table): void {
+            $table->id();
+            $table->string('order_status')->default('pending');
+            $table->string('order_type')->default('default_type');
+            $table->unsignedBigInteger('seller_id')->nullable();
+            $table->string('seller_is')->nullable();
+            $table->decimal('order_amount', 24, 2)->default(0);
+            $table->decimal('shipping_cost', 24, 2)->default(0);
+            $table->decimal('extra_discount', 24, 2)->default(0);
+            $table->decimal('discount_amount', 24, 2)->default(0);
+            $table->decimal('admin_commission', 24, 2)->default(0);
+            $table->decimal('total_tax_amount', 24, 2)->default(0);
+            $table->decimal('refer_and_earn_discount', 24, 2)->default(0);
+            $table->decimal('deliveryman_charge', 24, 2)->default(0);
+            $table->string('shipping_responsibility')->nullable();
+            $table->string('delivery_type')->nullable();
+            $table->boolean('is_shipping_free')->default(0);
+            $table->string('free_delivery_bearer')->nullable();
+            $table->string('coupon_discount_bearer')->nullable();
+            $table->string('discount_type')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::dropIfExists('sellers');
+        Schema::create('sellers', function (Blueprint $table): void {
+            $table->id();
+            $table->string('f_name')->nullable();
+            $table->string('l_name')->nullable();
+            $table->string('status')->default('approved');
+            $table->timestamps();
+            $table->softDeletes();
+        });
+
+        Schema::dropIfExists('order_transactions');
+        Schema::create('order_transactions', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('seller_id')->nullable();
+            $table->string('seller_is')->nullable();
+            $table->string('status')->default('disburse');
+            $table->decimal('tax', 24, 2)->default(0);
+            $table->timestamps();
+        });
+
+        Schema::dropIfExists('refund_transactions');
+        Schema::create('refund_transactions', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('order_id')->nullable();
+            $table->unsignedBigInteger('payer_id')->nullable();
+            $table->string('paid_by')->nullable();
+            $table->string('payment_status')->default('paid');
+            $table->decimal('amount', 24, 2)->default(0);
+            $table->timestamps();
+        });
+
+        DB::table('sellers')->insert([
+            ['id' => self::FIRST_VENDOR, 'f_name' => 'First', 'l_name' => 'Vendor', 'status' => 'approved'],
+            ['id' => self::SECOND_VENDOR, 'f_name' => 'Second', 'l_name' => 'Vendor', 'status' => 'approved'],
+        ]);
+    }
+
+    protected function tearDown(): void
+    {
+        foreach (['refund_transactions', 'order_transactions', 'sellers', 'orders'] as $table) {
+            Schema::dropIfExists($table);
+        }
+
+        parent::tearDown();
+    }
+
+    public function test_each_vendors_shipping_earnings_are_printed_against_that_vendor(): void
+    {
+        $this->aDeliveredVendorOrderThatEarnedShipping(vendor: self::FIRST_VENDOR, shipping: 10, at: '-3 days');
+        $this->aDeliveredVendorOrderThatEarnedShipping(vendor: self::SECOND_VENDOR, shipping: 20, at: '-1 day');
+
+        $shipping = $this->theVendorEarningTables()['shipping_earn_table'];
+
+        $this->assertSame(
+            [self::FIRST_VENDOR => 10.0, self::SECOND_VENDOR => 20.0],
+            $this->amountPerVendorIn($shipping),
+            'the shipping earnings of both vendors are added to one of them: the shipping loop keys on a variable the FIRST loop of the '
+                . 'method left behind instead of on the order it is reading',
+        );
+    }
+
+    /**
+     * The other branch of the same `if`: a vendor who bore free shipping earns `extra_discount` instead of `shipping_cost`, and that
+     * figure was added under the same wrong key. A case of its own because one fix has to put both branches right, and because a vendor
+     * earning nothing from shipping must not acquire a figure from a vendor who did.
+     */
+    public function test_shipping_a_vendor_gave_away_is_earned_by_that_vendor_and_not_by_another(): void
+    {
+        $this->aDeliveredVendorOrderThatEarnedShipping(vendor: self::FIRST_VENDOR, shipping: 0, at: '-3 days', freeShipping: 7.5);
+        $this->aDeliveredVendorOrderThatEarnedShipping(vendor: self::SECOND_VENDOR, shipping: 20, at: '-1 day');
+
+        $shipping = $this->theVendorEarningTables()['shipping_earn_table'];
+
+        $this->assertSame(
+            [self::FIRST_VENDOR => 7.5, self::SECOND_VENDOR => 20.0],
+            $this->amountPerVendorIn($shipping),
+            'the free-shipping branch keys on the same stale variable, so one vendor is credited with 27.5 and the other with nothing',
+        );
+    }
+
+    /**
+     * What the defect did NOT touch, so that no later change to this column quietly moves it. Because the shipping statement's rows are
+     * a subset of the first statement's, the stale key was always a vendor the report already had a row for -- so the platform's grand
+     * total of shipping earnings was correct all along, and it was only the split between vendors that was wrong. The fix redistributes
+     * that total; it must not change it.
+     */
+    public function test_the_platforms_total_shipping_earnings_are_the_same_figure_split_correctly(): void
+    {
+        $this->aDeliveredVendorOrderThatEarnedShipping(vendor: self::FIRST_VENDOR, shipping: 10, at: '-3 days');
+        $this->aDeliveredVendorOrderThatEarnedShipping(vendor: self::SECOND_VENDOR, shipping: 20, at: '-1 day');
+
+        $rows = app(ReportController::class)
+            ->getSellerEarningFormattedData($this->theVendorEarningTables())['sellerEarnFormattedData'];
+
+        $printed = collect($rows)
+            ->sortBy('vendor_id')
+            ->mapWithKeys(static fn (array $row): array => [$row['vendor_id'] => (float) $row['earn_from_shipping']])
+            ->all();
+
+        $this->assertSame(
+            [self::FIRST_VENDOR => 10.0, self::SECOND_VENDOR => 20.0],
+            $printed,
+            'the column the report actually prints still carries the wrong vendor',
+        );
+        $this->assertSame(30.0, array_sum($printed), 'the fix changed the platform total instead of only its split between vendors');
+    }
+
+    /**
+     * Which figure belongs to which vendor, which is the whole of the claim here. The ORDER the vendors come out in is decided by
+     * `orderBy('created_at', 'desc')` on an unrelated statement -- the vendor of the newest earning order first -- and these cases
+     * establish nothing about it, so it is sorted away rather than asserted. A wrong figure, a missing vendor, or two vendors' money
+     * on one key, all still fail.
+     *
+     * @param  array<int, array{name: string, amount: float|int}>  $table
+     * @return array<int, float>
+     */
+    private function amountPerVendorIn(array $table): array
+    {
+        $amounts = array_map(static fn (array $row): float => (float) $row['amount'], $table);
+        ksort($amounts);
+
+        return $amounts;
+    }
+
+    private function aDeliveredVendorOrderThatEarnedShipping(int $vendor, float $shipping, string $at, float $freeShipping = 0): void
+    {
+        DB::table('orders')->insert([
+            'order_status' => 'delivered',
+            'order_type' => 'default_type',
+            'seller_id' => $vendor,
+            'seller_is' => 'seller',
+            'order_amount' => 100,
+            'shipping_cost' => $shipping,
+            'extra_discount' => $freeShipping,
+            'shipping_responsibility' => 'sellerwise_shipping',
+            'is_shipping_free' => $freeShipping > 0 ? 1 : 0,
+            'free_delivery_bearer' => $freeShipping > 0 ? 'seller' : null,
+            'created_at' => now()->modify($at),
+            'updated_at' => now()->modify($at),
+        ]);
+    }
+
+    /** @return array<string, array<int|string, array<string, mixed>>> */
+    private function theVendorEarningTables(): array
+    {
+        return app(ReportController::class)->seller_earning_query_table(
+            now()->subMonth()->toDateTimeString(),
+            now()->addDay()->toDateTimeString(),
+        );
+    }
+}
