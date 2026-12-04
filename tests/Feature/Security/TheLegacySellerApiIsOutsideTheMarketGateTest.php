@@ -46,6 +46,16 @@ class TheLegacySellerApiIsOutsideTheMarketGateTest extends TestCase
 
     private const LEGACY = 'api/v2/seller';
 
+    private const OLDEST = 'api/v1/seller';
+
+    /**
+     * The oldest prefix is exempted here as "not a seller surface", and the fact that earns the exemption is checked on every run rather
+     * than asserted in prose: not one of its routes carries ANY seller credential gate. They are the pages a shopper browses on a shop.
+     */
+    private const OLDEST_ROUTES = 7;
+
+    private const SELLER_CREDENTIAL_GATES = ['seller_api_auth', 'legacy_seller_approved'];
+
     /**
      * The legacy surface, counted rather than listed, so a route added to it cannot appear unnoticed and so the day it is gated this
      * breaks and says why.
@@ -166,6 +176,40 @@ class TheLegacySellerApiIsOutsideTheMarketGateTest extends TestCase
             'a legacy seller route now carries the market gate. That is better than this file describes -- but the gate acts only on a '
             . 'SellerPrincipal that SellerApiAuthMiddleware set, and v2 authenticates inside its controllers, so prove it DOES something '
             . 'before trusting it, then rewrite this file.',
+        );
+    }
+
+    /**
+     * Why `api/v1/seller` is not counted as a hole, asserted instead of asserted-by-docblock.
+     *
+     * Its seven routes are a shop's public pages -- the shop itself, its lists, and a slug's products, best sellers, featured and
+     * recommended items -- and a shopper reaches them with no credential at all. A market gate on a route that authenticates nobody
+     * would have no principal to read and no grant to read it against. If one of them ever starts taking a seller's token, this case
+     * fails and the exemption has to be argued again on the new facts.
+     */
+    public function test_the_oldest_seller_prefix_takes_no_seller_credential_at_all(): void
+    {
+        $oldest = $this->routesUnder(self::OLDEST);
+
+        $this->assertCount(self::OLDEST_ROUTES, $oldest, 'the oldest seller prefix has changed size; read what was added before trusting the exemption below');
+
+        $authenticated = [];
+
+        foreach ($oldest as $route) {
+            $declared = $this->middlewareOf($route);
+
+            foreach (self::SELLER_CREDENTIAL_GATES as $gate) {
+                if (in_array($gate, $declared, true)) {
+                    $authenticated[] = implode('|', $route->methods()) . ' ' . $route->uri() . ' carries ' . $gate;
+                }
+            }
+        }
+
+        $this->assertSame(
+            [],
+            $authenticated,
+            'a route under the oldest seller prefix now takes a seller credential. It is no longer a public page, so it is no longer '
+            . 'exempt from the market question: decide whether it is scoped and record the answer, do not leave it in this list.',
         );
     }
 
