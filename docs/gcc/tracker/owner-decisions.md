@@ -1047,6 +1047,62 @@ measurement, the census entry that names the site and the line, and the guard th
 **Where this is recorded in the tracker.** `axis-d` `d:802` (the three-decimal criterion), beside the four gateways
 that still multiply an outbound amount by a hardcoded hundred.
 
+---
+
+### UPDATE, 2026-12-04, later the same day: option 1 is BUILT and still OFF, and building it found two more readers
+
+The paragraph above says no line of `Money` was changed. That was true when it was written and is now superseded:
+option 1 — the recommendation — has been **implemented on the feature branch
+`gcc/r13-myfatoorah-verifies-in-minor-unit`**, under the standing delegation's permission to develop
+financial-sensitive work on an isolated branch. **The switch ships OFF, nothing is merged into `main`, no market is
+opened, and what is still asked of you is unchanged: approval to ENABLE it.** The row is
+`gcc.payments.myfatoorah_amounts_in_the_currencys_minor_unit`.
+
+**Two corrections to the finding above, both found by building it.**
+
+1. **`greaterThan` has no production caller.** The sentence *"`greaterThan` cannot see an overpayment that does not
+   cross into the next hundredth"* described a method that nothing but tests ever called — `grep` over `app/` and
+   `Modules/` finds `equal` and `format` and no third use. It was dead code and has been deleted; the two
+   characterisation assertions that used it now measure the live methods instead. The tolerance is real, and it is
+   `equal`'s, on the two paths named above.
+2. **The comparison was not the only half, and widening it alone would have been WORSE than leaving it.** The invoice
+   itself was created short: `PaymentInitiationService` did `round($amount, 2)` and stored
+   `number_format($amount, 2)`, so a basket of 10.234 KWD was invoiced at 10.230 — four fils of every such basket
+   never collected, which `AThreeDecimalPaymentIsTruncatedWhenItStartsTest` had already measured and recorded as a
+   separate open defect. Move only the check and that truncation becomes a FAULT: an `expected_amount` of 10.23
+   against an order of 10.234 is a drift of four fils at three places, so `amountDriftedFromRequest` refuses the
+   payment with *"the payment needs a refund or a deliberate decision"* — every dinar payment, every time. So the
+   one row covers the invoice, its stored snapshot and the check that reads it back.
+   `TheMyFatoorahAmountFollowsTheCurrencysOwnCoinTest::test_widening_only_the_check_would_have_refused_every_dinar_payment`
+   drives that exact state and shows the refusal, so this is a measurement and not an argument.
+
+**And a THIRD reader, which is the one worth knowing about.** `MyFatoorahPaymentAttempt` cast `expected_amount` and
+`captured_amount` as `decimal:2`. An Eloquent `decimal:` cast does not annotate a column, it **rewrites what comes out
+of it**, so a dinar payment stored whole in the `decimal(24,3)` column that a migration had already widened was handed
+to every reader as `10.23` — the gateway was told the truncated figure and the comparison was given it. The refund path
+was the only one that escaped, because it reads `getRawOriginal()` past the cast and its comment says it is leaving the
+cast for somebody else. `App\Casts\PaymentAmountInItsCurrency` now reads each amount at the places of the currency
+beside it, behind the same row, and is the sibling of `RefundAmountInItsCurrency`, which did the same thing for the
+refund decision.
+
+**What the branch holds, in one list:** `Money::asCharged()` and `Money::asStored()` for the invoice and its snapshot;
+`Money::equal()` and `Money::format()` taking the currency as a required (nullable) parameter, so no caller leaves the
+question unasked; the model cast; and `ThreeDecimalGateways` now asking **the arithmetic that will actually handle that
+gateway's amounts** rather than the shared one — otherwise approving this row would still have left a dinar refused
+until you also turned on the row that changes what OTHER gateways charge, which is the opposite of what one approval
+should cost.
+
+**Evidence.** `TheMyFatoorahAmountFollowsTheCurrencysOwnCoinTest`, 14 cases: the invoice at 10.234 for KWD and the same
+for BHD and OMR; the riyal unmoved in BOTH switch states; a payment five fils short RELEASED with the row off and
+FLAGGED with it on, driven as one case so a test that would pass either way is not mistaken for a working switch; the
+mismatch message printing the third decimal; the drift case above; an attempt one fils out not reused; and the three
+switches held apart — this row moves no refund, no outbound count of coins, and the dinar gate asks this row for this
+gateway. With the row off, all 267 existing MyFatoorah tests are unchanged and green.
+
+**What is still yours, and it has not moved:** enabling the row for a market. Option 2 and option 3 above are also
+still open — option 2 now means leaving a built switch off, and option 3 means enabling KWD without it, which the
+evidence above prices at four fils uncollected per basket and five fils of tolerance on acceptance.
+
 ## 2026-12-04 — round 13, fifth finding: one criterion's wording contradicts another criterion you have already accepted
 
 **Item 22. Whether `i:652`'s last clause means "a request that starts a sale" or "any order, payment or top-up
