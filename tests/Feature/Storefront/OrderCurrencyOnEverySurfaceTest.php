@@ -294,6 +294,136 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
     }
 
     /**
+     * The courier's incentive, which is the one figure of an order an operator TYPES rather than reads -- so its currency is a write and not
+     * only a label.
+     *
+     * The courier's own history already prints this charge in the order's money ({@see test_the_courier_order_history_prints_each_delivery_in_the_currency_its_order_was_sold_in}),
+     * so the platform has already decided what unit `deliveryman_charge` is in. The field an operator fills it from had not followed:
+     * `OrderRepository::updateAmountDate` converts the posted number with `currencyConverter()`, which reads the PLATFORM's default rate out
+     * of the database and knows nothing about `currencyCodeInForce()`, and the request that posts it carries no order scope. So a 20 typed
+     * against a Kuwaiti order is divided by the Saudi rate and recorded as 5.333 dinars, and the field redisplays 20.00 because the read is
+     * the same conversion backwards -- the round trip hides it, and only the courier's history ever shows the figure that was kept.
+     */
+    public function test_an_incentive_typed_on_a_kuwaiti_order_is_recorded_in_dinars(): void
+    {
+        $order = $this->placeOrderFrom(country: 'KW', productId: self::KUWAITI_PRODUCT);
+        $this->giveTheDeliveryTo(courier: self::COURIER, order: $order, charge: 0);
+        $this->openTheAdminPanel();
+
+        $this->post(route('admin.orders.amount-date-update'), [
+            'order_id' => $order->id,
+            'field_name' => 'deliveryman_charge',
+            'field_val' => 20,
+        ])->assertOk();
+
+        $this->assertSame(
+            '20.000',
+            number_format((float) DB::table('orders')->where('id', $order->id)->value('deliveryman_charge'), 3, '.', ''),
+            'the twenty dinars an operator typed on a dinar order were not the twenty dinars the order kept',
+        );
+    }
+
+    /**
+     * The field the operator fills it from, and the sign beside it. The field is a NUMBER the form posts, so the figure and its label have
+     * to be the same money or the screen is asking for one currency and recording another.
+     */
+    public function test_the_incentive_field_of_a_kuwaiti_order_is_filled_and_labelled_in_dinars(): void
+    {
+        $order = $this->placeOrderFrom(country: 'KW', productId: self::KUWAITI_PRODUCT);
+        $this->giveTheDeliveryTo(courier: self::COURIER, order: $order, charge: 20);
+        $this->openTheAdminPanel();
+
+        $screen = $this->captureRender(
+            'admin-views.order.order-details',
+            fn () => $this->get(route('admin.orders.details', ['id' => $order->id]))->assertOk(),
+        );
+
+        $this->assertStringContainsString(
+            'value="20"',
+            $this->theIncentiveFieldIn($screen),
+            'the field offers the dinars the order recorded, not that figure multiplied by another market\'s rate',
+        );
+        $this->assertStringContainsString('(KD)', $screen, 'and the sign beside it names the money the field is in');
+        $this->assertStringNotContainsString('(SAR)', $screen, 'never the platform sign over a dinar figure');
+    }
+
+    /**
+     * The platform as it stands: an order of the default storefront records no currency, both halves run their callback untouched, and the
+     * figure written is the figure that was always written. This is the assertion that would catch the new scope leaking into Saudi orders.
+     */
+    public function test_an_incentive_typed_on_a_saudi_order_is_recorded_as_it_always_was(): void
+    {
+        $order = $this->placeOrderFrom(country: 'SA', productId: self::SAUDI_PRODUCT);
+        $this->giveTheDeliveryTo(courier: self::COURIER, order: $order, charge: 0);
+        $this->openTheAdminPanel();
+
+        $this->post(route('admin.orders.amount-date-update'), [
+            'order_id' => $order->id,
+            'field_name' => 'deliveryman_charge',
+            'field_val' => 75,
+        ])->assertOk();
+
+        $this->assertSame(
+            '20.000',
+            number_format((float) DB::table('orders')->where('id', $order->id)->value('deliveryman_charge'), 3, '.', ''),
+            'a Saudi order still divides the riyals typed into it by the platform rate, exactly as before',
+        );
+    }
+
+    /** The seller's own panel posts the same field to its own route, and both go through the one repository method. */
+    public function test_the_sellers_panel_records_an_incentive_in_the_money_of_its_own_order(): void
+    {
+        $order = $this->placeOrderFrom(country: 'KW', productId: self::KUWAITI_PRODUCT);
+        $this->sellTheOrderToTheVendor(order: $order, vendorId: self::VENDOR);
+        $this->giveTheDeliveryTo(courier: self::COURIER, order: $order, charge: 0);
+        $this->openTheVendorPanel(vendorId: self::VENDOR);
+
+        $this->post(route('vendor.orders.amount-date-update'), [
+            'order_id' => $order->id,
+            'field_name' => 'deliveryman_charge',
+            'field_val' => 20,
+        ])->assertOk();
+
+        $this->assertSame(
+            '20.000',
+            number_format((float) DB::table('orders')->where('id', $order->id)->value('deliveryman_charge'), 3, '.', ''),
+            "the seller's own dinar order kept the dinars its seller typed",
+        );
+    }
+
+    /** The one input the incentive is typed into, so a `value="20"` somewhere else on a long screen cannot stand in for it. */
+    private function theIncentiveFieldIn(string $screen): string
+    {
+        $fields = array_filter(explode('<input', $screen), static fn (string $field): bool => str_contains($field, 'name="deliveryman_charge"'));
+
+        $this->assertCount(1, $fields, 'the screen does not carry exactly one incentive field, so no figure can be read off it');
+
+        return (string) reset($fields);
+    }
+
+    /** The same writing, read back by the one document that prints this charge: what the courier is actually owed. */
+    public function test_the_courier_is_owed_the_incentive_that_was_typed_on_the_order(): void
+    {
+        $order = $this->placeOrderFrom(country: 'KW', productId: self::KUWAITI_PRODUCT);
+        $this->giveTheDeliveryTo(courier: self::COURIER, order: $order, charge: 0);
+        $this->openTheAdminPanel();
+
+        $this->post(route('admin.orders.amount-date-update'), [
+            'order_id' => $order->id,
+            'field_name' => 'deliveryman_charge',
+            'field_val' => 20,
+        ])->assertOk();
+
+        $printed = $this->moneyPrintedIn($this->captureRender(
+            'file-exports.delivery-man-order-history',
+            fn () => $this->get(route('admin.delivery-man.order-history-log-export', ['id' => self::COURIER, 'type' => 'earn'])),
+        ));
+
+        $this->assertContains('20.000KD', $printed, "the courier's history states the incentive the operator set on this dinar order");
+        $this->assertNotContains('5.333KD', $printed, 'and not that figure divided by a rate belonging to another market');
+    }
+
+    /**
      * A Saudi order of the default storefront, which is every order on the platform as it stands: it records no currency, `orderMoney()` runs
      * its callback untouched, and the row prints the platform's own money exactly as it did before this cell was touched.
      */

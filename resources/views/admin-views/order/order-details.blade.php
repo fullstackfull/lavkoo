@@ -1102,7 +1102,7 @@
                                     @if (isset($order->deliveryMan))
                                         <li class="choose_delivery_man">
                                             <label class="form-label fw-semibold">
-                                                {{translate('delivery_man_incentive')}} ({{ getCurrencySymbol() }})
+                                                {{translate('delivery_man_incentive')}} ({{ orderCurrencySymbol(order: $order) }})
                                                 <span class="tooltip-icon cursor-pointer"
                                                       data-bs-toggle="tooltip"
                                                       data-bs-placement="top"
@@ -1113,7 +1113,7 @@
                                             </label>
                                             <div class="d-flex gap-2 align-items-center">
                                                 <input type="number"
-                                                       value="{{ usdToDefaultCurrency(amount: $order->deliveryman_charge) }}"
+                                                       value="{{ orderAmount(order: $order, amount: $order->deliveryman_charge) }}"
                                                        name="deliveryman_charge" data-order-id="{{$order['id']}}"
                                                        class="form-control" placeholder="{{translate('ex').': 20'}}"
                                                        {{$order['order_status']=='delivered' ? 'readonly':''}} required>

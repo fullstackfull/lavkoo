@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Services\Analytics\Analytics;
+use App\Services\Storefront\StorefrontCurrency;
 use App\Contracts\Repositories\OrderRepositoryInterface;
 use App\Models\AdminWallet;
 use App\Models\Order;
@@ -607,10 +608,6 @@ class OrderRepository implements OrderRepositoryInterface
         $fieldValues = $request['field_val'];
         $cause = $request['cause'] ?? null;
 
-        if ($fieldName == 'deliveryman_charge') {
-            $fieldValues = currencyConverter(amount: $fieldValues);
-        }
-
         // Scope the target order to the actor. A seller may only touch orders that belong to them;
         // without this seller_id filter the raw order_id let one seller edit any order in the system, and the
         // in-house shop's orders carry seller_id 1 too, so a seller's order is also one with seller_is 'seller'.
@@ -626,9 +623,27 @@ class OrderRepository implements OrderRepositoryInterface
 
             // Only proceed for an order the actor is actually allowed to touch, so neither the write
             // below nor the history row is created for someone else's order.
-            if (!$this->order->where($orderWhere)->exists()) {
+            $order = $this->order->where($orderWhere)->first();
+
+            if ($order === null) {
                 DB::rollback();
                 return false;
+            }
+
+            if ($fieldName == 'deliveryman_charge') {
+                // The number an operator typed is in the money the screen quoted it in, which is that order's own: every other figure on
+                // the screen is, and the courier's own history already prints this charge with `orderMoney()`. `currencyConverter()` reads
+                // the PLATFORM's default rate straight out of the database and knows nothing of the currency in force, and the request that
+                // posts this field carries no order with it -- so a 20 typed against a Kuwaiti order was divided by the Saudi rate and kept
+                // as 5.333 dinars. The field redisplayed 20.00 because the read was the same conversion backwards, which is why only the
+                // courier's history ever showed the figure that had been recorded.
+                //
+                // Converted here rather than above, from the order this write is already scoped to, so a seller cannot have the rate of an
+                // order that is not theirs decide what their own order records.
+                $fieldValues = app(StorefrontCurrency::class)->withinOrderCurrency(
+                    order: $order,
+                    callback: fn (): float|int => currencyConverter(amount: (float) $fieldValues),
+                );
             }
 
             if ($fieldName == 'expected_delivery_date') {
