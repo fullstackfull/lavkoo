@@ -83,4 +83,29 @@ trait BuildsStorefrontCouponWorld
     {
         return \App\Models\Coupon::query()->forStorefront()->orderBy('code')->pluck('code')->all();
     }
+
+    /** The coupons table of the checkout world only knows what the cart reads; a coupon is applied with what the admin form stores, and an order keeps its amounts as the real table does. */
+    protected function buildTheCouponsOfTheCheckout(): void
+    {
+        Schema::table(table: 'coupons', callback: function (Blueprint $table) {
+            $table->string('added_by')->default('admin');
+            $table->string('coupon_bearer')->default('inhouse');
+            $table->unsignedBigInteger('seller_id')->nullable();
+            $table->unsignedBigInteger('customer_id')->default(0);
+            $table->string('title')->nullable();
+            $table->decimal('min_purchase', 40, 20)->default(0);
+            $table->decimal('max_discount', 40, 20)->default(0);
+            $table->decimal('discount', 40, 20)->default(0);
+            $table->string('discount_type')->default('amount');
+            $table->integer('limit')->nullable();
+        });
+        $this->runCouponCountryMigration();
+        CouponCountry::flush();
+
+        (require database_path('migrations/2025_07_24_104352_create_order_details_rewards_table.php'))->up();
+        Schema::table(table: 'orders', callback: function (Blueprint $table) {
+            $table->decimal('discount_amount', 40, 20)->nullable()->change();
+            $table->decimal('order_amount', 40, 20)->default(0)->change();
+        });
+    }
 }

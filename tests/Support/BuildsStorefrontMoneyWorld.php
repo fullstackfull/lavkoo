@@ -119,4 +119,23 @@ trait BuildsStorefrontMoneyWorld
             'Oman' => ['OM', 'OMR'],
         ];
     }
+
+    /** The platform of the money world converts from a base currency (the riyal at 3.75), where an amount that was converted by mistake shows as another number. */
+    protected function runThePlatformAs(string $model): void
+    {
+        if ($model === 'multi_currency') {
+            foreach (self::MONEY_CURRENCIES as $code => $currency) {
+                DB::table('currencies')->updateOrInsert(
+                    attributes: ['code' => $code],
+                    values: ['name' => $code, 'symbol' => $currency['symbol'], 'exchange_rate' => $currency['rate'], 'status' => 1],
+                );
+            }
+            DB::table('business_settings')->updateOrInsert(['type' => 'currency_model'], ['value' => 'multi_currency']);
+            clearWebConfigCacheKeys();
+            cache()->forget('active_currency_list');
+        }
+
+        $this->assertSame($model, getWebConfig('currency_model'), 'the platform runs the currency model of the case');
+        $this->assertSame('single_currency', $this->inStorefront(country: 'KW', callback: fn (): string => getWebConfig('currency_model')), 'the Kuwaiti storefront trades in its own money whatever the platform does');
+    }
 }

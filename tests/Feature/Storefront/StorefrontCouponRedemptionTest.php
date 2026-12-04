@@ -78,30 +78,6 @@ class StorefrontCouponRedemptionTest extends ApiAddressTestCase
         parent::tearDown();
     }
 
-    /** The coupons table of the checkout world only knows what the cart reads; a coupon is applied with what the admin form stores, and an order keeps its amounts as the real table does. */
-    private function buildTheCouponsOfTheCheckout(): void
-    {
-        Schema::table(table: 'coupons', callback: function (Blueprint $table) {
-            $table->string('added_by')->default('admin');
-            $table->string('coupon_bearer')->default('inhouse');
-            $table->unsignedBigInteger('seller_id')->nullable();
-            $table->unsignedBigInteger('customer_id')->default(0);
-            $table->string('title')->nullable();
-            $table->decimal('min_purchase', 40, 20)->default(0);
-            $table->decimal('max_discount', 40, 20)->default(0);
-            $table->decimal('discount', 40, 20)->default(0);
-            $table->string('discount_type')->default('amount');
-            $table->integer('limit')->nullable();
-        });
-        $this->runCouponCountryMigration();
-        CouponCountry::flush();
-
-        (require database_path('migrations/2025_07_24_104352_create_order_details_rewards_table.php'))->up();
-        Schema::table(table: 'orders', callback: function (Blueprint $table) {
-            $table->decimal('discount_amount', 40, 20)->nullable()->change();
-            $table->decimal('order_amount', 40, 20)->default(0)->change();
-        });
-    }
 
     /**
      * The gates of the panel (an admin signed in, with the right to a module) are not what is under test: the form passes them and they are put back for what follows.
@@ -158,23 +134,6 @@ class StorefrontCouponRedemptionTest extends ApiAddressTestCase
         return $cases;
     }
 
-    /** The platform of the money world converts from a base currency (the riyal at 3.75), where an amount that was converted by mistake shows as another number. */
-    private function runThePlatformAs(string $model): void
-    {
-        if ($model === 'multi_currency') {
-            foreach (self::MONEY_CURRENCIES as $code => $currency) {
-                DB::table('currencies')->updateOrInsert(
-                    attributes: ['code' => $code],
-                    values: ['name' => $code, 'symbol' => $currency['symbol'], 'exchange_rate' => $currency['rate'], 'status' => 1],
-                );
-            }
-            $this->setSetting(type: 'currency_model', value: 'multi_currency');
-            cache()->forget('active_currency_list');
-        }
-
-        $this->assertSame($model, getWebConfig('currency_model'), 'the platform runs the currency model of the case');
-        $this->assertSame('single_currency', $this->inStorefront(country: 'KW', callback: fn (): string => getWebConfig('currency_model')), 'the Kuwaiti storefront trades in its own money whatever the platform does');
-    }
 
     private function customerWithCartsIn(string ...$storefronts): User
     {
