@@ -132,9 +132,12 @@ makes it a test of the contract rather than a restatement of the code.
 the owner's, and the code continues to answer it the way both sides already do: every market suffixed, `sixvalley`
 left as the legacy global topic the app leaves when storefronts are on.
 
-**The customer app's market MAINTENANCE topic is still unsubscribed.** The backend publishes
-`maintenance_mode_start_user_app_KW` and no customer build listens to it. That is a missing app half, not a case
-mismatch, and it is not repaired here.
+**The customer app's market MAINTENANCE topic is published by nobody AND subscribed by nobody.** This section used to
+say "the backend publishes `maintenance_mode_start_user_app_KW` and no customer build listens to it", and the first
+half was false. Measured 2026-12-04: `StorefrontPushTopics::customerMaintenance()` has no caller in `app`, `Modules`,
+`routes` or `config` — `StorefrontLifecycle` publishes the SELLER market topic only — so the server half is missing
+too. A Kuwaiti customer is not told their market is in maintenance while a Kuwaiti seller is. Two missing halves, not
+a case mismatch, and neither is repaired here.
 
 **Nothing is merged, and nothing is deployed.** Both sides remain dormant: the backend's `ofMarket()` returns null
 while `gcc.storefronts.enabled` is false, and the app returns the single legacy topic while its own flag is off. No
