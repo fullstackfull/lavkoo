@@ -150,11 +150,34 @@ final class TokenStream
         };
     }
 
-    /** `app(Type::class)`, `resolve(Type::class)` and `->make(Type::class)`: the index is the one of the function's name, and its parenthesis follows. */
+    /**
+     * A string literal that names one of the types: `'App\\Models\\Order'`, `"\\App\\Models\\Order"`, `'Order'`.
+     *
+     * The last segment decides, as it does for a name token, and it decides the same whichever quotes are used: the raw text of
+     * `"App\\\\Models\\\\Order"` still ends in a backslash and `Order`, so nothing has to be unescaped to read the class off it. An alias
+     * cannot apply here, because a string is not resolved against the file's `use` statements -- which is why `'Order'` is accepted on its own.
+     */
+    public function isStringNaming(int $index, array $types): bool
+    {
+        return $this->id($index) === T_CONSTANT_ENCAPSED_STRING && in_array($this->shortName(trim($this->text($index), '\'"')), $types, true);
+    }
+
+    /**
+     * `app(Type::class)`, `resolve(Type::class)` and `->make(Type::class)`: the index is the one of the function's name, and its parenthesis follows.
+     *
+     * A class named by a STRING is read too -- `app('App\\Models\\Order')` reaches the same object as `app(Order::class)`, so a scan that read
+     * only the second would call a writer spelled the first way no writer at all.
+     */
     public function isContainerCall(int $index, array $types): bool
     {
-        return $this->id($index) === T_STRING && in_array($this->text($index), self::CONTAINER_CALLS, true) && $this->text($index + 1) === '('
-            && $this->isNameOf(index: $index + 2, types: $types) && $this->id($index + 3) === T_DOUBLE_COLON && $this->id($index + 4) === T_CLASS && in_array($this->text($index + 5), [')', ','], true);
+        if ($this->id($index) !== T_STRING || !in_array($this->text($index), self::CONTAINER_CALLS, true) || $this->text($index + 1) !== '(') {
+            return false;
+        }
+
+        $byName = $this->isNameOf(index: $index + 2, types: $types) && $this->id($index + 3) === T_DOUBLE_COLON && $this->id($index + 4) === T_CLASS
+            && in_array($this->text($index + 5), [')', ','], true);
+
+        return $byName || ($this->isStringNaming(index: $index + 2, types: $types) && in_array($this->text($index + 3), [')', ','], true));
     }
 
     public function closingParenthesis(int $open): int
