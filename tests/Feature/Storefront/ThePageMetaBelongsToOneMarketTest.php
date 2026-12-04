@@ -23,8 +23,11 @@ use Tests\TestCase;
  * The row carries one page's title, description, canonical address and indexing directives. Read by the wrong market it puts the Saudi shop's words --
  * and the Saudi shop's canonical -- on the Kuwaiti shop, where a search engine keeps them, so this is not a mistake a later fix undoes.
  *
- * **Where the narrowing had to go, and why it is not inert.** These rows reach a page from 24 call sites, every one of them through
- * `RobotsMetaContentRepository`, so the rule lives in that repository and not at the call sites. That it fires on a real request is not assumed here:
+ * **Where the narrowing had to go, and why it is not inert.** `RobotsMetaContentRepository` is called at 24 sites -- 20 reads and 4 writes -- and
+ * the rule lives in that repository rather than at those sites. An earlier draft of this paragraph said that every call reaching these rows went
+ * through it, and that was false: EIGHT reads of the table did not, seven of them on request-time routes where a market is bound and simply was not
+ * narrowed. {@see test_no_code_reads_the_page_meta_table_outside_the_repository} is what keeps that claim honest from here on, and it fails in both
+ * directions, so a read that creeps back and a registered exception somebody has since fixed are each caught. That it fires on a real request is not assumed here:
  * `ResolveStorefront` is route middleware on the web route FILE, so it runs after the whole `web` group but BEFORE any controller, and
  * {@see test_the_narrowing_is_not_inert_on_a_real_request_through_the_real_middleware} drives a probe carrying that same middleware over HTTP and asks
  * the repository from inside the request. That test exists because of the fault {@see StorefrontSeoRedirectTest} records against itself: a narrowing
