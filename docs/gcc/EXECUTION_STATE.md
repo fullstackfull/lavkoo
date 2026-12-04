@@ -4083,3 +4083,52 @@ is register item 4 — it needs a read of the access logs, which this branch is 
   one middleware declaration", and it is wrong twice over: the middleware would no-op for want of a principal, and the
   queries behind it read no market to narrow by. Before calling a guard absent, check what the guard needs; before
   calling it sufficient, check what it actually does.
+
+## Round 13 — a topic with nobody at one end, and two rows that were already proven (2026-12-04)
+
+Three increments, and each one found something about its own evidence rather than only about the code.
+
+**A topic is a rendezvous, and either end can be empty with nobody told.** `PushTopicNamesTest` pinned the backend's
+topics four ways and said, in its own docblock, that it could not see the apps. The half it could not see turns out to
+be where the question lives: FCM accepts a publish to a topic no device subscribes to, and a subscribe to a topic
+nothing publishes to, and reports success for both. So a dead channel looks exactly like a working one. The
+reconciliation now asks both directions, and the answer was already on record in the right place —
+`StorefrontPushTopics.php` says `lavkoo_seller`, which every seller device subscribes to and nothing publishes to, is
+the owner's Q-44. The system worked; what was missing was anything that would notice the NEXT one. Three exemptions,
+each re-reading the fact that earns it, and the Q-44 citation is re-read from the file rather than trusted.
+
+**The customer app's two startup beacons were written out once on each side and compared nowhere.** Renaming
+`AppConstants.maintenanceModeTopic` is silent in the worst way: Firebase accepts any name, the build works, the suite
+stays green, and the device simply never hears a maintenance notice again. Both app suites now pin their end, and the
+seller app also asserts that the files touching a topic are exactly one — it had proved what `SellerPushTopics`
+ANSWERS and nothing about who asks it.
+
+**Two tracker rows were already proven and nobody had looked.** `m:350` pointed at a table on a docs branch while the
+register has been in `origin/main` for weeks, and the case that asserts its clause exactly — the five rows, the four
+non-empty cells, the status still Open — was written for the siblings on the same card. Nothing was built; the row was
+stale. That is worth saying plainly because it is the cheapest kind of progress available and it needs somebody to
+re-read a criterion against the tests that exist rather than against the note beside it.
+
+**`m:351` was the opposite: cheap to raise and wrong to raise cheaply.** Its clause is that the register SAYS no
+document may claim the system is secure while a risk is open, and a test asserted exactly that. But a register can say
+it while a document three directories away says the opposite, and then the register is the thing that is wrong. So the
+sentence is checked for truth too, over all 311 Markdown documents. There are none — the three matches are the refusal
+sentence itself, in the register, the executive assessment and `axis-m`.
+
+**Rules this leaves.**
+
+- **A sentence that forbids a claim contains the claim.** Scanning for "the system is secure" finds the three
+  documents that say nothing may say it. The filter has to turn on what comes before the match, and then it needs a
+  control: two real claims flagged and four refusal shapes left alone, because a scan that finds nothing must be shown
+  capable of finding something.
+- **A braced glob is a depth limit written as a pattern.** `docs/{,*/,*/*/,*/*/*/}*.md` read 288 of 311 files and the
+  scan was green over a corpus it had silently truncated. A walk has no such limit, and the case now asserts its own
+  reach: the file it is about is among what it read, the count is over 300, and at least one document is deeper than
+  the glob could see.
+- **Before building, re-read the criterion against the tests that exist.** One of two raises this batch cost nothing
+  but a careful read and a mutation. A CODED row whose evidence line names a branch, a document or a figure is a row
+  nobody has re-measured since it was written.
+- **A full-suite run does not fit in one process here.** 24,786 tests in one PHP process reached 8.9 GB and was killed
+  by the cgroup at 92% (`Memory cgroup out of memory: Killed process ... anon-rss:8903468kB`). The partial read is
+  still evidence for what it covered and is not evidence of a green suite; CI's matrix groups are what prove the whole,
+  and a local whole-suite claim needs chunking rather than patience.
