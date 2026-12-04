@@ -18,7 +18,7 @@ use Tests\TestCase;
  *
  * **FIFTEEN OF THE THIRTY-THREE ARE NOW REPAIRED, 2026-12-04, AND THE REASONS BELOW ARE WHY IT TOOK A MEASUREMENT FIRST.** All fifteen in
  * `ReportController` are gone -- five each in `getEarningDataForToday`, `earningReportThisWeek` and `earningReportSameMonth` -- so this
- * register now stands at **eighteen statements across five controllers**, with `ReportController` kept in the list at zero so a return
+ * register stood at **eighteen statements across five controllers**, with `ReportController` kept in the list at zero so a return
  * cannot pass unnoticed. What made the repair provable was `EarningReportFiguresPerDateFilterTest`, which calls
  * `earningReportCommonFilter()` once per date filter and asserts every non-zero figure in its buckets. It answered reason 1 by running
  * them, and reason 2 by measuring them: **three of its four cases ERRORED under `DB_STRICT_TESTS=1` on MariaDB 10.11.14 before the repair
@@ -38,10 +38,21 @@ use Tests\TestCase;
  * the four statements of `seller_earning_query_table` already carried, now nineteen in this file and counted by
  * {@see MoneyReportsGroupOnlyWhatTheySelectTest::test_every_grouped_statement_of_this_file_sorts_by_the_newest_row_of_its_group}.
  *
- * **The eighteen that remain are the ones whose merging is NOT one for one** and which therefore still need a figure each: the five
- * remaining controllers' statements, where a range can span a month and the day ordinal stops being unique. Reason 2 below is about them.
+ * **SIX MORE REPAIRED THE SAME DAY, AND THE PREDICTION ABOUT THEM WAS WRONG.** `Vendor/TransactionReportController`'s six are gone --
+ * three in the order chart and three in the expense chart, each of them `*_same_month`, `*_this_week` and `getFor*Today` -- so this register
+ * now stands at **TWELVE statements across four controllers**. They were expected to be the harder half, "where a range can span a month and
+ * the day ordinal stops being unique", and for these six that is FALSE: both dispatchers send a range to the month method only when
+ * `$from_year == $to_year` AND `$from_month == $to_month`, a wider range going to `*_same_year` or `*_different_year` instead, and
+ * `this_month` is built as `date('Y-m-01')` to `date('Y-m-t')`. The month branch never sees two months, so `YEAR/MONTH/DAY` groups exactly
+ * as `'%D'` did. Measured by `VendorTransactionReportFiguresPerDateFilterTest`, which went from **six of its seven cases ERRORING** under
+ * `DB_STRICT_TESTS=1` to seven of seven passing, with the same ten assertions answering identically on SQLite and MariaDB before and after.
+ * That file also records the one real difference from the admin report: these consumers ASSIGN where the admin's accumulate, so the
+ * single-month guarantee is load-bearing rather than incidental, and it was checked at the dispatcher rather than taken from a method name.
  *
- * **Why the remaining eighteen are counted rather than fixed.** Three reasons, in order of weight:
+ * **The twelve that remain still need a figure each**, and the prediction above has to be re-tested per controller rather than assumed for
+ * the group -- it has now been wrong once. Reason 2 below is about them.
+ *
+ * **Why the remaining twelve are counted rather than fixed.** Three reasons, in order of weight:
  *
  *  1. **Nothing runs them.** Every report screen opens on `this_year`, and only `date_type=this_month`, `this_week` or `today` reaches
  *     these methods. Measured: `tests/Feature/Reports` is in the serial strict-mode job and green, so no test in this suite exercises one
@@ -71,7 +82,9 @@ class ReportsAStrictServerStillRefusesTest extends TestCase
         // Repaired 2026-12-04: fifteen to zero. The key stays so the count cannot climb back unnoticed and so the second case
         // below still reads this file. See the repair paragraph in this class's docblock.
         'app/Http/Controllers/Admin/ReportController.php' => 0,
-        'app/Http/Controllers/Vendor/TransactionReportController.php' => 6,
+        // Repaired 2026-12-04: six to zero, measured by VendorTransactionReportFiguresPerDateFilterTest. The key stays so the
+        // count cannot climb back unnoticed, and so the second case below still reads this file.
+        'app/Http/Controllers/Vendor/TransactionReportController.php' => 0,
         'app/Http/Controllers/Admin/OrderReportController.php' => 3,
         'app/Http/Controllers/Admin/ProductReportController.php' => 3,
         'app/Http/Controllers/Admin/TransactionReportController.php' => 3,

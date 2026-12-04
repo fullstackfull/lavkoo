@@ -254,8 +254,9 @@ on `this_year` and only `date_type=this_month`, `this_week` or `today` goes near
 | `groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))` while the select names `YEAR()`, `MONTH()`, `DAY()` or a `'%W'` day name, and the order names `created_at` | **18** (was 33) |
 | `selectRaw("*, ...")` **with an aggregate** over a GROUP BY | **0** |
 
-By file: `Admin\ReportController` **0 (was 15)**, `Vendor\TransactionReportController` 6, `Admin\OrderReportController` 3,
-`Admin\ProductReportController` 3, `Admin\TransactionReportController` 3, `Admin\VendorProductSaleReportController` 3.
+By file: `Admin\ReportController` **0 (was 15)**, `Vendor\TransactionReportController` **0 (was 6)**,
+`Admin\OrderReportController` 3, `Admin\ProductReportController` 3, `Admin\TransactionReportController` 3,
+`Admin\VendorProductSaleReportController` 3. **Twelve remain, across four controllers.**
 
 ### 2026-12-04 — fifteen of the thirty-three repaired, and the measurement that made it possible
 
@@ -283,8 +284,32 @@ All fifteen also now order by `max(created_at) desc` rather than `latest('create
 the four vendor-earning statements already carried. `MoneyReportsGroupOnlyWhatTheySelectTest` counts nineteen of them in this file now,
 up from four, with the composition written at the assertion.
 
-**The eighteen that remain are the harder half, and deliberately so**: in the other five controllers a range can span a month, so the day
-ordinal stops being unique and merging is no longer one for one. Those still need their figure each, exactly as this document says below.
+### 2026-12-04 — six more, and the "harder half" prediction was wrong about them
+
+`Vendor\TransactionReportController`'s six are gone too: three in the order chart and three in the expense chart, each the same three
+shapes (`*_same_month`, `*_this_week`, `getFor*Today`). These came before the admin panel's remaining twelve because this is a
+**seller-facing** screen. The file stays in the register at zero.
+
+**The prediction that these would be the harder half is false, and the dispatchers are why.** Both
+`order_transaction_chart_filter` and `expense_transaction_chart_filter` reach the month method only when
+`$from_year == $to_year` AND `$from_month == $to_month`; a wider range goes to `*_same_year` or `*_different_year`, and `this_month` is
+built as `date('Y-m-01')` to `date('Y-m-t')`. So the month branch never sees two months and `YEAR/MONTH/DAY` groups exactly as `'%D'` did.
+The week and today statements select the weekday NAME and their consumers compare against the weekday NAME, so `'%W'` is the grouping they
+already described.
+
+| | before the repair | after |
+| --- | --- | --- |
+| figures, SQLite and MariaDB 10.11.14 | 7 cases, 10 assertions | identical, both engines |
+| `DB_STRICT_TESTS=1`, MariaDB 10.11.14 | **6 of 7 cases ERROR** with 1055 on `orders.created_at` — the ORDER BY no group names | **7 of 7 pass** |
+
+Measured by `tests/Feature/Reports/VendorTransactionReportFiguresPerDateFilterTest`, which also records **the one real difference from the
+admin report**: these consumers ASSIGN (`$order_amount[$inc] = $match[...]`) where the admin's accumulate (`+=`). So a grouping that split
+one of the admin's buckets would still add up, while here the last matching row would simply win. That makes the single-month guarantee
+load-bearing rather than incidental, which is why it was checked at the dispatcher instead of being taken from the method's name.
+
+**The twelve that remain still need a figure each** — `Admin\OrderReportController` 3, `Admin\ProductReportController` 3,
+`Admin\TransactionReportController` 3, `Admin\VendorProductSaleReportController` 3 — and the "a range can span a month" prediction has to
+be re-tested per controller rather than assumed for the group, because it has now been wrong once.
 
 **A correction to this document's own first draft, measured rather than argued.** It said the second shape numbered 20, counted as
 `selectRaw("*` occurrences. That number is wrong and the real one is **zero**: all twenty of those statements are plain row selects with

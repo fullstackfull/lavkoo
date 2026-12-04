@@ -344,6 +344,14 @@ class OrderStorefrontSnapshotTest extends TestCase
         sort($naming);
 
         $this->assertSame([
+            // Reads the rate as part of the KEY that keeps one vendor's earnings in one currency apart from the same vendor's in another:
+            // the eight tables of the vendor earning report are joined by a string, so the rate is normalised into it rather than compared
+            // as a float. Also carries it onto the formatted row so the screen and the Excel export can print each line in its own money.
+            // Writes nothing: `earningReportSeparatesCurrencies()` will not even read the columns unless all three exist.
+            'app/Http/Controllers/Admin/ReportController.php',
+            // Reads the rate into the GROUP BY of the per-vendor product-sale totals, for the same reason and with the same guard: without
+            // it two currencies of one vendor would be summed into a single figure. Writes nothing.
+            'app/Http/Controllers/Admin/VendorProductSaleReportController.php',
             // Reads the order's rate onto the seller's copy of the settlement document's row, for the same reason as the admin path below;
             // writes nothing, and the two values travel as plain attributes because the template is handed the records themselves here.
             'app/Http/Controllers/Vendor/TransactionReportController.php',
