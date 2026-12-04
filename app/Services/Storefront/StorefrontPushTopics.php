@@ -66,11 +66,14 @@ final class StorefrontPushTopics
     /**
      * The customer maintenance topic of one market, or null while storefronts are off or the code is not a market.
      *
-     * **NOTHING CALLS THIS, AND NOTHING SUBSCRIBES TO WHAT IT NAMES.** Measured 2026-12-04: no caller in `app`, `Modules`, `routes` or
-     * `config` -- `StorefrontLifecycle` publishes the seller topic only -- and no customer build takes a market maintenance topic. Both
-     * halves of this family are missing, so a Kuwaiti customer is not told their market is in maintenance while a Kuwaiti seller is. It is
-     * kept, named and tested rather than deleted because the name is the contract the app half will have to match; what is corrected here
-     * is the claim, in this file and in `docs/gcc/OPEN-PUSH-TOPIC-CASE-MISMATCH.md`, that this topic is "published here".
+     * **PUBLISHED BY {@see StorefrontLifecycle} SINCE 2026-12-04, AND UNTIL THAT DAY BY NOBODY.** It was measured that morning and had no
+     * caller anywhere in `app`, `Modules`, `routes` or `config`: the lifecycle told a market's SELLERS their market was in maintenance and
+     * told its CUSTOMERS nothing, so the shop a customer was looking at closed silently. The lifecycle now tells both audiences on the same
+     * edge, each inside its own try, and `StorefrontMaintenancePushTest` drives it.
+     *
+     * The other half is the customer app's subscription to this name, which is `fullstackfull/lavkooapp` and not this repository. The
+     * platform-wide `maintenance_mode_start_user_app` -- which that app has always subscribed to at start-up, in its splash controller -- is
+     * not replaced and not removed, so a customer build older than the market topics still receives what is true of the whole platform.
      */
     public static function customerMaintenance(?string $country): ?string
     {
