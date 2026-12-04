@@ -16,6 +16,7 @@ use App\Services\Fulfillment\ProviderConnectionManager;
 use App\Services\Fulfillment\WebhookEventProcessor;
 use App\Services\MyFatoorah\GatewayConfigRepository;
 use App\Services\MyFatoorah\WebhookSignatureVerifier;
+use App\Services\Payments\CurrencyMinorUnit;
 use App\Services\Storefront\StorefrontLifecycle;
 use App\Utils\OrderManager;
 use Closure;
@@ -1097,6 +1098,9 @@ class StorefrontStopContinuityTest extends ApiAddressTestCase
             'myfatoorah.http.max_retries' => 0,
             'myfatoorah.http.retry_base_ms' => 1,
             'gcc.storefronts.currency.verified_three_decimal_gateways' => ['fatoorah'],
+            // Both rows, because they are one rule: a verified gateway may be handed a dinar only while the shared arithmetic counts
+            // it in fils, so a premise naming the list alone is the state `ThreeDecimalGateways` refuses rather than undercharges.
+            CurrencyMinorUnit::SWITCH => true,
         ]);
         $gateway = app(GatewayConfigRepository::class);
         $gateway->save(active: true, mode: 'test', secrets: ['api_key' => self::GATEWAY_KEY, 'webhook_secret' => self::GATEWAY_SECRET], secretsMode: 'test');

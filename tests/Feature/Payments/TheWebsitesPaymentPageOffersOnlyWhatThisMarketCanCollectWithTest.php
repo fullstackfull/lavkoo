@@ -9,6 +9,7 @@ use App\Http\Middleware\MonitorRequest;
 use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
+use App\Services\Payments\CurrencyMinorUnit;
 use App\Services\Payments\GatewayCapabilityRegistry;
 use App\Services\Payments\MethodsThisMarketCanCollectWith;
 use Illuminate\Support\Facades\DB;
@@ -239,7 +240,7 @@ class TheWebsitesPaymentPageOffersOnlyWhatThisMarketCanCollectWithTest extends P
 
     public function test_the_verified_gateway_is_what_a_three_decimal_market_is_offered(): void
     {
-        config(['gcc.storefronts.currency.verified_three_decimal_gateways' => [self::TAKES_THE_DINAR]]);
+        config(['gcc.storefronts.currency.verified_three_decimal_gateways' => [self::TAKES_THE_DINAR], CurrencyMinorUnit::SWITCH => true]);
 
         $this->assertSame([self::TAKES_THE_DINAR], $this->offeredOnTheStorefrontOf('KW'));
     }

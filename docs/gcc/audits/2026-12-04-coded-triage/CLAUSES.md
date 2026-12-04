@@ -63,7 +63,7 @@ This is an EXTRACT, not a classification: see the file's docblock for the rule s
 - **d:801** — No payment path falls back to USD or to the first active currency
   - not proved: that any installation runs with the switch on (it ships off and no admin screen turns it on), and that the whole application is unchanged with the switch off -- tests/Feature/Payments, tests/Feature/Address (1,045 tests) and tests/Unit/Payments were measured, not the whole suite. AND getPaymentGatewayCurrencyCode() IS STILL THERE, unchanged byte for byte, holding its own copy of the "declares it and the r
 - **d:802** — Amounts and fixed decimals follow the storefront's currency through the whole payment
-  - …erate. **Three other gateways still multiply by 100**: Bkash (BDT) and RazorPay (INR) are correct at two places; Stripe is NOT safe to guess, because its three-decimal currencies must be sent in multiples of ten, which is a provider fact needing confirmation.)
+  - …behaviour on the readiness path and belongs in its own step with its own evidence; and Stripe's own rule (three-decimal currencies sent in multiples of ten) remains a provider fact nobody has confirmed, which is why nothing here moves any gateway's arithmetic.
 
 ## Axis E — wallets loyalty and financial records (5)
 
