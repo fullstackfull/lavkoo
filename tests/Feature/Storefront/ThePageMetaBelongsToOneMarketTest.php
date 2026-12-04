@@ -5,12 +5,16 @@ namespace Tests\Feature\Storefront;
 use App\Contracts\Repositories\RobotsMetaContentRepositoryInterface;
 use App\Http\Middleware\ResolveStorefront;
 use App\Services\Storefront\StorefrontMarketRows;
+use FilesystemIterator;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 use RuntimeException;
 use Tests\Support\BuildsStorefrontLegalPages;
+use Tests\Support\TokenStream;
 use Tests\TestCase;
 
 /**
@@ -56,6 +60,39 @@ class ThePageMetaBelongsToOneMarketTest extends TestCase
     private const KUWAIT = 'Kuwait pharmacy, delivered the same day';
 
     private const PROBE = '/__page-meta-probe';
+
+    private const MODEL = 'RobotsMetaContent';
+
+    private const TABLE = 'robots_meta_contents';
+
+    /** The page names `Web\ProductListController` asks for, one per product list -- six of the eight reads that used to bypass the rule. */
+    private const PRODUCT_LIST_PAGES = [
+        'featured-products',
+        'latest-products',
+        'best-selling-products',
+        'top-rated-products',
+        'most-favorite-products',
+        'discounted-products',
+    ];
+
+    /** The two files the rule itself lives in, which of course reach the rows directly. */
+    private const WHERE_THE_RULE_LIVES = [
+        'app/Repositories/RobotsMetaContentRepository.php',
+        'app/Models/RobotsMetaContent.php',
+    ];
+
+    /**
+     * The reads that are allowed to stay outside the repository, each with the reason it cannot move.
+     *
+     * One entry, and it is not a convenience: `CacheManagerTrait::cacheRobotsMetaContent()` is called while `AppServiceProvider` BOOTS,
+     * which is before every middleware, so no market is bound there and narrowing it where it stands would be the inert kind -- the fault
+     * {@see StorefrontSeoRedirectTest} records against itself. It caches `RobotsMetaContent::all()` under ONE table-wide key, so the row it
+     * hands back is whichever market's comes first by id; that is remainder (2) on a:445's card and it needs the render-time treatment the
+     * market's branding already has (F-13's `View::composer`), not a narrowing here.
+     */
+    private const READS_THAT_CANNOT_GO_THROUGH_THE_REPOSITORY = [
+        'app/Traits/CacheManagerTrait.php' => 'read at boot, which no middleware precedes',
+    ];
 
     protected function setUp(): void
     {
@@ -256,6 +293,168 @@ class ThePageMetaBelongsToOneMarketTest extends TestCase
 
         $this->assertFalse(Schema::hasColumn('robots_meta_contents', StorefrontMarketRows::COLUMN));
         $this->assertSame(self::KUWAIT, DB::table('robots_meta_contents')->value('meta_title'), 'the code ships dormant: a stamp into a column that does not exist would have thrown');
+    }
+
+    /**
+     * Each page name the product lists ask the repository for is answered per market.
+     *
+     * Six of the eight bypasses were in `Web\ProductListController`, one per product list, and they now ask the repository by name.
+     *
+     * The names are READ OUT OF THAT CONTROLLER rather than copied here, and the first assertion is the reason: a list kept in the test
+     * would drive the test's own names, so a page renamed in the controller would leave this green while pinning nothing. Taking them from
+     * the source means a rename either appears here or fails the comparison.
+     */
+    public function test_each_page_name_the_product_lists_ask_for_is_answered_per_market(): void
+    {
+        $this->assertSame(
+            self::PRODUCT_LIST_PAGES,
+            $this->pageNamesTheProductListsAskFor(),
+            'the product lists ask for different pages than this test pins, so the per-market assertions below would be about nothing',
+        );
+
+        foreach (self::PRODUCT_LIST_PAGES as $page) {
+            DB::table('robots_meta_contents')->insert([
+                ['page_name' => $page, 'meta_title' => 'SA ' . $page, StorefrontMarketRows::COLUMN => null],
+                ['page_name' => $page, 'meta_title' => 'KW ' . $page, StorefrontMarketRows::COLUMN => 'KW'],
+            ]);
+        }
+
+        foreach (self::PRODUCT_LIST_PAGES as $page) {
+            $this->assertSame('KW ' . $page, $this->titleOf($page, serving: 'KW'), "the Kuwaiti {$page} page must read Kuwait's row");
+            $this->assertSame('SA ' . $page, $this->titleOf($page, serving: 'SA'), "and the Saudi {$page} page must not have been given Kuwait's");
+        }
+    }
+
+    /**
+     * No code reads this table outside the repository (the guard, not the proof).
+     *
+     * **What this does and does not establish, because the division matters.** That the repository narrows is proved by the cases above,
+     * one of them over a real HTTP request. What no behavioural test can say is whether a NEW read bypasses the repository altogether --
+     * and eight did, which is how this guard came to exist: `Web\ProductListController` (6), `Web\HomeController` (1) and the boot cache.
+     * The first seven ran with a market bound, on customer-facing pages, and were simply not narrowed. So the two together are the claim:
+     * the repository narrows, and nothing reads around it.
+     *
+     * It reads TEXT, through {@see TokenStream}, which is deliberate twice over. Comments and docblocks are not tokens there, so prose
+     * that names the model is not reported -- the fault the product-read scan records against itself, where `ProductSearchIndexer`'s
+     * docblock made it cry wolf. And the rule is kept NARROW: a query started on the model, not the table's name as a literal. The literal
+     * appears three times in code that reads no row at all (a cache-type comparison in `Utils\settings`, a table-to-column map in
+     * `OutboundAudit`, a restore list in `RestoreSection`), so scanning for it would raise three false alarms, and broadening a scan is
+     * how a scan starts crying wolf. `DB::table('robots_meta_contents')` IS read, because it is a real way to reach the rows -- but only
+     * where the name sits inside a `table(` call, which is the difference between a query and a word.
+     *
+     * What it cannot see: a read reached through a variable holding the model, and raw SQL in a string. Neither occurs here.
+     */
+    public function test_no_code_reads_the_page_meta_table_outside_the_repository(): void
+    {
+        $found = $this->filesThatReadTheTableDirectly();
+
+        $this->assertSame(
+            array_keys(self::READS_THAT_CANNOT_GO_THROUGH_THE_REPOSITORY),
+            array_keys($found),
+            "every read of robots_meta_contents belongs in RobotsMetaContentRepository, where the market narrowing is.\n"
+            . "Unregistered reads found: " . implode(', ', array_diff(array_keys($found), array_keys(self::READS_THAT_CANNOT_GO_THROUGH_THE_REPOSITORY)))
+            . "\nRegistered reads that have gone: " . implode(', ', array_diff(array_keys(self::READS_THAT_CANNOT_GO_THROUGH_THE_REPOSITORY), array_keys($found)))
+            . "\n(a register that still names a read somebody has since fixed is a register nobody can trust, so both directions fail)",
+        );
+    }
+
+    /**
+     * Every file of the application that starts a query on the page-meta model, keyed by path.
+     *
+     * @return array<string, string> path => how it reaches the rows
+     */
+    private function filesThatReadTheTableDirectly(): array
+    {
+        $found = [];
+
+        foreach ($this->phpFilesOfTheApplication() as $path) {
+            if (in_array($path, self::WHERE_THE_RULE_LIVES, true)) {
+                continue;
+            }
+
+            $stream = TokenStream::of(code: (string) file_get_contents(base_path($path)), file: $path);
+
+            foreach (array_keys($stream->tokens) as $index) {
+                $reach = $this->howItReachesTheRows($stream, $index);
+
+                if ($reach !== null) {
+                    $found[$path] = $reach;
+                    break;
+                }
+            }
+        }
+
+        ksort($found);
+
+        return $found;
+    }
+
+    private function howItReachesTheRows(TokenStream $stream, int $index): ?string
+    {
+        // `RobotsMetaContent::class` is a NAME, not a query, so the token after the `::` decides.
+        if ($stream->isStaticReferenceTo(index: $index, types: [self::MODEL]) && $stream->id($index + 2) !== T_CLASS) {
+            return 'a query started on the model';
+        }
+
+        if ($stream->isContainerCall(index: $index, types: [self::MODEL])) {
+            return 'the model resolved from the container';
+        }
+
+        $namesTheTable = $stream->id($index) === T_CONSTANT_ENCAPSED_STRING && trim((string) $stream->text($index), '\'"') === self::TABLE;
+
+        return $namesTheTable && $stream->text($index - 1) === '(' && $stream->text($index - 2) === 'table'
+            ? 'the table named in a table() call'
+            : null;
+    }
+
+    /** @return list<string> paths relative to the project root */
+    private function phpFilesOfTheApplication(): array
+    {
+        $paths = [];
+
+        foreach (['app', 'Modules'] as $tree) {
+            $directory = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(base_path($tree), FilesystemIterator::SKIP_DOTS));
+
+            foreach ($directory as $file) {
+                if ($file->isFile() && $file->getExtension() === 'php') {
+                    $paths[] = str_replace(base_path() . '/', '', $file->getPathname());
+                }
+            }
+        }
+
+        return $paths;
+    }
+
+    /**
+     * The pages `Web\ProductListController` asks the repository for, read out of its source in the order it asks.
+     *
+     * Through {@see TokenStream}, so a `page_name` inside a comment is not one of them, and only a literal that is the VALUE of a
+     * `page_name` key counts -- the shape every one of those six reads has.
+     *
+     * @return list<string>
+     */
+    private function pageNamesTheProductListsAskFor(): array
+    {
+        $file = 'app/Http/Controllers/Web/ProductListController.php';
+        $stream = TokenStream::of(code: (string) file_get_contents(base_path($file)), file: $file);
+        $names = [];
+
+        foreach (array_keys($stream->tokens) as $index) {
+            $isTheKey = $stream->id($index) === T_CONSTANT_ENCAPSED_STRING && trim((string) $stream->text($index), '\'"') === 'page_name';
+
+            if ($isTheKey && $stream->id($index + 1) === T_DOUBLE_ARROW && $stream->id($index + 2) === T_CONSTANT_ENCAPSED_STRING) {
+                $names[] = trim((string) $stream->text($index + 2), '\'"');
+            }
+        }
+
+        return $names;
+    }
+
+    private function titleOf(string $page, string $serving): ?string
+    {
+        $this->serve($serving);
+
+        return app(RobotsMetaContentRepositoryInterface::class)->getFirstWhere(params: ['page_name' => $page])?->meta_title;
     }
 
     /** A save through the path the admin screens use: keyed on the page name ALONE, which is exactly what must not cross a market. */
