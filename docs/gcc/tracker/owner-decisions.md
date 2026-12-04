@@ -1032,6 +1032,41 @@ authorised on this branch.
 **Not recommended: switching the market scope on with v2 as it is.** Every market's orders, and the power to mark
 them paid, would be one older endpoint away from a token granted one market.
 
+**SECOND DIMENSION, FOUND 2026-12-04: v2 is behind v3 on the DUE-PAYMENT CONTROL as well, not only on the market
+gate.** Found while reading the four surfaces that credit a rider's wallet, not by looking for it.
+
+`api/v3/seller/OrderController` carries three checks before it will move an order's status, at lines 502, 506 and 510.
+The third is the operative one: an order with `edit_due_amount > 0` whose latest edit history says the due is to be
+paid in cash and is still `unpaid`, under inhouse shipping, is refused `delivered` with *"Please mark as paid before
+delivered this order."* The vendor panel carries the identical three at lines 640, 647 and 661.
+**`api/v2/seller/OrderController` carries none of them** — `grep` for `edit_due_amount` and `order_due_payment` in
+that file returns nothing at all.
+
+**What that is and is not.** It is a CONTROL BYPASS, not a cash leak, and the distinction matters. Through v2 an order
+can be closed as `delivered` while a cash due is still outstanding. The money does not vanish: because the due stays
+`unpaid`, `OrderManager`'s settlement (line 459) does *not* subtract it from the platform's `pending_amount`, so the
+platform still expects it and the gap shows up in reconciliation rather than disappearing from it. What is lost is the
+operational control — the thing the v3 and vendor-panel checks exist to enforce — and the order is marked complete
+with money still owed.
+
+I looked for a worse version of this and did not find it: a path where the due is marked PAID in cash and then
+delivered through a surface that credits nobody, which would leave the rider holding cash no ledger names. It does not
+exist. The only writer that sets the due `paid` with method `cash_on_delivery` is the delivery man's own API, and that
+same block credits the rider's `cash_in_hand` in the same breath. The vendor panel's "switched to COD" (line 603)
+changes the method and leaves the status `unpaid`; its "marked as paid" (line 343) uses method `marked_as_paid`, which
+`OrderManager`'s cash condition does not match; and the digital-due callback in `module-helper.php` records the
+gateway, not cash. So the books balance on every path that exists.
+
+**Why this is on this item and not its own.** It needs no separate decision: it is more evidence for the same one. Both
+options 1 and 2 dispose of it — retiring the surface removes it, binding it per endpoint is the moment to port the
+three checks across. It does make option 1 stronger, because the surface is now known to be behind v3 on two
+independent things rather than one, and nothing we ship calls it.
+
+**Not tested behaviourally, deliberately.** A reproducer would need the whole order-edit world built twice, to pin
+behaviour on a surface you may decide to delete. The static evidence is conclusive on its own: three checks present in
+two files at named lines, and the third file containing neither identifier. If you choose option 2, the reproducer
+should be written then, as part of porting the checks.
+
 **Where this is recorded.** `axis-k` K-09, both CODED criteria (the first gains it as a fourth unbound server path;
 the second carries a correction, because its '21 routes outside the gate' was a count of v3 alone). Reproduced and
 counted by `tests/Feature/Security/TheLegacySellerApiIsOutsideTheMarketGateTest` (7 cases, six mutations), and the
