@@ -67,6 +67,26 @@ class TwoApiVersionsCreditARidersWalletAlikeTest extends TestCase
      * Tables the delivered step writes on BOTH versions. Scaffolding, not subject: a controller that answers 500 on a missing table
      * says nothing about which figure it credited.
      */
+    /**
+     * Every surface that CREDITS a rider when an order is delivered, and the service two of them hand the figures to.
+     *
+     * Four surfaces write one pair of columns, so they are read together: that is the lesson this file's own defect left. Two of them are
+     * driven end to end by the cases above. The vendor panel and the delivery man's own API are not, because each needs a different guard
+     * and a different world, and what is actually at stake is not their routing -- it is whether the figure they write is the stored one.
+     * The service is here because the vendor panel's create branch hands it the figures rather than writing them itself, so a conversion
+     * could hide one call away from the controller.
+     */
+    private const SURFACES_THAT_CREDIT_A_RIDER = [
+        'app/Http/Controllers/RestAPI/v3/seller/OrderController.php',
+        'app/Http/Controllers/RestAPI/v2/seller/OrderController.php',
+        'app/Http/Controllers/Vendor/Order/OrderController.php',
+        'app/Http/Controllers/RestAPI/v2/delivery_man/DeliveryManController.php',
+        'app/Services/DeliveryManWalletService.php',
+    ];
+
+    /** The two spellings of the one operation that turns the money a person sees into the base money. Either one here is a second conversion. */
+    private const TURNS_A_FIGURE_INTO_BASE_MONEY = ['currencyConverter', 'currency_to_usd'];
+
     private const SCAFFOLD_TABLES = [
         'admin_wallets', 'seller_wallets', 'transactions', 'order_transactions',
         'referral_customers', 'loyalty_point_transactions', 'wallet_transactions', 'order_status_histories',
@@ -169,6 +189,74 @@ class TwoApiVersionsCreditARidersWalletAlikeTest extends TestCase
 
         $this->assertSame(self::PAID_IN_CASH, $this->cashInHand(), 'Under one currency the stored figure is the credited figure.');
         $this->assertSame(self::INCENTIVE, $this->earned(), 'For the incentive too.');
+    }
+
+    /**
+     * THE RULE, ASKED OF ALL FOUR SURFACES AT ONCE: a figure on its way INTO a rider's wallet is never converted.
+     *
+     * The cases above prove it of the two seller versions by driving them. This asks it of the other two, and of the service, by reading
+     * what they write -- which is the half that generalises. The question that settles each of these sites is not "does this convert?" but
+     * "what unit is this column in?", and the answer is the same for all four: `order_amount` and `deliveryman_charge` are stored in base
+     * money, so there is nothing left to convert and a conversion here is the second one.
+     *
+     * The mirror of this rule is in TheRidersCashInHandMovesInOneMoneyTest, where a DEBIT reads its figure from the request -- the money the
+     * seller typed -- and so MUST convert. Same column, opposite rule, because the source is different. Both are needed: either one alone
+     * would pass on a surface that got the other end wrong.
+     */
+    public function test_no_surface_converts_the_stored_figure_it_credits_a_rider_with(): void
+    {
+        foreach (self::SURFACES_THAT_CREDIT_A_RIDER as $surface) {
+            $credits = $this->statementsThatPutMoneyInARidersWallet((string) file_get_contents(base_path($surface)));
+
+            $this->assertNotSame(
+                [],
+                $credits,
+                $surface . ' should hold at least one statement that puts money in a rider\'s wallet. Reading none means a column or a '
+                    . 'parameter was renamed and this census quietly stopped covering the surface it names, which is worse than failing.',
+            );
+
+            foreach ($credits as $statement) {
+                foreach (self::TURNS_A_FIGURE_INTO_BASE_MONEY as $helper) {
+                    $this->assertStringNotContainsString(
+                        $helper . '(',
+                        $statement,
+                        $surface . ' converts a figure on its way into a rider\'s wallet: ' . $statement . ' -- the column is kept in base '
+                            . 'money and the order already stores it that way, so this is a SECOND conversion. It is exactly the defect v2 '
+                            . 'of the seller API carried, and exactly what the other three surfaces never did.',
+                    );
+                }
+            }
+        }
+    }
+
+    /**
+     * Every statement that puts money into a rider's wallet, or works out the figure that will go there.
+     *
+     * Both spellings are read, because the vendor panel hands its figures to a service as `cashInHand` and `deliverymanCharge` while every
+     * other surface names the columns. A census that read only the column names would have covered three surfaces and reported five. A
+     * debit is excluded on purpose: it reads the request and the opposite rule applies to it.
+     *
+     * @return list<string>
+     */
+    private function statementsThatPutMoneyInARidersWallet(string $source): array
+    {
+        $statements = [];
+
+        foreach (explode(';', $source) as $statement) {
+            $tidy = trim(preg_replace('/\s+/', ' ', $statement) ?? '');
+
+            if (!preg_match('/cash_in_hand|cashInHand/', $tidy) || str_contains($tidy, '-=')) {
+                continue;
+            }
+
+            if (!preg_match('/\+=|=>|:/', $tidy)) {
+                continue;
+            }
+
+            $statements[] = $tidy;
+        }
+
+        return $statements;
     }
 
     private function markItDeliveredOn(int $version, int $order = self::ORDER): void
