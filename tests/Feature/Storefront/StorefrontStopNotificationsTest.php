@@ -444,13 +444,19 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
     }
 
     /**
-     * The one push the STATE itself sends, read away before the step under test runs: a storefront paused in maintenance tells that market's
-     * sellers so their app can show the maintenance screen (K-11), and that message belongs to StorefrontMaintenancePushTest, not to any
-     * assertion here about what a step tells a device.
+     * The pushes the STATE itself sends, read away before the step under test runs: a storefront paused in maintenance tells that market's
+     * sellers so their app can show the maintenance screen (K-11) and that market's customers so the shop they are looking at does not
+     * close silently (A1-17). Those messages belong to StorefrontMaintenancePushTest, not to any assertion here about what a step tells a
+     * device.
      *
-     * Asserted rather than discarded, in both directions: the maintenance state sends exactly that one message to exactly that market's
-     * topic, and every other state sends nothing at all. Reading it away silently would let the message change, or reach another market,
-     * with eighteen tests here staying green.
+     * Asserted rather than discarded, in both directions: the maintenance state sends exactly those two messages to exactly that market's
+     * two topics, and every other state sends nothing at all. Reading them away silently would let a message change, or reach another
+     * market, with eighteen tests here staying green.
+     *
+     * THE CUSTOMER TOPIC WAS ADDED ON 2026-12-04, AND THIS ASSERTION IS WHY IT WAS NOTICED HERE. Until that day the lifecycle told the
+     * sellers and told the customers nothing, and this list named one topic; the clause that moved is the AUDIENCE, and the clause that
+     * did not is the isolation -- no device token, and no other market's topic, is told by a state edge. The list is spelled out in the
+     * order the lifecycle sends them, so a reordering is a visible change here rather than a silent one.
      */
     private function readAwayTheMaintenanceEdge(string $country, ?string $state): void
     {
@@ -463,9 +469,12 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
         }
 
         $this->assertSame(
-            [[StorefrontPushTopics::sellerMaintenance(country: $country), translate('Maintenance_Mode_start')]],
+            [
+                [StorefrontPushTopics::sellerMaintenance(country: $country), translate('Maintenance_Mode_start')],
+                [StorefrontPushTopics::customerMaintenance(country: $country), translate('Maintenance_Mode_start')],
+            ],
             array_map(static fn (array $push) => [$push['topic'] ?? null, $push['data']['title'] ?? null], $sent),
-            'the maintenance of a market is told to that market\'s sellers, and to no device and no other market',
+            'the maintenance of a market is told to that market\'s sellers and to its customers, and to no device and no other market',
         );
     }
 

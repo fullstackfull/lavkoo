@@ -23,11 +23,13 @@ use Tests\TestCase;
  *   - `maintenance_mode_start_vendor_XX`: this server publishes `..._KW`, and the SELLER app subscribes to `..._KW`, because
  *     `SellerPushTopics.maintenanceOf()` appends `MarketScope.countryCode`, which is `'SA'`. Pinned on both sides -- here in
  *     `StorefrontMaintenancePushTest`, there in `seller_push_topics_test.dart`. **Lower-casing `ofMarket()` would have broken it.**
- *   - `maintenance_mode_start_user_app_XX`: published by NOBODY and subscribed by nobody. An earlier version of this comment, and
- *     `docs/gcc/OPEN-PUSH-TOPIC-CASE-MISMATCH.md` with it, said it was "published here"; it is not.
- *     `StorefrontPushTopics::customerMaintenance()` has no caller in `app`, `Modules`, `routes` or `config` -- measured 2026-12-04 --
- *     and `StorefrontLifecycle` publishes the SELLER market topic only. So BOTH halves of that family are missing, which is why its
- *     case here asserts a return value and nothing about a send.
+ *   - `maintenance_mode_start_user_app_XX`: **BOTH HALVES WERE MISSING, AND BOTH WERE BUILT LATER THE SAME DAY.** An earlier version of
+ *     this comment, and `docs/gcc/OPEN-PUSH-TOPIC-CASE-MISMATCH.md` with it, said it was "published here"; it was not --
+ *     `StorefrontPushTopics::customerMaintenance()` had no caller in `app`, `Modules`, `routes` or `config`, measured that morning, and
+ *     `StorefrontLifecycle` published the SELLER market topic only, so a Kuwaiti customer's shop closed silently. The lifecycle now tells
+ *     both audiences on the same edge (`StorefrontMaintenancePushTest`), and the customer app subscribes to this name on
+ *     `origin/gcc/r13-customer-market-maintenance` (`lavkooapp` pull request 27). Neither half is on either released line, which is
+ *     claims 4 to 6 of the cross-repo case below.
  *   - `sixvalley_XX`: the one that disagreed.
  *
  * The suffix is an ISO 3166 code, upper case everywhere else the platform writes one -- this `strtoupper`, the seller app's
@@ -65,6 +67,21 @@ class MarketPushTopicCaseMismatchTest extends TestCase
 
     /** Where the one-line repair lives, which is `lavkooapp` pull request 23, and it is not merged. */
     private const THE_BRANCH_THE_REPAIR_IS_ON = 'origin/gcc/r13-customer-topic-case';
+
+    /**
+     * Where the customer half of the market MAINTENANCE pair lives, which is `lavkooapp` pull request 27, and it is not merged either.
+     *
+     * It is stacked on {@see THE_BRANCH_THE_REPAIR_IS_ON} deliberately, so that both families take their market suffix from one shared
+     * `_suffix()` in the app rather than from two copies of one rule -- which is how the case mismatch this file is named for arose.
+     */
+    private const THE_BRANCH_THE_CUSTOMER_MAINTENANCE_HALF_IS_ON = 'origin/gcc/r13-customer-market-maintenance';
+
+    /** What a ref answers for the customer maintenance builder. */
+    private const NO_MAINTENANCE_BUILDER = 'none: this ref has no builder for a market maintenance topic';
+
+    private const THE_PLATFORM_TOPIC_AND_THE_SHARED_SUFFIX = 'the platform-wide maintenance topic and the shared market suffix';
+
+    private const AN_UNKNOWN_MAINTENANCE_BUILDER = 'a builder this file has not seen';
 
     private const THE_APPS_CLONE = '/lavkooapp';
 
@@ -127,9 +144,10 @@ class MarketPushTopicCaseMismatchTest extends TestCase
     /**
      * The app's half, read from NAMED REFS of its clone -- all three claims in one case, deliberately.
      *
-     * One case rather than three because it can only run where the app is checked out beside this repository, which is not CI, and three
-     * cases would turn one documented skip into three. `i:234`, `m:513` and `m:902` each cite run 723's "347 tests, one skip, and it is
+     * One case rather than six because it can only run where the app is checked out beside this repository, which is not CI, and six
+     * cases would turn one documented skip into six. `i:234`, `m:513` and `m:902` each cite run 723's "347 tests, one skip, and it is
      * this class's own documented one" as their evidence, so the count of skips this class contributes is load-bearing for other rows.
+     * Claims 4 to 6, about the market MAINTENANCE pair, were added on 2026-12-04 for the same reason and in the same case.
      */
     public function test_the_app_half_is_read_from_named_refs_rather_than_from_whichever_branch_sits_beside_this_one(): void
     {
@@ -141,10 +159,12 @@ class MarketPushTopicCaseMismatchTest extends TestCase
 
         $onTheRepairBranch = $this->theRuleOn(clone: $clone, ref: self::THE_BRANCH_THE_REPAIR_IS_ON);
         $onTheReleasedLine = $this->theRuleOn(clone: $clone, ref: self::THE_APPS_RELEASED_LINE);
+        $onTheMaintenanceBranch = $this->theRuleOn(clone: $clone, ref: self::THE_BRANCH_THE_CUSTOMER_MAINTENANCE_HALF_IS_ON);
 
-        if ($onTheRepairBranch === null || $onTheReleasedLine === null) {
-            $this->markTestSkipped('the app clone beside this one cannot answer for ' . self::THE_APPS_RELEASED_LINE . ' and '
-                . self::THE_BRANCH_THE_REPAIR_IS_ON . ' (a shallow clone, or the refs are not fetched), and a ref that cannot be read is not evidence');
+        if ($onTheRepairBranch === null || $onTheReleasedLine === null || $onTheMaintenanceBranch === null) {
+            $this->markTestSkipped('the app clone beside this one cannot answer for all three of ' . self::THE_APPS_RELEASED_LINE . ', '
+                . self::THE_BRANCH_THE_REPAIR_IS_ON . ' and ' . self::THE_BRANCH_THE_CUSTOMER_MAINTENANCE_HALF_IS_ON
+                . ' (a shallow clone, or the refs are not fetched), and a ref that cannot be read is not evidence');
         }
 
         // 1. The repair exists, on the branch it was made on, and it is the rule this server's constant above describes.
@@ -164,6 +184,65 @@ class MarketPushTopicCaseMismatchTest extends TestCase
             'the customer app checked out beside this repository builds its topic suffix by some rule this file does not know. Read it '
             . 'before assuming which spelling it produces: a third rule is a third topic, and a topic nothing publishes to is silent.',
         );
+
+        // 4. The market MAINTENANCE pair: the app half exists, on the branch it was built on, and names this server's own topic.
+        $this->assertSame(
+            self::THE_PLATFORM_TOPIC_AND_THE_SHARED_SUFFIX,
+            $this->theMaintenanceBuilderOn(clone: $clone, ref: self::THE_BRANCH_THE_CUSTOMER_MAINTENANCE_HALF_IS_ON),
+            self::THE_BRANCH_THE_CUSTOMER_MAINTENANCE_HALF_IS_ON . ' no longer builds the market maintenance topic from '
+            . 'AppConstants.maintenanceModeTopic and the shared suffix. Read it: this server publishes '
+            . StorefrontPushTopics::customerMaintenance('KW') . ' from StorefrontLifecycle, and a customer app that builds any other '
+            . 'name is subscribed to a topic nothing publishes to -- which is this file\'s whole subject.',
+        );
+
+        // 5. And it takes the SAME suffix rule as the marketing family, which is why it is stacked on the repair rather than beside it.
+        $this->assertSame('toUpperCase', $onTheMaintenanceBranch,
+            'the branch that carries the customer maintenance half must carry the suffix repair too, or the app would publish one family '
+            . 'in each case again');
+
+        // 6. And the app's RELEASED line has neither half of this pair, which is the pending state, asserted on purpose.
+        $this->assertSame(
+            self::NO_MAINTENANCE_BUILDER,
+            $this->theMaintenanceBuilderOn(clone: $clone, ref: self::THE_APPS_RELEASED_LINE),
+            'INVERT THIS CASE when the customer maintenance half reaches ' . self::THE_APPS_RELEASED_LINE . '. While it holds, a released '
+            . 'customer build hears only the platform-wide maintenance topic, so a single market paused in maintenance is announced to '
+            . 'its sellers and to no customer -- and the server half being built does not change that by itself.',
+        );
+    }
+
+    /** How one ref of the app clone builds a market's customer maintenance topic. */
+    private function theMaintenanceBuilderOn(string $clone, string $ref): string
+    {
+        $read = new Process(['git', '-C', $clone, 'show', $ref . ':' . self::THE_APPS_TOPIC_BUILDER]);
+        $read->run();
+
+        return $this->theMaintenanceBuilderIn($read->isSuccessful() ? $read->getOutput() : '');
+    }
+
+    /**
+     * Which builder a source carries for a market's customer maintenance topic, read by the member's BODY rather than by one exact
+     * spelling of it, so that reformatting the app does not read as a changed rule.
+     *
+     * A DECLARATION IS WHAT COUNTS, NOT THE WORD. This was first written to treat any occurrence of `maintenanceOf` as a builder, and
+     * `origin/gcc/r13-customer-topic-case` answered "a builder this file has not seen" -- because its class docblock NAMES the seller
+     * app's `SellerPushTopics.maintenanceOf()` in prose, while declaring no builder of its own. A comment is not code. Only
+     * `static String maintenanceOf` counts, which is how Dart writes this member and how `dart format` leaves it; a ref that declared one
+     * some other way would answer `NO_MAINTENANCE_BUILDER` and redden claim 4, which is the safe direction -- a missing half reads as
+     * missing rather than as agreeing.
+     */
+    private function theMaintenanceBuilderIn(string $source): string
+    {
+        if (!str_contains($source, 'static String maintenanceOf')) {
+            return self::NO_MAINTENANCE_BUILDER;
+        }
+
+        if (preg_match('/static String maintenanceOf\([^)]*\)\s*=>(.*?);/s', $source, $found) !== 1) {
+            return self::AN_UNKNOWN_MAINTENANCE_BUILDER;
+        }
+
+        return str_contains($found[1], 'AppConstants.maintenanceModeTopic') && str_contains($found[1], '_suffix(')
+            ? self::THE_PLATFORM_TOPIC_AND_THE_SHARED_SUFFIX
+            : self::AN_UNKNOWN_MAINTENANCE_BUILDER;
     }
 
     /**

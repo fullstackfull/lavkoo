@@ -276,41 +276,53 @@ final class StorefrontLifecycle
             context: ['from' => $from, 'to' => $state, 'mode' => $mode, 'reason' => $record['reason'], 'by' => $record['changed_by'], 'reference' => $record['reference']],
         );
 
-        $this->tellTheSellersOfThisMarket(code: $code, wasInMaintenance: $wasInMaintenance, isInMaintenance: $mode === self::MAINTENANCE);
+        $this->tellThisMarketItsMaintenanceBeganOrEnded(code: $code, wasInMaintenance: $wasInMaintenance, isInMaintenance: $mode === self::MAINTENANCE);
 
         return $record;
     }
 
     /**
-     * Tells the sellers of THIS market that its maintenance has begun or ended (K-11, K-V4).
+     * Tells THIS market -- its sellers AND its customers -- that its maintenance has begun or ended (K-11, K-V4).
      *
-     * A maintenance of one market is not news for the others: the platform-wide seller topic would tell every seller of every market to stop
-     * working, and a seller who also works in the paused market would be told the same thing whichever market they were looking at. So the
-     * message goes to that market's own topic, and only on the EDGE -- when maintenance begins and when it ends. Every other lifecycle change
-     * writes its record and sends nothing, which is what they did before this existed.
+     * A maintenance of one market is not news for the others: the platform-wide topics would tell every seller of every market to stop
+     * working and every customer of every market that the shop is closed, and somebody who deals with the paused market as well as another
+     * would be told the same thing whichever market they were looking at. So the message goes to that market's own topics, and only on the
+     * EDGE -- when maintenance begins and when it ends. Every other lifecycle change writes its record and sends nothing, which is what they
+     * did before this existed.
      *
-     * Pausing a market that is already in maintenance into another stop mode ENDS the maintenance, and is told as such: a seller whose app is
-     * showing a maintenance screen has to be let back in even though the market is still stopped.
+     * **BOTH AUDIENCES, because a market in maintenance is not a sellers-only fact.** Until 2026-12-04 only the sellers were told: a Kuwaiti
+     * seller got a maintenance notice on `maintenance_mode_start_vendor_KW` while a Kuwaiti customer got nothing, and the customer topic this
+     * platform builds -- `maintenance_mode_start_user_app_KW` -- had no publisher at all. The platform-wide customer topic that the customer
+     * app has always subscribed to at start-up, `maintenance_mode_start_user_app`, is NOT replaced and not removed: it still carries what is
+     * true of the whole platform, so a customer build older than the market topics is not cut off.
      *
-     * It is best effort and last, after the decision is written: a push that cannot be sent must never undo a lifecycle change a person made.
-     * While storefronts are off there is no market topic at all and nothing is sent.
+     * Pausing a market that is already in maintenance into another stop mode ENDS the maintenance, and is told as such to both audiences: a
+     * seller whose app is showing a maintenance screen has to be let back in even though the market is still stopped, and so does a
+     * customer whose shop is showing one.
+     *
+     * Each topic is told inside its own try, so a push that fails for one audience still reaches the other. It is best effort and last,
+     * after the decision is written: a push that cannot be sent must never undo a lifecycle change a person made. While storefronts are off
+     * there are no market topics at all and nothing is sent.
      */
-    private function tellTheSellersOfThisMarket(string $code, bool $wasInMaintenance, bool $isInMaintenance): void
+    private function tellThisMarketItsMaintenanceBeganOrEnded(string $code, bool $wasInMaintenance, bool $isInMaintenance): void
     {
         if ($wasInMaintenance === $isInMaintenance) {
             return;
         }
 
-        $topic = StorefrontPushTopics::sellerMaintenance(country: $code);
+        $status = $isInMaintenance ? 'on' : 'off';
 
-        if ($topic === null) {
-            return;
-        }
+        $topics = [
+            StorefrontPushTopics::sellerMaintenance(country: $code),
+            StorefrontPushTopics::customerMaintenance(country: $code),
+        ];
 
-        try {
-            app(BusinessSettingService::class)->sendMaintenanceModeNotification(status: $isInMaintenance ? 'on' : 'off', topic: $topic);
-        } catch (Throwable $thePushCouldNotBeSent) {
-            report($thePushCouldNotBeSent);
+        foreach (array_filter($topics) as $topic) {
+            try {
+                app(BusinessSettingService::class)->sendMaintenanceModeNotification(status: $status, topic: $topic);
+            } catch (Throwable $thePushCouldNotBeSent) {
+                report($thePushCouldNotBeSent);
+            }
         }
     }
 
