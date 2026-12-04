@@ -142,6 +142,45 @@ class VendorEarningReportAttributesEachFigureToItsOwnVendorTest extends TestCase
     }
 
     /**
+     * All eight columns of one vendor's row, from a single order and its two money rows, measured before the per-currency work goes
+     * anywhere near this method. Seven of the eight have no other test in this tree, and the formula that combines them lives in a
+     * commented-out line's shadow (`getEarnFormOrderAmount` still carries `// $amount -= $order['admin_commission'];`), so what the
+     * report prints today is worth writing down in figures before it is rearranged.
+     *
+     * The order: 100 sold, 15 of it tax, 10 of shipping the vendor bore, 5 of commission, 3 of courier charge on the vendor's own
+     * delivery, and a 4 coupon the vendor paid for. Its two money rows: 15 of tax disbursed and 6 refunded by the vendor.
+     */
+    public function test_one_vendors_eight_columns_are_the_figures_this_report_has_always_printed(): void
+    {
+        $this->aVendorOrderExercisingEveryColumn(vendor: self::FIRST_VENDOR);
+
+        $row = $this->theOneRowOf($this->vendorEarningRows());
+
+        $this->assertSame([
+            'earn_from_order' => 79.0,        // 100 + 0 refer-and-earn - 15 tax - 10 shipping, + 4 for the coupon the vendor bore
+            'earn_from_shipping' => 10.0,     // the shipping it was not free of
+            'deliveryman_incentive' => 3.0,   // its own delivery, its own courier charge
+            'commission_given' => 5.0,
+            'discount_given' => 4.0,          // the same coupon, counted again as what the vendor gave away
+            'tax_collected' => 15.0,
+            'refund_given' => 6.0,
+            'total_earning' => 86.0,          // 79 + 10 + 15 - 4 - 6 - 5 - 3
+        ], [
+            'earn_from_order' => (float) $row['earn_from_order'],
+            'earn_from_shipping' => (float) $row['earn_from_shipping'],
+            'deliveryman_incentive' => (float) $row['deliveryman_incentive'],
+            'commission_given' => (float) $row['commission_given'],
+            'discount_given' => (float) $row['discount_given'],
+            'tax_collected' => (float) $row['tax_collected'],
+            'refund_given' => (float) $row['refund_given'],
+            'total_earning' => (float) $row['total_earning'],
+        ]);
+
+        $this->assertSame(self::FIRST_VENDOR, (int) $row['vendor_id']);
+        $this->assertSame('First Vendor', $row['vendor_info']);
+    }
+
+    /**
      * What the defect did NOT touch, so that no later change to this column quietly moves it. Because the shipping statement's rows are
      * a subset of the first statement's, the stale key was always a vendor the report already had a row for -- so the platform's grand
      * total of shipping earnings was correct all along, and it was only the split between vendors that was wrong. The fix redistributes
@@ -183,6 +222,72 @@ class VendorEarningReportAttributesEachFigureToItsOwnVendorTest extends TestCase
         ksort($amounts);
 
         return $amounts;
+    }
+
+    /**
+     * One order carrying a figure for every column at once, so that a change which moves one column cannot hide behind the others.
+     * `whereHas('order')` on the refund statement is why the refund row names this order rather than an invented id.
+     */
+    private function aVendorOrderExercisingEveryColumn(int $vendor): void
+    {
+        $orderId = DB::table('orders')->insertGetId([
+            'order_status' => 'delivered',
+            'order_type' => 'default_type',
+            'seller_id' => $vendor,
+            'seller_is' => 'seller',
+            'order_amount' => 100,
+            'total_tax_amount' => 15,
+            'shipping_cost' => 10,
+            'admin_commission' => 5,
+            'deliveryman_charge' => 3,
+            'delivery_type' => 'self_delivery',
+            'shipping_responsibility' => 'sellerwise_shipping',
+            'is_shipping_free' => 0,
+            'discount_type' => 'coupon_discount',
+            'coupon_discount_bearer' => 'seller',
+            'discount_amount' => 4,
+            'created_at' => now()->subDay(),
+            'updated_at' => now()->subDay(),
+        ]);
+
+        DB::table('order_transactions')->insert([
+            'seller_id' => $vendor,
+            'seller_is' => 'seller',
+            'status' => 'disburse',
+            'tax' => 15,
+            'created_at' => now()->subDay(),
+            'updated_at' => now()->subDay(),
+        ]);
+
+        DB::table('refund_transactions')->insert([
+            'order_id' => $orderId,
+            'payer_id' => $vendor,
+            'paid_by' => 'seller',
+            'payment_status' => 'paid',
+            'amount' => 6,
+            'created_at' => now()->subDay(),
+            'updated_at' => now()->subDay(),
+        ]);
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function vendorEarningRows(): array
+    {
+        return app(ReportController::class)
+            ->getSellerEarningFormattedData($this->theVendorEarningTables())['sellerEarnFormattedData'];
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $rows
+     * @return array<string, mixed>
+     */
+    private function theOneRowOf(array $rows): array
+    {
+        $this->assertCount(1, $rows, 'the report printed more rows than the one vendor this case created');
+
+        return $rows[0];
     }
 
     private function aDeliveredVendorOrderThatEarnedShipping(int $vendor, float $shipping, string $at, float $freeShipping = 0): void
