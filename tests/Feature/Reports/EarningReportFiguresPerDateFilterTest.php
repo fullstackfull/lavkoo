@@ -3,6 +3,7 @@
 namespace Tests\Feature\Reports;
 
 use App\Http\Controllers\Admin\ReportController;
+use Illuminate\Http\Request;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -99,11 +100,29 @@ class EarningReportFiguresPerDateFilterTest extends TestCase
             $table->timestamps();
             $table->softDeletes();
         });
+
+        // The two COUNTS beside the report's money -- how many in-house products, how many approved stores. They are not figures a date
+        // grouping can move, so this file never needed them; `getInhouseEarningFormattedData` runs them unconditionally, so a case that
+        // reads the totals it returns does.
+        Schema::dropIfExists('products');
+        Schema::create('products', function (Blueprint $table): void {
+            $table->id();
+            $table->string('added_by')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::dropIfExists('sellers');
+        Schema::create('sellers', function (Blueprint $table): void {
+            $table->id();
+            $table->string('status')->nullable();
+            $table->timestamps();
+            $table->softDeletes();
+        });
     }
 
     protected function tearDown(): void
     {
-        foreach (['delivery_men', 'refund_transactions', 'order_transactions', 'orders'] as $table) {
+        foreach (['sellers', 'products', 'delivery_men', 'refund_transactions', 'order_transactions', 'orders'] as $table) {
             Schema::dropIfExists($table);
         }
 
@@ -176,6 +195,92 @@ class EarningReportFiguresPerDateFilterTest extends TestCase
             'commission' => [$thisMonth => 1.0],
             'total_tax' => [$thisMonth => 10.0],
         ], $this->figuresOf('this_year', ['earn_from_order', 'commission', 'total_tax']));
+    }
+
+    /**
+     * The TOTALS line of the report, where the courier's pay and the shipping the shop charged for are two different sums of money.
+     *
+     * The report's own table has a column for each: `earn_from_shipping` is what the customer paid to have the order carried,
+     * `deliveryman_incentive` is what the platform's courier was paid for carrying it. Nothing makes them equal -- the whole point of the
+     * pair is the margin between them -- and the fixture below sets them 20 and 7 apart so a total that confuses one for the other cannot
+     * read as right.
+     *
+     * Measured against the per-row column in the same assertion, because that column is built from the same bucket and is the thing the
+     * Excel export prints: a total that disagrees with the column above it is wrong whichever of the two one trusts.
+     */
+    public function test_the_totals_line_tells_the_couriers_pay_apart_from_the_shipping_the_shop_charged(): void
+    {
+        $this->anInHouseSaleCarriedByThePlatformsOwnCourier(shippingCost: 20, deliverymanCharge: 7);
+
+        $report = $this->theReportFor('today');
+        $today = now()->format('l');
+
+        $this->assertSame(20.0, (float) $report['formatted_data'][0]['earn_from_shipping'], 'the shop charged 20 to carry it');
+        $this->assertSame(7.0, (float) $report['formatted_data'][0]['deliveryman_incentive'], 'and paid its courier 7 of that');
+        $this->assertSame($today, $report['formatted_data'][0]['duration']);
+
+        $this->assertSame(20.0, (float) $report['statistics']['total_shipping_earn'], 'the shipping total is the shipping column');
+        $this->assertSame(
+            7.0,
+            (float) $report['statistics']['total_deliveryman_incentive'],
+            'and the incentive total is the incentive column -- it was being added up out of the shipping one',
+        );
+    }
+
+    /** Both figures at zero still have to come out as zero, so the repair cannot be a constant. */
+    public function test_a_sale_nobody_was_paid_to_carry_totals_nothing_on_either_line(): void
+    {
+        $this->anInHouseSaleCarriedByThePlatformsOwnCourier(shippingCost: 0, deliverymanCharge: 0);
+
+        $report = $this->theReportFor('today');
+
+        $this->assertSame(0.0, (float) $report['statistics']['total_shipping_earn']);
+        $this->assertSame(0.0, (float) $report['statistics']['total_deliveryman_incentive']);
+    }
+
+    /**
+     * One delivered in-house sale, carried by the PLATFORM's own courier -- which is what the incentive statement asks for: a courier whose
+     * `seller_id` is 0, `self_delivery`, and the shop bearing the shipping.
+     */
+    private function anInHouseSaleCarriedByThePlatformsOwnCourier(float $shippingCost, float $deliverymanCharge): void
+    {
+        $courier = DB::table('delivery_men')->insertGetId([
+            'seller_id' => 0,
+            'f_name' => 'Platform',
+            'l_name' => 'Courier',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        DB::table('orders')->insert([
+            'order_status' => 'delivered',
+            'order_type' => 'default_type',
+            'seller_id' => 0,
+            'seller_is' => self::ADMIN_SOLD,
+            'delivery_man_id' => $courier,
+            'order_amount' => 100,
+            'shipping_cost' => $shippingCost,
+            'deliveryman_charge' => $deliverymanCharge,
+            'delivery_type' => 'self_delivery',
+            'shipping_responsibility' => 'inhouse_shipping',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    /**
+     * The report as the screen and the export are handed it: the eight buckets of one date filter, formatted into rows and totals.
+     *
+     * @return array{formatted_data: list<array<string, mixed>>, statistics: array<string, mixed>}
+     */
+    private function theReportFor(string $dateFilter): array
+    {
+        $controller = app(ReportController::class);
+
+        return $controller->getInhouseEarningFormattedData(
+            new Request(['date_type' => $dateFilter]),
+            $controller->earningReportCommonFilter(self::ADMIN_SOLD, $dateFilter, null, null),
+        );
     }
 
     /**

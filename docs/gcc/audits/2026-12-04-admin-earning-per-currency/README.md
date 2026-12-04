@@ -93,15 +93,45 @@ Green: `OrderCurrencyOnEverySurfaceTest` 47 tests / 269 assertions on SQLite —
 and on MariaDB; Reports, Marketplace, StorefrontCurrency and AdminProductMoney 370 / 1,233; doc and architecture
 guards 572 / 2,979.
 
-## Found and NOT fixed here, deliberately
+## Found here, fixed in the commit after this one
 
-`getInhouseEarningFormattedData()` adds the wrong column into one of its cards:
+`getInhouseEarningFormattedData()` added the wrong column into one of its totals:
 
 ```php
+$totalShippingEarn        += $shippingEarn[$key];
 $totalDeliverymanIncentive += $shippingEarn[$key];     // the shipping earnings, not the incentive
 ```
 
-So the "deliveryman incentive" TOTAL above the table is the shipping total, while the table's own per-period column
-is right. It is a one-word defect in a figure the owner reads, it is older than this work, and it has nothing to do
-with currency — it gets its own commit with its own measured before and after rather than riding along inside a
-change about money's labels.
+So `total_deliveryman_incentive` carried the shipping total, while the table's own per-period
+`deliveryman_incentive` column was right. One word, older than this work, nothing to do with currency — so it got
+its own commit with its own measurement rather than riding along inside a change about money's labels.
+
+**What it was worth, corrected first:** the figure is LATENT. The admin earning screen
+(`admin-views/report/admin-earning.blade.php`) reads six keys out of the statistics array and
+`total_deliveryman_incentive` is not one of them; the Excel export
+(`file-exports/admin-earning-report.blade.php`) reads no statistics at all — only the per-row columns, which were
+already right. So nothing printed the wrong number today. What was wrong was the number a **public** method
+returns: the next surface to read it, and the next report built on it, would have got the shipping total under the
+courier's label. That is worth one word.
+
+**Measured**, in `tests/Feature/Reports/EarningReportFiguresPerDateFilterTest`, on one delivered in-house sale
+carried by the platform's own courier with the two figures deliberately apart — the shop charged 20 to carry it and
+paid its courier 7 of that:
+
+| figure | before | after | right |
+|---|---|---|---|
+| row's `earn_from_shipping` | 20.0 | 20.0 | 20.0 |
+| row's `deliveryman_incentive` | 7.0 | 7.0 | 7.0 |
+| `statistics.total_shipping_earn` | 20.0 | 20.0 | 20.0 |
+| `statistics.total_deliveryman_incentive` | **20.0** | **7.0** | 7.0 |
+
+The case fails `asserting that 20.0 is identical to 7.0` against the unfixed controller, which is what makes it a
+test rather than a restatement. A second case puts both figures at zero, so the repair cannot be a constant.
+
+**Why the case lives in that file and not in the currency one:** that file already owns this report's figures per
+date filter and already builds the courier world (`delivery_men`, `delivery_type`, `shipping_responsibility`,
+`deliveryman_charge`). It gained two fixture tables, `products` and `sellers`, because the two COUNTS beside the
+report's money run unconditionally and no date grouping can move them, so the file had never needed them.
+
+Both engines: 61/61 on SQLite (13 skipped, the strict-server cases) and 61/61 on MariaDB 11.4 with nothing
+skipped, so the figure is measured on the engine that actually groups by `DATE_FORMAT`.

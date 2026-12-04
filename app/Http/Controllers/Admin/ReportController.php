@@ -93,7 +93,7 @@ class ReportController extends Controller
             $totalInhouseEarning += $earning;
             $totalAdminBearerFreeShipping += $adminBearerFreeShipping[$key];
             $totalShippingEarn += $shippingEarn[$key];
-            $totalDeliverymanIncentive += $shippingEarn[$key];
+            $totalDeliverymanIncentive += $deliverymanIncentive[$key];
             $totalCommission += $adminCommissionEarn[$key];
             $totalDiscountGiven += $discountGiven[$key];
             $totalTaxFinal += $totalTax[$key];
