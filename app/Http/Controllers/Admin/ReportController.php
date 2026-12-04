@@ -1484,13 +1484,15 @@ class ReportController extends Controller
         // A vendor whose only row in the period is a refund still gets a line, and now in the currency the refund was paid in --
         // otherwise a refund recorded in one currency would be printed in whatever the platform's settings say today.
         //
-        // `seller_id` is deliberately NOT set here, which is how this row has always been built: the formatter below reads its absence
-        // and prints `vendor_not_found`, and the screen's `@if($seller_earn['vendor_id'])` drops the row altogether. Both are wrong --
-        // the vendor's name is in `$data['name']`, found by id a few lines up -- but that is a defect of its own and not something to
-        // change while adding a currency, so it is left exactly as it was and written up separately.
+        // `seller_id` is set, and it had not been. Without it the formatter below read its own `isset($seller_earn['seller_id'])` as "we
+        // do not know this vendor" and printed `vendor_not_found` -- although the name is right there in `$data['name']`, looked up by
+        // that very id a few lines above -- and the screen's `@if($seller_earn['vendor_id'])` dropped the row from the page while the
+        // badge over the table went on counting it, so the heading and the table disagreed. A vendor refunded in a period was invisible
+        // on the page and anonymous in the download.
         foreach ($total_refund_table as $key => $data) {
             if (!array_key_exists($key, $seller_earn_table)) {
                 $seller_earn_table[$key] = array(
+                    'seller_id' => $data['seller_id'],
                     'name' => $data['name'],
                     'amount' => 0,
                     'currency_code' => $data['currency_code'],

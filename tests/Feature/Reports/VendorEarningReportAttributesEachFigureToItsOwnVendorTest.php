@@ -181,6 +181,31 @@ class VendorEarningReportAttributesEachFigureToItsOwnVendorTest extends TestCase
     }
 
     /**
+     * A vendor whose only row in a period is a refund it paid. That is money, it belongs in this report, and the report HAS the vendor:
+     * the back-fill loop that adds the row looks the seller up by id a few lines earlier and stores its name.
+     *
+     * It then stores the row WITHOUT `seller_id`, and both surfaces read that absence rather than the name beside it:
+     *
+     *  - the export's `vendor_info` is `isset($seller_earn['seller_id']) && isset($seller_earn['name']) ? ... : 'vendor_not_found'`,
+     *    so the download names a vendor it knows as not found;
+     *  - the screen's `@if($seller_earn['vendor_id'])` is false, so the page drops the row entirely -- while the badge above the table
+     *    prints `count($seller_earn_table)` and still counts it, so the heading and the table disagree.
+     *
+     * The period here has an order so the refund statement's `whereHas('order')` is satisfied, and that order is NOT delivered, so the
+     * method's first loop runs zero times and the only row in any of the eight tables is the refund.
+     */
+    public function test_a_vendor_whose_only_row_is_a_refund_is_named_and_counted(): void
+    {
+        $this->aRefundTheVendorPaidOnAnUndeliveredOrder(vendor: self::FIRST_VENDOR, amount: 6);
+
+        $row = $this->theOneRowOf($this->vendorEarningRows());
+
+        $this->assertSame(6.0, (float) $row['refund_given'], 'the refund did not reach the report at all');
+        $this->assertSame(self::FIRST_VENDOR, (int) $row['vendor_id'], 'the row the screen prints is dropped by `@if($seller_earn[\'vendor_id\'])`');
+        $this->assertSame('First Vendor', $row['vendor_info'], 'the export names a vendor whose name the back-fill loop had in hand');
+    }
+
+    /**
      * What the defect did NOT touch, so that no later change to this column quietly moves it. Because the shipping statement's rows are
      * a subset of the first statement's, the stale key was always a vendor the report already had a row for -- so the platform's grand
      * total of shipping earnings was correct all along, and it was only the split between vendors that was wrong. The fix redistributes
@@ -265,6 +290,33 @@ class VendorEarningReportAttributesEachFigureToItsOwnVendorTest extends TestCase
             'paid_by' => 'seller',
             'payment_status' => 'paid',
             'amount' => 6,
+            'created_at' => now()->subDay(),
+            'updated_at' => now()->subDay(),
+        ]);
+    }
+
+    /**
+     * A refund this vendor paid, on an order that exists but was never delivered: the refund statement's `whereHas('order')` is
+     * satisfied while the statement that builds the vendor's own row finds nothing, which is the only way to reach the back-fill.
+     */
+    private function aRefundTheVendorPaidOnAnUndeliveredOrder(int $vendor, float $amount): void
+    {
+        $orderId = DB::table('orders')->insertGetId([
+            'order_status' => 'pending',
+            'order_type' => 'default_type',
+            'seller_id' => $vendor,
+            'seller_is' => 'seller',
+            'order_amount' => 100,
+            'created_at' => now()->subDay(),
+            'updated_at' => now()->subDay(),
+        ]);
+
+        DB::table('refund_transactions')->insert([
+            'order_id' => $orderId,
+            'payer_id' => $vendor,
+            'paid_by' => 'seller',
+            'payment_status' => 'paid',
+            'amount' => $amount,
             'created_at' => now()->subDay(),
             'updated_at' => now()->subDay(),
         ]);
