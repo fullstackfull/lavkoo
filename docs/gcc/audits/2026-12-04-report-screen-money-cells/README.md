@@ -18,7 +18,7 @@ So the census below is not a count of calls, it is a count of each cell's SUBJEC
 |---|---|---|---|---|
 | `report/all-product` | 4 → 1 | 3 (`unit_price`, total sold, average) | 1 (`total_discount_given`) | **closed 2026-12-04** |
 | `transaction/order-list` | 21 → 5 | 16 (the settlement's own columns) | 5 (`payment_data`) | **closed 2026-12-04** |
-| `report/order-index` | 18 | **10** (`$order?->…`) | 8 (`payment_data`, due/settled totals) | open, buildable |
+| `report/order-index` | 18 → 8 | 10 (`$order?->…`) | 8 (`payment_data`, due/settled totals) | **closed 2026-12-04** |
 | `transaction/order_wise_pdf` | 14 | to read | to read | open, unexamined |
 | `transaction/order_transaction_summary_report_pdf` | 14 | to read | to read | open, unexamined |
 | `report/admin-earning` | 9 | 0 | 9 (3 earning totals, 5 payment, 1 `array_sum`) | **correct as it stands** |
@@ -27,6 +27,7 @@ So the census below is not a count of calls, it is a count of each cell's SUBJEC
 | `transaction/expense_transaction_summary_report_pdf` | 5 | to read | to read | open, unexamined |
 | `report/seller-earning` | 4 | 0 | 4 (withdrawable, pending, withdrawn, total) | wallet — E-01 |
 | `report/seller-product-sale` | 1 | 0 | 1 (`total_store_earning`) | **correct as it stands** |
+| `vendor-views/report/order-report` | 16 → 8 | 8 (`$order->…`) | 8 (`payment_data`, due/settled totals) | **closed 2026-12-04** |
 | `transaction/order_wise_expense_pdf` | 1 | to read | to read | open, unexamined |
 
 `file-exports/coupon-list`'s three calls are NOT in this lane: the coupon value decision is settled in
@@ -65,16 +66,47 @@ document through the platform's own currency fails the guard.
 
 `AdminProductMoneyTest` 20/121 and `OrderCurrencyOnEverySurfaceTest` 48/303, each on SQLite and on MariaDB 11.4.
 
+## The order report: a third document already right, and two pages left behind
+
+`file-exports/order-report-export` prints ten per-order figures through `orderMoney()`, measured from the real
+route in `OrderCurrencyOnEverySurfaceTest`. The **admin page** printed the same ten and the **vendor page** eight
+of them through `usdToDefaultCurrency` labelled `getCurrencyCode()`. So one Kuwaiti sale was `30.000KD` in the
+sheet and `112.50SAR` on the page it is downloaded from — and a vendor reading their own report saw the same. All
+eighteen now call `orderMoney()`.
+
+The guard over those three documents asserts two things, and the second is the one with teeth: that **no**
+per-order figure in any of them is still converted at the reader's own rate
+(`usdToDefaultCurrency(amount: $order`/`$item` must match **zero** times), so a cell added that way fails even
+when the rest are right. Reverted, it fails `asserting that 0 is identical to 10`. Both blades were copied aside
+before being reverted and `diff -q` confirmed identical on restore.
+
+What the three keep on the platform's own currency is the same in each: `due_amount`, `settled_amount` and the
+five `payment_data` cards — sums over every market at once, which no one order can be asked to name a currency
+for.
+
+### Found and NOT changed here: a FIGURE difference between the pages and the sheet
+
+The sheet's courier column is a conditional — `$item->deliveryman_charge` where the order was carried by the
+platform's own courier (`delivery_type == 'self_delivery'` and a `delivery_man_id`), **zero** where it was not.
+Both pages print that column unconditionally. So eleven `orderMoney` calls print the sheet's ten columns, and for
+an order carried by someone else the pages show a charge the sheet shows as nothing.
+
+That is a difference in the FIGURE, not in its currency. It is older than this work, it is not what this criterion
+asks about, and changing a figure requires that figure measured before and after — so it is written down here, and
+the guard counts eleven calls for the sheet with the asymmetry explained, rather than being smoothed over by
+making the three documents agree without measuring which of them is right.
+
 ## What is left in this lane, precisely
 
-1. **`report/order-index`, 10 cells** — each `$order?->…` on a page that lists the orders of every market. Same
-   shape as the sixteen just closed, buildable with no new decision. The next piece of this lane.
-2. **`transaction/list` and `transaction/expense-list`** — one row cell each at least, the rest summaries; both
+1. **`transaction/list` and `transaction/expense-list`** — one row cell each at least, the rest summaries; both
    need the same cell-by-cell read before anything is changed.
-3. **The four PDF documents, 34 calls** — `order_wise_pdf`, `order_transaction_summary_report_pdf`,
-   `expense_transaction_summary_report_pdf`, `order_wise_expense_pdf`. A per-order PDF may already have one order's
-   currency in force for the whole document, which would make its cells correct as they stand; that has to be read
-   rather than assumed, and a count of calls says nothing about it.
-4. **`report/seller-earning`, 4 cells** — a vendor's withdrawable balance, pending and withdrawn. These are the
+2. **The four PDF documents, 34 calls** — `order_wise_pdf`, `order_transaction_summary_report_pdf`,
+   `expense_transaction_summary_report_pdf`, `order_wise_expense_pdf`, and the two vendor copies of the first.
+   A per-order PDF may already have one order's currency in force for the whole document, which would make its
+   cells correct as they stand; that has to be read rather than assumed, and a count of calls says nothing about
+   it.
+3. **`report/seller-earning`, 4 cells** — a vendor's withdrawable balance, pending and withdrawn. These are the
    wallet question, blocked on **E-01** exactly as the 8 remaining export cells are: `seller_wallets` and
    `withdraw_requests` carry no currency column, so there is no record to read a currency from.
+
+`OrderCurrencyOnEverySurfaceTest` 49/309 on SQLite and the Reports suite with it 110/442 on MariaDB 11.4.

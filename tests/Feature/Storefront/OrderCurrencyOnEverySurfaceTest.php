@@ -238,6 +238,53 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
         $this->assertNotContains(self::KUWAITI_ORDER_AT_TODAYS_SAUDI_RATE, $printed);
     }
 
+    /**
+     * The TWO SCREENS of that same report, which were left behind when its download was put right.
+     *
+     * `file-exports/order-report-export` prints ten per-order figures through `orderMoney()` -- measured from the real route in the case
+     * above. The admin page (`admin-views/report/order-index`) printed the same ten, and the vendor page
+     * (`vendor-views/report/order-report`) eight of them, through `usdToDefaultCurrency` labelled `getCurrencyCode()`. So one Kuwaiti sale
+     * was 30.000KD in the sheet and 112.50SAR on the page it was downloaded from, and a vendor reading their own report saw the same.
+     *
+     * Pinned at source for the reason the vendor report screen's card is: the panel's chrome is shared at BOOT from `business_settings`,
+     * which this world builds in its own setUp, so neither page can be rendered here. What is measured end to end is `orderMoney` on these
+     * exact rows, from the real route, one case above.
+     *
+     * The assertion that has teeth is the SECOND one: not that the right helper appears, but that **no** per-order figure in any of the
+     * three documents is still converted at the rate of whichever currency the reader happens to be in. The figures each document keeps on
+     * the platform's own currency -- `due_amount`, `settled_amount`, the five `payment_data` cards -- are sums over every market at once,
+     * which no one order can be asked to name a currency for.
+     */
+    public function test_neither_page_of_the_order_report_converts_a_sale_at_the_readers_own_rate(): void
+    {
+        // Calls, not cells: the SHEET's courier column is a conditional with an `orderMoney` on each arm -- the charge where the order was
+        // carried by the platform's own courier, zero where it was not -- so eleven calls print ten columns. The pages print that column
+        // unconditionally, which is a difference in the FIGURE and not in its currency; it is older than this work and is recorded in the
+        // audit rather than changed here, because changing a figure needs that figure measured.
+        $documents = [
+            'the admin page' => ['resources/views/admin-views/report/order-index.blade.php', 10],
+            'the vendor page' => ['resources/views/vendor-views/report/order-report.blade.php', 8],
+            'the sheet both are downloaded as' => ['resources/views/file-exports/order-report-export.blade.php', 11],
+        ];
+
+        foreach ($documents as $which => [$path, $calls]) {
+            $document = (string) file_get_contents(base_path($path));
+
+            $this->assertSame(
+                $calls,
+                preg_match_all('/orderMoney\(order: \$(order|item), amount:/', $document),
+                "{$which} prints each of its per-order figures in the money of the order that row IS",
+            );
+
+            $this->assertSame(
+                0,
+                preg_match_all('/usdToDefaultCurrency\(amount: \(?\$(order|item)/', $document),
+                "{$which} still converts a figure belonging to ONE sale at the rate of whichever currency is in force, which is the "
+                    . 'defect this criterion is about -- and a cell added that way fails here even if the others are right',
+            );
+        }
+    }
+
     /** The orders of one customer, downloaded from their page in the panel. */
     public function test_the_customer_order_list_export_prints_each_row_in_the_currency_that_row_was_sold_in(): void
     {
