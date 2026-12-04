@@ -31,6 +31,12 @@ class StepUpTest extends MfaTestCase
 
     public function test_the_right_code_stamps_the_session_and_says_how_long_the_proof_is_fresh(): void
     {
+        // `fresh_until` is the moment the session was stamped plus the configured minutes, computed inside the request. Reading `now()`
+        // again after the response is a SECOND instant, so a test that compares the two says "five minutes" only while the second does
+        // not tick between them -- and in run 737 it did: expected 12:38:35, got 12:38:34. The clock is pinned so that the moment the
+        // code stamps and the moment this test adds five minutes to are the same moment, which is what the assertion means to say.
+        $this->freezeTime();
+
         $admin = $this->enrolledAdmin();
         $token = $this->signInWithMfa($admin);
 

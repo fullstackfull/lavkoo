@@ -116,6 +116,9 @@ class AdminChartFiguresPerDateFilterTest extends TestCase
     /** The day filter, whose single group cannot disagree with itself. */
     public function test_the_order_chart_reports_todays_sale_against_todays_weekday(): void
     {
+        // Two `now()` calls with a write and a report query between them: across midnight they name two different days.
+        $this->freezeTime();
+
         $this->aDeliveredSale(on: now(), amount: 100);
 
         $this->assertSame([now()->format('l') => 100.0], $this->orderChartFigures('today'));
@@ -155,6 +158,9 @@ class AdminChartFiguresPerDateFilterTest extends TestCase
      */
     public function test_the_year_filter_reports_the_month_each_sale_was_made_in(): void
     {
+        // Same hazard a month wide: `format('M')` on either side of a month's last midnight names two months.
+        $this->freezeTime();
+
         $this->aDeliveredSale(on: now(), amount: 100);
 
         $this->assertSame([now()->format('M') => 100.0], $this->orderChartFigures('this_year'));
