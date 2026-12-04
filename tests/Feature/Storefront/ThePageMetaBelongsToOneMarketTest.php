@@ -1,0 +1,535 @@
+<?php
+
+namespace Tests\Feature\Storefront;
+
+use App\Contracts\Repositories\RobotsMetaContentRepositoryInterface;
+use App\Http\Middleware\ResolveStorefront;
+use App\Services\Storefront\StorefrontMarketRows;
+use FilesystemIterator;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use RuntimeException;
+use Tests\Support\BuildsStorefrontLegalPages;
+use Tests\Support\TokenStream;
+use Tests\TestCase;
+
+/**
+ * A page's robots and meta row belongs to one market (A1-V2).
+ *
+ * The row carries one page's title, description, canonical address and indexing directives. Read by the wrong market it puts the Saudi shop's words --
+ * and the Saudi shop's canonical -- on the Kuwaiti shop, where a search engine keeps them, so this is not a mistake a later fix undoes.
+ *
+ * **Where the narrowing had to go, and why it is not inert.** These rows reach a page from 24 call sites, every one of them through
+ * `RobotsMetaContentRepository`, so the rule lives in that repository and not at the call sites. That it fires on a real request is not assumed here:
+ * `ResolveStorefront` is route middleware on the web route FILE, so it runs after the whole `web` group but BEFORE any controller, and
+ * {@see test_the_narrowing_is_not_inert_on_a_real_request_through_the_real_middleware} drives a probe carrying that same middleware over HTTP and asks
+ * the repository from inside the request. That test exists because of the fault {@see StorefrontSeoRedirectTest} records against itself: a narrowing
+ * that reads a bound context proves nothing until something on that route binds it, and every assertion there passed while the narrowing was inert on
+ * every page of the live shop.
+ *
+ * **What this file does NOT cover, named rather than left to be discovered.** `AppServiceProvider` reads the `default` row at BOOT, into
+ * `web_config['default_meta_content']`, which the page falls back to when no row is found. Boot is before every middleware, so nothing is bound there
+ * and narrowing that read would be exactly the inert kind. It needs the render-time treatment the market's branding already has (F-13's
+ * `View::composer`), which is the next increment; until it lands, a market with no row of its own still falls back to the platform's.
+ *
+ * **Why the writes are closed here and not after the admin can choose a market.** Every admin screen keys a save on `page_name` ALONE, so an
+ * update whose WHERE named only the page would rewrite EVERY market's row for that page: one operator saving the words of `/offers` would
+ * silently replace another market's. That is latent rather than live -- it needs two markets' rows, which needs a stamping write -- so the
+ * ORDER is forced. The keying is closed first and the stamp arrives in the same change; stamping first would have built the overwrite.
+ *
+ * No admin screen chooses a market yet, so a panel is served the default storefront (the convention `CouponCountry` states: a panel and a
+ * queue see no storefront and work in the platform's money). It therefore edits the unmarked rows IN PLACE, exactly as today, and the
+ * per-market typing is the increment after this one.
+ */
+class ThePageMetaBelongsToOneMarketTest extends TestCase
+{
+    // The settings world a real web request boots, and the view locations it renders from: the same harness the legal pages are driven over
+    // HTTP with, rather than a second copy of it. Its own `robots_meta_contents` is replaced below, because it holds only a page name.
+    use BuildsStorefrontLegalPages;
+
+    private const MIGRATION = 'migrations/2027_02_09_100000_add_storefront_country_to_robots_meta_contents_table.php';
+
+    private const PAGE = 'home';
+
+    private const SAUDI = 'Riyadh pharmacy, delivered the same day';
+
+    private const KUWAIT = 'Kuwait pharmacy, delivered the same day';
+
+    private const PROBE = '/__page-meta-probe';
+
+    private const MODEL = 'RobotsMetaContent';
+
+    private const TABLE = 'robots_meta_contents';
+
+    /** The page names `Web\ProductListController` asks for, one per product list -- six of the eight reads that used to bypass the rule. */
+    private const PRODUCT_LIST_PAGES = [
+        'featured-products',
+        'latest-products',
+        'best-selling-products',
+        'top-rated-products',
+        'most-favorite-products',
+        'discounted-products',
+    ];
+
+    /** The two files the rule itself lives in, which of course reach the rows directly. */
+    private const WHERE_THE_RULE_LIVES = [
+        'app/Repositories/RobotsMetaContentRepository.php',
+        'app/Models/RobotsMetaContent.php',
+    ];
+
+    /**
+     * The reads that are allowed to stay outside the repository, each with the reason it cannot move.
+     *
+     * One entry, and it is not a convenience: `CacheManagerTrait::cacheRobotsMetaContent()` is called while `AppServiceProvider` BOOTS,
+     * which is before every middleware, so no market is bound there and narrowing it where it stands would be the inert kind -- the fault
+     * {@see StorefrontSeoRedirectTest} records against itself. It caches `RobotsMetaContent::all()` under ONE table-wide key, so the row it
+     * hands back is whichever market's comes first by id; that is remainder (2) on a:445's card and it needs the render-time treatment the
+     * market's branding already has (F-13's `View::composer`), not a narrowing here.
+     */
+    private const READS_THAT_CANNOT_GO_THROUGH_THE_REPOSITORY = [
+        'app/Traits/CacheManagerTrait.php' => 'read at boot, which no middleware precedes',
+    ];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->buildBusinessPageTables();
+        $this->prepareBusinessPageRendering();
+        $this->buildTheRobotsTable();
+        $this->theMarketMigration()->up();
+        app(StorefrontMarketRows::class)->forget();
+
+        config(['gcc.storefronts.enabled' => true, 'gcc.storefronts.default_country' => 'SA', 'gcc.storefronts.countries.KW.active' => true]);
+    }
+
+    protected function tearDown(): void
+    {
+        Schema::dropIfExists('robots_meta_contents');
+        app(StorefrontMarketRows::class)->forget();
+
+        parent::tearDown();
+    }
+
+    public function test_with_storefronts_off_the_row_read_is_the_one_the_platform_has_always_read(): void
+    {
+        config(['gcc.storefronts.enabled' => false]);
+        app(StorefrontMarketRows::class)->forget();
+        $this->aRowFor(market: null, title: self::SAUDI);
+        $this->aRowFor(market: 'KW', title: self::KUWAIT);
+
+        // Read as KUWAIT and not as the default market: asked as the default, this assertion passes whether the switch is read or not, because
+        // the default market reads the unmarked rows either way.
+        //
+        // **Its teeth check came back INERT, and that is recorded rather than dressed up.** Mutating `StorefrontMarketRows::applies()` to
+        // ignore both the switch and the missing column leaves this case GREEN, because `ResolveStorefront` reads the same switch: with
+        // storefronts off nothing binds a market, so there is no market to narrow to even when the narrowing is willing. So this case pins a
+        // property TWO independent guards provide, and no single-guard mutation can turn it red. The one that does have teeth here is
+        // test_nothing_is_narrowed_before_the_migration_has_run, which that mutation turns red on its own.
+        $this->assertSame(
+            self::SAUDI,
+            $this->titleRead(serving: 'KW'),
+            'with the switch off nothing may be narrowed: a Kuwaiti request reads the platform\'s one row, which is the query this repository has always made',
+        );
+    }
+
+    public function test_the_default_market_still_reads_the_unmarked_rows_that_were_written_for_it(): void
+    {
+        $this->aRowFor(market: null, title: self::SAUDI);
+
+        $this->assertSame(self::SAUDI, $this->titleRead(), 'every row on this platform was written for the only storefront there has ever been, so an unmarked row is the default market\'s');
+    }
+
+    public function test_a_market_reads_its_own_row_and_never_another_markets(): void
+    {
+        $this->aRowFor(market: null, title: self::SAUDI);
+        $this->aRowFor(market: 'KW', title: self::KUWAIT);
+
+        $this->assertSame(self::KUWAIT, $this->titleRead(serving: 'KW'), 'the Kuwaiti shop must read the row written for Kuwait');
+        $this->assertSame(self::SAUDI, $this->titleRead(serving: 'SA'), 'and the Saudi shop must not have been given Kuwait\'s');
+    }
+
+    public function test_a_market_with_no_row_of_its_own_reads_none_rather_than_the_saudi_shops(): void
+    {
+        $this->aRowFor(market: null, title: self::SAUDI);
+
+        $this->assertNull(
+            $this->titleRead(serving: 'KW'),
+            'reading none is the decision, not an accident: giving Kuwait the Saudi shop\'s title and canonical is the inheritance the rule forbids',
+        );
+    }
+
+    public function test_the_narrowing_is_not_inert_on_a_real_request_through_the_real_middleware(): void
+    {
+        $this->aRowFor(market: null, title: self::SAUDI);
+        $this->aRowFor(market: 'KW', title: self::KUWAIT);
+        $this->probeOnTheWebRouteFilesMiddleware();
+
+        $this->get(self::PROBE)->assertOk()->assertSee(self::SAUDI);
+        $this->withHeaders([ResolveStorefront::HEADER => 'KW'])->get(self::PROBE)
+            ->assertOk()
+            ->assertSee(self::KUWAIT)
+            ->assertDontSee(self::SAUDI);
+    }
+
+    public function test_nothing_is_narrowed_before_the_migration_has_run(): void
+    {
+        $this->theMarketMigration()->down();
+        app(StorefrontMarketRows::class)->forget();
+        DB::table('robots_meta_contents')->insert(['page_name' => self::PAGE, 'meta_title' => self::SAUDI]);
+
+        $this->assertFalse(Schema::hasColumn('robots_meta_contents', 'storefront_country'));
+        $this->assertSame(self::SAUDI, $this->titleRead(serving: 'KW'), 'the code ships dormant: before its migration runs there is no column to narrow by and every market reads every row');
+    }
+
+    public function test_the_migration_refuses_to_roll_back_while_a_row_names_a_market(): void
+    {
+        $this->aRowFor(market: 'KW', title: self::KUWAIT);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Robots and meta rows of another storefront exist');
+
+        $this->theMarketMigration()->down();
+    }
+
+    public function test_one_markets_save_does_not_rewrite_another_markets_row(): void
+    {
+        $this->aRowFor(market: null, title: self::SAUDI);
+        $this->aRowFor(market: 'KW', title: self::KUWAIT);
+        $saudi = $this->rowOf(market: null);
+
+        $this->saveAs('KW', ['meta_title' => 'Kuwait, rewritten']);
+
+        $this->assertSame('Kuwait, rewritten', $this->rowOf(market: 'KW')->meta_title);
+        $this->assertEquals($saudi, $this->rowOf(market: null), 'the Saudi row must come back byte for byte: a save keyed on the page alone would have rewritten it too');
+    }
+
+    public function test_a_market_with_no_row_of_its_own_is_given_one_rather_than_editing_anothers(): void
+    {
+        $this->aRowFor(market: null, title: self::SAUDI);
+
+        $this->saveAs('KW', ['meta_title' => self::KUWAIT]);
+
+        $this->assertSame(self::SAUDI, $this->rowOf(market: null)->meta_title, 'Kuwait had no row, and the one it found was not its to edit');
+        $this->assertSame(self::KUWAIT, $this->rowOf(market: 'KW')?->meta_title, 'so a row of its own was written');
+        $this->assertSame(2, DB::table('robots_meta_contents')->count());
+    }
+
+    public function test_the_default_market_edits_the_unmarked_row_in_place_rather_than_adding_a_second(): void
+    {
+        $this->aRowFor(market: null, title: self::SAUDI);
+
+        $this->saveAs('SA', ['meta_title' => 'Riyadh, rewritten']);
+
+        $this->assertSame(1, DB::table('robots_meta_contents')->count(), 'the row every installation already has is the default market\'s own, so a save edits it and does not leave it orphaned beside a new one');
+        $this->assertSame('Riyadh, rewritten', $this->rowOf(market: null)->meta_title);
+    }
+
+    public function test_a_new_row_names_the_market_it_was_typed_for(): void
+    {
+        $this->serve('KW');
+
+        app(RobotsMetaContentRepositoryInterface::class)->add(data: ['page_name' => self::PAGE, 'meta_title' => self::KUWAIT]);
+
+        $this->assertSame('KW', $this->rowOf(market: 'KW')?->storefront_country);
+    }
+
+    public function test_a_caller_naming_the_market_itself_is_not_overruled(): void
+    {
+        $this->serve('KW');
+
+        app(RobotsMetaContentRepositoryInterface::class)->add(data: ['page_name' => self::PAGE, 'meta_title' => self::SAUDI, 'storefront_country' => 'SA']);
+
+        $this->assertSame('SA', $this->rowOf(market: 'SA')?->storefront_country, 'an explicit market outranks the one the request happens to be served from');
+    }
+
+    public function test_a_delete_cannot_reach_another_markets_row(): void
+    {
+        $this->aRowFor(market: 'KW', title: self::KUWAIT);
+        $kuwaitiRow = (int) $this->rowOf(market: 'KW')->id;
+        $this->serve('SA');
+
+        app(RobotsMetaContentRepositoryInterface::class)->delete(params: ['id' => $kuwaitiRow]);
+
+        $this->assertNotNull($this->rowOf(market: 'KW'), 'an id is not a licence: the Saudi panel was given Kuwait\'s row id and must not have removed it');
+    }
+
+    public function test_an_update_by_id_cannot_reach_another_markets_row(): void
+    {
+        $this->aRowFor(market: 'KW', title: self::KUWAIT);
+        $kuwaitiRow = (string) $this->rowOf(market: 'KW')->id;
+        $this->serve('SA');
+
+        $reported = app(RobotsMetaContentRepositoryInterface::class)->update(id: $kuwaitiRow, data: ['meta_title' => 'overwritten from the Saudi panel']);
+
+        $this->assertFalse($reported, 'and it must say it changed nothing rather than report a success it did not have');
+        $this->assertSame(self::KUWAIT, $this->rowOf(market: 'KW')->meta_title);
+    }
+
+    public function test_with_storefronts_off_a_save_writes_what_it_writes_today_and_stamps_nothing(): void
+    {
+        config(['gcc.storefronts.enabled' => false]);
+        app(StorefrontMarketRows::class)->forget();
+        $this->aRowFor(market: null, title: self::SAUDI);
+
+        $this->saveAs('KW', ['meta_title' => 'rewritten with the switch off']);
+
+        $this->assertSame(1, DB::table('robots_meta_contents')->count(), 'with the switch off a save is the save this platform has always made: it finds the one row and edits it');
+        $this->assertSame('rewritten with the switch off', $this->rowOf(market: null)->meta_title);
+        $this->assertNull($this->rowOf(market: null)->storefront_country, 'and it stamps no market, so nothing a shop serves can change');
+    }
+
+    public function test_before_the_migration_a_save_writes_no_market_column(): void
+    {
+        $this->theMarketMigration()->down();
+        app(StorefrontMarketRows::class)->forget();
+        $this->serve('KW');
+
+        app(RobotsMetaContentRepositoryInterface::class)->add(data: ['page_name' => self::PAGE, 'meta_title' => self::KUWAIT]);
+
+        $this->assertFalse(Schema::hasColumn('robots_meta_contents', StorefrontMarketRows::COLUMN));
+        $this->assertSame(self::KUWAIT, DB::table('robots_meta_contents')->value('meta_title'), 'the code ships dormant: a stamp into a column that does not exist would have thrown');
+    }
+
+    /**
+     * Each page name the product lists ask the repository for is answered per market.
+     *
+     * Six of the eight bypasses were in `Web\ProductListController`, one per product list, and they now ask the repository by name.
+     *
+     * The names are READ OUT OF THAT CONTROLLER rather than copied here, and the first assertion is the reason: a list kept in the test
+     * would drive the test's own names, so a page renamed in the controller would leave this green while pinning nothing. Taking them from
+     * the source means a rename either appears here or fails the comparison.
+     */
+    public function test_each_page_name_the_product_lists_ask_for_is_answered_per_market(): void
+    {
+        $this->assertSame(
+            self::PRODUCT_LIST_PAGES,
+            $this->pageNamesTheProductListsAskFor(),
+            'the product lists ask for different pages than this test pins, so the per-market assertions below would be about nothing',
+        );
+
+        foreach (self::PRODUCT_LIST_PAGES as $page) {
+            DB::table('robots_meta_contents')->insert([
+                ['page_name' => $page, 'meta_title' => 'SA ' . $page, StorefrontMarketRows::COLUMN => null],
+                ['page_name' => $page, 'meta_title' => 'KW ' . $page, StorefrontMarketRows::COLUMN => 'KW'],
+            ]);
+        }
+
+        foreach (self::PRODUCT_LIST_PAGES as $page) {
+            $this->assertSame('KW ' . $page, $this->titleOf($page, serving: 'KW'), "the Kuwaiti {$page} page must read Kuwait's row");
+            $this->assertSame('SA ' . $page, $this->titleOf($page, serving: 'SA'), "and the Saudi {$page} page must not have been given Kuwait's");
+        }
+    }
+
+    /**
+     * No code reads this table outside the repository (the guard, not the proof).
+     *
+     * **What this does and does not establish, because the division matters.** That the repository narrows is proved by the cases above,
+     * one of them over a real HTTP request. What no behavioural test can say is whether a NEW read bypasses the repository altogether --
+     * and eight did, which is how this guard came to exist: `Web\ProductListController` (6), `Web\HomeController` (1) and the boot cache.
+     * The first seven ran with a market bound, on customer-facing pages, and were simply not narrowed. So the two together are the claim:
+     * the repository narrows, and nothing reads around it.
+     *
+     * It reads TEXT, through {@see TokenStream}, which is deliberate twice over. Comments and docblocks are not tokens there, so prose
+     * that names the model is not reported -- the fault the product-read scan records against itself, where `ProductSearchIndexer`'s
+     * docblock made it cry wolf. And the rule is kept NARROW: a query started on the model, not the table's name as a literal. The literal
+     * appears three times in code that reads no row at all (a cache-type comparison in `Utils\settings`, a table-to-column map in
+     * `OutboundAudit`, a restore list in `RestoreSection`), so scanning for it would raise three false alarms, and broadening a scan is
+     * how a scan starts crying wolf. `DB::table('robots_meta_contents')` IS read, because it is a real way to reach the rows -- but only
+     * where the name sits inside a `table(` call, which is the difference between a query and a word.
+     *
+     * What it cannot see: a read reached through a variable holding the model, and raw SQL in a string. Neither occurs here.
+     */
+    public function test_no_code_reads_the_page_meta_table_outside_the_repository(): void
+    {
+        $found = $this->filesThatReadTheTableDirectly();
+
+        $this->assertSame(
+            array_keys(self::READS_THAT_CANNOT_GO_THROUGH_THE_REPOSITORY),
+            array_keys($found),
+            "every read of robots_meta_contents belongs in RobotsMetaContentRepository, where the market narrowing is.\n"
+            . "Unregistered reads found: " . implode(', ', array_diff(array_keys($found), array_keys(self::READS_THAT_CANNOT_GO_THROUGH_THE_REPOSITORY)))
+            . "\nRegistered reads that have gone: " . implode(', ', array_diff(array_keys(self::READS_THAT_CANNOT_GO_THROUGH_THE_REPOSITORY), array_keys($found)))
+            . "\n(a register that still names a read somebody has since fixed is a register nobody can trust, so both directions fail)",
+        );
+    }
+
+    /**
+     * Every file of the application that starts a query on the page-meta model, keyed by path.
+     *
+     * @return array<string, string> path => how it reaches the rows
+     */
+    private function filesThatReadTheTableDirectly(): array
+    {
+        $found = [];
+
+        foreach ($this->phpFilesOfTheApplication() as $path) {
+            if (in_array($path, self::WHERE_THE_RULE_LIVES, true)) {
+                continue;
+            }
+
+            $stream = TokenStream::of(code: (string) file_get_contents(base_path($path)), file: $path);
+
+            foreach (array_keys($stream->tokens) as $index) {
+                $reach = $this->howItReachesTheRows($stream, $index);
+
+                if ($reach !== null) {
+                    $found[$path] = $reach;
+                    break;
+                }
+            }
+        }
+
+        ksort($found);
+
+        return $found;
+    }
+
+    private function howItReachesTheRows(TokenStream $stream, int $index): ?string
+    {
+        // `RobotsMetaContent::class` is a NAME, not a query, so the token after the `::` decides.
+        if ($stream->isStaticReferenceTo(index: $index, types: [self::MODEL]) && $stream->id($index + 2) !== T_CLASS) {
+            return 'a query started on the model';
+        }
+
+        if ($stream->isContainerCall(index: $index, types: [self::MODEL])) {
+            return 'the model resolved from the container';
+        }
+
+        $namesTheTable = $stream->id($index) === T_CONSTANT_ENCAPSED_STRING && trim((string) $stream->text($index), '\'"') === self::TABLE;
+
+        return $namesTheTable && $stream->text($index - 1) === '(' && $stream->text($index - 2) === 'table'
+            ? 'the table named in a table() call'
+            : null;
+    }
+
+    /** @return list<string> paths relative to the project root */
+    private function phpFilesOfTheApplication(): array
+    {
+        $paths = [];
+
+        foreach (['app', 'Modules'] as $tree) {
+            $directory = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(base_path($tree), FilesystemIterator::SKIP_DOTS));
+
+            foreach ($directory as $file) {
+                if ($file->isFile() && $file->getExtension() === 'php') {
+                    $paths[] = str_replace(base_path() . '/', '', $file->getPathname());
+                }
+            }
+        }
+
+        return $paths;
+    }
+
+    /**
+     * The pages `Web\ProductListController` asks the repository for, read out of its source in the order it asks.
+     *
+     * Through {@see TokenStream}, so a `page_name` inside a comment is not one of them, and only a literal that is the VALUE of a
+     * `page_name` key counts -- the shape every one of those six reads has.
+     *
+     * @return list<string>
+     */
+    private function pageNamesTheProductListsAskFor(): array
+    {
+        $file = 'app/Http/Controllers/Web/ProductListController.php';
+        $stream = TokenStream::of(code: (string) file_get_contents(base_path($file)), file: $file);
+        $names = [];
+
+        foreach (array_keys($stream->tokens) as $index) {
+            $isTheKey = $stream->id($index) === T_CONSTANT_ENCAPSED_STRING && trim((string) $stream->text($index), '\'"') === 'page_name';
+
+            if ($isTheKey && $stream->id($index + 1) === T_DOUBLE_ARROW && $stream->id($index + 2) === T_CONSTANT_ENCAPSED_STRING) {
+                $names[] = trim((string) $stream->text($index + 2), '\'"');
+            }
+        }
+
+        return $names;
+    }
+
+    private function titleOf(string $page, string $serving): ?string
+    {
+        $this->serve($serving);
+
+        return app(RobotsMetaContentRepositoryInterface::class)->getFirstWhere(params: ['page_name' => $page])?->meta_title;
+    }
+
+    /** A save through the path the admin screens use: keyed on the page name ALONE, which is exactly what must not cross a market. */
+    private function saveAs(string $market, array $data): void
+    {
+        $this->serve($market);
+
+        app(RobotsMetaContentRepositoryInterface::class)->updateOrInsert(params: ['page_name' => self::PAGE], data: $data);
+    }
+
+    private function rowOf(?string $market): ?object
+    {
+        $rows = DB::table('robots_meta_contents')->where('page_name', self::PAGE);
+
+        return ($market === null ? $rows->whereNull(StorefrontMarketRows::COLUMN) : $rows->where(StorefrontMarketRows::COLUMN, $market))->first();
+    }
+
+    private function titleRead(?string $serving = null): ?string
+    {
+        if ($serving !== null) {
+            $this->serve($serving);
+        }
+
+        return app(RobotsMetaContentRepositoryInterface::class)->getFirstWhere(params: ['page_name' => self::PAGE])?->meta_title;
+    }
+
+    /** Binds the market the way a request does, through the middleware that binds it, rather than by writing into the container by hand. */
+    private function serve(string $country): void
+    {
+        $request = request();
+        $request->headers->set(ResolveStorefront::HEADER, $country);
+        app(ResolveStorefront::class)->handle($request, static fn ($request) => response('served'));
+    }
+
+    private function probeOnTheWebRouteFilesMiddleware(): void
+    {
+        $theWebRouteFiles = Route::getRoutes()->getByName('home')?->middleware();
+        $this->assertNotNull($theWebRouteFiles, 'the home route is gone, so this is measuring the wrong route table');
+        $this->assertContains('storefront', $theWebRouteFiles, 'the web route file no longer resolves a storefront, so this probe would prove nothing');
+
+        Route::middleware($theWebRouteFiles)
+            ->get(ltrim(self::PROBE, '/'), static fn (): string => (string) app(RobotsMetaContentRepositoryInterface::class)
+                ->getFirstWhere(params: ['page_name' => self::PAGE])?->meta_title)
+            ->name('page.meta.probe');
+    }
+
+    private function aRowFor(?string $market, string $title): void
+    {
+        DB::table('robots_meta_contents')->insert([
+            'page_name' => self::PAGE,
+            'meta_title' => $title,
+            'storefront_country' => $market,
+        ]);
+    }
+
+    private function theMarketMigration(): object
+    {
+        return require database_path(self::MIGRATION);
+    }
+
+    private function buildTheRobotsTable(): void
+    {
+        Schema::dropIfExists('robots_meta_contents');
+        Schema::create('robots_meta_contents', function (Blueprint $table): void {
+            $table->id();
+            $table->string('page_title')->nullable();
+            $table->string('page_name')->nullable();
+            $table->string('page_url')->nullable();
+            $table->string('meta_title')->nullable();
+            $table->text('meta_description')->nullable();
+            $table->string('meta_image')->nullable();
+            $table->string('canonicals_url')->nullable();
+            $table->string('index')->nullable();
+            $table->string('no_follow')->nullable();
+            $table->timestamps();
+        });
+    }
+}

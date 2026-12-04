@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Contracts\Repositories\RobotsMetaContentRepositoryInterface;
 use App\Traits\CacheManagerTrait;
 use App\Traits\EmailTemplateTrait;
 use App\Traits\InHouseTrait;
@@ -23,7 +24,8 @@ class HomeController extends Controller
     use CacheManagerTrait;
 
     public function __construct(
-        private readonly Product $product,
+        private readonly Product                              $product,
+        private readonly RobotsMetaContentRepositoryInterface $robotsMetaContentRepo,
     )
     {
     }
@@ -69,7 +71,7 @@ class HomeController extends Controller
             ->where('deal_of_the_days.status', 1)
             ->first();
 
-        $robotsMetaContentData = \App\Models\RobotsMetaContent::where('page_name', 'default')->first();
+        $robotsMetaContentData = $this->robotsMetaContentRepo->getFirstWhere(params: ['page_name' => 'default']);
 
         $auctionProducts = getWebConfig(name: 'auction_feature_status') ? $this->getHomePageAuctionProductsList() : null;
         if ($auctionProducts && auth('customer')->check()) {
