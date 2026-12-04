@@ -153,11 +153,15 @@ class ChannelRateLimiterHoldsTheLineTest extends TestCase
      * The failure that was already running in CI before any of this was changed, pinned as a case.
      *
      * `ChannelHttpTest::test_our_own_limiter_makes_a_short_wait_and_hands_back_a_long_one` sets a limit of ONE call per 3600 seconds and
-     * asserts the second call is handed back. In run 735's strict-mode MariaDB job that test's block ran from 10:59:36 to 11:00:48 and it
-     * FAILED: *"Failed asserting that exception of type ChannelRateLimitedException is thrown."* A window of 3600 seconds IS the clock
-     * hour: the first call fell in the 10:00 window, the second in the 11:00 one, the count began again at one, and `1 <= 1` let it
-     * through. **Not a flake and not an engine's doing** -- the boundary defect, in the wild, on an hourly quota, which is exactly the
-     * quota Amazon publishes for `orders_search`. A test nobody could explain had been telling the truth.
+     * asserts the second call is handed back. It FAILED in run 735's strict-mode MariaDB job -- *"Failed asserting that exception of type
+     * ChannelRateLimitedException is thrown"* -- the one failure in 9697 tests and 805,009 assertions. The progress block carrying that
+     * `F` was printed at 10:00:23 and the one before it at 09:59:18, so the test ran inside a 65-second interval containing 10:00:00,
+     * which for a window of 3600 seconds is the only instant at which the window turns over. The first call fell in the 09:00 window and
+     * the second in the 10:00 one, the count began again at one, and `1 <= 1` let it through.
+     *
+     * **Not the engine's doing**, whatever the job is called: this class reads no database at all, and the other 56 jobs of that same
+     * commit passed. The boundary defect, in the wild, on an hourly quota -- which is exactly the quota Amazon publishes for
+     * `orders_search`. A test nobody could explain had been telling the truth.
      *
      * One second apart, across that boundary, and the call is refused -- for 3600 seconds, because with a budget of one and one call
      * already made, no room returns until that window has fully aged out.

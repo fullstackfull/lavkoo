@@ -50,6 +50,44 @@ separately: shortening the lifetime again reddens the decay rows and **not** the
 Because the call is counted **before** the estimate is compared, the boundary is exact rather than approximate: a weighted
 count normally lets one call too many through at a boundary instant, and here the caller is already in its own count.
 
+## The defect had already failed CI once, under a name nobody connected to it
+
+Before any of this was looked at, the burst had **already produced a red job**, and it had been sitting there looking like an engine problem.
+
+Run **735** (`47303752696`, commit `7a7a03a4`, branch `gcc/r13-delete-the-unrouted-paystack-copy`), job **"Strict-mode tests, MariaDB 11.4.2"** (`144946411320`):
+
+```
+Tests: 9697, Assertions: 805009, Failures: 1, PHPUnit Deprecations: 8, Skipped: 155.
+
+1) Tests\Feature\SalesChannels\ChannelHttpTest::test_our_own_limiter_makes_a_short_wait_and_hands_back_a_long_one
+Failed asserting that exception of type "App\Services\SalesChannels\Exceptions\ChannelRateLimitedException" is thrown.
+```
+
+One failure in 9697 tests, and it is this class. That test sets a limit of **one call per 3600 seconds** and asserts the second call is handed
+back to the queue. What the log pins down:
+
+| What the log says | Line |
+|---|---|
+| the progress block carrying the `F` was printed at **10:00:23** | `657` |
+| the block before it was printed at **09:59:18** | `656` |
+| so the failing test ran inside a **65-second interval containing 10:00:00** | — |
+
+For `perSeconds` of 3600 the window key is `intdiv(now, 3600)` — the clock hour — so 10:00:00 is *the only instant in that interval at which
+anything about this test changes*. The first `acquire()` fell in the 09:00 window, the second in the 10:00 one, `Cache::increment` started the
+new window's count again at one, `1 <= 1` held, and nothing was thrown. The assertion was correct and the code was wrong.
+
+**It is not the database engine, whatever the job is called.** `ChannelRateLimiter` reads no database — no `DB::`, no model, no `Schema::` —
+and the other 56 jobs of that same commit passed. A MariaDB job name on a failure in a class that never touches MariaDB is the job that
+happened to be running at 10:00:00.
+
+**It is not a flake either,** and the distinction matters, because a flake is a reason to re-run and this was a reason to read. A test whose
+failure depends on wall-clock time *looks* exactly like a flake — it passes on every re-run that does not straddle an hour — and the standing
+rule that "flake isn't a root cause" is what stopped it being re-run and forgotten. The sliding window makes it deterministic in both
+directions: the carried 1.0 plus this call is 2, which is over a budget of 1, at every instant including that one.
+
+The case is now pinned as a test of its own — `test_the_hour_boundary_that_failed_in_ci_still_refuses_the_second_call`, one call at 10:59:59
+and the next at 11:00:00, refused for 3600 seconds — which fails with the carry-over removed and passes with it.
+
 ## Hole 2 — a cache that could not count said nothing
 
 `catch (\Throwable) { return; }`, with no line written. Failing open is the right choice and was deliberate — a cache outage
