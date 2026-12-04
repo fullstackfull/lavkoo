@@ -3706,3 +3706,51 @@ same open owner question as the two earning reports — whether a mixed period p
 - Two tests that each create the same table is one table with two shapes, decided by whichever ran first. A `delivery_men` without
   `deleted_at` left the soft-delete scope with no column and the courier's delivery silently vanished from their own history. One
   definition, in the trait.
+
+## Round 13 — the till quoted one currency and invoiced another (2026-12-04)
+
+The increment above gave the order-details SCREEN the order's own money. One step earlier in the same operator's day sits the figure they
+actually ask the customer for: the **cart** on the two panel tills. It was priced in the platform's currency, and the order it writes a
+second later is priced in the market of its own lines (I2-09, `OrderStorefrontSnapshot`). So a Kuwaiti counter sale was quoted in riyals and
+invoiced in dinars.
+
+**And not as the same sum twice.** A market with its own currency holds its prices IN that currency and converts nothing (GCC-05):
+`StorefrontCurrency` puts that market's single-currency model in force, so a stored 60 on a Kuwaiti product IS 60 dinars. The till instead
+multiplied it by the riyal's rate and asked for **225 riyals — about 18 dinars for goods priced at 60.** Measured, not inferred: the cart
+is rendered through the real controller action and the same cart is then sold through the real `placeOrder`, and `test_the_cart_and_the_order_
+it_writes_name_the_same_money` reads the order's money back through `orderMoney()` — the invoice's own helper — and requires the screen to
+carry that exact text. Before this change those two strings could not match at any rate.
+
+**The cart and not each line, because a sale has one market.** A counter sale follows the country of its products (D1-16) and
+`OneSellingCompanyPerOrder` refuses to write one order for two markets, so a sellable cart has exactly one market and every figure on the
+screen — line, subtotal, discount, tax, total, the payment field and the change — is a figure of that one sale. A cart that spans two
+markets has no currency at all and is left reading **exactly** as it reads today, asserted character for character against the same render
+with the markets switched off; inventing a currency for a cart the checkout is about to refuse would put a price on a sale that cannot be
+made.
+
+**What moved.** `StorefrontCatalog::soleMarketOf()` is the one reader of "the market of this basket", and `PointOfSaleSaleRule` — which
+had its own copy — now delegates to it, so the screen that prices a cart and the gate that refuses it cannot disagree about which market it
+is in. The four controllers that build the cart data carry that market on it under `StorefrontCatalog::COLUMN`, read off the lines actually
+shown (which are one customer's alone, not the whole session cart). Counted off the diff: **32 helper calls gone from the two `_cart`
+partials and 30 cells put in their place** — 20 formatted figures and 10 raw numbers, the latter being the payment fields a form posts and
+the change script subtracts, where a number at the platform's rate beside a dinar sign is a quotation nobody can honour — plus the one
+symbol-and-decimals pair each partial reads once. Three money fields in the admin cart controller's JSON and the two grid-tile prices moved
+with them. All of it reads the cart's market through `cartMoney()`, `cartAmount()` and `cartCurrencySymbol()` —
+named beside `orderMoney()` and `productMoney()` and sharing one `withinTheMarketOf()`, so a line and the total it is part of cannot be
+scoped differently.
+
+**The browser does one piece of this arithmetic itself**, and that is why `cartCurrencySymbol()` returns decimals as well as a sign: the
+change-amount script subtracts two numbers and composes the text in the page, reading both off the paid-amount field. It was given the
+platform's two decimals, and a dinar cart's change rounded to two decimals is a different sum of money. The field now carries its own
+`data-decimal-point` and the script prefers it, falling back to the page-wide setting for a cart that names no market.
+
+**Rules this increment adds:**
+
+- The screen a figure is COLLECTED on is a surface in its own right. The currency lane had driven the invoice, the e-mail, the exports, the
+  courier cash and then the order screen; the cart was never driven, and it is the only one of them the customer pays against.
+- `$cartId` and `$cartItems` on the POS index page are two different carts. `getNewCartSession()` only claims `CURRENT_USER` when it is
+  unset, so on a return visit the page's `$cartId` is a fresh random name while its figures came from the cart in the session. Anything
+  derived from a cart must be read off the cart data, never off a cart id in the same view.
+- A found defect that is not this increment's is recorded, not folded in: `$systemTaxConfig['SystemTaxVat']['is_active']` is read unguarded
+  in both `_cart` partials and the admin POS invoice, while the vendor POS invoice already guards it with `?? false`. With `TaxModule`
+  unpublished that key's parent is null, and Laravel turns the warning into an ErrorException — a 500 on the till screen. Its own increment.

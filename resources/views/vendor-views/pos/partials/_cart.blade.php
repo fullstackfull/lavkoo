@@ -7,6 +7,11 @@ foreach ($cartItems['cartItemValue'] as $key => $item) {
     }
 }
 $isExpanded = $totalCartItemProduct > 0;
+
+// The money this cart is priced in -- the one market its goods belong to, or the platform's own when they name none. Read once
+// here because the change-amount script does that arithmetic in the browser and composes the text itself, so it is told the
+// cart's sign and its decimals rather than the platform's.
+$cartCurrency = cartCurrencySymbol(cart: $cartItems);
 ?>
 <form action="{{route('vendor.pos.order-place') }}" method="post" id='order-place'>
     @csrf
@@ -66,7 +71,7 @@ $isExpanded = $totalCartItemProduct > 0;
                                             </td>
                                             <td>
                                                 <div class="fw-medium">
-                                                    {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount:$item['productSubtotal']), currencyCode: getCurrencyCode()) }}
+                                                    {{ cartMoney(cart: $cartItems, amount: $item['productSubtotal']) }}
                                                 </div>
                                             </td>
                                             <td class="pe-3">
@@ -97,12 +102,12 @@ $isExpanded = $totalCartItemProduct > 0;
                 <dl>
                     <div class="d-flex gap-2 justify-content-between px-3 py-2">
                         <dt class="text-dark text-capitalize fw-normal">{{ translate('sub_total') }} :</dt>
-                        <dd>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $cartItems['subtotal'] + $cartItems['discountOnProduct']), currencyCode: getCurrencyCode()) }}</dd>
+                        <dd>{{ cartMoney(cart: $cartItems, amount: $cartItems['subtotal'] + $cartItems['discountOnProduct']) }}</dd>
                     </div>
 
                     <div class="d-flex gap-2 justify-content-between px-3 py-2">
                         <dt class="text-dark text-capitalize fw-normal">{{ translate('product_Discount') }} :</dt>
-                        <dd>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: round($cartItems['discountOnProduct'], 2)), currencyCode: getCurrencyCode()) }}</dd>
+                        <dd>{{ cartMoney(cart: $cartItems, amount: round($cartItems['discountOnProduct'], 2)) }}</dd>
                     </div>
 
                     <div class="d-flex gap-2 justify-content-between px-3 py-2">
@@ -114,7 +119,7 @@ $isExpanded = $totalCartItemProduct > 0;
                                     type="button" data-toggle="modal" data-target="#add-coupon-discount">
                                 <i class="fi fi-rr-pencil"></i>
                                 <span class="text-underline">
-                            {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $cartItems['couponDiscount']), currencyCode: getCurrencyCode()) }}
+                            {{ cartMoney(cart: $cartItems, amount: $cartItems['couponDiscount']) }}
                         </span>
                             </button>
                         </dd>
@@ -134,7 +139,7 @@ $isExpanded = $totalCartItemProduct > 0;
                                         type="button" data-toggle="modal" data-target="#add-discount">
                                     <i class="fi fi-rr-pencil"></i>
                                     <span class="text-underline">
-                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $cartItems['extraDiscount']), currencyCode: getCurrencyCode()) }}
+                                        {{ cartMoney(cart: $cartItems, amount: $cartItems['extraDiscount']) }}
                                     </span>
                                 </button>
                             </div>
@@ -145,20 +150,20 @@ $isExpanded = $totalCartItemProduct > 0;
                     @if($systemTaxConfig['SystemTaxVat']['is_active'] && !$systemTaxConfig['is_included'])
                         <div class="d-flex gap-2 justify-content-between px-3 py-2">
                             <dt class="text-dark text-capitalize fw-normal">{{ translate('VAT/TAX') }} :</dt>
-                            <dd>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: round($cartItems['totalTax'] ?? 0, 2)), currencyCode: getCurrencyCode()) }}</dd>
+                            <dd>{{ cartMoney(cart: $cartItems, amount: round($cartItems['totalTax'] ?? 0, 2)) }}</dd>
                         </div>
                     @endif
 
                     <div class="d-flex gap-2 justify-content-between px-3 py-2">
                         <dt class="fs-18 text-dark fw-semibold text-capitalize">{{ translate('total') }} :</dt>
                         <dd class="fs-18 text-dark fw-semibold">
-                            {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: ($cartItems['total'] + ($cartItems['totalTax'] ?? 0) - $cartItems['couponDiscount'])), currencyCode: getCurrencyCode()) }}
+                            {{ cartMoney(cart: $cartItems, amount: $cartItems['total'] + ($cartItems['totalTax'] ?? 0) - $cartItems['couponDiscount']) }}
                         </dd>
                     </div>
                 </dl>
             </div>
             <input type="hidden" class="form-control total-amount" name="amount" min="0" step="0.01"
-                   value="{{usdToDefaultCurrency(amount: $cartItems['total']+ ($cartItems['totalTax'] ?? 0) -$cartItems['couponDiscount'])}}"
+                   value="{{cartAmount(cart: $cartItems, amount: $cartItems['total'] + ($cartItems['totalTax'] ?? 0) - $cartItems['couponDiscount'])}}"
                    readonly>
             <div class="p-3 bg-section rounded">
                 <div class="mb-3">
@@ -209,16 +214,17 @@ $isExpanded = $totalCartItemProduct > 0;
                             <input type="number"
                                    class="form-control px-2 py-3 bg-white text-end pos-paid-amount-element remove-spin"
                                    placeholder="{{ translate('ex') }}: 1000"
-                                   value="{{usdToDefaultCurrency(amount: $cartItems['total']+($cartItems['totalTax'] ?? 0)-$cartItems['couponDiscount'])}}"
+                                   value="{{cartAmount(cart: $cartItems, amount: $cartItems['total'] + ($cartItems['totalTax'] ?? 0) - $cartItems['couponDiscount'])}}"
                                    name="paid_amount" {{ $totalCartItemProduct <= 0 ? 'disabled' : '' }}
-                                   min="{{ usdToDefaultCurrency(amount: ($cartItems['total'] + ($cartItems['totalTax'] ?? 0) - $cartItems['couponDiscount'])) }}"
+                                   min="{{ cartAmount(cart: $cartItems, amount: $cartItems['total'] + ($cartItems['totalTax'] ?? 0) - $cartItems['couponDiscount']) }}"
                                    data-currency-position="{{ getWebConfig('currency_symbol_position') }}"
-                                   data-currency-symbol="{{ getCurrencySymbol() }}">
+                                   data-currency-symbol="{{ $cartCurrency['symbol'] }}"
+                                   data-decimal-point="{{ $cartCurrency['decimals'] }}">
                         </dd>
                     </div>
                     <div class="d-flex gap-2 justify-content-between align-items-center pt-3">
                         <dt class="text-capitalize fw-normal">{{ translate('Change_Amount') }} :</dt>
-                        <dd class="font-weight-bold title-color pos-change-amount-element">{{ setCurrencySymbol(amount: 0) }}</dd>
+                        <dd class="font-weight-bold title-color pos-change-amount-element">{{ cartMoney(cart: $cartItems, amount: 0) }}</dd>
                     </div>
                 </div>
                 <div class="cash-change-card cash-change-section d-none">
@@ -227,13 +233,13 @@ $isExpanded = $totalCartItemProduct > 0;
                         <dd>
                             <input type="number" class="form-control px-2 py-3 bg-white text-end"
                                    placeholder="{{ translate('ex') }}: 1000"
-                                   value="{{usdToDefaultCurrency(amount: $cartItems['total']+($cartItems['totalTax'] ?? 0)-$cartItems['couponDiscount'])}}"
+                                   value="{{cartAmount(cart: $cartItems, amount: $cartItems['total'] + ($cartItems['totalTax'] ?? 0) - $cartItems['couponDiscount'])}}"
                                    disabled>
                         </dd>
                     </div>
                     <div class="d-flex gap-2 justify-content-between align-items-center pt-3">
                         <dt class="text-capitalize fw-normal">{{ translate('Change_Amount') }} :</dt>
-                        <dd class="font-weight-bold title-color">{{ setCurrencySymbol(amount: 0) }}</dd>
+                        <dd class="font-weight-bold title-color">{{ cartMoney(cart: $cartItems, amount: 0) }}</dd>
                     </div>
                 </div>
                 <div class="cash-change-wallet cash-change-section d-none">
@@ -244,13 +250,13 @@ $isExpanded = $totalCartItemProduct > 0;
                         <dd>
                             <input type="number" class="form-control px-2 py-3 bg-white text-end wallet-balance-input"
                                    placeholder="{{ translate('ex') }}: 1000"
-                                   value="{{usdToDefaultCurrency(amount: $cartItems['total']+($cartItems['totalTax'] ?? 0)-$cartItems['couponDiscount'])}}"
+                                   value="{{cartAmount(cart: $cartItems, amount: $cartItems['total'] + ($cartItems['totalTax'] ?? 0) - $cartItems['couponDiscount'])}}"
                                    disabled>
                         </dd>
                     </div>
                     <div class="d-flex gap-2 justify-content-between align-items-center pt-3">
                         <dt class="text-capitalize fw-normal">{{ translate('Change_Amount') }} :</dt>
-                        <dd class="font-weight-bold title-color">{{ setCurrencySymbol(amount: 0) }}</dd>
+                        <dd class="font-weight-bold title-color">{{ cartMoney(cart: $cartItems, amount: 0) }}</dd>
                     </div>
                 </div>
 
