@@ -1395,9 +1395,12 @@ final class PlatformWriteScanner
      * one engine and dead on another, and this project's money shard runs on MySQL 8.0 AND MariaDB 11.4.2. On MariaDB it is not even
      * monotonic: on 10.11.14, `/*!50600` ran, `/*!50700` through `/*!99999` did not, `/*!100000` and `/*!101114` ran again, and `/*!110402`
      * did not -- MariaDB answers `/*!` from a MySQL-compatibility number AND from its own, while `/*M!` is answered from its own alone. So
-     * `/*!80000` is dead on that MariaDB and alive on MySQL 8.0, and `/*!100000` is the reverse. A file read here has no engine attached to
-     * it, so there is no gate to honour: every executable comment is unwrapped whatever its number, on the principle this file is already
-     * built on -- a false alarm a person can read is cheaper than a write nobody sees.
+     * `/*!80000` is dead on that MariaDB and alive on MySQL 8.0. `/*!100000` is not merely the reverse: MariaDB runs it, and MySQL REFUSES
+     * THE STATEMENT with error 1064, because a MySQL gate is exactly five digits and the sixth is read as the start of the body. Measured in
+     * CI, not taken from a manual: {@see \Tests\Feature\Fulfillment\ExecutableCommentsRunOnTheEngineTest}. So the difference between the
+     * engines is a dialect and not just a number. A file read here has no engine attached to it, so there is no gate to honour: every
+     * executable comment is unwrapped whatever its number, on the principle this file is already built on -- a false alarm a person can read
+     * is cheaper than a write nobody sees.
      *
      * The marker is case-sensitive and takes no space: `/*m!` and `/* !` are inert on MariaDB 10.11.14, measured, so they are left to be
      * stripped as the comments they are. tests/Feature/Fulfillment/ExecutableCommentsRunOnTheEngineTest takes every one of these readings
