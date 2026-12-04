@@ -83,8 +83,8 @@
                     <td>{{ $item?->subSubCategory->name ?? 'N/A'}}</td>
                     <td>{{ $item?->brand?->name ?? 'N/A'}}</td>
                     <td>{{ $item?->product_type}}</td>
-                    <td>{{setCurrencySymbol(amount: usdToDefaultCurrency($item['unit_price'] ?? 0), currencyCode: getCurrencyCode())}}</td>
-                    <td>{{setCurrencySymbol(amount: usdToDefaultCurrency($item['discount'] ?? 0), currencyCode: getCurrencyCode())}}</td>
+                    <td>{{productMoney($item, $item['unit_price'] ?? 0)}}</td>
+                    <td>{{productMoney($item, $item['discount'] ?? 0)}}</td>
                     <td>{{$item->discount_type}}</td>
                     <td>{{$item?->rating && count($item->rating) > 0 ?  number_format($item->rating[0]->average,2) : 'N/A'}}</td>
                     <td>

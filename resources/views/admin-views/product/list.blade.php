@@ -168,7 +168,7 @@
                         @endif
 
                         <td class="k-table__num k-num">
-                            {{ app(\App\Services\Storefront\StorefrontCurrency::class)->within(country: $tracksCountry ? $product['storefront_country'] : null, callback: fn () => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $product['unit_price']), currencyCode: getCurrencyCode())) }}
+                            {{ productMoney($product, $product['unit_price']) }}
                         </td>
 
                         <td class="k-table__num">
