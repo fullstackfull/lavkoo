@@ -516,8 +516,16 @@ UPDATE, which compares in SQL.
 
 ### Still yours, unchanged
 
-1. **`OrderManager.php:2322` debits a wallet for an order that was never written.** Reproduced: 100.00 → 89.99, zero
-   orders, one request, no race. The recommendation is one condition. Nothing has been changed in that path.
+1. ~~**`OrderManager.php:2322` debits a wallet for an order that was never written.**~~ **NO LONGER YOURS, and this
+   entry was STALE — corrected 2026-12-04.** It was written on 2026-11-30; you approved the fix on 2026-12-02 as
+   item 16 of the round-12 direction ("ممنوع إنشاء طلب أو خصم محفظة مرتين"), and it is applied. The guard
+   `if ($walletPayment !== null && $orderPlacedIds !== [])` is on `gcc/r13-tracker` at
+   `app/Utils/OrderManager.php:2386`, with the group guard and the `OrderRefused::CART_CHANGED` answer beside it, and
+   `docs/gcc/WALLET-DEBIT-WITHOUT-AN-ORDER-FIX-RECOMMENDATION.md` carries RESOLVED in its own header. Reading this
+   list without that correction would have told you a reproduced loss of a customer's money was still open and
+   unchanged. **What is still yours from that document is its point 7:** a read of `wallet_transactions` for existing
+   rows of the broken shape — `transaction_type = 'order_place'` standing behind no order, and whether any carries a
+   non-zero debit — so you know whether anything already needs reconciling. No production access was made.
 2. **The mixed-currency analytics history.** The recovery window is 90 days wide and moving, because
    `analytics_events` prunes at 90 days while the totals they feed are kept 400 and 1,100 days. Empty today -- one
    market means every accumulated figure IS in the store's currency as a matter of fact -- and it stops being empty

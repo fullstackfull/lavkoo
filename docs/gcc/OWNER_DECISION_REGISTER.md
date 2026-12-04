@@ -1,0 +1,214 @@
+# Owner decision register — every open decision in one place
+
+**What this is.** One index of everything this programme is waiting on from the owner, from an outside party, or
+from an act nobody here may perform. It was asked for so that the answers can be given **in one batch** instead of
+one question at a time.
+
+**What this is NOT.** It is not a new record. Every row points at the document that holds the full question, its
+measured cost and its options; nothing is restated here that would then have two versions. It also decides nothing:
+no row here has been answered by writing it down.
+
+**How to answer it.** The numbered items each carry a recommendation, so a yes needs one word. Where no
+recommendation is given, the row says why one would be an engineer asserting a business answer.
+
+**What it cost to not answer so far: no code.** Section 5 lists what is already built and dormant behind a switch
+whose default is today's behaviour, with the present behaviour pinned by a characterisation test. Whichever way each
+question is answered, the answer applies to a measured starting point. That is the shape every one of these took
+deliberately.
+
+Standing rule, from the owner's own words: **silence is not approval** (`لا تعتبر عدم ردي موافقة`). Nothing in this
+register has been treated as agreed because it went unanswered.
+
+---
+
+## 0. If you answer only ten things, answer these
+
+Ranked by what each unblocks, with the recommendation first.
+
+| # | The question in one line | Recommendation | What it unblocks |
+|---|---|---|---|
+| 1 | **E-01: which balance is the authority** — the customer row's column, or the per-market account? | Three costed options are written out; no session will choose it | **6 MISSING criteria** (`e:26` `e:46` `e:47` `e:350` `e:352` `e:413`) and the sixth slice of GCC-15. Five slices are built |
+| 2 | **Financial decision 1: what a loyalty point is worth** — and with it `Convert::default()`'s two decimals | Options A and B are costed; A makes both writers credit one dollar's worth | `d:143`, `e:325`, `e:371`, `e:412` — and it is the last clause of three-decimal money |
+| 3 | **An authorised structure-only copy of the Saudi schema (P0-C)** | Grant it, read-only and data-free | **5 MISSING criteria** (`m:488` `m:857` `m:879` `m:994`, and `m:878`'s run) |
+| 4 | **Is there to be a staging server at all** | Yes, behind authentication with outbound channels at sinks | `m:330` `m:333`, the release rehearsal, and most of G0 |
+| 5 | **The restricted security annex, and the 222 SEC rows that all read OPEN** | Name a reader for the security role and record the P0 outcomes | `m:447` `m:449` `m:450` |
+| 6 | **Branch protection on `main` in all three repositories** — `rules/branches/main` answers **0 rules** for every one, and all three repositories are **public** | Require a pull request and the CI checks; forbid force-push | `m:308` `m:311` `m:374` |
+| 7 | **The seller app's live `seller_app_version_control` value** | Read it and record it with a date; no version was changed either way | `k:316` `k:317`, and it is the oldest open item on the list |
+| 8 | **Q-09 and Q-33: which BNPL provider, in which markets, on whose merchant account, with the written confirmation** | Not an engineering answer | `d:458` `d:459` `d:460` |
+| 9 | **Q-11 and Q-13: which tax regime a cross-border sale is under, and the duty amounts and permitted classes** | Not an engineering answer; an export rule is a legal reading | `h:187` `m:685` |
+| 10 | **G1-13: does a payment gateway or a payout destination belong to a market at all** | Not an engineering answer — a market column invented here would be a financial data model nobody chose | `g:340` `k:449` |
+
+---
+
+## 1. Money and finance
+
+### The eight numbered financial decisions
+
+All eight are in `OPEN-FINANCIAL-DECISIONS.md`, each with what the platform does today, the options, what is blocked,
+what is already done, and what is prepared and dormant.
+
+| № | The decision | Prepared? |
+|---|---|---|
+| 1 | What a loyalty point is worth (E-14, LF-1, LF-2) | `WhatAPointIsWorth`, `4f349593` |
+| 2 | Which currency a courier is paid in for a non-Saudi order (C-15) | `WhatACourierIsPaidIn`, `8614ca13` |
+| 3 | Whether an admin-cancelled wallet-paid order refunds itself (E-13) | `WhenACancellationRefundsTheWallet`, `00f7670c` |
+| 4 | What a payment a gateway took is worth in the stored unit (E-V1) | prepared |
+| 5 | What happens when a refund takes back more points than the customer holds | `WhenARefundWouldTakePointsBelowZero` |
+| 6 | What happens to the market accounts stamped with the wrong company | — |
+| 7 | Which sale a gateway refund of a multi-vendor payment belongs to (D2-15) | — |
+| 8 | Which date the dashboard's chart of a MONTH credits a day's takings to | 8A recommended; today's answer pinned |
+
+### Three measured arithmetic defects, which are not preferences
+
+These are the rows to read before the rest, because each is wrong at a reachable setting rather than merely
+undecided. All three sit behind financial decision 1 and the E-01 family, which is why none was repaired.
+
+- **`e:371` — the top-up's double conversion.** The gateway top-up converts the payment into the default currency
+  and the writer converts it straight back. The card records that this **loses money at a setting the admin field
+  allows**, and that conversions two and three cancel exactly, so the stored figure is `Convert::usdPaymentModule`'s
+  answer and nothing else.
+- **`e:412` — a conversion credits what was paid.** The floor half is closed and measured; the card calls the other
+  half bigger than it had described, and names what is still not covered: nothing restates a balance already written.
+- **`d:143` — the commission half is fixed** (`Helpers::seller_sales_commission()` charged 1.23 where 1.235 was
+  owed — four fils in every dinar the platform is owed — and now rounds to the order's own currency). What is left is
+  `Convert::default()`, read by the loyalty credit: on today's riyal platform that rounding loses nothing; on a
+  three-decimal default currency it loses a tenth of a fils per unit.
+
+### Reserved money rules (D18 and its family)
+
+`e:327` (who earns, across four delivery paths), `e:328` (per-line recorded points), `e:370` (the cent the three POS
+paths and checkout disagree on), `e:372` (one arithmetic helper across three credits), `d:141` (the stored unit — a
+data migration over every order, payment and ledger row), `d:606`, `c:349` (per-account fulfilment currency),
+`j:107` (Saudi whole numbers), `j:425` (a per-market points rate), `b:358` (a fixed-amount deal has no minor-unit
+field anywhere in the codebase), `m:927` (provider defaults). Each is pinned by a characterisation test; none was
+changed.
+
+### Also still money, from the numbered owner items
+
+- **Item 2 — releasing the percentage-coupon fix.** Approved as a fix, not as a release. The recommendation on
+  record is to switch it on in staging against the measured table first.
+- **Item 7 — the coupon budget is compared as a `float`** against `decimal(18,12)`, so a cart exactly at its budget
+  is refused by a hair. `bccomp` at scale 12 is proposed and not applied, because it is a financial control.
+- **Item 11 — a return naming no order line restocks its typed quantity uncapped**, and an order EDIT opens a second
+  way in (14 units back for 13 that left the shelf). What a return with no order line *means* is the question.
+- **RF-07 — the return-amount comparison.** Implemented on `gcc/r7-seller-isolation` **before** the decision was
+  given, which the record states plainly. Three options: (a) exact decimal comparison, which is what the branch
+  does; (b) numeric rounded to the store's decimals, which treats a Kuwaiti fils as noise; (c) revert. The branch
+  must not merge before this is settled.
+- **Item 19 — which currencies this MyFatoorah account is contracted and verified to settle.** Four of the six
+  markets cannot take the one gateway we have integrated. Nothing is broken; the policy is refusing a currency the
+  account may not be able to settle.
+
+---
+
+## 2. Product and policy decisions that are not money
+
+| Where | The question | Note |
+|---|---|---|
+| `a:209` / GCC-01 | Does a storefront need an identity distinct from its country? | Architectural: every market key IS the ISO country code, across a dozen tables and the `X-Storefront` header. **It cannot be built dormant, because the point of it is that the key changes.** Nothing is blocked today; it is what a seventh storefront in one country would need |
+| `a:232` / GCC-17 | Who owns a promotion's market | Neither table is created by a migration of this repository |
+| `a:574` | The canonical phone column, or a suffix scan | A migration over live data, to be counted first |
+| `a:777` | Retention versus anonymisation: does deleting an account have to weigh ORDERS? | Today a customer with a delivered order and no balance movement is removed outright and the order names a row that is gone |
+| `b:27` | Is the Auction add-on in scope for the six markets? | The module **is not in this repository**, so there is nothing to scope |
+| `b:399` | The chosen canonical URL form — does the Saudi root stay at `/` or redirect to `/sa`? | The per-storefront redirect rules are built, and found a real defect doing it |
+| `d:354` / PERM-05 | The per-guest secret on every guest route | Cannot be enforced before **both** apps are released |
+| `g:252` `g:253` `g:296` / G-12, G-16 | One role plus a set of countries, or a role per country and company? And is an entity scope worth having while `legal_entities.country` is UNIQUE? | An entity scope selects exactly the rows a country scope already selects |
+| `g:295` | What counts as a **large** refund, and which action classes need a second approver | No code can pick a threshold |
+| `g:297` | Which actions may not proceed without their audit line | Each one added turns a missing note into a refused action |
+| `g:339` | Encrypting `live_values` at rest | Rewrites stored live credentials: a migration over production secrets. DR-1 and DR-2 sit here |
+| `h:103` | Which postal-code pattern to enforce per country | **No market has a postal-code rule at all, Saudi included** |
+| `i:354` | What a campaign budget caps, who may raise it, and whether the one active flash deal stays system-wide | Also decides whose money a campaign spends |
+| `k:465` `k:466` / K-06, K-12 | How long an unsent offline sale may sit, and who may remove a failed one | Until answered there is no behaviour for a test to assert |
+| `m:615` | POS and marketplace sales: same storefront rule, or declared out of scope | Open as #49 |
+| `m:1012` | Whether six legal entities' files and backups may sit in one place | **A legal reading nobody has given** |
+| Item 8 | An SEO rule's `to_path` may be an absolute URL off the platform, by existing design | Admin-authored, not visitor-reachable. Close it or accept it |
+| Item 12 | Which date a MONTH chart credits a day's takings to | 8A recommended; the month total is already right, which is why it was never reported |
+| Item 13 | A `guest_id` that is not a number shares one cart between callers | A recommended: refuse a non-positive-integer id at the door. Cost: a released client that sends one stops working, and nobody here knows whether one does |
+| Item 18 | Two seller notifications the installer seeds and a vendor can switch on are never sent | A recommended: add both entries. It **starts** sending two messages nobody receives today |
+| `sent_at` | What `sent_at` on the abandoned-cart ledger means | Today a reminder the mail server refused carries a `sent_at` exactly like a delivered one, so every counter reading not-null as "sent" is counting ATTEMPTS. Separating them needs a second column or a status |
+
+---
+
+## 3. Security gates, and what may not be opened without you
+
+| Where | The question |
+|---|---|
+| `l:327` `l:328` `l:329` `l:330` `l:331`, `l:250`, L-15 | **GCC-20's write levels.** Only level 1 can be granted; a grant row carrying a higher level buys nothing because no route reads the level as a permission. Opening any of it in code would weaken a security gate this round may not weaken. The independent parts — the audit chain, the step-up, the market scope, the console grant path — are built and proven |
+| `GCC_STOREFRONT_STATE_REQUIRES_AN_EMPLOYEE` | **The console state gate ships OFF and stays OFF.** `--as` typed by a terminal operator sets an administrative identity for execution; it does not prove the identity of the person holding the shell. The examination is `CONSOLE_IDENTITY_AND_THE_AS_FLAG.md`; the switch was not enabled and is not to be read as operational authentication |
+| `config/database.php` `strict => false` | **New, 2026-12-04.** Both reasons it had to stay are now gone — all 33 `'%D'` groupings are repaired with figures measured, and both `SET sql_mode` statements are deleted. What is NOT established is that the whole application is strict-conformant: the strict CI jobs run named directories, not every suite. So the evidence this decision needs is a **full strict-mode run of every suite**, which does not exist yet. `ReportsAStrictServerStillRefusesTest` asserts the setting so it cannot change silently instead |
+| Item 17 | Whether the branding-row repair on the two payment starts merges — a production read on a money path. The draft pull request is the gate. **Eight more reads of the same shape are untouched** |
+| Item 1 | The seller app version: no version was changed, because reverting is itself a version change needing the same evidence |
+
+---
+
+## 4. Acts, not decisions — nobody here may perform these
+
+| What | Why it is not ours | Rows |
+|---|---|---|
+| An authorised structure-only copy of the Saudi schema (P0-C) | The charter forbids touching live data | `m:488` `m:857` `m:879` `m:994`, `m:878`'s run |
+| A staging environment | There is no staging server | `m:330` `m:333` |
+| Branch protection and a required review | A repository-admin action | `m:308` `m:311` `m:374` |
+| The restricted security annex, and an outcome per P0 | 222 SEC rows all read OPEN; the annex is at no path on any ref of the three repositories | `m:447` `m:449` `m:450` |
+| A native Arabic reader's approval | Asked for in the pull-request bodies; no answer on record | `i:408` `k:296` `k:297` |
+| Device runs, and CI on the app repositories' heads | `flutter test` there rewrites `pubspec.lock` in a tree this track does not own; the customer app has 1 head of 22 with no run, the seller app 7 of 22 | `f:142` `j:391` `k:316` `k:389` `m:709` `m:1407` |
+| The ALTER measured on **MariaDB 11.4.2** | It was measured on MySQL 8.0.46; the engine not measured is the one the pilot will run on | `m:993` |
+| The provider city codes for the five other markets | They come from the provider that will serve each market — a commercial step | `m:683` |
+| An operation noon does not publish | noon has no operation that enumerates an account's listings | `h:363` |
+| A second verifier pass a container restart lost | Neither half can be re-run from here | `m:1298` |
+
+### Four production reads, each one `select`, none of them attempted
+
+| The read | What it would tell you |
+|---|---|
+| `wallet_transactions` rows of the broken shape — `transaction_type = 'order_place'` behind no order, and whether any carries a non-zero debit | whether anything from the (now fixed) wallet-debit window needs reconciling |
+| `select status, count(*) from myfatoorah_refunds group by status` | whether anybody is owed money the hub could not show |
+| `select id, seller_is, count(*) from orders where seller_id = 1 group by seller_is` | whether the house's figures were ever actually disclosed to a vendor |
+| the declared type of `vendor_ledger_entries.reference_id` | whether `PayoutService` is writing into a column of the type it assumes. **OPEN:** your condition 6 governs until the read is made |
+
+---
+
+## 5. What is already built and waiting on an answer
+
+The cost of leaving a question open is not stalled development. In every case below the work is done and dormant,
+and the default is today's behaviour:
+
+`WhatAPointIsWorth` · `WhatACourierIsPaidIn` + `hold_currency_unconvertible` (a shipment whose stamp is not the
+currency its figures were converted into is HELD rather than sent, because a right label over a wrong figure is
+worse) · `WhenACancellationRefundsTheWallet` · `WhenARefundWouldTakePointsBelowZero` · the market accounts, backfill,
+shadow writer, read switch and per-market money and loyalty settings of GCC-15 (five of its six slices) ·
+`gcc.staff.money_actions.scoped` · `gcc.staff.credentials.masked` · `gcc.staff.gateway_settings.scoped` ·
+`gcc.identity.guest_id.unguessable` · `gcc.account_deletion.refuse_while_balance_remains` ·
+`gcc.coupons.percentage_of_the_eligible_total` · the audit chain, step-up, market scope and console grant path of
+GCC-20 · the BNPL capability register, listing both providers and confirming neither.
+
+Beside each sits a characterisation test of what the platform does **today**, so an answer can be applied to a
+measured starting point rather than to a guess.
+
+---
+
+## 6. What stays forbidden whatever is answered here
+
+Restated so the register itself carries the boundary, from the charter and the owner's standing direction: merging
+into `main`; production deployment or release; production database access, export, backup or migration; changing
+real balances; activating a market; enabling a reserved feature switch; approving a new financial source; executing
+a real financial transfer; changing legal or tax policy; bypassing a security test to reach green; treating G0 as
+closed without its evidence and approval; a seller app version change without verified release evidence; force-push
+or history rewrite.
+
+An answer in this register is an answer to its question **only** — never an approval to merge, release or activate.
+
+---
+
+## Where each full record lives
+
+| Document | Holds |
+|---|---|
+| `OPEN-FINANCIAL-DECISIONS.md` | financial decisions 1–8, each with options and what is prepared |
+| `OPEN-E01-WHICH-BALANCE-IS-THE-AUTHORITY.md`, `OPEN-E01-DECISION-BRIEF.md` | E-01, its three costed options and the six rows it blocks |
+| `tracker/owner-decisions.md` | the chronological record: every item as it was raised, with the measurement and the recommendation, and what left the list |
+| `audits/2026-12-04-missing-triage/README.md` | all 95 MISSING criteria filed by what has to happen first |
+| `audits/2026-12-04-coded-triage/README.md` | all 134 CODED criteria and the clause each one leaves unproven |
+| `CONSOLE_IDENTITY_AND_THE_AS_FLAG.md` | the console state gate's examination |
+| `DEFERRED_RISKS.md` | DR-1 to DR-5, the risks recorded as deferred |
+| `GO_NO_GO_TODAY.md`, `AUTONOMOUS_DEVELOPMENT_CHARTER.md` | the launch gates, and the boundary of section 6 |
+| `WALLET-DEBIT-WITHOUT-AN-ORDER-FIX-RECOMMENDATION.md` | a resolved money defect, kept as the record of how it was measured |
