@@ -69,6 +69,7 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
         $this->runOrderMoneyRowCurrencyMigration();
     }
 
+
     /**
      * The customer's own invoice is the first money its template asks for, before any converter has run, so it is the one reader that finds
      * nothing in the session. getCurrencyCode() is declared to return a string and handed back what the session held, and PdfGenerator's writer
@@ -299,6 +300,53 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
                 . 'figures nobody was charged. The whole set is asserted so that a seventeenth money cell added to the document cannot reach '
                 . "every report uncompared. Printed: " . implode(', ', $printed),
         );
+    }
+
+    /**
+     * The SCREEN of that same report, which is the same table from the same builder and was left behind when the sheet was put right.
+     *
+     * `TransactionReportController` calls `getOrderTransactionListFormatedData()` once for the page (line 100) and once for the export
+     * (line 197), so these sixteen money columns are the same sixteen in both documents. The sheet got `orderMoney()` in the work above;
+     * the page kept `usdToDefaultCurrency` with `getCurrencyCode()`, so a reader who looked at the page and then downloaded the sheet of
+     * the SAME report was handed one Kuwaiti settlement as 112.50SAR and as 30.000KD.
+     *
+     * Pinned at source, for the reason {@see test_the_vendor_report_screen_prints_each_row_in_the_money_of_that_row} gives: the panel's
+     * chrome is shared at BOOT from `business_settings`, which this world creates in its own setUp, so the page cannot be rendered here.
+     * What `orderMoney` DOES to these very rows is measured end to end one case above, on the real document, from the real route.
+     *
+     * Asserted over BOTH documents in one loop, so the next cell added to either cannot reach a reader uncompared -- and asserted as a
+     * count, so a seventeenth column cannot be added to the page through the platform's own currency while the sixteen stay right.
+     */
+    public function test_the_order_transaction_page_and_its_sheet_print_every_row_in_that_rows_own_money(): void
+    {
+        $columns = [
+            'total_product_amount', 'product_discount', 'coupon_discount', 'referral_discount', 'discounted_amount', 'tax',
+            'shipping_charge', 'order_amount', 'edit_due_amount', 'edit_return_amount', 'deliveryman_incentive', 'admin_discount',
+            'vendor_discount', 'admin_commission', 'admin_net_income', 'vendor_net_income',
+        ];
+
+        $documents = [
+            'the page' => 'resources/views/admin-views/transaction/order-list.blade.php',
+            'the sheet it is downloaded as' => 'resources/views/file-exports/order-transaction-report-export.blade.php',
+        ];
+
+        foreach ($documents as $which => $path) {
+            $document = (string) file_get_contents(base_path($path));
+
+            foreach ($columns as $column) {
+                $this->assertStringContainsString(
+                    "orderMoney(order: \$transaction, amount: \$transaction['{$column}'])",
+                    $document,
+                    "{$which} prints {$column} in the money of the order it settles",
+                );
+            }
+
+            $this->assertSame(
+                0,
+                preg_match_all('/usdToDefaultCurrency\(amount: \$transaction\[/', $document),
+                "{$which} converts a settlement at the rate of whichever currency is in force, which is the defect these columns are about",
+            );
+        }
     }
 
     /** The same document, reached from the seller's own panel, where the rows are the transaction records themselves and not a formatted copy. */
