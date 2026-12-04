@@ -18,6 +18,18 @@ namespace App\Services\Storefront;
  * Whether the unused `lavkoo_seller` topic should be deleted is the owner's Q-44, and nothing here answers it.
  *
  * A code that is not a two-letter market gets no topic at all, rather than a topic named after a typo that nothing would ever publish to.
+ *
+ * **THE SUFFIX IS UPPER CASE, AND THAT IS THE CONTRACT, NOT A STYLE.** An FCM topic name is matched against `[a-zA-Z0-9-_.~%]+`, which
+ * admits both cases and folds neither, so `sixvalley_KW` and `sixvalley_kw` are two topics: publish to one while the device listens to the
+ * other and the message is accepted, delivered to nobody, and reported as sent. Both apps append the ISO code as it stands, which is upper
+ * case -- the seller app's `SellerPushTopics.maintenanceOf()` appends `MarketScope.countryCode` (`'SA'`), and the customer app's
+ * `StorefrontTopics.of()` appends `StorefrontCountry.code`, which its own parser trims and upper-cases.
+ *
+ * Do not lower-case this. `ofMarket()` serves all three families, and until 2026-12-04 the customer app lower-cased its own suffix while
+ * this did not; `docs/gcc/OPEN-PUSH-TOPIC-CASE-MISMATCH.md` recommended lower-casing HERE, which would have broken the seller-maintenance
+ * pair that agrees on both sides. The app moved instead (`lavkooapp` PR 23).
+ * `tests/Feature/Notifications/MarketPushTopicCaseMismatchTest` pins the agreement, the seller pair, and -- where both repositories are
+ * checked out side by side -- the app's own rule read from its source.
  */
 final class StorefrontPushTopics
 {
