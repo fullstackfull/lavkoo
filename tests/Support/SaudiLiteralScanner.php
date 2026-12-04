@@ -20,11 +20,38 @@ final class SaudiLiteralScanner
     /** The riyal's ISO 4217 code, matched exactly and case-sensitively: a string that merely contains it is not it. */
     public const RIYAL = 'SAR';
 
-    /** Saudi Arabia's dialling code, matched anywhere in a literal so that 00966 and +966 are both found. */
+    /** Saudi Arabia's dialling code. In SOURCE code it is matched anywhere in a literal, so that 00966 and +966 are both found. */
     public const DIALLING_CODE = '966';
 
     /** Saudi Arabia's ISO 3166 country code, in the two spellings the code uses, matched exactly. */
     public const COUNTRY_CODES = ['SA', 'sa'];
+
+    /**
+     * Whether a value the platform STORED carries the Saudi dialling code as a dialling code.
+     *
+     * `str_contains` is right for source code, where the set of literals is CLOSED: a finding there is registered against the GCC item that
+     * owns it, so a false one is read once by a person and the guard stays honest. It is wrong for a value the platform generated, which
+     * nobody can register. An order group id is `rand(1000, 9999) . '-' . Str::random(5) . '-' . time()`
+     * ({@see \App\Utils\OrderManager::generateUniqueOrderID}), so a checkout now and then produces a `966` inside a random prefix or a
+     * timestamp -- `9966-bkJmw-1796389904` is one that actually failed CI on both engines -- and reading that as a Saudi phone number is a
+     * scan crying wolf at its own fixture.
+     *
+     * A dialling code is the START of a phone number, so that is what is matched: every run of digits in the value, with one leading `00`
+     * allowed, and the run must BEGIN with 966. `+966501234567`, `00966501234567` and a bare `966` are each still found; `9966-...` is not,
+     * because there the 966 is the tail of a different number.
+     */
+    public function carriesTheDiallingCode(string $value): bool
+    {
+        preg_match_all('/\d+/', $value, $runs);
+
+        foreach ($runs[0] as $run) {
+            if (str_starts_with((string) preg_replace('/^00/', '', $run), self::DIALLING_CODE)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /**
      * Every Saudi literal in one file's code.
