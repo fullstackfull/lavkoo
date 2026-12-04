@@ -17,8 +17,11 @@ use Tests\TestCase;
  *
  * Every test name starts with test_current_behaviour: it pins what the code does today. A pass says the check-then-write guard
  * holds for a repeat that arrives after the first write committed. It does not say the guard holds for two requests that
- * overlap: those races are RF-01, RF-03, RF-04 and IDEM-08, written as skipped MySQL tests in
- * tests/Feature/Concurrency/RefundConcurrencyTest.php. Each finding and its owner decision is in
+ * OVERLAP: those races are RF-01, RF-03, RF-04 and IDEM-08, and they are proven -- not pending -- in
+ * tests/Feature/Concurrency/RefundConcurrencyTest.php, which races four processes against the claims in
+ * `App\Services\Refund\RefundClaims` and passes on MySQL 8.0, MariaDB 11.4.2 and MariaDB 10.11.14. It skips only where a run
+ * has no real engine, since SQLite in memory is private to one process. What remains open is the owner's decision E-13 about
+ * intended behaviour, not any of those four races; each finding and that decision are in
  * docs/wallet/refund-loyalty-idempotency-proposals.md.
  */
 class RefundSequentialGuardCharacterizationTest extends TestCase

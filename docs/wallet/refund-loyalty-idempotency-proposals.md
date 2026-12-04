@@ -17,9 +17,15 @@ this file should be corrected to match it.
   These tests pin what the code does **today**. A passing test **does not approve** the behaviour it pins.
 - `tests/Feature/Loyalty/PointsToWalletFormulaCharacterizationTest.php` (SQLite). Records the wallet credit that the REST and web
   conversions give today for the same points. The expected values describe a divergence. They are not correct values.
-- `tests/Feature/Concurrency/RefundConcurrencyTest.php` (MySQL or MariaDB). Asserts the outcome a fix must give. **Every test is
-  skipped**, and each skip reason names its finding and says that an owner decision is pending. Remove the skip when the matching fix
-  is approved and merged.
+- `tests/Feature/Concurrency/RefundConcurrencyTest.php` (MySQL or MariaDB). It was written to assert the outcome a fix must give,
+  with every test skipped pending that fix. **That is no longer what it is.** The fix landed -- `App\Services\Refund\RefundClaims`
+  holds the four claims, each a conditional UPDATE one process wins before any money moves, merged to main at `287ae061` -- and
+  these four races now PASS, four processes at one instant, on **MySQL 8.0 and MariaDB 11.4.2** (CI run 737, jobs 144964639854 and
+  144964639921, in the `concurrency` group's 768 tests) and on **MariaDB 10.11.14** (locally, 2026-12-04, 4 tests / 16 assertions).
+  The only skip left is `setUp()`'s, and it names an engine rather than a decision: SQLite in memory is private to one process, so
+  a race against it would prove nothing. The CI job sets `EXPECT_DB_DRIVER=mysql`, which makes that check **assert instead of
+  skip**, so a job that fell back to SQLite fails rather than reporting four green skips.
+  What is still open is the owner's decision E-13 on intended behaviour -- not these races.
 - Shared fixtures: `tests/Support/Refund/RefundTables.php`, `tests/Support/Refund/RefundFlows.php`,
   `tests/Support/Concurrency/RefundOperations.php`.
 
