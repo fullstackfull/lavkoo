@@ -1088,23 +1088,6 @@ class OrderController extends BaseController
         return $this->digitalFiles->download(name: $orderDetails->deliveredDigitalFile()) ?? abort(404);
     }
 
-    public function getSearchEditOrderProductsView(Request $request): JsonResponse
-    {
-        $searchValue = $request['searchValue'] ?? null;
-        $products = $this->productRepo->getListWithScope(
-            orderBy: ['id' => 'desc'],
-            searchValue: $searchValue,
-            scope: "active",
-            filters: ['added_by' => 'in_house'],
-            relations: ['brand', 'category', 'seller.shop'],
-            dataLimit: 'all');
-
-        return response()->json([
-            'count' => $products->count(),
-            'result' => view('admin-views.order.partials._search-product', compact('products'))->render(),
-        ]);
-    }
-
     public function getEditOrderProductModalView(Request $request): JsonResponse
     {
         $productSubtotal = $cartItems['productSubtotal'] ?? 0;
