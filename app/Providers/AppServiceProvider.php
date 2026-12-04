@@ -25,6 +25,7 @@ use App\Traits\FileManagerTrait;
 use App\Traits\ThemeHelper;
 use App\Services\AuditLogger;
 use App\Services\Staff\StaffCountryScope;
+use App\Services\Seo\StorefrontPageMeta;
 use App\Services\Theme\StorefrontBrand;
 use App\Services\SellerIntelligence\Producers\BrandComplianceProducer;
 use App\Services\SellerIntelligence\Producers\CatalogIntegrityProducer;
@@ -325,16 +326,23 @@ class AppServiceProvider extends ServiceProvider
                     // Currency
                     Helpers::currency_load();
                     View::share(['web_config' => $web_config, 'language' => $language]);
-                    // The market's own marketing name, logos and favicon, applied when a view is RENDERED (F-13). The array above is built at
-                    // boot, before the `storefront` middleware has run, so the brand baked into it is the default market's whichever market
-                    // the request turns out to be for. A market with no override of its own -- which is every market today and every market
-                    // while storefronts are off -- gets the array back unchanged, so this is a no-op on the platform as it stands.
+                    // What belongs to the market being served rather than to the platform, applied when a view is RENDERED: its marketing
+                    // name, logos and favicon (F-13), and the title, description and share image a page falls back to (A1-V2). The array
+                    // above is built at boot, before the `storefront` middleware has run, so both are the default market's whichever market
+                    // the request turns out to be for, and nothing a controller does can correct an array that is already built.
+                    //
+                    // A market with neither of its own -- which is every market today, and every market while storefronts are off -- gets
+                    // the array back unchanged, so this stays a no-op on the platform as it stands. The two are composed rather than nested
+                    // because each dresses different keys and each returns the array untouched when it has nothing to say.
                     View::composer('*', static function ($view) use ($web_config): void {
                         $brand = app(StorefrontBrand::class);
+                        $pageMeta = app(StorefrontPageMeta::class);
 
-                        if ($brand->overridesAnything()) {
-                            $view->with('web_config', $brand->dress(webConfig: $web_config));
+                        if (!$brand->overridesAnything() && !$pageMeta->overridesAnything()) {
+                            return;
                         }
+
+                        $view->with('web_config', $pageMeta->dress(webConfig: $brand->dress(webConfig: $web_config)));
                     });
                     Schema::defaultStringLength(191);
                 }

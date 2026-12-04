@@ -2,6 +2,7 @@
 
 namespace App\Traits;
 
+use App\Contracts\Repositories\RobotsMetaContentRepositoryInterface;
 use App\Models\AnalyticScript;
 use App\Models\Banner;
 use App\Models\BusinessPage;
@@ -15,7 +16,6 @@ use App\Models\MostDemanded;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Review;
-use App\Models\RobotsMetaContent;
 use App\Models\Seller;
 use App\Models\ShippingType;
 use App\Services\Storefront\StorefrontCurrency;
@@ -276,11 +276,28 @@ trait CacheManagerTrait
         return ProductManager::getPriorityWiseClearanceSaleProductsQuery(query: $products, dataLimit: $dataLimit);
     }
 
+    /**
+     * The page's robots and meta row, for the website's boot-time fallback.
+     *
+     * The read goes through `RobotsMetaContentRepository` so that it is the DEFAULT market's rows -- its own and the unmarked ones -- rather
+     * than every market's. Boot runs before every middleware, so nothing is bound here and `StorefrontMarketRows` answers with the default
+     * market; that is not a limitation to work around but the right answer for a value shared with every view before the request's market
+     * is known. What it fixes is `firstWhere` on an UNNARROWED collection: with two markets' rows present that returned whichever row the
+     * engine happened to put first, so the default market could be served another market's words -- arbitrary rather than merely wrong.
+     *
+     * The cache key stays the single global one, and deliberately. After the narrowing the value holds exactly ONE market's answer and does
+     * not depend on the request, so one key is correct. Keying it with `storefrontCacheKey()` would be WORSE than leaving it: at boot that
+     * helper resolves the market from the REQUEST while the narrowing above resolves it to the default market, so the default market's rows
+     * would be stored under another market's key.
+     *
+     * The market being served gets its own fallback row at RENDER time instead ({@see \App\Services\Seo\StorefrontPageMeta}), which is
+     * after the middleware. While storefronts are off or before the column exists nothing is narrowed, so this is the query it always was.
+     */
     public function cacheRobotsMetaContent(string $page)
     {
         $config = null;
         $settings = Cache::remember(CACHE_ROBOTS_META_CONTENT_TABLE, CACHE_FOR_3_HOURS, function () {
-            return RobotsMetaContent::all();
+            return app(RobotsMetaContentRepositoryInterface::class)->getList(dataLimit: 'all');
         });
         $data = $settings?->firstWhere('page_name', $page);
         if (!$data) {
