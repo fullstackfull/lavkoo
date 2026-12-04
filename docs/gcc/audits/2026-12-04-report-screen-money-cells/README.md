@@ -160,10 +160,20 @@ down here instead of being changed in the same commit.
 
 1. **The three SUMMARY PDFs, 32 calls** — `order_transaction_summary_report_pdf` (admin 14 and vendor 13) and
    `expense_transaction_summary_report_pdf` (5). Every cell in them is a PERIOD total over every market at once,
-   so none can be scoped to an order and none is wrong in the way the per-order documents were. What they need is
-   the **per-currency row model** the admin earning report was given earlier this round: one line per currency
-   instead of one converted total. That is buildable with no new decision, and it is the largest single piece left
-   in this lane.
+   so none can be scoped to an order, and none is wrong in the way the per-order documents were: they convert
+   consistently, which is what they have always done.
+
+   Read further than the first reading above, which called this buildable with no new decision: **it is not.**
+   Every surface closed in this lane was a TABLE, and a table row can carry a currency. These three are a BLOCK of
+   labelled totals, so per-currency means six blocks or a column per market — a layout choice, not a technical
+   one. The data side genuinely is small (`TransectionReportPdfService` accumulates sixteen totals in one loop, so
+   grouping that loop by the order's currency reuses all thirteen calculators untouched), and it has deliberately
+   NOT been written: an unused method with no caller is dead code, and the display shape decides what the method
+   should return.
+
+   So these three joined the vendor earning page's chart, its `total_earning` card and `total_store_earning` as
+   **one question** — item 9 of `OWNER_DECISION_REGISTER.md` §1, with the recommendation (one series and one block
+   per currency) and what is prepared. One answer settles all five.
 2. **`report/seller-earning`, 4 cells** — a vendor's withdrawable balance, pending and withdrawn. These are the
    wallet question, blocked on **E-01** exactly as the 8 remaining export cells are: `seller_wallets` and
    `withdraw_requests` carry no currency column, so there is no record to read a currency from.

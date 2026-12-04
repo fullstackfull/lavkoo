@@ -57,6 +57,37 @@ what is already done, and what is prepared and dormant.
 | 6 | What happens to the market accounts stamped with the wrong company | — |
 | 7 | Which sale a gateway refund of a multi-vendor payment belongs to (D2-15) | — |
 | 8 | Which date the dashboard's chart of a MONTH credits a day's takings to | 8A recommended; today's answer pinned |
+| 9 | How a figure summed over SIX currencies is displayed, where no table row can carry it | the data side is small; see below |
+
+### Item 9, which is a LAYOUT question and the last thing holding the currency lane
+
+Everything in the money-labelling lane that is a table has been put right: a table row can carry a currency, so
+the order reports, the transaction reports, the product sheets, the admin earning report and the four per-order
+PDFs each print the money the sale was actually made in. **Five surfaces are left, and they are left for one
+reason: none of them is a row.**
+
+| surface | what it is | why a currency cannot just be added |
+|---|---|---|
+| the vendor earning page's CHART | one series over every vendor and every currency | a line mixing riyals and dinars is a figure nobody can act on |
+| the `total_earning` card above that table | one scalar | the same, in one number |
+| `total_store_earning` on the vendor report | one scalar | the same |
+| `order_transaction_summary_report_pdf` (admin 14 cells, vendor 13) | a block of labelled period totals | six markets means six blocks, or a column per market |
+| `expense_transaction_summary_report_pdf` (5 cells) | the same shape | the same |
+
+The table under the chart and the cards is ALREADY per-currency, so the vendor earning page is internally
+inconsistent in a way it was not before this round: the table is right and the three figures above it still
+convert everything into today's default. That is a reason to answer rather than a reason to revert the table.
+
+**The recommendation: one series per currency and one block per currency** — six short blocks beside each other
+rather than one wrong number — because a mixed total is not a smaller truth, it is a different and false one.
+
+**What is prepared, and what deliberately is not.** The data side is small and well understood:
+`TransectionReportPdfService` accumulates sixteen totals in one loop over the transactions, so grouping that loop
+by the order's currency is a handful of lines and reuses all thirteen of its calculators untouched. It has NOT
+been written, and that is the point: an unused method with no caller is dead code, and which shape the display
+takes decides what the method should return. One answer settles all five surfaces at once; until it comes, the
+three PDF documents' 32 cells and the two scalars stay exactly as they are, converting consistently, which is the
+state they have always been in.
 
 ### Three measured arithmetic defects, which are not preferences
 
