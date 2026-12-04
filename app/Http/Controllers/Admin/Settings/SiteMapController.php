@@ -8,6 +8,7 @@ use App\Enums\WebConfigKey;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopePromotionsToStaffCountries;
 use App\Models\BusinessPage;
+use App\Services\Seo\StorefrontRobotsFile;
 use App\Services\Seo\StorefrontSitemap;
 use App\Traits\FileManagerTrait;
 use App\Utils\FileManagerLogic;
@@ -39,6 +40,7 @@ class SiteMapController extends BaseController
         private readonly ProductRepositoryInterface $productRepo,
         private readonly ShopRepositoryInterface    $shopRepo,
         private readonly StorefrontSitemap          $storefrontSitemap,
+        private readonly StorefrontRobotsFile       $robotsFile,
     )
     {
             // Slice 4 of the staff country scopes (GCC-14c): a restricted employee reaches only the products of their own countries on
@@ -227,7 +229,8 @@ class SiteMapController extends BaseController
 
         // One file for each other market that is live, each holding only its own products under its own addresses. None while the
         // markets are switched off, so the panel writes the single file it writes today.
-        foreach ($this->storefrontSitemap->files(at: $currentTime, stamp: $stamp) as $storefrontFile => $xml) {
+        $storefrontFiles = $this->storefrontSitemap->files(at: $currentTime, stamp: $stamp);
+        foreach ($storefrontFiles as $storefrontFile => $xml) {
             File::put($directory . '/' . $storefrontFile, $xml);
 
             if ($action == 'upload') {
@@ -238,6 +241,11 @@ class SiteMapController extends BaseController
         if ($action == 'upload') {
             $generator->writeToFile(public_path('sitemap.xml'));
             $generator->writeToFile(base_path('sitemap.xml'));
+
+            // Only here, and only on an upload: this is the one moment the stamped per-market names are known AND the files are actually
+            // fetchable at the web root. A generate-and-download leaves them in storage, where advertising them would name addresses that
+            // answer nothing.
+            $this->robotsFile->publish(sitemapFileNames: ['sitemap.xml', ...array_keys($storefrontFiles)]);
         } else{
             return dynamicStorage('storage/app/public/sitemap/' . $fileName);
         }

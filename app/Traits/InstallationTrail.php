@@ -7,6 +7,7 @@ use App\Models\BusinessSetting;
 use App\Models\EmailTemplate;
 use App\Models\NotificationMessage;
 use App\Models\ShippingType;
+use App\Services\Seo\StorefrontRobotsFile;
 use App\Models\Shop;
 use App\Utils\AtomicFile;
 use Exception;
@@ -20,7 +21,7 @@ trait InstallationTrail
     public static function updateRobotTexFile(): void
     {
         try {
-            $path = DOMAIN_POINTED_DIRECTORY == 'public' ? public_path('robots.txt') : base_path('robots.txt');
+            $path = StorefrontRobotsFile::path();
             if (!File::exists($path)) {
                 fopen($path, "w") or die("Unable to open file!");
             }
