@@ -149,14 +149,14 @@
                             </td>
                             <td>{{$transaction['order_id']}}</td>
                             <td>{{$transaction['transaction_id']}}</td>
-                            <td>{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['order_amount']))}}</td>
-                            <td>{{setCurrencySymbol(amount: usdToDefaultCurrency(amount:$transaction['seller_amount']))}}</td>
-                            <td>{{setCurrencySymbol(amount: usdToDefaultCurrency(amount:$transaction['admin_commission']))}}</td>
+                            <td>{{orderMoney(order: $transaction, amount: $transaction['order_amount'])}}</td>
+                            <td>{{orderMoney(order: $transaction, amount: transaction['seller_amount'])}}</td>
+                            <td>{{orderMoney(order: $transaction, amount: transaction['admin_commission'])}}</td>
                             <td>{{$transaction['received_by']}}</td>
                             <td>{{$transaction['delivered_by']}}</td>
-                            <td>{{setCurrencySymbol(amount: usdToDefaultCurrency(amount:$transaction['delivery_charge']))}}</td>
+                            <td>{{orderMoney(order: $transaction, amount: transaction['delivery_charge'])}}</td>
                             <td>{{str_replace('_',' ',$transaction['payment_method'])}}</td>
-                            <td>{{setCurrencySymbol(amount: usdToDefaultCurrency(amount:$transaction['tax']))}}</td>
+                            <td>{{orderMoney(order: $transaction, amount: transaction['tax'])}}</td>
                             <td>{{ date('d M Y',strtotime($transaction['created_at'])) }}</td>
                             <td>
                                 @if($transaction['status'] == 'disburse')

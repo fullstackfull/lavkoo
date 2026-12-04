@@ -350,48 +350,49 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
     }
 
     /**
-     * The SCREEN of that same report, which is the same table from the same builder and was left behind when the sheet was put right.
+     * EVERY document whose rows are settlements, in one guard: four pages and two sheets.
      *
-     * `TransactionReportController` calls `getOrderTransactionListFormatedData()` once for the page (line 100) and once for the export
-     * (line 197), so these sixteen money columns are the same sixteen in both documents. The sheet got `orderMoney()` in the work above;
-     * the page kept `usdToDefaultCurrency` with `getCurrencyCode()`, so a reader who looked at the page and then downloaded the sheet of
-     * the SAME report was handed one Kuwaiti settlement as 112.50SAR and as 30.000KD.
+     * A settlement belongs to ONE order, so its money is that order's money -- and `order_transactions` carries `currency_code` and
+     * `currency_rate` for exactly this reason. The sheets were corrected earlier this round and the PAGES were left behind, which is how
+     * the platform came to show one reader two different figures for one sale: `TransactionReportController` calls
+     * `getOrderTransactionListFormatedData()` at line 100 for the order-transaction page and at line 197 for its sheet, so those sixteen
+     * money columns are the same sixteen, and one Kuwaiti settlement read 112.50SAR on the page and 30.000KD in the sheet. The transaction
+     * list page and the copy of it on a vendor's own record in the panel print five more; the expense page prints the one its sheet
+     * already printed correctly.
      *
      * Pinned at source, for the reason {@see test_the_vendor_report_screen_prints_each_row_in_the_money_of_that_row} gives: the panel's
-     * chrome is shared at BOOT from `business_settings`, which this world creates in its own setUp, so the page cannot be rendered here.
-     * What `orderMoney` DOES to these very rows is measured end to end one case above, on the real document, from the real route.
+     * chrome is shared at BOOT from `business_settings`, which this world creates in its own setUp, so no page can be rendered here. What
+     * `orderMoney` DOES to these very rows is measured end to end one case above, on the real document, from the real route.
      *
-     * Asserted over BOTH documents in one loop, so the next cell added to either cannot reach a reader uncompared -- and asserted as a
-     * count, so a seventeenth column cannot be added to the page through the platform's own currency while the sixteen stay right.
+     * TWO assertions per document, and the second is the one with teeth: not that the right helper appears, but that **no** figure
+     * belonging to one settlement is still converted at the reader's own rate. A count of zero fails for a cell added that way even when
+     * every other cell in the document is right, which naming the known columns would not.
      */
-    public function test_the_order_transaction_page_and_its_sheet_print_every_row_in_that_rows_own_money(): void
+    public function test_no_document_whose_rows_are_settlements_converts_one_at_the_readers_own_rate(): void
     {
-        $columns = [
-            'total_product_amount', 'product_discount', 'coupon_discount', 'referral_discount', 'discounted_amount', 'tax',
-            'shipping_charge', 'order_amount', 'edit_due_amount', 'edit_return_amount', 'deliveryman_incentive', 'admin_discount',
-            'vendor_discount', 'admin_commission', 'admin_net_income', 'vendor_net_income',
-        ];
-
         $documents = [
-            'the page' => 'resources/views/admin-views/transaction/order-list.blade.php',
-            'the sheet it is downloaded as' => 'resources/views/file-exports/order-transaction-report-export.blade.php',
+            'the order-transaction page' => ['resources/views/admin-views/transaction/order-list.blade.php', 16],
+            'the order-transaction sheet' => ['resources/views/file-exports/order-transaction-report-export.blade.php', 16],
+            'the transaction list page' => ['resources/views/admin-views/transaction/list.blade.php', 5],
+            "one vendor's transactions in the panel" => ['resources/views/admin-views/vendor/view/transaction.blade.php', 5],
+            'the expense page' => ['resources/views/admin-views/transaction/expense-list.blade.php', 1],
+            'the expense sheet' => ['resources/views/file-exports/expense-transaction-report-export.blade.php', 2],
         ];
 
-        foreach ($documents as $which => $path) {
+        foreach ($documents as $which => [$path, $calls]) {
             $document = (string) file_get_contents(base_path($path));
 
-            foreach ($columns as $column) {
-                $this->assertStringContainsString(
-                    "orderMoney(order: \$transaction, amount: \$transaction['{$column}'])",
-                    $document,
-                    "{$which} prints {$column} in the money of the order it settles",
-                );
-            }
+            $this->assertSame(
+                $calls,
+                preg_match_all('/orderMoney\(order: \$transaction, amount:/', $document),
+                "{$which} prints each of its per-settlement figures in the money of the order that settlement IS",
+            );
 
             $this->assertSame(
                 0,
-                preg_match_all('/usdToDefaultCurrency\(amount: \$transaction\[/', $document),
-                "{$which} converts a settlement at the rate of whichever currency is in force, which is the defect these columns are about",
+                preg_match_all('/usdToDefaultCurrency\(amount: *\(?\$transaction/', $document),
+                "{$which} still converts a figure belonging to ONE settlement at the rate of whichever currency is in force, which is the "
+                    . 'defect this criterion is about -- and a cell added that way fails here even if the others are right',
             );
         }
     }

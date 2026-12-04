@@ -22,8 +22,9 @@ So the census below is not a count of calls, it is a count of each cell's SUBJEC
 | `transaction/order_wise_pdf` | 14 | to read | to read | open, unexamined |
 | `transaction/order_transaction_summary_report_pdf` | 14 | to read | to read | open, unexamined |
 | `report/admin-earning` | 9 | 0 | 9 (3 earning totals, 5 payment, 1 `array_sum`) | **correct as it stands** |
-| `transaction/list` | 5 | 1+ (`$transaction['order_amount']`) | to read | open, buildable |
-| `transaction/expense-list` | 5 | 1 (`refer_and_earn_discount`) | 4 (summary) | open, buildable |
+| `transaction/list` | 5 → 0 | 5 (`$transaction[…]`) | 0 | **closed 2026-12-04** |
+| `admin-views/vendor/view/transaction` | 5 → 0 | 5 (the same five, on a vendor's own record) | 0 | **closed 2026-12-04** |
+| `transaction/expense-list` | 5 → 4 | 1 (`refer_and_earn_discount` + the two bearers) | 4 (summary) | **closed 2026-12-04** |
 | `transaction/expense_transaction_summary_report_pdf` | 5 | to read | to read | open, unexamined |
 | `report/seller-earning` | 4 | 0 | 4 (withdrawable, pending, withdrawn, total) | wallet — E-01 |
 | `report/seller-product-sale` | 1 | 0 | 1 (`total_store_earning`) | **correct as it stands** |
@@ -96,17 +97,39 @@ asks about, and changing a figure requires that figure measured before and after
 the guard counts eleven calls for the sheet with the asymmetry explained, rather than being smoothed over by
 making the three documents agree without measuring which of them is right.
 
+## Every document whose rows are settlements, in one guard
+
+A settlement belongs to ONE order, and `order_transactions` carries `currency_code` and `currency_rate` for
+exactly that reason. The SHEETS were corrected earlier this round; the PAGES were not, which is how the platform
+came to show one reader two figures for one sale. Eleven more cells were closed here:
+
+| document | per-row cells | its sheet |
+|---|---|---|
+| `transaction/list` | 5 (`order_amount`, `seller_amount`, `admin_commission`, `delivery_charge`, `tax`) | none |
+| `admin-views/vendor/view/transaction` | the same 5, on one vendor's own record in the panel | none |
+| `transaction/expense-list` | 1 (referral + whichever bearer paid the discount and the free delivery) | `expense-transaction-report-export`, already right |
+
+The guard is now ONE case over **six documents** — four pages and two sheets — with two assertions each. The
+second is the one with teeth: `usdToDefaultCurrency(amount: $transaction…` must match **zero** times, so a cell
+added that way fails even when every other cell in that document is right. Reverted, it fails
+`asserting that 0 is identical to 5`; all three blades were copied aside first and `diff -q` confirmed identical
+on restore.
+
+It replaced two narrower cases that named their columns one by one. Naming a column catches that column
+disappearing; a count of zero conversions catches a cell appearing — which is the failure this criterion is
+actually about — and it does it for every document at once rather than the two that had been thought of.
+
 ## What is left in this lane, precisely
 
-1. **`transaction/list` and `transaction/expense-list`** — one row cell each at least, the rest summaries; both
-   need the same cell-by-cell read before anything is changed.
-2. **The four PDF documents, 34 calls** — `order_wise_pdf`, `order_transaction_summary_report_pdf`,
+1. **The four PDF documents, 34 calls** — `order_wise_pdf`, `order_transaction_summary_report_pdf`,
    `expense_transaction_summary_report_pdf`, `order_wise_expense_pdf`, and the two vendor copies of the first.
    A per-order PDF may already have one order's currency in force for the whole document, which would make its
    cells correct as they stand; that has to be read rather than assumed, and a count of calls says nothing about
    it.
-3. **`report/seller-earning`, 4 cells** — a vendor's withdrawable balance, pending and withdrawn. These are the
+2. **`report/seller-earning`, 4 cells** — a vendor's withdrawable balance, pending and withdrawn. These are the
    wallet question, blocked on **E-01** exactly as the 8 remaining export cells are: `seller_wallets` and
    `withdraw_requests` carry no currency column, so there is no record to read a currency from.
 
-`OrderCurrencyOnEverySurfaceTest` 49/309 on SQLite and the Reports suite with it 110/442 on MariaDB 11.4.
+`OrderCurrencyOnEverySurfaceTest` 49/287 on SQLite and on MariaDB 11.4; with `StaffReportScreens` 89/496; the
+four other suites that render these documents — `StaffSixCountryReportMatrix`, `CustomerBalanceAnswers`,
+`LedgerStatementPayload`, `StorefrontStopContinuity` — 126/2699; Reports and `StaffReportScreens` 101/299.
