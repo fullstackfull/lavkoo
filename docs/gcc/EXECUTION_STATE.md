@@ -3924,9 +3924,20 @@ resolved, so a seller cannot have the rate of an order that is not theirs decide
 **A Saudi order is untouched in both halves**: it records no currency, both helpers run their callback as before, and a 75 typed into it is
 still divided by the platform rate to 20. That is asserted, not assumed.
 
-**Recorded, not folded in.** The seller API writes this same column with NO conversion at all — `RestAPI/v2/seller/OrderController:152`,
-`RestAPI/v3/seller/OrderController:418` and `:811` all assign `$request->deliveryman_charge` straight into the base-unit column. Whether
-that is right depends on what the seller Flutter app displays and posts, which is a cross-repo contract and its own increment.
+**The seller API, read on both sides and ANSWERED rather than left open.** Those three writes —
+`RestAPI/v2/seller/OrderController:152`, `RestAPI/v3/seller/OrderController:418` and `:811` — assign `$request->deliveryman_charge`
+straight into the base-unit column with no conversion. That looked like the same defect on a second path. It is not: **the whole seller API
+speaks in stored units.** `v3/seller/OrderController::details()` returns `OrderDetail` models with eager-loaded relations and converts
+nothing, and `SellerOrderBreakdownService` returns EVERY money figure as `round((float) $column, 2)` — `order_total`, line price, discount,
+tax, every commission, every ledger credit and debit, shipping cost — so the incentive is the convention and not an exception. The app
+round-trips what the column holds: `delivery_man_assign_widget.dart` fills the field from `orderModel.deliverymanCharge` and posts it back
+unchanged. Nothing to align, and this change does not disturb it — for an order of a market with its own money the stored figure IS that
+market's money, so the app now shows `20` where it used to show `5.333`, both unlabelled, and a Saudi order is unchanged on both sides.
+
+**What IS left, named precisely.** The seller app's incentive field carries no currency label at all (`hintText: delivery_man_charge`,
+`isAmount: true`, no symbol anywhere near it), so a seller typing into it in a six-market app is told nothing about the unit — the same
+hazard the panel's `(SAR)`-over-dinars label was, in its stronger form. Closing it needs the order's currency added to the seller order
+answer and the label added in the app: two repositories, a contract addition, and no part of it is this increment's.
 
 **Evidence.** 5 cases in `OrderCurrencyOnEverySurfaceTest`: the admin write, the seller panel's write through the same repository method, the
 courier's history reading the result, the rendered field and its label, and the Saudi write unchanged. Three mutations, each reddening its
