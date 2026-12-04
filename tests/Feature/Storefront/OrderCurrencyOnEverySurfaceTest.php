@@ -600,7 +600,6 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
         Cache::forget('business_settings');
     }
 
-    /** A refund row of its own currency, as the refund writer makes one. */
     /**
      * A refund REQUEST is the customer's claim against one line of one order, so both figures the document prints belong to that order: the
      * price that line was sold at, and the amount being claimed back. Each is read off the row that owns it -- the order line for the sale,
@@ -926,5 +925,178 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
 
         $this->assertContains(self::KUWAITI_ORDER_IN_ITS_OWN_MONEY, $printed);
         $this->assertNotContains(self::KUWAITI_ORDER_AT_TODAYS_SAUDI_RATE, $printed);
+    }
+
+    /**
+     * **A PERIOD TOTAL, WHICH IS NOT AN ORDER ROW, AND THE REASON THIS DOCUMENT NEEDED MORE THAN A HELPER SWAP.** Every surface above prints a
+     * figure that belongs to one order. The vendor report prints `sum(order_amount)` grouped by `seller_id`: one figure standing for a whole
+     * period. A vendor who sold in Kuwait and in Saudi Arabia had those sales ADDED TOGETHER as stored numbers, multiplied by today's riyal rate
+     * and printed under the riyal sign -- 130 becoming 487.50SAR, a figure nobody was charged, for a period in which 30 dinars really were.
+     *
+     * So the period is grouped by the currency of the orders in it and each group totalled on its own, which is the rule
+     * {@see \App\Services\Reports\OrderReportTotals} already applies to the order report's summary. One vendor selling in two currencies is
+     * two rows, each in its own money, and nothing is added across a currency boundary.
+     */
+    public function test_the_vendor_report_totals_each_currency_on_its_own_row(): void
+    {
+        $this->vendorSold(country: 'KW', productId: self::KUWAITI_PRODUCT, commission: 3);
+        $this->vendorSold(country: 'SA', productId: self::SAUDI_PRODUCT, commission: 10);
+        $this->openTheAdminPanel();
+
+        $printed = $this->moneyPrintedIn($this->theVendorReport());
+
+        $this->assertEqualsCanonicalizing(
+            ['30.000KD', '3.000KD', '375.00SAR', '37.50SAR'],
+            $printed,
+            'the two periods were summed as stored numbers and printed as one riyal figure before this: 30 + 100 at 3.75 is 487.50SAR of sales '
+                . 'and 48.75SAR of commission, over a vendor who was paid 30 dinars. Printed: ' . implode(', ', $printed),
+        );
+    }
+
+    /**
+     * The case that must not move. A vendor who sold only in the default storefront records no currency on any order, so the period is one group
+     * and the document is the single converted summary it has always been, figure for figure.
+     */
+    public function test_the_vendor_report_prints_a_saudi_only_vendor_as_it_always_did(): void
+    {
+        $this->vendorSold(country: 'SA', productId: self::SAUDI_PRODUCT, commission: 10);
+        $this->openTheAdminPanel();
+
+        $printed = $this->moneyPrintedIn($this->theVendorReport());
+
+        $this->assertEqualsCanonicalizing(
+            ['375.00SAR', '37.50SAR'],
+            $printed,
+            'a Saudi-only period is converted from the stored base at 3.75 and printed in riyals exactly as before: 100 is 375.00SAR and the 10 '
+                . 'of commission is 37.50SAR. Printed: ' . implode(', ', $printed),
+        );
+    }
+
+    /**
+     * **THE RATE IS A RATIO, SO BOTH OF ITS SIDES HAVE TO BE ONE MONEY.** The third column divides a vendor's refunds by their order total.
+     * Splitting the orders by currency without splitting the refunds would divide every refund of the period -- dinars and riyals added
+     * together -- by the orders of ONE currency, and print a refund rate over a hundred per cent for a vendor who refunded a fraction. Here the
+     * vendor refunds 15 dinars of a 30 dinar Kuwaiti sale and nothing in Saudi Arabia: 50% against the dinar row, 0% against the riyal one.
+     */
+    public function test_the_vendor_report_divides_a_refund_by_the_orders_of_its_own_currency(): void
+    {
+        $kuwaiti = $this->vendorSold(country: 'KW', productId: self::KUWAITI_PRODUCT, commission: 3);
+        $this->vendorSold(country: 'SA', productId: self::SAUDI_PRODUCT, commission: 10);
+        $this->chargeTheVendorForARefund($kuwaiti, amount: 15);
+        $this->openTheAdminPanel();
+
+        $rates = $this->refundRatesIn($this->theVendorReport());
+
+        $this->assertEqualsCanonicalizing(
+            ['50.00%', '0%'],
+            $rates,
+            'the 15 dinars refunded must be read against the 30 dinars sold, not against one of the two currencies arbitrarily: dividing it by '
+                . 'the 100 riyal sale alone reads 15.00%, and dividing the whole period by the dinar row alone reads 50.00% twice. Printed: '
+                . implode(', ', $rates),
+        );
+    }
+
+    /**
+     * **THE SCREEN THE EXPORT IS DOWNLOADED FROM, WHICH THE CELL CENSUS DID NOT COVER.** The census behind this work counted the money cells of
+     * `resources/views/file-exports/`; `vendorReport()` renders `admin-views.report.seller-product-sale` from the SAME two sums, with the same
+     * refund ratio over them. Fixing only the download would leave an operator reading 487.50SAR on the page and 30.000KD in the file they
+     * just downloaded from it, for the same filter -- so the page is grouped by the same rule and read here through the real admin route.
+     *
+     * **ON A REAL ENGINE ONLY, and not because of anything this change did.** The page draws a chart from
+     * `seller_report_chart_filter()`, whose statements call `YEAR()` and `MONTH()`; SQLite has neither, so this route is a 500 on the
+     * in-memory connection before it reaches a single money cell. That is a pre-existing property of the screen -- the reason
+     * `tests/Feature/Reports` is a MySQL-only suite -- so this case is read by the MySQL 8 and MariaDB jobs that run this directory, and
+     * skips where it could only measure the chart's SQL dialect. The export cases above need no engine and run everywhere.
+     */
+    public function test_the_vendor_report_screen_shows_each_currency_on_its_own_row(): void
+    {
+        $this->skipWhereThePageCannotRender();
+
+        $this->vendorSold(country: 'KW', productId: self::KUWAITI_PRODUCT, commission: 3);
+        $this->vendorSold(country: 'SA', productId: self::SAUDI_PRODUCT, commission: 10);
+        $this->openTheAdminPanel();
+
+        $page = $this->get(route('admin.report.vendor-report'))->assertOk()->getContent();
+        $printed = $this->moneyPrintedIn($this->theVendorRowsOf($page));
+
+        $this->assertEqualsCanonicalizing(
+            ['30.000KD', '3.000KD', '375.00SAR', '37.50SAR'],
+            $printed,
+            'the screen adds the two periods and prints one riyal figure, which is what its own export did before this. Printed: '
+                . implode(', ', $printed),
+        );
+    }
+
+    /** SQLite has no YEAR() or MONTH(), which the page's chart calls before it prints any money. */
+    private function skipWhereThePageCannotRender(): void
+    {
+        if (DB::connection()->getDriverName() === 'sqlite') {
+            $this->markTestSkipped("the vendor report screen's chart calls YEAR() and MONTH(), which SQLite does not have: read on MySQL and MariaDB");
+        }
+    }
+
+    /**
+     * The vendor table of that page, without the cards above it: `total_store_earning` is a single platform-wide figure built from four
+     * aggregates over every vendor and every currency at once, and what a headline like that should say across six currencies is the same open
+     * question as the two earning reports' period totals. It is recorded on the D1-06 card, not answered here, so the rows are read on their own.
+     */
+    private function theVendorRowsOf(string $page): string
+    {
+        $table = strstr($page, '<table class="k-table">');
+
+        $this->assertNotFalse($table, 'the vendor table is no longer on this page, so this case is reading something else');
+
+        return $table;
+    }
+
+    /** One delivered sale of this vendor, in the currency of the storefront it was bought from, with a commission the platform kept. */
+    private function vendorSold(string $country, int $productId, float $commission): object
+    {
+        $order = $this->sellTheOrderToTheVendor($this->placeOrderFrom(country: $country, productId: $productId));
+
+        DB::table('orders')->where('id', $order->id)->update([
+            'order_status' => 'delivered',
+            'admin_commission' => $commission,
+        ]);
+
+        return DB::table('orders')->where('id', $order->id)->first();
+    }
+
+    /** A refund the VENDOR paid, which is the row this report's third column counts: `paid_by` seller and `transaction_type` exactly `Refund`. */
+    private function chargeTheVendorForARefund(object $order, float $amount): void
+    {
+        DB::table('refund_transactions')->insert([
+            'order_id' => $order->id,
+            'payment_for' => 'customer',
+            'payer_id' => self::VENDOR,
+            'payment_receiver_id' => $order->customer_id,
+            'paid_by' => 'seller',
+            'paid_to' => 'customer',
+            'payment_method' => 'manual',
+            'payment_status' => 'paid',
+            'amount' => $amount,
+            'transaction_type' => 'Refund',
+            'order_details_id' => 0,
+            'currency_code' => $order->currency_code,
+            'currency_rate' => $order->currency_rate,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    private function theVendorReport(): string
+    {
+        return $this->captureRender(
+            'file-exports.vendor-report',
+            fn () => $this->get(route('admin.report.vendor-report-export')),
+        );
+    }
+
+    /** @return list<string> every refund rate the document printed, in the order of its rows */
+    private function refundRatesIn(string $document): array
+    {
+        preg_match_all('/\d+\.\d\d%|\b0%/', $document, $matches);
+
+        return $matches[0];
     }
 }

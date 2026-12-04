@@ -159,16 +159,6 @@
                        searchName="search" :searchValue="$search"
                        :searchPlaceholder="translate('search_by_vendor_info')">
 
-            <?php
-                // The refund map used to be rebuilt inside every row. (Raw PHP,
-                // not a Blade php block: line 137's inline parenthesized form
-                // would pair with the block terminator and swallow the template.)
-                $refundBySeller = [];
-                foreach ($refunds ?? [] as $refund) {
-                    $refundBySeller[$refund['payer_id']] = $refund['total_refund_amount'];
-                }
-            ?>
-
             <table class="k-table">
                 <thead>
                 <tr>
@@ -194,12 +184,12 @@
                                 {{ translate('not_found') }}
                             @endif
                         </td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $order->total_order_amount), currencyCode: getCurrencyCode()) }}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $order->total_admin_commission), currencyCode: getCurrencyCode()) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $order, amount: $order->total_order_amount) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $order, amount: $order->total_admin_commission) }}</span></td>
                         <td class="k-table__num">
                             <span class="k-num">
-                                {{ isset($refundBySeller[$order->seller_id]) && $order->total_order_amount > 0
-                                    ? number_format(($refundBySeller[$order->seller_id] / $order->total_order_amount) * 100, 2) . '%'
+                                {{ $order->total_refund_amount !== null && $order->total_order_amount > 0
+                                    ? number_format(($order->total_refund_amount / $order->total_order_amount) * 100, 2) . '%'
                                     : '0%' }}
                             </span>
                         </td>
