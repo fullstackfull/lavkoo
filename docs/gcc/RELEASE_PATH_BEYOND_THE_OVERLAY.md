@@ -21,17 +21,25 @@ the overlay mechanism or a problem to be solved in the release plan.
   `docs/gcc/SECURITY_RELEASE_PLAN.md` is a runbook for a different release — the baseline hotfix of 24 security pull requests —
   and does not cover these categories.
 
-## 2. What the job refuses on `5f0165b0`: 25 lines, five categories
+## 2. What the job refuses: 36 lines, five categories
+
+> **CORRECTED 2026-12-04. THIS SECTION SAID 25 LINES AND ELEVEN FILES UNDER `Modules/`, AND BOTH WERE UNDERCOUNTS OF THE SAME JOB.**
+> The overlay job of run [725](https://github.com/fullstackfull/lavkoo/actions/runs/47214758841) on `5f0165b0` -- the run this
+> section was written from -- refused **36** lines with **21** under `Modules/`, and so does run
+> [726](https://github.com/fullstackfull/lavkoo/actions/runs/47229298739) on `efc3b23e`. The two are identical, and `Modules/` is
+> byte-identical between those two heads, so nothing in the tree changed: eleven `Modules/` files and `.htaccess` were simply never
+> read when this was written. The counts and both lists below are now the job's own output, read line by line. A grep of a log is
+> not a read, which is the same lesson as "a green job is not a read" from the other direction.
 
 | # | Category | Count | The tool's own remedy |
 | --- | --- | --- | --- |
-| A | Under `Modules/` | 11 | `--outside=Modules`, after a person reads what changed |
+| A | Under `Modules/` | 21 | `--outside=Modules`, after a person reads what changed |
 | B | Under `public/` | 8 | `--outside=public`, same |
 | C | Deleted by the release | 2 | by hand; an overlay adds and modifies, never deletes |
 | D | Dependency list changed | 2 | `composer install`, which an overlay does not do |
-| E | In no packaged directory | 2 | by hand, deliberately |
+| E | In no packaged directory | 3 | by hand, deliberately |
 
-### A. The eleven files under `Modules/`
+### A. The twenty-one files under `Modules/`
 
 `Modules/` is loaded by `nwidart/laravel-modules` exactly as `app/` is, so an overlay can install it faithfully; what it may not
 do is decide on its own that a release meant to change it.
@@ -48,6 +56,21 @@ not a formality: what each file changes about how tax is computed, recorded and 
 `--outside=Modules` names them they are packaged with their baseline checksums and get the same drift refusal, backup and
 rollback as `app/` — the manifest records them as `outside` so a reader sees at a glance what the package carries beyond the
 application directories.
+
+**The eleven this section first missed, and what they have in common.** All eleven are IDENTICAL between `origin/main` and the
+integration branch and all eleven DIFFER between the pilot baseline `698aa1e` and `origin/main`. So they are not this round's work
+at all: they are `main`'s own divergence from the code the server is running, carried by every release package built from any
+branch, and the overlay has been refusing them since the baseline was set. Measured per file, not inferred from the group.
+
+- `Modules/AI/app/Services/AIContentGeneratorService.php`, `Modules/AI/routes/api.php`, `Modules/AI/routes/admin/routes.php`,
+  `Modules/AI/routes/vendor/routes.php`
+- `Modules/Blog/app/Http/Controllers/Admin/BlogController.php`, `.../BlogDownloadAppController.php`,
+  `Modules/Blog/app/Http/Controllers/Web/FrontendBlogController.php`, `Modules/Blog/app/Models/Blog.php`,
+  `Modules/Blog/app/Models/BlogCategory.php`, `Modules/Blog/app/Services/Frontend/FrontendBlogService.php`
+- `Modules/TaxModule/app/Http/Controllers/Admin/Reports/VendorTaxReportController.php` -- worth naming on its own, because it is one
+  of the two controllers that run `SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''))` per request. Any repair of
+  those two lands under `Modules/`, so it needs `--outside=Modules` and a person reading it, which is the dependency to state when
+  that work is proposed rather than to discover at release time.
 
 ### B. The eight files under `public/`
 
@@ -102,10 +125,12 @@ cleanup with a security flavour, to be done and verified, not an emergency that 
 perform. This is deliberate: installing dependencies is a step with its own failure modes, its own rollback (the previous
 `vendor/`) and its own need for a maintenance window.
 
-### E. The two files in no packaged directory
+### E. The three files in no packaged directory
 
 - `robots.txt`
 - `firebase-messaging-sw.js` **at the repository root**
+- `.htaccess` **at the repository root** -- the server's own rewrite and header rules, which an overlay must never
+  overwrite silently: it is the one file in this list where a wrong copy takes the site off the air rather than changing a page.
 
 The root service worker is **byte-identical** to `public/firebase-messaging-sw.js` (835 bytes each, `diff` reports no
 difference). Only the copy under the document root is served to a browser; the root copy is not reachable and is duplication
