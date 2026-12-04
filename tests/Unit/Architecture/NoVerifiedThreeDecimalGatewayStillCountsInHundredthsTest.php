@@ -31,8 +31,10 @@ use PHPUnit\Framework\TestCase;
  * **THE SCOPE IS STATED BECAUSE A CENSUS OF ONE DIRECTORY IS NOT A CENSUS OF THE PLATFORM'S GATEWAY MONEY.** An earlier version of this test
  * scanned `app/Http/Controllers/Payment_Methods` alone and reported four gateways at seven sites. Widening it to the whole gateway money
  * surface found two more sites that the controller directory does not hold: a SECOND Paystack controller in `app/Packages`, and the
- * acceptance comparison of MyFatoorah -- a different failure from an undercharge, which is why it is named rather than counted, and which
- * has since been moved behind its own switch, leaving eight sites across four gateways.
+ * acceptance comparison of MyFatoorah -- a different failure from an undercharge, which is why it is named rather than counted. Both have
+ * since left this list by different doors: MyFatoorah's arithmetic moved behind its own switch, and the duplicate controller was deleted.
+ * **Seven sites across four gateways remain**, and the surface is still scanned whole, because what made the narrow census wrong was its
+ * scope and not its arithmetic.
  *
  * **Stripe is the measured reason the list is a list and not a rule.** Its three-decimal currencies must be sent in the smallest unit
  * ROUNDED TO A MULTIPLE OF TEN, so even multiplying by a thousand would be wrong there. Bkash takes taka and RazorPay rupees, both of which
@@ -75,13 +77,13 @@ class NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest extends TestCase
      */
     private const STILL_COUNTS_IN_HUNDREDTHS = [
         'bkash' => ['app/Http/Controllers/Payment_Methods/BkashPaymentController.php' => [217, 218]],
-        'paystack' => [
-            'app/Http/Controllers/Payment_Methods/PaystackController.php' => [69],
-            // A SECOND Paystack controller, unrouted as of 2026-12-04 -- `routes/web/routes.php` names the one above -- so it cannot charge
-            // anybody a tenth today. It is recorded rather than ignored because it is exactly the file somebody wires up later, and the
-            // hundred would ship with it. `test_the_unrouted_second_paystack_controller_is_still_unrouted` is the tripwire for that day.
-            'app/Packages/PaystackGateway/NewPaystackController.php' => [71],
-        ],
+// One Paystack controller since 2026-12-04, and there were two. `app/Packages/PaystackGateway/NewPaystackController.php` held a
+        // hundred of its own at line 71 and was DELETED rather than recorded. That was not tidying: it was the routed controller above with
+        // four differences, and the only substantive one was a DEFECT -- it read `$data['currency']` where the routed one reads
+        // `$data['currency_code']`, the column `payment_requests` actually has, so every payment through it would have taken the `'XOF'`
+        // fallback. XOF has NO minor unit, so its hundred was a 100x OVERCHARGE rather than the undercharge of a tenth this census is about.
+        // `test_the_deleted_second_paystack_controller_has_not_come_back` is the tripwire now, and it asserts both halves.
+        'paystack' => ['app/Http/Controllers/Payment_Methods/PaystackController.php' => [69]],
         'razor_pay' => ['app/Http/Controllers/Payment_Methods/RazorPayController.php' => [191, 237]],
         'stripe' => ['app/Http/Controllers/Payment_Methods/StripePaymentController.php' => [80, 158]],
         // `fatoorah` WAS HERE until 2026-12-04, at `app/Services/MyFatoorah/Money.php:49`, and it was never an outbound amount: MyFatoorah is
@@ -173,7 +175,7 @@ class NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest extends TestCase
             'Stripe, whose own three-decimal rule is not even a thousand' => [['stripe'], ['stripe']],
             'Bkash, right for the taka and wrong for the dinar' => [['bkash'], ['bkash']],
             'RazorPay' => [['razor_pay'], ['razor_pay']],
-            'Paystack, which has two controllers and a hundred in each' => [['paystack'], ['paystack']],
+            'Paystack, whose one remaining controller still holds a hundred' => [['paystack'], ['paystack']],
             // Not refused here any more, and this is the only entry that changed on 2026-12-04. What this rule asks is whether a gateway's
             // arithmetic was ever moved; MyFatoorah's was. What it does NOT say is that a dinar payment would now go through: at runtime
             // `ThreeDecimalGateways` also asks whether that arithmetic is counting in the currency's own places right now, which for this
@@ -251,13 +253,27 @@ class NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest extends TestCase
     }
 
     /**
-     * The unrouted second Paystack controller is still unrouted.
+     * The deleted second Paystack controller has not come back.
      *
-     * A hardcoded hundred in a file nothing can reach charges nobody, so this is not a defect today. The day somebody gives it a route it
-     * becomes one, and this is the test that says so then rather than after a dinar basket has been charged at a tenth.
+     * `app/Packages/PaystackGateway/NewPaystackController.php` was a duplicate of the routed Paystack controller, unrouted for as long as
+     * it existed, and it was deleted on 2026-12-04. Deleting it rather than recording its hundred was the right way round because its one
+     * substantive difference from the file that stays was a DEFECT, not an improvement: it read `$data['currency']` where the routed
+     * controller reads `$data['currency_code']`, which is the column `payment_requests` actually has, so every payment through it would
+     * have fallen through to the `'XOF'` default. XOF has no minor unit at all, so the hundred it multiplied by was a 100x OVERCHARGE and
+     * not the undercharge of a tenth the rest of this census is about. Anybody restoring it as "the new one" would be restoring that.
+     *
+     * Both halves are asserted, because they fail differently: the file coming back is a duplicate returning with its own defect, and a
+     * route naming the class while the file is gone is a fatal error on a payment callback.
      */
-    public function test_the_unrouted_second_paystack_controller_is_still_unrouted(): void
+    public function test_the_deleted_second_paystack_controller_has_not_come_back(): void
     {
+        $this->assertFileDoesNotExist(
+            $this->pathOf('app/Packages/PaystackGateway/NewPaystackController.php'),
+            'The duplicate Paystack controller is back. It defaults every payment to XOF, which has no minor unit, and multiplies by a '
+            . 'hardcoded hundred, so it charges a hundred times the basket. Use '
+            . 'App\Http\Controllers\Payment_Methods\PaystackController, which reads currency_code.',
+        );
+
         $routes = '';
         foreach ((array) glob($this->pathOf('routes/*/*.php')) as $file) {
             $routes .= (string) file_get_contents((string) $file);
@@ -269,8 +285,8 @@ class NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest extends TestCase
         $this->assertStringNotContainsString(
             'NewPaystackController',
             $routes,
-            'App\Packages\PaystackGateway\NewPaystackController has been given a route and it multiplies the amount by a hardcoded '
-            . 'hundred (line 71). Move it to CurrencyMinorUnit::of() before it can be reached, or delete it.',
+            'A route names App\Packages\PaystackGateway\NewPaystackController, which was deleted on 2026-12-04. Point the route at '
+            . 'App\Http\Controllers\Payment_Methods\PaystackController instead.',
         );
     }
 

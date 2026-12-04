@@ -397,8 +397,9 @@ return [
             // `payments.myfatoorah_amounts_in_the_currencys_minor_unit` for MyFatoorah, which is sent a DECIMAL amount and shares none of that
             // arithmetic. `App\Services\Payments\ThreeDecimalGateways` asks the list and the right one of those, in one place.
             //
-            // And the gateway's OWN code must have been moved off its hardcoded hundred. Eight sites still hold one, across four gateways, every one of
-            // them an OUTBOUND amount: Bkash, Paystack (two controllers, one of them unrouted), RazorPay and Stripe.
+            // And the gateway's OWN code must have been moved off its hardcoded hundred. Seven sites still hold one, across four gateways, every one of
+            // them an OUTBOUND amount: Bkash, Paystack, RazorPay and Stripe. (Eight until 2026-12-04: Paystack had a second, unrouted
+            // controller under `app/Packages`, deleted that day because its only substantive difference from the routed one was a defect.)
             // `Tests\Unit\Architecture\NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest` censuses them and fails rather than let one be named here.
             'verified_three_decimal_gateways' => [],
         ],
