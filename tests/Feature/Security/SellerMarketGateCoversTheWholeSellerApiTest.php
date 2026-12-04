@@ -44,6 +44,23 @@ class SellerMarketGateCoversTheWholeSellerApiTest extends TestCase
 
     private const AUTH_GATE = 'seller_api_auth';
 
+    /** The one prefix this census reads. The file's name claims the whole seller API, so the claim is settled below and not assumed. */
+    private const READ_HERE = 'api/v3/seller';
+
+    /**
+     * The seller API prefixes this census does NOT read, each with what accounts for it instead.
+     *
+     * Without this the file's name is false: `sellerApiRoutes()` reads one prefix of three, and a surface it never looks at cannot be
+     * said by it to be gated or ungated. A fourth prefix -- an `api/v4/seller`, a `sellers`, a renamed group -- fails the case below
+     * naming itself, which is the point: a new seller API version is a market-scope decision before it is a routing decision.
+     *
+     * @var array<string, string>
+     */
+    private const THE_PREFIXES_THIS_CENSUS_DOES_NOT_READ = [
+        'api/v1/seller' => 'public shop pages a shopper browses: no seller credential on them, and they already pass through VaryByStorefront',
+        'api/v2/seller' => 'the legacy seller API, ungated whole and not gateable by middleware alone -- recorded, counted and reproduced by TheLegacySellerApiIsOutsideTheMarketGateTest',
+    ];
+
     private const MARKET_GATE = 'seller_market';
 
     /**
@@ -104,6 +121,34 @@ class SellerMarketGateCoversTheWholeSellerApiTest extends TestCase
     }
 
     // ---- the routing table -------------------------------------------------------------------------------------------------------
+
+    /**
+     * The census's own reach, asserted before anything it measures is believed: every seller API prefix the table serves is either the
+     * one read here or one named above with what covers it.
+     */
+    public function test_every_seller_api_prefix_is_either_read_here_or_named_with_what_covers_it(): void
+    {
+        $served = [];
+
+        foreach (Route::getRoutes()->getRoutes() as $route) {
+            if (preg_match('#^api/v\\d+/[^/]*seller[^/]*#', $route->uri(), $found) === 1) {
+                $served[$found[0]] = true;
+            }
+        }
+
+        $served = array_keys($served);
+        sort($served);
+
+        $accounted = [self::READ_HERE, ...array_keys(self::THE_PREFIXES_THIS_CENSUS_DOES_NOT_READ)];
+        sort($accounted);
+
+        $this->assertSame(
+            $accounted,
+            $served,
+            'a seller API prefix exists that this file neither reads nor names. Decide whether its routes are market-scoped, gate them '
+            . 'or record why not, and only then add the prefix here -- adding it first makes this file say it is covered when it is not.',
+        );
+    }
 
     public function test_every_authenticated_seller_route_carries_the_market_gate_or_is_a_named_exception(): void
     {
@@ -249,7 +294,7 @@ class SellerMarketGateCoversTheWholeSellerApiTest extends TestCase
     private function sellerApiRoutes(): array
     {
         return collect(Route::getRoutes()->getRoutes())
-            ->filter(fn (RoutingRoute $route): bool => str_starts_with($route->uri(), 'api/v3/seller'))
+            ->filter(static fn (RoutingRoute $route): bool => str_starts_with($route->uri(), self::READ_HERE))
             ->values()
             ->all();
     }
