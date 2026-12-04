@@ -21,13 +21,23 @@ namespace App\Services\Storefront;
  *
  * **THE SUFFIX IS UPPER CASE, AND THAT IS THE CONTRACT, NOT A STYLE.** An FCM topic name is matched against `[a-zA-Z0-9-_.~%]+`, which
  * admits both cases and folds neither, so `sixvalley_KW` and `sixvalley_kw` are two topics: publish to one while the device listens to the
- * other and the message is accepted, delivered to nobody, and reported as sent. Both apps append the ISO code as it stands, which is upper
- * case -- the seller app's `SellerPushTopics.maintenanceOf()` appends `MarketScope.countryCode` (`'SA'`), and the customer app's
- * `StorefrontTopics.of()` appends `StorefrontCountry.code`, which its own parser trims and upper-cases.
+ * other and the message is accepted, delivered to nobody, and reported as sent.
  *
- * Do not lower-case this. `ofMarket()` serves all three families, and until 2026-12-04 the customer app lower-cased its own suffix while
- * this did not; `docs/gcc/OPEN-PUSH-TOPIC-CASE-MISMATCH.md` recommended lower-casing HERE, which would have broken the seller-maintenance
- * pair that agrees on both sides. The app moved instead (`lavkooapp` PR 23).
+ * The SELLER app appends the ISO code as it stands and agrees with this ON ITS RELEASED LINE, measured rather than assumed:
+ * `git show origin/main:lib/notification/seller_push_topics.dart` builds `'${AppConstants.maintenanceModeTopic}_$code'` from
+ * `MarketScope.countryCode` (`'SA'`) and lower-cases nothing, on `origin/main` and `origin/gcc/development` alike.
+ *
+ * **THE CUSTOMER APP AGREES ONLY ON A BRANCH, and an earlier version of this comment said otherwise.** It claimed both apps append the code
+ * upper case and that "the app moved instead (`lavkooapp` PR 23)", which read as done. PR 23 is NOT merged: the one-line change is on
+ * `origin/gcc/r13-customer-topic-case` alone, and `origin/main`, `origin/gcc/development` and `origin/gcc/integration` each still build the
+ * suffix with `.toLowerCase()` -- measured 2026-12-04, one `git show <ref>:lib/push_notification/storefront_topics.dart` per ref. PR 23's
+ * own base is `gcc/r12-customer-app`, so merging it does not change the released line either; that waits on the chain reaching `main`.
+ * Until it does, turning `gcc.storefronts.enabled` on against a released customer build publishes every market broadcast to a topic with no
+ * subscribers.
+ *
+ * Do not lower-case this to close that gap. `ofMarket()` serves all three families, and `docs/gcc/OPEN-PUSH-TOPIC-CASE-MISMATCH.md`
+ * recommended lower-casing HERE on the belief that it was one line: it would break the seller-maintenance pair, which agrees on both sides
+ * today.
  * `tests/Feature/Notifications/MarketPushTopicCaseMismatchTest` pins the agreement, the seller pair, and -- where both repositories are
  * checked out side by side -- the app's own rule read from its source.
  */
@@ -47,13 +57,21 @@ final class StorefrontPushTopics
      */
     public const CUSTOMER_MARKETING = 'sixvalley';
 
-    /** The seller maintenance topic of one market, or null while storefronts are off or the code is not a market. */
+    /** The seller maintenance topic of one market, or null while storefronts are off or the code is not a market. Published by {@see StorefrontLifecycle}. */
     public static function sellerMaintenance(?string $country): ?string
     {
         return self::ofMarket(base: self::SELLER_MAINTENANCE, country: $country);
     }
 
-    /** The customer maintenance topic of one market, or null while storefronts are off or the code is not a market. */
+    /**
+     * The customer maintenance topic of one market, or null while storefronts are off or the code is not a market.
+     *
+     * **NOTHING CALLS THIS, AND NOTHING SUBSCRIBES TO WHAT IT NAMES.** Measured 2026-12-04: no caller in `app`, `Modules`, `routes` or
+     * `config` -- `StorefrontLifecycle` publishes the seller topic only -- and no customer build takes a market maintenance topic. Both
+     * halves of this family are missing, so a Kuwaiti customer is not told their market is in maintenance while a Kuwaiti seller is. It is
+     * kept, named and tested rather than deleted because the name is the contract the app half will have to match; what is corrected here
+     * is the claim, in this file and in `docs/gcc/OPEN-PUSH-TOPIC-CASE-MISMATCH.md`, that this topic is "published here".
+     */
     public static function customerMaintenance(?string $country): ?string
     {
         return self::ofMarket(base: self::CUSTOMER_MAINTENANCE, country: $country);
