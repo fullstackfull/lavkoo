@@ -251,6 +251,38 @@ class APaidPaymentNobodyReturnedFromIsSettledTest extends TestCase
         $this->assertSame(0.0, $this->walletBalanceOf($customer));
     }
 
+    /**
+     * Asked about one of our references, answered about another.
+     *
+     * Paymob is asked by `merchant_order_id`, so an answer naming a different order of ours is a mix-up and not a confirmation of the payment the
+     * sweep is holding -- and the amount and the currency can match perfectly, because two customers topping up the same figure is ordinary.
+     */
+    public function test_an_answer_about_another_reference_of_ours_settles_nothing(): void
+    {
+        $customer = $this->aCustomer();
+        $payment = $this->aPaymentNobodyReturnedFrom($customer);
+        $this->paymobSays(['order' => ['id' => 4455, 'merchant_order_id' => (string) Str::uuid()]]);
+
+        $found = $this->theSweep()->sweep();
+
+        $this->assertSame(0, $found['settled']);
+        $this->assertSame(1, $found['unknown'], 'an answer about another reference is unknown, not a refusal');
+        $this->assertSame(['is_paid' => 0, 'transaction_id' => null], $this->thePaymentRow($payment));
+        $this->assertSame(0.0, $this->walletBalanceOf($customer), 'no money moved');
+    }
+
+    /** And the answer that names the reference it was asked about settles it, so the refusal above is about the reference and nothing else. */
+    public function test_an_answer_that_names_the_reference_it_was_asked_about_settles_the_payment(): void
+    {
+        $customer = $this->aCustomer();
+        $payment = $this->aPaymentNobodyReturnedFrom($customer);
+        $this->paymobSays(['order' => ['id' => 4455, 'merchant_order_id' => $payment]]);
+
+        $this->assertSame(1, $this->theSweep()->sweep()['settled']);
+        $this->assertSame(['is_paid' => 1, 'transaction_id' => self::PAYMOBS_REFERENCE], $this->thePaymentRow($payment));
+        $this->assertSame(100.0, $this->walletBalanceOf($customer));
+    }
+
     public function test_an_answer_in_another_currency_settles_nothing(): void
     {
         $payment = $this->aPaymentNobodyReturnedFrom($this->aCustomer());

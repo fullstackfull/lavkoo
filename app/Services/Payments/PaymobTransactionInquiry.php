@@ -100,9 +100,13 @@ final class PaymobTransactionInquiry implements GatewayTransactionInquiry
             return GatewayTransactionState::unknown();
         }
 
+        $ours = $this->ourReferenceIn(body: $body);
+
         if (!$this->isTrue(value: $success)) {
             // Paymob said so itself: this transaction did not take the money.
-            return $success === null ? GatewayTransactionState::unknown() : GatewayTransactionState::refused(reference: $reference);
+            return $success === null
+                ? GatewayTransactionState::unknown()
+                : GatewayTransactionState::refused(reference: $reference, merchantReference: $ours);
         }
 
         if (!is_numeric($amount) || !is_string($currency) || $currency === '') {
@@ -110,7 +114,42 @@ final class PaymobTransactionInquiry implements GatewayTransactionInquiry
             return GatewayTransactionState::unknown();
         }
 
-        return GatewayTransactionState::paid(reference: $reference, minorUnits: $amount, currency: strtoupper($currency));
+        return GatewayTransactionState::paid(
+            reference: $reference,
+            minorUnits: $amount,
+            currency: strtoupper($currency),
+            merchantReference: $ours,
+        );
+    }
+
+    /**
+     * The reference WE gave the intention, as Paymob's answer reports it: `special_reference` on the way out, `merchant_order_id` on the way back.
+     *
+     * The retrieve-transaction endpoint writes it inside the transaction's order; the inquiry endpoint answers the transaction with it beside the
+     * order as well, so both shapes are read. Null when the answer does not carry it, because the field is Paymob's to send and a caller that
+     * read "absent" as "another payment's" would refuse every payment on an endpoint that leaves it out.
+     *
+     * @param mixed $body what Paymob answered, in whatever shape it answered it
+     */
+    private function ourReferenceIn(mixed $body): ?string
+    {
+        if (!is_array($body)) {
+            return null;
+        }
+
+        $order = $body['order'] ?? null;
+        $candidates = [
+            is_array($order) ? ($order['merchant_order_id'] ?? null) : null,
+            $body['merchant_order_id'] ?? null,
+        ];
+
+        foreach ($candidates as $candidate) {
+            if (is_scalar($candidate) && trim((string) $candidate) !== '') {
+                return trim((string) $candidate);
+            }
+        }
+
+        return null;
     }
 
     /** Paymob writes its booleans as true, "true" and 1 depending on the field and the endpoint. */
@@ -162,6 +201,15 @@ final class PaymobTransactionInquiry implements GatewayTransactionInquiry
         $paymobsOwnReference = is_array($body) ? ($body['id'] ?? null) : null;
 
         if (!is_scalar($paymobsOwnReference) || (string) $paymobsOwnReference === '') {
+            return GatewayTransactionState::unknown();
+        }
+
+        $named = $this->ourReferenceIn(body: $body);
+
+        if ($named !== null && strcasecmp($named, trim($ourReference)) !== 0) {
+            // Asked about one of our references and answered about another: not a refusal of ours, and certainly not a confirmation of it.
+            Log::warning('paymob.inquiry_answered_about_another_reference', ['asked' => trim($ourReference), 'named' => $named]);
+
             return GatewayTransactionState::unknown();
         }
 
