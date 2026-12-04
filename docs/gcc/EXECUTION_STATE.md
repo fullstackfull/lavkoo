@@ -3707,6 +3707,28 @@ same open owner question as the two earning reports — whether a mixed period p
   `deleted_at` left the soft-delete scope with no column and the courier's delivery silently vanished from their own history. One
   definition, in the trait.
 
+**Two reads this increment owed, now made.** A full local regression on this head (24,786 tests) reported three failures and five errors.
+They triage as follows and all three findings are written down rather than summarised away:
+
+- **Five errors, mine.** `PickerCountryLabelTest` renders the two order-edit product pickers directly, and this increment gave those
+  partials an `$order` to print their prices from without giving the one test that renders them an order to pass. The live path was never
+  affected — all four reachable callers were patched with it, and `OrderEditPickerCountryTest` drives that path and stayed green — but the
+  commit that adds a variable to a partial owns every render of it. The test now passes the order its callers do, unsnapshotted, which is
+  the state of every order today and so leaves the markup it measures byte for byte what it was.
+- **One failure, mine.** `EXECUTIVE_ASSESSMENT.md` was stale on this head: the tracker rows this increment added cite three more test files
+  than the document's figure named. Regenerated with `docs/gcc/tools/refresh_executive_assessment.php`; the only change is 269 → 272
+  distinct test files cited, which is a documented figure corrected, not a percentage moved.
+- **Two failures, not real.** `CiLanguageFilesStayUnchangedTest`'s two switch cases spawn a nested `vendor/bin/phpunit`, and in a git
+  worktree whose `vendor/*` entries are symlinks into the main checkout while `vendor/composer` is a real copy, the child declares
+  `ComposerAutoloaderInit<hash>` twice and dies with exit 255. All nine cases pass in a real checkout, which was run to confirm it rather
+  than assumed, and the language tree was untouched afterwards. A worktree limitation of this container, not a defect, and recorded so the
+  next reader of a worktree regression does not chase it.
+
+**Recorded, not folded in:** `Admin\Order\OrderController::getSearchEditOrderProductsView` is an unrouted duplicate of the
+`OrderEditController` method both panels' routes actually name, and it renders the picker with neither `orderId` nor `order` — so it was
+already fatal before this increment touched the partial. Third member of the unrouted-duplicate family (the second Paystack controller, the
+two unwired middleware traps). Its own increment, with the deletion reviewed on its own.
+
 ## Round 13 — the till quoted one currency and invoiced another (2026-12-04)
 
 The increment above gave the order-details SCREEN the order's own money. One step earlier in the same operator's day sits the figure they
