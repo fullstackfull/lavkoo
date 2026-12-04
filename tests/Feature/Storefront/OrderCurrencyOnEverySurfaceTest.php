@@ -980,8 +980,9 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
 
         $rows = $this->theRowsTheEarningScreenIsHanded();
 
+        // Newest sale first, which is what this table has always ordered by -- and now orders by to the row, not to the second.
         $this->assertSame(
-            [['KWD', 30.0, 3.0], [null, 100.0, 10.0]],
+            [[null, 100.0, 10.0], ['KWD', 30.0, 3.0]],
             array_map(static fn (array $row): array => [
                 $row['currency_code'],
                 (float) $row['earn_from_order'],
@@ -1275,5 +1276,142 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
         preg_match_all('/\d+\.\d\d%|\b0%/', $document, $matches);
 
         return $matches[0];
+    }
+
+    // ---- the admin earning report, a period at a time ------------------------------------------------------------------------------
+
+    /**
+     * Every column of this report is a PERIOD total of the shop's own money, and a platform selling in six markets has six currencies
+     * inside one period. One converted line is a figure nobody can act on, so the window's currencies each get a line of their own.
+     */
+    public function test_the_admin_earning_export_prints_a_line_per_currency_instead_of_one_converted_total(): void
+    {
+        $this->inHouseSold(country: 'KW', productId: self::KUWAITI_PRODUCT);
+        $this->inHouseSold(country: 'SA', productId: self::SAUDI_PRODUCT);
+        $this->openTheAdminPanel();
+
+        $printed = $this->moneyPrintedIn($this->theAdminEarningReport());
+
+        $this->assertContains(self::KUWAITI_ORDER_IN_ITS_OWN_MONEY, $printed, 'the dinar line is the 30 dinars the shop took in Kuwait, to three decimals');
+        $this->assertContains('375.00SAR', $printed, 'and the riyal line is the 100 riyal sale at 3.75');
+        $this->assertNotContains(
+            '487.50SAR',
+            $printed,
+            'before this the two were added as stored numbers -- 30 plus 100 -- and the 130 was printed as ONE riyal line at today\'s rate. '
+                . 'Printed: ' . implode(', ', $printed),
+        );
+        $this->assertNotContains(self::KUWAITI_ORDER_AT_TODAYS_SAUDI_RATE, $printed, 'and neither line is re-converted into the platform currency');
+    }
+
+    /** The case that must not move: a window in which nothing records a currency is one pass, narrowed to nothing, printed as it always was. */
+    public function test_the_admin_earning_export_prints_a_saudi_only_window_exactly_as_it_always_did(): void
+    {
+        $this->inHouseSold(country: 'SA', productId: self::SAUDI_PRODUCT);
+        $this->openTheAdminPanel();
+
+        $printed = $this->moneyPrintedIn($this->theAdminEarningReport());
+
+        $this->assertContains('375.00SAR', $printed);
+        $this->assertNotContains(self::KUWAITI_ORDER_IN_ITS_OWN_MONEY, $printed, 'nothing invents a currency for a window that has none');
+    }
+
+    /** The SCREEN of the same report, because a download and the page it came from must not disagree. */
+    public function test_the_admin_earning_screen_hands_the_page_one_row_per_currency(): void
+    {
+        $this->inHouseSold(country: 'KW', productId: self::KUWAITI_PRODUCT);
+        $this->inHouseSold(country: 'SA', productId: self::SAUDI_PRODUCT);
+        $this->openTheAdminPanel();
+
+        $handed = $this->whatTheAdminEarningScreenIsHanded();
+        $earned = array_values(array_filter(array_map(
+            static fn (array $row): ?array => (float) $row['in_house_earning'] === 0.0 ? null : [$row['currency_code'], (float) $row['in_house_earning']],
+            $handed['rows'],
+        )));
+
+        $this->assertSame(
+            [['KWD', 30.0], [null, 100.0]],
+            $earned,
+            'the page was handed one row adding 30 dinars to 100 riyals as stored numbers',
+        );
+    }
+
+    /**
+     * The chart and the cards above the table are the owner's layout question (one series per currency, or one mixed line), and until it is
+     * answered they must hold the figures they hold today. They are added back up from exactly the passes the table is built from, so this
+     * asserts the sum rather than trusting that addition is associative.
+     */
+    public function test_the_chart_above_the_admin_earning_table_holds_the_figure_it_held_before_the_split(): void
+    {
+        $this->inHouseSold(country: 'KW', productId: self::KUWAITI_PRODUCT);
+        $this->inHouseSold(country: 'SA', productId: self::SAUDI_PRODUCT);
+        // The products of this world carry no date, and this report counts the shop's own products by the YEAR they were added, so
+        // without one the count it would multiply is zero and proves nothing either way.
+        DB::table('products')->update(['created_at' => now()]);
+        $this->openTheAdminPanel();
+
+        $handed = $this->whatTheAdminEarningScreenIsHanded();
+
+        $this->assertSame(130.0, (float) array_sum($handed['statistics']['total_earning_statistics']), 'the chart still charts the two markets added together');
+        $this->assertSame(130.0, (float) $handed['statistics']['total_inhouse_earning'], 'and so does the card beside it');
+        $this->assertSame(
+            DB::table('products')->where('added_by', 'admin')->count(),
+            (int) $handed['statistics']['total_in_house_products'],
+            'what is COUNTED is read from one pass: summed over two currencies it would be twice the number of products that exist',
+        );
+    }
+
+    /** One delivered sale of the shop's own, in the money of the storefront it was bought from. */
+    private function inHouseSold(string $country, int $productId): object
+    {
+        $order = $this->placeOrderFrom(country: $country, productId: $productId);
+        DB::table('orders')->where('id', $order->id)->update(['order_status' => 'delivered', 'seller_is' => 'admin']);
+
+        return DB::table('orders')->where('id', $order->id)->first();
+    }
+
+    private function theAdminEarningReport(): string
+    {
+        $this->givenTheAdminEarningReportWhatItReads();
+
+        return $this->captureRender(
+            'file-exports.admin-earning-report',
+            fn () => $this->get(route('admin.report.admin-earning-excel-export')),
+        );
+    }
+
+    /**
+     * The rows and the statistics the earning screen hands its page, captured for the reason {@see theRowsTheEarningScreenIsHanded} gives:
+     * that page's layout reads `$web_config`, shared at BOOT out of a table this world writes in setUp, so it is handed its figures and
+     * then dies in its own header for a reason that has nothing to do with currency.
+     *
+     * @return array{rows: list<array<string, mixed>>, statistics: array<string, mixed>}
+     */
+    private function whatTheAdminEarningScreenIsHanded(): array
+    {
+        $this->givenTheAdminEarningReportWhatItReads();
+
+        $handed = ['rows' => [], 'statistics' => []];
+
+        View::composer('admin-views.report.admin-earning', static function ($view) use (&$handed): void {
+            $data = $view->getData();
+            $handed = [
+                'rows' => array_values(collect($data['inhouse_earn'] ?? [])->all()),
+                'statistics' => $data['earning_data'] ?? [],
+            ];
+        });
+
+        $this->get(route('admin.report.admin-earning'));
+
+        $this->assertNotSame([], $handed['rows'], 'the earning screen handed its page no rows at all, so this case is reading nothing');
+
+        return $handed;
+    }
+
+    /** What this report reads that the world does not build: the courier table its incentive statement joins, and MySQL's date functions its buckets are cut with. */
+    private function givenTheAdminEarningReportWhatItReads(): void
+    {
+        $this->givenTheOrderColumnsTheEarningReportReads();
+        $this->givenTheCourierTable();
+        $this->teachSqliteTheDateFunctionsOfMysql();
     }
 }

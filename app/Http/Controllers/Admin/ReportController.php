@@ -16,7 +16,9 @@ use App\Models\Product;
 use App\Models\RefundTransaction;
 use App\Models\Seller;
 use App\Models\SellerWallet;
+use App\Services\Reports\ReportWindow;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Carbon\CarbonPeriod;
 use Illuminate\Contracts\View\View as PageView;
 use Illuminate\Http\Request;
@@ -42,8 +44,7 @@ class ReportController extends Controller
         $to = $request['to'];
         $dateType = $request['date_type'] ?? 'this_year';
 
-        $filterData = self::earningReportCommonFilter('admin', $dateType, $from, $to);
-        $inhouseEarningResult = $this->getInhouseEarningFormattedData($request, $filterData);
+        $inhouseEarningResult = $this->inhouseEarningPerCurrency(request: $request, type: 'admin', dateType: $dateType, from: $from, to: $to);
         $earningData = $inhouseEarningResult['statistics'];
 
         $totalEarningStatisticsLabel = array_values(collect(array_keys($earningData['total_earning_statistics']))->map(function ($item) use ($request) {
@@ -215,8 +216,7 @@ class ReportController extends Controller
         $from = $request['from'];
         $to = $request['to'];
         $dateType = $request['date_type'] ?? 'this_year';
-        $filterData = self::earningReportCommonFilter('admin', $dateType, $from, $to);
-        $getEarningFormatedData = $this->getInhouseEarningFormattedData($request, $filterData);
+        $getEarningFormatedData = $this->inhouseEarningPerCurrency(request: $request, type: 'admin', dateType: $dateType, from: $from, to: $to);
         $data = [
             'from' => $from,
             'to' => $to,
@@ -226,19 +226,19 @@ class ReportController extends Controller
         return Excel::download(new AdminEarningReportExport($data), Report::ADMIN_EARNING_REPORT);
     }
 
-    public function earningReportCommonFilter($type, $dateType, $from, $to)
+    public function earningReportCommonFilter($type, $dateType, $from, $to, ?array $earningCurrency = null)
     {
         if ($dateType == 'today') {
-            return self::getEarningDataForToday(type: $type);
+            return self::getEarningDataForToday(type: $type, earningCurrency: $earningCurrency);
         } elseif ($dateType == 'this_week') {
-            return self::earningReportThisWeek($type);
+            return self::earningReportThisWeek($type, $earningCurrency);
         } elseif ($dateType == 'this_month') {
             $currentMonthStart = date('Y-m-01');
             $currentMonthEnd = date('Y-m-t');
             $inc = 1;
             $number = date('d', strtotime($currentMonthEnd));
 
-            return self::earningReportSameMonth($type, $currentMonthStart, $currentMonthEnd, $number, $inc);
+            return self::earningReportSameMonth($type, $currentMonthStart, $currentMonthEnd, $number, $inc, $earningCurrency);
         } elseif ($dateType == 'this_year') {
             $number = 12;
             $defaultInc = 1;
@@ -246,7 +246,7 @@ class ReportController extends Controller
             $currentEndYear = date('Y-12-31');
             $fromYear = Carbon::parse($from)->format('Y');
 
-            return self::earningReportSameYear($type, $currentStartYear, $currentEndYear, $fromYear, $number, $defaultInc);
+            return self::earningReportSameYear($type, $currentStartYear, $currentEndYear, $fromYear, $number, $defaultInc, $earningCurrency);
         } elseif ($dateType == 'custom_date' && !empty($from) && !empty($to)) {
             $startDate = Carbon::parse($from)->format('Y-m-d 00:00:00');
             $endDate = Carbon::parse($to)->format('Y-m-d 23:59:59');
@@ -258,21 +258,21 @@ class ReportController extends Controller
             $toDay = Carbon::parse($to)->format('d');
 
             if ($fromYear != $toYear) {
-                return self::earningReportDifferentYear($type, $startDate, $endDate, $fromYear, $toYear);
+                return self::earningReportDifferentYear($type, $startDate, $endDate, $fromYear, $toYear, $earningCurrency);
             } elseif ($fromMonth != $toMonth) {
-                return self::earningReportSameYear($type, $startDate, $endDate, $fromYear, $toMonth, $fromMonth);
+                return self::earningReportSameYear($type, $startDate, $endDate, $fromYear, $toMonth, $fromMonth, $earningCurrency);
             } elseif ($fromMonth == $toMonth) {
-                return self::earningReportSameMonth($type, $startDate, $endDate, $toDay, $fromDay);
+                return self::earningReportSameMonth($type, $startDate, $endDate, $toDay, $fromDay, $earningCurrency);
             }
         }
     }
 
-    public function getEarningDataForToday($type): array
+    public function getEarningDataForToday($type, ?array $earningCurrency = null): array
     {
         $number = 1;
         $dayName = [Carbon::today()->format('l')];
 
-        $earnFromOrders = Order::where(['order_status' => 'delivered', 'seller_is' => $type])
+        $earnFromOrders = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_status' => 'delivered', 'seller_is' => $type])
             ->whereBetween('created_at', [Carbon::now()->startOfDay(), Carbon::now()->endOfDay()])
             ->selectRaw("*, DATE_FORMAT(created_at, '%W') as day")
             ->latest('created_at')->get();
@@ -284,7 +284,7 @@ class ReportController extends Controller
             incrementNumber: 1,
         );
 
-        $commissions = Order::where(['seller_is' => 'seller', 'order_status' => 'delivered'])
+        $commissions = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['seller_is' => 'seller', 'order_status' => 'delivered'])
             ->whereBetween('created_at', [Carbon::now()->startOfDay(), Carbon::now()->endOfDay()])
             ->select(
                 DB::raw('sum(admin_commission) as commission'),
@@ -300,7 +300,7 @@ class ReportController extends Controller
             incrementNumber: 1,
         );
 
-        $shippingEarns = Order::where(['order_type' => 'default_type', 'order_status' => 'delivered'])
+        $shippingEarns = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereBetween('created_at', [Carbon::now()->startOfDay(), Carbon::now()->endOfDay()])
             ->orderBy('created_at', 'desc')
             ->selectRaw("*, DATE_FORMAT(created_at, '%W') as day")
@@ -313,7 +313,7 @@ class ReportController extends Controller
             incrementNumber: 1,
         );
 
-        $deliverymanIncentives = Order::whereHas('deliveryMan', function ($query) use ($type) {
+        $deliverymanIncentives = $this->inEarningCurrency(Order::query(), $earningCurrency)->whereHas('deliveryMan', function ($query) use ($type) {
             $query->when($type == 'admin', function ($query) {
                 $query->where('seller_id', '0');
             })
@@ -337,7 +337,7 @@ class ReportController extends Controller
             incrementNumber: 1,
         );
 
-        $adminBearerFreeShippingData = Order::where(['order_type' => 'default_type', 'order_status' => 'delivered'])
+        $adminBearerFreeShippingData = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereBetween('created_at', [Carbon::now()->startOfDay(), Carbon::now()->endOfDay()])
             ->select(
                 DB::raw('sum(CASE WHEN is_shipping_free=1 AND free_delivery_bearer="admin" THEN extra_discount ELSE 0 END) as free_shipping_admin_bearer'),
@@ -356,7 +356,7 @@ class ReportController extends Controller
             }
         }
 
-        $discountGivenQuery = Order::where(['order_type' => 'default_type', 'order_status' => 'delivered'])
+        $discountGivenQuery = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereBetween('created_at', [Carbon::now()->startOfDay(), Carbon::now()->endOfDay()])
             ->selectRaw("*, DATE_FORMAT(created_at, '%W') as day")
             ->latest('created_at')->get();
@@ -368,7 +368,7 @@ class ReportController extends Controller
             incrementNumber: 1,
         );
 
-        $taxes = OrderTransaction::where(['status' => 'disburse', 'seller_is' => $type])
+        $taxes = $this->inEarningCurrency(OrderTransaction::query(), $earningCurrency)->where(['status' => 'disburse', 'seller_is' => $type])
             ->whereBetween('created_at', [Carbon::now()->startOfDay(), Carbon::now()->endOfDay()])
             ->select(
                 DB::raw('sum(tax) as total_tax'),
@@ -385,7 +385,7 @@ class ReportController extends Controller
         );
 
 
-        $refunds = RefundTransaction::where(['payment_status' => 'paid', 'paid_by' => $type])
+        $refunds = $this->inEarningCurrency(RefundTransaction::query(), $earningCurrency)->where(['payment_status' => 'paid', 'paid_by' => $type])
             ->whereHas('order')
             ->whereBetween('created_at', [Carbon::now()->startOfDay(), Carbon::now()->endOfDay()])
             ->select(
@@ -439,9 +439,9 @@ class ReportController extends Controller
             });
     }
 
-    public function earningReportSameMonth($type, $start_date, $end_date, $number, $defaultInc)
+    public function earningReportSameMonth($type, $start_date, $end_date, $number, $defaultInc, ?array $earningCurrency = null)
     {
-        $earnFromOrders = Order::where(['order_status' => 'delivered', 'seller_is' => $type])
+        $earnFromOrders = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_status' => 'delivered', 'seller_is' => $type])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
             ->selectRaw("*, DATE_FORMAT(created_at, '%d') as day")
@@ -457,7 +457,7 @@ class ReportController extends Controller
             defaultIncrement: (int)$defaultInc
         );
 
-        $commissions = Order::where(['seller_is' => 'seller', 'order_status' => 'delivered'])
+        $commissions = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['seller_is' => 'seller', 'order_status' => 'delivered'])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
             ->selectRaw('sum(admin_commission) as commission, YEAR(created_at) year, MONTH(created_at) month, DAY(created_at) day')
@@ -474,7 +474,7 @@ class ReportController extends Controller
             defaultIncrement: (int)$defaultInc
         );
 
-        $shippingEarns = Order::where(['order_type' => 'default_type', 'order_status' => 'delivered'])
+        $shippingEarns = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
             ->orderBy('created_at', 'desc')
@@ -491,7 +491,7 @@ class ReportController extends Controller
             defaultIncrement: (int)$defaultInc
         );
 
-        $deliverymanIncentives = Order::whereHas('deliveryMan', function ($query) use ($type) {
+        $deliverymanIncentives = $this->inEarningCurrency(Order::query(), $earningCurrency)->whereHas('deliveryMan', function ($query) use ($type) {
             $query->when($type == 'admin', function ($query) {
                 $query->where('seller_id', '0');
             })->when($type == 'seller', function ($query) {
@@ -515,7 +515,7 @@ class ReportController extends Controller
             defaultIncrement: (int)$defaultInc
         );
 
-        $adminBearerFreeShippingData = Order::where(['order_type' => 'default_type', 'order_status' => 'delivered'])
+        $adminBearerFreeShippingData = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
             ->selectRaw('sum(CASE WHEN is_shipping_free=1 AND free_delivery_bearer="admin" THEN extra_discount ELSE 0 END) as free_shipping_admin_bearer, YEAR(created_at) year, MONTH(created_at) month, DAY(created_at) day')
@@ -532,7 +532,7 @@ class ReportController extends Controller
             }
         }
 
-        $discountGivenQuery = Order::where(['order_type' => 'default_type', 'order_status' => 'delivered'])
+        $discountGivenQuery = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
             ->selectRaw("*, DATE_FORMAT(created_at, '%d') as day")
@@ -548,7 +548,7 @@ class ReportController extends Controller
             defaultIncrement: (int)$defaultInc
         );
 
-        $taxes = OrderTransaction::where(['seller_is' => $type, 'status' => 'disburse'])
+        $taxes = $this->inEarningCurrency(OrderTransaction::query(), $earningCurrency)->where(['seller_is' => $type, 'status' => 'disburse'])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
             ->selectRaw('sum(tax) as total_tax, YEAR(created_at) year, MONTH(created_at) month, DAY(created_at) day')
@@ -565,7 +565,7 @@ class ReportController extends Controller
             defaultIncrement: (int)$defaultInc
         );
 
-        $refunds = RefundTransaction::where(['payment_status' => 'paid', 'paid_by' => $type])
+        $refunds = $this->inEarningCurrency(RefundTransaction::query(), $earningCurrency)->where(['payment_status' => 'paid', 'paid_by' => $type])
             ->whereHas('order')
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
@@ -595,7 +595,7 @@ class ReportController extends Controller
         ];
     }
 
-    public function earningReportThisWeek($type)
+    public function earningReportThisWeek($type, ?array $earningCurrency = null)
     {
         $number = 6;
         $period = CarbonPeriod::create(Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek());
@@ -604,7 +604,7 @@ class ReportController extends Controller
             $dayName[] = $date->format('l');
         }
 
-        $earnFromOrders = Order::where(['order_status' => 'delivered', 'seller_is' => $type])
+        $earnFromOrders = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_status' => 'delivered', 'seller_is' => $type])
             ->whereBetween('created_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()])
             ->selectRaw("*, ((DAYOFWEEK(created_at) + 5) % 7) as day")
             ->latest('created_at')->get();
@@ -617,7 +617,7 @@ class ReportController extends Controller
             defaultIncrement: 0
         );
 
-        $commissions = Order::where(['seller_is' => 'seller', 'order_status' => 'delivered'])
+        $commissions = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['seller_is' => 'seller', 'order_status' => 'delivered'])
             ->whereBetween('created_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()])
             ->select(
                 DB::raw('sum(admin_commission) as commission'),
@@ -634,7 +634,7 @@ class ReportController extends Controller
             defaultIncrement: 0
         );
 
-        $shippingEarns = Order::where(['order_type' => 'default_type', 'order_status' => 'delivered'])
+        $shippingEarns = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereBetween('created_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()])
             ->orderBy('created_at', 'desc')
             ->selectRaw("*, ((DAYOFWEEK(created_at) + 5) % 7) as day")
@@ -648,7 +648,7 @@ class ReportController extends Controller
             defaultIncrement: 0
         );
 
-        $deliverymanIncentives = Order::whereHas('deliveryMan', function ($query) use ($type) {
+        $deliverymanIncentives = $this->inEarningCurrency(Order::query(), $earningCurrency)->whereHas('deliveryMan', function ($query) use ($type) {
             $query->when($type == 'admin', function ($query) {
                 $query->where('seller_id', '0');
             })->when($type == 'seller', function ($query) {
@@ -672,7 +672,7 @@ class ReportController extends Controller
             defaultIncrement: 0
         );
 
-        $adminBearerFreeShippingData = Order::where(['order_type' => 'default_type', 'order_status' => 'delivered'])
+        $adminBearerFreeShippingData = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereBetween('created_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()])
             ->select(
                 DB::raw('sum(CASE WHEN is_shipping_free=1 AND free_delivery_bearer="admin" THEN extra_discount ELSE 0 END) as free_shipping_admin_bearer'),
@@ -691,7 +691,7 @@ class ReportController extends Controller
             }
         }
 
-        $discountGivenQuery = Order::where(['order_type' => 'default_type', 'order_status' => 'delivered'])
+        $discountGivenQuery = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereBetween('created_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()])
             ->selectRaw("*, ((DAYOFWEEK(created_at) + 5) % 7) as day")
             ->latest('created_at')->get();
@@ -704,7 +704,7 @@ class ReportController extends Controller
             defaultIncrement: 0
         );
 
-        $taxes = OrderTransaction::where(['status' => 'disburse', 'seller_is' => $type])
+        $taxes = $this->inEarningCurrency(OrderTransaction::query(), $earningCurrency)->where(['status' => 'disburse', 'seller_is' => $type])
             ->whereBetween('created_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()])
             ->select(
                 DB::raw('sum(tax) as total_tax'),
@@ -721,7 +721,7 @@ class ReportController extends Controller
             defaultIncrement: 0
         );
 
-        $refunds = RefundTransaction::where(['payment_status' => 'paid', 'paid_by' => $type])
+        $refunds = $this->inEarningCurrency(RefundTransaction::query(), $earningCurrency)->where(['payment_status' => 'paid', 'paid_by' => $type])
             ->whereHas('order')
             ->whereBetween('created_at', [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()])
             ->select(
@@ -751,9 +751,9 @@ class ReportController extends Controller
         ];
     }
 
-    public function earningReportSameYear($type, $start_date, $end_date, $from_year, $number, $defaultInc)
+    public function earningReportSameYear($type, $start_date, $end_date, $from_year, $number, $defaultInc, ?array $earningCurrency = null)
     {
-        $earnFromOrders = Order::where(['order_status' => 'delivered', 'seller_is' => $type])
+        $earnFromOrders = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_status' => 'delivered', 'seller_is' => $type])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
             ->selectRaw("*, DATE_FORMAT(created_at, '%m') as month")
@@ -769,7 +769,7 @@ class ReportController extends Controller
             defaultIncrement: $defaultInc
         );
 
-        $commissions = Order::where(['seller_is' => 'seller', 'order_status' => 'delivered'])
+        $commissions = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['seller_is' => 'seller', 'order_status' => 'delivered'])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
             ->selectRaw('sum(admin_commission) as commission, YEAR(created_at) year, MONTH(created_at) month')
@@ -786,7 +786,7 @@ class ReportController extends Controller
             defaultIncrement: $defaultInc
         );
 
-        $shippingEarns = Order::where(['order_type' => 'default_type', 'order_status' => 'delivered'])
+        $shippingEarns = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
             ->orderBy('created_at', 'desc')
@@ -803,7 +803,7 @@ class ReportController extends Controller
             defaultIncrement: $defaultInc
         );
 
-        $deliverymanIncentives = Order::whereHas('deliveryMan', function ($query) use ($type) {
+        $deliverymanIncentives = $this->inEarningCurrency(Order::query(), $earningCurrency)->whereHas('deliveryMan', function ($query) use ($type) {
             $query->when($type == 'admin', function ($query) {
                 $query->where('seller_id', '0');
             })->when($type == 'seller', function ($query) {
@@ -827,7 +827,7 @@ class ReportController extends Controller
             defaultIncrement: $defaultInc
         );
 
-        $adminBearerFreeShippingData = Order::where(['order_type' => 'default_type', 'order_status' => 'delivered'])
+        $adminBearerFreeShippingData = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
             ->selectRaw('sum(CASE WHEN is_shipping_free=1 AND free_delivery_bearer="admin" THEN extra_discount ELSE 0 END) as free_shipping_admin_bearer, YEAR(created_at) year, MONTH(created_at) month')
@@ -844,7 +844,7 @@ class ReportController extends Controller
             }
         }
 
-        $discountGivenQuery = Order::where(['order_type' => 'default_type', 'order_status' => 'delivered'])
+        $discountGivenQuery = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
             ->selectRaw("*, DATE_FORMAT(created_at, '%m') as month")
@@ -860,7 +860,7 @@ class ReportController extends Controller
             defaultIncrement: $defaultInc
         );
 
-        $taxes = OrderTransaction::where(['status' => 'disburse', 'seller_is' => $type])
+        $taxes = $this->inEarningCurrency(OrderTransaction::query(), $earningCurrency)->where(['status' => 'disburse', 'seller_is' => $type])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
             ->selectRaw('sum(tax) as total_tax, YEAR(created_at) year, MONTH(created_at) month')
@@ -877,7 +877,7 @@ class ReportController extends Controller
             defaultIncrement: $defaultInc
         );
 
-        $refunds = RefundTransaction::where(['payment_status' => 'paid', 'paid_by' => $type])
+        $refunds = $this->inEarningCurrency(RefundTransaction::query(), $earningCurrency)->where(['payment_status' => 'paid', 'paid_by' => $type])
             ->whereHas('order')
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
@@ -907,9 +907,9 @@ class ReportController extends Controller
         ];
     }
 
-    public function earningReportDifferentYear($type, $start_date, $end_date, $from_year, $to_year)
+    public function earningReportDifferentYear($type, $start_date, $end_date, $from_year, $to_year, ?array $earningCurrency = null)
     {
-        $earnFromOrders = Order::where(['order_status' => 'delivered', 'seller_is' => $type])
+        $earnFromOrders = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_status' => 'delivered', 'seller_is' => $type])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
             ->selectRaw("*, DATE_FORMAT(created_at, '%Y') as year")
@@ -925,7 +925,7 @@ class ReportController extends Controller
             defaultIncrement: $from_year
         );
 
-        $commissions = Order::where(['seller_is' => 'seller', 'order_status' => 'delivered'])
+        $commissions = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['seller_is' => 'seller', 'order_status' => 'delivered'])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
             ->selectRaw('sum(admin_commission) as commission, YEAR(created_at) year')
@@ -942,7 +942,7 @@ class ReportController extends Controller
             defaultIncrement: $from_year
         );
 
-        $shippingEarns = Order::where(['order_type' => 'default_type', 'order_status' => 'delivered'])
+        $shippingEarns = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
             ->orderBy('created_at', 'desc')
@@ -959,7 +959,7 @@ class ReportController extends Controller
             defaultIncrement: $from_year
         );
 
-        $deliverymanIncentives = Order::whereHas('deliveryMan', function ($query) use ($type) {
+        $deliverymanIncentives = $this->inEarningCurrency(Order::query(), $earningCurrency)->whereHas('deliveryMan', function ($query) use ($type) {
             $query->when($type == 'admin', function ($query) {
                 $query->where('seller_id', '0');
             })->when($type == 'seller', function ($query) {
@@ -984,7 +984,7 @@ class ReportController extends Controller
         );
 
         //admin bearer free shipping
-        $adminBearerFreeShippingData = Order::where(['order_type' => 'default_type', 'order_status' => 'delivered'])
+        $adminBearerFreeShippingData = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
             ->selectRaw('sum(CASE WHEN is_shipping_free=1 AND free_delivery_bearer="admin" THEN extra_discount ELSE 0 END) as free_shipping_admin_bearer, YEAR(created_at) year')
@@ -1002,7 +1002,7 @@ class ReportController extends Controller
         }
 
         //discount_given
-        $discountGivenQuery = Order::where(['order_type' => 'default_type', 'order_status' => 'delivered'])
+        $discountGivenQuery = $this->inEarningCurrency(Order::query(), $earningCurrency)->where(['order_type' => 'default_type', 'order_status' => 'delivered'])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
             ->selectRaw("*, DATE_FORMAT(created_at, '%Y') as year")
@@ -1018,7 +1018,7 @@ class ReportController extends Controller
             defaultIncrement: $from_year
         );
 
-        $taxes = OrderTransaction::where(['status' => 'disburse', 'seller_is' => $type])
+        $taxes = $this->inEarningCurrency(OrderTransaction::query(), $earningCurrency)->where(['status' => 'disburse', 'seller_is' => $type])
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
             ->selectRaw('sum(tax) as total_tax, YEAR(created_at) year')
@@ -1035,7 +1035,7 @@ class ReportController extends Controller
             defaultIncrement: $from_year
         );
 
-        $refunds = RefundTransaction::where(['payment_status' => 'paid', 'paid_by' => $type])
+        $refunds = $this->inEarningCurrency(RefundTransaction::query(), $earningCurrency)->where(['payment_status' => 'paid', 'paid_by' => $type])
             ->whereHas('order')
             ->whereDate('created_at', '>=', $start_date)
             ->whereDate('created_at', '<=', $end_date)
@@ -1275,6 +1275,150 @@ class ReportController extends Controller
     }
 
     /**
+     * This report's rows narrowed to ONE currency, or left exactly as they were when it is not telling currencies apart.
+     *
+     * Narrowing rather than grouping, because this report does not group in SQL the way the vendor one does: six of its eight tables are
+     * bucketed in PHP by a period label, and that bucketing is written out five date branches deep. One pass per currency leaves every
+     * figure's arithmetic exactly where it is, which is the safe way to split a money report that was never built to be split.
+     *
+     * Only `currency_code` is narrowed on, because that is the one column all three tables carry: the rate is read from the orders
+     * themselves and decides nothing but how the figure is PRINTED. A pair whose code is null is the group of rows that record no
+     * currency -- history from before the backfill -- which stays its own line rather than being claimed for a currency nobody recorded.
+     *
+     * @param array{code: string|null, rate: float|null}|null $earningCurrency
+     */
+    private function inEarningCurrency(Builder $query, ?array $earningCurrency): Builder
+    {
+        if ($earningCurrency === null) {
+            return $query;
+        }
+
+        return ($earningCurrency['code'] ?? null) === null
+            ? $query->where(fn (Builder $inner): Builder => $inner->whereNull('currency_code')->orWhere('currency_code', ''))
+            : $query->where('currency_code', $earningCurrency['code']);
+    }
+
+    /**
+     * The currencies this report's window actually holds money in, or `[null]` -- one pass, narrowed to nothing -- when it has nothing to split.
+     *
+     * All three tables are asked, because a tax or a refund row can be in a currency no ORDER of the window is in, and a line that left
+     * one of them out would be a line of its own money with somebody else's refunds taken off it. The window comes from ReportWindow
+     * rather than from the branch that is about to run: it is equal to or wider than every branch's own, which is the safe direction --
+     * a currency it offers that the branch finds nothing for prints a line of zeroes, where one it missed would silently drop money.
+     *
+     * A window in which nothing records a currency reads exactly as it always has, which is every window of today's platform.
+     *
+     * @return list<array{code: string|null, rate: float|null}|null>
+     */
+    private function earningReportCurrencies(mixed $dateType, mixed $from, mixed $to): array
+    {
+        if (!$this->earningReportSeparatesCurrencies()) {
+            return [null];
+        }
+
+        $window = ReportWindow::make(
+            type: is_string($dateType) ? $dateType : null,
+            from: is_string($from) ? $from : null,
+            to: is_string($to) ? $to : null,
+        );
+        $codes = collect();
+
+        foreach ([Order::query(), OrderTransaction::query(), RefundTransaction::query()] as $table) {
+            $codes = $codes->merge($window->apply($table)->distinct()->pluck('currency_code'));
+        }
+
+        $codes = $codes
+            ->map(static fn (mixed $code): ?string => is_string($code) && trim($code) !== '' ? strtoupper(trim($code)) : null)
+            ->unique()
+            // A TOTAL order, so one window's lines come out in the same order from one read to the next: no engine promises
+            // an order for a DISTINCT, and a table whose rows move between two reads of the same figures cannot be checked.
+            // The currencies that are recorded, alphabetically, and then the group that records none, which is history.
+            ->sort(static fn (?string $first, ?string $second): int => [$first === null, (string) $first] <=> [$second === null, (string) $second])
+            ->values();
+
+        if ($codes->filter(static fn (?string $code): bool => $code !== null)->isEmpty()) {
+            return [null];
+        }
+
+        return $codes
+            ->map(fn (?string $code): array => ['code' => $code, 'rate' => $code === null ? null : $this->earningRateOf(code: $code, window: $window)])
+            ->all();
+    }
+
+    /** The one rate the window's orders record for this currency, or null when they do not agree on one: a figure is never re-scaled by a guess. */
+    private function earningRateOf(string $code, ReportWindow $window): ?float
+    {
+        $rates = $window->apply(Order::query())->whereRaw('UPPER(currency_code) = ?', [$code])->distinct()->pluck('currency_rate');
+
+        return $rates->count() === 1 && is_numeric($rates->first()) ? (float) $rates->first() : null;
+    }
+
+    /**
+     * The in-house earning report with a line per currency, instead of one line adding every market's money together.
+     *
+     * Every column of this report is a period total, and a platform selling in six markets has six currencies inside one period, so a
+     * single converted line is a figure nobody can act on. The filter runs once for each currency the window holds and the lines are
+     * concatenated, each carrying the currency it is in.
+     *
+     * The chart and the cards above the table are added back up from exactly those passes, so they hold the figures they hold today --
+     * addition does not care what order it is done in -- and the layout question they raise (one series and one card per currency) stays
+     * the owner's, recorded in OWNER_DECISION_REGISTER.md. The two counts are not summed: they count products and stores, not money, and
+     * every pass returns the same ones.
+     *
+     * @return array{formatted_data: list<array<string, mixed>>, statistics: array<string, mixed>}
+     */
+    private function inhouseEarningPerCurrency(Request $request, string $type, mixed $dateType, mixed $from, mixed $to): array
+    {
+        $rows = [];
+        $statistics = null;
+
+        foreach ($this->earningReportCurrencies(dateType: $dateType, from: $from, to: $to) as $earningCurrency) {
+            $pass = $this->getInhouseEarningFormattedData(
+                $request,
+                self::earningReportCommonFilter($type, $dateType, $from, $to, $earningCurrency),
+            );
+
+            foreach ($pass['formatted_data'] as $row) {
+                $rows[] = $row + [
+                    'currency_code' => $earningCurrency['code'] ?? null,
+                    'currency_rate' => $earningCurrency['rate'] ?? null,
+                ];
+            }
+
+            $statistics = $statistics === null
+                ? $pass['statistics']
+                : $this->addEarningStatistics(first: $statistics, second: $pass['statistics']);
+        }
+
+        return ['formatted_data' => $rows, 'statistics' => $statistics ?? []];
+    }
+
+    /** What is counted rather than earned, so it is read from one pass instead of being multiplied by the number of currencies. */
+    private const EARNING_COUNTS_NOT_MONEY = ['total_in_house_products', 'total_stores'];
+
+    /**
+     * Two passes over the same window added back together, so the chart and the cards read as they read before the split.
+     *
+     * @param array<string, mixed> $first
+     * @param array<string, mixed> $second
+     * @return array<string, mixed>
+     */
+    private function addEarningStatistics(array $first, array $second): array
+    {
+        foreach ($first as $key => $value) {
+            if (in_array($key, self::EARNING_COUNTS_NOT_MONEY, true)) {
+                continue;
+            }
+
+            $first[$key] = is_array($value)
+                ? collect($value)->map(static fn (mixed $amount, string|int $label): float => (float) $amount + (float) ($second[$key][$label] ?? 0))->all()
+                : (float) $value + (float) ($second[$key] ?? 0);
+        }
+
+        return $first;
+    }
+
+    /**
      * The key each of this report's eight tables is built under, so `getSellerEarningFormattedData()` can join them back into one row.
      *
      * One helper for all eight because the join is by STRING: `1.000000` out of one table and `1.00` out of another are the same rate
@@ -1300,6 +1444,10 @@ class ReportController extends Controller
         $orders = Order::where(['order_status' => 'delivered', 'seller_is' => 'seller'])
             ->whereBetween('created_at', [$start_date, $end_date])
             ->orderBy('created_at', 'desc')
+            // A TOTAL order, for the reason the vendor report's grouped rows were given one: `created_at` is stored to the second, two
+            // sales of one second are a tie, and the first group this loop meets decides the order of the whole table. Without the
+            // tie-break the same two sales produce a different row order from one read to the next.
+            ->orderBy('id', 'desc')
             ->get();
 
         $seller_earn_table = [];
