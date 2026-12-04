@@ -17,8 +17,9 @@ namespace App\Services\Money;
  *
  * Exact decimal comparison with **no rounding at all**. `50.5` and `50.50` are one amount; `1.234` and `1.235` are
  * two. There is no "store's decimals" in it, because that is two for SAR and AED and **three for KWD**, and a rule
- * rounded to two would call a Kuwaiti fils noise. `App\Services\MyFatoorah\Money::equal()` rounds to the halala,
- * correctly, because that is what the gateway settles in; it is deliberately not reused here.
+ * rounded to two would call a Kuwaiti fils noise. `App\Services\MyFatoorah\Money::equal()` rounds to the smallest
+ * coin the currency it is given has -- the halala for a riyal, and the fils for a dinar once its own switch is on --
+ * because that is what the gateway settles in; it is deliberately not reused here, and this class rounds nothing.
  *
  * **Nothing is coerced to zero.** `null`, an empty string and anything that is not a decimal number are not amounts,
  * and an amount that is not an amount is not equal to anything — including `0`. A caller that wants to know whether

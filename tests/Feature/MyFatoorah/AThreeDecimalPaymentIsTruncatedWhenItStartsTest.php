@@ -6,7 +6,6 @@ use App\Services\MyFatoorah\Money;
 use App\Services\MyFatoorah\PaymentInitiationService;
 use App\Models\PaymentRequest;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use Tests\Support\BuildsPaymentRequestsTable;
 
 /**
@@ -36,6 +35,14 @@ use Tests\Support\BuildsPaymentRequestsTable;
  * whether a payment is ACCEPTED, where a comparison answering wrongly releases an order that was underpaid. The initiation half cannot be
  * made exact on its own -- an exact 10.234 sent and stored would still be settled against a captured 10.23, because the comparison is the
  * same halalas -- so the two are one change and it is a financial one. Recorded as an open defect, with the figures.
+ *
+ * **2026-12-04: THE FIX EXISTS AND SHIPS OFF, so every figure below is still the figure.** Both halves, plus a third reader nobody had
+ * named (the model's own `decimal:2` cast, which rewrote a whole dinar amount back down to two places on the way out of a column that had
+ * room for three), now read `gcc.payments.myfatoorah_amounts_in_the_currencys_minor_unit`, which is off as it ships -- so this class
+ * measures the shipped platform exactly as it did, and that is why none of its cases changed. What the row turns each of them into is
+ * measured case for case in {@see TheMyFatoorahAmountFollowsTheCurrencysOwnCoinTest}, including the state that proves the two halves had
+ * to move together: a widened check over an invoice still created short refuses every dinar payment outright. Enabling the row is the
+ * owner's, as `owner-decisions.md` item 21 asks.
  *
  * **What gates it today**, measured and not assumed, so nobody reads this as an open wound on a shipped installation:
  * `GatewayCurrencyPolicy` refuses a KWD, BHD or OMR payment to any gateway not in
@@ -113,12 +120,18 @@ class AThreeDecimalPaymentIsTruncatedWhenItStartsTest extends MyFatoorahTestCase
         );
     }
 
-    /** Both checks that could have caught it compare in whole halalas, so neither of them can. */
+    /**
+     * Both checks that could have caught it compare in whole halalas, so neither of them can.
+     *
+     * STILL TRUE, and deliberately: this is the shipped state of `Money::SWITCH`, which is off, and every case in this class measures that
+     * state. What the switch turns it into is measured in {@see TheMyFatoorahAmountFollowsTheCurrencysOwnCoinTest}, which asserts the same
+     * three figures with the row on and gets 10.234, a mismatch and three decimals.
+     */
     public function test_the_four_fils_shortfall_is_invisible_to_every_amount_check_on_this_path(): void
     {
-        self::assertTrue(Money::equal('10.234', '10.23'), 'the captured amount and the expected amount read as equal');
-        self::assertFalse(Money::greaterThan('10.234', '10.23'), 'and the order is not read as owing more than the invoice');
-        self::assertSame('10.23', Money::format('10.234'), 'the figure an operator is shown is the short one too');
+        self::assertTrue(Money::equal('10.234', '10.23', 'KWD'), 'the captured amount and the expected amount read as equal');
+        self::assertTrue(Money::equal('10.229', '10.234', 'KWD'), 'and a payment five fils SHORT reads as exact, which is the wider hole');
+        self::assertSame('10.23', Money::format('10.234', 'KWD'), 'the figure an operator is shown is the short one too');
     }
 
     public function test_a_bahraini_dinar_and_an_omani_rial_are_truncated_the_same_way(): void
@@ -175,39 +188,4 @@ class AThreeDecimalPaymentIsTruncatedWhenItStartsTest extends MyFatoorahTestCase
         );
     }
 
-    // ---- the world --------------------------------------------------------------------------------------------------------------------
-
-    private function dinarIsTheGatewaysCurrency(string $code = 'KWD'): void
-    {
-        DB::table('currencies')->updateOrInsert(
-            ['code' => $code],
-            ['name' => $code, 'symbol' => $code, 'exchange_rate' => 1, 'status' => 1, 'updated_at' => now()],
-        );
-        config(['myfatoorah.currency' => $code]);
-        \Illuminate\Support\Facades\Cache::flush();
-        app()->forgetInstance(\App\Services\MyFatoorah\GatewayConfigRepository::class);
-        app()->forgetInstance(\App\Services\MyFatoorah\GatewayAvailability::class);
-        app()->forgetInstance(PaymentInitiationService::class);
-    }
-
-    private function fakePaymentCreated(): void
-    {
-        Http::fake(['*/v3/payments' => Http::response([
-            'IsSuccess' => true,
-            'Data' => ['InvoiceId' => 112233, 'PaymentId' => null, 'PaymentURL' => 'https://portal.myfatoorah.com/pay/abc'],
-        ], 201)]);
-    }
-
-    /** @return array<string, mixed> the body of the create-payment call that left the server */
-    private function theLastCreatePaymentBody(): array
-    {
-        $sent = Http::recorded(static fn ($request): bool => str_contains($request->url(), '/v3/payments'))
-            ->map(static fn (array $exchange) => $exchange[0])
-            ->values()
-            ->all();
-
-        self::assertNotEmpty($sent, 'a create-payment call left the server');
-
-        return (array) $sent[count($sent) - 1]->data();
-    }
 }

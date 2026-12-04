@@ -2,6 +2,7 @@
 
 namespace App\Services\Payments;
 
+use App\Services\MyFatoorah\Money;
 use App\Services\Storefront\StorefrontCurrency;
 
 /**
@@ -33,14 +34,20 @@ use App\Services\Storefront\StorefrontCurrency;
  * no answer anywhere; what it changes is what happens on the day somebody fills it in.
  *
  * **IT DOES NOT ANSWER WHETHER THE GATEWAY'S OWN CODE WAS MOVED**, because no runtime check can: four gateway controllers still hold a
- * hardcoded hundred (Bkash, Paystack, RazorPay and Stripe, seven sites), and a gateway of that set put into the verified list would pass
+ * hardcoded hundred (Bkash, Paystack, RazorPay and Stripe, eight sites), and a gateway of that set put into the verified list would pass
  * everything here and still send a tenth. That half is held by
  * {@see \Tests\Unit\Architecture\NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest}, which censuses those sites and fails on a
  * verified gateway that has one.
  *
- * The gateway key is taken AS GIVEN and no alias is resolved here, because the two callers differ today -- the payment start canonicalises
- * before asking and the readiness check does not -- and making them agree is a change of behaviour on the readiness path that belongs in its
- * own step with its own evidence.
+ * The LIST is read with the gateway key as given, because the two callers differ today -- the payment start canonicalises before asking and
+ * the readiness check does not, passing whatever `payment_gateways()` holds -- and making the LIST agree across them is a change of
+ * behaviour on the readiness path that belongs in its own step with its own evidence.
+ *
+ * **Which arithmetic to ask is decided on the CANONICAL key, and that is not the same decision.** A spelling cannot be allowed to choose
+ * which code's scale answers for a gateway, because the two answers differ: `my_fatoorah` written into the list above, with the shared
+ * count-of-coins switch on, would pass the list on the readiness path and then be judged by arithmetic MyFatoorah does not run -- a dinar
+ * allowed through while MyFatoorah itself still counts hundredths, which is the exact failure this class exists to refuse. Reading the list
+ * loosely costs a payment; choosing the arithmetic loosely costs a tenth of one, so only the first is left as it was.
  */
 final class ThreeDecimalGateways
 {
@@ -49,6 +56,22 @@ final class ThreeDecimalGateways
 
     /** What an ordinary currency has, and what a hardcoded hundred expresses. Not configuration: the definition this class is about. */
     private const TWO_PLACES = 2;
+
+    /**
+     * The gateway that is handed a DECIMAL amount rather than a count of the currency's smallest coins.
+     *
+     * MyFatoorah's API takes `Order.Amount` as a decimal number, so nothing on its path multiplies a charge by a hundred and
+     * {@see CurrencyMinorUnit} -- which is about counts of coins and governs the gateways that are sent one -- never touches it. Its own
+     * scale comes from {@see Money}, behind {@see Money::SWITCH}. Asking the shared arithmetic about this gateway would answer for code
+     * it does not run: an owner who approved the MyFatoorah scale and filled in the list below would still be refused until they also
+     * turned on a switch that changes what OTHER gateways charge, which is the opposite of what one approval should cost.
+     *
+     * Every spelling of it answers here, because {@see placesTheArithmeticCountsIn} canonicalises first. An earlier version of this
+     * comment said an unresolved alias "falls to the shared arithmetic instead, which refuses rather than allows". That was the wrong
+     * direction and it was measured, not argued: with `my_fatoorah` in the list and the shared switch ON, the shared arithmetic answers
+     * THREE for a dinar, so the alias would have been ALLOWED through on arithmetic this gateway does not run.
+     */
+    private const ITS_OWN_ARITHMETIC = 'fatoorah';
 
     public function __construct(private readonly StorefrontCurrency $currencies)
     {
@@ -71,6 +94,19 @@ final class ThreeDecimalGateways
         }
 
         return in_array($gateway, (array) config(self::SETTING), true)
-            && CurrencyMinorUnit::places($code) === $places;
+            && $this->placesTheArithmeticCountsIn($gateway, $code) === $places;
+    }
+
+    /**
+     * The places the arithmetic that will actually handle [gateway]'s amounts is counting [currencyCode] in, right now.
+     *
+     * On the CANONICAL spelling, deliberately: which code handles a gateway's money is a fact about the gateway, not about how the key
+     * happened to be written, and {@see PaymentGatewayCatalog} is the one authority on the spellings of one gateway.
+     */
+    private function placesTheArithmeticCountsIn(string $gateway, string $currencyCode): int
+    {
+        return PaymentGatewayCatalog::canonicalKey($gateway) === self::ITS_OWN_ARITHMETIC
+            ? Money::places($currencyCode)
+            : CurrencyMinorUnit::places($currencyCode);
     }
 }

@@ -18,13 +18,21 @@ use PHPUnit\Framework\TestCase;
  * multiplies by a hardcoded hundred would pass every check there is and ask for a tenth of the price: a basket of 10.234 KWD charged as
  * 1,023 fils, which is 1.023 dinars. `ThreeDecimalGateways` asks whether the shared arithmetic is counting in the currency's own places; it
  * cannot ask whether a particular gateway is using that arithmetic. This test is that half, and it reads text, so it proves nothing about
- * what the code DOES -- {@see \Tests\Feature\Payments\AGatewayIsToldTheAmountInItsCurrencysMinorUnitTest} is what does that, for the one
- * gateway that has been moved.
+ * what the code DOES -- {@see \Tests\Feature\Payments\AGatewayIsToldTheAmountInItsCurrencysMinorUnitTest} and
+ * {@see \Tests\Feature\MyFatoorah\TheMyFatoorahAmountFollowsTheCurrencysOwnCoinTest} are what do that, for the two gateways that have
+ * been moved.
+ *
+ * **"THE SHARED ARITHMETIC" IS NOT ONE SWITCH FOR EVERY GATEWAY, and that is why the question is asked per gateway.** A gateway sent a
+ * COUNT OF COINS reads {@see \App\Services\Payments\CurrencyMinorUnit}; MyFatoorah is sent a DECIMAL amount and reads
+ * {@see \App\Services\MyFatoorah\Money}, which has its own switch over the same `StorefrontCurrency::decimalsOf()` authority. Asking
+ * the count-of-coins switch about MyFatoorah would answer for code it does not run, and would make approving one gateway's scale cost an
+ * approval of another's.
  *
  * **THE SCOPE IS STATED BECAUSE A CENSUS OF ONE DIRECTORY IS NOT A CENSUS OF THE PLATFORM'S GATEWAY MONEY.** An earlier version of this test
  * scanned `app/Http/Controllers/Payment_Methods` alone and reported four gateways at seven sites. Widening it to the whole gateway money
  * surface found two more sites that the controller directory does not hold: a SECOND Paystack controller in `app/Packages`, and the
- * acceptance comparison of MyFatoorah, which is a different failure from an undercharge and is recorded as such below.
+ * acceptance comparison of MyFatoorah -- a different failure from an undercharge, which is why it is named rather than counted, and which
+ * has since been moved behind its own switch, leaving eight sites across four gateways.
  *
  * **Stripe is the measured reason the list is a list and not a rule.** Its three-decimal currencies must be sent in the smallest unit
  * ROUNDED TO A MULTIPLE OF TEN, so even multiplying by a thousand would be wrong there. Bkash takes taka and RazorPay rupees, both of which
@@ -76,15 +84,26 @@ class NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest extends TestCase
         ],
         'razor_pay' => ['app/Http/Controllers/Payment_Methods/RazorPayController.php' => [191, 237]],
         'stripe' => ['app/Http/Controllers/Payment_Methods/StripePaymentController.php' => [80, 158]],
-        // NOT an outbound amount, and the difference matters. MyFatoorah is handed a DECIMAL amount, so nothing here multiplies the charge by
-        // a hundred and no undercharge of a tenth is possible on this path. What counts in hundredths is the ACCEPTANCE COMPARISON:
-        // `App\Services\MyFatoorah\Money` converts both sides to whole halalas before comparing, which for a three-decimal currency is a
-        // tolerance of TEN fils rather than one -- so a dinar payment short by up to five fils reads as exact, and `greaterThan` cannot see
-        // an overpayment under ten. `PaymentVerificationService` decides whether a payment is accepted with it and
-        // `PaymentInitiationService` reuses an existing attempt by it. A smaller error than a tenth of the basket and a real one, on the
-        // accept path; recorded here, not fixed here, because changing how a payment is accepted is a financial change with its own evidence
-        // to gather. Its effect is why `fatoorah` must stay out of the verified list, which this test enforces.
-        'fatoorah' => ['app/Services/MyFatoorah/Money.php' => [49]],
+        // `fatoorah` WAS HERE until 2026-12-04, at `app/Services/MyFatoorah/Money.php:49`, and it was never an outbound amount: MyFatoorah is
+        // handed a DECIMAL amount, so no undercharge of a tenth was ever possible on that path. What counted in hundredths was the INVOICE
+        // AMOUNT and the ACCEPTANCE COMPARISON -- a basket of 10.234 KWD invoiced as 10.230, and both sides of the check converted to whole
+        // halalas, which for a three-decimal currency is a tolerance of five fils either way. Both now read the currency's own places behind
+        // `Money::SWITCH`, which is what moved it out of this list and into the one below.
+    ];
+
+    /**
+     * The gateway whose amounts are DECIMAL, so the shared count-of-coins arithmetic never touches them, and which reached the currency's
+     * own places through its own class and its own switch instead.
+     *
+     * A separate const rather than a row of the one above, because the PROOF is different: there is no `CurrencyMinorUnit::` to count in a
+     * file that is never handed a count of coins. What is asserted of it is that it names its own switch, that it asks
+     * `StorefrontCurrency::decimalsOf()` for the places, and that every hundred it still holds is reached only on the two-place branch --
+     * which is why the census above no longer sees one.
+     *
+     * @var array<string, string> gateway key => the class that answers for its scale
+     */
+    private const COUNTS_IN_ITS_CURRENCYS_MINOR_UNIT_THROUGH_ITS_OWN_CLASS = [
+        'fatoorah' => 'app/Services/MyFatoorah/Money.php',
     ];
 
     public function test_the_census_of_hardcoded_hundreds_is_still_the_census(): void
@@ -127,7 +146,8 @@ class NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest extends TestCase
             [],
             $this->gatewaysThatMayNotBeVerified($this->theConfiguredList()),
             'A gateway allowed to take a three-decimal currency still counts money in hundredths, so it is being asked for a tenth of the '
-            . 'price or accepting a payment to the nearest ten fils. Move its amount AND its comparison to CurrencyMinorUnit::of() first.',
+            . 'price or accepting a payment to the nearest ten fils. Move its amount AND the check that reads it back to the currency\'s '
+            . 'own places first -- CurrencyMinorUnit::of() for a gateway sent a count of coins, and its own class for one sent a decimal.',
         );
     }
 
@@ -154,7 +174,11 @@ class NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest extends TestCase
             'Bkash, right for the taka and wrong for the dinar' => [['bkash'], ['bkash']],
             'RazorPay' => [['razor_pay'], ['razor_pay']],
             'Paystack, which has two controllers and a hundred in each' => [['paystack'], ['paystack']],
-            'MyFatoorah, the Kuwaiti gateway somebody would reach for first' => [['fatoorah'], ['fatoorah']],
+            // Not refused here any more, and this is the only entry that changed on 2026-12-04. What this rule asks is whether a gateway's
+            // arithmetic was ever moved; MyFatoorah's was. What it does NOT say is that a dinar payment would now go through: at runtime
+            // `ThreeDecimalGateways` also asks whether that arithmetic is counting in the currency's own places right now, which for this
+            // gateway means `Money::SWITCH`, and it ships off.
+            'MyFatoorah, whose own class and own switch reached the fils' => [['fatoorah'], []],
             'the moved one beside two that were not' => [['paymob_accept', 'stripe', 'bkash'], ['bkash', 'stripe']],
             'a gateway with no arithmetic recorded either way' => [['foloosi'], ['foloosi']],
         ];
@@ -181,28 +205,41 @@ class NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest extends TestCase
     }
 
     /**
-     * The one gateway with its own money class compares a dinar to the nearest ten fils, and that is why it is refused rather than verified.
+     * The gateway with its own money class asks the currency how many places it has, and the hundred it kept is on the two-place branch.
      *
-     * This ties the refusal to the MEASUREMENT instead of to an absence: `fatoorah` is not kept out of the verified list because nobody has
-     * got round to it, but because `Money::minorUnits()` is `round($amount * 100)` and the two services that decide whether a payment is
-     * accepted compare through it.
+     * This is the half of the proof that is about TEXT and nothing else -- these tests boot no application, so nothing here can run
+     * `Money::places()` and watch it answer. What a runtime answers, in both switch states and on both halves of the path, is
+     * `Tests\Feature\MyFatoorah\TheMyFatoorahAmountFollowsTheCurrencysOwnCoinTest`. What is held here is the thing a runtime check
+     * cannot hold: that the file has not quietly gone back to counting every currency in hundredths, which is exactly how it would stop
+     * being visible to the census above.
      */
-    public function test_the_gateway_with_its_own_money_class_compares_a_dinar_to_the_nearest_ten_fils(): void
+    public function test_the_gateway_with_its_own_money_class_asks_the_currency_for_its_places(): void
     {
-        $money = $this->pathOf('app/Services/MyFatoorah/Money.php');
-        $source = (string) file_get_contents($money);
+        foreach (self::COUNTS_IN_ITS_CURRENCYS_MINOR_UNIT_THROUGH_ITS_OWN_CLASS as $gateway => $file) {
+            $source = (string) file_get_contents($this->pathOf($file));
 
-        $this->assertStringContainsString(
-            '* 100)',
-            $source,
-            'App\Services\MyFatoorah\Money no longer counts in hundredths. If its comparison now reads the currency\'s own places, take '
-            . 'fatoorah out of STILL_COUNTS_IN_HUNDREDTHS and record what proves it.',
-        );
-        $this->assertArrayNotHasKey(
-            'fatoorah',
-            self::COUNTS_IN_ITS_CURRENCYS_MINOR_UNIT,
-            'fatoorah may not be recorded as moved while its money class compares in hundredths.',
-        );
+            $this->assertStringContainsString(
+                "'gcc.payments.myfatoorah_amounts_in_the_currencys_minor_unit'",
+                $source,
+                "$gateway is recorded as moved, and $file names no switch of its own. A scale that cannot be turned off is not what was "
+                . 'approved: the owner reserved the decision, so the class has to read a row.',
+            );
+            $this->assertStringContainsString(
+                'decimalsOf(',
+                $source,
+                "$gateway is recorded as moved and $file does not ask StorefrontCurrency how many places the currency has, so whatever "
+                . 'scale it is using, it is not the currency\'s.',
+            );
+
+            $guards = preg_match_all('/\$places === self::TWO_PLACES/', $source);
+
+            $this->assertGreaterThanOrEqual(
+                2,
+                $guards,
+                "$file reaches a two-place branch fewer than twice. The hundred it keeps for the riyal is only safe while every use of it "
+                . 'is behind that test, and the census above cannot see a hundred written as a named constant.',
+            );
+        }
 
         foreach (['PaymentVerificationService.php', 'PaymentInitiationService.php'] as $service) {
             $this->assertStringContainsString(
@@ -249,7 +286,10 @@ class NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest extends TestCase
         $refused = [];
         foreach ($verified as $gateway) {
             $key = (string) $gateway;
-            if (!array_key_exists($key, self::COUNTS_IN_ITS_CURRENCYS_MINOR_UNIT)) {
+            if (
+                !array_key_exists($key, self::COUNTS_IN_ITS_CURRENCYS_MINOR_UNIT)
+                && !array_key_exists($key, self::COUNTS_IN_ITS_CURRENCYS_MINOR_UNIT_THROUGH_ITS_OWN_CLASS)
+            ) {
                 $refused[] = $key;
             }
         }

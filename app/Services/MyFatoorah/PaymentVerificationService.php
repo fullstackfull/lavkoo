@@ -218,10 +218,13 @@ class PaymentVerificationService
             );
         }
 
-        $expected = Money::format($attempt->expected_amount);
-        $captured = Money::format($capturedAmount);
+        // One currency for both sides, and it is the ATTEMPT's: the captured currency was just asserted to be the same string, and a
+        // comparison that took its scale from the gateway's answer would let the answer decide how closely it is checked.
+        $expectedCurrency = (string) $attempt->expected_currency;
+        $expected = Money::format($attempt->expected_amount, $expectedCurrency);
+        $captured = Money::format($capturedAmount, $expectedCurrency);
 
-        if (!Money::equal($expected, $captured)) {
+        if (!Money::equal($expected, $captured, $expectedCurrency)) {
             return $this->mismatch(
                 $attempt,
                 'amount_mismatch',
@@ -338,12 +341,14 @@ class PaymentVerificationService
             return 'The order this payment belongs to no longer exists.';
         }
 
-        if (Money::equal($owed, $attempt->expected_amount)) {
+        $currency = (string) $attempt->expected_currency;
+
+        if (Money::equal($owed, $attempt->expected_amount, $currency)) {
             return null;
         }
 
-        return 'This invoice was for ' . Money::format($attempt->expected_amount)
-            . ' but the order is now ' . Money::format($owed)
+        return 'This invoice was for ' . Money::format($attempt->expected_amount, $currency)
+            . ' but the order is now ' . Money::format($owed, $currency)
             . '. The payment needs a refund or a deliberate decision.';
     }
 
@@ -453,7 +458,11 @@ class PaymentVerificationService
         $attempt->forceFill([
             'status' => AttemptStatus::Mismatch->value,
             'live_slot' => null,
-            'captured_amount' => $capturedAmount !== null ? number_format((float) $capturedAmount, 2, '.', '') : $attempt->captured_amount,
+            // At the places of the currency it was CAPTURED in, which on a currency mismatch is not the one we charged. A hardcoded two
+            // here would store a dinar five fils short in the one record that says what the gateway actually took.
+            'captured_amount' => $capturedAmount !== null
+                ? Money::asStored($capturedAmount, $capturedCurrency ?? $attempt->expected_currency)
+                : $attempt->captured_amount,
             'captured_currency' => $capturedCurrency !== null ? strtoupper($capturedCurrency) : $attempt->captured_currency,
             'payment_id' => $this->claimPaymentId($attempt, (string) $response->get('Transaction.PaymentId', '')),
             'last_error_code' => $code,

@@ -71,7 +71,7 @@ class PaymentInitiationService
             ];
         }
 
-        $amount = round((float) $paymentRequest->payment_amount, 2);
+        $amount = Money::asCharged($paymentRequest->payment_amount, $expectedCurrency);
         if ($amount <= 0) {
             return ['ok' => false, 'code' => 'bad_amount', 'error' => 'A payment amount must be greater than zero.'];
         }
@@ -195,7 +195,7 @@ class PaymentInitiationService
             return null;
         }
 
-        $sameMoney = Money::equal($amount, $candidate->expected_amount)
+        $sameMoney = Money::equal($amount, $candidate->expected_amount, $currency)
             && strtoupper((string) $candidate->expected_currency) === $currency;
 
         if (!$sameMoney) {
@@ -275,7 +275,7 @@ class PaymentInitiationService
                     'payment_request_id' => (string) $paymentRequest->id,
                     'attempt_number' => $next,
                     'external_identifier' => $identifier,
-                    'expected_amount' => number_format($amount, 2, '.', ''),
+                    'expected_amount' => Money::asStored($amount, $currency),
                     'expected_currency' => $currency,
                     'status' => AttemptStatus::Created->value,
                     // Claims this order's single LIVE slot, and holds it until this attempt reaches a

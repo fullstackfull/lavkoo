@@ -3,7 +3,7 @@
 namespace Tests\Feature\Storefront;
 
 use App\Models\User;
-use App\Services\Payments\CurrencyMinorUnit;
+use App\Services\MyFatoorah\Money;
 use App\Services\Storefront\StorefrontLifecycle;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -300,11 +300,13 @@ class StorefrontStopBrowsingTest extends ApiAddressTestCase
         if ($hold === null) {
             $this->skipInStrictModeUntilThePaymentStartIsFixed();
         }
-        // Both rows, because they are one rule: `ThreeDecimalGateways` lets a dinar reach a verified gateway only while the shared
-        // arithmetic counts it in fils, and a premise naming the list alone is the state that would charge a tenth of the basket.
+        // Both rows, because they are one rule: `ThreeDecimalGateways` lets a dinar reach a verified gateway only while the arithmetic
+        // that will actually handle ITS amounts counts them in fils, and a premise naming the list alone is the state that would charge a
+        // tenth of the basket. For MyFatoorah that arithmetic is `Money` and not the shared count of coins, and the shared row is
+        // deliberately left off so this premise stops being satisfied if the rule ever goes back to asking it.
         config([
             'gcc.storefronts.currency.verified_three_decimal_gateways' => ['fatoorah'],
-            CurrencyMinorUnit::SWITCH => true,
+            Money::SWITCH => true,
         ]);
         $shopper = $this->makeCustomer();
         $this->applyTheHold(country: $country, hold: $hold, message: self::MESSAGE);
