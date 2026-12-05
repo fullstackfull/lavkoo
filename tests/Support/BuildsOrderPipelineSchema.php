@@ -170,7 +170,7 @@ trait BuildsOrderPipelineSchema
             $table->string('seller_is')->default('admin');
             $table->unsignedBigInteger('delivery_man_id')->nullable();
             $table->date('expected_delivery_date')->nullable();
-            $table->boolean('is_pause')->default(0);
+            $table->string('is_pause', 20)->default(0);   // 2022_10_29_182930: a string(20) whose default is the integer 0, cast to boolean by App\Models\Order
             $table->boolean('checked')->default(false);
             $table->timestamps();
         });

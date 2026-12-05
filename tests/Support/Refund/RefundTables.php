@@ -38,7 +38,7 @@ final class RefundTables
             $table->decimal('edit_due_amount', 40, 20)->default(0);
             $table->decimal('edit_return_amount', 40, 20)->default(0);
             $table->string('order_type')->default('default_type');
-            $table->boolean('is_pause')->default(false);
+            $table->string('is_pause', 20)->default(0);   // 2022_10_29_182930: a string(20), cast to boolean by App\Models\Order
             $table->string('seller_is')->default('admin');
             $table->unsignedBigInteger('seller_id')->nullable();
             $table->unsignedBigInteger('delivery_man_id')->nullable();

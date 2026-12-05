@@ -982,3 +982,38 @@ approval, and a runtime finding gets a reproducer and stops.
 **Where this is recorded in the tracker.** `axis-m` M2-14 (the two gateway cases and the provider that names the
 reason), and it belongs to the launch gate of each of the four markets. Not a blocker for M2-14 itself, whose subject
 is a stop and not a gateway.
+
+## 2026-12-05 — round 13: twenty-four columns whose production type nothing in this repository can know
+
+**Item 21. One read of production's schema catalogue — no row of data — would settle twenty-four column types the test
+fixtures currently disagree about.** Raised by the measurement
+`tests/Unit/Architecture/HarnessFixturesAgreeWhereProductionIsSilentTest` makes and keeps. Full list, grouped by what
+each disagreement would change: [`../OPEN-COLUMN-TYPES-NO-MIGRATION-DECLARES.md`](../OPEN-COLUMN-TYPES-NO-MIGRATION-DECLARES.md).
+
+**The mechanism.** The shared fixtures declare 1,047 table-and-column pairs; **514 are declared by no migration in this
+repository**, because the platform's schema arrived as an installation dump that is not in the tree and the migrations
+only ADD to it. For those 514 a fixture's type is a guess nothing can check, and for 24 the fixtures do not agree with
+each other. Two of the 24 are tables (`seller_api_keys`, `seller_roles`) that no migration on any branch creates at
+all, and their disagreement is `json` versus `text` — a MySQL `json` column REFUSES what does not parse and a `text`
+takes anything, so the two worlds disagree about what an API key's and a seller role's permission list can hold. The
+code cannot settle it either: the models cast to `array`, which works over either type, and nothing in the tree uses a
+JSON path operator on them.
+
+**What you are asked for**, with the recommendation first:
+
+1. **RECOMMENDED — run, or authorise us to run, one read-only catalogue query** (`SHOW COLUMNS`, or the single
+   `information_schema.COLUMNS` statement the document gives, fifteen tables). It reads the catalogue and no row of
+   data: no customer, no order, no money and no credential is in its answer; it writes nothing and takes milliseconds.
+   It is still a read of production, which is why it has not been run. A structure-only dump of the schema answers the
+   same question — and the same artefact is what M2-01 and M2-16 have waited for since discovery.
+2. Leave the 24 as they are. Nothing is blocked: the guard names every one with its reason and refuses both a NEW
+   disagreement and a STALE entry, so the list can only shrink, and the fixtures run green on both engines today. The
+   cost is that a test written against the wrong side proves something of a column production may not have — the
+   signedness of the nine flag columns is exactly that trap.
+3. Have us pick the safer side of each by reasoning rather than measurement. **Not recommended**: it would read as
+   evidence about production while being a guess, which is the thing this register exists to prevent. Where a writer in
+   this tree DOES show what a column must hold, that was already done and recorded as a choice, not as evidence —
+   `vendor_ledger_entries.reference_id` (`'pending-' . uniqid()`, round 10) and `.description` (the wider of the two,
+   round 13).
+
+**Nothing was changed for this item.** No migration, no production access, no fixture edited to agree by assumption.

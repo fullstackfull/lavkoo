@@ -268,7 +268,7 @@ trait BuildsReferralRewardWorld
             $table->decimal('discount_amount', 40, 20)->default(0);
             $table->decimal('total_tax_amount', 40, 20)->default(0);
             $table->string('shipping_responsibility')->nullable();
-            $table->boolean('is_pause')->default(0);
+            $table->string('is_pause', 20)->default(0);   // 2022_10_29_182930: a string(20) whose default is the integer 0, cast to boolean by App\Models\Order
             $table->string('cause')->nullable();
             $table->timestamps();
         });

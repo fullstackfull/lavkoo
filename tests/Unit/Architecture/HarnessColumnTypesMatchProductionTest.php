@@ -159,10 +159,16 @@ class HarnessColumnTypesMatchProductionTest extends TestCase
      *    declared `boolean` is a thing a reader should know about this schema, and the entry that was supposed to
      *    say so said the opposite.
      *
+     *  - to 21, when `orders.is_pause` went: seven fixtures declared the CAST (`boolean`) where `2022_10_29_182930` creates a
+     *    `string(20)` whose default is the integer 0. The entry that named it said nothing observable differs today, which is
+     *    true while every write is a 0 or a 1 and false of a write by hand: `'paused'` became `1` in the fixture and stays
+     *    `'paused'` in production. Every one of the seven now states the column and lets `App\Models\Order`'s cast do what it
+     *    does in production -- which is the same shape of fix as the `boolean declared integer` group, from the other side.
+     *
      * The column figure above is counted from the inventory rather than copied forward: at 142 this comment said 50
      * columns where `NAMED_DIVERGENCES` listed 51, so subtracting the twenty would have carried the error on.
      */
-    private const DIVERGENCES_AT_MOST = 28;
+    private const DIVERGENCES_AT_MOST = 21;
 
     /**
      * Every divergence that exists today, grouped by its exact shape, with the reason it is what it is.
@@ -170,17 +176,6 @@ class HarnessColumnTypesMatchProductionTest extends TestCase
      * @var array<string, array{why: string, production: string, harness: string, columns: list<string>}>
      */
     private const NAMED_DIVERGENCES = [
-        'string declared boolean' => [
-            'why' => '`2022_10_29_182930` gives `orders.is_pause` a `string(20)` whose default is the integer `0`, and '
-                . '`App\\Models\\Order` casts it to boolean. Seven fixtures declare the CAST rather than the column. The cast '
-                . 'makes both read back `bool`, so nothing observable differs today -- but a value written by hand as '
-                . '`\'paused\'` becomes `1` here and stays `\'paused\'` there. ',
-            'production' => 'string',
-            'harness' => 'boolean',
-            'columns' => [
-                'orders.is_pause',
-            ],
-        ],
         'string declared text' => [
             'why' => 'production caps these at 255 and the fixture takes 64 KB. `products.category_ids` is the one that matters '
                 . 'most: `2025_08_06_230845` narrowed it to `string(255)` ON PURPOSE, so a fixture that ignores that lets a '

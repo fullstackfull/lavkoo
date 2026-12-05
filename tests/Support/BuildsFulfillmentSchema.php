@@ -171,7 +171,7 @@ trait BuildsFulfillmentSchema
             $t->decimal('paid_amount', 40, 20)->default(0);
             $t->decimal('shipping_cost', 40, 20)->default(0);
             $t->string('order_type')->default('default_type');
-            $t->boolean('is_pause')->default(false);
+            $t->string('is_pause', 20)->default(0);   // 2022_10_29_182930: a string(20), cast to boolean by App\Models\Order
             $t->text('order_note')->nullable();
             $t->text('shipping_address_data')->nullable();
             $t->string('seller_is')->default('admin');

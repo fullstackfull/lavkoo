@@ -179,7 +179,7 @@ trait BuildsPosSchema
             $table->text('order_note')->nullable();
             $table->boolean('checked')->nullable();
             $table->string('verification_code')->nullable();
-            $table->boolean('is_pause')->default(0);
+            $table->string('is_pause', 20)->default(0);   // 2022_10_29_182930: a string(20) whose default is the integer 0, cast to boolean by App\Models\Order
             $table->timestamps();
         });
 
