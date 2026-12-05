@@ -39,6 +39,9 @@ use Tests\Support\SaudiLiteralScanner;
  */
 class NoSaudiLiteralReachesAKuwaitiOrderTest extends ApiAddressTestCase
 {
+    /** The order group id that failed CI on both engines: a random prefix of 9966, whose tail is the Saudi dialling code. */
+    private const THE_ID_THAT_FAILED_CI = '9966-bkJmw-1796389904';
+
     use ActivatesStorefront;
     use ApprovesStorefrontTax;
 
@@ -176,8 +179,13 @@ class NoSaudiLiteralReachesAKuwaitiOrderTest extends ApiAddressTestCase
      * Every Saudi literal in what the platform stored about the order, by column.
      *
      * The literals are the scanner's own -- the riyal, the dialling code, the two spellings of the country code -- plus the country's name,
-     * which a stored value can carry where source code would not. The country code is matched as a WHOLE WORD, because `SA` inside
-     * `Salmiya` is a street and not a market: a scan that called that a hit would be a scan nobody could keep green.
+     * which a stored value can carry where source code would not.
+     *
+     * **Each is matched the way the scanner documents it, and no laxer.** An earlier version of this method was laxer in two places and
+     * both cried wolf at the platform's own generated data. The country code is matched as a WHOLE WORD, because `SA` inside `Salmiya` is a
+     * street and not a market. The riyal is matched as a whole word and CASE-SENSITIVELY, which is what the scanner says of it -- `/SAR/i`
+     * called a customer named `Sarah` a Saudi currency. The dialling code is {@see SaudiLiteralScanner::carriesTheDiallingCode}'s question,
+     * because matched anywhere it called the `966` inside a random order group id a Saudi phone number, and failed CI on both engines.
      *
      * @return array<string, string> "table.column" => the value that carries a Saudi literal
      */
@@ -199,11 +207,7 @@ class NoSaudiLiteralReachesAKuwaitiOrderTest extends ApiAddressTestCase
                     }
 
                     foreach ($literals as $literal) {
-                        $pattern = in_array($literal, SaudiLiteralScanner::COUNTRY_CODES, true)
-                            ? '/\b' . preg_quote($literal, '/') . '\b/'
-                            : '/' . preg_quote($literal, '/') . '/i';
-
-                        if (preg_match($pattern, (string) $value) === 1) {
+                        if ($this->carries(literal: $literal, value: (string) $value)) {
                             $found[$table . '.' . $column] = (string) $value;
                         }
                     }
@@ -212,6 +216,96 @@ class NoSaudiLiteralReachesAKuwaitiOrderTest extends ApiAddressTestCase
         }
 
         return $found;
+    }
+
+    // ---- the scan reads a stored value the way the scanner documents it, and no laxer ---------------------------
+
+    public function test_a_generated_order_group_id_that_happens_to_contain_966_is_not_read_as_a_dialling_code(): void
+    {
+        $this->aKuwaitiOrder();
+
+        $this->assertSame(
+            [],
+            $this->theVerdictOn(self::THE_ID_THAT_FAILED_CI),
+            'order_group_id is rand(1000, 9999) . "-" . Str::random(5) . "-" . time(), so a checkout now and then puts a 966 inside the '
+            . 'random prefix or the timestamp. THIS EXACT VALUE failed CI on MariaDB 11.4.2 and MySQL 8. A dialling code is where a phone '
+            . 'number STARTS, and the 966 here is the tail of 9966',
+        );
+    }
+
+    public function test_a_saudi_dialling_code_stored_on_a_kuwaiti_order_is_still_caught(): void
+    {
+        $this->aKuwaitiOrder();
+
+        foreach (['+966501234567', '00966501234567', '966501234567', '966'] as $saudi) {
+            $this->assertSame(
+                ['orders.order_group_id' => $saudi],
+                $this->theVerdictOn($saudi),
+                "the fix must not cost the scan its teeth: {$saudi} carries the dialling code where a dialling code goes",
+            );
+        }
+    }
+
+    public function test_a_value_that_merely_contains_sar_is_not_read_as_the_riyal(): void
+    {
+        $this->aKuwaitiOrder();
+
+        foreach (['Sarah', 'Sargent', 'sari', 'SARAH', 'SAR1000'] as $notTheRiyal) {
+            $this->assertSame(
+                [],
+                $this->theVerdictOn($notTheRiyal),
+                "a case-insensitive substring called {$notTheRiyal} a Saudi currency. The scanner's own rule for the riyal is that it is "
+                . 'matched exactly and case-sensitively -- a string that merely contains it is not it -- and this scan borrows the scanner\'s '
+                . 'literals, so it must borrow its rules too',
+            );
+        }
+    }
+
+    public function test_the_riyal_itself_stored_on_a_kuwaiti_order_is_still_caught(): void
+    {
+        $this->aKuwaitiOrder();
+
+        $this->assertSame(
+            ['orders.order_group_id' => SaudiLiteralScanner::RIYAL],
+            $this->theVerdictOn(SaudiLiteralScanner::RIYAL),
+            'the riyal on a Kuwaiti order is the whole point of the scan and must still be found',
+        );
+    }
+
+    /**
+     * The scan's verdict on one planted value.
+     *
+     * It goes into `orders.order_group_id` because that is the column CI found a false hit in, and because the scan reads every column of
+     * both tables -- so which column carries the value is immaterial to what these cases prove. One row is updated rather than all of them,
+     * since the column is an identifier and a table-wide update could collide.
+     *
+     * @return array<string, string>
+     */
+    private function theVerdictOn(string $value): array
+    {
+        DB::table('orders')->where('id', DB::table('orders')->min('id'))->update(['order_group_id' => $value]);
+
+        return $this->theSaudiLiteralsStoredOnTheOrder();
+    }
+
+    /**
+     * One literal, matched as the scanner documents it and no laxer.
+     *
+     * The three shapes are deliberately different. The dialling code is a position in a number, so it is the scanner's own question. The
+     * riyal and the country codes are CODES: whole words, case-sensitive, because `SAR` inside `Sarah` is a name and `SA` inside `Salmiya`
+     * is a street. The country's NAME is ordinary text and stays a case-insensitive substring -- word-bounding it would miss a stored
+     * `SaudiArabia`, and losing a real hit to tidy the rule up is the wrong trade.
+     */
+    private function carries(string $literal, string $value): bool
+    {
+        if ($literal === SaudiLiteralScanner::DIALLING_CODE) {
+            return (new SaudiLiteralScanner())->carriesTheDiallingCode($value);
+        }
+
+        $isACode = $literal === SaudiLiteralScanner::RIYAL || in_array($literal, SaudiLiteralScanner::COUNTRY_CODES, true);
+        $pattern = $isACode ? '/\b' . preg_quote($literal, '/') . '\b/' : '/' . preg_quote($literal, '/') . '/i';
+
+        return preg_match($pattern, $value) === 1;
     }
 
     // ---- the market's own order carries none of them -----------------------------------------------------------

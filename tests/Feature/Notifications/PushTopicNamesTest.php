@@ -51,7 +51,7 @@ class PushTopicNamesTest extends ApiAddressTestCase
     /**
      * @var list<array{name: string, use: string, file: string, text: string}> every topic, the file that uses it and the text of that file that proves it
      */
-    private const TOPICS = [
+    public const TOPICS = [
         ['name' => 'sixvalley', 'use' => 'the topic of every campaign push (the admin campaign and its resend name no other)', 'file' => self::TRAIT, 'text' => 'string $topic = \'sixvalley\''],
         ['name' => 'sixvalley', 'use' => 'subscribed to by the website, the admin panel and the vendor panel', 'file' => self::SETTINGS_HELPER, 'text' => '$topics = [\'sixvalley\', \'maintenance_mode_start_user_app\']'],
         ['name' => 'maintenance_mode_start_user_app', 'use' => 'published to when the maintenance switch of the customer apps changes', 'file' => self::CONTROLLER, 'text' => 'topic: \'maintenance_mode_start_user_app\''],

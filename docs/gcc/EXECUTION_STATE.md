@@ -4031,3 +4031,144 @@ from the scan (the census drops back to 9, which is what proves the follower is 
   earlier defeats it, and that is ordinary code rather than evasion.
 - When a widened guard finds more than it was told to expect, the number in the test is the finding. The count moving from 9 to 11 with no
   application change is the whole result; had it been written as `assertGreaterThan`, there would have been nothing to notice.
+
+## Round 13 — the test named for the whole seller API read one prefix of three (2026-12-04)
+
+`tests/Feature/Security/SellerMarketGateCoversTheWholeSellerApiTest` was written to answer the question a refusal
+matrix cannot: not "do these fourteen surfaces refuse an ungranted market" but "does any authenticated seller route
+escape the gate at all". It answered it well for what it read, and what it read was
+`str_starts_with($route->uri(), 'api/v3/seller')`.
+
+The table serves three seller prefixes. 265 routes under `api/v3/seller`, 235 of them gated. 7 under
+`api/v1/seller`, which are the public shop pages a shopper browses and carry no seller credential. **58 under
+`api/v2/seller`, authenticated, reading and writing orders, products, refunds and withdrawals, and not one of them
+carrying `seller_market`.** No tracker row and no document in `docs/gcc` named that surface — `grep -rn 'api/v2/seller'`
+across the tracker and the docs returns nothing. The record that said "21 authenticated seller routes carry the token
+gate and not the market gate" and "a 22nd route outside the gate fails its first case by name" was true of v3 and read
+as true of the API.
+
+**Three facts, each read on both sides rather than argued.** Declaring the gate on those 58 routes would do nothing:
+`EnforceSellerMarketScope::handle()` returns `$next($request)` unless the request carries a `SellerPrincipal` that
+`SellerApiAuthMiddleware` set, and v2 authenticates inside each controller with `Helpers::get_seller_by_token()`.
+Giving it a principal would not be enough either: the gate refuses a request that NAMES a market outside the grant,
+while narrowing what an answer HOLDS is each v3 controller reading the bound market, and all 11 handler files under
+`app/Http/Controllers/RestAPI/v2/seller` are market-blind — not one names `storefront_country`, `storefront`,
+`SellerMarketScope`, `SellerPrincipal` or `marketsGrantedTo`. Its five order lookups are
+`Order::where(['seller_id' => ..., 'seller_is' => 'seller'])` with no third term.
+
+**Measured on the answers, not on the middleware.** Scope on, grant of Saudi Arabia alone, one token:
+`POST v3/seller/orders/list` answers 101 and withholds 102 (AE) and 103 (KW); `GET v2/seller/orders/list` answers all
+three, with each listed order's market read off its own row; `POST v3/seller/orders/update-payment-status` on 103 is
+refused 404 and leaves it unpaid; **the same write on v2 marks it PAID.** Order 103 is set `delivered` first, so a
+precondition cannot be what let it through. Dormant while the switch is off or the seller holds no grant row, so
+Saudi behaviour is untouched and nothing regresses today; live the moment K-09's gate is switched on.
+
+Nothing in production changed. The surface is counted and reproduced by
+`tests/Feature/Security/TheLegacySellerApiIsOutsideTheMarketGateTest` (7 cases, six mutations), the census now asserts
+that no seller API prefix exists which it neither reads nor names, and the choice between binding v2 and retiring it
+is register item 4 — it needs a read of the access logs, which this branch is not authorised to do.
+
+**Rules this leaves.**
+
+- **A test named for a surface makes its claim in its filter, not in its name.** `CoversTheWholeSellerApi` covered a
+  third of it for as long as nobody read the one line that chose what to look at. When a file's name is a claim about
+  extent, assert the extent: the census now fails if a prefix exists that it neither reads nor names, so the next
+  `api/v4/seller` arrives as a red test instead of as a silent exemption.
+- **Counting the opening of a statement does not count the statement.** The lookup guard first counted occurrences of
+  `Order::where(['seller_id' => ..., 'seller_is' => 'seller'])` and stood at five; inserting
+  `->where('storefront_country', 'SA')` between that call and its `->find()` left all five occurrences in place, so the
+  case stayed green while the thing it described had been narrowed. A mutation found it. Read each statement to its
+  semicolon and fail on a second term.
+- **A gate that reads an attribute nobody sets is not a gate.** The shortest reading of this finding was "v2 is missing
+  one middleware declaration", and it is wrong twice over: the middleware would no-op for want of a principal, and the
+  queries behind it read no market to narrow by. Before calling a guard absent, check what the guard needs; before
+  calling it sufficient, check what it actually does.
+
+## Round 13 — a topic with nobody at one end, and two rows that were already proven (2026-12-04)
+
+Three increments, and each one found something about its own evidence rather than only about the code.
+
+**A topic is a rendezvous, and either end can be empty with nobody told.** `PushTopicNamesTest` pinned the backend's
+topics four ways and said, in its own docblock, that it could not see the apps. The half it could not see turns out to
+be where the question lives: FCM accepts a publish to a topic no device subscribes to, and a subscribe to a topic
+nothing publishes to, and reports success for both. So a dead channel looks exactly like a working one. The
+reconciliation now asks both directions, and the answer was already on record in the right place —
+`StorefrontPushTopics.php` says `lavkoo_seller`, which every seller device subscribes to and nothing publishes to, is
+the owner's Q-44. The system worked; what was missing was anything that would notice the NEXT one. Three exemptions,
+each re-reading the fact that earns it, and the Q-44 citation is re-read from the file rather than trusted.
+
+**The customer app's two startup beacons were written out once on each side and compared nowhere.** Renaming
+`AppConstants.maintenanceModeTopic` is silent in the worst way: Firebase accepts any name, the build works, the suite
+stays green, and the device simply never hears a maintenance notice again. Both app suites now pin their end, and the
+seller app also asserts that the files touching a topic are exactly one — it had proved what `SellerPushTopics`
+ANSWERS and nothing about who asks it.
+
+**Two tracker rows were already proven and nobody had looked.** `m:350` pointed at a table on a docs branch while the
+register has been in `origin/main` for weeks, and the case that asserts its clause exactly — the five rows, the four
+non-empty cells, the status still Open — was written for the siblings on the same card. Nothing was built; the row was
+stale. That is worth saying plainly because it is the cheapest kind of progress available and it needs somebody to
+re-read a criterion against the tests that exist rather than against the note beside it.
+
+**`m:351` was the opposite: cheap to raise and wrong to raise cheaply.** Its clause is that the register SAYS no
+document may claim the system is secure while a risk is open, and a test asserted exactly that. But a register can say
+it while a document three directories away says the opposite, and then the register is the thing that is wrong. So the
+sentence is checked for truth too, over all 311 Markdown documents. There are none — the three matches are the refusal
+sentence itself, in the register, the executive assessment and `axis-m`.
+
+**Rules this leaves.**
+
+- **A sentence that forbids a claim contains the claim.** Scanning for "the system is secure" finds the three
+  documents that say nothing may say it. The filter has to turn on what comes before the match, and then it needs a
+  control: two real claims flagged and four refusal shapes left alone, because a scan that finds nothing must be shown
+  capable of finding something.
+- **A braced glob is a depth limit written as a pattern.** `docs/{,*/,*/*/,*/*/*/}*.md` read 288 of 311 files and the
+  scan was green over a corpus it had silently truncated. A walk has no such limit, and the case now asserts its own
+  reach: the file it is about is among what it read, the count is over 300, and at least one document is deeper than
+  the glob could see.
+- **Before building, re-read the criterion against the tests that exist.** One of two raises this batch cost nothing
+  but a careful read and a mutation. A CODED row whose evidence line names a branch, a document or a figure is a row
+  nobody has re-measured since it was written.
+- **A full-suite run does not fit in one process here.** 24,786 tests in one PHP process reached 8.9 GB and was killed
+  by the cgroup at 92% (`Memory cgroup out of memory: Killed process ... anon-rss:8903468kB`). The partial read is
+  still evidence for what it covered and is not evidence of a green suite; CI's matrix groups are what prove the whole,
+  and a local whole-suite claim needs chunking rather than patience.
+
+## Round 13 — two wallet defects in one confusion about what a stored figure is (2026-12-04)
+
+Found while reading i:138's NOT PROVED clause about cash collect. The clause itself is about a push; what was beside it
+is money. Neither defect is named by any criterion of any axis, so neither was going to be found by working the tracker.
+
+**A rider's cash in hand is kept in base money, and the seller app was debiting it with the figure the seller typed.**
+`RestAPI/v3/seller/DeliveryManCashCollectController::cash_receive` made three statements about one sum and converted
+for two: the guard compared `currency_to_usd($request->input('amount'))` against `cash_in_hand`, the ledger row stored
+that figure, and the debit subtracted `$request->input('amount')` as typed. With the riyal at 3.75 and a rider holding
+100, a seller receiving the whole 375 passed the guard, was recorded in the ledger as 100 and left the wallet at
+**−275**: the rider shown as owing money they had already handed over, and every later guard on that wallet reading a
+balance the ledger disagrees with by the rate. The two surfaces a human uses — the admin screen and the vendor panel —
+both convert once into a local figure and use it for all three statements, which is the shape the fix takes.
+
+**The same endpoint on two API versions credited a rider different sums for one delivery.**
+`orders/order-detail-status/{id}` is served on v2 and v3 and is the same method twice. v2 wrapped all five of its money
+figures in `currency_to_usd()`; v3, the vendor panel and the delivery man's own API add them as stored. Both columns are
+base already — `order_amount` is computed at checkout from base-money prices, `deliveryman_charge` is converted INTO
+base by the admin write — so v2 was converting a converted figure. Driven through both endpoints: one cash-on-delivery
+order of 375 with a 20 incentive credits 375 and 20 through v3, and credited **100 and 5.33** through v2. That is the
+arithmetic of "twenty dinars typed became five and a third" from earlier this round, in another place.
+
+Both are invisible under one currency, where `currency_to_usd` is the identity, which is why they survived. The Saudi
+baseline is a case in each file and was green before the change as well as after.
+
+**Rules this leaves.**
+
+- **Four sites that write one column have to be read together, not one at a time.** Each of these defects looks
+  defensible alone. They are only obviously wrong beside the other three writers of the same column, and the question
+  that settles them is not "does this convert?" but "what unit is this column in?" — which the codebase had already
+  answered, in a commit message, this round.
+- **A test that reaches only the create branch proves nothing about the add.** Three mutations of
+  `cash_in_hand +=` stayed green against four cases that drove one delivery each: with no wallet row yet, every case
+  took the `create` arm. The branch every rider but a brand-new one takes needed a second delivery of its own, and the
+  two figures in it differ so that one standing in for the other is visible.
+- **A census rule must be about the unit, not about the mention.** "No debit names `$request`" reddened the admin
+  surface, which subtracts `currencyConverter(amount: $request['amount'])` and is right to. The rule that holds is
+  "a debit may name the request if it converts what it names", and it still reddens the defect and a stripped
+  conversion anywhere else.

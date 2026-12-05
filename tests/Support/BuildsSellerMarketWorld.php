@@ -127,6 +127,21 @@ trait BuildsSellerMarketWorld
             ->json($method, '/api/v3/seller/' . $uri, $data);
     }
 
+    /**
+     * The same call against the LEGACY seller API (v2), which the current seller app no longer uses and the backend still serves.
+     *
+     * Its own version of the token check lives inside each controller rather than in middleware, so a caller reaches it with the same
+     * bearer token and nothing else. Kept beside `sellerApi()` so that one test can ask both and compare the answers.
+     *
+     * @param array<string, mixed> $data
+     * @param array<string, string> $headers
+     */
+    protected function legacySellerApi(string $method, string $uri, array $data = [], string $token = self::SELLER_TOKEN, array $headers = []): TestResponse
+    {
+        return $this->withHeaders(['Authorization' => 'Bearer ' . $token, 'Accept' => 'application/json'] + $headers)
+            ->json($method, '/api/v2/seller/' . $uri, $data);
+    }
+
     /** @param list<string> $permissions */
     protected function insertRole(int $sellerId, string $name, array $permissions, string $status = 'active'): int
     {
