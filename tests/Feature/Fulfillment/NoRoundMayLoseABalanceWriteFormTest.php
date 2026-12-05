@@ -40,6 +40,8 @@ final class NoRoundMayLoseABalanceWriteFormTest extends TestCase
 
     private const THIRD_ROUND = '19a8545d';
 
+    private const FOURTH_ROUND = '61899f41';
+
     /**
      * How many cases each round put in this ledger, and how many writes they hold. Asserted, so that a case cannot be taken out of the provider to make a round green: the
      * forms of a round are closed by reading them, not by shortening the list of them.
@@ -50,6 +52,7 @@ final class NoRoundMayLoseABalanceWriteFormTest extends TestCase
         self::FIRST_ROUND => ['cases' => 23, 'writes' => 26],
         self::SECOND_ROUND => ['cases' => 10, 'writes' => 10],
         self::THIRD_ROUND => ['cases' => 21, 'writes' => 21],
+        self::FOURTH_ROUND => ['cases' => 7, 'writes' => 7],
     ];
 
     /**
@@ -60,7 +63,12 @@ final class NoRoundMayLoseABalanceWriteFormTest extends TestCase
      */
     public static function everyFormARoundHasLost(): array
     {
-        return array_merge(self::theFirstRoundsArrayAndAttributeForms(), self::theSecondRoundsRawSqlForms(), self::theThirdRoundsUngatedForms());
+        return array_merge(
+            self::theFirstRoundsArrayAndAttributeForms(),
+            self::theSecondRoundsRawSqlForms(),
+            self::theThirdRoundsUngatedForms(),
+            self::theFourthRoundsExecutableCommentForms(),
+        );
     }
 
     /**
@@ -164,6 +172,47 @@ final class NoRoundMayLoseABalanceWriteFormTest extends TestCase
             'an arm of a match' => [$round, "\$values = match (\$type) { 'credit' => ['wallet_balance' => \$amount], default => [] };\n\$this->writer->persist(\$values);", 'wallet_balance'],
             'an array that reaches its write through a second variable' => [$round, "\$first = ['wallet_balance' => 0];\n\$second = \$first;\nDB::table('users')->update(\$second);", 'wallet_balance'],
             'an array handed to a method of another file' => [$round, "\$this->repository->store(['loyalty_point' => \$points]);", 'loyalty_point'],
+        ];
+    }
+
+    /**
+     * 61899f41 is the only head in this ledger that NAMED its loss and left it open: round 4's own verifier found that the reader deletes
+     * what MySQL and MariaDB EXECUTE. Both engines run the contents of a `/*!` comment -- that is what the form is for -- and MariaDB runs
+     * the contents of a `/*M!` one as well, while the reader treated every block comment as a comment and removed it. A statement that
+     * lived inside one therefore reached the scanner as no statement at all. Closed by unwrapping an executable comment instead of
+     * removing it (PlatformWriteScanner::withSqlCommentsRead).
+     *
+     * The wrapper need not hold a whole statement, and the sixth form below is the one that matters most: the verb sits outside the
+     * comment and only the balance assignment is inside it, so the old reading did not lose the statement -- it kept the statement and
+     * dropped the money write out of the middle of it, leaving a write of the points that looked complete.
+     *
+     * MEASURED, on the engine rounds 1-3 measured on: MariaDB 10.11.14, a `decimal(40,20)` seeded at 350.12345678901234567890, each
+     * statement run through the client and the column read back. All seven wrote -- 0.00000000000000000000, or the row inserted -- and a
+     * plain `/* ... ` comment did not. Round 4 also recorded that `/*!99999` is "correctly inert, so the version gate is honoured": that is
+     * true of THAT server and is not a property of the source, and it is why no gate is read. On MariaDB 10.11.14 the gate is not even
+     * monotonic -- `/*!50600` ran, `/*!50700` through `/*!99999` did not, `/*!100000` and `/*!101114` ran again, `/*!110402` did not --
+     * because MariaDB answers `/*!` from a MySQL-compatibility number AND from its own. So the third form below is ALIVE on that MariaDB
+     * and dead on MySQL 8.0, and `/*!80000` is the reverse: one source, opposite verdicts, on the two engines this project's money shard
+     * runs. tests/Feature/Fulfillment/ExecutableCommentsRunOnTheEngineTest takes all of these readings again on whichever engine runs it.
+     *
+     * A gate shut on BOTH engines -- `/*!999999` -- is reported too, and is not in this ledger, because it moves no money on either and
+     * this ledger is for forms that do. It is pinned as a deliberate false alarm in WalletBalanceWritersTest::writesAndNonWrites(),
+     * alongside the two markers no engine runs at all: `/*m!` is lowercase and `/* !` has a space, and both were measured inert.
+     *
+     * @return array<string, array{string, string, string}>
+     */
+    private static function theFourthRoundsExecutableCommentForms(): array
+    {
+        $round = self::FOURTH_ROUND;
+
+        return [
+            'raw SQL inside an executable comment' => [$round, 'DB::statement("/*! update users set wallet_balance = 0 */");', 'wallet_balance'],
+            'raw SQL inside an executable comment gated below the server' => [$round, 'DB::statement("/*!50000 update users set wallet_balance = 0 */");', 'wallet_balance'],
+            'raw SQL inside an executable comment gated at the server\'s own number, which MySQL 8 reads as shut' => [$round, 'DB::statement("/*!100000 update users set loyalty_point = 0 */");', 'loyalty_point'],
+            'raw SQL inside a MariaDB-only executable comment' => [$round, 'DB::statement("/*M! update users set wallet_balance = 0 */");', 'wallet_balance'],
+            'raw SQL inside a MariaDB-only executable comment with a gate' => [$round, 'DB::statement("/*M!100000 update users set wallet_balance = 0 */");', 'wallet_balance'],
+            'raw SQL where only the balance assignment is inside the executable comment' => [$round, 'DB::statement("update users set /*! wallet_balance = 0, */ loyalty_point = 1 where id = 1");', 'wallet_balance'],
+            'raw SQL that inserts the column inside an executable comment' => [$round, 'DB::unprepared("/*!40000 insert into users (id, wallet_balance) values (1, 0) */");', 'wallet_balance'],
         ];
     }
 

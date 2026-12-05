@@ -12,6 +12,7 @@ use App\Models\ExternalOrderMapping;
 use App\Models\ProviderFulfillment;
 use App\Models\ProviderProductMapping;
 use App\Models\SalesChannelAccount;
+use App\Services\Checkout\PointOfSaleSaleRule;
 use App\Services\Fulfillment\Data\SubmissionResult;
 use App\Services\Fulfillment\FulfillmentRouter;
 use App\Services\Fulfillment\ProviderOrderDispatcher;
@@ -19,6 +20,8 @@ use App\Services\SalesChannels\Dispatch\ChannelOrderMaterializer;
 use App\Services\SalesChannels\Dispatch\DispatchOutcome;
 use App\Services\SalesChannels\Exceptions\ChannelRateLimitedException;
 use App\Services\SalesChannels\Support\ChannelOperations;
+use App\Services\Storefront\StorefrontCatalog;
+use App\Services\Storefront\StorefrontLifecycle;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -29,6 +32,9 @@ use Tests\Support\UnreachableChannelConnector;
 /** A Trendyol order that a rule sends to Torod Point, from the channel to the provider's door, with the platform's own fulfilment (router, dispatcher, a scripted provider) doing the part it owns. */
 class ChannelDispatchTest extends DispatchTestCase
 {
+    /** The market `trendyolAccount()` declares (`storefront_code`), which is the market of every order this world dispatches. */
+    private const ACCOUNTS_MARKET = 'SA';
+
     // ---- the gate ----------------------------------------------------------------------------------------
 
     public function test_with_everything_open_one_dispatch_makes_one_internal_order_with_no_customer_and_no_stock_taken(): void
@@ -371,6 +377,94 @@ class ChannelDispatchTest extends DispatchTestCase
 
         $this->assertSame(['must_have'], $materializer->unfilledRequiredColumns('probe_orders', ['has_default' => 'y']));
         $this->assertSame([], $materializer->unfilledRequiredColumns('probe_orders', ['must_have' => 'z']));
+    }
+
+    // ---- the storefront sale gate, which this creator is EXEMPT from --------------------------------------
+
+    /**
+     * A market a person has PAUSED still has its marketplace obligations materialised, where a NEW sale at a till of the same market is
+     * refused -- and that is what this platform does today rather than a ruling about what it ought to do.
+     *
+     * The owner's I2-09 settled the tills: every new point-of-sale sale respects the market's state, and *orders placed before a stop keep
+     * being processed, sales-channel obligations included*. {@see \App\Services\Checkout\OrderCreatorRegister} reads a channel order as one
+     * of those obligations and exempts {@see ChannelOrderMaterializer} from the sale rule for it, so the register's census guard
+     * ({@see \Tests\Feature\Checkout\OrderCreatorsAreAccountedForTest}) proves the exemption is DECLARED, and this proves it is what
+     * happens. Those were not the same thing: the materialiser asks the dispatch gate and the one-selling-company rule and no storefront
+     * gate at all, so between that declaration and the behaviour there stood nothing a later hand could trip over -- adding
+     * `storefront.sellable` to this path would refuse an obligation the platform is already committed to, and every test here would stay
+     * green.
+     *
+     * **WHAT THIS DOES NOT DECIDE.** Whether a marketplace order of a paused country SHOULD still be materialised is the open half of
+     * D1-01, which the register records as still the owner's: *the gate refuses the START of an order, never an obligation* is the reading
+     * this platform acts on, and the owner has settled it for the tills alone. So this pins today's answer instead of approving it. If the
+     * ruling goes the other way this is the test that has to change, deliberately, with the decision named in the diff -- which is the
+     * point of pinning it rather than leaving the behaviour to be discovered.
+     */
+    public function test_an_obligation_of_a_market_a_person_has_paused_is_still_materialised_where_a_new_till_sale_is_refused(): void
+    {
+        $this->pauseTheAccountsMarket();
+
+        // The same market, the same instant and the same switches: a till of these goods may not open a new sale ...
+        $this->assertSame(
+            self::ACCOUNTS_MARKET,
+            app(PointOfSaleSaleRule::class)->marketThatMayNotSell(products: [(object) [StorefrontCatalog::COLUMN => self::ACCOUNTS_MARKET]]),
+            'the premise is that this market is stopped for NEW sales; with the till not refused there is nothing here to contrast',
+        );
+
+        // ... and the obligation already incurred on somebody else's marketplace is still delivered.
+        $outcome = $this->dispatcher()->dispatch($this->placed());
+
+        $this->assertSame(DispatchOutcome::MATERIALIZED, $outcome->state);
+        $this->assertSame(1, DB::table('orders')->where('id', $outcome->internalOrderId)->count());
+        $this->assertSame(DispatchState::Materialized->value, ChannelOrderDispatch::firstOrFail()->state);
+    }
+
+    /**
+     * And the paused market is RECORDED on the obligation rather than refused for it, because the ruling D1-01 still owes is about the
+     * orders of a paused country and those orders have to be findable to be ruled on.
+     *
+     * Both halves are off as the platform ships -- `stamp_market` defaults to false and no installation has the column -- so this builds
+     * both rather than assuming them, and in doing so covers the stronger case: the materialiser is refusing nothing even when it has
+     * READ which market the order belongs to and that market is stopped.
+     */
+    public function test_the_paused_market_is_recorded_on_the_obligation_so_the_open_ruling_has_something_to_act_on(): void
+    {
+        Schema::table('orders', static fn (Blueprint $table) => $table->string('storefront_country')->nullable());
+        config(['gcc.sales_channels.dispatch.stamp_market' => true]);
+        $this->pauseTheAccountsMarket();
+
+        $outcome = $this->dispatcher()->dispatch($this->placed());
+
+        $this->assertSame(DispatchOutcome::MATERIALIZED, $outcome->state);
+        $this->assertSame(
+            self::ACCOUNTS_MARKET,
+            DB::table('orders')->where('id', $outcome->internalOrderId)->value('storefront_country'),
+            'the order of a stopped market is stamped with it, so the owner can find exactly the orders their ruling is about',
+        );
+    }
+
+    /**
+     * Storefronts on, the till gate on, and the market the channel account declares PAUSED by a person: the state the lifecycle reads,
+     * written the one way {@see StorefrontLifecycle} stores it.
+     */
+    private function pauseTheAccountsMarket(): void
+    {
+        config(['gcc.storefronts.enabled' => true, PointOfSaleSaleRule::SETTING => true]);
+
+        DB::table('business_settings')->updateOrInsert(
+            ['type' => StorefrontLifecycle::settingName(self::ACCOUNTS_MARKET)],
+            ['value' => json_encode([
+                'state' => StorefrontLifecycle::PAUSED,
+                'mode' => 'maintenance',
+                'reason' => 'The test world',
+                'message' => null,
+                'until' => null,
+                'changed_by' => 'The owner of the test world',
+                'reference' => 'The test world',
+                'changed_at' => now()->toIso8601String(),
+            ]), 'updated_at' => now()],
+        );
+        StorefrontCatalog::flush();
     }
 
     public function test_only_the_buyer_registered_operations_read_the_recipient(): void

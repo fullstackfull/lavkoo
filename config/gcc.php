@@ -483,6 +483,13 @@ return [
             'url_form' => env('GCC_PAYMENT_RETURN_URL_FORM', App\Services\Payments\PaymentReturnsToItsStorefront::UNCHANGED),
         ],
 
+        // **WHAT FOLLOWS IS AN ENGINEERING DEFAULT AND NOT LEGAL ADVICE.** Which document types a market must publish, in which locales,
+        // how an effective date is read, and what else a market must have before it may sell are the owner's to confirm with counsel
+        // before release. What is written here is a default chosen to REFUSE rather than permit, so the code can ship dormant and no
+        // market is opened by a value nobody decided. `docs/gcc/handoffs/2026-11-15-legal-security-next-execution.md` and pull request 38
+        // both say this of the readiness work; it was said nowhere in the CONFIGURATION until 2026-12-04, although the acceptance
+        // criterion for it names this file, so it is said here now.
+        //
         // What a storefront must have before it may sell, beyond its legal texts, its currency and its selling company (D2-05, D1-16).
         //
         // `needs_a_payment_account` adds one prerequisite to `StorefrontPreflight`: a market that takes ONLINE payments must have a gateway

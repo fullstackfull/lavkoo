@@ -83,7 +83,7 @@ today, in upper case.**
 |---|---|---|---|
 | `maintenance_mode_start_vendor_XX` | `..._KW`, `StorefrontPushTopics::sellerMaintenance` | `..._KW`, the SELLER app's `SellerPushTopics.maintenanceOf()` appending `MarketScope.countryCode`, which is `'SA'` | **agree** |
 | `sixvalley_XX` | `..._KW`, `customerMarketing` | `..._kw`, the CUSTOMER app's `StorefrontTopics.of()` | **disagree** — this document's subject |
-| `maintenance_mode_start_user_app_XX` | `..._KW`, `customerMaintenance` | nothing: the customer app's `storefront_topics.dart` says in as many words that "the maintenance and theme topics are not here" | not a case question; the subscriber half is unbuilt |
+| `maintenance_mode_start_user_app_XX` | `..._KW`, `customerMaintenance`, published by `StorefrontLifecycle` **since 2026-12-04** | `..._KW`, the CUSTOMER app's `StorefrontTopics.maintenanceOf()` **since 2026-12-04**, on `gcc/r13-customer-market-maintenance` (PR 27) | **agree**, and neither half is on a released line |
 
 Both sides of the agreeing pair pin it in their own tests, so the agreement is deliberate rather than accidental:
 
@@ -132,9 +132,38 @@ makes it a test of the contract rather than a restatement of the code.
 the owner's, and the code continues to answer it the way both sides already do: every market suffixed, `sixvalley`
 left as the legacy global topic the app leaves when storefronts are on.
 
-**The customer app's market MAINTENANCE topic is still unsubscribed.** The backend publishes
-`maintenance_mode_start_user_app_KW` and no customer build listens to it. That is a missing app half, not a case
-mismatch, and it is not repaired here.
+**The customer app's market MAINTENANCE topic had NEITHER half, and the server half is now built.** This section used
+to say "the backend publishes `maintenance_mode_start_user_app_KW` and no customer build listens to it", and the first
+half was false. Measured on the morning of 2026-12-04: `StorefrontPushTopics::customerMaintenance()` had no caller in
+`app`, `Modules`, `routes` or `config` — `StorefrontLifecycle` published the SELLER market topic only — so a Kuwaiti
+customer was not told their market was in maintenance while a Kuwaiti seller was, and the shop a customer was looking
+at closed silently. **Repaired the same day on the server side:** the lifecycle now tells both audiences on the same
+maintenance edge, each inside its own try so a push that fails for one still reaches the other, driven by
+`StorefrontMaintenancePushTest`. **And the APP half the same day too**, in `fullstackfull/lavkooapp` PR 27
+(`gcc/r13-customer-market-maintenance`, stacked on PR 23's branch so that both families take their market suffix from
+one shared `_suffix()` rather than from two copies of one rule): `StorefrontTopics.maintenanceOf()` builds the name,
+`operationalFor()` is the set it lives in, and `StorefrontTopicSubscriber` settles it beside the marketing set. Three
+properties of that half are worth stating here because they are not the marketing family's:
+
+- **consent does not govern it.** A customer who declined marketing push is still told the shop they are looking at is
+  closed.
+- **it survives signing out.** `leaveEverything()` settles on the operational set rather than on nothing, because a
+  signed-out customer still browses and a device that left this topic at sign-out would show a working storefront that
+  is shut.
+- **the platform-wide `maintenance_mode_start_user_app` is never left.** It is deliberately absent from
+  `everyTopicThisAppMaySubscribe()`, which is the set a device is unsubscribed FROM: the backend does not replace that
+  topic, the splash controller subscribes it at every start exactly as it always has, and a customer build older than
+  the market topics has nothing else.
+
+Both halves are dormant: `ofMarket()` answers null while `gcc.storefronts.enabled` is false, and the app's
+`operationalFor()` is empty while its own flag is off.
+
+**The case question applies to this family too, and both sides now answer it the same way.** The suffix is the ISO
+code upper case, so the app half subscribes to `maintenance_mode_start_user_app_KW` and not `..._kw` — the same
+convention the seller pair already agrees on, and the one PR 23 brings the marketing family to. In the app it is
+literally the same line for both families, which is the point: two copies of one rule is how this document's subject
+arose. `MarketPushTopicCaseMismatchTest` reads the agreement from named refs of the app clone, claims 4 to 6, so a
+branch that changes one family's spelling without the other reddens there.
 
 **Nothing is merged, and nothing is deployed.** Both sides remain dormant: the backend's `ofMarket()` returns null
 while `gcc.storefronts.enabled` is false, and the app returns the single legacy topic while its own flag is off. No

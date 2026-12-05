@@ -1117,7 +1117,7 @@ final class PlatformWriteScanner
      * The assignment is read as `=` or as `:=`, because MariaDB takes both in a SET clause: `update users set wallet_balance := 0` stores 0.00000000000000000000 over a
      * `decimal(40,20)` seeded at 350.12345678901234567890, measured on MariaDB 10.11.14, and reading only `=` let it past.
      *
-     * The verb is the first word of the statement, so the comments are stripped before it is read: a block comment or a `-- reset` line in front of the verb is not a way past this. A WHERE
+     * The verb is the first word of the statement, so the comments are read before it is: a block comment or a `-- reset` line in front of the verb is not a way past this, and an EXECUTABLE comment is unwrapped rather than removed, because the engine runs what is inside it. A WHERE
      * clause filters on a column and assigns nothing, so it is cut away before the assignment is looked for: `update users set is_active = 0 where wallet_balance = 0` reads a
      * balance and writes none.
      *
@@ -1133,7 +1133,7 @@ final class PlatformWriteScanner
         $name = '(?<!\w)(?:' . self::SQL_IDENTIFIER . preg_quote($column, '/') . self::SQL_IDENTIFIER . '|\{?(?:' . $heldName . ')\}?)';
         $writes = [];
 
-        foreach (self::sqlStatementsOf(self::withSqlCommentsStripped($sql)) as $statement) {
+        foreach (self::sqlStatementsOf(self::withSqlCommentsRead($sql)) as $statement) {
             if (preg_match('/^\s*(?:' . self::sqlVerbsThatChangeRows() . ')\b/i', $statement) !== 1) {
                 continue;
             }
@@ -1192,10 +1192,36 @@ final class PlatformWriteScanner
         return $from === null ? $assigning : $assigning . substr($statement, $from);
     }
 
-    /** SQL without its comments, so that the verb a statement starts with is the verb and not a comment in front of it. A `--` that ends a line is a comment to the engine, and the space the pattern used to ask for after it let `"--\nupdate users set wallet_balance = 0"` read as a statement with no verb at all. */
-    private static function withSqlCommentsStripped(string $sql): string
+    /**
+     * SQL with its comments read the way the ENGINE reads them: a real comment removed, and an EXECUTABLE comment -- `/*!`, or MariaDB's
+     * `/*M!`, with or without a version gate -- UNWRAPPED, because what stands inside one is SQL the engine runs.
+     *
+     * Removing both is how a money write disappeared, and the wrapper need not hold a whole statement: `update users set`, then a wrapped
+     * `wallet_balance = 0,`, then `loyalty_point = 1` is ONE statement whose balance assignment lives inside the comment, and stripping it
+     * left a statement that writes the points alone. Measured on MariaDB 10.11.14 against a `decimal(40,20)` seeded at
+     * 350.12345678901234567890: ungated, gated below the server, MariaDB-gated, that partial wrap, and a wrapped INSERT each wrote --
+     * 0.00000000000000000000 read back, or the row inserted. A plain block comment did not, and still does not.
+     *
+     * THE VERSION GATE IS NOT READ, which is a measurement and not a shortcut. A gate opens on the SERVER's number, so one file is live on
+     * one engine and dead on another, and this project's money shard runs on MySQL 8.0 AND MariaDB 11.4.2. On MariaDB it is not even
+     * monotonic: on 10.11.14, `/*!50600` ran, `/*!50700` through `/*!99999` did not, `/*!100000` and `/*!101114` ran again, and `/*!110402`
+     * did not -- MariaDB answers `/*!` from a MySQL-compatibility number AND from its own, while `/*M!` is answered from its own alone. So
+     * `/*!80000` is dead on that MariaDB and alive on MySQL 8.0, and `/*!100000` is the reverse. A file read here has no engine attached to
+     * it, so there is no gate to honour: every executable comment is unwrapped whatever its number, on the principle this file is already
+     * built on -- a false alarm a person can read is cheaper than a write nobody sees.
+     *
+     * The marker is case-sensitive and takes no space: `/*m!` and `/* !` are inert on MariaDB 10.11.14, measured, so they are left to be
+     * stripped as the comments they are. tests/Feature/Fulfillment/ExecutableCommentsRunOnTheEngineTest takes every one of these readings
+     * again on whichever engine runs it, which is the only place they can be taken: no engine runs where this file is read.
+     *
+     * A `--` that ends a line is a comment to the engine, and the space the pattern used to ask for after it let `"--\nupdate users set
+     * wallet_balance = 0"` read as a statement with no verb at all. An optimizer hint assigns nothing and goes with the comments.
+     */
+    private static function withSqlCommentsRead(string $sql): string
     {
-        return (string) preg_replace(['/\/\*.*?\*\//s', '/(?:--(?=\s|$)|#)[^\n]*/'], '', $sql);
+        $executable = (string) preg_replace('/\/\*M?!\d*(.*?)\*\//s', '$1', $sql);
+
+        return (string) preg_replace(['/\/\*.*?\*\//s', '/(?:--(?=\s|$)|#)[^\n]*/'], '', $executable);
     }
 
     /**
