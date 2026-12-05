@@ -3811,3 +3811,45 @@ the admin quick view's `from: 'panel'` (1).
   panel view that omits the argument silently prices a panel figure as a storefront one.
 - Count the copies before writing the patch. `calculateCartItemsData()` exists in SIX controllers; this increment patched the two the
   previous one did not need. Six copies of one method is the defect behind both.
+
+## Round 13 — no tax module meant no till, not no tax (2026-12-04)
+
+Recorded as its own increment two increments ago, and it turned out to be larger than the one `@if` that revealed it.
+
+`getTaxModuleSystemTypesConfig()` has a branch written for exactly this: when `getCheckAddonPublishedStatus('TaxModule')` is false — the module
+absent, switched off in `modules_statuses.json`, or its `Addon/info.php` unpublished — it answers `['SystemTaxVat' => null, 'SystemTaxVatType'
+=> 'order_wise', 'is_included' => 0, ...]`. The author wrote that answer deliberately and then nothing was taught to read it. **Nine places
+reach into that null**, and PHP's warning for an offset on null becomes an `ErrorException` under Laravel's handler, so each is a 500 and not
+a missing row:
+
+- **Six in `CartManager`**, which is the serious half and was not what the original note said. `getAppliedTaxAmount`,
+  `getAppliedTaxIds`, `getAppliedShippingTaxAmount`, `getAppliedShippingTaxIds` and the two included-tax entries all pass through the
+  `order_wise` branch that reads `$taxConfig['SystemTaxVat']['tax_ids']` or `['additionalData']`. These are the cart CALCULATION, reached from
+  `CartService`, `OrderManager`, both panels' POS order writers, the seller v3 POS cart and `OrderEditManager` — so the till dies before any
+  view is reached, which is how the reproducer found it.
+- **Three in Blade**: both panels' POS `_cart` partials and the admin POS receipt. The vendor POS receipt is the one of the four that already
+  guarded it with `?? false`, which is why that surface worked, and is the shape the other three now take.
+
+**What moved.** One predicate, `CartManager::hasATaxSetup()`, and the four charged/ids entries plus the two included ones answer *no tax*
+rather than raising when there is none — which is the only correct answer: no tax setup, no tax to charge. A null setup is always
+`order_wise`, because the type is read off the same null object, so this cannot suppress a product-wise or category-wise rate that comes from
+the product rather than from the setup. The three Blade conditions take the `?? false` the fourth already had.
+
+**Not the shipped default.** `Modules/TaxModule/Addon/info.php` ships `is_published => 1` and `modules_statuses.json` ships `TaxModule: true`,
+so a fresh installation is not affected. The state is reached by an operator switching the add-on off — which the whole add-on mechanism
+exists to allow, and which the helper explicitly codes for.
+
+**Evidence.** 10 tests / 42 assertions in `TheTillScreenSurvivesAnUnpublishedTaxModuleTest`: the cart screen and the receipt of both panels
+rendered through the controller actions a cashier's browser calls, once with no module (whole screen, no tax row) and once with an active
+order-wise setup (tax row present), plus two cases that ask the arithmetic directly, because a render can only show whether a row was drawn.
+Four mutations, each reddening, and in both directions: the predicate forced true restores the defect (5 errors), forced false catches the
+guard overreaching and charging nothing where tax is due (1 failure), and each Blade guard removed reddens its own surface (1 error each).
+
+**Rules this increment adds:**
+
+- A function written to answer "there is nothing configured" is only half a feature until every reader is taught the answer. The null branch
+  here was deliberate, documented by its own `if`, and unread by all nine of its consumers.
+- Reproduce before scoping. The note that opened this increment named three Blade reads; running the reproducer stopped in `CartManager`
+  first, six frames before any view. A census after the stack trace found three times what a census before it would have.
+- Prove a guard in both directions. Forcing the new predicate false still passed every render case, because an empty rate list charges
+  nought either way; only a case with a real rate behind it can tell a guard from a suppression.
