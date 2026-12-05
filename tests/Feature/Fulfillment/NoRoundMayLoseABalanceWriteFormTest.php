@@ -52,7 +52,9 @@ final class NoRoundMayLoseABalanceWriteFormTest extends TestCase
         self::FIRST_ROUND => ['cases' => 23, 'writes' => 26],
         self::SECOND_ROUND => ['cases' => 10, 'writes' => 10],
         self::THIRD_ROUND => ['cases' => 21, 'writes' => 21],
-        self::FOURTH_ROUND => ['cases' => 7, 'writes' => 7],
+        // Twenty-one, in two sets: seven forms of executable comment and fourteen ways of assembling the column's name into a statement. The round named both and closed
+        // neither, so both are on its head.
+        self::FOURTH_ROUND => ['cases' => 21, 'writes' => 21],
     ];
 
     /**
@@ -68,7 +70,45 @@ final class NoRoundMayLoseABalanceWriteFormTest extends TestCase
             self::theSecondRoundsRawSqlForms(),
             self::theThirdRoundsUngatedForms(),
             self::theFourthRoundsExecutableCommentForms(),
+            self::theFourthRoundsAssembledNameForms(),
         );
+    }
+
+    /**
+     * 61899f41 read a column name only where it was INTERPOLATED into the SQL, so every other way of assembling one into a statement went unseen: concatenation, sprintf,
+     * vsprintf, implode, str_replace, strtr, and appending across statements. The round named the loss and left it open, which is why it is on its own head and not an
+     * earlier one.
+     *
+     * This is NOT the declared limit of the reader. The limit it declares is a name it never sees -- out of config(), off a database row, arriving as an argument. In every
+     * form below the file spells the name in full, in a variable, a constant or a literal argument, and the machinery already registers all three; only the interpolated
+     * spelling was read. Two of them do not even hold the name indirectly: sprintf and implode are handed `'wallet_balance'` as a literal.
+     *
+     * Every one was run on MariaDB 10.11.14 against a `decimal(40,20)` seeded at 350.12345678901234567890: thirteen read back 0.00000000000000000000, and the concatenated
+     * INSERT wrote a 0 balance into a new row (its `on duplicate key update` variant zeroes an existing one). The statement each assembles to was built by the expression
+     * written here, not by hand, so what was measured is the assembly and not a statement resembling it.
+     *
+     * @return array<string, array{string, string, string}>
+     */
+    private static function theFourthRoundsAssembledNameForms(): array
+    {
+        $round = self::FOURTH_ROUND;
+
+        return [
+            'raw SQL whose column name is concatenated from a variable' => [$round, '$column = \'wallet_balance\'; DB::statement("update users set " . $column . " = 0");', 'wallet_balance'],
+            'raw SQL whose column name is concatenated with no space around the operator' => [$round, '$column = \'wallet_balance\'; DB::statement("update users set ".$column." = 0");', 'wallet_balance'],
+            'raw SQL built by sprintf out of a variable holding the name' => [$round, '$column = \'wallet_balance\'; DB::statement(sprintf("update users set %s = 0", $column));', 'wallet_balance'],
+            'raw SQL built by sprintf out of the name itself' => [$round, 'DB::statement(sprintf("update users set %s = 0", \'wallet_balance\'));', 'wallet_balance'],
+            'raw SQL built by vsprintf out of a list' => [$round, '$column = \'wallet_balance\'; DB::statement(vsprintf("update users set %s = 0", [$column]));', 'wallet_balance'],
+            'raw SQL built by imploding the pieces of the statement' => [$round, '$column = \'wallet_balance\'; DB::statement(implode("", ["update users set ", $column, " = 0"]));', 'wallet_balance'],
+            'raw SQL built by imploding whole assignments, the name spelled in full and still missed' => [$round, 'DB::statement("update users set " . implode(", ", ["wallet_balance = 0", "loyalty_point = 0"]));', 'wallet_balance'],
+            'raw SQL built by putting the name in a placeholder with str_replace' => [$round, '$column = \'wallet_balance\'; DB::statement(str_replace(":c", $column, "update users set :c = 0"));', 'wallet_balance'],
+            'raw SQL built by putting the name in a placeholder with strtr' => [$round, '$column = \'wallet_balance\'; DB::statement(strtr("update users set :c = 0", [":c" => $column]));', 'wallet_balance'],
+            'raw SQL whose column name is appended to the statement on a line of its own' => [$round, '$column = \'wallet_balance\'; $sql = "update users set "; $sql .= $column; $sql .= " = 0"; DB::statement($sql);', 'wallet_balance'],
+            'raw SQL half built in a variable and finished at the call that runs it' => [$round, '$column = \'wallet_balance\'; $sql = "update users set " . $column; DB::statement($sql . " = 0");', 'wallet_balance'],
+            'raw SQL built by sprintf out of a constant' => [$round, 'class X { private const C = \'wallet_balance\'; public function z() { DB::statement(sprintf("update users set %s = 0", self::C)); } }', 'wallet_balance'],
+            'raw SQL whose column name is read out of a list a constant holds by its number' => [$round, 'class X { private const C = [\'wallet_balance\']; public function z() { DB::statement("update users set " . self::C[0] . " = 0"); } }', 'wallet_balance'],
+            'raw SQL that inserts a column list concatenated from a variable' => [$round, '$column = \'wallet_balance\'; DB::statement("insert into users (id, " . $column . ") values (1, 0)");', 'wallet_balance'],
+        ];
     }
 
     /**

@@ -455,6 +455,40 @@ class WalletBalanceWritersTest extends TestCase
             // before the marker. These are comments, so they are stripped, so nothing is reported -- which is what the engine does too.
             'a comment whose executable marker is lowercase, which no engine runs' => ['DB::statement("/*m! update users set wallet_balance = 0 */");', 'wallet_balance', 0],
             'a comment with a space before its executable marker, which no engine runs' => ['DB::statement("/* ! update users set wallet_balance = 0 */");', 'wallet_balance', 0],
+            // THE NAME ASSEMBLED INTO THE STATEMENT rather than interpolated into it, the third of the three holes 61899f41 named. Fourteen forms, each one measured on
+            // MariaDB 10.11.14 to write a balance: thirteen take a decimal(40,20) seeded at 350.12345678901234567890 to zero, and the concatenated INSERT writes a zero
+            // balance into a new row. In every one of them the file spells the name in full -- in a variable, a constant, or a literal argument -- so none of them is the
+            // name this reader declares it cannot see. They are read by substituting the holders of the name and then resolving the builders, which is one normalisation
+            // more and not a second reading: see PlatformWriteScanner::withHeldNamesRead() and ::withStringsAssembled().
+            'raw SQL whose column name is concatenated from a variable' => ['$column = \'wallet_balance\'; DB::statement("update users set " . $column . " = 0");', 'wallet_balance', 1],
+            'raw SQL whose column name is concatenated with no space around the operator' => ['$column = \'wallet_balance\'; DB::statement("update users set ".$column." = 0");', 'wallet_balance', 1],
+            'raw SQL built by sprintf out of a variable holding the name' => ['$column = \'wallet_balance\'; DB::statement(sprintf("update users set %s = 0", $column));', 'wallet_balance', 1],
+            'raw SQL built by sprintf out of the name itself' => ['DB::statement(sprintf("update users set %s = 0", \'wallet_balance\'));', 'wallet_balance', 1],
+            'raw SQL built by vsprintf out of a list' => ['$column = \'wallet_balance\'; DB::statement(vsprintf("update users set %s = 0", [$column]));', 'wallet_balance', 1],
+            'raw SQL built by imploding the pieces of the statement' => ['$column = \'wallet_balance\'; DB::statement(implode("", ["update users set ", $column, " = 0"]));', 'wallet_balance', 1],
+            'raw SQL built by imploding whole assignments' => ['DB::statement("update users set " . implode(", ", ["wallet_balance = 0", "loyalty_point = 0"]));', 'wallet_balance', 1],
+            'raw SQL built by putting the name in a placeholder with str_replace' => ['$column = \'wallet_balance\'; DB::statement(str_replace(":c", $column, "update users set :c = 0"));', 'wallet_balance', 1],
+            'raw SQL built by putting the name in a placeholder with strtr' => ['$column = \'wallet_balance\'; DB::statement(strtr("update users set :c = 0", [":c" => $column]));', 'wallet_balance', 1],
+            'raw SQL whose column name is appended to the statement on a line of its own' => ['$column = \'wallet_balance\'; $sql = "update users set "; $sql .= $column; $sql .= " = 0"; DB::statement($sql);', 'wallet_balance', 1],
+            'raw SQL half built in a variable and finished at the call that runs it' => ['$column = \'wallet_balance\'; $sql = "update users set " . $column; DB::statement($sql . " = 0");', 'wallet_balance', 1],
+            'raw SQL built by sprintf out of a constant' => ['class X { private const C = \'wallet_balance\'; public function z() { DB::statement(sprintf("update users set %s = 0", self::C)); } }', 'wallet_balance', 1],
+            'raw SQL whose column name is read out of a list a constant holds by its number' => ['class X { private const C = [\'wallet_balance\']; public function z() { DB::statement("update users set " . self::C[0] . " = 0"); } }', 'wallet_balance', 1],
+            'raw SQL that inserts a column list concatenated from a variable' => ['$column = \'wallet_balance\'; DB::statement("insert into users (id, " . $column . ") values (1, 0)");', 'wallet_balance', 1],
+            // And the twelve that must stay QUIET, which is the half of this reading that can go wrong without a test saying so: a reader that substitutes a name and
+            // resolves a builder can invent a statement nobody wrote. Each of these names the column, or builds a string, and writes no balance -- the name read, the
+            // statement reached and the clause it lands in all still have to agree.
+            'a builder that selects the column rather than writing it' => ['$column = \'wallet_balance\'; DB::select(sprintf("select %s from users where id = 1", $column));', 'wallet_balance', 0],
+            'a builder that names the column in a where and writes another' => ['$column = \'wallet_balance\'; DB::statement(sprintf("update users set is_active = 1 where %s > 0", $column));', 'wallet_balance', 0],
+            'an implode that names the column in a where and writes another' => ['$column = \'wallet_balance\'; DB::statement("update users set is_active = 1 where " . implode(" and ", [$column . " > 0"]));', 'wallet_balance', 0],
+            'a builder handed a value this reader cannot see, which it must not guess at' => ['DB::statement(sprintf("update users set %s = 0", $whatever));', 'wallet_balance', 0],
+            'strtr in its two-string form, which maps single characters and cannot spell a column' => ['$column = \'wallet_balance\'; DB::statement(strtr("update users set :c = 0", ":c", $column));', 'wallet_balance', 0],
+            'a list indexed past its end, which holds no name to read' => ['class X { private const C = [\'wallet_balance\']; public function z() { DB::statement("update users set " . self::C[3] . " = 0"); } }', 'wallet_balance', 0],
+            'the name assembled into a statement that changes the shape of the column and writes no value' => ['$column = \'wallet_balance\'; DB::statement("alter table users modify " . $column . " decimal(40,20) not null");', 'wallet_balance', 0],
+            'a conversion that takes a number where no name goes' => ['DB::statement(sprintf("update users set is_active = %d where id = 1", 1));', 'wallet_balance', 0],
+            'a variable assembled across statements that never becomes a statement' => ['$note = "balance "; $note .= "checked"; Log::info($note . " today");', 'wallet_balance', 0],
+            'the column concatenated into a line of a log' => ['$column = \'wallet_balance\'; Log::info("read " . $column . " for the seller screen");', 'wallet_balance', 0],
+            'an implode that builds the list a select reads' => ['$column = \'wallet_balance\'; DB::select("select " . implode(", ", ["id", $column]) . " from users");', 'wallet_balance', 0],
+            'a str_replace that builds a label and not a statement' => ['$column = \'wallet_balance\'; $label = str_replace("_", " ", $column);', 'wallet_balance', 0],
             'raw SQL behind a comment line' => ['DB::unprepared("-- reset\nupdate users set wallet_balance = 0");', 'wallet_balance', 1],
             'raw SQL with a semicolon inside one of its literals' => ['DB::statement("update users set remark = \'cleared; see ticket\', wallet_balance = 0");', 'wallet_balance', 1],
             // The eight below set the balance to zero on MariaDB 10.11.14 and were each read as no write at all while the reader cut the statement at its first `where` instead of
