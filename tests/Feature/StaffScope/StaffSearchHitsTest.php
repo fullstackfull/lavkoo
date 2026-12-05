@@ -43,7 +43,7 @@ class StaffSearchHitsTest extends TestCase
         $this->buildStaffOrderTables();
         Schema::table('products', function ($table) {
             $table->string('meta_title')->nullable();
-            $table->text('meta_description')->nullable();
+            $table->string('meta_description')->nullable();
         });
         $this->insertStaffProduct(id: 1, country: 'SA');
         $this->insertStaffProduct(id: 2, country: 'KW');

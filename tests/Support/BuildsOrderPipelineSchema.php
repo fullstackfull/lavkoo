@@ -225,7 +225,7 @@ trait BuildsOrderPipelineSchema
             $table->integer('minimum_order_qty')->default(1);
             $table->decimal('shipping_cost', 40, 20)->default(0);
             $table->boolean('multiply_qty')->default(0);
-            $table->text('category_ids')->nullable();
+            $table->string('category_ids')->nullable();
             $table->string('thumbnail')->nullable();
             $table->longText('images')->nullable();
             $table->timestamps();
@@ -422,7 +422,7 @@ trait BuildsOrderPipelineSchema
             $table->unsignedBigInteger('user_id')->nullable();
             $table->string('user_type')->nullable();
             $table->string('status')->nullable();
-            $table->text('cause')->nullable();
+            $table->string('cause')->nullable();
             $table->timestamps();
         });
 

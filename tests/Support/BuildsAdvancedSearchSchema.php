@@ -20,7 +20,7 @@ trait BuildsAdvancedSearchSchema
         $this->buildCoreSchema();
 
         Schema::table('products', static function (Blueprint $table): void {
-            $table->text('meta_description')->nullable();
+            $table->string('meta_description')->nullable();
         });
         Schema::table('orders', static function (Blueprint $table): void {
             $table->string('order_group_id')->nullable();

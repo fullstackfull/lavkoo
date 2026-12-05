@@ -120,7 +120,7 @@ class SellerApiSearchScopeTest extends TestCase
             $table->string('phone')->nullable();
             $table->string('email')->nullable();
             $table->string('identity_number')->nullable();
-            $table->text('identity_image')->nullable();
+            $table->string('identity_image')->nullable();
             $table->string('image')->nullable();
             $table->string('password')->nullable();
             $table->string('auth_token')->nullable();

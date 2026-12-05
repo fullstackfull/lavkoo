@@ -181,7 +181,7 @@ class SellerApiOrderOwnershipTest extends TestCase
             $table->unsignedBigInteger('user_id')->nullable();
             $table->string('user_type')->nullable();
             $table->string('status')->nullable();
-            $table->text('cause')->nullable();
+            $table->string('cause')->nullable();
             $table->timestamps();
         });
         $this->createSellerApiTable('order_details', function (Blueprint $table) {

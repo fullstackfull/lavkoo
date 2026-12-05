@@ -151,7 +151,7 @@ final class RefundTables
             $table->unsignedBigInteger('user_id')->nullable();
             $table->string('user_type')->nullable();
             $table->string('status')->nullable();
-            $table->text('cause')->nullable();
+            $table->string('cause')->nullable();
             $table->timestamps();
         });
         Schema::create('order_transactions', function (Blueprint $table): void {

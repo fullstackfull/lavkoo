@@ -120,37 +120,36 @@ class HarnessColumnTypesMatchProductionTest extends TestCase
      *    `'paused'` in production. Every one of the seven now states the column and lets `App\Models\Order`'s cast do what it
      *    does in production -- which is the same shape of fix as the `boolean declared integer` group, from the other side.
      *
+     *  - to ZERO, when the last group went: 21 declarations over the ten columns production caps at `string(255)` and the
+     *    fixtures took 64 KB for -- `carts.shop_info`, `delivery_men.identity_image`,
+     *    `order_details.digital_file_after_sell`, the three `cause` columns of `orders` and its two history tables,
+     *    `product_seos.description`, `products.category_ids`, `products.meta_description` and `seo_meta_info.description`.
+     *    `products.category_ids` is the one that mattered: `2025_08_06_230845` narrowed it to `string(255)` ON PURPOSE,
+     *    so a fixture taking 64 KB let a test build a product with more categories than production can store. The same
+     *    pass narrowed the 17 declarations of those columns in test files' OWN inline tables, which this guard does not
+     *    read, so the fixtures and the inline tables agree about them rather than only the fixtures being right.
+     *
      * The column figure above is counted from the inventory rather than copied forward: at 142 this comment said 50
      * columns where `NAMED_DIVERGENCES` listed 51, so subtracting the twenty would have carried the error on.
+     *
+     * **An empty inventory is not an idle guard.** What keeps it honest with nothing named is the three floors of
+     * `test_the_scan_reads_both_trees_before_it_claims_anything_about_them` -- 1,850 production columns, 3,880 fixture
+     * declarations and 2,150 of them matched -- and `test_the_rule_sees_each_sort_of_disagreement`, which feeds the
+     * verdict function its own pairs and so fails if the rule stops seeing a disagreement at all. The next fixture
+     * that declares a column production declares differently fails here by name, with no entry to hide behind.
      */
-    private const DIVERGENCES_AT_MOST = 21;
+    private const DIVERGENCES_AT_MOST = 0;
 
     /**
      * Every divergence that exists today, grouped by its exact shape, with the reason it is what it is.
      *
+     * Empty since 2026-12-05: the shared fixtures declare every column production declares, in every type this guard
+     * can read. An entry goes here only for a divergence that cannot be closed yet, and it must carry the reason --
+     * `test_every_named_divergence_is_still_one` deletes it for you by failing once the column is fixed.
+     *
      * @var array<string, array{why: string, production: string, harness: string, columns: list<string>}>
      */
-    private const NAMED_DIVERGENCES = [
-        'string declared text' => [
-            'why' => 'production caps these at 255 and the fixture takes 64 KB. `products.category_ids` is the one that matters '
-                . 'most: `2025_08_06_230845` narrowed it to `string(255)` ON PURPOSE, so a fixture that ignores that lets a '
-                . 'test build a product with more categories than production can store. ',
-            'production' => 'string',
-            'harness' => 'text',
-            'columns' => [
-                'carts.shop_info',
-                'delivery_men.identity_image',
-                'order_details.digital_file_after_sell',
-                'order_expected_delivery_histories.cause',
-                'order_status_histories.cause',
-                'orders.cause',
-                'product_seos.description',
-                'products.category_ids',
-                'products.meta_description',
-                'seo_meta_info.description',
-            ],
-        ],
-    ];
+    private const NAMED_DIVERGENCES = [];
 
     /** @var list<array{key: string, harness: string, production: string, at: string, declared: string}>|null */
     private static ?array $divergences = null;
@@ -235,6 +234,17 @@ class HarnessColumnTypesMatchProductionTest extends TestCase
 
     public function test_every_named_divergence_says_why_it_is_there(): void
     {
+        $named = array_merge(...array_values(array_map(
+            static fn (array $entry): array => $entry['columns'],
+            self::NAMED_DIVERGENCES,
+        )) ?: [[]]);
+
+        // Asserted whatever the inventory holds, so this case still says something with nothing named: a column cannot
+        // be named without at least one declaration to name it for, so more named columns than the ceiling allows
+        // declarations means the ceiling was not raised with the entry and the entry can never be reached.
+        $this->assertLessThanOrEqual(self::DIVERGENCES_AT_MOST, count($named),
+            'more columns are named than DIVERGENCES_AT_MOST allows declarations; raise the ceiling with the entry');
+
         foreach (self::NAMED_DIVERGENCES as $shape => $entry) {
             $this->assertNotSame('', trim($entry['why']), $shape . ' is named with no reason');
             $this->assertGreaterThan(80, strlen($entry['why']),

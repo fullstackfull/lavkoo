@@ -35,7 +35,7 @@ trait BuildsCodeScopeCatalog
             $table->string('fulfillment_provider')->nullable();
             $table->text('bought_together_ids')->nullable();
             $table->unsignedBigInteger('shop_id')->nullable();
-            $table->text('category_ids')->nullable();
+            $table->string('category_ids')->nullable();
             $table->string('category_id')->nullable();
             $table->string('sub_category_id')->nullable();
             $table->string('sub_sub_category_id')->nullable();

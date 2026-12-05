@@ -72,7 +72,7 @@ trait BuildsStaffOrderWorld
             $table->string('bring_change_amount_currency')->nullable();
             $table->decimal('admin_commission', 40, 20)->default(0);
             $table->string('is_pause', 20)->default(0);   // 2022_10_29_182930: a string(20) whose default is the integer 0, cast to boolean by App\Models\Order
-            $table->text('cause')->nullable();
+            $table->string('cause')->nullable();
             $table->string('shipping_address')->nullable();
             $table->string('discount_type')->nullable();
             $table->decimal('discount_amount', 40, 20)->default(0);

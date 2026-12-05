@@ -75,7 +75,7 @@ class ShippingEligibilityTest extends TestCase
             $table->id();
             $table->string('name')->nullable();
             $table->string('brand_id')->nullable();
-            $table->text('category_ids')->nullable();
+            $table->string('category_ids')->nullable();
             $table->string(StorefrontCatalog::COLUMN, 2)->nullable();
             $table->string('fulfillment_provider')->nullable();
             $table->timestamps();

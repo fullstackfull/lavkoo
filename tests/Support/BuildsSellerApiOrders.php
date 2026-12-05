@@ -79,7 +79,7 @@ trait BuildsSellerApiOrders
             $table->string('phone')->nullable();
             $table->string('email')->nullable();
             $table->string('identity_number')->nullable();
-            $table->text('identity_image')->nullable();
+            $table->string('identity_image')->nullable();
             $table->string('image')->nullable();
             $table->string('fcm_token')->nullable();
             $table->boolean('is_active')->default(true);
@@ -158,7 +158,7 @@ trait BuildsSellerApiOrders
             $table->string('thumbnail')->nullable();
             $table->decimal('unit_price', 40, 20)->default(0);
             $table->integer('current_stock')->default(0);
-            $table->text('category_ids')->nullable();
+            $table->string('category_ids')->nullable();
             $table->text('colors')->nullable();
             $table->text('attributes')->nullable();
             $table->text('choice_options')->nullable();

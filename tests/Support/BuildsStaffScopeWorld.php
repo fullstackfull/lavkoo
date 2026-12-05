@@ -107,7 +107,7 @@ trait BuildsStaffScopeWorld
             $table->string('category_id')->nullable();
             $table->string('sub_category_id')->nullable();
             $table->string('sub_sub_category_id')->nullable();
-            $table->text('category_ids')->nullable();
+            $table->string('category_ids')->nullable();
             $table->text('bought_together_ids')->nullable();
             $table->string('product_type')->default('physical');
             $table->string('digital_product_type')->nullable();
@@ -344,7 +344,7 @@ trait BuildsStaffScopeWorld
             $table->string('seoable_type');
             $table->unsignedBigInteger('seoable_id');
             $table->string('title')->nullable();
-            $table->text('description')->nullable();
+            $table->string('description')->nullable();
             $table->timestamps();
         });
 

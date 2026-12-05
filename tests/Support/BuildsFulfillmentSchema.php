@@ -56,7 +56,7 @@ trait BuildsFulfillmentSchema
             $t->string('digital_file_ready')->nullable();
             $t->longText('digital_product_file_types')->nullable();
             $t->longText('digital_product_extensions')->nullable();
-            $t->text('category_ids')->nullable();
+            $t->string('category_ids')->nullable();
             $t->string('category_id')->nullable();
             $t->string('sub_category_id')->nullable();
             $t->string('sub_sub_category_id')->nullable();

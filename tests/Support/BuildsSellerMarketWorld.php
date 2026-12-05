@@ -109,7 +109,7 @@ trait BuildsSellerMarketWorld
 
         Schema::table('order_details', function (Blueprint $table) {
             $table->integer('refund_request')->default(0);               // 2022_02_14_115757: an integer, not a tinyInteger
-            $table->text('digital_file_after_sell')->nullable();
+            $table->string('digital_file_after_sell')->nullable();
         });
 
         // Whose courier this is. The two reads of one delivery man's orders scope on it, so without it they can reach nothing
