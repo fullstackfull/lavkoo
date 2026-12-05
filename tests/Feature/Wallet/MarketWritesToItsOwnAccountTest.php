@@ -108,8 +108,8 @@ class MarketWritesToItsOwnAccountTest extends TestCase
         $this->topUpIn('KW', self::A_TOP_UP);
 
         $this->assertSame(self::IN_THE_KUWAITI_ACCOUNT + self::A_TOP_UP, $this->marketWalletBalance(self::CUSTOMER, 'KW'), 'the Kuwaiti account took it');
-        $this->assertSame(self::IN_THE_USERS_ROW, $this->theOneColumn(), 'and the one column did not move');
-        $this->assertSame(5.0, $this->marketWalletBalance(self::CUSTOMER, 'SA'), 'nor did the Saudi account');
+        $this->assertSame(self::IN_THE_USERS_ROW + self::A_TOP_UP, $this->theOneColumn(), 'the one column goes on recording every movement, as it does today');
+        $this->assertSame(5.0, $this->marketWalletBalance(self::CUSTOMER, 'SA'), "and no other market's balance moved");
     }
 
     public function test_the_ledger_row_carries_the_balance_the_markets_own_account_ends_with(): void
@@ -136,7 +136,7 @@ class MarketWritesToItsOwnAccountTest extends TestCase
         ));
 
         $this->assertSame(self::IN_THE_KUWAITI_ACCOUNT - 15.0, $this->marketWalletBalance(self::CUSTOMER, 'KW'));
-        $this->assertSame(self::IN_THE_USERS_ROW, $this->theOneColumn());
+        $this->assertSame(self::IN_THE_USERS_ROW - 15.0, $this->theOneColumn(), 'the column records it too');
     }
 
     /** The bonus the platform gives with a top-up is part of what the balance moves by, so it has to be part of what the account moves by. */
@@ -156,7 +156,7 @@ class MarketWritesToItsOwnAccountTest extends TestCase
         $row = DB::table(MarketBalanceKind::Wallet->ledgerTable())->latest('id')->first();
         $this->assertSame(self::A_BONUS, (float) $row->admin_bonus, 'the bonus was given');
         $this->assertSame(self::IN_THE_KUWAITI_ACCOUNT + self::A_TOP_UP + self::A_BONUS, $this->marketWalletBalance(self::CUSTOMER, 'KW'));
-        $this->assertSame(self::IN_THE_USERS_ROW, $this->theOneColumn());
+        $this->assertSame(self::IN_THE_USERS_ROW + self::A_TOP_UP + self::A_BONUS, $this->theOneColumn(), 'the column records the bonus too, as it does today');
     }
 
     /** The mirror follows the one column. Where that column is no longer the balance there is nothing to mirror, and mirroring would add the movement twice. */
@@ -195,9 +195,18 @@ class MarketWritesToItsOwnAccountTest extends TestCase
         $this->assertSame(0, DB::table(MarketBalanceKind::Wallet->ledgerTable())->count());
     }
 
-    public function test_a_debit_is_taken_when_the_markets_own_account_can_pay_it_though_the_one_column_is_empty(): void
+    /**
+     * And the other way: the account can pay it though the one column cannot.
+     *
+     * The two figures disagreeing is a state the backfill exists to rule out -- it refuses to run until `wallet:reconcile` reports zero
+     * unexplained, and a market is only listed after it has run -- so this is not a state a switched-over market is in. It is built here
+     * on purpose, because it is the only way to show WHICH figure the guard asked: a guard reading the column would refuse a debit this
+     * market can well afford. What the column then does is recorded rather than hidden: it moves by the movement, as it does for every
+     * other write in the platform, and in this made-up state that takes it below nothing.
+     */
+    public function test_a_debit_is_taken_when_the_markets_own_account_can_pay_it_though_the_one_column_cannot(): void
     {
-        DB::table('users')->where('id', self::CUSTOMER)->update(['wallet_balance' => 0]);
+        DB::table('users')->where('id', self::CUSTOMER)->update(['wallet_balance' => 10.0]);
         $this->theAccountOf('KW', wallet: 120.0);
         $this->marketsWritingToTheirAccount('KW');
 
@@ -209,7 +218,7 @@ class MarketWritesToItsOwnAccountTest extends TestCase
 
         $this->assertNotFalse($answer);
         $this->assertSame(20.0, $this->marketWalletBalance(self::CUSTOMER, 'KW'));
-        $this->assertSame(0.0, $this->theOneColumn(), 'the column is not taken from, and not driven negative');
+        $this->assertSame(-90.0, $this->theOneColumn(), 'the column records the movement, whichever balance it was judged against');
     }
 
     /**
@@ -239,7 +248,7 @@ class MarketWritesToItsOwnAccountTest extends TestCase
         $this->assertNotFalse($row);
         $this->assertSame('KW', DB::table(MarketBalanceKind::Wallet->ledgerTable())->value('storefront_country'));
         $this->assertSame(self::IN_THE_KUWAITI_ACCOUNT + self::A_TOP_UP + self::A_BONUS, $this->marketWalletBalance(self::CUSTOMER, 'KW'));
-        $this->assertSame(self::IN_THE_USERS_ROW, $this->theOneColumn(), 'the Saudi column is not where a Kuwaiti top-up lands');
+        $this->assertSame(self::IN_THE_USERS_ROW + self::A_TOP_UP + self::A_BONUS, $this->theOneColumn(), 'the column records it, and no OTHER market gained anything');
     }
 
     /** And the balance such a movement is judged against is that market's account, not the column the request would have led to. */
@@ -272,7 +281,7 @@ class MarketWritesToItsOwnAccountTest extends TestCase
      */
     public function test_a_gateway_debit_is_taken_against_that_account_though_the_one_column_is_empty(): void
     {
-        DB::table('users')->where('id', self::CUSTOMER)->update(['wallet_balance' => 0]);
+        DB::table('users')->where('id', self::CUSTOMER)->update(['wallet_balance' => 10.0]);
         $this->theGatewayLedgerExists();
         $this->theAccountOf('KW', wallet: 120.0);
         $this->marketsWritingToTheirAccount('KW');
@@ -287,7 +296,36 @@ class MarketWritesToItsOwnAccountTest extends TestCase
 
         $this->assertNotFalse($answer);
         $this->assertSame(20.0, $this->marketWalletBalance(self::CUSTOMER, 'KW'));
-        $this->assertSame(0.0, $this->theOneColumn());
+        $this->assertSame(-90.0, $this->theOneColumn());
+    }
+
+    /**
+     * The invariant the one column keeps: it stays the TOTAL of what the markets hold.
+     *
+     * This is what makes option 2 reversible, and it is the reason the column goes on being written for a switched-over market. The
+     * backfill fills the accounts FROM this column and refuses to run until `wallet:reconcile` reports zero unexplained, so a market is
+     * only listed from a state where the column is already the sum of the accounts. From there every movement is applied to one account
+     * and to the column, so the two stay equal -- and turning `writes_for` off leaves a column that was never wrong.
+     */
+    public function test_the_one_column_stays_the_total_of_what_the_markets_hold(): void
+    {
+        DB::table('users')->where('id', self::CUSTOMER)->update(['wallet_balance' => 100.0]);
+        $this->theAccountOf('KW', wallet: 60.0);
+        $this->theAccountOf('AE', wallet: 40.0);
+        $this->marketsWritingToTheirAccount('KW', 'AE');
+        $this->assertSame(100.0, $this->marketsTotal(), 'the state the backfill leaves: the column IS the sum');
+
+        $this->topUpIn('KW', 25.0);
+        $this->servedBy('AE', fn (): mixed => CustomerWalletWriter::record(
+            customerId: self::CUSTOMER,
+            amount: 15.0,
+            transactionType: 'order_place',
+        ));
+
+        $this->assertSame(85.0, $this->marketWalletBalance(self::CUSTOMER, 'KW'));
+        $this->assertSame(25.0, $this->marketWalletBalance(self::CUSTOMER, 'AE'));
+        $this->assertSame(110.0, $this->theOneColumn());
+        $this->assertSame($this->theOneColumn(), $this->marketsTotal(), 'and it still is');
     }
 
     // ---- the two rules that keep a market off the write path -------------------------------------------------------------------
@@ -337,7 +375,7 @@ class MarketWritesToItsOwnAccountTest extends TestCase
 
         $this->assertNotFalse($row);
         $this->assertSame(self::IN_THE_KUWAITI_ACCOUNT + self::A_TOP_UP, $this->marketWalletBalance(self::CUSTOMER, 'KW'));
-        $this->assertSame(self::IN_THE_USERS_ROW, $this->theOneColumn());
+        $this->assertSame(self::IN_THE_USERS_ROW + self::A_TOP_UP, $this->theOneColumn());
     }
 
     public function test_the_gateway_top_ups_own_writer_refuses_a_market_with_no_open_account(): void
@@ -374,12 +412,12 @@ class MarketWritesToItsOwnAccountTest extends TestCase
         $this->assertNotFalse($row);
         $this->assertSame('KW', DB::table(MarketBalanceKind::Wallet->ledgerTable())->value('storefront_country'));
         $this->assertSame(self::IN_THE_KUWAITI_ACCOUNT + self::A_TOP_UP, $this->marketWalletBalance(self::CUSTOMER, 'KW'));
-        $this->assertSame(self::IN_THE_USERS_ROW, $this->theOneColumn());
+        $this->assertSame(self::IN_THE_USERS_ROW + self::A_TOP_UP, $this->theOneColumn());
     }
 
     public function test_the_gateway_top_ups_own_writer_judges_a_debit_against_that_account_too(): void
     {
-        DB::table('users')->where('id', self::CUSTOMER)->update(['wallet_balance' => 0]);
+        DB::table('users')->where('id', self::CUSTOMER)->update(['wallet_balance' => 10.0]);
         $this->theGatewayLedgerExists();
         $this->theAccountOf('KW', wallet: 120.0);
         $this->marketsWritingToTheirAccount('KW');
@@ -395,10 +433,16 @@ class MarketWritesToItsOwnAccountTest extends TestCase
 
         $this->assertNotFalse($answer);
         $this->assertSame(20.0, $this->marketWalletBalance(self::CUSTOMER, 'KW'));
-        $this->assertSame(0.0, $this->theOneColumn());
+        $this->assertSame(-90.0, $this->theOneColumn());
     }
 
     // ---- helpers --------------------------------------------------------------------------------------------------------------
+
+    /** What the markets hold between them, which the one column is the total of. */
+    private function marketsTotal(): float
+    {
+        return (float) DB::table('customer_market_wallet_accounts')->where('customer_id', self::CUSTOMER)->sum('balance');
+    }
 
     private function theOneColumn(): float
     {

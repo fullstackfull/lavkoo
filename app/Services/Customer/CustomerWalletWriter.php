@@ -117,6 +117,9 @@ final class CustomerWalletWriter
                 return false;
             }
 
+            $columnAfter = $customer->wallet_balance + $movement;
+            $transaction->balance = $columnAfter;
+
             if ($marketKeepsItsOwnBalance) {
                 $held = $authority->apply(kind: MarketBalanceKind::Wallet, customerId: $customer->id, market: $market, delta: $movement);
 
@@ -126,12 +129,17 @@ final class CustomerWalletWriter
                     return false;
                 }
 
+                // The row carries the balance of the market the movement was in, because a statement of that market is read against it.
                 $transaction->balance = $held;
-            } else {
-                $transaction->balance = $customer->wallet_balance + $movement;
-                $customer->wallet_balance = $transaction->balance;
-                $customer->save();
             }
+
+            // The one column goes on recording every movement exactly as it does today, switched-over market or not: it is the platform's
+            // one total, every reader of it keeps the figure it has always read, and turning `writes_for` off leaves nothing in it that
+            // was ever wrong. What a switched-over market changes is which balance is READ, JUDGED and REPORTED as that market's --
+            // its own account's -- and not whether this column goes on being kept (E-01, option 2 of
+            // docs/gcc/OPEN-E01-WHICH-BALANCE-IS-THE-AUTHORITY.md).
+            $customer->wallet_balance = $columnAfter;
+            $customer->save();
 
             $transaction->save();
 

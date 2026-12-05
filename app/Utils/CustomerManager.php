@@ -120,35 +120,38 @@ class CustomerManager
             // (App\Services\Customer\CustomerWalletWriter already writes it this way). Rows written before this are NOT
             // rewritten and keep the understated figure; they stay reconcilable, because `admin_bonus` is on the row in both
             // eras.
-            $balanceAfter = $settle($balance_before + $add_fund_to_wallet_bonus + $credit_amount - $debit_amount);
+            $movement = $add_fund_to_wallet_bonus + $credit_amount - $debit_amount;
+            $balanceAfter = $settle($balance_before + $movement);
+            // What the one column ends at, which is its OWN previous figure plus the movement -- not `$balance_before`, which for a
+            // switched-over market is the market's account and not this column (E-01).
+            $columnAfter = $settle(($amountInUsd ? round((float) $current_balance, 2) : (float) $current_balance) + $movement);
             $wallet_transaction->credit = $credit_amount;
             $wallet_transaction->debit = $debit_amount;
             $wallet_transaction->balance = $balanceAfter;
             $wallet_transaction->created_at = now();
             $wallet_transaction->updated_at = now();
-            // WHICH balance this movement is written to (E-01, GCC-15 slice 4): the account of the market the row names, for a market
-            // switched over for writes, and this same column for every other market and for every movement no market names. The market
-            // is the one the guard above was answered for, the way App\Services\Customer\CustomerWalletWriter reads it, so the two
-            // writers and the mirror that follows them cannot disagree about which market a movement was in. A refused account -- there
-            // is none open in that market -- writes NOTHING: no account, no column, no ledger row, and the caller is answered false as
-            // it is for a wallet that is switched off.
+            // WHICH balance this movement is a movement OF (E-01, GCC-15 slice 4): the account of the market the row names, for a
+            // market switched over for writes, and this one column for every other market and for every movement no market names. The
+            // market is the one the guard above was answered for, the way App\Services\Customer\CustomerWalletWriter reads it, so the
+            // two writers and the mirror that follows them cannot disagree about which market a movement was in. A refused account --
+            // there is none open in that market -- writes NOTHING: no account, no column, no ledger row, and the caller is answered false
+            // as it is for a wallet that is switched off.
             if ($marketKeepsItsOwnBalance) {
-                $held = $authority->apply(
-                    kind: MarketBalanceKind::Wallet,
-                    customerId: $user->id,
-                    market: $market,
-                    delta: $add_fund_to_wallet_bonus + $credit_amount - $debit_amount,
-                );
+                $held = $authority->apply(kind: MarketBalanceKind::Wallet, customerId: $user->id, market: $market, delta: $movement);
 
                 if ($held === null) {
                     return false;
                 }
 
+                // The row carries the balance of the market the movement was in, because a statement of that market is read against it.
                 $wallet_transaction->balance = $held;
-            } else {
-                $user->wallet_balance = $balanceAfter;
-                $user->save();
             }
+
+            // And the one column goes on recording every movement exactly as it does today, switched-over market or not: it is the
+            // platform's one total, every reader of it keeps the figure it has always read, and turning `writes_for` off leaves nothing
+            // in it that was ever wrong (option 2 of docs/gcc/OPEN-E01-WHICH-BALANCE-IS-THE-AUTHORITY.md).
+            $user->wallet_balance = $columnAfter;
+            $user->save();
 
             $wallet_transaction->save();
 

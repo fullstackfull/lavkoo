@@ -1,8 +1,47 @@
-# Open, and it is the owner's: which balance is the authority once a market has its own account (E-01)
+# Which balance is the authority once a market has its own account (E-01) -- DECIDED 2026-12-05: option 2, built and dormant
 
 Written 2026-12-01 in the code-completion phase, once, so that it is not re-asked after every batch.
 
 **Round 12, 2026-12-01: the owner asked for the comparison with the impacts, the risks, the transition and the way back.** It is [`OPEN-E01-DECISION-BRIEF.md`](OPEN-E01-DECISION-BRIEF.md), beside this file: this one states the question and what is built, that one states what each of the three options costs to carry out and to undo. Neither chooses.
+
+## DECIDED 2026-12-05 under the standing delegation: option 2, and the write slice is built
+
+The owner's standing delegation says that where two technical options exist, the least risky and most reversible is chosen,
+implemented, and recorded. **Option 2 is the choice**, and it is built as GCC-15 slice 4
+(`App\Services\Wallet\MarketBalanceAuthority`, `gcc.storefronts.market_accounts.writes_for`, empty as it ships).
+
+What the choice is, stated so it cannot be read as more than it is:
+
+- a market listed for writes has every movement of its own **applied to its own account**, and the ledger row carries **that
+  account's** balance, because a statement of that market is read against it;
+- the balance a debit is **judged** against is that same account -- the money the movement is about to be taken from -- and the
+  market is read off the **ledger row**, not off the request, because a gateway reports a top-up back in a request that serves no
+  storefront;
+- **the one `users` column goes on recording every movement exactly as it does today.** That is the half that makes the choice
+  reversible: the backfill fills the accounts from that column and refuses to run until `wallet:reconcile` reports zero
+  unexplained, so a market is listed only from a state where the column is already the total of the accounts; from there each
+  movement is applied to one account and to the column, and the two stay equal. Turning `writes_for` off leaves a column that was
+  never wrong, and every reader of it -- the admin wallet report, the apps, every query in the platform that has not been moved to
+  `MarketBalanceReader` -- keeps the figure it has always read;
+- the mirror (`MarketShadowWrite`) **stands down** for a listed market, because the writer applies the account itself and
+  mirroring would apply the movement twice;
+- two rules are enforced in code and not left to the configuration: a market must already **read** its own account before it may
+  write to it, and the account must already be **open** -- a movement in a listed market with no open account is refused and
+  NOTHING is written, because opening one inside the writer's transaction is this platform's one documented deadlock.
+
+**What was considered and rejected**: freezing the column for a listed market (writing only the account). It is one line shorter
+and it is option 3 in disguise -- every reader of `users.wallet_balance` that has not been moved would go stale the moment a
+market was listed, and nothing would restore it. `test_the_one_column_stays_the_total_of_what_the_markets_hold` is the test that
+pins the choice; a build that stops keeping the column fails seven cases.
+
+**What is still the owner's, and is not a coding question**: listing a market. That needs the backfill rehearsed on a disposable
+copy of the real database (separate authorisation under the charter), `wallet:reconcile` reporting zero unexplained for that
+market, and the owner's word. Until then `writes_for` is empty and the platform reads and writes exactly the one balance it does
+today.
+
+Pinned by `tests/Feature/Wallet/MarketWritesToItsOwnAccountTest` -- 18 cases, both wallet writers, the gateway's own
+no-storefront-served shape included -- with six mutations proven to bite: reading the market off the request instead of the row,
+judging a debit against the column instead of the account, and stopping the column being kept, in each of the two writers.
 
 ## What is already built, and is not the question
 
@@ -42,15 +81,16 @@ truth during the move, and what to do with the legacy column is a financial deci
    in both apps changes, the column's retirement is irreversible once the first market diverges, and no rollback restores it without the
    rehearsed copy. Not recommended while anything still reads the column.
 
-### What is NOT being done meanwhile
+### What was NOT being done while this was open, kept for the record
 
-No session will choose between these, and nothing in `app/` has been changed on the strength of one. The dormant halves stay dormant: the
-switches ship off, the Saudi platform reads and writes exactly the one balance it reads and writes today, and the mirror never fails a
-write it was following.
+Until 2026-12-05 no session chose between these and nothing in `app/` was changed on the strength of one. That is no longer the state:
+option 2 is taken and built, as the section at the top of this file records. What has not changed is the behaviour of the platform --
+`writes_for` is empty, so the switches ship off, the Saudi platform reads and writes exactly the one balance it reads and writes today,
+and the mirror never fails a write it was following.
 
-**If the owner picks option 2**, the first task is not code: it is the backfill rehearsal on a disposable copy of the real database, which
-needs the owner's separate authorisation under the charter. The code for the write path is a day's work once the rule is chosen; the proof
-that no balance moved is the longer half.
+**The first task of listing a market is still not code**: it is the backfill rehearsal on a disposable copy of the real database, which
+needs the owner's separate authorisation under the charter. The code for the write path is written; the proof that no balance moved is the
+longer half and is still ahead.
 
 ## The two defects in the same axis that are also the owner's, and are already written up
 
