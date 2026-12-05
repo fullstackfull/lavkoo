@@ -106,7 +106,7 @@ trait BuildsOrderCurrencySurfaces
             Schema::create('order_delivery_verifications', function ($table): void {
                 $table->id();
                 $table->unsignedBigInteger('order_id');
-                $table->string('image')->nullable();
+                $table->text('image')->nullable();   // 2023_08_26_225113_create_order_delivery_verifications_table declares it text
                 $table->timestamps();
             });
         }
@@ -242,8 +242,8 @@ trait BuildsOrderCurrencySurfaces
         if (!Schema::hasTable('notification_seens')) {
             Schema::create('notification_seens', function ($table): void {
                 $table->id();
-                $table->unsignedBigInteger('notification_id')->nullable();
-                $table->unsignedBigInteger('user_id')->nullable();
+                $table->integer('notification_id')->nullable();   // 2023_08_20_230911_create_notification_seens_table declares its ids integer
+                $table->integer('user_id')->nullable();
                 $table->unsignedBigInteger('vendor_id')->nullable();
                 $table->unsignedBigInteger('delivery_man_id')->nullable();
                 $table->timestamps();

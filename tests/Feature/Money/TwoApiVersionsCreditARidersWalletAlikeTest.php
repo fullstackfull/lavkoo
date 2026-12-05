@@ -326,16 +326,16 @@ class TwoApiVersionsCreditARidersWalletAlikeTest extends TestCase
             Schema::dropIfExists($table);
         }
 
-        // The disbursement row the step writes, and the column its shop lookup filters on. SQLite reads an unresolvable quoted
-        // identifier as a string literal rather than failing, so without the column the lookup matched nothing and the step died on a
-        // null shop -- which is the shape of a missing scaffold, not of a credit.
-        Schema::table('shops', static function (Blueprint $table): void {
-            $table->string('author_type')->nullable();
-        });
+        // `shops.author_type` -- the column the step's shop lookup filters on -- was added here because the shared world did not have it.
+        // It does now (BuildsSellerMarketWorld declares the table from `Shop::$fillable` and every migration that touches it), and adding
+        // it a second time is `duplicate column name: author_type`, which is what the branches meeting made of it. The reason it has to be
+        // there is kept, because it is not obvious: SQLite reads an unresolvable quoted identifier as a string literal rather than
+        // failing, so without the column the lookup matched nothing and the step died on a null shop -- the shape of a missing scaffold,
+        // not of a credit.
 
         // The current version clears the pause flag and stamps the refund window as it records a status; the legacy one does neither.
         Schema::table('orders', static function (Blueprint $table): void {
-            $table->boolean('is_pause')->default(false);
+            $table->string('is_pause', 20)->default(0);   // 2022_10_29_182930: a string of 20, cast to boolean by App\Models\Order
         });
 
         Schema::table('order_details', static function (Blueprint $table): void {
@@ -428,7 +428,7 @@ class TwoApiVersionsCreditARidersWalletAlikeTest extends TestCase
             $table->unsignedBigInteger('user_id')->nullable();
             $table->string('user_type')->nullable();
             $table->string('status')->nullable();
-            $table->text('cause')->nullable();
+            $table->string('cause')->nullable();   // 2022_10_17_114744_create_order_status_histories_table declares it string
             $table->timestamps();
         });
 
