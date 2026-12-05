@@ -72,8 +72,20 @@ The local runs stay as corroboration and do not replace it.
 
 ## 7. The full test set on a fixed SHA
 
-To be filled in when the two runs end: the SQLite suite (~25.2k tests) and the MariaDB suite, both on the SHA named below and
-neither re-run after it.
+**The fixed SHA is `e30db846`** (`gcc/r14-integration`, and the same tree on `gcc/r14-a-top-up-credits-what-was-paid`). It is the
+first SHA that carries the guard of the owner's point 4, so results taken on `0f137e04` or earlier do not stand: a code change
+retires the test run before it. The two runs were started on it at 2026-12-05 13:45 UTC from `/home/user/wt/r215`:
+
+| gate | command | state |
+|---|---|---|
+| SQLite, 25,233 tests | `GCC_TEST_LANGUAGE_FILE_WRITES_ARE_FAILURES=1 php vendor/bin/phpunit --display-skipped` | running |
+| MariaDB 10.11.14, strict | `DB_STRICT_TESTS=1 EXPECT_DB_DRIVER=mysql ... php vendor/bin/phpunit -c phpunit.mysql.xml --display-skipped` | running |
+
+`--display-skipped` is passed on both because the owner's point 1 asks for the skipped tests as well as the failures. **No code
+may change until both end**; documentation may.
+
+The engines these two prove are SQLite and MariaDB **10.11.14**. They do not prove MariaDB 11.4.2 or MySQL 8 — the owner's point 5
+— and that evidence comes from CI on this same SHA, read job by job, per the correction above.
 
 ## 8 and 9. The merge, and reading `main` back
 
