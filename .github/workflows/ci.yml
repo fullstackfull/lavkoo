@@ -450,6 +450,34 @@ jobs:
             build/overlay.tar.gz.sha256
           retention-days: 14
 
+  # The job above is a RELEASE PACKAGE, measured against the commit the pilot server runs. It is working as designed, and because
+  # nothing has been deployed since 698aa1e (2026-11-06) it reports the whole accumulated backlog -- about 37 items -- on every
+  # pull request alike, whatever that pull request changes. Verified on PRs 183, 185, 196, 204, 205 and 206: the intersection
+  # between the items it reports and the pull request's OWN changed files is empty. A reviewer therefore learns nothing about the
+  # change in front of them from a red square that is red for everyone, and a real finding inside that list is invisible: a stray
+  # `files.txt`, committed by accident, sat in ten branches' packages reading as one more standing item.
+  #
+  # This job answers the other question -- what does THIS change ask of a deployment -- with the same examination over the change's
+  # own diff. It does not replace, weaken, suppress or allow-list anything in the job above, which still reports every file the
+  # server is behind on. See docs/gcc/OWNER_DECISION_REGISTER.md, section 0, row 12.
+  overlay-signal:
+    name: What this change asks of a deployment
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The pull request's own head, as the package job uses, so the tool that judges the change is the one the change carries.
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - name: Ask what a deployment would have to do by hand for this change
+        run: php scripts/deploy/build-overlay.php --check-only --base="${{ github.event.pull_request.base.sha }}" --head="${{ github.event.pull_request.head.sha }}"
+
   # The sales-channel and operational-cost modules on a real MySQL. They are many (about 1,900 tests, each building its schema from the real migrations), so they run as their own job,
   # in two groups side by side, with a timeout of their own; the job above is left as the Fulfillment workstream set it up.
   tests-mysql-sales-channels:

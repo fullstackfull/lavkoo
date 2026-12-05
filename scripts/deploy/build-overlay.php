@@ -10,6 +10,11 @@ declare(strict_types=1);
  *
  *   php scripts/deploy/build-overlay.php --base=<baseline> --head=<release> --out=build/overlay [--repo=.] [--archive] [--exclude=<path>]...
  *
+ * `--check-only --base=<branch> --head=<change>` answers a different question with the same examination: what does THIS change
+ * ask of a deployment? It reads the change's own diff, writes nothing and packages nothing, and it tells apart what an overlay
+ * cannot deploy at all from what it carries once `--outside` names it. See `checkChange`. A package built with `--base` set to
+ * the deployed commit answers how far the server is behind, which is not the same question and not a property of one change.
+ *
  * It refuses, rather than guesses, whenever the release does something an overlay cannot do: a deleted file, a changed
  * dependency list, a symbolic link or submodule, or a change of file mode alone. Those need a person's decision and are named
  * in the error. Documentation, tests and CI files are not part of what runs, and are left out.
@@ -71,18 +76,35 @@ function build(array $argv): int
         }
     }
 
-    foreach (['base', 'head', 'out'] as $required) {
+    $checkOnly = isset($options['check-only']);
+    foreach ($checkOnly ? ['base', 'head'] : ['base', 'head', 'out'] as $required) {
         if (!isset($options[$required]) || $options[$required] === true) {
             fwrite(STDERR, "Usage: php build-overlay.php --base=REV --head=REV --out=DIR [--repo=.] [--archive] [--exclude=PATH]... [--outside=PATH]...\n");
+            fwrite(STDERR, "   or: php build-overlay.php --check-only --base=REV --head=REV [--repo=.]\n");
 
             return 2;
         }
+    }
+    $releaseOnly = array_keys(array_filter([
+        '--out' => isset($options['out']),
+        '--archive' => isset($options['archive']),
+        '--outside' => $outside !== [],
+        '--exclude' => $excluded !== [],
+    ]));
+    if ($checkOnly && $releaseOnly !== []) {
+        fwrite(STDERR, 'build-overlay: --check-only asks what a change needs before anybody has read it, so it takes none of '
+            . implode(', ', $releaseOnly) . ". Build the package itself to answer a release-day question.\n");
+
+        return 2;
     }
 
     try {
         $repo = realpath((string) ($options['repo'] ?? '.')) ?: throw new RuntimeException('--repo is not a directory.');
         $base = git($repo, ['rev-parse', '--verify', $options['base'] . '^{commit}']);
         $head = git($repo, ['rev-parse', '--verify', $options['head'] . '^{commit}']);
+        if ($checkOnly) {
+            return checkChange($repo, $base, $head);
+        }
         $outside = array_values(array_unique($outside));
         $changes = changes($repo, $base, $head, $outside);
         [$changes, $excluded] = withoutExcluded($changes, array_values(array_unique($excluded)));
@@ -175,6 +197,29 @@ function withoutExcluded(array $changes, array $excluded): array
  */
 function changes(string $repo, string $base, string $head, array $outside = []): array
 {
+    [$shipped, $problems] = examineChanges($repo, $base, $head, $outside);
+
+    if ($problems !== []) {
+        throw new RuntimeException("this release cannot be deployed as an overlay:\n  - " . implode("\n  - ", array_column($problems, 'message')));
+    }
+    if ($shipped === []) {
+        throw new RuntimeException('the release changes no file that runs on the server.');
+    }
+
+    return $shipped;
+}
+
+/**
+ * What an overlay can carry from this diff, and what it cannot. A problem's `tier` is `blocked` when the tool cannot deploy the
+ * file at all and somebody has to act outside it, and `needs-outside-flag` when it can deploy the file as soon as `--outside`
+ * names it. A release refuses both, in `changes` above; only `--check-only` tells the two apart, because to a reader of a single
+ * change they are not the same news.
+ *
+ * @param list<string> $outside the top-level directories, or exact paths, `--outside` named
+ * @return array{0: list<array{0: string, 1: string}>, 1: list<array{tier: string, message: string}>} what ships, and every problem in diff order
+ */
+function examineChanges(string $repo, string $base, string $head, array $outside): array
+{
     $shipped = [];
     $problems = [];
 
@@ -187,38 +232,84 @@ function changes(string $repo, string $base, string $head, array $outside = []):
             continue;
         }
         if (preg_match('/[\x00-\x1F\x7F\\\\]/', $path) === 1) {
-            $problems[] = json_encode($path, JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE) . ' has a control character or a backslash in its name, which neither a checksum list nor a shell command can carry safely. Rename it.';
+            $problems[] = ['tier' => 'blocked', 'message' => json_encode($path, JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE) . ' has a control character or a backslash in its name, which neither a checksum list nor a shell command can carry safely. Rename it.'];
         } elseif (in_array($path, ['composer.json', 'composer.lock', 'package.json', 'package-lock.json'], true)) {
-            $problems[] = "{$path} changes: the dependency list differs, so the release needs `composer install` (or an npm build) that an overlay does not do.";
-        } elseif (!in_array($top, SHIPPED_TOP_LEVEL, true) && !isOutside($path)) {
-            $problems[] = "{$path} changes, and an overlay does not deploy anything outside " . implode(', ', SHIPPED_TOP_LEVEL) . ' or, with --outside, ' . implode(', ', OUTSIDE_TOP_LEVEL) . '. Deploy it by hand, deliberately.';
-        } elseif (isOutside($path) && !namedByAnOutsideFlag($path, $outside)) {
-            $problems[] = "{$path} is outside the application directories. Add --outside={$top} (or --outside={$path}) if the release means to install it, after reading what it changes: a release that silently starts writing to {$top} must not install itself because nobody looked.";
+            $problems[] = ['tier' => 'blocked', 'message' => "{$path} changes: the dependency list differs, so the release needs `composer install` (or an npm build) that an overlay does not do."];
         } elseif ($status === 'D') {
-            $problems[] = "{$path} is deleted by the release: an overlay adds and modifies files, it never deletes one. Remove it by hand after the deployment, once you are sure nothing needs it.";
+            // Before the two branches below, which ask only WHERE the file is. A deleted file outside the application directories
+            // satisfies both, and of the two sentences only this one is true of it: the change removes the file, and what the reader
+            // needs to know is that an overlay never removes one. Both branches refuse, so which comes first changes the sentence,
+            // not the outcome.
+            $problems[] = ['tier' => 'blocked', 'message' => "{$path} is deleted by the release: an overlay adds and modifies files, it never deletes one. Remove it by hand after the deployment, once you are sure nothing needs it."];
+        } elseif (!in_array($top, SHIPPED_TOP_LEVEL, true) && !isOutside($path)) {
+            $problems[] = ['tier' => 'blocked', 'message' => "{$path} changes, and an overlay does not deploy anything outside " . implode(', ', SHIPPED_TOP_LEVEL) . ' or, with --outside, ' . implode(', ', OUTSIDE_TOP_LEVEL) . '. Deploy it by hand, deliberately.'];
+        } elseif (isOutside($path) && !namedByAnOutsideFlag($path, $outside)) {
+            $problems[] = ['tier' => 'needs-outside-flag', 'message' => "{$path} is outside the application directories. Add --outside={$top} (or --outside={$path}) if the release means to install it, after reading what it changes: a release that silently starts writing to {$top} must not install itself because nobody looked."];
         } elseif (in_array($change['mode'], ['120000', '160000'], true)) {
-            $problems[] = "{$path} is " . ($change['mode'] === '120000' ? 'a symbolic link' : 'a submodule') . ', which an overlay cannot install faithfully. Set it up by hand.';
+            $problems[] = ['tier' => 'blocked', 'message' => "{$path} is " . ($change['mode'] === '120000' ? 'a symbolic link' : 'a submodule') . ', which an overlay cannot install faithfully. Set it up by hand.'];
         } elseif ($status === 'M' && $change['blob'] === $change['previous_blob']) {
-            $problems[] = "{$path} changes only its file mode, which an overlay does not apply. Set it by hand.";
+            $problems[] = ['tier' => 'blocked', 'message' => "{$path} changes only its file mode, which an overlay does not apply. Set it by hand."];
         } elseif ($status === 'M' && $change['previous_mode'] !== $change['mode']) {
-            $problems[] = "{$path} changes its file mode as well as its content, and an overlay gives a mode only to a file it adds: the file would keep its old mode. Set the mode by hand, or make the change in two releases.";
+            $problems[] = ['tier' => 'blocked', 'message' => "{$path} changes its file mode as well as its content, and an overlay gives a mode only to a file it adds: the file would keep its old mode. Set the mode by hand, or make the change in two releases."];
         } elseif (!in_array($status, ['A', 'M'], true)) {
-            $problems[] = "{$path} has the change type '{$status}', which an overlay does not handle.";
+            $problems[] = ['tier' => 'blocked', 'message' => "{$path} has the change type '{$status}', which an overlay does not handle."];
         } else {
             $shipped[] = [$status, $path];
         }
     }
 
-    if ($problems !== []) {
-        throw new RuntimeException("this release cannot be deployed as an overlay:\n  - " . implode("\n  - ", $problems));
-    }
-    if ($shipped === []) {
-        throw new RuntimeException('the release changes no file that runs on the server.');
-    }
-
     usort($shipped, static fn (array $left, array $right): int => strcmp($left[1], $right[1]));
 
-    return $shipped;
+    return [$shipped, $problems];
+}
+
+/**
+ * `--check-only`: what a single change asks of a deployment. It writes nothing and packages nothing.
+ *
+ * The diff starts where the change DIVERGED from `--base`, not at `--base` itself. A pull request whose target branch has moved
+ * on would otherwise read as deleting every file the target gained since it branched, and a deletion is one of the things an
+ * overlay cannot do -- so the check would report, as this change's doing, work this change has never touched.
+ *
+ * The two kinds of answer are not the same news to somebody reading one change, so they are not reported the same way. A
+ * deletion, a dependency list, a symbolic link, a submodule, a mode change or a path outside every directory an overlay may
+ * carry cannot be deployed by this tool at all: that is a finding about this change, printed, and the exit code is 1. A change
+ * under `Modules/` or `public/` CAN be deployed, as soon as the person building the package names it with `--outside` after
+ * reading it: that is what release day will need, printed, and the exit code stays 0.
+ *
+ * Neither tier changes what a release does. `changes()` above still refuses both, this mode suppresses nothing, excludes
+ * nothing and allow-lists nothing, and a package built against the deployed commit still reports every file the server is
+ * behind on.
+ */
+function checkChange(string $repo, string $base, string $head): int
+{
+    $divergedAt = git($repo, ['merge-base', $base, $head]);
+    [$shipped, $problems] = examineChanges($repo, $divergedAt, $head, []);
+    $cannotDeploy = messagesOfTier($problems, 'blocked');
+    $needTheFlag = messagesOfTier($problems, 'needs-outside-flag');
+
+    echo "From {$divergedAt} to {$head}: " . count($shipped) . ' file(s) an overlay deploys as it is, ' . count($needTheFlag)
+        . ' a build must be told to carry with --outside, ' . count($cannotDeploy) . " it cannot deploy.\n";
+    if ($needTheFlag !== []) {
+        echo "Outside the application directories, which an overlay carries once somebody has read them:\n  - " . implode("\n  - ", $needTheFlag) . "\n";
+    }
+    if ($cannotDeploy === []) {
+        echo "Nothing in this change is beyond what an overlay can deploy.\n";
+
+        return 0;
+    }
+
+    fwrite(STDERR, 'build-overlay: this change asks for ' . count($cannotDeploy) . " thing(s) an overlay cannot do:\n  - " . implode("\n  - ", $cannotDeploy) . "\n");
+
+    return 1;
+}
+
+/**
+ * @param list<array{tier: string, message: string}> $problems
+ * @return list<string>
+ */
+function messagesOfTier(array $problems, string $tier): array
+{
+    return array_values(array_column(array_filter($problems, static fn (array $problem): bool => $problem['tier'] === $tier), 'message'));
 }
 
 /**

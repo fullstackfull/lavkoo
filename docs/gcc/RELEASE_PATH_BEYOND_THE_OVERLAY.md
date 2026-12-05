@@ -306,6 +306,55 @@ tested property rather than a side effect of how CI invokes the tool. **Not done
 was to determine what the failure is and document a safe path, and changing what a red check means is the owner's call, not a
 by-product of writing the document.
 
+### What was built beside this question on 2026-12-05, and what of it is still yours
+
+**The question above is still open and is still yours.** The `Deployment overlay (artifact, deploys nothing)` job is
+byte-identical to what it was: it still runs the builder with no flags, it still fails, and its list is still the complete
+baseline report against the deployed commit. Nothing was suppressed, excluded or allow-listed, and `PILOT_BASELINE` was not
+touched. Why it can never be green on a pull request, and why advancing that variable without a real deployment would make the
+check lie, is [`OWNER_DECISION_REGISTER.md`](./OWNER_DECISION_REGISTER.md) section 0 row 12.
+
+What was added is a **separate** check, `What this change asks of a deployment`, on the other question: what does THIS pull
+request ask of a deployment? It is the same examination — `scripts/deploy/build-overlay.php --check-only` — run over the pull
+request's own diff from the merge base, writing nothing and packaging nothing.
+
+Measured across all 45 open pull requests, 2026-12-05:
+
+| | The baseline job | This change's own diff |
+|---|---|---|
+| Verdict | **failure on all 26 that reached one**; 11 queued, 8 cancelled (register row 11), **0 passed** | **14 red, 31 green** |
+| What it reports | 37 items, the same 37 on every pull request | 25 items across those 14, each owned by that pull request |
+
+The 25, by cause and by path:
+
+| Cause | Items | Paths |
+|---|---|---|
+| A file the change deletes, which an overlay never does | 14 | `files.txt` on nine branches; `app/Http/Middleware/AuthorizationToolMiddleware.php`, `app/Http/Middleware/SellerApiMiddleware.php` (188); `app/Http/Controllers/DeliverySyriaWebhookController.php`, `app/Services/DeliverySyriaService.php` (192); `app/Packages/PaystackGateway/NewPaystackController.php` (174) |
+| A changed dependency list, which needs `composer install` | 4 | `composer.json` and `composer.lock` on 171 and 215, both based on `main` |
+| Outside the application directories — **reported, not failed** | 7 | two `Modules/TaxModule` controllers on 171 and 215; `public/assets/back-end/js/{admin,vendor}/pos-script.js` on 205; `public/robots.txt` on 203, whose check is **green** |
+
+None of those 25 is visible in the baseline report, because all 37 of its lines are on every pull request alike. The ninth
+line of evidence that this matters is in the register already: a stray `files.txt`, committed by accident in `f1a05d53`, sat
+inside that list on **ten** branches reading as one more standing item, and was found only by diffing the list against each
+branch's own changes.
+
+**Option 2's guard-test half now exists, whichever option you choose.** `OverlayDeploymentTest` asserts as a tested property —
+not as a side effect of how CI invokes the tool — that a release build still REFUSES a `Modules/` or `public/` change until
+`--outside` names it, and still refuses a deletion, a changed dependency list and a path in no packaged directory. If you pick
+option 2 later, the part that makes it safe is in place.
+
+**One judgement was taken here, and it is stated so you can reverse it in a line.** Inside the NEW check only, a `Modules/` or
+`public/` change is printed and passes, while what an overlay cannot carry at all fails. The reasoning: an overlay *can* carry
+those two as soon as somebody reads them, so they are an instruction for release day rather than a defect in the change, and
+failing on them would rebuild inside the new check the very permanent red the check exists to escape. It changes nothing about
+the deployment guard, which refuses both regardless. If you would rather the new check fail on them too, it is the tier of one
+problem in `checkChange()`.
+
+**A limit of the new check, stated rather than discovered later.** It measures the pull request's whole diff from the merge
+base, which is what GitHub's Files tab shows. For a pull request based on `main` — 171 and 215 are — that diff is the whole
+accumulated stack, 722 and 723 files, and the check reports on all of it. That is correct and it is that pull request's own
+diff, but it is not "what this increment did".
+
 ## 6. What this document does not establish
 
 - It does not deploy, and it does not make the release ready. It describes a path.

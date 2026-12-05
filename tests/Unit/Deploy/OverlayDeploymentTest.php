@@ -317,6 +317,165 @@ class OverlayDeploymentTest extends TestCase
     }
 
 
+    // ── --check-only: what ONE change asks of a deployment ──────────────────────────────────────────────────────
+
+    /**
+     * The question a package built against the deployed commit cannot answer. That package reports how far the server is behind --
+     * on this repository, 37 standing items that belong to no pull request -- so a reader learns nothing about the change in front
+     * of them, and learns to skip the report. This mode asks the change's own diff instead, with the same examination.
+     */
+    public function test_a_change_whose_every_file_an_overlay_deploys_is_reported_as_nothing_to_do(): void
+    {
+        $this->commit(['app/Utils/OrderManager.php' => "<?php\nfunction order() { return 'release'; }\n"], 'release');
+
+        $check = $this->checkOnly();
+
+        $this->assertSame(0, $check->getExitCode(), $check->getErrorOutput());
+        $this->assertStringContainsString('1 file(s) an overlay deploys as it is', $check->getOutput());
+        $this->assertStringContainsString('Nothing in this change is beyond what an overlay can deploy.', $check->getOutput());
+    }
+
+    /**
+     * The case that decides whether this check is worth having: on this repository most pull requests are documentation and tests,
+     * and a check that calls those a problem is one more red square nobody reads. A release build refuses this very diff ('the
+     * release changes no file that runs on the server'), because a release of nothing is a mistake; a pull request of nothing that
+     * runs is an ordinary pull request.
+     */
+    public function test_a_change_of_only_documentation_and_tests_is_not_a_finding(): void
+    {
+        $this->commit(['docs/guide.md' => '# guide', 'tests/ThingTest.php' => "<?php\n", 'CLAUDE.md' => '# rules'], 'docs and tests');
+
+        $check = $this->checkOnly();
+        $build = $this->build();
+
+        $this->assertSame(0, $check->getExitCode(), $check->getErrorOutput());
+        $this->assertStringContainsString('0 file(s) an overlay deploys as it is', $check->getOutput());
+        $this->assertSame(1, $build->getExitCode(), 'a release of nothing that runs is still refused');
+        $this->assertStringContainsString('changes no file that runs on the server', $build->getErrorOutput());
+    }
+
+    /** @return array<string, array{array<string, string|null>, string}> */
+    public static function changesAnOverlayCannotDeployAtAll(): array
+    {
+        return [
+            'a deleted file' => [['app/Services/Unchanged.php' => null], 'is deleted by the release'],
+            'a changed dependency list' => [['composer.json' => '{"require": {}}'], 'needs `composer install`'],
+            'a file outside every directory an overlay may carry' => [['files.txt' => "one\ntwo\n"], 'Deploy it by hand'],
+            'the web server configuration' => [['.htaccess' => "# rules\n"], 'Deploy it by hand'],
+        ];
+    }
+
+    /**
+     * @param array<string, string|null> $changes
+     * @dataProvider changesAnOverlayCannotDeployAtAll
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('changesAnOverlayCannotDeployAtAll')]
+    public function test_what_an_overlay_cannot_deploy_at_all_is_a_finding_against_the_change(array $changes, string $reason): void
+    {
+        $this->commit($changes, 'release');
+
+        $check = $this->checkOnly();
+
+        $this->assertSame(1, $check->getExitCode());
+        $this->assertStringContainsString($reason, $check->getErrorOutput());
+        $this->assertStringContainsString('1 it cannot deploy', $check->getOutput());
+    }
+
+    /**
+     * The real case this was built for, and the reason the sentence had to move: a stray `files.txt` committed by accident sat in ten
+     * branches' packages reading as one more standing item, and the ten commits that removed it DELETE a path outside the application
+     * directories -- which satisfies both the 'outside every directory' branch and the deletion branch. Only the second sentence is
+     * true of it, and a reader told that a removal 'changes' a file has been told the wrong thing.
+     */
+    public function test_a_deleted_file_outside_the_application_directories_is_named_as_a_deletion_not_as_a_change(): void
+    {
+        $this->commit(['files.txt' => "a scratch list\n"], 'the accident');
+        $this->commit(['files.txt' => null, 'app/Utils/OrderManager.php' => "<?php\nfunction order() { return 'release'; }\n"], 'the removal');
+
+        $check = $this->checkOnly();
+
+        $this->assertSame(1, $check->getExitCode(), 'an overlay still cannot do it, so it is still a finding');
+        $this->assertStringContainsString('files.txt is deleted by the release', $check->getErrorOutput());
+        $this->assertStringNotContainsString('files.txt changes', $check->getErrorOutput());
+    }
+
+    /**
+     * `Modules/` and `public/` are the other news, and they are not a defect in the change: an overlay carries them as soon as the
+     * person building the package names them, which is a thing release day must do and a reviewer should know is coming. Reporting
+     * them as a failure would re-make the problem this check exists to remove, so they are printed and the exit code stays 0 --
+     * while a release build of the same diff still refuses until somebody has looked.
+     */
+    public function test_a_change_under_modules_or_public_is_what_release_day_must_carry_deliberately_not_a_finding(): void
+    {
+        $this->commit([
+            'Modules/Gateways/Config/config.php' => "<?php\nreturn [];\n",
+            'public/assets/app.js' => "// app\n",
+            'app/Utils/OrderManager.php' => "<?php\nfunction order() { return 'release'; }\n",
+        ], 'release');
+
+        $check = $this->checkOnly();
+        $build = $this->build();
+
+        $this->assertSame(0, $check->getExitCode(), $check->getErrorOutput());
+        $this->assertStringContainsString('2 a build must be told to carry with --outside', $check->getOutput());
+        $this->assertStringContainsString('Modules/Gateways/Config/config.php is outside the application directories', $check->getOutput());
+        $this->assertStringContainsString('public/assets/app.js is outside the application directories', $check->getOutput());
+        $this->assertSame(1, $build->getExitCode(), 'a release still refuses both until --outside names them');
+        $this->assertStringContainsString('Add --outside=Modules', $build->getErrorOutput());
+    }
+
+    /**
+     * The diff starts where the change diverged, not at the branch tip it is aimed at. A target branch that has moved on since the
+     * change branched has files the change simply never saw, and a two-point diff calls those deletions -- so without the merge-base
+     * the check would report, as this change's doing, work somebody else did after it branched. That is the failure mode of the
+     * baseline report in miniature, and it would discredit this check the same way.
+     */
+    public function test_the_target_branch_moving_on_is_not_this_changes_doing(): void
+    {
+        $this->git(['checkout', '-q', '-b', 'change']);
+        $this->commit(['app/Utils/OrderManager.php' => "<?php\nfunction order() { return 'the change'; }\n"], 'the change');
+        $this->git(['checkout', '-q', 'main']);
+        $this->commit(['app/Services/AddedOnMainAfterwards.php' => "<?php\nclass AddedOnMainAfterwards {}\n", '.htaccess' => "# added on main\n"], 'main moves on');
+
+        $check = $this->checkOnly(base: 'main', head: 'change');
+
+        $this->assertSame(0, $check->getExitCode(), $check->getErrorOutput());
+        $this->assertStringContainsString('1 file(s) an overlay deploys as it is', $check->getOutput());
+        $this->assertStringNotContainsString('AddedOnMainAfterwards', $check->getOutput() . $check->getErrorOutput());
+        $this->assertStringNotContainsString('.htaccess', $check->getOutput() . $check->getErrorOutput());
+    }
+
+    public function test_the_check_writes_nothing_and_needs_nowhere_to_write_it(): void
+    {
+        $this->commit(['app/Utils/OrderManager.php' => "<?php\nfunction order() { return 'release'; }\n"], 'release');
+
+        $check = $this->checkOnly();
+        $status = new Process(['git', '-C', $this->repo, 'status', '--porcelain']);
+        $status->mustRun();
+
+        $this->assertSame(0, $check->getExitCode(), $check->getErrorOutput());
+        $this->assertDirectoryDoesNotExist($this->overlay, '--check-only takes no --out and produces no package');
+        $this->assertSame('', $status->getOutput(), 'the checkout it read is left exactly as it was');
+    }
+
+    /**
+     * `--outside` and `--exclude` are a person saying they have read a particular change, and `--out`/`--archive` build something.
+     * This mode asks what the change needs BEFORE any of that, so a flag that would quietly answer the release-day question instead
+     * is refused rather than ignored: a check whose answer depends on a flag CI happens to pass is not a check.
+     */
+    public function test_the_release_flags_are_refused_rather_than_ignored(): void
+    {
+        $this->commit(['Modules/Gateways/Config/config.php' => "<?php\nreturn [];\n"], 'release');
+
+        foreach (['--outside=Modules', '--exclude=Modules/Gateways/Config/config.php', '--archive', '--out=' . $this->overlay] as $flag) {
+            $refused = $this->checkOnly(extra: [$flag]);
+
+            $this->assertSame(2, $refused->getExitCode(), "{$flag} is refused");
+            $this->assertStringContainsString('asks what a change needs before anybody has read it', $refused->getErrorOutput());
+            $this->assertStringContainsString(explode('=', $flag)[0], $refused->getErrorOutput());
+        }
+    }
+
     // ── the files outside the application directories (M1-11) ───────────────────────────────────────────────────
 
     /**
@@ -1364,6 +1523,15 @@ return ['live' => true, 'and then someone edited it' => true];
         }
 
         return new \Deploy();
+    }
+
+    /** @param list<string> $extra */
+    private function checkOnly(string $base = 'HEAD~1', string $head = 'HEAD', array $extra = []): Process
+    {
+        $process = new Process(['php', dirname(__DIR__, 3) . '/scripts/deploy/build-overlay.php', '--check-only', '--repo=' . $this->repo, '--base=' . $base, '--head=' . $head, ...$extra]);
+        $process->run();
+
+        return $process;
     }
 
     /** @param list<string> $extra */
