@@ -1,6 +1,7 @@
 # Merging `gcc/r14-integration` into `main` — the owner's nine steps, and what each one reads
 
-**Status: steps 1 to 6 are done and recorded below. Step 7 (the full test set on the fixed SHA) is running; steps 8 and 9 follow it.**
+**Status: steps 1 to 6 are done and recorded below, with one correction — the Saudi baseline guard is RED on the candidate and
+only the owner can clear it (step 6). Step 7 (the full test set on the fixed SHA, `f5373689`) is running; steps 8 and 9 follow it.**
 Nothing here deploys. `main` is not a server: a merge into it is a merge, and the release conditions stay in
 `docs/gcc/LAUNCH-CLOSURE.md` and in G0.
 
@@ -36,7 +37,7 @@ fast-forward and cannot conflict.
 
 | repository | integration head | behind `main` |
 |---|---|---|
-| `fullstackfull/lavkoo` | see "the fixed SHA" below | 0 |
+| `fullstackfull/lavkoo` | `f5373689` (see "the fixed SHA" below) | 0 |
 | `fullstackfull/lavkooapp` | `d04e67c` | 0 |
 | `fullstackfull/lavkooappseller` | `694e74a` | 0 |
 
@@ -48,7 +49,53 @@ The three non-test gates of `.github/workflows/ci.yml`, run locally over the who
 |---|---|---|
 | every PHP file we own parses | `find app routes config database tests bootstrap Modules scripts -name '*.php' ... php -l` | **5316 files, no syntax errors** |
 | no secret or personal data added | `php scripts/ci/leak-guard.php --base=origin/main` | **nothing that looks like a secret or personal data was added** |
-| Saudi baseline expectations unchanged | `bash .github/scripts/saudi-baseline-guard.sh` | **no existing golden answer is modified or deleted** |
+| Saudi baseline expectations unchanged | `bash .github/scripts/saudi-baseline-guard.sh` | **RED on the candidate — three golden files modified, and only the owner can clear it. See below.** |
+
+### The Saudi baseline guard is red on the candidate, and this file said otherwise until now — 2026-12-05 16:00 UTC
+
+The row above read "no existing golden answer is modified or deleted" from the moment this file was written. **That was true then
+and is false now**, and a stale green row in the merge gate is the exact failure this gate exists to prevent, so it is corrected
+here rather than left to be discovered after a merge. Measured, not recalled:
+
+```
+BASE_SHA=origin/main HEAD_SHA=f5373689 bash .github/scripts/saudi-baseline-guard.sh   →  exit 1
+M  tests/Fixtures/SaudiGolden/cash_on_delivery.json
+M  tests/Fixtures/SaudiGolden/offline_payment.json
+M  tests/Fixtures/SaudiGolden/wallet.json
+```
+
+**The whole of the change is three identical edits**, one per file, made by `1e3b7afb` ("Correct one captured column type and two
+generated documents the merge left stale"):
+
+```diff
+-                "is_pause": 0,
++                "is_pause": "0",
+```
+
+The golden files capture the order row as the database returns it. Production declares the column
+`string('is_pause', 20)->default(0)` (`database/migrations/2022_10_29_182930_add_is_pause_cause_to_orders_table.php:17`), so what
+it returns is the TEXT `"0"`; the goldens held the integer `0` only because the test fixtures had declared the column integer,
+which round 8 corrected across 35 declarations in 29 fixtures. The value means the same thing before and after -- the order is not
+paused -- and `App\Models\Order` casts the column to boolean for every reader. **No Saudi behaviour changes in this diff.**
+
+It is still a change to an existing Saudi golden answer, and the guard's own text says a person decides one:
+"If the owner approved this change, put `[saudi-baseline-change]` in the title of the pull request." A session must not write that
+marker, so **this is the one merge-gate condition that cannot be closed from here.** The owner's choices are:
+
+1. put `[saudi-baseline-change]` in the title of the merge pull request, which is what the guard asks for and what this diff
+   warrants; or
+2. ask instead that the golden comparison read a flag column's `"0"` and `0` as one value, which would keep the three files
+   untouched -- but that weakens the pack's byte-for-byte property for every future flag, and is a larger decision than the one
+   above.
+
+Until one of those happens the merge stays blocked on this row, whatever the test gates say.
+
+**And the merge has to be a pull request, not a push.** The guard's job carries `if: github.event_name == 'pull_request'`
+(`.github/workflows/ci.yml:388`), and it reads its three inputs from `github.event.pull_request`. A merge commit pushed straight
+to `main` therefore never runs it: `main` is unprotected (DR-4), so such a push would succeed and the guard would simply never
+have an opinion. That is bypassing it, which the owner's direction forbids in as many words. So the merge goes in as a pull
+request from `gcc/r14-integration` into `main`, with the marker in its title, and the guard is read green on that pull request
+before anything is merged.
 
 The fourth gate, `Deployment overlay (artifact, deploys nothing)`, is red on nearly every head and is **working as designed**: it
 measures the release against the commit the pilot server runs (`698aa1e`, 2026-11-06) and reports the whole accumulated backlog,
@@ -72,6 +119,31 @@ The local runs stay as corroboration and do not replace it.
 
 ## 7. The full test set on a fixed SHA
 
+### The fixed SHA is `f5373689`, and the two readings before it were retired by my own harness — 2026-12-05 16:20 UTC
+
+Every time quoted below is read from the commits and from the log files themselves, not recalled. The clock values in the
+older subsections of this step are estimates and are wrong by hours; these are not.
+
+| attempt | SHA | started | ended | why it does not stand |
+|---|---|---|---|---|
+| 1 | `39cd4b4a` | 12:47:09 | 13:09:51, killed | **21 failures, every one of them mine.** Both engine gates were run in ONE worktree, so the language-file guard reported each run's writes against the other run's tests. Proven from the messages, not assumed: the same 3,771-test set re-run in two worktrees went from 14 and 17 failures to 2 and 3, and every Address, Odoo, MyFatoorah, Blog and Wallet failure vanished. Fixed at source in `ab363dfc` |
+| 2 | `d9b41f90` | 13:43:36 | SQLite **OOM-killed** 15:27:24 at 95% | `oom-kill ... task=php, pid=32234`, 9.2 GB anon RSS, cgroup `claude-code-bash`. Two runs of 25,249 tests do not fit in this container together. The MariaDB half of this pair was left to finish as a reconnaissance read |
+| 3 | `f5373689` | — | — | the runs that count; one engine at a time |
+
+**The two failures attempt 2 did print before it died were a real defect, and are fixed.** The dead log stopped before PHPUnit's
+message section, so the order was rebuilt with `--list-tests` (25,249 entries, exactly the gate's count) and positions 19120-19121
+used only as a LEAD; the names came from running the class, which failed 2 of 3 alone and deterministically:
+`Storefront\AdminStorefrontRoleFormTest` let `translate()` write `staff_permission_transactions_every_country` into
+`en/new-messages.php`, because `StaffPermissionService` declared that label key and no language file held a text for it.
+`translate()` reads only the active locale's two files and has no fallback (`app/Utils/language.php:24-57`), so the role form
+rewrote `resources/lang` on every render and an operator granting the permission read a humanised key. `f5373689` gives it a text
+in the three files the other permission labels use, and adds `tests/Unit/Localization/EveryPermissionLabelHasATextTest.php`, which
+covers all six services that declare such labels, fails on the code before the commit and passes after.
+
+**The arrangement for attempt 3, and why it is slower:** the gates run **sequentially**, SQLite then MariaDB 10.11.14 strict, each
+alone in the container. Running them at once is what attempt 2 died of. Two worktrees are still required for any two concurrent
+runs, and `tests/TestCase.php` now REFUSES a second unrelated run in one tree rather than blaming an innocent test for its writes.
+
 ### The reconnaissance pass, and why the fixed SHA moved — 2026-12-05 15:20 UTC
 
 The first pair of runs on `e30db846` was stopped once it had named its failures, and the failures are why that SHA is not the
@@ -93,7 +165,7 @@ only everything that writes one.
 says in the script's own words that a person decides a baseline change, so it is not for a session to add. The evidence in the
 table above is what that decision needs; nothing else in the pack is touched.
 
-**The fixed SHA is `39cd4b4a`** (`gcc/r14-integration`; `9bc2bebb` on `gcc/r14-a-top-up-credits-what-was-paid` carries the same
+**Superseded (see the table above). The fixed SHA was `39cd4b4a`** (`gcc/r14-integration`; `9bc2bebb` on `gcc/r14-a-top-up-credits-what-was-paid` carries the same
 code, the two differing only in this file). The superseded reading follows, kept because it is how the SHA was frozen the first
 time:
 
