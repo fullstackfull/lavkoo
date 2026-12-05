@@ -129,11 +129,11 @@ trait BuildsStaffScopeWorld
             $table->text('attributes')->nullable();
             $table->text('choice_options')->nullable();
             $table->text('variation')->nullable();
-            $table->text('details')->nullable();
+            $table->longText('details')->nullable();
             $table->text('denied_note')->nullable();
             $table->string('thumbnail')->nullable();
             $table->string('thumbnail_storage_type')->nullable();
-            $table->text('images')->nullable();
+            $table->longText('images')->nullable();
             $table->text('color_image')->nullable();
             $table->string('unit')->nullable();
             $table->boolean('refundable')->default(false);
@@ -149,7 +149,7 @@ trait BuildsStaffScopeWorld
             $table->unsignedBigInteger('translationable_id');
             $table->string('locale');
             $table->string('key');
-            $table->text('value')->nullable();
+            $table->longText('value')->nullable();
         });
         Schema::create('reviews', function (Blueprint $table) {
             $table->id();

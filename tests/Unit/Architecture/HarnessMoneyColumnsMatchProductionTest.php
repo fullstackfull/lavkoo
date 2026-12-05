@@ -38,6 +38,12 @@ use Tests\Support\MoneyColumnPrecisionScanner;
  * It reads the shared fixtures in `tests/Support`, not the tables a single test file builds inline. Those exist and
  * carry the same risk; they are the next tree to bring under this guard, not a thing it silently covers.
  *
+ * It asks about DECIMALS only, and that is not the whole of what a fixture can get wrong about a column.
+ * `HarnessColumnTypesMatchProductionTest` asks the rest -- kind and width, for every other type the scanner reads --
+ * and was written after this guard failed to see `shops.setup_guide_app` built as a `longText` where the migration
+ * creates a `json`, and `products.meta_title` built as a `text` where the migration creates a `string`. The two share
+ * this scanner and divide the question: a decimal against a decimal is this file's, and everything else is that one's.
+ *
  * ## The rule
  *
  * A harness declaration passes if it is at least as wide as the column production has NOW, in precision and in scale.

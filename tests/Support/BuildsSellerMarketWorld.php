@@ -108,7 +108,7 @@ trait BuildsSellerMarketWorld
         });
 
         Schema::table('order_details', function (Blueprint $table) {
-            $table->unsignedTinyInteger('refund_request')->default(0);
+            $table->integer('refund_request')->default(0);               // 2022_02_14_115757: an integer, not a tinyInteger
             $table->text('digital_file_after_sell')->nullable();
         });
 
@@ -364,7 +364,7 @@ trait BuildsSellerMarketWorld
             $table->string('f_name')->nullable();
             $table->string('l_name')->nullable();
             $table->string('status')->default('approved');
-            $table->string('auth_token')->nullable();
+            $table->text('auth_token')->nullable();
             // The tax number an invoice prints and the shelf level the stock screens read. A strict engine refuses a SELECT of a
             // column that is not there, so leaving them out made the invoice and the stock report 500 on MySQL and MariaDB while
             // they answered on SQLite — the engine, not the code, was the difference.
@@ -548,7 +548,7 @@ trait BuildsSellerMarketWorld
         Schema::create('order_delivery_verifications', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('order_id');
-            $table->string('image')->nullable();
+            $table->text('image')->nullable();
             $table->timestamps();
         });
 

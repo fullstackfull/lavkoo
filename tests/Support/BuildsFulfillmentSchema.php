@@ -54,8 +54,8 @@ trait BuildsFulfillmentSchema
             $t->string('product_type')->default('physical');
             $t->string('digital_product_type')->nullable();
             $t->string('digital_file_ready')->nullable();
-            $t->text('digital_product_file_types')->nullable();
-            $t->text('digital_product_extensions')->nullable();
+            $t->longText('digital_product_file_types')->nullable();
+            $t->longText('digital_product_extensions')->nullable();
             $t->text('category_ids')->nullable();
             $t->unsignedBigInteger('category_id')->nullable();
             $t->unsignedBigInteger('sub_category_id')->nullable();
@@ -150,7 +150,7 @@ trait BuildsFulfillmentSchema
             $t->unsignedBigInteger('translationable_id');
             $t->string('locale');
             $t->string('key');
-            $t->text('value')->nullable();
+            $t->longText('value')->nullable();
             $t->timestamps();
         });
 

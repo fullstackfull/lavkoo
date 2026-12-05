@@ -71,7 +71,7 @@ trait BuildsStaffOrderWorld
             $table->decimal('bring_change_amount', 40, 20)->default(0);
             $table->string('bring_change_amount_currency')->nullable();
             $table->decimal('admin_commission', 40, 20)->default(0);
-            $table->boolean('is_pause')->default(false);
+            $table->boolean('is_pause')->default(0);
             $table->text('cause')->nullable();
             $table->string('shipping_address')->nullable();
             $table->string('discount_type')->nullable();
@@ -114,7 +114,7 @@ trait BuildsStaffOrderWorld
             $table->unsignedBigInteger('order_id')->nullable();
             $table->unsignedBigInteger('product_id')->nullable();
             $table->unsignedBigInteger('seller_id')->nullable();
-            $table->text('product_details')->nullable();
+            $table->longText('product_details')->nullable();
             $table->integer('qty')->default(1);
             $table->decimal('price', 40, 20)->default(10);
             $table->decimal('tax', 40, 20)->default(0);
@@ -143,11 +143,11 @@ trait BuildsStaffOrderWorld
             $table->decimal('amount', 40, 20)->default(10);
             $table->unsignedBigInteger('product_id')->nullable();
             $table->unsignedBigInteger('order_id')->nullable();
-            $table->text('refund_reason')->nullable();
+            $table->longText('refund_reason')->nullable();
             $table->text('images')->nullable();
-            $table->text('approved_note')->nullable();
-            $table->text('rejected_note')->nullable();
-            $table->text('payment_info')->nullable();
+            $table->longText('approved_note')->nullable();
+            $table->longText('rejected_note')->nullable();
+            $table->longText('payment_info')->nullable();
             $table->string('change_by')->nullable();
             $table->timestamps();
         });
@@ -231,7 +231,7 @@ trait BuildsStaffOrderWorld
             $table->string('change_by')->nullable();
             $table->string('change_by_id')->nullable();
             $table->string('status')->nullable();
-            $table->text('message')->nullable();
+            $table->longText('message')->nullable();
             $table->timestamps();
         });
         Schema::create('order_status_histories', function (Blueprint $table) {

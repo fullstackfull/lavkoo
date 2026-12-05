@@ -242,9 +242,9 @@ trait BuildsProductCatalog
             $table->text('attributes')->nullable();
             $table->text('choice_options')->nullable();
             $table->text('variation')->nullable();
-            $table->text('details')->nullable();
+            $table->longText('details')->nullable();
             $table->string('thumbnail')->nullable();
-            $table->text('images')->nullable();
+            $table->longText('images')->nullable();
             $table->timestamps();
         });
         Schema::create('sellers', function (Blueprint $table) {
@@ -285,7 +285,7 @@ trait BuildsProductCatalog
             $table->unsignedBigInteger('translationable_id');
             $table->string('locale');
             $table->string('key');
-            $table->text('value')->nullable();
+            $table->longText('value')->nullable();
         });
         Schema::create('tags', function (Blueprint $table) {
             $table->id();
@@ -426,7 +426,7 @@ trait BuildsProductCatalog
             $table->decimal('tax', 40, 20)->default(0);
             $table->decimal('discount', 40, 20)->default(0);
             $table->string('tax_model')->nullable();
-            $table->string('variant')->nullable();
+            $table->text('variant')->nullable();
             $table->integer('quantity')->default(1);
             $table->string('slug')->nullable();
             $table->string('name')->nullable();

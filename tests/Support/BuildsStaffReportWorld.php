@@ -72,7 +72,7 @@ trait BuildsStaffReportWorld
         Schema::create('order_delivery_verifications', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('order_id')->nullable();
-            $table->string('image')->nullable();
+            $table->text('image')->nullable();
             $table->timestamps();
         });
         Schema::create('offline_payments', function (Blueprint $table) {

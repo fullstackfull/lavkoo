@@ -64,7 +64,7 @@ trait BuildsReturnReceiptSchema
             $table->unsignedBigInteger('translationable_id');
             $table->string('locale');
             $table->string('key');
-            $table->text('value')->nullable();
+            $table->longText('value')->nullable();
         });
 
         // A worker process boots the whole application, so a reader on the returns path that asks the shop's settings (getWebConfig) needs this

@@ -78,7 +78,7 @@ trait BuildsCouponOwnershipWorld
             $table->string('email')->nullable();
             $table->string('phone')->nullable();
             $table->string('status')->default('approved');
-            $table->string('auth_token')->nullable();
+            $table->text('auth_token')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });

@@ -101,7 +101,7 @@ trait BuildsStorefrontAddressSchema
             $table->string('cart_group_id')->nullable();
             $table->unsignedBigInteger('product_id')->nullable();
             $table->string('product_type')->default('physical');
-            $table->string('variant')->nullable();
+            $table->text('variant')->nullable();
             $table->integer('quantity')->default(1);
             $table->decimal('price', 40, 20)->default(10);
             $table->decimal('tax', 40, 20)->default(0);
@@ -156,7 +156,7 @@ trait BuildsStorefrontAddressSchema
             $table->unsignedBigInteger('translationable_id');
             $table->string('locale');
             $table->string('key');
-            $table->text('value')->nullable();
+            $table->longText('value')->nullable();
             $table->timestamps();
         });
 

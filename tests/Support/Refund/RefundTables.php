@@ -82,10 +82,10 @@ final class RefundTables
             $table->unsignedBigInteger('product_id')->nullable();
             $table->string('status')->default('pending');
             $table->decimal('amount', 40, 20)->default(0);
-            $table->text('refund_reason')->nullable();
-            $table->text('approved_note')->nullable();
-            $table->text('rejected_note')->nullable();
-            $table->text('payment_info')->nullable();
+            $table->longText('refund_reason')->nullable();
+            $table->longText('approved_note')->nullable();
+            $table->longText('rejected_note')->nullable();
+            $table->longText('payment_info')->nullable();
             $table->string('change_by')->nullable();
             $table->timestamps();
         });
@@ -95,7 +95,7 @@ final class RefundTables
             $table->string('change_by')->nullable();
             $table->unsignedBigInteger('change_by_id')->nullable();
             $table->string('status')->nullable();
-            $table->text('message')->nullable();
+            $table->longText('message')->nullable();
             $table->text('approved_note')->nullable();
             $table->text('rejected_note')->nullable();
             $table->timestamps();
@@ -140,7 +140,7 @@ final class RefundTables
             $table->string('order_return_payment_status')->nullable();
             $table->string('order_return_payment_method')->nullable();
             $table->string('order_return_transaction_ref')->nullable();
-            $table->string('order_return_payment_note')->nullable();
+            $table->text('order_return_payment_note')->nullable();
             $table->string('order_due_payment_method')->nullable();
             $table->string('order_due_payment_status')->nullable();
             $table->timestamps();

@@ -45,7 +45,7 @@ trait BuildsSellerWithdrawSchema
             $table->string('phone')->nullable();
             $table->string('password')->nullable();
             $table->string('status')->default('approved');
-            $table->string('auth_token')->nullable();
+            $table->text('auth_token')->nullable();
             $table->string('bank_name')->nullable();
             $table->string('account_no')->nullable();
             $table->string('remember_token')->nullable();
@@ -71,7 +71,7 @@ trait BuildsSellerWithdrawSchema
             $table->string('amount')->default(0);
             $table->unsignedBigInteger('withdrawal_method_id')->nullable();
             $table->text('withdrawal_method_fields')->nullable();
-            $table->string('transaction_note')->nullable();
+            $table->text('transaction_note')->nullable();
             $table->unsignedTinyInteger('approved')->default(0);
             $table->string('request_method_type')->nullable();
             $table->timestamps();

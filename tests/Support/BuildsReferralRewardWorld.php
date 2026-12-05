@@ -277,7 +277,7 @@ trait BuildsReferralRewardWorld
             $table->unsignedBigInteger('order_id');
             $table->unsignedBigInteger('product_id')->nullable();
             $table->unsignedBigInteger('seller_id')->nullable();
-            $table->text('product_details')->nullable();
+            $table->longText('product_details')->nullable();
             $table->string('digital_file_after_sell')->nullable();
             $table->string('delivery_status')->nullable();
             $table->string('payment_status')->nullable();
@@ -292,7 +292,7 @@ trait BuildsReferralRewardWorld
             $table->string('order_due_payment_method')->nullable();
             $table->string('order_due_payment_status')->nullable();
             $table->string('order_return_payment_status')->nullable();
-            $table->string('order_due_payment_note')->nullable();
+            $table->text('order_due_payment_note')->nullable();
             $table->decimal('order_due_amount', 40, 20)->default(0);
             $table->decimal('order_return_amount', 40, 20)->default(0);
             $table->timestamps();
@@ -376,7 +376,7 @@ trait BuildsReferralRewardWorld
         Schema::create('sellers', function (Blueprint $table) {
             $table->id();
             $table->string('f_name')->nullable();
-            $table->string('auth_token')->nullable();
+            $table->text('auth_token')->nullable();
             $table->string('status')->default('pending');
             $table->timestamps();
             $table->softDeletes();

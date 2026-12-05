@@ -102,7 +102,7 @@ trait GrantsSellerMarkets
             // than a migration anyway, because a cast is what decides the type the device is SERVED. The nineteenth has neither, and
             // says so on its own line.
             $table->string('barcode', 191)->nullable();                 // 2022_xx add_..._to_products
-            $table->string('denied_note')->nullable();                  // migration
+            $table->text('denied_note')->nullable();                    // 2021_08_22_184834 made it a string, 2024_03_21_134659 a text
             $table->boolean('is_shipping_cost_updated')->nullable();    // 2022_03_14_074413 (its dropColumn is in down(), not up())
             $table->string('meta_title')->nullable();                   // migration
             $table->string('meta_description')->nullable();             // migration
@@ -478,11 +478,11 @@ trait GrantsSellerMarkets
             $table->integer('approved_count')->default(0);
             $table->integer('denied_count')->default(0);
             $table->decimal('amount', 40, 20)->default(0);
-            $table->text('refund_reason')->nullable();
+            $table->longText('refund_reason')->nullable();
             $table->text('images')->nullable();
-            $table->text('approved_note')->nullable();
-            $table->text('rejected_note')->nullable();
-            $table->text('payment_info')->nullable();
+            $table->longText('approved_note')->nullable();
+            $table->longText('rejected_note')->nullable();
+            $table->longText('payment_info')->nullable();
             $table->string('change_by')->nullable();
             $table->timestamps();
         });
@@ -493,7 +493,7 @@ trait GrantsSellerMarkets
             $table->string('change_by')->nullable();
             $table->string('change_by_id')->nullable();
             $table->string('status')->nullable();
-            $table->text('message')->nullable();
+            $table->longText('message')->nullable();
             $table->timestamps();
         });
     }

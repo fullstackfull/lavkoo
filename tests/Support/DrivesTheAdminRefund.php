@@ -61,7 +61,7 @@ trait DrivesTheAdminRefund
             $table->string('change_by')->nullable();
             $table->unsignedBigInteger('change_by_id')->nullable();
             $table->string('status')->nullable();
-            $table->text('message')->nullable();
+            $table->longText('message')->nullable();
             $table->text('approved_note')->nullable();
             $table->text('rejected_note')->nullable();
             $table->timestamps();

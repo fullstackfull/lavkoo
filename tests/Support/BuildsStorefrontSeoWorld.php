@@ -43,7 +43,7 @@ trait BuildsStorefrontSeoWorld
             $table->string('discount_type')->nullable();
             $table->string('code')->nullable();
             $table->string('barcode')->nullable();
-            $table->text('details')->nullable();
+            $table->longText('details')->nullable();
             $table->string('storefront_country', 2)->nullable()->index();
             $table->timestamps();
         });
@@ -75,7 +75,7 @@ trait BuildsStorefrontSeoWorld
             $table->unsignedBigInteger('translationable_id');
             $table->string('locale');
             $table->string('key');
-            $table->text('value')->nullable();
+            $table->longText('value')->nullable();
         });
         Schema::create('reviews', function (Blueprint $table): void {
             $table->id();

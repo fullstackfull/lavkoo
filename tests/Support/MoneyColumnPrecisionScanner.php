@@ -45,6 +45,19 @@ final class MoneyColumnPrecisionScanner
      * column declared as one of them is the same mistake written larger: `integer('loyalty_point')` keeps no fraction
      * at all and `float` keeps an approximation of one. Which of them is wrong for which column is the caller's
      * judgement, not the scanner's.
+     *
+     * A method missing from this list does not merely go unread -- it can make the scan give a WRONG ANSWER, which is
+     * why `json`, the three other text lengths and `mediumInteger` were added on 2026-12-05. `reviews.attachment` is
+     * the proof: `2023_10_30_152005` makes it `json()` in `up()` and `string()` in `down()`, and with `json` unread
+     * the LAST FORWARD declaration a caller could see was the `string` of `2023_06_04_210726`. A caller asking what
+     * production declares that column was told `string`, confidently, and was wrong. The same blind spot hid
+     * `shops.setup_guide_app`, which `2025_05_19_125200` creates a `json` and one fixture built as a `longText`.
+     *
+     * Date, time and enum columns are still unread. That is a real gap and not a silent one: a fixture that declares
+     * `dateTime` where production declares `timestamp` is invisible to every caller of this scanner, and closing it
+     * is its own increment. What is NOT acceptable is a half-read type -- one whose `up()` form is unread while an
+     * older forward declaration of the same column is read -- because that is the wrong answer above rather than a
+     * missing one. Every type added here is added in both directions at once.
      */
     private const COLUMN_TYPES = [
         'decimal' => 'decimal',
@@ -59,9 +72,16 @@ final class MoneyColumnPrecisionScanner
         'unsignedSmallInteger' => 'unsignedSmallInteger',
         'tinyInteger' => 'tinyInteger',
         'unsignedTinyInteger' => 'unsignedTinyInteger',
+        'mediumInteger' => 'mediumInteger',
+        'unsignedMediumInteger' => 'unsignedMediumInteger',
         'string' => 'string',
         'char' => 'char',
+        'tinyText' => 'tinyText',
         'text' => 'text',
+        'mediumText' => 'mediumText',
+        'longText' => 'longText',
+        'json' => 'json',
+        'jsonb' => 'jsonb',
         'boolean' => 'boolean',
     ];
 

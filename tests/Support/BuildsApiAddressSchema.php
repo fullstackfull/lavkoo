@@ -179,7 +179,7 @@ trait BuildsApiAddressSchema
             $table->string('seller_is')->default('admin');
             $table->unsignedBigInteger('delivery_man_id')->nullable();
             $table->date('expected_delivery_date')->nullable();
-            $table->boolean('is_pause')->default(false);
+            $table->boolean('is_pause')->default(0);
             $table->boolean('checked')->default(false);
             $table->timestamps();
         });
@@ -255,7 +255,7 @@ trait BuildsApiAddressSchema
             $table->string('cart_group_id')->nullable();
             $table->unsignedBigInteger('product_id')->nullable();
             $table->string('product_type')->default('physical');
-            $table->string('variant')->nullable();
+            $table->text('variant')->nullable();
             $table->integer('quantity')->default(1);
             $table->decimal('price', 40, 20)->default(10);
             $table->decimal('discount', 40, 20)->default(0);
@@ -295,7 +295,7 @@ trait BuildsApiAddressSchema
             $table->unsignedBigInteger('translationable_id');
             $table->string('locale');
             $table->string('key');
-            $table->text('value')->nullable();
+            $table->longText('value')->nullable();
             $table->timestamps();
         });
 

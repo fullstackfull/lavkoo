@@ -57,7 +57,7 @@ trait BuildsApiConfigWorld
         Schema::create('tags', function (Blueprint $table): void {
             $table->id();
             $table->string('tag')->nullable();
-            $table->integer('visit_count')->default(0);
+            $table->bigInteger('visit_count')->default(0)->unsigned();   // 2023_05_17_044243
             $table->timestamps();
         });
         // Guarded: more than one world builder creates this table, and a test that builds two of them raised "table already exists" before a single assertion ran.
@@ -74,7 +74,7 @@ trait BuildsApiConfigWorld
         Schema::create('ai_settings', function (Blueprint $table): void {
             $table->id();
             $table->boolean('status')->default(false);
-            $table->string('api_key')->nullable();
+            $table->text('api_key')->nullable();
             $table->timestamps();
         });
 

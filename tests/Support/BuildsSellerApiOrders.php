@@ -137,7 +137,7 @@ trait BuildsSellerApiOrders
         });
         $this->createSellerApiTable('order_delivery_verifications', function (Blueprint $table) {
             $table->unsignedBigInteger('order_id');
-            $table->string('image')->nullable();
+            $table->text('image')->nullable();
             $table->timestamps();
         });
         $this->createSellerApiTable('order_edit_histories', function (Blueprint $table) {
@@ -152,7 +152,7 @@ trait BuildsSellerApiOrders
             $table->string('added_by')->nullable();
             $table->string('name')->nullable();
             $table->string('product_type')->default('physical');
-            $table->text('images')->nullable();
+            $table->longText('images')->nullable();
             $table->text('color_image')->nullable();
             $table->string('digital_file_ready')->nullable();
             $table->string('thumbnail')->nullable();
@@ -204,7 +204,7 @@ trait BuildsSellerApiOrders
             $table->unsignedBigInteger('translationable_id');
             $table->string('locale');
             $table->string('key');
-            $table->text('value')->nullable();
+            $table->longText('value')->nullable();
         });
         $this->createSellerApiTable('shops', function (Blueprint $table) {
             $table->unsignedBigInteger('seller_id')->nullable();

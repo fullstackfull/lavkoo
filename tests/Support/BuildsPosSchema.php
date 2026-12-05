@@ -176,10 +176,10 @@ trait BuildsPosSchema
             $table->string('seller_is')->default('admin');
             $table->unsignedBigInteger('delivery_man_id')->nullable();
             $table->string('delivery_type')->nullable();
-            $table->string('order_note')->nullable();
+            $table->text('order_note')->nullable();
             $table->string('checked')->nullable();
             $table->string('verification_code')->nullable();
-            $table->boolean('is_pause')->default(false);
+            $table->boolean('is_pause')->default(0);
             $table->timestamps();
         });
 

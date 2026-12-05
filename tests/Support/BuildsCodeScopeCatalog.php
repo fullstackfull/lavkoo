@@ -48,10 +48,10 @@ trait BuildsCodeScopeCatalog
             $table->string('discount_type')->nullable();
             $table->decimal('shipping_cost', 40, 20)->default(0);
             $table->integer('current_stock')->default(0);
-            $table->text('details')->nullable();
+            $table->longText('details')->nullable();
             $table->string('video_provider')->nullable();
             $table->string('video_url')->nullable();
-            $table->text('images')->nullable();
+            $table->longText('images')->nullable();
             $table->string('thumbnail')->nullable();
             $table->string('thumbnail_storage_type')->nullable();
             $table->text('colors')->nullable();
@@ -91,7 +91,7 @@ trait BuildsCodeScopeCatalog
             $table->unsignedBigInteger('translationable_id');
             $table->string('locale');
             $table->string('key');
-            $table->text('value')->nullable();
+            $table->longText('value')->nullable();
         });
         Schema::create('reviews', function (Blueprint $table) {
             $table->id();
