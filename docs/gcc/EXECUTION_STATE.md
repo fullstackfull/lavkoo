@@ -4268,6 +4268,14 @@ through one method, `balanceToJudge()`.
   reports Actions operational and the queued jobs ask for plain `ubuntu-latest`. Nothing in the workflow can change that, which
   also retires the proposal to trim the engine matrix on drafts. The three non-test gates were run locally over the whole
   `main`..integration diff instead and all pass; `docs/gcc/MERGE-TO-MAIN-GATE.md` records steps 1 to 6 of the owner's nine.
+  **WITHDRAWN THE SAME DAY, 13:30 UTC, and the way it was wrong is the lesson: I read the QUEUE and concluded about the
+  OUTCOMES.** Reading the completed runs instead shows that runs do execute. Run `47466177886` was created 02:13, started 04:07,
+  finished 11:23, and **56 of its 58 jobs succeeded** -- `Strict-mode tests, MariaDB 11.4.2` at 7,279 tests / 30,923 assertions
+  among them, with both engine migration-apply jobs and every sales-channel group on both engines. Its two reds are the
+  Deployment overlay, red by design, and one branch-specific shape failure that later work closed. What is true is that the queue
+  is hours deep and effectively serial -- jobs wait 2 to 9 hours for a runner, and each push cancels the earlier run in its
+  concurrency group, which is what made the queue look permanently stuck. **A queue reading is not an outcome reading, and the
+  error ran in the direction that lets unverified code through**, which is the one direction a wrong CI claim must never run.
 
 ### Round 14, second batch — the undecided figure was also overcharging the card (2026-12-05 13:10 UTC)
 

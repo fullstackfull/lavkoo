@@ -92,7 +92,27 @@ among them. Both mutations were restored from copies taken before the edit, not 
   and is the correct arithmetic.
 - It leaves the `usd` naming of the stored unit alone — option C of the decision.
 
-## 5. Where to pick this up
+## 5. A correction of the previous batch's reading of CI
+
+The first batch's handoff said CI "gives no signal at all right now", on 16 runs queued and 0 in progress. **That is wrong, and
+the way it is wrong is the lesson: it read the QUEUE and concluded about the OUTCOMES.**
+
+Reading the completed runs instead: run `47466177886` (`gcc/r13-the-config-answer-carries-the-market`) was created
+2026-12-05 02:13 UTC, its first job started 04:07, its last finished 11:23, and **56 of its 58 jobs succeeded** — including
+`Strict-mode tests, MariaDB 11.4.2` at **7,279 tests / 30,923 assertions**, `Strict-mode migration apply and rollback` on both
+MySQL 8 and MariaDB 11, `Storefront tests` on both engines, and every sales-channel and cost group on both. Its two reds are the
+Deployment overlay, red by design, and one branch-specific shape failure on that head (`SellerV3\AnswerShapesTest`, the
+order-breakdown data set) which later work closed.
+
+What is true is that the queue is **hours deep and effectively serial** — jobs wait 2 to 9 hours for a runner — and that each push
+cancels the earlier run in its concurrency group, which is what made the queue look permanently stuck.
+
+**So the owner's point 5 is answerable rather than blocked.** Real MySQL 8 and MariaDB 11.4.2 evidence on the final SHA is
+obtainable from CI and must be read job by job before the merge; the local runs are corroboration and do not replace it. The
+correction is recorded in `docs/gcc/MERGE-TO-MAIN-GATE.md`, in `docs/gcc/EXECUTION_STATE.md` and at the head of the superseded
+section of the previous handoff.
+
+## 6. Where to pick this up
 
 1. The comprehensive gates (SQLite and MariaDB strict) must be re-run on the SHA that carries this guard. Results taken
    before it do not stand: that is the owner's point 2.

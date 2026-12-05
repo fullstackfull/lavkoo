@@ -42,9 +42,7 @@ fast-forward and cannot conflict.
 
 ## 6. The minimum build, security and money checks
 
-The three non-test gates of `.github/workflows/ci.yml`, run locally over the whole `main`..integration diff because GitHub Actions
-on this account has 16 runs queued and **0 in progress** (12+ hours, while githubstatus reports Actions operational), so no head
-can get a verdict there:
+The three non-test gates of `.github/workflows/ci.yml`, run locally over the whole `main`..integration diff:
 
 | check | command | result |
 |---|---|---|
@@ -56,6 +54,21 @@ The fourth gate, `Deployment overlay (artifact, deploys nothing)`, is red on nea
 measures the release against the commit the pilot server runs (`698aa1e`, 2026-11-06) and reports the whole accumulated backlog,
 identically for every pull request. `overlay-signal` ("What this change asks of a deployment") is the job that answers the
 per-change question. See `docs/gcc/OWNER_DECISION_REGISTER.md`, section 0, row 12.
+
+### A correction to this file's own earlier reading of CI — 2026-12-05 13:30 UTC
+
+An earlier version of this section said no head can get a verdict from GitHub Actions, on 16 runs queued with 0 in progress. **That
+reading was wrong, and it was wrong in the direction that lets unverified code through.** Reading the completed runs rather than the
+queue shows that runs DO execute: run `47466177886` (branch `gcc/r13-the-config-answer-carries-the-market`) was created at
+2026-12-05 02:13 UTC, its first job started at 04:07 and its last finished at 11:23, and **56 of its 58 jobs succeeded** -- including
+`Strict-mode tests, MariaDB 11.4.2` (7,279 tests / 30,923 assertions), `Strict-mode migration apply and rollback, MySQL 8`, and
+every sales-channel and cost group on both engines. Its two reds are the Deployment overlay, which is red by design, and one
+branch-specific shape failure on that r13 head (`SellerV3\AnswerShapesTest`, the order-breakdown data set) which later work closed.
+
+What is true is that the queue is **hours deep and effectively serial**: jobs wait 2 to 9 hours for a runner, and a push cancels the
+earlier run in its concurrency group, which is what made the queue look permanently stuck. So CI is slow, not silent, and **real
+MySQL 8 and MariaDB 11.4.2 evidence on the final SHA is obtainable there and must be read before the merge** (the owner's point 5).
+The local runs stay as corroboration and do not replace it.
 
 ## 7. The full test set on a fixed SHA
 

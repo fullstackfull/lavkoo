@@ -62,6 +62,14 @@ is worth is open financial decision 1. It stays pinned by its own test, not fixe
 
 ## 5. CI, which gives no signal at all right now
 
+> **CORRECTED 2026-12-05 13:30 UTC, in the next batch's handoff and in `docs/gcc/MERGE-TO-MAIN-GATE.md`: this section is
+> WRONG.** It read the QUEUE and concluded about the OUTCOMES. Runs do execute -- run `47466177886` started 04:07, finished
+> 11:23 and **56 of its 58 jobs succeeded**, `Strict-mode tests, MariaDB 11.4.2` (7,279 tests / 30,923 assertions) among them.
+> The queue is hours deep and effectively serial, and each push cancels the earlier run in its concurrency group, which is what
+> made it look permanently stuck. Real MySQL 8 and MariaDB 11.4.2 evidence on the final SHA IS obtainable there and must be read
+> before the merge. Everything below about the local gates still stands.
+
+
 **16 runs queued, 0 in progress**, the oldest since 2026-12-04 22:43 UTC, while `githubstatus.com` reports Actions
 operational and the queued jobs ask for plain `ubuntu-latest`. Nothing can get a verdict, on any head, whatever is
 changed in the workflow — which also retires the earlier proposal to trim the engine matrix on draft pull requests: it
