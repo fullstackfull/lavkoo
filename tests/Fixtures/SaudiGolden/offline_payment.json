@@ -53,7 +53,7 @@
                 "id": 100001,
                 "init_order_amount": 100,
                 "is_guest": 0,
-                "is_pause": 0,
+                "is_pause": "0",
                 "is_shipping_free": 0,
                 "order_amount": 100,
                 "order_group_id": "<random>",
