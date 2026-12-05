@@ -42,7 +42,7 @@ trait BuildsStaffOrderWorld
             $table->string('l_name')->nullable();
             $table->string('phone')->nullable();
             $table->string('email')->nullable();
-            $table->unsignedBigInteger('referred_by')->nullable();
+            $table->integer('referred_by')->nullable();
             $table->decimal('loyalty_point', 40, 20)->default(0);
             $table->boolean('is_active')->default(true);
             $table->timestamps();
@@ -163,7 +163,7 @@ trait BuildsStaffOrderWorld
         });
         Schema::create('digital_product_variations', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('product_id')->nullable();
+            $table->integer('product_id')->nullable();
             $table->string('variant_key')->nullable();
             $table->decimal('price', 40, 20)->default(0);
             $table->string('sku')->nullable();
@@ -188,8 +188,8 @@ trait BuildsStaffOrderWorld
         });
         Schema::create('stock_clearance_products', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('setup_id')->nullable();
-            $table->unsignedBigInteger('product_id');
+            $table->integer('setup_id')->nullable();
+            $table->integer('product_id');
             $table->string('added_by')->nullable();
             $table->boolean('is_active')->default(true);
             $table->string('discount_type')->nullable();

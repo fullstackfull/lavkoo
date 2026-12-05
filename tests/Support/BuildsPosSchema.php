@@ -219,7 +219,7 @@ trait BuildsPosSchema
 
         $this->createPosTable('digital_product_variations', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('product_id')->nullable();
+            $table->integer('product_id')->nullable();
             $table->string('variant_key')->nullable();
             $table->decimal('price', 40, 20)->default(0);
             $table->string('file')->nullable();

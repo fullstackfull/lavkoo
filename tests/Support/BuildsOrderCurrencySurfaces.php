@@ -69,7 +69,7 @@ trait BuildsOrderCurrencySurfaces
         if (!Schema::hasTable('offline_payments')) {
             Schema::create('offline_payments', function ($table): void {
                 $table->id();
-                $table->unsignedBigInteger('order_id');
+                $table->integer('order_id');
                 $table->json('payment_info')->nullable();
                 $table->timestamps();
             });

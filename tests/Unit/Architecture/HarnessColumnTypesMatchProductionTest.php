@@ -125,20 +125,31 @@ class HarnessColumnTypesMatchProductionTest extends TestCase
      * How many divergences there are, which must only ever fall.
      *
      * The three floors above say the scan has not stopped reading. This one says the opposite thing about the
-     * inventory: 142 declarations over 50 columns disagree with production today, and adding a 143rd is a thing to
+     * inventory: 77 declarations over 31 columns disagree with production today, and adding a 78th is a thing to
      * notice even when it is correctly named below. It is a CEILING, so closing a column passes and must then be
      * lowered in the same commit, which `test_every_named_divergence_is_still_one` already forces.
      *
-     * It has fallen twice, from 193 on the day it was written:
+     * It has fallen three times, from 193 on the day it was written:
      *  - to 160, when the four columns of the group called THE KIND FLIP WITH CONSEQUENCES were closed: an id
      *    production keeps as a string and 33 fixture declarations built as an integer;
      *  - to 142, when the two `json` groups were closed: 18 declarations over 9 columns built as `text` or `longText`
      *    where production declares `json`, so a fixture took values MySQL refuses. That one needed the table read with
      *    the column, because `refund_requests.payment_info` IS a `longText` in production and shares the column name
      *    with the `offline_payments.payment_info` that is not -- and six of the nine column names are carried by other
-     *    tables too.
+     *    tables too;
+     *  - to 77, when the largest group went: 65 declarations over 20 foreign keys that production declares a signed
+     *    four-byte `integer` and the fixtures built eight unsigned bytes wide. The entry that named it called the
+     *    difference inert because a test's own ids are small, and that is true of the ids a test CREATES and false of
+     *    the ids a test may be GIVEN: 2,147,483,648 is storable here and is refused there, so a fixture written to
+     *    prove that a large id survives would have proved it of a column production does not have. Each of the twenty
+     *    was read from its own migration before anything was rewritten, and the (table, column) pairs came from this
+     *    guard's own scanner rather than from a search for the column's name -- `product_id`, `order_id`, `user_id`
+     *    and `customer_id` are each carried by tables outside the group.
+     *
+     * The column figure above is counted from the inventory rather than copied forward: at 142 this comment said 50
+     * columns where `NAMED_DIVERGENCES` listed 51, so subtracting the twenty would have carried the error on.
      */
-    private const DIVERGENCES_AT_MOST = 142;
+    private const DIVERGENCES_AT_MOST = 77;
 
     /**
      * Every divergence that exists today, grouped by its exact shape, with the reason it is what it is.
@@ -250,35 +261,6 @@ class HarnessColumnTypesMatchProductionTest extends TestCase
             'columns' => [
                 'system_tax_setups.tax_ids',
                 'tax_additional_setups.tax_ids',
-            ],
-        ],
-        'integer declared unsignedBigInteger' => [
-            'why' => 'foreign keys production declares a four-byte `integer` and the fixtures an eight-byte '
-                . '`unsignedBigInteger`. Inert: an id a test creates never approaches 2^31, and the extra range cannot make a '
-                . 'test pass that production would fail. ',
-            'production' => 'integer',
-            'harness' => 'unsignedBigInteger',
-            'columns' => [
-                'digital_product_authors.author_id',
-                'digital_product_authors.product_id',
-                'digital_product_publishing_houses.product_id',
-                'digital_product_publishing_houses.publishing_house_id',
-                'digital_product_variations.product_id',
-                'offline_payments.order_id',
-                'order_taxes.order_id',
-                'product_seos.product_id',
-                'restock_product_customers.customer_id',
-                'restock_product_customers.restock_product_id',
-                'restock_products.product_id',
-                'review_replies.added_by_id',
-                'review_replies.review_id',
-                'stock_clearance_products.product_id',
-                'stock_clearance_products.setup_id',
-                'stock_clearance_products.shop_id',
-                'stock_clearance_products.user_id',
-                'stock_clearance_setups.shop_id',
-                'stock_clearance_setups.user_id',
-                'users.referred_by',
             ],
         ],
         'unsignedInteger declared unsignedBigInteger' => [

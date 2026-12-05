@@ -120,10 +120,10 @@ trait BuildsSliceFiveMarketplaceSchema
 
         Schema::create('review_replies', function (Blueprint $table): void {
             $table->id();
-            $table->unsignedBigInteger('review_id')->nullable();
+            $table->integer('review_id')->nullable();
             $table->text('reply_text')->nullable();
             $table->string('added_by')->nullable();
-            $table->unsignedBigInteger('added_by_id')->nullable();
+            $table->integer('added_by_id')->nullable();
             $table->timestamps();
         });
 

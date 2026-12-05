@@ -214,7 +214,7 @@ trait BuildsReferralRewardWorld
             $table->decimal('wallet_balance', 40, 20)->default(0);
             $table->decimal('loyalty_point', 40, 20)->default(0);
             $table->string('referral_code')->nullable();
-            $table->unsignedBigInteger('referred_by')->nullable();
+            $table->integer('referred_by')->nullable();
             $table->boolean('is_active')->default(1);
             $table->string('app_language')->default('en');
             $table->timestamps();

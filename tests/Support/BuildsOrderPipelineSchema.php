@@ -304,19 +304,19 @@ trait BuildsOrderPipelineSchema
         $this->createTableOnce('stock_clearance_products', function (Blueprint $table) {
             $table->id();
             $table->string('added_by')->nullable();
-            $table->unsignedBigInteger('user_id')->nullable();
+            $table->integer('user_id')->nullable();
             $table->boolean('is_active')->default(false);
             $table->string('discount_type')->nullable();
             $table->decimal('discount_amount', 40, 20)->default(0);
-            $table->unsignedBigInteger('product_id')->nullable();
-            $table->unsignedBigInteger('setup_id')->nullable();
-            $table->unsignedBigInteger('shop_id')->nullable();
+            $table->integer('product_id')->nullable();
+            $table->integer('setup_id')->nullable();
+            $table->integer('shop_id')->nullable();
             $table->timestamps();
         });
 
         $this->createTableOnce('digital_product_variations', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('product_id')->nullable();
+            $table->integer('product_id')->nullable();
             $table->string('variant_key')->nullable();
             $table->string('file')->nullable();
             $table->timestamps();
@@ -367,7 +367,7 @@ trait BuildsOrderPipelineSchema
 
         $this->createTableOnce('offline_payments', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('order_id');
+            $table->integer('order_id');
             $table->json('payment_info')->nullable();
             $table->timestamps();
         });

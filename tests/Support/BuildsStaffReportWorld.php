@@ -77,7 +77,7 @@ trait BuildsStaffReportWorld
         });
         Schema::create('offline_payments', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('order_id')->nullable();
+            $table->integer('order_id')->nullable();
             $table->json('payment_info')->nullable();
             $table->string('status')->nullable();
             $table->timestamps();
@@ -163,14 +163,14 @@ trait BuildsStaffReportWorld
         });
         Schema::create('restock_products', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('product_id')->nullable();
+            $table->integer('product_id')->nullable();
             $table->string('variant')->nullable();
             $table->timestamps();
         });
         Schema::create('restock_product_customers', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('restock_product_id')->nullable();
-            $table->unsignedBigInteger('customer_id')->nullable();
+            $table->integer('restock_product_id')->nullable();
+            $table->integer('customer_id')->nullable();
             $table->string('variant')->nullable();
             $table->timestamps();
         });

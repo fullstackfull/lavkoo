@@ -37,7 +37,7 @@ trait BuildsCustomerAuthSchema
             $table->string('social_id')->nullable();
             $table->string('temporary_token')->nullable();
             $table->string('referral_code')->nullable();
-            $table->unsignedBigInteger('referred_by')->nullable();
+            $table->integer('referred_by')->nullable();
             $table->string('cm_firebase_token_web')->nullable();
             $table->integer('login_hit_count')->default(0);
             $table->boolean('is_temp_blocked')->default(false);
@@ -111,8 +111,8 @@ trait BuildsCustomerAuthSchema
 
         Schema::create('restock_product_customers', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('restock_product_id')->nullable();
-            $table->unsignedBigInteger('customer_id')->nullable();
+            $table->integer('restock_product_id')->nullable();
+            $table->integer('customer_id')->nullable();
         });
 
         Schema::create('storages', function (Blueprint $table) {

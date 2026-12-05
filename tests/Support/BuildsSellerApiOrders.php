@@ -132,7 +132,7 @@ trait BuildsSellerApiOrders
     {
         $this->createSellerApiTable('users', fn (Blueprint $table) => $table->string('f_name')->nullable());
         $this->createSellerApiTable('offline_payments', function (Blueprint $table) {
-            $table->unsignedBigInteger('order_id');
+            $table->integer('order_id');
             $table->timestamps();
         });
         $this->createSellerApiTable('order_delivery_verifications', function (Blueprint $table) {
@@ -174,19 +174,19 @@ trait BuildsSellerApiOrders
             $table->timestamps();
         });
         $this->createSellerApiTable('digital_product_variations', function (Blueprint $table) {
-            $table->unsignedBigInteger('product_id');
+            $table->integer('product_id');
             $table->string('variant_key')->nullable();
             $table->string('file')->nullable();
             $table->timestamps();
         });
         $this->createSellerApiTable('product_seos', function (Blueprint $table) {
-            $table->unsignedBigInteger('product_id');
+            $table->integer('product_id');
             $table->timestamps();
         });
         $this->createSellerApiTable('stock_clearance_products', function (Blueprint $table) {
             $table->string('added_by')->nullable();
-            $table->unsignedBigInteger('product_id')->nullable();
-            $table->unsignedBigInteger('setup_id')->nullable();
+            $table->integer('product_id')->nullable();
+            $table->integer('setup_id')->nullable();
             $table->integer('is_active')->default(1);
             $table->timestamps();
         });
