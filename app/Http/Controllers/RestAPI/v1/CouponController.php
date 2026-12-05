@@ -140,9 +140,12 @@ class CouponController extends Controller
                 $sellerIds[] = $shop['seller_id'];
                 return $query->whereIn('seller_id', $sellerIds);
             })
-            ->when($customerId == '0', function ($query) {
-                return $query->where('customer_id', 0);
-            })
+            // WHOSE COUPONS THESE ARE. A coupon carries the customer it was written for, or 0 for one offered to everybody, and this list
+            // narrowed on it only when nobody was signed in -- so a signed-in customer asking a shop for its coupons was answered the code,
+            // title and discount of a coupon issued to somebody else. `list()` above has always read `whereIn('customer_id', [$customer_id,
+            // '0'])`, and this is that same condition: for an anonymous caller `$customerId` IS '0', so the set is ['0', '0'] and the answer
+            // they already got is unchanged.
+            ->whereIn('customer_id', [$customerId, '0'])
             ->select('coupons.*', DB::raw('DATE(expire_date) as plain_expire_date'))
             ->inRandomOrder()
             ->paginate($request['limit'], ['*'], 'page', $request['offset']);

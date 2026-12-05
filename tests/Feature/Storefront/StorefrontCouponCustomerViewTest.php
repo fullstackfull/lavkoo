@@ -5,6 +5,9 @@ namespace Tests\Feature\Storefront;
 use App\Models\User;
 use App\Services\Storefront\CouponCountry;
 use App\Services\Storefront\StorefrontContext;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Address\ApiAddressTestCase;
@@ -46,6 +49,18 @@ class StorefrontCouponCustomerViewTest extends ApiAddressTestCase
 
     private const APPLICABLE = '/api/v1/coupon/applicable-list';
 
+    /** The third list, which names a shop in its path rather than taking the caller's whole market. */
+    private const SELLER_WISE = '/api/v1/coupons/%s/seller-wise-coupons';
+
+    private const IN_HOUSE_SLUG = 'in-house-shop';
+
+    private const VENDOR_SLUG = 'a-kuwaiti-vendor';
+
+    /** The seller the vendor shop belongs to, and a second one whose coupon that shop's list must not carry. */
+    private const VENDOR_SELLER = 7;
+
+    private const OTHER_SELLER = 8;
+
     private const KUWAITI = 'DINAR';
 
     private const SAUDI = 'RIYAL';
@@ -75,6 +90,8 @@ class StorefrontCouponCustomerViewTest extends ApiAddressTestCase
 
         $this->giveCoupon(code: self::KUWAITI, country: 'KW', attributes: ['discount' => self::KUWAITI_DISCOUNT, 'min_purchase' => self::KUWAITI_MINIMUM]);
         $this->giveCoupon(code: self::SAUDI, country: null, attributes: ['discount' => self::SAUDI_DISCOUNT, 'min_purchase' => self::SAUDI_MINIMUM]);
+
+        $this->giveTheShopsTheSlugTheThirdListLooksUpBy();
     }
 
     protected function tearDown(): void
@@ -145,6 +162,92 @@ class StorefrontCouponCustomerViewTest extends ApiAddressTestCase
         );
     }
 
+    /**
+     * The third list, which the row named beside the other two and which nothing drove: the coupons of ONE SHOP.
+     *
+     * It reaches the same rows through a different query -- a shop named in the path, `whereNull('seller_id')` for the in-house one -- and it
+     * carries `forStorefront()` like its siblings. The money is the same money, so a Kuwaiti coupon has to arrive in dinars here too.
+     */
+    #[DataProvider('platforms')]
+    public function test_the_shops_own_list_answers_a_kuwaiti_coupon_in_dinars(string $platform): void
+    {
+        $this->runThePlatformAs($platform);
+
+        $coupon = $this->theOnlyCouponIn($this->sellerWiseListOf(self::IN_HOUSE_SLUG, 'KW'));
+
+        $this->assertSame(self::KUWAITI, $coupon['code']);
+        $this->assertStoredAsTyped(self::KUWAITI_DISCOUNT, $coupon['discount'], 'the discount');
+        $this->assertStoredAsTyped(self::KUWAITI_MINIMUM, $coupon['min_purchase'], 'the minimum purchase');
+    }
+
+    #[DataProvider('platforms')]
+    public function test_the_shops_own_list_of_one_market_never_offers_the_others_code(string $platform): void
+    {
+        $this->runThePlatformAs($platform);
+
+        $this->assertSame([self::KUWAITI], $this->codesIn($this->sellerWiseListOf(self::IN_HOUSE_SLUG, 'KW')));
+        $this->assertSame([self::SAUDI], $this->codesIn($this->sellerWiseListOf(self::IN_HOUSE_SLUG, 'SA')));
+    }
+
+    /**
+     * A vendor's shop answers its own seller's coupons and the ones offered to every seller, and not a second vendor's.
+     *
+     * `$sellerIds = ['0']` and then `$sellerIds[] = $shop['seller_id']`, so the vendor branch is `whereIn('seller_id', ['0', <this seller>])`.
+     * NULL is not in that set, which is why the in-house coupon of the market -- the one every case above reads -- is absent here rather than
+     * missing: an admin coupon belongs to the admin shop's list.
+     */
+    public function test_a_vendors_list_carries_its_own_sellers_coupon_and_not_another_sellers(): void
+    {
+        $this->giveCoupon(code: 'OURS', country: 'KW', attributes: ['seller_id' => self::VENDOR_SELLER]);
+        $this->giveCoupon(code: 'THEIRS', country: 'KW', attributes: ['seller_id' => self::OTHER_SELLER]);
+        $this->giveCoupon(code: 'EVERYONES', country: 'KW', attributes: ['seller_id' => 0]);
+
+        $this->assertEqualsCanonicalizing(
+            ['EVERYONES', 'OURS'],
+            $this->codesIn($this->sellerWiseListOf(self::VENDOR_SLUG, 'KW')),
+            'a shop offers what its own seller wrote and what every seller may offer, and never a competitor\'s code',
+        );
+    }
+
+    /**
+     * A coupon written FOR ONE CUSTOMER is not offered to a different one.
+     *
+     * All three customer-facing lists are asked, because the rule is the platform's and not one route's. Two of them already held it:
+     * `list()` and `applicable_list()` both read `whereIn('customer_id', [$customer_id, '0'])`. The third -- this shop list -- narrowed
+     * `customer_id` only when nobody was signed in, so a signed-in customer asking a shop for its coupons was answered the code, title and
+     * discount of a coupon the admin had issued to somebody else. Being the sole outlier of three is what makes that an oversight rather than
+     * a rule to preserve, and asking all three here means a future change that loosens either of the other two is caught by the same case. The apply path refuses such a code
+     * ({@see \App\Utils\OrderManager::getTotalCouponAmount} returns `coupon_not_valid` when `customer_id` is neither 0 nor the caller's), so
+     * nothing could be spent with it; what leaked was that another customer has it, and what it is worth.
+     */
+    public function test_no_list_offers_a_logged_in_customer_a_coupon_issued_to_somebody_else(): void
+    {
+        $somebodyElse = $this->makeCustomer();
+        $this->giveCoupon(code: 'PRIVATE', country: 'KW', attributes: ['customer_id' => $somebodyElse->id]);
+
+        $offered = 'the coupons of this market offered to everybody, and not the one written for another customer';
+
+        $this->assertSame([self::KUWAITI], $this->codesIn($this->listFrom(self::LIST, 'KW')), $offered . ' -- the market list');
+        $this->assertSame(
+            [self::KUWAITI],
+            $this->codesIn($this->sellerWiseListOf(self::IN_HOUSE_SLUG, 'KW', $this->makeCustomer())),
+            $offered . ' -- the shop list, which is the one that disclosed it',
+        );
+        $this->assertSame(
+            [self::KUWAITI],
+            $this->codesIn($this->listFrom(self::APPLICABLE, 'KW', $this->customerWithACartIn('KW')), null),
+            $offered . ' -- the applicable list',
+        );
+    }
+
+    /** The same rule with nobody signed in, which is the one case the route already narrowed -- kept so the fix above cannot cost it. */
+    public function test_an_anonymous_caller_is_offered_only_the_coupons_meant_for_everybody(): void
+    {
+        $this->giveCoupon(code: 'PRIVATE', country: 'KW', attributes: ['customer_id' => $this->makeCustomer()->id]);
+
+        $this->assertSame([self::KUWAITI], $this->codesIn($this->sellerWiseListAnonymously(self::IN_HOUSE_SLUG, 'KW')));
+    }
+
     private function assertStoredAsTyped(float $typed, mixed $answered, string $what): void
     {
         $this->assertEqualsWithDelta(
@@ -208,6 +311,59 @@ class StorefrontCouponCustomerViewTest extends ApiAddressTestCase
 
         $response = $this->withoutHeader('X-Storefront')
             ->asCustomer($customer ?? $this->makeCustomer())
+            ->getJson(uri: $uri . '?limit=50&offset=1', headers: $this->storefrontHeader($storefront));
+
+        $response->assertOk();
+
+        return $response;
+    }
+
+    /**
+     * The slug the third list reads, on the shops of the world it reads them from.
+     *
+     * `shops.slug` is production's column -- `2024_01_14_192546_add_slug_to_shops_table` declares it `string` defaulting to `'en'`, which is
+     * copied here rather than remembered, including the odd default. The shared API fixture does not carry it, and that is deliberate on the
+     * same grounds {@see \Tests\Support\BuildsSellerMarketWorld::giveOrdersTheColumnsItsWritersWrite} states: a column added to a shared
+     * table "appears in the serialised order and moves an answer no test here is about". It would move four: `product-list`,
+     * `pos-product-list`, `refund-list` and `refund-single-item` each serialise a shop through `seller.shop`, so every one of their committed
+     * shapes in `docs/gcc/seller-v3-shapes` would gain a key, and the contract would have to be regenerated on a real engine and carried into
+     * `lavkooappseller`. That is worth doing and is not this increment; what it is NOT is a one-line fixture fix, which is what the row said.
+     */
+    private function giveTheShopsTheSlugTheThirdListLooksUpBy(): void
+    {
+        if (!Schema::hasColumn('shops', 'slug')) {
+            Schema::table('shops', function (Blueprint $table) {
+                $table->string('slug')->default('en');
+            });
+        }
+
+        DB::table('shops')->where('author_type', 'admin')->update(['slug' => self::IN_HOUSE_SLUG]);
+
+        DB::table('sellers')->updateOrInsert(['id' => self::VENDOR_SELLER], ['f_name' => 'A Kuwaiti vendor', 'status' => 'approved']);
+        DB::table('shops')->updateOrInsert(
+            ['slug' => self::VENDOR_SLUG],
+            ['seller_id' => self::VENDOR_SELLER, 'author_type' => 'vendor', 'name' => 'A Kuwaiti vendor'],
+        );
+    }
+
+    /** One shop's list, asked the way the app asks it. */
+    private function sellerWiseListOf(string $slug, string $storefront, ?User $customer = null): TestResponse
+    {
+        return $this->listFrom(sprintf(self::SELLER_WISE, $slug), $storefront, $customer);
+    }
+
+    /**
+     * The same list with nobody signed in. This route carries NO auth middleware -- the only one of the three that does not -- so an app that
+     * has not logged anybody in still reaches it, and `$request->user()` is null rather than the request being refused.
+     */
+    private function sellerWiseListAnonymously(string $slug, string $storefront): TestResponse
+    {
+        $uri = sprintf(self::SELLER_WISE, $slug);
+
+        app()->forgetInstance(StorefrontContext::class);
+        $this->serveAsHttpRequest(uri: $uri);
+
+        $response = $this->withoutHeader('X-Storefront')
             ->getJson(uri: $uri . '?limit=50&offset=1', headers: $this->storefrontHeader($storefront));
 
         $response->assertOk();
