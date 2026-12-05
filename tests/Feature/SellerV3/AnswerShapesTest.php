@@ -119,9 +119,43 @@ class AnswerShapesTest extends TestCase
 
     private const RETURN_SHIPMENT = 1;
 
+    /**
+     * Where inside the hour the clock is held while an answer is taken, because one leaf of one answer is sensitive
+     * to it and nothing else in the suite is.
+     *
+     * `sla.hours_left` is `round(minutes_to_the_deadline / 60, 2)` (`SlaService::hoursUntilDeadline`) over a deadline
+     * that falls ON an hour: the world dates order 101 `2026-11-01 10:00:00` and the processing window is a whole 24
+     * hours, so the deadline is `2026-11-02 10:00:00`. The value is therefore a WHOLE NUMBER whenever the clock is
+     * within eighteen seconds of an hour boundary -- and `json_encode` writes a whole float without its fraction, so
+     * the leaf a device receives is `int` for about 36 seconds of every hour and `float` for the other 59.4 minutes.
+     *
+     * That is what reddened PR 183's `Strict-mode tests, MariaDB 11.4.2` on `9449798e`:
+     * `-'sla.hours_left: float' +'sla.hours_left: int'`, in a branch whose diff is a rate limiter and touches no SLA
+     * code. Any branch would have taken it, at random, roughly once every hundred runs.
+     *
+     * Held to an offset INSIDE the hour the suite really runs in, and not to an absolute date, so the only part of
+     * the clock that stops moving is the part this contract is sensitive to: the age of a seed, a token window and a
+     * market window are all where they were. 23 minutes and 7 seconds past the hour divides into no whole number of
+     * hours, so the recorded `float` is a property of the fixture rather than of the moment the job started.
+     *
+     * It does NOT make `float` true of every value production can answer: an order placed exactly a whole number of
+     * hours before the clock answers `int`, which is the server's real behaviour and is pinned by
+     * `TheSlaCountdownIsWholeOrFractionalByValueTest` beside this file. The seller app survives both because
+     * `OrderBreakdownModel._double` widens any `num`; a reader written against `as double` would throw on the int.
+     */
+    private const MINUTES_PAST_THE_HOUR = 23;
+
+    private const SECONDS_PAST_THE_MINUTE = 7;
+
     protected function setUp(): void
     {
         parent::setUp();
+
+        // Before the world is built, which is the order the lifecycle-screen failure of 2026-12-03 taught: a fixture
+        // dated relative to `now()` and a clock moved afterwards are two different moments.
+        $this->travelTo(now()->startOfHour()
+            ->addMinutes(self::MINUTES_PAST_THE_HOUR)
+            ->addSeconds(self::SECONDS_PAST_THE_MINUTE));
 
         $this->buildSellerMarketWorld();
         $this->giveOrdersTheColumnsItsWritersWrite();
@@ -144,6 +178,7 @@ class AnswerShapesTest extends TestCase
 
     protected function tearDown(): void
     {
+        $this->travelBack();
         $this->dropTheSellerCentreTables();
         $this->dropTheMarketGrantTable();
         $this->tearDownSellerMarketWorld();
