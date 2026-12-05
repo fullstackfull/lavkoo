@@ -121,6 +121,30 @@ actually consists of, for each of these files, measured on this tree.
 | --- | --- |
 | `app/Http/Controllers/Payment/PaymeraController.php` | A **dead duplicate class declaration**, removed by `1a4d8730`. It declares `App\Http\Controllers\Payment_Methods\PaymeraController` — the **same fully-qualified class** as the file that stays — and it holds **four `dd()` calls, one of them `dd('test')`**. |
 | `app/Services/PaymentRoutingService.php` | The same shape: a duplicate of the Marketplace service that checkout uses, removed by the same commit. |
+| `app/Services/DeliverySyriaService.php` | 259 lines of **dormant legacy courier code**, removed on `b02bb354`. It held the only log call in the tree that recorded any secret material -- `'Authorization' => 'Bearer ' . substr($token, 0, 6) . '***'`, with the token's LENGTH beside it and the whole response body, against a hardcoded third-party host. |
+| `app/Http/Controllers/DeliverySyriaWebhookController.php` | **Unrouted**, removed on the same commit. `routes/rest_api/delivery_syria.php:17` imports and mounts `App\Http\Controllers\Api\DeliverySyriaWebhookController`; no route, config or module names this one. |
+
+**THE SECOND PAIR IS NOT THE SAME CASE AS THE FIRST, and the difference changes what "being sure" consists of.** The Paymera
+pair above is safe because the autoloader never loaded the copy: both files declared the SAME fully-qualified class, and the
+redundant one was PSR-4 non-compliant and excluded from the optimized classmap outright. The Delivery Syria pair is the
+opposite -- both files are PSR-4 compliant and declare DISTINCT classes (`App\Services\DeliverySyriaService`;
+`App\Http\Controllers\DeliverySyriaWebhookController`, whose short name it shares with the routed
+`App\Http\Controllers\Api\` class but whose namespace it does not). They WERE in the classmap, and deleting them removes
+real entries. So the safety here rests on reachability and not on the autoloader: nothing in `fullstackfull/lavkoo`,
+`lavkooapp` or `lavkooappseller` names either class outside the audit documents and the guard test's own docblock, and the live
+`app/Services/DeliverySyria/` namespace (`DeliverySyriaClient`, `DeliverySyriaConfigService`, `DeliverySyriaRateCalculator`,
+`DeliverySyriaStatus`) is a different four classes, untouched by that commit. A reader who deletes these by hand should
+re-run that search rather than take this paragraph's word for it.
+
+**Measured locally, which is how this section's two counts were obtained** (the tool builds an artifact and deploys nothing):
+
+```bash
+php scripts/deploy/build-overlay.php --base=698aa1e --head=<sha> --out=/tmp/overlay
+```
+
+`origin/gcc/r13-tracker` @ `eda6a7f6` refuses **37** lines, which is the count section 2 records, so this document is current
+for that head. `ad01db8f` refuses **39**, and `diff` of the two lists shows the two added lines are exactly these two
+deletions -- no other category moved.
 
 Neither is a rename. Both the old and the new paths existed side by side at `698aa1e`, and this work removed the redundant copy;
 `git diff --find-renames` reports a plain `D` for each. At `5f0165b0` nothing in `app/`, `routes/`, `config/`, `Modules/`,

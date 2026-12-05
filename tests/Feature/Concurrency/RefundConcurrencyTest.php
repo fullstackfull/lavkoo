@@ -10,11 +10,30 @@ use Tests\TestCase;
 /**
  * The same admin money or points action sent by several processes at the same instant, on a real MySQL or MariaDB.
  *
- * Each flow checks a status, flag or reference and then writes, with nothing holding the check. These tests assert the outcome a
- * fix must give: one credit, one debit, one ledger row. They are skipped until the owner approves a fix, because no fix is part
- * of this change. Each skip names its finding; the proposal and the owner decision are in
- * docs/wallet/refund-loyalty-idempotency-proposals.md. The sequential halves run on SQLite in
- * tests/Feature/Refund/RefundSequentialGuardCharacterizationTest.php.
+ * Each flow USED TO check a status, flag or reference and then write, with nothing holding the check, and these tests were written
+ * to assert the outcome a fix must give -- one credit, one debit, one ledger row -- while being skipped until a fix existed. The
+ * fix exists: `App\Services\Refund\RefundClaims` holds the four claims, each a conditional UPDATE that one process wins before
+ * any money moves, merged to main at 287ae061. So these four are not pending tests of an unfixed defect; they are the proof of
+ * the claims, and they pass.
+ *
+ * WHERE THEY HAVE PASSED, since a race proven on one engine is not proven on another:
+ *
+ *   - MySQL 8.0 and MariaDB 11.4.2, the two CI engines, in the `concurrency` group -- run 737 (47310119378), jobs 144964639854
+ *     and 144964639921, 768 tests and 4,281/4,283 assertions each, the single skip unrelated (the installation dump is not in a
+ *     CI checkout). That job sets EXPECT_DB_DRIVER=mysql, which makes `ConcurrentRunner::available()` ASSERT rather than skip,
+ *     so a job that fell back to SQLite fails instead of reporting four green skips.
+ *   - MariaDB 10.11.14, locally, 2026-12-04: 4 tests, 16 assertions, 25.5s. A third engine matters here and is not padding --
+ *     `InvoiceNumberAllocator` exists because MariaDB 11.4.2 failed a gap-lock retry that 10.11.14 passed eight times, so these
+ *     two MariaDB versions are not one engine for the purposes of a lock.
+ *
+ * The one thing still open is NOT any of these four races. It is the owner's decision E-13 (RF-01 to RF-11, LO-04): what the
+ * platform SHOULD do in cases the claims make single-shot but whose intended behaviour is a business choice -- an automatic
+ * refund of an admin-cancelled non-POS wallet-paid order, the points floor, the vendor-panel return credit. Those are in
+ * docs/wallet/refund-loyalty-idempotency-proposals.md and docs/gcc/tracker/owner-decisions.md, and no test here waits on them.
+ *
+ * The sequential halves run on SQLite in tests/Feature/Refund/RefundSequentialGuardCharacterizationTest.php. A skip from
+ * `setUp()` below means only that this run has no real engine: SQLite in memory is private to one process, so a race against it
+ * would prove nothing rather than prove the claims hold.
  */
 class RefundConcurrencyTest extends TestCase
 {
