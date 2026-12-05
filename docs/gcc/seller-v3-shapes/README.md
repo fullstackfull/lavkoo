@@ -46,8 +46,13 @@ it, so a hand edit on either side is red.
 
 ## What this does not cover
 
-* The world is the **inferred** seller world the other seller tests use, not the installation dump, so a key that only a real
-  column would add is not here.
+* The world is the **inferred** seller world the other seller tests use, not the installation dump, so for most of its tables a key
+  that only a real column would add is not here. **`shops` is the exception, and deliberately so**, because
+  `SellerController::shop_info()` answers `response()->json($shop)` — the whole model, with no resource, no `select()` and no
+  `$hidden` on `App\Models\Shop` — and four more answers nest that same object. Every column `Shop::$fillable`, its `@property`
+  docblock and the migrations together prove is on that table is declared in the fixture, so the contract can notice one of them
+  moving. What is still out of reach there is only a column the **installation dump alone** would add: the dump is not in this
+  repository, so nothing here can enumerate it. Any other table of this world is still as narrow as its own tests need.
 * The answers are of a shop with a little of everything, not of every state each screen has.
 * The list is the **reads** the app makes. A write's answer is a message and a status, and the app's handling of every refusal
   shape is pinned separately (`api_error_handler_body_shapes_test.dart`).

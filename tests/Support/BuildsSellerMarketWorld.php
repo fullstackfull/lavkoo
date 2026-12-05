@@ -221,7 +221,21 @@ trait BuildsSellerMarketWorld
         // Each shop its own row: the export sheets print the store's name in their header, so a seller without one cannot export.
         foreach ([self::SELLER, self::OTHER_SELLER] as $id) {
             DB::table('shops')->insert([
-                'id' => $id, 'seller_id' => $id, 'name' => 'Shop ' . $id,
+                'id' => $id, 'seller_id' => $id, 'author_type' => 'vendor', 'name' => 'Shop ' . $id,
+                'slug' => 'shop-' . $id,
+                'address' => $id . ' Market Street',
+                'contact' => '+9665000000' . $id,
+                'tax_identification_number' => 'TIN-' . $id,
+                'tin_expire_date' => '2027-01-31',
+                'vacation_duration_type' => 'custom',
+                // Deliberately left unset, and each for its own reason rather than out of laziness:
+                //   image, banner, bottom_banner, offer_banner, tin_certificate -- each feeds a `*_full_url` append through
+                //     `StorageTrait::storageLink()`, so giving one a filename rewrites an already-recorded sub-shape. Pinning what
+                //     those answer for a shop that HAS an image is worth doing and is its own change, named rather than smuggled in.
+                //   setup_guide, setup_guide_app -- cast to `array`. A value here would record invented keys as though the server
+                //     promised them; a shop with no setup guide is both the honest and the common case.
+                //   vacation_start_date, vacation_end_date, vacation_note -- the shop is open (`vacation_status` 0), and dates on an
+                //     open shop are a state production does not mean, which could move a seller answer no test here is about.
                 'created_at' => '2026-11-01 08:00:00', 'updated_at' => '2026-11-01 08:00:00',
             ]);
         }
@@ -263,10 +277,49 @@ trait BuildsSellerMarketWorld
             $table->softDeletes();
         });
 
+        // EVERY COLUMN THE SELLER APP IS SENT, because `SellerController::shop_info()` answers `response()->json($shop)` -- the whole
+        // model, with no API resource, no `select()` and no `$hidden` or `$visible` on `App\Models\Shop`. So each column here is a key
+        // in a contract another repository reads, and a column missing here is a key the contract cannot notice changing: exactly what
+        // criterion K-V1.3 exists to prevent. Four more recorded answers nest this same object (product-list, pos-product-list,
+        // refund-list, refund-single-item).
+        //
+        // The list is the repository's own evidence, not a guess: `Shop::$fillable` and the `@property` docblock above it, checked
+        // against every migration that touches the table. `address`, `contact` and `image` come from the installation dump rather than
+        // a migration -- the migrations only reach them through `after('image')` -- and the dump is NOT in this repository, so a column
+        // that is in neither the dump's migrations nor the model is still not here. That residue is the one thing this cannot close.
         Schema::create('shops', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('seller_id')->nullable();
+            $table->string('author_type')->default('vendor');
             $table->string('name')->nullable();
+            // `default('en')` is not a transcription slip: 2024_01_14_192546 really declares the shop slug that way. Mirrored
+            // rather than corrected, because this fixture's job is to be production, not to be sensible.
+            $table->string('slug')->default('en');
+            $table->string('address')->nullable();
+            $table->string('contact')->nullable();
+            $table->string('image')->nullable();
+            $table->string('image_storage_type', 10)->default('public')->nullable();
+            // `banner` is the one column production declares NOT NULL with no default of its own (2021_08_07_210808 adds a bare
+            // `string('banner')`), which on a non-strict server becomes NOT NULL DEFAULT ''. The default is written out here so that
+            // the fixture keeps production's nullability instead of quietly relaxing it, and so an insert may still omit it.
+            $table->string('banner')->default('');
+            $table->string('banner_storage_type', 10)->default('public')->nullable();
+            $table->string('bottom_banner')->nullable();
+            $table->string('bottom_banner_storage_type', 10)->default('public')->nullable();
+            $table->string('offer_banner')->nullable();
+            $table->string('offer_banner_storage_type', 10)->default('public')->nullable();
+            $table->json('setup_guide')->nullable();
+            $table->json('setup_guide_app')->nullable();
+            $table->string('tax_identification_number')->nullable();
+            $table->date('tin_expire_date')->nullable();
+            $table->string('tin_certificate')->nullable();
+            $table->string('tin_certificate_storage_type')->default('public')->nullable();
+            $table->string('vacation_duration_type')->nullable();
+            $table->dateTime('vacation_start_date')->nullable();
+            $table->dateTime('vacation_end_date')->nullable();
+            $table->string('vacation_note', 255)->nullable();
+            $table->tinyInteger('vacation_status')->default(0);
+            $table->tinyInteger('temporary_close')->default(0);
             $table->timestamps();
         });
 

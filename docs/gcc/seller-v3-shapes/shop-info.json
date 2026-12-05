@@ -1,41 +1,65 @@
 {
     "endpoint": "GET /api/v3/seller/shop-info",
     "shape": {
+        "address": "string",
+        "author_type": "string",
+        "banner": "string",
         "banner_full_url": {
-            "key": "null",
+            "key": "string",
             "path": "null",
             "status": "int"
         },
+        "banner_storage_type": "string",
+        "bottom_banner": "null",
         "bottom_banner_full_url": {
             "key": "null",
             "path": "null",
             "status": "int"
         },
+        "bottom_banner_storage_type": "string",
+        "contact": "string",
         "created_at": "string",
         "id": "int",
+        "image": "null",
         "image_full_url": {
             "key": "null",
             "path": "null",
             "status": "int"
         },
+        "image_storage_type": "string",
         "name": "string",
+        "offer_banner": "null",
         "offer_banner_full_url": {
             "key": "null",
             "path": "null",
             "status": "int"
         },
+        "offer_banner_storage_type": "string",
         "rating": "int",
         "rating_count": "int",
         "seller_id": "int",
+        "setup_guide": "null",
+        "setup_guide_app": "null",
+        "slug": "string",
         "stock_limit": "int",
+        "tax_identification_number": "string",
+        "temporary_close": "bool",
+        "tin_certificate": "null",
         "tin_certificate_full_url": {
             "key": "null",
             "path": "null",
             "status": "int"
         },
+        "tin_certificate_storage_type": "string",
+        "tin_expire_date": "string",
         "total_orders": "int",
         "total_products": "int",
         "total_reviews": "int",
-        "updated_at": "string"
+        "updated_at": "string",
+        "vacation_duration_type": "string",
+        "vacation_end_date": "null",
+        "vacation_note": "null",
+        "vacation_start_date": "null",
+        "vacation_status": "bool"
     }
 }

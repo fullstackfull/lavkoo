@@ -53,7 +53,7 @@ class SellerApiStaffSignInTest extends TestCase
         // reads an unresolvable one as a STRING LITERAL, so the count silently answered zero; on MariaDB it is a 1054 and the route 500s.
         // Found exactly that way here, which is why this runs on both.
         $this->giveProductsTheirStockColumns(withTheMarketColumn: false);
-        $this->giveTheShopsWhatASignInWrites();
+        $this->giveTheWorldWhatASignInNeeds();
 
         DB::table('sellers')->where('id', self::SELLER)->update([
             'email' => 'owner-of-the-first-shop@example.test',
@@ -75,18 +75,18 @@ class SellerApiStaffSignInTest extends TestCase
 
     /**
      * What the sign-in route reads and writes beyond the token, which the seller-market world does not build because nothing else in it
-     * signs in: the credentials themselves, the setup-guide column the route fills for a shop that has none, and the wallet row it opens
-     * for an owner who has none. Inferred from the route, like the rest of that world's schema.
+     * signs in: the credentials themselves, and the wallet row it opens for an owner who has none. Inferred from the route, like the
+     * rest of that world's schema.
+     *
+     * `setup_guide_app`, which the route also fills, used to be added here as a `longText` -- a guess, made when the shared world
+     * declared five columns of `shops` and this was the only place that needed a sixth. It is now declared by `BuildsSellerMarketWorld`
+     * as the `json` that 2025_05_19_125200 actually creates, so adding it again here is a duplicate column and the guess was wrong.
      */
-    private function giveTheShopsWhatASignInWrites(): void
+    private function giveTheWorldWhatASignInNeeds(): void
     {
         Schema::table('sellers', function (Blueprint $table): void {
             $table->string('email')->nullable();
             $table->string('password')->nullable();
-        });
-
-        Schema::table('shops', function (Blueprint $table): void {
-            $table->longText('setup_guide_app')->nullable();
         });
 
         Schema::create('seller_wallets', function (Blueprint $table): void {

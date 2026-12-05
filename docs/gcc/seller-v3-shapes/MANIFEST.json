@@ -4,10 +4,10 @@
         "order-detail.json": "7f3d8421439deb99bd01ad63624f63df3f75b19b784df5484de1739865e32d97",
         "order-list.json": "30d4ee9eac35331ce2171ddda158d234de0ab152639ca437b0071b50d48be56d",
         "order-shipment-holds.json": "b1b6c01a62e799a0d758906d9ea64ab4d6eb5e8a6133c28eeeecc558e516f34d",
-        "pos-product-list.json": "ae1cefc59626792bf5672340648e68ee8476ae94d26c7e99f84d170321953cfa",
-        "product-list.json": "a68ee94d67109da4bab2bbf5b28119934fdf12ea350c00f0fc6e762e4165401c",
-        "refund-list.json": "ab01a105c496c63b47abf16e6972a7bb3fc1ff33cdeb593e5e3fb7c587a0b3db",
-        "refund-single-item.json": "4bc01d2137c4ddc50f07eecd5fa05427c7b22d0cf63057cef33a8cb7b0436955",
+        "pos-product-list.json": "942c01e63443cccbdabe43a31d3268200daece0c415215edd896ac38b7767e39",
+        "product-list.json": "6e38a8aedc82aee37fb0373f392600e58a5e5a17a60959c5f11c74030918f77b",
+        "refund-list.json": "7ecbf2bd8c0510ed1a36720db7d50f8c3f43df0b910d2ca93c5863f2468cf187",
+        "refund-single-item.json": "235e470ac9c02bff5b3371a1829102b96e101f1d91c3bf480fbe66709ad9cdf6",
         "seller-center-action-center.json": "c599860c9450e42818d991de48535a13a7b67bd1dcc34feca3e238799193229b",
         "seller-center-automation-catalogue.json": "bda042f97ad96f1e6ee7095b6b009053aa7190cebbc796da4044827022aab355",
         "seller-center-automation-rules.json": "0600ea39095f79c4d52b713d1be795689853ed283ec8f8bb67d2b838862441e1",
@@ -31,6 +31,6 @@
         "seller-center-security-audit.json": "25cbd418f5c9444a044bbae67da43ae724444ce1ce80591f239e3251881e2495",
         "seller-center-security-me.json": "0030cb0bd2a7aa3a29f0efa9bc6c22efb8986062d4ce113e7e153c5588e02ff0",
         "seller-center-statement.json": "205548d85f1b00228d82ddf9833ee43bd0fe40b1da2feece2bcdd21fbd016c17",
-        "shop-info.json": "0a30688008a025bf226049b6981f2b2951467f6afc916f8f32b62372b911099e"
+        "shop-info.json": "bdb24e698d091c3a58d57f1b7c853e57a771125fd73411c96563a15550fa91de"
     }
 }
