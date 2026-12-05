@@ -3674,3 +3674,32 @@ PANEL tills posting to their own place-order routes, which moved I2-09's creator
   turned on, with its reasoning comment, after the card was written.
 - Mutation-check every new guard test before committing it: four of the tests written in this pass were green on the first run, and the
   mutation is what showed they had teeth.
+
+## Round 13, third batch — 2026-12-05 08:40 UTC — the seller contract measures depth, and the ledgers measure themselves
+
+Head `gcc/r13-the-seller-contract-sees-the-whole-shop` @ `30f1c818` (PR 215) and `gcc/r14-safety-seller-contract`; seller app
+@ `694e74a` (PR 25). MET 1,531 / CODED 133 / MISSING 95 on this head, unchanged by the batch. Full account:
+`handoffs/2026-12-05-0840-round-13-batch-3-the-contract-and-the-ledgers.md`.
+
+**Seven seller answers stopped being measured against nothing.** `order-breakdown`, `order-shipment-holds`, `refund-list`,
+`refund-single-item`, `seller-center-markets`, and both order answers' address snapshots and offline payment, were all recorded
+against an empty world: empty lists, nulls and figures typed `null`. Each gap was traced to a missing ROW or TABLE and grown from
+this repository's own evidence — another fixture's declarations, a real migration, the production writer — never invented. The app
+half gained `_Binding.nestedAt`, which resolves a named object at any DEPTH, so a key read inside `customer` is no longer credited
+to a key of that name one level up; it named a dead read on the day it was switched on.
+
+**Rules this pass adds:**
+
+- Push after the suite that covers the commit, not beside it. One commit here was pushed while its suite was still running and the
+  suite then found 52 errors in one file — a shared fixture and a test file each adding one column to one table.
+- Two fixtures of one table that disagree are two worlds, and where production declares nothing NO guard could see it.
+  `HarnessFixturesAgreeWhereProductionIsSilentTest` is that blind spot: 1,047 pairs read, 514 silent in the migrations, 24
+  disagreeing and named in five groups.
+- A tool that counts `refs/remotes/origin` is counting the last fetch, not the remote. The merge order said 22 branches were ahead
+  of `main` and a fetched checkout found 247, on the same base commit. A count that cannot be checked against `ls-remote` is not a
+  count.
+- A figure in a COMMIT MESSAGE is a claim like any other. One in this batch (348 silent pairs) was never measured; the real number
+  is 514, corrected in the tree with the wrong figure named rather than replaced.
+- A JSON leaf's type can differ between two columns of one type on one table: `Order::$casts` casts `shipping_address` to `string`
+  and declares no cast for `billing_address`, so one id answers `"7"` and the other `7` — and the seller app's own field types
+  mirror the split, so matching them would break an installed app.
