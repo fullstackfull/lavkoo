@@ -424,16 +424,6 @@ class ApiOrderPlacementTest extends ApiAddressTestCase
     #[DataProvider('modesAndAddresses')]
     public function test_the_money_of_an_order_is_what_the_cart_says_whatever_the_address_and_the_mode(string $mode, bool $structuredAddress): void
     {
-        Schema::table('coupons', function (Blueprint $table) {
-            $table->string('discount_type')->nullable();
-            $table->decimal('discount', 16, 2)->default(0);
-            $table->decimal('min_purchase', 16, 2)->default(0);
-            $table->decimal('max_discount', 16, 2)->default(0);
-            $table->integer('limit')->default(0);
-            $table->unsignedBigInteger('seller_id')->nullable();
-            $table->unsignedBigInteger('customer_id')->default(0);
-            $table->string('coupon_bearer')->nullable();
-        });
         Schema::create('order_details_rewards', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('order_id');
