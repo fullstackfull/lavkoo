@@ -57,9 +57,9 @@ trait BuildsFulfillmentSchema
             $t->longText('digital_product_file_types')->nullable();
             $t->longText('digital_product_extensions')->nullable();
             $t->text('category_ids')->nullable();
-            $t->unsignedBigInteger('category_id')->nullable();
-            $t->unsignedBigInteger('sub_category_id')->nullable();
-            $t->unsignedBigInteger('sub_sub_category_id')->nullable();
+            $t->string('category_id')->nullable();
+            $t->string('sub_category_id')->nullable();
+            $t->string('sub_sub_category_id')->nullable();
             $t->unsignedBigInteger('brand_id')->nullable();
             $t->string('unit')->nullable();
             $t->longText('details')->nullable();
@@ -129,7 +129,7 @@ trait BuildsFulfillmentSchema
         Schema::create('storages', function (Blueprint $t) {
             $t->id();
             $t->string('data_type');
-            $t->unsignedBigInteger('data_id');
+            $t->string('data_id', 100)->index();
             $t->string('key')->nullable();
             $t->string('value')->nullable();
             $t->timestamps();

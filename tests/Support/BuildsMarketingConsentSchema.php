@@ -267,7 +267,7 @@ trait BuildsMarketingConsentSchema
         Schema::create('storages', function (Blueprint $table) {
             $table->id();
             $table->string('data_type')->nullable();
-            $table->unsignedBigInteger('data_id')->nullable();
+            $table->string('data_id', 100)->nullable()->index();
             $table->string('key')->nullable();
             $table->string('value')->nullable();
             $table->timestamps();

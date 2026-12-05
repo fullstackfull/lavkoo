@@ -206,7 +206,7 @@ trait BuildsProductCatalog
         Schema::create('storages', function (Blueprint $table) {
             $table->id();
             $table->string('data_type')->nullable();
-            $table->unsignedBigInteger('data_id')->nullable();
+            $table->string('data_id', 100)->nullable()->index();
             $table->string('key')->nullable();
             $table->string('value')->nullable();
             $table->timestamps();
@@ -222,9 +222,9 @@ trait BuildsProductCatalog
             $table->unsignedBigInteger('user_id')->nullable();
             $table->string('added_by')->nullable();
             $table->unsignedBigInteger('brand_id')->nullable();
-            $table->unsignedBigInteger('category_id')->nullable();
-            $table->unsignedBigInteger('sub_category_id')->nullable();
-            $table->unsignedBigInteger('sub_sub_category_id')->nullable();
+            $table->string('category_id')->nullable();
+            $table->string('sub_category_id')->nullable();
+            $table->string('sub_sub_category_id')->nullable();
             $table->text('category_ids')->nullable();
             $table->string('product_type')->default('physical');
             $table->boolean('status')->default(true);

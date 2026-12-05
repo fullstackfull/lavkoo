@@ -12,7 +12,7 @@
                 "barcode": "null",
                 "bought_together_ids": "null",
                 "brand_id": "null",
-                "category_id": "null",
+                "category_id": "int",
                 "category_ids": {
                     "[]": "empty"
                 },
@@ -170,8 +170,8 @@
                 "shop_id": "null",
                 "slug": "string",
                 "status": "int",
-                "sub_category_id": "null",
-                "sub_sub_category_id": "null",
+                "sub_category_id": "int",
+                "sub_sub_category_id": "int",
                 "tax": "int",
                 "tax_model": "string",
                 "tax_type": "string",

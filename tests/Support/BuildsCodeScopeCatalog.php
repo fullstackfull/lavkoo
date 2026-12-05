@@ -36,9 +36,9 @@ trait BuildsCodeScopeCatalog
             $table->text('bought_together_ids')->nullable();
             $table->unsignedBigInteger('shop_id')->nullable();
             $table->text('category_ids')->nullable();
-            $table->unsignedBigInteger('category_id')->nullable();
-            $table->unsignedBigInteger('sub_category_id')->nullable();
-            $table->unsignedBigInteger('sub_sub_category_id')->nullable();
+            $table->string('category_id')->nullable();
+            $table->string('sub_category_id')->nullable();
+            $table->string('sub_sub_category_id')->nullable();
             $table->unsignedBigInteger('brand_id')->nullable();
             $table->string('unit')->nullable();
             $table->integer('minimum_order_qty')->default(1);

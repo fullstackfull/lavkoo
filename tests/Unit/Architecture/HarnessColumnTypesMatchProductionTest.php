@@ -125,11 +125,15 @@ class HarnessColumnTypesMatchProductionTest extends TestCase
      * How many divergences there are, which must only ever fall.
      *
      * The three floors above say the scan has not stopped reading. This one says the opposite thing about the
-     * inventory: 193 declarations over 65 columns disagree with production today, and adding a 194th is a thing to
+     * inventory: 160 declarations over 61 columns disagree with production today, and adding a 161st is a thing to
      * notice even when it is correctly named below. It is a CEILING, so closing a column passes and must then be
      * lowered in the same commit, which `test_every_named_divergence_is_still_one` already forces.
+     *
+     * It has fallen once already, from 193 on the day it was written to 160 the same week, when the four columns of the
+     * group called THE KIND FLIP WITH CONSEQUENCES were closed: an id production keeps as a string and 33 fixture
+     * declarations built as an integer.
      */
-    private const DIVERGENCES_AT_MOST = 193;
+    private const DIVERGENCES_AT_MOST = 160;
 
     /**
      * Every divergence that exists today, grouped by its exact shape, with the reason it is what it is.
@@ -297,20 +301,6 @@ class HarnessColumnTypesMatchProductionTest extends TestCase
                 'stock_clearance_setups.shop_id',
                 'stock_clearance_setups.user_id',
                 'users.referred_by',
-            ],
-        ],
-        'string declared unsignedBigInteger' => [
-            'why' => 'THE KIND FLIP WITH CONSEQUENCES. `2023_04_30_165642` declares the three product category columns `string`, '
-                . 'and `2024_05_30_101603` declares `storages.data_id` a `string(100)`. Seventeen fixtures build `data_id` as '
-                . 'an integer. A read comes back `5` here and `\'5\'` there -- so a `===`, a strict `in_array`, and the leaf '
-                . 'type of a recorded API answer all differ between the test world and production. ',
-            'production' => 'string',
-            'harness' => 'unsignedBigInteger',
-            'columns' => [
-                'products.category_id',
-                'products.sub_category_id',
-                'products.sub_sub_category_id',
-                'storages.data_id',
             ],
         ],
         'unsignedInteger declared unsignedBigInteger' => [

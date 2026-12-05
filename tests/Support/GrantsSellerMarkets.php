@@ -77,9 +77,9 @@ trait GrantsSellerMarkets
             $table->unsignedTinyInteger('request_status')->default(1);
             $table->unsignedTinyInteger('multiply_qty')->default(0);
             $table->unsignedInteger('minimum_order_qty')->default(1);
-            $table->unsignedBigInteger('category_id')->nullable();
-            $table->unsignedBigInteger('sub_category_id')->nullable();
-            $table->unsignedBigInteger('sub_sub_category_id')->nullable();
+            $table->string('category_id')->nullable();
+            $table->string('sub_category_id')->nullable();
+            $table->string('sub_sub_category_id')->nullable();
             $table->unsignedBigInteger('brand_id')->nullable();
 
             foreach ([
@@ -282,6 +282,16 @@ trait GrantsSellerMarkets
             'seller_id' => $sellerId, 'published' => 1, 'refundable' => 1, 'free_shipping' => 0, 'min_qty' => 1,
             'featured' => 0, 'featured_status' => 0, 'flash_deal' => 0, 'is_shipping_cost_updated' => 0,
             'tax' => 0, 'tax_type' => 'percent', 'tax_model' => 'exclude',
+            // The three category ids, seeded 2026-12-05 for a reason worth stating, because the FIXTURE's column type was just
+            // corrected under them. `2023_04_30_165642` declares all three `string` -- not an integer, which is what twenty-one
+            // fixture declarations built them as until that commit -- while `Product::$casts` names all three `'integer'` and the
+            // `@property` block says `int`. So the DB keeps a varchar and the model hands PHP and the device an int, which is the
+            // same shape `orders.is_pause` and `verification_status` have: the fixture states the COLUMN and the recording shows
+            // the CAST winning at the edge. Unseeded they recorded a bare `null`, so the contract could say nothing about them --
+            // the correction to their type was invisible from the shape side, which is the whole structural lesson of this round
+            // over again. Seeded they record `int`, and what that pins is worth having: drop the cast and a device is served
+            // `"4"` -> `string`, red in the commit that does it.
+            'category_id' => 4, 'sub_category_id' => 5, 'sub_sub_category_id' => 6,
             // The other seven stay unset, each for its own reason: `barcode` and `denied_note` belong to products that have one and to
             // ones that were refused, neither of which this world is about; `meta_title`, `meta_description` and `meta_image` are
             // optional, and `meta_image` feeds an already-recorded `meta_image_full_url` sub-shape that a filename would rewrite;

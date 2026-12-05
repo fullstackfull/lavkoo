@@ -33,7 +33,7 @@ trait BuildsStorefrontSeoWorld
             $table->unsignedBigInteger('user_id')->nullable();
             $table->string('added_by')->nullable();
             $table->unsignedBigInteger('brand_id')->nullable();
-            $table->unsignedBigInteger('category_id')->nullable();
+            $table->string('category_id')->nullable();
             $table->string('product_type')->default('physical');
             $table->boolean('status')->default(true);
             $table->boolean('request_status')->default(true);

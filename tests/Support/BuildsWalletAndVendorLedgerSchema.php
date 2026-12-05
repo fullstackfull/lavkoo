@@ -103,7 +103,7 @@ trait BuildsWalletAndVendorLedgerSchema
         Schema::create('storages', static function (Blueprint $table): void {
             $table->id();
             $table->string('data_type');
-            $table->unsignedBigInteger('data_id');
+            $table->string('data_id', 100)->index();
             $table->string('key')->nullable();
             $table->string('value')->nullable();
             $table->timestamps();
