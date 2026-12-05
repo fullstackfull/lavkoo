@@ -96,6 +96,13 @@ class SaudiRouteSurfaceTest extends TestCase
         'POST admin/storefronts/{country}/pause | admin.storefronts.pause',
         'POST admin/storefronts/{country}/ready | admin.storefronts.ready',
         'POST admin/storefronts/{country}/resume | admin.storefronts.resume',
+
+        // Moving which market the platform answers with when a visitor has named none (I2-17). Two moves and not one: naming a market the
+        // default, and withdrawing the naming so the platform falls back to its configured country. Both carry the DEFAULT_STOREFRONT
+        // permission of their own rather than the lane's general one, a throttle, and admin_step_up, because this is the one switch on
+        // these screens that changes what every visitor who has chosen nothing is shown.
+        'POST admin/storefronts/{country}/default | admin.storefronts.default.change',
+        'POST admin/storefronts/default/withdraw | admin.storefronts.default.withdraw',
         'GET admin/storefronts/{country}/legal-texts | admin.storefronts.legal-texts.index',
         'POST admin/storefronts/{country}/legal-texts | admin.storefronts.legal-texts.draft',
         'POST admin/storefronts/legal-texts/{text}/approve | admin.storefronts.legal-texts.approve',
@@ -129,9 +136,12 @@ class SaudiRouteSurfaceTest extends TestCase
         // order endpoint here. It exposes the reason and nothing else: not the carrier, not the provider's error text.
         'GET api/v3/seller/orders/{id}/shipment-holds | (none)',
 
-        // The seller app's own two additions: the barcode sheet its till prints, and the screen that tells a signed-in seller who they are.
+        // The seller app's own three additions: the barcode sheet its till prints, the screen that tells a signed-in seller who they are,
+        // and the one way to give a credential back. Signing out had no address at all on main: the app forgot its own copy of the token
+        // and the token itself stayed live on the row, with no expiry, so a sold or stolen phone kept a working credential (K-12).
         'GET api/v3/seller/products/barcode/sheet | seller-barcode-sheet',
         'GET api/v3/seller/seller-center/security/me | (none)',
+        'POST api/v3/seller/auth/logout | (none)',
 
         // A blog draft is previewed through a route of its own rather than by publishing it.
         'GET admin/blog/draft-preview/{id} | admin.blog.draft-preview',
@@ -144,11 +154,71 @@ class SaudiRouteSurfaceTest extends TestCase
         // platform serves one market, so the Saudi platform of today serves nothing new at it.
         'POST storefront | storefront.choose',
 
+        // The marketing name, logos and favicon one storefront shows (F-13). It is in the theme group, which already resolves a storefront,
+        // because /api/v1/config deliberately resolves none -- an app asks it before it knows which storefront it is in -- so a brand asked
+        // for there would always be the default storefront's. It answers every field resolved, so a client never merges two payloads, and it
+        // serves the Saudi platform the platform-wide identity it already serves: the default storefront has no brand record of its own.
+        'GET api/v1/theme/brand | api.v1.theme.brand',
+
+        // Each market's own notification accounts and the test send that proves one works (I1-01). The one shared mail configuration main
+        // serves is untouched and still at admin/third-party/mail; these three sit behind the same module:3rd_party_setup permission, and
+        // the markets any given employee is offered are narrowed again by their country scope. They serve the Saudi platform nothing new:
+        // the screen says plainly that accounts per market are switched off, and a save is refused while they are, so until
+        // GCC_NOTIFICATION_PROFILES is on the only mail account on the platform is the one it has today.
+        'GET admin/notification-accounts | admin.notification-accounts.index',
+        'POST admin/notification-accounts/mail | admin.notification-accounts.mail.save',
+        'POST admin/notification-accounts/mail/test | admin.notification-accounts.mail.test',
+
         // A company's own notification address (D2-09), beside the platform-wide one main already serves. The token in the path names one
         // gateway account of one company and the delivery is authenticated with that account's own secret, so the address answers nothing
         // until a company has an account with a token: while per-company accounts are off it resolves no account and refuses every
         // request, and the Saudi platform keeps taking every notification at the address it takes them at today.
         'POST api/payments/account/{account}/webhook | payments.account.webhook',
+
+        // Which market may sell into which country, and on whose authority (H1-05, C-16). The pair screen reads and the POST records one
+        // decision; both sit behind admin + actch:admin_panel and both are audited, like the destination-permission pair above them. They
+        // serve the Saudi platform nothing: with cross-border shipping off every sale stays inside its own country and the screen says so,
+        // and a market selling domestically needs no pair recorded at all.
+        'GET admin/shipping/cross-border-pairs | admin.shipping.cross-border-pairs.index',
+        'POST admin/shipping/cross-border-pairs | admin.shipping.cross-border-pairs.record',
+
+        // What a cross-border route COSTS, and who may price it (H1-07, the owner's item 4 of the round-12 direction). The screen reads
+        // and the three writes record a commercial figure; all four sit behind admin + a CLOSED SWITCH of their own
+        // (`gcc.shipping.cross_border_rates.screen`, off as the platform ships, so every one of them answers 404 until somebody opens it)
+        // and then behind actch:admin_panel and module:business_settings, and every write is audited. They serve the Saudi platform
+        // nothing twice over: the screen does not exist while its switch is closed, and a route rate is only ever charged while the
+        // separate `cross_border_rates.enabled` is open, which it is not.
+        'GET admin/shipping/route-rates | admin.shipping.route-rates.index',
+        'POST admin/shipping/route-rates | admin.shipping.route-rates.record',
+        'POST admin/shipping/route-rates/{id}/switch | admin.shipping.route-rates.switch',
+        'DELETE admin/shipping/route-rates/{id} | admin.shipping.route-rates.destroy',
+
+        // Copying a theme's own rows into another market (F-04). One address, POST only, because it is an action and not a screen: the
+        // theme builder already has the screen. It is inert on a single-market platform, which has no other market to copy into.
+        'POST admin/theme/copy-to-market | admin.theme.copy-to-market',
+
+        // Which markets the signed-in seller may put a product in (B-09). The seller app's market picker could not be built because nothing
+        // told it what the choice was: the grant lived in a table and a seller learnt of it by being refused a create. It is a fact about
+        // the caller's own account, behind the same seller_can list as the Seller Center overview beside it, and it writes nothing. On the
+        // Saudi platform it answers the one default market and says the picker is not needed, because the market grants ship off.
+        'GET api/v3/seller/seller-center/markets | (none)',
+
+        // The money and the country of the market a seller request works in (K-17.0, K-17.2). `GET api/v1/config` stays the global answer,
+        // so every installed build keeps the Saudi default; this is what a build that knows its market may ask instead. It carries no
+        // seller_can list, unlike the market list beside it, because every screen of the app prints an amount and withholding the currency
+        // would leave a staff member printing another market's sign. On the Saudi platform it answers the platform's own configuration and
+        // says `per_market` false, because the resolution ships off.
+        'GET api/v3/seller/seller-center/market-config | (none)',
+
+        // The option values an operator records once for an attribute, so a product form offers them instead of free text (B-18). Four
+        // addresses under the attribute the values belong to -- the screen, recording one, switching one off and removing one -- all behind
+        // the admin panel's existing attribute group and all answering 404 while `gcc.catalog.option_values.enabled` is off or the table
+        // has not been migrated, which is every installation today. The Saudi platform is served nothing new: its product forms keep the
+        // free-text field they have, and the link to the screen is not drawn while the switch is off.
+        'GET admin/attribute/{attribute}/option-values | admin.attribute.option-values.index',
+        'POST admin/attribute/{attribute}/option-values/store | admin.attribute.option-values.store',
+        'POST admin/attribute/{attribute}/option-values/{value}/delete | admin.attribute.option-values.delete',
+        'POST admin/attribute/{attribute}/option-values/{value}/status | admin.attribute.option-values.status',
     ];
 
     /**

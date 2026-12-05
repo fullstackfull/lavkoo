@@ -1,0 +1,39 @@
+{
+    "endpoint": "GET /api/v3/seller/seller-center/automation/rules",
+    "shape": {
+        "limit": "int",
+        "offset": "int",
+        "rules": {
+            "[]": {
+                "action": "string",
+                "action_settings": {
+                    "[]": "empty"
+                },
+                "applied_count": "int",
+                "consecutive_failures": "int",
+                "cooldown_minutes": "int",
+                "created_at": "string",
+                "id": "int",
+                "last_fired_at": "null",
+                "last_run_at": "null",
+                "max_actions_per_run": "int",
+                "name": "string",
+                "run_count": "int",
+                "scope": {
+                    "product_ids": {
+                        "[]": "int"
+                    }
+                },
+                "status": "string",
+                "suspended_at": "null",
+                "suspended_by": "null",
+                "suspension_reason": "null",
+                "trigger": "string",
+                "trigger_settings": {
+                    "threshold": "int"
+                }
+            }
+        },
+        "total_size": "int"
+    }
+}

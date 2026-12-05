@@ -57,8 +57,9 @@ class RefundPayoutTest extends TestCase
         Schema::create('orders', function (Blueprint $table): void {
             $table->unsignedBigInteger('id')->primary();
             $table->decimal('order_amount', 16, 6)->default(0);
-            // The width the installed database has; PaymentsPanel pins it and payment_requests.transaction_id is varchar(100).
-            $table->string('transaction_ref', 30)->nullable();
+            // 100, as `2026_11_30_120000_widen_orders_transaction_ref` makes it and as payment_requests.transaction_id
+            // already was. This said 30 and cited PaymentsPanel's constant, which has been widened with it.
+            $table->string('transaction_ref', 100)->nullable();
             $table->string('currency_code', 8)->nullable();
             $table->decimal('currency_rate', 16, 8)->nullable();
             // What an order says about the cart it belongs to and whether it still describes the payment that paid for it.

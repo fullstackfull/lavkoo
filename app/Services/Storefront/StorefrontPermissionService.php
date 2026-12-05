@@ -23,6 +23,15 @@ final class StorefrontPermissionService
     public const LEGAL_APPROVE = 'storefront_legal_approve';
 
     /**
+     * Moves the platform's DEFAULT storefront, and withdraws the record so the configured one is the default again (I2-17, A1-03).
+     *
+     * Its own permission rather than the lifecycle's, because the act is of a different size: pausing a market stops that market, while
+     * moving the default changes which market every visitor who names none is served -- the platform's front door. A role that may stop
+     * Kuwait is not thereby a role that may point the whole platform at it.
+     */
+    public const DEFAULT_STOREFRONT = 'storefront_default';
+
+    /**
      * @return array<string, string> the permissions a role may hold, each with the translation key of its label in the role form
      */
     public static function all(): array
@@ -31,6 +40,7 @@ final class StorefrontPermissionService
             self::LIFECYCLE => 'storefront_permission_lifecycle',
             self::LEGAL_WRITE => 'storefront_permission_legal_write',
             self::LEGAL_APPROVE => 'storefront_permission_legal_approve',
+            self::DEFAULT_STOREFRONT => 'storefront_permission_default',
         ];
     }
 

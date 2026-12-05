@@ -1,0 +1,31 @@
+{
+    "endpoint": "GET /api/v1/customer/wallet/list?limit=10&offset=1",
+    "shape": {
+        "end_date": "null",
+        "filter_by": "null",
+        "limit": "int",
+        "offset": "int",
+        "start_date": "null",
+        "total_size": "int",
+        "total_wallet_balance": "null",
+        "transaction_types": {
+            "[]": "empty"
+        },
+        "wallet_transaction_list": {
+            "[]": {
+                "admin_bonus": "int",
+                "balance": "int",
+                "created_at": "string",
+                "credit": "int",
+                "debit": "int",
+                "id": "int",
+                "payment_method": "string",
+                "reference": "string",
+                "transaction_id": "string",
+                "transaction_type": "string",
+                "updated_at": "string",
+                "user_id": "int"
+            }
+        }
+    }
+}

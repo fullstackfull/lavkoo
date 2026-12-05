@@ -49,7 +49,7 @@ trait BuildsOrderMoneyRowCurrency
                 $table->string('status');
                 $table->tinyInteger('approved_count')->default(0);
                 $table->tinyInteger('denied_count')->default(0);
-                $table->decimal('amount', 21, 12)->default(0);
+                $table->decimal('amount', 40, 20)->default(0);
                 $table->unsignedBigInteger('product_id');
                 $table->unsignedBigInteger('order_id');
                 $table->longText('refund_reason');
@@ -73,7 +73,7 @@ trait BuildsOrderMoneyRowCurrency
                 $table->string('paid_to')->nullable();
                 $table->string('payment_method')->nullable();
                 $table->string('payment_status')->nullable();
-                $table->decimal('amount', 21, 12)->default(0);
+                $table->decimal('amount', 40, 20)->default(0);
                 $table->string('transaction_type')->nullable();
                 $table->unsignedBigInteger('order_details_id')->nullable();
                 $table->unsignedBigInteger('refund_id')->nullable();
@@ -100,7 +100,7 @@ trait BuildsOrderMoneyRowCurrency
                 $table->unsignedBigInteger('order_details_id');
                 $table->string('reward_type')->nullable();
                 $table->json('reward_details')->nullable();
-                $table->decimal('reward_amount', 18, 12)->nullable()->default(0);
+                $table->decimal('reward_amount', 40, 20)->nullable()->default(0);
                 $table->tinyInteger('reward_delivered')->default(0);
                 $table->timestamps();
             });
@@ -145,13 +145,13 @@ trait BuildsOrderMoneyRowCurrency
             Schema::create('seller_wallets', function (Blueprint $table): void {
                 $table->id();
                 $table->unsignedBigInteger('seller_id')->nullable();
-                $table->decimal('withdrawn', 16, 2)->default(0);
-                $table->decimal('commission_given', 16, 2)->default(0);
-                $table->decimal('total_earning', 16, 2)->default(0);
-                $table->decimal('pending_withdraw', 16, 2)->default(0);
-                $table->decimal('delivery_charge_earned', 16, 2)->default(0);
-                $table->decimal('collected_cash', 16, 2)->default(0);
-                $table->decimal('total_tax_collected', 16, 2)->default(0);
+                $table->decimal('withdrawn', 40, 20)->default(0);
+                $table->decimal('commission_given', 40, 20)->default(0);
+                $table->decimal('total_earning', 40, 20)->default(0);
+                $table->decimal('pending_withdraw', 40, 20)->default(0);
+                $table->decimal('delivery_charge_earned', 40, 20)->default(0);
+                $table->decimal('collected_cash', 40, 20)->default(0);
+                $table->decimal('total_tax_collected', 40, 20)->default(0);
                 $table->timestamps();
             });
         }

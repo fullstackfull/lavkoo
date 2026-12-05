@@ -20,7 +20,8 @@ market. While that switch is off, for the master admin and for an employee with 
 ## 1. What it is
 
 A small JSON API under `/api/platform-admin/v1` with which the platform owner, signed in to the seller app as an **admin**, watches all six markets: whether each market is
-open and legally ready, how many orders each has and in which state, what is waiting to be fulfilled, refund requests, stock at zero or low, alerts, and an audit trail of
+open and legally ready, how many orders each has and in which state, what is waiting to be fulfilled, refund requests, stock at zero, low or past zero, the stock held for orders and
+the division of a pooled stock, alerts, and an audit trail of
 what the API itself did.
 
 It is a **separate principal**. It is not a seller, a seller staff member, a seller API key, a customer, or an admin who happens to be signed in to the web panel:
@@ -142,11 +143,16 @@ leaves them fewer markets than the grant gives (section 12).
 
 ### Capabilities and expiry
 
-* **Capabilities** are the parts of the API a grant includes: `overview`, `markets`, `alerts`, `audit`, `sessions`. A grant with none named has all five (and so does every grant that was made before capabilities existed). They are enforced by the
-  route, before the controller: `GET /overview` needs `overview`, `GET /markets` needs `markets`, `GET /alerts` needs `alerts`, `GET /audit-logs` needs `audit`, and `GET /sessions`, `DELETE /sessions` and `DELETE /sessions/{id}` need `sessions`.
-  Nothing else is gated: **`GET /me` and `POST /auth/logout` are always allowed**, so the app can always read what the admin may do and sign out. A request for a part the grant does not include is `403 capability_not_allowed` (section 4), is audited like
-  any other request, and reads nothing. What `GET /me` says is what the server enforces, in the order of the list above; a value in the grant that is not one of the five is ignored, and a value that cannot be read as a list means no capability at all
-  rather than every one.
+* **Capabilities** are the parts of the API a grant includes: `overview`, `markets`, `alerts`, `audit`, `sessions`, `health`, `reports`, `export`, `orders`, `returns`, `products`, `inventory`, `sellers`, `logistics`, `configuration`.
+  **A grant with none named has the first five and NOT the other seven.** That rule is the one thing to read twice: naming none meant "all" when the list was fixed, and a growing list would hand an operator trusted with yesterday's API
+  tomorrow's the moment a release shipped, so every capability added after the first grant was made is in `PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT` and has to be named. Health reads payment and integration failures; reports and exports reach
+  money and take rows off the platform; the four lists name rows an operator may then go looking for. Each of those is a decision rather than an inheritance.
+  They are enforced by the route, before the controller: `GET /overview` needs `overview`, `GET /markets` needs `markets`, `GET /alerts` needs `alerts` (and so do the three `devices` routes, since a phone that receives the alerts is part of them),
+  `GET /audit-logs` needs `audit`, `GET /sessions`, `DELETE /sessions` and `DELETE /sessions/{id}` need `sessions`, `GET /health` needs `health`, `GET /reports` needs `reports`, `GET /exports/orders` needs `export`, and the four drill-down lists
+  need `orders`, `returns`, `products` and `inventory`.
+  Nothing else is gated: **`GET /me`, `POST /auth/logout` and `POST /auth/step-up` are always allowed**, so the app can always read what the admin may do, prove the second factor again and sign out. A request for a part the grant does not include is
+  `403 capability_not_allowed` (section 4), is audited like any other request, and reads nothing. What `GET /me` says is what the server enforces, in the order of the list above; a value in the grant that is not one of them is ignored, and a value
+  that cannot be read as a list means no capability at all rather than every one.
 * **Expiry.** A grant may end on a day. Once it has, it is no grant: a sign-in with it is the uniform 401 (`expired_grant` in the log and the trail), and the first request of a session of that admin after that moment is the uniform 401 **and ends every open
   session of the admin** (`session.grant_expired`). The next day's `grant` command with a new `--expires` gives it back; nothing about it needs a revoke. The platform owner is just as subject to it as anybody.
 * Each run of `grant` sets the whole grant: what it leaves out is the default (every market, which needs `--confirm-owner`; every capability; no end). It says what the grant now is, and the audit line says what it was.
@@ -239,6 +245,24 @@ somebody holds the password: change it. The lines the console commands write car
   `429 platform_admin_throttled` with `Retry-After` (and no challenge), and a code sent with a challenge that is still good gets the same 429 without being checked or counted; every other request of the second step is
   the uniform 401, locked or not, so that a 429 can only be seen by somebody who holds a good challenge.
 
+### The contract level of the shell
+
+The seller app's force-update gate (`seller_app_version_control`, in front of its login screen) is about the SELLER app's release. The admin shell is a different thing inside the same binary: it can stop being
+able to read this API without the seller app needing a release, and the seller app can be released without the shell changing. So the shell has a floor of its own, as a CONTRACT level rather than an app version —
+what matters is not which build is installed but whether it understands the answers. **Nothing here reads or touches the seller version gate, and a test asserts no statement of a request mentions it.**
+
+* A request says which level it speaks in `X-Platform-Admin-Contract`. A build from before the header says nothing, which is **level 0 and not "whatever is current"**: an older shell must not be handed answers it
+  was never written to read. A header that is not a whole number (`1.0`, `v1`, text) is level 0 as well; space around a number is ignored.
+* The server's own level is `1`. It goes up when an answer of this API changes shape in a way an older shell cannot read.
+* `GCC_PLATFORM_ADMIN_MIN_CONTRACT` is the oldest level the server will answer. It **ships unset, so nothing is forced** and deploying this changes no request's outcome. A value that is not a positive whole number
+  means no floor at all, rather than the 0 or 1 a cast would make of it: for a floor, the unsafe direction of a nonsense value is ON.
+* **The floor can never be set above the level the server itself speaks.** A minimum of 2 against a server of 1 would refuse every request including the sign-in, leaving no session to read the floor from and no way
+  back but another number — which is exactly how the seller version gate once locked every seller out. A configured value above `version` is held down to it.
+* The refusal is `426 contract_too_old` and is raised **in front of the whole API, the sign-in included**: a build that cannot read the answers is not given a session to read them with. It carries `claimed`,
+  `version` and `min_supported`, because it has to be enough on its own. It is answered `Cache-Control: no-store, private` like every other answer of this API, and says nothing about the account that asked.
+* The switch comes first: while the API is off, every route including this check is a plain 404. A dormant API never answers 426, which would admit it exists.
+* `GET /me` carries `contract: {version, min_supported}` so a shell that is still new enough can see where the floor stands and warn before it is refused, rather than learning it from a 426 one morning.
+
 ### Error codes
 
 | Status | Code | When |
@@ -246,11 +270,18 @@ somebody holds the password: change it. The lines the console commands write car
 | 401 | `platform_admin_auth` | Any failure to authenticate or to sign in |
 | 403 | `capability_not_allowed` | The grant does not include the part of the API the route belongs to (section 3, "Capabilities and expiry"); the error carries `capability`, the one that is missing. Not an authentication failure: the token is good, and `GET /me` says what is allowed |
 | 403 | `market_not_allowed` | The market is not one the admin may see: not in their grant, or not left to them by their staff country scope (section 12); the answer is the same, so it says nothing about which (`market=all` is never refused: it means all of theirs) |
+| 403 | `step_up_required` | The route asks for the second factor proved again minutes ago and this session's proof is older or absent (the export, L-15); the error carries `within_minutes`. The token is good, so this is not an authentication failure: `POST /auth/step-up` fixes it without signing in again |
 | 404 | `session_not_found` | The session is not one of the admin's own open sessions (another admin's id, an ended one and an unknown one all answer alike) |
+| 404 | `device_not_found` | The device is not one of THIS session's own (another session's id, a forgotten one and an unknown one all answer alike) |
 | 404 | (router's own) | The API is switched off, or the path does not exist |
+| 409 | `order_market_not_recorded` | An export of a market's orders was asked for on an installation where an order records no market (the GCC-05 migration has not run), so there is nothing to export BY market. 409 rather than 503: the API is serving, this one answer cannot be given |
 | 422 | `invalid_market` | `market` is not `all` or a configured code; the error carries `valid` |
 | 422 | `invalid_window` | `from` or `to` is not a date written `YYYY-MM-DD`, or `from` is after `to` |
 | 422 | `invalid_severity` | `severity` is not `info`, `warning` or `critical`; the error carries `valid` |
+| 422 | `one_market_only` | `market=all` was asked of an answer that is of ONE market: the report, the export and the orders list. The message names none of the three, because it is read by whoever asked |
+| 422 | `invalid_device_platform` | `platform` is not `android` or `ios`; the error carries `valid` |
+| 422 | `invalid_push_token` | `push_token` is missing, empty or longer than 512 characters |
+| 426 | `contract_too_old` | The shell speaks an older contract level than the oldest this server answers (section 4, "The contract level of the shell"). Carries `contract: {claimed, version, min_supported}`, so a build can say what is wrong without a session: this refusal comes back from the SIGN-IN too. No floor is set by default, so nothing meets this |
 | 429 | `platform_admin_throttled` | Too many sign-in attempts or requests, too many tries at the second step from one address, or the admin is locked out of the second step; `Retry-After` says when |
 | 503 | `platform_admin_unavailable` | The flag is on and the migrations have not run |
 
@@ -322,22 +353,45 @@ was already used or an older one, a recovery code that is wrong or was already u
 counts its own tries (5 per challenge) and reads `challenge_expires_at`, and when either is over it starts again from the password. Each refusal on a challenge that is still good counts one of its tries, and a wrong or replayed
 code counts one against the admin's lockout as well; the challenge is consumed by the last try or by the first success. Limits and the lockout: section 4 and section 3. A code is used once, so a second sign-in within the same 30 seconds needs the next code.
 
+### `POST /auth/step-up`
+
+Proves the second factor again on the session already in hand, for a route that asks for a recent proof rather than merely a valid token (L-15). The body is the body of
+`POST /auth/mfa` without the challenge: **exactly one of** `code` (a string of six digits) or `recovery_code`. There is no new token and no new session -- the proof is stamped on the
+session's own row.
+
+```json
+{"data": {"stepped_up": true, "fresh_until": "2026-11-17T09:05:00Z", "reason": null}}
+```
+
+* `fresh_until` is the moment the proof stops counting: `GCC_PLATFORM_ADMIN_STEP_UP_MINUTES` after it was given (5 by default, **15 whatever is configured**). After it, a route that
+  asks for a step-up answers `403 step_up_required` again and the app asks for another code.
+* **While the second factor is not required at all** (staging) there is nothing to prove, so the answer is `{"stepped_up": true, "fresh_until": null, "reason": "second_factor_not_required"}`
+  and no code is read. That is the same mode in which a password alone opens a full session, so it adds no permission that mode did not already give.
+* A wrong, replayed or malformed code is the uniform `401 platform_admin_auth`, and counts towards the same lockout a failed sign-in counts towards; a locked admin gets
+  `429 platform_admin_throttled` with `Retry-After` and the code is never looked at. **A code that opened a session cannot step up with it**: the single-use rule of the sign-in is not
+  loosened here.
+* Audited as `auth.step_up`, whose context says `method` and `fresh_minutes`.
+
 ### `POST /auth/logout`
 
 Ends the session of the token used: `{"data": {"revoked": true}}`. The admin's other sessions are not touched.
 
 ### `GET /me`
 
-`{"data": {"admin_id", "name", "level", "scope", "markets", "token_expires_at", "capabilities", "grant_expires_at", "mfa": {"enrolled", "verified", "method"}}}`. `scope` is `all` (the platform owner) or `restricted` (the grant names markets, or the staff country scope restricts the admin: section 12); `markets` is what the server allows (the grant, narrowed by the staff scope while it is on), in
-configuration order; **`capabilities` is the list of the parts of the API the grant includes** (`overview`, `markets`, `alerts`, `audit`, `sessions`, in that order: what the server enforces, so the app offers only those); `grant_expires_at` is when the grant ends (UTC, with a `Z`) or `null` for no end. **The app must never decide for itself what an admin may see; it reads this on every start, and right after a sign-in.** No e-mail is returned.
+`{"data": {"admin_id", "name", "level", "scope", "markets", "token_expires_at", "capabilities", "grant_expires_at", "mfa": {"enrolled", "verified", "method"}, "contract": {"version", "min_supported"}}}`. `scope` is `all` (the platform owner) or `restricted` (the grant names markets, or the staff country scope restricts the admin: section 12); `markets` is what the server allows (the grant, narrowed by the staff scope while it is on), in
+configuration order; **`capabilities` is the list of the parts of the API the grant includes** (`overview`, `markets`, `alerts`, `audit`, `sessions`, `health`, `reports`, `export`, `orders`, `returns`, `products`, `inventory`, `sellers`, `logistics`, `configuration`, in that order: what the server enforces, so the app offers only those; the last ten are `NOT_GIVEN_BY_DEFAULT`, so a grant that names none does NOT hold them -- see section 3); `grant_expires_at` is when the grant ends (UTC, with a `Z`) or `null` for no end. **The app must never decide for itself what an admin may see; it reads this on every start, and right after a sign-in.** No e-mail is returned.
 
 `mfa.enrolled` is whether the admin has a confirmed factor made for their own admin row (whether or not it is required just now); `mfa.verified` is whether **this session** passed the second factor, and `mfa.method`
 is how: `"totp"`, `"recovery_code"`, or `null` (`verified` is then `false`: a session opened while the second factor was not required, which can only be seen while it is still not required). With the second factor
 required `verified` is always `true` and there is always a method, because every other session is refused before it gets here.
 
+`contract.version` is the level this server speaks and `contract.min_supported` the oldest it answers, `null` when no floor is set (see section 4, "The contract level of the shell"). A shell already below the
+floor never reaches this route — the 426 carries both numbers itself — so this member is for warning an operator ahead of time, not for discovering a refusal.
+
 ```json
 {"data": {"admin_id": 7, "name": "Platform Owner", "level": 1, "scope": "all", "markets": ["SA","AE","KW","QA","BH","OM"], "token_expires_at": "2026-11-17T18:00:00Z",
-  "capabilities": ["overview","markets","alerts","audit","sessions"], "grant_expires_at": null, "mfa": {"enrolled": true, "verified": true, "method": "totp"}}}
+  "capabilities": ["overview","markets","alerts","audit","sessions","health"], "grant_expires_at": null, "mfa": {"enrolled": true, "verified": true, "method": "totp"},
+  "contract": {"version": 1, "min_supported": null}}}
 ```
 
 ### `GET /sessions`, `DELETE /sessions/{id}`, `DELETE /sessions`
@@ -378,6 +432,11 @@ ending today and is **never longer than 92 days** (longer is cut at the old end 
     "orders": {"rule": "all_lines_one_market", "via": "order_details.product_id > products.storefront_country"},
     "refund_requests": {"rule": "product_market", "via": "refund_requests.product_id > products.storefront_country"},
     "stock": {"rule": "live_physical_products_by_market", "via": "products.storefront_country"},
+    "inventory": {
+      "reservations": {"rule": "product_market", "via": "inventory_reservations.product_id > products.storefront_country", "counted_when": "state = reserved"},
+      "allocation": {"rule": "product_market", "via": "inventory_pools.product_id > products.storefront_country", "short_when": "deficit > 0"},
+      "reason": null
+    },
     "products_country": "column",
     "currency": {"per_order": false, "reason": "order_currency_not_recorded"}
   },
@@ -387,13 +446,14 @@ ending today and is **never longer than 92 days** (longer is cut at the old end 
     "sales": {"by_currency": null, "reason": "order_currency_not_recorded"},
     "pending_fulfilment": {"count": 1},
     "returns": {"refund_requests": 1, "pending": 1},
-    "stock": {"zero": 2, "low": 1},
+    "stock": {"zero": 2, "low": 1, "oversold": 1, "oversold_units": 4, "reserved": {"holds": 3, "units": 9}, "allocation": {"pools": 2, "short": 1, "short_units": 5}},
     "alerts": {"critical": 1, "warning": 1, "info": 1}
   }],
   "unattributed": {
     "orders": {"total": 4, "by_status": {"pending": 2, "...": 0}, "latest_at": "2026-11-13T07:00:00Z"},
     "sales": {"by_currency": null, "reason": "order_currency_not_recorded"},
-    "pending_fulfilment": {"count": 3}, "returns": {"refund_requests": 2, "pending": 1}, "stock": {"zero": 1, "low": 0},
+    "pending_fulfilment": {"count": 3}, "returns": {"refund_requests": 2, "pending": 1},
+    "stock": {"zero": 1, "low": 0, "oversold": 0, "oversold_units": 0, "reserved": {"holds": 1, "units": 11}, "allocation": null},
     "reason": "no_single_market"
   }
 }}
@@ -402,7 +462,9 @@ ending today and is **never longer than 92 days** (longer is cut at the old end 
 * `orders` and `returns` are **flows of the window**: orders created in it, refund requests created in it (and how many of those are still pending).
 * `pending_fulfilment` is a **state**: orders in `pending`, `confirmed` or `processing` (`SlaService::AWAITING_SELLER_STATUSES`) created within the last 92 days, whatever window was
   asked for, so an order that has waited longer than the window is still waiting. An order older than 92 days is not looked for.
-* `stock` is a state too: live physical products at zero stock, and at low stock. See section 6.
+* `stock` is a state too: live physical products at zero stock, at low stock and BELOW zero, what is held for orders and not yet shipped, and how a pooled stock is divided
+  between the channels that offer it. `oversold` is a SUBSET of `zero`, which has always counted `current_stock <= 0`; `reserved` and `allocation` are `null` rather than zero on
+  an installation that records neither, and `attribution.inventory` carries the reason once. See section 6.
 * `by_status` has every status the platform knows (`getOrderStatusList()`) in its order, with zero, then any other status found, by name.
 * `unattributed` is `null` unless the admin is the platform owner asking for `all`. A single market, and a restricted admin, never see it: those orders might belong to a market
   the admin may not see.
@@ -425,18 +487,356 @@ At most 50 to a page (default 25); a page or size that is not a positive whole n
 |---|---|---|---|
 | `legal_not_ready` | critical | storefronts are on, the market is active, and `StorefrontLegalReadiness` says it is not ready | n/a |
 | `stock_zero` | warning, critical | live products at zero stock reach the count | 10, 50 |
+| `stock_oversold` | info, warning, critical | live products whose stock has gone PAST zero. **One is already information**, and the counts are far lower than the zero-stock pair, because stock below zero is not an ordinary state of a shop but a sale that should have been refused. It is raised BESIDE `stock_zero` and not instead of it: a product below zero is at zero stock as well, and both alerts are true of it | 1, 5, 20 |
 | `orders_pending_too_long` | info, warning, critical | orders still `pending` after the age, created within the last 92 days | 1, 5, 20 after 24 hours |
 
 The counts and the age are in `config/gcc.php` (`platform_admin.alerts`). A critical count below its warning count is raised to it, and a value that makes no sense is the default.
 `deep_link` is a path the app can route; at level 1 every alert links to the market (`markets/XX`). A message carries only a count and a market, never a name.
+
+### `GET /orders?market=SA&from=YYYY-MM-DD&to=YYYY-MM-DD&page=&per_page=`
+
+One market's orders as a LIST rather than as a count: the first drill-down under a market card (L-13). Capability `orders`, which **a grant has only when it names it**.
+
+```json
+{"data": {
+  "market": "SA",
+  "generated_at": "2026-11-17T09:00:00Z",
+  "window": {"from": "2026-10-19", "to": "2026-11-17", "days": 30, "clamped": false, "timezone": "Asia/Riyadh"},
+  "orders": [{"id": 16, "status": "processing", "placed_at": "2026-11-17T15:00:00Z", "lines": 1}],
+  "attribution": {"rule": "all_lines_one_market", "via": "order_details.product_id > products.storefront_country"}
+}, "meta": {"page": 1, "per_page": 25, "has_more": false}}
+```
+
+* **ONE market.** `market` is required and `all` is the same `one_market_only` 422 a report and an export answer. An unknown market is `invalid_market` (422) and a market outside the
+  viewer's is `market_not_allowed` (403), whatever the case it was written in -- the same `MarketSelector` as every other read, so the refusal and the audited market are in one place.
+* **It is the counts' own list.** The market of an order comes from the subquery the overview's figures are grouped from, so a market's list is exactly as long as the overview counts
+  it for the same window, and the answer names the rule (`attribution`). An order of no single market is in no market's list and is never shown as Saudi.
+* **No customer.** The order's id, its status, the moment it was placed and how many lines it has. No name, address, telephone number or e-mail, and no such column is read: what
+  personal data a list of this API may show is an open owner decision (section 10), so until it is answered none is shown.
+* Newest first (`placed_at` then id, both descending, so paging cannot drop or repeat a row). At most **50** to a page, default 25, page at most 1000; a page or size that is not a
+  positive whole number is the default. `has_more` is read by taking one row more than the page, so nothing counts the table.
+* One page is **one statement** over the bounded range, whatever the market holds.
+
+**Every route of the API is described in this section**, and `RoutesTest::test_the_contract_document_describes_every_route_of_the_api` reads the ROUTE TABLE and fails when one is not --
+which is what this section lacked while `GET /health`, `GET /reports`, `GET /exports/orders`, the three `devices` routes and `POST /auth/step-up` were built, tested and left
+undescribed for want of anything that would notice.
+
+### `GET /returns?market=SA&from=YYYY-MM-DD&to=YYYY-MM-DD&page=&per_page=`
+
+ONE market's refund requests as a LIST rather than as a count: the returns drill-down under a market card (L-13). Capability `returns`, which **a grant has
+only when it names it**.
+
+```json
+{"data": {
+  "market": "SA", "generated_at": "2026-11-17T09:00:00Z",
+  "window": {"from": "2026-10-19", "to": "2026-11-17", "days": 30, "clamped": false, "timezone": "Asia/Riyadh"},
+  "returns": [{"id": 3, "status": "pending", "requested_at": "2026-11-16T07:00:00Z", "order_id": 12, "product_id": 1}],
+  "attribution": {"rule": "product_market", "via": "refund_requests.product_id > products.storefront_country"}
+}, "meta": {"page": 1, "per_page": 25, "has_more": false}}
+```
+
+* **No customer, and nothing the customer wrote.** Not `customer_id`, not the reason they gave, not the images they attached, not the payment details, not
+  either side's notes -- and no such column is read. `order_id` and `product_id` are what an operator follows a return back through.
+* **No amount.** The money of a return is in `GET /reports` and in the export, each behind a capability of its own. This list answers "which returns are
+  waiting", and putting money into a read an operator not trusted with money may hold would be a decision rather than a drill-down.
+* **It is the counts' own list.** A return is in the market of the product it was made for, which is what the report's `returns` figures group by, so a
+  market's list is as long as its count for the same window. A return for a deleted product, or for one of a country nobody configured, is in no market's
+  list and is never shown as Saudi.
+* Newest first (`created_at` then id, both descending), at most 50 to a page, default 25. `market` is required and `all` is `422 one_market_only`.
+
+### `GET /products?market=SA&page=&per_page=`
+
+ONE market's live products and their stock: the stock drill-down under a market card (L-13). Capability `products`, which **a grant has only when it names
+it**.
+
+```json
+{"data": {
+  "market": "SA", "generated_at": "2026-11-17T09:00:00Z",
+  "products": [{"id": 1, "name": "Product 1", "stock": 0, "stock_limit": 5, "low": false, "oversold": false}],
+  "attribution": {"rule": "product_market", "via": "products.storefront_country"}
+}, "meta": {"page": 1, "per_page": 25, "has_more": false}}
+```
+
+* **No window, and that is the one way it differs from the two lists above.** Stock is the state of the shelf now, not something that happened between two
+  dates. The orders and the returns are events and carry one.
+* **It is the counts' own list.** The population is the one the stock figures and the stock alerts are counted over -- physical, published, approved, and
+  either the platform's own or an approved shop's -- read from the same query, so a market's list and its `stock_zero` and `stock_oversold` counts cannot
+  disagree. A product that is not live is in neither, however far below zero its stock stands.
+* **The product is named, and nothing else about it is.** A product name is published to every shopper on the storefront, so it is not confidential, and a
+  shortage list without it sends an operator to the desktop panel for every row. No shop is named and **no price is given**: who sells a product and what it
+  costs are a different question from whether the market has run out of it.
+* `stock_limit` is the limit that applies to THIS product -- the shop's own when it has set one, the platform's setting otherwise -- so `low` can be read
+  instead of recomputed by the app against a limit it would have to guess.
+* **Shortest stock first**, then by id, so the market's worst row is the first one and a page cannot drop or repeat a row.
+
+### `GET /inventory?market=SA&page=&per_page=`
+
+ONE market's stock that is promised to orders or divided between channels, product by product (L-13). Capability `inventory`, which **a grant has only when
+it names it**.
+
+```json
+{"data": {
+  "market": "SA", "generated_at": "2026-11-17T09:00:00Z",
+  "recorded": {"holds": true, "pools": false}, "reason": null,
+  "products": [{"product_id": 3, "stock": 5, "holds": 2, "reserved_units": 4, "pools": null, "short_units": null}],
+  "attribution": {"rule": "product_market", "via": "products.storefront_country"}
+}, "meta": {"page": 1, "per_page": 25, "has_more": false}}
+```
+
+* **It is the counts' own list, on both halves.** Only `reserved` holds count -- `committed` and `released` are the two correct ends of a hold's life -- which
+  is what the overview's reservation figures count; and the shortfall is `inventory_pools.deficit`, the allocator's own record rather than a second opinion
+  about it, which is what the allocation figures count.
+* **A row is here only because it holds or divides something.** A product with no reserved hold and no pool is not in the list: this answers "what is
+  promised", and the shortage list is `GET /products`.
+* **An absent table is SAID, never shown as a zero.** The two inventory tables are the dormant half of the inventory stack. `recorded` says which halves this
+  installation keeps, the members of an unrecorded half are `null` rather than `0`, and when NEITHER is kept the list is empty and `reason` is
+  `inventory_not_recorded` -- because "no pool is short" and "nothing divides a stock here" are different facts about a market, and a zero would read as the
+  first while meaning the second.
+* **No window**, for the reason the products list has none. Ordered by product id: which figure is worth sorting by differs by which half is recorded, and a
+  list an operator pages through has to be stable before it is clever -- every row carries its own figures, so a page can be arranged by the app.
+
+### `GET /sellers?market=SA&page=&per_page=`
+
+ONE market's shops, the catalogue each holds there, and how many people may work in it (L-13). Capability `sellers`, which **a grant has only when it names
+it**.
+
+```json
+{"data": {
+  "market": "SA", "generated_at": "2026-11-17T09:00:00Z",
+  "sellers": [{"seller_id": 10, "shop_id": 2, "shop_name": "Approved shop", "status": "approved", "live_products": 2}],
+  "in_house_products": 4,
+  "allowed_staff": {
+    "admin": {"recorded": true, "enforced": false, "scoped_to_this_market": 1, "without_a_scope": 2, "reason": "scopes_are_not_enforced_so_every_principal_reaches_every_market"},
+    "seller": {"recorded": false, "enforced": false, "shops_granted_this_market": null, "staff_granted_this_market": null, "reason": "not_recorded"}
+  },
+  "attribution": {"rule": "product_market", "via": "products.storefront_country"}
+}, "meta": {"page": 1, "per_page": 25, "has_more": false}}
+```
+
+* **A country is never equated with a seller.** A shop is in this market because its PRODUCTS are, read from the same population the stock figures and the
+  products list use, so a shop that sells in three markets is in three lists and a market's shops and its product count cannot disagree.
+* **The platform's own products are not a seventh shop.** They are `in_house_products`, apart, because the platform is not one of the market's vendors and
+  giving it a seller id of nothing would make it read as one.
+* **The shop is named, the person behind it is not.** `shops.name` is the trading name the storefront publishes to every shopper, as a product's name is; the
+  account holder's own first name is neither shown nor read. An operator follows `seller_id` into the desktop panel for the rest.
+* **The rows are read through the marketplace area, not this one.** Naming a shop means naming the column that ties it to its account, which the platform-admin
+  code may not mention at all (`ReverseIsolationTest` scans it for the seller world, the session guards and the credentials, because that guard is what keeps the
+  platform principal from acquiring a seller credential by accident). So `MarketShopFigures` reads them and is handed the platform's own population query --
+  the same indirection, and for the same reason, as the settlement totals.
+* **`allowed_staff` counts and never names.** How many employees hold this market (`admin_country_scopes`) and how many of the shops' owners and staff were
+  granted it (`seller_market_scopes`), with `without_a_scope` for the employees who reach every market. No name, no e-mail, no id of a person.
+* **`enforced` is in the answer because a count cannot carry it.** Both scopes ship dormant: while a switch is off, or before its table exists, every
+  principal reaches every market. "Nobody is scoped to Kuwait" and "scopes are off here, so everybody reaches Kuwait" are opposite facts that look identical
+  in a number, so the switch is said; and an installation with no table at all answers null rather than zero.
+* **Largest holding first**, then by seller id, so the market's biggest vendor is the first row and a page cannot drop or repeat one.
+
+### `GET /logistics?market=SA`
+
+Whether ONE market can get a parcel to a customer, and what it would ship with (L-13). Capability `logistics`, which **a grant has only when it names it**.
+
+```json
+{"data": {
+  "market": "SA", "generated_at": "2026-11-17T09:00:00Z",
+  "delivery": {
+    "methods_kept_per_market": false, "has_methods_of_its_own": null,
+    "can_quote_a_delivery_charge": true,
+    "reason": "shipping_methods_are_not_kept_per_storefront_yet_so_every_market_reads_the_one_set",
+    "asked_before_a_market_may_sell": false
+  },
+  "fulfillment_sources": {"in_house": 3, "aramex": 2, "unknown": 1}
+}}
+```
+
+* **The verdict is the selling gate's own** (`StorefrontShippingReadiness`), never a count of rows, because the two readings a count gets wrong are both
+  markets that deliver perfectly well: a platform that charges delivery per product quotes nothing out of the method table, and a platform before the
+  shipping migration reads the one set of methods it has always had. The gate's own `reason` says which case a market is in.
+* **A method is a market's own or it is nobody's.** Local shipping rules belong to a storefront and are never inherited, so `has_methods_of_its_own` asks
+  about the rows that NAME this market; the unmarked rows are the default storefront's and count for it alone. Null while the table carries no market.
+* **`fulfillment_sources` is the products' own answer**, by the same reading as the products list: in house, a carrier this installation knows, or `unknown`
+  for a carrier it has forgotten while products still name it -- which is exactly the state an operator should see, and reading it as in-house would hide it.
+  An installation that records no source answers null rather than claiming the whole market ships in house.
+* **No window and no page**: whether a market can deliver is a state, not something that happened between two dates.
+
+### `GET /configuration?market=SA`
+
+What ONE market is configured to be (L-13). Capability `configuration`, which **a grant has only when it names it**.
+
+```json
+{"data": {
+  "market": "SA", "generated_at": "2026-11-17T09:00:00Z",
+  "settings": {"path": "sa", "currency": "SAR", "active": true, "storefronts_enabled": false,
+               "legal_entity": {"id": 1, "name": "Lavkoo Arabia", "trade_name": null},
+               "lifecycle": {"state": "active", "stop_mode": null, "changed_at": null, "implicit": true}},
+  "campaigns": {"recorded": true, "kept_per_market": true, "coupons_of_this_market": 2, "reason": null},
+  "policies": {"legal_ready": true, "grandfathered": true, "required_documents": 4, "next_text_takes_effect_at": null},
+  "theme": {"ready": true, "reason": "not_asked", "asked_before_a_market_may_sell": false},
+  "customer_service": {"recorded": false, "reason": "customer_service_is_not_kept_per_market_on_this_installation"},
+  "integrations": {
+    "marketplace": {"recorded": true, "kept_per_market": true, "accounts": 1, "enabled_accounts": 1, "reason": null},
+    "accounting": {"recorded": true, "connected": true, "own_connection": false, "reason": null}
+  }
+}}
+```
+
+* **Every verdict is read from the code that decides it**, never worked out again here: the activation state is `StorefrontLifecycle`'s own record, the legal
+  verdict is `StorefrontLegalReadiness`, the theme verdict is `StorefrontThemeReadiness`, which rows belong to a market is `StorefrontMarketRows`, and the
+  books are `OdooConnections`. A drill-down that recomputed any of them would eventually disagree with the thing it describes, and nothing would say which
+  half was lying.
+* **An absent record is said, never shown as a zero.** Each block carries `recorded`, and an unrecorded block's figures are null: a market with no campaigns
+  of its own and an installation whose campaign table carries no market at all are different facts, and only one of them is a problem.
+* **`customer_service` says that support is not kept per market on this installation.** That is a fact about the platform, not an omission in this answer:
+  there is one help desk, and a market has no support configuration of its own to report.
+* **Nothing a person wrote, no person, no credential.** Not the operator who paused a market, not the message written for its shoppers, not an integration's
+  keys. A configuration read needs none of them to say whether a market is set up.
+* **No window and no page**: this is a state.
+
+### `GET /health?market=all|SA|...&from=YYYY-MM-DD&to=YYYY-MM-DD`
+
+Whether the MACHINERY of a market is working, where the overview says what it sold (L-09). Capability `health`, which **a grant has only when it names it**: these are payment and
+integration failures, and whether a particular operator should see them is a decision rather than an inheritance.
+
+```json
+{"data": {
+  "scope": "all", "market": "all", "generated_at": "2026-11-17T09:00:00Z",
+  "window": {"from": "2026-10-19", "to": "2026-11-17", "days": 30, "clamped": false, "timezone": "Asia/Riyadh"},
+  "freshness": {"mode": "live", "cached": false},
+  "means": {"payments.stuck_attempts": "started, never confirmed, and older than 30 minutes; ...", "...": "..."},
+  "markets": [{
+    "market": "SA", "legal_entity": null,
+    "payments": {"stuck_attempts": 2, "reconciliation_breaks": 0},
+    "integrations": {
+      "channels": {"accounts": 1, "failing_resources": 0, "late_resources": 1, "last_success_at": "2026-11-16T21:00:00Z"},
+      "carriers": {"connections": 2, "failing_capabilities": 1, "late_capabilities": 0, "last_success_at": "2026-11-17T05:00:00Z"},
+      "books":    {"queued_postings": 4, "postings_needing_a_person": 1, "overdue_postings": 2, "last_posted_at": "2026-11-15T03:00:00Z"}
+    },
+    "issues": {"open_shop_issues": 3, "pending_approvals": 1}
+  }],
+  "unattributed": {"market": null, "...": "...", "reason": "no_market_recorded"}
+}}
+```
+
+* **Counts and timestamps only: no credential, no customer, no amount and no gateway reference.** That is the limit that makes the capability safe to give an operator who is not
+  trusted with money, and it is why there is no figure here for what a gateway took.
+* **Every figure is sent with a sentence saying what it means**, in `means`, keyed by its own path. A stuck payment attempt is not a failed one -- a shopper who closed the tab leaves
+  the same row -- so the number is one to watch for a CHANGE in, and the answer says so rather than leaving the app to invent a label.
+* **A window figure and a backlog are different things and the answer says which.** The payment attempts and the sync figures are of the window; the reconciliation breaks, the open
+  shop issues, the pending approvals and the accounting postings are backlogs and are deliberately NOT bounded by it, because none of them stops being true because time passed and a
+  figure that fell by itself when the window moved would read as the problem going away.
+* `last_posted_at` is the latest entry that reached the books, whenever it was, for the same reason.
+* **A table that has not been created answers zero rather than failing**, so a Saudi installation whose sales-channel tables are empty reads zeros -- which is the truth about it.
+* **Nothing here names the seller world.** `open_shop_issues` and `pending_approvals` are counted by `App\Services\Marketplace\ShopIssueCounts`, which this service ASKS for counts;
+  the first version of this endpoint read `seller_sla_breaches` directly and tripped `ReverseIsolationTest`, and the answer was to move the read rather than to exempt the file. A shop
+  granted several markets belongs to no single one of them and is counted in `unattributed`.
+* **Staff issues and escalations are not in these figures and are not sent at all**: the platform keeps no record of either, and a zero would read as "none open". `means` says so.
+* Rows whose market is not recorded are in `unattributed` and **never counted as the default market**.
+
+### `GET /devices`, `POST /devices`, `DELETE /devices/{id}`
+
+The phones of **this session** that alerts are pushed to (L-16). Capability `alerts`: a device is only a way of receiving what the alerts endpoint already answers.
+
+```
+GET    /devices          -> {"data": {"generated_at": "...", "devices": [{"id": 4, "platform": "android", "topics": ["lavkoo_pa_level_1","lavkoo_pa_sa"], "registered_at": "..."}]}}
+POST   /devices          <- {"platform": "android"|"ios", "push_token": "<=512 characters"}
+                         -> {"data": {"id": 4, "platform": "android", "topics": ["lavkoo_pa_level_1","lavkoo_pa_sa"]}}
+DELETE /devices/{id}     -> {"data": {"removed": true}}
+```
+
+* **The topics are the SERVER's.** A device cannot ask for one. The server names them from the grant and the level (`lavkoo_pa_<market>` for each market the grant allows, and
+  `lavkoo_pa_level_<n>`), so a device cannot subscribe to a market its grant does not allow, nor to a topic of the seller app. The answer says which it was subscribed to.
+* **The push token is never answered back.** A device is identified by an id of its own; `GET /devices` gives the platform, the topics and the moment it was registered, and no token.
+* **A device belongs to the session, not to the admin**, and goes when the session does: signed out, revoked from another device, or evicted to make room. Registering the same device
+  again in the same session REPLACES its topics, which is what a grant changed since needs.
+* `DELETE` removes the row and then unsubscribes the token, **in that order**, so a push service that cannot be reached still leaves nothing registered. A device of another session is
+  `404 device_not_found`.
+* A platform that is not `android` or `ios` is `422 invalid_device_platform` (carrying `valid`); a missing, empty or over-long token is `422 invalid_push_token`.
+* **A notification carries market, code and count and NO deep link to an entity**, deliberately: it is read on a lock screen by whoever is holding the phone.
+* Audited as `devices.list`, `devices.register` (context: `device_id`, `platform`, `topics`) and `device.forget` (context: `device_id`, `removed`). No business data is read or written
+  by any of the three, which is why they are in `RoutesTest`'s list of writing routes with a reason beside them rather than left to look like an exception.
+
+### `GET /reports?market=SA&from=YYYY-MM-DD&to=YYYY-MM-DD`
+
+ONE market's own summary over a window: its orders, its returns, what it sold, what it TOOK, the TAX it recorded and what was settled with its shops (L-13, L-14). Capability `reports`,
+which **a grant has only when it names it**.
+
+```json
+{"data": {
+  "market": "SA", "generated_at": "2026-11-17T09:00:00Z",
+  "window": {"from": "2026-10-19", "to": "2026-11-17", "days": 30, "clamped": false, "timezone": "Asia/Riyadh"},
+  "legal_entity": {"id": 3, "name": "...", "trade_name": "..."},
+  "orders": {"total": 41, "by_status": {"pending": 4, "delivered": 30, "...": 7}},
+  "returns": {"refund_requests": 3, "pending": 1},
+  "sales": {"by_currency": [{"currency": "SAR", "legal_entity_id": 3, "legal_entity": "...", "orders": 30, "gross": "4210.00"}],
+            "unpriced": {"orders": 2, "reason": "order_currency_not_recorded"}, "combined": null, "reason": "..."},
+  "payments": {"by_method": [{"method": "mada", "currency": "SAR", "orders": 30, "paid_orders": 28, "unpaid_orders": 2, "paid": "4100.00"},
+                             {"method": null, "currency": "SAR", "orders": 1, "paid_orders": 1, "unpaid_orders": 0, "paid": "40.00"}], "reason": null},
+  "tax": {"by_currency": [{"currency": "SAR", "legal_entity_id": 3, "legal_entity": "...", "orders": 30,
+                           "charged": "630.00", "included": "0.00", "tax_included_orders": 0, "included_not_recorded": 0}],
+          "included_recorded": false, "reason": null},
+  "settlements": {"by_currency": [{"...": "..."}], "reason": null}
+}}
+```
+
+* **ONE market.** `market` is required and `all` is `422 one_market_only`. An unknown market is `invalid_market` (422) and a market outside the viewer's is `market_not_allowed` (403) --
+  the same `MarketSelector` as every other read, so the refusal and the audited market are in one place.
+* **No figure is ever added across two currencies.** Each row of `sales.by_currency` is one currency and one selling company. A combined figure exists ONLY when the owner has recorded
+  a conversion rate, its source and its date, and is then sent with all three; otherwise `combined` is null and `reason` says why.
+* **A market with nothing to say says so with a reason rather than a number**: no selling company recorded for the market (`legal_entity.reason`), orders that record no currency
+  (`sales.unpriced.reason`), an absent settlement ledger (`settlements.reason`). A zero would read as "nothing was sold".
+* `settlements` counts only what was **approved or paid** (`PlatformSettlementFigures`), by the company that settled it and in that company's own currency.
+* **`payments` is what the market TOOK, by the method it arrived through.** `paid` sums `paid_amount` over the orders whose payment status is `paid` and nothing else: an order
+  part-paid or still waiting on a gateway is in `unpaid_orders` and carries no amount, because a figure that mixed money received with money expected would be neither. A method the
+  order does not record is its OWN row with `"method": null` -- never folded into the commonest one and never renamed `unknown`, since which methods a market actually takes money
+  through is the question the figure is read for. `by_method` is null with `reason: order_payment_not_recorded` where the columns are not there.
+* **`sold`, `took`, `tax` and `settled` are four figures and are never reconciled here.** What was billed, what arrived, what the authority is owed out of it, and what then left for
+  the shops answer different questions; an order billed inside the window and paid after it makes the first two differ legitimately, and a reader who needs them to agree needs the
+  dates, not a sum.
+* **`tax` is a SUMMARY, not a compliant tax return**, which stays desktop work ([GCC-20-MOBILE-OR-DESKTOP](GCC-20-MOBILE-OR-DESKTOP.md)); no tax CONFIGURATION is in this API at all.
+  `charged` is tax put ON TOP of the price (`orders.total_tax_amount`); `included` is tax that was already INSIDE a tax-included price (`orders.included_tax_amount`, D1-07). The two
+  are **never added**: `total_tax_amount` is part of the order total and the included amount is not, so a sum would double the tax of a store running both models.
+* **A tax-included sale is never read as carrying zero tax.** `included_not_recorded` counts the orders `tax_model` says were sold tax-included whose included amount nothing has
+  written -- which is every one of them while `gcc.tax.record_included_amount` ships off -- and `tax_included_orders` is how many were sold that way at all, so "4 of 4" and "4 of 200"
+  are different readings. An ordinary tax-on-top sale has no included tax to record and is NOT counted as a gap. Without `tax_model` there is no way to tell the two apart, so both
+  counts are `null` rather than `0`, and `included_recorded` says whether the column exists at all.
+* Audited as `reports.view`, whose context carries the market and the window.
+
+### `GET /exports/orders?market=SA&from=YYYY-MM-DD&to=YYYY-MM-DD`
+
+Takes ONE market's orders of a window OFF the platform as a CSV (L-14). Capability `export` **and** a second factor proved within the last few minutes
+(`platform_admin_step_up`, L-15): it is the one route of the whole API that asks for both.
+
+```
+HTTP/1.1 200
+Content-Type: text/csv; charset=UTF-8
+Content-Disposition: attachment; filename=lavkoo-orders-sa-2026-10-19-to-2026-11-17.csv
+
+# LAVKOO platform export
+# operator: 7 Platform Owner
+# market: SA
+# window: 2026-10-19 to 2026-11-17
+# taken_at: 2026-11-17T09:00:00Z
+order_id,placed_on,status,market,legal_entity_id,currency,amount
+```
+
+* **Every file says who took it.** The first lines are a watermark -- the operator's id and name, the market, the window and the moment it was taken -- so a file found on a laptop names
+  the person who asked for it. They are written as comment lines so that a spreadsheet still reads the header row, and the operator's name is stripped of commas and newlines and
+  clipped, so the watermark cannot break the file it labels.
+* **No customer is in it**: no name, no address, no telephone number, no e-mail. The columns are exactly the seven above.
+* **The file is streamed and stored nowhere on the server.** Rows are read in chunks of 500.
+* `all` is `422 one_market_only`, because what left the platform has to be one named market. An installation where an order records no market answers `409 order_market_not_recorded`
+  rather than exporting rows it cannot attribute.
+* **One operator may take a few an hour**: `GCC_PLATFORM_ADMIN_EXPORTS_PER_HOUR` (3 by default, **20 whatever is configured**), answered `429 platform_admin_throttled` with
+  `Retry-After`. Counted per admin, not per address.
+* The audit line (`exports.orders`) is written **before a single row is sent**, and says how many rows left the platform: `rows`, `file`, `from`, `to`. For a streamed answer the
+  middleware runs before the body, so the count is taken in the controller on purpose rather than read off the response.
 
 ### `GET /audit-logs?page=&per_page=`
 
 `{"data": [{"id", "admin_id", "action", "market", "token_id", "ip", "user_agent", "context", "created_at"}], "meta": {"scope", "page", "per_page", "has_more"}}`. Newest first, 25 to a
 page, at most 100, and the page number is at most 1000. The **platform owner reads every line; a restricted admin reads only their own.** It never counts the table. `action` is one
 of `auth.login` (a session was opened; its context says how: `mfa` is `totp` or `recovery_code` when the second factor was passed), `auth.login_failed`, `auth.logout`, `auth.mfa_challenge` (a good password, a challenge given),
-`auth.mfa_failed`, `auth.mfa_locked`, `mfa.recovery_code_used` (its context holds `recovery_codes_left`), `me.view`, `sessions.list`, `session.revoke`, `sessions.end_others`, `session.evicted`, `session.idle_ended`, `session.grant_expired`, `markets.view`, `overview.view`, `alerts.view`,
-`audit_logs.view`, `grant.created`, `grant.updated`, `grant.reactivated`, `grant.revoked`, `tokens.revoked`, and the console's `mfa.enrolled`, `mfa.confirmed`, `mfa.confirm_failed`, `mfa.reset`, `mfa.status`, `audit.pruned`. The hashes of the chain are not part of a line as the API shows it.
+`auth.mfa_failed`, `auth.mfa_locked`, `mfa.recovery_code_used` (its context holds `recovery_codes_left`), `me.view`, `sessions.list`, `session.revoke`, `sessions.end_others`, `session.evicted`, `session.idle_ended`, `session.grant_expired`, `markets.view`, `overview.view`, `orders.view`, `returns.view`, `products.view`, `inventory.view`, `sellers.view`, `logistics.view`, `configuration.view`, `alerts.view`,
+`audit_logs.view`, `health.view`, `reports.view`, `exports.orders` (its context holds `rows`, `file`, `from`, `to`), `devices.list`, `devices.register` (context: `device_id`, `platform`, `topics`),
+`device.forget` (context: `device_id`, `removed`), `auth.step_up` (context: `method`, `fresh_minutes`), `grant.created`, `grant.updated`, `grant.reactivated`, `grant.revoked`, `tokens.revoked`, and the console's `mfa.enrolled`, `mfa.confirmed`, `mfa.confirm_failed`, `mfa.reset`, `mfa.status`, `audit.pruned`. The hashes of the chain are not part of a line as the API shows it.
 `context` of a request holds the status and the few parameters the API takes (`id`, `market`, `from`, `to`, `severity`, `page`, `per_page`; `ended` for `sessions.end_others`); never a password, a token, a challenge, a code, an e-mail or
 any other value the request carried. `ip` is as sent; `user_agent` is cut at 255 characters. A line of the console carries `operator` (`user`, `host`) in its context, which only the platform owner is shown.
 
@@ -453,6 +853,16 @@ one country, `products.storefront_country` (default `SA`), and never changes it.
   status is `approved` and who is not deleted. How low is low is the rule of the seller's inventory screens (`InventoryService::stockLimitFor`): the seller's own `stock_limit` when
   it is a whole unit or more, otherwise the platform setting `stock_limit`, never below one; stock above zero and up to the limit is low. A test compares the SQL with
   `InventoryService` for six seller limits, fractions included. The brand and business-mode filters of `Product::active()` are not applied.
+* **Held stock and a divided pool.** `stock.reserved` is the stock promised to orders and not yet shipped: how many holds and how many units, counted in
+  `inventory_reservations` only while a hold is in state `reserved`, because `committed` and `released` are the two ends of a hold's life. `stock.allocation` is how the stock of a
+  pooled product is divided between the channels that offer it: how many pools, how many of them could not give every channel its share (`inventory_pools.deficit > 0`) and how
+  many units short those are -- the allocator's own record of what it could not satisfy, not a second opinion about it. Both are in the market of the product they are for, so a
+  hold or a pool whose product has been deleted, or whose country is not a configured market, is in the `unattributed` bucket and is **never counted as Saudi**.
+* **Both inventory tables are dormant and are reported as absent rather than as empty.** They arrive in two migrations of their own, so an installation can have run one and not
+  the other. While a table does not exist its figure is `null`, not zero, and `attribution.inventory` names the half that is missing with the reason
+  `inventory_stack_is_not_installed`: "nothing is held in this market" and "this platform does not record held stock" are different facts, and a zero would state the first while
+  meaning the second. **`oversold` is not dormant**: `products.current_stock` is a signed integer and stock below zero is a real state of the data that the monitoring page already
+  counts as a finding, so the figure is read from the same rows, in the same statement, as `zero` and `low`.
 * **While `products.storefront_country` does not exist** (the products migration of the storefront stack has not run) every product belongs to the default storefront, which is what
   the storefront code itself assumes before that migration, and the answer says `products_country: "default_storefront"`. An order with no line or a deleted product is still
   unattributed.
@@ -462,7 +872,8 @@ one country, `products.storefront_country` (default `SA`), and never changes it.
   currency of an order. The contract keeps a place for it: when orders record their market and currency, `sales.by_currency` will become a list grouped per market and currency, and
   `attribution.orders` will name the new rule. Nothing will ever be summed across currencies.
 * Every figure is a **grouped aggregate in the database over a bounded range** (the window, or at most the last 92 days); nothing is loaded row by row, and the number of statements
-  does not grow with the data (a test adds sixty of everything and counts again). An overview reads the orders twice, an alerts call once.
+  does not grow with the data (a test adds sixty of everything and counts again). An overview reads the orders twice, an alerts call once. The held stock and the pools cost one
+  grouped read each, and nothing at all on an installation whose tables are absent, where the figure is a reason instead.
 
 ## 7. Isolation and what is never done
 
@@ -489,11 +900,16 @@ one country, `products.storefront_country` (default `SA`), and never changes it.
 * No write to any business data: orders, products, stock, settings, payments, wallets, sellers, markets. A test snapshots every table before and after a series of reads: only
   `platform_admin_tokens.last_used_at` and `platform_admin_audit_logs` change, and no statement that changes anything runs on another table.
 * **No HTTP route to enrol, reset or change a second factor, and no passkeys, SMS or e-mail codes** (section 10). The factor is a TOTP app and recovery codes, managed from the console only.
-* No push notifications or topics, no exports, no step-up confirmation (there is nothing critical to confirm).
+* **Push topics, the export and the step-up are no longer among the things level 1 does not do** -- they were, when this was written. The three `devices` routes subscribe a phone to
+  topics the SERVER names (L-16), `GET /exports/orders` takes one market's orders off the platform as a file (L-14), and `POST /auth/step-up` is what that file asks for (L-15). What
+  is still true of the three is narrower and is said where each is described: a notification carries market, code and count and no deep link to an entity; an export is one market,
+  watermarked, streamed, stored nowhere and rationed per operator; and the step-up guards exactly one route, because no write action exists to guard.
 * No level 2 (support, local operations) or level 3 (store status, payment accounts, legal publication, stock release, permissions, integrations). A grant of any level but 1 cannot
   be made, and level 1 is all that is read.
-* Not yet in the overview, because nothing in the repository gives them a per-market signal: payment and webhook incidents, reconciliation, provider, marketplace, Odoo and logistics
-  health, staff and seller issues, approvals. Each can be added as a new read endpoint without changing these.
+* Not in the OVERVIEW, and now answered by `GET /health` instead -- which is the "new read endpoint without changing these" this bullet predicted (L-09): stuck payment attempts,
+  reconciliation breaks, channel and carrier sync, the accounting queue, open shop issues and pending approvals, each per market. **Two of the things named here are still absent and
+  are absent on purpose:** STAFF issues and ESCALATIONS, because this platform keeps no record of either and a zero would read as "none open", so `means` says so rather than
+  reporting one. Webhook incidents are reported as the channel sync figures, which is what the repository has a per-market signal for.
 
 ## 9. Assumptions and choices that could have gone another way
 
@@ -539,7 +955,7 @@ one country, `products.storefront_country` (default `SA`), and never changes it.
 20. **Sessions without the second factor** are refused while it is required, however they were opened: turning the switch from false to true ends the staging sessions on their next request rather than letting them live out their eight hours.
 21. **The operator identity** in the console's audit lines (user and host) is what the process says about itself, not an authenticated identity: it tells a reader which machine and account ran the command, which is what the server's own login and
     audit trail can then be asked about.
-22. **Capabilities are named in the grant, and absent means all five.** A column that is SQL NULL is the five parts this revision knows (so a grant made before it exists keeps working); a value that cannot be read grants none. NULL is every capability that exists, today those five: a capability added later to `PlatformAdminGrant::CAPABILITIES` is thereby given to every grant that names no list, which is a decision to make deliberately at that time. `GET /me` and `POST /auth/logout` need none.
+22. **Capabilities are named in the grant, and absent means the five that existed when capabilities did -- not every one.** A column that is SQL NULL is `overview`, `markets`, `alerts`, `audit` and `sessions` (so a grant made before capabilities existed keeps working); a value that cannot be read grants none. **This was once "NULL is every capability that exists", and that was changed on purpose**, because it meant a capability added later was given retroactively to every such grant the moment the code shipped -- an operator trusted with yesterday's API acquiring tomorrow's without anybody deciding. A new capability therefore goes in `PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT` and is given on purpose; seven are there today. `GET /me`, `POST /auth/logout` and `POST /auth/step-up` need none.
 23. **A grant ends at the end of a calendar day** of the platform's time zone, because that is how an operator names it; there is no time of day to get wrong. The check is made at sign-in and on every request, so there is nothing to sweep, and the sessions of an expired grant are ended by
     the first request that meets it.
 24. **The chain is serialised by one row, not by the table.** Locking "the last line" does not work on an InnoDB table (a second writer that waited for it still sees the line it waited on as the last); the writer takes the row of the tail, which always exists, reads the hash of the last line

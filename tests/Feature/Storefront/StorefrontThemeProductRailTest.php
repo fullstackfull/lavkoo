@@ -160,6 +160,57 @@ class StorefrontThemeProductRailTest extends TestCase
         }
     }
 
+    /**
+     * The gap this class's own record named, and the reason the criterion stayed CODED: "how the category and brand endpoints find the
+     * asking storefront from the header, because those two routes carry no storefront middleware and the test reaches them with the
+     * storefront that the home request before them left bound (disabling that lookup leaves all 17 tests green)".
+     *
+     * That was exactly right. `namesTheAppIsGivenFor()` asks `/api/v1/theme/home` FIRST, and the theme group carries the `storefront`
+     * middleware, so by the time the rail's own endpoint is fetched a context is already bound in the container and
+     * `StorefrontCatalog::contextOfUnboundRequest()` -- the lookup that reads the header on a route nothing bound -- is never reached.
+     *
+     * So the two endpoints are asked here with NOTHING bound before them: no theme request, no container instance, only the header. Two
+     * further things are needed for that to be a real reading, and both are stated rather than arranged quietly: the lookup asks
+     * `!app()->runningInConsole()` first and a PHPUnit process is a console whatever address it calls, so the flag is switched off the way
+     * `BuildsStorefrontCatalog::serveAsHttpRequest` does; and the header is passed PER REQUEST, because `withHeaders()` merges into the
+     * test client's default headers and would keep sending it.
+     *
+     * Teeth, measured: reducing `contextOfUnboundRequest()` to the default context turns both of these red while the other 17 tests of
+     * this class stay green -- which is the shape the record described from the other side.
+     */
+    public function test_the_category_endpoint_finds_the_asking_storefront_from_the_header_with_nothing_bound_before_it(): void
+    {
+        $this->assertEachStorefrontIsAnsweredItsOwn('/api/v1/categories/products/' . self::CATEGORY);
+    }
+
+    public function test_the_brand_endpoint_finds_the_asking_storefront_from_the_header_with_nothing_bound_before_it(): void
+    {
+        $this->assertEachStorefrontIsAnsweredItsOwn('/api/v1/brands/products/' . self::BRAND);
+    }
+
+    /** Asks one of the rail's two id-bearing endpoints as each storefront in turn, with nothing having bound a context. */
+    private function assertEachStorefrontIsAnsweredItsOwn(string $endpoint): void
+    {
+        (new \ReflectionProperty($this->app, 'isRunningInConsole'))->setValue($this->app, false);
+
+        foreach (self::PRODUCTS_OF as $country => $own) {
+            $this->app->forgetInstance(\App\Services\Storefront\StorefrontContext::class);
+            Cache::flush();
+
+            $names = array_column(
+                // `guest_id` because the catalogue routes sit behind apiGuestCheck, and `1` because that is the platform's own guest
+                // convention -- the same value `ThemeSourceMap::api()` puts on every rail hint for the same reason.
+                $this->getJson($endpoint . '?limit=10&offset=1&guest_id=1', ['X-Storefront' => $country])->assertOk()->json('products'),
+                'name',
+            );
+            sort($names);
+
+            $expected = $own;
+            sort($expected);
+            self::assertSame($expected, $names, "{$country} was not answered its own products by {$endpoint}");
+        }
+    }
+
     public function test_a_storefront_served_the_default_storefronts_theme_draws_the_rail_of_that_theme_with_its_own_products(): void
     {
         $this->giveEveryThemeTheRail(source: ['source' => 'new_arrival']);

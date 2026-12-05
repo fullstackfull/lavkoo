@@ -1,0 +1,32 @@
+{
+    "endpoint": "GET /api/v3/seller/seller-center/bulk-jobs/1",
+    "shape": {
+        "job": {
+            "created_at": "string",
+            "error": "null",
+            "failed": "int",
+            "failures": {
+                "[]": "empty"
+            },
+            "finished_at": "null",
+            "id": "int",
+            "input": {
+                "product_ids": {
+                    "[]": "int"
+                },
+                "settings": {
+                    "mode": "string",
+                    "value": "int"
+                }
+            },
+            "is_finished": "bool",
+            "processed": "int",
+            "progress": "int",
+            "started_at": "null",
+            "status": "string",
+            "succeeded": "int",
+            "total": "int",
+            "type": "string"
+        }
+    }
+}

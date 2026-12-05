@@ -2,11 +2,16 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Identity\GuestIdentifier;
 use Closure;
 use Illuminate\Http\Request;
 
 class APIGuestMiddleware
 {
+    public function __construct(private readonly GuestIdentifier $identifiers)
+    {
+    }
+
     /**
      * @param Request $request
      * @param Closure $next
@@ -25,7 +30,13 @@ class APIGuestMiddleware
             return $next($request);
         }
 
-        if ($request->guest_id) {
+        // Previously `if ($request->guest_id)`, which is true of ANY non-empty string a caller sends. The value is then written into
+        // `carts.customer_id`, `orders.customer_id` and `shipping_addresses.customer_id`, all declared `bigInteger`, and every guest
+        // route is scoped to it and to nothing else (A2-07). So `guest-1` was a 500 on a strict server and customer 0 -- one cart shared
+        // by every caller who sent a word -- on a lenient one, and the number after a real id was a guessing attempt answered with an
+        // empty cart to keep guessing from. `GuestIdentifier` is the one place that decides what an identifier is, on both ends: what is
+        // minted, and what is accepted.
+        if ($this->identifiers->isIssued($request->guest_id)) {
             return $next($request);
         }
 

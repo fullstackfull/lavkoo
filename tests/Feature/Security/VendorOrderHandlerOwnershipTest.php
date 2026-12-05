@@ -93,7 +93,7 @@ class VendorOrderHandlerOwnershipTest extends VendorPanelTestCase
             $table->unsignedBigInteger('user_id')->nullable();
             $table->string('user_type')->nullable();
             $table->string('expected_delivery_date')->nullable();
-            $table->text('cause')->nullable();
+            $table->string('cause')->nullable();
             $table->timestamps();
         });
 

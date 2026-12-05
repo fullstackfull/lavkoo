@@ -57,7 +57,7 @@
                     </div>
                     <div class="dropdown-menu w-100 px-2">
                         <div class="d-flex flex-column max-h-300 overflow-y-auto overflow-x-hidden child-border-bottom search-result-box">
-                            @include('admin-views.order.partials._search-product', ['products' => $allProductsList, 'orderId' => $order['id']])
+                            @include('admin-views.order.partials._search-product', ['products' => $allProductsList, 'orderId' => $order['id'], 'order' => $order])
                         </div>
                     </div>
                 </div>
@@ -79,7 +79,7 @@
                 <div class="text-dark">
                     {{ translate('Total Amount') }} :
                     <span class="fw-bold edit-order-total-amount">
-                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $editOrderSummary['order_amount']), currencyCode: getCurrencyCode()) }}
+                        {{ orderMoney(order: $order, amount: $editOrderSummary['order_amount']) }}
                     </span>
                     ({{ translate('Vat/Tax & Others') }})
                 </div>

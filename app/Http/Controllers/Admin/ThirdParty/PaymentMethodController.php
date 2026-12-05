@@ -8,8 +8,10 @@ use App\Contracts\Repositories\OfflinePaymentMethodRepositoryInterface;
 use App\Contracts\Repositories\SettingRepositoryInterface;
 use App\Enums\GlobalConstant;
 use App\Http\Controllers\BaseController;
+use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
 use App\Http\Requests\Admin\PaymentMethodUpdateRequest;
 use App\Services\SettingService;
+use App\Services\Settings\MaskedCredentials;
 use App\Traits\PaymentGatewayTrait;
 use App\Traits\Processor;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -35,6 +37,10 @@ class PaymentMethodController extends BaseController
         private readonly OfflinePaymentMethodRepositoryInterface $offlinePaymentMethodRepo,
     )
     {
+        // D2-08: a gateway's configuration is ONE row for the whole installation, so reading or rewriting it is not an act of one
+        // market. An employee the country scopes restrict is answered like for a page that does not exist rather than being handed the
+        // secret key every market takes card payments with. Inert while `gcc.staff.gateway_settings.scoped` is off.
+        $this->middleware(ScopeGatewaySettingsToStaffCountries::class);
     }
 
     /**
@@ -183,10 +189,18 @@ class PaymentMethodController extends BaseController
             }
         }
 
+        // A credential the form showed as a mask is put back from the row it was read from (G-16), or pressing Save on any other field of
+        // this screen would replace every secret with asterisks. Off, this hands the validated set straight back.
+        $stored = $this->settingRepo->getFirstWhere(params: ['key_name' => $request['gateway'], 'settings_type' => 'payment_config']);
+        $values = app(MaskedCredentials::class)->restore(
+            submitted: $request->validated(),
+            stored: is_array($stored['live_values'] ?? null) ? $stored['live_values'] : null,
+        );
+
         $this->settingRepo->updateOrInsert(params: ['key_name' => $request['gateway'], 'settings_type' => 'payment_config'], data: [
             'key_name' => $request['gateway'],
-            'live_values' => $request->validated(),
-            'test_values' => $request->validated(),
+            'live_values' => $values,
+            'test_values' => $values,
             'settings_type' => 'payment_config',
             'mode' => $request['mode'],
             'is_active' => $status,

@@ -9,6 +9,11 @@ namespace App\Services\Payments;
  * a malformed answer, a transaction the gateway has no record of. An unknown outcome settles nothing AND fails nothing: telling a paying customer their
  * payment failed because a connection dropped is the worse of the two mistakes, and it is the mistake this project already refuses to make for
  * MyFatoorah and Paymera.
+ *
+ * `reference` is the GATEWAY's own reference for the transaction, which is what the confirmation register is keyed on.
+ * `merchantReference` is what the gateway says OUR reference for it was -- the payment the money was taken for -- and it is null for a gateway
+ * or an endpoint that does not say. Whether an answer may settle a given payment is not decided here but by
+ * App\Services\Payments\GatewayReturnVerification, which is the class that holds the payment.
  */
 final readonly class GatewayTransactionState
 {
@@ -21,17 +26,18 @@ final readonly class GatewayTransactionState
         public ?string $reference = null,
         public mixed $minorUnits = null,
         public ?string $currency = null,
+        public ?string $merchantReference = null,
     ) {
     }
 
-    public static function paid(string $reference, mixed $minorUnits, string $currency): self
+    public static function paid(string $reference, mixed $minorUnits, string $currency, ?string $merchantReference = null): self
     {
-        return new self(outcome: self::PAID, reference: $reference, minorUnits: $minorUnits, currency: $currency);
+        return new self(outcome: self::PAID, reference: $reference, minorUnits: $minorUnits, currency: $currency, merchantReference: $merchantReference);
     }
 
-    public static function refused(?string $reference = null): self
+    public static function refused(?string $reference = null, ?string $merchantReference = null): self
     {
-        return new self(outcome: self::REFUSED, reference: $reference);
+        return new self(outcome: self::REFUSED, reference: $reference, merchantReference: $merchantReference);
     }
 
     public static function unknown(): self

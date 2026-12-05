@@ -79,6 +79,30 @@ final class StorefrontMarketRows
     }
 
     /**
+     * Whether ONE row, already in hand, is served in the market given, or in the one the request is being served from.
+     *
+     * The same decision `narrow()` makes in SQL, for a caller that holds the rows rather than a query: a set small enough to be cached whole
+     * and filtered per request, which is what the SEO redirect rules are. It is here and not written out at the caller for the reason the
+     * rest of this class exists -- there is one rule about which market a row belongs to, and an unmarked row is the default storefront's.
+     */
+    public function rowIsServedIn(string $table, ?string $rowMarket, ?string $country = null): bool
+    {
+        if (!$this->applies($table)) {
+            return true;
+        }
+
+        $market = $this->stampFor($table, $country);
+
+        if ($market === null) {
+            return true;
+        }
+
+        $row = trim((string) $rowMarket) === '' ? null : strtoupper(trim((string) $rowMarket));
+
+        return $row === $market || ($row === null && $market === $this->defaultCountry());
+    }
+
+    /**
      * Whether this market has rows of its OWN in this table -- rows that name it, not the unmarked rows of the default storefront.
      *
      * Asked of the money: a market whose rows are its own has costs typed in its own currency, and the unmarked ones never are.
@@ -157,6 +181,43 @@ final class StorefrontMarketRows
     }
 
     /**
+     * Narrows a listing to the countries a STAFF MEMBER works with, by the same rule as everything else here.
+     *
+     * The same answer `allRowsBelongTo()` gives one row at a time, asked of a whole query: the rows that name one of those countries, and the
+     * unmarked rows as well when the employee holds the default market. An employee restricted to NOTHING sees nothing, and before the table
+     * carries a market every row is the default storefront's -- so an employee who does not hold it sees none of them, which is the same
+     * answer and not a special case.
+     *
+     * It narrows whatever the switch says, because the caller decides whether to narrow at all: the only caller is the global scope, which
+     * asks only for a request that a country was bound to.
+     *
+     * @param Builder<covariant \Illuminate\Database\Eloquent\Model> $query
+     * @param list<string> $countries
+     */
+    public function narrowToCountries(Builder $query, string $table, array $countries): Builder
+    {
+        if ($countries === []) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        $holdsTheDefault = in_array($this->defaultCountry(), $countries, true);
+
+        if (!$this->tableCarriesAMarket($table)) {
+            return $holdsTheDefault ? $query : $query->whereRaw('1 = 0');
+        }
+
+        $column = $query->getModel()->qualifyColumn(self::COLUMN);
+
+        return $query->where(static function (Builder $inner) use ($column, $countries, $holdsTheDefault): void {
+            $inner->whereIn($column, $countries);
+
+            if ($holdsTheDefault) {
+                $inner->orWhereNull($column);
+            }
+        });
+    }
+
+    /**
      * The market of one row, as a key a writer can add to the row it means to change, or an empty array while the table has no market column.
      *
      * A writer that keys a row by anything else -- a category and a seller, say -- would match the row of whichever market the database
@@ -182,6 +243,12 @@ final class StorefrontMarketRows
         $this->ownRows = [];
     }
 
+    /** Whether the table is there and carries the market column: a fact about the database, which a writer needs as much as a reader. */
+    public function tableHasTheColumn(string $table): bool
+    {
+        return $this->tableCarriesAMarket($table);
+    }
+
     /** Whether the table is there and carries the market column. Asked without the switch, because who may CHANGE a row is not a question about which shop is open. */
     private function tableCarriesAMarket(string $table): bool
     {
@@ -189,7 +256,12 @@ final class StorefrontMarketRows
     }
 
     /** The storefront whose rows are the ones that name no market. */
-    private function defaultCountry(): string
+    /**
+     * The market the unmarked rows of every table belong to. Public because it is the ONE answer to "which market is the default one" that
+     * every other market-owning rule has to agree with: a second copy of it, spelt `'SA'` at another call site, is how two tables come to
+     * disagree, and it is also another Saudi literal for SaudiLiteralsAllowListTest to carry.
+     */
+    public function defaultCountry(): string
     {
         $configured = strtoupper(trim((string) config('gcc.storefronts.default_country')));
 

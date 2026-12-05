@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\StaffCountryMarketRowScope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -17,6 +18,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $source_of_truth
  * @property bool $storefront_sellable
  * @property array|null $publishable_channels
+ * @property string|null $storefront_country the market the warehouse is in; null is the default storefront's (G1-05)
+ * @property int|null $legal_entity_id the selling company whose stock it holds; null while no company has been named
  */
 class InventoryLocation extends Model
 {
@@ -42,6 +45,7 @@ class InventoryLocation extends Model
         'storefront_sellable' => 'boolean',
         'publishable_channels' => 'array',
         'is_active' => 'boolean',
+        'legal_entity_id' => 'integer',
     ];
 
     public function balances(): HasMany
@@ -68,5 +72,17 @@ class InventoryLocation extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
+    }
+
+    /**
+     * A warehouse carries its own market (`storefront_country`, G1-05), so a restricted employee reads only the shelves of their countries
+     * (GCC-14c, slices 5 and 6) -- and an unmarked location is the default storefront's, which is the rule `StorefrontMarketRows` owns.
+     * Inert for every request that binds no country.
+     */
+    protected static function boot(): void
+    {
+        parent::boot();
+
+        static::addGlobalScope(new StaffCountryMarketRowScope());
     }
 }

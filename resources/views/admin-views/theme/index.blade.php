@@ -4,6 +4,7 @@
 
 @use('App\Services\Storefront\ProductCountry')
 @use('App\Services\Theme\StorefrontThemeResolver')
+@use('App\Services\Theme\ThemeCopyToMarket')
 
 @section('content')
     @php $storefrontThemes = app(StorefrontThemeResolver::class); @endphp
@@ -120,6 +121,18 @@
                     <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <h5 class="mb-0">{{ translate('Themes') }} <span class="badge badge-soft-primary">{{ $themes->total() }}</span></h5>
                         <form action="{{ route('admin.theme.index') }}" method="get" class="d-flex gap-2">
+                            {{-- F-15: which storefront's themes this list is about. Rendered only where there is a choice to make, so a
+                                 single-market installation sees the form it always saw. --}}
+                            @if (!empty($storefrontChoices))
+                                <select name="storefront" class="form-control form-control-sm" onchange="this.form.submit()"
+                                    aria-label="{{ translate('storefront') }}">
+                                    @foreach ($storefrontChoices as $storefrontCode => $storefrontLabel)
+                                        <option value="{{ $storefrontCode }}" @selected($storefrontCode === $selectedStorefront)>
+                                            {{ $storefrontLabel }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            @endif
                             <input type="text" name="searchValue" class="form-control form-control-sm" value="{{ $search }}" placeholder="{{ translate('search') }}">
                             <button type="submit" class="btn btn-sm btn-primary">{{ translate('search') }}</button>
                         </form>
@@ -191,8 +204,14 @@
                                             @if($latestDraft)
                                                 <span class="badge badge-soft-warning">{{ translate('draft') }} #{{ $latestDraft->id }}</span>
                                                 @if($latestDraft->isScheduled())
+                                                    {{-- F-08: on the clock of the theme's own market, with the zone beside it, because a
+                                                         time with no zone can be read as the wrong one. The stored moment is absolute and
+                                                         in the platform's zone; this is the operator's wall clock. --}}
+                                                    @php $clock = app(\App\Services\Theme\ThemeScheduleClock::class); @endphp
                                                     <span class="badge badge-soft-info" dir="auto">
-                                                        {{ translate('publishes') }} {{ $latestDraft->publish_at->toDayDateTimeString() }}
+                                                        {{ translate('publishes') }}
+                                                        {{ $clock->onTheMarketsClock($theme, $latestDraft->publish_at)?->toDayDateTimeString() }}
+                                                        ({{ $clock->labelOf($theme) }})
                                                     </span>
                                                 @endif
                                                 @php $report = $compatibility[$theme->id] ?? null; @endphp
@@ -262,6 +281,7 @@
                                                                 @csrf
                                                                 <input type="hidden" name="version_id" value="{{ $latestDraft->id }}">
                                                                 <input type="datetime-local" name="publish_at" class="form-control form-control-sm">
+                                                                <small class="text-muted">{{ app(\App\Services\Theme\ThemeScheduleClock::class)->labelOf($theme) }}</small>
                                                                 <button type="submit" class="btn btn-sm btn-outline-info">{{ translate('publish_later') }}</button>
                                                             </form>
                                                         @else
@@ -275,6 +295,26 @@
                                                 @if($exportable)
                                                     <a href="{{ route('admin.theme.version.export', ['version_id' => $exportable->id]) }}"
                                                        class="btn btn-sm btn-outline-secondary">{{ translate('export') }}</a>
+                                                    {{-- F-11: this market's theme becomes another market's draft, with its own section
+                                                         identities, banner rows and asset files. Offered only once themes belong to
+                                                         storefronts, and never for the market the theme already belongs to. --}}
+                                                    @php $copyMarkets = app(ThemeCopyToMarket::class)->marketsFor($exportable); @endphp
+                                                    @if(count($copyMarkets) > 0)
+                                                        <form action="{{ route('admin.theme.copy-to-market') }}" method="post" class="d-flex gap-1">
+                                                            @csrf
+                                                            <input type="hidden" name="version_id" value="{{ $exportable->id }}">
+                                                            <select name="market" class="form-control form-control-sm" style="max-width:7rem" required>
+                                                                <option value="">{{ translate('market') }}</option>
+                                                                @foreach($copyMarkets as $copyMarket)
+                                                                    <option value="{{ $copyMarket }}">{{ ProductCountry::label(country: $copyMarket) }}</option>
+                                                                @endforeach
+                                                            </select>
+                                                            <button type="submit" class="btn btn-sm btn-outline-primary"
+                                                                    title="{{ translate('the_copy_is_a_draft_of_that_market_and_changes_nothing_it_serves_today') }}">
+                                                                {{ translate('copy_to_market') }}
+                                                            </button>
+                                                        </form>
+                                                    @endif
                                                 @endif
                                                 @foreach($theme->versions->where('status', 'archived')->sortByDesc('id')->take(3) as $archived)
                                                     <form action="{{ route('admin.theme.version.restore') }}" method="post"

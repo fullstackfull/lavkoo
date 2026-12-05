@@ -77,6 +77,9 @@ class GoLiveCutoffTest extends DispatchTestCase
         $row = IntegrationSetting::where('provider', ProviderCode::TorodPoint->value)->firstOrFail();
         $row->forceFill(['settings' => ['go_live_at' => '2027-03-01 12:00:00'] + (array) $row->settings])->save();
 
+        // Pinned for the same reason as the stamp below is compared to it: `pinTheWorldClock()` writes `now()`, and reading `now()`
+        // again here is a second instant that differs whenever the second ticks between the two.
+        $this->freezeTime();
         $this->pinTheWorldClock();
 
         $pulled = IntegrationSetting::where('provider', ProviderCode::TorodPoint->value)->firstOrFail()->settings['go_live_at'];

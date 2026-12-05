@@ -52,8 +52,24 @@ final class ProductCopyToCountry
      * `fulfillment_provider` and `bought_together_ids` are the second kind and matter most: a warehouse holds the boxes of one country, and the
      * products a shopper is offered beside this one are that country's rows. Carried over, a Kuwaiti copy would be fulfilled from the Saudi
      * warehouse and would point its shoppers at products no Kuwaiti storefront shows.
+     *
+     * {@see StorefrontCatalog::ENTITY_COLUMN} is the same kind and was the one that got through: the SELLING COMPANY of a product is a fact about
+     * the country it is sold in -- the migration that adds it says so, "the company registered for the product's country" -- so carrying the
+     * source's company into another country states something that cannot be true. Measured before it was stopped: a Saudi product whose company
+     * was 7, copied into Kuwait, answered a selling scope of `{storefront_country: KW, legal_entity_id: 7}`. Two consequences, and the quieter
+     * one is the worse: an order of that copy would be INVOICED and ATTRIBUTED to the Saudi company although the sale is Kuwaiti
+     * ({@see \App\Services\Storefront\InvoiceNumberAllocator} numbers per entity and {@see \App\Services\Storefront\LedgerAttribution}
+     * attributes money by it); and two copies of two source countries' products would then disagree with each other inside ONE market, so a
+     * Kuwaiti cart of two Kuwaiti rows would be refused at order time by {@see \App\Services\Storefront\OneSellingCompanyPerOrder}.
+     *
+     * Carried as NULL rather than as the target country's company on purpose. Null is the state the whole catalogue is in and the state the
+     * migration calls neutral -- "a product that names no company never disagrees with one that does" -- so the copy refuses nothing and claims
+     * nothing, and an operator names the company on the copy as they would on any new product of that country. Writing the TARGET country's
+     * company instead would make this the first and only writer of that column in the application, which is a decision about who sells a copy
+     * rather than a repair of one that states the wrong answer.
      */
     private const NOT_CARRIED = [
+        StorefrontCatalog::ENTITY_COLUMN => null,
         'fulfillment_provider' => null,
         'bought_together_ids' => null,
         'current_stock' => 0,
@@ -151,6 +167,9 @@ final class ProductCopyToCountry
                     'code_kept' => $made->codeKept,
                     'barcode_kept' => $made->barcodeKept,
                     'stock_and_price_carried' => false,
+                    // The same disclosure as the line above, for the same reason: what did NOT cross the border is what an operator reading this
+                    // line has to know. A copy names no selling company, so the company of the source is not what this product is sold under.
+                    'selling_company_carried' => false,
                     'variant_skus_not_kept' => $made->variantSkusNotKept,
                     'images_not_copied' => $made->imagesNotCopied,
                 ],

@@ -57,7 +57,7 @@ class StorefrontBannerTest extends TestCase
             $table->decimal('discount', 24, 2)->default(0);
             $table->string('discount_type')->nullable();
             $table->text('colors')->nullable();
-            $table->text('category_ids')->nullable();
+            $table->string('category_ids')->nullable();
             $table->text('choice_options')->nullable();
             $table->text('variation')->nullable();
             $table->text('images')->nullable();

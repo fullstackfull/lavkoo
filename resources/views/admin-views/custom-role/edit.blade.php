@@ -101,6 +101,27 @@
                         @endforeach
                     </div>
 
+                    {{-- The reach of an employee's SCOPE (G1-11). One key: a role that holds it reads customer transactions -- wallet, loyalty, order and
+                         refund -- of every country, while its orders, products and every other screen stay narrowed to that employee's own markets. It exists so that a
+                         finance reader does not have to be made a master admin. No role holds it until it is granted here. --}}
+                    <h5 class="mb-2">{{ translate('staff_scope') }}</h5>
+                    <div class="row gy-2 mb-4">
+                        @foreach (\App\Services\Staff\StaffPermissionService::all() as $staffScopeKey => $staffScopeLabel)
+                            <div class="col-sm-6 col-lg-4">
+                                <div class="form-group d-flex gap-2">
+                                    <input type="checkbox" name="modules[]" value="{{ $staffScopeKey }}"
+                                           class="form-check-input checkbox--input module-permission"
+                                           id="{{ $staffScopeKey }}-permission"
+                                           {{ in_array($staffScopeKey, (array) json_decode($role['module_access'])) ? 'checked' : '' }}>
+                                    <label class="" style="{{ session('direction') === "rtl" ? 'margin-right: 1.25rem;' : '' }};"
+                                           for="{{ $staffScopeKey }}-permission">
+                                        {{ translate($staffScopeLabel) }}
+                                    </label>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+
                     {{-- The App Builder, split the same way and for the same reason: composing a
                          page is recoverable, publishing one changes what every customer sees. The
                          module grant carries everything except publishing, so an existing role
@@ -167,6 +188,7 @@
                         @endforeach
                     </div>
 
+                    <x-k.step-up id="role-update" />
                     <div class="d-flex justify-content-end gap-3">
                         <button type="reset" class="btn btn-secondary">{{ translate('reset') }}</button>
                         <button type="submit" class="btn btn-primary">{{ translate('update') }}</button>

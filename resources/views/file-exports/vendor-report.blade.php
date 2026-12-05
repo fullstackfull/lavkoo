@@ -41,24 +41,10 @@
                     {{$order->seller?->f_name.' '.$order->seller?->l_name }}
                 </td>
             @endif
-            <td>{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $order->total_order_amount), currencyCode: getCurrencyCode()) }}</td>
-            <td>{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $order->total_admin_commission), currencyCode: getCurrencyCode()) }}</td>
+            <td>{{ orderMoney(order: $order, amount: $order->total_order_amount) }}</td>
+            <td>{{ orderMoney(order: $order, amount: $order->total_admin_commission) }}</td>
             <td>
-                    <?php
-                    $array = array();
-                    if ($data['refunds']) {
-                        foreach ($data['refunds'] as $refund) {
-                            $array += array(
-                                $refund['payer_id'] => $refund['total_refund_amount']
-                            );
-                        }
-                    }
-                    if (array_key_exists($order->seller_id, $array)) {
-                        echo number_format(($array[$order->seller_id] / $order->total_order_amount) * 100, 2) . '%';
-                    } else {
-                        echo '0%';
-                    }
-                    ?>
+                {{ $order->total_refund_amount !== null && $order->total_order_amount > 0 ? number_format(($order->total_refund_amount / $order->total_order_amount) * 100, 2) . '%' : '0%' }}
             </td>
         </tr>
     @endforeach

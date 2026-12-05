@@ -399,7 +399,7 @@ class SellerProductOwnershipTest extends TestCase
             $table->string('preview_file')->nullable();
             $table->string('preview_file_storage_type')->nullable();
             $table->string('unit')->nullable();
-            $table->text('category_ids')->nullable();
+            $table->string('category_ids')->nullable();
             $table->unsignedBigInteger('category_id')->nullable();
             $table->unsignedBigInteger('sub_category_id')->nullable();
             $table->unsignedBigInteger('sub_sub_category_id')->nullable();
@@ -427,7 +427,7 @@ class SellerProductOwnershipTest extends TestCase
             $table->decimal('temp_shipping_cost', 16, 2)->default(0);
             $table->integer('is_shipping_cost_updated')->default(1);
             $table->string('meta_title')->nullable();
-            $table->text('meta_description')->nullable();
+            $table->string('meta_description')->nullable();
             $table->string('meta_image')->nullable();
             $table->timestamps();
         });
@@ -505,7 +505,7 @@ class SellerProductOwnershipTest extends TestCase
         $this->createSellerApiTable('product_seos', function (Blueprint $table) {
             $table->unsignedBigInteger('product_id');
             $table->string('title')->nullable();
-            $table->text('description')->nullable();
+            $table->string('description')->nullable();
             $table->string('index')->nullable();
             $table->string('no_follow')->nullable();
             $table->string('no_image_index')->nullable();

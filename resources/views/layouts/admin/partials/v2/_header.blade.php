@@ -158,7 +158,7 @@
                                                     <div class="v2-pop-row">
                                                         <div class="v2-pop-label">{{ translate('Order_Amount') }}</div>
                                                         :
-                                                        <span class="v2-pop-value">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $v2Order->order_amount), currencyCode: getCurrencyCode()) }}</span>
+                                                        <span class="v2-pop-value">{{ orderMoney(order: $v2Order, amount: $v2Order->order_amount) }}</span>
                                                     </div>
                                                 </div>
                                             </td>

@@ -23,9 +23,9 @@ final class LoyaltyTables
             $table->uuid('transaction_id');
             $table->string('transaction_type', 191)->nullable();
             $table->string('reference', 191)->nullable();
-            $table->decimal('balance', 18, 4)->default(0);
-            $table->decimal('credit', 18, 4)->default(0);
-            $table->decimal('debit', 18, 4)->default(0);
+            $table->decimal('balance', 40, 20)->default(0);
+            $table->decimal('credit', 40, 20)->default(0);
+            $table->decimal('debit', 40, 20)->default(0);
             $table->timestamps();
         });
     }

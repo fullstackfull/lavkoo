@@ -67,7 +67,7 @@
                                                         </div>
 
                                                     </div>
-                                                    <h5>{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $item['productSubtotal']), currencyCode: getCurrencyCode())}}</h5>
+                                                    <h5>{{cartMoney(cart: $singleCart, amount: $item['productSubtotal'])}}</h5>
                                                 </div>
                                             @endif
                                         @endforeach
@@ -77,9 +77,9 @@
                         </td>
                         <td>
                             @if ($singleCart['discountOnProduct']>0)
-                                <del>{{setCurrencySymbol(amount:usdToDefaultCurrency(amount: round($singleCart['subtotal']+$singleCart['discountOnProduct']+$singleCart['totalTax'], 2)), currencyCode: getCurrencyCode())}}</del>
+                                <del>{{cartMoney(cart: $singleCart, amount: round($singleCart['subtotal'] + $singleCart['discountOnProduct'] + $singleCart['totalTax'], 2))}}</del>
                             @endif
-                            {{setCurrencySymbol(amount: usdToDefaultCurrency(amount: round($singleCart['total']+$singleCart['totalTax'], 2)), currencyCode: getCurrencyCode())}}
+                            {{cartMoney(cart: $singleCart, amount: round($singleCart['total'] + $singleCart['totalTax'], 2))}}
                         </td>
                         <td>
                             <div class="d-flex justify-content-center gap-2">

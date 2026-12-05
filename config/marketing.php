@@ -63,5 +63,27 @@ return [
         | A customer with no address is a Saudi customer until a storefront layer says which store they came from.
         */
         'home_market' => env('GCC_MARKETING_CONSENT_HOME_MARKET', 'SA'),
+
+        /*
+        | Whether the REGISTRATION form and the ACCOUNT PAGE ask the customer for their marketing choice (A2-13).
+        |
+        | Off by default, and off is today's behaviour exactly: neither form draws a field and nothing is written, so a customer's
+        | experience of signing up and of their account page is unchanged. It is inert as well while `enabled` is false or the consent
+        | table does not exist, so it cannot be switched on into a store that has nowhere to file the answer.
+        |
+        | What a tick means differs by form, deliberately: on registration a ticked box is a GRANT and an unticked box is nothing at all
+        | (a box the customer never read is not a refusal, and an opt_in market needs no row to withhold a send), while on the account
+        | page unticking a box the customer holds a grant for IS a withdrawal, because there they are deciding.
+        */
+        'ask_on_the_forms' => filter_var(env('GCC_MARKETING_CONSENT_ASK_ON_THE_FORMS', false), FILTER_VALIDATE_BOOLEAN),
+
+        /*
+        | Which channels those two forms ask about, in the order they are shown. Email alone by default: it is the channel every marketing
+        | sender on this platform uses today, and a box for a channel nothing sends on would ask a customer a question with no consequence.
+        */
+        'channels_on_the_forms' => array_values(array_filter(array_map(
+            'trim',
+            explode(',', (string) env('GCC_MARKETING_CONSENT_FORM_CHANNELS', 'email')),
+        ))),
     ],
 ];

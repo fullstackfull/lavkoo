@@ -6,7 +6,7 @@ As of 2026-11-18. **Not requested. No reviewer is named. No outcome is recorded.
 
 Whether each stage of the hotfix, cut from the server baseline `698aa1e`, may be deployed by the owner, in the order of the release plan.
 
-## Pull requests (all drafts, deployment branches never merged to `main`)
+## Pull requests (read 2026-12-01: **closed, some merged into `main`**, not drafts, deployment branches never merged to `main`)
 
 | PR | Head | What it is | CI of the last head that was read |
 |---|---|---|---|

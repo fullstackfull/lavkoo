@@ -10,11 +10,14 @@ use App\Models\SalesChannelSyncState;
 use App\Services\SalesChannels\ChannelAccountService;
 use App\Services\SalesChannels\Data\ConnectionTestResult;
 use App\Services\SalesChannels\Exceptions\ChannelUnavailableException;
+use App\Http\Controllers\Admin\SalesChannels\Support\AccountForm;
 use App\Services\SalesChannels\Support\ChannelCredentialStore;
+use App\Services\SalesChannels\Support\ChannelSettings;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use InvalidArgumentException;
+use ReflectionMethod;
 use Tests\Support\BuildsSalesChannelSchema;
 use Tests\TestCase;
 
@@ -401,6 +404,95 @@ class ChannelAccountServiceTest extends TestCase
         $this->accounts->update($environment, ['environment' => 'sandbox'], [], [], 1);
         $this->assertSame([], $environment->fresh()->capability_approvals);
         $this->assertTrue($environment->fresh()->dry_run);
+    }
+
+    /**
+     * H2-03 names FOUR identity fields -- seller, environment, storefront and MARKETPLACES -- and the first three had tests. This is
+     * the fourth, and it is the one with the sharpest consequence: an Amazon account's marketplaces are WHICH COUNTRIES' catalogues it
+     * writes to. Adding one means the approvals and the connection result that were given for Saudi Arabia alone would stand for a
+     * country nobody tested, on an account whose write permission is already on. So the proofs are withdrawn and earned again.
+     *
+     * The order of the ids must not matter: `identityOf()` sorts them, so re-saving the same marketplaces in another order keeps what
+     * was earned -- and that is asserted too, because a withdrawal nobody intended is how an operator comes to be re-approving an
+     * account every time they save the form.
+     *
+     * TEETH, measured: taking `marketplaces` out of `ChannelAccountService::identityOf()` fails the withdrawal case and leaves the
+     * re-ordering case green, which is the pair that tells a real identity field from a sorted list.
+     */
+    public function test_adding_a_marketplace_to_an_amazon_account_withdraws_what_was_proven_for_the_old_set(): void
+    {
+        $amazon = $this->fullyTrustedAmazon(['A17E79C6D8DWNP']);
+
+        $this->accounts->update($amazon, ['settings' => ['region' => 'eu', 'marketplace_ids' => ['A17E79C6D8DWNP', 'A2VIGQ35RCS4UG']]], [], [], 1);
+
+        $fresh = $amazon->fresh();
+        $this->assertSame(ConnectionStatus::Untested, $fresh->connectionStatus(), 'the connection was proven against the old set of marketplaces');
+        $this->assertSame([], $fresh->capability_approvals);
+        $this->assertFalse($fresh->write_enabled, 'a write permission for one country does not carry to another');
+        $this->assertTrue($fresh->dry_run);
+        $this->assertSame(['A17E79C6D8DWNP', 'A2VIGQ35RCS4UG'], $fresh->marketplace_ids, 'and the new set is what the connectors now read');
+    }
+
+    public function test_the_same_marketplaces_in_another_order_are_the_same_identity(): void
+    {
+        $amazon = $this->fullyTrustedAmazon(['A17E79C6D8DWNP', 'A2VIGQ35RCS4UG']);
+
+        $this->accounts->update($amazon, ['settings' => ['region' => 'eu', 'marketplace_ids' => ['A2VIGQ35RCS4UG', 'A17E79C6D8DWNP']]], [], [], 1);
+
+        $fresh = $amazon->fresh();
+        $this->assertSame(ConnectionStatus::Ok, $fresh->connectionStatus(), 'nothing changed about which catalogues this account writes to');
+        $this->assertTrue($fresh->write_enabled);
+        $this->assertNotEmpty($fresh->capability_approvals);
+    }
+
+    /**
+     * TODAY'S BEHAVIOUR, pinned under a name that says it is not a decision -- and found by following this service's own docblock.
+     *
+     * `identityOf()` says: "`AccountForm::IDENTITY_SETTINGS` names the same thing for the screen, and must keep doing so: the update
+     * action compares that list before and after to tell the operator what was withdrawn, so a thing withdrawn here and missing there
+     * is a silent withdrawal." The two lists do NOT name the same thing. `identityOf()` holds `marketplaces`;
+     * `IDENTITY_SETTINGS['amazon']` holds `market` and `region` and not `marketplace_ids`, and
+     * `ChannelAccountController::identity()` reads only that list. So an operator who changes an Amazon account's marketplaces and
+     * nothing else has the connection result, every approval and the write permission withdrawn, and the screen says nothing: the
+     * silent withdrawal the docblock names, by the field the test above had to add.
+     *
+     * NOT fixed here, and the reason is in the second half of it: adding `marketplace_ids` to the screen's list would also make the
+     * screen warn when the SAME ids are saved in another order, because `identity()` compares the raw array while `identityOf()` sorts
+     * it -- a false warning where there is now a silent true one. The repair is both halves at once (name the field, and compare the
+     * sorted set on the screen), which changes what an operator is told and belongs in a change where that can be seen. Reported in
+     * docs/gcc/tracker/owner-decisions.md with the recommendation.
+     */
+    public function test_current_behaviour_the_screens_identity_list_does_not_name_the_marketplaces_so_their_withdrawal_is_silent(): void
+    {
+        $this->assertContains('marketplaces', array_keys($this->identitySetOfTheService()), 'the service withdraws on a change of marketplaces');
+        $this->assertNotContains('marketplace_ids', AccountForm::IDENTITY_SETTINGS['amazon'], 'and the screen does not name it, so the operator is not told');
+        $this->assertSame([ChannelSettings::MARKET, 'region'], AccountForm::IDENTITY_SETTINGS['amazon'], 'the list as it stands, so a repair fails this test and is read deliberately');
+    }
+
+    /** @return array<string, mixed> the service's own identity set, read through reflection because it is private and is the subject here */
+    private function identitySetOfTheService(): array
+    {
+        $identityOf = new ReflectionMethod($this->accounts, 'identityOf');
+
+        return (array) $identityOf->invoke($this->accounts, $this->fullyTrustedAmazon(['A17E79C6D8DWNP']));
+    }
+
+    /** @param list<string> $marketplaces */
+    private function fullyTrustedAmazon(array $marketplaces): SalesChannelAccount
+    {
+        $account = $this->verified($this->accounts->create(
+            ['channel' => 'amazon', 'name' => 'Amazon', 'external_account_id' => 'A1', 'settings' => ['region' => 'eu', 'marketplace_ids' => $marketplaces]],
+            ['lwa_client_id' => 'a', 'lwa_client_secret' => 'b', 'refresh_token' => 'c'],
+            1,
+        ));
+        $this->accounts->setEnabled($account, true, 1);
+        foreach ([Capability::ConnectionTest, Capability::ReadOnlySync, Capability::ProductSync, Capability::OrderImport, Capability::InventoryPublishing] as $capability) {
+            $this->accounts->enableCapability($account, $capability, 1, $capability->needsApproval() ? 'approved for the tests' : null);
+        }
+        $this->accounts->setWriteEnabled($account, true, 1);
+        $this->accounts->setDryRun($account, false, 1);
+
+        return $account->fresh();
     }
 
     public function test_saving_the_same_identity_again_keeps_what_was_earned(): void

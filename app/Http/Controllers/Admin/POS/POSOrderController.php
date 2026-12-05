@@ -16,6 +16,7 @@ use App\Exceptions\InsufficientStockException;
 use App\Exceptions\WalletDebitFailedException;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
+use App\Services\Checkout\PointOfSaleSaleRule;
 use App\Services\CartService;
 use App\Services\Marketplace\InventoryService;
 use App\Services\OrderDetailsService;
@@ -23,6 +24,7 @@ use App\Services\OrderService;
 use App\Services\POSService;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\OneSellingCompanyPerOrder;
+use App\Services\Storefront\StorefrontCatalog;
 use App\Traits\CalculatorTrait;
 use App\Traits\CustomerTrait;
 use App\Utils\CartManager;
@@ -182,6 +184,17 @@ class POSOrderController extends BaseController
         // leaves the balance exactly where it was.
         if (OneSellingCompanyPerOrder::productsSpanMoreThanOne(products: $cartProducts)) {
             ToastMagic::error(translate('Product_is_unavailable'));
+            return response()->json();
+        }
+
+        // And the market of those goods has to be one that may still sell (D1-16, owner decision I2-09: a NEW counter sale follows the
+        // country of its products and respects the sale gate and the market's state, while orders already placed keep being processed).
+        // Asked of the same products, in the same place and for the same reason as the rule above: nothing has been written or charged
+        // here, so a refusal leaves the stock, the balance and the receipt exactly where they were. Silent while storefronts are off,
+        // which is every installation today, so a Saudi till is unchanged.
+        $marketThatMayNotSell = app(PointOfSaleSaleRule::class)->marketThatMayNotSell(products: $cartProducts);
+        if ($marketThatMayNotSell !== null) {
+            ToastMagic::error(translate('storefront_not_open_for_checkout_yet'));
             return response()->json();
         }
 
@@ -517,6 +530,7 @@ class POSOrderController extends BaseController
     protected function calculateCartItemsData(string $cartName, array $customerCartData): array
     {
         $cartItemValue = [];
+        $cartProductsOnScreen = [];
         $subTotalCalculation = [
             'countItem' => 0,
             'totalQuantity' => 0,
@@ -548,6 +562,7 @@ class POSOrderController extends BaseController
                             $cartItem['productSubtotal'] = $cartSubTotalCalculation['productSubtotal'];
                             $subTotalCalculation['customerOnHold'] = $cartItem['customerOnHold'];
                             $cartItemValue[] = $cartItem;
+                            $cartProductsOnScreen[] = $product;
 
                             $subTotalCalculation['countItem'] += $cartSubTotalCalculation['countItem'];
                             $subTotalCalculation['totalQuantity'] += $cartSubTotalCalculation['totalQuantity'];
@@ -574,6 +589,9 @@ class POSOrderController extends BaseController
             'couponDiscount' => $totalCalculation['couponDiscount'],
             'extraDiscount' => $totalCalculation['extraDiscount'],
             'customerOnHold' => $subTotalCalculation['customerOnHold'] ?? false,
+            // The one market the goods on the counter belong to, so the screen prices the sale in the money it will be
+            // written and invoiced in. Read off the lines actually shown, which are this customer's alone.
+            StorefrontCatalog::COLUMN => StorefrontCatalog::soleMarketOf(products: $cartProductsOnScreen),
         ];
     }
 

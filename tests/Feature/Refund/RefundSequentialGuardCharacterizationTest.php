@@ -17,8 +17,11 @@ use Tests\TestCase;
  *
  * Every test name starts with test_current_behaviour: it pins what the code does today. A pass says the check-then-write guard
  * holds for a repeat that arrives after the first write committed. It does not say the guard holds for two requests that
- * overlap: those races are RF-01, RF-03, RF-04 and IDEM-08, written as skipped MySQL tests in
- * tests/Feature/Concurrency/RefundConcurrencyTest.php. Each finding and its owner decision is in
+ * OVERLAP: those races are RF-01, RF-03, RF-04 and IDEM-08, and they are proven -- not pending -- in
+ * tests/Feature/Concurrency/RefundConcurrencyTest.php, which races four processes against the claims in
+ * `App\Services\Refund\RefundClaims` and passes on MySQL 8.0, MariaDB 11.4.2 and MariaDB 10.11.14. It skips only where a run
+ * has no real engine, since SQLite in memory is private to one process. What remains open is the owner's decision E-13 about
+ * intended behaviour, not any of those four races; each finding and that decision are in
  * docs/wallet/refund-loyalty-idempotency-proposals.md.
  */
 class RefundSequentialGuardCharacterizationTest extends TestCase
@@ -100,8 +103,28 @@ class RefundSequentialGuardCharacterizationTest extends TestCase
         $this->assertSame(0.0, (float) DB::table('orders')->where('id', RefundFlows::ORDER_ID)->value('edit_return_amount'));
     }
 
-    /** RF-07 as it stands: with natively typed fetches the strict comparison refuses even the exact amount. See docs/wallet/refund-loyalty-idempotency-proposals.md#rf-07. */
-    public function test_current_behaviour_the_exact_return_amount_is_refused_when_the_driver_returns_a_number(): void
+    /**
+     * **RF-07, implemented on this branch and NOT YET APPROVED.** This test pinned the defect and now pins the change,
+     * because a characterisation that still passes after the behaviour moved characterises nothing.
+     *
+     * What it pinned: `$validated['amount'] !== $order['edit_return_amount']` is a strict comparison between an HTTP
+     * value and a money column, so a driver that returns a NUMBER refused even the exact amount. This test forced
+     * that case by running on SQLite, where a decimal comes back as a number; its sibling above forces the other
+     * half with `PDO::ATTR_STRINGIFY_FETCHES`.
+     *
+     * What it pins now: the amount is accepted and the return is made, because the comparison is
+     * `DecimalAmount::same()` -- exact decimal text, trailing fraction zeros dropped, no float and no assumed scale.
+     *
+     * **The decision is still the owner's and this branch must not merge before it.** RF-07's register entry says
+     * "approve a numeric comparison. It changes which requests are accepted, so it is a refund rule change", and the
+     * rule implemented here is NOT quite the one proposed there: the proposal says "rounded to the store's
+     * decimals", and this rounds to nothing at all, because the Kuwaiti dinar has three decimals and a rule rounded
+     * to two would call 1.234 and 1.235 KWD the same money on a six-market platform. Both readings are in
+     * docs/wallet/refund-loyalty-idempotency-proposals.md#rf-07 for the owner to choose between.
+     *
+     * Reverting is one line in each of two controllers, and this test turns red first if anyone does.
+     */
+    public function test_rf07_the_exact_return_amount_is_accepted_when_the_driver_returns_a_number(): void
     {
         if (DB::connection()->getDriverName() !== 'sqlite') {
             $this->markTestSkipped('A decimal column comes back as a string from MySQL and MariaDB, so the case needs a driver that returns a number (SQLite does).');
@@ -110,8 +133,23 @@ class RefundSequentialGuardCharacterizationTest extends TestCase
 
         RefundFlows::returnAmountToWallet(amount: RefundFlows::storedReturnAmount());
 
-        $this->assertSame(0, DB::table('wallet_transactions')->count());
-        $this->assertSame(RefundFlows::RETURN_AMOUNT, (float) DB::table('orders')->where('id', RefundFlows::ORDER_ID)->value('edit_return_amount'));
+        $this->assertSame(1, DB::table('wallet_transactions')->where('transaction_type', 'return_order_amount_by_admin')->count(), 'the exact amount is the amount owed, whatever the driver returns it as');
+        $this->assertSame(0.0, (float) DB::table('orders')->where('id', RefundFlows::ORDER_ID)->value('edit_return_amount'), 'and the return is cleared');
+        $this->assertSame(RefundFlows::RETURN_AMOUNT, WalletTables::walletBalance(RefundFlows::CUSTOMER_ID), 'with the stored amount credited, not the posted spelling');
+    }
+
+    /** And an amount that is NOT the one owed is still refused, on the same driver: the rule is looser about spelling, not about money. */
+    public function test_rf07_a_different_return_amount_is_still_refused_when_the_driver_returns_a_number(): void
+    {
+        if (DB::connection()->getDriverName() !== 'sqlite') {
+            $this->markTestSkipped('The companion of the test above, and it needs the same driver behaviour.');
+        }
+        RefundFlows::seedOrderLine(orderStatus: 'confirmed', editReturnAmount: RefundFlows::RETURN_AMOUNT);
+
+        RefundFlows::returnAmountToWallet(amount: (string) (RefundFlows::RETURN_AMOUNT + 0.01));
+
+        $this->assertSame(0, DB::table('wallet_transactions')->count(), 'nothing was paid');
+        $this->assertSame(RefundFlows::RETURN_AMOUNT, (float) DB::table('orders')->where('id', RefundFlows::ORDER_ID)->value('edit_return_amount'), 'and the return is still owed');
     }
 
     /** IDEM-08, sequential half. See docs/wallet/refund-loyalty-idempotency-proposals.md#idem-08. */

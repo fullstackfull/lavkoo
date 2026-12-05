@@ -107,6 +107,79 @@ class EverythingStartsOffTest extends TestCase
         $this->assertNotContains('package_splits', $keys);
     }
 
+    /**
+     * Every switch of this module ships OFF, and the three that do not are named here with the reason.
+     *
+     * Written as a sweep rather than as a list of the five that H2-12 asked for, because a list of five is a list somebody has to
+     * remember to add the sixth to -- the failure this repository has already paid for twice, where three hand-kept lists had to agree
+     * and a test only compared two of them. The sweep reads the shipped file and finds every boolean whose name ends in `enabled`, so
+     * a switch added later is either off or fails this test until somebody writes down why it may be on.
+     *
+     * The three exemptions are internal bookkeeping, and the config file says so itself at each one: the stock DIVISION can only ever
+     * offer a listing LESS than the pool's net, and the OUTBOX and its nudge only decide WHEN a change is computed. None of the three
+     * is a way out of the host -- a quantity still leaves only through `ChannelHttp::assertAllowed`, which reads
+     * `external_writes_enabled`, the account's own switches, its capability and its recorded approval.
+     *
+     * TEETH, measured one environment variable at a time: shipping any of the five that H2-12 names switched on
+     * (`SALES_CHANNELS_LISTING_PUBLISH_ENABLED`, `SALES_CHANNELS_MANAGED_DISPATCH_ENABLED`,
+     * `SALES_CHANNELS_BUYER_DATA_TRANSFER_ENABLED`, `SALES_CHANNELS_SHIPMENT_DISCOVERY_ENABLED`,
+     * `AMAZON_LISTINGS_RECONCILIATION_ENABLED`) fails this test -- and so does shipping one of the three EXEMPTIONS off, which is the
+     * half a sweep usually forgets: an exemption whose reason has stopped being true is caught instead of quietly outliving it.
+     */
+    public function test_every_switch_of_this_module_ships_off_but_the_three_that_let_nothing_out(): void
+    {
+        $internal = [
+            'stock.allocation.enabled' => 'the division can only offer a listing less than the pool net, never more',
+            'stock.outbox.enabled' => 'records a change in the same transaction as the change; a drain still passes every host switch',
+            'stock.outbox.nudge_enabled' => 'decides whether the drain is asked for now or on the schedule; it sends nothing itself',
+        ];
+
+        // The shipped file, not the live configuration: this suite turns several of these on for its own cases, and what is being
+        // asserted is what a fresh installation gets.
+        $shipped = require base_path('config/sales_channels.php');
+        $switches = $this->switchesOf($shipped);
+
+        $this->assertArrayHasKey('listing.publish_enabled', $switches, 'the sweep no longer finds the publish switch: it was renamed, and its shipped default is now unasserted');
+        $this->assertSame(array_keys($internal), array_keys(array_intersect_key($switches, $internal)), 'an exemption names a switch that no longer exists');
+
+        foreach ($switches as $path => $value) {
+            if (isset($internal[$path])) {
+                $this->assertTrue($value, "{$path} is exempt as internal ({$internal[$path]}) and is shipped off anyway: drop the exemption rather than keep a reason nobody can check");
+
+                continue;
+            }
+
+            $this->assertFalse($value, "{$path} ships switched ON, so a fresh installation reaches a marketplace before anybody asks it to");
+        }
+    }
+
+    /**
+     * Every boolean of the shipped configuration whose key ends in `enabled`, by its dotted path.
+     *
+     * @param  array<string, mixed>  $node
+     * @return array<string, bool>
+     */
+    private function switchesOf(array $node, string $path = ''): array
+    {
+        $found = [];
+
+        foreach ($node as $key => $value) {
+            $here = $path === '' ? (string) $key : $path . '.' . $key;
+
+            if (is_array($value)) {
+                $found += $this->switchesOf($value, $here);
+
+                continue;
+            }
+
+            if (is_bool($value) && str_ends_with((string) $key, 'enabled')) {
+                $found[$here] = $value;
+            }
+        }
+
+        return $found;
+    }
+
     public function test_the_scheduled_runs_carry_no_write_that_a_switch_does_not_gate(): void
     {
         // `channels:decisions` is the one scheduled command added by this work that can send anything at all, and it reads

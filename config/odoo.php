@@ -41,6 +41,17 @@ return [
     // in place (see docs/sales-channels/odoo-accounting.md).
     'final_posting_enabled' => filter_var(env('ODOO_FINAL_POSTING_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
 
+    // Whether the APPLICATION puts settled costs into the outbox and drains it on a schedule, instead of waiting for somebody to
+    // press a button (H2-04). `OdooOutbox::enqueue()` had no caller outside the tests, so every other piece of this integration
+    // existed and nothing ever queued a cost by itself: a shop that switched the family on and waited saw nothing reach its
+    // accountant, and `odoo:reconcile` was not scheduled either.
+    //
+    // It is its OWN switch and not implied by `enabled`, because the three it governs are three cadences an operator may want to
+    // start separately, and because queueing is the step that decides WHICH costs an accountant is ever shown. Queueing writes a
+    // row in our own table and contacts nobody; the drain it feeds is still behind `external_writes_enabled` and
+    // `draft_creation_enabled` and the account's own approval, so turning this on cannot by itself put anything in anybody's books.
+    'auto_enqueue_enabled' => filter_var(env('ODOO_AUTO_ENQUEUE_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
+
     /*
     |--------------------------------------------------------------------------
     | The connection

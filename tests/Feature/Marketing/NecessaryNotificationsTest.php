@@ -126,6 +126,9 @@ class NecessaryNotificationsTest extends MarketingConsentTestCase
                 // after a review measured a QueryException out of this route on both engines.
                 'app/Http/Controllers/Web/MarketingUnsubscribeController.php',
                 'app/Http/Controllers/Web/WebController.php',
+                // Not a sender either: the two FORMS' answer, which asks the gate whether the store asks for a
+                // decision at all and whether this customer already holds one. It sends nothing (A2-13).
+                'app/Services/Marketing/MarketingConsentChoice.php',
                 // The gate itself, and the selection that asks it for the abandoned-cart run.
                 'app/Services/Marketing/MarketingConsentGate.php',
                 'app/Services/Retention/AbandonedCartService.php',

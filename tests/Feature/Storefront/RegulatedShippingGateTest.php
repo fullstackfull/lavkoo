@@ -71,7 +71,7 @@ class RegulatedShippingGateTest extends TestCase
             $table->id();
             $table->string('name')->nullable();
             $table->string('brand_id')->nullable();
-            $table->text('category_ids')->nullable();
+            $table->string('category_ids')->nullable();
             $table->timestamps();
         });
         Schema::create('admin_roles', function (Blueprint $table): void {

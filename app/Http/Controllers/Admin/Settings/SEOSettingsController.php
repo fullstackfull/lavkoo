@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\Settings;
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Enums\ViewPaths\Admin\SEOSettings;
 use App\Http\Controllers\BaseController;
+use App\Services\Seo\StorefrontRobotsFile;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -53,7 +54,7 @@ class SEOSettingsController extends BaseController
 
     public function getRobotTxtView(): View
     {
-        $path = DOMAIN_POINTED_DIRECTORY == 'public' ? public_path('robots.txt') : base_path('robots.txt');
+        $path = StorefrontRobotsFile::path();
         $content = File::exists($path) ? File::get($path) : '';
         return view('admin-views.seo-settings.robot-txt', compact('content', 'path'));
     }
@@ -65,7 +66,7 @@ class SEOSettingsController extends BaseController
             return redirect()->back();
         }
         $content = $request->input('robot_text');
-        $path = DOMAIN_POINTED_DIRECTORY == 'public' ? public_path('robots.txt') : base_path('robots.txt');
+        $path = StorefrontRobotsFile::path();
         if (!File::exists($path)) {
             File::put($path, '');
         }

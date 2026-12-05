@@ -9,6 +9,7 @@ use App\Library\Payer;
 use App\Library\Payment as PaymentInfo;
 use App\Library\Receiver;
 use App\Models\AdminWallet;
+use App\Services\Marketplace\PlatformWalletChain;
 use App\Models\Cart;
 use App\Models\CartShipping;
 use App\Models\Coupon;
@@ -24,8 +25,10 @@ use App\Models\ShippingMethod;
 use App\Models\ShippingType;
 use App\Models\User;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
+use App\Services\Marketplace\RestockBudget;
 use App\Services\OrderEditService;
 use App\Services\Payments\GatewayCurrencySupport;
+use App\Services\Payments\PaymentMethodsOnTheRoute;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\Storefront\StorefrontCurrency;
@@ -196,17 +199,9 @@ trait OrderEditManager
         if (empty($order) || empty($editedOrder)) {
             return;
         }
+        $lockedLines = $this->lockTheLinesThisEditGivesBack($order);
         foreach (collect($order->details ?? []) as $detail) {
-            // Give back only what this order actually has OFF the shelf. is_stock_decreased 0 means the
-            // line's units are on the shelf already -- a received return, a cancellation -- and giving them
-            // back a second time put units there that never left. Measured through this method: a line of 3
-            // whose return had already come back went 53 -> 56 on the shelf when the edit dropped the line,
-            // and when the edit kept it the pair netted zero while the line's claim went back to 1, so the
-            // same three units were counted as both on the shelf and promised to the customer.
-            if ((int)($detail['is_stock_decreased'] ?? 1) !== 1) {
-                continue;
-            }
-            $this->adjustProductStock($detail['product_id'] ?? null, $detail['variant'] ?? null, (int)($detail['qty'] ?? 0), 'increment');
+            $this->adjustProductStock($detail['product_id'] ?? null, $detail['variant'] ?? null, $this->unitsThisEditMayGiveBack($detail, $lockedLines), 'increment');
         }
         // A line without a product is kept as it is, with its rewards: it is never written, and it counts in the total the rewards are shared over.
         $linesWithoutProduct = collect($order->details ?? [])->filter(fn ($detail) => empty($detail['product_id']));
@@ -300,6 +295,89 @@ trait OrderEditManager
                 );
             }
         }
+    }
+
+    /**
+     * The order's lines, locked for the rest of the edit's transaction before any budget is read.
+     *
+     * The other three writers of this shelf lock the line they are about to spend from before they read the
+     * budget, so a return receipt cannot spend the same units between the reading and the write; this one
+     * read the budget unlocked, so a receipt racing an edit could put the same unit back twice.
+     *
+     * ALL of them, in id order, and before the first product row is locked: `adjustProductStock` holds each
+     * product lock until the edit's own transaction commits, so locking a line after a product would let an
+     * edit hold a product another writer wants while waiting for a line that writer holds. Taking every line
+     * first means this writer never waits for a line while holding a product.
+     *
+     * That ordering is DEFENSIVE rather than demonstrated-necessary, and the difference is worth the words:
+     * `RestockBudgetConcurrencyTest::test_four_order_edits_and_a_receipt_on_two_lines_deadlock_no_process` runs
+     * four processes against a receipt and reports no 1213 victim, and inverting the order here produced no
+     * deadlock either, in three runs of the same case. Showing the difference would need a hold between the
+     * receipt's line lock and its product lock, which is a delay in production code for a measurement.
+     *
+     * The rows it read are RETURNED rather than discarded, because the lock serialises two edits without telling
+     * the second one anything: the order and its lines were loaded from the request before any lock was taken, so
+     * the second edit holds a copy of a line the first has already given back and deleted. Measured, four
+     * processes on one order: the shelf reached 17 units where 13 had ever left it. One locking read answers both
+     * questions -- is the line still there, and is its claim still taken -- so there is no second round trip.
+     *
+     * @return array<int|string, object> the line rows as they are NOW, keyed by id: a line that is no longer there is absent
+     */
+    private function lockTheLinesThisEditGivesBack(object|array $order): array
+    {
+        $lineIds = collect($order->details ?? [])->pluck('id')->filter()->sort()->values()->all();
+
+        if ($lineIds === []) {
+            return [];
+        }
+
+        return DB::table('order_details')->whereIn('id', $lineIds)->orderBy('id')->lockForUpdate()->get()->keyBy('id')->all();
+    }
+
+    /**
+     * How many of a line's units this edit may put back on the shelf.
+     *
+     * The fourth writer of an order line's stock, reached from the order edit screen by eight controllers.
+     * It gave every current line's units back unconditionally before rebuilding the lines, so a line whose
+     * goods had already come back was given back a second time; then it asked a question of its own, "is the
+     * line's claim still taken?", which a PARTIAL return answers 1 -- only the receipt that completes a line
+     * takes the claim -- so all three units of a line with one unit already back were put on the shelf.
+     *
+     * Two questions, and each writer of this shelf asks both the same way: `is_stock_decreased` is the CLAIM
+     * (0 means the line's units are on the shelf already -- a received return, a cancellation, a restore by
+     * the order status writer -- and giving them back again puts units there that never left), and
+     * RestockBudget is how many of the claimed units are still off it. Re-taking, below, is unbounded on
+     * purpose: an edited line is live for all of its units again, which is OrderManager's rule too.
+     *
+     * BOTH ARE ASKED OF THE LOCKED ROW and not of the copy the request arrived with. The line this writer is
+     * handed came from a controller's own load, before the lock, so between that load and the lock another edit
+     * of the same order can have given the units back and DELETED the line -- the claim says 1 in a copy of a
+     * row that is gone, and `RestockBudget` reads `return_shipments`, which knows nothing about a line being
+     * deleted. Measured before this was closed: two edits of one order put 15 units on a shelf that 13 had left,
+     * and four processes reached 17. A line the locking read no longer finds gives back nothing, because its
+     * units have already been accounted for by whoever removed it.
+     *
+     * @param array<int|string, object> $lockedLines the order's lines as they are now, keyed by id
+     */
+    private function unitsThisEditMayGiveBack(object|array $detail, array $lockedLines = []): int
+    {
+        $lineId = $detail['id'] ?? null;
+        $line = $lineId === null ? null : ($lockedLines[$lineId] ?? null);
+
+        // An EMPTY locked set is the deleted-line case and not an absent lock: the only way this writer locks
+        // nothing is an order whose lines carry no ids, and such a line is not in the set either way.
+        if ($lineId !== null && $line === null) {
+            return 0;
+        }
+
+        if ((int) ($line->is_stock_decreased ?? $detail['is_stock_decreased'] ?? 1) !== 1) {
+            return 0;
+        }
+
+        return app(RestockBudget::class)->unspentUnitsOf(
+            orderDetailsId: $lineId,
+            lineQuantity: $line->qty ?? $detail['qty'] ?? 0,
+        );
     }
 
     private function adjustProductStock(?int $productId, ?string $variant, int $qty, string $mode): void
@@ -835,7 +913,7 @@ trait OrderEditManager
                     throw new WalletDebitRefusedException(customerId: $customer['id']);
                 }
 
-                AdminWallet::where(['admin_id' => 1])->increment('pending_amount', $dueAmount);
+                PlatformWalletChain::ofTheOrder(order: $lockedOrder)->narrow(AdminWallet::where(['admin_id' => 1]))->increment('pending_amount', $dueAmount);
                 OrderEditHistory::where('id', $lockedOrder->latestEditHistory?->id)->update([
                     'order_due_payment_status' => 'paid',
                     'order_due_payment_method' => 'wallet',
@@ -880,11 +958,42 @@ trait OrderEditManager
             ];
         }
 
+        /*
+         * And the ROUTE (D2-18, D2-V2), which is the question `PaymentMethodsOnTheRoute::refusalForOrder()` was written for and
+         * which NOTHING asked. A route is the pair -- the market the goods leave and the country they arrive in -- and a rule an
+         * operator types names only the destination, the amount and the shop, so a cross-border order may be paid only by the
+         * methods its route allows. The six checkouts that MAKE an order each ask `refusalForCheckout()` from the cart; this is
+         * the other shape, a payment started when the order already exists, so the route comes from the order's own record -- the
+         * markets of its lines and the country of the address copy it keeps -- and not from a cart that has long since been
+         * emptied. Without it a cross-border order's DUE payment could be taken by a gateway the same order's first payment was
+         * refused, which is the same money crossing the same border by the method the route forbids.
+         *
+         * Dormant twice over: the switch ships off with an empty list and answers null before reading anything, and a LOCAL order
+         * is never judged against the list even with the switch on -- every order this platform has taken is local, and a
+         * deny-by-default list applied to local orders would refuse every payment there is.
+         */
+        $routeRefusal = app(PaymentMethodsOnTheRoute::class)->refusalForOrder(
+            orderId: $order['id'] ?? null,
+            method: (string) $request['payment_method'],
+        );
+        if ($routeRefusal !== null) {
+            return [
+                'status' => false,
+                'message' => translate($routeRefusal),
+                'redirect_link' => null,
+                // The same name the currency refusal uses, for the same reason: the app controller answers 403 rather than the
+                // 401 that would sign the customer out mid-payment.
+                'refusal' => 'payment-method',
+            ];
+        }
+
         [$paymentAmount, $currency_code] = self::resolvePaymentAmount($order['edit_due_amount'], $request['payment_method'], $request);
 
         $additional_data = [
             'business_name' => getWebConfig(name: 'company_name'),
-            'business_logo' => getWebConfig('company_web_logo')['path'],
+            // As PaymentController::getCustomerPaymentRequest() reads it: a shop with no `company_web_logo` row answered null
+            // here, and indexing that was a 500 on the due payment of an order that was already placed.
+            'business_logo' => getStorageImages(path: getWebConfig('company_web_logo'), type: 'shop'),
             'payment_mode' => $request->payment_platform ?? 'web',
             'payment_method' => $request['payment_method'],
             'order_id' => $order['id'],

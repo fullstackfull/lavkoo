@@ -44,7 +44,9 @@ use Modules\TaxModule\app\Http\Controllers\Admin\Reports\VendorTaxReportControll
  *
  * `scoped`: a slice narrows it (App\Services\Staff\StaffOrderRoutes holds the rules): slice 2 for the order, POS and refund screens, slice 3 for the screens that read orders.
  * `not_needed`: it must keep seeing every order, or it holds no order row. `out`: it still shows every country's orders to a restricted employee; the slice that takes it is
- * named, or `owner` when what it shows cannot be told apart by country and the owner has to decide what an employee may see.
+ * named, or `owner` when what it shows cannot be told apart by country and the owner has to decide what an employee may see. `by` names what narrows a controller whose
+ * rules are NOT in StaffOrderRoutes: the header search, which narrows what it hands back rather than its query, and the promotion screens, whose own registry carries the
+ * order subject for the one page of slice 4 that counts orders.
  */
 final class StaffOrderInventory
 {
@@ -162,36 +164,36 @@ final class StaffOrderInventory
             'reason' => 'Purchase orders to suppliers are not customer orders: they have no order, no order line and no country of their own.',
         ],
         InhouseShopController::class => [
-            'class' => self::OUT, 'slice' => 'slice 4',
-            'reason' => 'The in-house shop page counts the in-house orders of every country.',
+            'class' => self::SCOPED, 'slice' => 'slice 4', 'by' => 'the promotion screens',
+            'reason' => 'The in-house shop page counts the in-house orders. Narrowed in slice 4 by the `list:orders` part of its rule in StaffPromotionRoutes, which is the slice that took the page: an order and a product are two subjects, and one middleware carries both.',
         ],
         FulfillmentController::class => [
-            'class' => self::OUT, 'slice' => 'slice 5',
-            'reason' => 'The marketplace fulfilments are shipments of orders of every country, picked by order number.',
+            'class' => self::SCOPED, 'slice' => 'slice 5', 'by' => 'the marketplace screens',
+            'reason' => 'The marketplace fulfilments are shipments of orders. Narrowed in slice 5 through the order each one ships (StaffCountryOrderScope on OrderFulfillment, subject `fulfillments`), and opening, advancing or cancelling one is judged by that order. Only the queue is narrowed: the service that opens one has to see the fulfilments an order already has, whatever market they are in. Every action has a rule in StaffMarketplaceRoutes.',
         ],
         ReturnLogisticsController::class => [
-            'class' => self::OUT, 'slice' => 'slice 5',
-            'reason' => 'A marketplace return names an order of any country.',
+            'class' => self::SCOPED, 'slice' => 'slice 5', 'by' => 'the marketplace screens',
+            'reason' => 'A marketplace return names an order, a line, a product or several of those, and is judged by whichever it names; the queue is narrowed through the order each return is of. Every action has a rule in StaffMarketplaceRoutes.',
         ],
         ReviewController::class => [
-            'class' => self::OUT, 'slice' => 'slice 5',
-            'reason' => 'The reviews list reads the order behind a review, of any country.',
+            'class' => self::SCOPED, 'slice' => 'slice 5', 'by' => 'the marketplace screens',
+            'reason' => 'The reviews list loads the order behind a review, and the review itself is narrowed by the market of its PRODUCT -- which is the market of the review, and the one key a review always has, since a review may name no order. Every action has a rule in StaffMarketplaceRoutes.',
         ],
         ProviderFulfillmentController::class => [
-            'class' => self::OUT, 'slice' => 'slice 6',
-            'reason' => 'The provider fulfilments are shipments of orders of every country.',
+            'class' => self::SCOPED, 'slice' => 'slice 6', 'by' => 'the integration screens',
+            'reason' => 'A provider shipment is a shipment of one order, so it follows that order where a screen asked to be narrowed (StaffCountryOrderScope on ProviderFulfillment, subject `provider_fulfillments`), and an action on one is judged by the order it ships. The provider API logs are the provider\'s traffic for the whole platform and are refused. Every action has a rule in StaffIntegrationRoutes.',
         ],
         ChannelOrderController::class => [
-            'class' => self::OUT, 'slice' => 'slice 6',
-            'reason' => 'A channel order is mapped to an order of any country.',
+            'class' => self::SCOPED, 'slice' => 'slice 6', 'by' => 'the integration screens',
+            'reason' => 'A channel order belongs to its ACCOUNT, not to an order of ours: order_id stays NULL until we take responsibility for fulfilling it, so the account is the key the row always has. Narrowed in slice 6 by the account (StaffCountryChannelAccountScope). Every action has a rule in StaffIntegrationRoutes.',
         ],
         ProfitabilityController::class => [
-            'class' => self::OUT, 'slice' => 'slice 6',
-            'reason' => 'The profitability of an order of any country, with its costs.',
+            'class' => self::SCOPED, 'slice' => 'slice 6', 'by' => 'the cost screens',
+            'reason' => 'The profit page of ONE sale names an order of ours or a channel order and is judged by whichever it names. The LIST and its export are read by SaleDocumentReader with the query builder and the rollup has no market dimension, so both are refused together rather than narrowing a page whose export hands over every market. Every action has a rule in StaffCostRoutes.',
         ],
         MyFatoorahSettingsController::class => [
-            'class' => self::OUT, 'slice' => 'slice 6',
-            'reason' => 'Lists the payment attempts and refunds of the gateway, which belong to orders of every country, and acts on an attempt by its id.',
+            'class' => self::SCOPED, 'slice' => 'slice 6', 'by' => 'the integration screens',
+            'reason' => 'A payment ATTEMPT names a payment_request_id and not an order -- the order does not exist yet when the attempt is made -- so no row of this monitor can be told apart by market, while its actions refund money and re-run webhooks. Settled in slice 6 by a REFUSAL: every action is `unavailable` in StaffIntegrationRoutes.',
         ],
     ];
 
@@ -205,12 +207,12 @@ final class StaffOrderInventory
         'App\Http\Controllers\Admin\V2AdvancedSearchController' => ['class' => self::SCOPED, 'slice' => 'slice 3', 'by' => 'the search', 'reason' => 'The header search of the new layout finds an order or a refund request by its number only when it is the employee\'s, and a product only when it is one of their countries\'. It narrows what it hands back, with no middleware: it fills a cache every employee shares (App\Services\Staff\StaffSearchHits).'],
         'App\Http\Controllers\Admin\AdvancedSearchController' => ['class' => self::SCOPED, 'slice' => 'slice 3', 'by' => 'the search', 'reason' => 'The header search of the classic layout is the same search as the new one (StaffSearchHits): an order or a refund request is found only when it is the employee\'s, with no middleware.'],
         'App\Http\Controllers\Admin\InhouseProductSaleController' => ['class' => self::SCOPED, 'slice' => 'slice 3', 'reason' => 'The in-house sales report counts the sales of the order lines of the employee\'s countries through the product repository, for their products. Every action has a rule in StaffOrderRoutes.'],
-        'App\Http\Controllers\Admin\Customer\CustomerWalletController' => ['slice' => 'owner', 'reason' => 'The wallet report and the wallet transactions of the customers carry no order and no country, so they cannot be told apart by country.'],
-        'App\Http\Controllers\Admin\Customer\CustomerLoyaltyController' => ['slice' => 'owner', 'reason' => 'The loyalty point transactions carry no order and no country, so they cannot be told apart by country.'],
-        'App\Http\Controllers\Admin\Marketplace\SellerScorecardController' => ['slice' => 'slice 5', 'reason' => 'The scorecard of a seller is made of its orders of every country, through SellerScorecardService.'],
-        'App\Http\Controllers\Admin\Marketplace\SettlementController' => ['slice' => 'slice 5', 'reason' => 'The settlements of the sellers are made of their orders of every country, through the vendor ledger.'],
-        'App\Http\Controllers\Admin\OperationalCosts\OverviewController' => ['slice' => 'slice 6', 'reason' => 'The overview of the operational costs aggregates the profit of the orders of every country.'],
-        'App\Http\Controllers\Admin\SalesChannels\ChannelAccountOperationsController' => ['slice' => 'slice 6', 'reason' => 'Synchronises the orders of a sales channel account, which map to orders of any country.'],
+        'App\Http\Controllers\Admin\Customer\CustomerWalletController' => ['class' => self::SCOPED, 'slice' => 'slice 3', 'reason' => 'The wallet report and a customer\'s wallet movements. The reason they were the owner\'s to decide -- "they carry no order and no country" -- stopped being true when wallet_transactions gained storefront_country: each row records its own market, so a restricted employee is shown the movements of their markets through StaffCountryLedgerScope. The bonus setup is the platform\'s own configuration and lists nothing. Every action has a rule in StaffOrderRoutes.'],
+        'App\Http\Controllers\Admin\Customer\CustomerLoyaltyController' => ['class' => self::SCOPED, 'slice' => 'slice 3', 'reason' => 'A customer\'s loyalty movements, narrowed the same way through loyalty_point_transactions.storefront_country. Every action has a rule in StaffOrderRoutes.'],
+        'App\Http\Controllers\Admin\Marketplace\SellerScorecardController' => ['class' => self::SCOPED, 'slice' => 'slice 5', 'by' => 'the marketplace screens', 'reason' => 'The scorecard of a seller is made of its orders of every country, through SellerScorecardService, which reads them with the QUERY BUILDER so no scope reaches them -- and which market\'s orders count towards a seller\'s tier is a question nobody has answered. Settled in slice 5 by a REFUSAL: `unavailable` in StaffMarketplaceRoutes, so a restricted employee is answered like for a page that does not exist rather than shown a platform total.'],
+        'App\Http\Controllers\Admin\Marketplace\SettlementController' => ['class' => self::SCOPED, 'slice' => 'slice 5', 'by' => 'the marketplace screens', 'reason' => 'The settlements of the sellers are made of their orders of every country, through a vendor ledger keyed by seller, currency and legal entity and not by market (E-17.2 ships off), so a settlement cannot be split by country at all; and the separation of duties and the payment terms on that page change what happens in every market. Settled in slice 5 by a REFUSAL: every action is `unavailable` in StaffMarketplaceRoutes.'],
+        'App\Http\Controllers\Admin\OperationalCosts\OverviewController' => ['class' => self::SCOPED, 'slice' => 'slice 6', 'reason' => 'The overview of the operational costs aggregates the profit of the orders of every country, and the rollup has no market dimension to narrow. Settled in slice 6 by a REFUSAL: `unavailable` in StaffCostRoutes, so an employee of one market is not shown a platform total as though it were theirs.'],
+        'App\Http\Controllers\Admin\SalesChannels\ChannelAccountOperationsController' => ['class' => self::SCOPED, 'slice' => 'slice 6', 'reason' => 'Everything that CALLS a marketplace is an account\'s connection, so each action is judged by the market that account sells in (StaffCountryScope::coversEveryChannelAccount). An account whose settings name no country belongs to no market and is refused. Every action has a rule in StaffIntegrationRoutes.'],
     ];
 
     /**
@@ -224,10 +226,10 @@ final class StaffOrderInventory
         'App\Http\Controllers\Admin\ProductWishlistReportController' => ['slice' => 'slice 3', 'reason' => 'The wishlist report and its export list the products of the employee\'s countries and read no order (StaffOrderRoutes).'],
     ];
 
-    /** @return array<string, int> how many controllers there are of each status: scoped in slice 2, scoped in slice 3, not needed, out */
+    /** @return array<string, int> how many controllers there are of each status: scoped in slice 2, 3, 4 and 5, not needed, out */
     public static function countsByStatus(): array
     {
-        $counts = ['slice 2' => 0, 'slice 3' => 0, self::NOT_NEEDED => 0, self::OUT => 0];
+        $counts = ['slice 2' => 0, 'slice 3' => 0, 'slice 4' => 0, 'slice 5' => 0, 'slice 6' => 0, self::NOT_NEEDED => 0, self::OUT => 0];
         foreach (self::CONTROLLERS as $entry) {
             $counts[self::statusKeyOf($entry)]++;
         }

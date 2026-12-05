@@ -119,6 +119,22 @@ class ScheduleDefinition
             $schedule->command('costs:refresh --days=3')->hourlyAt(37)->withoutOverlapping(60);
             $schedule->command('costs:accrue-storage')->dailyAt('01:20')->withoutOverlapping(60);
         }
+        /*
+        | Odoo accounting (H2-04). `OdooOutbox::enqueue()` had no caller outside the tests, the drain was a button on a screen and
+        | odoo:reconcile was not scheduled at all -- so every piece of this integration existed and nothing ever put a cost into the
+        | queue or took one out by itself. A shop that switched the family on and waited saw nothing reach its accountant.
+        |
+        | All three are behind ODOO_ENABLED and ODOO_AUTO_ENQUEUE_ENABLED, both off as shipped, and each command says which switch
+        | stopped it. The cadences differ because the three cost different things: queueing is a row in our own table and contacts
+        | nobody, so it is cheap and frequent; the drain talks to Odoo and asks it about every reference before any create, so it is
+        | ten-minutely; the reconciliation reads three sources for a whole period, so it is daily and after the hour the channels'
+        | own statements have landed. Draining is still behind ODOO_EXTERNAL_WRITES_ENABLED, ODOO_DRAFT_CREATION_ENABLED and the
+        | connection's own write permission and recorded approval, which the run asks for itself -- so none of this being scheduled
+        | can by itself put a line in anybody's books.
+        */
+        $schedule->command('odoo:enqueue')->everyFiveMinutes()->withoutOverlapping(30)->runInBackground();
+        $schedule->command('odoo:drain')->everyTenMinutes()->withoutOverlapping(30);
+        $schedule->command('odoo:reconcile')->dailyAt('05:25')->withoutOverlapping(60)->runInBackground();
         $schedule->command('channels:prune')->dailyAt('03:55');
         $schedule->command('channels:dispatch')->everyFiveMinutes()->withoutOverlapping(30)->runInBackground();
         $schedule->command('channels:dispatch-sync')->everyFiveMinutes()->withoutOverlapping(30);

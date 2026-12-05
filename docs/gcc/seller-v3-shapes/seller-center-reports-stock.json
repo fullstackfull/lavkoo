@@ -1,0 +1,22 @@
+{
+    "endpoint": "GET /api/v3/seller/seller-center/reports/stock",
+    "shape": {
+        "categories": {
+            "[]": "empty"
+        },
+        "limit": "int",
+        "offset": "int",
+        "products": {
+            "[]": {
+                "current_stock": "int",
+                "id": "int",
+                "is_low_stock": "bool",
+                "name": "string",
+                "thumbnail": "null",
+                "unit_price": "int"
+            }
+        },
+        "stock_limit": "int",
+        "total_size": "int"
+    }
+}

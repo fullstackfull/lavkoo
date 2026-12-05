@@ -76,11 +76,11 @@ trait BuildsPanelAddressSchema
             $table->string('order_status')->default('pending');
             $table->string('payment_status')->default('unpaid');
             $table->string('order_type')->default('default_type');
-            $table->decimal('order_amount', 16, 2)->default(0);
+            $table->decimal('order_amount', 40, 20)->default(0);
             $table->unsignedBigInteger('shipping_address')->nullable();
-            $table->longText('shipping_address_data')->nullable();
+            $table->text('shipping_address_data')->nullable();
             $table->unsignedBigInteger('billing_address')->nullable();
-            $table->longText('billing_address_data')->nullable();
+            $table->text('billing_address_data')->nullable();
             $table->unsignedBigInteger('seller_id')->nullable();
             $table->string('seller_is')->default('admin');
             $table->unsignedBigInteger('delivery_man_id')->nullable();
@@ -91,7 +91,7 @@ trait BuildsPanelAddressSchema
         $this->createPanelTable('storages', function (Blueprint $table) {
             $table->id();
             $table->string('data_type');
-            $table->unsignedBigInteger('data_id');
+            $table->string('data_id', 100)->index();
             $table->string('key')->nullable();
             $table->string('value')->nullable();
             $table->timestamps();
@@ -133,7 +133,7 @@ trait BuildsPanelAddressSchema
             $table->string('name')->nullable();
             $table->string('symbol', 20)->nullable();
             $table->string('code', 20)->nullable();
-            $table->decimal('exchange_rate', 20, 8)->default(1);
+            $table->string('exchange_rate')->default(1);
             $table->boolean('status')->default(true);
             $table->timestamps();
         });

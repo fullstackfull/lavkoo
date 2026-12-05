@@ -48,7 +48,7 @@ trait BuildsMyFatoorahSchema
                 $t->string('name')->nullable();
                 $t->string('symbol')->nullable();
                 $t->string('code', 8);
-                $t->decimal('exchange_rate', 24, 8)->default(1);
+                $t->string('exchange_rate')->default(1);
                 $t->boolean('status')->default(true);
                 $t->timestamps();
             });
@@ -73,7 +73,7 @@ trait BuildsMyFatoorahSchema
                 $t->string('payment_status')->default('unpaid');
                 $t->string('payment_method')->nullable();
                 $t->string('transaction_ref')->nullable();
-                $t->decimal('order_amount', 24, 2)->default(0);
+                $t->decimal('order_amount', 40, 20)->default(0);
                 $t->string('seller_is')->default('admin');
                 $t->timestamps();
             });
@@ -123,6 +123,8 @@ trait BuildsMyFatoorahSchema
             '2026_11_08_100005_add_hook_lease_to_myfatoorah_attempts.php',
             '2026_11_08_100006_add_hook_lease_token_to_myfatoorah_attempts.php',
             '2026_11_08_100007_add_live_slot_to_myfatoorah_attempts.php',
+            // The money columns carry a third decimal, so a fils refund is not rounded away by the column (D2-10).
+            '2026_12_15_100000_carry_three_decimals_on_myfatoorah_refund_money.php',
         ] as $file) {
             (require database_path('migrations/' . $file))->up();
         }

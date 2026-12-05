@@ -2,6 +2,7 @@
 
 namespace App\Services\Accounting\Odoo;
 
+use App\Models\LegalEntity;
 use App\Models\OperationalCostEntry;
 
 /**
@@ -42,13 +43,26 @@ final readonly class OdooPostingKey
     ) {
     }
 
+    /** The prefix every reference this application has ever written to Odoo begins with. */
+    public const PREFIX = 'PKSA-COST-';
+
     /**
      * The key for one approved cost entry.
      *
      * `approved_at` is part of the version on purpose: an entry that was approved, reversed and approved again is a different
      * fact from the first approval, and posting it under the first version's reference would silently drop it.
+     *
+     * **The company goes in the REFERENCE and never in the version** (H2-10). An accountant reading two companies' journals needs
+     * to see from the reference which company's books an entry belongs in, and a `search_read` for one company's entries needs a
+     * value it can match -- so a company-bearing entry is `PKSA-COST-INV-KW-41-<version>` where `INV-KW` is that company's own
+     * invoice series key. An entry naming NO company is `PKSA-COST-41-<version>`, byte for byte what it has always been, which is
+     * every entry of every installation today; so nothing already in anybody's books changes name, which is the whole reason the
+     * company is not simply prefixed to everything.
+     *
+     * The version is untouched by the company on purpose. It is the idempotency key, and a fact whose account was later attributed
+     * to a company is the SAME fact: minting a new version for it would post the same cost a second time.
      */
-    public static function forCostEntry(OperationalCostEntry $entry): self
+    public static function forCostEntry(OperationalCostEntry $entry, ?LegalEntity $entity = null): self
     {
         $version = self::versionOf($entry);
 
@@ -58,8 +72,26 @@ final readonly class OdooPostingKey
             sourceVersion: $version,
             // Readable at a glance in Odoo, and exactly matchable in a search domain. The prefix says where it came from, so an
             // accountant looking at the entry can tell it was posted by this application rather than typed by somebody.
-            reference: 'PKSA-COST-' . (int) $entry->id . '-' . $version,
+            reference: self::PREFIX . self::companyPart($entity) . (int) $entry->id . '-' . $version,
         );
+    }
+
+    /**
+     * What names the company in a reference, and nothing at all when no company was named.
+     *
+     * The invoice series key is the company's own identifier for the documents it prints, so it is what an accountant already
+     * recognises; a company that has none is named by its country, which it always has. Both are reduced to the characters a
+     * reference may carry, because this value is matched exactly in a search domain.
+     */
+    private static function companyPart(?LegalEntity $entity): string
+    {
+        if ($entity === null) {
+            return '';
+        }
+
+        $named = (string) preg_replace('/[^A-Z0-9-]/', '', strtoupper((string) ($entity->invoice_series_key ?: $entity->country)));
+
+        return $named === '' ? '' : $named . '-';
     }
 
     /**

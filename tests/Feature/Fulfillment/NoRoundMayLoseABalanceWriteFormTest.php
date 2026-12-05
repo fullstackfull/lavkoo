@@ -40,6 +40,8 @@ final class NoRoundMayLoseABalanceWriteFormTest extends TestCase
 
     private const THIRD_ROUND = '19a8545d';
 
+    private const FOURTH_ROUND = '61899f41';
+
     /**
      * How many cases each round put in this ledger, and how many writes they hold. Asserted, so that a case cannot be taken out of the provider to make a round green: the
      * forms of a round are closed by reading them, not by shortening the list of them.
@@ -50,6 +52,9 @@ final class NoRoundMayLoseABalanceWriteFormTest extends TestCase
         self::FIRST_ROUND => ['cases' => 23, 'writes' => 26],
         self::SECOND_ROUND => ['cases' => 10, 'writes' => 10],
         self::THIRD_ROUND => ['cases' => 21, 'writes' => 21],
+        // Twenty-one, in two sets: seven forms of executable comment and fourteen ways of assembling the column's name into a statement. The round named both and closed
+        // neither, so both are on its head.
+        self::FOURTH_ROUND => ['cases' => 21, 'writes' => 21],
     ];
 
     /**
@@ -60,7 +65,50 @@ final class NoRoundMayLoseABalanceWriteFormTest extends TestCase
      */
     public static function everyFormARoundHasLost(): array
     {
-        return array_merge(self::theFirstRoundsArrayAndAttributeForms(), self::theSecondRoundsRawSqlForms(), self::theThirdRoundsUngatedForms());
+        return array_merge(
+            self::theFirstRoundsArrayAndAttributeForms(),
+            self::theSecondRoundsRawSqlForms(),
+            self::theThirdRoundsUngatedForms(),
+            self::theFourthRoundsExecutableCommentForms(),
+            self::theFourthRoundsAssembledNameForms(),
+        );
+    }
+
+    /**
+     * 61899f41 read a column name only where it was INTERPOLATED into the SQL, so every other way of assembling one into a statement went unseen: concatenation, sprintf,
+     * vsprintf, implode, str_replace, strtr, and appending across statements. The round named the loss and left it open, which is why it is on its own head and not an
+     * earlier one.
+     *
+     * This is NOT the declared limit of the reader. The limit it declares is a name it never sees -- out of config(), off a database row, arriving as an argument. In every
+     * form below the file spells the name in full, in a variable, a constant or a literal argument, and the machinery already registers all three; only the interpolated
+     * spelling was read. Two of them do not even hold the name indirectly: sprintf and implode are handed `'wallet_balance'` as a literal.
+     *
+     * Every one was run on MariaDB 10.11.14 against a `decimal(40,20)` seeded at 350.12345678901234567890: thirteen read back 0.00000000000000000000, and the concatenated
+     * INSERT wrote a 0 balance into a new row (its `on duplicate key update` variant zeroes an existing one). The statement each assembles to was built by the expression
+     * written here, not by hand, so what was measured is the assembly and not a statement resembling it.
+     *
+     * @return array<string, array{string, string, string}>
+     */
+    private static function theFourthRoundsAssembledNameForms(): array
+    {
+        $round = self::FOURTH_ROUND;
+
+        return [
+            'raw SQL whose column name is concatenated from a variable' => [$round, '$column = \'wallet_balance\'; DB::statement("update users set " . $column . " = 0");', 'wallet_balance'],
+            'raw SQL whose column name is concatenated with no space around the operator' => [$round, '$column = \'wallet_balance\'; DB::statement("update users set ".$column." = 0");', 'wallet_balance'],
+            'raw SQL built by sprintf out of a variable holding the name' => [$round, '$column = \'wallet_balance\'; DB::statement(sprintf("update users set %s = 0", $column));', 'wallet_balance'],
+            'raw SQL built by sprintf out of the name itself' => [$round, 'DB::statement(sprintf("update users set %s = 0", \'wallet_balance\'));', 'wallet_balance'],
+            'raw SQL built by vsprintf out of a list' => [$round, '$column = \'wallet_balance\'; DB::statement(vsprintf("update users set %s = 0", [$column]));', 'wallet_balance'],
+            'raw SQL built by imploding the pieces of the statement' => [$round, '$column = \'wallet_balance\'; DB::statement(implode("", ["update users set ", $column, " = 0"]));', 'wallet_balance'],
+            'raw SQL built by imploding whole assignments, the name spelled in full and still missed' => [$round, 'DB::statement("update users set " . implode(", ", ["wallet_balance = 0", "loyalty_point = 0"]));', 'wallet_balance'],
+            'raw SQL built by putting the name in a placeholder with str_replace' => [$round, '$column = \'wallet_balance\'; DB::statement(str_replace(":c", $column, "update users set :c = 0"));', 'wallet_balance'],
+            'raw SQL built by putting the name in a placeholder with strtr' => [$round, '$column = \'wallet_balance\'; DB::statement(strtr("update users set :c = 0", [":c" => $column]));', 'wallet_balance'],
+            'raw SQL whose column name is appended to the statement on a line of its own' => [$round, '$column = \'wallet_balance\'; $sql = "update users set "; $sql .= $column; $sql .= " = 0"; DB::statement($sql);', 'wallet_balance'],
+            'raw SQL half built in a variable and finished at the call that runs it' => [$round, '$column = \'wallet_balance\'; $sql = "update users set " . $column; DB::statement($sql . " = 0");', 'wallet_balance'],
+            'raw SQL built by sprintf out of a constant' => [$round, 'class X { private const C = \'wallet_balance\'; public function z() { DB::statement(sprintf("update users set %s = 0", self::C)); } }', 'wallet_balance'],
+            'raw SQL whose column name is read out of a list a constant holds by its number' => [$round, 'class X { private const C = [\'wallet_balance\']; public function z() { DB::statement("update users set " . self::C[0] . " = 0"); } }', 'wallet_balance'],
+            'raw SQL that inserts a column list concatenated from a variable' => [$round, '$column = \'wallet_balance\'; DB::statement("insert into users (id, " . $column . ") values (1, 0)");', 'wallet_balance'],
+        ];
     }
 
     /**
@@ -164,6 +212,47 @@ final class NoRoundMayLoseABalanceWriteFormTest extends TestCase
             'an arm of a match' => [$round, "\$values = match (\$type) { 'credit' => ['wallet_balance' => \$amount], default => [] };\n\$this->writer->persist(\$values);", 'wallet_balance'],
             'an array that reaches its write through a second variable' => [$round, "\$first = ['wallet_balance' => 0];\n\$second = \$first;\nDB::table('users')->update(\$second);", 'wallet_balance'],
             'an array handed to a method of another file' => [$round, "\$this->repository->store(['loyalty_point' => \$points]);", 'loyalty_point'],
+        ];
+    }
+
+    /**
+     * 61899f41 is the only head in this ledger that NAMED its loss and left it open: round 4's own verifier found that the reader deletes
+     * what MySQL and MariaDB EXECUTE. Both engines run the contents of a `/*!` comment -- that is what the form is for -- and MariaDB runs
+     * the contents of a `/*M!` one as well, while the reader treated every block comment as a comment and removed it. A statement that
+     * lived inside one therefore reached the scanner as no statement at all. Closed by unwrapping an executable comment instead of
+     * removing it (PlatformWriteScanner::withSqlCommentsRead).
+     *
+     * The wrapper need not hold a whole statement, and the sixth form below is the one that matters most: the verb sits outside the
+     * comment and only the balance assignment is inside it, so the old reading did not lose the statement -- it kept the statement and
+     * dropped the money write out of the middle of it, leaving a write of the points that looked complete.
+     *
+     * MEASURED, on the engine rounds 1-3 measured on: MariaDB 10.11.14, a `decimal(40,20)` seeded at 350.12345678901234567890, each
+     * statement run through the client and the column read back. All seven wrote -- 0.00000000000000000000, or the row inserted -- and a
+     * plain `/* ... ` comment did not. Round 4 also recorded that `/*!99999` is "correctly inert, so the version gate is honoured": that is
+     * true of THAT server and is not a property of the source, and it is why no gate is read. On MariaDB 10.11.14 the gate is not even
+     * monotonic -- `/*!50600` ran, `/*!50700` through `/*!99999` did not, `/*!100000` and `/*!101114` ran again, `/*!110402` did not --
+     * because MariaDB answers `/*!` from a MySQL-compatibility number AND from its own. So the third form below is ALIVE on that MariaDB
+     * and dead on MySQL 8.0, and `/*!80000` is the reverse: one source, opposite verdicts, on the two engines this project's money shard
+     * runs. tests/Feature/Fulfillment/ExecutableCommentsRunOnTheEngineTest takes all of these readings again on whichever engine runs it.
+     *
+     * A gate shut on BOTH engines -- `/*!999999` -- is reported too, and is not in this ledger, because it moves no money on either and
+     * this ledger is for forms that do. It is pinned as a deliberate false alarm in WalletBalanceWritersTest::writesAndNonWrites(),
+     * alongside the two markers no engine runs at all: `/*m!` is lowercase and `/* !` has a space, and both were measured inert.
+     *
+     * @return array<string, array{string, string, string}>
+     */
+    private static function theFourthRoundsExecutableCommentForms(): array
+    {
+        $round = self::FOURTH_ROUND;
+
+        return [
+            'raw SQL inside an executable comment' => [$round, 'DB::statement("/*! update users set wallet_balance = 0 */");', 'wallet_balance'],
+            'raw SQL inside an executable comment gated below the server' => [$round, 'DB::statement("/*!50000 update users set wallet_balance = 0 */");', 'wallet_balance'],
+            'raw SQL inside an executable comment gated at the server\'s own number, which MySQL 8 reads as shut' => [$round, 'DB::statement("/*!100000 update users set loyalty_point = 0 */");', 'loyalty_point'],
+            'raw SQL inside a MariaDB-only executable comment' => [$round, 'DB::statement("/*M! update users set wallet_balance = 0 */");', 'wallet_balance'],
+            'raw SQL inside a MariaDB-only executable comment with a gate' => [$round, 'DB::statement("/*M!100000 update users set wallet_balance = 0 */");', 'wallet_balance'],
+            'raw SQL where only the balance assignment is inside the executable comment' => [$round, 'DB::statement("update users set /*! wallet_balance = 0, */ loyalty_point = 1 where id = 1");', 'wallet_balance'],
+            'raw SQL that inserts the column inside an executable comment' => [$round, 'DB::unprepared("/*!40000 insert into users (id, wallet_balance) values (1, 0) */");', 'wallet_balance'],
         ];
     }
 

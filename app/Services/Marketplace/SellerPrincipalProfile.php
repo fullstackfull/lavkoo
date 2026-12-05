@@ -47,7 +47,10 @@ final class SellerPrincipalProfile
      */
     public function of(SellerPrincipal $principal): array
     {
-        $grant = $this->markets->enabled() ? $this->markets->grantOf($principal) : null;
+        // `grantInForce` and not `enabled() ? grantOf() : null`: while the kill switch holds every seller to one market
+        // ({@see SellerMarketScope::OFF_IS_ONE_MARKET}) this principal IS limited, and answering `unrestricted` here would have the app
+        // hide its market picker while every write outside that market is refused. Identical to before while that switch is off.
+        $grant = $this->markets->grantInForce($principal);
 
         $profile = [
             'principal_type' => $principal->isOwner() ? self::OWNER : self::STAFF,

@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Sleep;
 use Tests\Feature\SalesChannels\AdminPagesTestCase;
+use Tests\Support\ActivatesStorefront;
+use Tests\Support\BuildsLegalEntityWorld;
 use Tests\Support\BuildsOdooWorld;
 use Tests\Support\CreatesOperationalCostData;
 
@@ -34,6 +36,8 @@ use Tests\Support\CreatesOperationalCostData;
  */
 class AdminOdooScreensTest extends AdminPagesTestCase
 {
+    use ActivatesStorefront;
+    use BuildsLegalEntityWorld;
     use BuildsOdooWorld;
     use CreatesOperationalCostData;
 
@@ -46,6 +50,13 @@ class AdminOdooScreensTest extends AdminPagesTestCase
         Cache::flush();
         $this->travelTo(CarbonImmutable::parse('2026-11-16 09:00:00 UTC'));
         config(['odoo.enabled' => false, 'odoo.external_writes_enabled' => false, 'odoo.draft_creation_enabled' => false, 'odoo.final_posting_enabled' => false]);
+    }
+
+    /** The registry is this file's own table: a real server keeps the tables of one class for the next, so it goes when the class does. */
+    protected function tearDown(): void
+    {
+        Schema::dropIfExists('legal_entities');
+        parent::tearDown();
     }
 
     // ---- the connection ------------------------------------------------------------------------------------------
@@ -71,6 +82,66 @@ class AdminOdooScreensTest extends AdminPagesTestCase
         }
         $this->assertStringContainsString(e(translate('odoo_switches_help')), $html);
         $this->assertStringNotContainsString(route('admin.accounting.odoo.index') . '/switch', $html, 'there is no control that pretends to flip one');
+    }
+
+    public function test_the_connection_screen_offers_a_selling_company_only_once_the_registry_holds_one(): void
+    {
+        $html = $this->get(route('admin.accounting.odoo.index'))->assertOk()->getContent();
+        $this->assertStringNotContainsString('name="legal_entity_id"', $html, 'a platform with no registered company is offered no choice');
+
+        $this->turnTheRegistryOnForScreens();
+        $kuwait = $this->registerEntity('KW');
+
+        $html = $this->get(route('admin.accounting.odoo.index'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('name="legal_entity_id"', $html);
+        $this->assertStringContainsString(e($kuwait->legal_name), $html);
+        $this->assertStringContainsString(e(translate('odoo_the_platform_wide_books')), $html);
+    }
+
+    public function test_saving_a_company_that_has_no_connection_gives_it_one_of_its_own(): void
+    {
+        Http::fake();
+        $this->turnTheRegistryOnForScreens();
+        $kuwait = $this->registerEntity('KW');
+        $this->post(route('admin.accounting.odoo.settings'), ['base_url' => 'https://books.example.test', 'database' => 'books'])->assertRedirect();
+
+        $this->post(route('admin.accounting.odoo.settings'), [
+            'base_url' => 'https://books-kw.example.test', 'database' => 'books-kw', 'legal_entity_id' => $kuwait->id,
+        ])->assertRedirect();
+
+        $connections = SalesChannelAccount::where('channel', 'odoo')->orderBy('id')->get();
+        $this->assertCount(2, $connections, 'one company keeps one set of books, so the Kuwaiti company did not overwrite the platform-wide one');
+        $this->assertNull($connections[0]->legal_entity_id);
+        $this->assertSame('https://books.example.test', $connections[0]->setting('base_url'));
+        $this->assertSame((int) $kuwait->id, $connections[1]->legal_entity_id);
+        $this->assertSame('KW', $connections[1]->storefront_country);
+        $this->assertSame('https://books-kw.example.test', $connections[1]->setting('base_url'));
+        Http::assertNothingSent();
+    }
+
+    public function test_each_connection_keeps_its_own_switches_approvals_and_credentials(): void
+    {
+        $this->turnTheRegistryOnForScreens();
+        $kuwait = $this->registerEntity('KW');
+        $platformWide = $this->odooConnection();
+        $this->post(route('admin.accounting.odoo.settings'), [
+            'base_url' => 'https://books-kw.example.test', 'legal_entity_id' => $kuwait->id,
+        ])->assertRedirect();
+        $kuwaiti = SalesChannelAccount::where('channel', 'odoo')->where('legal_entity_id', $kuwait->id)->firstOrFail();
+
+        // The second set of books starts where every connection starts: switched off, rehearsing, no approval and no key.
+        $this->assertFalse((bool) $kuwaiti->enabled);
+        $this->assertTrue((bool) $kuwaiti->dry_run);
+        $this->assertSame([], (array) $kuwaiti->capability_approvals);
+        $this->assertNull(app(ChannelCredentialStore::class)->get($kuwaiti)->secret('api_key'));
+
+        // And the first one is untouched by any of it.
+        $before = $platformWide->fresh();
+        $this->assertTrue((bool) $before->enabled);
+        $this->assertFalse((bool) $before->dry_run);
+        $this->assertNotSame([], (array) $before->capability_approvals);
+        $this->assertSame('key-abc', app(ChannelCredentialStore::class)->get($before)->secret('api_key'));
     }
 
     public function test_saving_where_the_instance_is_contacts_nobody(): void
@@ -374,6 +445,14 @@ class AdminOdooScreensTest extends AdminPagesTestCase
     }
 
     // ---- fixtures ------------------------------------------------------------------------------------------------
+
+    /** The registry of selling companies, on and migrated, with the five other markets activated so each has a storefront to be registered for. */
+    private function turnTheRegistryOnForScreens(): void
+    {
+        $this->runLegalEntityMigrations();
+        $this->activateStorefrontFor('AE', 'KW', 'QA', 'BH', 'OM');
+        $this->turnLegalEntitiesOn();
+    }
 
     private function settledCost(string $amount): \App\Models\OperationalCostEntry
     {

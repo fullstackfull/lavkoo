@@ -4,6 +4,7 @@ namespace Tests\Feature\MyFatoorah;
 
 use App\Services\MyFatoorah\GatewayConfigRepository;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\BuildsMyFatoorahSchema;
 use Tests\TestCase;
@@ -235,5 +236,46 @@ abstract class MyFatoorahTestCase extends TestCase
     {
         return app(\App\Services\MyFatoorah\WebhookSignatureVerifier::class)
             ->expectedSignature($payload, 1, $secret);
+    }
+
+    /**
+     * The gateway settles in [code], with that currency active on the platform.
+     *
+     * Shared by the classes that measure a three-decimal payment, because the world they need is the same one: the configuration row, the
+     * currencies table, and the four cached readers that answer from it and would otherwise hold the riyal.
+     */
+    protected function dinarIsTheGatewaysCurrency(string $code = 'KWD'): void
+    {
+        DB::table('currencies')->updateOrInsert(
+            ['code' => $code],
+            ['name' => $code, 'symbol' => $code, 'exchange_rate' => 1, 'status' => 1, 'updated_at' => now()],
+        );
+        config(['myfatoorah.currency' => $code]);
+        Cache::flush();
+        app()->forgetInstance(GatewayConfigRepository::class);
+        app()->forgetInstance(\App\Services\MyFatoorah\GatewayAvailability::class);
+        app()->forgetInstance(\App\Services\MyFatoorah\PaymentInitiationService::class);
+    }
+
+    /** The gateway answers a create-payment call with a payment page, so the body that left the server is the measurement. */
+    protected function fakePaymentCreated(): void
+    {
+        Http::fake(['*/v3/payments' => Http::response([
+            'IsSuccess' => true,
+            'Data' => ['InvoiceId' => 112233, 'PaymentId' => null, 'PaymentURL' => 'https://portal.myfatoorah.com/pay/abc'],
+        ], 201)]);
+    }
+
+    /** @return array<string, mixed> the body of the create-payment call that left the server */
+    protected function theLastCreatePaymentBody(): array
+    {
+        $sent = Http::recorded(static fn ($request): bool => str_contains($request->url(), '/v3/payments'))
+            ->map(static fn (array $exchange) => $exchange[0])
+            ->values()
+            ->all();
+
+        self::assertNotEmpty($sent, 'a create-payment call left the server');
+
+        return (array) $sent[count($sent) - 1]->data();
     }
 }

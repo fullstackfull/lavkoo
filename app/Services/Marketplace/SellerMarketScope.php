@@ -5,6 +5,7 @@ namespace App\Services\Marketplace;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Seller;
+use App\Models\SellerStaff;
 use App\Services\Storefront\OrderStorefront;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontResolver;
@@ -41,6 +42,9 @@ final class SellerMarketScope
 {
     public const SWITCH = 'gcc.seller.market_scopes';
 
+    /** What turning {@see SWITCH} off again means once a shop has been granted one market and not another (M1-18). */
+    public const OFF_IS_ONE_MARKET = 'gcc.seller.off_is_one_market';
+
     public const TABLE = 'seller_market_scopes';
 
     /** The row of the shop's own account: `staff_id` is 0 rather than NULL so the unique index holds on every engine. */
@@ -51,6 +55,17 @@ final class SellerMarketScope
 
     /** Where the one market a request works in lives, when it names one. */
     private const WORKING_MARKET_ATTRIBUTE = 'seller_working_market';
+
+    /**
+     * Where the grant of a VENDOR WEB PANEL request lives, kept apart from the API's on purpose (M2-03).
+     *
+     * The API narrows query by query, in its controllers, and compares a narrowed query with an unnarrowed one to answer whether a record
+     * names a product outside the grant ({@see anyProductOutsideTheGrant}). The panel narrows structurally, through a global scope on the
+     * models, because its reads are spread over twenty-five controllers and a repository layer that no single call site owns. Those two
+     * cannot share one attribute: a global scope reading the API's grant would narrow BOTH sides of that comparison, and the comparison
+     * would then always answer "inside the grant" -- a guard that looks like it works and refuses nothing.
+     */
+    private const PANEL_GRANT_ATTRIBUTE = 'seller_market_panel_grant';
 
     /** The field a seller route reads a market from besides the header, as the order list already does. */
     public const REQUEST_FIELD = 'storefront';
@@ -71,6 +86,72 @@ final class SellerMarketScope
     public function enabled(): bool
     {
         return $this->isOn() && Schema::hasTable(self::TABLE);
+    }
+
+    /**
+     * What a principal is held to right now: their grant while the switch is on, and the one market left behind while it is off.
+     *
+     * The one answer every caller takes, because the three that resolve a grant -- the API's middleware, the vendor panel's global scopes
+     * and the panel's single-market read -- must not disagree about what a seller may reach. Asking {@see enabled} at each of them, as they
+     * used to, is what made a switch turned off a way of widening three surfaces at once.
+     *
+     * @return list<string>|null the markets in force, or null when the principal is not narrowed at all
+     */
+    public function grantInForce(SellerPrincipal $principal): ?array
+    {
+        return $this->enabled() ? $this->grantOf($principal) : $this->grantOfTheMarketLeftBehind($principal);
+    }
+
+    /**
+     * The market a seller principal is held to while the feature switch is off and the kill switch is on: the default market, narrowed by
+     * whatever they were granted already.
+     *
+     * The overlap and not the market alone, because this branch may only ever narrow. A shop granted Dubai alone is held to NOTHING once
+     * the platform is one Saudi market: it was never granted Riyadh, and a switch being turned off is not a grant. A shop that holds no row
+     * is held to the one market, which is what every seller of a one-market platform already reaches.
+     *
+     * Null -- "not narrowed" -- while the feature is on, while the kill switch is off, and before the grant table exists, so the shipped
+     * default and a platform that never ran the K-09 migration are byte-identical to what they were.
+     *
+     * @return list<string>|null
+     */
+    private function grantOfTheMarketLeftBehind(SellerPrincipal $principal): ?array
+    {
+        $market = $this->theMarketLeftBehind();
+
+        if ($market === null) {
+            return null;
+        }
+
+        $granted = $this->grantOf($principal);
+
+        return $granted === null ? [$market] : array_values(array_intersect($granted, [$market]));
+    }
+
+    /**
+     * The one market a seller is left with while the feature switch is off and the kill switch is on, or null when that branch does not
+     * apply -- which is while the feature is on, while the kill switch ships off, and before the grant table exists.
+     */
+    private function theMarketLeftBehind(): ?string
+    {
+        if ($this->isOn()
+            || !filter_var(config(self::OFF_IS_ONE_MARKET, false), FILTER_VALIDATE_BOOLEAN)
+            || !Schema::hasTable(self::TABLE)) {
+            return null;
+        }
+
+        return StorefrontResolver::fromConfig()->defaultCountry();
+    }
+
+    /**
+     * Whether a grant row is read at all: the switch is on, or it is off and the kill switch is holding every seller to one market.
+     *
+     * While neither holds, nothing is asked of the database -- not even whether a row exists -- so a platform running as it ships pays for
+     * none of this.
+     */
+    private function grantsAreRead(): bool
+    {
+        return $this->enabled() || $this->theMarketLeftBehind() !== null;
     }
 
     /**
@@ -214,7 +295,7 @@ final class SellerMarketScope
      */
     public function bind(Request $request, ?SellerPrincipal $principal): array
     {
-        $grant = $principal !== null && $this->enabled() ? $this->grantOf($principal) : null;
+        $grant = $principal === null ? null : $this->grantInForce($principal);
         $working = $grant === null ? null : $this->workingMarketOf(request: $request, grant: $grant);
 
         $request->attributes->set(self::GRANT_ATTRIBUTE, $grant);
@@ -283,9 +364,96 @@ final class SellerMarketScope
      */
     private function grantOfTheSignedInSeller(): ?array
     {
-        $seller = $this->enabled() ? auth('seller')->user() : null;
+        $principal = $this->grantsAreRead() ? $this->principalOfThePanel() : null;
 
-        return $seller instanceof Seller ? $this->grantOf(SellerPrincipal::owner($seller)) : null;
+        return $principal === null ? null : $this->grantInForce($principal);
+    }
+
+    /**
+     * Who is acting in the vendor web panel, or null when nobody is signed in there (M2-03).
+     *
+     * The panel signs a staff member in AS THEIR EMPLOYER -- `auth('seller')` is the shop and `session('seller_staff_id')` is the person --
+     * so the shop alone was all the grant could ever see from a session request, and a staff member of a limited shop was read as the shop.
+     * Reading the person as well is what makes a staff member's own rows count in the panel exactly as they count on the API: with no row of
+     * their own they take the shop's grant, and with rows of their own they take the overlap, never more ({@see heldUnderTheShop}). It can
+     * therefore only ever narrow what the panel already showed.
+     *
+     * The staff row is read back and checked against the shop that is signed in, because a session is not a grant: a stale or tampered
+     * `seller_staff_id` falls back to the shop's own account rather than lending its rows to another shop's employee.
+     *
+     * The permissions come from the staff record, as they do for an API staff principal, so nothing that reads this principal is handed an
+     * empty set that would look like a role with no rights. What the panel may DO is still decided by SellerStaffAccessMiddleware; what this
+     * answers is which markets it may do it in.
+     */
+    private function principalOfThePanel(): ?SellerPrincipal
+    {
+        $seller = auth('seller')->user();
+
+        if (!$seller instanceof Seller) {
+            return null;
+        }
+
+        $staff = $this->staffOfThePanelSession(sellerId: (int) $seller->getKey());
+
+        return $staff === null
+            ? SellerPrincipal::owner($seller)
+            : SellerPrincipal::staff(seller: $seller, staff: $staff, permissions: $this->permissions->permissionsOf($staff));
+    }
+
+    /** The staff member the panel session names, when it names one that is still active and still belongs to the shop signed in. */
+    private function staffOfThePanelSession(int $sellerId): ?SellerStaff
+    {
+        $staffId = session('seller_staff_id');
+
+        if (!is_numeric($staffId)) {
+            return null;
+        }
+
+        $staff = SellerStaff::query()->find((int) $staffId);
+
+        return $staff instanceof SellerStaff
+            && $staff->status === SellerStaff::STATUS_ACTIVE
+            && (int) $staff->seller_id === $sellerId ? $staff : null;
+    }
+
+    /**
+     * Resolves the grant of a vendor web panel request and binds it to that request (M2-03).
+     *
+     * The panel's reads were the hole this closes. `seller_market` is declared on the seller API group and its middleware resolves a
+     * principal the API's token middleware put on the request, which a session request never has -- so every list, picker, report and
+     * lookup-by-id of `app/Http/Controllers/Vendor/` answered across every market, while the panel's WRITES were already held to the
+     * grant. A seller granted Dubai alone could not add a product outside Dubai and could read, edit, price and discount every product
+     * the shop had in Riyadh.
+     *
+     * What is bound here narrows the panel through the global scopes of the models ({@see \App\Models\Scopes\SellerMarketProductScope},
+     * {@see \App\Models\Scopes\SellerMarketOrderScope}) rather than through twenty-five controllers, so a screen cannot forget it and
+     * one added tomorrow is covered. It lives on the request alone, so the next request of the same worker starts unbound.
+     *
+     * Null for a principal with no grant -- every seller while the switch is off -- and the panel is then the panel it always was.
+     *
+     * @return list<string>|null
+     */
+    public function bindPanel(Request $request): ?array
+    {
+        $grant = $this->grantOfTheSignedInSeller();
+
+        $request->attributes->set(self::PANEL_GRANT_ATTRIBUTE, $grant);
+
+        return $grant;
+    }
+
+    /**
+     * What a vendor panel request is narrowed to: null when it is not narrowed, `[]` when it may see nothing.
+     *
+     * Read by the global scopes of the models and by nothing else. It is deliberately NOT {@see boundGrant}: see PANEL_GRANT_ATTRIBUTE.
+     *
+     * @return list<string>|null
+     */
+    public function panelGrant(): ?array
+    {
+        $bound = request()->attributes->get(self::PANEL_GRANT_ATTRIBUTE);
+
+        return is_array($bound) ? $bound : null;
     }
 
     /**
@@ -406,13 +574,22 @@ final class SellerMarketScope
      *
      * The same choice-inside-a-bound for a table that keeps the market on its own row, so a report of products answers the market
      * the token named exactly as a report of orders does.
+     *
+     * A table that has no market column is answered by the bound alone, which already keeps nothing of it. Naming the column
+     * again would put `where products.storefront_country = 'KW'` into a statement whose table has no such column: MariaDB
+     * refuses the whole statement with an unknown column, while SQLite reads the name as a string and returns the empty answer
+     * the bound was going to give anyway. So the engines disagreed, and the one that disagreed is the one production runs.
      */
     public function narrowToTheWorkingMarket(Builder $query, string $column = StorefrontCatalog::COLUMN): Builder
     {
         $market = $this->workingMarket();
-        $query = $this->narrowQuery($query, $column);
+        $bound = $this->narrowQuery($query, $column);
 
-        return $market === null || $this->boundGrant() === null ? $query : $query->where($query->qualifyColumn($column), $market);
+        if ($market === null || $this->boundGrant() === null || !Schema::hasColumn($query->getModel()->getTable(), $column)) {
+            return $bound;
+        }
+
+        return $bound->where($query->qualifyColumn($column), $market);
     }
 
     /**
@@ -460,9 +637,24 @@ final class SellerMarketScope
      */
     public function holdsEveryMarket(): bool
     {
-        $bound = $this->boundGrant();
+        return $this->marketsThatNarrow(grant: $this->boundGrant()) === null;
+    }
 
-        return $bound === null || array_diff($this->configuredMarkets(), $bound) === [];
+    /**
+     * The markets a read has to be narrowed to, given the grant of whichever surface is asking, or NULL when nothing narrows it.
+     *
+     * Nothing narrows a principal with no grant, and nothing narrows one whose grant holds every market the platform knows: both read
+     * exactly the list they always read, by the query they always ran. It takes the grant as an argument rather than reading one,
+     * because the phone API and the browser panel keep theirs on different attributes of the request on purpose (see
+     * {@see PANEL_GRANT_ATTRIBUTE}) and a method that read one of them would narrow the wrong surface.
+     *
+     * @param list<string>|null $grant
+     *
+     * @return list<string>|null
+     */
+    public function marketsThatNarrow(?array $grant): ?array
+    {
+        return $grant === null || array_diff($this->configuredMarkets(), $grant) === [] ? null : $grant;
     }
 
     /**
@@ -504,7 +696,9 @@ final class SellerMarketScope
 
     private function rows(int $sellerId, int $staffId): Collection
     {
-        if (!$this->enabled()) {
+        // Not `enabled()`: the kill switch reads the SAME rows while the feature switch is off, because a shop granted one market may only
+        // ever be narrowed by it, never widened, and that comparison needs the grant. {@see grantOfTheMarketLeftBehind}
+        if (!$this->grantsAreRead()) {
             return collect();
         }
 

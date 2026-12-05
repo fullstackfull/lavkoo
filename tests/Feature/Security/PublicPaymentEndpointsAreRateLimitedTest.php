@@ -69,6 +69,45 @@ class PublicPaymentEndpointsAreRateLimitedTest extends TestCase
         }
     }
 
+    /**
+     * The one case the two tests above cannot see: a gateway route registered OUTSIDE the `payment/` prefix.
+     *
+     * Both of them find their routes by that prefix, so a gateway whose routes are declared somewhere else -- another route
+     * file, another prefix, a module -- is simply not in their scope and they would stay green while it went unlimited. This
+     * one finds the routes by the controller NAMESPACE every gateway's controller lives in, which a new gateway's controller
+     * joins the day it is written, and it reads the middleware the router RESOLVES so a limit declared through a group or by
+     * class name counts as one.
+     *
+     * Public here means what it says: a route behind an authentication gate is bounded by that gate and by the `global`
+     * limiter, and is not what this is about.
+     */
+    public function test_a_gateway_endpoint_declared_outside_the_payment_prefix_is_limited_too(): void
+    {
+        $authentication = ['Illuminate\\Auth\\Middleware\\Authenticate', 'App\\Http\\Middleware\\AdminMiddleware', 'App\\Http\\Middleware\\SellerMiddleware'];
+        $unlimited = [];
+        $found = 0;
+
+        foreach (Route::getRoutes() as $route) {
+            if (!str_starts_with((string) $route->getActionName(), 'App\\Http\\Controllers\\Payment_Methods\\')) {
+                continue;
+            }
+
+            $resolved = array_filter(Route::resolveMiddleware($route->middleware(), $route->excludedMiddleware()), 'is_string');
+            if (array_intersect($authentication, array_map(static fn (string $middleware): string => strtok($middleware, ':'), $resolved)) !== []) {
+                continue;
+            }
+
+            $found++;
+            $throttled = array_filter($resolved, static fn (string $middleware): bool => str_starts_with($middleware, 'Illuminate\\Routing\\Middleware\\ThrottleRequests'));
+            if ($throttled === []) {
+                $unlimited[] = implode(',', $route->methods()) . ' /' . $route->uri();
+            }
+        }
+
+        $this->assertGreaterThanOrEqual(40, $found, 'the scan found ' . $found . ' gateway controller routes, which is too few for it to be reaching the gateway controllers at all');
+        $this->assertSame([], $unlimited, 'these gateway endpoints are public and unbounded');
+    }
+
     public function test_the_limiter_is_registered_and_counts_per_source_address_only(): void
     {
         $limiter = RateLimiter::limiter('public-payment-endpoints');
@@ -184,5 +223,67 @@ class PublicPaymentEndpointsAreRateLimitedTest extends TestCase
 
         $this->assertNotSame(429, $other->getStatusCode(), 'one address exhausting its allowance refused another address too');
         $this->assertSame('599', $other->headers->get('X-RateLimit-Remaining'), 'the other address did not start with its own full allowance');
+    }
+
+    // ---- the per-company notification address, which has TWO limits (D2-09, D2-17) ----------------------------------------------
+
+    /**
+     * `payment-account-webhooks` is the only limiter on the platform that returns a LIST, and the shape is the point.
+     *
+     * Deliveries arrive from the gateway's own hosts, so every company's address and the platform's are a handful of source
+     * addresses between them. Under one bucket keyed by address alone, one market's retry storm spends the allowance of all the
+     * others and of the platform address with it. The per-account limit gives each address in the path its own allowance; the
+     * per-address limit is kept at the same 600 ceiling and sits around it, because a prober chooses the token in the path and a
+     * limit keyed by the token ALONE would be no limit at all.
+     *
+     * Both halves are asserted here, in both directions, because either one on its own is a defect: the account limit alone is
+     * unbounded per address, and the address limit alone is the shared bucket this limiter exists to leave.
+     */
+    public function test_the_company_notification_address_is_limited_per_account_and_per_source_address(): void
+    {
+        $limiter = RateLimiter::limiter('payment-account-webhooks');
+        $this->assertNotNull($limiter, 'the company notification route names a limiter that is not registered');
+
+        $limits = $limiter($this->aDeliveryTo(account: 'acct-kw', from: '203.0.113.7'));
+
+        $this->assertIsArray($limits, 'one limit is the shared bucket this limiter exists to leave');
+        $this->assertCount(2, $limits);
+        $this->assertSame([600, 600], array_map(static fn (Limit $limit) => $limit->maxAttempts, $limits), 'the ceilings moved; they are posture numbers and want saying out loud');
+        $this->assertSame(['account:acct-kw', 'ip:203.0.113.7'], array_map(static fn (Limit $limit) => $limit->key, $limits));
+    }
+
+    public function test_two_companies_notification_addresses_do_not_spend_each_others_allowance(): void
+    {
+        $limiter = RateLimiter::limiter('payment-account-webhooks');
+        $sameHost = '203.0.113.7';
+
+        $kuwait = $limiter($this->aDeliveryTo(account: 'acct-kw', from: $sameHost));
+        $emirates = $limiter($this->aDeliveryTo(account: 'acct-ae', from: $sameHost));
+
+        $this->assertNotSame($kuwait[0]->key, $emirates[0]->key, 'one market\'s retry storm would spend every market\'s allowance');
+        $this->assertSame($kuwait[1]->key, $emirates[1]->key, 'and the address ceiling around them is deliberately shared, so varying the token buys nothing');
+    }
+
+    public function test_the_platform_address_is_not_in_the_bucket_of_the_gateway_return_routes(): void
+    {
+        // A named limiter's key carries its own name, which is what takes this route out of the shared public-payment bucket. Both
+        // limiters count per source address and would otherwise be one allowance between them.
+        $perAccount = RateLimiter::limiter('payment-account-webhooks');
+        $public = RateLimiter::limiter('public-payment-endpoints');
+
+        $delivery = $this->aDeliveryTo(account: 'acct-kw', from: '203.0.113.7');
+        $return = Request::create('/payment/paymob/success', 'GET');
+        $return->server->set('REMOTE_ADDR', '203.0.113.7');
+
+        $this->assertNotSame($public($return)->key, $perAccount($delivery)[1]->key, 'a gateway return and a company webhook from one host share one allowance');
+    }
+
+    private function aDeliveryTo(string $account, string $from): Request
+    {
+        $request = Request::create('/api/payment-accounts/' . $account . '/myfatoorah/webhook', 'POST');
+        $request->server->set('REMOTE_ADDR', $from);
+        $request->setRouteResolver(static fn () => Route::post('api/payment-accounts/{account}/myfatoorah/webhook', static fn () => null)->bind($request));
+
+        return $request;
     }
 }
