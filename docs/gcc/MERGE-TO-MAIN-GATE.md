@@ -129,7 +129,8 @@ older subsections of this step are estimates and are wrong by hours; these are n
 | 1 | `39cd4b4a` | 12:47:09 | 13:09:51, killed | **21 failures, every one of them mine.** Both engine gates were run in ONE worktree, so the language-file guard reported each run's writes against the other run's tests. Proven from the messages, not assumed: the same 3,771-test set re-run in two worktrees went from 14 and 17 failures to 2 and 3, and every Address, Odoo, MyFatoorah, Blog and Wallet failure vanished. Fixed at source in `ab363dfc` |
 | 2 | `d9b41f90` | 13:43:36 | SQLite **OOM-killed** 15:27:24 at 95% | `oom-kill ... task=php, pid=32234`, 9.2 GB anon RSS, cgroup `claude-code-bash`. Two runs of 25,249 tests do not fit in this container together. The MariaDB half of this pair was left to finish as a reconnaissance read |
 | 3 | `f5373689` | — | — | **retired before it started.** The MariaDB reconnaissance pass on `d9b41f90` named two more causes, both fixed; see the subsection below |
-| 4 | the candidate below | — | — | the runs that count; one engine at a time |
+| 4 | `64365257` | — | — | **retired by its own regression read.** Widening the shared `coupons` fixture collided with two tests that declared eight of those columns themselves: `duplicate column name: discount_type`, three errors, mine. Fixed in `0192d664` |
+| 5 | `0192d664` | — | — | the runs that count; one engine at a time |
 
 **The two failures attempt 2 did print before it died were a real defect, and are fixed.** The dead log stopped before PHPUnit's
 message section, so the order was rebuilt with `--list-tests` (25,249 entries, exactly the gate's count) and positions 19120-19121
@@ -182,6 +183,27 @@ is not redundant either.
 Two other fixtures declare a thin `coupons` -- `BuildsOrderPipelineSchema` and `BuildsAdvancedSearchSchema`. Their suites,
 `StaffSearchRoleAndCountryTest` among them, DO drive the order-details route and DO pass on MariaDB today, so nothing was
 changed there on a hunch; it is recorded as a named follow-up instead.
+
+### The code is frozen at `0192d664`, and both engines agree on the fixture change — 2026-12-05 18:40 UTC
+
+Widening a shared fixture is the change that has to be measured against everything that touches the table, and the first
+attempt at it was not. `64365257` was pushed on the SQLite reading's strength before that reading existed, and the reading
+came back with three errors of its own making: `tests/Feature/Address/ApiOrderPlacementTest` and
+`tests/Feature/Payments/SettlementsInOneProcessTest` were already adding eight of those columns by hand, so the second
+declaration was `duplicate column name: discount_type`. `0192d664` deletes the two local blocks rather than making them
+conditional -- both tests insert their coupon with every value set, so no default of theirs was load-bearing, and both
+declared the money columns `decimal(16, 2)` where production's are wide, so the deletion closes a fidelity divergence too.
+
+The evidence that stands, both engines, over every consumer of the fixture and the four harness fidelity guards:
+
+| engine | set | result |
+|---|---|---|
+| SQLite, `DB_STRICT_TESTS=1`, language writes fatal | the two classes, all of `tests/Feature/Address`, all of `tests/Feature/Payments`, `SellerApiOrderEditProductsTest`, the four `Harness*`/`InlineTables*` guards | **1,947 tests, 9,321 assertions, 0 failures, 0 errors**, 4 documented engine skips |
+| MariaDB 10.11.14, `DB_STRICT_TESTS=1`, strict | the same, less the SQLite-only guards | **1,915 tests, 9,134 assertions, 0 failures, 0 errors** |
+
+The four skips are the three `CompatibilityCommandTest` cases that need a real server and the row-lock case SQLite cannot
+hold. **Code is frozen here.** Documentation may still change, as this file has said since attempt 3; nothing under `app/`,
+`tests/` or `database/` may until both full gates end.
 
 ### The reconnaissance pass, and why the fixed SHA moved — 2026-12-05 15:20 UTC
 
