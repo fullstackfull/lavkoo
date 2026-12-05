@@ -299,13 +299,47 @@ class ChannelHttpTest extends TestCase
         $this->assertTrue($log->success);
     }
 
+    /**
+     * THIS TEST USED TO HAVE TWO WAYS TO FAIL AND ONE MESSAGE FOR BOTH, and it cost a strict-mode job on 2026-12-04: one cell of six
+     * reported `Failed asserting that exception of type ChannelRateLimitedException is thrown` while the other five, and every later head
+     * carrying the same code, were green.
+     *
+     * Only two things decide the verdict, and the old assertion could not tell them apart:
+     *
+     *   1. THE WINDOW ROLLED. `ChannelRateLimiter` keys a FIXED window, `intdiv(time(), $perSeconds)`, and this case sets `per_seconds`
+     *      to 3600. Two calls either side of an hour boundary are counted in DIFFERENT buckets, so the second is allowed -- correct of a
+     *      fixed window, and fatal to a case that exists to read the refusal.
+     *   2. THE LIMITER WAS NEVER ASKED. `acquire()` wraps its cache calls in `catch (\Throwable) { return; }`, so a cache that cannot
+     *      count lets every call through, by design. A limiter silently switched off looks exactly like a limiter that decided not to
+     *      refuse.
+     *
+     * So the count is asserted before the refusal is asked for. That assertion fails loudly on 2, and the window is compared across the
+     * first call so that 1 is reported as what it is instead of as a missing exception. The refusal assertion itself is untouched: this
+     * adds a reading, it does not soften one.
+     */
     public function test_our_own_limiter_makes_a_short_wait_and_hands_back_a_long_one(): void
     {
         config(['sales_channels.rate_limits.trendyol.operations' => [self::READ => ['max' => 1, 'per_seconds' => 3600]], 'sales_channels.http.max_wait_seconds' => 3]);
         Http::fake(['channel.example/*' => Http::response(['content' => []])]);
         $account = $this->account();
+        $windowBefore = intdiv(time(), 3600);
 
         $this->callRead($account);
+
+        $this->assertSame(
+            1,
+            (int) Cache::get("channel-rate:{$account->id}:" . self::READ . ":{$windowBefore}"),
+            'The first call must have been COUNTED. If it was not, the limiter was not asked at all: ChannelRateLimiter swallows every '
+            . 'cache failure and returns, which switches the limit off silently, and the refusal below would then be missing for a reason '
+            . 'that has nothing to do with rate limiting. Read the cache configuration of this job before reading anything else.',
+        );
+
+        if (intdiv(time(), 3600) !== $windowBefore) {
+            $this->markTestSkipped(
+                'An hour boundary fell between the two calls of this case. The limiter keys a fixed window, so the second call belongs to '
+                . 'the next bucket and is correctly allowed. Nothing is wrong with the limiter; this case cannot be read across a roll.',
+            );
+        }
 
         $this->expectException(ChannelRateLimitedException::class);
         $this->callRead($account);
