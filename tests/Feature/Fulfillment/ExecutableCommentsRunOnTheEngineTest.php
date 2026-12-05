@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Fulfillment;
 
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\PlatformWriteScanner;
 use Tests\TestCase;
@@ -28,13 +29,24 @@ class ExecutableCommentsRunOnTheEngineTest extends TestCase
     private const SEEDED = '350.12345678901234567890';
 
     /**
-     * Two gates whose verdicts are OPPOSITE on the two engines this project runs, which is the whole claim in two numbers: 80000 is at or
-     * below MySQL 8.0's own number and above the MySQL-compatibility number MariaDB answers `/*!` from, and 100000 is the reverse -- below
-     * MariaDB's own number and above MySQL 8.0's.
+     * Two gates whose verdicts differ on the two engines this project runs, which is the whole claim in two numbers: 80000 is at or below
+     * MySQL 8.0's own number and above the MySQL-compatibility number MariaDB answers `/*!` from, so it runs on MySQL and not on MariaDB.
+     * 100000 is below MariaDB's own number, so MariaDB runs it -- and MySQL does not merely leave it shut, it REFUSES THE STATEMENT, because
+     * a MySQL version gate is exactly five digits. {@see test_a_six_digit_gate_is_mariadbs_alone_and_mysql_will_not_parse_it}.
      */
     private const GATE_MYSQL_8_OPENS = 80000;
 
     private const GATE_MARIADB_OPENS = 100000;
+
+    /** What an engine did with one probe statement. A statement it would not parse did not write, but it did not leave a gate shut either. */
+    private const RAN = 'ran';
+
+    private const SHUT = 'accepted, and left shut';
+
+    private const REFUSED = 'refused to parse';
+
+    /** ER_PARSE_ERROR, the same number on both engines. Only this one is read as a verdict; any other failure is the test's own bug. */
+    private const ER_PARSE_ERROR = 1064;
 
     protected function setUp(): void
     {
@@ -116,6 +128,55 @@ class ExecutableCommentsRunOnTheEngineTest extends TestCase
     }
 
     /**
+     * The third verdict, exercised on whatever engine is running rather than only asserted of the absent one.
+     *
+     * The case below expects a refusal from MySQL, which this container has no copy of, so without this the refusal path would reach CI
+     * unread. A statement neither engine can parse proves the probe reports error 1064 as a verdict instead of letting it out as an error.
+     */
+    public function test_a_statement_this_engine_cannot_parse_is_recorded_as_a_refusal(): void
+    {
+        $this->assertSame(
+            self::REFUSED,
+            $this->verdictOn('update ' . self::TABLE . ' set set set'),
+            'A statement no engine can parse must come back as a refusal. If it came back as ' . self::SHUT . ', the probe is swallowing '
+            . 'parse errors somewhere else; if the case errored, it is not reading them at all.',
+        );
+    }
+
+    /**
+     * A SIX-DIGIT GATE IS MARIADB'S ALONE, AND MYSQL WILL NOT PARSE IT. Found by CI, not by reading a manual: MySQL 8 answered the three
+     * cases below with error 1064, reporting the syntax error at `0 update wallet_comment_probe set wallet_balance = 0`.
+     *
+     * A MySQL version gate is EXACTLY five digits. Handed six, the server takes the first five as the version and the rest as the body, so
+     * a `/*!100000` wrapper around an update is read as gate 10000 followed by the text `0 update ...`, which is not a statement. MariaDB's
+     * own gates may be six digits, and it runs the same text.
+     *
+     * This sharpens the reading below rather than softening it. One unchanged line EXECUTES on one engine and is a SYNTAX ERROR on the
+     * other, so what a static reader would need in order to judge the line is not just a version number but a dialect -- and a file has
+     * neither attached to it.
+     */
+    public function test_a_six_digit_gate_is_mariadbs_alone_and_mysql_will_not_parse_it(): void
+    {
+        $this->assertSame(
+            $this->isMariaDb() ? self::RAN : self::REFUSED,
+            $this->verdictOn('/*!' . self::GATE_MARIADB_OPENS . ' update ' . self::TABLE . ' set wallet_balance = 0 */'),
+            'A six-digit gate runs on MariaDB and is refused outright by MySQL. This engine (' . $this->serverVersion() . ') did neither: '
+            . 're-measure and record what it did here, and check whether the five-digit limit has moved before changing anything else.',
+        );
+    }
+
+    /** And the five-digit form of the same number IS a gate on both engines: the refusal above is about the digit count, nothing else. */
+    public function test_the_five_digit_form_of_that_number_is_an_ordinary_shut_gate_everywhere(): void
+    {
+        $this->assertSame(
+            self::SHUT,
+            $this->verdictOn('/*!99999 update ' . self::TABLE . ' set wallet_balance = 0 */'),
+            'A five-digit gate above every version this project has met is accepted and left shut on both engines. If this engine refused '
+            . 'it instead, the refusal above is not about the digit count and this file\'s reading of it is wrong.',
+        );
+    }
+
+    /**
      * THE READING THE READER'S DESIGN RESTS ON: one of these two gates opens on this server and the other does not, and WHICH of them is
      * which is a fact about the server. A file being read has no server attached to it, so there is no gate for a static reader to honour.
      */
@@ -158,10 +219,11 @@ class ExecutableCommentsRunOnTheEngineTest extends TestCase
             ? self::GATE_MYSQL_8_OPENS
             : self::GATE_MARIADB_OPENS;
 
-        foreach ([$shutHere => 'this engine left it shut', 999999 => 'every engine leaves it shut'] as $gate => $why) {
+        foreach ([$shutHere => 'this engine did not run it', 999999 => 'no engine runs it'] as $gate => $why) {
             $this->assertFalse(
                 $this->wrote('/*!' . $gate . ' update ' . self::TABLE . ' set wallet_balance = 0 */'),
-                "Gate {$gate} was expected shut on " . $this->serverVersion() . ": {$why}.",
+                "Gate {$gate} was expected not to run on " . $this->serverVersion() . ": {$why}. This engine said: "
+                    . $this->verdictOn('/*!' . $gate . ' update ' . self::TABLE . ' set wallet_balance = 0 */'),
             );
             $this->assertSame(
                 ['raw SQL set'],
@@ -174,10 +236,32 @@ class ExecutableCommentsRunOnTheEngineTest extends TestCase
 
     private function wrote(string $statement): bool
     {
-        $this->seedTheBalance();
-        DB::statement($statement);
+        return $this->verdictOn($statement) === self::RAN;
+    }
 
-        return $this->balance() !== self::SEEDED;
+    /**
+     * What this engine does with one statement, in three outcomes rather than two.
+     *
+     * `wrote()` used to run the probe unguarded, which was fine for as long as every form either ran or was ignored. A six-digit gate is
+     * neither on MySQL: the server rejects the statement, the exception came out of the test as an ERROR, and three cases below died on an
+     * engine whose answer they were written to record. Error 1064 is therefore read as the third verdict and nothing else is caught -- a
+     * missing table or a typo in the probe still fails the case, which is what should happen.
+     */
+    private function verdictOn(string $statement): string
+    {
+        $this->seedTheBalance();
+
+        try {
+            DB::statement($statement);
+        } catch (QueryException $refusal) {
+            if ((int) ($refusal->errorInfo[1] ?? 0) !== self::ER_PARSE_ERROR) {
+                throw $refusal;
+            }
+
+            return self::REFUSED;
+        }
+
+        return $this->balance() !== self::SEEDED ? self::RAN : self::SHUT;
     }
 
     private function seedTheBalance(): void
