@@ -5,7 +5,9 @@ namespace Tests\Feature\Localization;
 use Illuminate\Support\Facades\Session;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionClass;
+use ReflectionMethod;
 use ReflectionProperty;
+use RuntimeException;
 use Tests\Support\LanguageFiles;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
@@ -133,5 +135,70 @@ class ATestRunLeavesTheLanguageFilesAloneTest extends TestCase
         $held = (new ReflectionProperty(LanguageFiles::class, 'copies'))->getValue();
 
         $this->assertCount(7, (array) $held, 'one copy of each tracked locale, for the whole process');
+    }
+
+    /**
+     * A file that moved without GAINING a key never blames a test.
+     *
+     * This is half of what two runs in one working tree did on 2026-12-05: the other run's restore put a file back while this one was
+     * between two tests, so the file was not byte for byte the copy, and the guard failed a test for "write 0 key(s)" and then named
+     * none. The restore still has to put such a file back, so the two questions are now asked separately.
+     */
+    public function test_a_file_that_moved_without_gaining_a_key_is_restored_and_blames_nobody(): void
+    {
+        $path = $this->path('en');
+        $before = (string) file_get_contents($path);
+        file_put_contents($path, str_replace("<?php\n", "<?php\n\n// another run rewrote this file\n", $before));
+
+        $this->assertSame([], $this->keysWrittenToTheLanguageFiles(), 'no key was invented, so no test may be failed for it');
+        $this->assertSame([$path => []], LanguageFiles::filesThatMoved(), 'and the restore is still told to put it back');
+
+        $this->restoreLanguageFiles();
+
+        $this->assertSame($before, (string) file_get_contents($path));
+    }
+
+    /**
+     * The other half: with the naming switch on, a second live run in the same tree is refused rather than described, because neither run
+     * can tell whose key it is reading. Once, so the refusal cannot drown the run it stops.
+     */
+    public function test_a_second_live_run_in_the_same_tree_is_refused_once_and_names_it(): void
+    {
+        $announcement = $this->announceAForeignRun(pid: 1);
+        config(['gcc.tests.language_file_writes_are_failures' => true]);
+
+        try {
+            $this->assertContains(1, LanguageFiles::otherLiveRuns(), 'the other run is seen');
+
+            $refuse = (new ReflectionMethod(TestCase::class, 'refuseToNameAnOffendingTestWhileAnotherRunSharesTheTree'));
+
+            try {
+                $refuse->invoke($this);
+                $this->fail('a shared working tree must stop the run that would misname a test');
+            } catch (RuntimeException $refusal) {
+                $this->assertStringContainsString('pid 1', $refusal->getMessage());
+                $this->assertStringContainsString(base_path(), $refusal->getMessage());
+            }
+
+            $refuse->invoke($this);
+        } finally {
+            (new ReflectionProperty(TestCase::class, 'sharedTreeWasRefused'))->setValue(null, false);
+            @unlink($announcement);
+        }
+    }
+
+    /** Announces a run of another process in this working tree, the way a real run announces itself. */
+    private function announceAForeignRun(int $pid): string
+    {
+        $this->assertTrue(is_dir('/proc/' . $pid), 'the stand-in has to be a process that is really live');
+
+        $directory = (string) (new ReflectionMethod(LanguageFiles::class, 'liveRunsDirectory'))->invoke(null);
+        if (!is_dir($directory)) {
+            mkdir($directory, 0777, true);
+        }
+
+        file_put_contents($announcement = $directory . '/' . $pid, base_path());
+
+        return $announcement;
     }
 }

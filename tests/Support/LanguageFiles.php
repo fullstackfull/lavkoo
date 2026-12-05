@@ -24,6 +24,9 @@ final class LanguageFiles
     /** @var array<string, int> */
     private static array $times = [];
 
+    /** @var string|null the working tree this process took its copy of, for the question below */
+    private static ?string $directory = null;
+
     /**
      * Takes the copy, once.
      *
@@ -39,6 +42,9 @@ final class LanguageFiles
         // Every locale directory git tracks, not only the three a test was once seen to dirty: a refusal rendered with `lang: bd`
         // rewrites resources/lang/bd/new-messages.php whole (var_export normalisation, 530 lines), and a trait that only remembered
         // en/sa/ae left that in the tree (measured; found by Reviewer B).
+        self::$directory = $directory;
+        self::announceThisRun();
+
         self::$copies = [];
         foreach (self::LOCALES as $locale) {
             $path = $directory . "/resources/lang/{$locale}/new-messages.php";
@@ -54,7 +60,23 @@ final class LanguageFiles
     }
 
     /**
-     * Which keys each file has gained since the copy was taken, so that a guard can NAME them rather than report a dirty tree.
+     * Which keys each file has GAINED since the copy was taken, so that a guard can NAME them rather than report a dirty tree.
+     *
+     * A file that moved and gained nothing is not reported here, and that is the whole difference between this and
+     * {@see self::filesThatMoved()}: a test must never be failed for a write that named no key. It happened -- the guard reported
+     * "write 0 key(s)" and named none, which is unanswerable -- whenever a SECOND test process in the same working tree put the file
+     * back while this one was between two tests. The restore still needs that file, so the restore reads the other question.
+     *
+     * @return array<string, non-empty-list<string>> path => the keys it gained
+     */
+    public static function keysWritten(): array
+    {
+        return array_filter(self::filesThatMoved());
+    }
+
+    /**
+     * Which tracked files are not byte for byte the copy this process took, with the keys each has gained -- a list that is empty for a
+     * file whose text moved without gaining one. This is what the restore puts back.
      *
      * The common answer is "none", and it is reached without reading a single byte: the size and the modification time are compared
      * first, and the 3.8MB are read only for a file one of those says has moved. translate() rewrites the whole file through AtomicFile,
@@ -62,7 +84,7 @@ final class LanguageFiles
      *
      * @return array<string, list<string>> path => the keys it gained
      */
-    public static function keysWritten(): array
+    public static function filesThatMoved(): array
     {
         $written = [];
         clearstatcache();
@@ -87,7 +109,7 @@ final class LanguageFiles
     /** Puts back every file a test wrote to, in one step each, so a reader never sees half a file. */
     public static function restore(): void
     {
-        foreach (array_keys(self::keysWritten()) as $path) {
+        foreach (array_keys(self::filesThatMoved()) as $path) {
             $staging = $path . '.' . getmypid() . '.tmp';
             file_put_contents($staging, self::$copies[$path]);
             chmod($staging, fileperms($path) & 0777);
@@ -97,6 +119,116 @@ final class LanguageFiles
             }
             self::markPristine($path);
         }
+    }
+
+    /**
+     * The process ids of OTHER test runs live in the same working tree.
+     *
+     * Two phpunit processes in one tree share these files, and the guard that names an offending test cannot work there: each sees the
+     * other's writes against its own copy and blames whichever of its own tests happens to be in teardown at that moment. Measured on
+     * 2026-12-05, running the SQLite suite and the MariaDB suite together in ONE worktree: 31 failures in one run, among them
+     * `Unit\Wallet\OneWalletWriterTest`, which reads source files and renders nothing, failed for `address_not_found!`, and eight
+     * storefront tests failed for keys of the admin coupon and product forms. The restore is safe either way -- a whole file is replaced
+     * -- so this is asked only by the guard that assigns blame.
+     *
+     * Each run announces itself with a file named after its pid, and removes it on the way out; a file whose process is gone is swept, so
+     * a run that was killed does not hold the next one up.
+     *
+     * @return list<int>
+     */
+    public static function otherLiveRuns(): array
+    {
+        $directory = self::liveRunsDirectory();
+        $others = [];
+
+        foreach ((array) glob($directory . '/*') as $file) {
+            $pid = (int) basename((string) $file);
+            if ($pid === 0 || $pid === getmypid()) {
+                continue;
+            }
+
+            if (self::processIsLive($pid)) {
+                if (!self::oneOfUsStartedTheOther($pid)) {
+                    $others[] = $pid;
+                }
+
+                continue;
+            }
+
+            @unlink((string) $file);
+        }
+
+        return $others;
+    }
+
+    /** Announces this process in the tree it is testing, once, and takes the announcement back when it ends however it ends. */
+    private static function announceThisRun(): void
+    {
+        $directory = self::liveRunsDirectory();
+        if (!is_dir($directory)) {
+            @mkdir($directory, 0777, true);
+        }
+
+        $announcement = $directory . '/' . getmypid();
+        @file_put_contents($announcement, (string) self::$directory);
+        register_shutdown_function(static fn (): bool => @unlink($announcement));
+    }
+
+    /** Outside the working tree, because a file inside it would be the very dirt this class exists to keep out. */
+    private static function liveRunsDirectory(): string
+    {
+        return sys_get_temp_dir() . '/lavkoo-test-runs-' . md5((string) self::$directory);
+    }
+
+    /**
+     * Is this run and the other one the same run, in two processes?
+     *
+     * {@see \Tests\Unit\Ci\CiLanguageFilesStayUnchangedTest} proves the naming switch by STARTING a phpunit of its own on a fixture in
+     * this same tree, and a suite that deliberately starts a child must not be stopped for it: the child's write is the thing being
+     * measured and the parent is waiting for it. So a run related to this one by descent is not a competitor. Two runs with no such
+     * relation -- one worktree, two engines -- are, and are what the refusal is for.
+     */
+    private static function oneOfUsStartedTheOther(int $pid): bool
+    {
+        return in_array($pid, self::ancestorsOf(getmypid()), true) || in_array(getmypid(), self::ancestorsOf($pid), true);
+    }
+
+    /**
+     * @return list<int> every process above this one, up to the first that cannot be read
+     */
+    private static function ancestorsOf(int $pid): array
+    {
+        $ancestors = [];
+
+        while (($parent = self::parentOf($pid)) !== null && $parent > 1 && !in_array($parent, $ancestors, true)) {
+            $ancestors[] = $parent;
+            $pid = $parent;
+        }
+
+        return $ancestors;
+    }
+
+    /** The fourth field of `/proc/<pid>/stat`, read past the comm field, which may itself hold spaces and brackets. */
+    private static function parentOf(int $pid): ?int
+    {
+        $stat = @file_get_contents('/proc/' . $pid . '/stat');
+        if ($stat === false || ($afterComm = strrpos($stat, ') ')) === false) {
+            return null;
+        }
+
+        $fields = explode(' ', substr($stat, $afterComm + 2));
+
+        return isset($fields[1]) ? (int) $fields[1] : null;
+    }
+
+    /** `/proc` first: it answers for a process this one may not signal, and every engine of this suite runs on Linux. */
+    private static function processIsLive(int $pid): bool
+    {
+        if (is_dir('/proc/' . $pid)) {
+            return true;
+        }
+
+        return function_exists('posix_kill') && posix_kill($pid, 0);
     }
 
     private static function markPristine(string $path): void

@@ -18,12 +18,17 @@ use App\Services\Theme\LocalisedSettings;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
+use RuntimeException;
+use Tests\Support\LanguageFiles;
 use Tests\Support\RestoresLanguageFiles;
 
 abstract class TestCase extends BaseTestCase
 {
     use CreatesApplication;
     use RestoresLanguageFiles;
+
+    /** Whether this run has already said that it shares its working tree with another, which it says once. */
+    private static bool $sharedTreeWasRefused = false;
 
     /** Every test builds its own database, so what the schema classes remembered about the previous one must not carry over. */
     protected function setUp(): void
@@ -77,6 +82,44 @@ abstract class TestCase extends BaseTestCase
         // then threw would otherwise leave its key behind for good. Reading what the files are is stat-only once the process has its copy.
         $this->rememberLanguageFiles();
         $this->restoreLanguageFiles();
+        $this->refuseToNameAnOffendingTestWhileAnotherRunSharesTheTree();
+    }
+
+    /**
+     * Two phpunit processes in one working tree share `resources/lang`, and the switch that NAMES the test which invented a key cannot
+     * work there: each process diffs those files against its own copy, so it reads the other's writes as its own test's, and the other's
+     * restore as a file that moved and gained nothing.
+     *
+     * Measured on 2026-12-05 on `ba0a6257`, the SQLite suite and the MariaDB suite started together in one worktree: 31 failures
+     * in the reduced run alone, every one of them this guard. `Unit\Wallet\OneWalletWriterTest`, which reads source files and renders no
+     * page, was failed for `address_not_found!`; eight storefront address tests were failed for `Code_is_required!` and
+     * `The_minimum_order_quantity_is_required!`, which belong to the admin coupon and product forms of the other run; and others were
+     * failed for "0 key(s)" and named none. None of it was a defect of the code under test, and a gate that reports artifacts as defects
+     * is worse than no gate.
+     *
+     * So the contention is refused rather than described: the run stops at the first test, once, naming the other process. Each engine
+     * gets its own worktree, which is also what CI does. The RESTORE is left alone and stays on in every process -- it replaces a whole
+     * file and keeps the tree clean whatever else is running -- and with the switch off, which is how the suite ships, nothing here fires.
+     */
+    private function refuseToNameAnOffendingTestWhileAnotherRunSharesTheTree(): void
+    {
+        if (self::$sharedTreeWasRefused || !(bool) config('gcc.tests.language_file_writes_are_failures')) {
+            return;
+        }
+
+        $others = LanguageFiles::otherLiveRuns();
+        if ($others === []) {
+            return;
+        }
+
+        self::$sharedTreeWasRefused = true;
+
+        throw new RuntimeException(
+            'Another test run (pid ' . implode(', ', $others) . ') is live in ' . base_path() . ', and '
+            . 'GCC_TEST_LANGUAGE_FILE_WRITES_ARE_FAILURES is on. Both runs write resources/lang, so neither can say which test wrote a '
+            . "key: the keys of one run get reported against the tests of the other.\n\nGive each run its own worktree, or run them one "
+            . 'after the other. This is reported once; the rest of this run no longer names an offending test.',
+        );
     }
 
     /**
@@ -95,7 +138,8 @@ abstract class TestCase extends BaseTestCase
     {
         $written = $this->keysWrittenToTheLanguageFiles();
         $this->restoreLanguageFiles();
-        $failures = $written !== [] && (bool) config('gcc.tests.language_file_writes_are_failures') ? $written : [];
+        $blames = (bool) config('gcc.tests.language_file_writes_are_failures') && !self::$sharedTreeWasRefused;
+        $failures = $written !== [] && $blames ? $written : [];
 
         parent::tearDown();
 
