@@ -342,10 +342,16 @@ trait GrantsSellerMarkets
             $table->string('reference_id', 100)->nullable();
             // The line a seller reads on one order's breakdown: `SellerOrderBreakdownService::ledgerEntries()` answers it beside the
             // entry's type, money, status and `available_at`, and the seller app prints it (`OrderBreakdownModel`'s `description`).
-            // The three fixtures the money tracks wrote declare it the same way (BuildsWalletAndVendorLedgerSchema,
-            // BuildsSellerLedgerWorld), and `VendorLedgerEntry` makes it fillable; without it here the breakdown's ledger list was
-            // empty and the five keys a row carries were measured against nothing.
-            $table->string('description')->nullable();
+            // `VendorLedgerEntry` makes it fillable; without it here the breakdown's ledger list was empty and the five keys a row
+            // carries were measured against nothing.
+            //
+            // TEXT, and the choice is not free. Four fixtures of this one table declare this column and they do not agree:
+            // `BuildsWalletAndVendorLedgerSchema` and `BuildsSellerLedgerWorld` say `string`, `BuildsLedgerWorld` and the payout
+            // reserve of `SellerWorkContinuesWhileAMarketIsStoppedTest` say `text`. Production is not knowable from this tree --
+            // the table has no migration and the installation dump it came from is not in the repository, which the docblock of
+            // `2026_11_27_100300_add_legal_entity_to_vendor_ledger_entries_table` says in as many words -- so the wider of the two
+            // is taken, because a writer that is given more room than production has fails nothing, and one given less truncates.
+            $table->text('description')->nullable();
             $table->timestamp('available_at')->nullable();
             $table->timestamps();
         });

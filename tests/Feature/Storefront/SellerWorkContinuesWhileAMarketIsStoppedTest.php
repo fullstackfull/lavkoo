@@ -65,7 +65,6 @@ class SellerWorkContinuesWhileAMarketIsStoppedTest extends TestCase
         $this->giveOrdersTheColumnsItsWritersWrite();
         $this->createTheSellerCentreTables();
         $this->createTheSellerLedger();
-        $this->giveTheLedgerTheColumnAPayoutReserveWrites();
         $this->theShopHasEarnedSomethingInEveryMarket();
         $this->createTheDigitalCatalogueTables();
         $this->createThePayoutRequestTable();
@@ -303,17 +302,6 @@ class SellerWorkContinuesWhileAMarketIsStoppedTest extends TestCase
             $table->decimal('payout_amount', 24, 3)->nullable();
             $table->decimal('exchange_rate', 24, 6)->nullable();
             $table->timestamps();
-        });
-    }
-
-    /**
-     * The one column a payout RESERVE writes that the shared ledger helper does not have, because no test had driven a payout
-     * against it: the helper is built from what the readers read, and this is a writer.
-     */
-    private function giveTheLedgerTheColumnAPayoutReserveWrites(): void
-    {
-        Schema::table('vendor_ledger_entries', function (Blueprint $table) {
-            $table->text('description')->nullable();
         });
     }
 
