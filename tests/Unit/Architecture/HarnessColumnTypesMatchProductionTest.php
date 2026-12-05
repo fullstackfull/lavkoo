@@ -125,15 +125,20 @@ class HarnessColumnTypesMatchProductionTest extends TestCase
      * How many divergences there are, which must only ever fall.
      *
      * The three floors above say the scan has not stopped reading. This one says the opposite thing about the
-     * inventory: 160 declarations over 61 columns disagree with production today, and adding a 161st is a thing to
+     * inventory: 142 declarations over 50 columns disagree with production today, and adding a 143rd is a thing to
      * notice even when it is correctly named below. It is a CEILING, so closing a column passes and must then be
      * lowered in the same commit, which `test_every_named_divergence_is_still_one` already forces.
      *
-     * It has fallen once already, from 193 on the day it was written to 160 the same week, when the four columns of the
-     * group called THE KIND FLIP WITH CONSEQUENCES were closed: an id production keeps as a string and 33 fixture
-     * declarations built as an integer.
+     * It has fallen twice, from 193 on the day it was written:
+     *  - to 160, when the four columns of the group called THE KIND FLIP WITH CONSEQUENCES were closed: an id
+     *    production keeps as a string and 33 fixture declarations built as an integer;
+     *  - to 142, when the two `json` groups were closed: 18 declarations over 9 columns built as `text` or `longText`
+     *    where production declares `json`, so a fixture took values MySQL refuses. That one needed the table read with
+     *    the column, because `refund_requests.payment_info` IS a `longText` in production and shares the column name
+     *    with the `offline_payments.payment_info` that is not -- and six of the nine column names are carried by other
+     *    tables too.
      */
-    private const DIVERGENCES_AT_MOST = 160;
+    private const DIVERGENCES_AT_MOST = 142;
 
     /**
      * Every divergence that exists today, grouped by its exact shape, with the reason it is what it is.
@@ -187,20 +192,6 @@ class HarnessColumnTypesMatchProductionTest extends TestCase
                 'users.login_hit_count',
             ],
         ],
-        'json declared longText' => [
-            'why' => 'MySQL VALIDATES what goes into a `json` column and refuses what does not parse; a text column takes '
-                . 'anything. A fixture built as text lets a test write `\'not json\'` into a column production rejects, and '
-                . '`->where(\'payment_info->method\', ...)` is a `json` operation these fixtures cannot answer. ',
-            'production' => 'json',
-            'harness' => 'longText',
-            'columns' => [
-                'audit_logs.after',
-                'audit_logs.before',
-                'audit_logs.context',
-                'offline_payments.payment_info',
-                'order_details_rewards.reward_details',
-            ],
-        ],
         'text declared longText' => [
             'why' => 'production caps these at 64 KB and the fixture takes 4 GB. An address snapshot or a colour list over 64 KB '
                 . 'passes here and is truncated there. ',
@@ -231,19 +222,6 @@ class HarnessColumnTypesMatchProductionTest extends TestCase
             'columns' => [
                 'refund_statuses.change_by_id',
                 'refund_transactions.refund_id',
-            ],
-        ],
-        'json declared text' => [
-            'why' => 'the same JSON validation gap as the `longText` group above, written at a smaller size. ',
-            'production' => 'json',
-            'harness' => 'text',
-            'columns' => [
-                'email_templates.hide_field',
-                'email_templates.pages',
-                'email_templates.social_media',
-                'offline_payments.payment_info',
-                'reviews.attachment',
-                'withdraw_requests.withdrawal_method_fields',
             ],
         ],
         'string declared text' => [

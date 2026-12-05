@@ -70,7 +70,7 @@ final class RefundTables
             $table->unsignedBigInteger('order_details_id')->nullable();
             $table->string('reward_type');
             $table->decimal('reward_amount', 40, 20)->default(0);
-            $table->longText('reward_details')->nullable();
+            $table->json('reward_details')->nullable();
             $table->boolean('reward_delivered')->default(false);
             $table->timestamps();
         });

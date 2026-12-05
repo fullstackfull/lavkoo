@@ -450,9 +450,9 @@ trait GrantsSellerMarkets
             // decision's transaction, and rolling that transaction back then failed with "SAVEPOINT trans2 does not exist" -- 39 errors in
             // CI run 698, none of them visible on SQLite, which stores 'AE' in an integer column without complaint.
             $table->string('subject_id')->nullable();
-            $table->longText('before')->nullable();
-            $table->longText('after')->nullable();
-            $table->longText('context')->nullable();
+            $table->json('before')->nullable();
+            $table->json('after')->nullable();
+            $table->json('context')->nullable();
             $table->string('ip_address')->nullable();
             $table->text('user_agent')->nullable();
             $table->timestamps();

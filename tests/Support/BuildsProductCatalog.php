@@ -376,7 +376,7 @@ trait BuildsProductCatalog
             $table->unsignedBigInteger('delivery_man_id')->nullable();
             $table->unsignedBigInteger('order_id')->nullable();
             $table->text('comment')->nullable();
-            $table->text('attachment')->nullable();
+            $table->json('attachment')->nullable();
             $table->integer('rating')->default(5);
             $table->boolean('status')->default(true);
             $table->boolean('is_saved')->default(false);

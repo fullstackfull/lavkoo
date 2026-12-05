@@ -70,7 +70,7 @@ trait BuildsOrderCurrencySurfaces
             Schema::create('offline_payments', function ($table): void {
                 $table->id();
                 $table->unsignedBigInteger('order_id');
-                $table->longText('payment_info')->nullable();
+                $table->json('payment_info')->nullable();
                 $table->timestamps();
             });
         }
@@ -162,9 +162,9 @@ trait BuildsOrderCurrencySurfaces
                 $table->string('button_url')->nullable();
                 $table->string('footer_text')->nullable();
                 $table->string('copyright_text')->nullable();
-                $table->text('pages')->nullable();
-                $table->text('social_media')->nullable();
-                $table->text('hide_field')->nullable();
+                $table->json('pages')->nullable();
+                $table->json('social_media')->nullable();
+                $table->json('hide_field')->nullable();
                 $table->tinyInteger('button_content_status')->default(1);
                 $table->tinyInteger('product_information_status')->default(1);
                 $table->tinyInteger('order_information_status')->default(1);

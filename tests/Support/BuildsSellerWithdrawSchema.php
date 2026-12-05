@@ -70,7 +70,7 @@ trait BuildsSellerWithdrawSchema
             $table->unsignedBigInteger('admin_id')->nullable();
             $table->string('amount')->default(0);
             $table->unsignedBigInteger('withdrawal_method_id')->nullable();
-            $table->text('withdrawal_method_fields')->nullable();
+            $table->json('withdrawal_method_fields')->nullable();
             $table->text('transaction_note')->nullable();
             $table->unsignedTinyInteger('approved')->default(0);
             $table->string('request_method_type')->nullable();
