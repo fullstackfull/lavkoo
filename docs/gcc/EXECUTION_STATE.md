@@ -4231,3 +4231,40 @@ frozen instead of forgotten: **322 divergences over 119 files**, held as a per-f
 - **CI capacity is a fact to measure, not assume.** Actions stopped accepting work after 08:38 UTC; at 09:45 UTC, 19 runs queued with none in
   progress, oldest from 2026-12-04 22:43 UTC, across several sessions' branches. No head can be called green on CI today, the
   runner list is not readable from here, and the cause is the owner's to check.
+
+### Round 14, first batch — every writer of the money, and the halalas a display setting was taking (2026-12-05 11:42 UTC)
+
+Heads `67d67219` (`gcc/r14-the-points-stay-in-their-market`, PR 217 draft, fast-forwarded into `gcc/r14-integration`) and the
+top-up repair on `gcc/r14-a-top-up-credits-what-was-paid`. Full report:
+`handoffs/2026-12-05-1142-round-14-every-writer-of-the-money.md`.
+
+**MET 1,540 / CODED 130 / MISSING 89.** `check_citations.php` `unresolved: 0`.
+
+**GCC-15 slice 4 is complete, and the scope error that nearly shipped is the lesson.** The slice was wired through two wallet
+writers. There are **five** copies of one wallet write and **two** of one points write; wiring some and not others would have
+been worse than wiring none, because a listed market's top-up landing in its account through one path and only in the one
+`users` column through another puts the two figures permanently out of step, and the backfill's reconciliation is what would
+then be wrong. All seven read the market off the **ledger row**, apply through `MarketBalanceAuthority`, and judge a debit
+through one method, `balanceToJudge()`.
+
+**Rules this pass adds:**
+
+- **Count the writers before wiring one.** `grep -rln "new WalletTransaction("` answers in a second what a careful reading of
+  one writer never asks. The same question for the points ledger found two.
+- A guard that names the writers it knows is the half that survives the next copy. The inventory fails when a file writes
+  `wallet_transactions` or `loyalty_point_transactions` and is not in it, or is in it and does not ask the authority — so a
+  sixth writer fails a test instead of quietly being the unwired one.
+- **A flag that means two things is not a lever.** `amountInUsd` says both "this figure is in the unit you store" and "settle
+  the balance to two decimals". The first was wanted for the gateway top-up and the second is wrong for it: the stored figure
+  is 26.666667 of a unit for a 100 riyal payment under E-V2's correction, and settling it read the account back as 100.01
+  riyals instead of 100. `WhatAPaymentIsWorthTest` caught it. The rate is applied on its own instead —
+  `defaultCurrencyRate()`, which the till lane had already lifted out of `usdToDefaultCurrency` for the same reason.
+- **A display setting had been taking money.** `usdToDefaultCurrency()` floors at `decimal_point_settings`, the number of
+  decimals an operator chose to SHOW; the admin field's minimum is 0, and at 0 a customer charged 100.50 riyals was credited
+  100 — and fell under a bonus band that starts at 100.50, so the loss cost the band as well as itself. The repair is in the
+  CALLER, so no till, admin page or checkout changes and the writers' arithmetic is untouched, which is what makes it narrow
+  enough to make while open financial decision 1 is still open.
+- **CI is now a settled fact, not a wait.** 16 runs queued, **0 in progress**, oldest 2026-12-04 22:43 UTC, while GitHub
+  reports Actions operational and the queued jobs ask for plain `ubuntu-latest`. Nothing in the workflow can change that, which
+  also retires the proposal to trim the engine matrix on drafts. The three non-test gates were run locally over the whole
+  `main`..integration diff instead and all pass; `docs/gcc/MERGE-TO-MAIN-GATE.md` records steps 1 to 6 of the owner's nine.
