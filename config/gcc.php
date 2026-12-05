@@ -1636,6 +1636,21 @@ return [
         // looked at first, and because the counter is what every guest row of every installation was issued from.
         'guest_id' => [
             'unguessable' => filter_var(env('GCC_UNGUESSABLE_GUEST_ID', false), FILTER_VALIDATE_BOOLEAN),
+
+            // Whether a guest id a caller NAMES has to be one this shop actually issued (A2-07, the ACCEPTING end -- `unguessable` above
+            // is the issuing end). Off by default, and off is the platform of today for every id a shop ever handed out: any number is
+            // accepted, as it always was.
+            //
+            // What is NOT a setting, and is refused with it either way, is a value no `customer_id` column can hold. The gate asked only
+            // whether a non-empty value was present, and the value goes straight into `carts.customer_id`, `orders.customer_id` and
+            // `shipping_addresses.customer_id`, all declared `bigInteger`. So `guest-1` was an HTTP 500 on a strict server and customer
+            // 0 -- ONE CART SHARED by every caller who sent a word -- on a lenient one. That is a defect, not a policy.
+            //
+            // With it on, a number no guest holds is answered `Unauthorized` instead of an empty cart, which is what makes an unguessable
+            // id worth having: a wrong guess stops being something to keep guessing from. It is turned on together with `unguessable`,
+            // and not before the installation knows that no app build still holds an id from a database that was restored or re-seeded --
+            // those callers would be refused a cart they are given today.
+            'must_be_issued' => filter_var(env('GCC_GUEST_ID_MUST_BE_ISSUED', false), FILTER_VALIDATE_BOOLEAN),
         ],
     ],
 

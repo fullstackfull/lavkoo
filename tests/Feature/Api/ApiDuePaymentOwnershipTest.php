@@ -354,12 +354,25 @@ class ApiDuePaymentOwnershipTest extends ApiAddressTestCase
         $this->assertOrderUntouched(self::GUEST_ORDER, 'guest wallet');
     }
 
+    /**
+     * Two refusals, and which one a caller gets says where it was refused.
+     *
+     * `78` is a NUMBER that is not this order's guest, so it reaches the endpoint and is refused there for the order it asked about. The
+     * other four are not shapes a guest id can have -- `guest_users.id` is what the shop issues and `carts.customer_id` is a
+     * `bigInteger` -- so since A2-07's accepting half they are refused at the door by `APIGuestMiddleware`, which answers its own
+     * `Unauthorized`. Both are 401 and neither writes anything, which is what this case is for; the message is asserted so that a
+     * malformed id silently becoming a reachable one would fail here.
+     */
     public function test_a_wrong_or_malformed_guest_id_is_refused_without_writes(): void
     {
-        foreach (['78', '77abc', '-77', '7.7e1', '0x4d'] as $guestId) {
+        foreach (['78' => false, '77abc' => true, '-77' => true, '7.7e1' => true, '0x4d' => true] as $guestId => $refusedAtTheDoor) {
             foreach ($this->allEndpoints() as $label => [$uri, $builder]) {
                 $response = $this->postJson($uri, $this->{$builder}(self::GUEST_ORDER, ['guest_id' => $guestId]));
-                $this->assertRefused($response, "guest_id '{$guestId}' {$label}", hasNoIdentity: $label === 'wallet');
+                $this->assertRefused(
+                    $response,
+                    "guest_id '{$guestId}' {$label}",
+                    hasNoIdentity: $refusedAtTheDoor || $label === 'wallet',
+                );
             }
         }
 

@@ -2,12 +2,19 @@
 
 namespace Tests\Feature\Cart;
 
+use App\Services\Identity\GuestIdentifier;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature\Address\ApiAddressTestCase;
 
 /**
- * A REPRODUCER, not a repair: the mobile API accepts any `guest_id` a caller names, and `carts.customer_id` is an integer column.
+ * What `carts.customer_id` does with a guest id that is not a number, and the gate that now stops one reaching it.
+ *
+ * This file was written as a REPRODUCER: the mobile API accepted any `guest_id` a caller named, `carts.customer_id` is an integer
+ * column, and the decision about what to do was recorded as the owner's. It is now the record of the repair as well -- the gate asks
+ * `App\Services\Identity\GuestIdentifier` whether the value is an identity this shop could have issued, and refuses it with 401 if it
+ * is not (`tests/Feature/Security/AGuestIdIsOneTheShopIssuedTest`). What the COLUMN does with such a value is unchanged and is still
+ * measured here, because the column is what made the defect reachable and a second writer could reach it again.
  *
  * `APIGuestMiddleware::handle()` lets a request through on nothing but the presence of `guest_id` -- its own docblock says so, "the mobile
  * API accepts any guest id a caller names" -- and `CartManager` takes that value as the owner of the row it writes
@@ -26,11 +33,16 @@ use Tests\Feature\Address\ApiAddressTestCase;
  * `HiddenProductExposureTest` and `SellerApiSearchScopeTest`. That is the proof that the application reaches this insert with a
  * non-numeric id. What this file adds is the measurement of what the COLUMN does with it, which a lenient server does silently.
  *
- * **What it does NOT do is change any of it.** Refusing a non-numeric `guest_id`, or widening the column, changes which requests are
- * accepted and which cart a caller reaches. `tests/Feature/Cart/CartRowOwnershipTest` -- the file that settled who may change a cart row --
- * pins the NUMERIC cases only (a guest id that is a customer's id, and a guest who shares a customer's number), so this is the case nobody
- * pinned. It is pinned here as it behaves today, written up with a recommendation in
- * docs/gcc/audits/2026-11-30-strict-sql-staff-scope/README.md, and the decision is the owner's.
+ * **What was decided, and why it needed no release of either app.** Refusing a non-numeric `guest_id` changes which requests are accepted,
+ * which is why this file left it to the owner. A guest id is ISSUED BY THE SERVER and sent back unchanged -- `GET /api/v1/get-guest-id`
+ * hands out `guest_users.id` -- so no app build has a reason to send anything but that number, and the value refused is one the platform
+ * could never have handed out. The existence half of the same question, whether a NUMBER has to be a guest the shop actually issued, does
+ * change what a caller holding a stale id is answered, so that half is a setting and ships off
+ * (`gcc.identity.guest_id.must_be_issued`). Recorded in `docs/gcc/tracker/owner-decisions.md`; the write-up this file was first filed
+ * with is `docs/gcc/audits/2026-11-30-strict-sql-staff-scope/README.md`.
+ *
+ * `tests/Feature/Cart/CartRowOwnershipTest` -- the file that settled who may change a cart row -- pins the NUMERIC cases (a guest id that
+ * is a customer's id, and a guest who shares a customer's number), which the gate leaves exactly as they were.
  */
 class AGuestIdThatIsNotANumberTest extends ApiAddressTestCase
 {
@@ -73,13 +85,16 @@ class AGuestIdThatIsNotANumberTest extends ApiAddressTestCase
 
     // ---------------------------------------------------------------- the source: who may name an owner, and what the column holds
 
-    public function test_the_api_lets_a_request_through_on_a_guest_id_it_does_not_check(): void
+    /** The gate used to read `if ($request->guest_id)`, true of any non-empty string. It now asks what the value IS. */
+    public function test_the_api_no_longer_lets_a_request_through_on_the_presence_of_a_guest_id(): void
     {
-        $this->assertMatchesRegularExpression(
-            '/if \(\$request->guest_id\) \{\s*return \$next\(\$request\);/',
-            (string) file_get_contents(base_path('app/Http/Middleware/APIGuestMiddleware.php')),
-            'the API guest middleware passes a request on the PRESENCE of guest_id; if it has started checking what it is, this file is '
-            . 'stale and the defect may be closed',
+        $gate = (string) file_get_contents(base_path('app/Http/Middleware/APIGuestMiddleware.php'));
+
+        $this->assertStringNotContainsString('if ($request->guest_id) {', $gate, 'presence is not identity');
+        $this->assertStringContainsString('$this->identifiers->isIssued($request->guest_id)', $gate);
+        $this->assertFalse(
+            app(GuestIdentifier::class)->isIssued('guest-1'),
+            'and what it asks refuses the value this file measures the column against',
         );
     }
 

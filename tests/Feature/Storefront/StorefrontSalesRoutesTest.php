@@ -17,6 +17,9 @@ use Tests\TestCase;
  */
 class StorefrontSalesRoutesTest extends TestCase
 {
+    /** A NUMBER, because `APIGuestMiddleware` now asks `GuestIdentifier::isIssued()` and a guest id is `guest_users.id`: a word was accepted before this and went on to be written into `carts.customer_id`, a `bigInteger` (A2-07). What is being measured here is the storefront's refusal, which happens after the gate. */
+    private const GUEST_ID = 1;
+
     use BuildsStorefrontLegalDocuments;
 
     private const SALE_GATE = 'storefront.sellable';
@@ -180,7 +183,7 @@ class StorefrontSalesRoutesTest extends TestCase
         config(['gcc.storefronts.enabled' => true, 'gcc.storefronts.countries.AE.active' => true]);
         $route = $this->routeRunning('\\Customer\\PaymentController@payment');
 
-        $this->postJson('/' . $route->uri(), ['guest_id' => 'guest-1'], ['X-Storefront' => 'AE'])
+        $this->postJson('/' . $route->uri(), ['guest_id' => self::GUEST_ID], ['X-Storefront' => 'AE'])
             ->assertStatus(422)
             ->assertJsonPath('code', 'storefront_not_sellable');
     }
@@ -218,7 +221,7 @@ class StorefrontSalesRoutesTest extends TestCase
         $route = $this->routeRunning('\\Customer\\PaymentController@payment');
         $wording = require base_path("resources/lang/{$locale}/messages.php");
 
-        $refused = $this->postJson('/' . $route->uri(), ['guest_id' => 'guest-1'], ['X-Storefront' => 'AE', 'lang' => $header])
+        $refused = $this->postJson('/' . $route->uri(), ['guest_id' => self::GUEST_ID], ['X-Storefront' => 'AE', 'lang' => $header])
             ->assertStatus(422)
             ->assertJsonPath('code', 'storefront_not_sellable');
 

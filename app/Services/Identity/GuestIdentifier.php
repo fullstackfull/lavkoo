@@ -43,6 +43,48 @@ final class GuestIdentifier
         return (bool) config('gcc.identity.guest_id.unguessable', false);
     }
 
+    /** Whether a guest id a caller names has to be one this shop actually issued, rather than any number. */
+    public function mustBeIssued(): bool
+    {
+        return (bool) config('gcc.identity.guest_id.must_be_issued', false);
+    }
+
+    /**
+     * Whether this is a guest identity this shop issued, which is the only thing a guest route may be scoped to.
+     *
+     * Two questions, and the first is not a policy: the value has to be a shape a `customer_id` column can hold. That column is a
+     * `bigInteger` in `carts`, `orders` and `shipping_addresses`, so a value like `guest-1` is refused outright by a strict server
+     * (MySQL 1366, a 500 to the caller) and SILENTLY TURNED INTO 0 by a lenient one -- and every caller who sends a non-numeric id then
+     * shares the cart of customer 0. Digits only, no sign and no decimal point, between the floor and the ceiling this class mints
+     * between: `(int)` casting would read `1e3`, ` 1 ` and `9e99` as ids, and a value above the ceiling cannot be read back exactly by a
+     * JavaScript client, so it is not an id anybody could have been given.
+     *
+     * The second is the one the unguessable id is worth having for, and it is a setting because it changes what a caller holding an old
+     * id is answered: with `gcc.identity.guest_id.must_be_issued` on, the guest has to EXIST, so a wrong guess is `Unauthorized` rather
+     * than an empty cart to keep guessing from. One indexed lookup on a primary key. It ships off, like the unguessable minting it goes
+     * with, so this method's answer is today's answer for every id a shop ever handed out.
+     */
+    public function isIssued(mixed $guestId): bool
+    {
+        if (!$this->isAnIdentifierShape($guestId)) {
+            return false;
+        }
+
+        return !$this->mustBeIssued() || GuestUser::query()->whereKey((int) $guestId)->exists();
+    }
+
+    /** Whether the value is a whole number in the range this class mints in, written the one way such a number is written. */
+    private function isAnIdentifierShape(mixed $guestId): bool
+    {
+        if (!is_int($guestId) && (!is_string($guestId) || preg_match('/^\d+$/', $guestId) !== 1)) {
+            return false;
+        }
+
+        $id = (int) $guestId;
+
+        return (string) $id === (string) $guestId && $id >= self::FLOOR && $id <= self::CEILING;
+    }
+
     /**
      * A new guest, with the identifier this installation issues.
      *
