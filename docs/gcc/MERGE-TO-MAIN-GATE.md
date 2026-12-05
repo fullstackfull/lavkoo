@@ -130,7 +130,8 @@ older subsections of this step are estimates and are wrong by hours; these are n
 | 2 | `d9b41f90` | 13:43:36 | SQLite **OOM-killed** 15:27:24 at 95% | `oom-kill ... task=php, pid=32234`, 9.2 GB anon RSS, cgroup `claude-code-bash`. Two runs of 25,249 tests do not fit in this container together. The MariaDB half of this pair was left to finish as a reconnaissance read |
 | 3 | `f5373689` | — | — | **retired before it started.** The MariaDB reconnaissance pass on `d9b41f90` named two more causes, both fixed; see the subsection below |
 | 4 | `64365257` | — | — | **retired by its own regression read.** Widening the shared `coupons` fixture collided with two tests that declared eight of those columns themselves: `duplicate column name: discount_type`, three errors, mine. Fixed in `0192d664` |
-| 5 | `0192d664` | — | — | the runs that count; one engine at a time |
+| 5 | `0192d664` | 18:22:50 | SQLite ended 20:11:53 | **retired by its own full gate.** 25,256 tests, 175 errors, 3 failures. The errors are the attempt-4 collision found at full scope -- ten coupon classes whose base case builds `coupons` and whose traits then widened it; the failures are three stale CI registers. All six causes fixed in `2c1b8d68`; see the subsection below |
+| 6 | `2c1b8d68` | — | — | the runs that count; one engine at a time |
 
 **The two failures attempt 2 did print before it died were a real defect, and are fixed.** The dead log stopped before PHPUnit's
 message section, so the order was rebuilt with `--list-tests` (25,249 entries, exactly the gate's count) and positions 19120-19121
@@ -202,8 +203,75 @@ The evidence that stands, both engines, over every consumer of the fixture and t
 | MariaDB 10.11.14, `DB_STRICT_TESTS=1`, strict | the same, less the SQLite-only guards | **1,915 tests, 9,134 assertions, 0 failures, 0 errors** |
 
 The four skips are the three `CompatibilityCommandTest` cases that need a real server and the row-lock case SQLite cannot
-hold. **Code is frozen here.** Documentation may still change, as this file has said since attempt 3; nothing under `app/`,
-`tests/` or `database/` may until both full gates end.
+hold. **Code was frozen here, and the freeze did not hold**: the full SQLite gate on this SHA found 175 errors of this very
+change plus 3 stale CI registers, so the freeze moved to `2c1b8d68` (see the subsection dated 20:30 UTC). Documentation may
+still change, as this file has said since attempt 3; nothing under `app/`, `tests/` or `database/` may until both full gates
+end.
+
+### What the full SQLite gate on `0192d664` said, and why the consumer set I measured was the wrong set — 2026-12-05 20:30 UTC
+
+The whole suite on the frozen code: **25,256 tests, 918,159 assertions, 175 errors, 3 failures, 439 skipped**, 1h49m,
+SQLite, `DB_STRICT_TESTS=1`, language writes fatal, alone in the container. Every message was read. None of the 175 is a
+defect of the platform; **all 175 are mine**, and they are the same mistake as attempt 4, found at the only scope that
+could find it.
+
+**The errors.** `duplicate column name: added_by`, from `tests/Support/BuildsCouponCheckoutWorld.php:55` and
+`tests/Support/BuildsStorefrontCouponWorld.php:99`, in all ten classes that build a coupon checkout:
+
+| class | errors |
+|---|---|
+| `Storefront\StorefrontCouponRedemptionTest` | 42 |
+| `Storefront\CouponBehaviourPinsTest` | 25 |
+| `Storefront\CouponCurrencyRoundTripTest` | 24 |
+| `Storefront\CouponPercentageOfTheEligibleTotalTest` | 23 |
+| `Storefront\StorefrontCouponCustomerViewTest` | 16 |
+| `Coupon\ACouponDiscountsOnlyTheItemsItNamesTest` | 15 |
+| `Storefront\CouponCapAndBudgetTest` | 13 |
+| `Storefront\CouponGrantIsAtomicTest` | 11 |
+| `Storefront\CouponRefusalNamesItsOwnRuleTest` | 6 |
+| `Concurrency\CouponGrantConcurrencyTest` | 0 on SQLite: its four cases need a real engine and skip |
+
+**Why the 1,947-test consumer set above missed it, which is the part worth keeping.** I chose that set by asking which
+test files NAME the `coupons` table, and deleted the two local blocks it found. The files that broke name the table
+nowhere: they get it from `ApiAddressTestCase`, which is the base class, and then widen it through a trait. The set that
+has to be measured when a shared fixture changes is **the classes whose base case builds the table**, not the classes
+whose text mentions it -- 10 classes and 175 cases of difference between the two readings. A narrower gate would have
+reported this change as proven twice over.
+
+**The fix is the same shape as the defect it came from: one table, one declaration.** `BuildsApiAddressSchema` declares
+`coupons` with production's shape because the order pages read `customer_id` and `seller_id` from it; the two traits that
+added those same columns on top no longer do, and `BuildsCouponCheckoutWorld` now calls the single remaining helper. The
+alternative -- making each `Schema::table()` skip columns that already exist -- would have left three declarations of one
+table in place, which is the condition that produced the MariaDB 1054 in the first place. Column for column the types were
+identical, so no case loses an assertion.
+
+**The 3 failures were real, each named its own remedy, and none was a platform defect:**
+
+| failure | what it said | what it took |
+|---|---|---|
+| `Ci\CiEveryTestDirectoryRunsOnARealEngineTest` | `tests/Unit/Localization` runs on no real engine | the directory added to the notification/localization group |
+| `Ci\CiStrictModeCoverageIsDeclaredTest` | the same directory is in no strict-mode job | added to the strict list, NOT declared exempt: **measured** on MariaDB 10.11.14 with `DB_STRICT_TESTS=1`, 7 tests, 26 assertions, green, 0.78s |
+| `Ci\MigrationRegisterIsCompleteTest` | `docs/gcc/MIGRATION_REGISTER.md` is not what its generator produces | regenerated with `docs/gcc/tools/build_migration_register.php` |
+
+Both registers offered an exemption entry as the cheaper answer. An exemption would have had to state something about
+that directory I had not measured, so it was measured and the directory joined the jobs instead. `tests/Unit/Ci` is
+**236 tests / 2,822 assertions green** with the three repairs in.
+
+**The repair's own evidence, each run alone in the container:**
+
+| engine | set | result |
+|---|---|---|
+| SQLite, strict, language writes fatal | the ten coupon classes | **179 tests, 1,875 assertions, 0 failures, 0 errors**, 4 engine skips |
+| MariaDB 10.11.14, strict | the same ten | **179 tests, 1,948 assertions, 0 failures, 0 errors**, no skips |
+
+**A correction, and the harness caught it, not me.** The first MariaDB read of those ten classes was red with 109 errors.
+Two of my own runs were live in one worktree against one database, and each `Schema::dropAllTables()` took the other's
+tables away -- `Base table or view not found: 1146 Table 'pharmacy_testing_r215b.coupons' doesn't exist`. The
+language-file guard named the contention in its first error, which is exactly what `ab363dfc` added it for. The 179/1,948
+row above is the single-process re-read; the red one is not evidence of anything but my own process management.
+
+**Code is now frozen at `2c1b8d68`.** The 439 skips were read: 3 of them are `StrictModeTest` and the installation-dump
+scan, which say in their own text why SQLite cannot run them.
 
 ### The reconnaissance pass, and why the fixed SHA moved — 2026-12-05 15:20 UTC
 
