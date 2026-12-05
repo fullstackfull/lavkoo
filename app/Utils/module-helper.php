@@ -286,8 +286,23 @@ if (!function_exists('add_fund_to_wallet_success')) {
             $additional_data = json_decode($payment_data['additional_data'], true);
             session()->put('payment_mode', ($additional_data['payment_mode'] ?? 'web'));
 
-            $paymentAmount = Convert::usdPaymentModule(floatval($payment_data['payment_amount']), $payment_data['currency_code']);
-            $paymentAmount = usdToDefaultCurrency(amount: $paymentAmount);
+            // The DISPLAY decimals are taken out of the conversion the writer undoes (E-V1, axis E line 371).
+            //
+            // This converted the payment into the default currency with `usdToDefaultCurrency()` and the writer converted it straight
+            // back with `Convert::usd()`. Those two cancel -- `defaultCurrencyRate()` is the very divisor `Convert::usd` uses, and it is
+            // 1.0 while the store sells in one currency -- so the only thing the pair did was carry the FLOOR inside
+            // `usdToDefaultCurrency()`: a cut to the number of decimals the operator chose to SHOW amounts with. At
+            // `decimal_point_settings` of 2 the floor is an identity, because `payment_requests.payment_amount` is `decimal(24,2)` and
+            // there is nothing finer to lose, which is why this never showed. The admin field's minimum is 0
+            // (resources/views/admin-views/business-settings/website-info.blade.php:388), and at 0 a customer charged 100.50 riyals was
+            // credited 100.
+            //
+            // So the rate is applied on its own, the way the till already applies it (`defaultCurrencyRate()` was lifted out of
+            // `usdToDefaultCurrency` for the same reason: convert once, and not through a display rule). `amountInUsd` is NOT the answer
+            // here and was tried: it also settles the stored balance to two decimals, which is right for a checkout debit of an exact
+            // minor-unit figure and wrong for a top-up, whose stored figure is 26.666667 of a unit for a 100 riyal payment under the
+            // correction of E-V2 -- WhatAPaymentIsWorthTest reads that back as 100 riyals and settling it would read 100.01.
+            $paymentAmount = Convert::usdPaymentModule(floatval($payment_data['payment_amount']), $payment_data['currency_code']) * defaultCurrencyRate();
             $wallet_transaction = app(WalletTopUpRegister::class)->creditOnce(
                 paymentId: (string) $payment_data['id'],
                 customerId: (int) $payment_data['payer_id'],

@@ -63,8 +63,12 @@ class CustomerManager
             if (in_array($transaction_type, ['add_fund_by_admin', 'add_fund', 'order_refund', 'loyalty_point', 'due_payment_for_order','return_order_amount_by_admin'])) {
                 $credit = $amount;
                 if ($transaction_type == 'add_fund') {
-                    $wallet_transaction->admin_bonus = Helpers::add_fund_to_wallet_bonus(Convert::usd($amount ?? 0));
-                    $add_fund_to_wallet_bonus = Helpers::add_fund_to_wallet_bonus(Convert::usd($amount ?? 0));
+                    // The bonus bands (`add_fund_bonus_categories.min_add_money_amount`) are kept in the platform's own money, which is
+                    // what this was converting the amount into. A caller that already holds that figure says so with $amountInUsd, and
+                    // converting it a second time would read the wrong band and pay the wrong bonus. Asked once, because the two lines
+                    // this replaces asked the same question of the database twice and were a copy of each other.
+                    $add_fund_to_wallet_bonus = Helpers::add_fund_to_wallet_bonus($amountInUsd ? (float) $amount : Convert::usd($amount ?? 0));
+                    $wallet_transaction->admin_bonus = $add_fund_to_wallet_bonus;
                 } else if ($transaction_type == 'loyalty_point') {
                     /*
                      * THE ONE PLACE THAT ANSWERS WHAT A POINT IS WORTH (E-14, LF-1), which this writer did not ask.

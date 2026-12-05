@@ -150,22 +150,24 @@ class ATopUpCreditsWhatWasPaidTest extends TestCase
     }
 
     /**
-     * NOT ENDORSED, and a defect of its own that nothing had recorded: the credit of a top-up is cut to the number of decimals
-     * the operator chose to DISPLAY amounts with.
+     * E-V1, and axis E line 371: the credit of a top-up is no longer cut to the number of decimals the operator chose to DISPLAY
+     * amounts with.
      *
-     * The hook converts the payment into the default currency and the writer converts it back (`usdToDefaultCurrency` then
-     * `Convert::usd` inside `create_wallet_transaction`), which is the double conversion E04-F05 names. The pair is an exact
-     * identity at `decimal_point_settings` of 2, because `payment_requests.payment_amount` is `decimal(24,2)` and there is
-     * nothing finer to lose -- which is why this has never shown. The admin field's minimum is 0
-     * (resources/views/admin-views/business-settings/website-info.blade.php:388), and at 0 the floor in the middle of the
-     * pair takes the halalas off every top-up: a customer charged 100.50 riyals is credited 100.
+     * The hook converted the payment into the default currency and the writer converted it straight back
+     * (`usdToDefaultCurrency()` then `Convert::usd()` inside `create_wallet_transaction`), which is the double conversion E04-F05
+     * names. Conversions two and three cancel exactly, so all the pair did was carry the FLOOR inside `usdToDefaultCurrency()`. At
+     * `decimal_point_settings` of 2 that floor is an identity, because `payment_requests.payment_amount` is `decimal(24,2)` and there
+     * is nothing finer to lose -- which is why this never showed. The admin field's minimum is 0
+     * (resources/views/admin-views/business-settings/website-info.blade.php:388), and at 0 a customer charged 100.50 riyals was
+     * credited 100.
      *
-     * It is measured and not fixed here. The figure the writer rounds is the same figure both point-of-sale tills, the admin
-     * panel and the checkout debit hand it, `amountInUsd` changes what it rounds and what it compares the balance at, and
-     * what a stored unit is worth is open financial decision 1. A repair that moves one of those four writers and not the
-     * others would be worse than the defect.
+     * The repair is in the CALLER and not in the writer, which is why it is narrow enough to make: the hook hands the writer the
+     * figure the writer stores and says so with `amountInUsd`, exactly as the checkout debit already hands it one
+     * (`WalletOrderDebit::amountInUsd()`). No till, no admin page and no checkout changes, the writer's arithmetic is untouched, and
+     * what a stored unit is worth -- open financial decision 1 -- is not answered here. The case below is the control that says so:
+     * at the two decimals this platform runs on, the figure is the same one it has always been.
      */
-    public function test_current_behaviour_a_top_up_loses_the_halalas_when_the_operator_displays_no_decimals(): void
+    public function test_a_top_up_credits_every_halala_even_when_the_operator_displays_no_decimals(): void
     {
         DB::table('business_settings')->updateOrInsert(['type' => 'decimal_point_settings'], ['value' => '0', 'updated_at' => now()]);
         Cache::flush();
@@ -174,10 +176,43 @@ class ATopUpCreditsWhatWasPaidTest extends TestCase
         add_fund_to_wallet_success($this->aPaidTopUp(customer: $this->customer, amount: 100.5));
 
         $this->assertSame(
-            100.0,
+            100.5,
             round((float) DB::table('users')->where('id', $this->customer)->value('wallet_balance'), 2),
-            'the customer was charged 100.50 and the account holds 100: the display setting took fifty halalas',
+            'the customer was charged 100.50 and the account holds 100.50: how many decimals an operator SHOWS is not how much money was taken',
         );
+    }
+
+    /** And the ledger row of that same top-up says the same thing, because a statement is read off the row and not off the account. */
+    public function test_the_row_of_that_top_up_carries_every_halala_too(): void
+    {
+        DB::table('business_settings')->updateOrInsert(['type' => 'decimal_point_settings'], ['value' => '0', 'updated_at' => now()]);
+        Cache::flush();
+        session()->flush();
+
+        add_fund_to_wallet_success($this->aPaidTopUp(customer: $this->customer, amount: 100.5));
+
+        $row = DB::table('wallet_transactions')->where('user_id', $this->customer)->sole();
+        $this->assertSame(100.5, round((float) $row->credit, 2));
+        $this->assertSame(100.5, round((float) $row->balance, 2));
+    }
+
+    /**
+     * What the lost halalas cost beside themselves: the bonus BAND is read at the credited figure, so a top-up cut down to a whole
+     * riyal fell under a band that the payment really did reach. A customer charged 100.50 against a band that starts at 100.50 was
+     * credited 100 and earned nothing.
+     */
+    public function test_a_top_up_reaches_the_bonus_band_its_payment_reaches(): void
+    {
+        DB::table('business_settings')->updateOrInsert(['type' => 'decimal_point_settings'], ['value' => '0', 'updated_at' => now()]);
+        $this->aTopUpBonus(bonus: 5.0, fromAmount: 100.5);
+        Cache::flush();
+        session()->flush();
+
+        add_fund_to_wallet_success($this->aPaidTopUp(customer: $this->customer, amount: 100.5));
+
+        $row = DB::table('wallet_transactions')->where('user_id', $this->customer)->sole();
+        $this->assertSame(5.0, round((float) $row->admin_bonus, 2), 'the payment reached the band, so the bonus is owed');
+        $this->assertSame(105.5, round((float) DB::table('users')->where('id', $this->customer)->value('wallet_balance'), 2));
     }
 
     /** The same payment at the two decimals the platform runs on, which is the control: nothing is lost. */
