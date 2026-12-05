@@ -181,6 +181,9 @@ class AttentionRegistry
             new AttentionSource(
                 key: 'payment_mismatches',
                 domain: 'payments',
+                // This table calls the state `status`. There is no `state` column, and naming one is not an error on
+                // SQLite: it reads the unresolvable `"state"` as a string literal and matches nothing, for ever.
+                stateColumn: 'status',
                 model: MyFatoorahPaymentAttempt::class,
                 states: ['mismatch'],
                 columns: ['reference' => 'invoice_id', 'reason' => 'status', 'detail' => 'last_error_message', 'since' => 'last_verified_at'],
@@ -191,6 +194,8 @@ class AttentionRegistry
             new AttentionSource(
                 key: 'refunds',
                 domain: 'payments',
+                // `status` here too, as this source's own `MyFatoorahRefund::STATUS_*` states already say.
+                stateColumn: 'status',
                 model: MyFatoorahRefund::class,
                 states: [MyFatoorahRefund::STATUS_FAILED, MyFatoorahRefund::STATUS_REJECTED],
                 columns: ['reference' => 'myfatoorah_reference', 'reason' => 'status', 'detail' => 'last_error_message', 'since' => 'requested_at'],

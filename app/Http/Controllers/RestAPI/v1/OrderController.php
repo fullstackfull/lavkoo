@@ -13,6 +13,7 @@ use App\Services\DigitalFileAddressService;
 use App\Services\DigitalProductFileService;
 use App\Services\Customer\WalletOrderDebit;
 use App\Services\Fulfillment\CheckoutCodGuard;
+use App\Services\Payments\PaymentMethodsOnTheRoute;
 use App\Services\Fulfillment\CustomerFulfillmentPresenter;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Http\Requests\API\v1\RefundStoreRequest;
@@ -36,6 +37,7 @@ use App\Utils\CartManager;
 use App\Utils\CustomerManager;
 use App\Utils\Helpers;
 use App\Utils\ImageManager;
+use App\Services\Checkout\OrderRefused;
 use App\Services\Storefront\RefundOrderMoney;
 use App\Services\Shipping\ShippingEligibility;
 use App\Utils\OrderManager;
@@ -105,6 +107,43 @@ class OrderController extends Controller
             'message' => translate($decision->reasons[0]),
             // Every reason, so an app can show them all rather than one at a time.
             'reasons' => array_map(static fn (string $reason): string => translate($reason), $decision->reasons),
+        ], 403);
+    }
+
+    /**
+     * Why this way of paying is not available for where this basket is going, answered as the other refusals of these endpoints are
+     * (D2-06, D2-18).
+     *
+     * A ROUTE is the pair -- the market the goods leave and the country they arrive in -- and nothing compared a way of paying with it:
+     * `payment_routing_rules` judges the destination alone, and whether a courier can bank cash at the far end is a fact in a carrier
+     * contract that no rule an operator types can answer. {@see PaymentMethodsOnTheRoute} asks
+     * `ProviderRouteSupport::collectsCashOn()` for exactly that. Off by default, when it answers null before reading anything.
+     */
+    private function routeRefusal(array $cartGroupIds, Request $request, mixed $user, string $method): ?JsonResponse
+    {
+        if (!PaymentMethodsOnTheRoute::isAsked()) {
+            return null;
+        }
+
+        $destination = ShippingAddress::query()
+            ->where('customer_id', $user === 'offline' ? $request['guest_id'] : $user->id)
+            ->where('is_guest', $user === 'offline' ? 1 : 0)
+            ->whereKey($request['address_id'])
+            ->value('country');
+
+        $refusal = app(PaymentMethodsOnTheRoute::class)->refusalForCheckout(
+            cartGroupIds: $cartGroupIds,
+            destination: $destination,
+            method: $method,
+        );
+
+        if ($refusal === null) {
+            return null;
+        }
+
+        return response()->json([
+            'message' => translate($refusal),
+            'errors' => [['code' => 'payment-method', 'message' => translate($refusal)]],
         ], 403);
     }
 
@@ -250,6 +289,10 @@ class OrderController extends Controller
             return $refusal;
         }
 
+        if ($refusal = $this->routeRefusal(cartGroupIds: $cartGroupIds, request: $request, user: $user, method: 'cash_on_delivery')) {
+            return $refusal;
+        }
+
         if ($user == 'offline' && $request->has('address_id') && $request['address_id']) {
             $shippingAddress = ShippingAddress::where(['customer_id' => $request['guest_id'], 'is_guest' => 1, 'id' => $request->input('address_id')])->first();
             if ($request['is_check_create_account'] && $shippingAddress) {
@@ -322,12 +365,13 @@ class OrderController extends Controller
         ]);
 
 
-        // generateOrder() returns an empty list when it refused the order inside its transaction:
-        // stock ran out between the check above and the write. Nothing was created and no stock was
-        // taken. Reported with the same 403 + message shape this endpoint already uses for the
-        // pre-order stock check, so existing app builds handle it without a change.
+        // generateOrder() returns an empty list when it refused the order inside its transaction: stock ran out between the check above
+        // and the write, or the coupon reached a limit of its own (I1-14). Nothing was created, no stock was taken and no money moved.
+        // Reported with the same 403 + message shape this endpoint already uses for the pre-order stock check, so existing app builds
+        // handle it without a change -- and the SENTENCE is the refusal's own where the writer named one, because telling a customer whose
+        // coupon is spent to go and look for an item that ran out sends them to do the one thing that cannot help.
         if (empty($orderIds)) {
-            return response()->json(['message' => translate('The_following_items_in_your_cart_are_currently_out_of_stock')], 403);
+            return response()->json(['message' => OrderRefused::message() ?? translate('The_following_items_in_your_cart_are_currently_out_of_stock')], 403);
         }
 
         return response()->json([
@@ -374,6 +418,10 @@ class OrderController extends Controller
         }
 
         if ($refusal = $this->shippingRefusal(cartGroupIds: $cartGroupIds, user: $user, request: $request)) {
+            return $refusal;
+        }
+
+        if ($refusal = $this->routeRefusal(cartGroupIds: $cartGroupIds, request: $request, user: $user, method: 'offline_payment')) {
             return $refusal;
         }
 
@@ -458,10 +506,10 @@ class OrderController extends Controller
             'requestObj' => $request,
         ]);
 
-        // Same refusal signal as the other order endpoints: an empty list means the order was
-        // rolled back because stock ran out between the check and the write.
+        // Same refusal signal as the other order endpoints: an empty list means the order was rolled back, for stock or for the coupon's
+        // own limit, and OrderRefused carries which of the two where the writer named it.
         if (empty($orderIds)) {
-            return response()->json(['message' => translate('The_following_items_in_your_cart_are_currently_out_of_stock')], 403);
+            return response()->json(['message' => OrderRefused::message() ?? translate('The_following_items_in_your_cart_are_currently_out_of_stock')], 403);
         }
 
         return response()->json([
@@ -500,6 +548,10 @@ class OrderController extends Controller
         }
 
         if ($refusal = $this->shippingRefusal(cartGroupIds: $cartGroupIds, user: $user, request: $request)) {
+            return $refusal;
+        }
+
+        if ($refusal = $this->routeRefusal(cartGroupIds: $cartGroupIds, request: $request, user: $user, method: 'pay_by_wallet')) {
             return $refusal;
         }
 
@@ -561,9 +613,10 @@ class OrderController extends Controller
                 return $this->insufficientWalletBalance();
             }
 
-            // The debit is written inside the order transaction, so an order refused for stock took nothing from the wallet.
+            // The debit is written inside the order transaction, so an order refused for stock or for its coupon's limit took nothing
+            // from the wallet.
             if (empty($orderIds)) {
-                return response()->json(['message' => translate('The_following_items_in_your_cart_are_currently_out_of_stock')], 403);
+                return response()->json(['message' => OrderRefused::message() ?? translate('The_following_items_in_your_cart_are_currently_out_of_stock')], 403);
             }
 
             return response()->json([

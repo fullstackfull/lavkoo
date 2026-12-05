@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Services\Marketplace\SellerMarketTotals;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Carbon;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
@@ -73,6 +74,10 @@ class SellerMarketRowBoundTest extends TestCase
 
     protected function tearDown(): void
     {
+        // The clock is put back whether or not a case moved it: a frozen clock left behind narrows the next test's
+        // windows, and a suite that passes only when it runs first is worse than one that fails.
+        Carbon::setTestNow();
+
         $this->dropTheSellerCentreTables();
         $this->dropTheMarketGrantTable();
         $this->tearDownSellerMarketWorld();
@@ -381,11 +386,32 @@ class SellerMarketRowBoundTest extends TestCase
     }
 
     /**
+     * The clock the reconciliation's own window is measured from.
+     *
+     * **These two cases failed on 2026-12-02 and had nothing to do with the change that found them.** The shared seller
+     * world dates its orders `2026-11-01` in absolute terms, and `SellerReconciliationService::window()` defaults to
+     * `now()->subDays(reconciliation_lookback_days)`, which is 30 -- so the window began on exactly 2026-11-01 while
+     * the suite was written and slid past it the next day. Every figure then read as zero and the two cases below read
+     * that as the scoping having failed. A fixture dated absolutely against a sliding window is a test with a date on
+     * it, and this repository has met one before (main's own calendar-dated Torod test).
+     *
+     * So the clock is frozen inside the window instead, and these cases are about what they say they are about: which
+     * market's orders the reconciliation counts. The window arithmetic is still the service's own -- it is computed
+     * from this `now()` and not stubbed -- and nothing about the shared world or its recorded JSON fixtures changes,
+     * which 25 suites and four golden files depend on.
+     */
+    private function theClockTheWindowIsMeasuredFrom(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-11-05 12:00:00'));
+    }
+
+    /**
      * The seller's own reconciliation. `reconciles` is a comparison of `recorded.net` with `credited.amount`, so over two
      * currencies it was a verdict about whether one mixed-currency sum matched another.
      */
     public function test_the_reconciliation_refuses_a_verdict_it_cannot_reach_over_two_currencies(): void
     {
+        $this->theClockTheWindowIsMeasuredFrom();
         $this->sellInTwoCurrencies();
         $this->insertLedgerEntry(sellerId: self::SELLER, currency: 'SAR', credit: 100, debit: 0);
         $this->insertLedgerEntry(sellerId: self::SELLER, currency: 'AED', credit: 40, debit: 0);
@@ -413,6 +439,7 @@ class SellerMarketRowBoundTest extends TestCase
      */
     public function test_the_reconciliation_counts_only_the_orders_of_the_granted_markets(): void
     {
+        $this->theClockTheWindowIsMeasuredFrom();
         $this->grantSaudiAlone();
         $this->deliverOneLine(orderId: 101, productId: self::PRODUCT_INSIDE, price: 100, discount: 0);
         $this->deliverOneLine(orderId: 102, productId: self::PRODUCT_OUTSIDE, price: 55555, discount: 0);
@@ -558,33 +585,86 @@ class SellerMarketRowBoundTest extends TestCase
     }
 
     /**
-     * The audit trail is **withheld** from a limited principal rather than narrowed, because `audit_logs` carries no market.
+     * The audit trail is NARROWED to a limited principal's markets, not withheld from them (K-09).
      *
-     * Recorded as a test because it is a real consequence to know about and not a control: the moment any grant exists in a shop,
-     * a `staff.manage` holder who is not granted every market loses the trail entirely rather than seeing their own markets' part
-     * of it. If that is ever changed to a narrowing, this test is the one that has to change with it.
+     * It was withheld -- 403 from `seller_all_markets` -- which was safe and was not what the criterion says: the moment any grant
+     * existed in a shop, a `staff.manage` holder who was not granted every market lost the trail entirely rather than seeing their
+     * own markets' part of it. The trail says which market each line concerns (`audit_logs.storefront_country`, G1-08), so it can
+     * be narrowed by the same rule every other list of this API is narrowed by.
      */
-    public function test_the_audit_trail_is_withheld_from_a_limited_principal_rather_than_narrowed(): void
+    public function test_the_audit_trail_is_narrowed_to_a_limited_principals_markets_and_not_withheld_from_them(): void
     {
         $this->switchMarketScopesOn();
         $this->grantMarket(sellerId: self::SELLER, market: 'SA');
-        $this->insertAuditLine(sellerId: self::SELLER, action: 'seller.bank_details_changed');
+        $this->insertAuditLine(sellerId: self::SELLER, action: 'product.updated.riyadh', market: 'SA');
+        $this->insertAuditLine(sellerId: self::SELLER, action: 'product.updated.dubai', market: 'AE');
 
-        $withheld = $this->sellerApi('get', 'seller-center/security/audit');
+        $narrowed = $this->sellerApi('get', 'seller-center/security/audit');
 
-        $withheld->assertStatus(403);
-        $this->assertSame('market_scope', $withheld->json('errors.0.code'));
-        $this->assertStringNotContainsString('bank_details_changed', $withheld->getContent(), 'and no line of the trail travels with the refusal');
+        $narrowed->assertStatus(200);
+        $this->assertSame(['product.updated.riyadh'], array_column((array) $narrowed->json('entries'), 'action'));
+        $this->assertSame(1, $narrowed->json('total'), 'the total is the narrowed total, or a reader believes their history begins where it does not');
+        $this->assertStringNotContainsString('dubai', $narrowed->getContent(), 'and no line of another market travels with it');
 
         foreach (['AE', 'KW', 'QA', 'BH', 'OM'] as $market) {
             $this->grantMarket(sellerId: self::SELLER, market: $market);
         }
 
-        $this->assertSame(
-            1,
-            $this->sellerApi('get', 'seller-center/security/audit')->assertStatus(200)->json('total'),
-            'a principal granted every market the platform serves reads the whole trail',
-        );
+        $this->assertSame(2, $this->sellerApi('get', 'seller-center/security/audit')->assertStatus(200)->json('total'), 'a principal granted every market reads both');
+    }
+
+    /**
+     * A line that belongs to no market is shop-wide, and a limited principal sees none of them.
+     *
+     * The same rule `seller_all_markets` applies to the ACTIONS: changing the bank details, deleting the account and managing who
+     * may sign in cover every market at once, so a credential granted some of them may not do any of those -- and a trail that
+     * showed their before and after would hand over by reading what may not be done. It is also every line written before the trail
+     * carried a market, and every line the browser panel and the console write, so the narrowing cannot leak one by accident.
+     */
+    public function test_a_line_that_belongs_to_no_market_is_shop_wide_and_a_limited_principal_reads_none_of_them(): void
+    {
+        $this->switchMarketScopesOn();
+        $this->grantMarket(sellerId: self::SELLER, market: 'SA');
+        $this->insertAuditLine(sellerId: self::SELLER, action: 'seller.bank_details_changed');
+        $this->insertAuditLine(sellerId: self::SELLER, action: 'product.updated.riyadh', market: 'SA');
+
+        $narrowed = $this->sellerApi('get', 'seller-center/security/audit');
+
+        $narrowed->assertStatus(200);
+        $this->assertSame(['product.updated.riyadh'], array_column((array) $narrowed->json('entries'), 'action'));
+        $this->assertStringNotContainsString('bank_details_changed', $narrowed->getContent());
+
+        foreach (['AE', 'KW', 'QA', 'BH', 'OM'] as $market) {
+            $this->grantMarket(sellerId: self::SELLER, market: $market);
+        }
+
+        $this->assertSame(2, $this->sellerApi('get', 'seller-center/security/audit')->assertStatus(200)->json('total'), 'and a principal who holds the shop reads the shop-wide line too');
+    }
+
+    /** A shop nothing limits reads the trail it always read, by the query it always ran: the narrowing applies to a grant and not to a switch. */
+    public function test_a_shop_no_grant_limits_reads_its_whole_trail_whether_a_line_names_a_market_or_not(): void
+    {
+        $this->switchMarketScopesOn();
+        $this->insertAuditLine(sellerId: self::SELLER, action: 'seller.bank_details_changed');
+        $this->insertAuditLine(sellerId: self::SELLER, action: 'product.updated.dubai', market: 'AE');
+
+        $this->assertSame(2, $this->sellerApi('get', 'seller-center/security/audit')->assertStatus(200)->json('total'));
+    }
+
+    /** A staff member with no row of their own is held to the SHOP's markets, so they read the shop's part of the trail and not the platform's. */
+    public function test_a_row_less_staff_member_of_a_limited_shop_reads_the_shops_markets_part_of_the_trail(): void
+    {
+        $this->switchMarketScopesOn();
+        $this->grantMarket(sellerId: self::SELLER, market: 'SA');
+        $role = $this->insertRole(sellerId: self::SELLER, name: 'Manager', permissions: ['staff.manage']);
+        $this->insertStaff(sellerId: self::SELLER, roleId: $role, token: self::STAFF_TOKEN);
+        $this->insertAuditLine(sellerId: self::SELLER, action: 'product.updated.riyadh', market: 'SA');
+        $this->insertAuditLine(sellerId: self::SELLER, action: 'product.updated.dubai', market: 'AE');
+
+        $staff = $this->sellerApi('get', 'seller-center/security/audit', token: self::STAFF_TOKEN);
+
+        $staff->assertStatus(200);
+        $this->assertSame(['product.updated.riyadh'], array_column((array) $staff->json('entries'), 'action'));
     }
 
     public function test_a_bulk_job_receipt_naming_another_markets_product_is_not_found(): void
@@ -673,8 +753,13 @@ class SellerMarketRowBoundTest extends TestCase
 
     /**
      * The actions that take the whole shop. A row-less staff member of a limited shop used to pass this gate while the owner who
-     * created them was refused by it — and these four are the ones worth having: who may sign in, where the money is paid, the
-     * trail of what was done, and deleting the shop.
+     * created them was refused by it — and these three are the ones worth having: who may sign in, where the money is paid, and
+     * deleting the shop.
+     *
+     * READING the trail is no longer one of them. It was, and being refused it was safe and was not what K-09 asks for: the trail
+     * says which market each line concerns, so it is narrowed to the markets the credential holds, and the line that belongs to no
+     * market -- the bank-details change, the deletion -- is the one a limited credential still never sees. The two tests above are
+     * that rule.
      *
      * @return array<string, array{0: string, 1: string}>
      */
@@ -682,7 +767,6 @@ class SellerMarketRowBoundTest extends TestCase
     {
         return [
             'staff management' => ['get', 'seller-center/security/staff'],
-            'the audit trail' => ['get', 'seller-center/security/audit'],
             'bank details' => ['post', 'payment-information/add'],
             'account deletion' => ['delete', 'account-delete'],
         ];

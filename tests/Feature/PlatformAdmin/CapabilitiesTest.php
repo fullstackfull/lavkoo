@@ -19,15 +19,31 @@ class CapabilitiesTest extends PlatformAdminTestCase
         'platform_admin.overview.view' => 'overview',
         'platform_admin.markets.view' => 'markets',
         'platform_admin.alerts.view' => 'alerts',
+        // The devices alerts are sent to are part of the alerts: an operator who may not see them has no use for a phone that receives them.
+        'platform_admin.devices.list' => 'alerts',
+        'platform_admin.devices.register' => 'alerts',
+        'platform_admin.device.forget' => 'alerts',
         'platform_admin.audit_logs.view' => 'audit',
         'platform_admin.health.view' => 'health',
+        'platform_admin.orders.view' => 'orders',
+        'platform_admin.returns.view' => 'returns',
+        'platform_admin.products.view' => 'products',
+        'platform_admin.inventory.view' => 'inventory',
+        'platform_admin.sellers.view' => 'sellers',
+        'platform_admin.logistics.view' => 'logistics',
+        'platform_admin.configuration.view' => 'configuration',
+        'platform_admin.reports.view' => 'reports',
+        'platform_admin.exports.orders' => 'export',
         'platform_admin.sessions.list' => 'sessions',
         'platform_admin.sessions.end_others' => 'sessions',
         'platform_admin.session.revoke' => 'sessions',
     ];
 
-    /** What every admin who holds a grant may always do: say who they are, and sign out; and the two steps of the sign-in, which come before there is a grant to read. */
-    private const NEVER_GATED = ['platform_admin.me.view', 'platform_admin.auth.logout', 'platform_admin.auth.login', 'platform_admin.auth.mfa'];
+    /** What every admin who holds a grant may always do: say who they are, sign out, and prove the second factor again; and the two steps of the sign-in, which come before there is a grant to read. */
+    private const NEVER_GATED = ['platform_admin.me.view', 'platform_admin.auth.logout', 'platform_admin.auth.step_up', 'platform_admin.auth.login', 'platform_admin.auth.mfa'];
+
+    /** The routes that carry a second guard on top of their capability: a second factor proved minutes ago (L-15). */
+    private const STEP_UP_ROUTES = ['platform_admin.exports.orders'];
 
     public function test_every_route_of_the_api_is_either_gated_by_one_capability_or_never_gated(): void
     {
@@ -62,7 +78,13 @@ class CapabilitiesTest extends PlatformAdminTestCase
             }
 
             $middleware = $route->gatherMiddleware();
-            $this->assertSame(['platform_admin', 'platform_admin_auth', 'platform_admin_can:' . self::CAPABILITY_OF[$route->getName()]], $middleware, $route->uri());
+            $expected = ['platform_admin', 'platform_admin_auth', 'platform_admin_can:' . self::CAPABILITY_OF[$route->getName()]];
+
+            if (in_array($route->getName(), self::STEP_UP_ROUTES, true)) {
+                $expected[] = 'platform_admin_step_up';
+            }
+
+            $this->assertSame($expected, $middleware, $route->uri());
         }
     }
 
@@ -131,11 +153,14 @@ class CapabilitiesTest extends PlatformAdminTestCase
             }
         }
 
-        $this->assertSame(
-            PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT,
-            array_values(array_unique(array_filter($refused))),
-            'a grant naming no capability is refused exactly the capabilities that are not given by default',
-        );
+        // The claim is about the SET of capabilities that were refused, and the walk is in route-table order, so both sides are sorted before they
+        // are compared: a route moved in the route file must not read as a capability wrongly withheld. The comparison stays exact.
+        $withheld = array_values(array_unique(array_filter($refused)));
+        $declared = PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT;
+        sort($withheld);
+        sort($declared);
+
+        $this->assertSame($declared, $withheld, 'a grant naming no capability is refused exactly the capabilities that are not given by default');
         $this->assertNotSame([], PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT, 'if that list is ever emptied, this test must be rewritten rather than left to pass trivially');
     }
 
@@ -146,7 +171,9 @@ class CapabilitiesTest extends PlatformAdminTestCase
             'an empty list' => ['[]'],
             'the JSON text null' => ['null'],
             'an object' => ['{"overview":true}'],
-            'names that are not capabilities' => ['["payments","orders"]'],
+            // Neither has ever been a capability. `orders` was here until it became one (L-13): a data set whose premise the code has overtaken
+            // proves nothing, so it was replaced rather than left to pass for the wrong reason.
+            'names that are not capabilities' => ['["payments","refunds"]'],
             'a name in another case' => ['["Overview"]'],
         ];
     }
@@ -242,7 +269,7 @@ class CapabilitiesTest extends PlatformAdminTestCase
         $this->assertSame(['overview', 'sessions'], $answers['some']['capabilities']);
         $this->assertSame(Carbon::parse('2027-03-31 23:59:59')->utc()->toIso8601ZuluString(), $answers['some']['grant_expires_at']);
         $this->assertSame([], $answers['none']['capabilities']);
-        $this->assertSame(['admin_id', 'name', 'level', 'scope', 'markets', 'token_expires_at', 'capabilities', 'grant_expires_at', 'mfa'], array_keys($answers['some']));
+        $this->assertSame(['admin_id', 'name', 'level', 'scope', 'markets', 'token_expires_at', 'capabilities', 'grant_expires_at', 'mfa', 'contract'], array_keys($answers['some']));
     }
 
     public function test_the_capabilities_are_read_on_every_request_so_narrowing_a_grant_takes_effect_at_once(): void

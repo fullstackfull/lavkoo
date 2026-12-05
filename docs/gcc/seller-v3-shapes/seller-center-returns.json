@@ -1,0 +1,26 @@
+{
+    "endpoint": "GET /api/v3/seller/seller-center/returns",
+    "shape": {
+        "limit": "int",
+        "offset": "int",
+        "returns": {
+            "[]": {
+                "created_at": "string",
+                "id": "int",
+                "is_open": "bool",
+                "product_id": "int",
+                "product_name": "string",
+                "qty": "int",
+                "reason": "string",
+                "received_at": "null",
+                "reference": "string",
+                "restock": "bool",
+                "status": "string"
+            }
+        },
+        "statuses": {
+            "[]": "string"
+        },
+        "total_size": "int"
+    }
+}

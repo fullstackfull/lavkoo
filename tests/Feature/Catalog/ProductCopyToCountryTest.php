@@ -2,10 +2,12 @@
 
 namespace Tests\Feature\Catalog;
 
+use App\Exceptions\OrderMixesSellingCompaniesException;
 use App\Models\Product;
 use App\Services\Catalog\ProductCopyRefused;
 use App\Services\Catalog\ProductCopyToCountry;
 use App\Services\Catalog\ProductVariantSku;
+use App\Services\Storefront\OneSellingCompanyPerOrder;
 use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
@@ -157,6 +159,33 @@ class ProductCopyToCountryTest extends TestCase
     }
 
     // ---- no stock and no price cross the border ----------------------------------------------------------------------------------
+
+    /**
+     * C-05: the copy is a ROW OF ITS OWN with STOCK OF ITS OWN, which is two claims and needs both directions.
+     *
+     * `test_editing_the_source_after_the_copy_does_not_touch_the_copy` shows one of them. This shows the other and is the one that
+     * matters commercially: once the Kuwaiti copy has stock, taking units off it must leave the Saudi shelf where it was. Each
+     * country's stock being its own product row is the whole row-per-country design, and the two rows share a code and a barcode, so a
+     * writer that reached for either would join them back together -- which is what
+     * {@see \Tests\Feature\Storefront\StorefrontStockIsolationTest} drives through the real checkout and the real restock path. Here it
+     * is the copy itself: a new id, both rows present, and the figures moving independently.
+     */
+    public function test_the_copy_is_a_row_of_its_own_whose_stock_moves_without_the_sources(): void
+    {
+        $this->trackCountries();
+        $source = $this->sourceProduct(extra: ['current_stock' => 42]);
+
+        $copy = $this->copier->copy(source: $source, targetCountry: 'KW')->product;
+
+        $this->assertNotSame((int) $source->id, (int) $copy->id, 'a copy is a new row and not an edit of the one it was copied from');
+        $this->assertSame(42, (int) Product::query()->findOrFail($source->id)->current_stock, 'the source kept its units');
+
+        DB::table('products')->where('id', $copy->id)->update(['current_stock' => 7]);
+        DB::table('products')->where('id', $copy->id)->decrement('current_stock', 3);
+
+        $this->assertSame(4, (int) Product::query()->findOrFail($copy->id)->current_stock, 'the copy keeps its own figure');
+        $this->assertSame(42, (int) Product::query()->findOrFail($source->id)->current_stock, 'and the source is untouched by what the other country sold');
+    }
 
     public function test_the_copy_carries_no_stock_and_no_price(): void
     {
@@ -354,6 +383,12 @@ class ProductCopyToCountryTest extends TestCase
      * The real-world configuration: this application never sets `filesystems.disks.default` (it sets `filesystems.default` and
      * `filesystems.disks.<type>`), so the probe that reads `disks.default == 's3'` is never true. Before this was fixed, a product whose
      * images were written to s3 was copied with thumbnail NULL, storage NULL and images [], and nothing said so.
+     *
+     * **This test asserted `public` as the copy's destination until 2026-11-25, and it was right to.** `copyStoredFile()` writes the copy
+     * "where a new upload is written", and while `FileManagerTrait` asked the unset `filesystems.disks.default` for that, a new upload on an
+     * s3 installation went to the LOCAL public disk -- so `public` was a true statement about the platform. The unset key is now read as
+     * `filesystems.default`, an upload lands on the disk the shop configured, and the sentence about the copy following a new upload gives
+     * `s3` here. The assertion follows the rule, not the old number.
      */
     public function test_a_source_image_on_the_disk_the_record_names_is_copied_and_not_lost(): void
     {
@@ -373,11 +408,13 @@ class ProductCopyToCountryTest extends TestCase
         $copiedThumbnail = $made->product->getAttributes()['thumbnail'];
         $this->assertNotNull($copiedThumbnail);
         $this->assertNotSame('source-thumb.webp', $copiedThumbnail);
-        $this->assertSame('the bytes', Storage::disk('public')->get('product/thumbnail/' . $copiedThumbnail));
-        $this->assertSame('public', $made->product->getAttributes()['thumbnail_storage_type'], 'the copy is written where a new upload is written');
+        $this->assertSame('the bytes', Storage::disk('s3')->get('product/thumbnail/' . $copiedThumbnail));
+        $this->assertSame('s3', $made->product->getAttributes()['thumbnail_storage_type'], 'the copy is written where a new upload is written');
+        $this->assertFalse(Storage::disk('public')->exists('product/thumbnail/' . $copiedThumbnail), 'and not on the local disk the shop moved off');
 
         $copiedGallery = json_decode($made->product->getAttributes()['images'], true);
-        $this->assertSame('the gallery bytes', Storage::disk('public')->get('product/' . $copiedGallery[0]['image_name']));
+        $this->assertSame('the gallery bytes', Storage::disk('s3')->get('product/' . $copiedGallery[0]['image_name']));
+        $this->assertSame('s3', $copiedGallery[0]['storage']);
     }
 
     public function test_a_source_image_on_the_installations_own_disk_is_copied_although_the_record_names_none(): void
@@ -391,7 +428,7 @@ class ProductCopyToCountryTest extends TestCase
 
         $this->assertSame([], $made->imagesNotCopied, 'an entry that names no disk: the one this installation stores on answers');
         $copied = json_decode($made->product->getAttributes()['images'], true);
-        $this->assertSame('the gallery bytes', Storage::disk('public')->get('product/' . $copied[0]['image_name']));
+        $this->assertSame('the gallery bytes', Storage::disk('s3')->get('product/' . $copied[0]['image_name']));
     }
 
     public function test_a_source_image_that_cannot_be_read_is_recorded_as_not_copied_and_never_shared(): void
@@ -399,10 +436,37 @@ class ProductCopyToCountryTest extends TestCase
         $this->trackCountries();
         $source = $this->sourceProduct(extra: ['thumbnail' => 'gone.webp']);
 
-        $copy = $this->copier->copy(source: $source, targetCountry: 'KW')->product;
+        $made = $this->copier->copy(source: $source, targetCountry: 'KW');
 
-        $this->assertNull($copy->getAttributes()['thumbnail'], 'a copy never points at a file it could not copy');
+        $this->assertNull($made->product->getAttributes()['thumbnail'], 'a copy never points at a file it could not copy');
         $this->assertContains('thumbnail', $this->auditContext()['images_not_copied']);
+        // The seam the admin screen gates its warning on. A copy that lost an image and reports that it carried
+        // everything is a copy whose missing picture nobody is told about, which is how this was found in review.
+        $this->assertFalse($made->carriedEverythingItCould(), 'a copy that lost an image said it carried everything');
+    }
+
+    /** The happy path of the same seam, so the assertion above cannot be passing because the seam always says no. */
+    public function test_a_copy_that_carried_every_image_says_so(): void
+    {
+        $this->trackCountries();
+        Storage::disk('public')->put('product/thumbnail/source-thumb.webp', 'the bytes');
+        $source = $this->sourceProduct(extra: ['thumbnail' => 'source-thumb.webp']);
+
+        $this->assertTrue($this->copier->copy(source: $source, targetCountry: 'KW')->carriedEverythingItCould());
+    }
+
+    /**
+     * And the screen acts on it. Asserted from the source because this codebase has no toast collector, and because what was wrong
+     * before the review was precisely that the list existed and never reached the redirect: a copy on an s3 installation produced a
+     * product with NO images at all and the admin was told nothing.
+     */
+    public function test_the_admin_screen_warns_when_an_image_could_not_be_copied(): void
+    {
+        $controller = (string) file_get_contents(base_path('app/Http/Controllers/Admin/Product/ProductController.php'));
+
+        $this->assertStringContainsString('if (!$made->carriedEverythingItCould()) {', $controller);
+        $this->assertStringContainsString('ToastMagic::warning($this->whatTheCopyCouldNotCarry(made: $made));', $controller);
+        $this->assertStringContainsString("translate('an_image_file_could_not_be_read_and_was_not_copied') . ': ' . implode(', ', \$made->imagesNotCopied)", $controller);
     }
 
     // ---- the copy is audited -----------------------------------------------------------------------------------------------------
@@ -496,6 +560,132 @@ class ProductCopyToCountryTest extends TestCase
         $id = $this->insertCodedProduct(code: $code, country: $country, barcode: $barcode, extra: ['slug' => 'serum-' . strtolower($code)] + $extra);
 
         return Product::query()->findOrFail($id);
+    }
+
+    // ---- the selling company does not cross the border either -------------------------------------------------------------------
+
+    /**
+     * D1-03 and B-07 together: a copy names NO selling company, although the product it was copied from named one.
+     *
+     * **Measured before it was repaired.** A Saudi product whose `legal_entity_id` was 7, copied into Kuwait, answered a selling scope of
+     * `{storefront_country: KW, legal_entity_id: 7}` -- a Kuwaiti product claiming to be sold by the Saudi company. The column was the one
+     * thing `NOT_CARRIED` had no entry for, and `forceFill` carries every column the source row has.
+     *
+     * The quieter consequence is the worse one. `legal_entity_id` is what {@see \App\Services\Storefront\InvoiceNumberAllocator} numbers
+     * invoices per and what {@see \App\Services\Storefront\LedgerAttribution} attributes money by, so an order of that copy would be
+     * invoiced and attributed to the Saudi company although the sale is Kuwaiti.
+     *
+     * The column is added here the way its own migration adds it, not with a `Schema::table()` of this file's own: a test that invents the
+     * column it then measures is measuring itself.
+     */
+    public function test_the_copy_names_no_selling_company_although_its_source_named_one(): void
+    {
+        $this->trackCountries();
+        $this->nameTheSellingCompanyColumn();
+        $source = $this->sourceProductOfCompany(company: 7);
+
+        $copy = $this->copier->copy(source: $source, targetCountry: 'KW')->product;
+
+        $this->assertNull($copy->{StorefrontCatalog::ENTITY_COLUMN}, 'a copy of another country names no selling company');
+        $this->assertSame(7, (int) Product::query()->findOrFail($source->id)->{StorefrontCatalog::ENTITY_COLUMN}, 'and the source keeps its own');
+        $this->assertSame(
+            [StorefrontCatalog::COLUMN => 'KW'],
+            StorefrontCatalog::sellingScopeOf(product: Product::query()->findOrFail($copy->id)),
+            'so the copy sells in Kuwait and claims no company, which is the state every product is in before one is registered',
+        );
+    }
+
+    public function test_the_audit_line_says_the_selling_company_did_not_cross_the_border(): void
+    {
+        $this->trackCountries();
+        $this->nameTheSellingCompanyColumn();
+
+        $this->copier->copy(source: $this->sourceProductOfCompany(company: 7), targetCountry: 'KW');
+
+        $this->assertFalse($this->auditContext()['selling_company_carried'], 'what did not cross the border is what the line has to say');
+    }
+
+    /**
+     * The false refusal the carried company would have caused, and it is inside ONE market.
+     *
+     * Two products of two source countries copied into Kuwait would each have carried their own source's company, so two Kuwaiti rows would
+     * have named two different selling companies -- and {@see OneSellingCompanyPerOrder} refuses an order whose rows disagree. A Kuwaiti
+     * shopper buying two Kuwaiti products would have been refused at order time for a disagreement neither product's own country has.
+     *
+     * This is the case that goes red without the repair, which is why it is here rather than a case asserting the copy against a NATIVE
+     * Kuwaiti row: a native row names no company, a null neither agrees nor disagrees, and that case passes whether the company is carried
+     * or not.
+     */
+    public function test_two_copies_made_from_two_countries_do_not_refuse_one_markets_order(): void
+    {
+        $this->trackCountries();
+        $this->nameTheSellingCompanyColumn();
+
+        $fromSaudi = $this->copier->copy(
+            source: $this->sourceProductOfCompany(company: 7, code: 'SKU100', country: 'SA'),
+            targetCountry: 'KW',
+        )->product;
+        $fromEmirates = $this->copier->copy(
+            source: $this->sourceProductOfCompany(company: 8, code: 'SKU200', country: 'AE'),
+            targetCountry: 'KW',
+        )->product;
+
+        $this->assertFalse(
+            OneSellingCompanyPerOrder::productsSpanMoreThanOne(products: [$fromSaudi, $fromEmirates]),
+            'two Kuwaiti rows are one selling scope, whatever the countries they were copied from sell under',
+        );
+    }
+
+    /**
+     * D1-02 observed on the schema the migrations build, with the second country's row written by the application.
+     *
+     * The criterion is that rows spanning two countries are refused at order time, and the suites that drive the checkout and the three
+     * tills make the second country by hand -- `DB::table('products')->update(['storefront_country' => 'AE'])` -- which is the one thing
+     * the tracker card says is not enough: a refusal measured against a column a test filled is a refusal measured against the test. Here
+     * the column comes from `2026_11_25_100000_add_storefront_country_to_products` and the second country's product is written by
+     * {@see ProductCopyToCountry}, which is the application's own path into another country's catalogue, through its own switch.
+     *
+     * What this does NOT claim: the refusal is read at the rule the order writers call, not through an HTTP route -- the routes are driven
+     * by {@see \Tests\Feature\Storefront\StorefrontCheckoutSingleCompanyTest} and {@see \Tests\Feature\Storefront\PosSingleCompanyTest},
+     * whose world has a cart and a checkout and this one does not. `assertProductsBelongToOne()` is the entry point the three tills call
+     * with the products they have already loaded, so it is the same question, asked of the same rows.
+     */
+    public function test_an_order_of_the_copy_and_its_source_is_refused_on_the_schema_the_migration_builds(): void
+    {
+        $this->trackCountries();
+        $source = $this->sourceProduct(code: 'SKU100', country: 'SA');
+
+        $copy = $this->copier->copy(source: $source, targetCountry: 'KW')->product;
+
+        $this->assertTrue(
+            OneSellingCompanyPerOrder::productsSpanMoreThanOne(products: [$source, $copy]),
+            'the application has now put two countries in one catalogue, which is what makes the refusal observable at all',
+        );
+
+        $this->expectException(OrderMixesSellingCompaniesException::class);
+        try {
+            OneSellingCompanyPerOrder::assertProductsBelongToOne(products: [$source, $copy]);
+        } catch (OrderMixesSellingCompaniesException $refusal) {
+            $this->assertStringContainsString(StorefrontCatalog::COLUMN . '=SA', $refusal->getMessage());
+            $this->assertStringContainsString(StorefrontCatalog::COLUMN . '=KW', $refusal->getMessage(), 'an operator reading the log needs both scopes');
+
+            throw $refusal;
+        }
+    }
+
+    /** Adds the selling-company column the way its own migration adds it. */
+    private function nameTheSellingCompanyColumn(): void
+    {
+        (require database_path('migrations/2026_11_27_100200_add_legal_entity_to_products_table.php'))->up();
+        StorefrontCatalog::flush();
+    }
+
+    private function sourceProductOfCompany(int $company, string $code = 'SKU100', string $country = 'SA'): Product
+    {
+        $source = $this->sourceProduct(code: $code, country: $country);
+        DB::table('products')->where('id', $source->id)->update([StorefrontCatalog::ENTITY_COLUMN => $company]);
+
+        return Product::query()->findOrFail($source->id);
     }
 
     private function buildAuditLogTable(): void

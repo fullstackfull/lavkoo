@@ -10,6 +10,7 @@ use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Services\CartService;
 use App\Services\POSService;
+use App\Services\Storefront\StorefrontCatalog;
 use App\Traits\CalculatorTrait;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -66,7 +67,7 @@ class CartController extends BaseController
         $data = $this->cartService->getVariantData(
             request: $request, product: $product, colorName: $colorName
         );
-        $data['productSubtotal'] = setCurrencySymbol(amount: usdToDefaultCurrency(amount: $productSubtotal));
+        $data['productSubtotal'] = cartMoney(cart: $cartItems, amount: $productSubtotal);
         return response()->json($data);
     }
 
@@ -87,7 +88,7 @@ class CartController extends BaseController
             if ($product['product_type'] == 'physical' && $quantity < 0) {
                 return response()->json([
                     'qty' => $quantity,
-                    'productSubtotal' => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $cartItems['productSubtotal'])),
+                    'productSubtotal' => cartMoney(cart: $cartItems, amount: $cartItems['productSubtotal']),
                     'productType' => $product['product_type'],
                     'productCounts' => $this->cartService->getProductCounts(),
                     'view' => view('admin-views.pos.partials._cart', compact('cartId', 'cartItems'))->render()
@@ -95,7 +96,7 @@ class CartController extends BaseController
             } else {
                 return response()->json([
                     'quantityUpdate' => 1,
-                    'productSubtotal' => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $cartItems['productSubtotal'])),
+                    'productSubtotal' => cartMoney(cart: $cartItems, amount: $cartItems['productSubtotal']),
                     'productCounts' => $this->cartService->getProductCounts(),
                     'view' => view('admin-views.pos.partials._cart', compact('cartId', 'cartItems'))->render()
                 ]);
@@ -419,6 +420,7 @@ class CartController extends BaseController
     protected function calculateCartItemsData(string $cartName, array $customerCartData): array
     {
         $cartItemValue = [];
+        $cartProductsOnScreen = [];
         $subTotalCalculation = [
             'countItem' => 0,
             'totalQuantity' => 0,
@@ -450,6 +452,7 @@ class CartController extends BaseController
                             $cartItem['productSubtotal'] = $cartSubTotalCalculation['productSubtotal'];
                             $subTotalCalculation['customerOnHold'] = $cartItem['customerOnHold'];
                             $cartItemValue[] = $cartItem;
+                            $cartProductsOnScreen[] = $product;
 
                             $subTotalCalculation['countItem'] += $cartSubTotalCalculation['countItem'];
                             $subTotalCalculation['totalQuantity'] += $cartSubTotalCalculation['totalQuantity'];
@@ -473,6 +476,9 @@ class CartController extends BaseController
             'productSubtotal' => $subTotalCalculation['productSubtotal'],
             'totalTax' => $subTotalCalculation['totalTax'],
             'cartItemValue' => $cartItemValue,
+            // The one market the goods on the counter belong to, so the screen prices the sale in the money it will be
+            // written and invoiced in. Read off the lines actually shown, which are this customer's alone.
+            StorefrontCatalog::COLUMN => StorefrontCatalog::soleMarketOf(products: $cartProductsOnScreen),
             'couponDiscount' => $totalCalculation['couponDiscount'],
             'extraDiscount' => $totalCalculation['extraDiscount'],
             'customerOnHold' => $subTotalCalculation['customerOnHold'] ?? false,

@@ -3,12 +3,16 @@
 use App\Enums\Address\AddressChannel;
 use App\Events\AddFundToWalletEvent;
 use App\Models\AdminWallet;
+use App\Services\Marketplace\PlatformWalletChain;
 use App\Models\Order;
 use App\Models\OrderEditHistory;
 use App\Models\ShippingAddress;
 use App\Models\User;
 use App\Services\Address\OrderAddressService;
+use App\Services\Checkout\OrderRefused;
+use App\Services\Payments\OneAccountPerRegistration;
 use App\Services\Payments\PaymentSettlementScope;
+use App\Services\Payments\WhatWasPaidMatchesTheOrder;
 use App\Services\Payments\WalletTopUpRegister;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\PaymentStorefront;
@@ -53,8 +57,16 @@ if (!function_exists('digital_payment_place_orders')) {
         $newCustomerInfo = $additionalData['new_customer_info'] ?? null;
 
         if ($newCustomerInfo) {
-            $newCustomer = User::where(['email' => $newCustomerInfo['email']])->orWhere(['phone' => $newCustomerInfo['phone']])->first()
-                ?? User::create([
+            // One guest asking to be registered while paying gets ONE account. This find-or-create sits before and outside
+            // every transaction of the settlement, so two deliveries of one callback both missed the lookup and both
+            // inserted: the orders of a payment were already single (App\Services\Payments\OneOrderPerPayment, claimed
+            // inside the order's transaction) while the customer was still double. The claim is dormant until its own
+            // migration has run, and both closures below are the lookup and the insert exactly as they stood.
+            $newCustomer = app(OneAccountPerRegistration::class)->registerOnce(
+                email: $newCustomerInfo['email'] ?? null,
+                phone: $newCustomerInfo['phone'] ?? null,
+                find: static fn () => User::where(['email' => $newCustomerInfo['email']])->orWhere(['phone' => $newCustomerInfo['phone']])->first(),
+                create: static fn () => User::create([
                     'name' => $newCustomerInfo['name'],
                     'f_name' => $newCustomerInfo['name'],
                     'l_name' => $newCustomerInfo['l_name'],
@@ -63,7 +75,8 @@ if (!function_exists('digital_payment_place_orders')) {
                     'is_active' => 1,
                     'password' => bcrypt($newCustomerInfo['password']),
                     'referral_code' => $newCustomerInfo['referral_code'],
-                ]);
+                ]),
+            );
 
             if ($additionalData['is_guest']) {
                 foreach ([$additionalData['address_id'] ?? null, $additionalData['billing_address_id'] ?? null] as $guestAddressId) {
@@ -119,6 +132,10 @@ if (!function_exists('digital_payment_place_orders')) {
                 'payment_method' => $paymentData['payment_method'],
                 'payment_status' => 'paid',
                 'transaction_ref' => $paymentData['transaction_id'],
+
+                // The payment's own row, whose lock is what stops two deliveries of this callback building two orders
+                // (App\Services\Payments\OneOrderPerPayment, claimed inside the order's transaction).
+                'payment_record_id' => $paymentData['id'] ?? null,
                 'new_customer_id' => $newCustomer ? $newCustomer['id'] : ($additionalData['new_customer_id'] ?? null),
                 'newCustomerRegister' => $newCustomer,
 
@@ -139,9 +156,31 @@ if (!function_exists('digital_payment_place_orders')) {
                 'stock_policy' => 'allow_oversell',
             ]);
 
-            if ($orderIds === []) {
-                Log::critical('A paid payment was settled without building an order.', ['transaction_id' => $paymentData['transaction_id'], 'customer_id' => $customerId]);
+            // Nothing built AND an order carrying this reference exists: another delivery of this callback built it while this one was
+            // waiting on the payment's row, which is the guard doing its job and not a failure. Without this distinction the critical
+            // log would fire on every simultaneous delivery and the one case it was written for -- a paid payment whose order could not
+            // be built at all -- would be lost among them.
+            if ($orderIds === [] && !PaymentSettlementScope::hasOrderFor(transactionId: $paymentData['transaction_id'] ?? null)) {
+                Log::critical('A paid payment was settled without building an order.', [
+                    'transaction_id' => $paymentData['transaction_id'],
+                    'customer_id' => $customerId,
+                    // Which rule refused it, where the order writer named one (I1-14). This path never refuses over a coupon -- the money
+                    // has already moved, so an exhausted coupon is reported and allowed -- so a reason here is a refusal of another kind
+                    // and the one thing worth knowing about a paid payment with no order.
+                    'refusal' => OrderRefused::reason(),
+                ]);
             }
+            // What the gateway took against what the orders add up to (D2). Nothing compared them, so a basket that moved
+            // between the payment starting and the callback arriving produced an order whose total is not the figure the
+            // customer was charged, with both records saying `paid`. It REPORTS and never refuses: the money has already
+            // moved, and refusing would leave the customer paid with nothing to show for it.
+            app(WhatWasPaidMatchesTheOrder::class)->report(
+                paymentId: $paymentData['id'] ?? null,
+                paymentAmount: $paymentData['payment_amount'] ?? null,
+                currencyCode: isset($paymentData['currency_code']) ? (string) $paymentData['currency_code'] : null,
+                orderIds: $orderIds,
+            );
+
             foreach ($orderIds as $orderId) {
                 OrderManager::generateReferBonusForFirstOrder(orderId: $orderId);
             }
@@ -216,7 +255,7 @@ if (!function_exists('customer_order_edit_pay_due_amount_success')) {
                 ]);
         });
         OrderManager::sendPushNotificationAfterDuePayment(order: $order);
-        AdminWallet::where(['admin_id' => 1])->increment('pending_amount', $additionalData['order_amount']);
+        PlatformWalletChain::ofTheOrder(order: $order)->narrow(AdminWallet::where(['admin_id' => 1]))->increment('pending_amount', $additionalData['order_amount']);
     }
 }
 if (!function_exists('customer_order_edit_pay_due_amount_failed')) {
@@ -504,7 +543,7 @@ if (!function_exists('auction_cod_commission_success')) {
 
         DB::transaction(function () use ($userId, $auctionProductId, $auctionProduct, $payment_data) {
             OrderManager::getCheckOrCreateAdminWallet();
-            $adminWallet = AdminWallet::where('admin_id', 1)->first();
+            $adminWallet = PlatformWalletChain::theBaseChain()->rowOf(AdminWallet::where('admin_id', 1));
             $adminWallet->commission_earned += (float)$auctionProduct['admin_commission'];
             $adminWallet->save();
 

@@ -2,6 +2,12 @@
 
 namespace App\Traits;
 
+use App\Services\Notification\NotificationAttemptLog;
+use App\Services\Notification\NotificationProfiles;
+use App\Services\Notification\MarketNotificationText;
+use App\Services\Notification\MessageIdentity;
+use App\Services\Notification\SendsWithinABudget;
+use App\Services\Storefront\OrderNotificationContext;
 use App\Models\NotificationMessage;
 use App\Models\Order;
 use App\Models\ReferralCustomer;
@@ -42,7 +48,7 @@ trait PushNotificationTrait
                         'image' => '',
                         'type' => 'order',
                         'message_key' => $key,
-                    ];
+                    ] + OrderNotificationContext::marketOf(order: $order);
                     $this->sendPushNotificationToDevice($fcmToken, $postData);
                 }
             }
@@ -86,7 +92,7 @@ trait PushNotificationTrait
                             'image' => '',
                             'type' => 'order',
                             'message_key' => $key,
-                        ];
+                        ] + OrderNotificationContext::marketOf(order: $order);
                         if (isset($data['refund'])) {
                             $postData['type'] = 'refund';
                             $postData['refund_id'] = $data['refund']['id'];
@@ -114,7 +120,7 @@ trait PushNotificationTrait
                         'expected_delivery_date' => $order['expected_delivery_date'] ?? '',
                         'image' => '',
                         'type' => 'order'
-                    ];
+                    ] + OrderNotificationContext::marketOf(order: $order);
                     if ($order->delivery_man_id) {
                         self::add_deliveryman_push_notification($postData, $order->delivery_man_id);
                     }
@@ -304,6 +310,20 @@ trait PushNotificationTrait
                 'your_referred_customer_has_been_place_order' => 'your_referred_customer_has_been_place_order',
                 'your_referred_customer_order_has_been_delivered' => 'your_referred_customer_order_has_been_delivered',
             ];
+            // A market's own wording for this message, where it has written one (I1-03). It answers null for the default market, for a
+            // market with no override, and for every market while `gcc.notifications.market_templates` is off or its migration has not
+            // run -- and on null this reads the one global row exactly as it always has. `false` is the market having switched the
+            // message off for itself, which is a decision and is not the same as having none.
+            $forThisMarket = app(MarketNotificationText::class)->of(
+                key: $notificationKey[$key],
+                userType: $userType,
+                language: $lang,
+            );
+
+            if ($forThisMarket !== null) {
+                return $forThisMarket;
+            }
+
             $data = NotificationMessage::with(['translations' => function ($query) use ($lang) {
                 $query->where('locale', $lang);
             }])->where(['key' => $notificationKey[$key], 'user_type' => $userType])->first() ?? ["status" => 0, "message" => "", "translations" => []];
@@ -352,33 +372,57 @@ trait PushNotificationTrait
      * @return bool|string
      */
 
+    /**
+     * The data a device receives, which is a FIXED set of keys: anything a caller adds that is not named here is dropped.
+     *
+     * That is why the market is added HERE rather than only at the senders -- the payload each sender builds is filtered through this list,
+     * so a key put in a payload and not in this list never leaves the server. It cost the first version of K-11 a test run to find out.
+     *
+     * The market key is present only when the sender HAS one (K-11). A platform with storefronts off sends the data it always sent, with no
+     * extra key: an app that reads no key cannot tell "no market" from "a server too old to say", and omitting it keeps those two answers
+     * apart instead of sending an empty string for both.
+     *
+     * @param array<string, mixed> $data
+     * @return array<string, string>
+     */
+    private function deviceData(array $data): array
+    {
+        $deviceData = [
+            'title' => (string)$data['title'],
+            'body' => (string)$data['description'],
+            'image' => $data['image'],
+            'order_id' => (string)($data['order_id'] ?? ''),
+            'order_details_id' => (string)($data['order_details_id'] ?? ''),
+            'refund_id' => (string)($data['refund_id'] ?? ''),
+            'deliveryman_charge' => (string)($data['deliveryman_charge'] ?? ''),
+            'expected_delivery_date' => (string)($data['expected_delivery_date'] ?? ''),
+            'type' => (string)$data['type'],
+            'is_read' => '0',
+            'message_key' => (string)($data['message_key'] ?? ''),
+            'notification_key' => (string)($data['notification_key'] ?? ''),
+            'notification_from' => (string)($data['notification_from'] ?? ''),
+            'auction_id' => (string)($data['auction_id'] ?? ''),
+            'auction_slug' => (string)($data['auction_slug'] ?? ''),
+            'auction_product_name' => (string)($data['auction_product_name'] ?? ''),
+            'auction_product_thumbnail_full_url' => (string)($data['auction_product_thumbnail_full_url'] ?? ''),
+            'excluded_user_id' => (string)($data['excluded_user_id'] ?? ''),
+            'recipient_user_id' => (string)($data['recipient_user_id'] ?? ''),
+            'recipient_type' => (string)($data['recipient_type'] ?? ''),
+        ];
+
+        if (isset($data['storefront']) && (string) $data['storefront'] !== '') {
+            $deviceData['storefront'] = (string) $data['storefront'];
+        }
+
+        return $deviceData;
+    }
+
     protected function sendPushNotificationToDevice(string $fcmToken, array $data): bool|string
     {
         $postData = [
             'message' => [
                 'token' => $fcmToken,
-                'data' => [
-                    'title' => (string)$data['title'],
-                    'body' => (string)$data['description'],
-                    'image' => $data['image'],
-                    'order_id' => (string)($data['order_id'] ?? ''),
-                    'order_details_id' => (string)($data['order_details_id'] ?? ''),
-                    'refund_id' => (string)($data['refund_id'] ?? ''),
-                    'deliveryman_charge' => (string)($data['deliveryman_charge'] ?? ''),
-                    'expected_delivery_date' => (string)($data['expected_delivery_date'] ?? ''),
-                    'type' => (string)$data['type'],
-                    'is_read' => '0',
-                    'message_key' => (string)($data['message_key'] ?? ''),
-                    'notification_key' => (string)($data['notification_key'] ?? ''),
-                    'notification_from' => (string)($data['notification_from'] ?? ''),
-                    'auction_id' => (string)($data['auction_id'] ?? ''),
-                    'auction_slug' => (string)($data['auction_slug'] ?? ''),
-                    'auction_product_name' => (string)($data['auction_product_name'] ?? ''),
-                    'auction_product_thumbnail_full_url' => (string)($data['auction_product_thumbnail_full_url'] ?? ''),
-                    'excluded_user_id' => (string)($data['excluded_user_id'] ?? ''),
-                    'recipient_user_id' => (string)($data['recipient_user_id'] ?? ''),
-                    'recipient_type' => (string)($data['recipient_type'] ?? ''),
-                ],
+                'data' => $this->deviceData($data),
                 'notification' => [
                     'title' => (string)$data['title'],
                     'body' => (string)$data['description'],
@@ -481,10 +525,60 @@ trait PushNotificationTrait
         return $this->sendNotificationToHttp($postData);
     }
 
+    /**
+     * Sends one push through the Firebase credentials of the market this message belongs to (I1-02), and otherwise through the one shared
+     * `push_notification_key`, exactly as before.
+     *
+     * The market is the one in force, so a push about an order goes out with the credentials of the market the order was sold in. The access
+     * token is already cached per `client_email`, so a second credential gets a token of its own without anything else changing.
+     *
+     * **What a second credential does NOT buy, and it has to be said here:** an FCM device token belongs to the Firebase PROJECT of the app
+     * build that registered it, so a market's own credentials reach that market's devices only where that market's app build uses that
+     * market's project. Until the owner decides that (A1-17, Q-18 and Q-32), a per-market credential for the same project is the same
+     * project with a second service account -- useful for separating quota and audit, not for separating devices.
+     *
+     * **That is also why push falls back where the SMS and WhatsApp accounts deliberately do not.** A market whose profile names no service
+     * account is sent on the platform's project, because a device token only works with the project it was registered in: refusing would
+     * silence that market's pushes and gain nothing, since the safer account does not exist. A shared SMS gateway or WhatsApp inbox is the
+     * opposite case -- it really would send, from another company's sender number -- so those refuse instead of falling back.
+     */
     protected function sendNotificationToHttp(array|null $data): bool|string|null
     {
+        // Every attempt is stored and, where the operator has raised the budget, retried (I1-09). This method used to catch `Exception`
+        // and return false, so a market whose Firebase service account had been revoked sent nothing and told nobody: there was no row,
+        // no screen and no counter, and the only way to find out was for a customer to say the push never arrived. What FAILED is this
+        // channel's own judgement rather than an exception -- FCM answers an HTTP 401 for a revoked account without throwing anything --
+        // so the predicate below is what decides, and whatever it calls a failure is logged and retried as one.
+        return app(SendsWithinABudget::class)->send(
+            channel: NotificationAttemptLog::CHANNEL_PUSH,
+            templateKey: is_array($data) ? (string) ($data['message']['data']['type'] ?? 'push') : 'push',
+            recipientType: is_array($data) ? (isset($data['message']['topic']) ? 'topic' : 'device') : null,
+            sentTo: is_array($data) ? (string) ($data['message']['topic'] ?? $data['message']['token'] ?? '') : null,
+            send: fn (): mixed => $this->postOnePush($data),
+            succeeded: static fn (mixed $answer): bool => is_object($answer) && method_exists($answer, 'successful')
+                ? (bool) $answer->successful()
+                : $answer !== false && $answer !== null,
+            // What this push is ABOUT, read out of the payload the caller has already built, so no sender had to be changed to gain a
+            // message identity (I1-09). A payload that names no order, refund or auction names no business event, and such a push -- a
+            // marketing blast, a broadcast -- is a replay of nothing and is never suppressed.
+            about: MessageIdentity::subjectOf(is_array($data) ? (array) ($data['message']['data'] ?? []) : []),
+        );
+    }
+
+    /**
+     * One attempt at the FCM call, exactly as it was before the budget was put in front of it -- except that it hands back the RESPONSE.
+     *
+     * `sendNotificationToHttp()` is declared `bool|string|null`, and PHP honours that by coercing the `Response` through `__toString()`
+     * into its body. So the status code of an FCM refusal has never left this trait: every caller has been handed a body string, and a 401
+     * for a revoked service account arrived looking exactly like a successful send. That is why the predicate above could not judge
+     * anything until this method's own return type stopped throwing the answer away. The public method keeps its declared type, so every
+     * existing caller is handed the same string it has always been handed.
+     */
+    private function postOnePush(array|null $data): mixed
+    {
         try {
-            $key = (array)getWebConfig('push_notification_key');
+            $market = app(NotificationProfiles::class)->for(channel: NotificationProfiles::PUSH)?->credential('service_account');
+            $key = is_array($market) ? $market : (array) getWebConfig('push_notification_key');
             if (isset($key['project_id'])) {
                 $url = 'https://fcm.googleapis.com/v1/projects/' . $key['project_id'] . '/messages:send';
                 $headers = [

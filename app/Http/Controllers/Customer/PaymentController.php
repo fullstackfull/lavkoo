@@ -11,6 +11,8 @@ use App\Events\OrderEditDuePaymentEvent;
 use App\Services\Address\OrderAddressService;
 use App\Services\Analytics\Analytics;
 use App\Services\Payments\GatewayCurrencySupport;
+use App\Services\Payments\PaymentMethodsOnTheRoute;
+use App\Services\Payments\PaymentStartRefused;
 use App\Services\Storefront\StorefrontPaymentMethods;
 use App\Models\AdminWallet;
 use App\Models\Cart;
@@ -34,7 +36,6 @@ use App\Models\CartShipping;
 use App\Models\ShippingType;
 use FontLib\Table\Type\name;
 use Illuminate\Http\Request;
-use App\Models\BusinessSetting;
 use App\Models\ShippingAddress;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Redirector;
@@ -213,6 +214,26 @@ class PaymentController extends Controller
 
         $redirectLink = $this->getCustomerPaymentRequest($request, $orderAdditionalData);
 
+        /*
+         * A refusal decided while the order was being read is answered the way every refusal above it is:
+         * 403 and an `errors` list for the app, a message and a page for the browser. It used to be
+         * answered with the URL of the checkout page, which the app branch below cannot tell from a
+         * gateway's -- so a phone whose payment method a routing rule had ruled out was handed
+         * `redirect_link` pointing at the website's checkout, with a 200 and nothing saying no.
+         */
+        if ($redirectLink instanceof PaymentStartRefused) {
+            if (in_array($request['payment_request_from'], ['app'])) {
+                return response()->json([
+                    'message' => $redirectLink->message,
+                    'errors' => [['code' => $redirectLink->code, 'message' => $redirectLink->message]],
+                ], 403);
+            }
+
+            Toastr::error($redirectLink->message);
+
+            return redirect()->route($redirectLink->route);
+        }
+
         if (in_array($request['payment_request_from'], ['app'])) {
             return response()->json([
                 'redirect_link' => $redirectLink,
@@ -296,6 +317,20 @@ class PaymentController extends Controller
         $offered = payment_gateways()->pluck('key_name')->filter()->values()->all();
 
         return (new PaymentRoutingService())->hides(gateway: $method, availableGateways: $offered, amount: $amount, country: $country);
+    }
+
+    /** Why this basket's route does not allow the chosen way of paying, or null when it does (D2-06, D2-18). */
+    private function routeRefusesTheChosenMethod(Request $request, int|string|null $addressId): ?string
+    {
+        if (!PaymentMethodsOnTheRoute::isAsked()) {
+            return null;
+        }
+
+        return app(PaymentMethodsOnTheRoute::class)->refusalForCheckout(
+            cartGroupIds: CartManager::get_cart_group_ids(request: $request, type: 'checked'),
+            destination: $addressId === null ? null : ShippingAddress::query()->whereKey($addressId)->value('country'),
+            method: (string) $request['payment_method'],
+        );
     }
 
     function getRegisterNewCustomer($request, $address, $shippingId = null, $billingId = null): array
@@ -494,9 +529,27 @@ class PaymentController extends Controller
          * payment is a different question with its own answer, and this must not take it over.
          */
         if ($this->routingHidesTheChosenMethod(method: (string) $request['payment_method'], amount: (float) $paymentAmount, addressId: $additionalData['address_id'] ?? null)) {
-            Toastr::error(translate('this_payment_method_is_not_available_for_this_order'));
+            return new PaymentStartRefused(
+                code: 'payment-method',
+                message: translate('this_payment_method_is_not_available_for_this_order'),
+                route: 'checkout-payment',
+            );
+        }
 
-            return route('checkout-payment');
+        /*
+         * And the ROUTE, which a routing rule cannot express (D2-06, D2-18): a rule names the destination, the amount and the shop, and
+         * a route is the PAIR -- the market the goods leave and the country they arrive in. A cross-border payment may use only the
+         * methods its route allows, and that has to be refused at the start as well as hidden in the list, for the same reason the rule
+         * above is: a customer who kept a page open, or who posts the method straight to this route, would otherwise be handed to a
+         * gateway the route does not allow and the money would move before anything noticed. Off by default, when it answers null
+         * before reading anything.
+         */
+        if ($routeRefusal = $this->routeRefusesTheChosenMethod(request: $request, addressId: $additionalData['address_id'] ?? null)) {
+            return new PaymentStartRefused(
+                code: 'payment-method',
+                message: translate($routeRefusal),
+                route: 'checkout-payment',
+            );
         }
 
         $paymentInfo = new PaymentInfo(
@@ -598,8 +651,12 @@ class PaymentController extends Controller
         }
 
         $additional_data = [
-            'business_name' => BusinessSetting::where(['type' => 'company_name'])->first()->value,
-            'business_logo' => getWebConfig('company_web_logo')['path'],
+            // Read the way getCustomerPaymentRequest() reads them. A shop whose website-setup screen nobody has opened has no
+            // `company_name` and no `company_web_logo` row at all: the name was read off `->first()->value`, which raised on
+            // the missing row, and the logo was indexed out of a null -- a 500 at the moment the customer pressed pay.
+            // getStorageImages() answers a placeholder for a shop with no logo.
+            'business_name' => getWebConfig(name: 'company_name'),
+            'business_logo' => getStorageImages(path: getWebConfig('company_web_logo'), type: 'shop'),
             'payment_mode' => $request->has('payment_platform') ? $request->payment_platform : 'web',
         ];
 

@@ -427,6 +427,55 @@ class TrendyolConnectorTest extends TestCase
         $this->assertSame([(string) $this->ms('2026-11-01 00:00:00'), 'VARIANT_MODIFIED_DATE', '100'], [$query['startDate'], $query['dateQueryType'], $query['size']]);
     }
 
+    /**
+     * H2-09: the tax a price already contains is derived from THE LINE'S rate and THE ACCOUNT'S included-tax setting -- two inputs,
+     * and the case above exercises one value of each (15 %, included), which on a Saudi-only platform is indistinguishable from a
+     * constant. These are the cases that tell a derivation from a hard-coded Saudi answer.
+     *
+     * TEETH, each measured and restored: making `includedTax()` use a fixed 15 % instead of the line's `vatRate` fails the two
+     * rate cases and NOT the 15 % one above, which is the point; and dropping `$includesTax` from its guard fails the
+     * excluded-tax case alone.
+     */
+    public function test_the_contained_tax_follows_the_lines_own_rate_and_not_the_saudi_one(): void
+    {
+        $order = app(TrendyolOrderMapper::class)->map(Trendyol::package(['lines' => [Trendyol::line(['vatRate' => 5])]]), $this->account);
+
+        $this->assertSame('8.571429', $order->taxTotal->toStorage(), 'the VAT contained in 180.00 at 5 %, which is the rate the LINE names');
+    }
+
+    public function test_each_line_contributes_the_tax_contained_at_its_own_rate(): void
+    {
+        $package = Trendyol::package([
+            'packageSellerDiscount' => 0.0, 'packageTyDiscount' => 0.0, 'packageTotalDiscount' => 0.0, 'packageGrossAmount' => 400.0,
+            'lines' => [
+                Trendyol::line(['lineId' => 1, 'quantity' => 1, 'lineGrossAmount' => 100.0, 'lineSellerDiscount' => 0.0, 'lineTyDiscount' => 0.0, 'vatRate' => 15]),
+                Trendyol::line(['lineId' => 2, 'quantity' => 1, 'lineGrossAmount' => 100.0, 'lineSellerDiscount' => 0.0, 'lineTyDiscount' => 0.0, 'vatRate' => 5]),
+            ],
+        ]);
+
+        $order = app(TrendyolOrderMapper::class)->map($package, $this->account);
+
+        // 100.00 at 15 % contains 13.043478; 100.00 at 5 % contains 4.761905. One rate for the package would give neither sum.
+        $this->assertSame('17.805383', $order->taxTotal->toStorage(), 'a package of two rates is the sum of each line at its own rate');
+    }
+
+    public function test_an_account_whose_prices_exclude_tax_has_no_contained_tax_to_report(): void
+    {
+        $this->account->forceFill(['settings' => ['prices_include_tax' => false] + (array) $this->account->settings])->save();
+
+        $order = app(TrendyolOrderMapper::class)->map(Trendyol::package(), $this->account->fresh());
+
+        $this->assertSame('0.000000', $order->taxTotal->toStorage(), 'nothing is contained in a price that excludes tax');
+        $this->assertFalse($order->pricesIncludeTax, 'and the answer says so, so a reader does not take the zero for a tax-free sale');
+    }
+
+    public function test_a_line_that_names_no_rate_contributes_nothing_rather_than_the_saudi_rate(): void
+    {
+        $order = app(TrendyolOrderMapper::class)->map(Trendyol::package(['lines' => [Trendyol::line(['vatRate' => null])]]), $this->account);
+
+        $this->assertSame('0.000000', $order->taxTotal->toStorage(), 'a rate nobody stated is not 15 %: guessing it would put a figure in somebody\'s books that no document supports');
+    }
+
     // ---- finances ---------------------------------------------------------------------------------------
 
     public function test_a_sale_row_gives_the_sale_and_the_commission_as_a_cost(): void
@@ -488,6 +537,56 @@ class TrendyolConnectorTest extends TestCase
         $this->assertSame(RemoteFinancialEntry::PAYOUT, $mapper->other($row('Payment', 0.0, 900.0), 'PaymentOrder', $this->account)[0]->category);
         $this->assertSame('-15.000000', $mapper->other($row('Credit', 0.0, 15.0), 'CreditNote', $this->account)[0]->amount->toStorage(), 'Money credited to us is a negative cost.');
         $this->assertSame(RemoteFinancialEntry::UNCLASSIFIED, $mapper->other($row('x'), 'SomeFutureType', $this->account)[0]->category);
+    }
+
+    /**
+     * H2-11: a statement row of Trendyol's carries NO currency, so the account's is used and the entry says that it was assumed.
+     *
+     * The premise is asserted and not trusted: the fixture is shaped after Trendyol's published settlement model and has no currency
+     * field of any spelling, which is why every entry is flagged rather than only the odd one. The flag is what tells a reader of the
+     * cost ledger that this figure's money came from a setting somebody typed and not from the statement, and the figure reaches the
+     * cost rows and the charge identity through it (`ChannelFeeImporter`), so the two have to be read together.
+     */
+    public function test_a_statement_row_names_no_currency_so_the_accounts_own_is_used_and_the_entry_says_it_was_assumed(): void
+    {
+        $row = Trendyol::settlement();
+        $this->assertSame([], array_filter(array_keys($row), static fn (string $key): bool => str_contains(strtolower($key), 'currency')), 'the premise: Trendyol prints no currency on a settlement row');
+
+        $entries = app(TrendyolFinanceMapper::class)->settlement($row, 'Sale', $this->account);
+
+        $this->assertSame(['SAR', 'SAR'], array_map(static fn ($entry): string => $entry->currency, $entries), 'the sale and its commission both take the account currency');
+        $this->assertSame([true, true], array_map(static fn ($entry): bool => (bool) ($entry->meta['currency_assumed'] ?? false), $entries), 'and both say where that currency came from');
+    }
+
+    public function test_another_markets_account_assumes_its_own_currency_and_not_the_riyal(): void
+    {
+        $this->account->forceFill(['currency' => 'KWD'])->save();
+
+        $entries = app(TrendyolFinanceMapper::class)->settlement(Trendyol::settlement(), 'Sale', $this->account->fresh());
+
+        $this->assertSame(['KWD', 'KWD'], array_map(static fn ($entry): string => $entry->currency, $entries), 'the assumption is the ACCOUNT\'s money, not the platform\'s default');
+        $this->assertTrue((bool) $entries[0]->meta['currency_assumed'], 'and it is still an assumption, because the row still says nothing');
+    }
+
+    /**
+     * TODAY'S BEHAVIOUR, pinned under a name that says it is not a decision.
+     *
+     * `currency` is NULLABLE on the account form (`AccountForm`: nullable, three letters), so an account can exist with none, and then
+     * the entry's currency is the empty string while `currency_assumed` still says true -- an assumption with nothing assumed. That
+     * empty string is not inert: `ChannelFeeImporter` keys its cost rows and its `ChargeIdentity` on the entry's currency, so two
+     * charges in two different real currencies would share an identity, and the ledger would hold rows whose money is unnamed.
+     *
+     * Refusing such a row, or falling back to the storefront's currency, changes WHICH statement rows are accepted and WHICH amounts
+     * land in the cost ledger, so it is not decided here. Recorded in docs/gcc/tracker/owner-decisions.md.
+     */
+    public function test_an_account_with_no_currency_leaves_the_entry_with_none_and_still_calls_it_assumed(): void
+    {
+        $this->account->forceFill(['currency' => null])->save();
+
+        $entries = app(TrendyolFinanceMapper::class)->settlement(Trendyol::settlement(), 'Sale', $this->account->fresh());
+
+        $this->assertSame(['', ''], array_map(static fn ($entry): string => $entry->currency, $entries), 'no currency anywhere, and nothing refuses the row');
+        $this->assertTrue((bool) $entries[0]->meta['currency_assumed'], 'the flag says an assumption was made when none could be');
     }
 
     public function test_the_statement_is_walked_type_by_type_and_window_by_window(): void

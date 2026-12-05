@@ -275,6 +275,43 @@ return [
         'jwt_lifetime_seconds' => 120,
     ],
 
+    /*
+    | H2-07: WHICH markets each channel serves, as data rather than as constants inside a class.
+    |
+    | The lists were `ChannelSettings::TRENDYOL_STOREFRONTS` and `ChannelAccountCountry::AMAZON_MARKETPLACES`, which made "does this
+    | channel serve Qatar" a code change and left nothing to say where the answer came from. They are here now, each with the SOURCE of
+    | its list and whether anybody has checked it against the vendor's own documentation.
+    |
+    | `verified` is FALSE on every entry and that is not a placeholder: no vendor documentation has been read for this platform, and a
+    | list nobody has checked must not be presentable as one that has been. The values are exactly the ones the code shipped with, so
+    | nothing about an existing account changes; opening QA, BH or OM is adding a code to the list it belongs to, once somebody has read
+    | that the vendor serves it. That reading is the owner's market-entry fact, not a developer's guess.
+    */
+    'markets' => [
+        'trendyol' => [
+            // Trendyol's Gulf storefronts as the integration was written against them. An EMPTY storefront code is the Turkish
+            // marketplace, which is not a GCC market and is why `''` is accepted separately rather than listed here.
+            'serves' => ['SA', 'AE', 'KW'],
+            'source' => 'the list the integration shipped with (ChannelSettings::TRENDYOL_STOREFRONTS); no vendor document read',
+            'verified' => false,
+        ],
+        'noon' => [
+            // noon writes a country in lower case, and a price belongs to a COUNTRY rather than to an account: the same SKU carries a
+            // different price per marketplace. These three are the ones the integration's own notes name.
+            'serves' => ['SA', 'AE', 'EG'],
+            'source' => 'the countries the integration\'s own notes name (NoonConnector, ChannelSettings defaults); no vendor document read',
+            'verified' => false,
+        ],
+        'amazon' => [
+            // Amazon names a marketplace by an id, so its list is a map and not a set of codes. Only the two Gulf marketplaces are
+            // markets of this platform; the rest are listed in ChannelAccountCountry so that an account of one of them reads as
+            // "sells where we have no catalogue" rather than as "country unknown".
+            'serves' => ['SA', 'AE'],
+            'source' => 'the Gulf marketplace ids in ChannelAccountCountry::AMAZON_MARKETPLACES; no vendor document read',
+            'verified' => false,
+        ],
+    ],
+
     'stock' => [
         // A quantity the source has not confirmed for this long is stale and is not published.
         'stale_after_minutes' => 180,
@@ -396,6 +433,18 @@ return [
         |
         | `channels` carries the same four keys per channel, because what Amazon closes and what Trendyol closes are different lists; a channel's mode overrides the global one
         | and its lists are added to the global ones.
+        |
+        | `markets` carries the same four keys per STOREFRONT COUNTRY, and a `channels` list of its own inside, because what a regulator closes is a country's decision and not
+        | a marketplace's (H2-09): the Saudi FDA's list is not the Emirati one, and the same product may need a licence on noon Saudi Arabia and none on noon in the Emirates.
+        | The market of a listing is the country the ACCOUNT sells in (`ChannelAccountCountry`: Trendyol names its storefront, noon its country, an Amazon account its
+        | marketplace ids), because a regulator cares where a thing is sold. An account that names no country keeps the global and per-channel rules, which is every account of
+        | this installation today.
+        |
+        | A mode is the most specific one anybody set: (market, channel), then market, then channel, then global -- and a MARKET's beats a CHANNEL's, because a country's
+        | regulator outranks a marketplace's policy. The four lists are ADDED together, so naming a market never loses a global rule.
+        |
+        | It ships with no market entries at all. WHICH products are regulated in each of the six markets, and what clearance a listing needs there, is a legal question and
+        | nothing in this repository decides it: this is the seam those answers are written into.
         */
         'regulated' => [
             'mode' => in_array(env('SALES_CHANNELS_LISTING_REGULATED_MODE', 'off'), ['off', 'strict'], true) ? env('SALES_CHANNELS_LISTING_REGULATED_MODE', 'off') : 'off',
@@ -405,7 +454,9 @@ return [
             'channels' => [
                 'amazon' => ['mode' => null, 'category_ids' => [], 'name_patterns' => [], 'brand_ids' => []],
                 'trendyol' => ['mode' => null, 'category_ids' => [], 'name_patterns' => [], 'brand_ids' => []],
+                'noon' => ['mode' => null, 'category_ids' => [], 'name_patterns' => [], 'brand_ids' => []],
             ],
+            'markets' => [],
         ],
     ],
 
@@ -415,6 +466,31 @@ return [
         // itself: the own warehouse's row is switched by the audited command `channels:stock-use-platform-for-own-warehouse`, and stock the store owns is not offered to a
         // channel until the owner decides how channel units leave it.
         'own_warehouse_source' => in_array(env('SALES_CHANNELS_OWN_WAREHOUSE_SOURCE', 'manual'), ['manual', 'platform'], true) ? env('SALES_CHANNELS_OWN_WAREHOUSE_SOURCE', 'manual') : 'manual',
+        // Where a MARKET's own warehouse reads its quantities from, where that market answers differently from the platform-wide value
+        // above (M2-07). One entry per market, keyed by ISO country code, each `manual` or `platform`; a market with no entry -- which is
+        // every market as this ships, because the list is empty -- reads `own_warehouse_source`, so nothing moves until an operator adds
+        // one. A value that is neither word is ignored rather than guessed at.
+        //
+        // It exists because `own_warehouse_source` is ONE platform-wide string: a second market could not read its shelf through from its
+        // own stock while Saudi Arabia kept typed balances, or the other way round, and the own warehouse of the six markets is not one
+        // shelf with one answer.
+        'own_warehouse_source_by_market' => array_filter(
+            array_map(
+                static fn (?string $source): ?string => in_array($source, ['manual', 'platform'], true) ? $source : null,
+                [
+                    'SA' => env('SALES_CHANNELS_OWN_WAREHOUSE_SOURCE_SA'),
+                    'AE' => env('SALES_CHANNELS_OWN_WAREHOUSE_SOURCE_AE'),
+                    'KW' => env('SALES_CHANNELS_OWN_WAREHOUSE_SOURCE_KW'),
+                    'QA' => env('SALES_CHANNELS_OWN_WAREHOUSE_SOURCE_QA'),
+                    'BH' => env('SALES_CHANNELS_OWN_WAREHOUSE_SOURCE_BH'),
+                    'OM' => env('SALES_CHANNELS_OWN_WAREHOUSE_SOURCE_OM'),
+                ],
+            ),
+        ),
+        // Whether each market may have an own-warehouse LOCATION of its own, made by `channels:inventory:ensure-market-locations` (M2-07).
+        // Off by default: the installation keeps the one own warehouse it has, which belongs to the default storefront, and no second row
+        // is made. Nothing reads a market's own location until it exists.
+        'own_warehouse_per_market' => filter_var(env('SALES_CHANNELS_OWN_WAREHOUSE_PER_MARKET', false), FILTER_VALIDATE_BOOLEAN),
         // Whether a unit a shipped channel order took off the own warehouse's shelf stops counting once the storefront's stock has been lowered for it (the reservation's
         // `applied_to_platform_at`). Nothing in this version lowers it: with this off, which is the only supported state, such a unit counts until its order is released.
         'apply_channel_orders_to_platform_stock' => filter_var(env('SALES_CHANNELS_APPLY_CHANNEL_ORDERS_TO_PLATFORM_STOCK', false), FILTER_VALIDATE_BOOLEAN),

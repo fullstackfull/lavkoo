@@ -201,6 +201,22 @@ class ReverseIsolationTest extends PlatformAdminTestCase
     }
 
     /**
+     * The walk's own comparison, checked on the two strings that failed run 46874463062: they differ by one second and by nothing else, and
+     * this is the assertion that must read them as one answer. Without the normaliser the two are not identical, which is the flake.
+     */
+    public function test_two_answers_that_differ_only_by_the_moment_they_ran_are_the_same_answer(): void
+    {
+        $first = "500 SQLSTATE[42S02]: Base table or view not found: 1146 Table 'pharmacy_testing.guest_users' doesn't exist (SQL: insert "
+            . 'into `guest_users` (`ip_address`, `updated_at`, `created_at`) values (127.0.0.1, 2026-12-02 17:57:00, 2026-12-02 17:57:00))';
+        $second = str_replace('17:57:00', '17:57:01', $first);
+
+        $this->assertNotSame($first, $second, 'the two strings of the failed run are not identical, which is why the walk needed this');
+        $this->assertSame($this->withoutTheMomentItRan($first), $this->withoutTheMomentItRan($second));
+        $this->assertStringNotContainsString('17:57:0', $this->withoutTheMomentItRan($first));
+        $this->assertStringContainsString('<at>', $this->withoutTheMomentItRan($first));
+    }
+
+    /**
      * Asks every route of the area (or one in `every`) with and without a platform token and says the two answers are the same, so that the
      * token is worth exactly what no token is worth. The limiters are emptied before each request, so one answer cannot be a throttle's.
      *
@@ -219,12 +235,34 @@ class ReverseIsolationTest extends PlatformAdminTestCase
             $this->releaseEveryRateLimit();
             $with = $this->json($method, $uri, [], $this->bearer($token));
 
-            $this->assertSame($this->saying($without), $this->saying($with), "{$area}: {$method} {$uri}");
+            $this->assertSame(
+                $this->withoutTheMomentItRan($this->saying($without)),
+                $this->withoutTheMomentItRan($this->saying($with)),
+                "{$area}: {$method} {$uri}",
+            );
             $this->assertSame($without->headers->get('Location'), $with->headers->get('Location'), "{$area}: {$method} {$uri}");
             $refusals += in_array($with->getStatusCode(), [401, 403], true) ? 1 : 0;
         }
 
         return $refusals;
+    }
+
+    /**
+     * The answer with the MOMENT it ran taken out of it, because this comparison is about the token and nothing else.
+     *
+     * The two requests of a pair are made one after the other, and either may be the one that crosses a second boundary. Where the answer
+     * is an error and `APP_DEBUG` is on -- which CI runs with -- the compared text is the exception's own message, and for a database
+     * error that message carries the SQL, timestamps and all: `insert into guest_users (ip_address, updated_at, created_at) values
+     * (127.0.0.1, 2026-12-02 17:57:00, ...)`. Run 46874463062 failed on exactly that, with `17:57:00` against `17:57:01` and not one other
+     * character different. A test that fails on the clock is a test that fails on nothing, and this walk asks routes whose tables its world
+     * does not build on purpose, so those errors are the normal answer here rather than an accident.
+     *
+     * What is removed is a date and time only, replaced by a marker rather than dropped: a token that somehow moved a timestamp from one
+     * place in the answer to another would still be a difference.
+     */
+    private function withoutTheMomentItRan(string $said): string
+    {
+        return (string) preg_replace('/\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}/', '<at>', $said);
     }
 
     /** @return list<RoutingRoute> */

@@ -11,6 +11,7 @@ use App\Services\Admin\Reports\TransactionReportService;
 use App\Services\Admin\Reports\TransectionReportPdfService;
 use App\Utils\Helpers;
 use App\Http\Controllers\Controller;
+use App\Services\Storefront\StorefrontCurrency;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Models\BusinessSetting;
 use App\Models\Order;
@@ -327,8 +328,14 @@ class TransactionReportController extends Controller
             ->withSum('orderDetails', 'qty')
             ->where('order_id', $request->order_id)->first();
 
-        $mpdf_view = View::make('admin-views.transaction.order_wise_pdf', compact('company_phone', 'company_name', 'company_email', 'company_web_logo', 'transaction'));
-        Helpers::gen_mpdf($mpdf_view, 'order_transaction_', $request->order_id);
+        // One order's document, so one order's money is in force for all of it -- the same scoping
+        // `Admin\Order\OrderController::generateInvoice` puts around an invoice, rather than a call per cell: every figure in this PDF
+        // belongs to this one sale, including the sums the view computes from it, and a figure added to the document later is right
+        // without being found first. An order that records no currency is printed exactly as it was.
+        app(StorefrontCurrency::class)->withinOrderCurrency(order: $transaction?->order, callback: function () use ($request, $company_phone, $company_name, $company_email, $company_web_logo, $transaction): void {
+            $mpdf_view = View::make('admin-views.transaction.order_wise_pdf', compact('company_phone', 'company_name', 'company_email', 'company_web_logo', 'transaction'));
+            Helpers::gen_mpdf($mpdf_view, 'order_transaction_', $request->order_id);
+        });
     }
 
     public function order_transaction_count_query($query, $request)
@@ -441,8 +448,8 @@ class TransactionReportController extends Controller
         $month = substr(date("F", strtotime("$year_month")), 0, 3);
         $orders = self::order_transaction_date_common_query($request, $start_date, $end_date)
             ->selectRaw('sum(CASE WHEN delivery_type="self_delivery" AND shipping_responsibility="inhouse_shipping" THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount, YEAR(created_at) year, MONTH(created_at) month, DAY(created_at) day')
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))
-            ->latest('created_at')->get();
+            ->groupBy(DB::raw('YEAR(created_at), MONTH(created_at), DAY(created_at)'))
+            ->orderByRaw('max(created_at) desc')->get();
 
         for ($inc = $default_inc; $inc <= $number; $inc++) {
             $order_amount[$inc] = 0;
@@ -466,7 +473,7 @@ class TransactionReportController extends Controller
             ->select(
                 DB::raw('sum(CASE WHEN delivery_type="self_delivery" AND shipping_responsibility="inhouse_shipping" THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount'),
                 DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
-            )->groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))->latest('created_at')->get();
+            )->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))->orderByRaw('max(created_at) desc')->get();
 
         return array(
             'order_amount' => $this->transactionReportService->getThisWeekOrderAmount($orders),
@@ -485,8 +492,8 @@ class TransactionReportController extends Controller
                 DB::raw('sum(CASE WHEN delivery_type="self_delivery" AND shipping_responsibility="inhouse_shipping" THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount'),
                 DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
             )
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%D')"))
-            ->latest('created_at')->get();
+            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))
+            ->orderByRaw('max(created_at) desc')->get();
 
         for ($inc = 0; $inc < $number; $inc++) {
             $order_amount[$dayName[$inc]] = 0;
@@ -507,8 +514,8 @@ class TransactionReportController extends Controller
 
         $orders = self::order_transaction_date_common_query($request, $start_date, $end_date)
             ->selectRaw('sum(CASE WHEN delivery_type="self_delivery" AND shipping_responsibility="inhouse_shipping" THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount, YEAR(created_at) year, MONTH(created_at) month')
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%M')"))
-            ->latest('created_at')->get();
+            ->groupBy(DB::raw('YEAR(created_at), MONTH(created_at)'))
+            ->orderByRaw('YEAR(created_at) DESC, MONTH(created_at) DESC')->get();
 
         for ($inc = $default_inc; $inc <= $number; $inc++) {
             $month = substr(date("F", strtotime("2023-$inc-01")), 0, 3);
@@ -530,8 +537,8 @@ class TransactionReportController extends Controller
 
         $orders = self::order_transaction_date_common_query($request, $start_date, $end_date)
             ->selectRaw('sum(CASE WHEN delivery_type="self_delivery" AND shipping_responsibility="inhouse_shipping" THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount, YEAR(created_at) year')
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%Y')"))
-            ->latest('created_at')->get();
+            ->groupBy(DB::raw('YEAR(created_at)'))
+            ->orderByRaw('YEAR(created_at) DESC')->get();
 
         for ($inc = $from_year; $inc <= $to_year; $inc++) {
             $order_amount[$inc] = 0;
@@ -586,7 +593,12 @@ class TransactionReportController extends Controller
 
         $transaction_query = OrderTransaction::with(['seller.shop', 'customer', 'order.deliveryMan', 'order'])
             ->with(['orderDetails' => function ($query) {
-                $query->selectRaw("*, sum(qty*price) as order_details_sum_price, sum(discount) as order_details_sum_discount")
+                // One aggregate row per order, so `select *` named every other column of an arbitrary line of it:
+                // error 1055 on `order_details.id` under ONLY_FULL_GROUP_BY, and a line picked at random without it.
+                // The only columns read off these rows are the two sums (TransactionReportService,
+                // TransectionReportPdfService and the order_wise_pdf views), plus `order_id`, which is what the
+                // relation matches on. The sums are the same sums.
+                $query->selectRaw('order_id, sum(qty*price) as order_details_sum_price, sum(discount) as order_details_sum_discount')
                     ->groupBy('order_id');
             }])
             ->whereHas('order')
@@ -877,8 +889,14 @@ class TransactionReportController extends Controller
         $company_web_logo = getWebConfig('company_web_logo');
 
         $transaction = Order::with(['orderTransaction', 'coupon'])->where('id', $request['id'])->first();
-        $mpdf_view = View::make('admin-views.transaction.order_wise_expense_pdf', compact('company_phone', 'company_name', 'company_email', 'company_web_logo', 'transaction'));
-        Helpers::gen_mpdf($mpdf_view, 'expense_transaction_', $request['id']);
+        // One order's document, so one order's money is in force for all of it -- the same scoping
+        // `Admin\Order\OrderController::generateInvoice` puts around an invoice, rather than a call per cell: every figure in this PDF
+        // belongs to this one sale, including the sums the view computes from it, and a figure added to the document later is right
+        // without being found first. An order that records no currency is printed exactly as it was.
+        app(StorefrontCurrency::class)->withinOrderCurrency(order: $transaction, callback: function () use ($request, $company_phone, $company_name, $company_email, $company_web_logo, $transaction): void {
+            $mpdf_view = View::make('admin-views.transaction.order_wise_expense_pdf', compact('company_phone', 'company_name', 'company_email', 'company_web_logo', 'transaction'));
+            Helpers::gen_mpdf($mpdf_view, 'expense_transaction_', $request['id']);
+        });
     }
 
     public function expense_transaction_chart_filter($request)

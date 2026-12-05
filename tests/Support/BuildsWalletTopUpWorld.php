@@ -27,7 +27,7 @@ trait BuildsWalletTopUpWorld
             $table->string('id', 36)->primary();
             $table->string('payer_id')->nullable();
             $table->string('receiver_id')->nullable();
-            $table->decimal('payment_amount', 24, 2)->default(0);
+            $table->decimal('payment_amount', 40, 20)->default(0);
             $table->string('currency_code', 8)->nullable();
             $table->string('payment_method')->nullable();
             $table->string('success_hook')->nullable();
@@ -61,7 +61,7 @@ trait BuildsWalletTopUpWorld
             $table->string('name')->nullable();
             $table->string('symbol')->nullable();
             $table->string('code', 8);
-            $table->decimal('exchange_rate', 24, 8)->default(1);
+            $table->string('exchange_rate')->default(1);
             $table->boolean('status')->default(true);
             $table->timestamps();
         });
@@ -86,8 +86,8 @@ trait BuildsWalletTopUpWorld
             $table->string('l_name')->nullable();
             $table->string('email')->nullable();
             $table->string('phone')->nullable();
-            $table->decimal('wallet_balance', 24, 6)->default(0);
-            $table->decimal('loyalty_point', 24, 6)->default(0);
+            $table->decimal('wallet_balance', 40, 20)->default(0);
+            $table->decimal('loyalty_point', 40, 20)->default(0);
             $table->timestamps();
         });
 
@@ -95,10 +95,10 @@ trait BuildsWalletTopUpWorld
             $table->id();
             $table->unsignedBigInteger('user_id')->nullable();
             $table->string('transaction_id', 36);
-            $table->decimal('credit', 24, 6)->default(0);
-            $table->decimal('debit', 24, 6)->default(0);
-            $table->decimal('admin_bonus', 24, 6)->default(0);
-            $table->decimal('balance', 24, 6)->default(0);
+            $table->decimal('credit', 40, 20)->default(0);
+            $table->decimal('debit', 40, 20)->default(0);
+            $table->decimal('admin_bonus', 40, 20)->default(0);
+            $table->decimal('balance', 40, 20)->default(0);
             $table->string('transaction_type')->nullable();
             $table->string('payment_method')->nullable();
             $table->string('reference')->nullable();
@@ -110,9 +110,9 @@ trait BuildsWalletTopUpWorld
             $table->string('title')->nullable();
             $table->text('description')->nullable();
             $table->string('bonus_type', 50);
-            $table->decimal('bonus_amount', 24, 6)->default(0);
-            $table->decimal('min_add_money_amount', 24, 6)->default(0);
-            $table->decimal('max_bonus_amount', 24, 6)->default(0);
+            $table->decimal('bonus_amount', 40, 20)->default(0);
+            $table->decimal('min_add_money_amount', 40, 20)->default(0);
+            $table->decimal('max_bonus_amount', 40, 20)->default(0);
             $table->dateTime('start_date_time')->nullable();
             $table->dateTime('end_date_time')->nullable();
             $table->boolean('is_active')->default(true);

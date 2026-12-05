@@ -4,6 +4,7 @@ namespace App\Services\Accounting\Odoo;
 
 use App\Models\OdooPosting;
 use App\Models\OperationalCostEntry;
+use App\Services\Storefront\LegalEntityRegistry;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Str;
@@ -35,7 +36,7 @@ class OdooOutbox
      */
     private readonly string $runId;
 
-    public function __construct()
+    public function __construct(private readonly OdooEntryAttribution $attribution)
     {
         $this->runId = 'odoo-' . Str::uuid()->toString();
     }
@@ -48,10 +49,15 @@ class OdooOutbox
      */
     public function enqueue(OperationalCostEntry $entry, ?int $companyId = null, int $sellerId = 0): OdooPosting
     {
-        $key = OdooPostingKey::forCostEntry($entry);
+        // WHOSE BOOKS this fact belongs in (H2-10), derived from the account that produced it and frozen here so a later change to
+        // that account cannot move an entry already in somebody's journal. It is in the reference too, so an accountant reading two
+        // companies' journals can tell them apart; an entry naming no company keeps the reference it has always had.
+        $entity = $this->attribution->ofCostEntry($entry);
+        $key = OdooPostingKey::forCostEntry($entry, $entity);
+        $attributed = $entity !== null && $this->attribution->queueRecordsIt() ? [LegalEntityRegistry::COLUMN => (int) $entity->id] : [];
 
         try {
-            return OdooPosting::create([
+            return OdooPosting::create($attributed + [
                 'seller_id' => $sellerId,
                 'odoo_company_id' => $companyId,
                 'source_type' => $key->sourceType,
@@ -74,12 +80,24 @@ class OdooOutbox
     /**
      * Takes up to `$limit` due rows for this run.
      *
+     * `$entityId` is the company whose books the connection this run will post through keeps (H2-10): a run takes only the rows of
+     * that company, and the platform-wide connection takes only the rows that name none. Narrowing here is a courtesy rather than
+     * the guard -- `OdooPostingRun` refuses a row whose company is not its connection's whatever this returns -- but without it a
+     * two-company platform's runs would claim each other's rows, hold them for the length of a lease and post nothing.
+     *
      * @return list<OdooPosting>
      */
-    public function claim(int $limit = 50): array
+    public function claim(int $limit = 50, int|string|null $entityId = null): array
     {
         $runId = $this->runId;
-        $ids = OdooPosting::due()->orderBy('id')->limit(max(1, $limit))->pluck('id')->all();
+        $ids = OdooPosting::due()
+            ->when($this->attribution->queueRecordsIt(), static fn (Builder $query): Builder => $entityId === null || $entityId === ''
+                ? $query->whereNull(LegalEntityRegistry::COLUMN)
+                : $query->where(LegalEntityRegistry::COLUMN, (int) $entityId))
+            ->orderBy('id')
+            ->limit(max(1, $limit))
+            ->pluck('id')
+            ->all();
         if ($ids === []) {
             return [];
         }

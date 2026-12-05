@@ -1,0 +1,207 @@
+{
+    "endpoint": "GET /api/v3/seller/refund/single-item",
+    "shape": {
+        "amount": "int",
+        "approved_count": "int",
+        "approved_note": "null",
+        "change_by": "null",
+        "created_at": "string",
+        "customer": {
+            "created_at": "null",
+            "email": "string",
+            "f_name": "string",
+            "id": "int",
+            "image_full_url": {
+                "key": "null",
+                "path": "null",
+                "status": "int"
+            },
+            "l_name": "string",
+            "phone": "null",
+            "updated_at": "null"
+        },
+        "customer_id": "int",
+        "denied_count": "int",
+        "id": "int",
+        "images": {
+            "[]": "empty"
+        },
+        "images_full_url": {
+            "[]": "empty"
+        },
+        "order": {
+            "id": "int",
+            "payment_method": "string"
+        },
+        "order_details": {
+            "created_at": "string",
+            "delivery_status": "string",
+            "digital_file_after_sell": "null",
+            "digital_file_after_sell_full_url": {
+                "key": "null",
+                "path": "null",
+                "status": "int"
+            },
+            "discount": "int",
+            "id": "int",
+            "is_stock_decreased": "int",
+            "order_id": "int",
+            "payment_status": "string",
+            "price": "int",
+            "product_details": "string",
+            "product_id": "int",
+            "qty": "int",
+            "refund_request": "int",
+            "seller_id": "int",
+            "storage": {
+                "[]": "empty"
+            },
+            "tax": "int",
+            "tax_model": "string",
+            "updated_at": "string",
+            "variant": "null",
+            "variation": {
+                "[]": "empty"
+            }
+        },
+        "order_details_id": "int",
+        "order_id": "int",
+        "payment_info": "null",
+        "product": {
+            "added_by": "string",
+            "attributes": "string",
+            "brand_id": "null",
+            "category_id": "null",
+            "category_ids": "string",
+            "choice_options": "string",
+            "code": "string",
+            "color_image": "string",
+            "color_images_full_url": {
+                "[]": "empty"
+            },
+            "colors": "string",
+            "created_at": "string",
+            "current_stock": "int",
+            "details": "null",
+            "digital_file_ready": "null",
+            "digital_file_ready_full_url": {
+                "key": "null",
+                "path": "null",
+                "status": "int"
+            },
+            "digital_file_ready_storage_type": "null",
+            "digital_product_extensions": "null",
+            "digital_product_file_types": "null",
+            "digital_product_type": "null",
+            "discount": "int",
+            "discount_type": "string",
+            "id": "int",
+            "images": "string",
+            "images_full_url": {
+                "[]": "empty"
+            },
+            "is_shop_temporary_close": "int",
+            "meta_image_full_url": {
+                "key": "null",
+                "path": "null",
+                "status": "int"
+            },
+            "minimum_order_qty": "int",
+            "multiply_qty": "int",
+            "name": "string",
+            "preview_file": "null",
+            "preview_file_full_url": {
+                "key": "null",
+                "path": "null",
+                "status": "int"
+            },
+            "preview_file_storage_type": "null",
+            "product_type": "string",
+            "purchase_price": "int",
+            "request_status": "int",
+            "reviews": {
+                "[]": "empty"
+            },
+            "scan_code": "string",
+            "seller": {
+                "created_at": "string",
+                "deleted_at": "null",
+                "f_name": "string",
+                "gst": "null",
+                "id": "int",
+                "image_full_url": {
+                    "key": "null",
+                    "path": "null",
+                    "status": "int"
+                },
+                "l_name": "string",
+                "shop": {
+                    "banner_full_url": {
+                        "key": "null",
+                        "path": "null",
+                        "status": "int"
+                    },
+                    "bottom_banner_full_url": {
+                        "key": "null",
+                        "path": "null",
+                        "status": "int"
+                    },
+                    "created_at": "string",
+                    "id": "int",
+                    "image_full_url": {
+                        "key": "null",
+                        "path": "null",
+                        "status": "int"
+                    },
+                    "name": "string",
+                    "offer_banner_full_url": {
+                        "key": "null",
+                        "path": "null",
+                        "status": "int"
+                    },
+                    "seller_id": "int",
+                    "tin_certificate_full_url": {
+                        "key": "null",
+                        "path": "null",
+                        "status": "int"
+                    },
+                    "updated_at": "string"
+                },
+                "status": "string",
+                "stock_limit": "int",
+                "storage": {
+                    "[]": "empty"
+                },
+                "updated_at": "string"
+            },
+            "shipping_cost": "int",
+            "shop_id": "null",
+            "slug": "string",
+            "status": "int",
+            "sub_category_id": "null",
+            "sub_sub_category_id": "null",
+            "thumbnail": "null",
+            "thumbnail_full_url": {
+                "key": "null",
+                "path": "null",
+                "status": "int"
+            },
+            "thumbnail_storage_type": "null",
+            "translations": {
+                "[]": "empty"
+            },
+            "unit": "string",
+            "unit_price": "int",
+            "updated_at": "string",
+            "user_id": "int",
+            "variation": "string",
+            "video_provider": "null",
+            "video_url": "null"
+        },
+        "product_id": "int",
+        "refund_reason": "string",
+        "rejected_note": "null",
+        "status": "string",
+        "updated_at": "string"
+    }
+}

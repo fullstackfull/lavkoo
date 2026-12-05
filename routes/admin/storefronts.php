@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\Storefront\StorefrontDefaultController;
 use App\Http\Controllers\Admin\Storefront\StorefrontLegalTextController;
 use App\Http\Controllers\Admin\Storefront\StorefrontLifecycleController;
 use App\Http\Middleware\EnsureStorefrontPermission;
@@ -33,6 +34,21 @@ Route::group([
         Route::post('{country}/resume', [StorefrontLifecycleController::class, 'resume'])->name('resume');
     });
 
+    /*
+     * I2-17: moving the platform's DEFAULT storefront. Its own permission, because the act is of a different size from stopping one
+     * market -- it changes which market every visitor who names none is served -- and it also asks the employee to prove who they are
+     * again, for the reason the legal publish and revoke do: a panel session may be hours old, and this is the platform's front door.
+     * Inert while `gcc.staff.step_up.enabled` is off, which is how it ships; the forms carry the field.
+     */
+    Route::middleware([
+        EnsureStorefrontPermission::for(StorefrontPermissionService::DEFAULT_STOREFRONT),
+        'throttle:10,1,storefront-default',
+        'admin_step_up',
+    ])->group(function () {
+        Route::post('{country}/default', [StorefrontDefaultController::class, 'change'])->where('country', '[A-Za-z]{2}')->name('default.change');
+        Route::post('default/withdraw', [StorefrontDefaultController::class, 'withdraw'])->name('default.withdraw');
+    });
+
     Route::middleware([EnsureStorefrontPermission::for(StorefrontPermissionService::LEGAL_WRITE), 'throttle:60,1,storefront-legal-write'])->group(function () {
         Route::post('{country}/legal-texts', [StorefrontLegalTextController::class, 'draft'])->where('country', '[A-Za-z]{2}')->name('legal-texts.draft');
         Route::post('legal-texts/{text}/new-version', [StorefrontLegalTextController::class, 'newVersion'])->whereNumber('text')->name('legal-texts.new-version');
@@ -42,7 +58,19 @@ Route::group([
 
     Route::middleware([EnsureStorefrontPermission::for(StorefrontPermissionService::LEGAL_APPROVE), 'throttle:30,1,storefront-legal-approve'])->whereNumber('text')->group(function () {
         Route::post('legal-texts/{text}/approve', [StorefrontLegalTextController::class, 'approve'])->name('legal-texts.approve');
-        Route::post('legal-texts/{text}/publish', [StorefrontLegalTextController::class, 'publish'])->name('legal-texts.publish');
-        Route::post('legal-texts/{text}/revoke', [StorefrontLegalTextController::class, 'revoke'])->name('legal-texts.revoke');
+
+        // PUBLISHING and REVOKING also ask the employee to prove who they are again (I2-03, GCC-20 level 3). Those two are the steps that
+        // change what every customer of a market is bound by -- one puts a text into force, the other takes the text in force away and
+        // can leave a market with none, which stops it selling -- and they are carried out on the strength of a panel session that may be
+        // hours old. APPROVING is deliberately not among them: it is already the second person's act (a text may not be approved by its
+        // own author), so the dual control this criterion also names is what guards it, and asking twice for the same step buys nothing.
+        //
+        // Inert while `gcc.staff.step_up.enabled` is off, which is how it ships. This screen's publish and revoke forms carry the field
+        // (`<x-k.step-up />`), so it is the first screen of this panel on which that switch can be turned on and the action still works:
+        // the staff-management and role forms, which have carried this middleware since G-14, still have no field.
+        Route::middleware('admin_step_up')->group(function () {
+            Route::post('legal-texts/{text}/publish', [StorefrontLegalTextController::class, 'publish'])->name('legal-texts.publish');
+            Route::post('legal-texts/{text}/revoke', [StorefrontLegalTextController::class, 'revoke'])->name('legal-texts.revoke');
+        });
     });
 });

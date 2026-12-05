@@ -1,0 +1,51 @@
+{
+    "endpoint": "GET /api/v3/seller/orders/101/breakdown",
+    "shape": {
+        "fees": {
+            "commission_amount": "null",
+            "commission_rules": {
+                "[]": "empty"
+            },
+            "commissionable_amount": "null",
+            "currency": "string",
+            "is_settled": "bool",
+            "items": {
+                "count": "int",
+                "discount": "int",
+                "price": "int",
+                "quantity": "int",
+                "tax": "int"
+            },
+            "ledger": {
+                "[]": "empty"
+            },
+            "order_total": "int",
+            "payment_method": "string",
+            "payment_status": "string",
+            "reversed_amount": "null",
+            "seller_receives": "null",
+            "shipping": {
+                "borne_by": "null",
+                "cost": "int",
+                "deliveryman_charge": "int",
+                "is_free": "bool"
+            },
+            "source": "string"
+        },
+        "order_id": "int",
+        "sla": {
+            "deadline": "string",
+            "hours_left": "float",
+            "is_late": "bool",
+            "window_hours": "int"
+        },
+        "timeline": {
+            "[]": {
+                "actor": "null",
+                "at": "string",
+                "key": "string",
+                "note": "null|string"
+            }
+        }
+    }
+}

@@ -37,7 +37,7 @@ trait BuildsFulfillmentSchema
             $t->string('name')->nullable();
             $t->string('symbol', 20)->nullable();
             $t->string('code', 20)->nullable();
-            $t->decimal('exchange_rate', 20, 8)->default(1);
+            $t->string('exchange_rate')->default(1);
             $t->boolean('status')->default(1);
             $t->timestamps();
         });
@@ -68,10 +68,10 @@ trait BuildsFulfillmentSchema
             $t->text('attributes')->nullable();
             $t->decimal('unit_price', 40, 20)->default(0);
             $t->decimal('purchase_price', 40, 20)->default(0);
-            $t->decimal('tax', 40, 20)->default(0);
+            $t->string('tax')->default(0);
             $t->string('tax_type')->nullable();
             $t->string('tax_model')->nullable();
-            $t->decimal('discount', 40, 20)->default(0);
+            $t->string('discount')->default(0);
             $t->string('discount_type')->nullable();
             $t->integer('current_stock')->default(0);
             $t->integer('minimum_order_qty')->default(1);

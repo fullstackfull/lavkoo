@@ -919,7 +919,10 @@ class SellerApiOrderEditProductsTest extends TestCase
             $table->string('order_due_payment_status')->nullable();
             $table->decimal('order_return_amount', 16, 2)->default(0);
             $table->string('order_return_payment_status')->nullable();
-            $table->unsignedBigInteger('u_id')->nullable();
+            // `uuid` and not an integer, because that is what the real migration says and what the application writes: an integer column
+            // truncated the UUID to 0 on a lenient server and every assertion here still passed, so this world only told the truth once
+            // the connection was put in strict mode (see tests/Support/BuildsPanelOrderEditTables, same correction).
+            $table->uuid('u_id')->nullable();
             $table->timestamps();
         });
         $this->createSellerApiTable('order_transactions', function (Blueprint $table) {

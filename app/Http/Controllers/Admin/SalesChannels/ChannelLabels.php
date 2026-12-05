@@ -36,6 +36,12 @@ final class ChannelLabels
             'no_linked_shipment_with_tracking', 'already_notified', 'fulfillment_dispatch_off', 'dry_run', 'channel_did_not_confirm', 'channel_refused_repeatedly', 'channel_notify_error',
             'order_pending', 'order_awaiting_review', 'order_delivered', 'order_cancelled', 'order_returned', 'order_failed',
             'rate_limited', 'buyer_data_off', 'setting_missing', 'another_attempt_running',
+            // **These two were in `ListingLabels::CHANNEL_REFUSALS` and NOT here, which is the half of the pair that matters**: that
+            // list says a code reaches the listing screen, and THIS list is what puts words to it, so the screen printed the bare
+            // `market_stopped` and `marketplace_ambiguous` at an operator while both guards read green. The hygiene test compared the
+            // exception's constants with that list and never with this one; `test_every_channel_refusal_renders_words_rather_than_its_code`
+            // is what closes it. Found while fixing the second of the two (H2-07).
+            'market_stopped', 'marketplace_ambiguous',
         ],
         /*
         | The Odoo accounting screens' own codes.
@@ -143,6 +149,7 @@ final class ChannelLabels
         'channel_reason_channel_did_not_confirm', 'channel_reason_channel_refused_repeatedly', 'channel_reason_channel_notify_error', 'channel_reason_order_pending', 'channel_reason_order_awaiting_review',
         'channel_reason_order_delivered', 'channel_reason_order_cancelled', 'channel_reason_order_returned', 'channel_reason_order_failed',
         'channel_reason_rate_limited', 'channel_reason_buyer_data_off', 'channel_reason_setting_missing', 'channel_reason_another_attempt_running',
+        'channel_reason_market_stopped', 'channel_reason_marketplace_ambiguous',
         'odoo_posting_state_pending', 'odoo_posting_state_may_have_posted', 'odoo_posting_state_posted', 'odoo_posting_state_failed',
         'odoo_posting_state_needs_review', 'odoo_posting_state_dead',
         'odoo_transport_json2', 'odoo_transport_xmlrpc', 'odoo_transport_unknown',

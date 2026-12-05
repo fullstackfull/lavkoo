@@ -8,6 +8,7 @@ use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Enums\SessionKey;
 use App\Enums\ViewPaths\Vendor\POS;
 use App\Http\Controllers\BaseController;
+use App\Services\Storefront\StorefrontCatalog;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use App\Services\CartService;
 use App\Services\POSService;
@@ -417,6 +418,7 @@ class CartController extends BaseController
     protected function calculateCartItemsData(string $cartName, array $customerCartData): array
     {
         $cartItemValue = [];
+        $cartProductsOnScreen = [];
         $subTotalCalculation = [
             'countItem' => 0,
             'totalQuantity' => 0,
@@ -448,6 +450,7 @@ class CartController extends BaseController
                             $cartItem['productSubtotal'] = $cartSubTotalCalculation['productSubtotal'];
                             $subTotalCalculation['customerOnHold'] = $cartItem['customerOnHold'];
                             $cartItemValue[] = $cartItem;
+                            $cartProductsOnScreen[] = $product;
 
                             $subTotalCalculation['countItem'] += $cartSubTotalCalculation['countItem'];
                             $subTotalCalculation['totalQuantity'] += $cartSubTotalCalculation['totalQuantity'];
@@ -471,6 +474,9 @@ class CartController extends BaseController
             'discountOnProduct' => $subTotalCalculation['discountOnProduct'],
             'productSubtotal' => $subTotalCalculation['productSubtotal'],
             'cartItemValue' => $cartItemValue,
+            // The one market the goods on the counter belong to, so the screen prices the sale in the money it will be
+            // written and invoiced in. Read off the lines actually shown, which are this customer's alone.
+            StorefrontCatalog::COLUMN => StorefrontCatalog::soleMarketOf(products: $cartProductsOnScreen),
             'couponDiscount' => $totalCalculation['couponDiscount'],
             'extraDiscount' => $totalCalculation['extraDiscount'],
             'customerOnHold' => $subTotalCalculation['customerOnHold'] ?? false,

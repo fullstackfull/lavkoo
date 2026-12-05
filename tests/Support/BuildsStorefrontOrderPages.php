@@ -23,7 +23,7 @@ trait BuildsStorefrontOrderPages
             $table->string('name')->nullable();
             $table->string('symbol')->nullable();
             $table->string('code')->nullable();
-            $table->decimal('exchange_rate', 20, 8)->default(1);
+            $table->string('exchange_rate')->default(1);
             $table->boolean('status')->default(true);
             $table->timestamps();
         });
@@ -35,9 +35,9 @@ trait BuildsStorefrontOrderPages
             $table->unsignedBigInteger('seller_id')->nullable();
             $table->unsignedBigInteger('product_id')->nullable();
             $table->integer('qty')->default(1);
-            $table->decimal('price', 16, 2)->default(0);
-            $table->decimal('tax', 16, 2)->default(0);
-            $table->decimal('discount', 16, 2)->default(0);
+            $table->decimal('price', 40, 20)->default(0);
+            $table->decimal('tax', 40, 20)->default(0);
+            $table->decimal('discount', 40, 20)->default(0);
             $table->longText('product_details')->nullable();
             $table->timestamps();
         });
@@ -52,9 +52,9 @@ trait BuildsStorefrontOrderPages
         Schema::create('order_edit_histories', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('order_id');
-            $table->decimal('order_due_amount', 16, 2)->default(0);
+            $table->decimal('order_due_amount', 40, 20)->default(0);
             $table->string('order_due_payment_status')->nullable();
-            $table->decimal('order_return_amount', 16, 2)->default(0);
+            $table->decimal('order_return_amount', 40, 20)->default(0);
             $table->string('order_return_payment_status')->nullable();
             $table->timestamps();
         });

@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\OperationalCosts\Filters\InvoiceFilters;
 use App\Http\Controllers\Admin\OperationalCosts\Filters\ReportPeriod;
 use App\Http\Controllers\Admin\OperationalCosts\Filters\SellerScope;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Models\OperationalCostEntry;
 use App\Models\OperationalCostInvoice;
 use App\Models\SalesChannelAccount;
@@ -27,6 +28,10 @@ class ReportController extends Controller
 
     public function __construct(private readonly ReportExports $exports)
     {
+        // Slice 6 of the staff country scopes (GCC-14c; G-10): the cost entries, the supplier invoices and the profit rollup carry no
+        // market, so this page and its four downloads are refused to a restricted employee rather than handing over every market's costs
+        // as theirs. Inert while the switch is off.
+        $this->middleware(ScopeIntegrationsToStaffCountries::class);
     }
 
     public function index(): View

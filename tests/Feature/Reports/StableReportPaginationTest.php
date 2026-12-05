@@ -206,6 +206,37 @@ class StableReportPaginationTest extends TestCase
     }
 
     /**
+     * **A GROUP KEY OF SEVERAL COLUMNS IS UNIQUE ONLY ALL TOGETHER**, and this is the half of that rule with the teeth. A report that
+     * groups by one column gets its uniqueness from that column; one that groups by three has ties between any two rows sharing the first,
+     * so an order naming only the first is exactly the defect this class exists for -- the vendor report acquired that shape the day its
+     * period was split by the currency it was sold in, and this case is what caught it.
+     */
+    public function test_a_grouping_of_several_columns_needs_every_one_of_them_in_the_order(): void
+    {
+        $wide = "->groupBy(['seller_id', 'currency_code', 'currency_rate'])";
+        $chosen = "->groupBy(\$perCurrency ? ['seller_id', 'currency_code', 'currency_rate'] : ['seller_id'])";
+
+        foreach ([$wide, $chosen] as $grouping) {
+            $this->assertNull(
+                $this->whereTheUniqueOrderIs(statement: "\$rows = \$query{$grouping}->orderBy('seller_id')->paginate(10);", source: ''),
+                'the guard accepts an order naming one column of a group key of three, so two rows of the same seller may be paged in any order',
+            );
+            $this->assertNotNull(
+                $this->whereTheUniqueOrderIs(
+                    statement: "\$rows = \$query{$grouping}->orderBy('seller_id')->orderBy('currency_code')->orderBy('currency_rate')->paginate(10);",
+                    source: '',
+                ),
+                'the guard does not see an order that covers the whole group key',
+            );
+        }
+
+        $this->assertNotNull(
+            $this->whereTheUniqueOrderIs(statement: "\$rows = \$query->groupBy('seller_id')->orderBy('seller_id')->paginate(10);", source: ''),
+            'a group key of ONE column is still unique by itself: this reading must not have become stricter than the defect it describes',
+        );
+    }
+
+    /**
      * Every statement of a source file that calls paginate(), by the line the call is on. A statement is
      * read backwards to the end of the one before it, so a chain broken across lines is read whole.
      *
@@ -292,31 +323,60 @@ class StableReportPaginationTest extends TestCase
         )));
     }
 
-    /** The column a query groups by, if it groups by one: after a GROUP BY, that column is unique per row. */
-    private function groupKeyOf(string $code): ?string
+    /**
+     * The columns a query groups by: after a GROUP BY, the group key is unique per row -- JOINTLY, which is the whole point of reading
+     * every column of it rather than one.
+     *
+     * A grouping written as an array, or chosen by a condition (`groupBy($perCurrency ? ['a', 'b'] : ['a'])`), yields the UNION of the
+     * columns named in the call, so the order is held to the WIDEST grouping that statement can run with. That is the conservative
+     * direction: a statement whose order covers only the narrow grouping is reported, because the wide one is the one with the ties.
+     * A `groupBy(DB::raw(...))` names no column this way and yields none, so such a statement is held to `id` alone, exactly as before.
+     *
+     * @return list<string>
+     */
+    private function groupKeyOf(string $code): array
     {
-        return preg_match('/->\s*groupBy\s*\(\s*[\'"]([\w.]+)[\'"]\s*\)/', $code, $found) ? $found[1] : null;
+        if (!preg_match('/->\s*groupBy\s*\(([^()]*)\)/', $code, $call)) {
+            return [];
+        }
+
+        preg_match_all('/[\'"]([\w.]+)[\'"]/', $call[1], $found);
+
+        return array_values(array_unique($found[1]));
     }
 
     /** Whether an order rests on a column the database guarantees is unique for a row of this query. */
-    private function ordersBySomethingUnique(string $code, ?string $groupedBy): bool
+    /**
+     * @param list<string> $groupedBy the columns of the group key, which are unique only all together
+     */
+    private function ordersBySomethingUnique(string $code, array $groupedBy): bool
     {
-        $unique = ['id'];
-
-        if ($groupedBy !== null) {
-            $unique[] = $groupedBy;
+        if ($this->ordersBy(code: $code, column: 'id')) {
+            return true;
         }
 
-        foreach ($unique as $column) {
-            $bare = preg_quote(str_contains($column, '.') ? explode('.', $column)[1] : $column, '/');
-            $pattern = '/->\s*(?:latest|oldest)\s*\(\s*[\'"](?:[\w]+\.)?' . $bare . '[\'"]\s*\)'
-                . '|->\s*orderBy(?:Desc)?\s*\(\s*[\'"](?:[\w]+\.)?' . $bare . '[\'"]/';
+        if ($groupedBy === []) {
+            return false;
+        }
 
-            if (preg_match($pattern, $code)) {
-                return true;
+        foreach ($groupedBy as $column) {
+            if (!$this->ordersBy(code: $code, column: $column)) {
+                return false;
             }
         }
 
-        return false;
+        return true;
+    }
+
+    /** Whether this code orders by one named column, however the order is spelled. */
+    private function ordersBy(string $code, string $column): bool
+    {
+        $bare = preg_quote(str_contains($column, '.') ? explode('.', $column)[1] : $column, '/');
+
+        return (bool) preg_match(
+            '/->\s*(?:latest|oldest)\s*\(\s*[\'"](?:[\w]+\.)?' . $bare . '[\'"]\s*\)'
+                . '|->\s*orderBy(?:Desc)?\s*\(\s*[\'"](?:[\w]+\.)?' . $bare . '[\'"]/',
+            $code,
+        );
     }
 }

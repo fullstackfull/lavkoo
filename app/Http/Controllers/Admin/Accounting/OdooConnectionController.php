@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Admin\Accounting;
 
 use App\Http\Controllers\Controller;
+use App\Models\LegalEntity;
 use App\Models\SalesChannelAccount;
+use App\Services\Accounting\Odoo\OdooConnections;
 use App\Services\Accounting\Odoo\OdooPreflight;
 use App\Services\Accounting\Odoo\OdooPreflightRun;
 use App\Services\Accounting\Odoo\OdooSchema;
@@ -12,9 +14,11 @@ use App\Services\Fulfillment\Support\SafeToast;
 use App\Services\SalesChannels\Exceptions\ChannelPermissionDenied;
 use App\Services\SalesChannels\Exceptions\ChannelUnavailableException;
 use App\Services\SalesChannels\Support\ChannelCredentialStore;
+use App\Services\Storefront\LegalEntityRegistry;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use InvalidArgumentException;
 
 /**
  * The Odoo accounting connection: where the instance is, what it turned out to be, and what it is not ready for.
@@ -35,6 +39,7 @@ class OdooConnectionController extends Controller
     public function __construct(
         private readonly OdooPreflightRun $preflight,
         private readonly ChannelCredentialStore $credentials,
+        private readonly OdooConnections $connections,
     ) {
     }
 
@@ -48,6 +53,10 @@ class OdooConnectionController extends Controller
 
         return view('admin-views.accounting.odoo.connection', [
             'connection' => $connection,
+            // Which company's books this connection keeps, and the companies a connection can be kept for (H2-10). Both empty on
+            // every installation today, which is what makes the screen read exactly as it did.
+            'sellingCompany' => $this->connections->entityOf($connection),
+            'companies' => $this->companies(),
             'transport' => $connection === null ? OdooTransport::Unknown : $this->transportOf($connection),
             'serverVersion' => $connection === null ? null : $this->credentials->get($connection)->secret('server_version'),
             'hasKey' => $connection !== null && trim((string) $this->credentials->get($connection)->secret('api_key')) !== '',
@@ -64,13 +73,21 @@ class OdooConnectionController extends Controller
             'database' => ['nullable', 'string', 'max:120'],
             'login' => ['nullable', 'string', 'max:160'],
             'company_id' => ['nullable', 'integer', 'min:1'],
+            'legal_entity_id' => ['nullable', 'integer', 'min:1'],
         ]);
+        $entityId = $data['legal_entity_id'] ?? null;
+        unset($data['legal_entity_id']);
 
-        $connection = $this->connection();
+        // The connection of the company this form is about, and a company that has none yet gets one of its own rather than being
+        // written over the platform-wide connection (H2-10): one company, one set of books.
+        $connection = $this->connections->forEntity($entityId);
+        if ($entityId !== null && (int) ($connection?->legal_entity_id ?? 0) !== (int) $entityId) {
+            $connection = null;
+        }
         $settings = array_merge((array) ($connection?->settings ?? []), array_filter($data, static fn (mixed $value): bool => $value !== null && $value !== ''));
 
         if ($connection === null) {
-            SalesChannelAccount::create([
+            $connection = SalesChannelAccount::create([
                 // `odoo` is NOT in the SalesChannel enum, on purpose: this row is somewhere to keep an accounting connection
                 // safely -- switches, approvals, encrypted credentials, the audit trail -- and never a source of sales.
                 'channel' => 'odoo',
@@ -78,13 +95,25 @@ class OdooConnectionController extends Controller
                 'accounting_destination' => 'odoo',
                 'enabled' => false,
                 'write_enabled' => false,
-                // A new connection rehearses until somebody decides otherwise.
+                // A new connection rehearses until somebody decides otherwise. A second set of books starts where the first did:
+                // switched off, rehearsing, no approval and no key of its own (H2-10).
                 'dry_run' => true,
                 'capabilities' => ['connection_test', 'financial_reconciliation'],
                 'settings' => $settings,
             ]);
         } else {
             $connection->forceFill(['settings' => $settings])->save();
+        }
+
+        try {
+            // The row this form just saved, and never a re-resolution: `forEntity()` falls back to the platform-wide connection for a
+            // company that has none yet, which is this company one line ago -- so asking again would attribute the WRONG row and move
+            // another company's books.
+            $this->connections->attributeTo($connection, $entityId);
+        } catch (InvalidArgumentException $refused) {
+            SafeToast::warning(translate('odoo_company_not_recorded'), $refused->getMessage());
+
+            return back();
         }
 
         SafeToast::success(translate('odoo_connection_saved'), translate('odoo_connection_saved_help'));
@@ -145,10 +174,33 @@ class OdooConnectionController extends Controller
         return back()->with('odoo_readiness', $codes);
     }
 
-    /** The connection, or null while nobody has saved one. There is one: an accountant does not keep two sets of books. */
+    /**
+     * The connection whose books this screen is about (H2-10), or null while nobody has saved one.
+     *
+     * It was "the" connection -- the oldest `channel = odoo` row -- and with one selling company that is right and is what every
+     * installation has. A company per country means a set of books per company, so the connection is the one kept for the company
+     * the request names, falling back to the platform-wide one. The company is read from the request here, in one place, rather
+     * than threaded through every action.
+     */
     private function connection(): ?SalesChannelAccount
     {
-        return SalesChannelAccount::where('channel', 'odoo')->orderBy('id')->first();
+        return $this->connections->forEntity(request()->input('entity'));
+    }
+
+    /**
+     * The companies a connection can be kept for: every active company of the registry, or none at all while legal entities are off,
+     * which is every installation. A screen that offered a company list on a platform that has none would be offering a choice
+     * nobody can make.
+     *
+     * @return list<LegalEntity>
+     */
+    private function companies(): array
+    {
+        $registry = app(LegalEntityRegistry::class);
+
+        return $registry->isEnabled() && $registry->isMigrated()
+            ? LegalEntity::query()->where('status', true)->orderBy('country')->get()->all()
+            : [];
     }
 
     private function transportOf(SalesChannelAccount $connection): OdooTransport

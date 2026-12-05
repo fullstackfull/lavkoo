@@ -79,26 +79,26 @@
                 @endif
             </td>
             <td>
-                {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['total_product_amount']), currencyCode: getCurrencyCode() ) }}
+                {{ orderMoney(order: $transaction, amount: $transaction['total_product_amount']) }}
             </td>
-            <td>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['product_discount']), currencyCode: getCurrencyCode()) }}</td>
-            <td>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['coupon_discount']), currencyCode: getCurrencyCode()) }}</td>
-            <td>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['referral_discount']), currencyCode: getCurrencyCode()) }}</td>
-            <td>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['discounted_amount']), currencyCode: getCurrencyCode()) }}</td>
-            <td>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['tax']), currencyCode: getCurrencyCode()) }}</td>
-            <td>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['shipping_charge']), currencyCode: getCurrencyCode()) }}</td>
-            <td>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['order_amount']), currencyCode: getCurrencyCode()) }}</td>
-            <td>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['edit_due_amount']), currencyCode: getCurrencyCode()) }}</td>
-            <td>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['edit_return_amount']), currencyCode: getCurrencyCode()) }}</td>
+            <td>{{ orderMoney(order: $transaction, amount: $transaction['product_discount']) }}</td>
+            <td>{{ orderMoney(order: $transaction, amount: $transaction['coupon_discount']) }}</td>
+            <td>{{ orderMoney(order: $transaction, amount: $transaction['referral_discount']) }}</td>
+            <td>{{ orderMoney(order: $transaction, amount: $transaction['discounted_amount']) }}</td>
+            <td>{{ orderMoney(order: $transaction, amount: $transaction['tax']) }}</td>
+            <td>{{ orderMoney(order: $transaction, amount: $transaction['shipping_charge']) }}</td>
+            <td>{{ orderMoney(order: $transaction, amount: $transaction['order_amount']) }}</td>
+            <td>{{ orderMoney(order: $transaction, amount: $transaction['edit_due_amount']) }}</td>
+            <td>{{ orderMoney(order: $transaction, amount: $transaction['edit_return_amount']) }}</td>
             <td>{{ $transaction['delivered_by'] }}</td>
-            <td>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['deliveryman_incentive']), currencyCode: getCurrencyCode()) }}</td>
-            <td>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['admin_discount']), currencyCode: getCurrencyCode()) }}</td>
-            <td>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['vendor_discount']), currencyCode: getCurrencyCode()) }}</td>
-            <td>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['admin_commission']), currencyCode: getCurrencyCode()) }}</td>
+            <td>{{ orderMoney(order: $transaction, amount: $transaction['deliveryman_incentive']) }}</td>
+            <td>{{ orderMoney(order: $transaction, amount: $transaction['admin_discount']) }}</td>
+            <td>{{ orderMoney(order: $transaction, amount: $transaction['vendor_discount']) }}</td>
+            <td>{{ orderMoney(order: $transaction, amount: $transaction['admin_commission']) }}</td>
             @if(isset($data['data-from']) && $data['data-from'] == 'admin')
-                <td>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['admin_net_income']), currencyCode: getCurrencyCode()) }}</td>
+                <td>{{ orderMoney(order: $transaction, amount: $transaction['admin_net_income']) }}</td>
             @endif
-            <td>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['vendor_net_income']), currencyCode: getCurrencyCode()) }}</td>
+            <td>{{ orderMoney(order: $transaction, amount: $transaction['vendor_net_income']) }}</td>
             <td>{{ ucwords(str_replace('_',' ', $transaction['payment_method'])) }}</td>
             <td>
                 {{ translate(str_replace('_',' ', $transaction['payment_status'])) }}

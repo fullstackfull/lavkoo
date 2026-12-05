@@ -89,8 +89,8 @@ trait BuildsCustomerLedgerSchema
             $table->boolean('is_active')->default(true);
             $table->boolean('is_phone_verified')->default(false);
             $table->boolean('is_email_verified')->default(false);
-            $table->decimal('wallet_balance', 21, 12)->default(0);
-            $table->decimal('loyalty_point', 21, 12)->default(0);
+            $table->decimal('wallet_balance', 40, 20)->default(0);
+            $table->decimal('loyalty_point', 40, 20)->default(0);
             $table->rememberToken();
             $table->timestamps();
         });
@@ -100,7 +100,7 @@ trait BuildsCustomerLedgerSchema
             $table->unsignedBigInteger('customer_id')->nullable();
             $table->boolean('is_guest')->default(false);
             $table->string('order_status')->default('pending');
-            $table->decimal('order_amount', 21, 12)->default(0);
+            $table->decimal('order_amount', 40, 20)->default(0);
             $table->timestamps();
         });
 

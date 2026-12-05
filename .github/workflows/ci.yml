@@ -21,6 +21,46 @@ env:
   PHP_EXTENSIONS: curl, dom, fileinfo, gd, intl, json, libxml, mbstring, mysqli, openssl, pdo_mysql, pdo_sqlite, sqlite3, zip, bcmath, exif
 
 jobs:
+  # Is this change documentation ONLY? Four of the engine groups take between fifty minutes and the whole 110-minute ceiling, on two
+  # engines each, and a pull request that rewrites one Markdown file under docs/ pays for all of them. The rule is in
+  # scripts/ci/documentation-only-change.php rather than in a `paths-ignore:` here, for three reasons: `paths-ignore` would skip the
+  # syntax check and the secret scan too, which must never be skipped; a skipped workflow and a workflow whose heavy jobs were skipped
+  # read differently to anyone looking at the run; and a rule in a file can be TESTED, which tests/Unit/Ci/DocumentationOnlyChangeTest
+  # does, down to asserting that every job starting a database carries the condition. The rule is deliberately one-sided: it answers
+  # "documentation only" only when EVERY changed path is documentation, and anything it cannot read runs the whole suite.
+  decide:
+    name: What this change can affect
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      documentation_only: ${{ steps.scope.outputs.documentation_only }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The merge-base needs both sides; a shallow clone of the head alone cannot name what changed.
+          fetch-depth: 0
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - name: Read the changed paths and ask whether they are documentation only
+        id: scope
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
+        run: |
+          # Only a pull request has a base to compare with. A push to main, a dispatch of a branch and anything else answer `false`,
+          # which runs everything: there is no safe way to tell what a dispatch is for.
+          if [ -z "$BASE" ]; then
+            echo "not a pull request: every job runs"
+            echo "documentation_only=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git diff --name-only "$BASE...HEAD" > /tmp/changed-paths.txt || { echo "the diff could not be read: every job runs"; echo "documentation_only=false" >> "$GITHUB_OUTPUT"; exit 0; }
+          echo "changed paths:"; cat /tmp/changed-paths.txt
+          answer=$(php scripts/ci/documentation-only-change.php < /tmp/changed-paths.txt)
+          echo "documentation only: $answer"
+          echo "documentation_only=$answer" >> "$GITHUB_OUTPUT"
+
   lint:
     name: PHP syntax (${{ matrix.php }})
     runs-on: ubuntu-latest
@@ -45,8 +85,14 @@ jobs:
     name: Tests, SQLite (PHP ${{ matrix.php }})
     runs-on: ubuntu-latest
     # The whole suite took 14 minutes on one runner, 37 on another (run 293) and 45 minutes 16 seconds on a third (run 334, PHP 8.3, which this job's old ceiling of 45 minutes cancelled);
-    # it has grown by about a thousand tests since. The ceiling is the one the MySQL sales-channel jobs already have.
-    timeout-minutes: 110
+    # it has grown by about a thousand tests since (89.7 minutes on PHP 8.2 in run 682).
+    #
+    # 130 = the 110 minutes the suite is allowed (the `timeout 6600` below) + the 10 the root re-run is allowed + 10 of head-room. The
+    # suite's own budget is unchanged; what changed is WHO stops it. GitHub reports a job it kills at its ceiling as `cancelled`, which
+    # reads as "no result" and names no failure, so a slow suite and a broken one look identical -- it has happened to this workflow four
+    # times (runs 334, 651, 679 and the sales-channel job at exactly 110). A bound inside the job makes the overrun a RED job with an
+    # ::error:: line that says it timed out. tests/Unit/Ci/CiNoJobIsCancelledByItsOwnCeilingTest holds the arithmetic.
+    timeout-minutes: 130
     strategy:
       fail-fast: false
       matrix:
@@ -73,25 +119,92 @@ jobs:
       - name: Full test suite
         env:
           EXPECT_DB_DRIVER: sqlite
-        run: vendor/bin/phpunit --display-skipped
+        # 6600s = the 110 minutes this job used to be given in full. phpunit's own exit code is what the step exits with, read on the
+        # line it is produced on and nowhere else.
+        run: |
+          status=0
+          timeout --signal=TERM --kill-after=60 6600 vendor/bin/phpunit --display-skipped || status=$?
+          if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+            echo "::error::TIMEOUT after 6600s. phpunit prints its failure list at the END, so a killed run names nothing: this is not a pass and not a test failure. Split the suite or raise this bound and the job ceiling together."
+          fi
+          exit "$status"
+      - name: The run left the language files as they were
+        # translate() appends a key the language files do not know, and they are tracked: a key written by a test is indistinguishable
+        # from one a feature added. `if: always()` so a dirty tree is reported even when a test above it failed.
+        if: always()
+        run: php scripts/ci/language-files-unchanged.php
       - name: Deployment tooling once more as root (the tests of file ownership need it; the rest run as the user a server would use)
         if: matrix.php == '8.3'
         env:
           EXPECT_DB_DRIVER: sqlite
-        run: sudo -E env "PATH=$PATH" vendor/bin/phpunit --display-skipped tests/Unit/Deploy
+        # `timeout` inside the sudo, not around it: around it the kill lands on sudo and the php it started keeps the runner.
+        run: |
+          status=0
+          sudo -E env "PATH=$PATH" timeout --signal=TERM --kill-after=60 600 vendor/bin/phpunit --display-skipped tests/Unit/Deploy || status=$?
+          if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+            echo "::error::TIMEOUT after 600s in the root re-run of tests/Unit/Deploy: not a pass."
+          fi
+          exit "$status"
+      - name: The run left the language files as they were
+        # translate() appends a key the language files do not know, and they are tracked: a key written by a test is indistinguishable
+        # from one a feature added. `if: always()` so a dirty tree is reported even when a test above it failed.
+        if: always()
+        run: php scripts/ci/language-files-unchanged.php
 
   # The engines: MySQL 8 and MariaDB 11.4.2 (the version the pilot server runs: docs/integrations/pilot-deployment.md), each with three sets of tests (the storefront set is small and runs the products migration on both engines), each job against its own
   # database: the address tests build their tables with the real migrations, which a real engine does slowly, and the two sets together ran past the limit of one job (about 35 minutes
   # on a runner; each set takes about 15 to 20). A MariaDB image answers to the MARIADB_* names; both sets are given so the same service block serves both.
   tests-mysql:
     name: ${{ matrix.group }}, ${{ matrix.engine }}
+    needs: decide
+    if: needs.decide.outputs.documentation_only != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # 110, matching the three other heavy jobs of this workflow, and raised from 60 on a measurement rather than a hunch:
+    # in run 679 `Storefront tests, MySQL 8` ran 60.2 minutes and was CANCELLED BY THIS TIMEOUT, while its MariaDB 11.4.2
+    # sibling passed. fail-fast is false here and the concurrency group does not cancel a dispatch, so the timeout was the
+    # only thing that stopped it. MySQL 8 is several times slower than MariaDB on this suite (recorded for the sales-channel
+    # job too), so the largest group was sitting exactly on this limit and the engine the limit bit on is the one engine that
+    # catches json key order, collation and unique-key behaviour -- i.e. a cancelled job here reads as "no result" for the
+    # very properties this matrix exists to prove. A timeout bounds a hung job; it must not bound a job that is merely slow.
+    #
+    # 120 = the 110 the tests are allowed (`timeout 6600` below) + 10 of head-room, so the thing that stops an overrun is the bound
+    # inside the job, which reports, and never this ceiling, which cancels. The tests' budget is unchanged.
+    #
+    # RAISED IN ROUND 13, 110 -> 140 of bounds and 120 -> 150 of ceiling, for one reason, and it is meant to come back down. The
+    # Storefront group on MySQL 8 was MEASURED at 57.0 minutes in run 682 and ran past the 110-minute bound in run 722 without
+    # finishing, so the one engine that catches json key order, collation and unique-key behaviour read nothing on the largest group in
+    # this matrix. The fix is the tuning step below, which takes away the per-commit fsync that is the whole engine gap; the raised
+    # bound is the belt beside it, so one slow run cannot cost a read again while the tuning is being measured. Put both back to
+    # 110/120 once two runs have come in under the default, and record the new measurement in
+    # tests/Unit/Ci/CiNoJobIsCancelledByItsOwnCeilingTest when you do.
+    #
+    # MEASUREMENT 1 OF 2, run 723 (47166228548) on 1c6d62ce: the Storefront group on MySQL 8 finished in 76m07s (17:51:48 ->
+    # 19:07:55, job 144467117082), 7,400 tests / 62,768 assertions, success, the same figures as the MariaDB half -- so the tuning
+    # took it from "past 110 minutes without finishing" to comfortably inside the old bound, and the gap this comment blamed on the
+    # per-commit fsync was the per-commit fsync.
+    #
+    # MEASUREMENT 2 OF 2, run 724 (47187616928) on cd94fac8, job 144544056805: 86m34s (19:56:31 -> 21:23:05), 7,432 tests / 63,308
+    # assertions, 18 skipped, success, again the same figures as the MariaDB half. TWO RUNS ARE IN AND BOTH ARE UNDER 110, SO THE BELT
+    # COMES OFF AS THIS COMMENT PROMISED: back to 6600 of bound and 120 of ceiling.
+    #
+    # WHAT THE TWO MEASUREMENTS SAY BESIDES "UNDER 110", because a single number would be read as a guarantee and these two are not one.
+    # They are 76m07s and 86m34s on the same tuned configuration: 10m27s apart, 14% of the smaller. Carry that spread forward from the
+    # slower of the two and the next run is expected somewhere under 99 minutes, which leaves about 23 minutes of head-room against the
+    # restored bound -- real head-room, but not much, and it shrinks every round: this batch alone put 32 more tests into this group
+    # (7,400 -> 7,432). The bound is restored because the raise was explicitly temporary and a 150-minute ceiling makes a genuinely hung
+    # job burn 150 minutes of a runner before anyone finds out, which is the whole reason a tight bound exists.
+    #
+    # SO IF THIS GROUP GOES OVER AGAIN, DO NOT RAISE IT A SECOND TIME. The tuning is already applied, so there is no cheap gain left to
+    # take, and a bound raised twice is not a bound. Split 'Storefront tests' into two matrix groups: ci.yml declares it as four
+    # directories (tests/Unit/Storefront tests/Feature/Storefront tests/Feature/PlatformAdmin tests/Feature/Seeders), and
+    # tests/Feature/Storefront alone is the bulk of it, so the cut that costs nothing is that directory in one group and the other three
+    # in another. Both halves keep running on both engines, which is what this matrix is for.
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
         engine: ['MySQL 8', 'MariaDB 11.4.2']
-        group: ['Fulfillment + security tests', 'Address tests', 'Storefront tests', 'Catalog tests', 'Staff scope tests', 'Checkout, payment and permission tests', 'Saudi baseline pack', 'Report pagination tests', 'Notification and localization tests', 'Wallet tests', 'Marketplace and ledger tests', 'Marketing consent tests', 'Payment tests', 'Fulfillment, security and customer tests', 'Till stock tests']
+        group: ['Customer API answer shapes', 'Fulfillment + security tests', 'Address tests', 'Storefront tests', 'Catalog tests', 'Staff scope tests', 'Checkout, payment and permission tests', 'Saudi baseline pack', 'Report pagination tests', 'Notification and localization tests', 'Wallet tests', 'Marketplace and ledger tests', 'Marketing consent tests', 'Payment tests', 'Fulfillment, security and customer tests', 'Till stock tests']
         include:
           - engine: MySQL 8
             image: mysql:8.0
@@ -101,8 +214,26 @@ jobs:
             image: mariadb:11.4.2
             version: '^11\.4\.2-MariaDB'
             health: mariadb-admin ping -h 127.0.0.1 -uroot -pci-root-password
+          - group: Customer API answer shapes
+            # The committed shape of every customer v1 answer the customer app parses
+            # (docs/gcc/customer-v1-shapes), the customer half of what SellerV3 already had. On a real engine because
+            # part of the shape is the ENGINE's and not the code's: orders.currency_rate is a DECIMAL, so MySQL and
+            # MariaDB hand PHP the string '1.000000' where SQLite hands it the integer 1, and a device is served the
+            # first. The SQLite run checks the keys; only this job can check the types a device really gets.
+            paths: tests/Feature/CustomerApi
           - group: Fulfillment + security tests
-            paths: tests/Unit/Fulfillment tests/Feature/Fulfillment tests/Feature/Security tests/Feature/Payments tests/Unit/Payments tests/Feature/CiDatabaseTest.php
+            # tests/Feature/SellerV3 is the seller v3 answer-shape drift guard (K-V1.3). It belongs beside tests/Feature/Security,
+            # where the rest of the seller API lives, and it belongs on a real engine because the shapes it records are the types the
+            # columns answer: SQLite hands back a string where MySQL hands back an int, and a shape recorded on SQLite alone would be
+            # a contract the app was never served.
+            #
+            # tests/Feature/Money is here for the same reason and shares their world: both of its classes build the seller world
+            # (Tests\Support\BuildsSellerMarketWorld, as tests/Feature/SellerV3 and tests/Feature/Security do) and drive the seller
+            # API's own routes. What it measures is a rider's `deliveryman_wallets.cash_in_hand` and `current_balance`, which are
+            # DECIMAL columns: SQLite answers a decimal as a number and MySQL answers it as a string, so a crediting test that only
+            # ever met SQLite has not met the arithmetic the platform does. Measured before it was named here: 13 tests, 89
+            # assertions, nothing skipped, 4.1s on MariaDB 10.11.14 with DB_STRICT_TESTS=1.
+            paths: tests/Unit/Fulfillment tests/Feature/Fulfillment tests/Feature/Security tests/Feature/SellerV3 tests/Feature/Money tests/Feature/Payments tests/Unit/Payments tests/Feature/CiDatabaseTest.php
           - group: Fulfillment, security and customer tests
             # tests/Feature/Customer is the customer's two money ledgers and what closing an account does to them: a money question, so it
             # is answered by a real engine and not only by SQLite. Its source scan (tests/Unit/Customer) reads text and touches no database.
@@ -110,18 +241,29 @@ jobs:
           - group: Address tests
             paths: tests/Feature/Address
           - group: Storefront tests
+            # The largest group in this matrix: 7,390 tests on a real engine. See the ceiling comment above for its bound.
             # Also the platform admin API tests: the SQL they run for orders, products and refund requests has to meet a real engine, MariaDB included.
-            paths: tests/Unit/Storefront tests/Feature/Storefront tests/Feature/PlatformAdmin
+            # And tests/Feature/Seeders, which builds six storefronts with their own sellers, customers, products, orders and wallets: it
+            # writes a currency row per market and a stamped order, so the columns it fills -- and the NOT NULL ones the proprietary dump
+            # has -- only answer on a real engine. It is here rather than in the checkout group because it is storefront-shaped and that
+            # group is already the largest; a job at its own ceiling is a recorded failure of this workflow (M1-V4).
+            paths: tests/Unit/Storefront tests/Feature/Storefront tests/Feature/PlatformAdmin tests/Feature/Seeders
           - group: Catalog tests
+            # tests/Feature/Theme is the theme builder's permission and route-tree guards (F-352, F-330), added in round 10. It drives
+            # admin routes and reads route middleware, so what it asserts is the panel's own behaviour on the engine the panel runs on;
+            # it is small (7 and 5 tests) and belongs with the catalogue rather than in a group of its own, which would cost a runner for
+            # twelve tests. Measured green on MariaDB 10.11.14 with DB_STRICT_TESTS=1 before it was named here.
             # tests/Feature/Catalogue is the one-row price write: it belongs on a real engine for the same reason the rest of the
             # catalogue does, and it ran on SQLite alone until it was named here.
-            paths: tests/Feature/Catalog tests/Feature/Catalogue
+            paths: tests/Feature/Catalog tests/Feature/Catalogue tests/Feature/Theme
           - group: Staff scope tests
             paths: tests/Feature/StaffScope
           - group: Checkout, payment and permission tests
             # The directories the checkout, referral, refund, POS, coupon and permission pull requests add. They ran only on SQLite, which reads an unknown
             # double-quoted name as a string and accepts a bare GROUP BY; on MySQL 8 they gave 34 failures, all fixtures SQLite had hidden.
-            paths: tests/Feature/Api tests/Feature/Auth tests/Feature/Blog tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Inventory tests/Feature/Marketplace tests/Feature/Payment tests/Feature/Payments tests/Feature/Permissions tests/Feature/Pos tests/Feature/Referral tests/Feature/Refund tests/Feature/Web tests/Unit/Architecture tests/Unit/Customer tests/Unit/Http tests/Unit/Marketplace tests/Unit/PlatformAdmin tests/Unit/Security tests/Unit/Utils tests/Unit/Wallet
+            # tests/Feature/Monitoring is the stock reconciler, which issues raw SELECTs of its own and locks the session read-only: both are engine behaviour.
+            # tests/Feature/Currency measures which row an unordered query returns first, which is the one thing SQLite and MySQL are free to answer differently.
+            paths: tests/Feature/Api tests/Feature/Auth tests/Feature/Blog tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Currency tests/Feature/Inventory tests/Feature/Marketplace tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Payments tests/Feature/Permissions tests/Feature/Pos tests/Feature/Referral tests/Feature/Refund tests/Feature/Web tests/Unit/Architecture tests/Unit/Customer tests/Unit/Http tests/Unit/Marketplace tests/Unit/PlatformAdmin tests/Unit/Security tests/Unit/Utils tests/Unit/Wallet
           # The named gate of the Saudi store (master tracker M2-01): the golden answers of the checkout, recorded from main, on both real engines. The pack is also in the
           # Address group; this job is the one a branch protection rule can require by name.
           - group: Saudi baseline pack
@@ -129,7 +271,11 @@ jobs:
           - group: Report pagination tests
             paths: tests/Feature/Reports
           - group: Notification and localization tests
-            paths: tests/Feature/Notifications tests/Feature/Retention tests/Feature/Localization
+            # tests/Feature/Queue is where every queued class gets its market from. It belongs on a real engine because what it reads is
+            # `orders.storefront_country` and `products.storefront_country` as their own migrations create them -- char(2) ascii_bin, where
+            # 'kw' is not 'KW'. SQLite keeps both as text and compares them case-insensitively, so a market asserted byte for byte there is
+            # asserted on nothing: that exact difference turned a green SQLite run red on MariaDB once already (EXECUTION_STATE, run 664).
+            paths: tests/Feature/Notifications tests/Feature/Retention tests/Feature/Localization tests/Feature/Queue
           # The wallet money paths build their schema by hand, so SQLite in memory (a fresh database per test)
           # cannot tell whether they hold on an engine that keeps the previous test's tables, and decimal
           # columns, collation and row order are decided by the engine the live platform runs on.
@@ -201,9 +347,39 @@ jobs:
         run: composer install --no-interaction --no-progress --prefer-dist --no-scripts
       - name: Environment
         run: cp .env.example .env
+      - name: The engine is tuned for a database that is thrown away, not for surviving a crash
+        # WHY, MEASURED. The comment on this job's ceiling already recorded that "MySQL 8 is several times slower than MariaDB on this
+        # suite" and left the cause unnamed. It is the service container's defaults. MySQL 8 writes a binary log and fsyncs on every
+        # commit (log_bin=ON since 8.0, sync_binlog=1, innodb_flush_log_at_trx_commit=1); MariaDB 11.4 writes no binary log at all. A
+        # suite that commits tens of thousands of times pays one fsync per commit on one engine and not on the other -- which is the
+        # whole gap. Run 715: the Storefront group took 37m05s on MariaDB 11.4.2 and 1h17m20s on MySQL 8. Run 722: 47m37s on MariaDB
+        # and MySQL 8 ran past the 110-minute budget without finishing, so the one engine that catches json key order, collation and
+        # unique-key behaviour read nothing.
+        #
+        # Both variables are dynamic on both engines, so they are set here rather than by restarting the server; log_bin cannot be
+        # turned off without a restart, so the log is still written, it is no longer fsynced. What is given up is crash durability of a
+        # database this job creates and throws away: if the runner dies, the job is re-run. It changes no SQL the tests issue and no
+        # answer the engine gives, which is what this matrix is here to read.
+        run: |
+          client=$(command -v mysql || command -v mariadb)
+          "$client" -h 127.0.0.1 -P 3306 -uroot -pci-root-password -e "
+            SET GLOBAL innodb_flush_log_at_trx_commit = 0;
+            SET GLOBAL sync_binlog = 0;
+            SELECT @@innodb_flush_log_at_trx_commit AS flush_at_commit, @@sync_binlog AS sync_binlog;"
       - name: Tests against real MySQL (locks, unique keys, collation, JSON, decimals, timestamps)
         # -c phpunit.mysql.xml: phpunit.xml pins SQLite with <server> entries, which override this job's DB_* variables.
-        run: vendor/bin/phpunit -c phpunit.mysql.xml ${{ matrix.paths }} --display-skipped
+        run: |
+          status=0
+          timeout --signal=TERM --kill-after=60 6600 vendor/bin/phpunit -c phpunit.mysql.xml ${{ matrix.paths }} --display-skipped || status=$?
+          if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+            echo "::error::TIMEOUT after 6600s on ${{ matrix.engine }} (${{ matrix.group }}): the group named no failures, so this is not a pass. The tuning above is already applied, so do not raise this bound a second time: split the group (see the comment on timeout-minutes)."
+          fi
+          exit "$status"
+      - name: The run left the language files as they were
+        # translate() appends a key the language files do not know, and they are tracked: a key written by a test is indistinguishable
+        # from one a feature added. `if: always()` so a dirty tree is reported even when a test above it failed.
+        if: always()
+        run: php scripts/ci/language-files-unchanged.php
 
   # Refuses a pull request that changes or deletes an existing golden answer of the Saudi baseline pack (tests/Fixtures/SaudiGolden). It may add new ones. A change the owner
   # approved says so in the title of its pull request ([saudi-baseline-change]). The rule is the script's, which a test runs against real git histories.
@@ -278,13 +454,17 @@ jobs:
   # in two groups side by side, with a timeout of their own; the job above is left as the Fulfillment workstream set it up.
   tests-mysql-sales-channels:
     name: Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }})
+    needs: decide
+    if: needs.decide.outputs.documentation_only != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 110
+    # 120 = the 110 the tests are allowed (`timeout 6600` below) + 10 of head-room. This is the job that was killed at exactly 110 with
+    # "Terminate orphan process: pid (php)" and reported as cancelled; the bound inside the job reports instead.
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
         engine: ['MySQL 8.0', 'MariaDB 11.4.2']
-        group: ['sales channels A-M', 'sales channels N-Z', 'concurrency', 'myfatoorah', 'costs']
+        group: ['sales channels Ad', 'sales channels A-M except Ad', 'sales channels N-Z', 'concurrency', 'myfatoorah', 'costs']
         include:
           - engine: MySQL 8.0
             image: mysql:8.0
@@ -317,8 +497,20 @@ jobs:
           # them, and a diff that bumps them reads as "+N for the tests I just added" while it is in fact also correcting a
           # much larger inherited error. The counts proved nothing the guard above does not prove. Measure a half when you
           # need its size; do not trust a number written here.
-          - group: sales channels A-M
-            paths: tests/Feature/SalesChannels --filter '/^Tests.Feature.SalesChannels.[A-M]/'
+          # SPLIT AGAIN, and this time inside A rather than at a new letter, because the letters are not where the weight is.
+          # Measured from the class names in the directory: A-M holds 1,115 test methods of which A alone holds 715, and of
+          # those, the classes beginning `Ad` -- the admin screens of the sales channels, the operational costs and the returns --
+          # hold 488. A cut at any letter leaves A whole and leaves the job at the ceiling it was already killed at (108 of 110
+          # minutes on MySQL 8.0, and once cancelled outright); cutting `Ad` out of it gives 488 and 627 instead of 1,115.
+          # N-Z is 731 and is left alone: it has never reached the ceiling.
+          #
+          # The two regexes are a partition of [A-M] by construction -- `Ad...`, and any A NOT followed by d, or B to M -- and
+          # `CiSalesChannelSplitCoversEveryTestTest` proves it from the class names rather than from this reasoning. A class
+          # named exactly `A`, with no second character, would fall outside both, and the guard would say so.
+          - group: sales channels Ad
+            paths: tests/Feature/SalesChannels --filter '/^Tests.Feature.SalesChannels.Ad/'
+          - group: sales channels A-M except Ad
+            paths: tests/Feature/SalesChannels --filter '/^Tests.Feature.SalesChannels.(A[^d]|[B-M])/'
           - group: sales channels N-Z
             paths: tests/Feature/SalesChannels --filter '/^Tests.Feature.SalesChannels.[N-Z]/'
           - group: concurrency
@@ -404,14 +596,53 @@ jobs:
         run: cp .env.example .env
       - name: Tests against real MySQL (unique keys, locks, JSON key order, collation, decimals, dates)
         # -c phpunit.mysql.xml: phpunit.xml pins SQLite with <server> entries, which override this job's DB_* variables.
-        run: vendor/bin/phpunit -c phpunit.mysql.xml ${{ matrix.paths }} --display-skipped
+        run: |
+          status=0
+          timeout --signal=TERM --kill-after=60 6600 vendor/bin/phpunit -c phpunit.mysql.xml ${{ matrix.paths }} --display-skipped || status=$?
+          if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+            echo "::error::TIMEOUT after 6600s on ${{ matrix.engine }} (${{ matrix.group }}): not a pass. This group has outgrown a runner three times; split it again rather than raising the bound."
+          fi
+          exit "$status"
+      - name: The run left the language files as they were
+        # translate() appends a key the language files do not know, and they are tracked: a key written by a test is indistinguishable
+        # from one a feature added. `if: always()` so a dirty tree is reported even when a test above it failed.
+        if: always()
+        run: php scripts/ci/language-files-unchanged.php
 
   # The application's own connection is not strict (config/database.php), so a value strict mode would refuse can pass in production unnoticed. The tests run on the server's
   # MariaDB with the test connection in strict mode (DB_STRICT_TESTS=1: tests/CreatesApplication.php), which proves the new code writes nothing strict mode would refuse.
   tests-strict-mode:
     name: Strict-mode tests, MariaDB 11.4.2
+    needs: decide
+    if: needs.decide.outputs.documentation_only != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 110
+    # 120 = the 110 the tests are allowed (`timeout 6600` below) + 10 of head-room. Run 651 was cancelled at exactly the old 110 and run
+    # 682 measured 82.3 minutes here, the second-tightest margin in the workflow.
+    #
+    # AND IN ROUND 13 IT RAN OUT. Run 723 (47166228548, job 144467116033) reported `TIMEOUT after 6600s in strict mode` and exited 124,
+    # so the whole strict-mode read of that head was lost -- the margin this comment called the second-tightest finally closed, after the
+    # path list below grew by six directories since 682. Two changes, in the order they matter:
+    #
+    # 1. THE CAUSE, and it is the same one the engine matrix job had: this was the ONLY real-engine job in the workflow with no engine
+    #    tuning step. MariaDB 11.4 writes no binary log, which is why it is the faster engine here, but it still ships
+    #    innodb_flush_log_at_trx_commit=1 -- one fsync per commit -- and this list commits tens of thousands of times. The tuning step
+    #    below takes that away. The measured gain on the sibling job was the Storefront group going from "past 110 minutes without
+    #    finishing" to 76m07s on MySQL 8 (run 723, job 144467117082); MariaDB's share of that gain is the smaller half, since only the
+    #    InnoDB flush is being removed and not a binlog fsync as well, so it is a real gain and not a certain one.
+    # 2. THE BELT: 110 -> 140 of bound and 120 -> 150 of ceiling, so one slow run cannot cost this read again while the tuning is being
+    #    measured. Put both back to 110/120 once two runs have come in under the default, and record the measurement in
+    #    tests/Unit/Ci/CiNoJobIsCancelledByItsOwnCeilingTest when you do.
+    #
+    # MEASUREMENT 1 OF 2, run 724 (47187616928) on cd94fac8, job 144544054442: THE TUNING BROUGHT IT UNDER 110. The test step took 93m14s
+    # (19:41:37 -> 21:14:51) where run 723 had not finished in 6,600s, and the tuning step is confirmed to have taken effect rather than
+    # assumed to: selecting both variables back printed "0  0". 9,630 tests and 804,781 assertions, 155 skipped, success. So the gain on
+    # MariaDB was NOT the smaller half the note above expected -- at least 1,006s, and more, since the run it is measured against never
+    # finished. ONE run under 110 is not two: leave 140/150 until a second one comes in, then put both back to 110/120 and record it in
+    # tests/Unit/Ci/CiNoJobIsCancelledByItsOwnCeilingTest.
+    #
+    # IF A LATER RUN GOES BACK OVER 110, the next step is structural and not another raise: split the path list into two matrix
+    # entries the way the sales-channel group is already split, which halves the wall clock instead of buying more of it.
+    timeout-minutes: 150
     services:
       mysql:
         image: mariadb:11.4.2
@@ -450,18 +681,52 @@ jobs:
         run: composer install --no-interaction --no-progress --prefer-dist --no-scripts
       - name: Environment
         run: cp .env.example .env
+      - name: The engine is tuned for a database that is thrown away, not for surviving a crash
+        # The same step the engine matrix job carries, and for the same reason: see the ceiling comment above. MariaDB 11.4 writes no
+        # binary log, so sync_binlog is already 0 here and setting it changes nothing; the one that matters is
+        # innodb_flush_log_at_trx_commit, which ships at 1 and costs this list one fsync per commit. Dynamic, so it is set here rather
+        # than by restarting the server. What is given up is crash durability of a database this job creates and throws away: if the
+        # runner dies, the job is re-run. It changes no SQL the tests issue, no answer the engine gives and -- the point of this job --
+        # not one thing about ONLY_FULL_GROUP_BY or the rest of the strict SQL mode, which is what DB_STRICT_TESTS turns on.
+        run: |
+          client=$(command -v mariadb || command -v mysql)
+          "$client" -h 127.0.0.1 -P 3306 -uroot -pci-root-password -e "
+            SET GLOBAL innodb_flush_log_at_trx_commit = 0;
+            SET GLOBAL sync_binlog = 0;
+            SELECT @@innodb_flush_log_at_trx_commit AS flush_at_commit, @@sync_binlog AS sync_binlog;"
       - name: Tests with the database connection in strict mode
         # FOUR merges each wrote their own `run:` here. YAML keeps the LAST key of a mapping, so this gate silently ran only
         # StrictModeTest, SalesChannels, OperationalCosts, Unit/Fulfillment, Fulfillment and Customer -- Wallet, Loyalty, Marketing,
         # Marketplace, Payments, Pos, Refund, Web and fourteen more were being skipped in strict mode altogether. One key, the union
         # of all four, with tests/Feature/Wallet LAST because it starts from an empty database and anything after it would find its
         # own tables gone.
-        run: vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/StrictModeTest.php tests/Feature/SalesChannels tests/Feature/OperationalCosts tests/Unit/Fulfillment tests/Feature/Fulfillment tests/Feature/Customer tests/Feature/Marketing tests/Feature/Loyalty tests/Feature/Api tests/Feature/Auth tests/Feature/Blog tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Inventory tests/Feature/Marketplace tests/Feature/Payment tests/Feature/Payments tests/Feature/Permissions tests/Feature/Pos tests/Feature/Referral tests/Feature/Refund tests/Feature/Web tests/Unit/Architecture tests/Unit/Customer tests/Unit/Http tests/Unit/Marketplace tests/Unit/PlatformAdmin tests/Unit/Security tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Feature/Catalogue --display-skipped
+        #
+        # THAT LAST SENTENCE IS STALE, read 2026-12-03: tests/Feature/Wallet is NOT in the list below -- tests/Unit/Wallet is, and the
+        # feature directory has a real-engine group of its own (`Wallet tests`). So the ordering constraint it describes does not apply
+        # here, and the thing it was protecting is now a COVERAGE GAP instead: tests/Feature/Wallet has never run in strict mode. It is
+        # left out deliberately for now rather than quietly added, because this job just overran its budget and adding the directory
+        # that empties the database is the wrong change to make in the same breath as the one that is meant to speed it up. Give it its
+        # own strict-mode matrix entry when this list is split.
+        run: |
+          status=0
+          timeout --signal=TERM --kill-after=60 8400 vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/StrictModeTest.php tests/Feature/SalesChannels tests/Feature/OperationalCosts tests/Unit/Fulfillment tests/Feature/Fulfillment tests/Feature/SellerV3 tests/Feature/Money tests/Feature/Customer tests/Feature/Marketing tests/Feature/Loyalty tests/Feature/Api tests/Feature/Auth tests/Feature/Blog tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Inventory tests/Feature/Marketplace tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Payments tests/Feature/Permissions tests/Feature/Pos tests/Feature/Referral tests/Feature/Refund tests/Feature/Web tests/Unit/Architecture tests/Unit/Customer tests/Unit/Http tests/Unit/Marketplace tests/Unit/PlatformAdmin tests/Unit/Security tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Feature/Catalogue tests/Feature/Theme tests/Feature/Queue tests/Feature/Reports tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront tests/Unit/OperationalCosts tests/Unit/Payments tests/Unit/SalesChannels tests/Feature/Seeders tests/Feature/Currency tests/Unit/Accounting tests/Feature/Accounting tests/Feature/CustomerApi --display-skipped || status=$?
+          if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+            echo "::error::TIMEOUT after 8400s in strict mode: the run named no failures, so this is not a pass."
+          fi
+          exit "$status"
+      - name: The run left the language files as they were
+        # translate() appends a key the language files do not know, and they are tracked: a key written by a test is indistinguishable
+        # from one a feature added. `if: always()` so a dirty tree is reported even when a test above it failed.
+        if: always()
+        run: php scripts/ci/language-files-unchanged.php
 
   tests-strict-mode-wallet:
     name: Strict-mode wallet tests, MariaDB 11.4.2
+    needs: decide
+    if: needs.decide.outputs.documentation_only != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # 70 = the 60 the wallet tests are allowed (`timeout 3600` below) + 10 of head-room.
+    timeout-minutes: 70
     services:
       mysql:
         image: mariadb:11.4.2
@@ -505,4 +770,241 @@ jobs:
         # the two together outgrew that job's 110 minutes -- run 651 was cancelled at exactly that, after 91 and 67 minutes in the two
         # runs before it. Apart, each half has its own budget and its own database, so the ordering that constraint imposed is not
         # needed at all.
-        run: vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/Wallet --display-skipped
+        run: |
+          status=0
+          timeout --signal=TERM --kill-after=60 3600 vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/Wallet --display-skipped || status=$?
+          if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+            echo "::error::TIMEOUT after 3600s in the strict-mode wallet run: not a pass."
+          fi
+          exit "$status"
+      - name: The run left the language files as they were
+        # translate() appends a key the language files do not know, and they are tracked: a key written by a test is indistinguishable
+        # from one a feature added. `if: always()` so a dirty tree is reported even when a test above it failed.
+        if: always()
+        run: php scripts/ci/language-files-unchanged.php
+
+  # The third strict-mode job, and the first one either of these directories has ever had. tests/Feature/StaffScope was declared BLOCKED in
+  # tests/Unit/Ci/CiStrictModeCoverageIsDeclaredTest -- 14 failures in 50 tests of its three report files, every one error 1055 -- and
+  # tests/Feature/PlatformAdmin was declared NOT MEASURED, "a likely second instance of the 1055 below", which it was: 23 failures and 13
+  # errors of its own. Both are repaired and measured (docs/gcc/audits/2026-11-30-strict-sql-staff-scope). Their own job rather than lines
+  # appended to the serial run above, because that run measured 82.3 minutes of its 110 in run 682 and its own comment says to split rather
+  # than raise the bound; together these two are 1,922 tests and took 18m32s on one shared four-core box (8m41s and 9m51s).
+  tests-strict-mode-staff-scope:
+    name: Strict-mode staff scope and platform tests, MariaDB 11.4.2
+    needs: decide
+    if: needs.decide.outputs.documentation_only != 'true'
+    runs-on: ubuntu-latest
+    # 70 = the 60 the tests are allowed (`timeout 3600` below) + 10 of head-room, the same shape as the wallet job.
+    timeout-minutes: 70
+    services:
+      mysql:
+        image: mariadb:11.4.2
+        env:
+          MARIADB_ROOT_PASSWORD: ci-root-password
+          MARIADB_DATABASE: pharmacy_testing
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mariadb-admin ping -h 127.0.0.1 -uroot -pci-root-password"
+          --health-interval=10s --health-timeout=5s --health-retries=12
+    env:
+      EXPECT_DB_DRIVER: mysql
+      EXPECT_DB_VERSION: '^11\.4\.2-MariaDB'
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: pharmacy_testing
+      DB_USERNAME: root
+      DB_PASSWORD: ci-root-password
+      DB_STRICT_TESTS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+      - name: Cache Composer downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-8.3-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-8.3-
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist --no-scripts
+      - name: Environment
+        run: cp .env.example .env
+      - name: Staff scope and platform tests with the database connection in strict mode
+        # The two COUPON OWNERSHIP classes ride here by name, not their directory. `tests/Feature/Security` is declared in
+        # `CiStrictModeCoverageIsDeclaredTest::NOT_IN_A_STRICT_MODE_JOB` for a measured reason -- six failures that are one
+        # defect and the owner's (the mobile API's `guest_id`, owner-decisions item 13) -- so the directory cannot join a
+        # strict job yet, while I2-05's criterion asks for exactly these classes on a strict server. Named files do not make
+        # their directory "covered" for that guard, which matches a path prefix, so its declaration stays true.
+        # MEASURED 2026-12-02 on MariaDB 10.11.14 with DB_STRICT_TESTS=1: 86 tests, 364 assertions, green, no skips, 28s.
+        run: |
+          status=0
+          timeout --signal=TERM --kill-after=60 3600 vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/StaffScope tests/Feature/PlatformAdmin tests/Feature/Security/SellerAppCouponOwnershipTest.php tests/Feature/Security/VendorPanelCouponOwnershipTest.php --display-skipped || status=$?
+          if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+            echo "::error::TIMEOUT after 3600s in the strict-mode staff scope and platform run: the run named no failures, so this is not a pass."
+          fi
+          exit "$status"
+      - name: The run left the language files as they were
+        # translate() appends a key the language files do not know, and they are tracked: a key written by a test is indistinguishable
+        # from one a feature added. `if: always()` so a dirty tree is reported even when a test above it failed.
+        if: always()
+        run: php scripts/ci/language-files-unchanged.php
+
+  # The fourth strict-mode job, and the last GCC group that had never run with ONLY_FULL_GROUP_BY on: tests/Feature/Storefront, which M2-15
+  # names as the hole ("five of the six journey stages live there"). 5,266 tests, measured at 35m28s on one shared four-core box, so it is
+  # its own job for the same reason the wallet and staff-scope runs are: the serial strict job above measured 82.3 minutes of its 110 on a
+  # branch head and is CANCELLED at exactly its ceiling on `main` (run 45587619332), and this directory is a fifth of the suite.
+  # tests/Feature/Address joins it in round 10. It was the last large hole the strict register named -- "a group run of it is the
+  # coordinator's" -- and the reason it had been left was that `ApiVendorSplitOrderTest` skipped itself under strict mode while main's
+  # coupon use count was a bare GROUP BY. That statement has been repaired (`OrderManager::countCouponUses` exists), so the skip condition
+  # is false and the directory really runs: MEASURED on MariaDB 10.11.14 with DB_STRICT_TESTS=1 at **1,270 tests, 5,799 assertions, green,
+  # no skips, 10m58s**, and the vendor-split test itself 4 tests / 18 assertions with no skip. Added here rather than to the serial strict
+  # job because that one measured 82.3 minutes of its 110 on a branch head and was CANCELLED at exactly its ceiling on main; this job
+  # measured 35m28s, so 11 more minutes is the safe home for it.
+  # Every table this programme adds, applied, rolled back in REVERSE order and applied again, on a real engine in strict mode (axis-M:
+  # "every GCC migration runs on SQLite 8.2/8.3, MySQL 8 and MariaDB 11.4.2", and "new tables are additive and their migrations apply and
+  # roll back"). SQLite cannot answer the half that matters: a `down()` a real server refuses -- a foreign key, an index another table's
+  # key depends on -- is green there and red here. BOTH real engines, because the criterion names both.
+  #
+  # A JOB OF ITS OWN, deliberately, and not a path added to one of the groups above: the class DROPS EVERY TABLE of the database it is
+  # pointed at, before and after itself, so on a shared runner it would empty the schema under whatever class ran next and the failure
+  # would look like a flake. It is five tests and about ten seconds; the runner is the price of not doing that. Its own guard refuses to
+  # empty a database whose name does not say it is a test database.
+  tests-strict-mode-migrations:
+    name: Strict-mode migration apply and rollback, ${{ matrix.engine }}
+    needs: decide
+    if: needs.decide.outputs.documentation_only != 'true'
+    runs-on: ubuntu-latest
+    # 30 = the 10 minutes the tests are allowed (`timeout 600` below) + head-room, the convention this workflow's own guard enforces.
+    # The run measures about ten seconds locally on MariaDB 10.11.14; the bound is there to report a hang, not to pace the tests.
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # BOTH engines, because the criterion's own words are "SQLite 8.2/8.3, MySQL 8 and MariaDB 11.4.2" and a walk that ran on one of
+        # the two real servers would not meet it. They also disagree about what a `down()` may do: MySQL 8 refuses to drop a column an
+        # index still names, MariaDB is looser about some foreign keys, and a rollback is exactly where that shows.
+        engine: ['MySQL 8', 'MariaDB 11.4.2']
+        include:
+          - engine: MySQL 8
+            image: mysql:8.0
+            version: '^8\.'
+            health: mysqladmin ping -h 127.0.0.1 -pci-root-password
+          - engine: MariaDB 11.4.2
+            image: mariadb:11.4.2
+            version: '^11\.4\.2-MariaDB'
+            health: mariadb-admin ping -h 127.0.0.1 -uroot -pci-root-password
+    services:
+      mysql:
+        image: ${{ matrix.image }}
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root-password
+          MYSQL_DATABASE: pharmacy_testing
+          MARIADB_ROOT_PASSWORD: ci-root-password
+          MARIADB_DATABASE: pharmacy_testing
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="${{ matrix.health }}"
+          --health-interval=10s --health-timeout=5s --health-retries=12
+    env:
+      EXPECT_DB_DRIVER: mysql
+      EXPECT_DB_VERSION: ${{ matrix.version }}
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: pharmacy_testing
+      DB_USERNAME: root
+      DB_PASSWORD: ci-root-password
+      DB_STRICT_TESTS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+      - name: Cache Composer downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-8.3-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-8.3-
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist --no-scripts
+      - name: Environment
+        run: cp .env.example .env
+      - name: Every new table applies and rolls back, with the connection in strict mode
+        run: |
+          status=0
+          timeout --signal=TERM --kill-after=60 600 vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/Migrations --display-skipped || status=$?
+          if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+            echo "::error::TIMEOUT after 600s in the strict-mode migration run: the run named no failures, so this is not a pass."
+          fi
+          exit "$status"
+      - name: The run left the language files as they were
+        if: always()
+        run: php scripts/ci/language-files-unchanged.php
+
+  tests-strict-mode-storefront:
+    name: Strict-mode storefront tests, MariaDB 11.4.2
+    needs: decide
+    if: needs.decide.outputs.documentation_only != 'true'
+    runs-on: ubuntu-latest
+    # 120 = the 110 the tests are allowed (`timeout 6600` below) + 10 of head-room.
+    timeout-minutes: 120
+    services:
+      mysql:
+        image: mariadb:11.4.2
+        env:
+          MARIADB_ROOT_PASSWORD: ci-root-password
+          MARIADB_DATABASE: pharmacy_testing
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mariadb-admin ping -h 127.0.0.1 -uroot -pci-root-password"
+          --health-interval=10s --health-timeout=5s --health-retries=12
+    env:
+      EXPECT_DB_DRIVER: mysql
+      EXPECT_DB_VERSION: '^11\.4\.2-MariaDB'
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: pharmacy_testing
+      DB_USERNAME: root
+      DB_PASSWORD: ci-root-password
+      DB_STRICT_TESTS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+      - name: Cache Composer downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-8.3-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-8.3-
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist --no-scripts
+      - name: Environment
+        run: cp .env.example .env
+      - name: Storefront tests with the database connection in strict mode
+        run: |
+          status=0
+          timeout --signal=TERM --kill-after=60 6600 vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/Storefront tests/Feature/Address --display-skipped || status=$?
+          if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+            echo "::error::TIMEOUT after 6600s in the strict-mode storefront run: the run named no failures, so this is not a pass."
+          fi
+          exit "$status"
+      - name: The run left the language files as they were
+        # translate() appends a key the language files do not know, and they are tracked: a key written by a test is indistinguishable
+        # from one a feature added. `if: always()` so a dirty tree is reported even when a test above it failed.
+        if: always()
+        run: php scripts/ci/language-files-unchanged.php

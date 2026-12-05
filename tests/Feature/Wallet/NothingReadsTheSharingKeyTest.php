@@ -79,6 +79,7 @@ class NothingReadsTheSharingKeyTest extends TestCase
         'app/Services/Wallet/CustomerMarketBalances.php' => [PlatformWriteScanner::UNKNOWN_COLUMN],
         'database/migrations/2026_12_05_120000_create_customer_market_balance_accounts.php' => [PlatformWriteScanner::UNKNOWN_COLUMN],
         self::SHARING_KEY_MIGRATION => [PlatformWriteScanner::COLUMN_READ_OR_WRITTEN, self::SHARING_KEY],
+        'tests/Feature/Storefront/SixMarketsKeepCartsWalletsAndPointsApartTest.php' => [PlatformWriteScanner::UNKNOWN_COLUMN],
         'tests/Feature/Wallet/MarketAccountDormancyTest.php' => [PlatformWriteScanner::UNKNOWN_COLUMN],
         'tests/Feature/Wallet/MarketAccountExpandMigrationTest.php' => [PlatformWriteScanner::UNKNOWN_COLUMN],
         'tests/Feature/Wallet/MarketAccountIsolationTest.php' => [PlatformWriteScanner::UNKNOWN_COLUMN],

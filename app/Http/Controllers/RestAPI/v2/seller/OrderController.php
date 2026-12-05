@@ -3,6 +3,10 @@
 namespace App\Http\Controllers\RestAPI\v2\seller;
 
 use App\Services\DigitalProductFileService;
+use App\Services\Loyalty\DeliveryEarnFacts;
+use App\Services\Loyalty\TheOrdersLoyaltyReward;
+use App\Services\Loyalty\WhenADeliveryEarnsPoints;
+use App\Services\Refund\RefundClaims;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
 use App\Services\Storefront\LedgerOrigin;
 use App\Events\OrderStatusEvent;
@@ -14,7 +18,6 @@ use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\ReferralCustomer;
 use App\Traits\CommonTrait;
-use App\Utils\BackEndHelper;
 use App\Utils\Convert;
 use App\Utils\CustomerManager;
 use App\Utils\Helpers;
@@ -257,19 +260,23 @@ class OrderController extends Controller
 
         if ($order->delivery_man_id && $request->order_status == 'delivered') {
             $dm_wallet = DeliverymanWallet::where('delivery_man_id', $order->delivery_man_id)->first();
+            // Both of these columns are base money already: `order_amount` is computed at checkout from base-money prices, and
+            // `deliveryman_charge` is converted INTO base by the admin write. Converting them again here credited a rider 100 for a
+            // 375 collection and paid 5.33 of a 20 incentive, while v3 of this same endpoint, the vendor panel and the delivery man's
+            // own API all add them as stored.
             $cash_in_hand = $order->payment_method == 'cash_on_delivery' ? $order->order_amount : 0;
 
             if (empty($dm_wallet)) {
                 DeliverymanWallet::create([
                     'delivery_man_id' => $order->delivery_man_id,
-                    'current_balance' => BackEndHelper::currency_to_usd($order->deliveryman_charge) ?? 0,
-                    'cash_in_hand' => BackEndHelper::currency_to_usd($cash_in_hand),
+                    'current_balance' => $order?->deliveryman_charge ?? 0,
+                    'cash_in_hand' => $cash_in_hand,
                     'pending_withdraw' => 0,
                     'total_withdraw' => 0,
                 ]);
             } else {
-                $dm_wallet->current_balance += BackEndHelper::currency_to_usd($order->deliveryman_charge) ?? 0;
-                $dm_wallet->cash_in_hand += BackEndHelper::currency_to_usd($cash_in_hand);
+                $dm_wallet->current_balance += $order?->deliveryman_charge ?? 0;
+                $dm_wallet->cash_in_hand += $cash_in_hand;
                 $dm_wallet->save();
             }
 
@@ -278,17 +285,41 @@ class OrderController extends Controller
                     'delivery_man_id' => $order->delivery_man_id,
                     'user_id' => $seller->id,
                     'user_type' => 'seller',
-                    'credit' => BackEndHelper::currency_to_usd($order->deliveryman_charge) ?? 0,
+                    'credit' => $order?->deliveryman_charge ?? 0,
                     'transaction_id' => Uuid::uuid4(),
                     'transaction_type' => 'deliveryman_charge'
                 ]);
             }
         }
 
-        if ($wallet_status == 1 && $loyalty_point_status == 1) {
-            if ($request->order_status == 'delivered' && $order->payment_status == 'paid') {
-                CustomerManager::create_loyalty_point_transaction($order->customer_id, $order->id, Convert::default($order->order_amount - $order->shipping_cost), 'order_place', origin: LedgerOrigin::order(id: $order->id));
-            }
+        // The shared rule (E-14, LO-08). Its default answers this channel exactly as the three conditions below it used to -- delivered,
+        // paid, the wallet on and the programme on -- and claims nothing, which is how one order can earn here more than once. Two keys
+        // repair that and neither is the default: `one_rule`, which makes every channel read the admin panel's whole rule, and the
+        // smaller `a_seller_delivery_claims_its_reward_row`, which adds only the claim here and leaves every other condition alone.
+        $reward = app(TheOrdersLoyaltyReward::class);
+        $rewardRow = $reward->rowFor(orderId: $order->id);
+
+        $earns = WhenADeliveryEarnsPoints::earns(channel: WhenADeliveryEarnsPoints::SELLER_API_V2, facts: new DeliveryEarnFacts(
+            statusIsDelivered: $request->order_status == 'delivered',
+            isGuest: (bool) $order->is_guest,
+            paymentIsPaid: $order->payment_status == 'paid',
+            walletIsOn: $wallet_status == 1,
+            programmeIsOn: $loyalty_point_status == 1,
+            pointsForEachOrder: $this->pointsForEachOrder(),
+            rewardIsClaimable: $reward->isClaimable(row: $rewardRow),
+            hasSeller: $order->seller_id !== null,
+        ));
+
+        if ($earns) {
+            $credit = static fn (): bool => CustomerManager::create_loyalty_point_transaction($order->customer_id, $order->id, Convert::default($order->order_amount - $order->shipping_cost), 'order_place', origin: LedgerOrigin::order(id: $order->id));
+
+            // Behind `gcc.loyalty.a_seller_delivery_claims_its_reward_row` the reward row is CLAIMED first, and inside the transaction that
+            // pays, so one order earns once and a credit that fails gives the claim back (IDEM-08, RefundClaims). The row is known to be
+            // claimable here, because with that key on the rule above makes it a condition. With the key off nothing is claimed and no
+            // transaction is opened: the credit is made exactly as it is today.
+            WhenADeliveryEarnsPoints::claimsTheRewardRow(channel: WhenADeliveryEarnsPoints::SELLER_API_V2)
+                ? DB::transaction(static fn (): mixed => app(RefundClaims::class)->claimRewardDelivered($rewardRow->id) ? $credit() : null)
+                : $credit();
         }
 
         OrderManager::generateReferBonusForFirstOrder(orderId: $order['id']);
@@ -377,5 +408,16 @@ class OrderController extends Controller
                 ['code' => 'order', 'message' => translate('not found!')]
             ]
         ], 404);
+    }
+
+    /**
+     * `loyalty_point_for_each_order`, which the panels read and the seller APIs never did -- so a shop that switched it off still earned
+     * points whenever the seller app delivered. Absent, it falls back to the programme switch, exactly as the panels read it.
+     */
+    private function pointsForEachOrder(): bool
+    {
+        $forEachOrder = getWebConfig(name: 'loyalty_point_for_each_order');
+
+        return (is_null($forEachOrder) ? getWebConfig(name: 'loyalty_point_status') : $forEachOrder) == 1;
     }
 }

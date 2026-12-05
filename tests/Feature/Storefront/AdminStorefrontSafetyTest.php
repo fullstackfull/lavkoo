@@ -4,6 +4,7 @@ namespace Tests\Feature\Storefront;
 
 use App\Models\StorefrontLegalDocument;
 use App\Services\Storefront\StorefrontLegalPublisher;
+use App\Services\Storefront\StorefrontDefault;
 use App\Services\Storefront\StorefrontLifecycle;
 use Illuminate\Database\QueryException;
 use Illuminate\Routing\Route as RegisteredRoute;
@@ -36,10 +37,15 @@ class AdminStorefrontSafetyTest extends AdminStorefrontScreenTestCase
         'admin.storefronts.legal-texts.approve' => 'storefront-legal-approve',
         'admin.storefronts.legal-texts.publish' => 'storefront-legal-approve',
         'admin.storefronts.legal-texts.revoke' => 'storefront-legal-approve',
+        // Moving the platform's default market, and withdrawing the naming (I2-17). A family of its own rather than part of the lifecycle:
+        // these two do not move one market through its states, they change what every visitor who has chosen no market is shown, so they
+        // are allowed a tenth of the lifecycle's attempts and carry admin_step_up besides.
+        'admin.storefronts.default.change' => 'storefront-default',
+        'admin.storefronts.default.withdraw' => 'storefront-default',
     ];
 
     /** The attempts a minute each family allows: the number is part of what keeps a screen from being hammered, so a change of it is a change of this test. */
-    private const ATTEMPTS_A_MINUTE = ['storefront-lifecycle' => 30, 'storefront-legal-write' => 60, 'storefront-legal-approve' => 30];
+    private const ATTEMPTS_A_MINUTE = ['storefront-lifecycle' => 30, 'storefront-legal-write' => 60, 'storefront-legal-approve' => 30, 'storefront-default' => 10];
 
     // ---- a failure of the database is not a refusal ------------------------------------------------------------------------------------------
 
@@ -92,7 +98,11 @@ class AdminStorefrontSafetyTest extends AdminStorefrontScreenTestCase
         $failure = (object) ['exception' => null];
 
         DB::beforeExecuting(function (string $statement, array $bindings) use ($failure): void {
-            $isAWrite = preg_match('/^\s*(insert|update)\b/i', $statement) === 1;
+            // `delete` as well as insert and update: withdrawing the platform's default REMOVES the business_settings row rather than
+            // writing one (StorefrontDefault::withdraw), so while this read only insert and update the armed failure never fired for that
+            // route, it answered 302 instead of 500, and the case proved nothing. A route that changes something by deleting is still a
+            // route that changes something.
+            $isAWrite = preg_match('/^\s*(insert|update|delete)\b/i', $statement) === 1;
             $isOfTheStorefrontTables = str_contains($statement, 'storefront_legal_documents') || str_contains($statement, 'business_settings');
 
             if ($isAWrite && $isOfTheStorefrontTables && $failure->exception === null) {
@@ -132,7 +142,26 @@ class AdminStorefrontSafetyTest extends AdminStorefrontScreenTestCase
             'admin.storefronts.activate' => [self::LIFECYCLE_ADMIN, route($route, $this->aStorefrontIn(StorefrontLifecycle::READY)), ['reason' => self::REASON, 'reference' => 'Minutes of the launch meeting']],
             'admin.storefronts.pause' => [self::LIFECYCLE_ADMIN, route($route, $this->aStorefrontIn(StorefrontLifecycle::ACTIVE)), ['mode' => StorefrontLifecycle::BROWSE_ONLY, 'reason' => self::REASON]],
             'admin.storefronts.resume' => [self::LIFECYCLE_ADMIN, route($route, $this->aStorefrontIn(StorefrontLifecycle::PAUSED)), ['reason' => self::REASON]],
+            // The default mover and not the lifecycle admin: these two carry the DEFAULT_STOREFRONT permission of their own, so signing in as
+            // the lifecycle admin would be refused before the database was ever reached and the test would prove nothing about a failure.
+            'admin.storefronts.default.change' => [self::DEFAULT_MOVER, route($route, $this->aStorefrontIn(StorefrontLifecycle::ACTIVE)), ['reason' => self::REASON]],
+            // A default has to BE recorded first, or withdraw answers 'no recorded default storefront' with a redirect and never reaches the
+            // database at all -- which is the documented behaviour of that route and would make this case prove nothing. Recorded through
+            // the service, which is how this method builds every other step's state.
+            'admin.storefronts.default.withdraw' => [self::DEFAULT_MOVER, route($route), $this->withARecordedDefault(['reason' => self::REASON])],
         };
+    }
+
+    /** Records a default so that withdrawing it has something to withdraw, and hands the form back so the caller reads as one expression. */
+    private function withARecordedDefault(array $form): array
+    {
+        app(StorefrontDefault::class)->change(
+            country: $this->aStorefrontIn(StorefrontLifecycle::ACTIVE),
+            by: 'the safety test',
+            reason: self::REASON,
+        );
+
+        return $form;
     }
 
     private function publisher(): StorefrontLegalPublisher

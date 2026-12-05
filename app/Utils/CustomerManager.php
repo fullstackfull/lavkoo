@@ -2,6 +2,9 @@
 
 namespace App\Utils;
 
+use App\Services\Loyalty\LoyaltyEarning;
+use App\Services\Loyalty\WhatAPointIsWorth;
+use App\Services\Loyalty\WhenARefundWouldTakePointsBelowZero;
 use Carbon\Carbon;
 use App\Models\User;
 use App\Models\Wishlist;
@@ -14,6 +17,7 @@ use App\Models\ReferralCustomer;
 use App\Models\WalletTransaction;
 use App\Models\LoyaltyPointTransaction;
 use App\Services\Customer\CustomerBalanceLock;
+use App\Services\Customer\WalletMinorUnit;
 use App\Services\Storefront\LedgerAttribution;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Wallet\WalletOverdraft;
@@ -60,7 +64,21 @@ class CustomerManager
                     $wallet_transaction->admin_bonus = Helpers::add_fund_to_wallet_bonus(Convert::usd($amount ?? 0));
                     $add_fund_to_wallet_bonus = Helpers::add_fund_to_wallet_bonus(Convert::usd($amount ?? 0));
                 } else if ($transaction_type == 'loyalty_point') {
-                    $credit = (($amount / BusinessSetting::where('type', 'loyalty_point_exchange_rate')->first()->value) * Convert::default(1));
+                    /*
+                     * THE ONE PLACE THAT ANSWERS WHAT A POINT IS WORTH (E-14, LF-1), which this writer did not ask.
+                     *
+                     * `App\Services\Loyalty\WhatAPointIsWorth` was built to hold both of the platform's formulas so
+                     * that answering LF-1 would be one setting rather than a hunt through the call sites -- and the only
+                     * thing reading it was `WalletPosting`, which NOTHING CALLS. The REST conversion
+                     * (RestAPI\v1\UserLoyaltyController) comes here, so the setting moved no money at all.
+                     *
+                     * The formula is the same one to the digit -- `points / rate * Convert::default(1)`, which is the
+                     * class's API reading -- with one difference that is a repair: the rate comes from `getWebConfig`
+                     * and not straight off `business_settings`, so a market with its own exchange rate converts at ITS
+                     * rate (E-02). A market with no override, and every market while storefronts are off, reads the same
+                     * platform value this line read before.
+                     */
+                    $credit = WhatAPointIsWorth::creditFor((float) $amount, WhatAPointIsWorth::API);
                 } else if ($transaction_type == "due_payment_for_order") {
                     $debit = $amount;
                     $credit = 0;
@@ -71,22 +89,33 @@ class CustomerManager
             } else if ($transaction_type == 'order_place') {
                 $debit = $amount;
             }
-            $credit_amount = $amountInUsd ? $credit : Convert::usd($credit);
+            // One unit for the credit, whichever writer is asked (E-16): WalletMinorUnit is the one helper all five of them round
+            // through, and it hands the amount straight back while its switch is off, which is how it ships.
+            $credit_amount = WalletMinorUnit::credited($amountInUsd ? $credit : Convert::usd($credit));
             $debit_amount = $amountInUsd ? $debit : Convert::usd($debit);
             $balance_before = $amountInUsd ? round((float) $current_balance, 2) : $current_balance;
             if (WalletOverdraft::refuses($balance_before, $debit_amount)) {
                 return false;
             }
             $settle = static fn (float $balance): float => $amountInUsd ? round($balance, 2) : $balance;
+            // The row carries the balance the account ENDS with, bonus included (E-16). All four copies of this write set the
+            // account to `previous + bonus + credit - debit` and wrote `previous + credit - debit` on the row, so an `add_fund`
+            // row that earned a bonus understated the account by exactly the bonus it was printing in the next column -- on the
+            // admin wallet report, which prints both on one line, and in the add-fund email, which prints the row's balance as
+            // the customer's new balance. One figure, used twice, is why the two cannot disagree again
+            // (App\Services\Customer\CustomerWalletWriter already writes it this way). Rows written before this are NOT
+            // rewritten and keep the understated figure; they stay reconcilable, because `admin_bonus` is on the row in both
+            // eras.
+            $balanceAfter = $settle($balance_before + $add_fund_to_wallet_bonus + $credit_amount - $debit_amount);
             $wallet_transaction->credit = $credit_amount;
             $wallet_transaction->debit = $debit_amount;
-            $wallet_transaction->balance = $settle($balance_before + $credit_amount - $debit_amount);
+            $wallet_transaction->balance = $balanceAfter;
             $wallet_transaction->created_at = now();
             $wallet_transaction->updated_at = now();
             // What stands behind the row (E-05); dormant until its migration runs, written inside the balance lock and
             // after the overdraft guard, so it records the write rather than deciding it.
             $wallet_transaction->fill(app(LedgerAttribution::class)->of(table: $wallet_transaction->getTable(), origin: $origin));
-            $user->wallet_balance = $settle($balance_before + $add_fund_to_wallet_bonus + $credit_amount - $debit_amount);
+            $user->wallet_balance = $balanceAfter;
 
             $user->save();
             $wallet_transaction->save();
@@ -97,26 +126,35 @@ class CustomerManager
     }
     public static function create_loyalty_point_transaction($user_id, $reference, $amount, $transaction_type, ?LedgerOrigin $origin = null): bool
     {
-        // Read through getWebConfig, not off the row, so that a market with its own loyalty programme earns at ITS rate and not the
-        // platform's (E-02). getWebConfig asks StorefrontCurrency::override() first, which answers for the market the request is in and
-        // answers nothing for the platform's own market and for a panel, a queue or a console command -- so Saudi earns what it always has.
-        $settings = [];
-        foreach (['loyalty_point_status', 'loyalty_point_exchange_rate', 'loyalty_point_item_purchase_point'] as $key) {
-            $settings[$key] = getWebConfig(name: $key);
-        }
-        if ($settings['loyalty_point_status'] != 1) {
+        // Read for the MARKET THE ORDER WAS SOLD IN (E-02, J-V2). Reading through getWebConfig was the first half of it: that answers for
+        // the market of the REQUEST, and every caller of this is a seller API where the request serves no storefront, so it still earned
+        // at the platform rate for an order of any market. Only the order knows which market it was sold in, and LoyaltyEarning asks it --
+        // the same rule the repository writer now reads, in one place, because two writers of the same money must not disagree about it.
+        $earning = app(LoyaltyEarning::class);
+
+        if (!$earning->programmeIsOn(origin: $origin)) {
             return true;
         }
 
         $credit = 0;
         $debit = 0;
         if ($transaction_type == 'order_place') {
-            $credit = (int)($amount * $settings['loyalty_point_item_purchase_point'] / 100);
+            $credit = $earning->pointsForAnOrder(amount: $amount, origin: $origin);
         } else if ($transaction_type == 'point_to_wallet' || $transaction_type == 'refund_order') {
             $debit = $amount;
         }
 
         return CustomerBalanceLock::apply($user_id, function (User $user) use ($reference, $transaction_type, $credit, $debit, $origin) {
+            // The same question as the repository writer's, asked in the same place and answered by the same rule: two
+            // writers of one customer's points must not disagree about whether a refund may take them below zero (E-14).
+            if ($transaction_type == 'refund_order') {
+                $allowed = WhenARefundWouldTakePointsBelowZero::debitFor(held: (float) $user->loyalty_point, debit: (float) $debit);
+                if ($allowed === null) {
+                    return false;
+                }
+                $debit = $allowed;
+            }
+
             $current_balance = $user->loyalty_point + $credit - $debit;
             if ($transaction_type == 'point_to_wallet' && $current_balance < 0) {
                 return false;

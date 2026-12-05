@@ -6,10 +6,16 @@
        showing an invented percentage — one made-up number makes a seller distrust all of them.
     2. Inventory alerts link straight to the filtered product list, so the card is an action, not
        a decoration.
+    3. NO MIXED-CURRENCY TOTAL (E-18). While `gcc.seller.revenue_by_currency` is on the figure says which currency
+       it is in, and a month whose orders were taken in more than one carries each currency's own figure and the
+       reason there is no single one -- never a riyals-plus-dirhams number under the store's own symbol. Both keys
+       are absent while the switch is off, so the card is then exactly what it has always been.
 --}}
 @php
     $revenue = $salesComparison['revenue'] ?? null;
     $orders  = $salesComparison['orders'] ?? null;
+    $revenueRefused = $revenue['revenue_refused_because'] ?? null;
+    $revenueCurrency = $revenue['currency_code'] ?? null;
 @endphp
 
 <div class="row g-2 mb-3">
@@ -18,15 +24,27 @@
         <div class="card h-100">
             <div class="card-body">
                 <div class="text-muted small">{{ translate('revenue_this_month') }}</div>
-                <div class="h4 mb-1"><x-ui.money :amount="$revenue['current'] ?? 0" /></div>
-                @if(($revenue['state'] ?? '') === 'comparable' && $revenue['change'] !== null)
-                    <span class="badge {{ $revenue['direction'] === 'up' ? 'badge-soft-success' : ($revenue['direction'] === 'down' ? 'badge-soft-danger' : 'badge-soft-secondary') }}">
-                        {{ $revenue['change'] > 0 ? '+' : '' }}{{ $revenue['change'] }}% {{ translate('vs_previous_period') }}
-                    </span>
-                @elseif(($revenue['state'] ?? '') === 'new')
-                    <span class="badge badge-soft-info">{{ translate('first_sales_no_previous_period') }}</span>
+                @if($revenueRefused !== null)
+                    @foreach($revenue['revenue_by_currency'] ?? [] as $earnedInCurrency)
+                        <div class="h4 mb-1 text-nowrap" dir="ltr">
+                            {{ number_format((float) $earnedInCurrency['revenue'], 2) }} {{ $earnedInCurrency['currency_code'] }}
+                        </div>
+                    @endforeach
+                    <span class="text-muted small">{{ translate($revenueRefused) }}</span>
                 @else
-                    <span class="text-muted small">{{ translate('no_comparison_data_yet') }}</span>
+                    <div class="h4 mb-1"><x-ui.money :amount="$revenue['current'] ?? 0" /></div>
+                    @if($revenueCurrency)
+                        <div class="text-muted small">{{ $revenueCurrency }}</div>
+                    @endif
+                    @if(($revenue['state'] ?? '') === 'comparable' && $revenue['change'] !== null)
+                        <span class="badge {{ $revenue['direction'] === 'up' ? 'badge-soft-success' : ($revenue['direction'] === 'down' ? 'badge-soft-danger' : 'badge-soft-secondary') }}">
+                            {{ $revenue['change'] > 0 ? '+' : '' }}{{ $revenue['change'] }}% {{ translate('vs_previous_period') }}
+                        </span>
+                    @elseif(($revenue['state'] ?? '') === 'new')
+                        <span class="badge badge-soft-info">{{ translate('first_sales_no_previous_period') }}</span>
+                    @else
+                        <span class="text-muted small">{{ translate('no_comparison_data_yet') }}</span>
+                    @endif
                 @endif
             </div>
         </div>

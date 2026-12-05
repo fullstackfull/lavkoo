@@ -9,6 +9,7 @@ use App\Models\SellerRole;
 use App\Models\SellerStaff;
 use App\Services\DeveloperPortal\ApiDoc;
 use App\Services\Marketplace\SellerAuditTrailService;
+use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\SellerPermissionService;
 use App\Services\Marketplace\SellerPrincipal;
 use App\Services\Marketplace\SellerTeamService;
@@ -32,6 +33,7 @@ class SellerSecurityController extends Controller
         private readonly SellerPermissionService $permissions,
         private readonly SellerTeamService $team,
         private readonly SellerAuditTrailService $trail,
+        private readonly SellerMarketScope $markets,
     ) {
     }
 
@@ -361,6 +363,10 @@ class SellerSecurityController extends Controller
             sellerId: $request->seller->id,
             limit: (int) $request->get('limit', 50),
             action: is_scalar($action) ? (string) $action : null,
+            // Narrowed to the markets this credential was granted, and not withheld from it (K-09). Null while nothing limits the
+            // credential -- no grant, or a grant that holds every market there is -- which is every seller while the market scopes are
+            // off: the trail they always read, by the query they always ran.
+            markets: $this->markets->marketsThatNarrow(grant: $this->markets->boundGrant()),
         ), 200);
     }
 

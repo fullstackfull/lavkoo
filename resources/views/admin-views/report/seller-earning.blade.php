@@ -187,14 +187,14 @@
                                             </h4>
                                         </div>
                                     </td>
-                                    <td>{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $seller_earn['earn_from_order']), currencyCode: getCurrencyCode()) }}</td>
-                                    <td>{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $seller_earn['earn_from_shipping']), currencyCode: getCurrencyCode()) }}</td>
-                                    <td>{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $seller_earn['deliveryman_incentive']), currencyCode: getCurrencyCode()) }}</td>
-                                    <td>{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $seller_earn['commission_given']), currencyCode: getCurrencyCode()) }}</td>
-                                    <td>{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $seller_earn['discount_given']), currencyCode: getCurrencyCode()) }}</td>
-                                    <td>{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $seller_earn['tax_collected']), currencyCode: getCurrencyCode()) }}</td>
-                                    <td>{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $seller_earn['refund_given']), currencyCode: getCurrencyCode()) }}</td>
-                                    <td>{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $seller_earn['total_earning']), currencyCode: getCurrencyCode()) }}</td>
+                                    <td>{{orderMoney(order: $seller_earn, amount: $seller_earn['earn_from_order']) }}</td>
+                                    <td>{{orderMoney(order: $seller_earn, amount: $seller_earn['earn_from_shipping']) }}</td>
+                                    <td>{{orderMoney(order: $seller_earn, amount: $seller_earn['deliveryman_incentive']) }}</td>
+                                    <td>{{orderMoney(order: $seller_earn, amount: $seller_earn['commission_given']) }}</td>
+                                    <td>{{orderMoney(order: $seller_earn, amount: $seller_earn['discount_given']) }}</td>
+                                    <td>{{orderMoney(order: $seller_earn, amount: $seller_earn['tax_collected']) }}</td>
+                                    <td>{{orderMoney(order: $seller_earn, amount: $seller_earn['refund_given']) }}</td>
+                                    <td>{{orderMoney(order: $seller_earn, amount: $seller_earn['total_earning']) }}</td>
                                 </tr>
                             @endif
                         @endforeach

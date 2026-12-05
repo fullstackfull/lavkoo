@@ -540,14 +540,21 @@ class RefundGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
     }
 
     /**
-     * A refund of an order whose payment cannot be found by its reference is paid exactly as it always was, and records nothing.
+     * A gateway reference of thirty-two characters is kept whole by the order, so the refund finds the payment.
      *
-     * `orders.transaction_ref` is varchar(30) in the installed database and `payment_requests.transaction_id` is varchar(100), so a gateway reference
-     * longer than thirty characters -- an OPP or HyperPay id is thirty-two -- is kept whole on the payment and cut short on the order. The join then
-     * finds nothing. This is measured rather than described, because it is engine-dependent: a real server truncates and SQLite does not, and the
-     * fixture used to declare the column wider than production so no test in the repository could see it at all.
+     * This test used to pin the opposite, in three readings of one column. `orders.transaction_ref` was varchar(30)
+     * while `payment_requests.transaction_id` was varchar(100), and an OPP or HyperPay id is thirty-two:
+     *
+     *   - a lenient server CUT the order's copy, the join found no payment, and the buyer was refunded at today's
+     *     exchange rate instead of the rate they paid -- a real difference in money, with nothing recorded;
+     *   - a strict server REFUSED the insert (error 1406) and the order was never created at all;
+     *   - SQLite did neither, which is why nothing in the repository saw it until a fixture declared the real width.
+     *
+     * `2026_11_30_120000_widen_orders_transaction_ref` widens it to 100 to match the payment's own column, on the
+     * owner's decision of 2026-11-30. All three readings now give the same answer, which is the point of asserting
+     * them together: no truncation, no refusal, and the original payment found and paid.
      */
-    public function test_a_gateway_reference_longer_than_the_order_can_hold_is_paid_as_before_and_records_nothing(): void
+    public function test_a_thirty_two_character_gateway_reference_is_kept_whole_and_the_original_payment_is_found(): void
     {
         $this->theShopConvertsAtTheRateOfTheDay('SAR');
         $this->theRateOfBecomes('SAR', self::RATE_AT_THE_SALE);
@@ -555,27 +562,53 @@ class RefundGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
         $this->turnTheOriginalPaymentPayoutOn();
 
         $reference = '8ac7a4a08f7b1a9f018f7b2c3d4e5f60';
+        $this->assertSame(32, strlen($reference), 'the length that used to be cut');
+
         [$customer, $orderId, , $refunds] = $this->sellPayAndAskForRefund([1], $reference);
 
-        $kept = (string) DB::table('orders')->where('id', $orderId)->value('transaction_ref');
-        $this->assertSame($reference, (string) DB::table('payment_requests')->where('is_paid', 1)->value('transaction_id'), 'the payment keeps the gateway reference whole');
+        $this->assertSame(
+            $reference,
+            (string) DB::table('orders')->where('id', $orderId)->value('transaction_ref'),
+            'the order keeps the whole reference now, on every engine',
+        );
+        $this->assertSame(
+            $reference,
+            (string) DB::table('payment_requests')->where('is_paid', 1)->value('transaction_id'),
+            'and it is the same reference the payment holds, which is what the join needs',
+        );
 
         $this->theRateOfBecomes('SAR', self::RATE_AT_THE_REFUND);
         $this->refundItThroughTheAdminScreen($refunds[0])->assertOk();
 
-        $recorded = DB::table('refund_transactions')->value('original_payment_amount');
-        $credit = (float) $this->theWalletCreditsOf($customer)[0]['credit'];
+        $this->assertNotNull(
+            DB::table('refund_transactions')->value('original_payment_amount'),
+            'the payment is found by its reference, so what the buyer originally paid is recorded',
+        );
+        $this->assertEqualsWithDelta(
+            375.0,
+            (float) $this->theWalletCreditsOf($customer)[0]['credit'] * self::RATE_AT_THE_REFUND,
+            0.000001,
+            'and the buyer is paid what they paid, not the conversion of today',
+        );
+    }
 
-        if ($kept === $reference) {
-            $this->assertNotNull($recorded, 'where the column held the whole reference the payment is found and the buyer is paid what they paid');
-            $this->assertEqualsWithDelta(375.0, $credit * self::RATE_AT_THE_REFUND, 0.000001);
+    /** A reference that fits the old width is unaffected: widening a column changes nothing that already fitted. */
+    public function test_a_short_reference_is_refunded_exactly_as_before(): void
+    {
+        $this->theShopConvertsAtTheRateOfTheDay('SAR');
+        $this->theRateOfBecomes('SAR', self::RATE_AT_THE_SALE);
+        $this->anAccountFor('SA', $this->aCompanyIn('SA')->id);
+        $this->turnTheOriginalPaymentPayoutOn();
 
-            return;
-        }
+        [$customer, $orderId, , $refunds] = $this->sellPayAndAskForRefund([1], 'TXN-SHORT-1');
 
-        $this->assertSame(30, strlen($kept), 'the order kept what the column can hold');
-        $this->assertNull($recorded, 'the reference the order kept names no payment, so nothing of an original payment is recorded');
-        $this->assertEqualsWithDelta(100, $credit, 0.000001, 'and the buyer is paid the conversion of today, exactly as the flow paid before: the mechanism is silent, not wrong');
+        $this->assertSame('TXN-SHORT-1', (string) DB::table('orders')->where('id', $orderId)->value('transaction_ref'));
+
+        $this->theRateOfBecomes('SAR', self::RATE_AT_THE_REFUND);
+        $this->refundItThroughTheAdminScreen($refunds[0])->assertOk();
+
+        $this->assertNotNull(DB::table('refund_transactions')->value('original_payment_amount'));
+        $this->assertEqualsWithDelta(375.0, (float) $this->theWalletCreditsOf($customer)[0]['credit'] * self::RATE_AT_THE_REFUND, 0.000001);
     }
 
     /** The money mechanism does not run while per-company payment accounts are off, so no refund is changed where no merchant account is recorded. */

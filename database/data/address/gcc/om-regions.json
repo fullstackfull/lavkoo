@@ -1,0 +1,88 @@
+{
+  "_meta": {
+    "source": "om_iso3166_2",
+    "country": "OM",
+    "snapshot_date": "2026-12-01",
+    "origin": "https://www.iso.org/obp/ui/#iso:code:3166 (ISO 3166-2 subdivision codes and names) with the Arabic names as each country's own government publishes them",
+    "description": "The top-level administrative divisions of Oman, with their ISO 3166-2 codes. Nothing is imported until an operator runs address:import against this file."
+  },
+  "regions": [
+    {
+      "ref": "OM-R01",
+      "code": "OM-MA",
+      "name_ar": "مسقط",
+      "name_en": "Muscat",
+      "sort": 1
+    },
+    {
+      "ref": "OM-R02",
+      "code": "OM-ZU",
+      "name_ar": "ظفار",
+      "name_en": "Dhofar",
+      "sort": 2
+    },
+    {
+      "ref": "OM-R03",
+      "code": "OM-MU",
+      "name_ar": "مسندم",
+      "name_en": "Musandam",
+      "sort": 3
+    },
+    {
+      "ref": "OM-R04",
+      "code": "OM-BU",
+      "name_ar": "البريمي",
+      "name_en": "Al Buraimi",
+      "sort": 4
+    },
+    {
+      "ref": "OM-R05",
+      "code": "OM-DA",
+      "name_ar": "الداخلية",
+      "name_en": "Ad Dakhiliyah",
+      "sort": 5
+    },
+    {
+      "ref": "OM-R06",
+      "code": "OM-BS",
+      "name_ar": "شمال الباطنة",
+      "name_en": "Al Batinah North",
+      "sort": 6
+    },
+    {
+      "ref": "OM-R07",
+      "code": "OM-BJ",
+      "name_ar": "جنوب الباطنة",
+      "name_en": "Al Batinah South",
+      "sort": 7
+    },
+    {
+      "ref": "OM-R08",
+      "code": "OM-SS",
+      "name_ar": "شمال الشرقية",
+      "name_en": "Ash Sharqiyah North",
+      "sort": 8
+    },
+    {
+      "ref": "OM-R09",
+      "code": "OM-SJ",
+      "name_ar": "جنوب الشرقية",
+      "name_en": "Ash Sharqiyah South",
+      "sort": 9
+    },
+    {
+      "ref": "OM-R10",
+      "code": "OM-ZA",
+      "name_ar": "الظاهرة",
+      "name_en": "Adh Dhahirah",
+      "sort": 10
+    },
+    {
+      "ref": "OM-R11",
+      "code": "OM-WU",
+      "name_ar": "الوسطى",
+      "name_en": "Al Wusta",
+      "sort": 11
+    }
+  ]
+}

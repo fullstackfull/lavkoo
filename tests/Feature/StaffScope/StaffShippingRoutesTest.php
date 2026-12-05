@@ -7,6 +7,12 @@ use App\Http\Controllers\Admin\Marketplace\ShippingZoneController;
 use App\Http\Controllers\Admin\Shipping\ShippingMethodController;
 use App\Http\Controllers\Admin\Shipping\ShippingTypeController;
 use App\Http\Middleware\ScopeShippingToStaffCountries;
+use App\Models\Admin;
+use App\Models\CategoryShippingCost;
+use App\Models\ShippingMethod;
+use App\Services\CategoryShippingCostService;
+use App\Services\ShippingMethodService;
+use App\Services\Staff\StaffCountryScope;
 use App\Services\Staff\StaffShippingRoutes;
 use App\Services\Storefront\StorefrontCategoryShippingCosts;
 use App\Services\Storefront\StorefrontShippingMethods;
@@ -191,10 +197,136 @@ class StaffShippingRoutesTest extends TestCase
         return true;
     }
 
+    /**
+     * `new_in_one_market`: a method created by an employee of ONE country is stamped with it.
+     *
+     * A row written with no market becomes the DEFAULT storefront's -- the one market a restricted employee is least likely to have meant
+     * and, after this scope, the one they would not be able to touch again.
+     */
+    public function test_a_method_created_by_an_employee_of_one_market_is_stamped_with_it(): void
+    {
+        $this->boundStaffHolding('KW');
+
+        $written = app(ShippingMethodService::class)->addShippingMethodData(
+            request: new Request(['title' => 'Kuwaiti express', 'duration' => '2', 'cost' => 12]),
+            addedBy: 'admin',
+        );
+
+        $this->assertSame('KW', $written[StorefrontShippingMethods::COLUMN] ?? null);
+    }
+
+    /** An unrestricted employee writes what this platform has always written: no market, which is the default storefront's. */
+    public function test_a_method_created_by_an_unrestricted_employee_names_no_market(): void
+    {
+        $this->boundStaffHolding();
+
+        $written = app(ShippingMethodService::class)->addShippingMethodData(
+            request: new Request(['title' => 'Platform wide', 'duration' => '2', 'cost' => 12]),
+            addedBy: 'admin',
+        );
+
+        $this->assertArrayNotHasKey(StorefrontShippingMethods::COLUMN, $written, 'nothing is stamped, exactly as before');
+    }
+
+    /** And an employee of several markets, or of none, is told to say which rather than having one chosen for them. */
+    public function test_an_employee_of_several_markets_or_of_none_may_not_create_a_shipping_rule(): void
+    {
+        $scope = app(StaffCountryScope::class);
+
+        $this->boundStaffHolding('KW', 'SA');
+        $this->assertSame('your_account_works_with_more_than_one_country_so_say_which_one_this_shipping_rule_is_for', $scope->whyItMayNotCreateAShippingRow());
+        $this->assertNull($scope->countryOfNewShippingRow());
+
+        $this->boundStaffHolding('ZZ');
+        $this->assertSame('your_account_works_with_no_country_so_it_cannot_create_a_shipping_rule', $scope->whyItMayNotCreateAShippingRow(), 'a country the platform does not serve grants nothing');
+
+        $this->boundStaffHolding('KW');
+        $this->assertNull($scope->whyItMayNotCreateAShippingRow(), 'and one country is a market to create in');
+
+        $this->boundStaffHolding();
+        $this->assertNull($scope->whyItMayNotCreateAShippingRow(), 'as is being unrestricted');
+    }
+
+    /**
+     * The LISTING half of the criterion, and the half a refusal alone does not give: a screen that shows a restricted employee the rows it
+     * will not let them touch is a screen that invites the refusal.
+     */
+    public function test_the_listing_shows_only_the_rows_the_employee_may_touch(): void
+    {
+        $this->boundStaffHolding('KW');
+
+        $this->assertSame([self::KUWAITI], ShippingMethod::query()->orderBy('id')->pluck('id')->all());
+        $this->assertSame([self::KUWAITI], CategoryShippingCost::query()->orderBy('id')->pluck('id')->all());
+    }
+
+    /** An employee of the default market sees its own rows AND the unmarked ones, which is the rule everything here follows. */
+    public function test_an_employee_of_the_default_market_sees_the_unmarked_rows_too(): void
+    {
+        $this->boundStaffHolding('SA');
+
+        $this->assertSame([self::SAUDI, self::NO_MARKET], ShippingMethod::query()->orderBy('id')->pluck('id')->all());
+        $this->assertSame([self::SAUDI, self::NO_MARKET], CategoryShippingCost::query()->orderBy('id')->pluck('id')->all());
+    }
+
+    /** An employee who holds a market with no rows of its own is shown none, which is the correct answer and not an accident. */
+    public function test_an_employee_of_a_market_with_no_rows_is_shown_none(): void
+    {
+        $this->boundStaffHolding('BH');
+
+        $this->assertSame([], ShippingMethod::query()->pluck('id')->all());
+        $this->assertSame([], CategoryShippingCost::query()->pluck('id')->all());
+    }
+
+    public function test_an_unrestricted_employee_and_a_switched_off_platform_see_every_row(): void
+    {
+        $this->boundStaffHolding();
+        $this->assertCount(3, ShippingMethod::query()->get(), 'an employee with no country is not restricted');
+
+        config(['gcc.staff.country_scopes' => false]);
+        $this->boundStaffHolding('KW');
+        $this->assertCount(3, ShippingMethod::query()->get(), 'and with the switch off nothing is narrowed at all');
+    }
+
+    /**
+     * The question "which categories have no cost row" is asked of the WHOLE table, not of the narrowed listing.
+     *
+     * Asked narrowed, it would answer that every category whose only row belongs to another market is missing one, and the screen would make
+     * a second row for each -- every time an employee of another country opened it. That is the one place where narrowing a read would have
+     * written data.
+     */
+    public function test_which_categories_have_no_cost_row_is_not_narrowed(): void
+    {
+        $this->boundStaffHolding('KW');
+
+        $this->assertSame(
+            [],
+            app(CategoryShippingCostService::class)->categoriesWithNoCostRow(categoryIds: [self::KUWAITI, self::SAUDI, self::NO_MARKET]),
+            'every one of those categories already has a row, whatever market it belongs to',
+        );
+        $this->assertSame([99], app(CategoryShippingCostService::class)->categoriesWithNoCostRow(categoryIds: [99]), 'and one that really has none is named');
+    }
+
     private function staffHolding(string ...$countries): void
     {
         $this->giveCountries(self::STAFF, $countries);
         $this->signInAsStaff(self::STAFF);
+    }
+
+    /**
+     * A bound request, as the middleware leaves one. The listing tests read the models directly rather than through a route, so there is no
+     * middleware to do the binding: what is bound to the request is where a narrowed request's countries live, by design -- so that the next
+     * request of the same process, a queue worker and a console command all start unbound.
+     */
+    private function boundStaffHolding(string ...$countries): void
+    {
+        DB::table(StaffCountryScope::TABLE)->where('admin_id', self::STAFF)->delete();
+        $this->giveCountries(self::STAFF, $countries);
+        $admin = Admin::query()->findOrFail(self::STAFF);
+        $this->actingAs($admin, 'admin');
+
+        $request = Request::create('/admin/business-settings/shipping-method/index');
+        $this->app->instance('request', $request);
+        app(StaffCountryScope::class)->bind(request: $request, admin: $admin);
     }
 
     /** @return array<string, array<string, string>> every routed action of each shipping controller, with its uri */
@@ -230,6 +362,26 @@ class StaffShippingRoutesTest extends TestCase
         }
     }
 
+    /**
+     * The two rules that name no row still let a restricted employee through, which they did not.
+     *
+     * `list` and `new_in_one_market` were called `list_not_narrowed` and `new_not_checked` when `idsOf()` was written, and the rename did
+     * not reach it: the match fell through to `default => null`, the middleware reads a null id list as "an id that cannot be an id", and
+     * a restricted employee was answered 404 for the shipping-method LIST and the add form -- the two screens the registry says, in
+     * writing, are narrowed somewhere else. It is pinned per rule name rather than through the screens, because the next rename will be
+     * made in the table above and this is what has to notice it.
+     */
+    public function test_a_rule_that_names_no_row_asks_the_middleware_for_no_id(): void
+    {
+        foreach (['list', 'new_in_one_market', 'platform_setting', 'market_not_recorded', 'acts_in_the_source_market'] as $rule) {
+            $this->assertSame(
+                [],
+                StaffShippingRoutes::idsOf(request: Request::create('/', 'GET'), rule: $rule),
+                "'{$rule}' names no row, so it must ask for no id: a null answer is a 404 for a screen that is narrowed elsewhere",
+            );
+        }
+    }
+
     public function test_no_rule_names_an_action_the_controller_no_longer_answers(): void
     {
         foreach ($this->routedActions() as $controller => $byAction) {
@@ -256,10 +408,25 @@ class StaffShippingRoutesTest extends TestCase
         }
 
         $this->assertSame([
-            'ShippingMethodController::index' => 'list_not_narrowed',
-            'ShippingMethodController::add' => 'new_not_checked',
+            'ShippingMethodController::index' => 'list',
+            'ShippingMethodController::add' => 'new_in_one_market',
             'ShippingMethodController::updateShippingResponsibility' => 'platform_setting',
             'ShippingTypeController::addOrUpdate' => 'platform_setting',
+            // H1-01: a cross-border pair has no row id -- it is keyed by two country codes -- so there is nothing for this middleware to
+            // look up, and the check lives where the answer is written (CrossBorderPairs refuses a source market the employee does not
+            // hold, and the screen lists only the markets they do). The middleware is registered on that controller for what it BINDS.
+            'CrossBorderPairController::index' => 'acts_in_the_source_market',
+            'CrossBorderPairController::record' => 'acts_in_the_source_market',
+            // H1-07's rate screen, and the reason is the SUBJECT rather than the absence of an id. The list and the form name no row, like
+            // the pair screen above. `switch` and `destroy` DO name one -- but this middleware judges ids against shipping METHODS
+            // (`coversEveryShippingMethod`) and a route rate is not a shipping method, so handing it a rate's id would ask whether a
+            // METHOD of that number is in the employee's countries, which is a guard that looks narrowed and answers about another table.
+            // So the check lives where the row is read: `CrossBorderRouteRateBook` looks the rate up and refuses it unless the employee
+            // holds the market it ships FROM, which is also what narrows the list and the form. Registered for what it BINDS.
+            'CrossBorderRouteRateController::index' => 'acts_in_the_source_market',
+            'CrossBorderRouteRateController::record' => 'acts_in_the_source_market',
+            'CrossBorderRouteRateController::switch' => 'acts_in_the_source_market',
+            'CrossBorderRouteRateController::destroy' => 'acts_in_the_source_market',
             'ShippingZoneController::index' => 'market_not_recorded',
             'ShippingZoneController::store' => 'market_not_recorded',
             'ShippingZoneController::toggle' => 'market_not_recorded',

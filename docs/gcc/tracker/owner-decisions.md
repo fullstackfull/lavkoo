@@ -1,6 +1,42 @@
 # Open owner decisions by axis
 
-Taken from the "Open owner decisions" field of each requirement card, as of 2026-11-23. Nothing in this list is decided by the code; each is a choice, a review or a fact only the owner or an outside party can supply.
+Taken from the "Open owner decisions" field of each requirement card, as of 2026-11-23, with the 2026-11-26 decisions and the items raised since added above. Nothing in this list is decided by the code; each is a choice, a review or a fact only the owner or an outside party can supply.
+
+## Decisions the owner TOOK on 2026-11-26 — do not re-ask
+
+Recorded here as well as in `EXECUTION_STATE.md` so the by-axis list below is not read as still open.
+
+| id | decision |
+|---|---|
+| **M-656 / expand-only** | Option A: the stock-pool key replacement is recorded on the contract rather than split into a second migration. Applied; `NOT_EXPAND_ONLY` carries the reason and the measurement |
+| **leak-guard** | The two history findings are allowed by reasoned entry, both reproduced and read first. Applied |
+| **I1-14 concurrency** | Option A: the coupon's cap, budget and per-customer limit enforced ATOMICALLY inside the order transaction under a lock; two concurrent grants over the limit NOT accepted; the refusal reason threaded to the six callers; the race proved with two independent connections on a locking engine. Applied |
+| **per-cent vs money** | FIX IT: a percentage is a share of the eligible value, never compared with the cart amount; existing limits preserved; three-decimal currencies verified. Applied behind `gcc.coupons.percentage_of_the_eligible_total`, which **ships OFF because the owner approved the fix and not its release** |
+| **OrderStatusListener** | FIX IT after measuring; `ShouldQueue` alone explicitly not sufficient. Applied with `$afterCommit`, and after-commit / no-duplicate / no-loss each proved separately |
+| **ApplySeoRedirects** | INVESTIGATE AND FIX any PROVEN defect. The narrowing was proved inert on every page of the live shop, then fixed; per-market isolation and loop-freedom tested |
+| **stop mode "redirect" without a flag** | ACCEPTED as designed, conditional on proof. The five proofs are given; one caveat is carried into the open list below |
+| **the method** | Five git worktrees, re-cut on what actually remains; no heavy groups in parallel on the same resources; progress pushed per batch with `EXECUTION_STATE.md` updated |
+
+## Open items raised since 2026-11-23, with a recommendation each
+
+None of these blocks other work; each is isolated and the project continues around it.
+
+| # | question | options / recommendation |
+|---|---|---|
+| 1 | **The seller app's version on `main`.** `pubspec.yaml` has read `2.0.1+4` since `40178cb` of 2026-11-23, on `main` and `gcc/development`, and the commit asserts it meets the backend's published minimum. **No document in any of the three repositories records that value**, and the 2026-11-12 audit says explicitly "make no code or setting change until the owner provides the live value" and "the test constant is not evidence of it" | What is `seller_app_version_control` on production? Exactly 2.0.1 → the bump was right, record the evidence. Below → both constant and bump overshoot. Above → `2.0.1+4` still locks every seller out and the red was hidden, not fixed. Unset → the gate blocks nobody. **Not reverted, because reverting is itself a version change needing the same evidence** |
+| 2 | **Releasing the percentage-coupon fix.** The population is not a corner: the eligible total is in the stored unit, so on a riyal-based converting platform a 30% coupon refuses every cart under 112.50 today | The direction is that the shop pays a discount it currently refuses, on live traffic, from the moment the key is switched. Recommendation: switch it on in staging against the measured table first |
+| 3 | **33 `'%D'` report groupings** across the admin panel, the vendor panel and the seller API v2/v3, plus **two `Modules/TaxModule` controllers that run `SET sql_mode=...REPLACE(...ONLY_FULL_GROUP_BY...)` at request time** — so hardening `config/database.php` would not make those two correct. `'%D'` is the ordinal day of the month, proven on the engine: 1 Jan 2026, 1 Feb 2026 and 1 Mar 2025 are all `'1st'`, so those reports collapse the same day-number of every month of every year | Repair: group by the same expression the select lists, and delete the two `SET sql_mode` statements. **Not made: it changes figures an operator compares and needs a measured before-and-after per screen.** **UPDATE 2026-12-04: that measurement now EXISTS FOR ALL THIRTY-THREE, and no figure moved -- so this item's stated condition is met for the `'%D'` half in full. All thirty-three are repaired on `gcc/r13-tracker` and NOT merged.** Measured by four files, each asserting figures before and after on SQLite and MariaDB 10.11.14 and each going from ERRORS to clean under `DB_STRICT_TESTS=1`: `EarningReportFiguresPerDateFilterTest` for `Admin/ReportController`'s fifteen (`earn_from_order [1 => 90, 8 => 180]`, `commission [1 => 1, 8 => 2]`, `total_tax [1 => 10, 8 => 20]`, 3 of 4 cases ERRORED before, 4 of 4 pass); `VendorTransactionReportFiguresPerDateFilterTest` for `Vendor/TransactionReportController`'s six (6 of 7 ERRORED, 7 of 7 pass, 10 assertions identical); `AdminChartFiguresPerDateFilterTest` for the last twelve in `Admin/OrderReportController` (3), `Admin/ProductReportController` (3), `Admin/TransactionReportController` (3) and `Admin/VendorProductSaleReportController` (3) (5 of 6 then 6 of 12 ERRORED across two passes, 12 of 12 pass, 19 assertions identical on SQLite, MariaDB and MariaDB strict); and `MoneyReportsGroupOnlyWhatTheySelectTest` for the sort half, which is now a per-file census so a revert fails a test. **A CORRECTION TO WHAT THIS CELL ITSELF SAID:** it called the eighteen outside `Admin/ReportController` the ones "where a range can span a month so the day ordinal stops being unique". Measured FALSE for all eighteen -- every one of the five dispatchers reaches its month method only when `$from_year == $to_year` AND `$from_month == $to_month`, a wider range going to a year-grouped sibling, and `this_month` is built as `date('Y-m-01')` to `date('Y-m-t')`. It was read at each dispatcher rather than assumed for the group, because this prediction had already been wrong once. **AND THE TWO `SET sql_mode` STATEMENTS ARE NOW DELETED TOO, 2026-12-04, so this whole item's repair is done.** The measurement says neither query ever needed them: every `groupBy` in `Modules/TaxModule` but one is a COLLECTION groupBy done in PHP after the rows are fetched, the one SQL grouping groups by `order_id` and selects `order_id, SUM(tax_amount)`, and the only aggregate in either controller has no `GROUP BY` at all. `tests/Feature/StaffScope/TaxReportsNeedNoLooseSqlModeTest` drives both endpoints with rows -- the admin screen's query and raw shop sum, and the seller API v3 `GET get-vat-tax-report-list` -- and asserts 2 orders, 300.0, 15.0 and the per-tax figures: **1 ERROR + 1 failure on SQLite before, 4 of 4 and 7 assertions after, identical on SQLite, MariaDB 10.11.14 and MariaDB under `DB_STRICT_TESTS=1`.** The SQLite ERROR was a second defect the deletion fixes: the seller API's statement had NO driver guard, so that endpoint could not be CONSTRUCTED on any connection but MySQL or MariaDB. Both files are under `Modules/TaxModule`, so a release carrying them needs `--outside=Modules`. **WHAT IS STILL THE OWNER'S, AND IT IS NOW THE WHOLE OF THIS ITEM:** hardening `config/database.php`'s `strict => false`. Both reasons it had to stay are gone, but nobody has established that the whole application is strict-conformant -- the strict CI jobs run named directories, not every suite -- so the evidence that decision needs is a full strict-mode run of every suite, which does not exist yet. `ReportsAStrictServerStillRefusesTest` asserts the setting so it cannot change silently instead. Nothing here is an approval to merge or to harden. |
+| 4 | **`SendEmailJob` is unreachable** — nothing dispatches it | Wiring it resolves subject, body, money and sending account in a SECOND worker that holds none of the other three bindings, losing the recipient's language (I1-03), the market's mail account (I1-01) and recording the attempt against the queueing rather than the send (I1-09). **Recommendation: leave it pinned unreachable.** Deleting is forbidden by the owner's own rule |
+| 5 | **`seller:run-stuck-bulk-jobs` loses the market** that `RunSellerBulkJob` carries. Both call one service; only the queued job carries `ServeInItsStorefront`. So a seller's bulk price change applies in their market when a worker exists and in NO market when the scheduler picks it up — precisely the state that sweep exists for | Closing it needs a market column on `seller_bulk_jobs`: a schema change on a money path. Pinned, nothing changed |
+| 6 | **Where `after_commit` belongs** for the other 27 queued classes. Measured as latent, not live: no fire site of `RefundEvent` or `OrderStatusEvent` is inside an open transaction | On `config/queue.php`'s connections (one change, affects everything) or per class (27 changes, explicit). Cross-cutting, so not taken |
+| 7 | **The coupon budget comparison is a `float` comparison** of amounts stored as `decimal(18,12)`, so a cart exactly at its budget is refused by a hair's breadth | Repair proposed: `bccomp` at scale 12. **Not applied: it is a financial control** |
+| 8 | **An SEO rule's `to_path` may be an absolute URL off the platform**, by existing design — `isSelfReferential()` returns false for any `https?://` target as "not comparable to a local path". Verified at the line. Admin-authored, not visitor-reachable, and outside the wording of the redirect decision | Close it or accept it. The stop redirect's own target is always a local path through `URL::to()`, which is proved |
+| 9 | **L-15, levels 2 and 3 of GCC-20** — all five criteria wait on whether the acting half is wanted at all, and in which order of action classes. No write endpoint was built and nothing was relaxed | The owner's |
+| 10 | **G-12's entity dimension.** `legal_entities.country` is UNIQUE, so an entity scope selects exactly the same rows as a country scope | Recommendation: restate the criterion as satisfied by the country scope while one-company-per-country holds, or defer it until two companies may sell in one country. Building an empty dimension would be ceremony |
+| 11 | **A return naming no order line restocks its typed quantity uncapped** (2 sold, 4 typed → shelf 54). **A SECOND WAY IN, measured 2026-12-02:** an order EDIT deletes the lines it drops, so a receipt that lands after it names a line that no longer exists and puts its units back a second time -- 14 units for the 13 that left the shelf, pinned by `RestockBudgetConcurrencyTest::test_a_receipt_whose_line_the_edit_removed_still_puts_its_units_back`. The three writers that KEEP a line record "these units are on the shelf" in the line's claim; the edit takes the record away with the line | What does a return with no order line mean — goods arriving without an order, or a mis-typed RMA? Capping would break a possibly-correct path, and refusing the deleted-line restock is a decision about goods that have physically arrived |
+| 12 | **Which date the dashboard's chart of a MONTH credits a day's takings to** (raised 2026-11-30 by the M track). `OrderRepository::getListWhereBetween` is one query feeding all three order charts, grouped by `year, month, day_of_week`; the month chart looks its figure up by `day`, which is not grouped by, so **one date of each weekday carries that whole weekday's takings and every other date reads zero**. Measured: 10.00 on Sunday 2026-01-04 and 30.00 on Sunday 2026-01-11 read as 40.00 on the 4th and 0.00 on the 11th. The month TOTAL is right, which is why it has never been reported | **8A (recommended): group by the day as well.** The year and week charts are arithmetically unchanged; the month chart becomes right and its bars MOVE, which is a figure a reader is shown. 8B: leave it. Nothing is blocked either way -- the statement is already legal under strict mode (`MIN(DAY(created_at))`, which returns exactly the rows the lenient server already returned) and today's answer is pinned by a characterisation test. Costed in `OPEN-FINANCIAL-DECISIONS.md` section 8 |
+| 13 | **A `guest_id` that is not a number shares one cart between callers** (raised 2026-11-30 by the M track). `APIGuestMiddleware` passes a request on the PRESENCE of `guest_id` -- its docblock says "the mobile API accepts any guest id a caller names" -- `CartManager` takes that value as the owner of the cart row, and `carts.customer_id` is `bigInteger`. So `guest-1` and `guest-2` are both stored as owner **0** and each of those callers holds the other's cart rows; an id beginning with digits lands on a number the website issues to a real guest. Reachable from the API, not the browser (website ids are `guest_users` row ids and never zero). Reproducer: `tests/Feature/Cart/AGuestIdThatIsNotANumberTest`, read on a lenient MariaDB, under strict mode and on SQLite | **A (recommended): refuse a `guest_id` that is not a positive integer** in `APIGuestMiddleware`, with the 401 it already answers when the field is absent -- it closes the collision at the door. Cost: a released client that sends a non-numeric id stops working, and nobody here knows whether one does. B: a string `guest_token` column of its own (correct; a migration on a hot table and every cart read). C: leave it, and `strict => false` must stay. **Each option changes which requests are accepted, so none was made** |
+| 14 | **An order whose gateway reference is longer than 30 characters loses it** (raised 2026-11-30 by the M track, from a test whose docblock already described the truncation). `orders.transaction_ref` is varchar(30) and an OPP or HyperPay id is 32, so the reference is cut and the original-payment refund mechanism's join finds no payment: the buyer is paid at today's rate instead of what they paid, silently. On a STRICT server the same write is refused outright (error 1406) and the order is not created at all, which is the measured blast radius of hardening `config/database.php` at this column | **DECIDED by the owner 2026-11-30: widen the column**, in the development branch, not applied to production. `2026_11_30_120000_widen_orders_transaction_ref` takes it to 100 to match `payment_requests.transaction_id`, which already held the same reference whole -- chosen over joining through that table, which would have left the order's own copy wrong. Lengthening a varchar changes no stored value. `down()` is deliberately empty: narrowing back would truncate every full-length reference written since, and on a strict server refuse half-way. The pinning test is rewritten to assert the fix and all three readings now agree -- 19 tests / 168 assertions identical on SQLite, MariaDB lenient and MariaDB strict |
 
 ## Axis A: Six-country base and customer identity
 
@@ -316,3 +352,723 @@ Taken from the "Open owner decisions" field of each requirement card, as of 2026
 - **M3-16:** PR 3 sign-off by the payments owner.
 - **M3-17:** Approve the N6 errata to DECISIONS.md and STATUS.md (still not applied); whether the audit branch documents are merged to main.
 - **M3-18:** Raising the 110-minute ceiling or splitting the sales-channel A-M group (handoff: the owner's call).
+
+## Raised 2026-11-26 in the FAST EXECUTION round (each with the recommendation, so a yes needs one word)
+
+These came out of real code work, not a survey. Where a safe reversible default existed it was taken under the
+standing delegation and is recorded as taken, not asked again.
+
+- **G-14.2 — the delivery man's money, five routes.** `Admin\Deliveryman\DeliverymanWithdrawController` (list,
+  filter, export, one request's screen, status POST) stays outside the country-scope regime, reachable on
+  `module:people` alone. This is not an omission: **a delivery man belongs to no market in this schema** --
+  `delivery_men` carries no country column and is not a shop, so `SellerMarketScope` has nothing to read. There is
+  no rule to discover here, only one to decide. (a) `unavailable`: a restricted employee may not touch a delivery
+  man's money at all. (b) Give `delivery_men` a market column and scope by it. (c) Leave open.
+  **Recommendation: (a) now, (b) when couriers get markets.** A ratchet test pins exactly those five routes
+  meanwhile, so the gap cannot widen unnoticed.
+- **G-07's fifth criterion — the name of a widening permission.** The criterion asks for a named permission that
+  lets a role such as finance see customer transactions of EVERY country. No capability key exists, and what is open
+  is the key's name and who holds it. Building a privilege-WIDENING key whose holder nobody has named is the one
+  thing not to guess at. **Recommendation: `customer_money_all_countries`, held by the master admin only until a
+  finance role exists.**
+- **M1-16 — is 18% margin enough?** Run 682 took **930 runner-minutes** over 50 jobs, not the 460 the register
+  carries. `Tests, SQLite (PHP 8.2)` finished in 89.7 of its 110 minutes and `Strict-mode tests, MariaDB 11.4.2` in
+  82.3. Nothing was cancelled. Whether 18% spare on the tightest job counts as margin is an owner call, and it
+  governs how much more test work may join those jobs. Related: M3-18.
+- **L-15 — the write endpoints cannot be written at all yet.** Five MISSING criteria are frozen behind one
+  authorization: which action classes a platform admin may perform, the dual-approval policy, and who may hold
+  level 2 and level 3. The step-up primitive exists and is deliberately used by no action. AC5's store-status
+  switch additionally needs GCC-12 pause modes, which do not exist.
+- **L-10 / L-13 — what personal data may a list show?** This blocks the alert deep link to an entity (order,
+  product, seller). Note that L-16's MET criterion deliberately carries market, code and count and NO entity link,
+  because a notification is read on a lock screen by whoever holds the phone. An entity id in an alert body needs
+  this decision first. L-10 also needs alert thresholds for a real catalogue.
+- **L-18 — the acceptable latency budget**, plus a 200k-order seed, before its criterion can be measured at all.
+- **L-17 — the live `seller_app_version_control` minimum is still unrecorded.** `pubspec.yaml` is left at
+  `2.0.1+4`, unchanged: no seller app version change without verified release evidence.
+- **K-13 — a native Arabic read** of the 11 scanned strings and 2 server messages. The sheet now exists
+  (`tool/list_new_strings.dart`); the read is the owner's gate and no code can substitute for it.
+- **The fixture precision gap, for information rather than decision.** 233 money-column declarations in
+  `tests/Support` are still narrower than the production migration (`orders`, `order_details`,
+  `users.wallet_balance` and others). `products` and `carts` were corrected on 2026-11-26 because M2-07's cart
+  criterion could not otherwise be proved. No decision needed: this is scheduled work, recorded so that a money
+  result measured on the other tables is read with it in mind.
+
+## Raised 2026-11-26 by the FAST round's last two tracks
+
+**A MONEY DEFECT, reproduced and pinned rather than fixed (D2-10).** A refund in a
+three-decimal currency loses its last digit, and it cuts both ways. `RefundService` does
+`round($amount, 2)` and `MyFatoorah\Money` works "in whole halalas" by its own docblock, so
+**10.234 KWD is sent and stored as 10.23** -- the customer is short four fils -- and **10.005
+paid reads as 10.01 of refund headroom**, five fils MORE than was paid, so the platform can
+over-refund. MyFatoorah is a Kuwaiti gateway, so this is reachable and not theoretical. It is
+pinned by `..._is_truncated_to_two_which_is_a_defect_and_not_the_behaviour_wanted` and was NOT
+fixed, because `Money` is shared with PAYMENT VERIFICATION, where a wrong amount check releases
+an underpaid order: fixing it blind trades a refund rounding error for an order-release hole.
+Options: (a) give refunds their own three-decimal money type and leave verification untouched;
+(b) widen `Money` and re-prove every verification path. **Recommendation: (a)** -- narrower blast
+radius, and verification keeps the behaviour it has today. This is a financial behaviour change,
+so nothing beyond the reproducer was done.
+
+**The leak-guard allow list stayed yours, and here is what was done instead.** Track H/A/C's
+branch tripped the guard's per-commit pass with 7 findings: four comments held the SHAPE of a
+Saudi mobile number as an example, masked by its own last commit. The track was refused
+permission to write `scripts/ci/leak-guard-allow.json`, and that refusal was right. The merge
+was **squashed** rather than allow-listed, which keeps the fabricated personal-data-shaped
+strings out of the remote history entirely -- strictly safer than pushing them and excusing them
+-- and needs no exception to the guard. No published history was rewritten; `wt/hac` still holds
+the eight commits locally if you want them preserved individually. **Nothing is being asked of
+you here; it is recorded because the allow list is yours and this is the one place the question
+arose.**
+
+- **The step-up field exists on no screen.** Staff management and the role form have required
+  `admin_step_up` since G-14, so turning `gcc.staff.step_up.enabled` on today BREAKS those two
+  screens. The legal screen built on 2026-11-26 is the first that works with it on, and the
+  reusable `<x-k.step-up />` component is what the other two need. The switch is off, so nothing
+  is broken now -- but it cannot be turned on until they carry the field.
+- **I2-01.5 Saudi baseline as SA v1.** Does Saudi get imported legal history or stay
+  grandfathered? (a) import the six legal pages as SA v1 drafts with today's dates; (b) leave SA
+  grandfathered in code. **Recommendation: (a) as a dry-run command, published only on your
+  word** -- the history is what makes "the text in force on a date" answerable at all.
+- **D1-03.x invoice numbering per entity.** The series key is frozen on the order; the FORMAT is
+  yours. (a) `{entity}-{year}-{n}`; (b) keep the order id for Saudi and number only new markets.
+  **Recommendation: (b)** -- Saudi numbers must not move.
+- **D1-15.6 guest ids are sequential.** (a) an opaque signed guest token, which needs a mobile
+  release (PERM-05); (b) rate-limit and refuse cross-id reads now, token later.
+  **Recommendation: (b) first** -- it needs no app change.
+- **A2-06 the canonical phone column and its unique key** need the live duplicate count, which is
+  production data and therefore yours. It is also what would close the one limit pinned rather
+  than hidden: a number stored with separators inside it is not found. Separately: should the
+  staff-driven and already-paid creation paths refuse a duplicate at all? Those paths are
+  declared and tested AS declared, not silently left out.
+- **A2-10 how a market is NAMED to the customer.** The history page prints the ISO code on
+  purpose, so that no customer-facing market name is invented before you settle it. Also: should
+  history default to all markets (built as all, which is today's behaviour) or to the current
+  storefront?
+- **C-04 an explicit source row for in-house lines** was deliberately not built: it would make
+  `FulfillmentOrderGuard` read every order as holding provider lines, and so uneditable, and
+  several readers of `provider_fulfillment_items` count rows rather than sources. Those readers
+  need auditing first, and it is your decision either way.
+- **A2-04's two switches need measurements outside this repository**: `registration_proof.required`
+  needs a `lavkooapp` build that returns the issued token, and `oauth_callback_state.checked`
+  needs the in-app-browser and Safari measurement the card already names.
+
+---
+
+## 2026-11-30 — rounds 6 and 7: what left this list, and what is still yours
+
+**Three things that were on this list are now fixed on a branch and are no longer decisions.** Under the standing
+delegation of 2026-11-12 they were implemented on isolated feature branches; merging and release still need you.
+
+- **The Channel Hub's two payments sources** named a `state` column neither table has. On MySQL and MariaDB that was
+  not an under-count: `AttentionCollector::summary()` raised `42S22` and **the whole Channel Hub page answered 500
+  for every administrator**. CI 685 confirmed it independently -- its only two failures were *Staff scope tests* on
+  MySQL 8 and MariaDB 11.4.2, with the SQLite job green beside them. Fixed with `stateColumn: 'status'`.
+- **A vendor's dashboard counted the platform's own in-house sales as that vendor's.** In-house orders are stored as
+  `seller_id = 1` and seller 1 is an ordinary registered vendor, so three queries filtering on `seller_id` alone
+  showed that vendor the house's revenue, order count and -- with the currency switch on -- which currencies the
+  house sells in. A wrong financial figure in both directions and a disclosure between two legal entities. Fixed by
+  pairing `seller_is`, which is what the rest of the platform already does.
+- **Seller Home's top-products card had never produced a row on any engine**, and showed a loading skeleton for ever.
+  Fixed, and made currency-aware in the same change, because fixing only the query would have put a cross-currency
+  `SUM` on a seller's screen.
+
+**Two read-only production questions, neither blocking anything.** Both are answered with a single `select`; no
+production access was attempted.
+
+- `select status, count(*) from myfatoorah_refunds group by status;` — whether anybody is owed money that the hub
+  could not show. The fix no longer waits on this: it restores a dead page either way.
+- `select id, seller_is, count(*) from orders where seller_id = 1 group by seller_is;` — whether a vendor with id 1
+  exists, and so whether the house's figures were ever actually disclosed to anyone.
+
+**`2026_05_07_000001` is now visible in an API response, which raises its value rather than its urgency.**
+`edit_due_amount` and `edit_return_amount` were the only money columns on `Order` with no cast, so they reached the
+seller app as the driver's raw DECIMAL string -- `"0.000000000000"` before that migration and
+`"0.00000000000000000000"` after. They are cast now, so the field is a number either way and both apps parse it the
+same; the question of whether the migration has run is still open but no longer changes an API's types.
+
+### New, and it is a correction to the entry above
+
+**RF-07 — the return-amount comparison. Implemented on `gcc/r7-seller-isolation` without approval, and the branch
+must not merge before you settle it.**
+
+`docs/wallet/refund-loyalty-idempotency-proposals.md#rf-07` had already found this defect, pinned it, proposed the
+fix and reserved the decision for you with the words *"approve a numeric comparison. It changes which requests are
+accepted, so it is a refund rule change."* I reached the same defect from the other end -- the real-engine gate
+turned red once a cast was added to `Order` -- implemented it, and only then found that entry. The code is on the
+branch, which the standing delegation permits; the decision was yours and I pre-empted it, which it did not.
+
+The defect is real either way: the check is a STRICT comparison between a posted value and a money column, so a
+driver returning a number refuses even the exact amount, and a page rendering `50.5` against a column holding
+`50.50` refuses a legitimate return.
+
+**And the rule on the branch is not the rule that was proposed**, which is the part needing your eye:
+
+- (a) **what the branch does** — exact decimal comparison, no rounding. `50.5` and `50.50` are one amount; 1.234 and
+  1.235 are two.
+- (b) **as originally proposed** — numeric, *rounded to the store's decimals*. Simpler to explain, but that is two
+  decimals for SAR and AED and **three for KWD**, so it treats a Kuwaiti fils as noise.
+- (c) **revert** — one line in each of two controllers; the two tests go red first if it is done quietly.
+
+Not at stake in any of the three: no amount compared there is ever paid (every sum that moves is the stored one, so
+the posted amount is a confirmation token), and the double-submit guard is `claimReturnAmount()`'s conditional
+UPDATE, which compares in SQL.
+
+### Still yours, unchanged
+
+1. ~~**`OrderManager.php:2322` debits a wallet for an order that was never written.**~~ **NO LONGER YOURS, and this
+   entry was STALE — corrected 2026-12-04.** It was written on 2026-11-30; you approved the fix on 2026-12-02 as
+   item 16 of the round-12 direction ("ممنوع إنشاء طلب أو خصم محفظة مرتين"), and it is applied. The guard
+   `if ($walletPayment !== null && $orderPlacedIds !== [])` is on `gcc/r13-tracker` at
+   `app/Utils/OrderManager.php:2386`, with the group guard and the `OrderRefused::CART_CHANGED` answer beside it, and
+   `docs/gcc/WALLET-DEBIT-WITHOUT-AN-ORDER-FIX-RECOMMENDATION.md` carries RESOLVED in its own header. Reading this
+   list without that correction would have told you a reproduced loss of a customer's money was still open and
+   unchanged. **What is still yours from that document is its point 7:** a read of `wallet_transactions` for existing
+   rows of the broken shape — `transaction_type = 'order_place'` standing behind no order, and whether any carries a
+   non-zero debit — so you know whether anything already needs reconciling. No production access was made.
+2. **The mixed-currency analytics history.** The recovery window is 90 days wide and moving, because
+   `analytics_events` prunes at 90 days while the totals they feed are kept 400 and 1,100 days. Empty today -- one
+   market means every accumulated figure IS in the store's currency as a matter of fact -- and it stops being empty
+   the day the second market takes an order.
+3. Everything above this section that was already open.
+
+### Recorded, not asked
+
+A first-time `inventory_pools` insert can raise a MySQL deadlock that nothing retries, which would surface as a
+failed publishing run. Seen once under machine contention and not reproduced in five isolated runs, so the one-line
+hardening is written out and deliberately **not** applied. The measurement that would justify it needs an idle
+machine. See `POOL-ROW-INSERT-CAN-DEADLOCK-UNDER-LOAD.md`.
+
+## 2026-11-30 — raised in round 8, Track H/A/C
+
+Each of these has a reproducer already in the suite, so a yes or a no needs no further measurement.
+
+1. **A channel account may have NO currency, and its statement rows then carry none either.** `currency` is NULLABLE
+   on the channel-account form (`AccountForm`: `nullable`, three letters), and a Trendyol settlement row carries no
+   currency of its own -- Trendyol's published model has no such field, which is why `TrendyolFinanceMapper` stamps
+   the ACCOUNT's and flags every entry `currency_assumed => true`. With no currency on the account the entry's
+   currency is the empty string and the flag still says an assumption was made. That empty string is not inert:
+   `ChannelFeeImporter` keys its cost rows and its `ChargeIdentity` on the entry's currency, so two charges in two
+   different real currencies would share an identity, and the cost ledger would hold rows whose money is unnamed.
+   Reproducer, pinned under a name that says it is today's behaviour and not a decision:
+   `TrendyolConnectorTest::test_an_account_with_no_currency_leaves_the_entry_with_none_and_still_calls_it_assumed`.
+   **Options:** (a) refuse a statement read for an account with no currency, which changes WHICH rows are accepted;
+   (b) require a currency on the account form, which changes which accounts can be SAVED and touches accounts that
+   already exist; (c) fall back to the market's currency through `StorefrontResolver::currencyOf()`, which puts a
+   figure in a currency nobody typed. **Recommendation: (b), with (a) as the guard behind it** -- the account form is
+   the one place a person can be asked, and a reconciliation is the wrong moment to discover the question. **Not
+   applied: all three change which requests are accepted or which amounts land in the cost ledger.**
+
+2. **A slow code-guesser is never blocked.** `CustomerTrait::checkCustomerOTPBlockTimeOrInvalid` raises `otp_hit_count` on every
+   attempt but applies the block only while the row's `updated_at` is newer than `otp_resend_time` (60 seconds as it ships). So an
+   attacker who leaves 61 seconds between attempts drives the count past `maximum_otp_hit` for ever and is never blocked; the per-IP
+   `throttle:auth` is the only control left, and it is per address. Reproducer, pinned as today's behaviour:
+   `OneTimeCodeAttemptLimitTest::test_current_behaviour_attempts_spread_wider_than_the_resend_window_never_reach_the_block`.
+   **Options:** (a) drop the window from the block condition, so the count alone blocks -- one condition, and it starts refusing
+   requests this platform accepts today; (b) keep the window but RESET the count when it lapses, which is what the window reads as if
+   it meant and makes the gate a rate limit rather than a lifetime total; (c) accept it, on the ground that the per-IP throttle is the
+   intended answer to a distributed guesser. **Recommendation: (b)** -- it keeps the shape the code already has, blocks a burst and
+   does not accumulate a block for a customer who mistypes once a week. **Not applied: it changes which sign-in requests are
+   refused.** The same window is read the same way by `checkPasswordResetOTPBlockTimeOrInvalid` and by the two verification
+   controllers, so whichever is chosen should be made in one place.
+
+3. **An Amazon account's marketplaces are withdrawn SILENTLY.** Found by following `ChannelAccountService::identityOf()`'s own
+   docblock, which says `AccountForm::IDENTITY_SETTINGS` "names the same thing for the screen, and must keep doing so ... a thing
+   withdrawn here and missing there is a silent withdrawal". The two lists do not name the same thing: `identityOf()` holds
+   `marketplaces`, `IDENTITY_SETTINGS['amazon']` holds `market` and `region`, and `ChannelAccountController::identity()` reads only
+   that list. So an operator who changes an Amazon account's marketplaces and nothing else has the connection result, every approval
+   and the write permission withdrawn, and the screen says nothing -- they discover it the next time a publish is refused.
+   Reproducer, pinned as today's behaviour:
+   `ChannelAccountServiceTest::test_current_behaviour_the_screens_identity_list_does_not_name_the_marketplaces_so_their_withdrawal_is_silent`.
+   **Why not fixed in one line:** adding `marketplace_ids` to the screen's list would also warn when the SAME ids are saved in another
+   order, because `identity()` compares the raw array while `identityOf()` sorts it -- a false warning in place of a silent true one.
+   **Recommendation: both halves at once** -- name the field on the screen AND compare the sorted set there, so the two lists agree in
+   substance and not only in spelling. **Not applied: it changes what an operator is told at the moment they save a form, and this
+   session has no way to see that screen.** The same question applies to noon's `country_code` and `warehouse_code`, which ARE on the
+   screen's list, and to `legal_entity_id`, which `identity()` reads as a column beside the list -- both already consistent, which is
+   how the Amazon gap stands out.
+
+## 2026-11-30 — raised in round 9, Track H/A/C
+
+One finding, with its reproducer already in the suite.
+
+1. **The admin's Zender test-send writes a one-time code and a phone number into the application log, and its SMS half
+   sends a message nobody configured.** `app/Http/Controllers/Admin/ZenderSettingController.php` is the screen an operator
+   uses to check their SMS and WhatsApp settings, and it sends through the same gateway as `ZenderOtpService`. The service
+   hides the message in its own debug payload (`$debugPayload['message'] = '***HIDDEN***'`, pinned by
+   `OtpLoggingTest::test_the_gateway_hides_the_message_in_the_whatsapp_debug_payload`). The screen does not: it builds a real
+   six-digit code with `random_int(100000, 999999)`, substitutes it into the configured template, and logs the whole payload
+   with only `secret` redacted -- so `Zender WhatsApp Request` carries the CODE and the RECIPIENT's number, and
+   `Zender SMS Request` carries the number. A2-05's criterion is "the application log never holds a one-time code or the SMS
+   text that carries it"; it is false in this tree, in a file no test pinned until now.
+   The SMS branch has a second fault of its own: `$testOtp` and `$message` are computed from the configured template and then
+   DISCARDED -- the payload carries the literal `'message' => 'Test SMS from Postman'`. An operator who tests their SMS
+   settings is told the gateway works without their own template ever being sent, and a template that the gateway would have
+   refused passes the test.
+   Reproducers, pinned under names that say they are today's behaviour and not a decision:
+   `OtpLoggingTest::test_current_behaviour_the_admin_whatsapp_test_send_writes_the_one_time_code_and_the_recipient_into_the_log`
+   and `::test_current_behaviour_the_admin_sms_test_send_logs_the_recipient_and_sends_a_message_nobody_configured`.
+   **Options:** (a) redact `message` and the recipient in both debug payloads, exactly as the service already does, and leave
+   the sends alone -- the smallest change, and it closes the log half of A2-05 outright; (b) (a) plus send the configured
+   template in the SMS branch, which makes the test send a real test of the settings; (c) drop the request-payload log calls
+   altogether, which loses the diagnostic the screen exists to give.
+   > **UPDATE 2026-12-03, round 13: (a) IS NOW IMPLEMENTED on `gcc/r13-tracker` (`e64ca68d`) and (b) IS STILL YOURS.** (a)
+   > changes nothing about what is sent, so it was taken under the charter; both admin log sites now build their payload with
+   > `App\Services\Security\LoggableMessagingPayload`, and the Response log calls -- which wrote the gateway's answer
+   > verbatim, so an echoing gateway put the code in the log from the far side -- are stripped of the message, the code and
+   > the number too. A2-05 is MET on that basis (axis-a:553).
+   > **(b) is not done and is not a judgement this session will make:** sending the configured template instead of the
+   > literal `'Test SMS from Postman'` alters what really reaches a messaging gateway from an admin screen, and this account
+   > can see neither the screen nor the gateway's answer. It stays pinned as
+   > `OtpLoggingTest::test_current_behaviour_the_admin_sms_test_send_sends_a_message_nobody_configured`, on the payload,
+   > where the fault is. One word from you closes it. The dead `$testOtp` is still the symptom, not the fault: whoever takes
+   > (b) should use it rather than delete it.
+
+## 2026-12-01 — `vendor_ledger_entries.reference_id`: the read is authorised, the fix is conditional
+
+**Asked:** whether production declares `vendor_ledger_entries.reference_id` a varchar or an integer. `PayoutService`
+reserves a payout against `'pending-' . uniqid()`, the only non-numeric reference any writer in this tree passes; on an
+integer column a strict server refuses the insert (error 1366) and the payout request answers 500, and on a lenient one
+the reference is stored as `0`, which makes every reserve look like the same event to the idempotency check. Four
+harness fixtures disagreed about the column's type. Full measurement: `docs/gcc/OPEN-VENDOR-LEDGER-REFERENCE-ID-TYPE.md`.
+
+**Owner's answer (verbatim conditions):**
+
+1. `SHOW COLUMNS FROM vendor_ledger_entries LIKE 'reference_id';` may be run, **read-only, by an authorised
+   administrator**.
+2. No modification of the production database, no migration, no change of balances.
+3. If the column is `VARCHAR`: adopt the fixture correction, once it is shown to match the real schema and the tests
+   pass.
+4. If the column is `INTEGER`: a safe fix may be developed **on a development branch only**, the owner preferring the
+   column widened to `VARCHAR(100)` by an **expand-only** migration that preserves all data and all old references,
+   conditional on: old and new references proven intact; an idempotency test against a double reserve; a concurrent-
+   request test against a double debit; MySQL and MariaDB both in strict mode; and no production balance changed.
+5. No migration may be applied to production without the owner's separate approval after reviewing the results.
+6. If the column's type cannot be read from production, the item **stays open**: do not assume the type and do not
+   change a money rule on a guess.
+
+**State:** OPEN. This session has no production access, so the read has not been made and condition 6 governs: no
+`app/` change. The harness correction is pushed as `8d582d8f` on `gcc/r10-m` (strict-mode suite 39 errors + 4 failures
+-> 52 green). Development of the rest is not to block the rest of round 10.
+
+## 2026-12-01 — round 12: one finding, from a Blade partial that had never been compiled
+
+**15. `_firebase-script.blade.php` reads one `web_config` key without a guard, and every admin page includes it.**
+Line 12 of `resources/views/layouts/admin/partials/_firebase-script.blade.php` is
+`$web_config['fav_icon']['path']`, while the six reads on the same HTML element are each `?? ''`. `fav_icon` is
+`getWebConfig(name: 'company_fav_icon')`, which is **null** when that `business_settings` row is absent -- and a null
+offset is a 500 on the layout of every page of the panel, for every employee, master admin included.
+
+**It is not reachable on an installation**, because the installer's dump writes the row, and that is also why no test
+had ever met it: finding it needs the real partial to be COMPILED, and until round 12 nothing compiled it --
+`StaffLayoutTest` renders a stand-in layout, deliberately and for good reasons of its own. The reproducer is
+`tests/Feature/StaffScope/StaffRealViewsTest` with its `theChromeSettingsEveryInstallationHolds()` call deleted; it
+was measured that way before the method was written.
+
+**Not fixed, and the reason is the charter:** a Blade file under `resources/views` is production runtime code, and
+the standing delegation says a real runtime defect gets a reproducer and stops for the owner. Options, with the
+recommendation first:
+
+- **A (recommended): add `?? ''`**, the way its six siblings already read, one character family on one line. It
+  cannot change a page that has the row, because the value is then a string either way.
+- B: leave it. Nothing today reaches it, and the row is written by the installer on every installation.
+- C: make the absence loud instead -- a readiness check that names a missing branding row before a page 500s. More
+  work, and it belongs with the other preflight checks rather than in a partial.
+
+Either way the suite now compiles the file, so the next absence of this kind is a red test rather than a page nobody
+can open.
+
+**ANSWERED 2026-12-02: the owner chose option A, and it is done.** The partial reads
+`$web_config['fav_icon']['path'] ?? ''`, the way its six siblings on the same HTML element already read, and
+`StaffRealViewsTest::test_the_real_admin_layout_compiles_for_an_installation_with_no_branding_rows_at_all` keeps it:
+it deletes all five branding rows this suite seeds, re-boots the provider so `web_config` is built WITHOUT them, and
+asks for the page. 200, the layout around the screen, and `data-favicon=""` -- the empty string its six siblings
+render. All five rows go rather than only `company_fav_icon`, because an installation missing one is missing them for
+the same reason and a guard covering only the one somebody tripped over leaves the next to be found in production.
+
+TEETH, and the first attempt at them LIED, which is worth more than the fix: taking the `?? ''` out and re-running
+left the case GREEN, because `web_config` is built once by the provider in `setUp` and the compiled Blade template
+was still in `storage/framework/views`. With the provider re-booted after the delete and `view:clear` run, the case
+fails with exactly the defect -- `Trying to access array offset on null (View: _firebase-script.blade.php)`. **A
+Blade change cannot be teeth-checked without clearing the compiled view cache**, which is now written down here
+because the next person to mutate a template will otherwise measure the old one.
+
+**16. A checkout whose cart another process has already turned into an order DIES instead of refusing, and what it should do instead is a decision about every checkout path.**
+
+CI run [46874463062](https://github.com/fullstackfull/lavkoo/actions/runs/46874463062) failed both wallet races, and
+the loser of each did not refuse: it died with `Undefined array key 0` at `app/Utils/Helpers.php:606`, through
+`OrderManager::getOrderAddData` and `Helpers::sales_commission_before_order`.
+
+**The condition, measured rather than guessed.** `generateOrder` reads the vendor-wise cart list BEFORE its
+transaction and then, inside, asks `sales_commission_before_order` for the commission of the cart group -- which
+RE-QUERIES the cart. The winner's checkout has deleted those rows by then, so the second read finds nothing and
+`$carts[0]` is an undefined index. The first read is stale, the second is empty, and nothing between them says
+"somebody else has already checked this cart out".
+
+**Reproducer:** `tests/Feature/Checkout/ACheckoutWhoseCartAnotherProcessTookTest`, which is deterministic -- the cart
+is emptied by the test rather than by another process -- and asserts TODAY's behaviour, so whoever fixes it sees it go
+red at the one place that has to change. The two wallet races are the non-deterministic witnesses: they assert that
+both workers come back `ok`, one having placed and one having refused.
+
+**Why it is not fixed on this branch.** The honest behaviour is a REFUSAL: a cart another process consumed cannot be
+checked out twice. But a refusal has to be one the callers understand, and they do not all have one. The wallet paths
+throw `WalletPaymentRefused`, which the wallet checkout catches; the cash, offline and digital paths have nothing of
+the kind, and the same race on them produces the same error. So this is a decision about checkout refusal semantics on
+a money path rather than a line of code, and the standing delegation puts that behind review.
+
+Options, with the recommendation first:
+
+- **A (recommended): place nothing.** Inside the transaction, re-read each cart group and drop one whose rows are
+  gone; a checkout left with no group places no order and returns no ids. That outcome is ALREADY modelled -- the
+  concurrency harness's own wallet operation names three results, `placed`, `refused` and **`empty` when the writer
+  placed nothing** -- so no caller needs a new exception and the wallet debit never happens for a group that is gone.
+  Smallest change, and it is the same answer for every path.
+- B: a refusal exception of its own (`CartAlreadyCheckedOut`), thrown from the transaction and caught by each
+  placement path, so the customer is TOLD rather than shown an empty answer. Better for the person, more surface:
+  seven order-creating paths each need a message and a redirect.
+- C: guard only the commission read (return 0 for an empty cart). **Not recommended**: it stops the 500 and lets the
+  loser build a SECOND order out of its stale cart list, which is worse than the error.
+
+**What is not in question:** that the loser must not place a second order, and must not have its wallet debited. Both
+were true before only because the error happened first.
+
+**UPDATE, 2026-12-02: OPTION A IS IMPLEMENTED** (`19530bd1`), because it needs no new vocabulary and a 500 on a money
+path is not a tolerable place to wait. `generateOrder` asks, per group and inside its transaction, whether that
+group's rows are still in the cart and skips a group whose rows are gone; a checkout left with no group places no
+order and returns no ids, which is the `empty` outcome the placement paths and the concurrency harness already name.
+The wallet debit and the order write are skipped together with the group, so the loser cannot be charged for an order
+it did not place. TEETH on the real races, 6 runs each on MariaDB 10.11.14: with the guard 0 failures, without it 2,
+both `Undefined array key 0`.
+
+**WHAT IS STILL YOURS IS OPTION B**: telling the customer WHY. "This basket has already been ordered" is the better
+answer for the person, and it needs a refusal shape every one of the seven placement paths understands -- the wallet
+paths throw `WalletPaymentRefused` and the cash, offline and digital paths have nothing of the kind. Option A is
+beneath it either way: B changes what the customer is TOLD, not whether the second order is placed.
+
+Two things were measured the hard way while doing A, and both are now written into the code: the check must read with
+the query BUILDER and not the `Cart` model (the model carries the storefront scope, so it answers "rows of this
+market" rather than "rows at all"), and the id to ask about is the group's own `cart_group_id` and not the key of the
+list it sits in, which is the vendor's -- asking the key dropped every group and turned 33 checkout tests red, each
+answering 403 on a cart that was perfectly there.
+
+## 2026-12-03 — round 13, first findings: a shop whose branding screen nobody had opened, and two notifications nobody receives
+
+**17. Two of the three payment starts 500 for a shop that never uploaded a web logo or typed a company name, and the
+third does not.**
+
+Each of the three payment starts puts the shop's name and logo into the `additional_data` a gateway is handed, and
+each read them a DIFFERENT way:
+
+| the start | the name | the logo |
+|---|---|---|
+| `PaymentController::getCustomerPaymentRequest()` — the checkout | `getWebConfig(name: 'company_name')` | `getStorageImages(path: getWebConfig('company_web_logo'), type: 'shop')` |
+| `PaymentController::customer_add_to_fund_request()` — the wallet top-up | `BusinessSetting::where(['type' => 'company_name'])->first()->value` | `getWebConfig('company_web_logo')['path']` |
+| `OrderEditManager::payEditOrderDueByDigitalPayment()` — an order edit's due amount | `getWebConfig(name: 'company_name')` | `getWebConfig('company_web_logo')['path']` |
+
+`getWebConfig()` answers **null** for a setting with no row and `->first()` answers **null** for a missing one, so on
+a shop with neither row the wallet top-up and the due payment are a 500 at the moment the customer presses pay, while
+that same customer's checkout goes through. Measured, four distinct 500s:
+`Trying to access array offset on null` for the logo on both starts, and `Attempt to read property "value" on null`
+for the name on the top-up.
+
+**This row is NOT like `company_fav_icon` (item 15), and that is the whole reason it matters.** Item 15's row is
+written by the installer's dump, which is why nothing could reach it on a real installation. `company_web_logo` and
+`company_name` are written by the admin panel's **website-setup screen and by nothing else** — no migration and no
+seeder in this repository creates either — so a shop whose operator has not opened that screen has no row to read.
+The repository does not carry the platform dump, so whether the dump itself writes them cannot be checked from here:
+that is the one thing about this finding that is UNKNOWN rather than measured.
+
+**Why no test had ever seen it:** every harness that drives a payment start seeds both rows first.
+`PaymentCurrencyTestCase::aStoreWithBranding()` says so in as many words — "the company name and logo every payment
+start puts in the gateway's additional_data" — and `StorefrontPaymentMethodCheckoutTest::setUp()` seeds them again.
+The fixtures were standing in for a screen nobody had opened.
+
+**FIXED ON THIS BRANCH, under the charter's grant of isolated-branch coding, and NOT merged.** Both starts now read
+the branding the way the checkout start already read it. Item 15 took the more cautious route — reproducer, stop,
+owner chooses — and this one does not, for one reason: the charter's standing delegation covers branch coding and
+keeps the merge gate, so the owner is handed a fix that has been measured rather than three options to reason about.
+**It must not reach `main` without your review**, and that is what the draft pull request is for.
+
+- `app/Http/Controllers/Customer/PaymentController.php`: the two reads become
+  `getWebConfig(name: 'company_name')` and `getStorageImages(path: getWebConfig('company_web_logo'), type: 'shop')`.
+  The now-unused `App\Models\BusinessSetting` import goes with them.
+- `app/Traits/OrderEditManager.php`: the logo read becomes the same `getStorageImages()` call.
+
+**WHAT CHANGES AND WHAT DOES NOT, because the change is only worth its risk if it is confined to the broken cases.**
+`storageLink()` answers `['key', 'path', 'status']` — status 200 with a path when the file is on the disk, and 404
+with a **null** path when it is not. So there are three cases and only two of them move:
+
+1. **File on the disk:** `getStorageImages()` hands back that same `path`. Nothing changes.
+2. **Row present, file gone:** the old read handed the gateway a `null`; the new one hands it the placeholder image
+   the checkout start has always sent. Changed, and it was broken.
+3. **No row at all:** the old read raised. Changed, and it was broken.
+
+The per-market brand override (F-13) is not a new risk: `StorefrontBrand::shapedOverridesOf()` runs an override
+through the same `setWebConfigCache()` the global row goes through, so both paths answer the same shape.
+
+**EVIDENCE.** `tests/Feature/Payments/EveryPaymentStartSurvivesAMissingBrandingRowTest`, 7 tests / 29 assertions,
+and `tests/Unit/Architecture/EveryPaymentStartReadsItsBrandingThroughAHelperTest`, 3 / 15. The behaviour test drives
+the real routes — `/customer/customer-add-fund-request`, `/api/v1/edit-order/due-payment-by-digital-payment` and
+`/api/v1/digital-payment` — with the rows deleted rather than emptied, and asserts a `payment_requests` row is
+written and a redirect link comes back, because a placeholder logo is not what anybody would file a bug about and a
+customer who cannot pay is.
+
+**TEETH, measured by reverting the two files and re-running: 5 of the 7 behaviour cases go red and 2 of the 3 scans
+go red.** The two that stay green are the ones that should: the control case that drives the CHECKOUT start, which
+was never broken, and the scan's own anti-vacuity check. One of the five is not a 500 at all but a disagreement —
+with the rows present, the top-up told the gateway `"Lavkoo"` where the checkout told it `Lavkoo`, because the raw
+`->value` read skipped the JSON decode `getWebConfig()` does. On production data the two spellings coincide, because
+`json_decode('Lavkoo')` fails and `setWebConfigCache()` then returns the raw string; in a fixture that encodes the
+value they do not, which is how the test caught it.
+
+**WHAT IS STILL YOURS.** Two things, and neither blocks the branch:
+
+- **Whether this merges.** It is a production read on a money path. The draft pull request is the gate.
+- **Eight more reads of the same shape, not touched.** `LoginController:67`, `RestAPI/v1/ConfigController:62`, `:153`
+  and `:154`, `Web/UserProfileController:414`, `:417` and `:764`, and `RecaptchaTrait:14` all index a setting that may
+  be null. **Three of them LOOK guarded and are not**, because the `??` binds after a cast or a comparison and so
+  guards the result rather than the index — measured rather than assumed: `(boolean) $null['k'] ?? 0` and
+  `$null['k'] == 1 ?? 0` both warn, while `$null['k'] ?? 0` and `$a ? $a['k'] : 0` do not. They are left alone because
+  the settings they read — recaptcha and the three payment-method switches — are, as far as can be told without the
+  dump, rows the dump creates, which is the item-15 risk and not this one. `ConfigController` is the first call every
+  customer app makes, so if any of the four payment-method rows can be absent, that one is worth an answer.
+
+**18. Two seller notifications the installer seeds, the registry calls necessary and a vendor can switch on are never sent, because
+the one function that resolves a notification key does not carry them.**
+
+`PushNotificationTrait::pushNotificationMessage()` holds a map of 33 entries from the key a sender passes to the
+`notification_messages` row it reads. Two keys that production code really passes are not in it:
+
+| the key | who passes it | when |
+|---|---|---|
+| `refund_request_message` | `RefundListener` | a refund is REQUESTED on a seller's order |
+| `order_edit_due_payment_message` | `OrderManager::sendPushNotificationAfterDuePayment()` → `OrderEditDuePaymentEvent` → `OrderEditDuePaymentListener` | a seller's order edit has its due amount paid |
+
+Both are seeded by `InstallationTrail`, both are classified `NECESSARY` by `NotificationTypeRegistry`, and both are offered to a
+vendor by `PushNotificationService`'s own settings screen. So an installation has the row, the vendor can switch the message on,
+the vendor's screen says it is on — and the lookup `$notificationKey[$key]` raises an undefined-key warning, the method's
+`catch (Exception)` swallows it, `pushNotificationMessage()` returns null, and `sendOrderNotification()` sends nothing. No log
+line, no failed job, no attempt row: the message simply does not exist as far as the seller is concerned.
+
+**Measured, not inferred.** Pinned as today's behaviour by
+`tests/Feature/Notifications/ThePushPayloadIsPinnedPerKeyAndUserTypeTest::test_two_keys_production_code_passes_resolve_to_nothing`,
+which seeds the row the installer would seed and asserts the resolver does not return it. Adding
+`'refund_request_message' => 'refund_request_message'` to the map turns exactly two cases red — that one and the map-sync guard —
+which is how the fix is already proved to work.
+
+**NOT FIXED, and the reason is not the charter this time.** Adding the two entries would START sending two messages that are not
+being sent, to real sellers' phones, as soon as it reached a server. That is a change in what a person receives rather than a
+crash to stop, so it is yours:
+
+- **A (recommended): add both entries.** The rows, the registry and the settings screen all already say these messages exist; the
+  map is the only thing that disagrees, and a vendor who switched the message on asked for it. Two lines, and the test above turns
+  red on arrival so it would be updated in the same commit.
+- B: add neither, and take the two keys OUT of `PushNotificationService`'s vendor list and out of `InstallationTrail`, so the
+  settings screen stops offering a message the platform cannot send. Also honest, and smaller than it sounds.
+- C: leave it. Nothing is broken that anybody has reported, and a seller who has never received these pushes will not miss them.
+  **Not recommended**: the state it leaves is a screen that lies.
+
+Either way the `catch (Exception)` around that method is worth a look of its own: it is what turned a missing map entry into
+silence. Not changed here, because widening what it rethrows could turn a notification failure into a failed order.
+
+## 2026-12-03 — round 13, second finding: the seller password reset writes the seller's phone number to the log
+
+> **Numbered 20, not 18.** This finding was written as item 18 and so was the seller-notifications finding above it, so
+> "approve item 18" named two different things; 19 was already the MyFatoorah item below. The number here was moved and
+> nothing else was touched. If a message of yours says item 18 and means the log, it means this.
+
+**20. Every seller password reset puts the destination telephone number in the application log in clear, and the test
+that was supposed to catch this was scanning a file with no log calls in it.**
+
+A2-05 asks that the vendor password reset write "no code and no phone" to the log. The code half holds. The phone half
+does not, on both gateway branches:
+
+| the sender | what it writes | the line |
+|---|---|---|
+| `ZenderOtpService::sendSms()` | `Log::info('Zender OTP SMS Request', ['url' => ..., 'phone' => $phone, ...])` | `app/Services/ZenderOtpService.php:167` |
+| `ZenderOtpService::sendWhatsApp()` | `Log::info('Zender WhatsApp Request', ['payload' => $debugPayload])`, where `secret` and `message` are replaced with `***HIDDEN***` and `recipient` is not | `app/Services/ZenderOtpService.php:265` |
+
+So the log holds the telephone number of a seller of this platform beside the fact that their password was being
+reset, for every reset that goes through the Zender gateway. The default gateway (`SMSModule::sendCentralizedSMS`)
+makes no log call, so this is the Zender path only — which is the path a server with a `zender_settings` row takes.
+
+**Why no test saw it.** `OtpLoggingTest::test_the_vendor_password_reset_logs_no_code` reads
+`Vendor\Auth\ForgotPasswordController` and loops over its `Log::` calls. That controller makes **zero** of them, so
+the loop ran over an empty set and the case could not fail. It was green for the whole of its life while saying
+nothing: the reset does not log, it hands the phone and the code to the sender, and the sender logs. The scan is now
+preceded by `test_the_vendor_password_reset_makes_no_log_call_at_all`, which asserts the count, so the emptiness is
+stated and the day a log call is added there the case stops being vacuous.
+
+**What was built instead, and it is a measurement rather than an opinion.**
+`tests/Feature/Security/WhatTheVendorPasswordResetWritesToTheLogTest` drives `ZenderOtpService::send()` with the HTTP
+layer faked, collects every `MessageLogged` event of the send with its context flattened, and searches it for the code
+and for the phone: the code is absent on both branches (two cases written as bans) and the phone is present on both
+(one case written as `current_behaviour`, which turns red the moment somebody redacts it). The composition is pinned
+separately by reading the one controller line that hands the sender `$request['identity']` and `$token`, so the
+measurement is about the reset and not only about a service. Three mutations, each reddening exactly one case: the SMS
+log carrying `$message`; the WhatsApp payload no longer hiding it; the phone redacted.
+
+> **UPDATE 2026-12-03, round 13: option 1 IS NOW IMPLEMENTED on `gcc/r13-tracker` (`e64ca68d`), and what is left for you
+> is narrower than what is written below.** The charter permits security-sensitive development on an isolated branch, and
+> this is a logging change that sends nothing differently, so the recommendation was taken rather than waited for. `main`
+> is untouched and nothing is merged. The log now holds `*********987` instead of the number. **Your choice is now
+> between keeping option 1 and taking option 2 (drop the two request log calls); both satisfy A2-05, which is why that
+> row is now MET. Option 3 no longer means declining a change -- it means reverting `e64ca68d`, and if that is what you
+> want, say so and it will be reverted.** A fourth leak nobody had named was found while fixing this one: all four
+> Response log calls wrote the gateway's answer verbatim, so a gateway that echoes the message back put the code in the
+> log from the far side. That is closed by the same commit.
+
+**THE DECISION WAS YOURS AND THE RECOMMENDED OPTION WAS TAKEN; SEE THE UPDATE ABOVE.** Redacting a destination number is
+a one-line change on a security path in production code. The three options, with the recommendation first:
+
+1. **RECOMMENDED — hash or mask the number in both log calls** (`'phone' => substr($phone, -4)` or a one-way digest),
+   keeping the log useful for matching a support ticket to a send without holding the number. One line in each sender,
+   no behaviour change, and the two `current_behaviour` cases become bans.
+2. Drop the two request log calls entirely. Cheapest, and it loses the only record that a send was attempted at all —
+   which is the thing the abandoned-reminder work had to add elsewhere.
+3. Leave it and accept it, with the log's own access controls as the compensating control. Then say so here, because
+   A2-05 then has a stated exception rather than an unnoticed failure, and the criterion stays open on purpose.
+
+The criterion stays **CODED** either way until a decision lands: it is now proven false rather than unproven.
+
+## 2026-12-03 — round 13, third finding: four of the six markets cannot take the one gateway we have integrated
+
+**Item 19. Which currencies this MyFatoorah account is contracted and verified to settle.** Found while widening
+`tests/Feature/Storefront/StorefrontStopContinuityTest` to a third market (Qatar) for M2-14. The two MyFatoorah cases
+went red there, and the message was not about a stop: `Gateway [fatoorah] cannot take a payment in [QAR] in this
+storefront.`
+
+**The mechanism, read rather than guessed.** `App\Traits\PaymentGatewayTrait::getPaymentGatewaySupportedCurrencies()`
+declares, for `fatoorah`, exactly two currencies:
+
+```php
+"fatoorah" => [
+    "KWD" => "Kuwaiti Dinar",
+    "SAR" => "Saudi Riyal"
+],
+```
+
+`App\Services\Storefront\GatewayCurrencyPolicy` is the single place every payment start asks (`Payment::generate_link()`
+calls `assertAcceptable()`, and the customer app's method list calls `accepts()` — one rule asked two ways). It refuses
+a gateway whose declared list does not hold the storefront's own currency, because a storefront that trades in its own
+money never converts to dollars to pay. So on a Qatari storefront in QAR — and on an Emirati one in AED, a Bahraini in
+BHD and an Omani in OMR — the payment start raises `StorefrontPaymentNotSupportedException` and the app hides the
+method. **Saudi Arabia and Kuwait can pay; the other four approved markets cannot pay at all by this gateway.**
+
+**Nothing here is broken.** The policy is behaving exactly as its docblock says it must, and refusing a currency the
+gateway has not been declared for is the safe direction to fail in: the alternative is asking a gateway for an amount
+in a unit it will misread. The three-decimal guard (`verified_three_decimal_gateways`) is a separate and stricter rule
+and is already satisfied for `fatoorah`. The question is only whether the two-entry list is the truth about **this
+merchant account**.
+
+**Why this branch did not widen it.** The real MyFatoorah settles across the GCC, so the list is very probably short
+rather than wrong — but which currencies *our* account is contracted, onboarded and verified for is a commercial fact
+the owner holds, not something a test can read, and adding a currency to a payment gateway's list is a production
+money change on a path that moves customers' money. `CLAUDE.md` reserves exactly this: real payments need separate
+approval, and a runtime finding gets a reproducer and stops.
+
+**What you are asked for**, with the recommendation first:
+
+1. **RECOMMENDED — tell us which of `AED`, `QAR`, `BHD`, `OMR` this account is verified to settle**, and we add those
+   and only those to the `fatoorah` list, with a test per market that the start of a payment is accepted and the
+   amount reaches the gateway in that currency with that market's decimals. Each market stays behind its own closed
+   switch, so nothing changes for Saudi Arabia or Kuwait.
+2. Leave the list at two and treat AE, QA, BH and OM as markets that need a second gateway before they can open. Then
+   say so here, because the market-readiness criteria should record a known gap rather than discover it at launch.
+3. Widen the list to all six on the assumption that the account covers the GCC. **Not recommended**: if the account is
+   not onboarded for a currency, the refusal moves from our checkout, where it is a clean 422 and a hidden method, to
+   the gateway's own error after the customer has committed to pay.
+
+**Where this is recorded in the tracker.** `axis-m` M2-14 (the two gateway cases and the provider that names the
+reason), and it belongs to the launch gate of each of the four markets. Not a blocker for M2-14 itself, whose subject
+is a stop and not a gateway.
+
+## 2026-12-04 — round 13, fourth finding: the legacy seller API answers every market, and the choice is to bind it or retire it
+
+**Nothing is broken today and nothing needs doing today.** This is dormant: it becomes live the moment the seller
+market scope is switched on for the six markets, which is the thing K-09 exists to do. It is on this list because the
+fix has two honest shapes and only the owner can choose between them.
+
+**What was measured.** The backend serves three seller API prefixes. `api/v3/seller` has 265 routes, 235 of them
+carrying the market gate; `api/v1/seller` has 7 and they are public shop pages a shopper browses, with no seller
+credential on them. **`api/v2/seller` has 58 authenticated routes and not one of them carries the gate.** Driven with
+the scope on and a grant of Saudi Arabia alone, on the same seller token:
+
+| asked | answer |
+| --- | --- |
+| `POST api/v3/seller/orders/list` | order 101 (SA). Withholds 102 (AE) and 103 (KW) |
+| `GET api/v2/seller/orders/list` | **101, 102 and 103** — the markets read off each order's own row |
+| `POST api/v3/seller/orders/update-payment-status` on 103 | 404, and `payment_status` stays `unpaid` |
+| `POST api/v2/seller/orders/update-payment-status` on 103 | **200, and the order is PAID** |
+
+That last write is the one the K-09 record calls the sharpest it closed on the v3 lane. The identical write exists on
+v2, on an order set `delivered` first so nothing but the market stood in its way, and it went through.
+
+**Why declaring the gate on those 58 routes is not the fix.** Two reasons, both read rather than assumed.
+`EnforceSellerMarketScope` acts only when the request carries a `SellerPrincipal` that `SellerApiAuthMiddleware` put
+there — and v2 authenticates *inside each controller* with `Helpers::get_seller_by_token()`, setting no principal, so
+the gate would pass straight through. And even with a principal, the gate refuses a request that NAMES a market
+outside the grant; narrowing what an answer HOLDS is each v3 controller reading the bound market. All 11 handler files
+under `app/Http/Controllers/RestAPI/v2/seller` are market-blind — not one names `storefront_country`, `storefront`,
+`SellerMarketScope`, `SellerPrincipal` or `marketsGrantedTo` — and its five order lookups are
+`Order::where(['seller_id' => ..., 'seller_is' => 'seller'])` with no third term.
+
+**Who still calls it.** The current seller Flutter app calls v3 only: 187 v3 paths in `lib/utill/app_constants.dart`
+and zero v2. So nothing we ship uses this surface. What we cannot read from here is whether an older installed build,
+a seller's own script or an integration still does — that is a server-log question, and reading production logs is not
+authorised on this branch.
+
+**What you are asked for**, with the recommendation first:
+
+1. **RECOMMENDED — retire `api/v2/seller`**, after one read of the access logs to see whether anything still calls it.
+   If nothing does, the 58 routes go, and 58 ungated authenticated routes stop being a thing anyone has to remember.
+   If something does, the log says exactly which paths, and only those get bound.
+2. **Bind it per endpoint.** Give v2 the principal (its own middleware, or `SellerApiAuthMiddleware` in front of the
+   in-controller check), then narrow every query across the surface the way v3 is narrowed. Honest and complete, and
+   it is real work on money paths: five order lookups, the product, refund and withdrawal lists, and a test per route.
+3. **Leave it and gate the switch on it.** Make the seller market scope refuse to turn on while v2 is routed, so the
+   exposure cannot be reached by accident. Cheapest, and it means K-09 cannot ship until 1 or 2 is done anyway.
+
+**Not recommended: switching the market scope on with v2 as it is.** Every market's orders, and the power to mark
+them paid, would be one older endpoint away from a token granted one market.
+
+**SECOND DIMENSION, FOUND 2026-12-04: v2 is behind v3 on the DUE-PAYMENT CONTROL as well, not only on the market
+gate.** Found while reading the four surfaces that credit a rider's wallet, not by looking for it.
+
+`api/v3/seller/OrderController` carries three checks before it will move an order's status, at lines 502, 506 and 510.
+The third is the operative one: an order with `edit_due_amount > 0` whose latest edit history says the due is to be
+paid in cash and is still `unpaid`, under inhouse shipping, is refused `delivered` with *"Please mark as paid before
+delivered this order."* The vendor panel carries the identical three at lines 640, 647 and 661.
+**`api/v2/seller/OrderController` carries none of them** — `grep` for `edit_due_amount` and `order_due_payment` in
+that file returns nothing at all.
+
+**What that is and is not.** It is a CONTROL BYPASS, not a cash leak, and the distinction matters. Through v2 an order
+can be closed as `delivered` while a cash due is still outstanding. The money does not vanish: because the due stays
+`unpaid`, `OrderManager`'s settlement (line 459) does *not* subtract it from the platform's `pending_amount`, so the
+platform still expects it and the gap shows up in reconciliation rather than disappearing from it. What is lost is the
+operational control — the thing the v3 and vendor-panel checks exist to enforce — and the order is marked complete
+with money still owed.
+
+I looked for a worse version of this and did not find it: a path where the due is marked PAID in cash and then
+delivered through a surface that credits nobody, which would leave the rider holding cash no ledger names. It does not
+exist. The only writer that sets the due `paid` with method `cash_on_delivery` is the delivery man's own API, and that
+same block credits the rider's `cash_in_hand` in the same breath. The vendor panel's "switched to COD" (line 603)
+changes the method and leaves the status `unpaid`; its "marked as paid" (line 343) uses method `marked_as_paid`, which
+`OrderManager`'s cash condition does not match; and the digital-due callback in `module-helper.php` records the
+gateway, not cash. So the books balance on every path that exists.
+
+**Why this is on this item and not its own.** It needs no separate decision: it is more evidence for the same one. Both
+options 1 and 2 dispose of it — retiring the surface removes it, binding it per endpoint is the moment to port the
+three checks across. It does make option 1 stronger, because the surface is now known to be behind v3 on two
+independent things rather than one, and nothing we ship calls it.
+
+**Not tested behaviourally, deliberately.** A reproducer would need the whole order-edit world built twice, to pin
+behaviour on a surface you may decide to delete. The static evidence is conclusive on its own: three checks present in
+two files at named lines, and the third file containing neither identifier. If you choose option 2, the reproducer
+should be written then, as part of porting the checks.
+
+**Where this is recorded.** `axis-k` K-09, both CODED criteria (the first gains it as a fourth unbound server path;
+the second carries a correction, because its '21 routes outside the gate' was a count of v3 alone). Reproduced and
+counted by `tests/Feature/Security/TheLegacySellerApiIsOutsideTheMarketGateTest` (7 cases, six mutations), and the
+census test now asserts that no seller API prefix exists that it neither reads nor names. **No production code was
+changed for this finding.**

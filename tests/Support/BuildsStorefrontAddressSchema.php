@@ -80,7 +80,7 @@ trait BuildsStorefrontAddressSchema
             $table->string('product_type')->default('physical');
             $table->integer('status')->default(1);
             $table->integer('request_status')->default(1);
-            $table->decimal('unit_price', 16, 2)->default(10);
+            $table->decimal('unit_price', 40, 20)->default(10);
             $table->integer('current_stock')->default(10);
             $table->longText('variation')->nullable();
             $table->timestamps();
@@ -103,10 +103,10 @@ trait BuildsStorefrontAddressSchema
             $table->string('product_type')->default('physical');
             $table->string('variant')->nullable();
             $table->integer('quantity')->default(1);
-            $table->decimal('price', 16, 2)->default(10);
-            $table->decimal('tax', 16, 2)->default(0);
-            $table->decimal('discount', 16, 2)->default(0);
-            $table->decimal('shipping_cost', 16, 2)->default(0);
+            $table->decimal('price', 40, 20)->default(10);
+            $table->decimal('tax', 40, 20)->default(0);
+            $table->decimal('discount', 40, 20)->default(0);
+            $table->decimal('shipping_cost', 40, 20)->default(0);
             $table->string('shipping_type')->nullable();
             $table->unsignedBigInteger('seller_id')->nullable();
             $table->string('seller_is')->default('admin');
@@ -177,7 +177,7 @@ trait BuildsStorefrontAddressSchema
             $table->unsignedBigInteger('user_id')->nullable();
             $table->boolean('is_active')->default(false);
             $table->string('discount_type')->nullable();
-            $table->decimal('discount_amount', 16, 2)->default(0);
+            $table->decimal('discount_amount', 40, 20)->default(0);
             $table->unsignedBigInteger('product_id')->nullable();
             $table->unsignedBigInteger('setup_id')->nullable();
             $table->unsignedBigInteger('shop_id')->nullable();
@@ -208,7 +208,7 @@ trait BuildsStorefrontAddressSchema
             $table->unsignedBigInteger('creator_id')->nullable();
             $table->string('creator_type')->default('admin');
             $table->string('title')->nullable();
-            $table->decimal('cost', 16, 2)->default(0);
+            $table->decimal('cost', 40, 20)->default(0);
             $table->string('duration')->nullable();
             $table->boolean('status')->default(true);
             $table->timestamps();
@@ -218,7 +218,7 @@ trait BuildsStorefrontAddressSchema
             $table->id();
             $table->string('cart_group_id')->nullable();
             $table->unsignedBigInteger('shipping_method_id')->nullable();
-            $table->decimal('shipping_cost', 16, 2)->default(0);
+            $table->decimal('shipping_cost', 40, 20)->default(0);
             $table->timestamps();
         });
 

@@ -17,20 +17,97 @@ class PlatformAdminGrant extends Model
      * listed as not given by default: adding a capability to this list would otherwise give it to every such grant, retroactively, the moment the code
      * shipped -- an operator trusted with yesterday's API acquiring tomorrow's without anybody deciding.
      */
-    public const CAPABILITIES = ['overview', 'markets', 'alerts', 'audit', 'sessions', self::CAPABILITY_HEALTH];
+    public const CAPABILITIES = [
+        'overview', 'markets', 'alerts', 'audit', 'sessions',
+        self::CAPABILITY_HEALTH, self::CAPABILITY_REPORTS, self::CAPABILITY_EXPORT,
+        self::CAPABILITY_ORDERS, self::CAPABILITY_RETURNS, self::CAPABILITY_PRODUCTS, self::CAPABILITY_INVENTORY,
+        self::CAPABILITY_SELLERS, self::CAPABILITY_LOGISTICS, self::CAPABILITY_CONFIGURATION,
+    ];
 
     /** Operational health: payment attempts that never came back, and integrations that have stopped syncing (L-09). */
     public const CAPABILITY_HEALTH = 'health';
+
+    /** A market's own summary over a window: its orders, its returns and what it sold, by the company that sold it and the currency (L-14). */
+    public const CAPABILITY_REPORTS = 'reports';
+
+    /** Taking a market's rows out of the platform as a file (L-14). The only capability behind which a fresh second factor is also asked for. */
+    public const CAPABILITY_EXPORT = 'export';
+
+    /**
+     * One market's orders as a LIST and not as a count: the first drill-down under a market card (L-13).
+     *
+     * It is a capability of its own rather than part of `overview`, because the two answer different questions about the same rows. The overview says
+     * how many orders a market has in each status, which is a shape; a list names them one by one, which is the row an operator then goes looking
+     * for. An operator trusted to read the shape has not thereby been trusted to read the rows.
+     */
+    public const CAPABILITY_ORDERS = 'orders';
+
+    /**
+     * One market's refund requests as a LIST and not as a count: the returns drill-down under a market card (L-13).
+     *
+     * Apart from `orders` rather than folded into it, because the two name different rows and an operator watching the shelves is not thereby trusted
+     * with what customers have sent back. Apart from `reports` too: the report gives the returns of a market as two numbers, and this names them.
+     */
+    public const CAPABILITY_RETURNS = 'returns';
+
+    /**
+     * One market's live products and their stock as a LIST and not as counts: the stock drill-down under a market card (L-13).
+     *
+     * The overview and the alerts say how many of a market's products are at zero, which is a shape; this names them, which is the catalogue. An
+     * operator trusted to see that a market has run out of eleven things has not thereby been trusted to read its catalogue a page at a time.
+     */
+    public const CAPABILITY_PRODUCTS = 'products';
+
+    /**
+     * One market's stock promised to orders and divided between channels, product by product (L-13).
+     *
+     * Apart from `products`, because the two answer different questions about one shelf: what is ON it, and what has already been promised off it. A
+     * market's promises are also the figure that shows which channel is being starved, which is commercial and not operational.
+     */
+    public const CAPABILITY_INVENTORY = 'inventory';
+
+    /**
+     * One market's shops, the catalogue each holds there, and how many people may work in it (L-13).
+     *
+     * Apart from `products`, because the two name different things about the same rows: one is what the market sells, the other is WHO sells it. A shop
+     * is a business the platform has a contract with, and reading the market's vendors a page at a time is how an operator would learn the shape of
+     * that side of a market -- which an operator trusted to watch the shelves has not thereby been trusted with.
+     */
+    public const CAPABILITY_SELLERS = 'sellers';
+
+    /**
+     * Whether one market can get a parcel to a customer, and where its stock would ship from (L-13).
+     *
+     * Its own capability because it is read by a different person: the delivery state of a market is operations, and it names the carriers the
+     * platform works with, which is commercial.
+     */
+    public const CAPABILITY_LOGISTICS = 'logistics';
+
+    /**
+     * What one market is CONFIGURED to be: its settings and activation state, its campaigns, its policies, its theme, its support and its
+     * integration state (L-13).
+     *
+     * Apart from every other capability, and the one that would be least obviously harmful to fold into `markets`. It is apart because it answers
+     * how a market is SET UP rather than how it is doing, which is the half an operator preparing a launch reads and an operator watching the day's
+     * orders has no use for -- and because the integration state says which marketplaces and which books a market is wired to, which is
+     * commercially sensitive in a way a count of pending orders is not.
+     */
+    public const CAPABILITY_CONFIGURATION = 'configuration';
 
     /**
      * Capabilities a grant has only when it NAMES them.
      *
      * The rule for everything above is that naming none means all, which is right for a list that was fixed when the first grant was made and wrong for a
      * list that grows. A capability added later goes in here, so that an existing grant keeps exactly what it was given and an operator who should have
-     * the new part is given it on purpose. Health is the first: it reads payment and integration failures, and whether a particular operator should see
-     * those is a decision, not an inheritance.
+     * the new part is given it on purpose. Health was the first: it reads payment and integration failures, and whether a particular operator should see
+     * those is a decision, not an inheritance. Reports and exports are here for a stronger reason -- an export takes a market's rows OFF the platform,
+     * and nobody should acquire that because a release shipped.
      */
-    public const NOT_GIVEN_BY_DEFAULT = [self::CAPABILITY_HEALTH];
+    public const NOT_GIVEN_BY_DEFAULT = [
+        self::CAPABILITY_HEALTH, self::CAPABILITY_REPORTS, self::CAPABILITY_EXPORT,
+        self::CAPABILITY_ORDERS, self::CAPABILITY_RETURNS, self::CAPABILITY_PRODUCTS, self::CAPABILITY_INVENTORY,
+        self::CAPABILITY_SELLERS, self::CAPABILITY_LOGISTICS, self::CAPABILITY_CONFIGURATION,
+    ];
 
     protected $fillable = ['admin_id', 'admin_fingerprint', 'level', 'countries', 'capabilities', 'granted_by', 'granted_at', 'revoked_at', 'expires_at'];
 

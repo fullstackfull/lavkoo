@@ -48,11 +48,11 @@
                         @if ($currentVariation['discount'] > 0)
                             <del
                                 class="product-total-unit-price align-middle text-ADB0B7 fs-20 fw-semibold">
-                                {{ webCurrencyConverter(amount: $currentVariation['current_price']) }}
+                                {{ orderMoney(order: $order, amount: $currentVariation['current_price']) }}
                             </del>
                         @endif
                         <span class="fs-30 fw-semibold">
-                            {{ webCurrencyConverter(amount: $currentVariation['discounted_price']) }}
+                            {{ orderMoney(order: $order, amount: $currentVariation['discounted_price']) }}
                         </span>
                     </h2>
                 </div>
@@ -218,7 +218,7 @@
                 </div>
                 <div class="product-price text-primary">
                     <strong class="product-details-chosen-price-amount fs-16">
-                        {{ webCurrencyConverter(amount: $currentVariation['discounted_price'] * ($variantRequest['quantity'] ?? ($product['minimum_order_qty'] ?? 1))) }}
+                        {{ orderMoney(order: $order, amount: $currentVariation['discounted_price'] * ($variantRequest['quantity'] ?? ($product['minimum_order_qty'] ?? 1))) }}
                     </strong>
                 </div>
             </div>
