@@ -131,6 +131,9 @@ class VendorTransactionReportFiguresPerDateFilterTest extends TestCase
     /** The day filter of the ORDER chart, whose single group cannot disagree with itself. */
     public function test_the_order_chart_reports_todays_sale_against_todays_weekday(): void
     {
+        // Two `now()` calls with a write and a report query between them: across midnight they name two different days.
+        $this->freezeTime();
+
         $this->aVendorSale(on: now(), amount: 100);
 
         $this->assertSame([now()->format('l') => 100.0], $this->orderChartFigures('today'));
@@ -163,6 +166,8 @@ class VendorTransactionReportFiguresPerDateFilterTest extends TestCase
     /** The day filter of the EXPENSE chart. */
     public function test_the_expense_chart_reports_todays_discount_against_todays_weekday(): void
     {
+        $this->freezeTime();
+
         $this->aSellerBorneDiscount(on: now(), discount: 10);
 
         $this->assertSame([now()->format('l') => 10.0], $this->expenseChartFigures('today'));

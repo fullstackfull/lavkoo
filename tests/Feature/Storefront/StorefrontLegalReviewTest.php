@@ -120,6 +120,9 @@ class StorefrontLegalReviewTest extends TestCase
 
     public function test_a_review_recorded_today_is_accepted_and_one_of_tomorrow_is_not(): void
     {
+        // "Today" is read three times here -- twice by this test and once by the code it calls -- so it is pinned to one day.
+        $this->freezeTime();
+
         $this->assertSame(now()->toDateString(), $this->record(on: now()->toDateString())['reviewed_on']);
 
         $this->expectException(InvalidArgumentException::class);
