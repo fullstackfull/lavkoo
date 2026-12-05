@@ -20,6 +20,8 @@ use App\Services\Customer\CustomerBalanceLock;
 use App\Services\Customer\WalletMinorUnit;
 use App\Services\Storefront\LedgerAttribution;
 use App\Services\Storefront\LedgerOrigin;
+use App\Enums\Wallet\MarketBalanceKind;
+use App\Services\Wallet\MarketBalanceAuthority;
 use App\Services\Wallet\WalletOverdraft;
 
 class CustomerManager
@@ -93,7 +95,19 @@ class CustomerManager
             // through, and it hands the amount straight back while its switch is off, which is how it ships.
             $credit_amount = WalletMinorUnit::credited($amountInUsd ? $credit : Convert::usd($credit));
             $debit_amount = $amountInUsd ? $debit : Convert::usd($debit);
-            $balance_before = $amountInUsd ? round((float) $current_balance, 2) : $current_balance;
+            // The attribution is read BEFORE the overdraft guard, because it is what says which market this movement belongs to, and
+            // a market switched over for writes (E-01, GCC-15 slice 4) is judged against its OWN account -- the balance the movement is
+            // about to be made from -- and not against the one column, which for such a market is no longer its balance. It still
+            // decides nothing: the market is read, the figure is read, and the guard asks its own question.
+            $wallet_transaction->fill(app(LedgerAttribution::class)->of(table: $wallet_transaction->getTable(), origin: $origin));
+            $market = (string) ($wallet_transaction->{MarketBalanceKind::MARKET_COLUMN} ?? '');
+            $authority = app(MarketBalanceAuthority::class);
+            $marketKeepsItsOwnBalance = $authority->appliesTo($market);
+
+            $balance_before = $marketKeepsItsOwnBalance
+                ? $authority->balanceOf(kind: MarketBalanceKind::Wallet, customerId: $user->id, market: $market)
+                : ($amountInUsd ? round((float) $current_balance, 2) : $current_balance);
+
             if (WalletOverdraft::refuses($balance_before, $debit_amount)) {
                 return false;
             }
@@ -112,12 +126,30 @@ class CustomerManager
             $wallet_transaction->balance = $balanceAfter;
             $wallet_transaction->created_at = now();
             $wallet_transaction->updated_at = now();
-            // What stands behind the row (E-05); dormant until its migration runs, written inside the balance lock and
-            // after the overdraft guard, so it records the write rather than deciding it.
-            $wallet_transaction->fill(app(LedgerAttribution::class)->of(table: $wallet_transaction->getTable(), origin: $origin));
-            $user->wallet_balance = $balanceAfter;
+            // WHICH balance this movement is written to (E-01, GCC-15 slice 4): the account of the market the row names, for a market
+            // switched over for writes, and this same column for every other market and for every movement no market names. The market
+            // is the one the guard above was answered for, the way App\Services\Customer\CustomerWalletWriter reads it, so the two
+            // writers and the mirror that follows them cannot disagree about which market a movement was in. A refused account -- there
+            // is none open in that market -- writes NOTHING: no account, no column, no ledger row, and the caller is answered false as
+            // it is for a wallet that is switched off.
+            if ($marketKeepsItsOwnBalance) {
+                $held = $authority->apply(
+                    kind: MarketBalanceKind::Wallet,
+                    customerId: $user->id,
+                    market: $market,
+                    delta: $add_fund_to_wallet_bonus + $credit_amount - $debit_amount,
+                );
 
-            $user->save();
+                if ($held === null) {
+                    return false;
+                }
+
+                $wallet_transaction->balance = $held;
+            } else {
+                $user->wallet_balance = $balanceAfter;
+                $user->save();
+            }
+
             $wallet_transaction->save();
 
             if (in_array($transaction_type, ['loyalty_point', 'order_place', 'add_fund_by_admin', 'add_fund', 'due_payment_for_order','return_order_amount_by_admin'])) return $wallet_transaction;

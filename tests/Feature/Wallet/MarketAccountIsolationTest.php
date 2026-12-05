@@ -180,12 +180,19 @@ class MarketAccountIsolationTest extends TestCase
 
         $this->assertSame([
             'app/Console/Commands/WalletBackfillMarketAccountsCommand.php' => ['credit'],
+            'app/Services/Wallet/MarketBalanceAuthority.php' => ['moveOpenAccount'],
             'app/Services/Wallet/MarketShadowWrite.php' => ['moveOpenAccount'],
-        ], $movers, 'a third place moves a market account now: it has to be given one market, and never two in one operation');
+        ], $movers, 'a fourth place moves a market account now: it has to be given one market, and never two in one operation');
 
-        // That each of the two is given ONE market is pinned where it can be driven rather than read: MarketShadowWriteTest takes the market
-        // from the ledger row and from nowhere else, and MarketAccountBackfillTest::test_it_fills_the_one_market_it_was_asked_for drives the
-        // command. What this case adds is that there is no THIRD place.
+        // That each of the three is given ONE market is pinned where it can be driven rather than read: MarketShadowWriteTest takes the
+        // market from the ledger row and from nowhere else, MarketWritesToItsOwnAccountTest takes it from the ledger row the writer has
+        // just filled in, and MarketAccountBackfillTest::test_it_fills_the_one_market_it_was_asked_for drives the command. What this case
+        // adds is that there is no FOURTH place.
+        //
+        // The third entry is the one the WRITERS go through (E-01's third criterion, GCC-15 slice 4): a movement of a switched-over market
+        // is applied to that market's account instead of to the one `users` column. It qualifies for this list on the same terms as the
+        // other two -- one market, taken from the caller, with no loop over markets anywhere in it -- and it is what makes a top-up credit
+        // one market's wallet and no other.
     }
 
     /** @return array<string, string> every PHP file of the platform's own code that mentions the account service, by path */

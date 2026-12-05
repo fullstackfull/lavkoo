@@ -594,6 +594,25 @@ return [
             // into its market's account, and the two legitimately part company once a second market holds money, which is what the
             // mirror's divergence line is for. Country codes, for example ['KW'].
             'answers_for' => [],
+
+            // The fourth stage (E-01's third criterion, GCC-15 slice 4), and the first one that moves money somewhere new: the markets
+            // whose own account is the balance a movement is WRITTEN TO. Empty by default, which is the platform of today -- every
+            // movement goes to the one `users` column and is mirrored into its market's account. A market listed here has its credits,
+            // debits, top-ups, refunds and rewards applied to ITS OWN ACCOUNT and the `users` column is left untouched for them, so a
+            // gateway top-up of one selling company credits only that company's wallet and no other market's balance moves by it.
+            //
+            // Three rules hold a market out of this list, and the code enforces all three rather than trusting the configuration:
+            //  1. a market must be reading its own account (`answers_for`) BEFORE it writes to it -- otherwise a customer would be shown
+            //     a column that the money no longer goes to;
+            //  2. the account has to be open already, because opening one inside the writer's transaction is what deadlocks
+            //     (MarketAccountRepository::open). A movement in a market with no open account is REFUSED and nothing is written
+            //     anywhere, which is a configuration error and is logged as one -- run wallet:backfill-market-accounts first;
+            //  3. the mirror stands down for a market listed here: it would otherwise apply the same movement to the same account a
+            //     second time.
+            //
+            // Nothing is listed until the backfill has been rehearsed on a disposable copy of the real database, the reconciler reports
+            // zero unexplained for that market, and the owner has approved it (charter section 4). Country codes, for example ['KW'].
+            'writes_for' => [],
         ],
 
         'payment_methods' => [

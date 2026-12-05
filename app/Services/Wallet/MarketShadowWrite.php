@@ -62,6 +62,13 @@ final class MarketShadowWrite
             return;
         }
 
+        // A market that WRITES to its own account has already had this movement applied by the writer itself (E-01, GCC-15 slice 4), so
+        // mirroring it would add it a second time. A mirror follows the one `users` column; where that column is no longer the balance,
+        // there is nothing to mirror.
+        if (app(MarketBalanceAuthority::class)->appliesTo($market)) {
+            return;
+        }
+
         $delta = (float) ($row->credit ?? 0) + (float) ($row->admin_bonus ?? 0) - (float) ($row->debit ?? 0);
 
         if (abs($delta) <= self::TOLERANCE) {
