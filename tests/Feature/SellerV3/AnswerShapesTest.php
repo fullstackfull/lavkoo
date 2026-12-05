@@ -200,6 +200,8 @@ class AnswerShapesTest extends TestCase
         $this->recordOneStockMovement();
         $this->recordWhatTheOrderEarnedTheSeller();
         $this->holdTheOrdersShipment();
+        $this->giveTheOrdersTheirAddressCopies();
+        $this->payTheOrderOffline(orderId: self::ORDER);
         $this->fillTheListsThatWouldOtherwiseBeEmpty();
     }
 

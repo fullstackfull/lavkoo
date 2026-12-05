@@ -1,8 +1,8 @@
 {
     "files": {
         "order-breakdown.json": "cf516111624dbaa21cbf0b2c2e4facb0c8eb115cd55e2030c55e5dafb96ff535",
-        "order-detail.json": "2c3623e990af43e39b9d70f3dc722984695af138c3f25449be3caf39350690cf",
-        "order-list.json": "1f7cea94f4a3de79bd0cc01049e4d391cf332f60b620dd325c216c3d02f6e43f",
+        "order-detail.json": "771c36927ca1e927665757cabbcbe0323bb7dda466aecebe9b8d430f9a049b96",
+        "order-list.json": "ae45f17e336932c65f9f8e488f2e0330a2eeeb7fd82b67a4885cc279457b9c67",
         "order-shipment-holds.json": "c561611e35bbec8b1983f8c807bce9e00f2e9f1c36f94809fbb05e626d66f7a0",
         "pos-product-list.json": "580e578d9e0e44b983626346b536d2ecb9c19ab799f3722a6dcd7f257cd77f6c",
         "product-list.json": "a854e31376235d3baf3ff6f0f02b278ef2f35d36345121d95416e3799ebf7a32",

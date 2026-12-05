@@ -6,6 +6,7 @@ use App\Models\ReturnShipment;
 use App\Services\AuditLogger;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Storefront\StorefrontCatalog;
+use App\Utils\OrderManager;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -21,6 +22,9 @@ use Illuminate\Support\Facades\Schema;
  */
 trait GrantsSellerMarkets
 {
+    /** The one saved address of the customer every order of this world was placed by. */
+    private const CUSTOMER_ADDRESS = 7;
+
     /** A market no test grants, so a request for it is always a request outside the grant. */
     protected const UNGRANTED_MARKET = 'QA';
 
@@ -312,6 +316,91 @@ trait GrantsSellerMarkets
             // a state production does not hold; and `bought_together_ids` has no type evidence to invent a value against.
             'created_at' => '2026-11-01 10:00:00', 'updated_at' => '2026-11-01 10:00:00',
         ] + $market);
+    }
+
+    /**
+     * The customer's address book, and the copy of it that every order keeps.
+     *
+     * `shipping_addresses` has no migration for its own creation -- the installation dump owns it -- so the columns are the ones
+     * `tests/Support/BuildsAddressSchema` builds from that dump, declared identically here on purpose. The ORDER's copy is not
+     * written by hand: `OrderManager::getOrderAddressSnapshot()` builds it, which is the function the checkout itself calls, so
+     * the recorded shape is the snapshot production writes and not one a fixture invented. With the unified address mode dormant
+     * -- which is how it ships, and the state of this world -- that snapshot is the address row's own `toArray()`, timestamps
+     * included, and the seller app's `BillingAddressData` reads thirteen of its keys.
+     *
+     * WHAT SEEDING THIS MEASURED, and it is not a thing to tidy. Both `orders.shipping_address` and `orders.billing_address` hold
+     * the id of a row of this table, and the answer carries the first as the STRING "7" and the second as the NUMBER 7: `Order`
+     * casts `shipping_address` to `string` and declares no cast for `billing_address` at all. The seller app's own fields mirror
+     * that exactly -- `VatReportModel` declares `String? shippingAddress` beside `int? billingAddress`, each assigned from an
+     * untyped `json[...]` read -- so an installed app would throw on the day either cast was made to match the other. The
+     * recorded shapes now hold both types, which is what makes the asymmetry a pinned fact rather than a surprise; whether the
+     * answer should be changed is an owner's call about an API contract, not a fixture's.
+     */
+    protected function giveTheOrdersTheirAddressCopies(): void
+    {
+        Schema::dropIfExists('shipping_addresses');
+
+        Schema::create('shipping_addresses', function (Blueprint $table) {
+            $table->id();
+            $table->string('customer_id')->nullable();
+            $table->boolean('is_guest')->default(false);
+            $table->string('contact_person_name')->nullable();
+            $table->string('email')->nullable();
+            $table->string('address_type')->default('home');
+            $table->string('address')->nullable();
+            $table->string('city')->nullable();
+            $table->string('zip')->nullable();
+            $table->string('phone')->nullable();
+            $table->string('state')->nullable();
+            $table->string('country')->nullable();
+            $table->string('latitude')->nullable();
+            $table->string('longitude')->nullable();
+            $table->boolean('is_billing')->default(false);
+            $table->timestamps();
+        });
+
+        // An address as the old forms saved it -- a free-text city, a ZIP, no region and no National Address -- which is what the
+        // orders of this world carry: it is the Saudi state that predates the unified address work and the one a seller reading an
+        // order placed before it still sees. The same values as `BuildsPanelAddressSchema::makeLegacyAddress()`, so two worlds do
+        // not disagree about what an old address looks like.
+        DB::table('shipping_addresses')->insert([
+            'id' => self::CUSTOMER_ADDRESS, 'customer_id' => '1', 'is_guest' => 0, 'contact_person_name' => 'Sara Alharbi',
+            'email' => 'sara@example.test', 'address_type' => 'home', 'address' => 'King Fahd Rd 12', 'city' => 'الرياض',
+            'zip' => '12211', 'phone' => '0551234567', 'state' => null, 'country' => 'Saudi Arabia',
+            'latitude' => '24.7', 'longitude' => '46.6', 'is_billing' => 0,
+            'created_at' => '2026-10-20 09:00:00', 'updated_at' => '2026-10-20 09:00:00',
+        ]);
+
+        $snapshot = OrderManager::getOrderAddressSnapshot(addressId: self::CUSTOMER_ADDRESS);
+
+        DB::table('orders')->update([
+            'shipping_address' => self::CUSTOMER_ADDRESS, 'billing_address' => self::CUSTOMER_ADDRESS,
+            'shipping_address_data' => $snapshot, 'billing_address_data' => $snapshot,
+        ]);
+    }
+
+    /**
+     * The offline payment an order was paid with, which is the only row the seller's order answers nest besides the customer and
+     * the courier (`OrderController::details()` eager-loads `order.offlinePayments`).
+     *
+     * `payment_info` is a JSON OBJECT and its keys are only partly a contract: `RestAPI/v1/OrderController` writes `method_id`
+     * and `method_name` itself and then copies in whatever `customer_input` fields the admin gave that payment method, so the
+     * rest of the object is the shop's own configuration. The seller app reads it generically for that reason --
+     * `OfflinePayments.fromJson` turns it into a list of keys and a list of values -- so what this fixture pins is that
+     * `payment_info` is an OBJECT and not the string a refund's column of the same name holds.
+     */
+    protected function payTheOrderOffline(int $orderId): void
+    {
+        DB::table('offline_payments')->insert([
+            'order_id' => $orderId,
+            'payment_info' => json_encode([
+                'method_id' => '1',
+                'method_name' => 'Bank transfer',
+                'transaction_id' => 'TRF-99812',
+                'account_holder_name' => 'Sara Alharbi',
+            ], JSON_UNESCAPED_UNICODE),
+            'created_at' => '2026-11-01 10:10:00', 'updated_at' => '2026-11-01 10:10:00',
+        ]);
     }
 
     /** The seller ledger the statement and one order's breakdown read: the columns those two and the balances ask for, and nothing else. */
