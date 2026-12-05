@@ -3,10 +3,8 @@
 namespace Tests\Feature\Storefront;
 
 use App\Services\Storefront\StorefrontResolver;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Tests\Support\BuildsSellerMarketWorld;
 use Tests\Support\GrantsSellerMarkets;
 use Tests\TestCase;
@@ -45,19 +43,6 @@ class SellerAppProductEditKeepsItsMarketTest extends TestCase
         $this->createTheMarketGrantTable();
         $this->giveProductsTheirStockColumns();
         $this->createTheDigitalCatalogueTables();
-        $this->giveProductsTheColumnsOnlyTheEditWrites();
-    }
-
-    /**
-     * The two SEO columns `updateProduct` writes and `add_new` does not, so the shared world does not carry them. Added here
-     * rather than in the shared trait, which other tests of the add path read.
-     */
-    private function giveProductsTheColumnsOnlyTheEditWrites(): void
-    {
-        Schema::table('products', function (Blueprint $table) {
-            $table->text('meta_title')->nullable();
-            $table->text('meta_description')->nullable();
-        });
     }
 
     protected function tearDown(): void

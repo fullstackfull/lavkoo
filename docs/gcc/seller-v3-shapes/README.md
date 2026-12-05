@@ -47,12 +47,16 @@ it, so a hand edit on either side is red.
 ## What this does not cover
 
 * The world is the **inferred** seller world the other seller tests use, not the installation dump, so for most of its tables a key
-  that only a real column would add is not here. **`shops` is the exception, and deliberately so**, because
-  `SellerController::shop_info()` answers `response()->json($shop)` — the whole model, with no resource, no `select()` and no
-  `$hidden` on `App\Models\Shop` — and four more answers nest that same object. Every column `Shop::$fillable`, its `@property`
-  docblock and the migrations together prove is on that table is declared in the fixture, so the contract can notice one of them
-  moving. What is still out of reach there is only a column the **installation dump alone** would add: the dump is not in this
-  repository, so nothing here can enumerate it. Any other table of this world is still as narrow as its own tests need.
+  that only a real column would add is not here. **`shops` and `products` are the exceptions, and deliberately so.**
+  `SellerController::shop_info()` answers `response()->json($shop)` and `ProductController::list()` answers
+  `response()->json($products)` — the whole model in each case, with no resource and no `select()`, and `App\Models\Shop` declares
+  no `$hidden` at all while `App\Models\Product` hides exactly two columns. Four more answers nest the shop and four nest a product
+  row. So for those two tables every column the model's `$fillable`, its `@property` docblock, its `$casts` and the migrations
+  together prove is there is declared in the fixture, and the contract can notice one of them moving. The check that it is complete
+  rather than merely wider: for both, the set of **declared keys that no shape carries is empty**. What is still out of reach is
+  only a column the **installation dump alone** would add: the dump is not in this repository, so nothing here can enumerate it.
+  Any other table of this world is still as narrow as its own tests need, and `orders` is the largest of those — read its
+  controller's answers before treating its declared-but-unrecorded keys as a hole rather than an upper bound.
 * The answers are of a shop with a little of everything, not of every state each screen has.
 * The list is the **reads** the app makes. A write's answer is a message and a status, and the app's handling of every refusal
   shape is pinned separately (`api_error_handler_body_shapes_test.dart`).

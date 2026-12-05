@@ -4,6 +4,8 @@
         "[]": {
             "added_by": "string",
             "attributes": "string",
+            "barcode": "null",
+            "bought_together_ids": "null",
             "brand_id": "null",
             "category_id": "null",
             "category_ids": "string",
@@ -17,6 +19,7 @@
             "colors": "string",
             "created_at": "string",
             "current_stock": "int",
+            "denied_note": "null",
             "details": "null",
             "digital_file_ready": "null",
             "digital_file_ready_full_url": {
@@ -30,17 +33,26 @@
             "digital_product_type": "null",
             "discount": "int",
             "discount_type": "string",
+            "featured": "int",
+            "featured_status": "int",
+            "flash_deal": "int",
+            "free_shipping": "int",
             "id": "int",
             "images": "string",
             "images_full_url": {
                 "[]": "empty"
             },
+            "is_shipping_cost_updated": "int",
             "is_shop_temporary_close": "int",
+            "meta_description": "null",
+            "meta_image": "null",
             "meta_image_full_url": {
                 "key": "null",
                 "path": "null",
                 "status": "int"
             },
+            "meta_title": "null",
+            "min_qty": "int",
             "minimum_order_qty": "int",
             "multiply_qty": "int",
             "name": "string",
@@ -52,7 +64,9 @@
             },
             "preview_file_storage_type": "null",
             "product_type": "string",
+            "published": "int",
             "purchase_price": "int",
+            "refundable": "int",
             "request_status": "int",
             "reviews": {
                 "[]": "empty"
@@ -134,12 +148,17 @@
                 },
                 "updated_at": "string"
             },
+            "seller_id": "int",
             "shipping_cost": "int",
             "shop_id": "null",
             "slug": "string",
             "status": "int",
             "sub_category_id": "null",
             "sub_sub_category_id": "null",
+            "tax": "int",
+            "tax_model": "string",
+            "tax_type": "string",
+            "temp_shipping_cost": "null",
             "thumbnail": "null",
             "thumbnail_full_url": {
                 "key": "null",

@@ -90,6 +90,41 @@ trait GrantsSellerMarkets
             ] as $column) {
                 $table->text($column)->nullable();
             }
+
+            // THE NINETEEN COLUMNS THE MODEL DECLARES AND NO RECORDED SHAPE CARRIED. `ProductController::list()` answers
+            // `response()->json($products)` over `Product::with(...)->withCount('reviews')->where(...)->get()` -- no API resource and no
+            // `select()` -- so every column of `products` except the two in `$hidden` is a key the seller app is sent, and four recorded
+            // answers nest this object. Measured the same way the shop was: what `Product` DECLARES (`@property` + `$fillable` +
+            // `$appends`, less `$hidden`) is 68 keys; the shapes carried 55.
+            //
+            // Each type below is the repository's own evidence, never a guess. Ten come from a migration. Eight are on the table only
+            // because the installation dump put them there, and for those the type is `Product::$casts` -- which is better evidence
+            // than a migration anyway, because a cast is what decides the type the device is SERVED. The nineteenth has neither, and
+            // says so on its own line.
+            $table->string('barcode', 191)->nullable();                 // 2022_xx add_..._to_products
+            $table->string('denied_note')->nullable();                  // migration
+            $table->boolean('is_shipping_cost_updated')->nullable();    // 2022_03_14_074413 (its dropColumn is in down(), not up())
+            $table->string('meta_title')->nullable();                   // migration
+            $table->string('meta_description')->nullable();             // migration
+            $table->string('meta_image')->nullable();                   // migration
+            $table->string('tax')->nullable();                          // migration, as ->change(); cast `float`
+            $table->string('tax_type')->nullable();                     // migration, as ->change(); cast `string`
+            $table->string('tax_model', 20)->default('exclude');        // migration, with this default
+            // Not float, though `@property` and the cast both say float: 2026_05_07_000001 modifies this column to
+            // DECIMAL(40,20) NULL DEFAULT NULL, and the money-column guard reads the latest migration, not the cast.
+            $table->decimal('temp_shipping_cost', 40, 20)->nullable();  // 2026_05_07_000001
+            $table->unsignedBigInteger('seller_id')->nullable();        // dump; `@property int` and cast `integer`
+            $table->integer('featured')->nullable();                    // dump; cast `integer`
+            $table->integer('featured_status')->nullable();             // dump; cast `integer`
+            $table->integer('flash_deal')->nullable();                  // dump; cast `integer`
+            $table->integer('free_shipping')->nullable();               // dump; cast `integer`
+            $table->integer('min_qty')->nullable();                     // dump; cast `integer`
+            $table->integer('published')->nullable();                   // dump; cast `integer`
+            $table->integer('refundable')->nullable();                  // dump; cast `integer`
+            // The one column with NO type evidence anywhere: no migration, no `@property`, no cast. `$fillable` names it and
+            // `BoughtTogetherService` reads it as `$product->bought_together_ids ?? ''`, so it is text that holds a list. Declared as
+            // text for that reason alone, and the uncertainty is the reason it is left unset below rather than given an invented format.
+            $table->text('bought_together_ids')->nullable();
         });
 
         if ($withTheMarketColumn) {
@@ -234,6 +269,24 @@ trait GrantsSellerMarkets
             'images' => json_encode([]), 'color_image' => json_encode([]), 'colors' => json_encode([]),
             'choice_options' => json_encode([]), 'variation' => json_encode([]), 'attributes' => json_encode([]),
             'category_ids' => json_encode([]), 'discount_type' => 'flat', 'unit' => 'pc',
+            // The twelve of the nineteen that EVERY production row carries, so they record their type instead of a bare `null`.
+            //
+            // `tax` is worth a sentence, because the shape it produces is NOT the type its cast names. The column is a string, the cast
+            // is `float`, and the value here is 0 -- so the cast makes it 0.0, `json_encode` writes a whole-number float as `0`, and the
+            // recording reads `int`. That is genuinely what a device is served for this row, and a zero rate is the common production
+            // case, so it is recorded rather than engineered around. What it still catches: drop the cast and the raw string arrives as
+            // `"0"` -> `string`, red; change the cast to string, same. What it cannot catch is float being swapped for int, because at
+            // this value they are the same four bytes on the wire. Seeding a fractional rate instead would close that, and would also
+            // change a number that order and price arithmetic reads across the sixteen files sharing this world -- a behavioural change
+            // dressed as a fixture change, which is not worth it for one bit of type resolution.
+            'seller_id' => $sellerId, 'published' => 1, 'refundable' => 1, 'free_shipping' => 0, 'min_qty' => 1,
+            'featured' => 0, 'featured_status' => 0, 'flash_deal' => 0, 'is_shipping_cost_updated' => 0,
+            'tax' => 0, 'tax_type' => 'percent', 'tax_model' => 'exclude',
+            // The other seven stay unset, each for its own reason: `barcode` and `denied_note` belong to products that have one and to
+            // ones that were refused, neither of which this world is about; `meta_title`, `meta_description` and `meta_image` are
+            // optional, and `meta_image` feeds an already-recorded `meta_image_full_url` sub-shape that a filename would rewrite;
+            // `temp_shipping_cost` is the shipping cost BEFORE an update, and `is_shipping_cost_updated` is 0 here, so a value would be
+            // a state production does not hold; and `bought_together_ids` has no type evidence to invent a value against.
             'created_at' => '2026-11-01 10:00:00', 'updated_at' => '2026-11-01 10:00:00',
         ] + $market);
     }
