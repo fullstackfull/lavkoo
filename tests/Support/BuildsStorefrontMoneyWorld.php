@@ -120,7 +120,14 @@ trait BuildsStorefrontMoneyWorld
         ];
     }
 
-    /** The platform of the money world converts from a base currency (the riyal at 3.75), where an amount that was converted by mistake shows as another number. */
+    /**
+     * Runs the platform on one of its two currency models, and says so rather than assuming it.
+     *
+     * The multi-currency case needs the rates as well as the setting -- it is the model where an amount converted by mistake shows as another
+     * number, and with every rate at 1 there would be nothing to see. The setting itself is written for BOTH, because the worlds that call this
+     * start from different models (the checkout world sells in one currency, the money world converts from the riyal at 3.75) and a helper that
+     * only writes one of them is asserting the caller's starting point instead of establishing its own.
+     */
     protected function runThePlatformAs(string $model): void
     {
         if ($model === 'multi_currency') {
@@ -130,10 +137,11 @@ trait BuildsStorefrontMoneyWorld
                     values: ['name' => $code, 'symbol' => $currency['symbol'], 'exchange_rate' => $currency['rate'], 'status' => 1],
                 );
             }
-            DB::table('business_settings')->updateOrInsert(['type' => 'currency_model'], ['value' => 'multi_currency']);
-            clearWebConfigCacheKeys();
-            cache()->forget('active_currency_list');
         }
+
+        DB::table('business_settings')->updateOrInsert(['type' => 'currency_model'], ['value' => $model]);
+        clearWebConfigCacheKeys();
+        cache()->forget('active_currency_list');
 
         $this->assertSame($model, getWebConfig('currency_model'), 'the platform runs the currency model of the case');
         $this->assertSame('single_currency', $this->inStorefront(country: 'KW', callback: fn (): string => getWebConfig('currency_model')), 'the Kuwaiti storefront trades in its own money whatever the platform does');

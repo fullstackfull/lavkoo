@@ -227,9 +227,12 @@ trait BuildsStorefrontAddressSchema
             $table->unsignedBigInteger('seller_id')->nullable();
             $table->string('author_type')->default('admin');
             $table->string('name')->nullable();
+            // Every page that names a shop links to it, and `route('vendor-shop')` takes the slug as its only parameter -- so a shop
+            // without one is not a shop with a missing field, it is a 500 on the page. The installer gives the in-house shop a slug.
+            $table->string('slug')->nullable();
             $table->timestamps();
         });
-        DB::table('shops')->insert(['id' => 1, 'author_type' => 'admin', 'name' => 'In-house shop']);
+        DB::table('shops')->insert(['id' => 1, 'author_type' => 'admin', 'name' => 'In-house shop', 'slug' => 'in-house-shop']);
     }
 
     /** One in-house physical product in the cart of a customer, or of a guest session ($isGuest). */
