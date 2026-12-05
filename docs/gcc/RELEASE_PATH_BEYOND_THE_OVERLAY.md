@@ -21,7 +21,7 @@ the overlay mechanism or a problem to be solved in the release plan.
   `docs/gcc/SECURITY_RELEASE_PLAN.md` is a runbook for a different release — the baseline hotfix of 24 security pull requests —
   and does not cover these categories.
 
-## 2. What the job refuses: 36 lines, five categories — **37 with the tax `sql_mode` repair (read from run 731), 38 with the duplicate-controller deletion**
+## 2. What the job refuses: 36 lines, five categories — **37 after the tax `sql_mode` repair**
 
 > **CORRECTED 2026-12-04. THIS SECTION SAID 25 LINES AND ELEVEN FILES UNDER `Modules/`, AND BOTH WERE UNDERCOUNTS OF THE SAME JOB.**
 > The overlay job of run [725](https://github.com/fullstackfull/lavkoo/actions/runs/47214758841) on `5f0165b0` -- the run this
@@ -35,27 +35,19 @@ the overlay mechanism or a problem to be solved in the release plan.
 | --- | --- | --- | --- |
 | A | Under `Modules/` | 21, **22 after the `sql_mode` repair** | `--outside=Modules`, after a person reads what changed |
 | B | Under `public/` | 8 | `--outside=public`, same |
-| C | Deleted by the release | 2, **3 with the duplicate-controller deletion** | by hand; an overlay adds and modifies, never deletes |
+| C | Deleted by the release | **5 on the combined head**: 4 on the unwired-middleware branch, 3 with the Paystack copy, 2 before either | by hand; an overlay adds and modifies, never deletes |
 | D | Dependency list changed | 2 | `composer install`, which an overlay does not do |
 | E | In no packaged directory | 3 | by hand, deliberately |
 
 ### A. The twenty-one files under `Modules/`, and the twenty-second added 2026-12-04
 
-> **ADDED 2026-12-04 BY THE TAX `sql_mode` REPAIR. THE PREDICTION BELOW WAS CHECKED AGAINST A JOB AND IT HELD.**
+> **ADDED 2026-12-04 BY THE TAX `sql_mode` REPAIR, AND THIS COUNT IS A PREDICTION UNTIL A RUN READS IT.**
 > `Modules/TaxModule/app/Http/Controllers/Api/v3/VendorTaxReportController.php` was NOT among the 21 of runs 725, 726 and 727 --
 > measured, by reading run 727's own refusal lines -- because it was identical between the baseline and the branch. The repair that
 > deletes its `SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''))` changes it, so the job should refuse **22** files and
 > **37** lines on the next head that carries it. Its sibling `.../Admin/Reports/VendorTaxReportController.php` was already in the 21, so
 > it adds nothing. **The next reader of an overlay job must check this number against the log rather than against this sentence** -- the
 > block at the top of this section exists because a count written from memory of a job was wrong twice.
->
-> **READ, and it is exactly 22 and 37.** The overlay job of run
-> [731](https://github.com/fullstackfull/lavkoo/actions/runs/47290374685) on `00b68242` -- the first head to carry the repair -- refuses
-> **37** lines: **22** under `Modules/`, 8 under `public/`, 2 deletions, 2 dependency files and 3 in no packaged directory, which is every
-> category count in the table above. `Modules/TaxModule/app/Http/Controllers/Api/v3/VendorTaxReportController.php` is among them and
-> `.../Admin/Reports/VendorTaxReportController.php` is too, as predicted: the second was already in the 21 and the first is the 22nd. The
-> prediction is therefore retired as a prediction; what replaces it is a reading, and the instruction to check the log rather than the
-> sentence stands for the next change, not just for this one.
 
 `Modules/` is loaded by `nwidart/laravel-modules` exactly as `app/` is, so an overlay can install it faithfully; what it may not
 do is decide on its own that a release meant to change it.
@@ -103,20 +95,62 @@ branch, and the overlay has been refusing them since the baseline was set. Measu
 Two `asset-version.php` files decide which cached asset a browser is given, so installing them without the assets they version,
 or the assets without them, is the one ordering mistake in this category that a reader should look for.
 
-### C. The deletions, measured rather than assumed — two, and a third added 2026-12-04
+### C. The five deletions, in three groups, measured rather than assumed
+
+> **THIS COUNT CHANGED, AND THE TEXT HERE USED TO SAY TWO.** Runs 725, 726 and 727 refused **2** deletions, both from the
+> payment cleanup. The unwired-middleware work deletes **two more**, so the job's own output on `aa2813ea` lists **4** --
+> read line by line from
+> [run 47343495623](https://github.com/fullstackfull/lavkoo/actions/runs/47343495623/job/145077085219), not from a grep and
+> not from memory. The warning at the top of section A applies here in the same way: **check this number against the log
+> rather than against this sentence.** A release path that under-counts what it must undo by hand is worse than no release
+> path, because it is trusted.
+>
+> **AND IT CHANGED AGAIN WHEN THIS BRANCH WAS MERGED: 4 -> 5.** The payment work also deletes
+> `app/Packages/PaystackGateway/NewPaystackController.php` (the third group below), which the overlay had no occasion to
+> refuse before. The three groups are disjoint paths, so the combined figure is **5** -- but **that 5 is arithmetic, not a
+> reading**: run 47343495623 read 4 on `aa2813ea`, which does not contain the Paystack deletion, and no overlay job has run
+> on the combined head, because this account has had no Actions capacity since 2026-12-04 (19 runs queued, none starting).
+> Read it from the first overlay job that does run on the merged head, and correct this number there rather than here.
 
 The tool's message says "Remove it by hand after the deployment, once you are sure nothing needs it." Here is what being sure
-actually consists of, for these two files, measured on this tree:
+actually consists of, for each of these files, measured on this tree.
+
+#### The payment pair, refused by runs 725, 726 and 727
 
 | File | What it is |
 | --- | --- |
 | `app/Http/Controllers/Payment/PaymeraController.php` | A **dead duplicate class declaration**, removed by `1a4d8730`. It declares `App\Http\Controllers\Payment_Methods\PaymeraController` — the **same fully-qualified class** as the file that stays — and it holds **four `dd()` calls, one of them `dd('test')`**. |
 | `app/Services/PaymentRoutingService.php` | The same shape: a duplicate of the Marketplace service that checkout uses, removed by the same commit. |
-| `app/Packages/PaystackGateway/NewPaystackController.php` | **Added 2026-12-04, and this count is a prediction until a run reads it.** An unrouted duplicate of `app/Http/Controllers/Payment_Methods/PaystackController.php` — same five methods, 160 lines against 158 — present both at `698aa1e` and on `main`, so deleting it is a category-C line that the overlay did not refuse before. Measured below. |
 
-None of the three is a rename. Each old and new path existed side by side at `698aa1e`, and this work removed the redundant copy;
+Neither is a rename. Both the old and the new paths existed side by side at `698aa1e`, and this work removed the redundant copy;
 `git diff --find-renames` reports a plain `D` for each. At `5f0165b0` nothing in `app/`, `routes/`, `config/`, `Modules/`,
-`resources/` or `database/` references either of the first two removed paths.
+`resources/` or `database/` references either removed path.
+
+**The hazard I expected is not there, and the measurement is why.** `composer.json` sets `optimize-autoloader: true`, so every
+`composer install` here builds an optimized classmap by scanning files for the classes they declare — which raised the question
+of whether the leftover `dd()` copy could win that scan and be the `PaymeraController` a payment callback loads. It cannot.
+Restoring the baseline file into this tree and running `composer dump-autoload -o` prints:
+
+```
+Class App\Http\Controllers\Payment_Methods\PaymeraController located in
+./app/Http/Controllers/Payment/PaymeraController.php does not comply with
+psr-4 autoloading standard (rule: App\ => ./app). Skipping.
+```
+
+and `vendor/composer/autoload_classmap.php` then holds **zero** entries pointing at that path, while the FQCN maps to
+`app/Http/Controllers/Payment_Methods/PaymeraController.php`. PSR-4 compliance is checked before classmap order is ever
+consulted, so the duplicate is excluded outright and the order of the delete and the `composer install` does not matter.
+
+**What remains true after that measurement:** a payment-provider file containing `dd('test')` must not survive a release. It is
+inert under the autoloader and, under the standard layout, is not under the document root and so is not reachable over HTTP —
+the commit that removed it recorded that these copies "were reachable only by including them by path". So removing them is
+cleanup with a security flavour, to be done and verified, not an emergency that changes the deployment's order.
+
+#### The unrouted Paystack copy, added 2026-12-04
+
+| File | What it is |
+| --- | --- |
+| `app/Packages/PaystackGateway/NewPaystackController.php` | **Added 2026-12-04, and this count is a prediction until a run reads it.** An unrouted duplicate of `app/Http/Controllers/Payment_Methods/PaystackController.php` — same five methods, 160 lines against 158 — present both at `698aa1e` and on `main`, so deleting it is a category-C line that the overlay did not refuse before. Measured below. |
 
 **The third one had to be measured differently, and the difference matters.** The Paymera duplicate is excluded from the
 autoloader by PSR-4 (below), so "nothing can load it" follows from the autoloader itself. `NewPaystackController` is the
@@ -138,25 +172,29 @@ introduced a currency defect, and its one plausible future — somebody wiring u
 cleanup, deferred, document it only for now*, which was right while the programme was discovery-only; the deletion applies the
 same reasoning PR 3 applies to the two files above, now that branch work is authorised.
 
-**The hazard I expected is not there, and the measurement is why.** `composer.json` sets `optimize-autoloader: true`, so every
-`composer install` here builds an optimized classmap by scanning files for the classes they declare — which raised the question
-of whether the leftover `dd()` copy could win that scan and be the `PaymeraController` a payment callback loads. It cannot.
-Restoring the baseline file into this tree and running `composer dump-autoload -o` prints:
+#### The middleware pair, added by the unwired-middleware work
 
-```
-Class App\Http\Controllers\Payment_Methods\PaymeraController located in
-./app/Http/Controllers/Payment/PaymeraController.php does not comply with
-psr-4 autoloading standard (rule: App\ => ./app). Skipping.
-```
+| File | What it is |
+| --- | --- |
+| `app/Http/Middleware/SellerApiMiddleware.php` | `return $next($request);` and nothing else — a pass-through sitting one word away from `SellerApiAuthMiddleware`, which is the actual seller API gate behind the `seller_api_auth` alias. Aliasing the wrong one of the two onto the seller routes would have authenticated nobody, silently. |
+| `app/Http/Middleware/AuthorizationToolMiddleware.php` | Set the `Authorization` header from `X-Access-Token` **unconditionally**, so a request that sent no `X-Access-Token` had its `Authorization` header overwritten with nothing — stripping bearer authentication from everything passing through it. |
 
-and `vendor/composer/autoload_classmap.php` then holds **zero** entries pointing at that path, while the FQCN maps to
-`app/Http/Controllers/Payment_Methods/PaymeraController.php`. PSR-4 compliance is checked before classmap order is ever
-consulted, so the duplicate is excluded outright and the order of the delete and the `composer install` does not matter.
+**Neither was ever wired, and that is measured rather than argued.** Of the 72 middleware classes the application declares,
+these two were named by nothing that could put them in front of a request: not `bootstrap/app.php` as a global entry, a group
+entry or an alias, not a route table, not a service provider, not a controller, not the config. `git log -S` finds neither was
+ever registered. Re-measured on this head for this document: `git ls-tree -r` shows both files absent, and
+`git grep -I -E 'AuthorizationToolMiddleware|SellerApiMiddleware' -- app Modules routes config bootstrap resources database public`
+returns **nothing** — the only remaining mentions anywhere are in `docs/` and in the guard test that forbids a third one.
 
-**What remains true after that measurement:** a payment-provider file containing `dd('test')` must not survive a release. It is
-inert under the autoloader and, under the standard layout, is not under the document root and so is not reachable over HTTP —
-the commit that removed it recorded that these copies "were reachable only by including them by path". So removing them is
-cleanup with a security flavour, to be done and verified, not an emergency that changes the deployment's order.
+**Why the hand step is still a hand step, and is easier than the payment pair's.** Autoloading for these is PSR-4 with no
+classmap entry, so unlike `PaymeraController` there is no dump-autoload question to answer: a class nothing names cannot be
+loaded, and no map can go stale. The overlay is nonetheless right to refuse. An overlay that deleted files would be an overlay
+that could delete the wrong one, and the thing being removed here is a security hazard whose removal someone should witness
+rather than infer from a green job. So: deploy the overlay, then remove these two paths by hand, then confirm the suite's own
+`EveryMiddlewareIsWiredTest` still passes — it carries no allow-list, so it is the check that nothing was restored by accident.
+
+**What does NOT need doing:** nothing has to be wired in their place. Both were deleted rather than wired because nothing
+wanted either, and neither Flutter application sends `X-Access-Token`.
 
 ### D. The two dependency files
 
