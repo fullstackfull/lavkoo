@@ -48,7 +48,7 @@ trait BuildsApiAddressSchema
             $table->string('tax_type', 100)->default('order_wise');
             $table->string('country_code', 20)->nullable()->index();
             $table->string('tax_payer', 20)->nullable()->default('vendor');
-            $table->text('tax_ids')->nullable();
+            $table->tinyText('tax_ids')->nullable();
             $table->boolean('is_default')->default(false);
             $table->boolean('is_active')->default(true);
             $table->boolean('is_included')->default(false);
@@ -59,7 +59,7 @@ trait BuildsApiAddressSchema
             $table->id();
             $table->string('name')->index();
             $table->unsignedBigInteger('system_tax_setup_id')->nullable();
-            $table->text('tax_ids')->nullable();
+            $table->tinyText('tax_ids')->nullable();
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
@@ -162,9 +162,9 @@ trait BuildsApiAddressSchema
             $table->string('bring_change_amount_currency')->nullable();
             $table->decimal('admin_commission', 40, 20)->default(0);
             $table->unsignedBigInteger('shipping_address')->nullable();
-            $table->longText('shipping_address_data')->nullable();
+            $table->text('shipping_address_data')->nullable();
             $table->unsignedBigInteger('billing_address')->nullable();
-            $table->longText('billing_address_data')->nullable();
+            $table->text('billing_address_data')->nullable();
             $table->string('shipping_responsibility')->nullable();
             $table->decimal('shipping_cost', 40, 20)->default(0);
             $table->decimal('extra_discount', 40, 20)->default(0);
@@ -223,7 +223,7 @@ trait BuildsApiAddressSchema
             $table->integer('current_stock')->default(10);
             $table->longText('variation')->nullable();
             $table->integer('status')->default(1);
-            $table->integer('request_status')->default(1);
+            $table->boolean('request_status')->default(1);
             $table->decimal('unit_price', 40, 20)->default(10);
             $table->decimal('purchase_price', 40, 20)->default(0);
             $table->string('tax')->default(0);
@@ -233,7 +233,7 @@ trait BuildsApiAddressSchema
             $table->string('discount_type')->nullable();
             $table->integer('minimum_order_qty')->default(1);
             $table->decimal('shipping_cost', 40, 20)->default(0);
-            $table->integer('multiply_qty')->default(0);
+            $table->boolean('multiply_qty')->default(0);
             $table->text('category_ids')->nullable();
             $table->string('thumbnail')->nullable();
             $table->longText('images')->nullable();
@@ -384,7 +384,7 @@ trait BuildsApiAddressSchema
         $this->createTableOnce('offline_payment_methods', function (Blueprint $table) {
             $table->id();
             $table->string('method_name')->nullable();
-            $table->longText('method_informations')->nullable();
+            $table->text('method_informations')->nullable();
             $table->boolean('status')->default(true);
             $table->timestamps();
         });

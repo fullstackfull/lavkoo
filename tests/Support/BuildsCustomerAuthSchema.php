@@ -39,7 +39,7 @@ trait BuildsCustomerAuthSchema
             $table->string('referral_code')->nullable();
             $table->integer('referred_by')->nullable();
             $table->string('cm_firebase_token_web')->nullable();
-            $table->integer('login_hit_count')->default(0);
+            $table->tinyInteger('login_hit_count')->default(0);
             $table->boolean('is_temp_blocked')->default(false);
             $table->timestamp('temp_block_time')->nullable();
             $table->timestamp('email_verified_at')->nullable();

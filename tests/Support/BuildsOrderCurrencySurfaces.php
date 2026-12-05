@@ -97,7 +97,7 @@ trait BuildsOrderCurrencySurfaces
                 $table->string('f_name')->nullable();
                 $table->string('email')->nullable();
                 $table->unsignedBigInteger('admin_role_id')->default(1);
-                $table->integer('status')->default(1);
+                $table->boolean('status')->default(1);
                 $table->timestamps();
             });
             DB::table('admins')->insert(['id' => 1, 'name' => 'Master', 'f_name' => 'Master', 'email' => 'master@example.test', 'admin_role_id' => 1, 'status' => 1]);

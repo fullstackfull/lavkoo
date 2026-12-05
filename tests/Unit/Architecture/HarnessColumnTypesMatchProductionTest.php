@@ -125,11 +125,11 @@ class HarnessColumnTypesMatchProductionTest extends TestCase
      * How many divergences there are, which must only ever fall.
      *
      * The three floors above say the scan has not stopped reading. This one says the opposite thing about the
-     * inventory: 77 declarations over 31 columns disagree with production today, and adding a 78th is a thing to
+     * inventory: 28 declarations over 11 columns disagree with production today, and adding a 29th is a thing to
      * notice even when it is correctly named below. It is a CEILING, so closing a column passes and must then be
      * lowered in the same commit, which `test_every_named_divergence_is_still_one` already forces.
      *
-     * It has fallen three times, from 193 on the day it was written:
+     * It has fallen four times, from 193 on the day it was written:
      *  - to 160, when the four columns of the group called THE KIND FLIP WITH CONSEQUENCES were closed: an id
      *    production keeps as a string and 33 fixture declarations built as an integer;
      *  - to 142, when the two `json` groups were closed: 18 declarations over 9 columns built as `text` or `longText`
@@ -146,10 +146,23 @@ class HarnessColumnTypesMatchProductionTest extends TestCase
      *    guard's own scanner rather than from a search for the column's name -- `product_id`, `order_id`, `user_id`
      *    and `customer_id` are each carried by tables outside the group.
      *
+     *  - to 28, when the seven remaining WIDTH groups went in one pass, 49 declarations over 20 columns: four
+     *    `text` columns built `longText`, two `tinyText` built `text`, five `boolean` built `integer`, four
+     *    `tinyInteger` built `integer`, `orders.checked` built a string, `sellers.stock_limit` built a decimal,
+     *    `category_shipping_costs.category_id` built eight bytes instead of four, and the two refund ids that
+     *    production keeps as integers and two fixtures kept as varchars. Every one was read from its own migration
+     *    first. **One reason in the old inventory was wrong and is worth not repeating:** the `boolean declared
+     *    integer` group said "these are written 0 and 1 everywhere", and `products.request_status` is written **2**
+     *    as well -- `app/Utils/product.php` counts `request_status = 2` as denied. Nothing truncates, because a
+     *    MySQL `boolean` is a `TINYINT(1)` whose `(1)` is a display width and which holds 2 happily, and
+     *    `App\Models\Product` casts the column to `integer` rather than to `bool`. But a three-state approval
+     *    declared `boolean` is a thing a reader should know about this schema, and the entry that was supposed to
+     *    say so said the opposite.
+     *
      * The column figure above is counted from the inventory rather than copied forward: at 142 this comment said 50
      * columns where `NAMED_DIVERGENCES` listed 51, so subtracting the twenty would have carried the error on.
      */
-    private const DIVERGENCES_AT_MOST = 77;
+    private const DIVERGENCES_AT_MOST = 28;
 
     /**
      * Every divergence that exists today, grouped by its exact shape, with the reason it is what it is.
@@ -166,73 +179,6 @@ class HarnessColumnTypesMatchProductionTest extends TestCase
             'harness' => 'boolean',
             'columns' => [
                 'orders.is_pause',
-            ],
-        ],
-        'integer declared decimal' => [
-            'why' => '`2025_06_26_233404` gives `sellers.stock_limit` an `integer`. One fixture declares a decimal, so a test '
-                . 'can hold two and a half items of stock. ',
-            'production' => 'integer',
-            'harness' => 'decimal',
-            'columns' => [
-                'sellers.stock_limit',
-            ],
-        ],
-        'boolean declared integer' => [
-            'why' => 'a flag production stores in one byte, declared four bytes wide. Inert in both directions that matter: '
-                . 'these are written 0 and 1 everywhere, and every value a `boolean` column holds an `integer` holds too. ',
-            'production' => 'boolean',
-            'harness' => 'integer',
-            'columns' => [
-                'admins.status',
-                'products.multiply_qty',
-                'products.request_status',
-                'stock_clearance_products.is_active',
-                'stock_clearance_setups.is_active',
-            ],
-        ],
-        'tinyInteger declared integer' => [
-            'why' => 'a counter production caps at 127, declared four bytes wide. This is the direction that lets a test pass '
-                . 'where production would refuse -- a 128th approval, a 200th login attempt -- so it is a finding and not '
-                . 'merely untidy. ',
-            'production' => 'tinyInteger',
-            'harness' => 'integer',
-            'columns' => [
-                'orders.edited_status',
-                'refund_requests.approved_count',
-                'refund_requests.denied_count',
-                'users.login_hit_count',
-            ],
-        ],
-        'text declared longText' => [
-            'why' => 'production caps these at 64 KB and the fixture takes 4 GB. An address snapshot or a colour list over 64 KB '
-                . 'passes here and is truncated there. ',
-            'production' => 'text',
-            'harness' => 'longText',
-            'columns' => [
-                'offline_payment_methods.method_informations',
-                'orders.billing_address_data',
-                'orders.shipping_address_data',
-                'products.colors',
-            ],
-        ],
-        'boolean declared string' => [
-            'why' => '`2022_02_11_225355` gives `orders.checked` a `boolean`. One fixture declares a string, so `\'yes\'` is '
-                . 'storable where production stores `1`. ',
-            'production' => 'boolean',
-            'harness' => 'string',
-            'columns' => [
-                'orders.checked',
-            ],
-        ],
-        'unsignedBigInteger declared string' => [
-            'why' => 'a foreign key production stores as an eight-byte integer, declared a varchar. A join still works on MySQL '
-                . 'through coercion, which is why it has gone unnoticed, and the coercion is exactly what a strict comparison '
-                . 'does not do. ',
-            'production' => 'unsignedBigInteger',
-            'harness' => 'string',
-            'columns' => [
-                'refund_statuses.change_by_id',
-                'refund_transactions.refund_id',
             ],
         ],
         'string declared text' => [
@@ -252,23 +198,6 @@ class HarnessColumnTypesMatchProductionTest extends TestCase
                 'products.category_ids',
                 'products.meta_description',
                 'seo_meta_info.description',
-            ],
-        ],
-        'tinyText declared text' => [
-            'why' => 'the same shape at a smaller size: 255 against 64 KB, on the two tax-setup id lists. ',
-            'production' => 'tinyText',
-            'harness' => 'text',
-            'columns' => [
-                'system_tax_setups.tax_ids',
-                'tax_additional_setups.tax_ids',
-            ],
-        ],
-        'unsignedInteger declared unsignedBigInteger' => [
-            'why' => 'four bytes against eight, on one category id. Inert for the same reason as the integer foreign-key group. ',
-            'production' => 'unsignedInteger',
-            'harness' => 'unsignedBigInteger',
-            'columns' => [
-                'category_shipping_costs.category_id',
             ],
         ],
     ];

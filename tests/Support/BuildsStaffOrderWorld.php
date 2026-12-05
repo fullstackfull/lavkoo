@@ -105,7 +105,7 @@ trait BuildsStaffOrderWorld
             $table->string('delivery_type')->nullable();
             $table->string('delivery_service_name')->nullable();
             $table->string('third_party_delivery_tracking_id')->nullable();
-            $table->integer('edited_status')->default(0);
+            $table->tinyInteger('edited_status')->default(0);
             $table->timestamps();
         });
 
@@ -138,8 +138,8 @@ trait BuildsStaffOrderWorld
             $table->unsignedBigInteger('order_details_id')->nullable();
             $table->unsignedBigInteger('customer_id')->nullable();
             $table->string('status')->default('pending');
-            $table->integer('approved_count')->default(0);
-            $table->integer('denied_count')->default(0);
+            $table->tinyInteger('approved_count')->default(0);
+            $table->tinyInteger('denied_count')->default(0);
             $table->decimal('amount', 40, 20)->default(10);
             $table->unsignedBigInteger('product_id')->nullable();
             $table->unsignedBigInteger('order_id')->nullable();
@@ -229,7 +229,7 @@ trait BuildsStaffOrderWorld
             $table->id();
             $table->unsignedBigInteger('refund_request_id')->nullable();
             $table->string('change_by')->nullable();
-            $table->string('change_by_id')->nullable();
+            $table->unsignedBigInteger('change_by_id')->nullable();
             $table->string('status')->nullable();
             $table->longText('message')->nullable();
             $table->timestamps();
@@ -273,7 +273,7 @@ trait BuildsStaffOrderWorld
             $table->decimal('amount', 40, 20)->default(0);
             $table->string('transaction_type')->nullable();
             $table->unsignedBigInteger('order_details_id')->nullable();
-            $table->string('refund_id')->nullable();
+            $table->unsignedBigInteger('refund_id')->nullable();
             $table->timestamps();
         });
         // Every till sale records its stock movement, and InventoryService REFUSES the sale when it cannot

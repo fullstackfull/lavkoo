@@ -458,7 +458,7 @@ trait BuildsProductCatalog
         Schema::create('category_shipping_costs', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('seller_id')->default(0);
-            $table->unsignedBigInteger('category_id')->nullable();
+            $table->unsignedInteger('category_id')->nullable();
             $table->decimal('cost', 40, 20)->default(0);
             $table->boolean('multiply_qty')->default(false);
         });

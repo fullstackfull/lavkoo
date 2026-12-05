@@ -187,11 +187,11 @@ trait BuildsSellerApiOrders
             $table->string('added_by')->nullable();
             $table->integer('product_id')->nullable();
             $table->integer('setup_id')->nullable();
-            $table->integer('is_active')->default(1);
+            $table->boolean('is_active')->default(1);
             $table->timestamps();
         });
         $this->createSellerApiTable('stock_clearance_setups', function (Blueprint $table) {
-            $table->integer('is_active')->default(1);
+            $table->boolean('is_active')->default(1);
             $table->dateTime('duration_start_date')->nullable();
             $table->dateTime('duration_end_date')->nullable();
             $table->string('offer_active_time')->nullable();

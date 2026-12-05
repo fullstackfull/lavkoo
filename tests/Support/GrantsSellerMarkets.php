@@ -485,8 +485,8 @@ trait GrantsSellerMarkets
             $table->unsignedBigInteger('customer_id')->nullable();
             $table->unsignedBigInteger('product_id')->nullable();
             $table->string('status')->default('pending');
-            $table->integer('approved_count')->default(0);
-            $table->integer('denied_count')->default(0);
+            $table->tinyInteger('approved_count')->default(0);
+            $table->tinyInteger('denied_count')->default(0);
             $table->decimal('amount', 40, 20)->default(0);
             $table->longText('refund_reason')->nullable();
             $table->text('images')->nullable();
@@ -501,7 +501,7 @@ trait GrantsSellerMarkets
             $table->id();
             $table->unsignedBigInteger('refund_request_id');
             $table->string('change_by')->nullable();
-            $table->string('change_by_id')->nullable();
+            $table->unsignedBigInteger('change_by_id')->nullable();
             $table->string('status')->nullable();
             $table->longText('message')->nullable();
             $table->timestamps();

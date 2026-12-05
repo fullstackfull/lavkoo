@@ -36,7 +36,7 @@ trait BuildsTaxModuleWorld
                 $table->string('tax_type', 100)->default('order_wise');
                 $table->string('country_code', 20)->nullable()->index();
                 $table->string('tax_payer', 20)->nullable()->default('vendor');
-                $table->text('tax_ids')->nullable();
+                $table->tinyText('tax_ids')->nullable();
                 $table->boolean('is_default')->default(false);
                 $table->boolean('is_active')->default(true);
                 $table->boolean('is_included')->default(false);
@@ -49,7 +49,7 @@ trait BuildsTaxModuleWorld
                 $table->id();
                 $table->string('name')->index();
                 $table->unsignedBigInteger('system_tax_setup_id')->nullable();
-                $table->text('tax_ids')->nullable();
+                $table->tinyText('tax_ids')->nullable();
                 $table->boolean('is_active')->default(true);
                 $table->timestamps();
             });

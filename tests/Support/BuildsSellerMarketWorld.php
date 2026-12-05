@@ -99,8 +99,8 @@ trait BuildsSellerMarketWorld
             $table->decimal('deliveryman_charge', 40, 20)->default(0);
             $table->timestamp('deliveryman_assigned_at')->nullable();
             $table->date('expected_delivery_date')->nullable();
-            $table->longText('shipping_address_data')->nullable();
-            $table->longText('billing_address_data')->nullable();
+            $table->text('shipping_address_data')->nullable();
+            $table->text('billing_address_data')->nullable();
             $table->unsignedBigInteger('shipping_address')->nullable();
             $table->unsignedBigInteger('billing_address')->nullable();
             $table->decimal('discount_amount', 40, 20)->default(0);
@@ -566,7 +566,7 @@ trait BuildsSellerMarketWorld
             $table->unsignedBigInteger('seller_id')->nullable();
             $table->string('seller_is')->default('admin');
             $table->unsignedBigInteger('delivery_man_id')->nullable();
-            $table->integer('edited_status')->default(0);
+            $table->tinyInteger('edited_status')->default(0);
             $table->decimal('edit_due_amount', 40, 20)->default(0);
             $table->decimal('edit_return_amount', 40, 20)->default(0);
             $table->timestamps();

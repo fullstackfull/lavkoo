@@ -85,7 +85,7 @@ trait BuildsPlatformAdminWorld
             $table->string('password')->nullable();
             $table->string('status')->default('approved');
             $table->text('auth_token')->nullable();
-            $table->decimal('stock_limit', 24, 2)->default(0);
+            $table->integer('stock_limit')->default(0);
             $table->softDeletes();
             $table->timestamps();
         });

@@ -58,7 +58,7 @@ trait BuildsStaffScopeWorld
             $table->string('name')->nullable();
             $table->string('email')->nullable();
             $table->unsignedBigInteger('admin_role_id')->nullable();
-            $table->integer('status')->default(1);
+            $table->boolean('status')->default(1);
             $table->timestamps();
         });
         DB::table('admins')->insert([
@@ -112,7 +112,7 @@ trait BuildsStaffScopeWorld
             $table->string('product_type')->default('physical');
             $table->string('digital_product_type')->nullable();
             $table->boolean('status')->default(true);
-            $table->integer('request_status')->default(1);
+            $table->boolean('request_status')->default(1);
             $table->boolean('featured')->default(false);
             $table->boolean('featured_status')->default(false);
             $table->integer('current_stock')->default(5);

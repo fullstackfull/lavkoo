@@ -79,9 +79,9 @@ trait BuildsFulfillmentSchema
             $t->string('video_url')->nullable();
             $t->longText('variation')->nullable();
             $t->integer('status')->default(1);
-            $t->integer('request_status')->default(1);
+            $t->boolean('request_status')->default(1);
             $t->decimal('shipping_cost', 40, 20)->default(0);
-            $t->integer('multiply_qty')->default(0);
+            $t->boolean('multiply_qty')->default(0);
             $t->text('color_image')->nullable();
             $t->longText('images')->nullable();
             $t->string('thumbnail')->nullable();
@@ -117,7 +117,7 @@ trait BuildsFulfillmentSchema
             $t->string('name')->nullable();
             $t->string('email')->nullable();
             $t->unsignedBigInteger('admin_role_id')->default(1);
-            $t->integer('status')->default(1);
+            $t->boolean('status')->default(1);
             $t->timestamps();
         });
         \Illuminate\Support\Facades\DB::table('admins')->insert([
@@ -173,7 +173,7 @@ trait BuildsFulfillmentSchema
             $t->string('order_type')->default('default_type');
             $t->boolean('is_pause')->default(false);
             $t->text('order_note')->nullable();
-            $t->longText('shipping_address_data')->nullable();
+            $t->text('shipping_address_data')->nullable();
             $t->string('seller_is')->default('admin');
             $t->unsignedBigInteger('seller_id')->nullable();
             // The coupon quick view of the vendor panel counts the orders a coupon was used on, by `orders.coupon_code` against `coupons.code`

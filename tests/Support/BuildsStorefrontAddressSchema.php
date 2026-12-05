@@ -79,7 +79,7 @@ trait BuildsStorefrontAddressSchema
             $table->unsignedBigInteger('brand_id')->nullable();
             $table->string('product_type')->default('physical');
             $table->integer('status')->default(1);
-            $table->integer('request_status')->default(1);
+            $table->boolean('request_status')->default(1);
             $table->decimal('unit_price', 40, 20)->default(10);
             $table->integer('current_stock')->default(10);
             $table->longText('variation')->nullable();
@@ -129,9 +129,9 @@ trait BuildsStorefrontAddressSchema
             $table->string('order_status')->default('pending');
             $table->string('payment_status')->default('unpaid');
             $table->unsignedBigInteger('shipping_address')->nullable();
-            $table->longText('shipping_address_data')->nullable();
+            $table->text('shipping_address_data')->nullable();
             $table->unsignedBigInteger('billing_address')->nullable();
-            $table->longText('billing_address_data')->nullable();
+            $table->text('billing_address_data')->nullable();
             $table->timestamps();
         });
 
