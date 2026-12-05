@@ -25,7 +25,7 @@
             "reversed_amount": "null",
             "seller_receives": "null",
             "shipping": {
-                "borne_by": "null",
+                "borne_by": "string",
                 "cost": "int",
                 "deliveryman_charge": "int",
                 "is_free": "bool"

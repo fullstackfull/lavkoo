@@ -119,6 +119,70 @@ trait BuildsSellerMarketWorld
         });
     }
 
+    /**
+     * The rest of the `orders` row, which this endpoint sends whether or not the fixture has the column.
+     *
+     * `RestAPI/v3/seller/OrderController::list()` answers `$orders->items()` -- bare models, with no API resource and no
+     * `select()` in `OrderRepository::getListWhereIn()`, whose ~180 lines end in `->get()` -- and `Order` declares no `$hidden`,
+     * no `$appends` and no `$with`. So every column the table HAS reaches the app, and the shape recorded here can only be as
+     * wide as this fixture: a column production has and this world does not is absent from the recorded shape AND from the app's
+     * `expected_keys.json`, and the two then agree perfectly about a key neither has ever seen.
+     *
+     * Measured on `Order`: 58 keys declared (`@property` 55, `$fillable` 57, `$casts` 56, `$appends` and `$hidden` both empty),
+     * 49 carried by a recorded shape, so 22 declared keys had none. These are those 22, and with them the declared-but-unrecorded
+     * set for `Order` is empty.
+     *
+     * The type on each line is the one the LATEST migration gives production, not the one `$casts` gives: three are money columns
+     * that `2026_05_07_000001` widened to DECIMAL(40,20), and `HarnessMoneyColumnsMatchProductionTest` reads the migration.
+     *
+     * Opt-in and separate from the world's own `Schema::create`, for the reason `giveOrdersTheColumnsItsWritersWrite` is: a column
+     * added to this table appears in every serialised order, and the other tests of this world compare their answers against
+     * golden files these columns would move.
+     */
+    protected function giveOrdersTheColumnsTheAnswerCarries(): void
+    {
+        Schema::table('orders', function (Blueprint $table) {
+            $table->string('coupon_code')->nullable();                      // 2021_09_20_020716
+            $table->string('coupon_discount_bearer')->default('inhouse');   // 2022_12_26_231606, with this default
+            // The one column with NO migration on `orders` anywhere in this repository, and the installation dump is not in it
+            // either. The type is read from the code that writes the column instead: `OrderManager` writes `null`,
+            // `'coupon_discount'` (line 1309) and `'discount_on_product'` (line 1684), compares it to `'coupon_discount'` (line
+            // 265), and `@property`, `$fillable` and the cast all say string.
+            $table->string('discount_type')->nullable();
+            $table->string('extra_discount_type')->nullable();              // 2022_01_23_031359
+            $table->string('free_delivery_bearer')->nullable();             // 2023_09_03_212200
+            $table->string('shipping_responsibility')->nullable();          // 2023_09_23_153314
+            $table->string('shipping_type')->nullable();                    // 2022_03_16_070327
+            $table->string('tax_type', 100)->nullable();                    // 2025_08_27_213749
+            $table->string('tax_model', 100)->nullable();                   // 2025_08_27_213749
+            $table->string('cause')->nullable();                            // 2022_10_29_182930
+            $table->string('payment_by')->nullable();                       // 2023_02_09_104656
+            $table->text('payment_note')->nullable();                       // 2023_02_09_104656
+            $table->text('order_note')->nullable();                         // 2022_01_04_100543
+            $table->string('bring_change_amount_currency')->nullable();     // 2024_12_31_170955
+            // A STRING of 20 with a numeric default, though the cast says boolean: `2022_10_29_182930` declares
+            // `string('is_pause', 20)->default(0)`. The fixture states what production has, not what the cast wishes it were.
+            $table->string('is_pause', 20)->default(0);
+            $table->boolean('checked')->default(0);                         // 2022_02_11_225355
+            $table->boolean('is_shipping_free')->default(0);                // 2023_08_26_161214
+            // A tinyInteger, though the cast says boolean: 2023_08_26_204653.
+            $table->tinyInteger('verification_status')->default(0);
+            // `2021_10_11_200850` writes `default(000000)`, which PHP reads as the OCTAL integer 0 -- so production's default is
+            // '0' and not six zeros. Stated rather than corrected: a fixture says what production has.
+            $table->string('verification_code')->default(0);
+            // The three money columns. `2026_05_07_000001` modifies all three to DECIMAL(40,20); the states its `down()` names
+            // are (18,12) for `bring_change_amount`, (18,12) for `extra_discount` and (10,2) for `refer_and_earn_discount`.
+            $table->decimal('bring_change_amount', 40, 20)->nullable()->default(0);
+            $table->decimal('extra_discount', 40, 20)->default(0);
+            $table->decimal('refer_and_earn_discount', 40, 20)->default(0);
+        });
+
+        // The orders this world already inserted were written before these columns existed, so they hold the column default --
+        // and a nullable column's default is `null`, which records a leaf type the app can learn nothing from. The five values
+        // production writes to EVERY order are put on them here, so the recorded shape carries their real type.
+        DB::table('orders')->update($this->theColumnsEveryRealOrderCarries());
+    }
+
     /** @param array<string, mixed> $data */
     /** @param array<string, string> $headers what the caller's build sends beside its token, such as the market it names. */
     protected function sellerApi(string $method, string $uri, array $data = [], string $token = self::SELLER_TOKEN, array $headers = []): TestResponse
@@ -161,12 +225,45 @@ trait BuildsSellerMarketWorld
             'order_amount' => 100 + $id, 'init_order_amount' => 100 + $id, 'paid_amount' => 0, 'total_tax_amount' => 15, 'shipping_cost' => 10,
             'seller_id' => $sellerId, 'seller_is' => $sellerIs, 'edited_status' => 0, 'edit_due_amount' => 0, 'edit_return_amount' => 0,
             'created_at' => '2026-11-01 10:00:00', 'updated_at' => '2026-11-01 10:00:00',
-        ] + $recorded);
+        ] + $recorded + $this->theColumnsEveryRealOrderCarries());
 
         $this->insertSellerMarketOrderLine(orderId: $id, sellerId: $sellerId);
     }
 
     /** The line of an order, with nothing else: a test may leave it without its order, as a deleted order leaves its lines. */
+    /**
+     * The five of `giveOrdersTheColumnsTheAnswerCarries`'s columns that `OrderManager::handleOrderData` writes on EVERY order,
+     * so that the recorded shape carries their real leaf type rather than `null`. Values are fixture values; types are not.
+     * Read by `giveOrdersTheColumnsTheAnswerCarries` for the rows this world inserted before the columns existed, and by
+     * `insertSellerMarketOrder` for any inserted after, so that one list serves both and neither can drift from the other.
+     *
+     * The other seventeen are left to their column default or to null, and each is null on an ordinary order for a reason:
+     * `coupon_code` and `discount_type` need a coupon (driven by the coupon world, not here); `payment_by` and `payment_note`
+     * are written only by an offline payment; `bring_change_amount_currency` only when a cash-on-delivery customer says what
+     * they will bring; `order_note` is the customer's and optional; `cause` is written only when an order is paused;
+     * `extra_discount_type` and `free_delivery_bearer` only by a free-delivery promotion. `is_pause`, `checked`,
+     * `is_shipping_free`, `verification_status`, `coupon_discount_bearer`, `bring_change_amount`, `extra_discount` and
+     * `refer_and_earn_discount` take their column default, which is what an ordinary order has.
+     *
+     * `verification_code` is here because production writes `random_int(100000, 999999)` to it on every order
+     * (`OrderManager::handleOrderData`), and this endpoint therefore SENDS THE ORDER'S DELIVERY VERIFICATION CODE TO THE SELLER
+     * APP. That is existing behaviour, not a change made here; it is recorded so it is visible, and it is written down as a
+     * question for the owner rather than altered. The shape files hold key paths and leaf types only, never a value, so no code
+     * reaches a recorded file.
+     *
+     * @return array<string, string>
+     */
+    private function theColumnsEveryRealOrderCarries(): array
+    {
+        return Schema::hasColumn('orders', 'verification_code') ? [
+            'verification_code' => '123456',
+            'tax_type' => 'percent',
+            'tax_model' => 'exclude',
+            'shipping_responsibility' => 'inhouse_shipping',
+            'shipping_type' => 'order_wise',
+        ] : [];
+    }
+
     protected function insertSellerMarketOrderLine(int $orderId, int $sellerId): void
     {
         DB::table('order_details')->insert([

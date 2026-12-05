@@ -125,6 +125,7 @@ class AnswerShapesTest extends TestCase
 
         $this->buildSellerMarketWorld();
         $this->giveOrdersTheColumnsItsWritersWrite();
+        $this->giveOrdersTheColumnsTheAnswerCarries();
         $this->createTheMarketGrantTable();
         $this->giveProductsTheirStockColumns();
         $this->createTheSellerLedger();

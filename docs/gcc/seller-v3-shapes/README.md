@@ -47,16 +47,28 @@ it, so a hand edit on either side is red.
 ## What this does not cover
 
 * The world is the **inferred** seller world the other seller tests use, not the installation dump, so for most of its tables a key
-  that only a real column would add is not here. **`shops` and `products` are the exceptions, and deliberately so.**
-  `SellerController::shop_info()` answers `response()->json($shop)` and `ProductController::list()` answers
-  `response()->json($products)` — the whole model in each case, with no resource and no `select()`, and `App\Models\Shop` declares
-  no `$hidden` at all while `App\Models\Product` hides exactly two columns. Four more answers nest the shop and four nest a product
-  row. So for those two tables every column the model's `$fillable`, its `@property` docblock, its `$casts` and the migrations
-  together prove is there is declared in the fixture, and the contract can notice one of them moving. The check that it is complete
-  rather than merely wider: for both, the set of **declared keys that no shape carries is empty**. What is still out of reach is
-  only a column the **installation dump alone** would add: the dump is not in this repository, so nothing here can enumerate it.
-  Any other table of this world is still as narrow as its own tests need, and `orders` is the largest of those — read its
-  controller's answers before treating its declared-but-unrecorded keys as a hole rather than an upper bound.
+  that only a real column would add is not here. **`shops`, `products` and `orders` are the exceptions, and deliberately so.**
+  `SellerController::shop_info()` answers `response()->json($shop)`, `ProductController::list()` answers
+  `response()->json($products)` and `v3/seller/OrderController::list()` answers `$orders->items()` — the whole model in each case,
+  with no resource and no `select()` (`OrderRepository::getListWhereIn()` has none in ~180 lines, ending in `->get()`).
+  `App\Models\Shop` and `App\Models\Order` declare no `$hidden` at all; `App\Models\Product` hides exactly two columns. Four more
+  answers nest the shop, four nest a product row, and `order-detail` nests the order. So for those three tables every column the
+  model's `$fillable`, its `@property` docblock, its `$casts` and the migrations together prove is there is declared in the fixture,
+  and the contract can notice one of them moving. The check that it is complete rather than merely wider: for all three, the set of
+  **declared keys that no shape carries is empty** — `shops`, `products` 70 declared / 76 recorded, `orders` 58 declared / 71
+  recorded. What is still out of reach is only a column the **installation dump alone** would add: the dump is not in this
+  repository, so nothing here can enumerate it. Any other table of this world is still as narrow as its own tests need; read a
+  controller's answer before treating its model's declared-but-unrecorded keys as a hole rather than an upper bound.
+* **One thing the `orders` widening made visible, and it is a question rather than a finding closed here.** `OrderManager` writes
+  `random_int(100000, 999999)` to `orders.verification_code` on every order, and because this endpoint answers the bare model, the
+  **order's delivery verification code is sent to the seller app**. That is existing behaviour and was not changed; the recorded
+  shape now carries the key and its type (never a value — these files hold no values at all), so it is visible rather than
+  invisible. Whether the seller should be given the code the customer is meant to present is in the owner decision register.
+* **And one recorded type was corrected rather than added, by a column two endpoints away.** `order-breakdown.json`'s
+  `shipping.borne_by` moved `null` → `string`: `SellerOrderBreakdownService` answers `'borne_by' => $order?->shipping_responsibility`,
+  and while that column was missing from the fixture the recording was a shape no device is ever served, because `OrderManager`
+  writes `getWebConfig(name: 'shipping_method')` to it on every order. A fixture thinner than its table does not merely narrow
+  this contract; it can make a third endpoint's recorded shape wrong.
 * The answers are of a shop with a little of everything, not of every state each screen has.
 * The list is the **reads** the app makes. A write's answer is a message and a status, and the app's handling of every refusal
   shape is pinned separately (`api_error_handler_body_shapes_test.dart`).
