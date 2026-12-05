@@ -3951,3 +3951,38 @@ own half — the field reverted (1 failure), the label reverted (1), the write u
   history export settled `deliveryman_charge` earlier in this round; that made this a repair rather than a decision to refer.
 - Convert where the scope is, not where the value arrives. Moving the conversion below the actor check cost nothing and means the rate can
   only ever come from the order the write is permitted to touch.
+
+## Round 13 — eight senders were wrapped and nothing said so (2026-12-04)
+
+`OrderNotificationContext::within()` puts an order's market in force for the message about it: the storefront, the money, the recipient's
+language and the selling company, taken from what the order recorded and not from what the sending process happens to be serving. It is
+what I1-06's language and currency clauses rest on, and what the MET row above them — a queued listener serving its own order's storefront —
+is entirely about. Every sender of an order notification is inside one. **Nothing held that**, and the hole it leaves is not the obvious
+one: an unwrapped sender does not fall back to the platform's settings, it reads whatever the LAST order or the queueing request left bound.
+On a queue worker that is the previous order's market. The ninth listener, written by copying the eighth, would tell a Kuwaiti seller about
+their order in Saudi riyals and English, and every behavioural case in `OrderNotificationStorefrontTest` would stay green, because each one
+drives a sender that IS wrapped.
+
+**The census, read off the application rather than typed.** Eight `sendOrderNotification(` calls across six listeners (`OrderPlaced`,
+`OrderStatus`, `OrderEdit`, `OrderEditDuePayment`, `OrderEditReturnPayment` and `Refund`, which has three) and two `sendingMail(` calls in
+the two listeners that hand an order to a template (`OrderPlaced`, `DigitalProductDownload`). Wrapping is decided by parenthesis balance
+from `within(` to the parenthesis that closes it, so "passed as the callback" is read as position in the text rather than guessed from the
+same line. `sendingMail` is shared with registration, password-reset and wallet mail, so only a file that hands over `data['order']` is
+read — which is exactly those two and nothing else.
+
+**One sender is not wrapped, and the exemption is re-earned on every run.** `OrderReceivedNotifySellerListener` mails a seller about one
+order through `Mail::to()->send(new OrderReceivedNotifySeller($orderId))` — past both of the application's own doors, outside the wrap and
+outside the queue. It is not a defect because **nothing dispatches its event**: `OrderReceivedNotifySellerEvent` has no `::dispatch`, no
+`event(new ...)` and no `new ...` anywhere in `app/` or `Modules/`. Event, listener, mailable and view are a complete dead path that no
+order can reach, so there is no order whose market it could get wrong. It is left standing rather than deleted — it is upstream's feature,
+not an unrouted duplicate — and the exemption is checked, not trusted: the case searches for a dispatcher on every run, and the moment one
+is written the exemption lapses and the test fails with what to do about it.
+
+**Rules this increment adds:**
+
+- A wrap that everything happens to be inside is not a property of the code, it is a coincidence of its current contents. If the behaviour
+  of N senders rests on all N being wrapped, the census is part of the feature, not an extra.
+- An unwrapped sender inherits; it does not default. Reviewing one for "does it read the platform's settings" asks the wrong question — on a
+  worker the platform's settings are whatever the last job left behind.
+- An exemption must name the fact that earns it AND re-check that fact on every run. "Nothing dispatches this" was true when written and is
+  one commit from false; a test that only remembers the conclusion becomes the hole it documented.
