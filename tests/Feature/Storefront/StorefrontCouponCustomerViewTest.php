@@ -240,6 +240,38 @@ class StorefrontCouponCustomerViewTest extends ApiAddressTestCase
         );
     }
 
+    /**
+     * A coupon whose customer is UNSET is offered by none of them either, which is a different statement from the one above.
+     *
+     * `coupons.customer_id` is NULLABLE in production -- `2022_12_17_035723_few_field_add_to_coupons_table` declares it
+     * `bigInteger ... nullable()` with the comment `0 = all customer` -- and `whereIn('customer_id', [$customer_id, '0'])` never matches
+     * NULL. So an unset customer is NOT read as "everybody": the row is offered to nobody at all, signed in or not. That is the platform's
+     * own answer and not a choice made here, and the column's own comment agrees with it -- 0 means everybody, and NULL is not 0.
+     *
+     * It is pinned because it only became true of the SHOP list when that list was made to agree with its siblings: before, a signed-in
+     * caller was answered an unset-customer coupon there and nowhere else. A behaviour that changed deserves a statement rather than a
+     * silence, and the harness could not make one until `BuildsStorefrontCouponWorld` declared the column as production declares it.
+     */
+    public function test_no_list_offers_a_coupon_whose_customer_is_unset(): void
+    {
+        $this->giveCoupon(code: 'NOBODYS', country: 'KW', attributes: ['customer_id' => null]);
+        $this->assertNull(
+            DB::table('coupons')->where('code', 'NOBODYS')->value('customer_id'),
+            'the fixture really stored an unset customer -- without this the silence below could be about a row that was never written',
+        );
+
+        // The signed-OUT ask comes first on purpose: `actingAs` is sticky for the rest of the test, so a signed-out assertion written
+        // after a signed-in one would quietly be a second signed-in one and would prove nothing about an anonymous caller.
+        $this->assertSame([self::KUWAITI], $this->codesIn($this->sellerWiseListAnonymously(self::IN_HOUSE_SLUG, 'KW')), 'the shop list, nobody signed in');
+        $this->assertSame([self::KUWAITI], $this->codesIn($this->listFrom(self::LIST, 'KW')), 'the market list');
+        $this->assertSame([self::KUWAITI], $this->codesIn($this->sellerWiseListOf(self::IN_HOUSE_SLUG, 'KW')), 'the shop list, signed in');
+        $this->assertSame(
+            [self::KUWAITI],
+            $this->codesIn($this->listFrom(self::APPLICABLE, 'KW', $this->customerWithACartIn('KW')), null),
+            'the applicable list',
+        );
+    }
+
     /** The same rule with nobody signed in, which is the one case the route already narrowed -- kept so the fix above cannot cost it. */
     public function test_an_anonymous_caller_is_offered_only_the_coupons_meant_for_everybody(): void
     {

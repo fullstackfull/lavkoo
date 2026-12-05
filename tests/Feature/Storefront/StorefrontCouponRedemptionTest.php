@@ -56,6 +56,9 @@ class StorefrontCouponRedemptionTest extends ApiAddressTestCase
     /** A coupon of this market that is valid in every way except that it belongs to a different customer. */
     private const ISSUED_TO_SOMEBODY_ELSE = 'HERS';
 
+    /** A coupon written for nobody at all, which is not the same row as one written for everybody. */
+    private const NOBODYS = 'NOBODYS';
+
     /** The product each of the two storefronts sells (a cart of 100.00 riyals, a cart of 30.000 dinars), the coupon typed for it and the nearest minimums on either side of the cart. */
     private const CARTS = [
         'SA' => ['product' => 1, 'code' => self::SAUDI, 'discount' => self::SAUDI_DISCOUNT, 'above' => '100.01', 'equal' => '100.00', 'below' => '99.99'],
@@ -342,6 +345,51 @@ class StorefrontCouponRedemptionTest extends ApiAddressTestCase
      * The second leg is what stops a false pass: the same cart on the same platform DOES take the discount for a code this customer may use,
      * so the zero above is the customer rule biting and not an inert cart, a shut switch or a checkout that discounts nothing.
      */
+    /**
+     * A coupon whose customer is UNSET is spent by ANY customer, though no list offers it to a single one of them.
+     *
+     * This pins a disagreement between two readings of one column rather than a behaviour anybody chose. `coupons.customer_id` is
+     * nullable in production and the migration's own comment on it says `0 = all customer`; NULL is neither 0 nor a customer. The three
+     * customer-facing lists narrow with `whereIn('customer_id', [$customer_id, '0'])`, which never matches NULL, so they offer such a
+     * coupon to nobody -- pinned in StorefrontCouponCustomerViewTest::test_no_list_offers_a_coupon_whose_customer_is_unset. The checkout
+     * asks the opposite question, `$coupon['customer_id'] != 0 && $coupon['customer_id'] != $user['id']`, and in PHP `null != 0` is
+     * FALSE, so that guard never fires and the coupon is everybody's. Invisible to all, spendable by all.
+     *
+     * It is reachable rather than theoretical. `Vendor\CouponRequest` and the v3 seller `store` both require `customer_id` only
+     * `required_if:coupon_type,discount_on_purchase,free_delivery` and then write it unconditionally, so a seller's `first_order` coupon
+     * stores NULL -- while the admin's `CouponService::getAddData()` writes 0 for that same type. The v3 seller API is the path actually
+     * open, since it validates `coupon_type` as `required` with no `in:` rule; the vendor web form offers only the two types that do
+     * require a customer, so there it takes a POST made by hand. Repairing the write side is its own increment, and the choice between
+     * two non-equivalent repairs is the owner's; this case exists first so that making it cannot quietly change what either reader does
+     * with the rows already written.
+     */
+    #[DataProvider('checkoutsOfEveryPlatform')]
+    public function test_a_checkout_spends_a_coupon_whose_customer_is_unset(string $model, string $storefront): void
+    {
+        $this->runThePlatformAs($model);
+        $discount = self::CARTS[$storefront]['discount'];
+        $this->giveCoupon(
+            code: self::NOBODYS,
+            country: $storefront === 'KW' ? 'KW' : null,
+            attributes: ['discount' => $discount, 'min_purchase' => 0, 'customer_id' => null],
+        );
+        $this->assertNull(
+            DB::table('coupons')->where('code', self::NOBODYS)->value('customer_id'),
+            'the row really holds an unset customer, so what follows is about NULL and not about a 0 written in its place',
+        );
+
+        $this->placeFrom(storefront: $storefront, customer: $this->customerWithCartsIn($storefront), code: self::NOBODYS)->assertOk();
+
+        $order = DB::table('orders')->orderBy('id')->first();
+        $this->assertEqualsWithDelta(
+            $discount,
+            (float) $order->discount_amount,
+            0.000001,
+            'the checkout reads an unset customer as everybody and deducts, where every list reads it as nobody and stays silent',
+        );
+        $this->assertSame(self::NOBODYS, $order->coupon_code, 'and writes the code onto the order');
+    }
+
     #[DataProvider('checkoutsOfEveryPlatform')]
     public function test_a_checkout_takes_nothing_off_for_a_coupon_issued_to_another_customer(string $model, string $storefront): void
     {
