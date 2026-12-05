@@ -273,7 +273,7 @@ bounds are a search range and not a figure anybody is charged.
 
 | | What it means | What it costs |
 |---|---|---|
-| **A. Keep today's reading** | A payment is stored as its value in the default currency, under a function named for dollars. | No code changes. But a top-up credits `default_rate` times what the customer paid — 3.75× on a Saudi store — so the day a market is switched to `multi_currency` the wallet becomes a money printer, and the price filter asks for a range 3.75× wider than the one that was typed. Workable only while the platform stays single-currency, where both readings are the identity. |
+| **A. Keep today's reading** | A payment is stored as its value in the default currency, under a function named for dollars. | No code changes. But a top-up credits `default_rate` times what the customer paid — 3.75× on a Saudi store — so the day a market is switched to `multi_currency` the wallet becomes a money printer, and the price filter asks for a range 3.75× wider than the one that was typed. Workable only while the platform stays single-currency, where both readings are the identity. **Since 2026-12-05 it is not even workable as a silent default: a money path refuses rather than store a figure the two readings disagree about, so choosing A means choosing to switch the guard's setting deliberately.** |
 | **B. Correct the conversion** (recommended) | `amount * usd_rate / rate_paid`, the exact inverse of the conversion that charged the gateway. A 100 riyal top-up stores 26.67 and reads back as 100 riyals. | One setting, already built and tested. It changes **what a stored unit is worth to a payment**, which is the same question as section 1 (what a loyalty point is worth), so the two should be answered together. **Historical question:** a platform that has already run `multi_currency` holds balances written at the old reading, and whether those are restated is a second decision; `wallet_transactions` carries `credit`, `balance` and, for rows written since E-05, the payment behind each one, so the difference is computable. |
 | **C. Correct it and stop calling it dollars** | B, plus renaming the stored unit in the code so the next reader is not told a figure is in dollars when it is in the default currency. | The clearest, and the largest diff: `usd`, `usdPaymentModule`, `usdToDefaultCurrency`, `usdAmountInDefaultCurrency` and `bdtTousd` all carry the same assumption, and four of them are read from Blade. Not worth doing before B is answered, and not worth doing as part of it. |
 
@@ -282,6 +282,33 @@ bounds are a search range and not a figure anybody is charged.
 - E-V1's criterion "a conversion credits what was paid" — its floor half is closed and measured; this is the other half.
 - Switching any market to `multi_currency`. While the platform is single-currency both readings are the identity, which is why this has
   cost nothing so far; it is a precondition of the first multi-currency market, not a live defect.
+
+### Until it is answered, no money moves at the undecided figure — `2026-12-05`
+
+The owner's direction of round 14: this defect must not reach an active money path, and the wrong behaviour stays disabled behind a clear
+guard until the money-unit model is decided and the fix is proven. So the two paths that MOVE money with this figure — the credit of a
+confirmed top-up and the amount a top-up hands the gateway — ask for it through
+`WhatAPaymentIsWorth::storedUnitsWhereMoneyMoves()`, which computes both readings and **refuses** instead of answering where they
+disagree. The refusal is `App\Exceptions\PaymentConversionNotSettledException`, it carries the amount, the currency, the path and both
+figures, and `Log::critical('payments.stored_unit_is_not_settled', ...)` records the same beside it.
+
+It fails closed and leaves nothing behind. The refusal happens before `WalletTopUpRegister::creditOnce`, so no balance moves, no ledger row
+is written and no register entry is made — and the payment it refused is still creditable the moment the reading is settled, which is
+asserted rather than argued. Nothing already paid is reversed and nothing already stored is restated.
+
+Three configurations pass through untouched, and they are every configuration this platform runs in:
+
+- `single_currency`, where the conversion converts nothing and both readings are the same identity;
+- a payment taken in dollars, or a store whose default currency IS the dollar, where the two readings agree arithmetically;
+- the correction switched on, which **is** the owner taking this decision.
+
+Reading the catalogue is deliberately not refused: a price-range bound that misreads shows the wrong products and moves no money, so the
+filter keeps the plain reading. What this costs, said plainly: on a store running `multi_currency` with a non-dollar default, **adding funds
+to a wallet is unavailable** until this decision is taken. That is the safe state, not the answer.
+
+Proven in `tests/Feature/Payments/NoMoneyMovesAtAnUndecidedFigureTest` (10 tests), which includes an inventory so a new money path cannot
+reach the conversion quietly. Teeth: neutering the comparison fails 6 cases across three files; putting a money path back on the unguarded
+conversion fails 6 of the 10.
 
 ### Done already, needing no decision
 

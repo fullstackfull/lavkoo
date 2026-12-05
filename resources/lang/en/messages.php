@@ -6741,6 +6741,7 @@ return [
 	"storefront_is_in_maintenance" => "This storefront is under maintenance. Your earlier orders and payments are not affected.",
 	"payment_method_not_available_in_the_currency_of_this_storefront" => "This payment method is not available in the currency of this storefront.",
 	"payment_method_not_confirmed_for_this_market" => "This payment method is not confirmed for this market yet.",
+	"wallet_top_up_is_not_available_in_this_currency_yet" => "Adding funds is not available in this currency yet.",
 	"a_storefront_can_be_marked_ready_when_everything_above_is_met" => "A storefront can be marked ready when everything above is met.",
 	"a_storefront_is_a_draft_until_a_person_says_it_is_ready_and_sells_only_while_it_is_active" => "A storefront is a draft until a person says it is ready, and it sells only while it is active.",
 	"a_text_is_written_by_one_admin_approved_by_another_and_published_from_a_day" => "A text is written by one admin, approved by another and published from a day.",

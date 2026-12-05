@@ -321,6 +321,38 @@ class MarketPointsStayInTheirMarketTest extends TestCase
         $this->assertSame($this->theOneColumn(), $this->marketsTotal(), 'and it still is');
     }
 
+    /**
+     * The mirror of E-07 follows the points ledger exactly as it follows the wallet one, through
+     * `MarketShadowWriteObserver::created()`, and for a market that writes to its own account the writer has already applied the
+     * movement. Mirroring it would take the points twice -- on a conversion, a double DEBIT. Both writers of these points are driven
+     * here with the mirror on, because the early return is one line and the writers are two.
+     */
+    public function test_neither_points_writer_moves_the_account_twice_while_the_mirror_is_on(): void
+    {
+        config(['gcc.storefronts.market_accounts.shadow_writes' => true]);
+        $this->theAccountOf('KW', points: 200.0);
+        $this->marketsWritingToTheirAccount('KW');
+
+        $this->earnOn($this->anOrderSoldIn(1, 'KW', self::CUSTOMER));
+        $afterTheManagersWriter = $this->marketLoyaltyPoints(self::CUSTOMER, 'KW');
+
+        $this->assertSame(200.0 + self::POINTS_EARNED, $afterTheManagersWriter, 'earned once, not twice');
+
+        app(LoyaltyPointTransactionRepositoryInterface::class)->addLoyaltyPointTransaction(
+            userId: self::CUSTOMER,
+            reference: (string) $this->anOrderSoldIn(2, 'KW', self::CUSTOMER),
+            amount: self::ORDER_AMOUNT,
+            transactionType: 'order_place',
+            origin: LedgerOrigin::order(id: 2),
+        );
+
+        $this->assertSame(
+            $afterTheManagersWriter + self::POINTS_EARNED,
+            $this->marketLoyaltyPoints(self::CUSTOMER, 'KW'),
+            'and the repository writer earned once too',
+        );
+    }
+
     // ---- helpers ---------------------------------------------------------------------------------------------------------
 
     private function earnOn(int $orderId): mixed

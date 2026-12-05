@@ -7234,6 +7234,7 @@ return [
 	"storefront_is_in_maintenance" => "هذا المتجر تحت الصيانة حاليًا. طلباتك السابقة ومدفوعاتك لا تتأثر.",
 	"payment_method_not_available_in_the_currency_of_this_storefront" => "طريقة الدفع هذه غير متاحة بعملة هذا المتجر.",
 	"payment_method_not_confirmed_for_this_market" => "طريقة الدفع هذه غير مُعتمدة لهذا السوق بعد.",
+	"wallet_top_up_is_not_available_in_this_currency_yet" => "إضافة الرصيد غير متاحة بهذه العملة بعد.",
 	"a_storefront_can_be_marked_ready_when_everything_above_is_met" => "يمكن وضع علامة «جاهز» على المتجر عند استيفاء كل ما ورد أعلاه.",
 	"a_storefront_is_a_draft_until_a_person_says_it_is_ready_and_sells_only_while_it_is_active" => "يبقى المتجر مسودة إلى أن يقرّ شخص بأنه جاهز، ولا يبيع إلا أثناء كونه مفعّلًا.",
 	"a_text_is_written_by_one_admin_approved_by_another_and_published_from_a_day" => "يكتب النصَّ مسؤول، ويعتمده مسؤول آخر، ثم يُنشر ابتداءً من يوم محدد.",

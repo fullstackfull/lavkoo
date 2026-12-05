@@ -3,6 +3,7 @@
 namespace Tests\Feature\Wallet;
 
 use App\Events\AddFundToWalletEvent;
+use App\Exceptions\PaymentConversionNotSettledException;
 use App\Utils\Convert;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -128,10 +129,12 @@ class ATopUpCreditsWhatWasPaidTest extends TestCase
      *
      * It is pinned and not fixed on purpose. `usdPaymentModule` is the conversion EVERY gateway payment on this platform goes
      * through, not only a top-up, so changing it moves money on paths nobody has asked about -- the lesson of the `shipping_method`
-     * default in docs/gcc/EXECUTION_STATE.md. Today's platform is single-currency, where the figures above are exact; this test is
-     * what will fail, loudly and with both figures, on the day a market is switched to `multi_currency`.
+     * default in docs/gcc/EXECUTION_STATE.md. What it is NOT allowed to do is reach a wallet: the credit of a top-up asks for its
+     * figure through {@see \App\Services\Payments\WhatAPaymentIsWorth::storedUnitsWhereMoneyMoves()}, which refuses a figure the
+     * two readings disagree about (E-V2). So the figures below are still read -- off the arithmetic, where they are unchanged -- and
+     * the account is not written at them. Today's platform is single-currency, where the guard is dormant and nothing is refused.
      */
-    public function test_current_behaviour_under_multi_currency_a_riyal_top_up_is_stored_as_though_the_riyals_were_dollars(): void
+    public function test_under_multi_currency_a_riyal_top_up_is_refused_rather_than_stored_as_though_the_riyals_were_dollars(): void
     {
         DB::table('currencies')->where('code', 'SAR')->update(['exchange_rate' => 3.75]);
         DB::table('currencies')->insert([
@@ -141,12 +144,20 @@ class ATopUpCreditsWhatWasPaidTest extends TestCase
         Cache::flush();
         session()->flush();
 
-        add_fund_to_wallet_success($this->aPaidTopUp(customer: $this->customer, amount: 100.0));
-
-        $stored = round((float) DB::table('users')->where('id', $this->customer)->value('wallet_balance'), 2);
-        $this->assertSame(100.0, $stored, 'the account stores the riyals it was paid as though they were dollars');
+        $wouldStore = round((float) Convert::usdPaymentModule(100.0, 'SAR'), 2);
+        $this->assertSame(100.0, $wouldStore, 'the reading takes the riyals it was paid as though they were dollars');
         $this->assertSame(26.67, round(100.0 / 3.75, 2), 'and 26.67 is what 100 riyals is worth in the money the account is kept in');
-        $this->assertSame(375.0, round((float) Convert::default($stored), 2), 'so putting the stored figure back into riyals gives 375 for a 100 riyal payment');
+        $this->assertSame(375.0, round((float) Convert::default($wouldStore), 2), 'so putting that figure back into riyals gives 375 for a 100 riyal payment');
+
+        $refused = false;
+        try {
+            add_fund_to_wallet_success($this->aPaidTopUp(customer: $this->customer, amount: 100.0));
+        } catch (PaymentConversionNotSettledException) {
+            $refused = true;
+        }
+
+        $this->assertTrue($refused, 'the credit was written at a figure nobody decided');
+        $this->assertSame(0.0, (float) DB::table('users')->where('id', $this->customer)->value('wallet_balance'), 'and the account was left alone');
     }
 
     /**

@@ -148,11 +148,11 @@ trait BuildsWalletTopUpWorld
     }
 
     /** A payment the gateway has confirmed, as the callback of any gateway hands it to the success hook. */
-    protected function aPaidTopUp(int $customer, float $amount): PaymentRequest
+    protected function aPaidTopUp(int $customer, float $amount, string $currency = 'SAR'): PaymentRequest
     {
         $id = (string) Str::uuid();
         DB::table('payment_requests')->insert([
-            'id' => $id, 'payer_id' => (string) $customer, 'payment_amount' => $amount, 'currency_code' => 'SAR', 'payment_method' => 'paymob_accept',
+            'id' => $id, 'payer_id' => (string) $customer, 'payment_amount' => $amount, 'currency_code' => $currency, 'payment_method' => 'paymob_accept',
             'success_hook' => 'add_fund_to_wallet_success', 'failure_hook' => 'add_fund_to_wallet_fail', 'additional_data' => json_encode(['payment_mode' => 'web']),
             'attribute' => 'add_fund', 'payment_platform' => 'web', 'is_paid' => true, 'created_at' => now(), 'updated_at' => now(),
         ]);

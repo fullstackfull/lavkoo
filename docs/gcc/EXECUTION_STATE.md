@@ -4268,3 +4268,50 @@ through one method, `balanceToJudge()`.
   reports Actions operational and the queued jobs ask for plain `ubuntu-latest`. Nothing in the workflow can change that, which
   also retires the proposal to trim the engine matrix on drafts. The three non-test gates were run locally over the whole
   `main`..integration diff instead and all pass; `docs/gcc/MERGE-TO-MAIN-GATE.md` records steps 1 to 6 of the owner's nine.
+
+### Round 14, second batch — the undecided figure was also overcharging the card (2026-12-05 13:10 UTC)
+
+On `gcc/r14-a-top-up-credits-what-was-paid`, answering the owner's point 4 of this round: the known `multi_currency` financial
+defect must not reach an active money path, and must stay disabled behind a clear guard until the money-unit model is decided
+and the fix is proven.
+
+**What the defect was recorded as, and what it actually is.** E-V1 recorded it as a WALLET misreading: under `multi_currency` a
+100 riyal top-up stores 100 where 26.67 is what 100 riyals is worth, so every screen reads the account back as 375. Tracing the
+money paths to guard them found the other half, which nothing had recorded: on the **start** of a top-up the same conversion
+does not misread an account, it **charges the card 375 riyals for a 100 riyal request**. The amount is converted into the
+default currency and then handed to `usdToAnotherCurrencyConverter`, which converts it a second time. Two tests on this branch
+had the figure as an expectation — `['currency' => 'SAR', 'amount' => 375.0]` for a top-up of 100 — recorded as today's
+behaviour by a case whose subject was the gateway currency guard, where nobody reading it was looking at the amount.
+
+**The guard.** `WhatAPaymentIsWorth::storedUnitsWhereMoneyMoves()` computes BOTH readings and refuses rather than answering
+where they disagree: `PaymentConversionNotSettledException`, carrying the amount, the currency, the path and both figures, with
+`Log::critical('payments.stored_unit_is_not_settled', ...)` beside it. It fails closed and leaves nothing behind — the refusal
+happens before `WalletTopUpRegister::creditOnce`, so no balance moves, no ledger row is written, no register entry is made, and
+the payment it refused is still creditable the moment the reading is settled. Three configurations pass through untouched and
+they are every configuration this platform runs in: `single_currency`, a dollar payment or a dollar-default store, and the
+correction switched on, which IS the owner taking the decision.
+
+**Rules this pass adds:**
+
+- **A figure nobody has decided is worse on the way out than on the way in.** The audit trail of a wrong credit is a row
+  somebody can read; a card charged 3.75× is the customer's money gone through a gateway. When a conversion is pinned as
+  undecided, look for its outbound site before its inbound one.
+- **A pinned defect is not a guarded defect, and the test that pins it is not the test that proves the guard.** The two
+  end-to-end pins were rewritten rather than deleted: they still read the 100 and the 375 off the arithmetic, where nothing
+  moved, and then assert the refusal and the untouched account. A pin that asserts a wrong figure is still reached is a
+  statement that the path is live.
+- **A test whose subject is not the open decision still has to declare which reading its figures are in.** Three cases in
+  `GatewayRefusesACurrencyItCannotTakeTest` were about the currency guard and were silently carrying the overcharge as their
+  expected amount. They now call `theStoredUnitOfAPaymentIsSettled()` and expect the 100 the customer asked for; one of them
+  additionally pins the refusal, so the 375 stays on the record as the figure that is refused.
+- **Guard the paths that move money, not the paths that read.** The catalogue's price-range filter uses the same conversion and
+  is deliberately NOT refused: a bound that misreads shows the wrong products and moves nothing. The inventory in
+  `NoMoneyMovesAtAnUndecidedFigureTest` is what keeps that distinction honest — every file naming either reading must be listed
+  with its reason, and every file listed as a money path must name the guard.
+
+**Teeth:** neutering the comparison so the guard never refuses fails 6 cases across three files; putting a money path back on
+the unguarded `Convert::usdPaymentModule` fails 6 of the 10 in the new file, the inventory case among them.
+
+**Not fixed, and the wording is why.** E-V1's "a conversion credits what was paid" stays MISSING: a conversion that refuses does
+not credit what was paid. Under `multi_currency` adding funds is now unavailable rather than wrong — the safe state, not the
+answer. The answer is open financial decision 4 and it is the owner's.

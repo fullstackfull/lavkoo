@@ -182,20 +182,74 @@ class EveryWalletWriterWritesToTheMarketsAccountTest extends TestCase
         ));
     }
 
+    // ---- no writer moves the account twice, and the row agrees with the balance it was judged against ---------------------
+
+    /**
+     * The mirror of E-07 hangs off the ledger MODEL, so it follows every one of these five writers at once: each ends by saving a row
+     * inside the customer's balance lock, and `MarketShadowWriteObserver::created()` mirrors that row into the account of the market it
+     * names. For a market that writes to its own account the writer has ALREADY applied the movement, so a mirror would apply it a
+     * second time -- a double credit here, and a double debit on the other side of the ledger.
+     *
+     * `MarketShadowWrite::mirror()` returns early for such a market and one case in `MarketWritesToItsOwnAccountTest` reads that. This
+     * reads it through all five writers with the mirror ON, because the early return is one line and the writers are five, and a reading
+     * of one writer does not say what the other four do.
+     */
+    public function test_no_writer_moves_the_account_twice_while_the_mirror_is_on(): void
+    {
+        config(['gcc.storefronts.market_accounts.shadow_writes' => true]);
+
+        foreach ($this->theFiveWriters() as $name => $write) {
+            $this->freshCustomer();
+            app(CustomerMarketBalances::class)->credit(kind: MarketBalanceKind::Wallet, customerId: self::CUSTOMER, market: 'KW', amount: self::IN_THE_KUWAITI_ACCOUNT);
+            config(['gcc.storefronts.market_accounts.writes_for' => ['KW'], 'gcc.storefronts.market_accounts.answers_for' => ['KW']]);
+
+            $this->assertNotFalse($this->servedBy('KW', $write), "{$name} wrote nothing");
+
+            $this->assertSame(
+                self::IN_THE_KUWAITI_ACCOUNT + self::A_TOP_UP,
+                $this->marketWalletBalance(self::CUSTOMER, 'KW'),
+                "{$name}: the movement is in the account once, not twice",
+            );
+        }
+    }
+
+    /**
+     * The row and the balance it was judged against are the same figure, through every writer.
+     *
+     * For a market that keeps its own balance that figure is the ACCOUNT's; for every other market and every movement no market names it
+     * is the one column's. A row that said anything else would be a statement nobody could reconcile -- which is what E-16 was about, and
+     * is the defect this slice must not reintroduce on four writers while fixing it on one.
+     */
+    public function test_the_row_of_every_writer_carries_the_balance_its_own_movement_was_judged_against(): void
+    {
+        foreach ($this->theFiveWriters() as $name => $write) {
+            foreach (['a market that keeps its own balance' => ['KW'], 'a market that does not' => []] as $case => $listed) {
+                $this->freshCustomer();
+                app(CustomerMarketBalances::class)->credit(kind: MarketBalanceKind::Wallet, customerId: self::CUSTOMER, market: 'KW', amount: self::IN_THE_KUWAITI_ACCOUNT);
+                config(['gcc.storefronts.market_accounts.writes_for' => $listed, 'gcc.storefronts.market_accounts.answers_for' => $listed]);
+
+                $this->assertNotFalse($this->servedBy('KW', $write), "{$name} wrote nothing");
+
+                $expected = $listed === []
+                    ? self::IN_THE_USERS_ROW + self::A_TOP_UP
+                    : self::IN_THE_KUWAITI_ACCOUNT + self::A_TOP_UP;
+
+                $this->assertSame(
+                    $expected,
+                    (float) DB::table(MarketBalanceKind::Wallet->ledgerTable())->latest('id')->value('balance'),
+                    "{$name}, {$case}: the row carries the balance the movement was made from",
+                );
+            }
+        }
+    }
+
     // ---- and each of them refuses a market with no open account ------------------------------------------------------------
 
     public function test_no_writer_writes_anything_when_the_market_has_no_open_account(): void
     {
-        $writers = [
-            'CustomerWalletWriter' => fn (): mixed => CustomerWalletWriter::record(customerId: self::CUSTOMER, amount: self::A_TOP_UP, transactionType: 'add_fund_by_admin', reference: 'add_fund_by_admin'),
-            'CustomerManager' => fn (): mixed => CustomerManager::create_wallet_transaction(self::CUSTOMER, self::A_TOP_UP, 'add_fund_by_admin', 'add_fund_by_admin'),
-            'OrderManager' => fn (): mixed => OrderManager::createWalletTransaction(self::CUSTOMER, self::A_TOP_UP, 'add_fund_by_admin', 'add_fund_by_admin'),
-            'WalletTransactionRepository' => fn (): mixed => app(WalletTransactionRepositoryInterface::class)->addWalletTransaction(user_id: (string) self::CUSTOMER, amount: self::A_TOP_UP, transactionType: 'add_fund_by_admin', reference: 'add_fund_by_admin'),
-        ];
-
         config(['gcc.storefronts.market_accounts.writes_for' => ['KW'], 'gcc.storefronts.market_accounts.answers_for' => ['KW']]);
 
-        foreach ($writers as $name => $write) {
+        foreach ($this->theFiveWriters() as $name => $write) {
             $this->assertFalse($this->servedBy('KW', $write), "{$name} wrote a movement into a market with no account");
         }
 
@@ -205,6 +259,44 @@ class EveryWalletWriterWritesToTheMarketsAccountTest extends TestCase
     }
 
     // ---- helpers ---------------------------------------------------------------------------------------------------------
+
+    /**
+     * The five writers, each as the call its own callers make.
+     *
+     * @return array<string, callable(): mixed>
+     */
+    private function theFiveWriters(): array
+    {
+        $trait = new class (
+            app(OrderDetailRepositoryInterface::class),
+            app(CustomerRepositoryInterface::class),
+            app(LoyaltyPointTransactionRepositoryInterface::class),
+            app(PhoneOrEmailVerificationRepositoryInterface::class),
+        ) {
+            use CustomerTrait;
+
+            public function credit(int $customerId, float $amount): mixed
+            {
+                return $this->createWalletTransaction($customerId, $amount, 'add_fund_by_admin', 'add_fund_by_admin');
+            }
+        };
+
+        return [
+            'CustomerWalletWriter' => fn (): mixed => CustomerWalletWriter::record(customerId: self::CUSTOMER, amount: self::A_TOP_UP, transactionType: 'add_fund_by_admin', reference: 'add_fund_by_admin'),
+            'CustomerManager' => fn (): mixed => CustomerManager::create_wallet_transaction(self::CUSTOMER, self::A_TOP_UP, 'add_fund_by_admin', 'add_fund_by_admin'),
+            'OrderManager' => fn (): mixed => OrderManager::createWalletTransaction(self::CUSTOMER, self::A_TOP_UP, 'add_fund_by_admin', 'add_fund_by_admin'),
+            'CustomerTrait' => fn (): mixed => $trait->credit(self::CUSTOMER, self::A_TOP_UP),
+            'WalletTransactionRepository' => fn (): mixed => app(WalletTransactionRepositoryInterface::class)->addWalletTransaction(user_id: (string) self::CUSTOMER, amount: self::A_TOP_UP, transactionType: 'add_fund_by_admin', reference: 'add_fund_by_admin'),
+        ];
+    }
+
+    /** One writer per customer and per ledger, so each reading is of an account and a column that started where this test put them. */
+    private function freshCustomer(): void
+    {
+        DB::table(MarketBalanceKind::Wallet->ledgerTable())->delete();
+        DB::table('customer_market_wallet_accounts')->delete();
+        User::query()->whereKey(self::CUSTOMER)->update(['wallet_balance' => self::IN_THE_USERS_ROW]);
+    }
 
     private function assertCreditsTheMarket(callable $write): void
     {

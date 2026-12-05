@@ -13,6 +13,7 @@ use App\Services\Analytics\Analytics;
 use App\Services\Payments\GatewayCurrencySupport;
 use App\Services\Payments\PaymentMethodsOnTheRoute;
 use App\Services\Payments\PaymentStartRefused;
+use App\Services\Payments\WhatAPaymentIsWorth;
 use App\Services\Storefront\StorefrontPaymentMethods;
 use App\Models\AdminWallet;
 use App\Models\Cart;
@@ -627,7 +628,13 @@ class PaymentController extends Controller
             $currencySupport = app(GatewayCurrencySupport::class);
             $currentCurrency = $currencySupport->chargedCurrencyCode($request);
             $currency_code = $this->getPaymentGatewayCurrencyCode(key: $currencySupport->chargedGatewayKey($request), currentCurrency: $currentCurrency);
-            $paymentAmount = usdToAnotherCurrencyConverter(currencyCode: $currency_code, amount: Convert::usdPaymentModule($request['amount'], $currentCurrency));
+            // The figure comes through the guard: it is what the gateway will be asked for and what the credit will be written at, and
+            // under `multi_currency` the two readings of a payment disagree by the rate of the default currency (E-V1). A top-up is
+            // refused rather than started at a figure nobody has decided; where the readings agree the figure is today's, to the digit.
+            $paymentAmount = usdToAnotherCurrencyConverter(
+                currencyCode: $currency_code,
+                amount: WhatAPaymentIsWorth::storedUnitsWhereMoneyMoves(amount: $request['amount'], currency: $currentCurrency, path: 'wallet_top_up_start'),
+            );
         } else {
             $default = getWebConfig(name: 'system_default_currency');
             $currency_code = Currency::find($default)->code;

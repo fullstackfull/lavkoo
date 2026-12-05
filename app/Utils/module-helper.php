@@ -14,6 +14,7 @@ use App\Services\Payments\OneAccountPerRegistration;
 use App\Services\Payments\PaymentSettlementScope;
 use App\Services\Payments\WhatWasPaidMatchesTheOrder;
 use App\Services\Payments\WalletTopUpRegister;
+use App\Services\Payments\WhatAPaymentIsWorth;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\PaymentStorefront;
 use App\Services\Storefront\StorefrontTax;
@@ -302,7 +303,16 @@ if (!function_exists('add_fund_to_wallet_success')) {
             // here and was tried: it also settles the stored balance to two decimals, which is right for a checkout debit of an exact
             // minor-unit figure and wrong for a top-up, whose stored figure is 26.666667 of a unit for a 100 riyal payment under the
             // correction of E-V2 -- WhatAPaymentIsWorthTest reads that back as 100 riyals and settling it would read 100.01.
-            $paymentAmount = Convert::usdPaymentModule(floatval($payment_data['payment_amount']), $payment_data['currency_code']) * defaultCurrencyRate();
+            //
+            // And the figure is asked for through the guard, not through `Convert::usdPaymentModule` directly: under
+            // `multi_currency` that conversion reads a payment made in the store's own currency as though it were already dollars
+            // (E-V1), and a credit must not be written at a figure nobody has decided. The guard answers today's figure wherever the
+            // two readings agree -- every configuration this platform runs in -- and refuses instead of crediting where they do not.
+            $paymentAmount = WhatAPaymentIsWorth::storedUnitsWhereMoneyMoves(
+                amount: floatval($payment_data['payment_amount']),
+                currency: $payment_data['currency_code'],
+                path: 'wallet_top_up_credit',
+            ) * defaultCurrencyRate();
             $wallet_transaction = app(WalletTopUpRegister::class)->creditOnce(
                 paymentId: (string) $payment_data['id'],
                 customerId: (int) $payment_data['payer_id'],

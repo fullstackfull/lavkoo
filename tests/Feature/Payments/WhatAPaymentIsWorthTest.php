@@ -3,6 +3,7 @@
 namespace Tests\Feature\Payments;
 
 use App\Events\AddFundToWalletEvent;
+use App\Exceptions\PaymentConversionNotSettledException;
 use App\Models\Currency;
 use App\Services\Payments\WhatAPaymentIsWorth;
 use App\Utils\Convert;
@@ -149,15 +150,31 @@ class WhatAPaymentIsWorthTest extends TestCase
         }
     }
 
-    public function test_as_it_ships_a_hundred_riyals_paid_into_the_wallet_reads_back_as_three_hundred_and_seventy_five(): void
+    /**
+     * The defect this file records, end to end, and the refusal that now stands between it and a wallet (E-V2).
+     *
+     * What today's reading WOULD store is still read here, off the arithmetic rather than off the account, and it is still 100
+     * for a 100 riyal payment -- which every screen would read back as 375. The account is not written at that figure: the
+     * money path asks through {@see WhatAPaymentIsWorth::storedUnitsWhereMoneyMoves()}, the two readings disagree, and the
+     * credit is refused instead. {@see \Tests\Feature\Payments\NoMoneyMovesAtAnUndecidedFigureTest} is the proof of the
+     * refusal; this case is the proof that the figure it refuses is the one named above.
+     */
+    public function test_as_it_ships_a_hundred_riyals_is_refused_rather_than_stored_as_the_three_hundred_and_seventy_five_it_would_read_back_as(): void
     {
         $this->theDefaultCurrencyIs('SAR');
 
-        add_fund_to_wallet_success($this->aPaidTopUp(customer: $this->customer, amount: 100.0));
+        $wouldStore = (float) Convert::usdPaymentModule(100.0, 'SAR');
+        $this->assertSame(100.0, $wouldStore, 'the riyals would be stored as though they were dollars');
+        $this->assertSame(375.0, round((float) Convert::default($wouldStore), 2), 'which every screen would read back as 375 riyals for a 100 riyal payment');
 
-        $stored = round((float) DB::table('users')->where('id', $this->customer)->value('wallet_balance'), 2);
-        $this->assertSame(100.0, $stored, 'the riyals are stored as though they were dollars');
-        $this->assertSame(375.0, round((float) Convert::default($stored), 2), 'which every screen reads back as 375 riyals for a 100 riyal payment');
+        $this->expectException(PaymentConversionNotSettledException::class);
+
+        try {
+            add_fund_to_wallet_success($this->aPaidTopUp(customer: $this->customer, amount: 100.0));
+        } finally {
+            $this->assertSame(0.0, (float) DB::table('users')->where('id', $this->customer)->value('wallet_balance'), 'nothing was credited');
+            $this->assertSame(0, DB::table('wallet_transactions')->count(), 'and no ledger row was written');
+        }
     }
 
     public function test_with_the_correction_on_a_hundred_riyals_paid_into_the_wallet_reads_back_as_a_hundred(): void

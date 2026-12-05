@@ -2,7 +2,9 @@
 
 namespace App\Services\Payments;
 
+use App\Exceptions\PaymentConversionNotSettledException;
 use App\Models\Currency;
+use Illuminate\Support\Facades\Log;
 
 /**
  * What a payment a gateway took in some currency is worth in the unit this platform STORES money in (E-V1, finding
@@ -34,6 +36,12 @@ use App\Models\Currency;
  * Turning it on is the owner's call, and it is not only a code change: a platform that has been running
  * `multi_currency` has balances stored at the old reading, and what happens to those is part of the decision. Read
  * `docs/gcc/OPEN-FINANCIAL-DECISIONS.md` section 4 before switching it.
+ *
+ * Until it is answered, a figure the two readings disagree about does not reach a wallet, a ledger row or a gateway: a path
+ * that MOVES money asks through {@see storedUnitsWhereMoneyMoves()}, which refuses instead of answering, loudly and with both
+ * readings in the log. Reading the catalogue is not a money path and keeps the plain {@see storedUnitsFor()}: a price-range
+ * bound that misreads shows the wrong products and moves nothing. Proven in
+ * {@see \Tests\Feature\Payments\NoMoneyMovesAtAnUndecidedFigureTest}.
  */
 final class WhatAPaymentIsWorth
 {
@@ -49,6 +57,68 @@ final class WhatAPaymentIsWorth
         $named = (string) config('gcc.payments.what_a_payment_is_worth');
 
         return $named === self::THE_RATE_OF_THE_CURRENCY_PAID ? $named : self::AS_TODAY;
+    }
+
+    /**
+     * The same figure, for a path that is about to MOVE money with it -- a wallet credit, a ledger row, an amount handed to a
+     * gateway -- and a refusal instead of a figure the two readings disagree about.
+     *
+     * The disagreement is not a rounding question: today's reading is `default_rate` times the correction, which on a Saudi
+     * store is 3.75 times. Storing either figure takes the decision that only the owner can take, so while the setting still
+     * says {@see AS_TODAY} and the two readings differ, this answers nothing and the money path stops. The refusal is loud --
+     * the log carries both readings, the amount, the currency and the path -- and it is closed: nothing is written, nothing is
+     * charged, and the payment it refused stays creditable once the reading is settled.
+     *
+     * Three configurations pass through untouched, and they are every configuration this platform runs in today:
+     *
+     *  - `single_currency`, where {@see storedUnitsFor()} converts nothing and the two readings are the same identity;
+     *  - a payment taken in dollars, or a store whose default currency IS the dollar, where the readings agree arithmetically;
+     *  - the setting switched to {@see THE_RATE_OF_THE_CURRENCY_PAID}, which IS the owner taking the decision.
+     *
+     * @param string $path where the money would have moved, for the log and the refusal
+     * @throws PaymentConversionNotSettledException
+     */
+    public static function storedUnitsWhereMoneyMoves(float|int|string|null $amount, ?string $currency, string $path): float|int|null
+    {
+        $worth = self::storedUnitsFor(amount: $amount, currency: $currency);
+
+        if (self::rule() !== self::AS_TODAY || getWebConfig(name: 'currency_model') != 'multi_currency') {
+            return $worth;
+        }
+
+        $correction = (float) self::atTheRateOfTheCurrencyPaid($amount, strtoupper(trim((string) $currency)));
+
+        if (self::theSameFigure((float) $worth, $correction)) {
+            return $worth;
+        }
+
+        Log::critical('payments.stored_unit_is_not_settled', [
+            'path' => $path,
+            'amount' => (float) $amount,
+            'currency' => strtoupper(trim((string) $currency)),
+            self::AS_TODAY => (float) $worth,
+            self::THE_RATE_OF_THE_CURRENCY_PAID => $correction,
+        ]);
+
+        throw new PaymentConversionNotSettledException(
+            path: $path,
+            amount: (float) $amount,
+            currencyCode: strtoupper(trim((string) $currency)),
+            asToday: (float) $worth,
+            atTheRateOfTheCurrencyPaid: $correction,
+        );
+    }
+
+    /**
+     * Whether two readings of one payment are the same figure.
+     *
+     * Relative, because the readings are reached by different divisions and a large amount carries its float noise in
+     * proportion: an absolute tolerance would call 12,345.67 a disagreement on the last bit. Money noise is
+     * {@see MONEY_NOISE_DIGITS} digits, the depth the rest of the platform already treats as the same figure.
+     */
+    private static function theSameFigure(float $one, float $other): bool
+    {
+        return abs($one - $other) <= pow(10, -MONEY_NOISE_DIGITS) * max(1.0, abs($one));
     }
 
     /**
