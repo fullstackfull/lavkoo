@@ -53,6 +53,12 @@ class StorefrontCouponRedemptionTest extends ApiAddressTestCase
 
     private const SAUDI_DISCOUNT = 10.0;
 
+    /** A coupon of this market that is valid in every way except that it belongs to a different customer. */
+    private const ISSUED_TO_SOMEBODY_ELSE = 'HERS';
+
+    /** A coupon written for nobody at all, which is not the same row as one written for everybody. */
+    private const NOBODYS = 'NOBODYS';
+
     /** The product each of the two storefronts sells (a cart of 100.00 riyals, a cart of 30.000 dinars), the coupon typed for it and the nearest minimums on either side of the cart. */
     private const CARTS = [
         'SA' => ['product' => 1, 'code' => self::SAUDI, 'discount' => self::SAUDI_DISCOUNT, 'above' => '100.01', 'equal' => '100.00', 'below' => '99.99'],
@@ -78,30 +84,6 @@ class StorefrontCouponRedemptionTest extends ApiAddressTestCase
         parent::tearDown();
     }
 
-    /** The coupons table of the checkout world only knows what the cart reads; a coupon is applied with what the admin form stores, and an order keeps its amounts as the real table does. */
-    private function buildTheCouponsOfTheCheckout(): void
-    {
-        Schema::table(table: 'coupons', callback: function (Blueprint $table) {
-            $table->string('added_by')->default('admin');
-            $table->string('coupon_bearer')->default('inhouse');
-            $table->unsignedBigInteger('seller_id')->nullable();
-            $table->unsignedBigInteger('customer_id')->default(0);
-            $table->string('title')->nullable();
-            $table->decimal('min_purchase', 40, 20)->default(0);
-            $table->decimal('max_discount', 40, 20)->default(0);
-            $table->decimal('discount', 40, 20)->default(0);
-            $table->string('discount_type')->default('amount');
-            $table->integer('limit')->nullable();
-        });
-        $this->runCouponCountryMigration();
-        CouponCountry::flush();
-
-        (require database_path('migrations/2025_07_24_104352_create_order_details_rewards_table.php'))->up();
-        Schema::table(table: 'orders', callback: function (Blueprint $table) {
-            $table->decimal('discount_amount', 40, 20)->nullable()->change();
-            $table->decimal('order_amount', 40, 20)->default(0)->change();
-        });
-    }
 
     /**
      * The gates of the panel (an admin signed in, with the right to a module) are not what is under test: the form passes them and they are put back for what follows.
@@ -158,23 +140,6 @@ class StorefrontCouponRedemptionTest extends ApiAddressTestCase
         return $cases;
     }
 
-    /** The platform of the money world converts from a base currency (the riyal at 3.75), where an amount that was converted by mistake shows as another number. */
-    private function runThePlatformAs(string $model): void
-    {
-        if ($model === 'multi_currency') {
-            foreach (self::MONEY_CURRENCIES as $code => $currency) {
-                DB::table('currencies')->updateOrInsert(
-                    attributes: ['code' => $code],
-                    values: ['name' => $code, 'symbol' => $currency['symbol'], 'exchange_rate' => $currency['rate'], 'status' => 1],
-                );
-            }
-            $this->setSetting(type: 'currency_model', value: 'multi_currency');
-            cache()->forget('active_currency_list');
-        }
-
-        $this->assertSame($model, getWebConfig('currency_model'), 'the platform runs the currency model of the case');
-        $this->assertSame('single_currency', $this->inStorefront(country: 'KW', callback: fn (): string => getWebConfig('currency_model')), 'the Kuwaiti storefront trades in its own money whatever the platform does');
-    }
 
     private function customerWithCartsIn(string ...$storefronts): User
     {
@@ -360,6 +325,91 @@ class StorefrontCouponRedemptionTest extends ApiAddressTestCase
 
         $this->assertEqualsWithDelta(0.0, (float) DB::table('orders')->value('discount_amount'), 0.000001, 'an amount typed in another currency is never deducted');
         $this->assertSame(0, DB::table('order_details_rewards')->count());
+    }
+
+    /**
+     * A coupon written FOR ONE CUSTOMER takes nothing off ANOTHER customer's order.
+     *
+     * The note at the top of this class says the checkout's own coupon finder is not told apart from the apply route's, because a code is
+     * unique and both find the same row. That is true of FINDING and not of what is done once found. The customer rule lives in
+     * {@see OrderManager::getTotalCouponAmount()} ALONE -- `getGroupWiseCouponArray()`, which its own comment calls the function whose answer
+     * is written onto the order, has no `customer_id` check of any kind -- and nothing gates the second on the first:
+     * `getVendorWiseCartList()` calls them one after the other and never reads the first one's `status`.
+     *
+     * What carries the refusal through is narrower than a gate, which is the reason to drive it rather than read it. A refusal returns
+     * `['status' => false, 'messages' => ...]` and NOTHING else, so the caller's `['discount'] ?? 0` and `['total_cart_amount'] ?? 0` are
+     * both 0 and the second function's own `if ($applicableAmount <= 0 || $discountAmount <= 0 ...)` returns a coupon code of 0. The order is
+     * therefore clean today because of the SHAPE of a refusal. A refusal that ever grew a `discount` key beside its `status` would pass that
+     * guard, and this case is where that would be caught rather than on somebody's order.
+     *
+     * The second leg is what stops a false pass: the same cart on the same platform DOES take the discount for a code this customer may use,
+     * so the zero above is the customer rule biting and not an inert cart, a shut switch or a checkout that discounts nothing.
+     */
+    /**
+     * A coupon whose customer is UNSET is spent by ANY customer, though no list offers it to a single one of them.
+     *
+     * This pins a disagreement between two readings of one column rather than a behaviour anybody chose. `coupons.customer_id` is
+     * nullable in production and the migration's own comment on it says `0 = all customer`; NULL is neither 0 nor a customer. The three
+     * customer-facing lists narrow with `whereIn('customer_id', [$customer_id, '0'])`, which never matches NULL, so they offer such a
+     * coupon to nobody -- pinned in StorefrontCouponCustomerViewTest::test_no_list_offers_a_coupon_whose_customer_is_unset. The checkout
+     * asks the opposite question, `$coupon['customer_id'] != 0 && $coupon['customer_id'] != $user['id']`, and in PHP `null != 0` is
+     * FALSE, so that guard never fires and the coupon is everybody's. Invisible to all, spendable by all.
+     *
+     * It is reachable rather than theoretical. `Vendor\CouponRequest` and the v3 seller `store` both require `customer_id` only
+     * `required_if:coupon_type,discount_on_purchase,free_delivery` and then write it unconditionally, so a seller's `first_order` coupon
+     * stores NULL -- while the admin's `CouponService::getAddData()` writes 0 for that same type. The v3 seller API is the path actually
+     * open, since it validates `coupon_type` as `required` with no `in:` rule; the vendor web form offers only the two types that do
+     * require a customer, so there it takes a POST made by hand. Repairing the write side is its own increment, and the choice between
+     * two non-equivalent repairs is the owner's; this case exists first so that making it cannot quietly change what either reader does
+     * with the rows already written.
+     */
+    #[DataProvider('checkoutsOfEveryPlatform')]
+    public function test_a_checkout_spends_a_coupon_whose_customer_is_unset(string $model, string $storefront): void
+    {
+        $this->runThePlatformAs($model);
+        $discount = self::CARTS[$storefront]['discount'];
+        $this->giveCoupon(
+            code: self::NOBODYS,
+            country: $storefront === 'KW' ? 'KW' : null,
+            attributes: ['discount' => $discount, 'min_purchase' => 0, 'customer_id' => null],
+        );
+        $this->assertNull(
+            DB::table('coupons')->where('code', self::NOBODYS)->value('customer_id'),
+            'the row really holds an unset customer, so what follows is about NULL and not about a 0 written in its place',
+        );
+
+        $this->placeFrom(storefront: $storefront, customer: $this->customerWithCartsIn($storefront), code: self::NOBODYS)->assertOk();
+
+        $order = DB::table('orders')->orderBy('id')->first();
+        $this->assertEqualsWithDelta(
+            $discount,
+            (float) $order->discount_amount,
+            0.000001,
+            'the checkout reads an unset customer as everybody and deducts, where every list reads it as nobody and stays silent',
+        );
+        $this->assertSame(self::NOBODYS, $order->coupon_code, 'and writes the code onto the order');
+    }
+
+    #[DataProvider('checkoutsOfEveryPlatform')]
+    public function test_a_checkout_takes_nothing_off_for_a_coupon_issued_to_another_customer(string $model, string $storefront): void
+    {
+        $this->runThePlatformAs($model);
+        $discount = self::CARTS[$storefront]['discount'];
+
+        $this->giveCoupon(
+            code: self::ISSUED_TO_SOMEBODY_ELSE,
+            country: $storefront === 'KW' ? 'KW' : null,
+            attributes: ['discount' => $discount, 'min_purchase' => 0, 'customer_id' => $this->makeCustomer()->id],
+        );
+
+        $this->placeFrom(storefront: $storefront, customer: $this->customerWithCartsIn($storefront), code: self::ISSUED_TO_SOMEBODY_ELSE)->assertOk();
+        $this->placeFrom(storefront: $storefront, customer: $this->customerWithCartsIn($storefront), code: self::CARTS[$storefront]['code'])->assertOk();
+
+        [$hers, $his] = DB::table('orders')->orderBy('id')->get()->all();
+
+        $this->assertEqualsWithDelta(0.0, (float) $hers->discount_amount, 0.000001, 'another customer\'s coupon takes nothing off this order');
+        $this->assertNotSame(self::ISSUED_TO_SOMEBODY_ELSE, $hers->coupon_code, 'and her code is not written onto his order');
+        $this->assertEqualsWithDelta($discount, (float) $his->discount_amount, 0.000001, 'while a code this customer may use is deducted from the very same cart');
     }
 
     /**

@@ -106,4 +106,20 @@ trait BuildsApiConfigWorld
             'created_at' => now(), 'updated_at' => now(),
         ]);
     }
+
+    /**
+     * The three payment settings the answer reports, each as a row with a status.
+     *
+     * `ConfigController::configuration` reads `getWebConfig('offline_payment')['status']` with no guard, so a store whose row is absent is a
+     * 500 on the answer the app starts from -- which is a fact about an installation rather than about any contract, since the installer
+     * writes all three. It lives here rather than in one suite because every suite that drives this route needs it for the same reason.
+     */
+    protected function theThreeWaysToPayTheAnswerReports(): void
+    {
+        foreach (['cash_on_delivery', 'digital_payment', 'offline_payment'] as $method) {
+            DB::table('business_settings')->updateOrInsert(['type' => $method], ['value' => '{"status":"1"}']);
+        }
+
+        clearWebConfigCacheKeys();
+    }
 }
