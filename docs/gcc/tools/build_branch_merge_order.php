@@ -52,6 +52,51 @@ if ($baseSha === '') {
     exit(2);
 }
 
+// WHY THIS CHECK EXISTS. This tool counts the branches of `refs/remotes/origin`, which is a MIRROR of the remote and is only as complete
+// as the last fetch of the checkout it runs in. The table committed on 2026-12-01 said 22 branches were ahead of the base; a run in a
+// freshly fetched checkout on 2026-12-05, on the same base commit, found 245. Nothing had been merged in between: the first number was a
+// local ref set that had never been told about the rest. A count that small is worse than no count, so the mirror is compared with the
+// remote's own list and the run stops rather than understate it.
+$remoteBranches = [];
+
+foreach (explode("\n", git('ls-remote --heads origin')) as $line) {
+    if (preg_match('#\trefs/heads/(.+)$#', $line, $found) === 1) {
+        $remoteBranches[$found[1]] = true;
+    }
+}
+
+$mirrored = [];
+
+foreach (explode("\n", git("for-each-ref --format='%(refname:short)' refs/remotes/origin")) as $ref) {
+    $ref = trim($ref, "' \t");
+
+    if ($ref !== '' && !str_ends_with($ref, '/HEAD')) {
+        $mirrored[(string) preg_replace('#^origin/#', '', $ref)] = true;
+    }
+}
+
+$unmirrored = array_diff_key($remoteBranches, $mirrored);
+
+if ($remoteBranches === []) {
+    fwrite(STDERR, "cannot read the remote's branches; this tool may not report a count it cannot check\n");
+    exit(2);
+}
+
+if ($unmirrored !== []) {
+    fwrite(
+        STDERR,
+        sprintf(
+            "this checkout has %d of the remote's %d branches; %d are missing (%s%s). Run `git fetch origin --prune` and try again.\n",
+            count($remoteBranches) - count($unmirrored),
+            count($remoteBranches),
+            count($unmirrored),
+            implode(', ', array_slice(array_keys($unmirrored), 0, 5)),
+            count($unmirrored) > 5 ? ', …' : '',
+        ),
+    );
+    exit(2);
+}
+
 $ahead = [];
 
 foreach (explode("\n", git("for-each-ref --format='%(refname:short)' refs/remotes/origin")) as $ref) {
@@ -83,17 +128,28 @@ if ($ahead === []) {
 // ones fall out of the order instead of being merged again.
 uasort($ahead, static fn (array $a, array $b): int => $b['commits'] <=> $a['commits']);
 
+// Containment by one `rev-list` per branch rather than one `merge-base --is-ancestor` per PAIR: a branch ahead of the base is contained in
+// another exactly when its head is one of that other's commits, and the commits of each branch are listed once and looked up many times.
+// On 22 branches the pairwise sweep cost nothing; on the 245 this checkout really has it would have been some 30,000 git processes.
+$commitsOf = [];
+
+foreach ($ahead as $branch => $facts) {
+    $commitsOf[$branch] = array_fill_keys(explode("\n", git('rev-list ' . escapeshellarg($baseSha . '..' . $facts['ref']))), true);
+    $ahead[$branch]['sha'] = trim(git('rev-parse ' . escapeshellarg($facts['ref'])));
+}
+
 foreach ($ahead as $branch => $facts) {
     $ahead[$branch]['contained_in'] = null;
 
     foreach ($ahead as $other => $otherFacts) {
-        if ($other === $branch || $otherFacts['commits'] < $facts['commits']) {
+        // Equal size is a tie, and a tie that names both of a pair the other's container would leave neither in the order. The
+        // alphabetically first of the two is the container, so exactly one of them is merged.
+        if ($other === $branch || $otherFacts['commits'] < $facts['commits']
+            || ($otherFacts['commits'] === $facts['commits'] && strcmp($other, (string) $branch) > 0)) {
             continue;
         }
 
-        git('merge-base --is-ancestor ' . escapeshellarg($facts['ref']) . ' ' . escapeshellarg($otherFacts['ref']), $status);
-
-        if ($status === 0) {
+        if (isset($commitsOf[$other][$facts['sha']])) {
             $ahead[$branch]['contained_in'] = $other;
 
             break;
@@ -179,6 +235,11 @@ foreach ($ahead as $branch => $facts) {
 }
 
 $readAt = gmdate('Y-m-d H:i') . ' UTC';
+$index = ROOT . '/docs/gcc/tools/tracker-generator/data/lavkoo-pulls.json';
+$storedPullRequests = is_file($index) ? json_decode((string) file_get_contents($index), true) : null;
+$openPullRequests = is_array($storedPullRequests)
+    ? sprintf('There are %d.', count(array_filter($storedPullRequests, static fn (array $pull): bool => $pull['state'] === 'open')))
+    : 'The stored index of pull requests is not here to count them.';
 $table = sprintf(<<<'MARKDOWN'
 # LAVKOO GCC — the merge order of the branches still ahead of `main`
 
@@ -186,8 +247,10 @@ $table = sprintf(<<<'MARKDOWN'
 memory, nothing is checked out, and no branch or remote is written. Textual conflict only — a pair that merges cleanly here can still
 break a guard the other one wrote, and those are the audits' business.
 
-`MERGE_ORDER.md` ordered the open PULL REQUESTS and there are none left: 78 were merged and the rest closed. What is still unmerged is a
-set of BRANCHES, which nothing had ordered.
+`MERGE_ORDER.md` ordered the open PULL REQUESTS, and this orders BRANCHES, which is the question that survives either way: a branch is
+ahead of `main` whether or not a pull request is open for it, and most of the branches below never had one. (The sentence that stood here
+said there were no open pull requests left. %s See `PR_LEDGER.md`, which counts them from the remote's own record rather than from a
+sentence.)
 
 - Base: `%s` at `%s`, read at **%s**.
 - **%d** branches are ahead of it; **%d** of those are already contained in another one and are not merges anybody has to do; **%d** remain.
@@ -216,6 +279,7 @@ The branch merged second settles the pair. An empty table means every pair merge
 |---|---|---:|---|
 %s
 MARKDOWN,
+    $openPullRequests,
     $base,
     substr($baseSha, 0, 8),
     $readAt,

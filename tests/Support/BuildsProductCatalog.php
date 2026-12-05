@@ -206,7 +206,7 @@ trait BuildsProductCatalog
         Schema::create('storages', function (Blueprint $table) {
             $table->id();
             $table->string('data_type')->nullable();
-            $table->unsignedBigInteger('data_id')->nullable();
+            $table->string('data_id', 100)->nullable()->index();
             $table->string('key')->nullable();
             $table->string('value')->nullable();
             $table->timestamps();
@@ -222,10 +222,10 @@ trait BuildsProductCatalog
             $table->unsignedBigInteger('user_id')->nullable();
             $table->string('added_by')->nullable();
             $table->unsignedBigInteger('brand_id')->nullable();
-            $table->unsignedBigInteger('category_id')->nullable();
-            $table->unsignedBigInteger('sub_category_id')->nullable();
-            $table->unsignedBigInteger('sub_sub_category_id')->nullable();
-            $table->text('category_ids')->nullable();
+            $table->string('category_id')->nullable();
+            $table->string('sub_category_id')->nullable();
+            $table->string('sub_sub_category_id')->nullable();
+            $table->string('category_ids')->nullable();
             $table->string('product_type')->default('physical');
             $table->boolean('status')->default(true);
             $table->boolean('request_status')->default(true);
@@ -242,9 +242,9 @@ trait BuildsProductCatalog
             $table->text('attributes')->nullable();
             $table->text('choice_options')->nullable();
             $table->text('variation')->nullable();
-            $table->text('details')->nullable();
+            $table->longText('details')->nullable();
             $table->string('thumbnail')->nullable();
-            $table->text('images')->nullable();
+            $table->longText('images')->nullable();
             $table->timestamps();
         });
         Schema::create('sellers', function (Blueprint $table) {
@@ -285,7 +285,7 @@ trait BuildsProductCatalog
             $table->unsignedBigInteger('translationable_id');
             $table->string('locale');
             $table->string('key');
-            $table->text('value')->nullable();
+            $table->longText('value')->nullable();
         });
         Schema::create('tags', function (Blueprint $table) {
             $table->id();
@@ -302,8 +302,8 @@ trait BuildsProductCatalog
         });
         Schema::create('digital_product_authors', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('author_id');
-            $table->unsignedBigInteger('product_id');
+            $table->integer('author_id');
+            $table->integer('product_id');
         });
         Schema::create('publishing_houses', function (Blueprint $table) {
             $table->id();
@@ -311,12 +311,12 @@ trait BuildsProductCatalog
         });
         Schema::create('digital_product_publishing_houses', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('publishing_house_id');
-            $table->unsignedBigInteger('product_id');
+            $table->integer('publishing_house_id');
+            $table->integer('product_id');
         });
         Schema::create('digital_product_variations', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('product_id');
+            $table->integer('product_id');
             $table->string('variant_key')->nullable();
             $table->decimal('price', 40, 20)->default(0);
             $table->string('sku')->nullable();
@@ -330,9 +330,9 @@ trait BuildsProductCatalog
         });
         Schema::create('product_seos', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('product_id');
+            $table->integer('product_id');
             $table->string('title')->nullable();
-            $table->text('description')->nullable();
+            $table->string('description')->nullable();
             $table->timestamps();
         });
         Schema::create('product_search_index', function (Blueprint $table) {
@@ -376,7 +376,7 @@ trait BuildsProductCatalog
             $table->unsignedBigInteger('delivery_man_id')->nullable();
             $table->unsignedBigInteger('order_id')->nullable();
             $table->text('comment')->nullable();
-            $table->text('attachment')->nullable();
+            $table->json('attachment')->nullable();
             $table->integer('rating')->default(5);
             $table->boolean('status')->default(true);
             $table->boolean('is_saved')->default(false);
@@ -384,20 +384,20 @@ trait BuildsProductCatalog
         });
         Schema::create('review_replies', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('review_id');
+            $table->integer('review_id');
             $table->text('reply_text')->nullable();
             $table->timestamps();
         });
         Schema::create('restock_products', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('product_id')->nullable();
+            $table->integer('product_id')->nullable();
             $table->string('variant')->nullable();
             $table->timestamps();
         });
         Schema::create('restock_product_customers', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('restock_product_id')->nullable();
-            $table->unsignedBigInteger('customer_id')->nullable();
+            $table->integer('restock_product_id')->nullable();
+            $table->integer('customer_id')->nullable();
             $table->string('variant')->nullable();
             $table->timestamps();
         });
@@ -426,14 +426,14 @@ trait BuildsProductCatalog
             $table->decimal('tax', 40, 20)->default(0);
             $table->decimal('discount', 40, 20)->default(0);
             $table->string('tax_model')->nullable();
-            $table->string('variant')->nullable();
+            $table->text('variant')->nullable();
             $table->integer('quantity')->default(1);
             $table->string('slug')->nullable();
             $table->string('name')->nullable();
             $table->string('thumbnail')->nullable();
             $table->unsignedBigInteger('seller_id')->nullable();
             $table->string('seller_is')->nullable();
-            $table->text('shop_info')->nullable();
+            $table->string('shop_info')->nullable();
             $table->decimal('shipping_cost', 40, 20)->default(0);
             $table->string('shipping_type')->nullable();
             $table->boolean('is_guest')->default(false);
@@ -458,7 +458,7 @@ trait BuildsProductCatalog
         Schema::create('category_shipping_costs', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('seller_id')->default(0);
-            $table->unsignedBigInteger('category_id')->nullable();
+            $table->unsignedInteger('category_id')->nullable();
             $table->decimal('cost', 40, 20)->default(0);
             $table->boolean('multiply_qty')->default(false);
         });
@@ -468,8 +468,8 @@ trait BuildsProductCatalog
     {
         Schema::create('stock_clearance_products', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('product_id');
-            $table->unsignedBigInteger('setup_id')->nullable();
+            $table->integer('product_id');
+            $table->integer('setup_id')->nullable();
             $table->boolean('is_active')->default(false);
             $table->string('added_by')->nullable();
         });
@@ -496,7 +496,7 @@ trait BuildsProductCatalog
             $table->string('seoable_type');
             $table->unsignedBigInteger('seoable_id');
             $table->string('title')->nullable();
-            $table->text('description')->nullable();
+            $table->string('description')->nullable();
             $table->timestamps();
         });
         Schema::create('flash_deal_products', function (Blueprint $table) {

@@ -1,0 +1,9 @@
+{
+    "currency_symbol_position": "right",
+    "storefront_money": {
+        "currency": "KWD",
+        "symbol": "KD",
+        "decimals": 3,
+        "symbol_position": "right"
+    }
+}

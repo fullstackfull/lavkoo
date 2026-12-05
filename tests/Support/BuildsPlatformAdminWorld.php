@@ -58,7 +58,7 @@ trait BuildsPlatformAdminWorld
             $table->decimal('amount', 40, 20)->default(0);
             $table->unsignedBigInteger('product_id');
             $table->unsignedBigInteger('order_id')->default(0);
-            $table->text('refund_reason')->nullable();
+            $table->longText('refund_reason')->nullable();
             $table->timestamps();
         });
 
@@ -84,8 +84,8 @@ trait BuildsPlatformAdminWorld
             $table->string('email')->nullable();
             $table->string('password')->nullable();
             $table->string('status')->default('approved');
-            $table->string('auth_token')->nullable();
-            $table->decimal('stock_limit', 24, 2)->default(0);
+            $table->text('auth_token')->nullable();
+            $table->integer('stock_limit')->default(0);
             $table->softDeletes();
             $table->timestamps();
         });

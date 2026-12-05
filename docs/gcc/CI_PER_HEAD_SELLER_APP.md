@@ -7,36 +7,39 @@ Every reading below carries **the time it was taken**, because a head moves and 
 whose row says `NOT READ` is one GitHub could not be asked about — which is not the same as a head with no run, and the two are never
 merged here. `--check` fails when a head in this table is no longer the head the remote has, so a stale table is caught rather than read.
 
-- Heads read: **22** of the 22 the remote has.
-- **1** have every job success or skipped, **14** are NOT GREEN, **7** have no run at all, **0** could not be read.
-- Read at **2026-12-01 09:19 UTC**. A job's verdict is its `conclusion`, or its `status` while it has not completed.
+- Heads read: **25** of the 25 the remote has.
+- **2** have every job success or skipped, **16** are NOT GREEN, **7** have no run at all, **0** could not be read.
+- Read at **2026-12-05 08:26 UTC**. A job's verdict is its `conclusion`, or its `status` while it has not completed.
 
 ## 1. Per head
 
 | PR | head | verdict | jobs | read at | title |
 |---|---|---|---|---|---|
-| 22 | [`40178cb2`](https://github.com/fullstackfull/lavkooappseller/pull/22/commits/40178cb2368aba7ed286fc09eb94317e5e7120ef) | every job success or skipped | 4 success | 2026-12-01 09:19 UTC | web due payments act only for the order's owner or a verified tracking session |
-| 21 | [`ca722974`](https://github.com/fullstackfull/lavkooappseller/pull/21/commits/ca722974e0703264aca900881c32d5f5447ac6a0) | NOT GREEN | 1 failure, 1 skipped -- analyze-and-test (failure) | 2026-12-01 09:19 UTC | edit-order due payments act only for the order's owner or its guest order |
-| 20 | [`04a705a2`](https://github.com/fullstackfull/lavkooappseller/pull/20/commits/04a705a25e0d208338c2691ab4704248c3bf498f) | NOT GREEN | 1 failure, 1 skipped -- analyze-and-test (failure) | 2026-12-01 09:19 UTC | scope seller API order and refund lookups to the seller's own orders |
-| 19 | [`1a96cb60`](https://github.com/fullstackfull/lavkooappseller/pull/19/commits/1a96cb60ff6bfce38e03830322f57c4b9ab2f22a) | NO RUN | no check run exists for this head | 2026-12-01 09:19 UTC | add opt-in storefront middleware alias and per-country activation |
-| 18 | [`3a034704`](https://github.com/fullstackfull/lavkooappseller/pull/18/commits/3a0347044e6246d54b50c53c0179cae1937df824) | NOT GREEN | 1 failure, 1 skipped -- analyze-and-test (failure) | 2026-12-01 09:19 UTC | cover generateOrder stock refusal and lock order |
-| 17 | [`5b2fd407`](https://github.com/fullstackfull/lavkooappseller/pull/17/commits/5b2fd4079d1357d4979c1e2beae59388093f9d5a) | NOT GREEN | 1 failure, 1 skipped -- analyze-and-test (failure) | 2026-12-01 09:19 UTC | receive a return once and restock its variant |
-| 16 | [`7538ad9b`](https://github.com/fullstackfull/lavkooappseller/pull/16/commits/7538ad9b894109b665d32c66e94bb60db7497193) | NOT GREEN | 2 failure, 2 skipped -- analyze-and-test (failure); analyze-and-test (failure) | 2026-12-01 09:19 UTC | scope signed-in customer order access to registered orders |
-| 15 | [`c8162742`](https://github.com/fullstackfull/lavkooappseller/pull/15/commits/c81627427d306aeb9fda01f1c6d1b359e8846738) | NOT GREEN | 1 failure, 1 skipped -- analyze-and-test (failure) | 2026-12-01 09:19 UTC | characterize refund, loyalty formula and idempotency guards |
-| 14 | [`2c3082cb`](https://github.com/fullstackfull/lavkooappseller/pull/14/commits/2c3082cb4b8f391782b83c31c84c40ff9c49f8e8) | NO RUN | no check run exists for this head | 2026-12-01 09:19 UTC | run the wallet and loyalty tests on MySQL 8.0 and MariaDB 11.4.2 |
-| 13 | [`8b6f6793`](https://github.com/fullstackfull/lavkooappseller/pull/13/commits/8b6f6793089c8c427c4012ff1925e93813f8bbfd) | NO RUN | no check run exists for this head | 2026-12-01 09:19 UTC | wallet POS sales and edited-order due payments are atomic and lock in product order |
-| 12 | [`03821fef`](https://github.com/fullstackfull/lavkooappseller/pull/12/commits/03821feff9998e750bb82304cdb47dda6fe731f0) | NO RUN | no check run exists for this head | 2026-12-01 09:19 UTC | checkout and return credit honour a refused wallet debit |
-| 11 | [`6491b825`](https://github.com/fullstackfull/lavkooappseller/pull/11/commits/6491b825d0e89ffd287fddca7381e98bcfef41e3) | NOT GREEN | 1 failure, 1 skipped -- analyze-and-test (failure) | 2026-12-01 09:19 UTC | refuse a debit that would take the balance below zero, inside the customer lock |
-| 10 | [`99927e8b`](https://github.com/fullstackfull/lavkooappseller/pull/10/commits/99927e8bc04b6c9f3c5b64a7f9884892f4d24a9f) | NOT GREEN | 1 failure, 1 skipped -- analyze-and-test (failure) | 2026-12-01 09:19 UTC | serialise point balance writes and make point-to-wallet conversion atomic |
-| 9 | [`673aa9cd`](https://github.com/fullstackfull/lavkooappseller/pull/9/commits/673aa9cd1c6c67e1bbc008f9271e4e64214ed91b) | NOT GREEN | 1 failure, 1 skipped -- analyze-and-test (failure) | 2026-12-01 09:19 UTC | serialise customer wallet writes behind a row lock |
-| 8 | [`7c207174`](https://github.com/fullstackfull/lavkooappseller/pull/8/commits/7c207174ca9c994e42d4f3a63742b52e24a7a1a0) | NOT GREEN | 1 failure, 1 skipped -- analyze-and-test (failure) | 2026-12-01 09:19 UTC | storefront country resolution behind a default-off flag |
-| 7 | [`3eba8696`](https://github.com/fullstackfull/lavkooappseller/pull/7/commits/3eba8696897195081e4accc662a456eefcfea55c) | NOT GREEN | 1 failure, 1 skipped -- analyze-and-test (failure) | 2026-12-01 09:19 UTC | read Paymera header secret from config; stop logging the callback |
-| 6 | [`e4d7d029`](https://github.com/fullstackfull/lavkooappseller/pull/6/commits/e4d7d029cdeda760670e85c4099582b0795be332) | NO RUN | no check run exists for this head | 2026-12-01 09:19 UTC | Saudi wallet: characterize the customer wallet ledger (test-only, draft) |
-| 5 | [`83893fa3`](https://github.com/fullstackfull/lavkooappseller/pull/5/commits/83893fa32c69e476532f0bbd1e0ce15e639596d3) | NO RUN | no check run exists for this head | 2026-12-01 09:19 UTC | Define two coupon refusal messages that were written into language files at runtime (draft) |
-| 4 | [`716f84d9`](https://github.com/fullstackfull/lavkooappseller/pull/4/commits/716f84d96d8bebbecf48adddddba5696c1671629) | NOT GREEN | 1 failure, 1 skipped -- analyze-and-test (failure) | 2026-12-01 09:19 UTC | Coupon minimum boundary: customer channels, eligible subtotal at least min_purchase (test-only, draft) |
-| 3 | [`7e9f6747`](https://github.com/fullstackfull/lavkooappseller/pull/3/commits/7e9f6747f69560ff2421700021a98bd5d7a92d0a) | NOT GREEN | 1 failure, 1 skipped -- analyze-and-test (failure) | 2026-12-01 09:19 UTC | Remove two dead duplicate class declarations and guard against new ones (draft) |
-| 2 | [`e5fd7164`](https://github.com/fullstackfull/lavkooappseller/pull/2/commits/e5fd716407f78f324db6e8d7270c0471310a5993) | NO RUN | no check run exists for this head | 2026-12-01 09:19 UTC | Admin coupon minimum message: use the translation key the files define (draft) |
-| 1 | [`964557e8`](https://github.com/fullstackfull/lavkooappseller/pull/1/commits/964557e88909f7003351b9abe9c46c64e4da58f0) | NOT GREEN | 1 failure, 1 skipped -- analyze-and-test (failure) | 2026-12-01 09:19 UTC | Saudi baseline: test-only repair of Torod shipment discovery fixture (draft) |
+| 25 | [`e1862eb9`](https://github.com/fullstackfull/lavkooappseller/pull/25/commits/e1862eb973c8533c85e27d26b4eb861eb5c04225) | NOT GREEN | 12 queued -- No analyzer finding added (queued); No analyzer finding added (queued); No analyzer finding added (queued); No secret or personal data added (queued); No secret or personal data added (queued); No secret or personal data added (queued) | 2026-12-05 08:26 UTC | characterize the referral reward writers and pin their defects as they run today |
+| 24 | [`320651cc`](https://github.com/fullstackfull/lavkooappseller/pull/24/commits/320651cc37ed7bd6078bea81a2930f276da1e80f) | NOT GREEN | 1 in_progress, 9 success -- build-android (in_progress) | 2026-12-05 08:26 UTC | characterize stock and hold behaviour, four findings pinned as they are |
+| 23 | [`3585d842`](https://github.com/fullstackfull/lavkooappseller/pull/23/commits/3585d8423ff67d28590fe9e3847d68b916efbec9) | every job success or skipped | 10 success | 2026-12-05 08:26 UTC | request identity comes only from the guard, the request's resolver or the session |
+| 22 | [`40178cb2`](https://github.com/fullstackfull/lavkooappseller/pull/22/commits/40178cb2368aba7ed286fc09eb94317e5e7120ef) | every job success or skipped | 4 success | 2026-12-05 08:26 UTC | web due payments act only for the order's owner or a verified tracking session |
+| 21 | [`ca722974`](https://github.com/fullstackfull/lavkooappseller/pull/21/commits/ca722974e0703264aca900881c32d5f5447ac6a0) | NOT GREEN | 1 failure, 1 skipped -- analyze-and-test (failure) | 2026-12-05 08:26 UTC | edit-order due payments act only for the order's owner or its guest order |
+| 20 | [`04a705a2`](https://github.com/fullstackfull/lavkooappseller/pull/20/commits/04a705a25e0d208338c2691ab4704248c3bf498f) | NOT GREEN | 1 failure, 1 skipped -- analyze-and-test (failure) | 2026-12-05 08:26 UTC | scope seller API order and refund lookups to the seller's own orders |
+| 19 | [`1a96cb60`](https://github.com/fullstackfull/lavkooappseller/pull/19/commits/1a96cb60ff6bfce38e03830322f57c4b9ab2f22a) | NO RUN | no check run exists for this head | 2026-12-05 08:26 UTC | add opt-in storefront middleware alias and per-country activation |
+| 18 | [`3a034704`](https://github.com/fullstackfull/lavkooappseller/pull/18/commits/3a0347044e6246d54b50c53c0179cae1937df824) | NOT GREEN | 1 failure, 1 skipped -- analyze-and-test (failure) | 2026-12-05 08:26 UTC | cover generateOrder stock refusal and lock order |
+| 17 | [`5b2fd407`](https://github.com/fullstackfull/lavkooappseller/pull/17/commits/5b2fd4079d1357d4979c1e2beae59388093f9d5a) | NOT GREEN | 1 failure, 1 skipped -- analyze-and-test (failure) | 2026-12-05 08:26 UTC | receive a return once and restock its variant |
+| 16 | [`7538ad9b`](https://github.com/fullstackfull/lavkooappseller/pull/16/commits/7538ad9b894109b665d32c66e94bb60db7497193) | NOT GREEN | 2 failure, 2 skipped -- analyze-and-test (failure); analyze-and-test (failure) | 2026-12-05 08:26 UTC | scope signed-in customer order access to registered orders |
+| 15 | [`c8162742`](https://github.com/fullstackfull/lavkooappseller/pull/15/commits/c81627427d306aeb9fda01f1c6d1b359e8846738) | NOT GREEN | 1 failure, 1 skipped -- analyze-and-test (failure) | 2026-12-05 08:26 UTC | characterize refund, loyalty formula and idempotency guards |
+| 14 | [`2c3082cb`](https://github.com/fullstackfull/lavkooappseller/pull/14/commits/2c3082cb4b8f391782b83c31c84c40ff9c49f8e8) | NO RUN | no check run exists for this head | 2026-12-05 08:26 UTC | run the wallet and loyalty tests on MySQL 8.0 and MariaDB 11.4.2 |
+| 13 | [`8b6f6793`](https://github.com/fullstackfull/lavkooappseller/pull/13/commits/8b6f6793089c8c427c4012ff1925e93813f8bbfd) | NO RUN | no check run exists for this head | 2026-12-05 08:26 UTC | wallet POS sales and edited-order due payments are atomic and lock in product order |
+| 12 | [`03821fef`](https://github.com/fullstackfull/lavkooappseller/pull/12/commits/03821feff9998e750bb82304cdb47dda6fe731f0) | NO RUN | no check run exists for this head | 2026-12-05 08:26 UTC | checkout and return credit honour a refused wallet debit |
+| 11 | [`6491b825`](https://github.com/fullstackfull/lavkooappseller/pull/11/commits/6491b825d0e89ffd287fddca7381e98bcfef41e3) | NOT GREEN | 1 failure, 1 skipped -- analyze-and-test (failure) | 2026-12-05 08:26 UTC | refuse a debit that would take the balance below zero, inside the customer lock |
+| 10 | [`99927e8b`](https://github.com/fullstackfull/lavkooappseller/pull/10/commits/99927e8bc04b6c9f3c5b64a7f9884892f4d24a9f) | NOT GREEN | 1 failure, 1 skipped -- analyze-and-test (failure) | 2026-12-05 08:26 UTC | serialise point balance writes and make point-to-wallet conversion atomic |
+| 9 | [`673aa9cd`](https://github.com/fullstackfull/lavkooappseller/pull/9/commits/673aa9cd1c6c67e1bbc008f9271e4e64214ed91b) | NOT GREEN | 1 failure, 1 skipped -- analyze-and-test (failure) | 2026-12-05 08:26 UTC | serialise customer wallet writes behind a row lock |
+| 8 | [`7c207174`](https://github.com/fullstackfull/lavkooappseller/pull/8/commits/7c207174ca9c994e42d4f3a63742b52e24a7a1a0) | NOT GREEN | 1 failure, 1 skipped -- analyze-and-test (failure) | 2026-12-05 08:26 UTC | storefront country resolution behind a default-off flag |
+| 7 | [`3eba8696`](https://github.com/fullstackfull/lavkooappseller/pull/7/commits/3eba8696897195081e4accc662a456eefcfea55c) | NOT GREEN | 1 failure, 1 skipped -- analyze-and-test (failure) | 2026-12-05 08:26 UTC | read Paymera header secret from config; stop logging the callback |
+| 6 | [`e4d7d029`](https://github.com/fullstackfull/lavkooappseller/pull/6/commits/e4d7d029cdeda760670e85c4099582b0795be332) | NO RUN | no check run exists for this head | 2026-12-05 08:26 UTC | Saudi wallet: characterize the customer wallet ledger (test-only, draft) |
+| 5 | [`83893fa3`](https://github.com/fullstackfull/lavkooappseller/pull/5/commits/83893fa32c69e476532f0bbd1e0ce15e639596d3) | NO RUN | no check run exists for this head | 2026-12-05 08:26 UTC | Define two coupon refusal messages that were written into language files at runtime (draft) |
+| 4 | [`716f84d9`](https://github.com/fullstackfull/lavkooappseller/pull/4/commits/716f84d96d8bebbecf48adddddba5696c1671629) | NOT GREEN | 1 failure, 1 skipped -- analyze-and-test (failure) | 2026-12-05 08:26 UTC | Coupon minimum boundary: customer channels, eligible subtotal at least min_purchase (test-only, draft) |
+| 3 | [`7e9f6747`](https://github.com/fullstackfull/lavkooappseller/pull/3/commits/7e9f6747f69560ff2421700021a98bd5d7a92d0a) | NOT GREEN | 1 failure, 1 skipped -- analyze-and-test (failure) | 2026-12-05 08:26 UTC | Remove two dead duplicate class declarations and guard against new ones (draft) |
+| 2 | [`e5fd7164`](https://github.com/fullstackfull/lavkooappseller/pull/2/commits/e5fd716407f78f324db6e8d7270c0471310a5993) | NO RUN | no check run exists for this head | 2026-12-05 08:26 UTC | Admin coupon minimum message: use the translation key the files define (draft) |
+| 1 | [`964557e8`](https://github.com/fullstackfull/lavkooappseller/pull/1/commits/964557e88909f7003351b9abe9c46c64e4da58f0) | NOT GREEN | 1 failure, 1 skipped -- analyze-and-test (failure) | 2026-12-05 08:26 UTC | Saudi baseline: test-only repair of Torod shipment discovery fixture (draft) |
 
 ## 2. Every job that is not success or skipped
 
@@ -45,18 +48,31 @@ skipped at the time stated.
 
 | PR | head | job | verdict | read at |
 |---|---|---|---|---|
-| 21 | `ca722974` | analyze-and-test | failure | 2026-12-01 09:19 UTC |
-| 20 | `04a705a2` | analyze-and-test | failure | 2026-12-01 09:19 UTC |
-| 18 | `3a034704` | analyze-and-test | failure | 2026-12-01 09:19 UTC |
-| 17 | `5b2fd407` | analyze-and-test | failure | 2026-12-01 09:19 UTC |
-| 16 | `7538ad9b` | analyze-and-test | failure | 2026-12-01 09:19 UTC |
-| 16 | `7538ad9b` | analyze-and-test | failure | 2026-12-01 09:19 UTC |
-| 15 | `c8162742` | analyze-and-test | failure | 2026-12-01 09:19 UTC |
-| 11 | `6491b825` | analyze-and-test | failure | 2026-12-01 09:19 UTC |
-| 10 | `99927e8b` | analyze-and-test | failure | 2026-12-01 09:19 UTC |
-| 9 | `673aa9cd` | analyze-and-test | failure | 2026-12-01 09:19 UTC |
-| 8 | `7c207174` | analyze-and-test | failure | 2026-12-01 09:19 UTC |
-| 7 | `3eba8696` | analyze-and-test | failure | 2026-12-01 09:19 UTC |
-| 4 | `716f84d9` | analyze-and-test | failure | 2026-12-01 09:19 UTC |
-| 3 | `7e9f6747` | analyze-and-test | failure | 2026-12-01 09:19 UTC |
-| 1 | `964557e8` | analyze-and-test | failure | 2026-12-01 09:19 UTC |
+| 25 | `e1862eb9` | No analyzer finding added | queued | 2026-12-05 08:26 UTC |
+| 25 | `e1862eb9` | No analyzer finding added | queued | 2026-12-05 08:26 UTC |
+| 25 | `e1862eb9` | No analyzer finding added | queued | 2026-12-05 08:26 UTC |
+| 25 | `e1862eb9` | No secret or personal data added | queued | 2026-12-05 08:26 UTC |
+| 25 | `e1862eb9` | No secret or personal data added | queued | 2026-12-05 08:26 UTC |
+| 25 | `e1862eb9` | No secret or personal data added | queued | 2026-12-05 08:26 UTC |
+| 25 | `e1862eb9` | The whole suite with storefronts on | queued | 2026-12-05 08:26 UTC |
+| 25 | `e1862eb9` | The whole suite with storefronts on | queued | 2026-12-05 08:26 UTC |
+| 25 | `e1862eb9` | The whole suite with storefronts on | queued | 2026-12-05 08:26 UTC |
+| 25 | `e1862eb9` | analyze-and-test | queued | 2026-12-05 08:26 UTC |
+| 25 | `e1862eb9` | analyze-and-test | queued | 2026-12-05 08:26 UTC |
+| 25 | `e1862eb9` | analyze-and-test | queued | 2026-12-05 08:26 UTC |
+| 24 | `320651cc` | build-android | in_progress | 2026-12-05 08:26 UTC |
+| 21 | `ca722974` | analyze-and-test | failure | 2026-12-05 08:26 UTC |
+| 20 | `04a705a2` | analyze-and-test | failure | 2026-12-05 08:26 UTC |
+| 18 | `3a034704` | analyze-and-test | failure | 2026-12-05 08:26 UTC |
+| 17 | `5b2fd407` | analyze-and-test | failure | 2026-12-05 08:26 UTC |
+| 16 | `7538ad9b` | analyze-and-test | failure | 2026-12-05 08:26 UTC |
+| 16 | `7538ad9b` | analyze-and-test | failure | 2026-12-05 08:26 UTC |
+| 15 | `c8162742` | analyze-and-test | failure | 2026-12-05 08:26 UTC |
+| 11 | `6491b825` | analyze-and-test | failure | 2026-12-05 08:26 UTC |
+| 10 | `99927e8b` | analyze-and-test | failure | 2026-12-05 08:26 UTC |
+| 9 | `673aa9cd` | analyze-and-test | failure | 2026-12-05 08:26 UTC |
+| 8 | `7c207174` | analyze-and-test | failure | 2026-12-05 08:26 UTC |
+| 7 | `3eba8696` | analyze-and-test | failure | 2026-12-05 08:26 UTC |
+| 4 | `716f84d9` | analyze-and-test | failure | 2026-12-05 08:26 UTC |
+| 3 | `7e9f6747` | analyze-and-test | failure | 2026-12-05 08:26 UTC |
+| 1 | `964557e8` | analyze-and-test | failure | 2026-12-05 08:26 UTC |

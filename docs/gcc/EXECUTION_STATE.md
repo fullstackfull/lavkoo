@@ -4172,3 +4172,62 @@ baseline is a case in each file and was green before the change as well as after
   surface, which subtracts `currencyConverter(amount: $request['amount'])` and is right to. The rule that holds is
   "a debit may name the request if it converts what it names", and it still reddens the defect and a stripped
   conversion anywhere else.
+## Round 13, third batch — 2026-12-05 08:40 UTC — the seller contract measures depth, and the ledgers measure themselves
+
+Head `gcc/r13-the-seller-contract-sees-the-whole-shop` @ `30f1c818` (PR 215) and `gcc/r14-safety-seller-contract`; seller app
+@ `694e74a` (PR 25). MET 1,531 / CODED 133 / MISSING 95 on this head, unchanged by the batch. Full account:
+`handoffs/2026-12-05-0840-round-13-batch-3-the-contract-and-the-ledgers.md`.
+
+**Seven seller answers stopped being measured against nothing.** `order-breakdown`, `order-shipment-holds`, `refund-list`,
+`refund-single-item`, `seller-center-markets`, and both order answers' address snapshots and offline payment, were all recorded
+against an empty world: empty lists, nulls and figures typed `null`. Each gap was traced to a missing ROW or TABLE and grown from
+this repository's own evidence — another fixture's declarations, a real migration, the production writer — never invented. The app
+half gained `_Binding.nestedAt`, which resolves a named object at any DEPTH, so a key read inside `customer` is no longer credited
+to a key of that name one level up; it named a dead read on the day it was switched on.
+
+**Rules this pass adds:**
+
+- Push after the suite that covers the commit, not beside it. One commit here was pushed while its suite was still running and the
+  suite then found 52 errors in one file — a shared fixture and a test file each adding one column to one table.
+- Two fixtures of one table that disagree are two worlds, and where production declares nothing NO guard could see it.
+  `HarnessFixturesAgreeWhereProductionIsSilentTest` is that blind spot: 1,047 pairs read, 514 silent in the migrations, 24
+  disagreeing and named in five groups.
+- A tool that counts `refs/remotes/origin` is counting the last fetch, not the remote. The merge order said 22 branches were ahead
+  of `main` and a fetched checkout found 247, on the same base commit. A count that cannot be checked against `ls-remote` is not a
+  count.
+- A figure in a COMMIT MESSAGE is a claim like any other. One in this batch (348 silent pairs) was never measured; the real number
+  is 514, corrected in the tree with the wrong figure named rather than replaced.
+- A JSON leaf's type can differ between two columns of one type on one table: `Order::$casts` casts `shipping_address` to `string`
+  and declares no cast for `billing_address`, so one id answers `"7"` and the other `7` — and the seller app's own field types
+  mirror the split, so matching them would break an installed app.
+
+### Round 13, fourth batch — the fixtures say what production says (2026-12-05 09:45 UTC)
+
+Head `770ce8e0` of `gcc/r14-safety-seller-contract` and `gcc/r13-the-seller-contract-sees-the-whole-shop`. Full report:
+`handoffs/2026-12-05-0945-round-13-batch-4-the-fixtures-say-what-production-says.md`.
+
+**The shared fixtures now agree with production about every column type the scanner reads.** The last two groups of
+`HarnessColumnTypesMatchProductionTest` went — `orders.is_pause`, declared as the CAST (`boolean`) where
+`2022_10_29_182930` creates a `string(20)`, and the ten columns production caps at `string(255)` that the fixtures took 64 KB for.
+`DIVERGENCES_AT_MOST` is **0** and the named inventory is **empty**. The inline half that guard never read is now measured and
+frozen instead of forgotten: **322 divergences over 119 files**, held as a per-file census that can only shrink.
+
+**Rules this pass adds:**
+
+- A static on a framework class is a leak between test files. `AppServiceProvider::boot()` calls
+  `Schema::defaultStringLength(191)` on a panel request; one test that renders the panel left every LATER file of the process
+  building `varchar(191)`, and a 204-character role name then died with 1406 at test 2,930 of 2,933. It is restored in
+  `Tests\TestCase::setUp()` beside the other process-wide memos, and `TheHarnessKeepsLaravelsStringLengthTest` pins it.
+- **A lenient server hides this whole class of defect**: the same write is silently truncated and the assertion reads a value
+  nobody wrote. Strict mode is what makes it a failure, and a single-process run of many files is what makes it visible —
+  CI's job groups each run a few directories, so the panel render and the long write never met there.
+- When one question is asked of two trees, the rules and the reading belong in one class. `Tests\Support\ColumnTypeFidelity`
+  holds `KIND`, `WIDTH`, the verdict and the production resolution; two private copies could pass on what the other fails and
+  nobody could say which reading was the project's.
+- An empty inventory must say why it is not an idle guard. The floors and the rule's own data-provider cases are what keep it
+  reading, and the docblock now says so where the entries used to be.
+- A ceiling in a guard is a measurement with a date. The figure in this one's docblock had gone stale — 65 columns across 193
+  declarations, long outgrown — and is corrected with the old figure named.
+- **CI capacity is a fact to measure, not assume.** Actions stopped accepting work after 08:38 UTC; at 09:45 UTC, 19 runs queued with none in
+  progress, oldest from 2026-12-04 22:43 UTC, across several sessions' branches. No head can be called green on CI today, the
+  runner list is not readable from here, and the cause is the owner's to check.

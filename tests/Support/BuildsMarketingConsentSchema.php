@@ -227,9 +227,9 @@ trait BuildsMarketingConsentSchema
             $table->string('button_url')->nullable();
             $table->string('footer_text')->nullable();
             $table->string('copyright_text')->nullable();
-            $table->text('pages')->nullable();
-            $table->text('social_media')->nullable();
-            $table->text('hide_field')->nullable();
+            $table->json('pages')->nullable();
+            $table->json('social_media')->nullable();
+            $table->json('hide_field')->nullable();
             $table->tinyInteger('button_content_status')->default(1);
             $table->tinyInteger('product_information_status')->default(1);
             $table->tinyInteger('order_information_status')->default(1);
@@ -252,7 +252,7 @@ trait BuildsMarketingConsentSchema
             $table->unsignedBigInteger('translationable_id')->nullable();
             $table->string('locale')->nullable();
             $table->string('key')->nullable();
-            $table->text('value')->nullable();
+            $table->longText('value')->nullable();
             $table->timestamps();
         });
 
@@ -267,7 +267,7 @@ trait BuildsMarketingConsentSchema
         Schema::create('storages', function (Blueprint $table) {
             $table->id();
             $table->string('data_type')->nullable();
-            $table->unsignedBigInteger('data_id')->nullable();
+            $table->string('data_id', 100)->nullable()->index();
             $table->string('key')->nullable();
             $table->string('value')->nullable();
             $table->timestamps();

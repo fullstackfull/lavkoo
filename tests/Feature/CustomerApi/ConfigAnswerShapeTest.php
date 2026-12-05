@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\CustomerApi;
 
-use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\BuildsApiConfigWorld;
@@ -40,23 +39,6 @@ class ConfigAnswerShapeTest extends ApiAddressTestCase
         $this->buildApiConfigWorld();
         $this->switchAGatewayOn();
         $this->theThreeWaysToPayTheAnswerReports();
-    }
-
-    /**
-     * The three payment settings the answer reports, each as a row with a status.
-     *
-     * `ConfigController::configuration` reads `getWebConfig('offline_payment')['status']` with no guard, so a store
-     * whose row is absent is a 500 on the answer the app starts from -- which is a fact about an installation rather
-     * than about this contract, since the installer writes all three, and the two config suites beside this one set
-     * them the same way for the same reason.
-     */
-    private function theThreeWaysToPayTheAnswerReports(): void
-    {
-        foreach (['cash_on_delivery', 'digital_payment', 'offline_payment'] as $method) {
-            DB::table('business_settings')->updateOrInsert(['type' => $method], ['value' => '{"status":"1"}']);
-        }
-
-        clearWebConfigCacheKeys();
     }
 
     /** @return array<string, array{0: string, 1: string, 2: string, 3: bool}> */

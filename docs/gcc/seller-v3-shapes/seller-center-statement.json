@@ -3,18 +3,18 @@
     "shape": {
         "entries": {
             "[]": {
-                "available_at": "null",
-                "balance_after": "int",
+                "available_at": "null|string",
+                "balance_after": "float|int",
                 "created_at": "string",
-                "credit": "int",
+                "credit": "float|int",
                 "debit": "int",
-                "description": "null",
+                "description": "null|string",
                 "entry_type": "string",
                 "id": "int",
-                "order_id": "null",
+                "order_id": "int|null",
                 "payout_reference": "null",
-                "reference_id": "null",
-                "reference_type": "null",
+                "reference_id": "null|string",
+                "reference_type": "null|string",
                 "settlement_reference": "null",
                 "status": "string"
             }
@@ -30,17 +30,17 @@
         "summary": {
             "buckets": {
                 "available": "int",
-                "balance": "int",
+                "balance": "float",
                 "paid": "int",
-                "pending": "int",
+                "pending": "float",
                 "reserved": "int"
             },
             "currency": "string",
             "range": {
-                "credits": "int",
+                "credits": "float",
                 "debits": "int",
                 "entries": "int",
-                "net": "int"
+                "net": "float"
             },
             "withdrawable": "int"
         },

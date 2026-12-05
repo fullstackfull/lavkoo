@@ -9,8 +9,10 @@
                 "attributes": {
                     "[]": "empty"
                 },
+                "barcode": "null",
+                "bought_together_ids": "null",
                 "brand_id": "null",
-                "category_id": "null",
+                "category_id": "int",
                 "category_ids": {
                     "[]": "empty"
                 },
@@ -31,6 +33,7 @@
                 },
                 "created_at": "string",
                 "current_stock": "int",
+                "denied_note": "null",
                 "details": "null",
                 "digital_file_ready": "null",
                 "digital_file_ready_full_url": {
@@ -47,17 +50,26 @@
                 },
                 "discount": "int",
                 "discount_type": "string",
+                "featured": "int",
+                "featured_status": "int",
+                "flash_deal": "int",
+                "free_shipping": "int",
                 "id": "int",
                 "images": "string",
                 "images_full_url": {
                     "[]": "empty"
                 },
+                "is_shipping_cost_updated": "int",
                 "is_shop_temporary_close": "int",
+                "meta_description": "null",
+                "meta_image": "null",
                 "meta_image_full_url": {
                     "key": "null",
                     "path": "null",
                     "status": "int"
                 },
+                "meta_title": "null",
+                "min_qty": "int",
                 "minimum_order_qty": "int",
                 "multiply_qty": "int",
                 "name": "string",
@@ -69,7 +81,9 @@
                 },
                 "preview_file_storage_type": "null",
                 "product_type": "string",
+                "published": "int",
                 "purchase_price": "int",
+                "refundable": "int",
                 "request_status": "int",
                 "reviews": {
                     "[]": "empty"
@@ -89,36 +103,60 @@
                     },
                     "l_name": "string",
                     "shop": {
+                        "address": "string",
+                        "author_type": "string",
+                        "banner": "string",
                         "banner_full_url": {
-                            "key": "null",
+                            "key": "string",
                             "path": "null",
                             "status": "int"
                         },
+                        "banner_storage_type": "string",
+                        "bottom_banner": "null",
                         "bottom_banner_full_url": {
                             "key": "null",
                             "path": "null",
                             "status": "int"
                         },
+                        "bottom_banner_storage_type": "string",
+                        "contact": "string",
                         "created_at": "string",
                         "id": "int",
+                        "image": "null",
                         "image_full_url": {
                             "key": "null",
                             "path": "null",
                             "status": "int"
                         },
+                        "image_storage_type": "string",
                         "name": "string",
+                        "offer_banner": "null",
                         "offer_banner_full_url": {
                             "key": "null",
                             "path": "null",
                             "status": "int"
                         },
+                        "offer_banner_storage_type": "string",
                         "seller_id": "int",
+                        "setup_guide": "null",
+                        "setup_guide_app": "null",
+                        "slug": "string",
+                        "tax_identification_number": "string",
+                        "temporary_close": "bool",
+                        "tin_certificate": "null",
                         "tin_certificate_full_url": {
                             "key": "null",
                             "path": "null",
                             "status": "int"
                         },
-                        "updated_at": "string"
+                        "tin_certificate_storage_type": "string",
+                        "tin_expire_date": "string",
+                        "updated_at": "string",
+                        "vacation_duration_type": "string",
+                        "vacation_end_date": "null",
+                        "vacation_note": "null",
+                        "vacation_start_date": "null",
+                        "vacation_status": "bool"
                     },
                     "status": "string",
                     "stock_limit": "int",
@@ -127,12 +165,17 @@
                     },
                     "updated_at": "string"
                 },
+                "seller_id": "int",
                 "shipping_cost": "int",
                 "shop_id": "null",
                 "slug": "string",
                 "status": "int",
-                "sub_category_id": "null",
-                "sub_sub_category_id": "null",
+                "sub_category_id": "int",
+                "sub_sub_category_id": "int",
+                "tax": "int",
+                "tax_model": "string",
+                "tax_type": "string",
+                "temp_shipping_cost": "null",
                 "thumbnail": "null",
                 "thumbnail_full_url": {
                     "key": "null",
@@ -147,6 +190,7 @@
                 "unit_price": "int",
                 "updated_at": "string",
                 "user_id": "int",
+                "variant_product": "int",
                 "variation": {
                     "[]": "empty"
                 },

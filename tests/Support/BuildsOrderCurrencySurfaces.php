@@ -73,8 +73,8 @@ trait BuildsOrderCurrencySurfaces
         if (!Schema::hasTable('offline_payments')) {
             Schema::create('offline_payments', function ($table): void {
                 $table->id();
-                $table->unsignedBigInteger('order_id');
-                $table->longText('payment_info')->nullable();
+                $table->integer('order_id');
+                $table->json('payment_info')->nullable();
                 $table->timestamps();
             });
         }
@@ -157,7 +157,7 @@ trait BuildsOrderCurrencySurfaces
                 $table->string('f_name')->nullable();
                 $table->string('email')->nullable();
                 $table->unsignedBigInteger('admin_role_id')->default(1);
-                $table->integer('status')->default(1);
+                $table->boolean('status')->default(1);
                 $table->timestamps();
             });
             DB::table('admins')->insert(['id' => 1, 'name' => 'Master', 'f_name' => 'Master', 'email' => 'master@example.test', 'admin_role_id' => 1, 'status' => 1]);
@@ -337,9 +337,9 @@ trait BuildsOrderCurrencySurfaces
                 $table->string('button_url')->nullable();
                 $table->string('footer_text')->nullable();
                 $table->string('copyright_text')->nullable();
-                $table->text('pages')->nullable();
-                $table->text('social_media')->nullable();
-                $table->text('hide_field')->nullable();
+                $table->json('pages')->nullable();
+                $table->json('social_media')->nullable();
+                $table->json('hide_field')->nullable();
                 $table->tinyInteger('button_content_status')->default(1);
                 $table->tinyInteger('product_information_status')->default(1);
                 $table->tinyInteger('order_information_status')->default(1);

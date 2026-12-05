@@ -48,7 +48,7 @@ trait BuildsApiAddressSchema
             $table->string('tax_type', 100)->default('order_wise');
             $table->string('country_code', 20)->nullable()->index();
             $table->string('tax_payer', 20)->nullable()->default('vendor');
-            $table->text('tax_ids')->nullable();
+            $table->tinyText('tax_ids')->nullable();
             $table->boolean('is_default')->default(false);
             $table->boolean('is_active')->default(true);
             $table->boolean('is_included')->default(false);
@@ -59,7 +59,7 @@ trait BuildsApiAddressSchema
             $table->id();
             $table->string('name')->index();
             $table->unsignedBigInteger('system_tax_setup_id')->nullable();
-            $table->text('tax_ids')->nullable();
+            $table->tinyText('tax_ids')->nullable();
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
@@ -90,7 +90,7 @@ trait BuildsApiAddressSchema
         $this->createTableOnce('storages', function (Blueprint $table) {
             $table->id();
             $table->string('data_type');
-            $table->unsignedBigInteger('data_id');
+            $table->string('data_id', 100)->index();
             $table->string('key')->nullable();
             $table->string('value')->nullable();
             $table->timestamps();
@@ -162,9 +162,9 @@ trait BuildsApiAddressSchema
             $table->string('bring_change_amount_currency')->nullable();
             $table->decimal('admin_commission', 40, 20)->default(0);
             $table->unsignedBigInteger('shipping_address')->nullable();
-            $table->longText('shipping_address_data')->nullable();
+            $table->text('shipping_address_data')->nullable();
             $table->unsignedBigInteger('billing_address')->nullable();
-            $table->longText('billing_address_data')->nullable();
+            $table->text('billing_address_data')->nullable();
             $table->string('shipping_responsibility')->nullable();
             $table->decimal('shipping_cost', 40, 20)->default(0);
             $table->decimal('extra_discount', 40, 20)->default(0);
@@ -179,7 +179,7 @@ trait BuildsApiAddressSchema
             $table->string('seller_is')->default('admin');
             $table->unsignedBigInteger('delivery_man_id')->nullable();
             $table->date('expected_delivery_date')->nullable();
-            $table->boolean('is_pause')->default(false);
+            $table->string('is_pause', 20)->default(0);   // 2022_10_29_182930: a string(20) whose default is the integer 0, cast to boolean by App\Models\Order
             $table->boolean('checked')->default(false);
             $table->timestamps();
         });
@@ -223,7 +223,7 @@ trait BuildsApiAddressSchema
             $table->integer('current_stock')->default(10);
             $table->longText('variation')->nullable();
             $table->integer('status')->default(1);
-            $table->integer('request_status')->default(1);
+            $table->boolean('request_status')->default(1);
             $table->decimal('unit_price', 40, 20)->default(10);
             $table->decimal('purchase_price', 40, 20)->default(0);
             $table->string('tax')->default(0);
@@ -233,8 +233,8 @@ trait BuildsApiAddressSchema
             $table->string('discount_type')->nullable();
             $table->integer('minimum_order_qty')->default(1);
             $table->decimal('shipping_cost', 40, 20)->default(0);
-            $table->integer('multiply_qty')->default(0);
-            $table->text('category_ids')->nullable();
+            $table->boolean('multiply_qty')->default(0);
+            $table->string('category_ids')->nullable();
             $table->string('thumbnail')->nullable();
             $table->longText('images')->nullable();
             $table->timestamps();
@@ -255,7 +255,7 @@ trait BuildsApiAddressSchema
             $table->string('cart_group_id')->nullable();
             $table->unsignedBigInteger('product_id')->nullable();
             $table->string('product_type')->default('physical');
-            $table->string('variant')->nullable();
+            $table->text('variant')->nullable();
             $table->integer('quantity')->default(1);
             $table->decimal('price', 40, 20)->default(10);
             $table->decimal('discount', 40, 20)->default(0);
@@ -295,7 +295,7 @@ trait BuildsApiAddressSchema
             $table->unsignedBigInteger('translationable_id');
             $table->string('locale');
             $table->string('key');
-            $table->text('value')->nullable();
+            $table->longText('value')->nullable();
             $table->timestamps();
         });
 
@@ -313,19 +313,19 @@ trait BuildsApiAddressSchema
         $this->createTableOnce('stock_clearance_products', function (Blueprint $table) {
             $table->id();
             $table->string('added_by')->nullable();
-            $table->unsignedBigInteger('user_id')->nullable();
+            $table->integer('user_id')->nullable();
             $table->boolean('is_active')->default(false);
             $table->string('discount_type')->nullable();
             $table->decimal('discount_amount', 40, 20)->default(0);
-            $table->unsignedBigInteger('product_id')->nullable();
-            $table->unsignedBigInteger('setup_id')->nullable();
-            $table->unsignedBigInteger('shop_id')->nullable();
+            $table->integer('product_id')->nullable();
+            $table->integer('setup_id')->nullable();
+            $table->integer('shop_id')->nullable();
             $table->timestamps();
         });
 
         $this->createTableOnce('digital_product_variations', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('product_id')->nullable();
+            $table->integer('product_id')->nullable();
             $table->string('variant_key')->nullable();
             $table->string('file')->nullable();
             $table->timestamps();
@@ -376,15 +376,15 @@ trait BuildsApiAddressSchema
 
         $this->createTableOnce('offline_payments', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('order_id');
-            $table->longText('payment_info')->nullable();
+            $table->integer('order_id');
+            $table->json('payment_info')->nullable();
             $table->timestamps();
         });
 
         $this->createTableOnce('offline_payment_methods', function (Blueprint $table) {
             $table->id();
             $table->string('method_name')->nullable();
-            $table->longText('method_informations')->nullable();
+            $table->text('method_informations')->nullable();
             $table->boolean('status')->default(true);
             $table->timestamps();
         });
@@ -431,7 +431,7 @@ trait BuildsApiAddressSchema
             $table->unsignedBigInteger('user_id')->nullable();
             $table->string('user_type')->nullable();
             $table->string('status')->nullable();
-            $table->text('cause')->nullable();
+            $table->string('cause')->nullable();
             $table->timestamps();
         });
 

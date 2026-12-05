@@ -191,8 +191,8 @@ trait BuildsStorefrontVisibilityWorld
         });
         Schema::table('stock_clearance_setups', function (Blueprint $table): void {
             $table->string('setup_by')->nullable();
-            $table->unsignedBigInteger('user_id')->nullable();
-            $table->unsignedBigInteger('shop_id')->nullable();
+            $table->integer('user_id')->nullable();
+            $table->integer('shop_id')->nullable();
             $table->string('discount_type')->nullable();
             $table->decimal('discount_amount', 40, 20)->default(0);
             $table->boolean('show_in_homepage')->default(false);

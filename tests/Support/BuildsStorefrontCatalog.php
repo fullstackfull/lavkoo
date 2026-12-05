@@ -62,7 +62,7 @@ trait BuildsStorefrontCatalog
             $table->unsignedBigInteger('translationable_id');
             $table->string('locale');
             $table->string('key');
-            $table->text('value')->nullable();
+            $table->longText('value')->nullable();
         });
         Schema::create('reviews', function ($table) {
             $table->id();

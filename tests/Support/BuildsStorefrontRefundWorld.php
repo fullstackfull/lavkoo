@@ -72,7 +72,7 @@ trait BuildsStorefrontRefundWorld
             $table->decimal('amount', 40, 20)->default(0);
             $table->unsignedBigInteger('product_id')->nullable();
             $table->unsignedBigInteger('order_id')->nullable();
-            $table->text('refund_reason')->nullable();
+            $table->longText('refund_reason')->nullable();
             $table->text('images')->nullable();
             $table->timestamps();
         });

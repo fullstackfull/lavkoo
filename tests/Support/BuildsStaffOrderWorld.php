@@ -42,7 +42,7 @@ trait BuildsStaffOrderWorld
             $table->string('l_name')->nullable();
             $table->string('phone')->nullable();
             $table->string('email')->nullable();
-            $table->unsignedBigInteger('referred_by')->nullable();
+            $table->integer('referred_by')->nullable();
             $table->decimal('loyalty_point', 40, 20)->default(0);
             $table->boolean('is_active')->default(true);
             $table->timestamps();
@@ -71,8 +71,8 @@ trait BuildsStaffOrderWorld
             $table->decimal('bring_change_amount', 40, 20)->default(0);
             $table->string('bring_change_amount_currency')->nullable();
             $table->decimal('admin_commission', 40, 20)->default(0);
-            $table->boolean('is_pause')->default(false);
-            $table->text('cause')->nullable();
+            $table->string('is_pause', 20)->default(0);   // 2022_10_29_182930: a string(20) whose default is the integer 0, cast to boolean by App\Models\Order
+            $table->string('cause')->nullable();
             $table->string('shipping_address')->nullable();
             $table->string('discount_type')->nullable();
             $table->decimal('discount_amount', 40, 20)->default(0);
@@ -105,7 +105,7 @@ trait BuildsStaffOrderWorld
             $table->string('delivery_type')->nullable();
             $table->string('delivery_service_name')->nullable();
             $table->string('third_party_delivery_tracking_id')->nullable();
-            $table->integer('edited_status')->default(0);
+            $table->tinyInteger('edited_status')->default(0);
             $table->timestamps();
         });
 
@@ -114,7 +114,7 @@ trait BuildsStaffOrderWorld
             $table->unsignedBigInteger('order_id')->nullable();
             $table->unsignedBigInteger('product_id')->nullable();
             $table->unsignedBigInteger('seller_id')->nullable();
-            $table->text('product_details')->nullable();
+            $table->longText('product_details')->nullable();
             $table->integer('qty')->default(1);
             $table->decimal('price', 40, 20)->default(10);
             $table->decimal('tax', 40, 20)->default(0);
@@ -138,16 +138,16 @@ trait BuildsStaffOrderWorld
             $table->unsignedBigInteger('order_details_id')->nullable();
             $table->unsignedBigInteger('customer_id')->nullable();
             $table->string('status')->default('pending');
-            $table->integer('approved_count')->default(0);
-            $table->integer('denied_count')->default(0);
+            $table->tinyInteger('approved_count')->default(0);
+            $table->tinyInteger('denied_count')->default(0);
             $table->decimal('amount', 40, 20)->default(10);
             $table->unsignedBigInteger('product_id')->nullable();
             $table->unsignedBigInteger('order_id')->nullable();
-            $table->text('refund_reason')->nullable();
+            $table->longText('refund_reason')->nullable();
             $table->text('images')->nullable();
-            $table->text('approved_note')->nullable();
-            $table->text('rejected_note')->nullable();
-            $table->text('payment_info')->nullable();
+            $table->longText('approved_note')->nullable();
+            $table->longText('rejected_note')->nullable();
+            $table->longText('payment_info')->nullable();
             $table->string('change_by')->nullable();
             $table->timestamps();
         });
@@ -163,7 +163,7 @@ trait BuildsStaffOrderWorld
         });
         Schema::create('digital_product_variations', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('product_id')->nullable();
+            $table->integer('product_id')->nullable();
             $table->string('variant_key')->nullable();
             $table->decimal('price', 40, 20)->default(0);
             $table->string('sku')->nullable();
@@ -188,8 +188,8 @@ trait BuildsStaffOrderWorld
         });
         Schema::create('stock_clearance_products', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('setup_id')->nullable();
-            $table->unsignedBigInteger('product_id');
+            $table->integer('setup_id')->nullable();
+            $table->integer('product_id');
             $table->string('added_by')->nullable();
             $table->boolean('is_active')->default(true);
             $table->string('discount_type')->nullable();
@@ -229,9 +229,9 @@ trait BuildsStaffOrderWorld
             $table->id();
             $table->unsignedBigInteger('refund_request_id')->nullable();
             $table->string('change_by')->nullable();
-            $table->string('change_by_id')->nullable();
+            $table->unsignedBigInteger('change_by_id')->nullable();
             $table->string('status')->nullable();
-            $table->text('message')->nullable();
+            $table->longText('message')->nullable();
             $table->timestamps();
         });
         Schema::create('order_status_histories', function (Blueprint $table) {
@@ -273,7 +273,7 @@ trait BuildsStaffOrderWorld
             $table->decimal('amount', 40, 20)->default(0);
             $table->string('transaction_type')->nullable();
             $table->unsignedBigInteger('order_details_id')->nullable();
-            $table->string('refund_id')->nullable();
+            $table->unsignedBigInteger('refund_id')->nullable();
             $table->timestamps();
         });
         // Every till sale records its stock movement, and InventoryService REFUSES the sale when it cannot

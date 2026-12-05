@@ -3,9 +3,9 @@
     "shape": {
         "balances": {
             "available": "int",
-            "balance": "int",
+            "balance": "float",
             "paid": "int",
-            "pending": "int",
+            "pending": "float",
             "reserved": "int"
         },
         "in_cooling_period": "bool",

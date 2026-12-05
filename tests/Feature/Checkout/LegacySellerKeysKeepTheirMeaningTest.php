@@ -159,7 +159,7 @@ class LegacySellerKeysKeepTheirMeaningTest extends ApiAddressTestCase
             $table->string('slug')->nullable();
             $table->string('name')->nullable();
             $table->string('thumbnail')->nullable();
-            $table->longText('shop_info')->nullable();
+            $table->string('shop_info')->nullable();
         });
 
         // The earnings writer books a seller's share into `seller_wallets`, which this world does not build; the shape is the one

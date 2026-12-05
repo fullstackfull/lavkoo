@@ -58,7 +58,7 @@ trait BuildsStaffScopeWorld
             $table->string('name')->nullable();
             $table->string('email')->nullable();
             $table->unsignedBigInteger('admin_role_id')->nullable();
-            $table->integer('status')->default(1);
+            $table->boolean('status')->default(1);
             $table->timestamps();
         });
         DB::table('admins')->insert([
@@ -104,15 +104,15 @@ trait BuildsStaffScopeWorld
             $table->unsignedBigInteger('shop_id')->nullable();
             $table->string('added_by')->default('admin');
             $table->unsignedBigInteger('brand_id')->nullable();
-            $table->unsignedBigInteger('category_id')->nullable();
-            $table->unsignedBigInteger('sub_category_id')->nullable();
-            $table->unsignedBigInteger('sub_sub_category_id')->nullable();
-            $table->text('category_ids')->nullable();
+            $table->string('category_id')->nullable();
+            $table->string('sub_category_id')->nullable();
+            $table->string('sub_sub_category_id')->nullable();
+            $table->string('category_ids')->nullable();
             $table->text('bought_together_ids')->nullable();
             $table->string('product_type')->default('physical');
             $table->string('digital_product_type')->nullable();
             $table->boolean('status')->default(true);
-            $table->integer('request_status')->default(1);
+            $table->boolean('request_status')->default(1);
             $table->boolean('featured')->default(false);
             $table->boolean('featured_status')->default(false);
             $table->integer('current_stock')->default(5);
@@ -129,11 +129,11 @@ trait BuildsStaffScopeWorld
             $table->text('attributes')->nullable();
             $table->text('choice_options')->nullable();
             $table->text('variation')->nullable();
-            $table->text('details')->nullable();
+            $table->longText('details')->nullable();
             $table->text('denied_note')->nullable();
             $table->string('thumbnail')->nullable();
             $table->string('thumbnail_storage_type')->nullable();
-            $table->text('images')->nullable();
+            $table->longText('images')->nullable();
             $table->text('color_image')->nullable();
             $table->string('unit')->nullable();
             $table->boolean('refundable')->default(false);
@@ -149,7 +149,7 @@ trait BuildsStaffScopeWorld
             $table->unsignedBigInteger('translationable_id');
             $table->string('locale');
             $table->string('key');
-            $table->text('value')->nullable();
+            $table->longText('value')->nullable();
         });
         Schema::create('reviews', function (Blueprint $table) {
             $table->id();
@@ -166,7 +166,7 @@ trait BuildsStaffScopeWorld
         });
         Schema::create('stock_clearance_products', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('product_id');
+            $table->integer('product_id');
             $table->boolean('is_active')->default(true);
             $table->string('discount_type')->nullable();
             $table->decimal('discount_amount', 40, 20)->default(0);
@@ -174,20 +174,20 @@ trait BuildsStaffScopeWorld
         });
         Schema::create('digital_product_variations', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('product_id')->nullable();
+            $table->integer('product_id')->nullable();
             $table->string('file')->nullable();
             $table->timestamps();
         });
         Schema::create('restock_products', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('product_id')->nullable();
+            $table->integer('product_id')->nullable();
             $table->string('variant')->nullable();
             $table->timestamps();
         });
         Schema::create('restock_product_customers', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('restock_product_id')->nullable();
-            $table->unsignedBigInteger('customer_id')->nullable();
+            $table->integer('restock_product_id')->nullable();
+            $table->integer('customer_id')->nullable();
             $table->string('variant')->nullable();
             $table->timestamps();
         });
@@ -216,7 +216,7 @@ trait BuildsStaffScopeWorld
         Schema::create('storages', function (Blueprint $table) {
             $table->id();
             $table->string('data_type')->nullable();
-            $table->unsignedBigInteger('data_id')->nullable();
+            $table->string('data_id', 100)->nullable()->index();
             $table->string('key')->nullable();
             $table->string('value')->nullable();
             $table->timestamps();
@@ -301,8 +301,8 @@ trait BuildsStaffScopeWorld
         Schema::create('stock_clearance_setups', function (Blueprint $table) {
             $table->id();
             $table->string('setup_by')->nullable();
-            $table->unsignedBigInteger('user_id')->nullable();
-            $table->unsignedBigInteger('shop_id')->nullable();
+            $table->integer('user_id')->nullable();
+            $table->integer('shop_id')->nullable();
             $table->boolean('is_active')->default(true);
             $table->string('discount_type')->nullable();
             $table->decimal('discount_amount', 40, 20)->default(0);
@@ -320,8 +320,8 @@ trait BuildsStaffScopeWorld
         // the offers for the product screens, which need neither. The clearance list also averages the rating of each product.
         Schema::table('stock_clearance_products', function (Blueprint $table) {
             $table->string('added_by')->nullable();
-            $table->unsignedBigInteger('setup_id')->nullable();
-            $table->unsignedBigInteger('user_id')->nullable();
+            $table->integer('setup_id')->nullable();
+            $table->integer('user_id')->nullable();
         });
         Schema::table('reviews', function (Blueprint $table) {
             $table->integer('rating')->default(5);
@@ -344,7 +344,7 @@ trait BuildsStaffScopeWorld
             $table->string('seoable_type');
             $table->unsignedBigInteger('seoable_id');
             $table->string('title')->nullable();
-            $table->text('description')->nullable();
+            $table->string('description')->nullable();
             $table->timestamps();
         });
 

@@ -46,7 +46,7 @@ trait BuildsStorefrontAddressSchema
         Schema::create('storages', function (Blueprint $table) {
             $table->id();
             $table->string('data_type');
-            $table->unsignedBigInteger('data_id');
+            $table->string('data_id', 100)->index();
             $table->string('key')->nullable();
             $table->string('value')->nullable();
             $table->timestamps();
@@ -79,7 +79,7 @@ trait BuildsStorefrontAddressSchema
             $table->unsignedBigInteger('brand_id')->nullable();
             $table->string('product_type')->default('physical');
             $table->integer('status')->default(1);
-            $table->integer('request_status')->default(1);
+            $table->boolean('request_status')->default(1);
             $table->decimal('unit_price', 40, 20)->default(10);
             $table->integer('current_stock')->default(10);
             $table->longText('variation')->nullable();
@@ -101,7 +101,7 @@ trait BuildsStorefrontAddressSchema
             $table->string('cart_group_id')->nullable();
             $table->unsignedBigInteger('product_id')->nullable();
             $table->string('product_type')->default('physical');
-            $table->string('variant')->nullable();
+            $table->text('variant')->nullable();
             $table->integer('quantity')->default(1);
             $table->decimal('price', 40, 20)->default(10);
             $table->decimal('tax', 40, 20)->default(0);
@@ -129,9 +129,9 @@ trait BuildsStorefrontAddressSchema
             $table->string('order_status')->default('pending');
             $table->string('payment_status')->default('unpaid');
             $table->unsignedBigInteger('shipping_address')->nullable();
-            $table->longText('shipping_address_data')->nullable();
+            $table->text('shipping_address_data')->nullable();
             $table->unsignedBigInteger('billing_address')->nullable();
-            $table->longText('billing_address_data')->nullable();
+            $table->text('billing_address_data')->nullable();
             $table->timestamps();
         });
 
@@ -144,7 +144,7 @@ trait BuildsStorefrontAddressSchema
     {
         Schema::create('digital_product_variations', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('product_id')->nullable();
+            $table->integer('product_id')->nullable();
             $table->string('variant_key')->nullable();
             $table->string('file')->nullable();
             $table->timestamps();
@@ -156,7 +156,7 @@ trait BuildsStorefrontAddressSchema
             $table->unsignedBigInteger('translationable_id');
             $table->string('locale');
             $table->string('key');
-            $table->text('value')->nullable();
+            $table->longText('value')->nullable();
             $table->timestamps();
         });
 
@@ -174,13 +174,13 @@ trait BuildsStorefrontAddressSchema
         Schema::create('stock_clearance_products', function (Blueprint $table) {
             $table->id();
             $table->string('added_by')->nullable();
-            $table->unsignedBigInteger('user_id')->nullable();
+            $table->integer('user_id')->nullable();
             $table->boolean('is_active')->default(false);
             $table->string('discount_type')->nullable();
             $table->decimal('discount_amount', 40, 20)->default(0);
-            $table->unsignedBigInteger('product_id')->nullable();
-            $table->unsignedBigInteger('setup_id')->nullable();
-            $table->unsignedBigInteger('shop_id')->nullable();
+            $table->integer('product_id')->nullable();
+            $table->integer('setup_id')->nullable();
+            $table->integer('shop_id')->nullable();
             $table->timestamps();
         });
 
@@ -227,9 +227,12 @@ trait BuildsStorefrontAddressSchema
             $table->unsignedBigInteger('seller_id')->nullable();
             $table->string('author_type')->default('admin');
             $table->string('name')->nullable();
+            // Every page that names a shop links to it, and `route('vendor-shop')` takes the slug as its only parameter -- so a shop
+            // without one is not a shop with a missing field, it is a 500 on the page. The installer gives the in-house shop a slug.
+            $table->string('slug')->nullable();
             $table->timestamps();
         });
-        DB::table('shops')->insert(['id' => 1, 'author_type' => 'admin', 'name' => 'In-house shop']);
+        DB::table('shops')->insert(['id' => 1, 'author_type' => 'admin', 'name' => 'In-house shop', 'slug' => 'in-house-shop']);
     }
 
     /** One in-house physical product in the cart of a customer, or of a guest session ($isGuest). */

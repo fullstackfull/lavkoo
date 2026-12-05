@@ -85,7 +85,7 @@ trait BuildsCustomerLedgerSchema
             $table->string('payment_card_brand')->nullable();
             $table->string('payment_card_fawry_token')->nullable();
             $table->string('referral_code')->nullable();
-            $table->unsignedBigInteger('referred_by')->nullable();
+            $table->integer('referred_by')->nullable();
             $table->boolean('is_active')->default(true);
             $table->boolean('is_phone_verified')->default(false);
             $table->boolean('is_email_verified')->default(false);
@@ -118,7 +118,7 @@ trait BuildsCustomerLedgerSchema
         Schema::create('storages', function (Blueprint $table) {
             $table->id();
             $table->string('data_type');
-            $table->unsignedBigInteger('data_id');
+            $table->string('data_id', 100)->index();
             $table->string('key')->nullable();
             $table->string('value')->nullable();
             $table->timestamps();

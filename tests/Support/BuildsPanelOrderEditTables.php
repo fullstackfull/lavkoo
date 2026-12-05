@@ -86,7 +86,7 @@ trait BuildsPanelOrderEditTables
             $table->decimal('reward_amount', 40, 20)->default(0);
         });
         $this->createTableUnlessItExists('order_taxes', static function (Blueprint $table): void {
-            $table->unsignedBigInteger('order_id')->nullable();
+            $table->integer('order_id')->nullable();
             $table->string('tax_for')->nullable();
         });
         $this->createTableUnlessItExists('shipping_types', static function (Blueprint $table): void {
@@ -131,7 +131,7 @@ trait BuildsPanelOrderEditTables
             $table->unsignedBigInteger('user_id')->nullable();
             $table->string('user_type')->nullable();
             $table->string('expected_delivery_date')->nullable();
-            $table->text('cause')->nullable();
+            $table->string('cause')->nullable();
         });
     }
 

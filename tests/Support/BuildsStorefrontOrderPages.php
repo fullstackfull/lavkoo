@@ -44,8 +44,8 @@ trait BuildsStorefrontOrderPages
 
         Schema::create('offline_payments', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('order_id');
-            $table->longText('payment_info')->nullable();
+            $table->integer('order_id');
+            $table->json('payment_info')->nullable();
             $table->timestamps();
         });
 

@@ -54,12 +54,12 @@ trait BuildsFulfillmentSchema
             $t->string('product_type')->default('physical');
             $t->string('digital_product_type')->nullable();
             $t->string('digital_file_ready')->nullable();
-            $t->text('digital_product_file_types')->nullable();
-            $t->text('digital_product_extensions')->nullable();
-            $t->text('category_ids')->nullable();
-            $t->unsignedBigInteger('category_id')->nullable();
-            $t->unsignedBigInteger('sub_category_id')->nullable();
-            $t->unsignedBigInteger('sub_sub_category_id')->nullable();
+            $t->longText('digital_product_file_types')->nullable();
+            $t->longText('digital_product_extensions')->nullable();
+            $t->string('category_ids')->nullable();
+            $t->string('category_id')->nullable();
+            $t->string('sub_category_id')->nullable();
+            $t->string('sub_sub_category_id')->nullable();
             $t->unsignedBigInteger('brand_id')->nullable();
             $t->string('unit')->nullable();
             $t->longText('details')->nullable();
@@ -79,9 +79,9 @@ trait BuildsFulfillmentSchema
             $t->string('video_url')->nullable();
             $t->longText('variation')->nullable();
             $t->integer('status')->default(1);
-            $t->integer('request_status')->default(1);
+            $t->boolean('request_status')->default(1);
             $t->decimal('shipping_cost', 40, 20)->default(0);
-            $t->integer('multiply_qty')->default(0);
+            $t->boolean('multiply_qty')->default(0);
             $t->text('color_image')->nullable();
             $t->longText('images')->nullable();
             $t->string('thumbnail')->nullable();
@@ -117,7 +117,7 @@ trait BuildsFulfillmentSchema
             $t->string('name')->nullable();
             $t->string('email')->nullable();
             $t->unsignedBigInteger('admin_role_id')->default(1);
-            $t->integer('status')->default(1);
+            $t->boolean('status')->default(1);
             $t->timestamps();
         });
         \Illuminate\Support\Facades\DB::table('admins')->insert([
@@ -129,7 +129,7 @@ trait BuildsFulfillmentSchema
         Schema::create('storages', function (Blueprint $t) {
             $t->id();
             $t->string('data_type');
-            $t->unsignedBigInteger('data_id');
+            $t->string('data_id', 100)->index();
             $t->string('key')->nullable();
             $t->string('value')->nullable();
             $t->timestamps();
@@ -150,7 +150,7 @@ trait BuildsFulfillmentSchema
             $t->unsignedBigInteger('translationable_id');
             $t->string('locale');
             $t->string('key');
-            $t->text('value')->nullable();
+            $t->longText('value')->nullable();
             $t->timestamps();
         });
 
@@ -171,9 +171,9 @@ trait BuildsFulfillmentSchema
             $t->decimal('paid_amount', 40, 20)->default(0);
             $t->decimal('shipping_cost', 40, 20)->default(0);
             $t->string('order_type')->default('default_type');
-            $t->boolean('is_pause')->default(false);
+            $t->string('is_pause', 20)->default(0);   // 2022_10_29_182930: a string(20), cast to boolean by App\Models\Order
             $t->text('order_note')->nullable();
-            $t->longText('shipping_address_data')->nullable();
+            $t->text('shipping_address_data')->nullable();
             $t->string('seller_is')->default('admin');
             $t->unsignedBigInteger('seller_id')->nullable();
             // The coupon quick view of the vendor panel counts the orders a coupon was used on, by `orders.coupon_code` against `coupons.code`

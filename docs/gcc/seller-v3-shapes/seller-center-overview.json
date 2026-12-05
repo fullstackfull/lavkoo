@@ -3,8 +3,8 @@
     "shape": {
         "finance": {
             "available": "int",
-            "balance": "int",
-            "pending": "int",
+            "balance": "float",
+            "pending": "float",
             "recent_payout_reference": "null",
             "recent_payout_status": "null",
             "withdrawable": "int"

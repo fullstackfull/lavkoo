@@ -60,6 +60,16 @@ abstract class TestCase extends BaseTestCase
         // cross-track gate of 2026-11-26 found. `flush()` already existed for this and was simply never called from here.
         CouponCountry::flush();
 
+        // Laravel's own default string length, put back before this test builds anything. `AppServiceProvider::boot()` calls
+        // `Schema::defaultStringLength(191)` when it is serving an admin panel request, and the setting is a static on the schema
+        // builder: it outlives the request, the test and the application instance, so ONE test that renders a panel page -- which is
+        // what StaffRealViewsTest exists to do -- narrows every `string()` column every LATER file of the process builds to 191.
+        // Measured: StaffRealViewsTest then ModulePermissionMiddlewareTest in one process on MariaDB, where BuildsAdminEmployees'
+        // 204-character role name is refused with 1406 Data too long; on a lenient server the name is silently truncated instead.
+        // Production is not wrong to do it -- it never builds a table during a request -- but a test that builds its own schema must
+        // not inherit it.
+        Schema::defaultStringLength(255);
+
         $this->startFromAnEmptyRealDatabase();
         StorefrontVisibility::flush();
 

@@ -38,7 +38,7 @@ final class RefundTables
             $table->decimal('edit_due_amount', 40, 20)->default(0);
             $table->decimal('edit_return_amount', 40, 20)->default(0);
             $table->string('order_type')->default('default_type');
-            $table->boolean('is_pause')->default(false);
+            $table->string('is_pause', 20)->default(0);   // 2022_10_29_182930: a string(20), cast to boolean by App\Models\Order
             $table->string('seller_is')->default('admin');
             $table->unsignedBigInteger('seller_id')->nullable();
             $table->unsignedBigInteger('delivery_man_id')->nullable();
@@ -70,7 +70,7 @@ final class RefundTables
             $table->unsignedBigInteger('order_details_id')->nullable();
             $table->string('reward_type');
             $table->decimal('reward_amount', 40, 20)->default(0);
-            $table->longText('reward_details')->nullable();
+            $table->json('reward_details')->nullable();
             $table->boolean('reward_delivered')->default(false);
             $table->timestamps();
         });
@@ -82,10 +82,10 @@ final class RefundTables
             $table->unsignedBigInteger('product_id')->nullable();
             $table->string('status')->default('pending');
             $table->decimal('amount', 40, 20)->default(0);
-            $table->text('refund_reason')->nullable();
-            $table->text('approved_note')->nullable();
-            $table->text('rejected_note')->nullable();
-            $table->text('payment_info')->nullable();
+            $table->longText('refund_reason')->nullable();
+            $table->longText('approved_note')->nullable();
+            $table->longText('rejected_note')->nullable();
+            $table->longText('payment_info')->nullable();
             $table->string('change_by')->nullable();
             $table->timestamps();
         });
@@ -95,7 +95,7 @@ final class RefundTables
             $table->string('change_by')->nullable();
             $table->unsignedBigInteger('change_by_id')->nullable();
             $table->string('status')->nullable();
-            $table->text('message')->nullable();
+            $table->longText('message')->nullable();
             $table->text('approved_note')->nullable();
             $table->text('rejected_note')->nullable();
             $table->timestamps();
@@ -140,7 +140,7 @@ final class RefundTables
             $table->string('order_return_payment_status')->nullable();
             $table->string('order_return_payment_method')->nullable();
             $table->string('order_return_transaction_ref')->nullable();
-            $table->string('order_return_payment_note')->nullable();
+            $table->text('order_return_payment_note')->nullable();
             $table->string('order_due_payment_method')->nullable();
             $table->string('order_due_payment_status')->nullable();
             $table->timestamps();
@@ -151,7 +151,7 @@ final class RefundTables
             $table->unsignedBigInteger('user_id')->nullable();
             $table->string('user_type')->nullable();
             $table->string('status')->nullable();
-            $table->text('cause')->nullable();
+            $table->string('cause')->nullable();
             $table->timestamps();
         });
         Schema::create('order_transactions', function (Blueprint $table): void {
@@ -183,7 +183,7 @@ final class RefundTables
         Schema::create('storages', function (Blueprint $table): void {
             $table->id();
             $table->string('data_type');
-            $table->unsignedBigInteger('data_id');
+            $table->string('data_id', 100)->index();
             $table->string('key')->nullable();
             $table->string('value')->nullable();
             $table->timestamps();

@@ -205,7 +205,7 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
     private function addWhatTheStaffAndTheVendorsRead(): void
     {
         Schema::table('orders', function (Blueprint $table) {
-            $table->text('cause')->nullable();
+            $table->string('cause')->nullable();
             $table->decimal('edit_due_amount', 18, 12)->default(0);
             $table->decimal('edit_return_amount', 18, 12)->default(0);
             $table->decimal('deliveryman_charge', 16, 2)->default(0);

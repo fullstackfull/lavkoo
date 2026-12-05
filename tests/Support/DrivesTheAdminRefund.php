@@ -61,7 +61,7 @@ trait DrivesTheAdminRefund
             $table->string('change_by')->nullable();
             $table->unsignedBigInteger('change_by_id')->nullable();
             $table->string('status')->nullable();
-            $table->text('message')->nullable();
+            $table->longText('message')->nullable();
             $table->text('approved_note')->nullable();
             $table->text('rejected_note')->nullable();
             $table->timestamps();
@@ -199,7 +199,7 @@ trait DrivesTheAdminRefund
             $table->string('name')->nullable();
             $table->string('email')->nullable();
             $table->unsignedBigInteger('admin_role_id')->default(1);
-            $table->integer('status')->default(1);
+            $table->boolean('status')->default(1);
             $table->timestamps();
         });
         DB::table('admins')->insert(['id' => 1, 'name' => 'Admin', 'email' => 'master@example.test', 'admin_role_id' => 1]);

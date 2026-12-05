@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\SellerV3;
 
+use App\Enums\Fulfillment\FulfillmentStatus;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -119,6 +120,21 @@ class AnswerShapesTest extends TestCase
 
     private const RETURN_SHIPMENT = 1;
 
+    /** A refund that has been PAID, which is the only state the column carrying how it was paid is written in. */
+    private const PAID_REFUND = 13;
+
+    /** The shipment of order 101 that a hold is recorded against, so the holds answer is a list with a row in it. */
+    private const HELD_SHIPMENT = 1;
+
+    /**
+     * The hold the shipment carries. A reason reaches the seller through `translate()` (`SellerHeldShipments::ofOrder`), so a key
+     * no language file knows would be written into `resources/lang` by the recording itself -- which `Tests\TestCase` restores and,
+     * with `GCC_TEST_LANGUAGE_FILE_WRITES_ARE_FAILURES=1`, fails the test for. This one has a text
+     * (`resources/lang/en/new-messages.php`) and is a reason the platform really records: `FulfillmentRouter` writes
+     * `$money->blockedReason` into `hold_reason`, and `CheckoutCodGuard` is what produces that sentence.
+     */
+    private const HOLD_REASON = 'cash_on_delivery_unavailable_for_mixed_provider_cart';
+
     /**
      * Where inside the hour the clock is held while an answer is taken, because one leaf of one answer is sensitive
      * to it and nothing else in the suite is.
@@ -159,18 +175,33 @@ class AnswerShapesTest extends TestCase
 
         $this->buildSellerMarketWorld();
         $this->giveOrdersTheColumnsItsWritersWrite();
+        $this->giveOrdersTheColumnsTheAnswerCarries();
+        $this->giveUsersTheColumnsTheAnswerCarries();
         $this->createTheMarketGrantTable();
         $this->giveProductsTheirStockColumns();
         $this->createTheSellerLedger();
+        $this->createTheCommissionLedger();
         $this->createTheDigitalCatalogueTables();
         $this->createTheSellerCentreTables();
         $this->createWhatTheStockAndPayoutScreensRead();
+        $this->createWhatTheHeldShipmentScreenReads();
 
         $this->insertSellerProduct(id: self::PRODUCT, sellerId: self::SELLER, market: 'SA', stock: 5, unitPrice: 10);
         $this->insertLedgerEntry(sellerId: self::SELLER, currency: 'SAR', credit: 300, debit: 0);
         $this->insertRefundRequest(id: self::REFUND_REQUEST, orderId: self::ORDER, productId: self::PRODUCT, amount: 50);
+        $this->insertRefundRequest(
+            id: self::PAID_REFUND,
+            orderId: self::ORDER,
+            productId: self::PRODUCT,
+            amount: 25,
+            paymentInfo: 'Paid back to the customer by bank transfer, reference TRF-99812',
+        );
         $this->insertReturnShipment(id: self::RETURN_SHIPMENT, sellerId: self::SELLER, orderId: self::ORDER, productId: self::PRODUCT);
         $this->recordOneStockMovement();
+        $this->recordWhatTheOrderEarnedTheSeller();
+        $this->holdTheOrdersShipment();
+        $this->giveTheOrdersTheirAddressCopies();
+        $this->payTheOrderOffline(orderId: self::ORDER);
         $this->fillTheListsThatWouldOtherwiseBeEmpty();
     }
 
@@ -445,6 +476,76 @@ class AnswerShapesTest extends TestCase
             'is_default' => 1, 'status' => 'active', 'created_by' => self::SELLER,
             'created_at' => '2026-11-01 09:00:00', 'updated_at' => '2026-11-01 09:00:00',
         ]);
+    }
+
+    /**
+     * The shipment tables of the fulfillment feature, created by their REAL migration rather than redeclared here.
+     *
+     * `SellerHeldShipments::ofOrder()` reads `provider_fulfillments` and answers an empty list when the table is absent, so with
+     * nothing built the holds answer was `{"holds": []}` and the four keys `ShipmentHoldModel` parses had no recorded type at all.
+     * Only the tables migration is run and not `BuildsFulfillmentSchema::runFulfillmentMigrations()`, which also runs
+     * `2026_11_05_100100_add_fulfillment_provider_to_products_table`: that one adds a column to `products`, and this world's product
+     * row is nested in four recorded answers, so it would widen three contracts to seed one. The migration guards every table with
+     * `Schema::hasTable`, so running it in each test's setUp is the same work twice and not an error.
+     */
+    private function createWhatTheHeldShipmentScreenReads(): void
+    {
+        (require database_path('migrations/2026_11_05_100000_create_provider_fulfillment_tables.php'))->up();
+    }
+
+    /**
+     * One shipment of the order, held for a reason the seller can act on.
+     *
+     * `reference` and `idempotency_key` are both unique in the real table and are written here the way
+     * `ProviderOrderDispatcher` composes them -- the order, the provider and the generation -- so the row is one the live schema
+     * would accept rather than one only a test database would.
+     */
+    private function holdTheOrdersShipment(): void
+    {
+        DB::table('provider_fulfillments')->insert([
+            'id' => self::HELD_SHIPMENT, 'reference' => self::ORDER . '-TP1', 'order_id' => self::ORDER, 'provider' => 'torod_point',
+            'generation' => 1, 'idempotency_key' => hash('sha256', self::ORDER . '-torod_point-1'),
+            'status' => FulfillmentStatus::Held->value, 'hold_reason' => self::HOLD_REASON,
+            'payment_mode' => 'prepaid', 'cod_amount' => 0, 'currency' => 'SAR', 'items_total' => 100,
+            'shipping_allocation' => 10, 'total_amount' => 110, 'attempts' => 1,
+            'created_at' => '2026-11-01 10:05:00', 'updated_at' => '2026-11-01 10:06:00',
+        ]);
+    }
+
+    /**
+     * What the order earned the seller: the frozen commission of its line, and the ledger row that credit became.
+     *
+     * Both are what `SellerOrderBreakdownService` looks for, in the order it looks: with neither, the breakdown answered
+     * `source: not_recorded` with `commission_amount`, `commissionable_amount`, `reversed_amount` and `seller_receives` all null and
+     * `commission_rules` and `ledger` both empty -- so eleven keys the seller app's `OrderBreakdownModel` parses were measured
+     * against nothing at all. The ledger row's reference is the ORDER LINE and not the order, because that is what the service
+     * matches on (`reference_type = 'order_details'`), and an entry referencing the order itself is one no breakdown can find.
+     */
+    private function recordWhatTheOrderEarnedTheSeller(): void
+    {
+        $lineId = (int) DB::table('order_details')->where('order_id', self::ORDER)->value('id');
+
+        $this->insertCommissionLine(
+            orderId: self::ORDER,
+            lineId: $lineId,
+            productId: self::PRODUCT,
+            sellerId: self::SELLER,
+            currency: 'SAR',
+            commissionableAmount: 100,
+            percentage: 12.5,
+        );
+
+        $this->insertLedgerEntry(
+            sellerId: self::SELLER,
+            currency: 'SAR',
+            credit: 87.5,
+            debit: 0,
+            status: 'pending',
+            referenceType: 'order_details',
+            referenceId: $lineId,
+            description: 'Earning on order ' . self::ORDER,
+            availableAt: '2026-11-15 10:00:00',
+        );
     }
 
     /** One movement of stock, so the movements answer is a list with a row in it rather than an empty one. */

@@ -40,7 +40,7 @@ trait BuildsSellerSchema
             $table->string('image')->nullable();
             $table->string('password')->nullable();
             $table->string('status')->default('pending');
-            $table->string('auth_token')->nullable();
+            $table->text('auth_token')->nullable();
             $table->string('cm_firebase_token')->nullable();
             $table->string('cm_firebase_token_web')->nullable();
             $table->rememberToken();

@@ -214,7 +214,7 @@ trait BuildsReferralRewardWorld
             $table->decimal('wallet_balance', 40, 20)->default(0);
             $table->decimal('loyalty_point', 40, 20)->default(0);
             $table->string('referral_code')->nullable();
-            $table->unsignedBigInteger('referred_by')->nullable();
+            $table->integer('referred_by')->nullable();
             $table->boolean('is_active')->default(1);
             $table->string('app_language')->default('en');
             $table->timestamps();
@@ -268,7 +268,7 @@ trait BuildsReferralRewardWorld
             $table->decimal('discount_amount', 40, 20)->default(0);
             $table->decimal('total_tax_amount', 40, 20)->default(0);
             $table->string('shipping_responsibility')->nullable();
-            $table->boolean('is_pause')->default(0);
+            $table->string('is_pause', 20)->default(0);   // 2022_10_29_182930: a string(20) whose default is the integer 0, cast to boolean by App\Models\Order
             $table->string('cause')->nullable();
             $table->timestamps();
         });
@@ -277,7 +277,7 @@ trait BuildsReferralRewardWorld
             $table->unsignedBigInteger('order_id');
             $table->unsignedBigInteger('product_id')->nullable();
             $table->unsignedBigInteger('seller_id')->nullable();
-            $table->text('product_details')->nullable();
+            $table->longText('product_details')->nullable();
             $table->string('digital_file_after_sell')->nullable();
             $table->string('delivery_status')->nullable();
             $table->string('payment_status')->nullable();
@@ -292,7 +292,7 @@ trait BuildsReferralRewardWorld
             $table->string('order_due_payment_method')->nullable();
             $table->string('order_due_payment_status')->nullable();
             $table->string('order_return_payment_status')->nullable();
-            $table->string('order_due_payment_note')->nullable();
+            $table->text('order_due_payment_note')->nullable();
             $table->decimal('order_due_amount', 40, 20)->default(0);
             $table->decimal('order_return_amount', 40, 20)->default(0);
             $table->timestamps();
@@ -376,7 +376,7 @@ trait BuildsReferralRewardWorld
         Schema::create('sellers', function (Blueprint $table) {
             $table->id();
             $table->string('f_name')->nullable();
-            $table->string('auth_token')->nullable();
+            $table->text('auth_token')->nullable();
             $table->string('status')->default('pending');
             $table->timestamps();
             $table->softDeletes();
