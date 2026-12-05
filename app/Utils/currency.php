@@ -375,6 +375,45 @@ if (!function_exists('orderMoney')) {
     }
 }
 
+if (!function_exists('orderAmount')) {
+    /**
+     * The same figure as `orderMoney()` with no symbol and no formatting: the number a panel's form field is filled with, and compared
+     * against when it is posted back.
+     *
+     * It exists because the courier's incentive is the one amount of an order an operator TYPES rather than reads, so its currency is a
+     * write and not only a label. `cartAmount()` is this for a till's cart, for the same reason and in the same shape.
+     *
+     * An order that records no currency reads exactly as it read before: the same helper, with the same argument.
+     *
+     * @param object|array<string, mixed>|null $order
+     */
+    function orderAmount(object|array|null $order, string|int|float|null $amount = 0): float|int
+    {
+        return app(StorefrontCurrency::class)->withinOrderCurrency(
+            order: $order,
+            callback: fn (): float|int => usdToDefaultCurrency(amount: $amount),
+        );
+    }
+}
+
+if (!function_exists('orderCurrencySymbol')) {
+    /**
+     * The sign of the money one order was sold in, for a label that stands beside a figure rather than carrying one: the `(SAR)` in a form
+     * field's caption.
+     *
+     * A label in one currency over a field in another is the whole defect, so the two are read through the same scope and cannot disagree.
+     *
+     * @param object|array<string, mixed>|null $order
+     */
+    function orderCurrencySymbol(object|array|null $order): string
+    {
+        return app(StorefrontCurrency::class)->withinOrderCurrency(
+            order: $order,
+            callback: fn (): string => (string) getCurrencySymbol(),
+        );
+    }
+}
+
 if (!function_exists('productMoney')) {
     /**
      * One amount of one product, written in the money that product's catalogue is priced in.

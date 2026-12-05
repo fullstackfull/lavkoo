@@ -3897,3 +3897,57 @@ default storefront prints what it always did. Red before the two cells changed o
   ones: read the renderer before the cell.
 - One row of a list page is not one `<tr>`. Both these pages carry each order twice — the row and the per-order modal appended in a second
   loop — so a reading that takes the first match measures whichever came first and can pass while the other half is wrong.
+
+## Round 13 — twenty dinars typed became five and a third (2026-12-04)
+
+The courier's incentive is the one amount of an order an operator TYPES rather than reads, so its currency is a write and not only a label.
+On a Kuwaiti order, a 20 typed into that field was recorded as **5.333**.
+
+**Reproduced before anything was changed**, and the figure is the reproducer's, not an estimate: `POST admin/orders/amount-date-update` with
+`field_val = 20` against a Kuwaiti order left `orders.deliveryman_charge` at `5.333`.
+
+**Why it hid.** `OrderRepository::updateAmountDate()` converted the posted number with `currencyConverter()`, which reads the PLATFORM's
+default rate straight out of the database and knows nothing of `currencyCodeInForce()`; the request that posts the field carries no order
+with it. The field was filled by the same conversion backwards — `usdToDefaultCurrency()`, also unscoped — so the round trip redisplayed
+20.00 and the screen looked right. The only surface that ever showed the recorded figure is the courier's own order history, which this
+round had already taught to print the charge with `orderMoney()`: it would have printed `5.333KD` to a courier owed twenty dinars.
+
+**So there was no owner question to wait for.** The platform had already decided what unit `deliveryman_charge` is in when that export was
+converted; the field an operator fills it from had not followed, and the write had never been looked at.
+
+**Both halves move together, and neither is correct alone.** A field labelled in dinars over a write that converts at the Saudi rate is
+worse than the defect. The read gets `orderAmount()` and `orderCurrencySymbol()` — the number-only and sign-only siblings of `orderMoney()`,
+exactly as `cartAmount()` and `cartCurrencySymbol()` are of `cartMoney()` — on all three screens that carry the field (admin, vendor, admin
+POS). The write converts inside `withinOrderCurrency()`, placed AFTER the actor scope it already had and reading the order that scope
+resolved, so a seller cannot have the rate of an order that is not theirs decide what their own order records.
+
+**A Saudi order is untouched in both halves**: it records no currency, both helpers run their callback as before, and a 75 typed into it is
+still divided by the platform rate to 20. That is asserted, not assumed.
+
+**The seller API, read on both sides and ANSWERED rather than left open.** Those three writes —
+`RestAPI/v2/seller/OrderController:152`, `RestAPI/v3/seller/OrderController:418` and `:811` — assign `$request->deliveryman_charge`
+straight into the base-unit column with no conversion. That looked like the same defect on a second path. It is not: **the whole seller API
+speaks in stored units.** `v3/seller/OrderController::details()` returns `OrderDetail` models with eager-loaded relations and converts
+nothing, and `SellerOrderBreakdownService` returns EVERY money figure as `round((float) $column, 2)` — `order_total`, line price, discount,
+tax, every commission, every ledger credit and debit, shipping cost — so the incentive is the convention and not an exception. The app
+round-trips what the column holds: `delivery_man_assign_widget.dart` fills the field from `orderModel.deliverymanCharge` and posts it back
+unchanged. Nothing to align, and this change does not disturb it — for an order of a market with its own money the stored figure IS that
+market's money, so the app now shows `20` where it used to show `5.333`, both unlabelled, and a Saudi order is unchanged on both sides.
+
+**What IS left, named precisely.** The seller app's incentive field carries no currency label at all (`hintText: delivery_man_charge`,
+`isAmount: true`, no symbol anywhere near it), so a seller typing into it in a six-market app is told nothing about the unit — the same
+hazard the panel's `(SAR)`-over-dinars label was, in its stronger form. Closing it needs the order's currency added to the seller order
+answer and the label added in the app: two repositories, a contract addition, and no part of it is this increment's.
+
+**Evidence.** 5 cases in `OrderCurrencyOnEverySurfaceTest`: the admin write, the seller panel's write through the same repository method, the
+courier's history reading the result, the rendered field and its label, and the Saudi write unchanged. Three mutations, each reddening its
+own half — the field reverted (1 failure), the label reverted (1), the write unscoped (3 of 4, with the Saudi case correctly staying green).
+
+**Rules this increment adds:**
+
+- A figure an operator TYPES is two surfaces, not one. A read and a write that are inverse conversions of each other hide the defect from
+  the screen that performs them; only a third surface, or the database, shows what was recorded.
+- When a programme has already decided what unit a column is in, a surface that disagrees is a defect and not a question. The courier
+  history export settled `deliveryman_charge` earlier in this round; that made this a repair rather than a decision to refer.
+- Convert where the scope is, not where the value arrives. Moving the conversion below the actor check cost nothing and means the rate can
+  only ever come from the order the write is permitted to touch.
