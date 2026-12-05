@@ -526,7 +526,7 @@ trait BuildsApiAddressSchema
     protected function useTaxIncludedPrices(): void
     {
         $configuration = [
-            'SystemTaxVat' => ['tax_ids' => [], 'additionalData' => [], 'tax_type' => 'order_wise'],
+            'SystemTaxVat' => ['tax_ids' => [], 'additionalData' => [], 'tax_type' => 'order_wise', 'is_active' => 0],
             'SystemTaxVatType' => 'order_wise', 'is_included' => 1, 'productWiseTax' => false, 'categoryWiseTax' => false, 'taxVats' => collect([]),
         ];
 

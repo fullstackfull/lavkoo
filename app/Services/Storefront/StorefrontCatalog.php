@@ -176,6 +176,34 @@ final class StorefrontCatalog
     }
 
     /**
+     * The one market a set of products belongs to, or null when they name none or more than one.
+     *
+     * Read through {@see self::sellingScopeOf()}, so every caller that has to know which market a basket of goods is in -- the sale gate at
+     * the till and the till screen that prices the basket -- reads it the same way and they cannot come to different conclusions. A product
+     * that names no market is not a market to disagree with, which is every product before the country migration has run.
+     *
+     * Null is the answer for a basket that spans two markets, and it is the honest one: such a basket has no single money and no single
+     * selling company, {@see OneSellingCompanyPerOrder} refuses to write it as one order, and inventing a currency for it here would put a
+     * price on a sale that cannot be made.
+     *
+     * @param iterable<object|null> $products
+     */
+    public static function soleMarketOf(iterable $products): ?string
+    {
+        $markets = [];
+
+        foreach ($products as $product) {
+            $market = self::sellingScopeOf(product: $product)[self::COLUMN] ?? null;
+
+            if ($market !== null && trim($market) !== '' && !in_array($market, $markets, true)) {
+                $markets[] = $market;
+            }
+        }
+
+        return count($markets) === 1 ? strtoupper($markets[0]) : null;
+    }
+
+    /**
      * The key a cache entry built from the catalog is written under. A storefront request writes under its storefront's key, which is the
      * plain key for the Saudi storefront. A request that works across every country (the admin and vendor panels, the seller APIs, a queue,
      * a console command) gets a key of its own, so it never fills the Saudi storefront's entry with other countries' products. While
