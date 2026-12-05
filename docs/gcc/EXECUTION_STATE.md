@@ -3776,3 +3776,38 @@ platform's two decimals, and a dinar cart's change rounded to two decimals is a 
 - A found defect that is not this increment's is recorded, not folded in: `$systemTaxConfig['SystemTaxVat']['is_active']` is read unguarded
   in both `_cart` partials and the admin POS invoice, while the vendor POS invoice already guards it with `?? false`. With `TaxModule`
   unpublished that key's parent is null, and Laravel turns the warning into an ErrorException — a 500 on the till screen. Its own increment.
+
+## Round 13 — the receipt and the shelf behind the counter (2026-12-04)
+
+Two more surfaces of the same till. The **receipt** (`pos/order/invoice.blade.php`, twelve money cells in each panel) is the one document
+the customer keeps, and it composed every figure as `setCurrencySymbol(usdToDefaultCurrency(...))` — so a Kuwaiti counter sale handed over
+paper naming a different sum from both the cart that had just been paid against and the invoice the panel would show the operator. Those are
+per-ORDER figures, the order's own lines and the summary `OrderManager::getOrderTotalPriceSummary()` builds from it, so all 24 are now
+printed with `orderMoney()`.
+
+The **held-cart list** (`_view-hold-orders.blade.php`, three cells in each panel) is where this mattered most, because it is the one screen
+that shows SEVERAL carts at once and they need not belong to one market. A cashier holding a Kuwaiti cart and a Saudi cart was shown both in
+riyals. Those are per-CART figures and are now printed with `cartMoney()`, which required the two `POSOrderController` copies of
+`calculateCartItemsData()` to carry the market of their lines as the four the cart screen uses already do — the same three lines, in the
+fifth and sixth copies of that method.
+
+The **quick view** carried a defect of its own, found by reading the block rather than the cell: its struck-through original price read the
+platform's money, while the discounted price beneath it went through `getProductPriceByType(..., result: 'string')` with `from` left at its
+`'web'` default. Converting only the first would have printed the original in dinars and the discount in riyals **in the same price block** —
+a worse screen than one that was wrong consistently. The call was told it is a panel figure, which is what the grid tile beside it already
+did, and both now read the product's own money.
+
+**Evidence.** 18 tests / 110 assertions in `TheTillsReceiptAndHeldCartsPrintTheirOwnMoneyTest`, every case a render: the receipt from an
+order placed through the real `placeOrder`, the held carts through the controller action a cashier's browser calls, each held-cart row read
+by the customer whose cart it is rather than by position. Five mutations, each reddening and each only in the panel it was made in: the admin
+receipt total (1), the vendor receipt total (1), the admin held-cart total (2), the market the admin hold-order calculator records (2), and
+the admin quick view's `from: 'panel'` (1).
+
+**Rules this increment adds:**
+
+- A price BLOCK is the unit, not the price. Two figures of the same thing printed side by side must be scoped together; fixing the one that
+  is obviously wrong can leave the block self-contradictory, which is a worse screen than the one it replaced.
+- `from: 'panel'` is a claim about the SURFACE, and every panel surface has to make it. `getProductPriceByType()` defaults to `'web'`, so a
+  panel view that omits the argument silently prices a panel figure as a storefront one.
+- Count the copies before writing the patch. `calculateCartItemsData()` exists in SIX controllers; this increment patched the two the
+  previous one did not need. Six copies of one method is the defect behind both.

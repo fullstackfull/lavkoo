@@ -191,11 +191,11 @@
                                     class="text--primary text-accent price-range-with-discount d-flex gap-2 align-items-center mb-0">
                                     @if (getProductPriceByType(product: $product, type: 'discount', result: 'value') > 0)
                                     <del class="product-total-unit-price align-middle text-ADB0B7 fs-20 fw-semibold">
-                                        {{ webCurrencyConverter(amount: $product->unit_price) }}
+                                        {{ productMoney(product: $product, amount: $product->unit_price) }}
                                     </del>
                                     @endif
                                     <span class="discounted-unit-price fs-30 fw-semibold">
-                                        {{ getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'string') }}
+                                        {{ getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'string', from: 'panel') }}
                                     </span>
                                 </h2>
                             </div>
