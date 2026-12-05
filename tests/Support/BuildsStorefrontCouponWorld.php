@@ -93,22 +93,18 @@ trait BuildsStorefrontCouponWorld
         return \App\Models\Coupon::query()->forStorefront()->orderBy('code')->pluck('code')->all();
     }
 
-    /** The coupons table of the checkout world only knows what the cart reads; a coupon is applied with what the admin form stores, and an order keeps its amounts as the real table does. */
+    /**
+     * What a checkout needs on top of the tables the case already has: the coupon's country from GCC-05 slice 5, the rewards of an
+     * order's lines, and an order's amounts kept to the fraction the real table keeps them to.
+     *
+     * The coupon COLUMNS are no longer declared here. `BuildsApiAddressSchema`, which every case that calls this extends through
+     * `ApiAddressTestCase`, declares `coupons` with the whole shape production has -- it must, because the panel and vendor order pages
+     * read `customer_id` and `seller_id` from that table. Adding the same columns again here is a duplicate column on every engine, and
+     * a second declaration of one table is the thing that let a fixture drift from production in the first place: one table, one
+     * declaration, and `BuildsApiAddressSchema` is where that one is.
+     */
     protected function buildTheCouponsOfTheCheckout(): void
     {
-        Schema::table(table: 'coupons', callback: function (Blueprint $table) {
-            $table->string('added_by')->default('admin');
-            $table->string('coupon_bearer')->default('inhouse');
-            $table->unsignedBigInteger('seller_id')->nullable();
-            // Nullable for the reason spelled out on the same column in buildStorefrontCouponWorld() above.
-            $table->unsignedBigInteger('customer_id')->nullable()->default(0);
-            $table->string('title')->nullable();
-            $table->decimal('min_purchase', 40, 20)->default(0);
-            $table->decimal('max_discount', 40, 20)->default(0);
-            $table->decimal('discount', 40, 20)->default(0);
-            $table->string('discount_type')->default('amount');
-            $table->integer('limit')->nullable();
-        });
         $this->runCouponCountryMigration();
         CouponCountry::flush();
 

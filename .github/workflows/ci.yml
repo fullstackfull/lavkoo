@@ -275,7 +275,11 @@ jobs:
             # `orders.storefront_country` and `products.storefront_country` as their own migrations create them -- char(2) ascii_bin, where
             # 'kw' is not 'KW'. SQLite keeps both as text and compares them case-insensitively, so a market asserted byte for byte there is
             # asserted on nothing: that exact difference turned a green SQLite run red on MariaDB once already (EXECUTION_STATE, run 664).
-            paths: tests/Feature/Notifications tests/Feature/Retention tests/Feature/Localization tests/Feature/Queue
+            # tests/Unit/Localization is the permission-label guard: it reads resources/lang off the file system and queries no table, so a
+            # real engine cannot contradict it -- but it is one file and 0.8 seconds, and the alternative was an SQLITE_ONLY entry claiming
+            # something about it I had not measured. MEASURED 2026-12-05 on MariaDB 10.11.14 with DB_STRICT_TESTS=1: 7 tests, 26 assertions,
+            # green, 0.78s. Cheaper to run it on both engines than to argue it does not need to be.
+            paths: tests/Feature/Notifications tests/Feature/Retention tests/Feature/Localization tests/Feature/Queue tests/Unit/Localization
           # The wallet money paths build their schema by hand, so SQLite in memory (a fresh database per test)
           # cannot tell whether they hold on an engine that keeps the previous test's tables, and decimal
           # columns, collation and row order are decided by the engine the live platform runs on.
@@ -737,7 +741,7 @@ jobs:
         # own strict-mode matrix entry when this list is split.
         run: |
           status=0
-          timeout --signal=TERM --kill-after=60 8400 vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/StrictModeTest.php tests/Feature/SalesChannels tests/Feature/OperationalCosts tests/Unit/Fulfillment tests/Feature/Fulfillment tests/Feature/SellerV3 tests/Feature/Money tests/Feature/Customer tests/Feature/Marketing tests/Feature/Loyalty tests/Feature/Api tests/Feature/Auth tests/Feature/Blog tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Inventory tests/Feature/Marketplace tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Payments tests/Feature/Permissions tests/Feature/Pos tests/Feature/Referral tests/Feature/Refund tests/Feature/Web tests/Unit/Architecture tests/Unit/Customer tests/Unit/Http tests/Unit/Marketplace tests/Unit/PlatformAdmin tests/Unit/Security tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Feature/Catalogue tests/Feature/Theme tests/Feature/Queue tests/Feature/Reports tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront tests/Unit/OperationalCosts tests/Unit/Payments tests/Unit/SalesChannels tests/Feature/Seeders tests/Feature/Currency tests/Unit/Accounting tests/Feature/Accounting tests/Feature/CustomerApi --display-skipped || status=$?
+          timeout --signal=TERM --kill-after=60 8400 vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/StrictModeTest.php tests/Feature/SalesChannels tests/Feature/OperationalCosts tests/Unit/Fulfillment tests/Feature/Fulfillment tests/Feature/SellerV3 tests/Feature/Money tests/Feature/Customer tests/Feature/Marketing tests/Feature/Loyalty tests/Feature/Api tests/Feature/Auth tests/Feature/Blog tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Inventory tests/Feature/Marketplace tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Payments tests/Feature/Permissions tests/Feature/Pos tests/Feature/Referral tests/Feature/Refund tests/Feature/Web tests/Unit/Architecture tests/Unit/Customer tests/Unit/Http tests/Unit/Marketplace tests/Unit/PlatformAdmin tests/Unit/Security tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Feature/Catalogue tests/Feature/Theme tests/Feature/Queue tests/Feature/Reports tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront tests/Unit/OperationalCosts tests/Unit/Payments tests/Unit/SalesChannels tests/Feature/Seeders tests/Feature/Currency tests/Unit/Accounting tests/Feature/Accounting tests/Feature/CustomerApi tests/Unit/Localization --display-skipped || status=$?
           if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
             echo "::error::TIMEOUT after 8400s in strict mode: the run named no failures, so this is not a pass."
           fi
