@@ -19,6 +19,7 @@ use App\Exports\RefundRequestExport;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\RefundStatusRequest;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
+use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Refund\RefundClaims;
 use App\Services\RefundStatusService;
 use App\Services\RefundTransactionService;
@@ -185,8 +186,18 @@ class RefundController extends BaseController
     ): bool {
         if ($request['refund_status'] == 'refunded' && $refund['status'] != 'refunded') {
             if ($order['seller_is'] == 'admin') {
-                $adminWallet = $this->adminWalletRepo->getFirstWhere(params: ['admin_id' => $order['seller_id']]);
-                $this->adminWalletRepo->updateWhere(params: ['admin_id' => $order['seller_id']], data: ['inhouse_earning' => $adminWallet['inhouse_earning'] - $refund['amount']]);
+                // The account is the one this screen has always named -- the ORDER'S OWN seller, which an in-house order sets to 1 by a
+                // convention every writer of an order follows rather than by a rule the schema enforces. Substituting the literal 1 here
+                // would change the query of a Saudi figure on a path nobody asked to change, so the chain narrows that account to the
+                // company and currency of the order being refunded and names nothing itself (PlatformWalletChain::narrow).
+                $platformWallet = PlatformWalletChain::ofTheOrder(order: $order);
+                $theAccountThisScreenNames = ['admin_id' => $order['seller_id']];
+                $adminWallet = $this->adminWalletRepo->getTheWalletOfTheChain(chain: $platformWallet, params: $theAccountThisScreenNames);
+                $this->adminWalletRepo->updateTheWalletOfTheChain(
+                    chain: $platformWallet,
+                    params: $theAccountThisScreenNames,
+                    data: ['inhouse_earning' => $adminWallet['inhouse_earning'] - $refund['amount']],
+                );
             } else {
                 $sellerWallet = $this->vendorWalletRepo->getFirstWhere(params: ['seller_id' => $order['seller_id']]);
                 $this->vendorWalletRepo->updateWhere(params: ['seller_id' => $order['seller_id']], data: ['total_earning' => $sellerWallet['total_earning'] - $refund['amount']]);

@@ -20,7 +20,7 @@ trait BuildsAdvancedSearchSchema
         $this->buildCoreSchema();
 
         Schema::table('products', static function (Blueprint $table): void {
-            $table->text('meta_description')->nullable();
+            $table->string('meta_description')->nullable();
         });
         Schema::table('orders', static function (Blueprint $table): void {
             $table->string('order_group_id')->nullable();
@@ -69,7 +69,7 @@ trait BuildsAdvancedSearchSchema
         Schema::create('blogs', static function (Blueprint $table): void {
             $table->id();
             $table->string('title')->nullable();
-            $table->string('slug')->nullable();
+            $table->mediumText('slug')->nullable();
             $table->string('image')->nullable();
             $table->timestamps();
         });
@@ -105,7 +105,7 @@ trait BuildsAdvancedSearchSchema
             $table->unsignedBigInteger('order_id')->nullable();
             $table->unsignedBigInteger('customer_id')->nullable();
             $table->string('status')->nullable();
-            $table->text('refund_reason')->nullable();
+            $table->longText('refund_reason')->nullable();
             $table->text('images')->nullable();
             $table->timestamps();
         });

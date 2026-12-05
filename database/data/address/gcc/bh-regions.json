@@ -1,0 +1,39 @@
+{
+  "_meta": {
+    "source": "bh_iso3166_2",
+    "country": "BH",
+    "snapshot_date": "2026-12-01",
+    "origin": "https://www.iso.org/obp/ui/#iso:code:3166 (ISO 3166-2 subdivision codes and names) with the Arabic names as each country's own government publishes them",
+    "description": "The top-level administrative divisions of Bahrain, with their ISO 3166-2 codes. Nothing is imported until an operator runs address:import against this file."
+  },
+  "regions": [
+    {
+      "ref": "BH-R01",
+      "code": "BH-13",
+      "name_ar": "العاصمة",
+      "name_en": "Capital",
+      "sort": 1
+    },
+    {
+      "ref": "BH-R02",
+      "code": "BH-15",
+      "name_ar": "المحرق",
+      "name_en": "Muharraq",
+      "sort": 2
+    },
+    {
+      "ref": "BH-R03",
+      "code": "BH-17",
+      "name_ar": "الشمالية",
+      "name_en": "Northern",
+      "sort": 3
+    },
+    {
+      "ref": "BH-R04",
+      "code": "BH-14",
+      "name_ar": "الجنوبية",
+      "name_en": "Southern",
+      "sort": 4
+    }
+  ]
+}

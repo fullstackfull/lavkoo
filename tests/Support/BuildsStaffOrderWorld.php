@@ -20,6 +20,8 @@ use Mockery;
  */
 trait BuildsStaffOrderWorld
 {
+    use TeachesSqliteTheDateFunctionsOfMysql;
+
     use BuildsStaffScopeWorld;
 
     protected function buildStaffOrderTables(): void
@@ -40,8 +42,8 @@ trait BuildsStaffOrderWorld
             $table->string('l_name')->nullable();
             $table->string('phone')->nullable();
             $table->string('email')->nullable();
-            $table->unsignedBigInteger('referred_by')->nullable();
-            $table->integer('loyalty_point')->default(0);
+            $table->integer('referred_by')->nullable();
+            $table->decimal('loyalty_point', 40, 20)->default(0);
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
@@ -58,27 +60,27 @@ trait BuildsStaffOrderWorld
             $table->string('transaction_ref')->nullable();
             $table->string('payment_by')->nullable();
             $table->text('payment_note')->nullable();
-            $table->decimal('order_amount', 24, 2)->default(0);
-            $table->decimal('init_order_amount', 24, 2)->default(0);
-            $table->decimal('edit_due_amount', 24, 2)->default(0);
-            $table->decimal('edit_return_amount', 24, 2)->default(0);
-            $table->decimal('total_tax_amount', 24, 2)->default(0);
+            $table->decimal('order_amount', 40, 20)->default(0);
+            $table->decimal('init_order_amount', 40, 20)->default(0);
+            $table->decimal('edit_due_amount', 40, 20)->default(0);
+            $table->decimal('edit_return_amount', 40, 20)->default(0);
+            $table->decimal('total_tax_amount', 40, 20)->default(0);
             $table->string('tax_type')->nullable();
             $table->string('tax_model')->nullable();
-            $table->decimal('paid_amount', 24, 2)->default(0);
-            $table->decimal('bring_change_amount', 24, 2)->default(0);
+            $table->decimal('paid_amount', 40, 20)->default(0);
+            $table->decimal('bring_change_amount', 40, 20)->default(0);
             $table->string('bring_change_amount_currency')->nullable();
-            $table->decimal('admin_commission', 24, 2)->default(0);
-            $table->boolean('is_pause')->default(false);
-            $table->text('cause')->nullable();
+            $table->decimal('admin_commission', 40, 20)->default(0);
+            $table->string('is_pause', 20)->default(0);   // 2022_10_29_182930: a string(20) whose default is the integer 0, cast to boolean by App\Models\Order
+            $table->string('cause')->nullable();
             $table->string('shipping_address')->nullable();
             $table->string('discount_type')->nullable();
-            $table->decimal('discount_amount', 24, 2)->default(0);
+            $table->decimal('discount_amount', 40, 20)->default(0);
             $table->string('coupon_code')->nullable();
             $table->string('coupon_discount_bearer')->nullable();
             $table->string('shipping_responsibility')->nullable();
             $table->unsignedBigInteger('shipping_method_id')->nullable();
-            $table->decimal('shipping_cost', 24, 2)->default(0);
+            $table->decimal('shipping_cost', 40, 20)->default(0);
             $table->boolean('is_shipping_free')->default(false);
             $table->string('order_group_id')->default('def-order-group');
             $table->string('verification_code')->nullable();
@@ -88,22 +90,22 @@ trait BuildsStaffOrderWorld
             $table->text('shipping_address_data')->nullable();
             $table->unsignedBigInteger('delivery_man_id')->nullable();
             $table->timestamp('deliveryman_assigned_at')->nullable();
-            $table->decimal('deliveryman_charge', 24, 2)->default(0);
+            $table->decimal('deliveryman_charge', 40, 20)->default(0);
             $table->date('expected_delivery_date')->nullable();
             $table->text('order_note')->nullable();
             $table->unsignedBigInteger('billing_address')->nullable();
             $table->text('billing_address_data')->nullable();
             $table->string('order_type')->default('default_type');
-            $table->decimal('extra_discount', 24, 2)->default(0);
+            $table->decimal('extra_discount', 40, 20)->default(0);
             $table->string('extra_discount_type')->nullable();
-            $table->decimal('refer_and_earn_discount', 24, 2)->default(0);
+            $table->decimal('refer_and_earn_discount', 40, 20)->default(0);
             $table->string('free_delivery_bearer')->nullable();
             $table->boolean('checked')->default(false);
             $table->string('shipping_type')->nullable();
             $table->string('delivery_type')->nullable();
             $table->string('delivery_service_name')->nullable();
             $table->string('third_party_delivery_tracking_id')->nullable();
-            $table->integer('edited_status')->default(0);
+            $table->tinyInteger('edited_status')->default(0);
             $table->timestamps();
         });
 
@@ -112,11 +114,11 @@ trait BuildsStaffOrderWorld
             $table->unsignedBigInteger('order_id')->nullable();
             $table->unsignedBigInteger('product_id')->nullable();
             $table->unsignedBigInteger('seller_id')->nullable();
-            $table->text('product_details')->nullable();
+            $table->longText('product_details')->nullable();
             $table->integer('qty')->default(1);
-            $table->decimal('price', 24, 2)->default(10);
-            $table->decimal('tax', 24, 2)->default(0);
-            $table->decimal('discount', 24, 2)->default(0);
+            $table->decimal('price', 40, 20)->default(10);
+            $table->decimal('tax', 40, 20)->default(0);
+            $table->decimal('discount', 40, 20)->default(0);
             $table->string('tax_model')->nullable();
             $table->string('discount_type')->nullable();
             $table->unsignedBigInteger('shipping_method_id')->nullable();
@@ -136,16 +138,16 @@ trait BuildsStaffOrderWorld
             $table->unsignedBigInteger('order_details_id')->nullable();
             $table->unsignedBigInteger('customer_id')->nullable();
             $table->string('status')->default('pending');
-            $table->integer('approved_count')->default(0);
-            $table->integer('denied_count')->default(0);
-            $table->decimal('amount', 24, 2)->default(10);
+            $table->tinyInteger('approved_count')->default(0);
+            $table->tinyInteger('denied_count')->default(0);
+            $table->decimal('amount', 40, 20)->default(10);
             $table->unsignedBigInteger('product_id')->nullable();
             $table->unsignedBigInteger('order_id')->nullable();
-            $table->text('refund_reason')->nullable();
+            $table->longText('refund_reason')->nullable();
             $table->text('images')->nullable();
-            $table->text('approved_note')->nullable();
-            $table->text('rejected_note')->nullable();
-            $table->text('payment_info')->nullable();
+            $table->longText('approved_note')->nullable();
+            $table->longText('rejected_note')->nullable();
+            $table->longText('payment_info')->nullable();
             $table->string('change_by')->nullable();
             $table->timestamps();
         });
@@ -153,17 +155,17 @@ trait BuildsStaffOrderWorld
         Schema::create('order_edit_histories', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('order_id')->nullable();
-            $table->decimal('order_due_amount', 24, 2)->default(0);
-            $table->decimal('order_return_amount', 24, 2)->default(0);
+            $table->decimal('order_due_amount', 40, 20)->default(0);
+            $table->decimal('order_return_amount', 40, 20)->default(0);
             $table->string('order_due_payment_status')->nullable();
             $table->string('order_return_payment_status')->nullable();
             $table->timestamps();
         });
         Schema::create('digital_product_variations', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('product_id')->nullable();
+            $table->integer('product_id')->nullable();
             $table->string('variant_key')->nullable();
-            $table->decimal('price', 24, 2)->default(0);
+            $table->decimal('price', 40, 20)->default(0);
             $table->string('sku')->nullable();
             $table->string('file')->nullable();
             $table->timestamps();
@@ -186,12 +188,12 @@ trait BuildsStaffOrderWorld
         });
         Schema::create('stock_clearance_products', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('setup_id')->nullable();
-            $table->unsignedBigInteger('product_id');
+            $table->integer('setup_id')->nullable();
+            $table->integer('product_id');
             $table->string('added_by')->nullable();
             $table->boolean('is_active')->default(true);
             $table->string('discount_type')->nullable();
-            $table->decimal('discount_amount', 24, 2)->default(0);
+            $table->decimal('discount_amount', 40, 20)->default(0);
             $table->timestamps();
         });
         Schema::create('currencies', function (Blueprint $table) {
@@ -199,7 +201,7 @@ trait BuildsStaffOrderWorld
             $table->string('name')->nullable();
             $table->string('symbol')->nullable();
             $table->string('code')->nullable();
-            $table->decimal('exchange_rate', 24, 6)->default(1);
+            $table->string('exchange_rate')->default(1);
             $table->boolean('status')->default(true);
         });
         DB::table('currencies')->insert([['id' => 1, 'name' => 'Saudi riyal', 'symbol' => 'SAR', 'code' => 'SAR', 'exchange_rate' => 1]]);
@@ -219,7 +221,7 @@ trait BuildsStaffOrderWorld
             $table->unsignedBigInteger('order_id')->nullable();
             $table->unsignedBigInteger('order_details_id')->nullable();
             $table->string('reward_type')->nullable();
-            $table->decimal('reward_amount', 24, 2)->default(0);
+            $table->decimal('reward_amount', 40, 20)->default(0);
             $table->boolean('reward_delivered')->default(false);
             $table->timestamps();
         });
@@ -227,9 +229,9 @@ trait BuildsStaffOrderWorld
             $table->id();
             $table->unsignedBigInteger('refund_request_id')->nullable();
             $table->string('change_by')->nullable();
-            $table->string('change_by_id')->nullable();
+            $table->unsignedBigInteger('change_by_id')->nullable();
             $table->string('status')->nullable();
-            $table->text('message')->nullable();
+            $table->longText('message')->nullable();
             $table->timestamps();
         });
         Schema::create('order_status_histories', function (Blueprint $table) {
@@ -243,14 +245,14 @@ trait BuildsStaffOrderWorld
             $table->unsignedBigInteger('seller_id')->nullable();
             $table->unsignedBigInteger('shop_id')->nullable();
             $table->unsignedBigInteger('order_id')->nullable();
-            $table->decimal('order_amount', 24, 2)->default(0);
-            $table->decimal('seller_amount', 24, 2)->default(0);
-            $table->decimal('admin_commission', 24, 2)->default(0);
+            $table->decimal('order_amount', 40, 20)->default(0);
+            $table->decimal('seller_amount', 40, 20)->default(0);
+            $table->decimal('admin_commission', 40, 20)->default(0);
             $table->decimal('admin_expense', 24, 2)->default(0);
             $table->string('received_by')->nullable();
             $table->string('status')->nullable();
-            $table->decimal('delivery_charge', 24, 2)->default(0);
-            $table->decimal('tax', 24, 2)->default(0);
+            $table->decimal('delivery_charge', 40, 20)->default(0);
+            $table->decimal('tax', 40, 20)->default(0);
             $table->unsignedBigInteger('customer_id')->nullable();
             $table->string('seller_is')->nullable();
             $table->string('delivered_by')->nullable();
@@ -268,10 +270,10 @@ trait BuildsStaffOrderWorld
             $table->string('paid_to')->nullable();
             $table->string('payment_method')->nullable();
             $table->string('payment_status')->nullable();
-            $table->decimal('amount', 24, 2)->default(0);
+            $table->decimal('amount', 40, 20)->default(0);
             $table->string('transaction_type')->nullable();
             $table->unsignedBigInteger('order_details_id')->nullable();
-            $table->string('refund_id')->nullable();
+            $table->unsignedBigInteger('refund_id')->nullable();
             $table->timestamps();
         });
         // Every till sale records its stock movement, and InventoryService REFUSES the sale when it cannot
@@ -308,23 +310,6 @@ trait BuildsStaffOrderWorld
         if (DB::connection()->getDriverName() === 'sqlite') {
             DB::connection()->getPdo()->sqliteCreateFunction('LOCATE', static fn (?string $needle, ?string $haystack): int => ($position = strpos((string) $haystack, (string) $needle)) === false ? 0 : $position + 1, 2);
         }
-    }
-
-    /** The graphs and reports group by the date parts MySQL names (YEAR, MONTH, DAY, DAYNAME, DAYOFWEEK, DATE_FORMAT): SQLite has none of them. */
-    protected function teachSqliteTheDateFunctionsOfMysql(): void
-    {
-        if (DB::connection()->getDriverName() !== 'sqlite') {
-            return;
-        }
-
-        $pdo = DB::connection()->getPdo();
-        $part = static fn (string $format): \Closure => static fn (?string $date): int|string|null => $date === null ? null : (ctype_alpha($format) && strlen($format) === 1 && in_array($format, ['Y', 'n', 'j', 'w'], true) ? (int) date($format, strtotime($date)) : date($format, strtotime($date)));
-        $pdo->sqliteCreateFunction('YEAR', $part('Y'), 1);
-        $pdo->sqliteCreateFunction('MONTH', $part('n'), 1);
-        $pdo->sqliteCreateFunction('DAY', $part('j'), 1);
-        $pdo->sqliteCreateFunction('DAYNAME', $part('l'), 1);
-        $pdo->sqliteCreateFunction('DAYOFWEEK', static fn (?string $date): ?int => $date === null ? null : (int) date('w', strtotime($date)) + 1, 1);
-        $pdo->sqliteCreateFunction('DATE_FORMAT', static fn (?string $date, string $format): ?string => $date === null ? null : date(strtr($format, ['%Y' => 'Y', '%y' => 'y', '%m' => 'm', '%d' => 'd', '%M' => 'F', '%D' => 'jS', '%W' => 'l', '%b' => 'M', '%a' => 'D', '%e' => 'j', '%H' => 'H', '%i' => 'i', '%s' => 's']), strtotime($date)), 2);
     }
 
     /** The roles of the employees who work with orders and the POS: the master admin and the catalog employees of BuildsStaffScopeWorld have none of these modules. */

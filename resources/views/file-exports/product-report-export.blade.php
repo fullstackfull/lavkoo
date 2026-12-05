@@ -38,13 +38,13 @@
         <tr>
             <td> {{++$key}}    </td>
             <td> {{$item['name']}}    </td>
-            <td>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $item->unit_price ?? 0 )) }}</td>
-            <td>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount:  $item->orderDetails[0]->total_sold_amount ?? 0)) }}</td>
+            <td>{{ productMoney($item, $item->unit_price ?? 0) }}</td>
+            <td>{{ productMoney($item, $item->orderDetails[0]->total_sold_amount ?? 0) }}</td>
             <td>{{ $item->orderDetails[0]->product_quantity ?? 0 }}</td>
             <td>
-                {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount:
+                {{ productMoney($item,
                     ( $item->orderDetails[0]->total_sold_amount ?? 0) /
-                    ( $item->orderDetails[0]->product_quantity ?? 1)))
+                    ( $item->orderDetails[0]->product_quantity ?? 1))
                 }}
             </td>
             <td>

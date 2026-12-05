@@ -6,6 +6,7 @@ use App\Enums\OperationalCosts\CostComponent;
 use App\Http\Controllers\Controller;
 use App\Models\OdooReconciliation;
 use App\Models\SalesChannelAccount;
+use App\Services\Accounting\Odoo\OdooConnections;
 use App\Services\Accounting\Odoo\OdooSchema;
 use App\Services\Accounting\Odoo\OdooThreeWayReconciliation;
 use App\Services\Fulfillment\Support\SafeToast;
@@ -29,8 +30,10 @@ use Illuminate\View\View;
  */
 class OdooReconciliationController extends Controller
 {
-    public function __construct(private readonly OdooThreeWayReconciliation $reconciliation)
-    {
+    public function __construct(
+        private readonly OdooThreeWayReconciliation $reconciliation,
+        private readonly OdooConnections $connections,
+    ) {
     }
 
     public function index(Request $request): View
@@ -116,8 +119,13 @@ class OdooReconciliationController extends Controller
         ];
     }
 
+    /**
+     * The connection whose books this screen is about (H2-10): the one kept for the company the request names, falling back to the
+     * platform-wide one -- the single connection every installation has -- so a request naming no company answers exactly as it did
+     * before several could exist. The company is read from the request here, in one place, rather than threaded through every action.
+     */
     private function connection(): ?SalesChannelAccount
     {
-        return SalesChannelAccount::where('channel', 'odoo')->orderBy('id')->first();
+        return $this->connections->forEntity(request()->input('entity'));
     }
 }

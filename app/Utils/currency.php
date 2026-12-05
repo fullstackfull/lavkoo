@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\Currency;
+use App\Services\Storefront\ProductCountry;
+use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Support\Facades\Cache;
 
@@ -370,6 +372,32 @@ if (!function_exists('orderMoney')) {
             order: $order,
             callback: fn (): string => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $amount), currencyCode: getCurrencyCode()),
         );
+    }
+}
+
+if (!function_exists('productMoney')) {
+    /**
+     * One amount of one product, written in the money that product's catalogue is priced in.
+     *
+     * A storefront other than the default one prices its catalogue in its own currency, and nothing is converted between storefronts
+     * (GCC-05), so a document that lists the products of more than one country at once cannot put a single currency in force for the
+     * whole page: each row is priced in its own market's money, exactly as `orderMoney()` is each row's own sale. The admin product
+     * list screen already did this inline; this is that same expression, in one place, for the screen and the sheets it exports.
+     *
+     * A product whose country is not recorded — every product while the column does not exist or the storefronts are off, and any
+     * product that was never given one — reads exactly as it read before: the same two helpers, in the same order, with the same
+     * arguments, under whatever money the request already had in force. Nothing is converted here and no rate is introduced.
+     *
+     * @param object|array<string, mixed>|null $product
+     */
+    function productMoney(object|array|null $product, string|int|float|null $amount = 0): string
+    {
+        $money = fn (): string => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $amount), currencyCode: getCurrencyCode());
+        $country = ProductCountry::isTracked() ? data_get($product, StorefrontCatalog::COLUMN) : null;
+
+        return is_string($country) && trim($country) !== ''
+            ? app(StorefrontCurrency::class)->within(country: $country, callback: $money)
+            : $money();
     }
 }
 

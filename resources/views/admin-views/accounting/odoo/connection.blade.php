@@ -49,6 +49,20 @@
                             <input class="form-control" type="number" min="1" id="company_id" name="company_id"
                                    value="{{ old('company_id', $connection?->setting('company_id', '')) }}">
                         </x-k.field>
+                        @if ($companies !== [])
+                            {{-- Which of OUR selling companies keeps its books here (H2-06, H2-10). A company that has no connection yet
+                                 gets one of its own when this is saved: one company, one set of books, and an entry of one company is never
+                                 posted into another's journal. Offered only while legal entities are switched on and registered, which is
+                                 no installation today -- so the form reads exactly as it did. --}}
+                            <x-k.field :label="translate('odoo_selling_company')" name="legal_entity_id" :hint="translate('odoo_selling_company_help')">
+                                <select class="form-select" id="legal_entity_id" name="legal_entity_id">
+                                    <option value="">{{ translate('odoo_the_platform_wide_books') }}</option>
+                                    @foreach ($companies as $company)
+                                        <option value="{{ $company->id }}" @selected((int) old('legal_entity_id', $sellingCompany?->id) === (int) $company->id)>{{ $company->legal_name }} ({{ $company->country }})</option>
+                                    @endforeach
+                                </select>
+                            </x-k.field>
+                        @endif
                         <button class="btn btn-primary btn-sm" type="submit">{{ translate('save') }}</button>
                     </form>
                 </x-k.card>

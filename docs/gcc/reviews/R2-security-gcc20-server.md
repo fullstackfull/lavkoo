@@ -6,7 +6,7 @@ As of 2026-11-18. **Not requested. No reviewer is named. No outcome is recorded.
 
 Whether a platform-owner API with its own authentication, second factor, grants and audit trail is safe to ship, and whether it can reach or change anything a staff member or seller must not.
 
-## Pull requests (all drafts, a stack)
+## Pull requests (read 2026-12-01: **closed without merging**, not drafts, a stack)
 
 | PR | Head | Base | What it is | CI of that head |
 |---|---|---|---|---|

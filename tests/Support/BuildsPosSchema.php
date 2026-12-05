@@ -101,19 +101,19 @@ trait BuildsPosSchema
             $table->integer('minimum_order_qty')->default(1);
             $table->longText('variation')->nullable();
             $table->longText('choice_options')->nullable();
-            $table->longText('colors')->nullable();
+            $table->text('colors')->nullable();
             $table->integer('status')->default(1);
-            $table->integer('request_status')->default(1);
+            $table->boolean('request_status')->default(1);
             $table->decimal('unit_price', 40, 20)->default(10);
             $table->decimal('purchase_price', 40, 20)->default(0);
-            $table->decimal('tax', 40, 20)->default(0);
+            $table->string('tax')->default(0);
             $table->string('tax_type')->nullable();
             $table->string('tax_model')->nullable();
-            $table->decimal('discount', 40, 20)->default(0);
+            $table->string('discount')->default(0);
             $table->string('discount_type')->nullable();
             $table->decimal('shipping_cost', 40, 20)->default(0);
-            $table->integer('multiply_qty')->default(0);
-            $table->text('category_ids')->nullable();
+            $table->boolean('multiply_qty')->default(0);
+            $table->string('category_ids')->nullable();
             $table->string('thumbnail')->nullable();
             $table->string('thumbnail_storage_type')->nullable();
             $table->longText('images')->nullable();
@@ -168,18 +168,18 @@ trait BuildsPosSchema
             $table->decimal('extra_discount', 40, 20)->default(0);
             $table->string('extra_discount_type')->nullable();
             $table->unsignedBigInteger('shipping_address')->nullable();
-            $table->longText('shipping_address_data')->nullable();
+            $table->text('shipping_address_data')->nullable();
             $table->unsignedBigInteger('billing_address')->nullable();
-            $table->longText('billing_address_data')->nullable();
+            $table->text('billing_address_data')->nullable();
             $table->string('shipping_responsibility')->nullable();
             $table->unsignedBigInteger('seller_id')->nullable();
             $table->string('seller_is')->default('admin');
             $table->unsignedBigInteger('delivery_man_id')->nullable();
             $table->string('delivery_type')->nullable();
-            $table->string('order_note')->nullable();
-            $table->string('checked')->nullable();
+            $table->text('order_note')->nullable();
+            $table->boolean('checked')->nullable();
             $table->string('verification_code')->nullable();
-            $table->boolean('is_pause')->default(false);
+            $table->string('is_pause', 20)->default(0);   // 2022_10_29_182930: a string(20) whose default is the integer 0, cast to boolean by App\Models\Order
             $table->timestamps();
         });
 
@@ -219,7 +219,7 @@ trait BuildsPosSchema
 
         $this->createPosTable('digital_product_variations', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('product_id')->nullable();
+            $table->integer('product_id')->nullable();
             $table->string('variant_key')->nullable();
             $table->decimal('price', 40, 20)->default(0);
             $table->string('file')->nullable();
@@ -229,7 +229,7 @@ trait BuildsPosSchema
         $this->createPosTable('storages', function (Blueprint $table) {
             $table->id();
             $table->string('data_type');
-            $table->unsignedBigInteger('data_id');
+            $table->string('data_id', 100)->index();
             $table->string('key')->nullable();
             $table->string('value')->nullable();
             $table->timestamps();
@@ -292,7 +292,7 @@ trait BuildsPosSchema
             $table->string('name')->nullable();
             $table->string('symbol', 20)->nullable();
             $table->string('code', 20)->nullable();
-            $table->decimal('exchange_rate', 20, 8)->default(1);
+            $table->string('exchange_rate')->default(1);
             $table->boolean('status')->default(true);
             $table->timestamps();
         });

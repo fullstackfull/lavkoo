@@ -1,0 +1,19 @@
+{
+    "endpoint": "GET /api/v3/seller/seller-center/inventory/overview",
+    "shape": {
+        "batches_enabled": "bool",
+        "low_stock_threshold": "int",
+        "movement_types": {
+            "[]": "string"
+        },
+        "movements_recorded": "int",
+        "out_of_stock": "int",
+        "products": "int",
+        "reasons": {
+            "[]": "string"
+        },
+        "running_low": "int",
+        "units_on_hand": "int",
+        "warehouses_enabled": "bool"
+    }
+}

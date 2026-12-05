@@ -20,6 +20,9 @@ use Illuminate\Support\Facades\Log;
  *      own "paid" with the amount and currency of the stored payment. A return the server cannot confirm — a timeout, an unreachable gateway, a
  *      transaction the gateway does not know — settles nothing and fails nothing.
  *
+ *   3. And that answer is about THIS payment: where the gateway names the reference we gave it when the payment started, it is the payment being
+ *      settled. The signature cannot carry this, because it is the account's and not the payment's.
+ *
  * The refusal is the default of each step: this answers "not confirmed" unless a step positively says otherwise.
  *
  * Settling once is not this class's job and is not duplicated here: App\Services\Payments\GatewayConfirmations holds the gateway's own reference in a
@@ -92,7 +95,53 @@ final class GatewayReturnVerification
             return GatewayTransactionState::unknown();
         }
 
-        return $inquiry->transaction(account: $account, reference: $reference);
+        $state = $inquiry->transaction(account: $account, reference: $reference);
+
+        return $this->namesThisPayment(state: $state, payment: $payment, gateway: $gateway) ? $state : GatewayTransactionState::unknown();
+    }
+
+    /**
+     * Whether what the gateway answered is about THIS payment.
+     *
+     * The signature on a return is the ACCOUNT's, not the payment's, and the return's own identifiers are the gateway's -- Paymob's `order` is
+     * Paymob's order id, never the reference we gave the intention. So a signed return of one payment, presented in another payment's session,
+     * is confirmed for that other payment whenever the amount and the currency happen to match, and two customers topping up the same amount in
+     * the same market is ordinary rather than contrived. What closes it is the reference WE gave the intention, which the gateway's own answer
+     * reports back (`special_reference` out, `merchant_order_id` back) and which a browser cannot choose.
+     *
+     * An answer naming no reference of ours is read exactly as it was before this check existed: the field is the gateway's to send, and reading
+     * "absent" as "another payment's" would refuse every payment on an endpoint that leaves it out. A mismatch is UNKNOWN rather than refused,
+     * because another payment's refusal says nothing about this one either.
+     */
+    private function namesThisPayment(GatewayTransactionState $state, PaymentRequest|array|null $payment, string $gateway): bool
+    {
+        $named = $state->merchantReference;
+
+        if ($named === null || trim($named) === '') {
+            return true;
+        }
+
+        $ours = $this->idOf(payment: $payment);
+
+        if ($ours !== null && strcasecmp(trim($named), $ours) === 0) {
+            return true;
+        }
+
+        Log::warning('gateway.confirmation_names_another_payment', [
+            'gateway' => $gateway,
+            'payment' => $ours,
+            'named' => trim($named),
+        ]);
+
+        return false;
+    }
+
+    /** This payment's own id, which is the reference the intention was created with, in either shape a caller holds the payment in. */
+    private function idOf(PaymentRequest|array|null $payment): ?string
+    {
+        $id = is_array($payment) ? ($payment['id'] ?? null) : ($payment->id ?? null);
+
+        return is_scalar($id) && (string) $id !== '' ? (string) $id : null;
     }
 
     /** Which implementation asks this gateway, or null for a gateway nothing can ask. */

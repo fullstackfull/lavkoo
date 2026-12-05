@@ -59,7 +59,7 @@ use Modules\AI\app\Http\Controllers\API\V3\AIAuctionProductController;
  * does an entry without a reason or with a slice nobody named. The same table is in docs/gcc/GCC-14C-STAFF-COUNTRY-SCOPES.md, and a test keeps the two in step.
  *
  * `scoped`: a slice narrows it, slice 1 when it names none (App\Services\Staff\StaffProductRoutes holds the rules of the product screens) and slice 2 for the order, POS and
- * refund screens (App\Services\Staff\StaffOrderRoutes). `not_needed`: it must keep seeing every country, or it has no product rows. `out`: it still shows every country's
+ * refund screens (App\Services\Staff\StaffOrderRoutes) slice 4 for the promotion and content screens (App\Services\Staff\StaffPromotionRoutes) and slice 5 for the marketplace stock screens (App\Services\Staff\StaffMarketplaceRoutes). `not_needed`: it must keep seeing every country, or it has no product rows. `out`: it still shows every country's
  * products to a restricted employee; the slice that takes it is named.
  */
 final class StaffProductInventory
@@ -117,44 +117,44 @@ final class StaffProductInventory
             'reason' => 'The only route that mentions a product is the Noon product group of a channel account, a setting of the account. It reads no product row.',
         ],
         SeoTranslationController::class => [
-            'class' => self::OUT, 'slice' => 'slice 4',
-            'reason' => 'Lists the products whose SEO text can be translated: every country\'s.',
+            'class' => self::SCOPED, 'slice' => 'slice 4',
+            'reason' => 'Lists the products whose SEO text can be translated. Narrowed in slice 4: the screen is polymorphic, so `entity_id` is judged as a product id only when `entity_type` says `product`, and the twenty most recent overrides are narrowed through the product each hangs off (StaffCountryProductRowScope on SeoMetaTranslation, which leaves the overrides of a category, a brand, a shop or a page alone -- they have no market).',
         ],
         FlashDealController::class => [
-            'class' => self::OUT, 'slice' => 'slice 4',
-            'reason' => 'The deal pages pick products and list the ones in a deal: every country\'s. A promotion has no country yet (GCC-17).',
+            'class' => self::SCOPED, 'slice' => 'slice 4',
+            'reason' => 'The deal pages pick products and list the ones in a deal. Narrowed in slice 4: the pickers and the search list the employee\'s countries\' products, a deal\'s product list and the count the deal list prints beside each deal hold only theirs (StaffCountryProductRowScope on FlashDealProduct), and adding or removing a product is judged by its id. The DEAL row itself still has no country (GCC-17), so its name, dates and status are the module permission\'s business.',
         ],
         DealOfTheDayController::class => [
-            'class' => self::OUT, 'slice' => 'slice 4',
-            'reason' => 'Picks the product of the day among every country\'s products.',
+            'class' => self::SCOPED, 'slice' => 'slice 4',
+            'reason' => 'Picks the product of the day. Narrowed in slice 4: the picker lists the employee\'s countries\' products, the deal rows are narrowed through the product each names (StaffCountryProductRowScope), and an edit is judged at both ends -- the row\'s product and the product it is being changed to.',
         ],
         ClearanceSaleController::class => [
-            'class' => self::OUT, 'slice' => 'slice 4',
-            'reason' => 'Picks, lists and removes clearance products of every country.',
+            'class' => self::SCOPED, 'slice' => 'slice 4',
+            'reason' => 'Picks, lists and removes clearance products. Narrowed in slice 4: every picker, search and list holds the employee\'s countries\' products, and because these screens name their rows by `product_id` rather than by the row\'s own id -- the delete of every admin offer at once included -- what keeps the writes inside their countries is StaffCountryProductRowScope on the offers. The clearance SETUP and its SEO text are platform settings and stay so.',
         ],
         MostDemandedController::class => [
-            'class' => self::OUT, 'slice' => 'slice 4',
-            'reason' => 'Picks the products of the most demanded section among every country\'s.',
+            'class' => self::SCOPED, 'slice' => 'slice 4',
+            'reason' => 'The most-demanded screens were retired with the fashion theme and redirect to the dashboard; the writes still name a product, and in slice 4 they are judged by it at both ends, the row and the posted product.',
         ],
         BannerController::class => [
-            'class' => self::OUT, 'slice' => 'slice 4',
-            'reason' => 'A banner can point at a product, picked among every country\'s.',
+            'class' => self::SCOPED, 'slice' => 'slice 4',
+            'reason' => 'A banner can point at a product. Narrowed in slice 4: the product picker of the list and of the edit form holds the employee\'s countries\' products, and a form that says `resource_type=product` is judged by the product id it posts. The BANNER row has no country (GCC-17), so publishing or deleting one is the module permission\'s business.',
         ],
         InhouseShopController::class => [
-            'class' => self::OUT, 'slice' => 'slice 4',
-            'reason' => 'The in-house shop page lists the in-house products of every country.',
+            'class' => self::SCOPED, 'slice' => 'slice 4',
+            'reason' => 'The in-house shop page counts the in-house products, the reviews of those products and the in-house ORDERS. Narrowed in slice 4: the product and review counts by the product scope, the order count by the order subject the rule names (`list:orders`).',
         ],
         ThemeBuilderController::class => [
-            'class' => self::OUT, 'slice' => 'slice 4',
-            'reason' => 'The pickers of the theme builder list and name products of every country.',
+            'class' => self::SCOPED, 'slice' => 'slice 4',
+            'reason' => 'The pickers of the theme builder list and name products. Narrowed in slice 4 twice over: the pickers hold the employee\'s countries\' products, and every version, section, block and asset the builder names is judged by the MARKET of the theme it belongs to -- a theme has one of its own (`themes.storefront_country`, F-01), so unlike a promotion it does not wait for GCC-17.',
         ],
         SeoHealthController::class => [
-            'class' => self::OUT, 'slice' => 'slice 4',
-            'reason' => 'Audits the SEO of the products a storefront shows, of every country.',
+            'class' => self::SCOPED, 'slice' => 'slice 4',
+            'reason' => 'Audits the SEO of the products a storefront shows. Narrowed in slice 4: it reads them with the model, so the product scope holds the whole audit.',
         ],
         SiteMapController::class => [
-            'class' => self::OUT, 'slice' => 'slice 4',
-            'reason' => 'The site map lists the active products of every country.',
+            'class' => self::SCOPED, 'slice' => 'slice 4',
+            'reason' => 'The site map lists the active products of every country, and generating it rewrites every market\'s file. Settled in slice 4 by a REFUSAL, not a narrowing: a site map is a platform-wide artefact with no part a restricted employee owns, so every action of the screen is `unavailable` to them. Generating one file per storefront for the markets an employee holds is the storefront lane\'s to build.',
         ],
         OrderController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 2',
@@ -209,76 +209,76 @@ final class StaffProductInventory
             'reason' => 'The vendor sales report lists the products of the employee\'s countries. Every action has a rule in StaffOrderRoutes.',
         ],
         ReviewController::class => [
-            'class' => self::OUT, 'slice' => 'slice 5',
-            'reason' => 'The reviews list and its product filter show the reviews of every country\'s products.',
+            'class' => self::SCOPED, 'slice' => 'slice 5',
+            'reason' => 'The reviews of the catalogue. Narrowed in slice 5 through the product each review is about (StaffCountryProductRowScope on Review): the list, its export and the per-shop averages of the vendor picker hold one market, and publishing or replying to a review is judged by the product of the review the form names. Every action has a rule in StaffMarketplaceRoutes.',
         ],
         VendorController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 3',
             'reason' => 'The request is bound for the whole controller (it lists orders), so a vendor\'s product tab lists the products of the employee\'s countries only. Every action has a rule in StaffOrderRoutes.',
         ],
         BatchController::class => [
-            'class' => self::OUT, 'slice' => 'slice 5',
-            'reason' => 'Batches of a marketplace product, picked by id from any country.',
+            'class' => self::SCOPED, 'slice' => 'slice 5',
+            'reason' => 'Batches of a marketplace product. Narrowed in slice 5: adding one is judged by the product id it posts, writing one off is judged by the product the BATCH is of, and the list is narrowed through that product (StaffCountryProductRowScope on ProductBatch).',
         ],
         BrandRegistryController::class => [
-            'class' => self::OUT, 'slice' => 'slice 5',
-            'reason' => 'Counts the products of each brand across every country.',
+            'class' => self::SCOPED, 'slice' => 'slice 5',
+            'reason' => 'Settled in slice 5 by a REFUSAL rather than a narrowing, and the difference is written out: a brand decision crosses every market by construction (approving a claim says who may sell under that brand everywhere) and the exposure counts beside it are platform totals read with the query builder. Every action is `unavailable` in StaffMarketplaceRoutes, so a restricted employee is answered like for a page that does not exist.',
         ],
         CommissionRuleController::class => [
-            'class' => self::OUT, 'slice' => 'slice 5',
-            'reason' => 'A commission rule can name a product of any country.',
+            'class' => self::SCOPED, 'slice' => 'slice 5',
+            'reason' => 'A commission rule can name a product. Narrowed in slice 5 the way a SEO override is, through the polymorphic pair (StaffCountryProductRowScope on scope_id where scope_type is product): a restricted employee lists their own countries\' product rules, and writing one is judged by the product it names. A global, category or vendor rule names no product, so it is left on the list -- it has no market to be hidden by -- and is refused to that employee for every write, because it changes what the sellers of every market are charged. Every action has a rule in StaffMarketplaceRoutes.',
         ],
         InventoryAdjustmentController::class => [
-            'class' => self::OUT, 'slice' => 'slice 5',
-            'reason' => 'Adjusts the stock of a product by id, of any country.',
+            'class' => self::SCOPED, 'slice' => 'slice 5',
+            'reason' => 'Adjusts the stock of a product by id. Narrowed in slice 5: the adjustment is judged by the product id it posts, and the movement history the screen lists is narrowed through the product of each movement (StaffCountryProductRowScope on StockMovement).',
         ],
         PurchaseOrderController::class => [
-            'class' => self::OUT, 'slice' => 'slice 5',
-            'reason' => 'A purchase order line names a product of any country.',
+            'class' => self::SCOPED, 'slice' => 'slice 5',
+            'reason' => 'A purchase order line names a product. Narrowed in slice 5: creating one is judged by every line that names a catalogue product, and opening, placing, receiving or cancelling one is judged by EVERY line\'s product -- the rule an order follows, because a purchase order can buy two markets\' goods. One that buys nothing from the catalogue belongs to no market and is refused rather than guessed at.',
         ],
         ReturnLogisticsController::class => [
-            'class' => self::OUT, 'slice' => 'slice 5',
-            'reason' => 'A return names a product of any country.',
+            'class' => self::SCOPED, 'slice' => 'slice 5',
+            'reason' => 'A return names a product, an order, a line, or several of those. Narrowed in slice 5 by whichever it names -- the product directly, or every product of the order or line it points at -- and the queue is narrowed through the order each return is of (StaffCountryOrderScope on ReturnShipment, subject `returns`). A return that names neither a product nor an order belongs to no market and fails closed. Every action has a rule in StaffMarketplaceRoutes.',
         ],
         WarehouseController::class => [
-            'class' => self::OUT, 'slice' => 'slice 5',
-            'reason' => 'Places and transfers the stock of a product by id, of any country.',
+            'class' => self::SCOPED, 'slice' => 'slice 5',
+            'reason' => 'Places and transfers the stock of a product by id. Narrowed in slice 5: both writes are judged by the product id, and the per-shelf breakdown is narrowed through the product of each balance (StaffCountryProductRowScope on WarehouseStock). The WAREHOUSE itself carries no market -- inventory_locations gained one and the marketplace\'s own warehouses table did not -- so a restricted employee still sees every shelf on the list, which the survey says rather than implies.',
         ],
         M5aznProductsController::class => [
-            'class' => self::OUT, 'slice' => 'slice 6',
-            'reason' => 'Imports provider items as products in the default country, and lists the ones already mapped.',
+            'class' => self::SCOPED, 'slice' => 'slice 6',
+            'reason' => 'M5azn\'s own catalogue has no market column, and what it imports becomes a product of the DEFAULT storefront -- while its rows join products with the QUERY BUILDER, so no scope reaches them. Settled in slice 6 by the market the unmarked rows belong to: `default_market` in StaffIntegrationRoutes, so only an employee who holds the default storefront\'s market reaches the screen.',
         ],
         TorodMatchingController::class => [
-            'class' => self::OUT, 'slice' => 'slice 6',
-            'reason' => 'Matches provider items to the products of the default storefront\'s country when codes are per country; otherwise every country\'s.',
+            'class' => self::SCOPED, 'slice' => 'slice 6',
+            'reason' => 'The Torod point-of-sale catalogue and its city decisions are the default storefront\'s, and the provider is declared SA:SA until Q-33 is answered. Settled in slice 6 the same way as M5azn\'s: `default_market` for all thirteen actions.',
         ],
         ChannelProductController::class => [
-            'class' => self::OUT, 'slice' => 'slice 6',
-            'reason' => 'Links a channel listing to a product picked among every country\'s.',
+            'class' => self::SCOPED, 'slice' => 'slice 6',
+            'reason' => 'A channel listing belongs to the market its ACCOUNT sells in, not to the product it points at -- product_id is NULL for exactly the rows this screen exists for. Narrowed in slice 6 by the account (StaffCountryChannelAccountScope), and LINKING one is judged by the listing\'s account AND the posted product. Every action has a rule in StaffIntegrationRoutes.',
         ],
         ChannelListingController::class => [
-            'class' => self::OUT, 'slice' => 'slice 6',
-            'reason' => 'Drafts and publishes the listing of a product by id, of any country.',
+            'class' => self::SCOPED, 'slice' => 'slice 6',
+            'reason' => 'One of OUR products going out to a channel: judged by the product at the start and by the draft\'s product from then on (StaffCountryProductRowScope on ChannelListingDraft). Every action has a rule in StaffIntegrationRoutes.',
         ],
         ChannelInventoryController::class => [
-            'class' => self::OUT, 'slice' => 'slice 6',
-            'reason' => 'Lists the stock a channel holds for the products of every country.',
+            'class' => self::SCOPED, 'slice' => 'slice 6',
+            'reason' => 'The stock a channel holds, by warehouse. Narrowed in slice 6 by the market of the WAREHOUSE (inventory_locations.storefront_country, StaffCountryMarketRowScope and StaffCountryScope::coversEveryInventoryLocation), which is the first caller that question ever had. Every action has a rule in StaffIntegrationRoutes.',
         ],
         ChannelOrderController::class => [
-            'class' => self::OUT, 'slice' => 'slice 6',
-            'reason' => 'A channel order\'s lines are matched to products of any country.',
+            'class' => self::SCOPED, 'slice' => 'slice 6',
+            'reason' => 'A channel order belongs to its ACCOUNT: order_id stays NULL until we take responsibility for fulfilling it. Narrowed in slice 6 by the account. Every action has a rule in StaffIntegrationRoutes.',
         ],
         ChannelRoutingController::class => [
-            'class' => self::OUT, 'slice' => 'slice 6',
-            'reason' => 'A routing rule can name a product of any country.',
+            'class' => self::SCOPED, 'slice' => 'slice 6',
+            'reason' => 'A routing rule is judged by the product or the country it names; one that names neither decides where every market\'s parcels go, so it stays on the list and every write of it is refused -- the rule a global commission rule follows. Every action has a rule in StaffIntegrationRoutes.',
         ],
         ProductCostController::class => [
-            'class' => self::OUT, 'slice' => 'slice 6',
-            'reason' => 'The cost layer picker offers the products of every country.',
+            'class' => self::SCOPED, 'slice' => 'slice 6',
+            'reason' => 'A cost layer is what one product cost us in one warehouse, so it follows the product (StaffCountryProductRowScope on InventoryCostLayer), and recording one is judged by the product AND the warehouse. Every action has a rule in StaffCostRoutes.',
         ],
         OperationalCostsReturnController::class => [
-            'class' => self::OUT, 'slice' => 'slice 6',
-            'reason' => 'The returns of the operational costs name products of any country.',
+            'class' => self::SCOPED, 'slice' => 'slice 6',
+            'reason' => 'A return decision is about a line of a channel order, so it follows that order\'s account (StaffCountryChannelAccountScope through external_order_mappings). Every action has a rule in StaffCostRoutes.',
         ],
     ];
 
@@ -291,7 +291,7 @@ final class StaffProductInventory
     public const READ_THROUGH_SERVICES = [
         'App\Http\Controllers\Admin\AdvancedSearchController' => ['class' => self::SCOPED, 'slice' => 'slice 3', 'by' => 'the search', 'reason' => 'The header search of the classic layout finds a product only when it is one of the employee\'s countries\' (StaffSearchHits), with no middleware: it fills a cache every employee shares.'],
         'App\Http\Controllers\Admin\V2AdvancedSearchController' => ['class' => self::SCOPED, 'slice' => 'slice 3', 'by' => 'the search', 'reason' => 'The header search of the new layout is the same search (StaffSearchHits).'],
-        'App\Http\Controllers\Admin\Commerce\CollectionController' => ['slice' => 'slice 4', 'reason' => 'The preview of a collection resolves its products through CollectionResolver.'],
+        'App\Http\Controllers\Admin\Commerce\CollectionController' => ['class' => self::SCOPED, 'slice' => 'slice 4', 'reason' => 'The preview of a collection resolves its products through CollectionResolver, which reads them with the model, so the product scope narrows the preview as soon as the request is bound. Scoped in slice 4; a collection itself has no market.'],
         'App\Http\Controllers\Admin\Order\RefundController' => ['class' => self::SCOPED, 'slice' => 'slice 2', 'reason' => 'A refund request follows the country of the product of the order line it is about. The refund lists, their exports, the details and the decision on a request go through the scope of the refund requests and the rules of StaffOrderRoutes.'],
         'App\Http\Controllers\Admin\Telemetry\AnalyticsController' => ['class' => self::SCOPED, 'slice' => 'slice 3', 'reason' => 'The analytics export by product counts the products of every country, so it is unavailable to a restricted employee (StaffOrderRoutes).'],
     ];
@@ -310,12 +310,18 @@ final class StaffProductInventory
         'App\Http\Controllers\Admin\OrderReportController' => ['slice' => 'slice 3', 'reason' => 'The order report sums the orders of the employee\'s countries (StaffOrderRoutes). It reads no product.'],
         'App\Http\Controllers\Admin\ExpenseTransactionReportController' => ['slice' => 'slice 3', 'reason' => 'The expense transaction report sums the discounts and delivery expenses of the orders of the employee\'s countries (StaffOrderRoutes). It reads no product.'],
         'App\Http\Controllers\Admin\Report\RefundTransactionController' => ['slice' => 'slice 3', 'reason' => 'The refund transaction report lists the money records of the refunds about a line of the employee\'s countries (StaffOrderRoutes). It reads no product.'],
+        'App\Http\Controllers\Admin\Customer\CustomerWalletController' => ['slice' => 'slice 3', 'reason' => 'The wallet report and a customer\'s wallet movements, narrowed by the market each ledger row records (StaffCountryLedgerScope; StaffOrderRoutes). It reads no product.'],
+        'App\Http\Controllers\Admin\Customer\CustomerLoyaltyController' => ['slice' => 'slice 3', 'reason' => 'A customer\'s loyalty movements, narrowed the same way (StaffCountryLedgerScope; StaffOrderRoutes). It reads no product.'],
+        'App\Http\Controllers\Admin\Marketplace\FulfillmentController' => ['slice' => 'slice 5', 'reason' => 'The pick, pack and ship queue of the marketplace: a fulfilment names an ORDER and reads no product of its own (StaffMarketplaceRoutes).'],
+        'App\Http\Controllers\Admin\Marketplace\SellerScorecardController' => ['slice' => 'slice 5', 'reason' => 'The seller scorecard, refused rather than narrowed: its figures are a seller\'s across the whole platform and it reads no product of its own (StaffMarketplaceRoutes, every action `unavailable`).'],
+        'App\Http\Controllers\Admin\Marketplace\SettlementController' => ['slice' => 'slice 5', 'reason' => 'The settlements, refused rather than narrowed: a seller\'s money is not split by market and the page reads no product (StaffMarketplaceRoutes, every action `unavailable`).'],
+        'App\Http\Controllers\Admin\Settings\ThemeManagementController' => ['slice' => 'slice 4', 'reason' => 'The theme library, its versions, sections, blocks and assets, and the version EXPORT, each judged by the market of the theme it names (`themes.storefront_country`, F-01; StaffPromotionRoutes). It reads no product: a theme is a shop front, not a catalogue.'],
     ];
 
-    /** @return array<string, int> how many controllers there are of each status: scoped in slice 1, 2 and 3, not needed, out */
+    /** @return array<string, int> how many controllers there are of each status: scoped in slice 1, 2, 3, 4 and 5, not needed, out */
     public static function countsByStatus(): array
     {
-        $counts = ['slice 1' => 0, 'slice 2' => 0, 'slice 3' => 0, self::NOT_NEEDED => 0, self::OUT => 0];
+        $counts = ['slice 1' => 0, 'slice 2' => 0, 'slice 3' => 0, 'slice 4' => 0, 'slice 5' => 0, 'slice 6' => 0, self::NOT_NEEDED => 0, self::OUT => 0];
         foreach (self::CONTROLLERS as $entry) {
             $counts[self::statusKeyOf($entry)]++;
         }

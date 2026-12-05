@@ -55,6 +55,9 @@ trait BuildsOdooWorld
         $this->guardAgainstLoggedCredentials();
 
         (require database_path('migrations/2026_11_15_100000_create_odoo_accounting_tables.php'))->up();
+        // Whose books a queued entry belongs in (H2-10). Nullable, so every row these suites queue names no company and reads as
+        // the platform-wide connection's, which is what every row of every installation is.
+        (require database_path('migrations/2027_01_22_100100_add_legal_entity_to_odoo_posting_queue.php'))->up();
     }
 
     /**
@@ -138,7 +141,8 @@ trait BuildsOdooWorld
      * @param array<string, mixed>|null $company
      * @param array<string, int>|null $currencies Odoo's own currency ids by code; `[]` is an instance whose list was not usable
      */
-    protected function odooPreflight(?array $moveFields = null, ?array $lineFields = null, ?array $company = null, ?array $currencies = null): OdooPreflight
+    /** @param array<string, int>|null $currencyDecimals what the instance reports under `res.currency.decimal_places` (H2-11); null is "it reports nothing" */
+    protected function odooPreflight(?array $moveFields = null, ?array $lineFields = null, ?array $company = null, ?array $currencies = null, ?array $currencyDecimals = null): OdooPreflight
     {
         $move = $moveFields ?? [...OdooPreflight::REQUIRED_FIELDS['account.move'], ...OdooPreflight::OPTIONAL_FIELDS['account.move']];
         $line = $lineFields ?? [...OdooPreflight::REQUIRED_FIELDS['account.move.line'], 'tax_ids', 'currency_id', 'amount_currency', 'analytic_distribution'];
@@ -152,6 +156,7 @@ trait BuildsOdooWorld
             ],
             company: $company ?? ['id' => self::ODOO_COMPANY, 'currency_id' => self::ODOO_CURRENCY_ID, 'currency_name' => self::ODOO_CURRENCY_CODE],
             currencies: $currencies ?? [self::ODOO_CURRENCY_CODE => self::ODOO_CURRENCY_ID, 'USD' => self::ODOO_FOREIGN_CURRENCY_ID],
+            currencyDecimals: $currencyDecimals ?? [],
         );
     }
 

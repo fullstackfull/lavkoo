@@ -85,9 +85,54 @@ and the insert are separate, so two cancels that both miss the lookup both credi
 `edit_return_amount` has no cast on `Order`. MySQL returns the decimal as a string such as `"40.00"`, so the check passes only when the
 form posts exactly that string. A driver that returns a number (SQLite here) refuses even the exact amount.
 
-- Pinned: `test_current_behaviour_the_exact_return_amount_is_refused_when_the_driver_returns_a_number`.
-- Proposal: compare as numbers, rounded to the store's decimals.
-- **Owner decision:** approve a numeric comparison. It changes which requests are accepted, so it is a refund rule change.
+**APPROVED by the owner on 2026-11-30: Option (a), exact decimal comparison with no rounding, in the development
+branch only — not a release. The branch may merge into `gcc/development` under the usual verification.**
+
+The approval came with a correction that mattered: the first implementation rendered a float with
+`sprintf('%.20F')`, which prints its binary expansion, so `DecimalAmount::same('1.234', 1.234)` was **false** — a
+Kuwaiti fils amount posted as a number never matched the same amount stored as text. The owner also ruled that
+`null` and invalid values must **not** be read as zero, and that the amount which actually moves must not change.
+All three are in the class and the controllers now; see the four conditions under "What the branch does" below.
+
+It was implemented without this entry being read, by someone who reached the same defect from the other end: the
+real-engine gate turned the wallet chunk red once a cast was added to `Order`, and the strict comparison was traced
+from there. That is a duplicate of work already done here, and the reason it matters is not the duplication -- it is
+that this entry had already reserved the decision.
+
+- Pinned, then re-pinned: `test_rf07_the_exact_return_amount_is_accepted_when_the_driver_returns_a_number`, which was
+  `test_current_behaviour_the_exact_return_amount_is_refused_...` and now asserts the change, because a
+  characterisation that still passes after the behaviour moved characterises nothing. Its companion
+  `test_rf07_a_different_return_amount_is_still_refused_...` holds the other side.
+- Proposal, as written here: compare as numbers, **rounded to the store's decimals**.
+- **What the branch actually does, which is NOT that rule:** `App\Services\Money\DecimalAmount::same()` compares
+  exact decimal TEXT -- trailing fraction zeros dropped, no float, and **no rounding at all**. The reason is that
+  rounding to "the store's decimals" is two for SAR and AED and **three for KWD**, so a rule rounded to two would
+  call 1.234 and 1.235 Kuwaiti dinars the same money on a six-market platform. The existing
+  `App\Services\MyFatoorah\Money::equal()` rounds to two, correctly, because that is what the gateway settles in,
+  and was deliberately not reused for this.
+- **Settled: (a), exact decimal comparison with no rounding.** `50.5` is `50.50`; `1.234` is not `1.235`. (b),
+  rounding to "the store's decimals", was rejected because that is two for SAR and AED and three for KWD.
+
+### What the branch does, against each of the owner's four conditions
+
+1. **"Fix the `sprintf('%.20F')` conversion."** A float is rendered by its shortest round-trip decimal
+   (`json_encode` under `serialize_precision=-1`), so the float nearest 1.234 reads `1.234` and not
+   `1.23399999999999998579`. A float that genuinely is not the decimal it resembles still compares unequal —
+   `0.1 + 0.2` reads `0.30000000000000004` — which is honest rather than tidy, and is pinned.
+2. **"Use the original decimal text of the stored amount and of the validated request."** Both controllers read
+   `$order->getRawOriginal('edit_return_amount')` — the text the driver returned, unaffected by the model's cast —
+   and compare it against `$validated['amount']` as posted. Text on both sides, so no float is involved at all in
+   the real path.
+3. **"Do not treat null or invalid values as zero."** `null`, `''`, `'abc'`, `'1,234.00'`, `'40.00 SAR'`, `'1e5'`,
+   `NAN` and `INF` are not amounts: `same()` is false for every pairing of them, including with `0` and with
+   themselves, and `isAmount()`/`canonical()` say so. Twelve of them are a data provider.
+4. **"Do not change the amount that actually moves, and keep `claimReturnAmount()`."** Every sum in both handlers —
+   the claim, the wallet credit, the refusal, the admin wallet and vendor earning decrements, the history row and
+   the new `order_amount` — now reads that same raw text, which is byte for byte what it was before the cast
+   existed. `RefundClaims::claimReturnAmount()` is untouched and is still the double-submit guard.
+
+Tested at both scales the platform sells in: two decimals (SAR, AED) and three (KWD). 41 unit tests / 294
+assertions, and 12 feature tests green on SQLite and on MariaDB 10.11.
 
 ## RF-08
 

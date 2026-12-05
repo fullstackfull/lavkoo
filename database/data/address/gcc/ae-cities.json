@@ -1,0 +1,151 @@
+{
+  "_meta": {
+    "source": "ae_iso3166_2_c",
+    "country": "AE",
+    "snapshot_date": "2026-12-01",
+    "origin": "https://www.iso.org/obp/ui/#iso:code:3166 (ISO 3166-2 subdivision codes and names) with the Arabic names as each country's own government publishes them",
+    "description": "The principal cities and towns of each division of United Arab Emirates, for an operator to extend. No coordinates: a courier is matched by provider_city_mappings and never by a coordinate."
+  },
+  "cities": [
+    {
+      "ref": "AE-C001",
+      "region": "AE-R01",
+      "ar": "أبوظبي",
+      "en": "Abu Dhabi",
+      "rank": 1
+    },
+    {
+      "ref": "AE-C002",
+      "region": "AE-R01",
+      "ar": "العين",
+      "en": "Al Ain",
+      "rank": 2
+    },
+    {
+      "ref": "AE-C003",
+      "region": "AE-R01",
+      "ar": "مدينة زايد",
+      "en": "Madinat Zayed",
+      "rank": 3
+    },
+    {
+      "ref": "AE-C004",
+      "region": "AE-R01",
+      "ar": "الرويس",
+      "en": "Ruwais",
+      "rank": 4
+    },
+    {
+      "ref": "AE-C005",
+      "region": "AE-R02",
+      "ar": "دبي",
+      "en": "Dubai",
+      "rank": 1
+    },
+    {
+      "ref": "AE-C006",
+      "region": "AE-R02",
+      "ar": "حتا",
+      "en": "Hatta",
+      "rank": 2
+    },
+    {
+      "ref": "AE-C007",
+      "region": "AE-R03",
+      "ar": "الشارقة",
+      "en": "Sharjah",
+      "rank": 1
+    },
+    {
+      "ref": "AE-C008",
+      "region": "AE-R03",
+      "ar": "خورفكان",
+      "en": "Khor Fakkan",
+      "rank": 2
+    },
+    {
+      "ref": "AE-C009",
+      "region": "AE-R03",
+      "ar": "كلباء",
+      "en": "Kalba",
+      "rank": 3
+    },
+    {
+      "ref": "AE-C010",
+      "region": "AE-R03",
+      "ar": "الذيد",
+      "en": "Al Dhaid",
+      "rank": 4
+    },
+    {
+      "ref": "AE-C011",
+      "region": "AE-R04",
+      "ar": "عجمان",
+      "en": "Ajman",
+      "rank": 1
+    },
+    {
+      "ref": "AE-C012",
+      "region": "AE-R04",
+      "ar": "مصفوت",
+      "en": "Masfout",
+      "rank": 2
+    },
+    {
+      "ref": "AE-C013",
+      "region": "AE-R04",
+      "ar": "المنامة",
+      "en": "Manama",
+      "rank": 3
+    },
+    {
+      "ref": "AE-C014",
+      "region": "AE-R05",
+      "ar": "أم القيوين",
+      "en": "Umm Al Quwain",
+      "rank": 1
+    },
+    {
+      "ref": "AE-C015",
+      "region": "AE-R05",
+      "ar": "فلج المعلا",
+      "en": "Falaj Al Mualla",
+      "rank": 2
+    },
+    {
+      "ref": "AE-C016",
+      "region": "AE-R06",
+      "ar": "رأس الخيمة",
+      "en": "Ras Al Khaimah",
+      "rank": 1
+    },
+    {
+      "ref": "AE-C017",
+      "region": "AE-R06",
+      "ar": "الرمس",
+      "en": "Al Rams",
+      "rank": 2
+    },
+    {
+      "ref": "AE-C018",
+      "region": "AE-R06",
+      "ar": "الجزيرة الحمراء",
+      "en": "Al Jazirah Al Hamra",
+      "rank": 3
+    },
+    {
+      "ref": "AE-C019",
+      "region": "AE-R07",
+      "ar": "الفجيرة",
+      "en": "Fujairah",
+      "rank": 1
+    },
+    {
+      "ref": "AE-C020",
+      "region": "AE-R07",
+      "ar": "دبا الفجيرة",
+      "en": "Dibba Al Fujairah",
+      "rank": 2
+    }
+  ]
+}

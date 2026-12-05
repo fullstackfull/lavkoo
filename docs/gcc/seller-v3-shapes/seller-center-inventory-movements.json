@@ -1,0 +1,21 @@
+{
+    "endpoint": "GET /api/v3/seller/seller-center/inventory/movements",
+    "shape": {
+        "limit": "int",
+        "movements": {
+            "[]": {
+                "balance_after": "int",
+                "created_at": "string",
+                "created_by_type": "string",
+                "id": "int",
+                "note": "string",
+                "product_id": "int",
+                "qty_change": "int",
+                "reason": "string",
+                "type": "string"
+            }
+        },
+        "offset": "int",
+        "total_size": "int"
+    }
+}

@@ -1,0 +1,67 @@
+{
+  "_meta": {
+    "source": "qa_iso3166_2",
+    "country": "QA",
+    "snapshot_date": "2026-12-01",
+    "origin": "https://www.iso.org/obp/ui/#iso:code:3166 (ISO 3166-2 subdivision codes and names) with the Arabic names as each country's own government publishes them",
+    "description": "The top-level administrative divisions of Qatar, with their ISO 3166-2 codes. Nothing is imported until an operator runs address:import against this file."
+  },
+  "regions": [
+    {
+      "ref": "QA-R01",
+      "code": "QA-DA",
+      "name_ar": "الدوحة",
+      "name_en": "Doha",
+      "sort": 1
+    },
+    {
+      "ref": "QA-R02",
+      "code": "QA-RA",
+      "name_ar": "الريان",
+      "name_en": "Al Rayyan",
+      "sort": 2
+    },
+    {
+      "ref": "QA-R03",
+      "code": "QA-WA",
+      "name_ar": "الوكرة",
+      "name_en": "Al Wakrah",
+      "sort": 3
+    },
+    {
+      "ref": "QA-R04",
+      "code": "QA-KH",
+      "name_ar": "الخور والذخيرة",
+      "name_en": "Al Khor",
+      "sort": 4
+    },
+    {
+      "ref": "QA-R05",
+      "code": "QA-MS",
+      "name_ar": "الشمال",
+      "name_en": "Al Shamal",
+      "sort": 5
+    },
+    {
+      "ref": "QA-R06",
+      "code": "QA-ZA",
+      "name_ar": "الظعاين",
+      "name_en": "Al Daayen",
+      "sort": 6
+    },
+    {
+      "ref": "QA-R07",
+      "code": "QA-US",
+      "name_ar": "أم صلال",
+      "name_en": "Umm Salal",
+      "sort": 7
+    },
+    {
+      "ref": "QA-R08",
+      "code": "QA-SH",
+      "name_ar": "الشحانية",
+      "name_en": "Al Shahaniya",
+      "sort": 8
+    }
+  ]
+}

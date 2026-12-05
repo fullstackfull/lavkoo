@@ -1,0 +1,22 @@
+{
+    "endpoint": "GET /api/v1/storefronts",
+    "shape": {
+        "default_country": "string",
+        "enabled": "bool",
+        "storefronts": {
+            "[]": {
+                "country": "string",
+                "currency": "string",
+                "default_language": "null",
+                "direction": "string",
+                "is_default": "bool",
+                "languages": {
+                    "[]": "empty"
+                },
+                "path": "string",
+                "sellable": "bool",
+                "state": "string"
+            }
+        }
+    }
+}

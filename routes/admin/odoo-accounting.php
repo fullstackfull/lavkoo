@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\Accounting\OdooMappingController;
 use App\Http\Controllers\Admin\Accounting\OdooOutboxController;
 use App\Http\Controllers\Admin\Accounting\OdooReconciliationController;
 use App\Http\Middleware\EnsureSalesChannelsMigrated;
+use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -24,7 +25,11 @@ use Illuminate\Support\Facades\Route;
 Route::group([
     'prefix' => 'admin/accounting/odoo',
     'as' => 'admin.accounting.odoo.',
-    'middleware' => ['admin', 'actch:admin_panel', 'module:operational_costs', EnsureSalesChannelsMigrated::class],
+    // ScopeIntegrationsToStaffCountries (G1-12): there is ONE Odoo instance, one connection, one chart of accounts and one outbox, and
+    // none of it can be told apart by market -- so an employee restricted to a market is refused these screens instead of being shown the
+    // platform's own integration. Every action is registered `unavailable` in StaffIntegrationRoutes, and an UNRESTRICTED employee reaches
+    // all of them exactly as before: the middleware returns before it reads a rule when nothing narrows the request.
+    'middleware' => ['admin', 'actch:admin_panel', 'module:operational_costs', EnsureSalesChannelsMigrated::class, ScopeIntegrationsToStaffCountries::class],
 ], function () {
     Route::get('/', [OdooConnectionController::class, 'index'])->name('index');
     Route::post('settings', [OdooConnectionController::class, 'settings'])->name('settings');

@@ -27,10 +27,10 @@ trait BuildsLedgerTables
             $table->id();
             $table->foreignId('user_id')->nullable();
             $table->uuid('transaction_id');
-            $table->decimal('credit', 24, 3)->default(0);
-            $table->decimal('debit', 24, 3)->default(0);
-            $table->decimal('admin_bonus', 24, 3)->default(0);
-            $table->decimal('balance', 24, 3)->default(0);
+            $table->decimal('credit', 40, 20)->default(0);
+            $table->decimal('debit', 40, 20)->default(0);
+            $table->decimal('admin_bonus', 40, 20)->default(0);
+            $table->decimal('balance', 40, 20)->default(0);
             $table->string('transaction_type', 191)->nullable();
             $table->string('payment_method')->nullable();
             $table->string('reference', 191)->nullable();
@@ -40,9 +40,9 @@ trait BuildsLedgerTables
             $table->id();
             $table->foreignId('user_id')->nullable();
             $table->uuid('transaction_id');
-            $table->decimal('credit', 24, 3)->default(0);
-            $table->decimal('debit', 24, 3)->default(0);
-            $table->decimal('balance', 24, 3)->default(0);
+            $table->decimal('credit', 40, 20)->default(0);
+            $table->decimal('debit', 40, 20)->default(0);
+            $table->decimal('balance', 40, 20)->default(0);
             $table->string('reference', 191)->nullable();
             $table->string('transaction_type', 191)->nullable();
             $table->timestamps();

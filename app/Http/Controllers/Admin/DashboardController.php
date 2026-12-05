@@ -15,6 +15,7 @@ use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Contracts\Repositories\VendorWalletRepositoryInterface;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
+use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\DashboardService;
 use App\Utils\Helpers;
 use Carbon\Carbon;
@@ -83,7 +84,7 @@ class DashboardController extends BaseController
         }
 
         $data = self::getOrderStatusData();
-        $admin_wallet = $walletFiguresHidden ? null : $this->adminWalletRepo->getFirstWhere(params: ['admin_id' => 1]);
+        $admin_wallet = $walletFiguresHidden ? null : $this->adminWalletRepo->getTheWalletOfTheChain(chain: PlatformWalletChain::theBaseChain(), params: ['admin_id' => 1]);
 
         $from = now()->startOfYear()->format('Y-m-d');
         $to = now()->endOfYear()->format('Y-m-d');

@@ -33,6 +33,7 @@ use Tests\Support\BuildsMyFatoorahSchema;
 use Tests\Support\BuildsSixStorefrontCheckoutWorld;
 use Tests\Support\BuildsStorefrontCart;
 use Tests\Support\BuildsStorefrontCatalog;
+use Tests\Support\DrivesTheAdminRefund;
 use Tests\Support\KeepsOrderDebugLogClean;
 
 /**
@@ -51,8 +52,21 @@ use Tests\Support\KeepsOrderDebugLogClean;
  * nowhere else, and the maintenance gate on the cart, the catalogue and the theme and nowhere else): the staff side of a refund (the decision of the admin, the vendor and the seller, the
  * MyFatoorah refund), the routes that mark an order delivered and so book its earnings (the delivery-man API, the seller API, the admin and the vendor panels), the website's own pages and actions
  * on an order, the due payment by wallet and by digital payment, the other gateways and couriers (a whole address family each), and the withdrawal, payout and settlement routes of sellers, vendors,
- * couriers and the staff. Not covered: a refund decision, a refund payout, the submission of a shipment to a courier and a settlement run while a storefront is stopped; a stop gate declared in
+ * couriers and the staff. Not covered: a stop gate declared in
  * the constructor of a controller (the controllers of this table cannot all be built here, so only the middleware a route is declared with is read).
+ *
+ * Covered ELSEWHERE, and this note is here so the gap above is not read as wider than it is: the submission of a shipment to a courier while a market is stopped is driven by
+ * `Tests\Feature\Fulfillment\ShipmentsLeaveWhileAMarketIsStoppedTest` (16 cases), which was written against this file's own statement that the flow was not covered. It takes a shipment
+ * ROUTED BEFORE THE STOP -- status Pending, the parcel in the warehouse on the morning the market was paused -- stops the market, and calls the real `ProviderOrderDispatcher::dispatch()`
+ * against the scriptable provider fake: the shipment reaches Submitted with the reference the courier gave it, the courier is asked exactly once, and no hold reason and no error are
+ * written. Each of its cases runs in the three stop modes with no stop as the control, for the market that stopped AND for a market selling beside it. Teeth: a storefront gate in
+ * `ProviderOrderDispatcher::dispatch` turns 9 of its 16 red and leaves its controls green. The refund DECISION and the refund PAYOUT while a market is stopped are driven by
+ * `Tests\Feature\Refund\RefundsAreDecidedWhileAMarketIsStoppedTest` (8 cases), on the real controllers through `Tests\Support\Refund\RefundFlows`: the admin approves the refund of a
+ * delivered order of the stopped market and the customer is paid, and the amount returned on an edited order reaches the wallet, each in the three stop modes with no stop as the
+ * control. A stop check on the order's market in either controller turns 6 of its 8 red with both controls green. The SETTLEMENT RUN is driven by
+ * `Tests\Feature\Marketplace\SettlementsRunWhileAMarketIsStoppedTest` (8 cases), on the real `SettlementEngine`: an earning is calculated, approved and paid with one market stopped
+ * and, in the stronger shape, with every market the platform knows stopped at once. **With those three files beside this one, all four of the flows this docblock used to list as
+ * uncovered are driven.** A seller's ledger entry carries no market (`vendor_ledger_entries` has no country column), so that question is asked of the platform and not of the entry.
  */
 class StorefrontStopContinuityTest extends ApiAddressTestCase
 {
@@ -61,6 +75,7 @@ class StorefrontStopContinuityTest extends ApiAddressTestCase
     use BuildsSixStorefrontCheckoutWorld;
     use BuildsStorefrontCart;
     use BuildsStorefrontCatalog;
+    use DrivesTheAdminRefund;
     use KeepsOrderDebugLogClean;
 
     private const PERSON = 'The head of the operations team';
@@ -115,6 +130,7 @@ class StorefrontStopContinuityTest extends ApiAddressTestCase
     private const PRODUCTS = [
         'KW' => ['id' => 3, 'price' => 30, 'currency' => 'KWD'],
         'SA' => ['id' => 1, 'price' => 100, 'currency' => 'SAR'],
+        'QA' => ['id' => 4, 'price' => 45, 'currency' => 'QAR'],
     ];
 
     /** The only routes that browse a storefront, and so the only ones a maintenance of it refuses (I2-14): as in StorefrontSalesRoutesTest, so a new one is added in both on purpose. */
@@ -250,7 +266,34 @@ class StorefrontStopContinuityTest extends ApiAddressTestCase
             'Kuwait, maintenance' => ['KW', StorefrontLifecycle::MAINTENANCE],
             'Kuwait, redirect' => ['KW', StorefrontLifecycle::REDIRECT],
             'the default storefront, browse only' => ['SA', StorefrontLifecycle::BROWSE_ONLY],
+            'Qatar, not stopped' => ['QA', null],
+            'Qatar, maintenance' => ['QA', StorefrontLifecycle::MAINTENANCE],
         ];
+    }
+
+    /**
+     * The same cases for the two gateway flows, minus Qatar -- and the reason is a finding about the platform rather than anything
+     * about a stop, so it is written here where the cases are.
+     *
+     * `App\Traits\PaymentGatewayTrait::getPaymentGatewaySupportedCurrencies()` declares MyFatoorah (`fatoorah`) as taking exactly
+     * two currencies, `KWD` and `SAR`. `App\Services\Storefront\GatewayCurrencyPolicy` is the one place every payment start asks,
+     * and it refuses a gateway whose declared list does not hold the storefront's own currency, so on a Qatari storefront trading in
+     * QAR -- as on an Emirati, Bahraini or Omani one -- the start of a MyFatoorah payment raises
+     * `StorefrontPaymentNotSupportedException` and the customer app hides the method. Four of the six approved markets therefore
+     * cannot take the one gateway this programme has integrated, and the cause is a two-entry list in the trait and not the policy,
+     * which is behaving exactly as its docblock says it must.
+     *
+     * Whether that list is right is not a test's decision: the real MyFatoorah settles in more than two of these currencies, but
+     * which of them THIS merchant account is contracted and verified for is a commercial fact the owner holds, and widening a
+     * payment gateway's currency list is a production money change. So it is recorded as owner item 19 and the two gateway cases run
+     * on the markets whose money the gateway can actually take, where what they measure -- that a stop does not break a payment
+     * already in flight -- is measurable at all. Everything else in this file, Qatar included, runs on `everyStopAndItsControl`.
+     *
+     * @return array<string, array{0: string, 1: ?string}>
+     */
+    public static function everyStopAndItsControlWhereTheGatewayTakesTheMoney(): array
+    {
+        return array_filter(self::everyStopAndItsControl(), static fn (array $case): bool => $case[0] !== 'QA');
     }
 
     /** What the pages and the actions of an order that is placed read besides the order itself: the checkout world has no table for them. */
@@ -433,6 +476,187 @@ class StorefrontStopContinuityTest extends ApiAddressTestCase
         return (int) DB::table('products')->where('id', self::PRODUCTS[$country]['id'])->value('current_stock');
     }
 
+    // ---- a market switched off, and a market taken out of the configuration altogether (D1-11) -----------------------------------------------
+
+    /**
+     * The two states this file did NOT cover, and the ones D1-11 asks for. Everything above is a market a person has PAUSED -- a
+     * lifecycle state, with a mode and a reason. These two are not that:
+     *
+     *   `deactivated`  `gcc.storefronts.countries.KW.active` turned off: the market is configured and no longer open.
+     *   `removed`      the entry deleted from `gcc.storefronts.countries` entirely, so the configuration has never heard of Kuwait.
+     *
+     * The second is the dangerous one and the reason it is driven at all: `StorefrontResolver` RAISES for a country it cannot find, so
+     * a reader that asks it about the market an older order was sold in -- and the order still carries `KW` in its own column -- is one
+     * unguarded call away from turning a customer's refund into a 500. An order is an obligation the platform has already incurred, and
+     * a configuration edit is not a reason to strand it.
+     *
+     * @return array<string, array{0: string}>
+     */
+    public static function everyWayAMarketStopsBeingConfigured(): array
+    {
+        return ['Kuwait switched off' => ['deactivated'], 'Kuwait taken out of the configuration' => ['removed']];
+    }
+
+    private function stopConfiguringKuwait(string $how): void
+    {
+        if ($how === 'removed') {
+            $countries = config('gcc.storefronts.countries');
+            unset($countries['KW']);
+            config(['gcc.storefronts.countries' => $countries]);
+        } else {
+            config(['gcc.storefronts.countries.KW.active' => false]);
+        }
+
+        \App\Services\Storefront\StorefrontCatalog::flush();
+    }
+
+    #[DataProvider('everyWayAMarketStopsBeingConfigured')]
+    public function test_the_customer_of_an_order_of_a_market_that_is_no_longer_configured_still_asks_for_a_refund(string $how): void
+    {
+        $this->skipInStrictModeUntilTheCouponCountIsFixed();
+        [$customer, $orderId] = $this->placeAnOrder(country: 'KW');
+        $this->markDelivered(orderId: $orderId);
+        $lineId = (int) DB::table('order_details')->where('order_id', $orderId)->value('id');
+        $this->stopConfiguringKuwait($how);
+
+        $this->asTheApp(customer: $customer, country: 'KW')->getJson(self::REFUND_INFO . '?order_details_id=' . $lineId)->assertOk();
+        $stored = $this->asTheApp(customer: $customer, country: 'KW')
+            ->postJson(self::REFUND_STORE, ['order_details_id' => $lineId, 'amount' => self::PRODUCTS['KW']['price'], 'refund_reason' => 'The box arrived damaged'])
+            ->assertOk();
+
+        $this->assertSame(translate('refunded_request_updated_successfully!!'), $stored->json());
+        $request = DB::table('refund_requests')->firstOrFail();
+        $this->assertSame([1, $orderId, 'pending'], [DB::table('refund_requests')->count(), (int) $request->order_id, $request->status]);
+        $this->assertEquals(self::PRODUCTS['KW']['price'], $request->amount, 'in the money the order was sold in, not converted by the market going away');
+    }
+
+    #[DataProvider('everyWayAMarketStopsBeingConfigured')]
+    public function test_the_customer_of_an_order_of_a_market_that_is_no_longer_configured_still_cancels_it_and_the_unit_goes_back(string $how): void
+    {
+        $this->skipInStrictModeUntilTheCouponCountIsFixed();
+        [$customer, $orderId] = $this->placeAnOrder(country: 'KW');
+        $this->assertSame(9, $this->stockOf(country: 'KW'), 'the order took one unit');
+        $this->stopConfiguringKuwait($how);
+
+        $cancelled = $this->asTheApp(customer: $customer, country: 'KW')->getJson(self::CANCEL . '?order_id=' . $orderId)->assertOk();
+
+        $this->assertSame(translate('order_canceled_successfully'), $cancelled->json());
+        $this->assertSame('canceled', DB::table('orders')->where('id', $orderId)->value('order_status'));
+        $this->assertSame(10, $this->stockOf(country: 'KW'), 'and the unit is back on the shelf of a market nobody sells in any more');
+    }
+
+    #[DataProvider('everyWayAMarketStopsBeingConfigured')]
+    public function test_the_order_of_a_market_that_is_no_longer_configured_is_still_listed_and_still_says_what_it_was_sold_in(string $how): void
+    {
+        $this->skipInStrictModeUntilTheCouponCountIsFixed();
+        [$customer, $orderId] = $this->placeAnOrder(country: 'KW');
+        $this->stopConfiguringKuwait($how);
+
+        $list = $this->asTheApp(customer: $customer, country: 'KW')->getJson(self::ORDER_LIST . '?limit=10&offset=1')->assertOk();
+
+        $this->assertSame([$orderId], collect($list->json('orders'))->pluck('id')->all());
+        $this->assertSame('KW', $list->json('orders.0.storefront_country'), 'the order keeps its own market whatever the configuration now says');
+        $this->asTheApp(customer: $customer, country: 'KW')->getJson(self::ORDER_DETAILS . '?order_id=' . $orderId)->assertOk()
+            ->assertJsonPath('0.order_id', $orderId);
+    }
+
+    /**
+     * I2-16: "earlier orders stay READABLE and MANAGEABLE after their storefront is deactivated". The three cases above cover readable
+     * (the list and the details) and two of manageable (the refund and the cancellation); these three close the sentence -- the
+     * tracking, the choice of how a due amount is paid, and support -- for the two unconfigured states rather than for a pause.
+     *
+     * Each of them asks the platform about a market the configuration no longer has, which is the risk this section exists for: the
+     * tracking answer reads the order's own fulfilments, the due-payment writer reads its money and the support reply reads its
+     * customer, and any of the three resolving the ORDER'S country through the configuration would raise rather than answer.
+     */
+    #[DataProvider('everyWayAMarketStopsBeingConfigured')]
+    public function test_the_order_of_a_market_that_is_no_longer_configured_is_still_tracked(string $how): void
+    {
+        $this->skipInStrictModeUntilTheCouponCountIsFixed();
+        [$customer, $orderId] = $this->placeAnOrder(country: 'KW');
+        $this->stopConfiguringKuwait($how);
+
+        $this->asTheApp(customer: $customer, country: 'KW')->getJson(self::TRACK . '?order_id=' . $orderId)->assertOk()
+            ->assertJsonPath('id', $orderId)
+            ->assertJsonPath('order_status', 'pending');
+        $this->asTheApp(customer: $customer, country: 'KW')->getJson(self::TRACK_HISTORY . '?order_id=' . $orderId)->assertOk()
+            ->assertJsonPath('history.order_placed.status', true)
+            ->assertJsonPath('history.order_confirmed.status', false)
+            ->assertJsonPath('is_digital_order', false);
+    }
+
+    #[DataProvider('everyWayAMarketStopsBeingConfigured')]
+    public function test_the_due_amount_of_an_order_of_a_market_that_is_no_longer_configured_is_still_chosen_and_stored(string $how): void
+    {
+        $this->skipInStrictModeUntilTheCouponCountIsFixed();
+        [$customer, $orderId] = $this->placeAnOrder(country: 'KW');
+        OrderEditHistory::create(['order_id' => $orderId, 'order_amount' => self::PRODUCTS['KW']['price'], 'order_due_amount' => 10, 'order_due_payment_status' => 'unpaid']);
+        DB::table('offline_payment_methods')->insert(['id' => 1, 'method_name' => 'Bank transfer', 'method_informations' => json_encode([['customer_input' => 'transaction_id', 'customer_placeholder' => 'Transaction id']]), 'status' => 1]);
+        $this->stopConfiguringKuwait($how);
+
+        $this->asTheApp(customer: $customer, country: 'KW')->postJson(self::DUE_BY_COD, ['order_id' => $orderId, 'payment_method' => 'cash_on_delivery'])->assertOk();
+        $this->assertSame('cash_on_delivery', OrderEditHistory::where('order_id', $orderId)->value('order_due_payment_method'));
+
+        $this->asTheApp(customer: $customer, country: 'KW')->postJson(self::DUE_BY_OFFLINE, [
+            'order_id' => $orderId, 'payment_method' => 'offline_payment', 'method_id' => 1, 'order_due_payment_note' => 'Paid by transfer', 'method_informations' => base64_encode(json_encode(['transaction_id' => 'TR-1'])),
+        ])->assertOk();
+
+        $history = OrderEditHistory::where('order_id', $orderId)->firstOrFail();
+        $this->assertSame(['offline_payment', 'Paid by transfer', ['method_id' => 1, 'method_name' => 'Bank transfer', 'transaction_id' => 'TR-1']], [$history->order_due_payment_method, $history->order_due_payment_note, $history->order_due_payment_info]);
+        $this->assertEquals(10, $history->order_due_amount, 'the amount owed is the one the order recorded, in the money it was sold in');
+    }
+
+    #[DataProvider('everyWayAMarketStopsBeingConfigured')]
+    public function test_the_customer_of_an_order_of_a_market_that_is_no_longer_configured_still_reaches_support(string $how): void
+    {
+        $this->skipInStrictModeUntilTheCouponCountIsFixed();
+        [$customer, $orderId] = $this->placeAnOrder(country: 'KW');
+        $this->asTheApp(customer: $customer, country: 'KW')
+            ->postJson(self::SUPPORT_TICKET . '/create', ['subject' => 'Order ' . $orderId, 'type' => 'Complaint', 'priority' => 'Urgent', 'description' => 'Where is my order?'])
+            ->assertOk();
+        $ticketId = (int) DB::table('support_tickets')->value('id');
+        $this->stopConfiguringKuwait($how);
+
+        $this->asTheApp(customer: $customer, country: 'KW')->postJson(self::SUPPORT_TICKET . '/reply/' . $ticketId, ['message' => 'Any news on my order?'])->assertOk();
+        $conversation = $this->asTheApp(customer: $customer, country: 'KW')->getJson(self::SUPPORT_TICKET . '/conv/' . $ticketId)->assertOk();
+
+        $this->assertSame(['Where is my order?', 'Any news on my order?'], collect($conversation->json())->pluck('customer_message')->all());
+        $this->assertSame('open', DB::table('support_tickets')->where('id', $ticketId)->value('status'));
+    }
+
+    /**
+     * And the other half of the same rule: no NEW sale is taken in a market that is no longer configured. The EFFECT is right -- no
+     * order, no stock -- and the REASON given to the customer is not, which is measured here rather than corrected.
+     *
+     * A market a person has PAUSED answers 422 `storefront_not_sellable` through the sale gate (every case above). A market that is
+     * switched off, or gone from the configuration, never reaches that gate: the catalogue narrowing empties the cart first, so the
+     * checkout answers 403 "The following items in your cart are currently out of stock" -- about goods that are in stock, in a market
+     * that no longer exists. A shopper is told the wrong thing and would wait for a restock that is not coming.
+     *
+     * PINNED AND NOT FIXED, deliberately: giving this path the sale gate's own refusal changes the status and the body a checkout
+     * answers, and which refusal a customer meets in which state is the owner's to settle, not a lane's. The reproducer is this test.
+     */
+    #[DataProvider('everyWayAMarketStopsBeingConfigured')]
+    public function test_no_new_sale_is_taken_in_a_market_that_is_no_longer_configured_though_the_reason_given_is_the_wrong_one(string $how): void
+    {
+        $this->skipInStrictModeUntilTheCouponCountIsFixed();
+        $shopper = $this->makeCustomer();
+        $this->fillTheCartFrom(customer: $shopper, country: 'KW', productId: self::PRODUCTS['KW']['id']);
+        $orders = DB::table('orders')->count();
+        $this->stopConfiguringKuwait($how);
+
+        $refused = $this->asTheApp(customer: $shopper, country: 'KW')->getJson(self::PLACE_ORDER)->assertStatus(403);
+
+        $this->assertSame($orders, DB::table('orders')->count(), 'a refused sale saves no order');
+        $this->assertSame(10, $this->stockOf(country: 'KW'), 'and takes no stock');
+        $this->assertSame(1, DB::table('carts')->where('customer_id', $shopper->id)->count(), 'and keeps the cart');
+        $this->assertSame(
+            translate('The following items in your cart are currently out of stock'),
+            $refused->json('message'),
+            'the stock message, which is not why this sale was refused: recorded for the owner, not corrected here',
+        );
+    }
+
     // ---- refunds ----------------------------------------------------------------------------------------------------------------------------
 
     #[DataProvider('everyStopAndItsControl')]
@@ -509,7 +733,7 @@ class StorefrontStopContinuityTest extends ApiAddressTestCase
 
     // ---- payments and their webhooks --------------------------------------------------------------------------------------------------------
 
-    #[DataProvider('everyStopAndItsControl')]
+    #[DataProvider('everyStopAndItsControlWhereTheGatewayTakesTheMoney')]
     public function test_a_payment_started_before_the_stop_is_finished_by_its_gateway_after_it_in_every_stop_mode(string $country, ?string $mode): void
     {
         $this->skipInStrictModeUntilThePaymentStartIsFixed();
@@ -527,7 +751,7 @@ class StorefrontStopContinuityTest extends ApiAddressTestCase
         $this->assertANewSaleFollowsTheStop(shopper: $shopper, country: $country, mode: $mode);
     }
 
-    #[DataProvider('everyStopAndItsControl')]
+    #[DataProvider('everyStopAndItsControlWhereTheGatewayTakesTheMoney')]
     public function test_a_notice_the_gateway_repeats_after_the_stop_and_the_return_of_the_customer_are_answered_as_before(string $country, ?string $mode): void
     {
         $this->skipInStrictModeUntilThePaymentStartIsFixed();
@@ -654,6 +878,69 @@ class StorefrontStopContinuityTest extends ApiAddressTestCase
         $this->assertSame(['disburse', $receivedBy], [$transaction->status, $transaction->received_by]);
         $this->assertEquals($price, $transaction->seller_amount);
         $this->assertEquals($price, DB::table('admin_wallets')->where('admin_id', 1)->value('inhouse_earning'));
+        $this->assertANewSaleFollowsTheStop(shopper: $shopper, country: $country, mode: $mode);
+    }
+
+    // ---- one order, all the way to the money back (the end-to-end scenario M2-14 asks for) --------------------------------------------------
+
+    /**
+     * ONE order, from the checkout that took it to the refund that gave its money back, with the market stopped under it the whole way.
+     *
+     * Every other driven case in this file places its own order and runs ONE action on it, which answers "does this action still work
+     * while a market is stopped" -- not "does an obligation the platform took on before the stop run all the way to the end". So this
+     * order goes the whole way on its own: the courier has it, reports it on the way, it is delivered, its earnings are booked, the
+     * customer asks for their money back and an administrator gives it back, and the new sale the stop is there to refuse is refused
+     * after all of it. In every stop mode, and with no stop as the control, on three markets.
+     *
+     * The refund DECISION is the step that could not be reached here until now, and the obstacle was the fixture rather than the code:
+     * `Tests\Support\Refund\RefundFlows` recreates `users`, `orders`, `order_details`, `products` and `currencies` -- this file's whole
+     * world -- so it cannot be laid on a checkout that has already run, and it seeds its own order by fixed id.
+     * `Tests\Support\DrivesTheAdminRefund` builds only the refund desk (the wallet ledger, the refund statuses, the refund
+     * transactions, the decision columns of a refund request and the administrator who signs it), which lays on top of an order the
+     * real checkout placed. It is built here rather than in setUp() so the other cases keep the narrower world they were measured on.
+     */
+    #[DataProvider('everyStopAndItsControl')]
+    public function test_one_order_placed_before_a_stop_is_shipped_delivered_settled_and_refunded_after_it(string $country, ?string $mode): void
+    {
+        $this->skipInStrictModeUntilTheCouponCountIsFixed();
+        [$customer, $orderId] = $this->placeAnOrder(country: $country);
+        $reference = $this->handTheOrderToTheCourier(orderId: $orderId);
+        $price = self::PRODUCTS[$country]['price'];
+        $lineId = (int) DB::table('order_details')->where('order_id', $orderId)->value('id');
+
+        $shopper = $this->stopWithANewSaleWaiting(country: $country, mode: $mode);
+
+        $this->asAnOutsider()->postJson(self::COURIER_WEBHOOK, $this->lastmileNotice(reference: $reference, status: 'OUT_FOR_DELIVERY'))->assertOk()->assertJson(['success' => true, 'status' => 'accepted']);
+        $this->assertSame(EventOutcome::APPLIED, app(WebhookEventProcessor::class)->process(eventId: (int) DB::table('provider_fulfillment_events')->value('id')));
+        $this->asTheApp(customer: $customer, country: $country)->getJson(self::TRACK . '?order_id=' . $orderId)->assertOk()
+            ->assertJsonPath('fulfillments.shipments.0.status', 'on_the_way');
+
+        $this->markDelivered(orderId: $orderId);
+        app(OrderRepositoryInterface::class)->manageWalletOnOrderStatusChange(order: Order::findOrFail($orderId), receivedBy: 'admin');
+        $this->assertEquals($price, DB::table('order_transactions')->where('order_id', $orderId)->value('seller_amount'), 'the delivered order is settled');
+        $this->assertEquals($price, DB::table('admin_wallets')->where('admin_id', 1)->value('inhouse_earning'), 'and the platform is credited for it');
+
+        $this->asTheApp(customer: $customer, country: $country)
+            ->postJson(self::REFUND_STORE, ['order_details_id' => $lineId, 'amount' => $price, 'refund_reason' => 'The box arrived damaged'])
+            ->assertOk();
+        $refundId = (int) DB::table('refund_requests')->where('order_id', $orderId)->value('id');
+
+        $this->buildTheAdminRefundDesk();
+        $this->theWalletTakesRefunds();
+        $this->refundItThroughTheAdminScreen(refundId: $refundId)->assertOk()->assertJsonPath('message', translate('refund_status_updated') . '.');
+
+        $this->assertSame('refunded', DB::table('refund_requests')->where('id', $refundId)->value('status'), 'the refund of an order of a stopped market is decided');
+        $this->assertSame(4, (int) DB::table('order_details')->where('id', $lineId)->value('refund_request'), 'and the line says so');
+        $credit = DB::table('wallet_transactions')->where('user_id', $customer->id)->where('transaction_type', 'order_refund')->first();
+        $this->assertNotNull($credit, 'the customer is paid back');
+        $this->assertEquals($price, $credit->credit, 'in the money the order was sold in');
+        $this->assertSame('refund_request_' . $refundId, $credit->reference, 'and the credit names the refund it pays');
+        $this->assertEquals($price, DB::table('users')->where('id', $customer->id)->value('wallet_balance'));
+        $this->assertEquals($price, DB::table('refund_transactions')->where('order_id', $orderId)->value('amount'), 'the refund is on the register of refunds');
+        $this->assertEquals(0, DB::table('admin_wallets')->where('admin_id', 1)->value('inhouse_earning'), 'and the platform gives back what it earned on the refunded line');
+
+        $order = DB::table('orders')->where('id', $orderId)->first();
+        $this->assertSame([$country, self::PRODUCTS[$country]['currency']], [$order->storefront_country, $order->currency_code], 'and the order kept its own market and money through all of it');
         $this->assertANewSaleFollowsTheStop(shopper: $shopper, country: $country, mode: $mode);
     }
 

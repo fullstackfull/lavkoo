@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Vendor\Order;
 
+use App\Models\Order;
 use App\Enums\LedgerActor;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
@@ -69,6 +70,9 @@ use App\Services\Storefront\StorefrontCurrency;
 use App\Utils\CustomerManager;
 use App\Services\Customer\CustomerWalletWriter;
 use App\Services\Refund\WhenACancellationRefundsTheWallet;
+use App\Services\Loyalty\DeliveryEarnFacts;
+use App\Services\Loyalty\WhenADeliveryEarnsPoints;
+use App\Services\Money\DecimalAmount;
 use App\Services\Refund\RefundClaims;
 use App\Services\Storefront\LedgerOrigin;
 
@@ -227,14 +231,34 @@ class OrderController extends BaseController
                 ToastMagic::error(translate('Order_not_found'));
                 return redirect()->back();
             }
-            if ($validated['amount'] !== $order['edit_return_amount']) {
+            /*
+             * The amount as the DRIVER returned it, not as the model casts it. `edit_due_amount` and
+             * `edit_return_amount` are cast to float so they reach an API response as numbers like their eleven money
+             * siblings -- but a float is not a decimal, and every sum below has to be the stored one to the last
+             * digit. `getRawOriginal()` is the text the column holds, unaffected by the cast, so the money path here
+             * is byte for byte what it was before the cast existed.
+             */
+            $returnAmount = $order->getRawOriginal('edit_return_amount');
+
+            /*
+             * The amount in front of the operator must be the amount the order owes -- compared as MONEY, not as
+             * text. `!==` was true of two spellings of one amount: the column answers `"50.50"` as a DECIMAL(16,2),
+             * `"50.50000000000000000000"` once `2026_05_07_000001` has widened it, and `50.5` on SQLite or through a
+             * cast attribute, while the form posts whatever the page rendered. It held only while nothing on either
+             * side was cast, and a legitimate return was refused the moment the two spellings differed.
+             *
+             * This is a read, not the concurrency guard: `claimReturnAmount()` below is what makes a second
+             * submission of this screen pay nothing, and it compares in SQL. And no amount here is ever paid -- every
+             * sum that moves below is `$returnAmount`, the stored text.
+             */
+            if (!DecimalAmount::same($validated['amount'], $returnAmount)) {
                 ToastMagic::error(translate('Return amount must be equal to return amount'));
                 return redirect()->back();
             }
             DB::beginTransaction();
 
             // RF-03, the vendor panel's half: the amount is claimed by zeroing it before the money moves. See the admin handler.
-            if (!$claims->claimReturnAmount(orderId: $validated['order_id'], amount: $order['edit_return_amount'])) {
+            if (!$claims->claimReturnAmount(orderId: $validated['order_id'], amount: $returnAmount)) {
                 DB::rollBack();
                 ToastMagic::error(translate('Return amount must be equal to return amount'));
                 return redirect()->back();
@@ -253,15 +277,15 @@ class OrderController extends BaseController
                 }
 
                 $sellerWallet = $this->vendorWalletRepo->getFirstWhere(params: ['seller_id' => $order['seller_id']]);
-                $this->vendorWalletRepo->updateWhere(params: ['seller_id' => $order['seller_id']], data: ['total_earning' => $sellerWallet['total_earning'] - $order['edit_return_amount']]);
+                $this->vendorWalletRepo->updateWhere(params: ['seller_id' => $order['seller_id']], data: ['total_earning' => $sellerWallet['total_earning'] - $returnAmount]);
 
-                $walletCredit = CustomerManager::create_wallet_transaction($order['customer_id'], $order['edit_return_amount'], 'return_order_amount_by_admin', 'add_wallet_amount', ['payment_method' => 'wallet'], origin: LedgerOrigin::order(id: $order['id'], by: LedgerActor::Seller));
+                $walletCredit = CustomerManager::create_wallet_transaction($order['customer_id'], $returnAmount, 'return_order_amount_by_admin', 'add_wallet_amount', ['payment_method' => 'wallet'], origin: LedgerOrigin::order(id: $order['id'], by: LedgerActor::Seller));
                 if ($walletCredit === false) {
-                    throw new WalletCreditRefused(customerId: $order['customer_id'], amount: (float) $order['edit_return_amount']);
+                    throw new WalletCreditRefused(customerId: $order['customer_id'], amount: (float) $returnAmount);
                 }
             }
 
-            $data = $orderEditReturnAmountService->getReturnAmountData($validated, $order['edit_return_amount']);
+            $data = $orderEditReturnAmountService->getReturnAmountData($validated, $returnAmount);
             $data += [
                 'edit_by' => 'seller',
                 'edited_user_id' => auth('seller')->id(),
@@ -271,7 +295,7 @@ class OrderController extends BaseController
             $this->orderEditHistoryRepo->updateWhere(params: ['id' => $order?->latestEditHistory['id']], data: $data);
             // `edit_return_amount` is not written again: the claim above has already zeroed it.
             $this->orderRepo->updateWhere(params: ['id' => $validated['order_id']], data: [
-                'order_amount' => ($order['order_amount'] - $order['edit_return_amount']),
+                'order_amount' => ($order['order_amount'] - $returnAmount),
             ]);
 
             DB::commit();
@@ -706,9 +730,23 @@ class OrderController extends BaseController
         $orderDetailsRewards = $this->orderDetailsRewardsRepo->getFirstWhere(params: ['order_id' => $order['id'], 'reward_type' => 'loyalty_point']);
 
         // IDEM-08, the vendor panel's half: the reward is claimed before its points are credited, in the same transaction as the credit.
-        if ($orderDetailsRewards && $orderDetailsRewards['reward_delivered'] != 1 && $orderDetailsRewards['reward_amount'] > 0 && $walletStatus == 1 && $loyaltyPointStatus == 1 && $loyaltyPointEachOrder == 1 && !$order['is_guest'] && $request['order_status'] == 'delivered' && $order['seller_id'] != null) {
+        // The conditions are the shared rule's (E-14, LO-08), whose default answers this channel exactly as the line below it used to --
+        // the wallet switch and the seller included, which are the two this channel asked for and the admin panel did not.
+        $earns = WhenADeliveryEarnsPoints::earns(channel: WhenADeliveryEarnsPoints::VENDOR_PANEL, facts: new DeliveryEarnFacts(
+            statusIsDelivered: $request['order_status'] == 'delivered',
+            isGuest: (bool) $order['is_guest'],
+            paymentIsPaid: $order['payment_status'] == 'paid',
+            walletIsOn: $walletStatus == 1,
+            programmeIsOn: $loyaltyPointStatus == 1,
+            pointsForEachOrder: $loyaltyPointEachOrder == 1,
+            rewardIsClaimable: (bool) $orderDetailsRewards && $orderDetailsRewards['reward_delivered'] != 1 && $orderDetailsRewards['reward_amount'] > 0,
+            hasSeller: $order['seller_id'] != null,
+        ));
+
+        if ($earns) {
             DB::transaction(function () use ($order, $orderDetailsRewards, $claims): void {
-                if (!$claims->claimRewardDelivered($orderDetailsRewards['id'])) {
+                if (WhenADeliveryEarnsPoints::claimsTheRewardRow(channel: WhenADeliveryEarnsPoints::VENDOR_PANEL)
+                    && !$claims->claimRewardDelivered($orderDetailsRewards['id'])) {
                     return;
                 }
 
@@ -722,8 +760,15 @@ class OrderController extends BaseController
         if (!$order['is_guest'] && $refEarningStatus == 1 && $request['order_status'] == 'delivered') {
 
             $customer = $this->customerRepo->getFirstWhere(params: ['id' => $order['customer_id']]);
-            $isFirstOrder = $this->orderRepo->getListWhereCount(filters: ['customer_id' => $order['customer_id'], 'order_status' => 'delivered', 'payment_status' => 'paid']);
-            $referredByUser = $this->customerRepo->getFirstWhere(params: ['id' => $order['customer_id']]);
+            // Counted in place, as the other three paths that pay this reward already do (OrderManager, the v3 seller API, the delivery-man
+            // API). `OrderRepository::getListWhereCount()` applies `customer_id` and SILENTLY DROPS every other filter, so this read counted
+            // every order the customer had ever placed -- cancelled and unpaid ones included -- and the reward was paid on an order that was
+            // not their first. The repository is left as it is on purpose: three badge counts pass it filters today and get none applied, and
+            // teaching it to filter would change those three screens in the same breath as a money fix.
+            $isFirstOrder = Order::where(['customer_id' => $order['customer_id'], 'order_status' => 'delivered', 'payment_status' => 'paid'])->count();
+            // The REFERRER, not the referee. This looked the beneficiary up by the referee's own id, so the vendor panel paid the customer
+            // who was referred instead of the one who referred them -- for the same order the other three paths pay correctly.
+            $referredByUser = $this->customerRepo->getFirstWhere(params: ['id' => $customer['referred_by'] ?? null]);
 
             if ($isFirstOrder == 1 && isset($customer->referred_by) && isset($referredByUser)) {
                 $this->referralRewards->creditOnce(

@@ -1,0 +1,179 @@
+{
+  "_meta": {
+    "source": "kw_iso3166_2_c",
+    "country": "KW",
+    "snapshot_date": "2026-12-01",
+    "origin": "https://www.iso.org/obp/ui/#iso:code:3166 (ISO 3166-2 subdivision codes and names) with the Arabic names as each country's own government publishes them",
+    "description": "The principal cities and towns of each division of Kuwait, for an operator to extend. No coordinates: a courier is matched by provider_city_mappings and never by a coordinate."
+  },
+  "cities": [
+    {
+      "ref": "KW-C001",
+      "region": "KW-R01",
+      "ar": "مدينة الكويت",
+      "en": "Kuwait City",
+      "rank": 1
+    },
+    {
+      "ref": "KW-C002",
+      "region": "KW-R01",
+      "ar": "الشامية",
+      "en": "Shamiya",
+      "rank": 2
+    },
+    {
+      "ref": "KW-C003",
+      "region": "KW-R01",
+      "ar": "الدسمة",
+      "en": "Dasma",
+      "rank": 3
+    },
+    {
+      "ref": "KW-C004",
+      "region": "KW-R01",
+      "ar": "كيفان",
+      "en": "Kaifan",
+      "rank": 4
+    },
+    {
+      "ref": "KW-C005",
+      "region": "KW-R02",
+      "ar": "حولي",
+      "en": "Hawalli",
+      "rank": 1
+    },
+    {
+      "ref": "KW-C006",
+      "region": "KW-R02",
+      "ar": "السالمية",
+      "en": "Salmiya",
+      "rank": 2
+    },
+    {
+      "ref": "KW-C007",
+      "region": "KW-R02",
+      "ar": "الجابرية",
+      "en": "Jabriya",
+      "rank": 3
+    },
+    {
+      "ref": "KW-C008",
+      "region": "KW-R02",
+      "ar": "سلوى",
+      "en": "Salwa",
+      "rank": 4
+    },
+    {
+      "ref": "KW-C009",
+      "region": "KW-R03",
+      "ar": "الفروانية",
+      "en": "Farwaniya",
+      "rank": 1
+    },
+    {
+      "ref": "KW-C010",
+      "region": "KW-R03",
+      "ar": "جليب الشيوخ",
+      "en": "Jleeb Al-Shuyoukh",
+      "rank": 2
+    },
+    {
+      "ref": "KW-C011",
+      "region": "KW-R03",
+      "ar": "العارضية",
+      "en": "Ardiya",
+      "rank": 3
+    },
+    {
+      "ref": "KW-C012",
+      "region": "KW-R03",
+      "ar": "خيطان",
+      "en": "Khaitan",
+      "rank": 4
+    },
+    {
+      "ref": "KW-C013",
+      "region": "KW-R04",
+      "ar": "الجهراء",
+      "en": "Al Jahra",
+      "rank": 1
+    },
+    {
+      "ref": "KW-C014",
+      "region": "KW-R04",
+      "ar": "الصليبية",
+      "en": "Sulaibiya",
+      "rank": 2
+    },
+    {
+      "ref": "KW-C015",
+      "region": "KW-R04",
+      "ar": "كبد",
+      "en": "Kabd",
+      "rank": 3
+    },
+    {
+      "ref": "KW-C016",
+      "region": "KW-R04",
+      "ar": "العبدلي",
+      "en": "Abdali",
+      "rank": 4
+    },
+    {
+      "ref": "KW-C017",
+      "region": "KW-R05",
+      "ar": "الأحمدي",
+      "en": "Al Ahmadi",
+      "rank": 1
+    },
+    {
+      "ref": "KW-C018",
+      "region": "KW-R05",
+      "ar": "الفحيحيل",
+      "en": "Fahaheel",
+      "rank": 2
+    },
+    {
+      "ref": "KW-C019",
+      "region": "KW-R05",
+      "ar": "المهبولة",
+      "en": "Mahboula",
+      "rank": 3
+    },
+    {
+      "ref": "KW-C020",
+      "region": "KW-R05",
+      "ar": "المنقف",
+      "en": "Mangaf",
+      "rank": 4
+    },
+    {
+      "ref": "KW-C021",
+      "region": "KW-R06",
+      "ar": "مبارك الكبير",
+      "en": "Mubarak Al-Kabeer",
+      "rank": 1
+    },
+    {
+      "ref": "KW-C022",
+      "region": "KW-R06",
+      "ar": "أبو فطيرة",
+      "en": "Abu Fatira",
+      "rank": 2
+    },
+    {
+      "ref": "KW-C023",
+      "region": "KW-R06",
+      "ar": "القرين",
+      "en": "Qurain",
+      "rank": 3
+    },
+    {
+      "ref": "KW-C024",
+      "region": "KW-R06",
+      "ar": "صباح السالم",
+      "en": "Sabah Al Salem",
+      "rank": 4
+    }
+  ]
+}

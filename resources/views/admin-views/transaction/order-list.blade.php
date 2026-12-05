@@ -281,23 +281,23 @@
                                 <span class="k-text-subtle">{{translate('not_found')}}</span>
                             @endif
                         </td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['total_product_amount']), currencyCode: getCurrencyCode()) }}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['product_discount']), currencyCode: getCurrencyCode()) }}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['coupon_discount']), currencyCode: getCurrencyCode()) }}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['referral_discount']), currencyCode: getCurrencyCode()) }}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['discounted_amount']), currencyCode: getCurrencyCode()) }}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['tax']), currencyCode: getCurrencyCode()) }}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['shipping_charge']), currencyCode: getCurrencyCode()) }}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['order_amount']), currencyCode: getCurrencyCode()) }}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['edit_due_amount']), currencyCode: getCurrencyCode()) }}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['edit_return_amount']), currencyCode: getCurrencyCode()) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $transaction, amount: $transaction['total_product_amount']) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $transaction, amount: $transaction['product_discount']) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $transaction, amount: $transaction['coupon_discount']) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $transaction, amount: $transaction['referral_discount']) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $transaction, amount: $transaction['discounted_amount']) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $transaction, amount: $transaction['tax']) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $transaction, amount: $transaction['shipping_charge']) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $transaction, amount: $transaction['order_amount']) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $transaction, amount: $transaction['edit_due_amount']) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $transaction, amount: $transaction['edit_return_amount']) }}</span></td>
                         <td>{{ $transaction['delivered_by'] }}</td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['deliveryman_incentive']), currencyCode: getCurrencyCode()) }}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['admin_discount']), currencyCode: getCurrencyCode()) }}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['vendor_discount']), currencyCode: getCurrencyCode()) }}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['admin_commission']), currencyCode: getCurrencyCode()) }}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['admin_net_income']), currencyCode: getCurrencyCode()) }}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['vendor_net_income']), currencyCode: getCurrencyCode()) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $transaction, amount: $transaction['deliveryman_incentive']) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $transaction, amount: $transaction['admin_discount']) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $transaction, amount: $transaction['vendor_discount']) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $transaction, amount: $transaction['admin_commission']) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $transaction, amount: $transaction['admin_net_income']) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $transaction, amount: $transaction['vendor_net_income']) }}</span></td>
                         <td>{{ ucwords(str_replace('_',' ', $transaction['payment_method'])) }}</td>
                         <td>
                             <x-k.badge :tone="$transaction['payment_status'] == 'disburse' ? 'success' : 'warning'">

@@ -39,6 +39,7 @@ use App\Http\Controllers\Admin\Settings\SiteMapController;
 use App\Http\Controllers\Admin\Customer\CustomerController;
 use App\Http\Controllers\Admin\Employee\EmployeeController;
 use App\Http\Controllers\Admin\Product\AttributeController;
+use App\Http\Controllers\Admin\Product\AttributeOptionValueController;
 use App\Http\Controllers\Admin\Settings\CurrencyController;
 use App\Http\Controllers\Admin\Settings\LanguageController;
 use App\Http\Requests\Admin\LanguageRequest;
@@ -527,6 +528,16 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::post('update/{id}', 'update');
             Route::post('delete', 'delete')->name('delete');
         });
+
+        // The option values an attribute is offered with (B-18). Every action answers 404 while
+        // `gcc.catalog.option_values.enabled` is off or the table is absent, so an installation that has not turned it
+        // on has no screen that answers.
+        Route::controller(AttributeOptionValueController::class)->prefix('{attribute}/option-values')->name('option-values.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('store', 'store')->name('store');
+            Route::post('{value}/status', 'status')->name('status');
+            Route::post('{value}/delete', 'delete')->name('delete');
+        });
     });
 
     // Brand
@@ -672,27 +683,29 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
     });
 
 
+    // `admin_step_up` sits on the WRITES only: a form an employee cannot open is not a form they can confirm, and an export is a read.
+    // It passes everything through while `gcc.staff.step_up.enabled` is off, which is how it ships (G-14).
     Route::group(['prefix' => 'employee', 'as' => 'employee.', 'middleware' => ['module:people', EnsureMasterAdmin::class]], function () {
         Route::controller(EmployeeController::class)->group(function () {
             Route::get('list', 'index')->name('list');
             Route::get('add', 'getAddView')->name('add-new');
-            Route::post('add', 'add')->name('add-new-post');
+            Route::post('add', 'add')->name('add-new-post')->middleware('admin_step_up');
             Route::get('export', 'exportList')->name('export');
             Route::get('view/{id}', 'getView')->name('view');
             Route::get('update/{id}', 'getUpdateView')->name('update');
-            Route::post('update/{id}', 'update');
-            Route::post('status', 'updateStatus')->name('status');
+            Route::post('update/{id}', 'update')->middleware('admin_step_up');
+            Route::post('status', 'updateStatus')->name('status')->middleware('admin_step_up');
         });
     });
 
     Route::group(['prefix' => 'custom-role', 'as' => 'custom-role.', 'middleware' => ['module:people', EnsureMasterAdmin::class]], function () {
         Route::controller(CustomRoleController::class)->group(function () {
             Route::get('add', 'index')->name('create');
-            Route::post('add', 'add')->name('store');
+            Route::post('add', 'add')->name('store')->middleware('admin_step_up');
             Route::get('update/{id}', 'getUpdateView')->name('update');
-            Route::post('update/{id}', 'update');
-            Route::post('employee-role-status', 'updateStatus')->name('employee-role-status');
-            Route::post('delete', 'delete')->name('delete');
+            Route::post('update/{id}', 'update')->middleware('admin_step_up');
+            Route::post('employee-role-status', 'updateStatus')->name('employee-role-status')->middleware('admin_step_up');
+            Route::post('delete', 'delete')->name('delete')->middleware('admin_step_up');
             Route::get('export', 'exportList')->name('export');
         });
     });
@@ -1309,7 +1322,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
 
             Route::controller(DatabaseSettingController::class)->group(function () {
                 Route::get('db-index', 'index')->name('db-index');
-                Route::post('db-clean', 'delete')->name('clean-db');
+                Route::post('db-clean', 'delete')->name('clean-db')->middleware('admin_step_up');
             });
 
             Route::group(['prefix' => 'login-settings', 'as' => 'login-settings.'], function () {
@@ -1350,7 +1363,9 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::group(['prefix' => 'payment-method', 'as' => 'payment-method.'], function () {
                 Route::controller(PaymentMethodController::class)->group(function () {
                     Route::get('/', 'index')->name('index');
-                    Route::put('addon-payment-set', 'UpdatePaymentConfig')->name('addon-payment-set');
+                    // G-14: the credentials of every payment gateway, in one settings row each, so a write here is a write to every market's
+                    // merchant account at once. `admin_step_up` asks the employee to prove who they are again; inert while the switch is off.
+                    Route::put('addon-payment-set', 'UpdatePaymentConfig')->name('addon-payment-set')->middleware('admin_step_up');
                     Route::post('payment-status', 'UpdateStatus')->name('payment-status');
                 });
 
@@ -1486,7 +1501,8 @@ Route::get(
 
             Route::controller(SMSModuleController::class)->group(function () {
                 Route::get('sms-module', 'index')->name('sms-module');
-                Route::put('addon-sms-set', 'update')->name('addon-sms-set');
+                // G-14: the same for an SMS gateway's credentials, which are the platform's one account with that provider.
+                Route::put('addon-sms-set', 'update')->name('addon-sms-set')->middleware('admin_step_up');
                 Route::post('send-test-sms', 'sendSMS')->name('send-test-sms');
             });
 
@@ -1724,6 +1740,9 @@ Route::get(
             Route::get('version/export', 'exportVersion')->name('version.export');
             Route::get('example', 'downloadExample')->name('example');
             Route::post('import', 'importTheme')->name('import');
+            // F-11: one market's theme becomes another market's DRAFT, with fresh section identities,
+            // its own banner rows and its own asset files.
+            Route::post('copy-to-market', 'copyToMarket')->name('copy-to-market');
             Route::post('import-preset', 'importPreset')->name('import-preset');
             Route::post('asset/upload', 'uploadAsset')->name('asset.upload');
             // POST, not GET: deleting is state-changing, and a GET delete is reachable by any

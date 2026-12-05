@@ -326,6 +326,8 @@ class CustomerTablesAreNotRewrittenTest extends TestCase
         'database/migrations/2026_12_04_100000_add_payment_account_to_refund_tables.php' => ['refund_requests', 'refund_transactions'],
         // E-05: what stands behind a movement, on the two ledgers. Neither is a customer table.
         'database/migrations/2026_12_05_100000_add_attribution_to_wallet_and_loyalty_ledgers.php' => ['wallet_transactions', 'loyalty_point_transactions'],
+        // H1-11: the country whose account a carrier's credentials are, and whose list a cached city belongs to. Neither is a customer table.
+        'database/migrations/2026_12_23_100000_add_country_to_provider_credentials_and_cities.php' => ['integration_settings', 'provider_cities'],
     ];
 
     /**
@@ -358,7 +360,42 @@ class CustomerTablesAreNotRewrittenTest extends TestCase
         // and its origin was not, so a past charge could not be explained once the zones changed. Nullable and empty for every order that
         // exists, which says nothing about its rate rather than claiming one; the same migration adds the cart's own column.
         'database/migrations/2026_12_20_100500_add_shipping_rate_source_to_orders_table.php (orders)',
+        // orders.included_tax_amount and order_details.included_tax: the tax already INSIDE a tax-included price (D1-172). An included
+        // price is the one case where the tax a line carries cannot be read off the amount, because the rate was applied to a smaller
+        // number -- `gross * p / (100 + p)` and not `gross * p / 100`, which differ by 13% at the Saudi rate. Both columns are nullable
+        // and are written only while `gcc.tax.record_included_amount` is on, which ships off, so every order that exists carries null
+        // and reads as it reads today. `order_amount`, `total_tax_amount` and the line's own `tax` are untouched by it: this records a
+        // figure that was being thrown away, it does not restate one that was kept.
+        'database/migrations/2026_12_27_100000_add_included_tax_to_orders_and_order_details.php (orders, order_details)',
+        // orders.transaction_ref widened varchar(30) -> varchar(100) on the owner's decision of 2026-11-30. It is the one migration of
+        // this chain that RETYPES a column of a customer table rather than adding one beside it, and it is argued in
+        // RETYPES_A_CUSTOMER_COLUMN below rather than being allowed to pass as an addition.
+        'database/migrations/2026_11_30_120000_widen_orders_transaction_ref.php (orders)',
     ];
+
+    /**
+     * The one retype of a customer table's own column this chain makes, and the exact statement that makes it.
+     *
+     * `refusedChangesOfShape()` refuses every `->change()` on a guarded table and cannot see which direction it goes, which is the right
+     * way round for a guard: a retype has to be argued, not assumed. This is the argument, and it is not a relaxation -- the statement
+     * itself is pinned, so the entry stops covering the file the moment the migration changes what it does.
+     *
+     * `orders.transaction_ref` held 30 characters and an OPP or HyperPay reference is 32, while `payment_requests.transaction_id` kept the
+     * same reference whole at 100. The order's short copy is the key the original-payment refund joins on, so the join missed and the
+     * buyer was refunded at TODAY's rate instead of the rate they paid at. A column beside it could not do this: every writer of an order
+     * writes this one. Lengthening a varchar rewrites no stored value -- every existing reference is at most 30 characters and stays byte
+     * for byte as it is -- which is why this, and only this, direction of `change()` is argued here. Width 100 rather than 32 to match
+     * `payment_requests.transaction_id`; `GccMigrationsContractTest::NOT_EXPAND_ONLY` carries the same decision for the schema contract.
+     *
+     * @var array<string, array{offence: string, statement: string}>
+     */
+    private const RETYPES_A_CUSTOMER_COLUMN = [
+        'database/migrations/2026_11_30_120000_widen_orders_transaction_ref.php' => [
+            'offence' => 'an existing column is retyped (orders)',
+            'statement' => "\$table->string('transaction_ref', self::WIDTH)->nullable()->change();",
+        ],
+    ];
+
     /** @return list<string> the guarded tables this body names */
     private function guardedTablesIn(string $deployed): array
     {
@@ -453,6 +490,25 @@ class CustomerTablesAreNotRewrittenTest extends TestCase
         $this->assertNotEmpty($this->deployedBodiesOfTheChain(), 'nothing to check means the fixture matches the whole directory, so this test proves nothing');
     }
 
+    /**
+     * What each argued retype really does, read out of the migration rather than believed.
+     *
+     * The entry in RETYPES_A_CUSTOMER_COLUMN is only as good as the statement it describes, so the statement is pinned and the width it
+     * names is read from the file's own constant. A narrowing, a second changed column or a different column entirely all fail here, and
+     * the allowance stops covering the file.
+     */
+    public function test_each_retype_this_chain_argues_is_the_widening_it_was_argued_as(): void
+    {
+        foreach (self::RETYPES_A_CUSTOMER_COLUMN as $migration => $retype) {
+            $source = (string) file_get_contents(base_path($migration));
+            $deployed = $this->whatRunsOnADeploy(source: $source);
+
+            $this->assertStringContainsString($retype['statement'], $deployed, $migration . ' no longer makes the change this guard argues for it');
+            $this->assertSame(1, preg_match_all('/->\s*change\s*\(\s*\)/', $deployed), $migration . ' changes more than the one column that was argued');
+            $this->assertMatchesRegularExpression('/private const WIDTH = 100;/', $source, $migration . ' no longer widens to the width the owner chose, so the argument for it does not hold');
+        }
+    }
+
     public function test_no_migration_of_this_chain_rewrites_a_customer_table(): void
     {
         $offences = [];
@@ -466,6 +522,9 @@ class CustomerTablesAreNotRewrittenTest extends TestCase
         $declared = [];
         foreach (array_keys(self::NAMES_ITS_TABLES_IN_A_CONSTANT) as $migration) {
             $declared[] = $migration . ': a table the guard cannot name is written or changed';
+        }
+        foreach (self::RETYPES_A_CUSTOMER_COLUMN as $migration => $retype) {
+            $declared[] = $migration . ': ' . $retype['offence'];
         }
         sort($offences);
         sort($declared);

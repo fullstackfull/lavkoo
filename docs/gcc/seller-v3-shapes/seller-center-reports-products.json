@@ -1,0 +1,52 @@
+{
+    "endpoint": "GET /api/v3/seller/seller-center/reports/products",
+    "shape": {
+        "chart": {
+            "labels": {
+                "[]": "string"
+            },
+            "values": {
+                "[]": "int"
+            }
+        },
+        "counts": {
+            "active": "int",
+            "pending": "int",
+            "rejected": "int"
+        },
+        "period": {
+            "bucket": "string",
+            "date_type": "string",
+            "date_types": {
+                "[]": "string"
+            },
+            "from": "string",
+            "to": "string"
+        },
+        "products": {
+            "limit": "int",
+            "offset": "int",
+            "products": {
+                "[]": {
+                    "current_stock": "int",
+                    "id": "int",
+                    "name": "string",
+                    "request_status": "int",
+                    "sold_amount": "int",
+                    "sold_quantity": "int",
+                    "thumbnail": "null",
+                    "unit_price": "int"
+                }
+            },
+            "total_size": "int"
+        },
+        "top_products": {
+            "[]": "empty"
+        },
+        "totals": {
+            "discount_given": "int",
+            "sold_amount": "int",
+            "sold_quantity": "int"
+        }
+    }
+}

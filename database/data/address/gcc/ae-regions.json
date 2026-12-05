@@ -1,0 +1,60 @@
+{
+  "_meta": {
+    "source": "ae_iso3166_2",
+    "country": "AE",
+    "snapshot_date": "2026-12-01",
+    "origin": "https://www.iso.org/obp/ui/#iso:code:3166 (ISO 3166-2 subdivision codes and names) with the Arabic names as each country's own government publishes them",
+    "description": "The top-level administrative divisions of United Arab Emirates, with their ISO 3166-2 codes. Nothing is imported until an operator runs address:import against this file."
+  },
+  "regions": [
+    {
+      "ref": "AE-R01",
+      "code": "AE-AZ",
+      "name_ar": "أبوظبي",
+      "name_en": "Abu Dhabi",
+      "sort": 1
+    },
+    {
+      "ref": "AE-R02",
+      "code": "AE-DU",
+      "name_ar": "دبي",
+      "name_en": "Dubai",
+      "sort": 2
+    },
+    {
+      "ref": "AE-R03",
+      "code": "AE-SH",
+      "name_ar": "الشارقة",
+      "name_en": "Sharjah",
+      "sort": 3
+    },
+    {
+      "ref": "AE-R04",
+      "code": "AE-AJ",
+      "name_ar": "عجمان",
+      "name_en": "Ajman",
+      "sort": 4
+    },
+    {
+      "ref": "AE-R05",
+      "code": "AE-UQ",
+      "name_ar": "أم القيوين",
+      "name_en": "Umm Al Quwain",
+      "sort": 5
+    },
+    {
+      "ref": "AE-R06",
+      "code": "AE-RK",
+      "name_ar": "رأس الخيمة",
+      "name_en": "Ras Al Khaimah",
+      "sort": 6
+    },
+    {
+      "ref": "AE-R07",
+      "code": "AE-FU",
+      "name_ar": "الفجيرة",
+      "name_en": "Fujairah",
+      "sort": 7
+    }
+  ]
+}

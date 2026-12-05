@@ -7,6 +7,7 @@ use App\Enums\SalesChannels\ExecutionPolicy;
 use App\Enums\SalesChannels\IntegrationCapability;
 use App\Enums\SalesChannels\SalesChannel;
 use App\Models\Concerns\StoresLocalTime;
+use App\Models\Scopes\StaffCountryChannelAccountScope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -23,6 +24,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $seller_id
  * @property string $environment
  * @property string|null $market
+ * @property string $storefront_country
+ * @property int|null $legal_entity_id
  * @property string|null $external_account_id
  * @property array|null $marketplace_ids
  * @property bool $enabled
@@ -44,6 +47,7 @@ class SalesChannelAccount extends Model
 
     protected $casts = [
         'seller_id' => 'integer',
+        'legal_entity_id' => 'integer',
         'marketplace_ids' => 'array',
         'enabled' => 'boolean',
         'write_enabled' => 'boolean',
@@ -80,6 +84,23 @@ class SalesChannelAccount extends Model
         }
 
         return true;
+    }
+
+    /**
+     * The accounts a restricted employee may work with (GCC-14c slice 6; H2-06): those that sell in one of the markets bound to the
+     * request. The hub's card list, every account page and every switch on one are narrowed at once, so an employee of Kuwait is not shown
+     * the Saudi connection and then refused when they open it.
+     *
+     * The SAME scope the rows OF an account carry, asked with `id` instead of `account_id` -- one rule about which market a channel row
+     * belongs to, whether the row is the account or something it owns. Inert for every request that binds no country, which is every
+     * request while the staff country scopes are off, every request of a master admin or an unrestricted employee, and every request of
+     * the storefront, the apps and the queue: the synchronisation that reads and writes these accounts is untouched.
+     */
+    protected static function boot(): void
+    {
+        parent::boot();
+
+        static::addGlobalScope(new StaffCountryChannelAccountScope(accountIdColumn: 'id'));
     }
 
     public function channelCode(): ?SalesChannel

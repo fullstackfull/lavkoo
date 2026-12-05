@@ -40,7 +40,7 @@ trait BuildsSellerSchema
             $table->string('image')->nullable();
             $table->string('password')->nullable();
             $table->string('status')->default('pending');
-            $table->string('auth_token')->nullable();
+            $table->text('auth_token')->nullable();
             $table->string('cm_firebase_token')->nullable();
             $table->string('cm_firebase_token_web')->nullable();
             $table->rememberToken();
@@ -51,12 +51,12 @@ trait BuildsSellerSchema
         Schema::create('seller_wallets', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('seller_id');
-            $table->decimal('withdrawn', 24, 2)->default(0);
-            $table->decimal('commission_given', 24, 2)->default(0);
-            $table->decimal('total_earning', 24, 2)->default(0);
-            $table->decimal('pending_withdraw', 24, 2)->default(0);
-            $table->decimal('delivery_charge_earned', 24, 2)->default(0);
-            $table->decimal('collected_cash', 24, 2)->default(0);
+            $table->decimal('withdrawn', 40, 20)->default(0);
+            $table->decimal('commission_given', 40, 20)->default(0);
+            $table->decimal('total_earning', 40, 20)->default(0);
+            $table->decimal('pending_withdraw', 40, 20)->default(0);
+            $table->decimal('delivery_charge_earned', 40, 20)->default(0);
+            $table->decimal('collected_cash', 40, 20)->default(0);
             $table->timestamps();
         });
     }

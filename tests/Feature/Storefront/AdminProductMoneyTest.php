@@ -4,6 +4,7 @@ namespace Tests\Feature\Storefront;
 
 use App\Http\Middleware\ScopeMoneyToMarket;
 use App\Models\Product;
+use App\Models\Review;
 use App\Services\ProductService;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCurrency;
@@ -43,7 +44,14 @@ class AdminProductMoneyTest extends TestCase
             $table->string('code')->nullable();
             $table->string('barcode')->nullable();
             $table->string('slug')->nullable();
+            $table->decimal('discount', 40, 20)->default(0);
+            $table->string('discount_type')->nullable();
             $table->timestamps();
+        });
+        Schema::table('reviews', function ($table) {
+            $table->unsignedBigInteger('customer_id')->nullable();
+            $table->string('rating')->nullable();
+            $table->text('comment')->nullable();
         });
         $this->runStorefrontCountryMigration();
         $this->useMultiCurrencyPlatform();
@@ -311,5 +319,202 @@ class AdminProductMoneyTest extends TestCase
         $this->assertStringContainsString('SAR375.00', $html);
         $this->assertStringContainsString('SAR13.12', $html);
         $this->assertStringNotContainsString('KD3.500', $html);
+    }
+
+    // ---- the sheets the list is exported as ---------------------------------------------------------------------------------------
+
+    /**
+     * The three documents that print a product's own money, with the rows the controllers hand them.
+     *
+     * Each one lists the products of every country at once -- the sheet even carries a country column -- so no single currency can be
+     * put in force for the page: each row is priced in its own catalogue's money, which is what `productMoney()` does per cell.
+     */
+    private function productsOfEveryCountry(): \Illuminate\Support\Collection
+    {
+        return Product::withoutGlobalScopes()->orderBy('id')->get()->each(function (Product $product): void {
+            foreach (['category' => null, 'subCategory' => null, 'subSubCategory' => null, 'brand' => null, 'seller' => null, 'clearanceSale' => null] as $relation => $value) {
+                $product->setRelation($relation, $value);
+            }
+
+            foreach (['rating', 'tags', 'reviews'] as $relation) {
+                $product->setRelation($relation, collect());
+            }
+
+            $product->setRelation('orderDetails', collect([(object) [
+                'total_sold_amount' => (float) $product->unit_price * 2,
+                'product_quantity' => 2,
+            ]]));
+        });
+    }
+
+    private function renderProductListExport(): string
+    {
+        return view('file-exports.product-list', ['data' => [
+            'products' => $this->productsOfEveryCountry(),
+            'type' => 'in_house',
+            'category' => 'all',
+            'sub_category' => 'all',
+            'sub_sub_category' => 'all',
+            'brand' => 'all',
+            'searchValue' => null,
+            'productWiseTax' => false,
+            'countryColumn' => true,
+            'sourceColumn' => false,
+        ]])->render();
+    }
+
+    /**
+     * The SCREEN of the all-product report, whose three money columns are the same three the export prints.
+     *
+     * Rendered the way `renderList()` renders the product list: the view with the rows its controller hands it. The two documents are two
+     * views of ONE report, so a product priced in dinars that reads as dinars in the sheet and as riyals on the screen is a defect
+     * whichever of the two the reader believes.
+     */
+    private function renderProductReportScreen(): string
+    {
+        $products = $this->productsOfEveryCountry();
+
+        return view('admin-views.report.all-product', [
+            'products' => new LengthAwarePaginator($products, $products->count(), 25, 1, ['path' => '/admin/report/product-report']),
+            'sellers' => collect(),
+            'chart_data' => ['total_product' => []],
+            'total_sales_value' => 0,
+            'total_product_sale' => 0,
+            'total_product_sale_amount' => 0,
+            'total_discount_given' => 0,
+            'product_count' => ['active_product_count' => 0, 'pending_product_count' => 0, 'reject_product_count' => 0],
+            'search' => null,
+            'date_type' => 'this_year',
+            'from' => null,
+            'to' => null,
+            'seller_id' => 'all',
+        ])->render();
+    }
+
+    private function renderProductReportExport(): string
+    {
+        return view('file-exports.product-report-export', ['data' => [
+            'products' => $this->productsOfEveryCountry(),
+            'search' => null,
+            'seller' => 'all',
+            'date_type' => 'this_year',
+            'from' => null,
+            'to' => null,
+        ]])->render();
+    }
+
+    private function renderReviewListExport(): string
+    {
+        $reviews = $this->productsOfEveryCountry()->map(fn (Product $product): Review => (new Review([
+            'product_id' => $product->id,
+            'rating' => 5,
+            'comment' => 'fine',
+        ]))->setRelation('product', $product)->setRelation('customer', null));
+
+        return view('file-exports.customer-review-list', ['data' => [
+            'reviews' => $reviews,
+            'key' => null,
+            'product_name' => 'all_products',
+            'customer_name' => 'all_customers',
+            'status' => null,
+            'from' => null,
+            'to' => null,
+        ]])->render();
+    }
+
+    public function test_the_product_list_export_prints_each_product_in_the_currency_of_its_own_country(): void
+    {
+        $this->insertCatalogProduct(id: 1, name: 'Saudi serum', price: 100);
+        $this->insertCatalogProduct(id: 2, name: 'Kuwaiti serum', price: 3.5, country: 'KW');
+        DB::table('products')->where('id', 2)->update(['discount' => 1.5, 'discount_type' => 'flat']);
+
+        $sheet = $this->renderProductListExport();
+
+        $this->assertStringContainsString('SAR375.00', $sheet, 'the Saudi product is converted as before');
+        $this->assertStringContainsString('KD3.500', $sheet, 'the Kuwaiti product is priced in dinars, as typed, to three decimals');
+        $this->assertStringContainsString('KD1.500', $sheet, 'and so is the amount taken off it');
+        $this->assertStringNotContainsString('SAR13.12', $sheet, 'the figure nobody was ever charged');
+        $this->assertStringNotContainsString('SAR5.62', $sheet);
+    }
+
+    public function test_the_product_report_export_prints_each_products_sales_in_the_currency_it_sold_in(): void
+    {
+        $this->insertCatalogProduct(id: 1, name: 'Saudi serum', price: 100);
+        $this->insertCatalogProduct(id: 2, name: 'Kuwaiti serum', price: 3.5, country: 'KW');
+
+        $sheet = $this->renderProductReportExport();
+
+        $this->assertStringContainsString('KD3.500', $sheet, 'the unit price is in dinars');
+        $this->assertStringContainsString('KD7.000', $sheet, 'and so is the total it sold for: a product sells only from its own storefront');
+        $this->assertStringContainsString('SAR375.00', $sheet, 'the Saudi product is converted as before');
+        $this->assertStringContainsString('SAR750.00', $sheet);
+        $this->assertStringNotContainsString('SAR13.12', $sheet);
+        $this->assertStringNotContainsString('SAR26.25', $sheet, 'two dinar sales were being added up and printed as riyals');
+    }
+
+    public function test_the_review_export_prices_the_product_reviewed_in_its_own_currency(): void
+    {
+        $this->insertCatalogProduct(id: 1, name: 'Saudi serum', price: 100);
+        $this->insertCatalogProduct(id: 2, name: 'Kuwaiti serum', price: 3.5, country: 'KW');
+
+        $sheet = $this->renderReviewListExport();
+
+        $this->assertStringContainsString('SAR375.00', $sheet);
+        $this->assertStringContainsString('KD3.500', $sheet);
+        $this->assertStringNotContainsString('SAR13.12', $sheet);
+    }
+
+    /** The dormancy of all three at once: with the switch off every sheet reads exactly as it read before any of this. */
+    /**
+     * The all-product report's SCREEN, which until now disagreed with its own export.
+     *
+     * Its three money columns are `unit_price`, the total the product sold for and that total over its quantity -- cell for cell what
+     * `product-report-export` prints, and that sheet was corrected first. A reader who opens the screen and then downloads the sheet was
+     * being shown the same Kuwaiti sale as SAR13.12 and KD3.500.
+     */
+    public function test_the_all_product_report_screen_prints_the_same_currency_as_its_own_export(): void
+    {
+        $this->insertCatalogProduct(id: 1, name: 'Saudi serum', price: 100);
+        $this->insertCatalogProduct(id: 2, name: 'Kuwaiti serum', price: 3.5, country: 'KW');
+
+        $screen = $this->renderProductReportScreen();
+
+        $this->assertStringContainsString('KD3.500', $screen, 'the unit price is in dinars');
+        $this->assertStringContainsString('KD7.000', $screen, 'and so is the total it sold for');
+        $this->assertStringContainsString('SAR375.00', $screen, 'the Saudi product is converted as before');
+        $this->assertStringContainsString('SAR750.00', $screen);
+        $this->assertStringNotContainsString('SAR13.12', $screen);
+        $this->assertStringNotContainsString('SAR26.25', $screen, 'two dinar sales were being added up and printed as riyals');
+
+        foreach (['KD3.500', 'KD7.000', 'SAR375.00', 'SAR750.00'] as $figure) {
+            $this->assertStringContainsString($figure, $this->renderProductReportExport(), 'the sheet of the same report says the same');
+        }
+    }
+
+    public function test_while_the_switch_is_off_the_all_product_report_screen_prints_every_product_as_before(): void
+    {
+        config(['gcc.storefronts.currency.enabled' => false]);
+        $this->insertCatalogProduct(id: 1, name: 'Saudi serum', price: 100);
+        $this->insertCatalogProduct(id: 2, name: 'Kuwaiti serum', price: 3.5, country: 'KW');
+
+        $screen = $this->renderProductReportScreen();
+
+        $this->assertStringContainsString('SAR375.00', $screen);
+        $this->assertStringContainsString('SAR13.12', $screen);
+        $this->assertStringNotContainsString('KD3.500', $screen);
+    }
+
+    public function test_while_the_switch_is_off_the_three_sheets_print_every_product_as_before(): void
+    {
+        config(['gcc.storefronts.currency.enabled' => false]);
+        $this->insertCatalogProduct(id: 1, name: 'Saudi serum', price: 100);
+        $this->insertCatalogProduct(id: 2, name: 'Kuwaiti serum', price: 3.5, country: 'KW');
+        DB::table('products')->where('id', 2)->update(['discount' => 1.5, 'discount_type' => 'flat']);
+
+        foreach ([$this->renderProductListExport(), $this->renderProductReportExport(), $this->renderReviewListExport()] as $sheet) {
+            $this->assertStringContainsString('SAR375.00', $sheet);
+            $this->assertStringContainsString('SAR13.12', $sheet);
+            $this->assertStringNotContainsString('KD3.500', $sheet);
+        }
     }
 }

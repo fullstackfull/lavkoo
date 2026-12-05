@@ -1,0 +1,25 @@
+{
+    "endpoint": "GET /api/v1/customer/info",
+    "shape": {
+        "created_at": "string",
+        "email": "string",
+        "email_verification_token": "null",
+        "email_verified_at": "null",
+        "f_name": "string",
+        "id": "int",
+        "image_full_url": {
+            "key": "null",
+            "path": "null",
+            "status": "int"
+        },
+        "is_phone_verified": "null",
+        "l_name": "string",
+        "loyalty_point": "null",
+        "orders_count": "int",
+        "phone": "string",
+        "referral_user_count": "int",
+        "show_auction_menu_for_customer": "int",
+        "updated_at": "string",
+        "wallet_balance": "null"
+    }
+}

@@ -11,6 +11,8 @@ use Illuminate\Support\Carbon;
 use App\Utils\Helpers;
 use App\Utils\Convert;
 use App\Services\Customer\CustomerBalanceLock;
+use App\Services\Customer\WalletMinorUnit;
+use App\Services\Loyalty\WhatAPointIsWorth;
 use App\Services\Wallet\WalletOverdraft;
 use App\Services\Storefront\LedgerAttribution;
 use App\Services\Storefront\LedgerOrigin;
@@ -65,24 +67,37 @@ trait CustomerTrait
                     $walletTransaction->admin_bonus = Helpers::add_fund_to_wallet_bonus(Convert::usd($amount ?? 0));
                     $addFundToWalletBonus = Helpers::add_fund_to_wallet_bonus(Convert::usd($amount ?? 0));
                 } else if ($transaction_type == 'loyalty_point') {
-                    $credit = localToDefaultCurrency(amount: loyaltyPointToLocalCurrency(amount: $amount));
+                    // The one place that answers what a point is worth (E-14, LF-1), which this writer did not ask: the
+                    // seam was reachable only from `WalletPosting`, and nothing calls that, so the setting moved no
+                    // money. This is the class's WEB reading, which is this expression to the digit.
+                    $credit = WhatAPointIsWorth::creditFor((float) $amount, WhatAPointIsWorth::WEB);
                 }
             } else if ($transaction_type == 'order_place') {
                 $debit = $amount;
             }
 
-            $creditAmount = currencyConverter($credit);
+            // One unit for the credit, whichever writer is asked (E-16). Off as it ships: the amount is handed straight back.
+            $creditAmount = WalletMinorUnit::credited(currencyConverter($credit));
             $debitAmount = currencyConverter($debit);
             if (WalletOverdraft::refuses($currentBalance, $debitAmount)) {
                 return false;
             }
+            // The row carries the balance the account ENDS with, bonus included (E-16). All four copies of this write set the
+            // account to `previous + bonus + credit - debit` and wrote `previous + credit - debit` on the row, so an `add_fund`
+            // row that earned a bonus understated the account by exactly the bonus it was printing in the next column -- on the
+            // admin wallet report, which prints both on one line, and in the add-fund email, which prints the row's balance as
+            // the customer's new balance. One figure, used twice, is why the two cannot disagree again
+            // (App\Services\Customer\CustomerWalletWriter already writes it this way). Rows written before this are NOT
+            // rewritten and keep the understated figure; they stay reconcilable, because `admin_bonus` is on the row in both
+            // eras.
+            $balanceAfter = $currentBalance + $addFundToWalletBonus + $creditAmount - $debitAmount;
             $walletTransaction->credit = $creditAmount;
             $walletTransaction->debit = $debitAmount;
-            $walletTransaction->balance = $currentBalance + $creditAmount - $debitAmount;
+            $walletTransaction->balance = $balanceAfter;
             $walletTransaction->created_at = now();
             $walletTransaction->updated_at = now();
             $walletTransaction->fill(app(LedgerAttribution::class)->of(table: $walletTransaction->getTable(), origin: $origin));
-            $user->wallet_balance = $currentBalance + $addFundToWalletBonus + $creditAmount - $debitAmount;
+            $user->wallet_balance = $balanceAfter;
 
             $user->save();
             $walletTransaction->save();

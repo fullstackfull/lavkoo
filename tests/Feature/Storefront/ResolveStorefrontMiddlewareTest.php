@@ -20,9 +20,21 @@ class ResolveStorefrontMiddlewareTest extends TestCase
     }
 
     /**
-     * The alias is on the storefront-facing routes (the product, theme and cart routes) and on the routes that start a new sale, which
-     * also carry the sale gate (GCC-11). It is in no named group, and it is not on the storefront list or the config route, which
-     * must not depend on a storefront.
+     * The alias is on the storefront-facing routes (the product, theme and cart routes), on the routes that start a new sale, which also
+     * carry the sale gate (GCC-11), and on the three routes that answer a customer's own MONEY. It is in no named group, and it is not on
+     * the storefront list or the config route, which must not depend on a storefront.
+     *
+     * The money routes were added last and start no sale: `customer/info`, `customer/wallet/*` and `customer/loyalty/*`. The balance and
+     * the statement they answer belong to one market (E-01, E-04, J-09) and all three controllers already ask `MarketBalanceReader` -- but
+     * they carried `auth:api` and nothing else, so the app's `X-Storefront` header never reached them, `StorefrontCatalog::country()`
+     * answered null on every one, and the per-market read was wired and unreachable. They are named one by one here, and the rest of the
+     * customer group is deliberately NOT bound: binding the group would also narrow the wish list, the comparison and the addresses, and
+     * whether those belong to a market is not settled, so a wide bind could hide rows a customer already has.
+     *
+     * `notifications/*` is bound for the same reason as the money routes and is named here for the same reason: an admin broadcast may be
+     * limited to markets (I1-04) and the app's inbox must list its own market's and the unmarked ones only, so `BroadcastMarkets` has to be
+     * told which market is being served. Without this binding the header never reaches the controller and the narrowing is wired and
+     * unreachable -- which is exactly how the three money routes came to be wired and unreachable.
      */
     public function test_the_alias_resolves_the_storefront_only_on_storefront_facing_routes(): void
     {
@@ -49,16 +61,60 @@ class ResolveStorefrontMiddlewareTest extends TestCase
         $this->assertNotEmpty(array_filter($resolving, fn (string $uri) => str_starts_with($uri, 'api/v1/theme')));
         $this->assertNotEmpty(array_filter($resolving, fn (string $uri) => str_starts_with($uri, 'api/v1/cart')));
         $this->assertNotEmpty($startingASale);
+
+        // The three money routes, each named: a revert that unbinds one fails here rather than leaving a per-market balance unreachable.
+        $answersCustomerMoney = static fn (string $uri): bool => $uri === 'api/v1/customer/info'
+            || str_starts_with($uri, 'api/v1/customer/wallet')
+            || str_starts_with($uri, 'api/v1/customer/loyalty');
+        // The app's inbox of broadcasts, named the same way and for the same reason.
+        $listsTheMarketsBroadcasts = static fn (string $uri): bool => str_starts_with($uri, 'api/v1/notifications');
+        $this->assertContains('api/v1/customer/info', $resolving, 'the profile answers the market\'s two balances');
+        $this->assertNotEmpty(array_filter($resolving, fn (string $uri) => str_starts_with($uri, 'api/v1/customer/wallet')));
+        $this->assertNotEmpty(array_filter($resolving, fn (string $uri) => str_starts_with($uri, 'api/v1/customer/loyalty')));
+        $this->assertNotEmpty(array_filter($resolving, $listsTheMarketsBroadcasts), 'the app inbox lists this market\'s broadcasts');
         $this->assertNotContains('api/v1/storefronts', $resolving);
         $this->assertNotContains('api/v1/config', $resolving);
         foreach ($resolving as $uri) {
             $isApi = str_starts_with($uri, 'api/');
             $isStorefrontFacing = str_starts_with($uri, 'api/v1/products') || str_starts_with($uri, 'api/v1/theme') || str_starts_with($uri, 'api/v1/cart');
             $this->assertTrue(
-                !$isApi || $isStorefrontFacing || in_array($uri, $startingASale, true),
-                "API route [{$uri}] must not resolve a storefront unless it starts a new sale.",
+                !$isApi || $isStorefrontFacing || $answersCustomerMoney($uri) || $listsTheMarketsBroadcasts($uri) || in_array($uri, $startingASale, true),
+                "API route [{$uri}] must not resolve a storefront unless it starts a new sale, answers the customer's own money or lists this market's broadcasts.",
             );
         }
+    }
+
+    /**
+     * A2-02: not one route of the customer API's `auth` group resolves a storefront, so none of them can answer differently per market.
+     *
+     * Asked of the ROUTER and derived from the prefix rather than from a list of endpoint names, because the hazard is a route added
+     * later: `register`, `login`, the one-time-code pair and the password-reset chain all write or read the one `users` row, which has
+     * no market and must not acquire one through a middleware. The group is also asserted to be non-empty, so a rename of the prefix
+     * fails this test instead of making it vacuously true -- the way a scan over a mistyped path passes while watching nothing.
+     *
+     * TEETH, measured: adding `'storefront'` to the auth group's middleware list in `routes/rest_api/v1/api.php` fails this test.
+     */
+    public function test_no_route_of_the_api_auth_group_resolves_a_storefront(): void
+    {
+        $authRoutes = [];
+        $resolvingAuthRoutes = [];
+
+        foreach (Route::getRoutes() as $route) {
+            if (!str_starts_with($route->uri(), 'api/v1/auth/')) {
+                continue;
+            }
+
+            $authRoutes[] = $route->uri();
+
+            if (in_array('storefront', $route->middleware(), true) || in_array(ResolveStorefront::class, $route->middleware(), true)) {
+                $resolvingAuthRoutes[] = $route->uri();
+            }
+        }
+
+        $this->assertNotEmpty($authRoutes, 'the auth group was renamed or unmounted: this scan is watching nothing');
+        $this->assertContains('api/v1/auth/login', $authRoutes);
+        $this->assertContains('api/v1/auth/register', $authRoutes);
+        $this->assertSame([], $resolvingAuthRoutes, 'an auth route resolves a storefront, so sign-in or sign-up can differ by market');
     }
 
     public function test_while_switched_off_a_query_choice_and_a_path_prefix_resolve_to_saudi(): void

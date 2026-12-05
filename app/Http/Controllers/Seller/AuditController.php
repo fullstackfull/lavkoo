@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Seller;
 
 use App\Services\Marketplace\SellerAuditTrailService;
+use App\Services\Marketplace\SellerMarketScope;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
@@ -22,13 +23,16 @@ class AuditController extends SellerCenterController
 {
     private const PER_PAGE = 50;
 
-    public function index(Request $request, SellerAuditTrailService $trail): View
+    public function index(Request $request, SellerAuditTrailService $trail, SellerMarketScope $markets): View
     {
         $action = $request->query('action');
         $history = $trail->recent(
             sellerId: $this->sellerId($request),
             limit: self::PER_PAGE,
             action: is_string($action) ? $action : null,
+            // The PANEL's grant and never the API's: the two live on different attributes of the
+            // request on purpose, and reading the wrong one narrows the wrong surface (K-09, M2-03).
+            markets: $markets->marketsThatNarrow(grant: $markets->panelGrant()),
         );
 
         return view('seller-views.audit.index', [

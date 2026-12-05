@@ -182,6 +182,61 @@ class GatewayReturnIsConfirmedWithTheGatewayTest extends TestCase
         $this->assertWasNotPaid($kuwait);
     }
 
+    /**
+     * D2-11's last clause, and the one no signature can carry: Paymob confirms the transaction, the amount and the currency match
+     * the payment being settled, and Paymob says the transaction paid ANOTHER order of ours.
+     *
+     * Two customers topping up the same amount in the same market is ordinary, and the signature is the account's, not the payment's,
+     * so without this check whoever presents the signed return first settles their own payment with the other's money. The browser
+     * return cannot close it: its `order` is PAYMOB's order id, never the reference we gave the intention.
+     */
+    public function test_a_confirmation_that_names_another_payment_of_ours_settles_nothing(): void
+    {
+        config(['gcc.storefronts.payment_accounts.confirm_returns' => true]);
+        $paidFor = $this->aKuwaitPayment(amount: 12.5);
+        $another = $this->aPaymentStartedIn(country: 'KW', currency: 'KWD', amount: 12.5);
+        $this->paymentIsAWalletTopUpOf($another);
+        $this->paymobSaysTheTransactionPaid($paidFor);
+
+        $this->openTheReturn($this->aSignedReturn(transaction: '4455667', amount: 12.5, secret: self::KUWAIT_HMAC, currency: 'KWD'), forPayment: $another)
+            ->assertRedirectContains('payment-fail');
+
+        $this->assertWasNotPaid($another);
+        $this->assertWasNotPaid($paidFor, 'and the payment the money really belongs to is not settled by somebody else\'s session either');
+        $this->assertSame(self::OPENING_BALANCE, $this->walletBalanceOf($this->customer), 'no money moved');
+        $this->assertSame(0, DB::table(GatewayConfirmations::TABLE)->count(), 'a confirmation of another payment is not registered against this one');
+    }
+
+    /** The same answer, naming the payment the session is settling, settles it: the refusal above is about whose payment it is and nothing else. */
+    public function test_a_confirmation_that_names_this_payment_settles_it(): void
+    {
+        config(['gcc.storefronts.payment_accounts.confirm_returns' => true]);
+        $kuwait = $this->aKuwaitPayment(amount: 12.5);
+        $this->paymobSaysTheTransactionPaid($kuwait);
+
+        $this->openTheReturn($this->aSignedReturn(transaction: '4455667', amount: 12.5, secret: self::KUWAIT_HMAC, currency: 'KWD'), forPayment: $kuwait)
+            ->assertRedirectContains('payment-success');
+
+        $this->assertWasPaid($kuwait);
+        $this->assertSame(self::OPENING_BALANCE + 12.5, $this->walletBalanceOf($this->customer));
+    }
+
+    /** Paymob writes the reference we gave it under the transaction's order, and on one endpoint beside it; a wrong one refuses in either shape. */
+    public function test_a_confirmation_naming_another_payment_beside_the_order_rather_than_inside_it_settles_nothing(): void
+    {
+        config(['gcc.storefronts.payment_accounts.confirm_returns' => true]);
+        $paidFor = $this->aKuwaitPayment(amount: 12.5);
+        $another = $this->aPaymentStartedIn(country: 'KW', currency: 'KWD', amount: 12.5);
+        $this->paymentIsAWalletTopUpOf($another);
+        $this->paymobSaysTheTransactionPaid($paidFor, besideTheOrder: true);
+
+        $this->openTheReturn($this->aSignedReturn(transaction: '4455667', amount: 12.5, secret: self::KUWAIT_HMAC, currency: 'KWD'), forPayment: $another)
+            ->assertRedirectContains('payment-fail');
+
+        $this->assertWasNotPaid($another);
+        $this->assertSame(self::OPENING_BALANCE, $this->walletBalanceOf($this->customer), 'no money moved');
+    }
+
     /** And a return the browser says succeeded, which the gateway says it did not, is a failure and not a settlement. */
     public function test_a_return_the_gateway_refuses_settles_nothing_even_when_the_browser_says_it_succeeded(): void
     {
@@ -295,6 +350,20 @@ class GatewayReturnIsConfirmedWithTheGatewayTest extends TestCase
         DB::table('payment_requests')->where('id', $payment->id)->update(['payer_id' => (string) $this->customer, 'attribute' => 'add_fund']);
     }
 
+    /**
+     * Paymob confirms the transaction and names the order it paid: the payment's own id, which is what `special_reference` carried
+     * when the intention was created. `besideTheOrder` is the inquiry endpoint's shape, which writes it on the transaction itself.
+     */
+    private function paymobSaysTheTransactionPaid(object $payment, bool $besideTheOrder = false): void
+    {
+        $answer = ['success' => true, 'pending' => false, 'amount_cents' => 1250, 'currency' => 'KWD', 'id' => '4455667'];
+        $answer += $besideTheOrder
+            ? ['merchant_order_id' => (string) $payment->id, 'order' => ['id' => 998877]]
+            : ['order' => ['id' => 998877, 'merchant_order_id' => (string) $payment->id]];
+
+        Http::fake(['*' => Http::response($answer, 200)]);
+    }
+
     private function openTheReturn(string $address, object $forPayment): TestResponse
     {
         return $this->withSession(['payment_id' => $forPayment->id])->get($address);
@@ -305,8 +374,8 @@ class GatewayReturnIsConfirmedWithTheGatewayTest extends TestCase
         $this->assertSame(1, (int) DB::table('payment_requests')->where('id', $payment->id)->value('is_paid'), 'the payment that was really paid must be settled');
     }
 
-    private function assertWasNotPaid(object $payment): void
+    private function assertWasNotPaid(object $payment, string $because = 'a payment nobody confirmed must not be settled'): void
     {
-        $this->assertSame(0, (int) DB::table('payment_requests')->where('id', $payment->id)->value('is_paid'), 'a payment nobody confirmed must not be settled');
+        $this->assertSame(0, (int) DB::table('payment_requests')->where('id', $payment->id)->value('is_paid'), $because);
     }
 }

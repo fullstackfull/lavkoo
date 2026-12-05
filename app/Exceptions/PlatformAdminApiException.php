@@ -2,6 +2,8 @@
 
 namespace App\Exceptions;
 
+use App\Models\PlatformAdminDevice;
+use App\Services\PlatformAdmin\PlatformAdminContract;
 use App\Services\PlatformAdmin\PlatformAdminResponses;
 use Illuminate\Contracts\Debug\ShouldntReport;
 use Illuminate\Http\JsonResponse;
@@ -44,6 +46,74 @@ class PlatformAdminApiException extends RuntimeException implements ShouldntRepo
     public static function invalidSeverity(array $valid): self
     {
         return new self(errorCode: 'invalid_severity', message: 'The severity must be info, warning or critical.', status: 422, extra: ['valid' => $valid]);
+    }
+
+    /** The session holds a good token and has not proved the second factor again within the minutes an export asks for (L-15). */
+    public static function stepUpRequired(int $withinMinutes): self
+    {
+        return new self(
+            errorCode: 'step_up_required',
+            message: 'This action needs the second factor proved again.',
+            status: 403,
+            extra: ['within_minutes' => $withinMinutes],
+        );
+    }
+
+    /** An export of a market's orders cannot be made on an installation where an order records no market (the GCC-05 migration has not run). */
+    public static function orderMarketNotRecorded(): self
+    {
+        return new self(
+            errorCode: 'order_market_not_recorded',
+            message: 'Orders do not record which market they were sold in on this installation, so there is nothing to export by market.',
+            status: 409,
+        );
+    }
+
+    /**
+     * Every market at once was asked for where the answer is of ONE: an export, whose file is one market's rows so that what left the platform is a
+     * recorded fact; a report, whose money must never be added across two currencies; and a market's orders as a list (L-13).
+     *
+     * The message names none of the three, because it is read by whoever asked, for whichever of them they asked: it said "an export" while two other
+     * routes already answered it, which told a reader asking for a report about a feature they had not used.
+     */
+    public static function oneMarketOnly(): self
+    {
+        return new self(errorCode: 'one_market_only', message: 'This answer is of one market. Name it with the market parameter.', status: 422);
+    }
+
+    public static function invalidDevicePlatform(): self
+    {
+        return new self(
+            errorCode: 'invalid_device_platform',
+            message: 'The platform must be android or ios.',
+            status: 422,
+            extra: ['valid' => PlatformAdminDevice::PLATFORMS],
+        );
+    }
+
+    public static function invalidPushToken(): self
+    {
+        return new self(errorCode: 'invalid_push_token', message: 'The push token is missing or is not one.', status: 422);
+    }
+
+    public static function deviceNotFound(): self
+    {
+        return new self(errorCode: 'device_not_found', message: 'No such device of this session.', status: 404);
+    }
+
+    /**
+     * The shell is older than the oldest contract level this server answers. The body carries BOTH numbers, because this refusal has to be enough
+     * on its own: it can come back from the sign-in, where there is no session yet and so no `GET /me` to read the floor from, and a shell that is
+     * only told "no" cannot tell an operator why or what to do about it.
+     */
+    public static function contractTooOld(int $claimed, int $minSupported): self
+    {
+        return new self(
+            errorCode: 'contract_too_old',
+            message: 'This build of the platform admin shell is too old for this server. Update the app.',
+            status: 426,
+            extra: ['contract' => ['claimed' => $claimed, 'version' => PlatformAdminContract::VERSION, 'min_supported' => $minSupported]],
+        );
     }
 
     public static function invalidWindow(string $message): self

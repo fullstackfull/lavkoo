@@ -93,8 +93,8 @@ trait BuildsWalletAndVendorLedgerSchema
             $table->id();
             $table->bigInteger('user_id');
             $table->bigInteger('refer_by');
-            $table->decimal('ref_by_earning_amount', 21, 12)->default(0);
-            $table->decimal('customer_discount_amount', 21, 12)->default(0);
+            $table->decimal('ref_by_earning_amount', 40, 20)->default(0);
+            $table->decimal('customer_discount_amount', 40, 20)->default(0);
             $table->string('customer_discount_amount_type')->nullable();
             $table->boolean('is_used')->default(false);
             $table->timestamps();
@@ -103,7 +103,7 @@ trait BuildsWalletAndVendorLedgerSchema
         Schema::create('storages', static function (Blueprint $table): void {
             $table->id();
             $table->string('data_type');
-            $table->unsignedBigInteger('data_id');
+            $table->string('data_id', 100)->index();
             $table->string('key')->nullable();
             $table->string('value')->nullable();
             $table->timestamps();
@@ -147,7 +147,7 @@ trait BuildsWalletAndVendorLedgerSchema
             $table->string('name')->nullable();
             $table->string('symbol', 20)->nullable();
             $table->string('code', 20)->nullable();
-            $table->decimal('exchange_rate', 20, 8)->default(1);
+            $table->string('exchange_rate')->default(1);
             $table->boolean('status')->default(true);
             $table->timestamps();
         });

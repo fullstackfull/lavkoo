@@ -6,7 +6,7 @@ As of 2026-11-18. **Not requested. No reviewer is named. No outcome is recorded.
 
 For each of the five storefronts other than Saudi Arabia: the tax rate and model, the tax registration and who approves them; the selling company; the invoice numbering; whether a refund returns the original amount or the amount at today's rate; and what happens to the orders already placed. A lawyer of each country reads the terms the storefront shows.
 
-## Pull requests (all drafts)
+## Pull requests (read 2026-12-01: **closed, some merged into `main`**, not drafts)
 
 | PR | Head | Base | What it is | CI of that head |
 |---|---|---|---|---|
