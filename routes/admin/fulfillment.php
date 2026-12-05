@@ -1,12 +1,15 @@
 <?php
 
 use App\Http\Controllers\Admin\Fulfillment\IntegrationCenterController;
+use App\Http\Controllers\Admin\Shipping\CrossBorderPairController;
+use App\Http\Controllers\Admin\Shipping\CrossBorderRouteRateController;
 use App\Http\Controllers\Admin\Shipping\ProductDestinationPermissionController;
 use App\Http\Controllers\Admin\Fulfillment\LiveVerificationController;
 use App\Http\Controllers\Admin\Fulfillment\M5aznProductsController;
 use App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController;
 use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
 use App\Http\Middleware\EnsureFulfillmentMigrated;
+use App\Http\Middleware\OnlyWhileTheRouteRateScreenIsOpen;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -78,4 +81,30 @@ Route::group([
 ], function () {
     Route::get('destination-permissions', [ProductDestinationPermissionController::class, 'index'])->name('destination-permissions.index');
     Route::post('destination-permissions', [ProductDestinationPermissionController::class, 'record'])->name('destination-permissions.record');
+
+    // Which market may sell into which country at all (H1-01), which is the question before a product's permission: it is about the SHOP's
+    // right to trade there rather than about the goods. Only staff of the source market may change a pair, and every change is audited.
+    Route::get('cross-border-pairs', [CrossBorderPairController::class, 'index'])->name('cross-border-pairs.index');
+    Route::post('cross-border-pairs', [CrossBorderPairController::class, 'record'])->name('cross-border-pairs.record');
+});
+
+/*
+| What a cross-border route COSTS (H1-07). Its own group for three reasons. The module is the one that governs the shipping methods these
+| rates sit beside rather than the catalogue, because a rate is a commercial figure about carriage and not a permission about goods. The
+| screen is behind a closed switch of its own -- `gcc.shipping.cross_border_rates.screen`, off as the platform ships -- so every route here
+| answers 404 until somebody decides to open it; the separate `gcc.shipping.cross_border_rates.enabled` is what makes a rate CHARGED, and
+| both ship off. And only staff of the market the goods LEAVE may price what it ships, which `CrossBorderRouteRateBook` enforces and every
+| write of which is audited.
+*/
+Route::group([
+    'prefix' => 'admin/shipping',
+    'as' => 'admin.shipping.',
+    // The switch comes BEFORE the permission, deliberately: "does this screen exist on this installation" is a different question from
+    // "may you use it", and answering the second first would tell an employee who may not use it that it is there.
+    'middleware' => ['admin', OnlyWhileTheRouteRateScreenIsOpen::class, 'actch:admin_panel', 'module:business_settings'],
+], function () {
+    Route::get('route-rates', [CrossBorderRouteRateController::class, 'index'])->name('route-rates.index');
+    Route::post('route-rates', [CrossBorderRouteRateController::class, 'record'])->name('route-rates.record');
+    Route::post('route-rates/{id}/switch', [CrossBorderRouteRateController::class, 'switch'])->whereNumber('id')->name('route-rates.switch');
+    Route::delete('route-rates/{id}', [CrossBorderRouteRateController::class, 'destroy'])->whereNumber('id')->name('route-rates.destroy');
 });

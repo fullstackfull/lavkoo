@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Services\Analytics\Analytics;
+use App\Services\Storefront\StorefrontCurrency;
 use App\Contracts\Repositories\OrderRepositoryInterface;
 use App\Models\AdminWallet;
 use App\Models\Order;
@@ -15,6 +16,7 @@ use App\Models\SellerWallet;
 use App\Models\Shop;
 use App\Models\Transaction;
 use App\Services\Fulfillment\FulfillmentHooks;
+use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Marketplace\RestockBudget;
 use App\Services\SalesChannels\Dispatch\ChannelOrderMarker;
 use App\Services\Storefront\OrderStorefront;
@@ -606,10 +608,6 @@ class OrderRepository implements OrderRepositoryInterface
         $fieldValues = $request['field_val'];
         $cause = $request['cause'] ?? null;
 
-        if ($fieldName == 'deliveryman_charge') {
-            $fieldValues = currencyConverter(amount: $fieldValues);
-        }
-
         // Scope the target order to the actor. A seller may only touch orders that belong to them;
         // without this seller_id filter the raw order_id let one seller edit any order in the system, and the
         // in-house shop's orders carry seller_id 1 too, so a seller's order is also one with seller_is 'seller'.
@@ -625,9 +623,27 @@ class OrderRepository implements OrderRepositoryInterface
 
             // Only proceed for an order the actor is actually allowed to touch, so neither the write
             // below nor the history row is created for someone else's order.
-            if (!$this->order->where($orderWhere)->exists()) {
+            $order = $this->order->where($orderWhere)->first();
+
+            if ($order === null) {
                 DB::rollback();
                 return false;
+            }
+
+            if ($fieldName == 'deliveryman_charge') {
+                // The number an operator typed is in the money the screen quoted it in, which is that order's own: every other figure on
+                // the screen is, and the courier's own history already prints this charge with `orderMoney()`. `currencyConverter()` reads
+                // the PLATFORM's default rate straight out of the database and knows nothing of the currency in force, and the request that
+                // posts this field carries no order with it -- so a 20 typed against a Kuwaiti order was divided by the Saudi rate and kept
+                // as 5.333 dinars. The field redisplayed 20.00 because the read was the same conversion backwards, which is why only the
+                // courier's history ever showed the figure that had been recorded.
+                //
+                // Converted here rather than above, from the order this write is already scoped to, so a seller cannot have the rate of an
+                // order that is not theirs decide what their own order records.
+                $fieldValues = app(StorefrontCurrency::class)->withinOrderCurrency(
+                    order: $order,
+                    callback: fn (): float|int => currencyConverter(amount: (float) $fieldValues),
+                );
             }
 
             if ($fieldName == 'expected_delivery_date') {
@@ -751,10 +767,12 @@ class OrderRepository implements OrderRepositoryInterface
         $commission = $order['admin_commission'];
         $shippingModel = $order->shipping_responsibility;
 
-        $adminWallet = $this->adminWallet->where('admin_id', 1)->first();
+        $platformWallet = PlatformWalletChain::ofTheOrder(order: $order);
+        $adminWallet = $platformWallet->rowOf($this->adminWallet->where('admin_id', 1));
         if (!$adminWallet) {
             $adminWalletData = [
-                'admin_id' => 1,
+                ...$platformWallet->keyForWriting(),
+                'admin_id' => PlatformWalletChain::PLATFORM_ADMIN_ID,
                 'withdrawn' => 0,
                 'commission_earned' => 0,
                 'inhouse_earning' => 0,
@@ -844,7 +862,7 @@ class OrderRepository implements OrderRepositoryInterface
         if ($order['is_shipping_free'] && $order['seller_is'] == 'seller') {
 
             $sellerWallet = $this->sellerWallet->where('seller_id', $order['seller_id'])->first();
-            $adminWallet = $this->adminWallet->where('admin_id', 1)->first();
+            $adminWallet = $platformWallet->rowOf($this->adminWallet->where('admin_id', 1));
 
             if ($order['free_delivery_bearer'] == 'admin' && $order['shipping_responsibility'] == 'sellerwise_shipping') {
                 $sellerWallet->delivery_charge_earned += $order->extra_discount;
@@ -942,7 +960,7 @@ class OrderRepository implements OrderRepositoryInterface
             $this->orderTransaction->create($transaction);
             app(OrderStorefrontSnapshot::class)->stampMoneyRows(table: 'order_transactions', orderId: $order['id']);
 
-            $wallet = $this->adminWallet->where('admin_id', 1)->first();
+            $wallet = $platformWallet->rowOf($this->adminWallet->where('admin_id', 1));
             $wallet->commission_earned += $commission;
             if ($shippingModel == 'inhouse_shipping' && !$order['is_shipping_free']) {
                 $wallet->delivery_charge_earned += $order['shipping_cost'];
@@ -950,7 +968,7 @@ class OrderRepository implements OrderRepositoryInterface
             $wallet->save();
 
             if ($order['seller_is'] == 'admin') {
-                $wallet = $this->adminWallet->where('admin_id', 1)->first();
+                $wallet = $platformWallet->rowOf($this->adminWallet->where('admin_id', 1));
                 $wallet->inhouse_earning += $orderAmount;
                 if ($shippingModel == 'sellerwise_shipping' && !$order['is_shipping_free']) {
                     $wallet->delivery_charge_earned += $order['shipping_cost'];
@@ -1000,7 +1018,7 @@ class OrderRepository implements OrderRepositoryInterface
             $transaction->status = 'disburse';
             $transaction->save();
 
-            $wallet = $this->adminWallet->where('admin_id', 1)->first();
+            $wallet = $platformWallet->rowOf($this->adminWallet->where('admin_id', 1));
             $wallet->commission_earned += $commission;
 
             $currentOrderAmount = $order['order_amount'];
@@ -1019,7 +1037,7 @@ class OrderRepository implements OrderRepositoryInterface
             $wallet->save();
 
             if ($order['seller_is'] == 'admin') {
-                $wallet = $this->adminWallet->where('admin_id', 1)->first();
+                $wallet = $platformWallet->rowOf($this->adminWallet->where('admin_id', 1));
                 $wallet->inhouse_earning += $orderAmount;
                 if ($shippingModel == 'sellerwise_shipping' && !$order['is_shipping_free']) {
                     $wallet->delivery_charge_earned += $order['shipping_cost'];
@@ -1056,13 +1074,30 @@ class OrderRepository implements OrderRepositoryInterface
     {
         return $this->order->with($relations)->where($filters)
             ->when($selectColumn == 'order_amount', function ($query) {
+                /*
+                 * One query feeds all three of the admin dashboard's order charts and the caller picks its rows out of
+                 * the one answer. The YEAR and WEEK charts add up whole groups; the MONTH chart looks a row up BY DAY.
+                 *
+                 * `day` used not to be one of the grouped expressions, so each date of a weekday shared one group:
+                 * the month chart put that whole weekday's takings under one date and read zero on every other --
+                 * 10.00 on Sunday the 4th and 30.00 on Sunday the 11th came back as 40.00 and 0.00. The month TOTAL
+                 * was right, which is why nobody reported it. The same statement was also error 1055 on a server with
+                 * ONLY_FULL_GROUP_BY, and the strict-SQL repair made it `MIN(DAY(created_at))` -- deterministic, and
+                 * deliberately still wrong, because correcting a figure a reader is shown was the owner's to decide.
+                 *
+                 * Decided on 2026-11-30 (option 8A of docs/gcc/OPEN-FINANCIAL-DECISIONS.md): group by the day as well.
+                 * Each date now carries its own takings. `DAY(created_at)` is a grouped expression, so the aggregate
+                 * is gone and the statement is legal under strict mode for the plain reason rather than the clever
+                 * one. The YEAR and WEEK charts are arithmetically unchanged -- they sum whole groups, and finer
+                 * groups sum to the same figure.
+                 */
                 $query->select(
                     DB::raw('IFNULL(sum(order_amount),0) as sums'),
                     DB::raw('YEAR(created_at) year, MONTH(created_at) month,DAY(created_at) day,DAYNAME(created_at) day_of_week')
                 );
             })
             ->whereBetween($whereBetween, $whereBetweenFilters)
-            ->groupby('year', 'month', 'day_of_week')
+            ->groupby('year', 'month', 'day', 'day_of_week')
             ->get();
     }
 

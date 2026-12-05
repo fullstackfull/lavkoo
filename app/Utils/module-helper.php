@@ -3,13 +3,18 @@
 use App\Enums\Address\AddressChannel;
 use App\Events\AddFundToWalletEvent;
 use App\Models\AdminWallet;
+use App\Services\Marketplace\PlatformWalletChain;
 use App\Models\Order;
 use App\Models\OrderEditHistory;
 use App\Models\ShippingAddress;
 use App\Models\User;
 use App\Services\Address\OrderAddressService;
+use App\Services\Checkout\OrderRefused;
+use App\Services\Payments\OneAccountPerRegistration;
 use App\Services\Payments\PaymentSettlementScope;
+use App\Services\Payments\WhatWasPaidMatchesTheOrder;
 use App\Services\Payments\WalletTopUpRegister;
+use App\Services\Payments\WhatAPaymentIsWorth;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\PaymentStorefront;
 use App\Services\Storefront\StorefrontTax;
@@ -53,8 +58,16 @@ if (!function_exists('digital_payment_place_orders')) {
         $newCustomerInfo = $additionalData['new_customer_info'] ?? null;
 
         if ($newCustomerInfo) {
-            $newCustomer = User::where(['email' => $newCustomerInfo['email']])->orWhere(['phone' => $newCustomerInfo['phone']])->first()
-                ?? User::create([
+            // One guest asking to be registered while paying gets ONE account. This find-or-create sits before and outside
+            // every transaction of the settlement, so two deliveries of one callback both missed the lookup and both
+            // inserted: the orders of a payment were already single (App\Services\Payments\OneOrderPerPayment, claimed
+            // inside the order's transaction) while the customer was still double. The claim is dormant until its own
+            // migration has run, and both closures below are the lookup and the insert exactly as they stood.
+            $newCustomer = app(OneAccountPerRegistration::class)->registerOnce(
+                email: $newCustomerInfo['email'] ?? null,
+                phone: $newCustomerInfo['phone'] ?? null,
+                find: static fn () => User::where(['email' => $newCustomerInfo['email']])->orWhere(['phone' => $newCustomerInfo['phone']])->first(),
+                create: static fn () => User::create([
                     'name' => $newCustomerInfo['name'],
                     'f_name' => $newCustomerInfo['name'],
                     'l_name' => $newCustomerInfo['l_name'],
@@ -63,7 +76,8 @@ if (!function_exists('digital_payment_place_orders')) {
                     'is_active' => 1,
                     'password' => bcrypt($newCustomerInfo['password']),
                     'referral_code' => $newCustomerInfo['referral_code'],
-                ]);
+                ]),
+            );
 
             if ($additionalData['is_guest']) {
                 foreach ([$additionalData['address_id'] ?? null, $additionalData['billing_address_id'] ?? null] as $guestAddressId) {
@@ -119,6 +133,10 @@ if (!function_exists('digital_payment_place_orders')) {
                 'payment_method' => $paymentData['payment_method'],
                 'payment_status' => 'paid',
                 'transaction_ref' => $paymentData['transaction_id'],
+
+                // The payment's own row, whose lock is what stops two deliveries of this callback building two orders
+                // (App\Services\Payments\OneOrderPerPayment, claimed inside the order's transaction).
+                'payment_record_id' => $paymentData['id'] ?? null,
                 'new_customer_id' => $newCustomer ? $newCustomer['id'] : ($additionalData['new_customer_id'] ?? null),
                 'newCustomerRegister' => $newCustomer,
 
@@ -139,9 +157,31 @@ if (!function_exists('digital_payment_place_orders')) {
                 'stock_policy' => 'allow_oversell',
             ]);
 
-            if ($orderIds === []) {
-                Log::critical('A paid payment was settled without building an order.', ['transaction_id' => $paymentData['transaction_id'], 'customer_id' => $customerId]);
+            // Nothing built AND an order carrying this reference exists: another delivery of this callback built it while this one was
+            // waiting on the payment's row, which is the guard doing its job and not a failure. Without this distinction the critical
+            // log would fire on every simultaneous delivery and the one case it was written for -- a paid payment whose order could not
+            // be built at all -- would be lost among them.
+            if ($orderIds === [] && !PaymentSettlementScope::hasOrderFor(transactionId: $paymentData['transaction_id'] ?? null)) {
+                Log::critical('A paid payment was settled without building an order.', [
+                    'transaction_id' => $paymentData['transaction_id'],
+                    'customer_id' => $customerId,
+                    // Which rule refused it, where the order writer named one (I1-14). This path never refuses over a coupon -- the money
+                    // has already moved, so an exhausted coupon is reported and allowed -- so a reason here is a refusal of another kind
+                    // and the one thing worth knowing about a paid payment with no order.
+                    'refusal' => OrderRefused::reason(),
+                ]);
             }
+            // What the gateway took against what the orders add up to (D2). Nothing compared them, so a basket that moved
+            // between the payment starting and the callback arriving produced an order whose total is not the figure the
+            // customer was charged, with both records saying `paid`. It REPORTS and never refuses: the money has already
+            // moved, and refusing would leave the customer paid with nothing to show for it.
+            app(WhatWasPaidMatchesTheOrder::class)->report(
+                paymentId: $paymentData['id'] ?? null,
+                paymentAmount: $paymentData['payment_amount'] ?? null,
+                currencyCode: isset($paymentData['currency_code']) ? (string) $paymentData['currency_code'] : null,
+                orderIds: $orderIds,
+            );
+
             foreach ($orderIds as $orderId) {
                 OrderManager::generateReferBonusForFirstOrder(orderId: $orderId);
             }
@@ -216,7 +256,7 @@ if (!function_exists('customer_order_edit_pay_due_amount_success')) {
                 ]);
         });
         OrderManager::sendPushNotificationAfterDuePayment(order: $order);
-        AdminWallet::where(['admin_id' => 1])->increment('pending_amount', $additionalData['order_amount']);
+        PlatformWalletChain::ofTheOrder(order: $order)->narrow(AdminWallet::where(['admin_id' => 1]))->increment('pending_amount', $additionalData['order_amount']);
     }
 }
 if (!function_exists('customer_order_edit_pay_due_amount_failed')) {
@@ -247,8 +287,32 @@ if (!function_exists('add_fund_to_wallet_success')) {
             $additional_data = json_decode($payment_data['additional_data'], true);
             session()->put('payment_mode', ($additional_data['payment_mode'] ?? 'web'));
 
-            $paymentAmount = Convert::usdPaymentModule(floatval($payment_data['payment_amount']), $payment_data['currency_code']);
-            $paymentAmount = usdToDefaultCurrency(amount: $paymentAmount);
+            // The DISPLAY decimals are taken out of the conversion the writer undoes (E-V1, axis E line 371).
+            //
+            // This converted the payment into the default currency with `usdToDefaultCurrency()` and the writer converted it straight
+            // back with `Convert::usd()`. Those two cancel -- `defaultCurrencyRate()` is the very divisor `Convert::usd` uses, and it is
+            // 1.0 while the store sells in one currency -- so the only thing the pair did was carry the FLOOR inside
+            // `usdToDefaultCurrency()`: a cut to the number of decimals the operator chose to SHOW amounts with. At
+            // `decimal_point_settings` of 2 the floor is an identity, because `payment_requests.payment_amount` is `decimal(24,2)` and
+            // there is nothing finer to lose, which is why this never showed. The admin field's minimum is 0
+            // (resources/views/admin-views/business-settings/website-info.blade.php:388), and at 0 a customer charged 100.50 riyals was
+            // credited 100.
+            //
+            // So the rate is applied on its own, the way the till already applies it (`defaultCurrencyRate()` was lifted out of
+            // `usdToDefaultCurrency` for the same reason: convert once, and not through a display rule). `amountInUsd` is NOT the answer
+            // here and was tried: it also settles the stored balance to two decimals, which is right for a checkout debit of an exact
+            // minor-unit figure and wrong for a top-up, whose stored figure is 26.666667 of a unit for a 100 riyal payment under the
+            // correction of E-V2 -- WhatAPaymentIsWorthTest reads that back as 100 riyals and settling it would read 100.01.
+            //
+            // And the figure is asked for through the guard, not through `Convert::usdPaymentModule` directly: under
+            // `multi_currency` that conversion reads a payment made in the store's own currency as though it were already dollars
+            // (E-V1), and a credit must not be written at a figure nobody has decided. The guard answers today's figure wherever the
+            // two readings agree -- every configuration this platform runs in -- and refuses instead of crediting where they do not.
+            $paymentAmount = WhatAPaymentIsWorth::storedUnitsWhereMoneyMoves(
+                amount: floatval($payment_data['payment_amount']),
+                currency: $payment_data['currency_code'],
+                path: 'wallet_top_up_credit',
+            ) * defaultCurrencyRate();
             $wallet_transaction = app(WalletTopUpRegister::class)->creditOnce(
                 paymentId: (string) $payment_data['id'],
                 customerId: (int) $payment_data['payer_id'],
@@ -504,7 +568,7 @@ if (!function_exists('auction_cod_commission_success')) {
 
         DB::transaction(function () use ($userId, $auctionProductId, $auctionProduct, $payment_data) {
             OrderManager::getCheckOrCreateAdminWallet();
-            $adminWallet = AdminWallet::where('admin_id', 1)->first();
+            $adminWallet = PlatformWalletChain::theBaseChain()->rowOf(AdminWallet::where('admin_id', 1));
             $adminWallet->commission_earned += (float)$auctionProduct['admin_commission'];
             $adminWallet->save();
 

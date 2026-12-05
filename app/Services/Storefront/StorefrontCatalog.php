@@ -176,6 +176,34 @@ final class StorefrontCatalog
     }
 
     /**
+     * The one market a set of products belongs to, or null when they name none or more than one.
+     *
+     * Read through {@see self::sellingScopeOf()}, so every caller that has to know which market a basket of goods is in -- the sale gate at
+     * the till and the till screen that prices the basket -- reads it the same way and they cannot come to different conclusions. A product
+     * that names no market is not a market to disagree with, which is every product before the country migration has run.
+     *
+     * Null is the answer for a basket that spans two markets, and it is the honest one: such a basket has no single money and no single
+     * selling company, {@see OneSellingCompanyPerOrder} refuses to write it as one order, and inventing a currency for it here would put a
+     * price on a sale that cannot be made.
+     *
+     * @param iterable<object|null> $products
+     */
+    public static function soleMarketOf(iterable $products): ?string
+    {
+        $markets = [];
+
+        foreach ($products as $product) {
+            $market = self::sellingScopeOf(product: $product)[self::COLUMN] ?? null;
+
+            if ($market !== null && trim($market) !== '' && !in_array($market, $markets, true)) {
+                $markets[] = $market;
+            }
+        }
+
+        return count($markets) === 1 ? strtoupper($markets[0]) : null;
+    }
+
+    /**
      * The key a cache entry built from the catalog is written under. A storefront request writes under its storefront's key, which is the
      * plain key for the Saudi storefront. A request that works across every country (the admin and vendor panels, the seller APIs, a queue,
      * a console command) gets a key of its own, so it never fills the Saudi storefront's entry with other countries' products. While
@@ -190,7 +218,21 @@ final class StorefrontCatalog
         return self::context()?->scopedCacheKey($key) ?? self::unboundKey($key);
     }
 
-    /** @return list<string> every key the entry can be under: the plain key, and while storefronts are on, each storefront's and the unbound one. */
+    /**
+     * Every key the entry can be under: the plain key, and while storefronts are on, each storefront's and the unbound one.
+     *
+     * **The gate is deliberate, and it is NOT the same decision as {@see StorefrontContext::keysForEveryStorefront}, which has none.** A
+     * theme publish reaches every market's copy whether storefronts are on or off; a catalogue change reaches only the plain key while they
+     * are off, so that a storefront configuration which is missing or mistyped cannot reach the caches of a platform that is not using
+     * storefronts (`StorefrontProductCachesTest::test_while_storefronts_are_off_a_missing_or_broken_storefront_configuration_does_not_reach_the_caches`).
+     *
+     * What that leaves is a known, named trade-off rather than an oversight: the copies written while the flag was on are not forgotten by
+     * a catalogue change made while it is off, so they would be served again after the next flip. Step 6 of
+     * `docs/gcc/STOREFRONT_FLAG_RUNBOOK.md` is the answer -- `php artisan cache:clear` on every flip, in either direction. Both halves of
+     * the asymmetry are pinned by `StorefrontCacheKeyOwnershipTest`, so removing this gate fails a test that explains why it is here.
+     *
+     * @return list<string>
+     */
     public static function cacheKeysForEveryStorefront(string $key): array
     {
         if (!config('gcc.storefronts.enabled')) {
@@ -294,20 +336,60 @@ final class StorefrontCatalog
     private static function context(): ?StorefrontContext
     {
         if (!config('gcc.storefronts.enabled')) {
-            return null;
+            return self::contextOfTheMarketLeftBehind();
         }
 
         return app()->bound(StorefrontContext::class) ? StorefrontContext::current() : self::contextOfUnboundRequest();
     }
 
-    private static function contextOfUnboundRequest(): ?StorefrontContext
+    /**
+     * What a storefront request is served once the storefront switch has been turned OFF AGAIN, with another market's products already in
+     * the table (M1-18): the DEFAULT market's catalogue, and not every market's.
+     *
+     * Off used to mean "narrow nothing", which is the right answer for the platform of today -- one market, one country's products, no
+     * column to narrow by. It is the wrong answer AFTER the switch has been used: a second market's rows are in `products`, nothing is
+     * narrowed any more, and a visitor of the one remaining storefront is shown them. So turning the switch off was not a way of stopping
+     * a market; it was a way of merging six into one, and the runbook had to say "deactivate the country instead, never turn the flag off".
+     * A switch somebody is told not to use is not a switch.
+     *
+     * Off now means ONE MARKET, which is what a kill switch for this feature means: the catalogue falls back to the market the platform
+     * started as, and the rows of the markets that were added stay out of it until the switch is turned on again. Nothing is deleted and
+     * nothing is hidden from anybody who is meant to see it -- the panels, the seller APIs, the webhooks, the platform admin API and the
+     * queues are cross-country by design and are answered exactly as before, by the same two rules this class already applies to them.
+     *
+     * It ships off (`gcc.storefronts.off_is_one_market`), and off is today's behaviour in every detail. It is also inert until there is
+     * something to narrow: before the migration there is no column, so there is no second market's row to keep out and no query changes.
+     *
+     * The country is the default market's, whichever market the request asked for, so this branch can only ever narrow and never widen.
+     */
+    private static function contextOfTheMarketLeftBehind(): ?StorefrontContext
     {
-        $request = request();
-        if (app()->runningInConsole() || $request->is(...self::CROSS_COUNTRY_PATHS)) {
+        if (!config('gcc.storefronts.off_is_one_market') || !self::columnReady() || !self::isAStorefrontRequest()) {
             return null;
         }
 
-        return StorefrontResolver::fromConfig()->contextForRequest(request: $request);
+        $resolver = StorefrontResolver::fromConfig();
+
+        return $resolver->contextOfRecordedCountry($resolver->defaultCountry());
+    }
+
+    private static function contextOfUnboundRequest(): ?StorefrontContext
+    {
+        if (!self::isAStorefrontRequest()) {
+            return null;
+        }
+
+        return StorefrontResolver::fromConfig()->contextForRequest(request: request());
+    }
+
+    /**
+     * Whether this request is storefront traffic at all. One copy of the rule, because it decides both what a request with no bound
+     * context is narrowed to and what the market left behind narrows ({@see CROSS_COUNTRY_PATHS}): two copies would let one of the two
+     * answers drift, and the drift would be a panel narrowed to one market or a storefront not narrowed at all.
+     */
+    private static function isAStorefrontRequest(): bool
+    {
+        return !app()->runningInConsole() && !request()->is(...self::CROSS_COUNTRY_PATHS);
     }
 
     private static function unboundKey(string $key): string

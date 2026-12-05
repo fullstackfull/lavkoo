@@ -6,6 +6,7 @@ use App\Events\EmailVerificationEvent;
 use App\Http\Controllers\Controller;
 use App\Models\PhoneOrEmailVerification;
 use App\Models\User;
+use App\Services\Identity\OneTimeCodeBlock;
 use App\Utils\Helpers;
 use Carbon\Carbon;
 use Carbon\CarbonInterval;
@@ -98,6 +99,17 @@ class EmailVerificationController extends Controller
             $time_differance = $add_time > Carbon::now() ? Carbon::now()->diffInSeconds($add_time) : 0;
         }
 
+        // A resend must not shorten a live block (A2-05). These three lines used to run for anyone who knew the number, so whoever was
+        // guessing codes asked for a new one and the block was gone: the gate counted to the operator's maximum for ever and never closed.
+        // A block that has run out is cleared below exactly as it was, so a customer who waited is not kept out.
+        $blockedFor = app(OneTimeCodeBlock::class)->remainingSeconds($token);
+
+        if ($blockedFor > 0) {
+            return response()->json(['errors' => [
+                ['message' => translate('please_try_again_after') . ' ' . CarbonInterval::seconds($blockedFor)->cascade()->forHumans()]
+            ]], 403);
+        }
+
         if($user && $time_differance==0){
             $generate_new_token = random_int(1000, 9999);
             if($token){
@@ -172,7 +184,7 @@ class EmailVerificationController extends Controller
 
         $max_otp_hit = getWebConfig(name: 'maximum_otp_hit') ?? 5;
         $temp_block_time = getWebConfig(name: 'temporary_block_time') ?? 5; //minute
-        $verify = PhoneOrEmailVerification::where(['phone_or_email' => $request['email'], 'token' => $request['token']])->first();
+        $verify = PhoneOrEmailVerification::where(['phone_or_email' => $request['email'], 'token' => $request['token']])->withinLifetime()->first();
 
         if (isset($verify)) {
             $user = User::where(['temporary_token' => $request['temporary_token']])->first();

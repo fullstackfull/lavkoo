@@ -8,7 +8,13 @@ use App\Http\Requests\Request;
 use App\Services\Address\AddressSchema;
 use App\Services\Address\NationalAddress;
 use App\Services\DigitalFileAddressService;
+use App\Services\Payments\GatewayCapabilityRegistry;
+use App\Services\Payments\MethodsThisMarketCanCollectWith;
+use App\Services\Storefront\StorefrontCatalog;
+use App\Services\Storefront\StorefrontContext;
+use App\Services\Marketing\MarketingConsentChoice;
 use App\Services\Storefront\StorefrontCurrency;
+use App\Services\Storefront\StorefrontLifecycle;
 use App\Traits\CacheManagerTrait;
 use App\Traits\MaintenanceModeTrait;
 use App\Traits\SettingsTrait;
@@ -217,6 +223,9 @@ $metaAppTracking = MetaAppIntegration::where('app_type', 'customer')
             // sees before they buy. Through getWebConfig it is the MARKET's rate wherever a market has its own programme.
             'loyalty_point_item_purchase_point' => (float)getWebConfig(name: 'loyalty_point_item_purchase_point'),
             'payment_methods' => $paymentMethods,
+            // The methods THIS storefront may offer (J-09.4), beside the global list and never in place of it: a client that reads only
+            // `payment_methods` is answered exactly what it was answered before this existed.
+            'storefront_payment_methods' => $this->paymentMethodsOfTheStorefront(paymentMethods: $paymentMethods),
             'offline_payment' => $offlinePayment,
             'payment_method_image_path' => dynamicStorage(path: 'storage/app/public/payment_modules/gateway_image'),
             'ref_earning_status' => getWebConfig(name: 'ref_earning_status') ?? 0,
@@ -283,7 +292,16 @@ $metaAppTracking = MetaAppIntegration::where('app_type', 'customer')
         ]
             // The money of the storefront the app asked for, so it formats prices in that currency with that currency's decimals rather
             // than working them out from a numeric setting. Absent entirely unless a storefront trades in its own currency (GCC-05).
-            + app(StorefrontCurrency::class)->apiMoney());
+            + app(StorefrontCurrency::class)->apiMoney()
+            // And WHICH markets are paused, beside the platform's one maintenance switch rather than instead of it (K-V4): with six markets,
+            // a seller whose market is stopped and a seller whose market is selling were told the same thing, and a seller who works in both
+            // could not tell which of them stopped. Keyed by country, because this answer resolves no storefront of its own; absent while
+            // storefronts are off, and a market that is selling is not in the map.
+            + app(StorefrontLifecycle::class)->apiPause()
+            // And whether to ASK the customer for their marketing choice, which channels, and what to call the fields it posts
+            // (A2-13). The field names are the server's own, so an app cannot drift from the endpoint that reads the answer.
+            // Absent entirely while the forms switch or the consent gate is off, which is every installation today.
+            + app(MarketingConsentChoice::class)->apiAsk());
     }
 
     /**
@@ -331,6 +349,57 @@ $metaAppTracking = MetaAppIntegration::where('app_type', 'customer')
         });
 
         return $paymentMethods;
+    }
+
+    /**
+     * The payment methods the storefront of this request may offer (J-09.4).
+     *
+     * `payment_methods` cannot answer this and must not try. It is the GLOBAL list, and it applies only routing rules that name neither an
+     * amount band nor a country, for the reason `PaymentRoutingService::resolveWithoutAnOrder` gives: there is no order yet, so hiding a
+     * method on a maybe would hide a method the customer is entitled to. A client that reads only that key keeps the answer it has always
+     * had.
+     *
+     * What this key adds is the part the market DOES settle. The app says which storefront it is asking for, so:
+     *
+     *   - a hide rule bound to that country can be judged, which the global list has to skip. A rule bound to an amount band still cannot
+     *     be, and is still left alone;
+     *   - the currency is known, so `GatewayCurrencyPolicy` can be asked the same question the customer's checkout asks it at the moment a
+     *     payment starts. That is where a method that cannot take this market's money is refused today -- after the customer has chosen
+     *     it. A gateway with no currency list for this market, and a three-decimal market whose gateway nobody has verified, are both
+     *     absent here instead;
+     *   - the MERCHANT half can be asked: whether this shop's account with that provider has actually been confirmed live in this market,
+     *     in this currency ({@see GatewayCapabilityRegistry}). A gateway's own currency list says what the gateway can do in general and
+     *     nothing about whether the merchant can collect in Kuwait, and the market's readiness check already asks exactly this question
+     *     ({@see \App\Services\Payments\StorefrontPaymentReadiness::anEligibleGateway}) -- so an app was being offered a method whose
+     *     provider nobody had confirmed for its market, which the platform already knew it could not take a payment through.
+     *
+     * The LEGAL ENTITY of the market is deliberately NOT asked here. A market whose gateway account is filed under another company's name
+     * is not a market that offers one method fewer: `AccountOfTheSellingCompany` reads it as having no account of its own, and the payment
+     * is then taken through the platform's own settings, which is what every market with no account at all does. Whether that configuration
+     * is legitimate is the owner's open decision (recorded on `PaymentBelongsToOrder` and in that service's own notes), and until it is
+     * answered there is no rule here to apply.
+     *
+     * While storefronts are off, and for the default storefront, this is the global list with the everywhere-rules applied -- the same
+     * list, because the currency policy refuses nothing when no storefront trades in its own money, the capability registry refuses
+     * nothing while it is off, and a country rule of the one market there is was already an everywhere rule in effect.
+     *
+     * @param \Illuminate\Support\Collection $paymentMethods
+     * @return \Illuminate\Support\Collection
+     */
+    private function paymentMethodsOfTheStorefront($paymentMethods)
+    {
+        // StorefrontCatalog::country(), not StorefrontContext::current(): this route binds no storefront context, and the catalog's
+        // reader is the one that falls back to resolving the REQUEST -- which is where the app's `X-Storefront` header is. Asking the
+        // bound context would have answered the default market for every market, which is the trap this platform has paid for before.
+        // Null while storefronts are off, where the one storefront there is answers.
+        $country = StorefrontCatalog::country() ?? StorefrontContext::current()->country;
+
+        // The currency and merchant-account halves are `MethodsThisMarketCanCollectWith`, which the WEBSITE's payment page asks too: one
+        // rule in one place, because a list the app is offered and a list the website offers must not be able to disagree about which
+        // methods this market can take money with.
+        return app(MethodsThisMarketCanCollectWith::class)->keep(
+            (new PaymentRoutingService())->applyToModelsForStorefront($paymentMethods, $country),
+        );
     }
 
     public function unifiedAddressConfig(): array

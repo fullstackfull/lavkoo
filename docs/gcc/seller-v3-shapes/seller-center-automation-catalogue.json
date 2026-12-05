@@ -1,0 +1,82 @@
+{
+    "endpoint": "GET /api/v3/seller/seller-center/automation/catalogue",
+    "shape": {
+        "actions": {
+            "[]": {
+                "classification": {
+                    "class": "string",
+                    "reason": "null"
+                },
+                "fields": {
+                    "[]": {
+                        "(or)?": "empty",
+                        "key?": "string",
+                        "label?": "string",
+                        "max?": "null",
+                        "min?": "float|null",
+                        "options?": {
+                            "[]": "empty|string"
+                        },
+                        "required?": "bool",
+                        "type?": "string"
+                    }
+                },
+                "key": "string",
+                "permission": "string",
+                "required_settings": {
+                    "[]": "empty|string"
+                },
+                "revertible_columns": {
+                    "[]": "string"
+                },
+                "settings": {
+                    "[]": "empty|string"
+                },
+                "subject_types": {
+                    "[]": "string"
+                }
+            }
+        },
+        "scope": {
+            "[]": {
+                "key": "string",
+                "label": "string",
+                "max": "int",
+                "min": "null",
+                "options": {
+                    "[]": "empty"
+                },
+                "required": "bool",
+                "type": "string"
+            }
+        },
+        "triggers": {
+            "[]": {
+                "actions": {
+                    "[]": "string"
+                },
+                "fields": {
+                    "[]": {
+                        "key": "string",
+                        "label": "string",
+                        "max": "int",
+                        "min": "int",
+                        "options": {
+                            "[]": "empty"
+                        },
+                        "required": "bool",
+                        "type": "string"
+                    }
+                },
+                "key": "string",
+                "required_settings": {
+                    "[]": "empty|string"
+                },
+                "settings": {
+                    "[]": "string"
+                },
+                "subject_type": "string"
+            }
+        }
+    }
+}

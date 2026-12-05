@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Storefront\StorefrontResolver;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use RuntimeException;
@@ -265,6 +266,141 @@ class StorefrontCatalogTest extends TestCase
 
         $this->assertSame([4, 100.0, 20], [$saudiCopy->id, (float) $saudiCopy->unit_price, (int) $saudiCopy->current_stock]);
         $this->assertSame([5, 120.0, 2], [$emiratiCopy->id, (float) $emiratiCopy->unit_price, (int) $emiratiCopy->current_stock]);
+    }
+
+    /**
+     * D1-05: no code path writes one country's catalogue price from another country's, and nothing converts between the copies.
+     *
+     * The criterion above proves the two copies HOLD their own figures. This one is about WRITES, which is the harder half and the one
+     * the card's evidence line only ever asserted by absence ("no copy or sync tool exists; no test"). Repricing is driven through the
+     * model, because every writer of a product -- the admin form, the two seller APIs, the bulk price operation, the marketplace
+     * importers -- saves through it, so a model event, an observer or a "sync prices across markets" job added next month would be
+     * caught here rather than discovered by a Kuwaiti customer paying a riyal price.
+     *
+     * The WHOLE ROW of every other market is compared rather than its price, so a sync tool that moved the stock, the name or the
+     * status instead of the price would be caught by the same case.
+     */
+    public function test_repricing_one_markets_copy_writes_nothing_on_another_markets(): void
+    {
+        $this->giveTheCatalogThePriceColumnsAWriterWrites();
+        $this->insertCatalogProduct(id: 4, name: 'Shared serum', price: 100, stock: 20);
+        $this->insertCatalogProduct(id: 5, name: 'Shared serum', price: 120, stock: 2, country: 'AE');
+        $this->insertCatalogProduct(id: 6, name: 'Shared serum', price: 9, stock: 7, country: 'KW');
+        DB::table('products')->whereIn('id', [4, 5, 6])->update(['purchase_price' => 50, 'discount' => 5, 'discount_type' => 'flat']);
+        $this->switchStorefrontsOn();
+        $untouched = DB::table('products')->whereIn('id', [5, 6])->orderBy('id')->get()->map(fn (object $row) => (array) $row)->all();
+
+        $this->serveRequestFrom('SA');
+        // Without the `translate` eager load only: this world has no `translations` table, and what is under test is the WRITE path --
+        // the model's events, observers and any sync a future change hangs off them -- not the reading of a translated name.
+        $saudiCopy = Product::withoutGlobalScope('translate')->findOrFail(4);
+        $saudiCopy->unit_price = 555;
+        $saudiCopy->purchase_price = 400;
+        $saudiCopy->discount = 90;
+        $saudiCopy->current_stock = 1;
+        $saudiCopy->save();
+
+        $this->assertSame(555.0, (float) DB::table('products')->where('id', 4)->value('unit_price'), 'the catalogue really moved, or this test proves nothing');
+        $this->assertSame(
+            $untouched,
+            DB::table('products')->whereIn('id', [5, 6])->orderBy('id')->get()->map(fn (object $row) => (array) $row)->all(),
+            'another market\'s row changed when this one was repriced',
+        );
+    }
+
+    /**
+     * No auto-FX, as a guard with nothing tolerated: not one file of the application writes a product's price in the same file as a
+     * currency converter.
+     *
+     * This is the clause the criterion states and the one a reading cannot establish, because the dangerous version of this feature is
+     * easy to write and looks helpful -- take the Saudi price, convert it at today's rate, write it on the Kuwaiti copy -- and it turns
+     * an operator's exchange-rate edit into a price change in six markets. The list is EMPTY and must stay empty; a file that needs
+     * both has to be added here, where this docblock is read.
+     */
+    public function test_no_file_writes_a_product_price_in_the_same_file_as_a_currency_converter(): void
+    {
+        $this->assertSame([], $this->sourceFilesNamingAll(["'unit_price' =>", 'usdToDefaultCurrency']));
+        $this->assertSame([], $this->sourceFilesNamingAll(["'unit_price' =>", 'defaultCurrencyToUsd']));
+        $this->assertNotSame([], $this->sourceFilesNamingAll(["'unit_price' =>"]), 'the scan found no price writer at all, so the two empty answers above mean nothing');
+    }
+
+    /**
+     * And the copy tool the card says does not exist: a sync between markets has to read a price and name the market column, so the
+     * files that do both are the only place one could live. There are eight, and each writes or reads a product of ONE market. The
+     * channel dispatch's materializer stamps the order with the market of the marketplace ACCOUNT the order came from and writes each
+     * line's price from that marketplace's own order line, so it reads no other market's price and converts nothing.
+     *
+     * The eighth is the one file on this list that really does copy a product from one market to another, and it is here deliberately:
+     * `ProductCopyToCountry` names the market column because it WRITES the target country on the new row, and it names the price columns
+     * because it writes them to ZERO -- `NOT_CARRIED` holds `unit_price`, `purchase_price` and `discount` at 0, which is the opposite of
+     * the dangerous feature this register exists to catch. No rate is read, no source price is carried, and
+     * `ProductCopyToCountryTest::test_the_copy_carries_no_stock_and_no_price` is the measurement of that. It joined this list in round 12
+     * when the copy stopped carrying the selling company, which added the market column's own constant to the file.
+     */
+    public function test_the_files_that_name_both_a_product_price_and_the_market_column_are_the_ones_on_record(): void
+    {
+        $this->assertSame([
+            'app/Http/Controllers/Admin/Product/ProductController.php',
+            'app/Http/Controllers/RestAPI/v3/seller/OrderController.php',
+            'app/Http/Requests/ProductAddRequest.php',
+            'app/Models/Product.php',
+            'app/Services/Catalog/ProductCopyToCountry.php',
+            'app/Services/ProductService.php',
+            'app/Services/SalesChannels/Dispatch/ChannelOrderMaterializer.php',
+            'app/Utils/OrderManager.php',
+        ], $this->sourceFilesNamingAll(['unit_price', 'storefront_country']));
+    }
+
+    /**
+     * The price columns a real writer writes, which the catalogue fixture of this file does not carry.
+     *
+     * `BuildsStorefrontCatalog` builds the narrowest `products` table the visibility tests need -- a name, a price and a stock level --
+     * and a WRITE through the model touches the rest. Added here rather than in the shared trait, which seven other worlds build on,
+     * and taken from `BuildsProductCatalog`, where the same columns are already declared at the precision the migrations give them.
+     */
+    private function giveTheCatalogThePriceColumnsAWriterWrites(): void
+    {
+        Schema::table('products', function (Blueprint $table): void {
+            $table->decimal('purchase_price', 40, 20)->default(0);
+            $table->string('discount')->default(0);
+            $table->string('discount_type')->default('flat');
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Every PHP file of the application whose text holds all of these, relative to the project root and sorted.
+     *
+     * The scan asserts its own reach, because a scan that read nothing would make an "is empty" assertion pass by finding no file.
+     *
+     * @param list<string> $needles
+     * @return list<string>
+     */
+    private function sourceFilesNamingAll(array $needles): array
+    {
+        $found = [];
+        $read = 0;
+
+        foreach (['app', 'Modules', 'routes'] as $directory) {
+            foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(base_path($directory))) as $file) {
+                if (!$file->isFile() || $file->getExtension() !== 'php') {
+                    continue;
+                }
+                $read++;
+                $source = (string) file_get_contents($file->getPathname());
+                foreach ($needles as $needle) {
+                    if (!str_contains($source, $needle)) {
+                        continue 2;
+                    }
+                }
+                $found[] = str_replace(base_path() . '/', '', $file->getPathname());
+            }
+        }
+
+        $this->assertGreaterThan(2000, $read, 'the scan read almost no file, so it proves nothing');
+        sort($found);
+
+        return $found;
     }
 
     public function test_the_other_visibility_rules_still_apply_inside_a_storefront(): void

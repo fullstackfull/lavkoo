@@ -4,6 +4,7 @@ namespace App\Services\SellerIntelligence;
 
 use App\Models\SellerInsight;
 use App\Services\Marketplace\SellerMarketTotals;
+use App\Services\Marketplace\SellerRevenueCurrency;
 use App\Services\Marketplace\SlaService;
 use App\Services\Marketplace\VendorLedger;
 use App\Services\SellerCenter\Revenue;
@@ -21,6 +22,10 @@ use Illuminate\Support\Facades\Schema;
  * The comparison is the part that carries the meaning. "124 orders" says nothing without yesterday's
  * number beside it, and a percentage against a day that had no orders is arithmetic that produces
  * infinity, so it is reported as null and the client says "no comparison" rather than "+∞%".
+ *
+ * The same reasoning about the CURRENCY (E-18): while `gcc.seller.revenue_by_currency` is on the day's revenue names the currency it is in,
+ * a day whose orders were taken in more than one has no single figure, and no percentage is taken between two days in different currencies.
+ * Off, which is the default, the figures, the answer keys and the statements are what they have always been.
  */
 class DailyBriefingService
 {
@@ -29,6 +34,7 @@ class DailyBriefingService
         private readonly SlaService $sla,
         private readonly VendorLedger $ledger,
         private readonly SellerMarketTotals $totals,
+        private readonly SellerRevenueCurrency $revenueCurrency,
     ) {
     }
 
@@ -80,13 +86,41 @@ class DailyBriefingService
 
         // One definition of revenue for the whole platform: delivered lines, net of the line's own
         // discount. The briefing, the home KPIs, reconciliation and the payout all read it here.
-        $revenue = Revenue::total($sellerId, $from, $to);
+        $money = $this->revenueOfDay($sellerId, $from, $to);
 
         return [
             'orders' => (clone $orders)->count(),
-            'revenue' => round($revenue, 2),
+            'revenue' => $money['revenue'],
             'cancelled' => (clone $orders)->where('order_status', 'canceled')->count(),
             'returned' => (clone $orders)->where('order_status', 'returned')->count(),
+        ] + $money['named'];
+    }
+
+    /**
+     * The day's revenue, and the keys that say which currency it is in while the switch is on.
+     *
+     * Off is the one statement and the one figure the briefing has always carried, rounded exactly as it was. On, the day is counted by
+     * currency and the single figure is published only where the day holds one -- the rest of the answer keeps every count it had, because a
+     * count has no currency.
+     *
+     * @return array{revenue: ?float, currency_code: ?string, named: array<string, mixed>}
+     */
+    private function revenueOfDay(int|string $sellerId, Carbon $from, Carbon $to): array
+    {
+        if (!$this->revenueCurrency->isEnabled()) {
+            return ['revenue' => round(Revenue::total($sellerId, $from, $to), 2), 'currency_code' => null, 'named' => []];
+        }
+
+        $money = $this->revenueCurrency->revenue(Revenue::totalsByCurrency($sellerId, $from, $to));
+        $refused = $money['revenue_refused_because'];
+
+        return [
+            'revenue' => $money['revenue'] === null ? null : round($money['revenue'], 2),
+            'currency_code' => $money['currency_code'],
+            'named' => [
+                'currency_code' => $money['currency_code'],
+                'revenue_by_currency' => $money['revenue_by_currency'],
+            ] + ($refused === null ? [] : ['revenue_refused_because' => $refused]),
         ];
     }
 
@@ -217,10 +251,18 @@ class DailyBriefingService
         $change = [];
 
         foreach (['orders', 'revenue', 'cancelled', 'returned'] as $key) {
-            $before = (float) ($yesterday[$key] ?? 0);
-            $now = (float) ($today[$key] ?? 0);
+            $now = $today[$key] ?? null;
+            $before = $yesterday[$key] ?? null;
 
-            $change[$key] = $before > 0 ? round((($now - $before) / $before) * 100, 1) : null;
+            $change[$key] = $now === null || $before === null || (float) $before <= 0
+                ? null
+                : round((((float) $now - (float) $before) / (float) $before) * 100, 1);
+        }
+
+        // Two days in different currencies have no percentage between them, and a day that mixes currencies has no figure to take one of.
+        // Both keys are absent while the switch is off, so this changes nothing there.
+        if (($today['currency_code'] ?? null) !== ($yesterday['currency_code'] ?? null)) {
+            $change['revenue'] = null;
         }
 
         return $change;

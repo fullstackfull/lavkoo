@@ -22,6 +22,7 @@ use App\Models\Seller;
 use App\Models\User;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Storefront\StorefrontLifecycle;
+use App\Services\Storefront\StorefrontPushTopics;
 use App\Services\Storefront\StorefrontPreflight;
 use App\Services\Storefront\StorefrontTaxApproval;
 use Illuminate\Database\Schema\Blueprint;
@@ -204,7 +205,7 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
     private function addWhatTheStaffAndTheVendorsRead(): void
     {
         Schema::table('orders', function (Blueprint $table) {
-            $table->text('cause')->nullable();
+            $table->string('cause')->nullable();
             $table->decimal('edit_due_amount', 18, 12)->default(0);
             $table->decimal('edit_return_amount', 18, 12)->default(0);
             $table->decimal('deliveryman_charge', 16, 2)->default(0);
@@ -437,8 +438,44 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
         }
 
         $this->assertTheStorefrontIsInTheState(country: $country, state: $state);
+        $this->readAwayTheMaintenanceEdge(country: $country, state: $state);
 
         return $shopper;
+    }
+
+    /**
+     * The pushes the STATE itself sends, read away before the step under test runs: a storefront paused in maintenance tells that market's
+     * sellers so their app can show the maintenance screen (K-11) and that market's customers so the shop they are looking at does not
+     * close silently (A1-17). Those messages belong to StorefrontMaintenancePushTest, not to any assertion here about what a step tells a
+     * device.
+     *
+     * Asserted rather than discarded, in both directions: the maintenance state sends exactly those two messages to exactly that market's
+     * two topics, and every other state sends nothing at all. Reading them away silently would let a message change, or reach another
+     * market, with eighteen tests here staying green.
+     *
+     * THE CUSTOMER TOPIC WAS ADDED ON 2026-12-04, AND THIS ASSERTION IS WHY IT WAS NOTICED HERE. Until that day the lifecycle told the
+     * sellers and told the customers nothing, and this list named one topic; the clause that moved is the AUDIENCE, and the clause that
+     * did not is the isolation -- no device token, and no other market's topic, is told by a state edge. The list is spelled out in the
+     * order the lifecycle sends them, so a reordering is a visible change here rather than a silent one.
+     */
+    private function readAwayTheMaintenanceEdge(string $country, ?string $state): void
+    {
+        $sent = $this->takeThePushes();
+
+        if ($state !== StorefrontLifecycle::MAINTENANCE) {
+            $this->assertSame([], $sent, 'a state that is not a maintenance tells the sellers nothing');
+
+            return;
+        }
+
+        $this->assertSame(
+            [
+                [StorefrontPushTopics::sellerMaintenance(country: $country), translate('Maintenance_Mode_start')],
+                [StorefrontPushTopics::customerMaintenance(country: $country), translate('Maintenance_Mode_start')],
+            ],
+            array_map(static fn (array $push) => [$push['topic'] ?? null, $push['data']['title'] ?? null], $sent),
+            'the maintenance of a market is told to that market\'s sellers and to its customers, and to no device and no other market',
+        );
     }
 
     private function putTheStorefrontIn(string $country, string $state): void
@@ -560,7 +597,9 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
 
         foreach ($told as $device => $expected) {
             $text = str_replace('{orderId}', (string) $orderId, $expected['text']);
-            $toTheDevice = array_values(array_filter($sent, fn (array $push) => $push['token'] === $device));
+            // A push to a TOPIC carries no token, so it is not a push to any device (K-11). Reading the key outright used to end the test with
+            // "Undefined array key" the moment such a message was in the batch.
+            $toTheDevice = array_values(array_filter($sent, fn (array $push) => ($push['token'] ?? null) === $device));
 
             $this->assertCount(1, $toTheDevice, "{$device} is told once: {$text}");
             $this->assertSame(

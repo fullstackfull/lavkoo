@@ -45,7 +45,7 @@ trait BuildsSellerApiWorld
             $table->string('f_name')->nullable();
             $table->string('l_name')->nullable();
             $table->string('status')->default('approved');
-            $table->string('auth_token')->nullable();
+            $table->text('auth_token')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });

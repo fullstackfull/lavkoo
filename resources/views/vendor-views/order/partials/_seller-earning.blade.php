@@ -13,27 +13,27 @@
         <div class="d-grid gap-2 fs-12">
             <div class="d-flex justify-content-between">
                 <span>{{ translate('Items_total') }}</span>
-                <span class="fw-semibold">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $sellerEarning['items']['price']), currencyCode: getCurrencyCode()) }}</span>
+                <span class="fw-semibold">{{ orderMoney(order: $order, amount: $sellerEarning['items']['price']) }}</span>
             </div>
 
             @if($sellerEarning['items']['discount'] > 0)
                 <div class="d-flex justify-content-between">
                     <span>{{ translate('Discount') }}</span>
-                    <span class="fw-semibold">- {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $sellerEarning['items']['discount']), currencyCode: getCurrencyCode()) }}</span>
+                    <span class="fw-semibold">- {{ orderMoney(order: $order, amount: $sellerEarning['items']['discount']) }}</span>
                 </div>
             @endif
 
             @if($sellerEarning['items']['tax'] > 0)
                 <div class="d-flex justify-content-between">
                     <span>{{ translate('Tax') }}</span>
-                    <span class="fw-semibold">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $sellerEarning['items']['tax']), currencyCode: getCurrencyCode()) }}</span>
+                    <span class="fw-semibold">{{ orderMoney(order: $order, amount: $sellerEarning['items']['tax']) }}</span>
                 </div>
             @endif
 
             @if(!is_null($sellerEarning['commission_amount']))
                 <div class="d-flex justify-content-between text-danger">
                     <span>{{ translate('Marketplace_commission') }}</span>
-                    <span class="fw-semibold">- {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $sellerEarning['commission_amount']), currencyCode: getCurrencyCode()) }}</span>
+                    <span class="fw-semibold">- {{ orderMoney(order: $order, amount: $sellerEarning['commission_amount']) }}</span>
                 </div>
 
                 {{-- The rule that charged, not just the amount it took. --}}
@@ -51,7 +51,7 @@
             @if(!is_null($sellerEarning['seller_receives']))
                 <div class="d-flex justify-content-between align-items-center">
                     <span class="fw-bold">{{ translate('You_receive') }}</span>
-                    <span class="fw-bold fs-16 text--primary">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $sellerEarning['seller_receives']), currencyCode: getCurrencyCode()) }}</span>
+                    <span class="fw-bold fs-16 text--primary">{{ orderMoney(order: $order, amount: $sellerEarning['seller_receives']) }}</span>
                 </div>
             @else
                 <div class="text-muted">{{ translate('The_marketplace_has_not_recorded_the_earning_for_this_order_yet') }}</div>
@@ -67,7 +67,7 @@
                             <span class="text-muted">{{ translate('Available_on') }} {{ date('d M Y', strtotime($entry['available_at'])) }}</span>
                         @endif
                         <span class="fw-semibold {{ $entry['credit'] > 0 ? 'text-success' : 'text-danger' }}">
-                            {{ $entry['credit'] > 0 ? '' : '- ' }}{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $entry['credit'] > 0 ? $entry['credit'] : $entry['debit']), currencyCode: getCurrencyCode()) }}
+                            {{ $entry['credit'] > 0 ? '' : '- ' }}{{ orderMoney(order: $order, amount: $entry['credit'] > 0 ? $entry['credit'] : $entry['debit']) }}
                         </span>
                     </span>
                 </div>

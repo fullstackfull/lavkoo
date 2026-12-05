@@ -54,7 +54,8 @@
     </x-sc.page-header>
 
     <div class="sc-scroll">
-        {{-- KPI strip. A null comparison renders `—`, never `0%` (handoff 04 §28). --}}
+        {{-- KPI strip. A null comparison renders `—`, never `0%` (handoff 04 §28), and a money KPI with no single
+             currency renders `—` with each currency's own figure under the strip rather than a mixed sum (E-18). --}}
         @if ($kpis === null)
             <div class="sc-kpis">
                 @for ($cell = 0; $cell < 6; $cell++)
@@ -65,20 +66,31 @@
             <div class="sc-kpis">
                 @foreach ($kpis as $kpi)
                     <x-sc.kpi :label="translate($kpi['key'])"
-                              :value="($kpi['rate'] ?? false)
-                                    ? (($kpi['value'] === null) ? '—' : number_format($kpi['value'], 1) . '%')
-                                    : (($kpi['money'] ?? false) ? number_format($kpi['value']) : number_format($kpi['value']))"
-                              :unit="($kpi['money'] ?? false) ? ($currency ?: 'SYP') : null"
+                              :value="($kpi['value'] === null)
+                                    ? '—'
+                                    : (($kpi['rate'] ?? false) ? number_format($kpi['value'], 1) . '%' : number_format($kpi['value']))"
+                              :unit="($kpi['money'] ?? false) && $kpi['value'] !== null ? ($kpi['currency_code'] ?? ($currency ?: 'SYP')) : null"
                               :delta="$kpi['delta']"
                               :improving="$kpi['improving']" />
                 @endforeach
             </div>
+            @foreach ($kpis as $kpi)
+                @if (($kpi['refused_because'] ?? null) !== null && ($kpi['by_currency'] ?? []) !== [])
+                    <div class="sc-muted" style="font-size:12px;padding:0 16px 8px">
+                        {{ translate($kpi['key']) }} · {{ translate($kpi['refused_because']) }} ·
+                        @foreach ($kpi['by_currency'] as $earnedInCurrency)
+                            <span class="sc-num" dir="ltr">{{ number_format((float) $earnedInCurrency['revenue'], 2) }} {{ $earnedInCurrency['currency_code'] }}</span>@if (!$loop->last) · @endif
+                        @endforeach
+                    </div>
+                @endif
+            @endforeach
         @endif
 
         <div class="sc-page sc-grid-home">
             <div class="sc-stack">
                 {{-- Sales trend --}}
-                <x-sc.card :title="translate('sales_trend')" :context="translate($period) . ' · ' . ($currency ?: 'SYP')">
+                <x-sc.card :title="translate('sales_trend')"
+                           :context="translate($period) . ' · ' . ($trend['currency_code'] ?? ($currency ?: 'SYP'))">
                     <x-slot:actions>
                         <div class="sc-legend">
                             <span><i class="sc-legend__swatch"></i> {{ translate('this_period') }}</span>
@@ -88,6 +100,15 @@
 
                     @if ($trend === null)
                         <x-sc.skeleton :height="150" />
+                    @elseif (($trend['refused_because'] ?? null) !== null)
+                        {{-- One line per currency: a line whose points are riyals on some days and dirhams on others is not a line (E-18). --}}
+                        <div class="sc-muted" style="font-size:12px;padding:0 16px 8px">{{ translate($trend['refused_because']) }}</div>
+                        @foreach ($trend['by_currency'] as $soldInCurrency)
+                            <div class="sc-muted" style="font-size:12px;padding:0 16px">{{ $soldInCurrency['currency_code'] }}</div>
+                            <x-sc.chart-line :series="$soldInCurrency['current']"
+                                             :compare="$compare ? $soldInCurrency['previous'] : []"
+                                             :labels="$trend['labels']" :height="150" />
+                        @endforeach
                     @elseif (array_sum($trend['current']) <= 0 && array_sum($trend['previous']) <= 0)
                         <x-sc.empty glyph="chart-line-up" :title="translate('no_sales_in_this_period')"
                                     :text="translate('sales_appear_here_once_orders_are_delivered')" />
@@ -129,7 +150,11 @@
                 <x-sc.card :title="translate('top_products')" flush>
                     @if ($topProducts === null)
                         <div style="padding:14px 16px"><x-sc.skeleton :height="96" /></div>
-                    @elseif ($topProducts === [])
+                    @elseif ($topProducts['refused_because'])
+                        <div style="padding:14px 16px">
+                            <x-sc.alert tone="high" compact>{{ translate($topProducts['refused_because']) }}</x-sc.alert>
+                        </div>
+                    @elseif ($topProducts['rows'] === [])
                         <x-sc.empty glyph="tag" :title="translate('no_sales_in_this_period')"
                                     :text="translate('the_products_that_sell_appear_here_ranked_by_revenue')" />
                     @else
@@ -140,12 +165,16 @@
                                         <th>{{ translate('product') }}</th>
                                         <th style="width:130px">{{ translate('sku') }}</th>
                                         <th class="sc-cell--num" style="width:70px">{{ translate('units') }}</th>
-                                        <th class="sc-cell--num" style="width:120px">{{ translate('revenue') }}</th>
+                                        <th class="sc-cell--num" style="width:120px">
+                                            {{ translate('revenue') }}@if ($topProducts['currency_code'])
+                                                <span class="sc-muted">· {{ $topProducts['currency_code'] }}</span>
+                                            @endif
+                                        </th>
                                         <th class="sc-cell--num" style="width:80px">{{ translate('stock') }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach ($topProducts as $product)
+                                    @foreach ($topProducts['rows'] as $product)
                                         <tr>
                                             <td>{{ $product['name'] }}</td>
                                             <td class="sc-code sc-muted">{{ $product['sku'] }}</td>

@@ -29,6 +29,9 @@ use Tests\TestCase;
  */
 class ComplianceClaimPayloadsTest extends TestCase
 {
+    /** A NUMBER, because `APIGuestMiddleware` now asks `GuestIdentifier::isIssued()` and a guest id is `guest_users.id`: a word was accepted before this and went on to be written into `carts.customer_id`, a `bigInteger` (A2-07). What is being measured here is the storefront's refusal, which happens after the gate. */
+    private const GUEST_ID = 1;
+
     use ApprovesStorefrontTax;
     use BuildsStorefrontLegalDocuments;
     use RestoresLanguageFiles;
@@ -99,7 +102,7 @@ class ComplianceClaimPayloadsTest extends TestCase
         $route = collect(Route::getRoutes()->getRoutes())->first(fn (RoutingRoute $candidate) => str_ends_with((string) $candidate->getActionName(), self::PAY));
         $this->assertNotNull($route);
 
-        return $this->postJson('/' . $route->uri(), ['guest_id' => 'guest-1'], ['X-Storefront' => $country]);
+        return $this->postJson('/' . $route->uri(), ['guest_id' => self::GUEST_ID], ['X-Storefront' => $country]);
     }
 
     /** @param list<array<string, mixed>> $findings */

@@ -18,8 +18,12 @@ use App\Models\ShippingAddress;
 use App\Models\SupportTicket;
 use App\Models\SupportTicketConv;
 use App\Models\Wishlist;
+use App\Services\Storefront\OrderMarketReading;
 use App\Services\Address\AddressSchema;
 use App\Services\Address\AddressSnapshot;
+use App\Services\Address\StorefrontAddressService;
+use App\Services\Shipping\CrossBorderPolicy;
+use App\Services\Shipping\ShippingEligibility;
 use App\Services\CustomerAccountDeletionGuardService;
 use App\Services\CustomerAccountDeletionService;
 use App\Services\DigitalFileAddressService;
@@ -29,6 +33,7 @@ use App\Traits\CommonTrait;
 use App\Traits\PdfGenerator;
 use App\Traits\FileManagerTrait;
 use App\Models\User;
+use App\Services\Marketing\MarketingConsentChoice;
 use App\Utils\CustomerManager;
 use App\Utils\Helpers;
 use Illuminate\Database\Eloquent\Builder;
@@ -45,6 +50,7 @@ use Modules\Auction\app\Models\AuctionProduct;
 use Modules\Auction\app\Models\AuctionSavedProduct;
 use Modules\Auction\app\Services\AuctionAccountDeletionGuardService;
 use App\Services\Storefront\StorefrontCurrency;
+use App\Services\Wallet\MarketBalanceReader;
 
 class CustomerController extends Controller
 {
@@ -61,6 +67,7 @@ class CustomerController extends Controller
         private readonly DigitalFileAddressService $digitalFileAddresses,
         private readonly CustomerAccountDeletionGuardService $accountDeletionGuard,
         private readonly CustomerAccountDeletionService $customerAccountDeletionService,
+        private readonly OrderMarketReading $orderMarketReading,
     )
     {
     }
@@ -91,7 +98,29 @@ class CustomerController extends Controller
             $user->show_auction_menu_for_customer = $hasEngagement ? 1 : 0;
         }
 
-        return response()->json($user, 200);
+        // The two balances of the market being served, which the app names in its `X-Storefront` header (E-01, E-04, J-09). Every other
+        // customer-facing balance read already asks MarketBalanceReader -- the wallet list, the loyalty list, both web pages, the till's
+        // customer lookup and the overdraft check that judges a wallet payment -- and this profile was the one that did not, so a customer
+        // with a hundred dinars in Kuwait and nothing in Riyadh was shown one number here that was neither, beside a wallet screen that had
+        // it right. The reader answers the `users` column untouched for a market that has not been switched over and for a request that
+        // names no market, which is every request as the platform ships, so the shape of this answer does not move: a whole number of
+        // points still reaches the app without a decimal point.
+        //
+        // Replaced in the payload rather than on the model, deliberately: `$user` is the authenticated instance for the whole request, and
+        // writing a market's balance onto it would leave the wrong figure in the one column every movement is still written to, for anything
+        // later in the request that saved it.
+        // `$user` and not `$getUser`: this answer has always been `$user` serialised, so the two balances are replaced in THAT payload and
+        // every other field keeps the shape the app has always read. The guards hand over `App\User`, which the reader takes.
+        $balances = app(MarketBalanceReader::class);
+
+        return response()->json(array_replace($user->toArray(), [
+            'wallet_balance' => $balances->wallet($user),
+            'loyalty_point' => $balances->points($user),
+        // And the marketing choices this customer HOLDS, so the app's account page can show its boxes ticked the way the website's
+        // does -- it reads `holdsAGrant()` per channel as it renders, and an app has no such moment (A2-13). The held state, not the
+        // last decision: a grant then a withdrawal reads false. Absent entirely while the forms switch or the consent gate is off,
+        // which is every installation today, so the shape of this answer does not move.
+        ] + app(MarketingConsentChoice::class)->apiHeldBy((int) $user->id)), 200);
     }
 
     public function create_support_ticket(SupportTicketRequest $request)
@@ -301,7 +330,33 @@ class CustomerController extends Controller
     {
         $addresses = $this->ownAddresses(request: $request)->get();
 
-        return response()->json(AddressSchema::enabled() ? $addresses->map(fn (ShippingAddress $address): array => AddressSnapshot::build($address))->values() : $addresses, 200);
+        // A2-12: each saved address says whether the storefront this request is served from can deliver to it, and the checkout refuses
+        // the ones it cannot by the same rule. Added only while the cross-border engine is ON: with it off the question does not arise,
+        // every saved address is deliverable, and this answer stays byte for byte the one an unmigrated store has always given.
+        $undeliverable = ShippingEligibility::isOn() ? app(StorefrontAddressService::class)->undeliverableAddressIds($addresses) : null;
+        // The REASON as well as the flag, already in the customer's language, and only on an address that has one (J-14). An app that
+        // learns which address cannot be delivered to has to be able to say why, and the sentence it shows must be the sentence the
+        // checkout refuses the order with -- so it is this key, translated here, rather than a string the app keeps in step by hand.
+        $refusal = static fn (): string => translate(CrossBorderPolicy::REFUSAL);
+        $flagOf = static fn (ShippingAddress $address): array => $undeliverable === null
+            ? []
+            : (in_array($address->getKey(), $undeliverable, true)
+                ? ['storefront_can_deliver' => false, 'storefront_delivery_refusal' => $refusal()]
+                : ['storefront_can_deliver' => true]);
+
+        if (!AddressSchema::enabled()) {
+            return response()->json(
+                $undeliverable === null
+                    ? $addresses
+                    : $addresses->map(static fn (ShippingAddress $address): array => $address->toArray() + $flagOf($address))->values(),
+                200,
+            );
+        }
+
+        return response()->json(
+            $addresses->map(static fn (ShippingAddress $address): array => AddressSnapshot::build($address) + $flagOf($address))->values(),
+            200,
+        );
     }
 
     public function add_new_address(Request $request):JsonResponse
@@ -485,6 +540,7 @@ class CustomerController extends Controller
                         $query->where('order_type', 'default_type');
                     });
             })
+            ->when($request['storefront'], fn ($query) => $this->orderMarketReading->narrowToPickedMarket($query, $request['storefront']))
             ->orderBy('id', 'desc')
             ->paginate($request['limit'], ['*'], 'page', $request['offset']);
 
@@ -496,6 +552,10 @@ class CustomerController extends Controller
 
             return $data;
         });
+
+        // Additive: the row's own columns are untouched and three keys say what they MEAN -- an order that carries no stamp still names
+        // the market and the company it was sold by, which a null column cannot do.
+        $this->orderMarketReading->nameOn($orders->items());
 
         $orders = [
             'total_size' => $orders->total(),
@@ -550,6 +610,9 @@ class CustomerController extends Controller
             $query['reviewData'] = $reviewData;
             return $query;
         });
+
+        $this->orderMarketReading->nameOn($detailsList->pluck('order')->filter());
+
         return response()->json($detailsList, 200);
     }
 
@@ -618,6 +681,7 @@ class CustomerController extends Controller
             $order['offlinePayments']->payment_info = $order->offlinePayments->payment_info;
         }
         $order = json_decode(json_encode($order), true);
+        $order += $this->orderMarketReading->of($order);
         // Additive: only an order that has provider shipments carries this key, so existing responses are unchanged.
         if ($fulfillments = app(CustomerFulfillmentPresenter::class)->forOrder((int) $order['id'])) {
             $order['fulfillments'] = $fulfillments;
@@ -650,6 +714,14 @@ class CustomerController extends Controller
             'password' => $password,
             'updated_at' => now(),
         ]);
+
+        // The account page's half of the marketing choice (I1-05, A1-V6), through the one service the website's own account page uses:
+        // a grant per ticked channel, and a WITHDRAWAL per channel unticked that held a grant -- on this screen the customer is
+        // deciding, which is why it may withdraw where registration may not. A save that changes nothing writes nothing, because the
+        // store is append-only and a row per save is noise rather than a trail. It answers 0 before reading anything while the consent
+        // gate or the forms switch is off, which is every installation today.
+        app(MarketingConsentChoice::class)->recordOnTheAccountPage(customerId: (int) $request->user()->id, input: $request->all());
+
         return response()->json(['message' => translate('successfully updated!')], 200);
     }
 

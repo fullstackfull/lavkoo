@@ -61,7 +61,7 @@ trait DrivesTheAdminRefund
             $table->string('change_by')->nullable();
             $table->unsignedBigInteger('change_by_id')->nullable();
             $table->string('status')->nullable();
-            $table->text('message')->nullable();
+            $table->longText('message')->nullable();
             $table->text('approved_note')->nullable();
             $table->text('rejected_note')->nullable();
             $table->timestamps();
@@ -71,13 +71,13 @@ trait DrivesTheAdminRefund
         Schema::create('seller_wallets', function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('seller_id')->nullable();
-            $table->decimal('total_earning', 24, 6)->default(0);
-            $table->decimal('withdrawn', 24, 6)->default(0);
-            $table->decimal('commission_given', 24, 6)->default(0);
-            $table->decimal('pending_withdraw', 24, 6)->default(0);
-            $table->decimal('delivery_charge_earned', 24, 6)->default(0);
-            $table->decimal('collected_cash', 24, 6)->default(0);
-            $table->decimal('total_tax_collected', 24, 6)->default(0);
+            $table->decimal('total_earning', 40, 20)->default(0);
+            $table->decimal('withdrawn', 40, 20)->default(0);
+            $table->decimal('commission_given', 40, 20)->default(0);
+            $table->decimal('pending_withdraw', 40, 20)->default(0);
+            $table->decimal('delivery_charge_earned', 40, 20)->default(0);
+            $table->decimal('collected_cash', 40, 20)->default(0);
+            $table->decimal('total_tax_collected', 40, 20)->default(0);
             $table->timestamps();
         });
 
@@ -163,7 +163,7 @@ trait DrivesTheAdminRefund
             $table->string('paid_to')->nullable();
             $table->string('payment_method')->nullable();
             $table->string('payment_status')->nullable();
-            $table->decimal('amount', 16, 2)->default(0);
+            $table->decimal('amount', 40, 20)->default(0);
             $table->string('transaction_type')->nullable();
             $table->unsignedBigInteger('order_details_id')->nullable();
             $table->unsignedBigInteger('refund_id')->nullable();
@@ -199,7 +199,7 @@ trait DrivesTheAdminRefund
             $table->string('name')->nullable();
             $table->string('email')->nullable();
             $table->unsignedBigInteger('admin_role_id')->default(1);
-            $table->integer('status')->default(1);
+            $table->boolean('status')->default(1);
             $table->timestamps();
         });
         DB::table('admins')->insert(['id' => 1, 'name' => 'Admin', 'email' => 'master@example.test', 'admin_role_id' => 1]);

@@ -2,11 +2,13 @@
 
 namespace App\Services\Storefront;
 
+use App\Services\BusinessSettingService;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Support\Facades\Schema;
 use InvalidArgumentException;
+use Throwable;
 
 /**
  * I2-11 to I2-17: the state a storefront is in, kept for each country in the database. A storefront nobody has prepared is a draft. It becomes ready when its prerequisites
@@ -80,6 +82,59 @@ final class StorefrontLifecycle
     /**
      * @return array{state: string, mode: ?string, reason: ?string, message: ?string, until: ?string, changed_by: ?string, reference: ?string, changed_at: ?string, implicit: bool}
      */
+    /**
+     * Which markets are paused, for the apps (K-V4).
+     *
+     * The platform has had ONE maintenance switch since it had one market, and that is what both apps are still told: `maintenance_mode`
+     * with no country in it. With six markets a seller whose market is paused and a seller whose market is selling are told the same thing,
+     * and a seller who works in both cannot tell which of them stopped -- the maintenance screen of the seller app has no market in it at
+     * all. This is the per-market answer BESIDE that one and not instead of it: the global block is unchanged, so an app build that reads
+     * only it behaves exactly as before.
+     *
+     * Keyed by country, and every paused market at once, because `/api/v1/config` deliberately resolves NO storefront
+     * (`ResolveStorefrontMiddlewareTest` pins that: the config answer must not depend on which market asked for it, so that it stays one
+     * cacheable answer). An app knows which market it is working in and reads its own entry; a seller who works in two can be told about
+     * both without asking twice.
+     *
+     * Absent entirely while storefronts are off, like `StorefrontCurrency::apiMoney()`, and a market that is selling is simply not in the
+     * map: a key that is there and empty would have an app draw a pause with no reason in it.
+     *
+     * Five fields per market and no more. `reason`, `changed_by` and `reference` are the operator's own record of WHY a market was stopped
+     * and who stopped it -- the minutes of a meeting, a person's name -- and an app has no business holding any of it. `message` is the text
+     * written for the people who will read it.
+     *
+     * @return array{storefront_pause?: array<string, array{country: string, state: string, mode: string|null, message: string|null, until: string|null}>}
+     */
+    public function apiPause(): array
+    {
+        $resolver = StorefrontResolver::fromConfig();
+
+        if (!$resolver->isEnabled()) {
+            return [];
+        }
+
+        $paused = [];
+
+        foreach ($resolver->configuredCountries() as $country) {
+            $code = $this->codeOf((string) $country);
+            $status = $this->statusOf($code);
+
+            if (($status['state'] ?? null) !== self::PAUSED) {
+                continue;
+            }
+
+            $paused[$code] = [
+                'country' => $code,
+                'state' => (string) $status['state'],
+                'mode' => $status['mode'] ?? null,
+                'message' => $status['message'] ?? null,
+                'until' => $status['until'] ?? null,
+            ];
+        }
+
+        return $paused === [] ? [] : ['storefront_pause' => $paused];
+    }
+
     public function statusOf(string $country): array
     {
         $code = $this->codeOf($country);
@@ -200,6 +255,8 @@ final class StorefrontLifecycle
      */
     private function change(string $code, string $from, string $state, string $by, string $reason, string $action, ?string $reference = null, ?string $mode = null, ?string $message = null, ?string $until = null): array
     {
+        $wasInMaintenance = $this->statusOf($code)['mode'] === self::MAINTENANCE;
+
         $record = [
             'state' => $state,
             'mode' => $mode,
@@ -219,7 +276,54 @@ final class StorefrontLifecycle
             context: ['from' => $from, 'to' => $state, 'mode' => $mode, 'reason' => $record['reason'], 'by' => $record['changed_by'], 'reference' => $record['reference']],
         );
 
+        $this->tellThisMarketItsMaintenanceBeganOrEnded(code: $code, wasInMaintenance: $wasInMaintenance, isInMaintenance: $mode === self::MAINTENANCE);
+
         return $record;
+    }
+
+    /**
+     * Tells THIS market -- its sellers AND its customers -- that its maintenance has begun or ended (K-11, K-V4).
+     *
+     * A maintenance of one market is not news for the others: the platform-wide topics would tell every seller of every market to stop
+     * working and every customer of every market that the shop is closed, and somebody who deals with the paused market as well as another
+     * would be told the same thing whichever market they were looking at. So the message goes to that market's own topics, and only on the
+     * EDGE -- when maintenance begins and when it ends. Every other lifecycle change writes its record and sends nothing, which is what they
+     * did before this existed.
+     *
+     * **BOTH AUDIENCES, because a market in maintenance is not a sellers-only fact.** Until 2026-12-04 only the sellers were told: a Kuwaiti
+     * seller got a maintenance notice on `maintenance_mode_start_vendor_KW` while a Kuwaiti customer got nothing, and the customer topic this
+     * platform builds -- `maintenance_mode_start_user_app_KW` -- had no publisher at all. The platform-wide customer topic that the customer
+     * app has always subscribed to at start-up, `maintenance_mode_start_user_app`, is NOT replaced and not removed: it still carries what is
+     * true of the whole platform, so a customer build older than the market topics is not cut off.
+     *
+     * Pausing a market that is already in maintenance into another stop mode ENDS the maintenance, and is told as such to both audiences: a
+     * seller whose app is showing a maintenance screen has to be let back in even though the market is still stopped, and so does a
+     * customer whose shop is showing one.
+     *
+     * Each topic is told inside its own try, so a push that fails for one audience still reaches the other. It is best effort and last,
+     * after the decision is written: a push that cannot be sent must never undo a lifecycle change a person made. While storefronts are off
+     * there are no market topics at all and nothing is sent.
+     */
+    private function tellThisMarketItsMaintenanceBeganOrEnded(string $code, bool $wasInMaintenance, bool $isInMaintenance): void
+    {
+        if ($wasInMaintenance === $isInMaintenance) {
+            return;
+        }
+
+        $status = $isInMaintenance ? 'on' : 'off';
+
+        $topics = [
+            StorefrontPushTopics::sellerMaintenance(country: $code),
+            StorefrontPushTopics::customerMaintenance(country: $code),
+        ];
+
+        foreach (array_filter($topics) as $topic) {
+            try {
+                app(BusinessSettingService::class)->sendMaintenanceModeNotification(status: $status, topic: $topic);
+            } catch (Throwable $thePushCouldNotBeSent) {
+                report($thePushCouldNotBeSent);
+            }
+        }
     }
 
     private function refusalOfThePerson(string $code, string $by, string $reason): ?string

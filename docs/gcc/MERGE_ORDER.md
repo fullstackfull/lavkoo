@@ -1,5 +1,22 @@
 # Merge order and conflict map of the open pull requests
 
+> **RE-MEASURED 2026-12-04: THIS DOCUMENT IS A RECORD OF 2026-11-18 AND IS NOT THE PRESENT STATE.** There is now
+> exactly **ONE** open pull request in `fullstackfull/lavkoo` -- [#171](https://github.com/fullstackfull/lavkoo/pull/171),
+> the round-13 integration branch, draft, base `main`, head `efc3b23e` -- and **NONE** in `fullstackfull/lavkooapp`
+> or `fullstackfull/lavkooappseller`. Of the 171 pull requests this repository has ever had, 78 were merged and 92
+> were closed without merging. So the 88 pull requests, 3,828 pairs and 126 textual conflicts below no longer
+> describe anything to do: one pull request has no pair.
+>
+> **Do not merge the 92 closed branches.** Their branches still exist and their commits are in neither `main` nor
+> the integration branch, but all 834 files they added are already on the integration head: the work was
+> re-applied rather than transplanted, so merging them would replay changes the tree already holds against code
+> that has moved. Measured, with the per-pull-request table and the stated limits of the measurement, in
+> [`audits/2026-12-04-pull-request-landscape/README.md`](audits/2026-12-04-pull-request-landscape/README.md).
+>
+> What is kept below, and still useful: it is the record of how the stacks were ordered and how the 27 root
+> conflicts were settled, with the commit that settled each. Read it as history.
+
+
 Generated 2026-11-18 from the heads of the open pull requests of `fullstackfull/lavkoo` by dry-run merges (`git merge-tree`, nothing checked out, nothing written to a branch) of **every pair**: 88 pull requests, 3828 pairs, 126 of which conflict textually. It is the answer to "in which order, and what meets what"; it does not replace the tests: a pair that merges cleanly can still break a guard written for the other (the semantic conflicts are in [`audits/2026-11-18-all-in-one-integration/README.md`](audits/2026-11-18-all-in-one-integration/README.md)).
 
 Left out on purpose: #75 (CI evidence of the security set), #83 (CI evidence of the GCC stack); and the baseline hotfix line (#78, #81, #85, #86), which is cut from the server baseline `698aa1e` and deployed in stages, never merged with the main-based set (see `SECURITY_RELEASE_PLAN.md`). **Merge none of the CI evidence or deployment branches.**

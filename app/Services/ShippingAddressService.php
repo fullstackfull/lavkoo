@@ -8,7 +8,9 @@ use App\Services\Address\AddressCountry;
 use App\Services\Address\AddressSchema;
 use App\Services\Address\AddressText;
 use App\Services\Address\NationalAddress;
+use App\Models\AddressRegion;
 use App\Models\ShippingAddress;
+use App\Services\Fulfillment\Support\MarketPhone;
 use App\Services\Fulfillment\Support\SaudiPhone;
 use Closure;
 use Illuminate\Support\Facades\DB;
@@ -111,7 +113,7 @@ class ShippingAddressService
 
         $country = $input['country'] ?? $existing?->country ?? null;
         if (!AddressCountry::isSaudi($country)) {
-            return $existing !== null && $this->isStructured($existing) ? $this->clearedPlace() : [];
+            return $this->placeOfAnotherMarket(input: $input, existing: $existing, country: $country);
         }
 
         if (!$this->sentStructuredFields($input) && $this->mayStayLegacy($channel)) {
@@ -122,17 +124,118 @@ class ShippingAddressService
     }
 
     /**
-     * The phone of an edit that carries no location, judged by the rule a full edit of the same address meets: a Saudi mobile number, for a
-     * Saudi address, on a channel that has to give the structured address. A client that may still send the old fields is not asked for more
-     * than it ever was.
+     * The region and city of an address in one of the five markets that are not Saudi Arabia (H1-02).
+     *
+     * Those markets had no places at all -- the importer wrote every row as Saudi Arabia -- so an address outside Saudi Arabia was given no
+     * region and no city whatever it sent, and ids it named were DROPPED without a word. Dropping silently is the part that cannot stand
+     * now that each market's divisions and cities are in the master: a client that names a Kuwaiti city must be told when that city is not
+     * one, rather than have the address saved as free text and the courier matched on a name.
+     *
+     * So, when a place is named for one of those markets, it is CHECKED: the region must exist, be active and belong to **that country**,
+     * and the city must be an active city of that region. A region of another market is refused precisely because it exists -- which is
+     * what makes two markets' lists safe to hold in one table. What is not done here is to REQUIRE a place: an address of those markets
+     * may still be free text, as every one of them is today, so nothing a customer has saved stops being saveable.
+     *
+     * **Dormant.** `address.other_markets_places` ships off, and with it off this does exactly what it did before: the ids are dropped and
+     * a structured place an address used to hold is cleared. It is inert as well while the unified address is off or the market has no
+     * places of its own, so the switch cannot be turned on into an empty table and start refusing.
+     *
+     * @param array<string, mixed> $input
+     *
+     * @return array<string, mixed>
+     *
+     * @throws ValidationException
+     */
+    private function placeOfAnotherMarket(array $input, ?object $existing, mixed $country): array
+    {
+        $dropped = $existing !== null && $this->isStructured($existing) ? $this->clearedPlace() : [];
+        $code = AddressCountry::isoCode(is_scalar($country) ? (string) $country : null);
+
+        if (!(bool) config('address.other_markets_places', false) || $code === null) {
+            return $dropped;
+        }
+
+        $regionId = $this->integer($input['region_id'] ?? null);
+        $cityId = $this->integer($input['city_id'] ?? null);
+
+        if ($regionId === null && $cityId === null) {
+            return $dropped;
+        }
+
+        if (!AddressRegion::query()->where('country_code', $code)->where('is_active', true)->exists()) {
+            return $dropped;
+        }
+
+        $errors = [];
+        $region = $regionId === null ? null : $this->catalog->region($regionId, onlyActive: true);
+
+        if ($region === null || strtoupper((string) $region->country_code) !== $code) {
+            $errors['region_id'] = [translate('address_region_invalid')];
+            $region = null;
+        }
+
+        $city = ($cityId === null || $region === null) ? null : $this->catalog->activeCityInRegion($cityId, $region->id);
+
+        if ($city === null) {
+            $errors['city_id'] = [translate('address_city_invalid')];
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+
+        return ['region_id' => $region->id, 'city_id' => $city->id, 'city' => $city->name_ar];
+    }
+
+    /**
+     * The phone of an edit that carries no location, judged by the rule a full edit of the same address meets: a mobile number of the
+     * address's OWN market, on a channel that has to give the structured address. A client that may still send the old fields is not
+     * asked for more than it ever was.
+     *
+     * Until A2-06 the only rule was the Saudi one, so an address in any of the other five markets was asked for no number at all: a
+     * Kuwaiti mobile is eight digits and could never have matched a Saudi pattern, and leaving the check out was the only thing that
+     * did not refuse every Kuwaiti address. Each market's rule is now its own, read from the one table of per-market mobile facts the
+     * platform already keeps ({@see MarketPhone}, `gcc.storefronts.phone`), which is also what fulfilment holds a shipment on -- so the
+     * number a customer may save and the number a courier may be given cannot drift apart.
+     *
+     * **Saudi Arabia keeps `SaudiPhone`**, which is the same rule (the configured Saudi pattern is that class's own), so a Saudi
+     * address is judged by the very code it has always been judged by rather than by a second implementation of it.
      *
      * @throws ValidationException
      */
     public function assertPhone(mixed $phone, ?string $country, AddressChannel $channel): void
     {
-        if ($this->requiresStructured($country, $channel) && SaudiPhone::normalize(is_scalar($phone) ? (string) $phone : null) === null) {
-            throw ValidationException::withMessages(['phone' => [translate('address_phone_invalid')]]);
+        $market = $this->marketWhosePhoneRuleApplies(country: $country, channel: $channel);
+
+        if ($market === null || $this->isAMobileOf($market, is_scalar($phone) ? (string) $phone : null)) {
+            return;
         }
+
+        throw ValidationException::withMessages(['phone' => [translate('address_phone_invalid')]]);
+    }
+
+    /**
+     * The market whose mobile-number rule an address is judged by, or null when none applies (A2-06).
+     *
+     * For Saudi Arabia these are exactly the conditions {@see requiresStructured()} has always applied, so nothing about a Saudi
+     * address moves. For the other five markets the rule applies on the same terms -- the store is in `soft` or `strict` mode and the
+     * client is one that must give the structured address -- so the check is dormant on an unmigrated or `off` store, as everything
+     * here is. A country outside the six markets is judged by nobody: the platform has no numbering plan for it and does not invent one.
+     */
+    private function marketWhosePhoneRuleApplies(?string $country, AddressChannel $channel): ?string
+    {
+        if (!AddressSchema::enabled() || $this->mayStayLegacy($channel)) {
+            return null;
+        }
+
+        return AddressCountry::isoCode($country);
+    }
+
+    private function isAMobileOf(string $market, ?string $phone): bool
+    {
+        return AddressCountry::isSaudi($market)
+            ? SaudiPhone::normalize($phone) !== null
+            : MarketPhone::nationalNumberFor($market, $phone) !== null;
     }
 
     /** The columns of an address that no longer names a place of the list. */

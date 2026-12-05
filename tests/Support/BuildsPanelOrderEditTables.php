@@ -37,7 +37,7 @@ trait BuildsPanelOrderEditTables
             $table->string('email')->nullable();
             $table->string('phone')->nullable();
             $table->string('cm_firebase_token')->nullable();
-            $table->integer('loyalty_point')->default(0);
+            $table->decimal('loyalty_point', 40, 20)->default(0);
         });
         $this->createTableUnlessItExists('colors', static function (Blueprint $table): void {
             $table->string('name')->nullable();
@@ -56,20 +56,25 @@ trait BuildsPanelOrderEditTables
             $table->string('edit_by')->nullable();
             $table->unsignedBigInteger('edited_user_id')->nullable();
             $table->string('edited_user_name')->nullable();
-            $table->decimal('order_amount', 16, 2)->default(0);
-            $table->decimal('order_due_amount', 16, 2)->default(0);
+            $table->decimal('order_amount', 40, 20)->default(0);
+            $table->decimal('order_due_amount', 40, 20)->default(0);
             $table->string('order_due_payment_method')->nullable();
             $table->string('order_due_payment_status')->nullable();
-            $table->decimal('order_return_amount', 16, 2)->default(0);
+            $table->decimal('order_return_amount', 40, 20)->default(0);
             $table->string('order_return_payment_status')->nullable();
-            $table->unsignedBigInteger('u_id')->nullable();
+            // The real migration (2026_01_11_211839_create_order_edit_histories_table) declares this `uuid('u_id')`, and the
+            // application writes a UUID into it. Declaring it an integer here made the fixture NARROWER than production: on a lenient
+            // server the UUID is silently truncated to 0 and every assertion still passed, which is why 42 tests of
+            // tests/Feature/Security only fell over when the connection was put in strict mode (error 1265/1366 on `u_id`). A fixture
+            // that differs from production hides exactly the defects a real-engine run exists to find.
+            $table->uuid('u_id')->nullable();
         });
         $this->createTableUnlessItExists('order_transactions', static function (Blueprint $table): void {
             $table->unsignedBigInteger('order_id')->nullable();
             $table->unsignedBigInteger('seller_id')->nullable();
             $table->string('seller_is')->nullable();
             foreach (['order_amount', 'seller_amount', 'admin_commission', 'delivery_charge', 'tax'] as $column) {
-                $table->decimal($column, 16, 2)->default(0);
+                $table->decimal($column, 40, 20)->default(0);
             }
         });
         $this->createTableUnlessItExists('order_details_rewards', static function (Blueprint $table): void {
@@ -78,10 +83,10 @@ trait BuildsPanelOrderEditTables
             $table->unsignedBigInteger('order_details_id')->nullable();
             $table->boolean('reward_delivered')->default(false);
             $table->string('reward_type')->nullable();
-            $table->decimal('reward_amount', 16, 2)->default(0);
+            $table->decimal('reward_amount', 40, 20)->default(0);
         });
         $this->createTableUnlessItExists('order_taxes', static function (Blueprint $table): void {
-            $table->unsignedBigInteger('order_id')->nullable();
+            $table->integer('order_id')->nullable();
             $table->string('tax_for')->nullable();
         });
         $this->createTableUnlessItExists('shipping_types', static function (Blueprint $table): void {
@@ -126,7 +131,7 @@ trait BuildsPanelOrderEditTables
             $table->unsignedBigInteger('user_id')->nullable();
             $table->string('user_type')->nullable();
             $table->string('expected_delivery_date')->nullable();
-            $table->text('cause')->nullable();
+            $table->string('cause')->nullable();
         });
     }
 
@@ -141,7 +146,7 @@ trait BuildsPanelOrderEditTables
             Schema::table($table, static function (Blueprint $blueprint) use ($column, $type): void {
                 match ($type) {
                     'string' => $blueprint->string($column)->nullable(),
-                    'amount' => $blueprint->decimal($column, 16, 2)->default(0),
+                    'amount' => $blueprint->decimal($column, 40, 20)->default(0),
                     'id' => $blueprint->unsignedBigInteger($column)->nullable(),
                     'dateTime' => $blueprint->dateTime($column)->nullable(),
                     'flag' => $blueprint->boolean($column)->default(false),

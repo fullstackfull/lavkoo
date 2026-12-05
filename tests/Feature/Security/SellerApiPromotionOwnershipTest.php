@@ -271,7 +271,7 @@ class SellerApiPromotionOwnershipTest extends TestCase
             $table->string('thumbnail')->nullable();
             $table->decimal('unit_price', 16, 2)->default(0);
             $table->integer('current_stock')->default(0);
-            $table->text('category_ids')->nullable();
+            $table->string('category_ids')->nullable();
             $table->text('colors')->nullable();
             $table->text('attributes')->nullable();
             $table->text('choice_options')->nullable();

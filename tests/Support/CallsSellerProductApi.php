@@ -26,7 +26,7 @@ trait CallsSellerProductApi
         Schema::create('sellers', function ($table) {
             $table->id();
             $table->string('status')->nullable();
-            $table->string('auth_token')->nullable();
+            $table->text('auth_token')->nullable();
             $table->softDeletes();
         });
         DB::table('sellers')->insert(['id' => 5, 'status' => 'approved', 'auth_token' => self::SELLER_TOKEN]);

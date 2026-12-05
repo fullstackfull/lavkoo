@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\Payments\GatewayCurrencyDecision;
 use App\Services\Payments\GatewayCurrencySupport;
 use App\Services\Payments\PaymentGatewayCatalog;
+use App\Services\Payments\WhatAPaymentIsWorth;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -243,14 +244,49 @@ class GatewayRefusesACurrencyItCannotTakeTest extends PaymentCurrencyTestCase
         $this->assertSame(0.0, (float) $customer->fresh()->wallet_balance);
     }
 
+    /**
+     * The gateway that CAN take riyals, with the stored unit of a payment settled. This case is about the currency
+     * guard letting a usable gateway through, and under `multi_currency` a top-up cannot start at all while that unit
+     * is undecided (E-V2): the figure the start would hand the gateway is one of the two readings of
+     * `WhatAPaymentIsWorth` and they disagree by the rate of the default currency.
+     *
+     * The figure below moved with that setting, and the move is the defect rather than this test. Today's reading
+     * charges the card **375 SAR for a 100 SAR top-up**, which is what
+     * {@see test_a_wallet_top_up_is_refused_rather_than_charging_the_card_the_rate_of_the_default_currency} now pins as
+     * refused. With the unit settled the card is charged the 100 the customer asked for.
+     */
     public function test_the_wallet_top_up_still_goes_through_for_a_gateway_that_can(): void
     {
         $this->aMultiCurrencyStore();
         $this->switchTheRefusalOn();
+        $this->theStoredUnitOfAPaymentIsSettled();
 
         $this->topsUpTheWallet(self::GATEWAY_THAT_TAKES_RIYAL, 'SAR')->assertOk()->assertJsonStructure(['redirect_link']);
 
-        $this->assertSame(['currency' => 'SAR', 'amount' => 375.0], $this->theCharge());
+        $this->assertSame(['currency' => 'SAR', 'amount' => 100.0], $this->theCharge());
+    }
+
+    /**
+     * E-V2, and the worse half of the defect E-V1 recorded: on the START of a top-up the undecided conversion does not
+     * misread an account, it **overcharges the card**. A customer who asks to add 100 riyals is charged
+     * `default_rate` times that -- 375 riyals on a Saudi store -- because the amount is converted into the default
+     * currency and then handed to `usdToAnotherCurrencyConverter`, which converts it again.
+     *
+     * So the start refuses while the reading is undecided, and the 375 stays on the record here as the figure that is
+     * refused rather than as a figure that is charged.
+     */
+    public function test_a_wallet_top_up_is_refused_rather_than_charging_the_card_the_rate_of_the_default_currency(): void
+    {
+        $this->aMultiCurrencyStore();
+        $this->switchTheRefusalOn();
+        $customer = $this->makeCustomer();
+
+        $this->topsUpTheWallet(self::GATEWAY_THAT_TAKES_RIYAL, 'SAR', customer: $customer)
+            ->assertStatus(422)
+            ->assertJsonPath('code', 'payment_conversion_not_settled');
+
+        $this->assertNothingWasWritten();
+        $this->assertSame(0.0, (float) $customer->fresh()->wallet_balance);
     }
 
     // ---------------------------------------------------------------- an order edit's due amount
@@ -332,9 +368,20 @@ class GatewayRefusesACurrencyItCannotTakeTest extends PaymentCurrencyTestCase
         $this->startsAppPayment(self::ONE_CURRENCY_GATEWAY, 'SAR')->assertOk();
         $this->assertSame(['currency' => 'BDT', 'amount' => 11000.0], $this->theCharge(), 'the payment start no longer converts as it did');
 
+        // The wallet top-up is the one caller whose figure is NOT today's any more, and the reason is a different guard:
+        // today's reading of a 100 riyal request is 11,000 Taka -- a hundred DOLLARS -- so the start is refused while the
+        // stored unit of a payment is undecided (E-V2). Both figures are asserted: the refusal first, then what the same
+        // request charges once the unit is settled, which is 100 riyals' worth of Taka.
         DB::table('payment_requests')->delete();
+        $this->topsUpTheWallet(self::ONE_CURRENCY_GATEWAY, 'SAR')
+            ->assertStatus(422)
+            ->assertJsonPath('code', 'payment_conversion_not_settled');
+        $this->assertSame(0, $this->paymentRequests(), 'a refused top-up wrote a payment row');
+
+        $this->theStoredUnitOfAPaymentIsSettled();
         $this->topsUpTheWallet(self::ONE_CURRENCY_GATEWAY, 'SAR')->assertOk();
-        $this->assertSame(['currency' => 'BDT', 'amount' => 11000.0], $this->theCharge(), 'the wallet top-up no longer converts as it did');
+        $this->assertSame(['currency' => 'BDT', 'amount' => 2933.33], $this->theCharge(), 'the wallet top-up no longer converts as it did');
+        config(['gcc.payments.what_a_payment_is_worth' => WhatAPaymentIsWorth::AS_TODAY]);
 
         DB::table('payment_requests')->delete();
         $this->paysTheDueAmount(self::ONE_CURRENCY_GATEWAY, 'SAR')->assertOk();
@@ -1013,12 +1060,16 @@ class GatewayRefusesACurrencyItCannotTakeTest extends PaymentCurrencyTestCase
         $this->assertNothingWasWritten();
         $this->assertSame(0.0, (float) $customer->fresh()->wallet_balance);
 
+        // Settled for the same reason as the case above: under `multi_currency` a top-up start cannot hand a gateway a
+        // figure the two readings of WhatAPaymentIsWorth disagree about, and today's reading charges 375 for 100 (E-V2).
+        $this->theStoredUnitOfAPaymentIsSettled();
+
         $this->asCustomer($customer)->postJson('/api/v1/add-to-fund', [
             'amount' => 100, 'payment_method' => self::GATEWAY_THAT_TAKES_RIYAL, 'payment_platform' => 'app',
             'payment_request_from' => 'app', 'current_currency_code' => 'SAR',
         ])->assertOk();
 
-        $this->assertSame(['currency' => 'SAR', 'amount' => 375.0], $this->theCharge());
+        $this->assertSame(['currency' => 'SAR', 'amount' => 100.0], $this->theCharge());
     }
 
     // ------------------------------- which refusal answers first (Reviewer B, F9)
@@ -1049,6 +1100,18 @@ class GatewayRefusesACurrencyItCannotTakeTest extends PaymentCurrencyTestCase
         ])
             ->assertStatus(403)
             ->assertJsonPath('message', translate('this_payment_method_cannot_take_payments_in_your_currency') . ' (SAR)');
+    }
+
+    /**
+     * The owner's decision of open financial decision 4 taken, for a case whose subject is not that decision.
+     *
+     * A top-up START under `multi_currency` hands a gateway one of the two readings of `WhatAPaymentIsWorth`, and while
+     * they disagree the start is refused rather than charging a figure nobody decided (E-V2). A case about the currency
+     * guard, or about what the other callers convert, has to say which reading its figures are in.
+     */
+    private function theStoredUnitOfAPaymentIsSettled(): void
+    {
+        config(['gcc.payments.what_a_payment_is_worth' => WhatAPaymentIsWorth::THE_RATE_OF_THE_CURRENCY_PAID]);
     }
 
     // ---------------------------------------------------------------- nothing half-written

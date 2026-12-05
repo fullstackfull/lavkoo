@@ -6,9 +6,10 @@ namespace Tests\Support;
  * Reads PHP source for the code that makes a row of `orders`, and for the code that calls a method of a class that does. It reads text, not behaviour, and only the spellings below: a creating
  * method called on the Order model (by its name, by a name imported with `as`, by `self::`, `static::` and `parent::` inside it or inside a class that extends it), on a builder of it, on a
  * variable or property the file declares as an Order or assigns from the container, on the container's Order, or on a relation named order or orders; `new Order`; the query builder's inserts on
- * `DB::table('orders')`, kept in a variable or not; and raw SQL that inserts into the table. A call to a method is found the same way, and also as `$this->method()` inside the class that has it or
- * one that extends it. What it cannot resolve (a table named by a constant or a variable, a class named by a string, a receiver typed only in a docblock or in another file) it does not
- * report: OrderWriterScannerTest keeps the list.
+ * `DB::table('orders')`, kept in a variable or not, and on `DB::table()` given the table by a constant of the Order model or by a `const ... = 'orders'` the same file declares; and raw SQL that
+ * inserts into the table. A class named by a string reaches the same object as one named by `::class`, so `app('App\\Models\\Order')` is read as well. A call to a method is found the same way, and
+ * also as `$this->method()` inside the class that has it or one that extends it. What it cannot resolve (a table named by a variable or by a constant declared in another file, a class named by a
+ * variable or reached through a callable, a receiver typed only in a docblock or in another file) it does not report: OrderWriterScannerTest keeps the list.
  *
  * Every hit is named by what contains it: see TokenStream.
  */
@@ -108,9 +109,20 @@ final class OrderWriterScanner
     private function receiverWrites(TokenStream $stream): array
     {
         $receivers = $this->declaredReceivers(stream: $stream, types: ['Order']);
+        $holders = $this->classNameHolders(stream: $stream, types: ['Order']);
         $found = [];
 
         foreach ($stream->tokens as $index => $token) {
+            $holder = $this->staticCallOnAHolder(stream: $stream, index: $index, holders: $holders);
+            if ($holder !== null) {
+                $method = $this->creatingMethodOnTheBuilder(chain: [$stream->text($holder), ...$stream->chainAfter($stream->closingParenthesis($holder + 1))], creating: self::CREATING);
+                if ($method !== null) {
+                    $found[] = [$token['owner'], "a class name of Order ::{$method}()"];
+                }
+
+                continue;
+            }
+
             $call = $this->callAt(stream: $stream, index: $index, types: ['Order'], receivers: $receivers, includingTheClassItself: false);
             if ($call === null) {
                 continue;
@@ -131,6 +143,51 @@ final class OrderWriterScanner
         }
 
         return $found;
+    }
+
+    /**
+     * The variables and properties the file assigns the Order's class NAME to: `$model = 'App\\Models\\Order';`.
+     *
+     * Called statically, such a variable IS the class -- `$model::create()` and `Order::create()` make the same row -- so it is read with the same
+     * meaning rather than left out for being spelled through a variable. One assigned where the scan cannot follow (a parameter, a property set in
+     * another file, a value out of configuration or a container binding) is not one of these and stays on the list of what this scan does not see.
+     *
+     * @param list<string> $types
+     * @return list<string> the names, without the `$`
+     */
+    private function classNameHolders(TokenStream $stream, array $types): array
+    {
+        $names = [];
+
+        foreach ($stream->tokens as $index => $token) {
+            $assigned = $this->assignedName(stream: $stream, index: $index);
+            if ($assigned !== null && $stream->isStringNaming(index: $assigned['value'], types: $types)) {
+                $names[] = $assigned['name'];
+            }
+        }
+
+        return array_values(array_unique($names));
+    }
+
+    /**
+     * The index of the method called statically on one of those variables or properties (`$model::create()`, `$this->model::create()`), when the
+     * token at the index starts such a call. Shaped after callOnReceiver, which does the same for `->`.
+     *
+     * @param list<string> $holders
+     */
+    private function staticCallOnAHolder(TokenStream $stream, int $index, array $holders): ?int
+    {
+        if ($stream->id($index) !== T_VARIABLE) {
+            return null;
+        }
+
+        $name = $stream->text($index);
+        $viaThis = $name === '$this' && $stream->isArrow($index + 1) && $stream->id($index + 2) === T_STRING && in_array($stream->text($index + 2), $holders, true)
+            && $stream->id($index + 3) === T_DOUBLE_COLON;
+        $viaVariable = $name !== '$this' && in_array(ltrim($name, '$'), $holders, true) && $stream->id($index + 1) === T_DOUBLE_COLON && !$stream->isArrow($index - 1);
+        $call = $viaThis ? $index + 4 : ($viaVariable ? $index + 2 : null);
+
+        return $call !== null && $stream->id($call) === T_STRING && $stream->text($call + 1) === '(' ? $call : null;
     }
 
     /** @return list<array{0: string, 1: string}> */
@@ -172,7 +229,7 @@ final class OrderWriterScanner
 
         foreach ($stream->tokens as $index => $token) {
             $table = $token['id'] === T_STRING && $token['text'] === 'table' && $stream->text($index + 1) === '('
-                && in_array($stream->id($index - 1), [T_DOUBLE_COLON, T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR], true) && $this->namesTheOrdersTable($stream->tokens[$index + 2] ?? null);
+                && in_array($stream->id($index - 1), [T_DOUBLE_COLON, T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR], true) && $this->namesTheOrdersTable(stream: $stream, index: $index + 2);
 
             if ($table) {
                 $method = $this->firstOf(wanted: self::BUILDER_INSERTS, chain: $stream->chainAfter($stream->closingParenthesis($index + 1)));
@@ -370,8 +427,49 @@ final class OrderWriterScanner
         return null;
     }
 
-    private function namesTheOrdersTable(?array $token): bool
+    /** The argument of `table(...)` at the index names the orders table: as a literal, or as a constant that stands for one. */
+    private function namesTheOrdersTable(TokenStream $stream, int $index): bool
+    {
+        return $this->theTableLiterally($stream->tokens[$index] ?? null) || $this->aConstantStandingForTheTable(stream: $stream, index: $index);
+    }
+
+    private function theTableLiterally(?array $token): bool
     {
         return $token !== null && $token['id'] === T_CONSTANT_ENCAPSED_STRING && preg_match('/^[\'"](?:\w+\.)?orders(?:\s+as\s+\w+)?[\'"]$/i', $token['text']) === 1;
+    }
+
+    /**
+     * `DB::table(Order::TABLE)` and `DB::table(self::TABLE)`: a constant standing where the literal would.
+     *
+     * A constant OF THE ORDER MODEL is taken at its word whatever it is named, because a constant of that class standing where a table name goes is
+     * that class's table -- the name of the constant is not the fact, the class it belongs to is. `self::` and `static::` are resolved only against a
+     * `const ... = 'orders'` THE SAME FILE declares, because another file is not read, so a constant inherited or imported from elsewhere stays among
+     * the spellings this scan does not see and OrderWriterScannerTest keeps on that list.
+     */
+    private function aConstantStandingForTheTable(TokenStream $stream, int $index): bool
+    {
+        if ($stream->id($index + 1) !== T_DOUBLE_COLON || $stream->id($index + 2) !== T_STRING) {
+            return false;
+        }
+
+        if ($stream->isNameOf(index: $index, types: ['Order'])) {
+            return true;
+        }
+
+        return in_array($stream->text($index), ['self', 'static'], true) && in_array($stream->text($index + 2), $this->constantsHoldingTheTable($stream), true);
+    }
+
+    /** @return list<string> the constants the file declares as the orders table: the `TABLE` of `const TABLE = 'orders';` */
+    private function constantsHoldingTheTable(TokenStream $stream): array
+    {
+        $names = [];
+
+        foreach ($stream->tokens as $index => $token) {
+            if ($token['id'] === T_CONST && $stream->id($index + 1) === T_STRING && $stream->text($index + 2) === '=' && $this->theTableLiterally($stream->tokens[$index + 3] ?? null)) {
+                $names[] = $stream->text($index + 1);
+            }
+        }
+
+        return $names;
     }
 }

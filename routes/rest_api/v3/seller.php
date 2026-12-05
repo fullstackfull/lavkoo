@@ -27,6 +27,7 @@ use App\Http\Controllers\RestAPI\v3\seller\SellerControlTowerController;
 use App\Http\Controllers\RestAPI\v3\seller\SellerFinanceControlController;
 use App\Http\Controllers\RestAPI\v3\seller\SellerIntegrationController;
 use App\Http\Controllers\RestAPI\v3\seller\SellerInventoryController;
+use App\Http\Controllers\RestAPI\v3\seller\SellerMarketsController;
 use App\Http\Controllers\RestAPI\v3\seller\SellerController;
 use App\Http\Controllers\RestAPI\v3\seller\SellerPayoutController;
 use App\Http\Controllers\RestAPI\v3\seller\SellerPrincipalController;
@@ -63,6 +64,22 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
             Route::post('firebase-auth-verify', 'firebaseAuthVerify');
             Route::post('check-vendor-exist-info', 'checkVendorExistInfo');
         });
+    });
+
+    /*
+     * Signing out. Authenticated, and deliberately outside the group above: that group is the
+     * unauthenticated door and carries the login throttle, which would answer a seller trying to
+     * leave with "too many attempts" because somebody else was guessing passwords.
+     *
+     * `seller_market` is left off on purpose too. The market scope decides what a seller may SEE;
+     * being unable to see anything must never be a reason a seller cannot give their credential
+     * back, which is the one request that is safe to grant whatever else is wrong with the caller.
+     *
+     * An issued key is refused by the token middleware, which 403s a key on any route that declares
+     * no scope: a key is revoked in the key console by the shop, not by whatever is holding it.
+     */
+    Route::group(['prefix' => 'auth', 'middleware' => ['seller_api_auth']], function () {
+        Route::post('logout', [VendorLoginController::class, 'logout']);
     });
 
     Route::group(['prefix' => 'registration', 'namespace' => 'auth'], function () {
@@ -430,6 +447,24 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
                 });
             });
 
+            // Which markets this seller may put a product in, so the app can offer the choice instead of a seller
+            // discovering their grant by being refused a create (B-09). A fact about the caller's own account, read
+            // under the same permission list as the overview above, and it writes nothing: where a seller product is
+            // saved is unchanged. While the market grants are off -- every installation today -- it answers the one
+            // default market and says the picker is not needed.
+            Route::controller(SellerMarketsController::class)->group(function () {
+                Route::middleware('seller_can:orders.view,orders.manage,products.view,products.manage,finance.view')->group(function () {
+                    Route::get('markets', 'index');
+                });
+
+                // The money and the country of the market this request works in (K-17.2). No delegable permission gates it, unlike the
+                // list above: every screen of the app prints an amount, so a staff member whose only permission is chat still has to be
+                // told which currency and how many decimals -- and withholding it would leave them printing another market's sign. It
+                // discloses nothing of the shop: the configuration of a market, which `GET api/v1/config` already publishes for the
+                // platform without a credential at all.
+                Route::get('market-config', 'config');
+            });
+
             Route::group(['prefix' => 'verification'], function () {
                 // Identity documents, and the act of submitting them. This is the shop's standing
                 // with the marketplace rather than an operation inside it, so it belongs to the
@@ -552,16 +587,27 @@ Route::group(['namespace' => 'RestAPI\v3\seller', 'prefix' => 'v3/seller', 'midd
                 });
 
                 Route::controller(SellerSecurityController::class)->group(function () {
-                    // Reading is gated as deliberately as writing. The audit trail carries the
-                    // before and after of a bank-details change, and the team list carries every
+                    // The shop's history, NARROWED to the markets the credential was granted rather
+                    // than withheld from it (K-09). It needs staff.manage like the rest of this
+                    // group, because the trail carries the before and after of what was changed;
+                    // it does not need every market, because a staff member of Dubai reading what
+                    // was done in Dubai is the thing the criterion asks for. A row that belongs to
+                    // no market is shop-wide — a bank-details change, an account deletion — and a
+                    // limited credential sees none of those, which is the same rule
+                    // `seller_all_markets` applies to the ACTIONS.
+                    Route::middleware(['seller_can:staff.manage'])->group(function () {
+                        Route::get('audit', 'audit');
+                    });
+
+                    // Reading is gated as deliberately as writing. The team list carries every
                     // employee's email and last login — a credential that may not manage the team
-                    // has no business reading either.
+                    // has no business reading it — and who works in the shop is not the work of one
+                    // market, so it takes every market as the writes below do.
                     Route::middleware(['seller_can:staff.manage', 'seller_all_markets'])->group(function () {
                         Route::get('permissions', 'permissions');
                         Route::get('roles', 'roles');
                         Route::get('staff', 'staff');
                         Route::get('access', 'access');
-                        Route::get('audit', 'audit');
 
                         Route::post('roles', 'storeRole');
                         Route::put('roles/{id}', 'updateRole')->whereNumber('id');

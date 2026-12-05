@@ -38,9 +38,6 @@ class VendorTaxReportController extends Controller
         private readonly ShopRepositoryInterface $shopRepo
     )
     {
-        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
-            DB::statement("SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''));");
-        }
         $this->middleware(ScopeOrdersToStaffCountries::class);
     }
 

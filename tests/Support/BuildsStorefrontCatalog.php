@@ -36,7 +36,7 @@ trait BuildsStorefrontCatalog
             $table->boolean('status')->default(true);
             $table->boolean('request_status')->default(true);
             $table->integer('current_stock')->default(0);
-            $table->decimal('unit_price', 24, 2)->default(0);
+            $table->decimal('unit_price', 40, 20)->default(0);
         });
         Schema::create('sellers', function ($table) {
             $table->id();
@@ -62,7 +62,7 @@ trait BuildsStorefrontCatalog
             $table->unsignedBigInteger('translationable_id');
             $table->string('locale');
             $table->string('key');
-            $table->text('value')->nullable();
+            $table->longText('value')->nullable();
         });
         Schema::create('reviews', function ($table) {
             $table->id();

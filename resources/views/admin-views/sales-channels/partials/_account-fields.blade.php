@@ -1,10 +1,15 @@
 {{-- The fields of a channel account, for creating one and for editing it. Secrets are write-only (see _secret-field).
-     Expects $channel (SalesChannel), $creating (bool), $account (?SalesChannelAccount), $settings, $secretFields, $secretsSet (secret => bool), $carrierCodesText, $labels. --}}
+     Expects $channel (SalesChannel), $creating (bool), $account (?SalesChannelAccount), $settings, $secretFields, $secretsSet (secret => bool), $carrierCodesText, $labels,
+     and when editing $sellingCompany (?LegalEntity, the company registered for the market this account sells in). --}}
 @use('App\Enums\SalesChannels\ExecutionPolicy')
 @use('App\Enums\SalesChannels\SalesChannel')
 @use('App\Http\Controllers\Admin\SalesChannels\Support\AccountForm')
+@use('App\Services\SalesChannels\Support\ChannelAccountEntity')
+@use('App\Services\SalesChannels\Support\ChannelSettings')
+@use('App\Services\Storefront\ProductCountry')
 @php
     $isAmazon = $channel === SalesChannel::Amazon;
+    $isNoon = $channel === SalesChannel::Noon;
     $setting = static fn (string $key, mixed $default = null): mixed => old('settings.' . $key, $settings[$key] ?? $default);
 @endphp
 <div class="row g-3">
@@ -39,10 +44,10 @@
         @endif
     </div>
     <div class="col-md-6">
-        <label class="form-label" for="account-external-id">{{ translate($isAmazon ? 'amazon_seller_id' : 'trendyol_seller_id') }}</label>
+        <label class="form-label" for="account-external-id">{{ translate($isAmazon ? 'amazon_seller_id' : ($isNoon ? 'noon_merchant_code' : 'trendyol_seller_id')) }}</label>
         <input class="form-control" id="account-external-id" name="external_account_id" maxlength="64" required inputmode="{{ $isAmazon ? 'text' : 'numeric' }}"
                value="{{ old('external_account_id', $account?->external_account_id) }}">
-        <div class="fs-12 text-muted">{{ translate($isAmazon ? 'amazon_seller_id_help' : 'trendyol_seller_id_help') }}</div>
+        <div class="fs-12 text-muted">{{ translate($isAmazon ? 'amazon_seller_id_help' : ($isNoon ? 'noon_merchant_code_help' : 'trendyol_seller_id_help')) }}</div>
         @error('external_account_id')<div class="text-danger fs-12">{{ $message }}</div>@enderror
     </div>
     <div class="col-md-3">
@@ -50,6 +55,41 @@
         <input class="form-control" id="account-currency" name="currency" maxlength="3" placeholder="SAR" value="{{ old('currency', $account?->currency) }}">
         @error('currency')<div class="text-danger fs-12">{{ $message }}</div>@enderror
     </div>
+    @if (ChannelSettings::marketMayBeDeclared($channel->value))
+        {{-- Which storefront this account sells in, declared rather than guessed (H2-06). Until this row existed the declaration could be
+             made only from the console: ChannelSettings validated it, ChannelAccountCountry preferred it, and the form dropped the key.
+             Not declaring one is the answer every account has today -- the country is then derived from the channel's own setting. It is
+             part of the account's identity, so changing it withdraws the connection result, the approvals and the write permission. --}}
+        <div class="col-md-3">
+            <label class="form-label" for="account-storefront-country">{{ translate('storefront_country_of_this_connection') }}</label>
+            <select class="form-select" id="account-storefront-country" name="settings[{{ ChannelSettings::MARKET }}]">
+                <option value="">{{ translate('not_set') }}</option>
+                @foreach (ProductCountry::options() as $accountCountry)
+                    <option value="{{ $accountCountry }}" @selected(strtoupper((string) $setting(ChannelSettings::MARKET)) === $accountCountry)>{{ ProductCountry::label(country: $accountCountry) }}</option>
+                @endforeach
+            </select>
+            @error('settings.' . ChannelSettings::MARKET)<div class="text-danger fs-12">{{ $message }}</div>@enderror
+        </div>
+    @endif
+    @if (!$creating && app(ChannelAccountEntity::class)->isRecorded())
+        {{-- The company this account sells for (H2-06): its orders, its settled fees and its statements are that company's books. The only
+             company it may name is the one registered for the market it sells in, so this offers that one and nothing else -- the choice is
+             derived and the stored id is frozen, so a later edit of the registry does not move an account's books in silence. Not offered
+             while creating, because the market is not settled until the form is saved. --}}
+        <div class="col-md-6">
+            <label class="form-label" for="account-legal-entity">{{ translate('selling_company_of_this_connection') }}</label>
+            @if (($sellingCompany ?? null) === null)
+                <div class="fs-12 text-muted" id="account-legal-entity">{{ translate('no_company_is_registered_for_this_market') }}</div>
+            @else
+                <select class="form-select" id="account-legal-entity" name="legal_entity_id">
+                    <option value="">{{ translate('not_set') }}</option>
+                    <option value="{{ $sellingCompany->id }}" @selected((int) old('legal_entity_id', $account->legal_entity_id) === (int) $sellingCompany->id)>{{ $sellingCompany->legal_name }}</option>
+                </select>
+                <div class="fs-12 text-muted">{{ translate('selling_company_of_this_connection_help') }}</div>
+            @endif
+            @error('legal_entity_id')<div class="text-danger fs-12">{{ $message }}</div>@enderror
+        </div>
+    @endif
     <div class="col-md-6">
         <label class="form-label" for="account-policy">{{ translate('when_no_rule_matches') }}</label>
         <select class="form-select" id="account-policy" name="execution_policy" required>
@@ -61,7 +101,29 @@
         @error('execution_policy')<div class="text-danger fs-12">{{ $message }}</div>@enderror
     </div>
 
-    @if ($isAmazon)
+    @if ($isNoon)
+        {{-- noon (H2-02). A noon price and a noon stock figure belong to a (country, warehouse) pair rather than to the account, so
+             both are fields of their own: without them nothing can be published, which is why they are here and not assumed. --}}
+        <div class="col-md-3">
+            <label class="form-label" for="noon-country">{{ translate('noon_country') }}</label>
+            <select class="form-select" id="noon-country" name="settings[country_code]" required>
+                @foreach (ChannelSettings::marketsOf('noon') as $country)
+                    <option value="{{ strtolower($country) }}" @selected(strtoupper((string) $setting('country_code')) === $country)>{{ $country }}</option>
+                @endforeach
+            </select>
+            <div class="fs-12 text-muted">{{ translate('noon_country_help') }}</div>
+            @error('settings.country_code')<div class="text-danger fs-12">{{ $message }}</div>@enderror
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="noon-warehouse">{{ translate('noon_warehouse_code') }}</label>
+            <input class="form-control" id="noon-warehouse" name="settings[warehouse_code]" maxlength="60" value="{{ $setting('warehouse_code') }}">
+            <div class="fs-12 text-muted">{{ translate('noon_warehouse_code_help') }}</div>
+            @error('settings.warehouse_code')<div class="text-danger fs-12">{{ $message }}</div>@enderror
+        </div>
+        <div class="col-md-4">@include('admin-views.sales-channels.partials._switch', ['name' => 'settings[use_sandbox]', 'id' => 'noon-sandbox', 'label' => translate('use_the_noon_sandbox'), 'checked' => (bool) $setting('use_sandbox'), 'help' => translate('noon_sandbox_help')])</div>
+        <div class="col-md-4">@include('admin-views.sales-channels.partials._switch', ['name' => 'settings[sync_fbn_inventory]', 'id' => 'noon-sync-fbn', 'label' => translate('read_fbn_inventory'), 'checked' => (bool) $setting('sync_fbn_inventory'), 'help' => translate('fbn_units_are_noons_own_stock')])</div>
+        <div class="col-md-4">@include('admin-views.sales-channels.partials._switch', ['name' => 'settings[route_cod_orders]', 'id' => 'noon-route-cod', 'label' => translate('route_cash_on_delivery_orders'), 'checked' => (bool) $setting('route_cod_orders'), 'help' => translate('route_cod_help')])</div>
+    @elseif ($isAmazon)
         <div class="col-md-3">
             <label class="form-label" for="amazon-region">{{ translate('amazon_region') }}</label>
             <select class="form-select" id="amazon-region" name="settings[region]">

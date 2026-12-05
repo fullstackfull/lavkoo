@@ -147,7 +147,7 @@ trait BuildsDispatchWorld
             $named = [...PlatformSchemaCheck::TABLES[$table]['columns'], ...PlatformSchemaCheck::TABLES[$table]['optional']];
             foreach (array_diff($named, Schema::getColumnListing($table)) as $column) {
                 Schema::table($table, static function (Blueprint $blueprint) use ($column, $types): void {
-                    ($types[$column] ?? 'string') === 'decimal' ? $blueprint->decimal($column, 24, 6)->nullable() : $blueprint->{$types[$column] ?? 'string'}($column)->nullable();
+                    ($types[$column] ?? 'string') === 'decimal' ? $blueprint->decimal($column, 40, 20)->nullable() : $blueprint->{$types[$column] ?? 'string'}($column)->nullable();
                 });
             }
         }

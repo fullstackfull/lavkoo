@@ -127,9 +127,17 @@ final class StaffJobInventory
             'class' => self::NOT_STAFF_STARTED, 'started' => 'OrderManager, at checkout',
             'reason' => 'Confirms the one order the event names to the customer who placed it, fired at checkout.',
         ],
+        'App\Listeners\OrderStatusListener' => [
+            'class' => self::ONE_RECORD, 'started' => 'Admin\Order\OrderController singly and in bulk, Vendor\Order\OrderController, the seller API v2 and v3, the delivery-man API v2 and the seller API\'s RefundController',
+            'reason' => 'Tells the buyer, the shop or the delivery man that the one order the event names changed status. All three recipients come off that order, so there is no list of a country to narrow, and the employee\'s right to change that order was decided on the request by StaffOrderRoutes. It was not on this list until it was queued at all: the file named ShouldQueue nowhere, so the scan could not see it.',
+        ],
         'App\Listeners\PasswordResetListener' => [
             'class' => self::NOT_STAFF_STARTED, 'started' => 'the customer password-reset paths',
             'reason' => 'Sends the reset link for the account a customer asked about. Started by that customer, on their own account.',
+        ],
+        'App\Listeners\RefundListener' => [
+            'class' => self::ONE_RECORD, 'started' => 'Admin\Order\RefundController, the seller API\'s RefundController, the vendor panel and the customer\'s own refund request',
+            'reason' => 'Tells the shop and the buyer about the one refund the event names, on the one order it names. An employee reaches it by deciding a refund, and both recipients come off that order, so there is no list of a country to narrow. It was not on this list until it was queued at all: the file named ShouldQueue and implemented nothing.',
         ],
         'App\Listeners\RequestProductRestockListener' => [
             'class' => self::NOT_STAFF_STARTED, 'started' => 'the cart, on the website and in the API',
@@ -154,7 +162,10 @@ final class StaffJobInventory
      * non-command entry is a named heartbeat that writes a single setting. A closure added to the schedule could close over anything,
      * including a scope, so a second one fails the test and has to be read by a person.
      */
-    public const SCHEDULE_ENTRIES = 45;
+    // 48 since H2-04 put the Odoo outbox on the schedule: `odoo:enqueue`, `odoo:drain` and the reconciliation that was written and never
+    // scheduled. All three are sweeps over every company's books, so they are the sentence above and not an exception to it -- a scheduled
+    // run has no employee behind it and therefore runs for every country.
+    public const SCHEDULE_ENTRIES = 48;
 
     public const SCHEDULE_CLOSURE = 'call: scheduler-heartbeat';
 

@@ -28,6 +28,11 @@ class TransactionReportService
 
                 $transactionsTableData[$firstItem + $key] = [
                     'order_id' => $transaction['order_id'],
+                    // A settlement is a settlement of ONE order, so the row carries what that order recorded its money in and the document
+                    // prints every figure in it (D1-06). Copied from the order already loaded on the relation, so this costs no query. The
+                    // row is a flat array by the time the document reads it, which is why these travel as values and not as the order.
+                    'currency_code' => $transaction?->order?->currency_code,
+                    'currency_rate' => $transaction?->order?->currency_rate,
                     'shop_name' => $shopName,
                     'is_guest' => $transaction?->order?->is_guest ?? 0,
                     'customer_id' => $customerId,

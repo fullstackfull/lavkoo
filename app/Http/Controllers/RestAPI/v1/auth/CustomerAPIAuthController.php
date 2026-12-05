@@ -3,6 +3,10 @@
 namespace App\Http\Controllers\RestAPI\v1\auth;
 
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
+use App\Rules\OneAccountPerEmail;
+use App\Rules\OneAccountPerPhone;
+use App\Services\Identity\RegistrationProof;
+use App\Services\Marketing\MarketingConsentChoice;
 use App\Services\Platform\PasswordPolicy;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\LoginSetupRepositoryInterface;
@@ -42,6 +46,7 @@ class CustomerAPIAuthController extends Controller
         private readonly CustomerAuthService                         $customerAuthService,
         private readonly ReferByEarnCustomerService                  $referByEarnCustomerService,
         private readonly CustomerPasswordResetService                $customerPasswordResetService,
+        private readonly RegistrationProof                           $registrationProof,
     )
     {
     }
@@ -51,8 +56,8 @@ class CustomerAPIAuthController extends Controller
         $validator = Validator::make($request->all(), [
             'f_name' => 'required',
             'l_name' => 'required',
-            'email' => 'required|unique:users',
-            'phone' => 'required|min:6|max:20|unique:users',
+            'email' => ['required', 'unique:users', new OneAccountPerEmail()],
+            'phone' => ['required', 'min:6', 'max:20', 'unique:users', new OneAccountPerPhone()],
             'password' => app(PasswordPolicy::class)->ruleString(),
         ], [
             'f_name.required' => translate('The first name field is required.'),
@@ -78,6 +83,12 @@ class CustomerAPIAuthController extends Controller
             'referral_code' => Helpers::generate_referer_code(),
             'referred_by' => $referUser?->id ?? null,
         ]);
+
+        // The marketing choice this form offered, filed through the one service the website's own registration uses, so there is one
+        // rule and not a second for the app (I1-05, A1-V6). It writes a grant per ticked channel and NOTHING for a box left
+        // unticked -- an untouched box is not a decision -- and it answers 0 before reading anything while the consent gate or the
+        // forms switch is off, which is every installation today.
+        app(MarketingConsentChoice::class)->recordAtRegistration(customerId: (int) $user['id'], input: $request->all());
 
         $referralData = getWebConfig(name: 'ref_earning_customer');
         $referralEarningRate = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'ref_earning_exchange_rate']);
@@ -477,8 +488,8 @@ class CustomerAPIAuthController extends Controller
         $validator = Validator::make($request->all(), [
             'f_name' => 'required',
             'l_name' => 'required',
-            'email' => 'required|unique:users',
-            'phone' => 'required|min:6|max:20|unique:users',
+            'email' => ['required', 'unique:users', new OneAccountPerEmail()],
+            'phone' => ['required', 'min:6', 'max:20', 'unique:users', new OneAccountPerPhone()],
             'password' => app(PasswordPolicy::class)->ruleString(),
         ], [
             'f_name.required' => translate('The first name field is required.'),
@@ -505,6 +516,12 @@ class CustomerAPIAuthController extends Controller
             'referral_code' => Helpers::generate_referer_code(),
             'referred_by' => $refer_user->id ?? null,
         ]);
+
+        // The marketing choice this form offered, filed through the one service the website's own registration uses, so there is one
+        // rule and not a second for the app (I1-05, A1-V6). It writes a grant per ticked channel and NOTHING for a box left
+        // unticked -- an untouched box is not a decision -- and it answers 0 before reading anything while the consent gate or the
+        // forms switch is off, which is every installation today.
+        app(MarketingConsentChoice::class)->recordAtRegistration(customerId: (int) $user['id'], input: $request->all());
 
         $emailVerification = getLoginConfig(key: 'email_verification') ?? 0;
         $phoneVerification = getLoginConfig(key: 'phone_verification') ?? 0;
@@ -609,10 +626,13 @@ class CustomerAPIAuthController extends Controller
 
         if (isset($verify)) {
             $this->phoneOrEmailVerificationRepo->delete(params: ['phone_or_email' => $request['phone']]);
-            $temporaryToken = Str::random(40);
 
             $isUserExist = $this->customerRepo->getFirstWhere(params: ['phone' => $request['phone']]);
             if (!$isUserExist) {
+                // The code matched and no account holds the number, so the answer is "register". The token the caller is given back is
+                // what registration-with-otp takes as the proof that this code was matched.
+                $temporaryToken = $this->registrationProof->issue(proved: (string) $request['phone'], how: RegistrationProof::ONE_TIME_CODE);
+
                 return response()->json(['temporary_token' => $temporaryToken, 'status' => false], 200);
             }
 
@@ -639,12 +659,22 @@ class CustomerAPIAuthController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
-            'email' => 'nullable|max:255',
-            'phone' => 'required|string|min:6|max:15',
+            'email' => ['nullable', 'max:255', new OneAccountPerEmail()],
+            'phone' => ['required', 'string', 'min:6', 'max:15', new OneAccountPerPhone()],
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
+        if (RegistrationProof::isRequired() && !$this->registrationProof->redeem(
+                token: RegistrationProof::sentWith(request: $request),
+                proved: (string) $request['phone'],
+                how: RegistrationProof::ONE_TIME_CODE,
+            )) {
+            return response()->json(['errors' => [
+                ['code' => 'temporary_token', 'message' => translate('invalid_request')]
+            ]], 403);
         }
 
         if ($request['email']) {
@@ -671,6 +701,12 @@ class CustomerAPIAuthController extends Controller
             'referral_code' => Helpers::generate_referer_code(),
             'login_medium' => 'OTP',
         ]);
+
+        // The marketing choice this form offered, filed through the one service the website's own registration uses, so there is one
+        // rule and not a second for the app (I1-05, A1-V6). It writes a grant per ticked channel and NOTHING for a box left
+        // unticked -- an untouched box is not a decision -- and it answers 0 before reading anything while the consent gate or the
+        // forms switch is off, which is every installation today.
+        app(MarketingConsentChoice::class)->recordAtRegistration(customerId: (int) $user['id'], input: $request->all());
 
         $token = $user->createToken('LaravelAuthApp')->accessToken;
         return response()->json(['token' => $token], 200);
@@ -770,12 +806,24 @@ class CustomerAPIAuthController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users|max:255',
-            'phone' => 'required|min:6|max:20',
+            'email' => ['required', 'email', 'unique:users', 'max:255', new OneAccountPerEmail()],
+            'phone' => ['required', 'min:6', 'max:20', new OneAccountPerPhone()],
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
+        // This copy of the endpoint is shadowed by the one of SocialAuthController, which the route file registers last; it is guarded all
+        // the same, because which of two identical registrations answers must not be what decides whether the e-mail was proved.
+        if (RegistrationProof::isRequired() && !$this->registrationProof->redeem(
+                token: RegistrationProof::sentWith(request: $request),
+                proved: (string) $request['email'],
+                how: RegistrationProof::PROVIDER,
+            )) {
+            return response()->json(['errors' => [
+                ['code' => 'temporary_token', 'message' => translate('invalid_request')]
+            ]], 403);
         }
 
         $isPhoneExist = $this->customerRepo->getFirstWhere(params: ['phone' => $request['phone']]);
@@ -799,6 +847,12 @@ class CustomerAPIAuthController extends Controller
             'referral_code' => Helpers::generate_referer_code(),
             'login_medium' => 'social',
         ]);
+
+        // The marketing choice this form offered, filed through the one service the website's own registration uses, so there is one
+        // rule and not a second for the app (I1-05, A1-V6). It writes a grant per ticked channel and NOTHING for a box left
+        // unticked -- an untouched box is not a decision -- and it answers 0 before reading anything while the consent gate or the
+        // forms switch is off, which is every installation today.
+        app(MarketingConsentChoice::class)->recordAtRegistration(customerId: (int) $user['id'], input: $request->all());
 
         $phoneVerificationStatus = getLoginConfig(key: 'phone_verification') ?? 0;
         if ($phoneVerificationStatus) {

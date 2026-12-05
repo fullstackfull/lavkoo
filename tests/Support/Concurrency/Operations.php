@@ -34,6 +34,7 @@ final class Operations
             'loyalty.customer_manager' => LoyaltyOperations::creditThroughCustomerManager($args),
             'loyalty.convert' => LoyaltyOperations::convertToWallet($args),
             'wallet.pay_edit_due' => WalletOperations::payEditOrderDue($args),
+            'invoice.allocate' => InvoiceNumberOperations::allocate($args),
             default => (self::$registered[$name] ?? throw new InvalidArgumentException("Unknown concurrent operation: {$name}"))($args, $index),
         };
     }

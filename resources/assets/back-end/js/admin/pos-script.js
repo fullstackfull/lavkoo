@@ -442,7 +442,9 @@ function basicFunctionalityForCartSummary() {
             let GivenAmount = parseFloat($(this).val()) || 0;
             let currencyPosition = $(this).data("currency-position");
             let currencySymbol = $(this).data("currency-symbol");
-            let decimalPoint = $('#get-decimal-point').data('decimal-point') ?? 2;
+            // The cart's own decimals when the field carries them: a dinar cart's change rounded to the platform's two
+            // decimals is a different sum of money. The page-wide setting still answers for a cart that names no market.
+            let decimalPoint = $(this).data('decimal-point') ?? $('#get-decimal-point').data('decimal-point') ?? 2;
 
             if (GivenAmount < minimumAmount) {
                 $("#submit_order").prop("disabled", true);

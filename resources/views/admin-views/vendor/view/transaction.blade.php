@@ -187,14 +187,14 @@
                         </td>
                         <td><span class="k-num">{{$transaction['order_id']}}</span></td>
                         <td><span class="k-num">{{$transaction['transaction_id']}}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['order_amount']))}}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['seller_amount']))}}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['admin_commission']))}}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{orderMoney(order: $transaction, amount: $transaction['order_amount'])}}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{orderMoney(order: $transaction, amount: $transaction['seller_amount'])}}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{orderMoney(order: $transaction, amount: $transaction['admin_commission'])}}</span></td>
                         <td>{{$transaction['received_by']}}</td>
                         <td>{{$transaction['delivered_by']}}</td>
-                        <td class="k-table__num"><span class="k-num">{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['delivery_charge']))}}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{orderMoney(order: $transaction, amount: $transaction['delivery_charge'])}}</span></td>
                         <td>{{str_replace('_',' ',$transaction['payment_method'])}}</td>
-                        <td class="k-table__num"><span class="k-num">{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['tax']))}}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{orderMoney(order: $transaction, amount: $transaction['tax'])}}</span></td>
                         <td>
                             <x-k.badge :tone="$transaction['status'] == 'disburse' ? 'success' : 'warning'">
                                 {{translate($transaction['status'])}}

@@ -177,14 +177,14 @@
                             <tr>
                                 <td>{{ $i++ }}</td>
                                 <td>{{ $earning['duration'] }}</td>
-                                <td>{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $earning['in_house_earning']), currencyCode: getCurrencyCode()) }}</td>
-                                <td>{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $earning['commission_earning']), currencyCode: getCurrencyCode()) }}</td>
-                                <td>{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $earning['earn_from_shipping']), currencyCode: getCurrencyCode()) }}</td>
-                                <td>{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $earning['deliveryman_incentive']), currencyCode: getCurrencyCode()) }}</td>
-                                <td>{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $earning['discount_given']), currencyCode: getCurrencyCode()) }}</td>
-                                <td>{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $earning['vat_tax']), currencyCode: getCurrencyCode()) }}</td>
-                                <td>{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $earning['refund_given']), currencyCode: getCurrencyCode()) }}</td>
-                                <td>{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $earning['total_earning']), currencyCode: getCurrencyCode()) }}</td>
+                                <td>{{orderMoney(order: $earning, amount: $earning['in_house_earning']) }}</td>
+                                <td>{{orderMoney(order: $earning, amount: $earning['commission_earning']) }}</td>
+                                <td>{{orderMoney(order: $earning, amount: $earning['earn_from_shipping']) }}</td>
+                                <td>{{orderMoney(order: $earning, amount: $earning['deliveryman_incentive']) }}</td>
+                                <td>{{orderMoney(order: $earning, amount: $earning['discount_given']) }}</td>
+                                <td>{{orderMoney(order: $earning, amount: $earning['vat_tax']) }}</td>
+                                <td>{{orderMoney(order: $earning, amount: $earning['refund_given']) }}</td>
+                                <td>{{orderMoney(order: $earning, amount: $earning['total_earning']) }}</td>
                                 <td>
                                     <div class="d-flex justify-content-center">
                                         <form action="{{ route('admin.report.admin-earning-duration-download-pdf') }}"

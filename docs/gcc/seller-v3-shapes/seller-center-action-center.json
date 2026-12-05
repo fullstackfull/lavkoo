@@ -1,0 +1,18 @@
+{
+    "endpoint": "GET /api/v3/seller/seller-center/action-center",
+    "shape": {
+        "counts": {
+            "critical": "int",
+            "high": "int",
+            "low": "int",
+            "medium": "int",
+            "total": "int"
+        },
+        "insights": {
+            "[]": "empty"
+        },
+        "severities": {
+            "[]": "string"
+        }
+    }
+}

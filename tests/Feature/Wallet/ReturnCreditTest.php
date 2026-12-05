@@ -14,6 +14,13 @@ use Tests\Support\Wallet\WalletTables;
 /**
  * An administrator returning the amount an order edit took off it to the customer's wallet. The order's return amount is cleared in
  * the same transaction as the credit, so a credit the wallet writer refuses leaves the return amount owed and no ledger row.
+ *
+ * The handler also checks that the amount in front of the operator is the amount the order owes. That check compared
+ * `$validated['amount'] !== $order['edit_return_amount']` **strictly**, which is true of two spellings of one amount: this fixture's
+ * `DECIMAL(16,2)` answers `"50.50"`, a widened column answers `"50.50000000000000000000"`, and SQLite or a cast attribute answers
+ * `50.5`. The tests below posted the stored value back unchanged, so both sides were the same string and the check passed by
+ * coincidence -- a real page rendering `50.5` would have been refused. It is `DecimalAmount::same()` now, and the two tests at the
+ * end are the ones that would have caught it.
  */
 class ReturnCreditTest extends PanelAddressTestCase
 {
@@ -74,11 +81,17 @@ class ReturnCreditTest extends PanelAddressTestCase
         ]);
     }
 
-    /** The amount is sent as the order page shows it, the stored value unchanged: the controller compares the two strictly. */
+    /** The amount as the stored value reads back, whatever the engine spells it as. */
     private function returnToWallet()
     {
+        return $this->returnToWalletSending(DB::table('orders')->where('id', self::ORDER_ID)->value('edit_return_amount'));
+    }
+
+    /** The amount as a page, a person or another engine would send it. */
+    private function returnToWalletSending(string|float|int|null $amount)
+    {
         return $this->postJson(route('admin.orders.customer-return-amount'), [
-            'order_id' => self::ORDER_ID, 'amount' => DB::table('orders')->where('id', self::ORDER_ID)->value('edit_return_amount'), 'order_return_payment_method' => 'wallet', 'order_return_payment_note' => 'Edited order',
+            'order_id' => self::ORDER_ID, 'amount' => $amount, 'order_return_payment_method' => 'wallet', 'order_return_payment_note' => 'Edited order',
         ]);
     }
 
@@ -109,5 +122,41 @@ class ReturnCreditTest extends PanelAddressTestCase
         $this->assertEquals(10 + self::RETURN_AMOUNT, DB::table('users')->where('id', $customerId)->value('wallet_balance'));
         $this->assertSame(1, DB::table('wallet_transactions')->where('transaction_type', 'return_order_amount_by_admin')->count());
         $this->assertSame(['success'], $this->toastTypes());
+    }
+
+    /**
+     * **The case the strict comparison refused.** The same money, spelled with one fewer zero than the column stores
+     * it with -- which is what a page that rendered `50.5`, a person typing it, or another engine reading the same row
+     * all send. The return goes through.
+     */
+    public function test_an_amount_spelled_with_fewer_zeros_is_the_same_money_and_is_returned(): void
+    {
+        $customerId = (int) DB::table('users')->insertGetId(['f_name' => 'Sara', 'wallet_balance' => 10, 'created_at' => now(), 'updated_at' => now()]);
+        $this->orderOwingAReturnTo(customerId: $customerId);
+
+        $this->returnToWalletSending('50.5')->assertRedirect();
+
+        $order = DB::table('orders')->where('id', self::ORDER_ID)->first();
+        $this->assertEquals(0, $order->edit_return_amount, 'the return was cleared');
+        $this->assertEquals(300 - self::RETURN_AMOUNT, $order->order_amount);
+        $this->assertEquals(10 + self::RETURN_AMOUNT, DB::table('users')->where('id', $customerId)->value('wallet_balance'), 'and the stored amount is what was credited, not the posted spelling');
+        $this->assertSame(1, DB::table('wallet_transactions')->where('transaction_type', 'return_order_amount_by_admin')->count());
+        $this->assertSame(['success'], $this->toastTypes());
+    }
+
+    /** A DIFFERENT amount is still refused, and nothing is written -- the check is looser about spelling, not about money. */
+    public function test_a_different_amount_is_refused_and_writes_nothing(): void
+    {
+        $customerId = (int) DB::table('users')->insertGetId(['f_name' => 'Sara', 'wallet_balance' => 10, 'created_at' => now(), 'updated_at' => now()]);
+        $this->orderOwingAReturnTo(customerId: $customerId);
+
+        $this->returnToWalletSending('50.51')->assertRedirect();
+
+        $order = DB::table('orders')->where('id', self::ORDER_ID)->first();
+        $this->assertEquals(self::RETURN_AMOUNT, $order->edit_return_amount, 'the return is still owed');
+        $this->assertEquals(300, $order->order_amount);
+        $this->assertSame(0, DB::table('wallet_transactions')->count(), 'no ledger row');
+        $this->assertEquals(10, DB::table('users')->where('id', $customerId)->value('wallet_balance'), 'and nothing reached the wallet');
+        $this->assertSame(['error'], $this->toastTypes());
     }
 }

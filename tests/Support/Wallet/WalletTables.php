@@ -33,8 +33,8 @@ final class WalletTables
 
         Schema::create('users', function (Blueprint $table): void {
             $table->id();
-            $table->decimal('wallet_balance', 18, 12)->default(0);
-            $table->decimal('loyalty_point', 18, 4)->nullable()->default(0);
+            $table->decimal('wallet_balance', 40, 20)->default(0);
+            $table->decimal('loyalty_point', 40, 20)->nullable()->default(0);
             $table->timestamps();
         });
         self::createLedger();
@@ -49,7 +49,7 @@ final class WalletTables
             $table->string('name')->nullable();
             $table->string('symbol')->nullable();
             $table->string('code', 10);
-            $table->decimal('exchange_rate', 24, 8)->default(1);
+            $table->string('exchange_rate')->default(1);
             $table->boolean('status')->default(1);
             $table->timestamps();
         });
@@ -58,9 +58,9 @@ final class WalletTables
             $table->string('title')->nullable();
             $table->text('description')->nullable();
             $table->string('bonus_type', 50);
-            $table->float('bonus_amount', 14, 2)->default(0);
-            $table->float('min_add_money_amount', 14, 2)->default(0);
-            $table->float('max_bonus_amount', 14, 2)->default(0);
+            $table->decimal('bonus_amount', 40, 20)->default(0);
+            $table->decimal('min_add_money_amount', 40, 20)->default(0);
+            $table->decimal('max_bonus_amount', 40, 20)->default(0);
             $table->dateTime('start_date_time')->nullable();
             $table->dateTime('end_date_time')->nullable();
             $table->boolean('is_active')->default(0);

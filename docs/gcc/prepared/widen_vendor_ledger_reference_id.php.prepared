@@ -1,0 +1,67 @@
+<?php
+
+/**
+ * PREPARED, NOT ACTIVE. This file is NOT under database/migrations and no deploy runs it.
+ *
+ * It exists because of the owner's conditional approval of 2026-12-01 (condition 4 of
+ * `docs/gcc/tracker/owner-decisions.md`): **if** production declares `vendor_ledger_entries.reference_id` an
+ * INTEGER, the owner prefers the column widened to `VARCHAR(100)` by an expand-only migration that keeps every
+ * stored value and every old reference, proven against a double reserve, a double debit, and both engines in strict
+ * mode, with no production balance touched and nothing applied to production without a separate approval.
+ *
+ * **The read that decides it has not been made** — this session has no production access — so the file is kept out
+ * of the migration chain deliberately: CI applies every migration it finds, and applying a schema change to a column
+ * whose production type is unknown is exactly what condition 6 forbids ("do not assume the type").
+ *
+ * To adopt it, once the owner's read says the column is an integer:
+ *   1. move this file to `database/migrations/<date>_widen_vendor_ledger_reference_id.php` (keeping the class body);
+ *   2. add it to `GccMigrationsContractTest::NOT_EXPAND_ONLY` with the owner's decision, as the widening of
+ *      `orders.transaction_ref` is recorded there — a `change()` has to be argued, not assumed;
+ *   3. keep `tests/Unit/Architecture/PreparedVendorLedgerReferenceWideningTest`, which already drives this file.
+ *
+ * Why a widening and not a cast at the writer: `PayoutService` reserves a payout against `'pending-' . uniqid()`,
+ * and that reference is what `VendorLedger::eventAlreadyRecorded()` asks for. On an integer column a lenient server
+ * stores `0`, so every reserve looks like the same event and a seller's second payout of their life would return the
+ * first reserve instead of making its own; a strict server refuses the insert and the request answers 500. Numbering
+ * the reserves instead would mean writing the request row before the money is reserved, which reverses the order in
+ * which the money is made safe. 100 characters to match `payment_requests.transaction_id` and
+ * `orders.transaction_ref`, so a reader does not have to know three widths for one kind of reference.
+ *
+ * Lengthening a varchar — or widening an integer column to text — rewrites no value: every reference stored as a
+ * number reads back as the same digits. The `down()` is deliberately not a narrowing: it would truncate or refuse
+ * every non-numeric reference written since, and a rollback that destroys payout references is worse than no
+ * rollback.
+ */
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    private const TABLE = 'vendor_ledger_entries';
+
+    private const COLUMN = 'reference_id';
+
+    private const WIDTH = 100;
+
+    public function up(): void
+    {
+        if (!Schema::hasTable(self::TABLE) || !Schema::hasColumn(self::TABLE, self::COLUMN)) {
+            return;
+        }
+
+        Schema::table(self::TABLE, function (Blueprint $table): void {
+            $table->string(self::COLUMN, self::WIDTH)->nullable()->change();
+        });
+    }
+
+    /**
+     * Deliberately empty. Narrowing back to an integer would refuse or destroy every reference that is not a number —
+     * which is every payout reserve written since this ran — and on a strict server it would refuse outright and
+     * leave the migration half applied.
+     */
+    public function down(): void
+    {
+    }
+};

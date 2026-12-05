@@ -1,6 +1,129 @@
 # Lavkoo GCC — Current Project Status & Handoff Index
 
-**Last update:** 2026-11-25. **Current phase:** autonomous implementation under the owner's charters, on ONE branch per repository (`gcc/development`) with stages merged into `main` only after a CI run on the merge-candidate SHA comes back green; nothing deployed, no production data, no market activated. The "Discovery preparation" text of 2026-11-12 further down is kept as history and is **superseded**: GCC application code now exists on 134 draft pull requests of `lavkoo` (and 20 of `lavkooapp`, 17 of `lavkooappseller`), all dormant behind switches that ship off.
+**Last update:** 2026-11-26. **Current phase:** autonomous implementation under the owner's charters, on ONE branch per repository (`gcc/development`) with stages merged into `main` only after a CI run on the merge-candidate SHA comes back green; nothing deployed, no production data, no market activated. The "Discovery preparation" text of 2026-11-12 further down is kept as history and is **superseded**: GCC application code now exists on 134 draft pull requests of `lavkoo` (and 20 of `lavkooapp`, 17 of `lavkooappseller`), all dormant behind switches that ship off.
+
+## What happened on 2026-11-26, after the second account handover
+
+A new Claude Code account took the work over from `docs/gcc/HANDOFF-2026-11-26-TO-NEXT-CLAUDE.md`. The three heads
+matched that document exactly (`0416a2f4` / `525da8e` / `68a5d59`), so nothing had drifted between the accounts.
+
+**CI run 682 is GREEN — <https://github.com/fullstackfull/lavkoo/actions/runs/45831725884> on `c723eb2c`.** 52 jobs:
+**50 success, 0 failure, 2 skipped by design** (the deployment overlay and the Saudi baseline job, both skipped on a
+dispatch). It is the first fully green comprehensive run of this effort, and it includes MySQL 8, MariaDB 11.4.2, both
+SQLite jobs, the strict-mode run and the secret guard.
+
+Figures, printed by `php docs/gcc/audits/2026-11-24-post-merge-assessment/count.php` and never typed:
+**in code 1,543 of 1,754 (88%) · proven 1,132 of 1,754 (65%) · missing 211**, and the three states still sum to 1,754.
+
+**The FAST EXECUTION round (2026-11-26) is in progress.** Three of its five tracks have handed back and are merged
+after independent verification -- M (CI strict mode, a two-market stock-pool concurrency proof), K/L/J (per-market
+payments and recorded tax, the route-table selector walk) and E/G/B/F (ledger payouts inside the country scope, the
+customer's two balances, a recent-search narrowing, and an export guard that was failing OPEN). I/D and H/A/C are
+still working. The PlatformAdmin suite was re-run whole against the merged tree: **1,231 tests / 27,490 assertions,
+green.**
+
+**All three Flutter CI items are green**, which clears Priority 3: the customer app's J-09 at `0e4a387` (run 73, six
+jobs, including the formatting gate and `analyze-whole-project` back to "no finding added"), its J-14 branch, and the
+seller app's K-12 at `45300f7` (run 79) -- where fixing the formatting also revealed that `Analyze` and `Check
+translation keys` had been SKIPPED rather than passing.
+
+**Run 678's four causes are all closed**, three of them fixed and one answered by the owner:
+A the staging seeder's balance write (it goes through the one locked writer now, and the writers list is unchanged,
+which is the proof); C a `json` column's key order between MySQL 8 and MariaDB (read through the helper this suite
+already had — confirmed on MySQL 8 only after the matrix's 60-minute timeout was found to be cancelling that job at
+60.2 minutes); B the expand-only contract, where the owner chose to record the decision; and D the leak guard, where
+the owner authorised two reasoned entries after both findings were reproduced and read.
+
+**A fourth cause the handover had not accounted for** was found by the C-16 sweep rather than by reading the run: the
+two SQLite jobs each carried 4 failures against the three causes' three, and the fourth was a TIMESTAMP-out-of-range
+assertion proving MySQL behaviour on SQLite.
+
+**Ten tracks ran in two rounds of five git worktrees**, one owner per axis and per question. **C-16 is now MET**: the
+till sale gate is on by default, measured over 14,230 tests in every directory that can place a till sale.
+
+**The owner's five decisions of 2026-11-26 are implemented**: the coupon's limits are atomic inside the transaction
+under a lock, with the race proved by two independent connections on a locking engine and the refusal reason threaded
+to the six callers; a percentage coupon is judged by its share of the eligible total, behind a switch that ships off
+because the owner approved the fix and not its release; the order-status push leaves the request and only after the
+status commits, with after-commit, no-duplicate and no-loss each proved separately; a market's SEO redirects reach its
+own shoppers (the narrowing was inert on every page of the live shop, proven before it was fixed) and no loop is
+reachable; and stop mode "redirect" has its five proofs.
+
+**Still the owner's, and none of it blocking:** the seller app's version on `main` without recorded evidence, the 33
+`'%D'` report groupings plus two `SET sql_mode` statements, `seller:run-stuck-bulk-jobs` losing its market,
+`SendEmailJob`, where `after_commit` belongs for the other 27 queued classes, the float budget comparison, and the
+SEO rule's absolute off-platform target. Read `docs/gcc/EXECUTION_STATE.md` for all of it.
+
+## What happened on 2026-11-25, after the account handover
+
+A new Claude Code account took the work over from the handoff of this date. The three repositories' heads matched that
+document exactly (`5b39e0e0` / `f424cf3d` / `1fca4251`) and `count.php` reproduced its figures (963 met, 377 coded, 413
+missing), so nothing had drifted between the accounts.
+
+- **A human developer's work was in `lavkooapp/main` and not in the development branch.** `16fb7cb`, pushed directly by
+  yazan the same day: a real race fix (`GoogleSignInController` threw away the future of its own `_initialize()`, so a
+  customer who reached the button first called `login()` against an uninitialised client) plus a quick add-to-cart sheet
+  reader. Merged into `gcc/development` after a whitespace-blind diff confirmed the merge removed no line naming a
+  storefront, market, currency or duty. `0109e36`.
+- **I2-05: every order now writes its acceptance receipt, from inside the order's own transaction.** It was called from
+  the three `/api/v1` endpoints the customer app posts to and from NOWHERE else, so the entire website placed orders that
+  needed an accepted legal text and recorded nothing -- invisible, because the three covered paths were the three with
+  tests. The call moved into `OrderManager::generateOrder`, which all SEVEN order-creating paths pass through. The three
+  outer calls were REMOVED rather than left: with both in place every order of those endpoints got TWO identical
+  receipts, on a table with no unique key, which is a corrupted record of consent rather than a harmless duplicate. The
+  error swallow was narrowed at the same time, because it now runs inside `DB::transaction(attempts: 3)` and swallowing a
+  deadlock would leave that transaction running after the engine had rolled its statement back. `1836cabe`.
+- **C-01: a product may only be given a carrier that serves its own market.** H1-02 had already written down where each
+  carrier operates; the assignment door now asks it, so the refusal arrives before a customer buys rather than from the
+  carrier afterwards. Dormant by construction -- every provider's routes default to `['SA:SA']` -- so Q-33 is read here
+  and not answered. Closes that requirement's other open criterion too, the two twins, which had been carried on the
+  shape of the schema with no test behind it. `8e0bd6ab`.
+- **Three of the backend CI's four failures were the write-scanner doing its job.** `7e8386f4` made the customer profile
+  answer the market's two balances by replacing them in the RESPONSE payload, which is the one shape the scanner refuses
+  to clear, and the file was on no list. Named on the wallet reads list where `PosCustomerResource` already sits, with a
+  loyalty reads list added because one `array_replace` replaces both balances. Listing a file does not blind the guard:
+  teeth confirm a real `assignment` write in that same file still fails it.
+- **Four tracker cards were behind the code**, which matters because the percentage is computed from them: F-04's last
+  criterion was fully built and enforced, D1-01's "orders has no such column" was false, B-02's gallery-copy concern was
+  moot, and part of I2-05 had been built after its card was written. A stale MISSING understates the project exactly as
+  badly as a stale MET overstates it.
+- **One defect introduced and caught here, by running the group rather than the file.** `module-helper.php` builds
+  `requestObj` as an ARRAY and merges it into the global request, while the web and API callers pass a real Request;
+  every existing reader got away with it by being untyped. A typed parameter did not, and the symptom landed two layers
+  away as a settlement reading `settle_failed`. 39 errors and 12 failures, now 0.
+- **Two findings recorded rather than fixed, because neither is the defect its surroundings look like.** The analytics
+  rollup has no market dimension, so every reach figure the theme builder shows an operator is a platform-wide total and
+  no cache key can fix it; and `commerce_segment_ctx_*` sums `order_amount` across orders carrying different currencies.
+  Both in `tracker/coverage-gaps.md`.
+- **Both Flutter apps merged to `main` on green CI of the merged SHA**: `lavkooapp` run 58 on `0109e36` to `33c0dce`,
+  `lavkooappseller` run 66 on `1fca425` to `de5abfb`, each with `git diff <tested> HEAD --name-only` empty and, for the
+  seller, `pubspec.yaml` confirmed to carry no version change. Backend stays on `gcc/development` pending run 673.
+
+- **Five tracks merged, and the merged tree found four defects that no single track could see.** Each track was green by
+  itself; the defects live only where their work meets. (1) A test spied on the audit trail by subclassing `AuditLogger`,
+  so when `record()` gained `?string $country` PHP refused the narrower declaration AT CLASS LOAD -- exit 255, ~20,000
+  tests never run, five red CI jobs in run 673 and a local run reporting no failures because it had aborted. Replaced
+  with the suite's own table builder; `AuditTrailIsNotMirroredTest` stops it returning, and
+  `phpunit --list-tests` (all classes loaded, none run) is now the cheap detector. (2) Four tables reached the tree with
+  no entry in `table-ownership.json` -- three from other tracks and one of my own. (3) `tests/Feature/Currency` ran on
+  SQLite only, and what it measures is which row an UNORDERED query returns first, which is exactly what the engines may
+  answer differently. (4) No migration created `failed_jobs`, while `config/queue.php` points the failed driver at the
+  database and three services read the table: a job that exhausted its tries could not even record that it had failed.
+- **The secret guard's one finding was a false positive, verified rather than assumed.**
+  `NotificationProfile.php:65` reads a credential BY ITS KEY PATH, `credential("gateways.{$name}")`; the notification
+  accounts are encrypted at rest with `Crypt::encryptString`, `visible()` hands out key NAMES only, and the
+  decrypt-failure log carries no value. `looksLikeSecret` already rejects every other reference form -- `$var`, `env(`,
+  `config(`, `${`, `{{`, `%s` -- and PHP's own `{$name}` was the missing member, so a 16-character key path reached the
+  length-and-entropy branch. Interpolation is now STRIPPED rather than excused, which is the stronger fix and was
+  measured as such: the one-character alternative lets `"sk_live_...{$suffix}"` through. No allow-list entry and nothing
+  disabled.
+- **Two stale expectations from one deliberate security design, found two different ways.**
+  `StaffCountryScope::resolve()` asks `admin_country_scopes` two questions on purpose (G1-14), because an employee with
+  no row is unrestricted and an employee whose rows have all expired must be restricted to NOTHING. `StaffLayoutTest`
+  (local suite) and `StaffSearchHitsTest` (CI 674) both predated it and asserted one read. Both arrived looking like a
+  performance regression inviting the one repair that must not be made. Expectations fixed and pinned, not loosened.
+
+Figures after this batch, from `count.php`: **968 of 1,753 criteria met (55%), 375 coded, 410 missing; 1,343 in code (77%)** -- against 963 / 377 / 413 / 1,340 at the handover.
 
 ## What happened on 2026-11-25
 
@@ -121,6 +244,7 @@ Update this STATUS file only after fetching latest `main`, preserving concurrent
 - **2026-11-12 Discovery-01** (`claude/exciting-shannon-4mh2ok`, AUDIT ONLY): [handoff](./handoffs/2026-11-12-0115-discovery-01-claude-exciting-shannon.md) · [audit index](./audits/2026-11-12-0115-discovery-01/README.md). Phase 0 is Go with conditions; implementation phases are No-Go until G0 closes. GCC-20 not yet evaluated.
 - **2026-11-12 Discovery-02 follow-up** (`claude/exciting-shannon-4mh2ok`, AUDIT ONLY): [handoff](./handoffs/2026-11-12-1240-discovery-02-followup-claude-exciting-shannon.md) · [audit index](./audits/2026-11-12-1240-discovery-02-followup/README.md). Phase 0 remains NOT authorised; implementation phases No-Go; seller version gate and CI flagged for owner decision; Q-30 open.
 - **2026-11-12 Phase 0 D-01(B) limited** (`claude/exciting-shannon-4mh2ok`, READ/DOCUMENT ONLY): [handoff](./handoffs/2026-11-12-1419-phase0-d01b-claude-exciting-shannon.md) · [index](./audits/2026-11-12-1419-phase0-d01b-limited/README.md). P0-A, P0-C and P0-E documented, NOT closed; every isolated measurement BLOCKED (no authorised copy supplied); pharmacyksa98 access refused; G0 not closed; Phase 1-17 No-Go.
+- **2026-12-04 Round 13, later the same round** (`session_018Q6HuL3t6MEGGKfsLYsvc6`, BRANCH DEVELOPMENT under the autonomous charter): [handoff](./handoffs/2026-12-04-1700-the-queue-is-the-bottleneck-and-the-lanes-are-decision-bound.md). **1,537 MET / 127 CODED / 95 MISSING** of 1,759 — unchanged by this batch, and the handoff says why that is the honest headline: both lanes are decision-bound and the open lane is defects and false records. Fifteen draft PRs on `lavkoo` (181–195, the last four a stack), six green on `lavkooapp`, two on `lavkooappseller`. Nothing merged, nothing deployed, G0 open. Read it for three things a reader needs and will not guess: CI run state must be read at the JOB level (a run says `queued` while its jobs execute), `-c phpunit.mysql.xml` is required to reach a real engine or four races report green SKIPS, and **MariaDB 10.11.14 is installed and running in the session container**, which answers in seconds what the contended queue answers in four hours.
 
 ## Open questions for audit
 
@@ -150,9 +274,11 @@ technical decisions are taken without asking. A brief report follows each stage:
 the last commit.
 
 **Where the live numbers are.** [`audits/2026-11-24-post-merge-assessment/README.md`](./audits/2026-11-24-post-merge-assessment/README.md),
-recomputed from the tracker files by the script quoted in it, and refreshed whenever a criterion moves. On 2026-11-24, of 359 requirements
-and 1,753 acceptance criteria: **938 met (54%)**, 372 coded but unproven (21%), 443 not implemented (25%) — **development 75%**, and
-**launch readiness 17 requirements of 359 (5%)**, which cannot rise past the owner's own G0 gate however much code lands.
+recomputed from the tracker files by the script quoted in it, and refreshed whenever a criterion moves. On 2026-11-25, after the
+five-track batch, of 359 requirements and 1,754 acceptance criteria (one G-09 criterion was split faithfully rather than claimed):
+**1,035 met (59%)**, 385 coded but unproven (22%), 334 not implemented (19%) — **development 81%**, **72 requirements fully closed**, and
+**launch readiness 18 requirements of 359 (5%)**, which cannot rise past the owner's own G0 gate however much code lands. At the handover
+earlier the same day the figures were 963 met (55%), 413 missing, 1,340 in code (76%) and 66 requirements fully closed.
 
 **The master storefront switch is not a kill switch** (owner decision of 2026-11-24, recorded in `DECISIONS.md`): with it off the platform
 is in legacy mode, a single market is closed through its own country settings and its lifecycle, and `LegacyModeSafety` refuses any action

@@ -46,6 +46,10 @@ use Ramsey\Uuid\Uuid;
 use App\Services\Marketplace\SellerOrderBreakdownService;
 use App\Services\Marketplace\SellerOrderTimelineService;
 use App\Services\Customer\CustomerWalletWriter;
+use App\Services\Loyalty\DeliveryEarnFacts;
+use App\Services\Loyalty\TheOrdersLoyaltyReward;
+use App\Services\Loyalty\WhenADeliveryEarnsPoints;
+use App\Services\Refund\RefundClaims;
 use App\Services\Storefront\LedgerOrigin;
 
 
@@ -94,7 +98,12 @@ class OrderController extends Controller
             $filters['has_order_edit_settlement'] = $orderAmountSettlement;
         }
 
-        $storefront = $this->orderStorefront->requestedBy(request: $request);
+        // The market this list is of: the one the request names in its body, and otherwise the one the seller app is working in
+        // (A1-06). The app names its market in the `X-Storefront` header, which this filter never read, so a seller working in
+        // Dubai was answered every market of their grant and the header they sent changed nothing. The working market has
+        // already been checked against the grant by the `seller_market` middleware, and the grant below bounds it either way,
+        // so naming a market can only narrow this list and never widen it.
+        $storefront = $this->orderStorefront->requestedBy(request: $request) ?? $this->sellerMarkets->workingMarket();
         if ($storefront !== null) {
             $filters['storefront_country'] = $storefront;
         }
@@ -562,10 +571,29 @@ class OrderController extends Controller
             }
         }
 
-        if (!$order->is_guest && $walletStatus == 1 && $loyaltyPointStatus == 1) {
-            if ($request->order_status == 'delivered') {
-                CustomerManager::create_loyalty_point_transaction($order->customer_id, $order->id, Convert::default($order->order_amount - $order->shipping_cost), 'order_place', origin: LedgerOrigin::order(id: $order->id));
-            }
+        // The shared rule (E-14, LO-08); its default answers this channel exactly as the conditions below it used to, and claims nothing.
+        // `one_rule` and the smaller `a_seller_delivery_claims_its_reward_row` each make it claim; both ship off.
+        $reward = app(TheOrdersLoyaltyReward::class);
+        $rewardRow = $reward->rowFor(orderId: $order->id);
+
+        $earns = WhenADeliveryEarnsPoints::earns(channel: WhenADeliveryEarnsPoints::SELLER_API_V3, facts: new DeliveryEarnFacts(
+            statusIsDelivered: $request->order_status == 'delivered',
+            isGuest: (bool) $order->is_guest,
+            paymentIsPaid: $order->payment_status == 'paid',
+            walletIsOn: $walletStatus == 1,
+            programmeIsOn: $loyaltyPointStatus == 1,
+            pointsForEachOrder: $this->pointsForEachOrder(),
+            rewardIsClaimable: $reward->isClaimable(row: $rewardRow),
+            hasSeller: $order->seller_id !== null,
+        ));
+
+        if ($earns) {
+            $credit = static fn (): bool => CustomerManager::create_loyalty_point_transaction($order->customer_id, $order->id, Convert::default($order->order_amount - $order->shipping_cost), 'order_place', origin: LedgerOrigin::order(id: $order->id));
+
+            // The same claim as the v2 endpoint, behind the same key: claimed first, inside the transaction that pays (IDEM-08).
+            WhenADeliveryEarnsPoints::claimsTheRewardRow(channel: WhenADeliveryEarnsPoints::SELLER_API_V3)
+                ? DB::transaction(static fn (): mixed => app(RefundClaims::class)->claimRewardDelivered($rewardRow->id) ? $credit() : null)
+                : $credit();
         }
 
         $refEarningStatus = BusinessSetting::where('type', 'ref_earning_status')->first()->value ?? 0;
@@ -871,10 +899,28 @@ class OrderController extends Controller
                     }
                 }
 
-                if (!$order['is_guest'] && $walletStatus == 1 && $loyaltyPointStatus == 1) {
-                    if ($request['order_status'] == 'delivered') {
-                        CustomerManager::create_loyalty_point_transaction($order['customer_id'], $order['id'], Convert::default($order['order_amount'] - $order['shipping_cost']), 'order_place', origin: LedgerOrigin::order(id: $order['id']));
-                    }
+                // The same shared rule as the status endpoint above, asked with the same facts (E-14, LO-08).
+                $reward = app(TheOrdersLoyaltyReward::class);
+                $rewardRow = $reward->rowFor(orderId: $order['id']);
+
+                $earns = WhenADeliveryEarnsPoints::earns(channel: WhenADeliveryEarnsPoints::SELLER_API_V3, facts: new DeliveryEarnFacts(
+                    statusIsDelivered: $request['order_status'] == 'delivered',
+                    isGuest: (bool) $order['is_guest'],
+                    paymentIsPaid: $order['payment_status'] == 'paid',
+                    walletIsOn: $walletStatus == 1,
+                    programmeIsOn: $loyaltyPointStatus == 1,
+                    pointsForEachOrder: $this->pointsForEachOrder(),
+                    rewardIsClaimable: $reward->isClaimable(row: $rewardRow),
+                    hasSeller: $order['seller_id'] !== null,
+                ));
+
+                if ($earns) {
+                    $credit = static fn (): bool => CustomerManager::create_loyalty_point_transaction($order['customer_id'], $order['id'], Convert::default($order['order_amount'] - $order['shipping_cost']), 'order_place', origin: LedgerOrigin::order(id: $order['id']));
+
+                    // The same claim as the status endpoint above, behind the same key (IDEM-08).
+                    WhenADeliveryEarnsPoints::claimsTheRewardRow(channel: WhenADeliveryEarnsPoints::SELLER_API_V3)
+                        ? DB::transaction(static fn (): mixed => app(RefundClaims::class)->claimRewardDelivered($rewardRow->id) ? $credit() : null)
+                        : $credit();
                 }
 
                 $refEarningStatus = BusinessSetting::where('type', 'ref_earning_status')->first()->value ?? 0;
@@ -920,5 +966,16 @@ class OrderController extends Controller
                 ['code' => 'order', 'message' => translate('not found!')]
             ]
         ], 404);
+    }
+
+    /**
+     * `loyalty_point_for_each_order`, which the panels read and the seller APIs never did -- so a shop that switched it off still earned
+     * points whenever the seller app delivered. Absent, it falls back to the programme switch, exactly as the panels read it.
+     */
+    private function pointsForEachOrder(): bool
+    {
+        $forEachOrder = getWebConfig(name: 'loyalty_point_for_each_order');
+
+        return (is_null($forEachOrder) ? getWebConfig(name: 'loyalty_point_status') : $forEachOrder) == 1;
     }
 }

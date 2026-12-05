@@ -8,6 +8,10 @@ use App\Contracts\Repositories\PhoneOrEmailVerificationRepositoryInterface;
 use App\Http\Controllers\Controller;
 use App\Models\BusinessSetting;
 use App\Models\User;
+use App\Services\Marketing\MarketingConsentChoice;
+use App\Rules\OneAccountPerEmail;
+use App\Rules\OneAccountPerPhone;
+use App\Services\Identity\RegistrationProof;
 use App\Services\SocialLoginConfirmationService;
 use App\Utils\CartManager;
 use App\Utils\Helpers;
@@ -27,6 +31,7 @@ class SocialAuthController extends Controller
         private readonly PhoneOrEmailVerificationRepositoryInterface $phoneOrEmailVerificationRepo,
         private readonly LoginSetupRepositoryInterface               $loginSetupRepo,
         private readonly SocialLoginConfirmationService              $socialLoginConfirmationService,
+        private readonly RegistrationProof                           $registrationProof,
     )
     {
     }
@@ -293,9 +298,12 @@ class SocialAuthController extends Controller
         }
 
         $existingUser = $this->customerRepo->getFirstWhere(params: ['email' => $data['email']]);
-        $temporaryToken = Str::random(40);
 
         if (!$existingUser) {
+            // The provider has just vouched for this address and no account holds it, so the answer is "register". The token the caller is
+            // given back is what registration-with-social-media takes as the proof that this call happened.
+            $temporaryToken = $this->registrationProof->issue(proved: (string) $data['email'], how: RegistrationProof::PROVIDER);
+
             return response()->json(['temp_token' => $temporaryToken, 'status' => false, 'new_user' => 0, 'socialResponse' => $socialResponse]);
         }
 
@@ -368,12 +376,24 @@ class SocialAuthController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
-            'phone' => 'required|min:6|max:20',
+            'email' => ['required', 'email', 'max:255', new OneAccountPerEmail()],
+            'phone' => ['required', 'min:6', 'max:20', new OneAccountPerPhone()],
         ]);
 
         if ($validator->fails()) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
+        // Before the phone is looked up, not after: an answer about who already holds a number is itself something a caller who has
+        // proved nothing should not be given.
+        if (RegistrationProof::isRequired() && !$this->registrationProof->redeem(
+                token: RegistrationProof::sentWith(request: $request),
+                proved: (string) $request['email'],
+                how: RegistrationProof::PROVIDER,
+            )) {
+            return response()->json(['errors' => [
+                ['code' => 'temporary_token', 'message' => translate('invalid_request')]
+            ]], 403);
         }
 
         $isPhoneExist = $this->customerRepo->getFirstWhere(params: ['phone' => $request['phone']]);
@@ -397,6 +417,11 @@ class SocialAuthController extends Controller
             'referral_code' => Helpers::generate_referer_code(),
             'login_medium' => 'social',
         ]);
+
+        // The marketing choice this form offered, through the one service the website's registration uses (I1-05, A1-V6):
+        // a grant per ticked channel, nothing for a box left unticked, and 0 before anything is read while the gate or the
+        // forms switch is off. A SOCIAL LOGIN that creates an account is not this: it shows no boxes, so it files no choice.
+        app(MarketingConsentChoice::class)->recordAtRegistration(customerId: (int) $user['id'], input: $request->all());
 
         $phoneVerificationStatus = getLoginConfig(key: 'phone_verification') ?? 0;
         if ($phoneVerificationStatus) {

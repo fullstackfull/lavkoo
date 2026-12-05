@@ -72,6 +72,10 @@ return Application::configure(basePath: dirname(__DIR__))
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\Localization::class,
             \App\Http\Middleware\DetectMobile::class,
+            // Before the operator's own redirect rules: a market paused in mode "redirect" has no page at either end of such a rule, so its
+            // visitors are taken to the same page on the default storefront and that storefront's rules apply there (I2-15). It answers
+            // nothing while storefronts are off or while no market is paused in that mode.
+            \App\Http\Middleware\RedirectStoppedStorefront::class,
             \App\Http\Middleware\ApplySeoRedirects::class,
             // A previewed draft is a real storefront response with an unpublished page in it. This
             // keeps that page out of search results and shared caches for as long as the token
@@ -138,6 +142,9 @@ return Application::configure(basePath: dirname(__DIR__))
             // Declared on the authenticated seller group, so a market a request names is checked against the grant on every
             // route inside it rather than on the ones somebody remembered (K-09).
             'seller_market' => \App\Http\Middleware\EnforceSellerMarketScope::class,
+            // The same grant on the vendor web PANEL, whose session requests carry no API principal and so were never narrowed on
+            // their reads (M2-03). It binds the panel's own grant, which the global scopes of the models read.
+            'seller_panel_market' => \App\Http\Middleware\ScopeVendorPanelToSellerMarkets::class,
             // The shop-wide actions: beside `seller_owner`, never instead of it (K-V2).
             'seller_all_markets' => \App\Http\Middleware\EnsureSellerHoldsEveryMarket::class,
             'deliverysyria_auth' => \App\Http\Middleware\DeliverySyriaWebhookAuthMiddleware::class,
@@ -148,11 +155,16 @@ return Application::configure(basePath: dirname(__DIR__))
             // Adopted only by the new-sale routes the storefront legal gate covers (GCC-11). Elsewhere the Saudi storefront is untouched.
             'storefront' => \App\Http\Middleware\ResolveStorefront::class,
             'storefront.vary' => \App\Http\Middleware\VaryByStorefront::class,
+            // Files the visitor's coupon, currency, address and cart-checkout session keys under the market they were chosen in (A1-12).
+            // Only the website carries a session, so only the web group adopts it; it writes nothing while storefronts are off.
+            'storefront.session' => \App\Http\Middleware\FileSessionPerStorefront::class,
             'storefront.sellable' => \App\Http\Middleware\EnsureStorefrontMaySell::class,
             // The platform admin API (GCC-20): the door in front of every route of it, and the check of its own bearer token.
             'platform_admin' => \App\Http\Middleware\PlatformAdminGate::class,
             'platform_admin_auth' => \App\Http\Middleware\AuthenticatePlatformAdmin::class,
             'platform_admin_can' => \App\Http\Middleware\EnsurePlatformAdminCapability::class,
+            // Asks a session that already holds a token to have proved the second factor again minutes ago, which only the export carries (L-15).
+            'platform_admin_step_up' => \App\Http\Middleware\EnsurePlatformAdminStepUp::class,
             // Adopted only by the routes that browse a storefront, never by the ones that serve what a customer already has (I2-14, I2-16).
             'storefront.available' => \App\Http\Middleware\EnsureStorefrontIsAvailable::class,
             'storefront.wallet' => \App\Http\Middleware\EnsureWalletIsOpenInStorefront::class,
@@ -161,6 +173,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'storefront.wallet' => \App\Http\Middleware\EnsureWalletIsOpenInStorefront::class,
             // Adopted by the admin screens that work on the products of one country, so their money is that country's (GCC-05).
             'money.market' => \App\Http\Middleware\ScopeMoneyToMarket::class,
+            // Asks an employee to type their own password again before an action that changes who may do what (G-14). Off by default.
+            'admin_step_up' => \App\Http\Middleware\EnsureAdminStepUp::class,
         ]);
     })
     // The schedule itself lives in App\Console\ScheduleDefinition, so the monitoring page can

@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Jobs\Concerns\RemembersTheStaffWhoDispatchedIt;
 use App\Services\Monitoring\Panels\SearchIndexPanel;
 use App\Services\Monitoring\Support\Clock;
 use App\Models\BusinessSetting;
@@ -28,13 +29,15 @@ use Illuminate\Support\Facades\Schema;
  */
 class RebuildProductSearchIndex implements ShouldQueue, ShouldBeUnique
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels, RemembersTheStaffWhoDispatchedIt;
 
     /** One rebuild at a time, and never a lock left behind by a worker that died mid-walk. */
     public int $uniqueFor = 3600;
 
     public function __construct(public readonly ?string $requestedBy = null)
     {
+        // G1-13: who asked for it, read in the request that dispatches it, so the worker can re-read their scope rather than trust a name.
+        $this->rememberTheStaffWhoDispatchedIt();
     }
 
     public function uniqueId(): string
@@ -44,6 +47,13 @@ class RebuildProductSearchIndex implements ShouldQueue, ShouldBeUnique
 
     public function handle(ProductSearchIndexer $indexer): void
     {
+        // A rebuild walks EVERY market's products, so it belongs to no single market and only an employee who is still unrestricted may
+        // have it done (G1-13). Asked here and not at dispatch, because a queue is a delay and a scope taken away during the delay has to
+        // be honoured when the work happens. A refusal is not retried: retrying cannot give a permission back.
+        if (!$this->theStaffScopeStillAllowsThis()) {
+            return;
+        }
+
         if (!$indexer->available()) {
             return;
         }

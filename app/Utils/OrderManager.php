@@ -54,9 +54,13 @@ use App\Models\DeliverySyriaGovernorateRate;
 use App\Models\DeliverySyriaParcel;
 use App\Services\Fulfillment\FulfillmentHooks;
 use App\Services\Fulfillment\OrderItemOwnershipSnapshotter;
+use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Marketplace\RestockBudget;
+use App\Enums\Wallet\MarketBalanceKind;
 use App\Services\Storefront\LedgerAttribution;
+use App\Services\Wallet\MarketBalanceAuthority;
 use App\Services\Storefront\LedgerOrigin;
+use App\Services\Storefront\CheckoutLegalAcceptance;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\SalesChannels\Dispatch\ChannelOrderMarker;
 use App\Enums\Address\AddressChannel;
@@ -68,9 +72,21 @@ use App\Services\Storefront\OneSellingCompanyPerOrder;
 use App\Services\DeliverySyria\DeliverySyriaConfigService;
 use App\Services\Storefront\StorefrontShippingMethods;
 use App\Services\Customer\CustomerWalletWriter;
+use App\Services\Customer\WalletMinorUnit;
 use App\Services\Shipping\OrderCustomsQuote;
 use App\Services\Shipping\OrderShippingDecision;
 use App\Services\Shipping\ShippingEligibility;
+use App\Services\Checkout\OrderRefused;
+use App\Exceptions\CouponNoLongerAvailableException;
+use App\Services\Coupon\CouponAllowance;
+use App\Services\Coupon\CouponEligibleItems;
+use App\Services\Coupon\CouponDiscount;
+use App\Services\Coupon\CouponGrant;
+use App\Services\Coupon\CouponRedemption;
+use App\Services\Checkout\OneOrderPerCheckoutSubmit;
+use App\Services\Payments\OneOrderPerPayment;
+use App\Services\Tax\IncludedTax;
+use Illuminate\Support\Facades\Schema;
 
 
 class OrderManager
@@ -232,7 +248,7 @@ class OrderManager
         $commission = $order['admin_commission'];
         $shipping_model = $order->shipping_responsibility;
 
-        OrderManager::getCheckOrCreateAdminWallet();
+        OrderManager::getCheckOrCreateAdminWallet(order: $order);
 
         if (!SellerWallet::where('seller_id', $order['seller_id'])->first()) {
             DB::table('seller_wallets')->insert([
@@ -284,7 +300,7 @@ class OrderManager
         if ($order->is_shipping_free && $order->seller_is == 'seller') {
 
             $seller_wallet = SellerWallet::where('seller_id', $order->seller_id)->first();
-            $admin_wallet = AdminWallet::where('admin_id', 1)->first();
+            $admin_wallet = PlatformWalletChain::ofTheOrder(order: $order)->rowOf(AdminWallet::where('admin_id', 1));
 
             if ($order->free_delivery_bearer == 'admin' && $order->shipping_responsibility == 'sellerwise_shipping') {
                 $seller_wallet->delivery_charge_earned += $order->extra_discount;
@@ -379,7 +395,7 @@ class OrderManager
 
             app(OrderStorefrontSnapshot::class)->stampMoneyRows(table: 'order_transactions', orderId: $order['id']);
 
-            $wallet = AdminWallet::where('admin_id', 1)->first();
+            $wallet = PlatformWalletChain::ofTheOrder(order: $order)->rowOf(AdminWallet::where('admin_id', 1));
             $wallet->commission_earned += $commission;
             if ($shipping_model === 'inhouse_shipping' && !$order['is_shipping_free']) {
                 $wallet->delivery_charge_earned += $order['shipping_cost'];
@@ -387,7 +403,7 @@ class OrderManager
             $wallet->save();
 
             if ($order['seller_is'] == 'admin') {
-                $wallet = AdminWallet::where('admin_id', 1)->first();
+                $wallet = PlatformWalletChain::ofTheOrder(order: $order)->rowOf(AdminWallet::where('admin_id', 1));
                 $wallet->inhouse_earning += $order_amount;
                 if ($shipping_model === 'sellerwise_shipping' && !$order['is_shipping_free']) {
                     $wallet->delivery_charge_earned += $order['shipping_cost'];
@@ -436,7 +452,7 @@ class OrderManager
             $transaction->status = 'disburse';
             $transaction->save();
 
-            $wallet = AdminWallet::where('admin_id', 1)->first();
+            $wallet = PlatformWalletChain::ofTheOrder(order: $order)->rowOf(AdminWallet::where('admin_id', 1));
             $wallet->commission_earned += $commission;
 
             $currentOrderAmount = $order['order_amount'];
@@ -455,7 +471,7 @@ class OrderManager
             $wallet->save();
 
             if ($order['seller_is'] == 'admin') {
-                $wallet = AdminWallet::where('admin_id', 1)->first();
+                $wallet = PlatformWalletChain::ofTheOrder(order: $order)->rowOf(AdminWallet::where('admin_id', 1));
                 $wallet->inhouse_earning += $order_amount;
                 if ($shipping_model == 'sellerwise_shipping' && !$order['is_shipping_free']) {
                     $wallet->delivery_charge_earned += $order['shipping_cost'];
@@ -573,13 +589,49 @@ class OrderManager
     }
 
     /** How many checkouts of the customer used the coupon: the orders of one checkout share a group and count once. */
+    /**
+     * How many times this customer has redeemed this code.
+     *
+     * The ledger answers it when it is in use (I1-14): it records one row per coupon and order group, so it counts the same thing this
+     * query counts -- and it can also count within ONE MARKET, which an order-group count over `orders` cannot without re-reading every
+     * order's storefront. While the ledger is off, which is how the platform ships, this is the query it has always been, to the row.
+     */
     public static function countCouponUses(int|string $customerId, mixed $couponCode): int
     {
+        $recorded = CouponRedemption::usesByCustomer(
+            customerId: $customerId,
+            couponCode: is_string($couponCode) ? $couponCode : null,
+            market: CouponAllowance::marketOfTheCount(),
+        );
+
+        if ($recorded !== null) {
+            return $recorded;
+        }
+
         return Order::where(['customer_id' => $customerId, 'coupon_code' => $couponCode])
             ->select('order_group_id')
             ->groupBy('order_group_id')
             ->get()
             ->count();
+    }
+
+    /**
+     * Whether this customer has ordered before, which is what a `first_order` coupon asks (I1-14).
+     *
+     * Counted within one market when the counting is per store (Q-04) and over every order otherwise, which is what it has always been.
+     * The market is the order's own record and not the request's: a customer's first order in Kuwait is a first order there whichever
+     * storefront they are looking at now.
+     */
+    private static function customerHasOrderedBefore(int|string $customerId): bool
+    {
+        $orders = Order::where(['customer_id' => $customerId]);
+        $market = CouponAllowance::marketOfTheCount();
+
+        if ($market !== null && Schema::hasColumn('orders', 'storefront_country')) {
+            $orders->where('storefront_country', $market);
+        }
+
+        return $orders->count() > 0;
     }
 
     public static function getTotalCouponAmount($request, $couponCode): array
@@ -619,12 +671,25 @@ class OrderManager
         }
 
         if ($coupon && $coupon['coupon_type'] == 'first_order') {
-            if (Order::where(['customer_id' => $user['id']])->count() > 0) {
+            if (self::customerHasOrderedBefore(customerId: $user['id'])) {
                 return [
                     'status' => false,
                     'messages' => translate('sorry_this_coupon_is_not_valid_for_this_user') . '!',
                 ];
             }
+        }
+
+        // I1-14: what is left of the coupon itself -- its total cap and its spending budget -- after the per-customer limit and the
+        // first-order rule, which are about this customer. Null while the cap and budget are off, which is how the platform ships, so
+        // the coupon reaches the lines below exactly as it always has. The eligible total is not known yet, so the budget is judged on
+        // what it has already given away; the amount is added where the discount is known, below.
+        $exhausted = CouponAllowance::refusalFor(coupon: $coupon);
+
+        if ($exhausted !== null) {
+            return [
+                'status' => false,
+                'messages' => translate($exhausted) . '!',
+            ];
         }
 
         $cartList = CartManager::getCartListQueryAPI(request: $request, type: 'checked');
@@ -646,10 +711,23 @@ class OrderManager
             ];
         }
 
+        /*
+         * I1-13: WHAT THE COUPON APPLIES TO, beyond the seller it names. A coupon limited to products, categories or brands discounts
+         * only those lines, so only those lines count towards the eligible total every figure below is worked out of. Null means the
+         * coupon carries no such rule -- which is every coupon on this platform and every coupon while the switch is off -- and then
+         * every line counts, exactly as before.
+         */
+        $coveredProductIds = CouponEligibleItems::coveredProductIds(
+            coupon: $coupon,
+            productIds: collect($cartList)->pluck('product_id')->filter()->map(static fn (mixed $id): int => (int) $id)->unique()->values()->all(),
+        );
+
         $onlyProductTotalAmount = 0;
         if ($coupon->coupon_type == 'first_order') {
             foreach ($cartList as $cartItem) {
-                $onlyProductTotalAmount += ($cartItem['price'] - $cartItem['discount']) * $cartItem['quantity'];
+                if (CouponEligibleItems::covers($coveredProductIds, $cartItem)) {
+                    $onlyProductTotalAmount += ($cartItem['price'] - $cartItem['discount']) * $cartItem['quantity'];
+                }
             }
         }
 
@@ -670,7 +748,7 @@ class OrderManager
 
         if ($coupon->coupon_type == 'discount_on_purchase') {
             foreach ($cartList as $cartItem) {
-                if (($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) {
+                if ((($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) && CouponEligibleItems::covers($coveredProductIds, $cartItem)) {
                     $onlyProductTotalAmount += ($cartItem['price'] - $cartItem['discount']) * $cartItem['quantity'];
                 }
             }
@@ -678,22 +756,35 @@ class OrderManager
 
         $discount = 0;
         if ($coupon->coupon_type == 'first_order' || $coupon->coupon_type == 'discount_on_purchase') {
-            if ($onlyProductTotalAmount <= 0 || $couponDiscount > $onlyProductTotalAmount || $coupon['min_purchase'] > $onlyProductTotalAmount) {
+            // What the coupon would take off these lines, worked out BEFORE the limits are judged rather than after: a percentage coupon's
+            // `discount` column is a figure of per cent, and the rule below is about an amount of money. CouponDiscount says why nothing
+            // rounds it, which is what keeps a dinar's third decimal and a riyal's figures as they are.
+            $discountTheCouponGives = CouponDiscount::of(
+                eligibleTotal: $onlyProductTotalAmount,
+                discountType: $couponDiscountType,
+                figure: $couponDiscount,
+                maximumDiscount: $coupon['max_discount'],
+            );
+
+            $doesNotFit = self::refusalOfACartTheCouponDoesNotFit(
+                eligibleTotal: $onlyProductTotalAmount,
+                minimumPurchase: (float) $coupon['min_purchase'],
+                discountType: $couponDiscountType,
+                figure: (float) $couponDiscount,
+                discountTheCouponGives: (float) $discountTheCouponGives,
+            );
+
+            if ($doesNotFit !== null) {
                 return [
                     'status' => false,
-                    'messages' => translate('minimum_purchase_amount_not_reached_for_this_coupon.')
+                    'messages' => translate($doesNotFit),
                 ];
             }
 
-            if ($couponDiscountType == 'percentage') {
-                $discountAmount = ($onlyProductTotalAmount * $couponDiscount) / 100;
-                $discount = $discountAmount > $coupon['max_discount'] ? $coupon['max_discount'] : $discountAmount;
-            } else {
-                $discount = $couponDiscount;
-            }
+            $discount = $discountTheCouponGives;
         } elseif ($coupon->coupon_type == 'free_delivery') {
             foreach ($cartList as $cartItem) {
-                if (($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) {
+                if ((($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) && CouponEligibleItems::covers($coveredProductIds, $cartItem)) {
                     $onlyProductTotalAmount += ($cartItem['price'] - $cartItem['discount']) * $cartItem['quantity'];
                 }
             }
@@ -701,7 +792,9 @@ class OrderManager
             foreach ($cartList->groupBy('cart_group_id') as $cartGroupItem) {
                 $cartItem = $cartGroupItem->first();
                 if ($cartItem) {
-                    if (($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) {
+                    // A delivery charge is of a PARCEL and not of a line, so a coupon limited to items frees the delivery of a group that
+                    // holds one of them and not the delivery of a group that holds none. Halving a parcel is not an answer.
+                    if ((($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) && CouponEligibleItems::coversAnyOf($coveredProductIds, $cartGroupItem)) {
                         $discount += CartManager::get_shipping_cost(groupId: $cartItem['cart_group_id'], type: 'checked');
                     }
                 }
@@ -713,6 +806,17 @@ class OrderManager
                     'messages' => translate('Not_applicable_for_current_shipping_cost')
                 ];
             }
+        }
+
+        // I1-14, the other half of the budget: above, the coupon was judged on what it had already given away, because the eligible total
+        // was not known yet. Here the discount IS known, and a budget with 3 left refuses a 5 and would have allowed a 2.
+        $overBudget = CouponAllowance::refusalFor(coupon: $coupon, discount: $discount);
+
+        if ($discount > 0 && $overBudget !== null) {
+            return [
+                'status' => false,
+                'messages' => translate($overBudget) . '!',
+            ];
         }
 
         if ($discount > 0) {
@@ -737,6 +841,58 @@ class OrderManager
         ];
     }
 
+    /**
+     * Why this cart cannot carry this coupon, as a translation key, or null when it can (I1-11, and the per-cent correction of 2026-11-26).
+     *
+     * Three different facts shared one condition and one sentence: nothing in the cart is eligible, the coupon's discount is larger than
+     * the lines it applies to, and the minimum purchase is not reached. Only the third is what the sentence says, and the second is the one
+     * a customer meets: a cart of 30 with a 50-off coupon whose minimum is 20 was told "minimum purchase amount not reached", which is
+     * FALSE -- the minimum was reached, and the customer who adds items to reach a minimum they already met is being sent to do the one
+     * thing that cannot help.
+     *
+     * The order is the order of truth and not of convenience. A cart below the minimum is told so first, whatever else is also true of it,
+     * because that sentence is then correct and it is the rule the admin form and the owner's note are about -- `min_purchase > eligible
+     * total` is untouched by either reading below and nothing in this method moves it.
+     *
+     * **The two readings, and which is live.** With `gcc.coupons.percentage_of_the_eligible_total` OFF, which is how the platform ships,
+     * the condition is the one it has always been: the coupon's `discount` COLUMN against the eligible total. For a percentage coupon that
+     * column is a figure of per cent, so a 31% coupon is refused on a cart of 30 and applied to a cart of 100 -- a defect in the condition
+     * rather than in the wording, which is why that case keeps the minimum sentence here: correcting only the words would put a third
+     * sentence on a refusal nobody should be given at all.
+     *
+     * ON, the figure of per cent is not compared with money at all. What is compared is the discount the coupon would actually give
+     * ({@see CouponDiscount::of}), so a percentage is judged as a share of the eligible value, and a coupon whose share is larger than the
+     * lines it applies to -- which needs a figure above 100, something the admin form refuses and only a direct edit of the table can
+     * produce -- is told the true sentence. A money coupon is judged by the same number under both readings and so does not move.
+     *
+     * A cart with nothing eligible at all (`<= 0`) keeps the minimum sentence under both readings. Its honest sentence is a third one
+     * again, and a message nobody asked for is a message nobody has read in Arabic.
+     */
+    private static function refusalOfACartTheCouponDoesNotFit(
+        float|int $eligibleTotal,
+        float $minimumPurchase,
+        ?string $discountType,
+        float $figure,
+        float $discountTheCouponGives,
+    ): ?string {
+        $minimumNotReached = 'minimum_purchase_amount_not_reached_for_this_coupon.';
+        $largerThanTheItems = 'this_coupons_discount_is_more_than_the_items_it_applies_to';
+
+        if ($eligibleTotal <= 0 || $minimumPurchase > $eligibleTotal) {
+            return $minimumNotReached;
+        }
+
+        if (CouponDiscount::isJudgedByItsShare()) {
+            return $discountTheCouponGives > $eligibleTotal ? $largerThanTheItems : null;
+        }
+
+        if ($figure <= $eligibleTotal) {
+            return null;
+        }
+
+        return $discountType === 'percentage' ? $minimumNotReached : $largerThanTheItems;
+    }
+
     public static function getGroupWiseCouponArray($request, $couponCode, $applicableAmount, $discountAmount, $groupId, $cartListGroup): array
     {
         $user = Helpers::getCustomerInformation($request);
@@ -759,16 +915,37 @@ class OrderManager
 
         $coupon = $firstCoupon && $firstCoupon['coupon_type'] == 'first_order' ? $firstCoupon : ($firstCoupon['limit'] > $couponLimit ? $firstCoupon : null);
 
+        // I1-14: a coupon whose cap or budget is spent gives this group nothing, which is the answer this function already gives for a
+        // coupon that does not apply -- discount 0 and coupon code 0 on the order. Asked here as well as in getTotalCouponAmount because
+        // this is the function whose answer is WRITTEN onto the order, and the two are called from the same request a moment apart.
+        if (CouponAllowance::refusalFor(coupon: $coupon, discount: $discountAmount) !== null) {
+            return [
+                'discount' => 0,
+                'coupon_bearer' => 'inhouse',
+                'coupon_code' => 0,
+                'coupon_type' => NULL,
+            ];
+        }
+
         $firstOrderCoupon = $coupon->coupon_type == 'first_order';
         $discountOnPurchaseCoupon = $coupon->coupon_type == 'discount_on_purchase';
         $freeDeliveryCoupon = $coupon->coupon_type == 'free_delivery';
+
+        // I1-13, the same rule asked in the function whose answer is WRITTEN onto the order: only the lines the coupon applies to count
+        // towards this group's share of the discount. Null means the coupon carries no such rule, which is every coupon today.
+        $coveredProductIds = CouponEligibleItems::coveredProductIds(
+            coupon: $coupon,
+            productIds: collect($cartListGroup)->flatten(1)->pluck('product_id')->filter()->map(static fn (mixed $id): int => (int) $id)->unique()->values()->all(),
+        );
 
         $onlyProductTotalAmount = 0;
         if ($firstOrderCoupon) {
             foreach ($cartListGroup as $cartListGroupKey => $cartList) {
                 if ($cartListGroupKey == $groupId) {
                     foreach ($cartList as $cartItem) {
-                        $onlyProductTotalAmount += ($cartItem['price'] - $cartItem['discount']) * $cartItem['quantity'];
+                        if (CouponEligibleItems::covers($coveredProductIds, $cartItem)) {
+                            $onlyProductTotalAmount += ($cartItem['price'] - $cartItem['discount']) * $cartItem['quantity'];
+                        }
                     }
                 }
             }
@@ -778,7 +955,7 @@ class OrderManager
             foreach ($cartListGroup as $cartListGroupKey => $cartList) {
                 if ($cartListGroupKey == $groupId) {
                     foreach ($cartList as $cartItem) {
-                        if (($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) {
+                        if ((($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) && CouponEligibleItems::covers($coveredProductIds, $cartItem)) {
                             $onlyProductTotalAmount += ($cartItem['price'] - $cartItem['discount']) * $cartItem['quantity'];
                         }
                     }
@@ -794,7 +971,7 @@ class OrderManager
                 if ($cartListGroupKey == $groupId) {
                     $cartItem = $cartList->first();
                     if ($cartItem) {
-                        if (($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) {
+                        if ((($coupon->seller_id == '0') || (is_null($coupon->seller_id) && $cartItem['seller_is'] == 'admin') || ($coupon->seller_id == $cartItem['seller_id'] && $cartItem['seller_is'] == 'seller')) && CouponEligibleItems::coversAnyOf($coveredProductIds, $cartList)) {
                             $discount += CartManager::get_shipping_cost(groupId: $groupId, type: 'checked');
                         }
                     }
@@ -879,12 +1056,54 @@ class OrderManager
      * The selection rule itself is left exactly as it was — this changes when the read happens,
      * not which number it produces.
      */
+    /**
+     * Whether the rows of this cart group are still in the cart (owner-decisions item 16).
+     *
+     * Asked INSIDE the placement transaction, per group, because the group's lines are what the order is built from and another checkout
+     * of the same cart deletes them when it places its own order. A group whose rows are gone is a group somebody else has already
+     * ordered, and this checkout places nothing for it.
+     *
+     * **Read with the query builder and NOT through the model**, which is the whole subtlety and was measured the hard way: the model
+     * carries the storefront's global scope, so `Cart::where(...)` answers "are there rows of THIS MARKET" while the question here is "are
+     * there rows AT ALL". Thirty-three checkout tests went red on that difference -- a checkout serving one market dropping a group whose
+     * rows the narrowing could not see, and answering 403 on a cart that was perfectly there. Whether another process has deleted the rows
+     * is not a question about markets.
+     *
+     * A missing table answers TRUE rather than false: a platform mid-migration must place orders exactly as it does now, and a guard that
+     * refused every checkout because a table was not there yet would be worse than the error it replaces.
+     *
+     * The id passed in is the group's OWN `cart_group_id` and not the key of the list it sits in. Measured the hard way too: the loop's
+     * key is the VENDOR's, so asking about it found no rows for any checkout and dropped every group -- 33 checkout tests, each answering
+     * 403 on a cart that was perfectly there. `getOrderAddData` reads the same field for the same reason.
+     */
+    private static function theCartGroupIsStillThere(string|int $cartGroupId): bool
+    {
+        if (!Schema::hasTable('carts')) {
+            return true;
+        }
+
+        return DB::table('carts')->where('cart_group_id', $cartGroupId)->exists();
+    }
+
     public static function generateNewOrderID()
     {
+        // Read with the QUERY BUILDER and not the models, for three reasons that all point the same way.
+        //
+        // `OrderDetail` eager-loads `storage` (`protected $with`), so hydrating one row to learn one number fetched a relation this
+        // never looks at -- a whole extra query per sale, which is what took the seller app's till from 25 statements to 27 when it
+        // started asking this function instead of counting rows.
+        //
+        // Both models carry `StaffCountryOrderScope`, which narrows an order through its lines and the market of each product. The
+        // scope is inert unless a request asked to be narrowed, so this was not wrong today -- but an id picker that can see FEWER
+        // rows than exist hands out a number that is already taken, and the retry around it would then choose the same one again.
+        // A builder cannot be narrowed by a scope, so that cannot happen whatever a future route asks for.
+        //
+        // The selection RULE is unchanged, as it was when the locking read was added: this changes which API asks the question, not
+        // which number comes back. `value()` returns the column or null, which is the same `?? $baseID` case as before.
         $baseID = 100001;
-        $orderDetailsId = OrderDetail::orderBy('order_id', 'desc')->lockForUpdate()->first()?->order_id ?? $baseID;
-        if (Order::find($orderDetailsId)) {
-            $orderDetailsId = Order::orderBy('id', 'DESC')->lockForUpdate()->first()->id + 1;
+        $orderDetailsId = DB::table('order_details')->orderByDesc('order_id')->lockForUpdate()->value('order_id') ?? $baseID;
+        if (DB::table('orders')->where('id', $orderDetailsId)->exists()) {
+            $orderDetailsId = (int) DB::table('orders')->orderByDesc('id')->lockForUpdate()->value('id') + 1;
         }
         return $orderDetailsId;
     }
@@ -933,11 +1152,14 @@ class OrderManager
         }
     }
 
-    public static function getCheckOrCreateAdminWallet(): void
+    public static function getCheckOrCreateAdminWallet(object|array|null $order = null): void
     {
-        if (!AdminWallet::where('admin_id', 1)->first()) {
+        $chain = PlatformWalletChain::ofTheOrder(order: $order);
+
+        if (!$chain->rowOf(AdminWallet::where('admin_id', 1))) {
             DB::table('admin_wallets')->insert([
-                'admin_id' => 1,
+                ...$chain->keyForWriting(),
+                'admin_id' => PlatformWalletChain::PLATFORM_ADMIN_ID,
                 'withdrawn' => 0,
                 'commission_earned' => 0,
                 'inhouse_earning' => 0,
@@ -1113,6 +1335,11 @@ class OrderManager
         $taxConfig = self::getTaxSystemType();
         $cartItemsArray = [];
 
+        // Whether the tax already inside a tax-included price is recorded (D1-07). Read ONCE for the whole cart, not per line, and the
+        // keys below are absent rather than zero while it is off, so a cart of a store that has not answered that question carries
+        // exactly what it carries today. The presence of `included_tax_amount` is what tells the order writer to record it.
+        $recordIncludedTax = !empty($taxConfig['is_included']) && app(IncludedTax::class)->isRecorded();
+
         $vendorWiseCartList = OrderManager::getVendorWiseCartList(data: [
             'coupon_code' => $data['coupon_code'] ?? (session('coupon_code') ?? ''),
             'address_id' => $data['address_id'] ?? session('address_id'),
@@ -1140,6 +1367,7 @@ class OrderManager
             }
 
             $vendorWiseCartAppliedTax = 0;
+            $vendorWiseCartIncludedTax = 0;
             $vendorWiseCart['applied_tax_cart_list'] = [];
             foreach ($vendorWiseCart['cart_list'] as $cartItem) {
                 if ($cartItem->product) {
@@ -1168,7 +1396,31 @@ class OrderManager
 
                     $vendorWiseCartAppliedTax += $appliedTaxAmount;
                     $vendorWiseCartAppliedTax += $cartItem?->product?->product_type == 'digital' ? 0 : $appliedShippingTaxAmount;
-                    $vendorWiseCart['applied_tax_cart_list'][] = [
+
+                    // The tax already inside this line's gross price, and inside the share of the shipping charge it carries. Worked out
+                    // from the same figures the charged tax is -- the discounted price and the discount apportioned to this line -- so a
+                    // coupon reduces the tax inside a line exactly as it reduces the tax added to one.
+                    $includedTax = [];
+                    if ($recordIncludedTax) {
+                        $includedShippingTax = $cartItem?->product?->product_type == 'digital' ? 0 : CartManager::getIncludedShippingTaxAmount(
+                            taxConfig: $taxConfig,
+                            totalShippingCost: $vendorWiseCart['is_shipping_free'] == 1 ? $vendorWiseCart['shipping_cost'] - $vendorWiseCart['free_delivery_discount'] : $vendorWiseCart['shipping_cost'],
+                            totalDiscountedPrice: $totalDiscountPrice,
+                            applicableShippingAmount: $totalApplicableShippingAmount,
+                        );
+                        $includedTax = [
+                            'included_tax_amount' => CartManager::getIncludedTaxAmount(
+                                product: $cartItem->product,
+                                taxConfig: $taxConfig,
+                                totalDiscountedPrice: $totalDiscountPrice,
+                                appliedDiscountedAmount: $appliedDiscountAmount,
+                            ),
+                            'included_shipping_cost_tax' => $includedShippingTax,
+                        ];
+                        $vendorWiseCartIncludedTax += $includedTax['included_tax_amount'] + $includedShippingTax;
+                    }
+
+                    $vendorWiseCart['applied_tax_cart_list'][] = $includedTax + [
                         'cart_id' => $cartItem->id,
                         'cart_group_id' => $cartItem->cart_group_id,
                         'product_id' => $cartItem->product->id,
@@ -1189,6 +1441,12 @@ class OrderManager
             }
             $vendorWiseCart['total_tax_amount'] = $vendorWiseCartAppliedTax;
             $vendorWiseCart['order_amount_with_tax'] = $vendorWiseCart['order_amount'] + $vendorWiseCartAppliedTax;
+
+            // Recorded beside the order's amount and never added to it: the tax is already in the price the customer agreed to, so an
+            // order that records it costs the customer the same as one that does not.
+            if ($recordIncludedTax) {
+                $vendorWiseCart['included_tax_amount'] = $vendorWiseCartIncludedTax;
+            }
             $modifiedVendorWiseCartList[] = $vendorWiseCart;
         }
 
@@ -1206,7 +1464,14 @@ class OrderManager
             ? ['shipping_rate_source' => $cartData['shipping_rate_source'] ?? null]
             : [];
 
-        return $rateSource + [
+        // The tax already inside a tax-included order's price (D1-07). Added only where the cart worked it out -- which it does only while
+        // `gcc.tax.record_included_amount` is on -- and only where the column exists, so an order of a store that has answered neither
+        // question is written with neither key and the column stays NULL rather than claiming a zero.
+        $includedTax = (isset($cartData['included_tax_amount']) && \Illuminate\Support\Facades\Schema::hasColumn('orders', 'included_tax_amount'))
+            ? ['included_tax_amount' => $cartData['included_tax_amount']]
+            : [];
+
+        return $rateSource + $includedTax + [
             'id' => $orderId,
             'verification_code' => random_int(100000, 999999),
             'customer_id' => $customerData['customer_id'],
@@ -1444,6 +1709,12 @@ class OrderManager
             $orderDetails['tax'] = $appliedTaxAmount;
             $orderDetails['tax_model'] = $taxConfig['is_included'] ? 'include' : 'exclude';
 
+            // The share of the included tax this line carries (D1-07), mirroring `tax` above: the product's own tax and not the shipping
+            // tax, which only the order records. The key the cart carries is what says the recording is on.
+            if (isset($vendorCart['included_tax_amount']) && Schema::hasColumn('order_details', 'included_tax')) {
+                $orderDetails['included_tax'] = collect($vendorCart['applied_tax_cart_list'])->where('cart_id', $cartSingleItem['id'])->sum('included_tax_amount');
+            }
+
             $finalAmount = ($cartSingleItem['price'] - $productDiscount) * $cartSingleItem['quantity'];
             $totalPrice += $finalAmount;
 
@@ -1584,6 +1855,11 @@ class OrderManager
         // And what was quoted for customs duty (H1-09), beside it and for the same reason: a tariff changes, a rule is written or
         // withdrawn, and an order recomputed a year later would show a figure nobody ever charged. Silent while duty is off.
         OrderCustomsQuote::record($orderId);
+
+        // And the coupon this order redeemed (I1-14), from the order's own row: the code it carries, the market it was sold in and the
+        // money it was priced in. One row per ORDER GROUP, so a group of two vendors reaches this twice and writes one redemption -- the
+        // discount is re-summed from the group each time rather than added to. Silent while the coupon ledger is off.
+        CouponRedemption::record($orderId);
 
         foreach ($savedLines as $savedLine) {
             // Freeze the commission for this line, here, inside the order transaction.
@@ -1752,6 +2028,10 @@ class OrderManager
 
     public static function generateOrder(object|array|null $data = []): array
     {
+        // Why the LAST call refused, if it did, belongs to that call. A console command or a queue worker places more than one order in one
+        // process, and a reason that outlived its call would be reported against the next customer's order.
+        OrderRefused::forget();
+
         $taxConfig = self::getTaxSystemType();
         $orderPlacedIds = [];
         $orderPlacedNotificationEvents = [];
@@ -1806,6 +2086,20 @@ class OrderManager
             ]
             : null;
 
+        // Which submit of the customer's checkout this is (D1-14), read from the request before the transaction opens because the key is
+        // the client's header and the transaction is no place to read a request from. Null for every checkout of this platform today:
+        // no app sends the header and the table it is claimed in arrives empty.
+        $checkoutSubmit = OneOrderPerCheckoutSubmit::of(data: $data, customerInfo: $getCustomerInfo);
+
+        // Whether this call answered with an EARLIER submit's orders instead of writing its own. Such a call must leave nothing behind
+        // but the answer: it did not place the orders it is reporting, so it must not clear the cart it happened to read on the way in.
+        // A customer who added a line and retried a stale key would otherwise lose that line to an order that never contained it.
+        $answeredFromAnEarlierSubmit = false;
+
+        // How many cart groups this checkout found GONE -- taken by another checkout of the same cart between the read and the write. Set
+        // per attempt inside the transaction and read after it commits, which is why it is declared here and captured by reference.
+        $groupsThatWereGone = 0;
+
         // Order ids are chosen by generateNewOrderID(), not by the database, so two checkouts that
         // start together can pick the same number and the second insert dies on the primary key.
         // Observed on the running store: "Duplicate entry '100002' for key 'PRIMARY'" — a hard 500
@@ -1815,14 +2109,40 @@ class OrderManager
         for ($idCollisionAttempt = 1; ; $idCollisionAttempt++) {
         try {
             DB::transaction(function () use (
-                $vendorWiseCartList, $taxConfig, $getCustomerInfo, $orderGroupId, $data, $stockPolicy, $walletPayment,
-                &$orderPlacedIds, &$orderPlacedNotificationEvents, &$orderPlacedMailEvents
+                $vendorWiseCartList, $taxConfig, $getCustomerInfo, $orderGroupId, $data, $stockPolicy, $walletPayment, $checkoutSubmit,
+                &$orderPlacedIds, &$orderPlacedNotificationEvents, &$orderPlacedMailEvents, &$answeredFromAnEarlierSubmit,
+                &$groupsThatWereGone
             ) {
                 // Reset per attempt. DB::transaction retries on deadlock, and these accumulate —
                 // without this a retried attempt would report each order twice.
                 $orderPlacedIds = [];
                 $orderPlacedNotificationEvents = [];
                 $orderPlacedMailEvents = [];
+                $groupsThatWereGone = 0;
+
+                // One paid payment builds one order, even when two deliveries of its callback are in flight (D1-328). The settlement
+                // hook's own check is a read, and two deliveries both pass a read before either writes. The claim is made HERE, in the
+                // transaction the order is written in, so the lock is released the moment the order is committed and a build that fails
+                // gives it back: OneOrderPerPayment says why neither property survives taking it anywhere else. It is a no-op for every
+                // checkout that carries no gateway reference, which is every unpaid path.
+                if (!app(OneOrderPerPayment::class)->mayBuild(
+                    paymentId: $data['payment_record_id'] ?? null,
+                    transactionRef: $data['transaction_ref'] ?? null,
+                    paymentStatus: $data['payment_status'] ?? null,
+                )) {
+                    return;
+                }
+
+                // One submit of a checkout places one order, however many times that submit arrives (D1-14). The claim is an INSERT under
+                // a unique key, made here so that the row is the lock a second submit waits on, a failed order write frees the key, and the
+                // repeat is ANSWERED WITH the orders the first submit placed rather than refused: the customer who tapped twice meant one
+                // order, and one order is what they get back. OneOrderPerCheckoutSubmit says why none of that survives moving the claim.
+                if ($checkoutSubmit !== null && !$checkoutSubmit->claim()) {
+                    $orderPlacedIds = $checkoutSubmit->theOrdersItAlreadyPlaced();
+                    $answeredFromAnEarlierSubmit = true;
+
+                    return;
+                }
 
                 // The customer row is locked before any product row, and the wallet writer locks the same row again. Every wallet
                 // checkout therefore takes its locks in one order, customer then stock, and two of them cannot wait on each other.
@@ -1848,7 +2168,62 @@ class OrderManager
                     OneSellingCompanyPerOrder::assertProductsBelongToOne(products: $lockedProducts);
                 }
 
+                // The coupon's cap, budget and per-customer limit, judged HERE and not only at eligibility time (I1-14, the owner's
+                // decision of 2026-11-26). The eligibility check is a read, and two checkouts both pass a read before either records a
+                // redemption, so a coupon capped at one redemption was granted twice. CouponGrant takes the coupon's own row FOR UPDATE
+                // and counts the ledger with a locking read; read it for why BOTH are needed and why SQLite can prove neither.
+                //
+                // Third in the lock order -- the customer's row, then the products, then the coupon -- so that every transaction that
+                // reaches here has taken the same locks in the same sequence and two of them cannot wait on each other.
+                //
+                // Dormant while `gcc.coupons.limits.enabled` is off, which is how the platform ships: no lock is taken, nothing is
+                // counted, and an order carrying a coupon is written exactly as it is today.
+                $couponRefusal = CouponGrant::refusalForTheCart(
+                    vendorWiseCartList: $vendorWiseCartList,
+                    customerId: $getCustomerInfo['customer_id'],
+                );
+
+                if ($couponRefusal !== null) {
+                    ['code' => $refusedCode, 'discount' => $refusedDiscount] = CouponGrant::couponOfTheCart($vendorWiseCartList);
+
+                    // The post-payment caller opts out of this refusal for the same reason it opts out of rejecting an oversold line: the
+                    // gateway has already taken the discounted amount, and refusing the order would leave the customer paid with nothing
+                    // to show for it. One redemption past a cap is a figure a human can reconcile against a real payment record; a paid
+                    // customer with no order is not. So it is reported and allowed.
+                    if ($stockPolicy === 'allow_oversell') {
+                        Log::warning('A paid order redeemed a coupon that had already reached a limit of its own.', [
+                            'reason' => $couponRefusal,
+                            'coupon_code' => $refusedCode,
+                            'discount' => $refusedDiscount,
+                            'order_group_id' => $orderGroupId,
+                            'customer_id' => $getCustomerInfo['customer_id'],
+                        ]);
+                    } else {
+                        throw new CouponNoLongerAvailableException(reason: $couponRefusal, couponCode: $refusedCode, discount: $refusedDiscount);
+                    }
+                }
+
         foreach ($vendorWiseCartList as $vendorWiseGroupId => $vendorWiseCart) {
+            // A cart group ANOTHER PROCESS has already turned into an order is not this checkout's to place (owner-decisions item 16).
+            //
+            // The cart list was read BEFORE this transaction, and the commission read inside it re-queries the cart: the winner of a race
+            // deletes those rows when it places its order, so the loser's first read is stale and its second is empty. It used to die of
+            // that -- `Undefined array key 0` out of `Helpers::sales_commission_before_order`, on a wallet checkout that had got as far as
+            // the order data. A customer meeting a 500 at that point has no idea whether they have been charged.
+            //
+            // Placing NOTHING is the answer, and it is an outcome every caller already understands: a checkout that returns no order ids
+            // is the `empty` result the placement paths and the concurrency harness both name, and the customer is answered by the same
+            // path as any other failure. It is also the only answer that cannot double-charge: the wallet debit and the order write are
+            // both skipped for a group that is gone, because the whole group is skipped before either happens.
+            //
+            // Telling the customer WHY -- "this basket has already been ordered" -- is the better answer for the person, and it needs a
+            // refusal shape every one of the seven placement paths understands. That is option B of item 16 and is the owner's.
+            if (!self::theCartGroupIsStillThere($vendorWiseCart['cart_group_id'] ?? $vendorWiseGroupId)) {
+                $groupsThatWereGone++;
+
+                continue;
+            }
+
             $vendorWiseCart['stock_policy'] = $stockPolicy;
             $order_id = OrderManager::generateNewOrderID();
             $orderPlacedIds[] = $order_id;
@@ -1907,6 +2282,34 @@ class OrderManager
             $storefrontSnapshot = app(OrderStorefrontSnapshot::class);
             $storefrontSnapshot->record(orderId: $order_id);
             $storefrontSnapshot->stampMoneyRows(table: 'order_details', orderId: $order_id);
+
+            // Which legal texts the customer confirmed they were shown, recorded against THIS order while its
+            // transaction is still open (GCC-11, I2-05).
+            //
+            // Here, and not at the callers, because this is the one line every order of this platform is written at:
+            // the web checkout, both API versions and the point-of-sale helper all arrive here. The recorder used to
+            // be called from the three v1 endpoints the customer app uses, which left the four other paths -- the
+            // whole website included -- writing no receipt at all.
+            //
+            // Inside the transaction, so a receipt cannot outlive its order: one written after generateOrder returned
+            // would survive an order the transaction refused, claiming a customer accepted terms for a sale that
+            // never happened. It also means the market is read from the order row the snapshot above has just
+            // written rather than from the request, which is the rule every per-market read on this platform follows.
+            //
+            // The request is the caller's own where there IS one, and `requestObj` is NOT always a request: the payment
+            // settlement path builds it as an ARRAY (`app/Utils/module-helper.php`) and merges that array into the global
+            // request before it calls this, so the global one is where its `accepted_documents` actually is. An order
+            // placed by a queue or a console command names no accepted document and writes nothing.
+            //
+            // `customer_id` holds the GUEST id for a guest order (getCustomerInfoForOrder), so is_guest decides which
+            // of the two this is. Handing a guest id over as a customer id would store an identity the privacy
+            // setting says to keep only as a hash.
+            app(CheckoutLegalAcceptance::class)->record(
+                request: ($data['requestObj'] ?? null) instanceof Request ? $data['requestObj'] : request(),
+                orderIds: [$order_id],
+                customerId: ($getCustomerInfo['is_guest'] ?? 0) ? null : (int) $getCustomerInfo['customer_id'],
+                guestId: ($getCustomerInfo['is_guest'] ?? 0) ? (string) $getCustomerInfo['guest_id'] : null,
+            );
 
             $order = Order::with('customer', 'seller.shop', 'details')->find($order_id);
             
@@ -1973,13 +2376,46 @@ class OrderManager
             );
         }
 
-                if ($walletPayment !== null) {
+                // The debit pays for the orders this checkout wrote, so a checkout that wrote NONE must not take the money
+                // (owner-decisions item 16: never debit a wallet for an order that was not placed).
+                //
+                // This became reachable with option A. Before it, the loser of a cart race DIED inside the loop and the transaction took
+                // the debit back with everything else; now the loop finishes with nothing placed and execution carries on to here. The
+                // wallet races did not catch it, and the reason is worth writing down: in those races the winner takes the WHOLE balance,
+                // so the loser's debit is refused for want of funds and `WalletPaymentRefused` is thrown -- the balance was protected by
+                // arithmetic rather than by this rule. A winner that took half the balance would have left the loser debited for an order
+                // that does not exist.
+                if ($walletPayment !== null && $orderPlacedIds !== []) {
                     $walletDebit = CustomerManager::create_wallet_transaction($walletPayment['customerId'], $walletPayment['amount'], 'order_place', 'order payment', amountInUsd: $walletPayment['amountInUsd'], origin: LedgerOrigin::checkout(orderIds: $orderPlacedIds));
                     if ($walletDebit === false) {
                         throw new WalletPaymentRefused(customerId: $walletPayment['customerId'], amount: $walletPayment['amount']);
                     }
                 }
+
+                // Last, inside the same transaction: the key now names the orders it placed, so a repeat is answered with them. Written
+                // after the wallet debit, because a refused debit throws and this submit then wrote no order to name. A submit that
+                // placed NOTHING gives the key back rather than burning it -- an empty cart is not a submit that was already honoured.
+                $orderPlacedIds === [] ? $checkoutSubmit?->release() : $checkoutSubmit?->record(orderIds: $orderPlacedIds);
             }, attempts: 3);
+
+            // What the customer is TOLD when this checkout placed nothing because its cart had been taken (owner-decisions item 16,
+            // option B). Set after the transaction has committed, so the figure is the winning attempt's and not a retried one's.
+            //
+            // It is deliberately NOT "your order has already been placed". A cart group whose rows are gone was taken by something -- a
+            // second tab, a retry, another device -- and the order that took it cannot be shown to belong to this customer from here: an
+            // order carries the `order_group_id` of the checkout that wrote it, generated per checkout, not the cart group. Claiming an
+            // order the customer cannot find would be worse than saying nothing. What they are told is what is certainly true.
+            //
+            // Only when NOTHING was placed. A multi-vendor cart that placed one group and found another gone has an order, and a customer
+            // with an order must be shown their order rather than a refusal.
+            if ($orderPlacedIds === [] && $groupsThatWereGone > 0) {
+                Log::warning('Order refused: every cart group of this checkout had already been ordered by another checkout.', [
+                    'order_group_id' => $orderGroupId,
+                    'customer_id' => $getCustomerInfo['customer_id'] ?? null,
+                    'groups_that_were_gone' => $groupsThatWereGone,
+                ]);
+                OrderRefused::because(OrderRefused::CART_CHANGED);
+            }
 
             break;
         } catch (\Illuminate\Database\UniqueConstraintViolationException $exception) {
@@ -2000,6 +2436,18 @@ class OrderManager
                 'product_id' => $exception->productId,
                 'requested' => $exception->requested,
             ]);
+
+            return [];
+        } catch (CouponNoLongerAvailableException $exception) {
+            // The coupon reached a limit of its own between the eligibility check and the write. The transaction has rolled back, so no
+            // order row, no stock taken and no redemption recorded: the customer's cart is exactly as it was and they can place the same
+            // order without the coupon.
+            //
+            // Reported as "no orders created", like the stock refusal above, because every caller reads the return value as a list of ids
+            // and none of them expects an exception. What is different is that the REASON travels with it: a customer whose coupon is spent
+            // is told so instead of being sent to look for an item that went out of stock (App\Services\Checkout\OrderRefused).
+            Log::warning('Order refused: ' . $exception->getMessage(), ['reason' => $exception->reason]);
+            OrderRefused::because($exception->reason);
 
             return [];
         }
@@ -2354,7 +2802,9 @@ Log::warning('Delivery Syria: parcel saved successfully', [
             }
         }
 
-        CartManager::cartCleanByCartGroupIds(cartGroupIDs: collect($vendorWiseCartList)?->pluck('cart_group_id')->toArray() ?? []);
+        if (!$answeredFromAnEarlierSubmit) {
+            CartManager::cartCleanByCartGroupIds(cartGroupIDs: collect($vendorWiseCartList)?->pluck('cart_group_id')->toArray() ?? []);
+        }
 
         session()->forget('coupon_code');
         session()->forget('coupon_type');
@@ -2436,8 +2886,8 @@ Log::warning('Delivery Syria: parcel saved successfully', [
 
             app(OrderStorefrontSnapshot::class)->stampMoneyRows(table: 'order_transactions', orderId: $order['id']);
 
-            OrderManager::getCheckOrCreateAdminWallet();
-            AdminWallet::where(['admin_id' => 1])->increment('pending_amount', $order['order_amount']);
+            OrderManager::getCheckOrCreateAdminWallet(order: $order);
+            PlatformWalletChain::ofTheOrder(order: $order)->narrow(AdminWallet::where(['admin_id' => 1]))->increment('pending_amount', $order['order_amount']);
         }
     }
 
@@ -2598,18 +3048,61 @@ Log::warning('Delivery Syria: parcel saved successfully', [
                 $debit = $amount;
             }
 
-            $creditAmount = currencyConverter($credit);
+            // One unit for the credit, whichever writer is asked (E-16). Off as it ships: the amount is handed straight back.
+            $creditAmount = WalletMinorUnit::credited(currencyConverter($credit));
             $debitAmount = currencyConverter($debit);
-            if (WalletOverdraft::refuses($currentBalance, $debitAmount)) {
+            // Read BEFORE the overdraft guard, because it is what says which market this movement belongs to: a market switched over for
+            // writes (E-01, GCC-15 slice 4) is judged against ITS OWN account -- the balance the movement is about to be made from --
+            // and not against this column, which for such a market is no longer its balance. The market is read off the ROW and not off
+            // the request, the way the four other writers of this money read it.
+            $walletTransaction->fill(app(LedgerAttribution::class)->of(table: $walletTransaction->getTable(), origin: $origin));
+            $market = (string) ($walletTransaction->{MarketBalanceKind::MARKET_COLUMN} ?? '');
+            $authority = app(MarketBalanceAuthority::class);
+            $balanceBefore = $authority->balanceToJudge(
+                kind: MarketBalanceKind::Wallet,
+                customerId: $user->id,
+                market: $market,
+                otherwise: static fn (): float => (float) $currentBalance,
+            );
+
+            if (WalletOverdraft::refuses($balanceBefore, $debitAmount)) {
                 return false;
             }
+            // The row carries the balance the account ENDS with, bonus included (E-16). All four copies of this write set the
+            // account to `previous + bonus + credit - debit` and wrote `previous + credit - debit` on the row, so an `add_fund`
+            // row that earned a bonus understated the account by exactly the bonus it was printing in the next column -- on the
+            // admin wallet report, which prints both on one line, and in the add-fund email, which prints the row's balance as
+            // the customer's new balance. One figure, used twice, is why the two cannot disagree again
+            // (App\Services\Customer\CustomerWalletWriter already writes it this way). Rows written before this are NOT
+            // rewritten and keep the understated figure; they stay reconcilable, because `admin_bonus` is on the row in both
+            // eras.
+            $balanceAfter = $currentBalance + $addFundToWalletBonus + $creditAmount - $debitAmount;
             $walletTransaction->credit = $creditAmount;
             $walletTransaction->debit = $debitAmount;
-            $walletTransaction->balance = $currentBalance + $creditAmount - $debitAmount;
+            $walletTransaction->balance = $balanceAfter;
             $walletTransaction->created_at = now();
             $walletTransaction->updated_at = now();
-            $walletTransaction->fill(app(LedgerAttribution::class)->of(table: $walletTransaction->getTable(), origin: $origin));
-            $user->wallet_balance = $currentBalance + $addFundToWalletBonus + $creditAmount - $debitAmount;
+
+            if ($authority->appliesTo($market)) {
+                $held = $authority->apply(
+                    kind: MarketBalanceKind::Wallet,
+                    customerId: $user->id,
+                    market: $market,
+                    delta: $addFundToWalletBonus + $creditAmount - $debitAmount,
+                );
+
+                // No account is open in that market, so nothing is written: not the account, not the column, not the ledger row.
+                if ($held === null) {
+                    return false;
+                }
+
+                // The row carries the balance of the market the movement was in, because a statement of that market is read against it.
+                $walletTransaction->balance = $held;
+            }
+
+            // And the one column goes on recording every movement exactly as it does today, so no reader of it goes stale and turning
+            // `writes_for` off leaves nothing in it that was ever wrong.
+            $user->wallet_balance = $balanceAfter;
 
             $user->save();
             $walletTransaction->save();

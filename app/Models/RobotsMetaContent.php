@@ -31,6 +31,7 @@ use Illuminate\Support\Facades\DB;
  * @property string|null $max_video_preview_value
  * @property string|null $max_image_preview
  * @property string|null $max_image_preview_value
+ * @property string|null $storefront_country the market the page's words belong to; null is the default storefront's, which is every row today
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -57,6 +58,9 @@ class RobotsMetaContent extends Model
         'max_video_preview_value',
         'max_image_preview',
         'max_image_preview_value',
+        // The market the page's words belong to (A1-V2). It is fillable so that the repository, which stamps it, does not have to force it
+        // past the model, and so that a market naming itself explicitly is not silently dropped.
+        'storefront_country',
     ];
 
     protected $casts = [

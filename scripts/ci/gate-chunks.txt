@@ -1,0 +1,16 @@
+# One chunk per line: name<TAB>paths. Read by scripts/ci/gate-in-chunks.sh, which refuses to run unless these cover
+# every immediate child of tests/Unit and tests/Feature exactly once. Keep that property when editing: a gate that
+# skips a directory looks exactly like a gate that passes it.
+#
+# The three largest directories are flat and large (Storefront 223 files, Security 140, SalesChannels 122), so each is
+# its own chunk. The rest are grouped to even out the wall clock. Measured sizes live in the summary.tsv of each run.
+unit	tests/Unit
+storefront	tests/Feature/Storefront
+security	tests/Feature/Security
+sales-channels	tests/Feature/SalesChannels
+fulfillment-platform-admin	tests/Feature/Fulfillment tests/Feature/PlatformAdmin
+address-staff-scope	tests/Feature/Address tests/Feature/StaffScope
+catalogue-and-costs	tests/Feature/Catalog tests/Feature/Catalogue tests/Feature/OperationalCosts
+money-ledgers	tests/Feature/Wallet tests/Feature/Concurrency tests/Feature/Loyalty tests/Feature/Accounting tests/Feature/Customer
+payments-and-marketplace	tests/Feature/Payments tests/Feature/Payment tests/Feature/MyFatoorah tests/Feature/Marketplace tests/Feature/Marketing
+checkout-and-the-rest	tests/Feature/Api tests/Feature/Auth tests/Feature/Blog tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Currency tests/Feature/DeepLink tests/Feature/Inventory tests/Feature/Localization tests/Feature/Monitoring tests/Feature/Notifications tests/Feature/Permissions tests/Feature/Pos tests/Feature/Queue tests/Feature/Referral tests/Feature/Refund tests/Feature/Reports tests/Feature/Retention tests/Feature/Seeders tests/Feature/Web tests/Feature/CiDatabaseTest.php tests/Feature/ExampleTest.php tests/Feature/StrictModeTest.php

@@ -1,0 +1,17 @@
+{
+    "endpoint": "GET /api/v3/seller/seller-center/inventory/warehouses",
+    "shape": {
+        "breakdown": "null",
+        "unallocated": "null",
+        "warehouses": {
+            "[]": {
+                "address": "string",
+                "code": "string",
+                "id": "int",
+                "is_default": "bool",
+                "name": "string",
+                "status": "string"
+            }
+        }
+    }
+}

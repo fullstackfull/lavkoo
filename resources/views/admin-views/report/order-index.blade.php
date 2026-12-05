@@ -223,16 +223,16 @@
                         <td>
                             <a class="k-num" href="{{route('admin.orders.details',['id'=>$order->id])}}">#{{$order->id}}</a>
                         </td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: ($order?->order_amount + $order?->edit_due_amount - $order?->edit_return_amount)), currencyCode: getCurrencyCode()) }}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $order?->edit_due_amount??0), currencyCode: getCurrencyCode()) }}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $order?->edit_return_amount??0), currencyCode: getCurrencyCode()) }}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $order?->details_sum_discount??0), currencyCode: getCurrencyCode()) }}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $order?->discount_amount??0), currencyCode: getCurrencyCode()) }}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $order?->refer_and_earn_discount ?? 0), currencyCode: getCurrencyCode()) }}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $order->shipping_cost - ($order->extra_discount_type == 'free_shipping_over_order_amount' ? $order->extra_discount : 0)), currencyCode: getCurrencyCode()) }}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $order?->total_tax_amount ?? $order?->details_sum_tax), currencyCode: getCurrencyCode()) }}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $order?->admin_commission??0), currencyCode: getCurrencyCode()) }}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $order?->deliveryman_charge??0), currencyCode: getCurrencyCode()) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $order, amount: ($order?->order_amount + $order?->edit_due_amount - $order?->edit_return_amount)) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $order, amount: $order?->edit_due_amount??0) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $order, amount: $order?->edit_return_amount??0) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $order, amount: $order?->details_sum_discount??0) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $order, amount: $order?->discount_amount??0) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $order, amount: $order?->refer_and_earn_discount ?? 0) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $order, amount: $order->shipping_cost - ($order->extra_discount_type == 'free_shipping_over_order_amount' ? $order->extra_discount : 0)) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $order, amount: $order?->total_tax_amount ?? $order?->details_sum_tax) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $order, amount: $order?->admin_commission??0) }}</span></td>
+                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $order, amount: $order?->deliveryman_charge??0) }}</span></td>
                         <td>
                             @switch($order['order_status'])
                                 @case('pending')

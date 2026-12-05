@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\SalesChannels\Support\ProductDirectory;
 use App\Http\Controllers\Admin\SalesChannels\Support\WriteState;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\EnsureSalesChannelsMigrated;
+use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Models\ChannelListingDraft;
 use App\Models\SalesChannelAccount;
 use App\Models\SalesChannelProductMapping;
@@ -18,6 +19,7 @@ use App\Services\SalesChannels\Listings\ListingOutcome;
 use App\Services\SalesChannels\Listings\ListingPublisher;
 use App\Services\SalesChannels\Listings\ProductChannelPanel;
 use App\Services\SalesChannels\Listings\RegulatedProductGate;
+use App\Services\SalesChannels\Support\ChannelAccountCountry;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -53,9 +55,14 @@ class ChannelListingController extends Controller
         private readonly ListingCatalogLookup $catalog,
         private readonly ProductChannelPanel $panel,
         private readonly RegulatedProductGate $regulated,
+        private readonly ChannelAccountCountry $accountCountry,
         private readonly ProductDirectory $products,
         private readonly ListingLabels $labels,
     ) {
+        // Slice 6 of the staff country scopes (GCC-14c): a channel listing and a channel order belong to the market their ACCOUNT
+        // sells in, a draft and a cost layer to their product, a warehouse to its own market. A restricted employee reaches only theirs,
+        // and the screens that cannot be told apart by market answer them like something that does not exist. Inert while the switch is off.
+        $this->middleware(ScopeIntegrationsToStaffCountries::class);
     }
 
     /** Where one product stands on every channel, and the fields each channel is waiting for. Calls no channel. */
@@ -220,7 +227,8 @@ class ChannelListingController extends Controller
             'problems' => array_values(array_map('strval', [...(array) ($draft?->problems ?? []), ...(array) ($draft?->channel_problems ?? [])])),
             'canCreate' => $row['canCreate'],
             'writeState' => WriteState::of($account),
-            'needsClearance' => $draft !== null && $this->regulated->needsClearance((int) $draft->product_id, (string) $account->channel),
+            // In the market this account sells in, since what a regulator closes is a country's decision (H2-09).
+            'needsClearance' => $draft !== null && $this->regulated->needsClearance((int) $draft->product_id, (string) $account->channel, $this->accountCountry->of($account)),
             'requirements' => array_values(array_map('strval', (array) ($requirements['required'] ?? []))),
             'requirementsFromTheOwner' => ($requirements['source'] ?? null) === ListingRequirements::DECLARED_BY_THE_OWNER,
             'sku' => (string) (($draft->payload ?? [])['sku'] ?? ''),

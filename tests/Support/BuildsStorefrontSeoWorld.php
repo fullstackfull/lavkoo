@@ -33,17 +33,17 @@ trait BuildsStorefrontSeoWorld
             $table->unsignedBigInteger('user_id')->nullable();
             $table->string('added_by')->nullable();
             $table->unsignedBigInteger('brand_id')->nullable();
-            $table->unsignedBigInteger('category_id')->nullable();
+            $table->string('category_id')->nullable();
             $table->string('product_type')->default('physical');
             $table->boolean('status')->default(true);
             $table->boolean('request_status')->default(true);
             $table->integer('current_stock')->default(0);
             $table->decimal('unit_price', 40, 20)->default(0);
-            $table->decimal('discount', 40, 20)->default(0);
+            $table->string('discount')->default(0);
             $table->string('discount_type')->nullable();
             $table->string('code')->nullable();
             $table->string('barcode')->nullable();
-            $table->text('details')->nullable();
+            $table->longText('details')->nullable();
             $table->string('storefront_country', 2)->nullable()->index();
             $table->timestamps();
         });
@@ -75,7 +75,7 @@ trait BuildsStorefrontSeoWorld
             $table->unsignedBigInteger('translationable_id');
             $table->string('locale');
             $table->string('key');
-            $table->text('value')->nullable();
+            $table->longText('value')->nullable();
         });
         Schema::create('reviews', function (Blueprint $table): void {
             $table->id();

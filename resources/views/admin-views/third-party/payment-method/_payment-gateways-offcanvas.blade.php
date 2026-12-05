@@ -350,7 +350,7 @@
                                         data-required-msg="{{ translate($gatewayKey).translate('_key_field_is_required') }}"
                                         id="gateway-key-{{ $gateway->key_name }}-{{ $gatewayKey }}"
                                         placeholder="{{ ucwords(str_replace('_',' ', $gatewayKey)) }} *"
-                                        value="{{ showDemoModeInputValue(value: $value) }}"
+                                        value="{{ showDemoModeInputValue(value: app(\App\Services\Settings\MaskedCredentials::class)->shown(key: $gatewayKey, value: $value)) }}"
                                         required>
 
                                 </div>
@@ -609,6 +609,10 @@
                 </button>
 
             </div>
+
+            {{-- G-14: this form writes the merchant credentials of every market at once, so it asks the employee to prove who they are
+                 again. It renders nothing while step-up is not required, which is every installation today. --}}
+            <x-k.step-up id="payment-gateway-{{ $gateway->key_name }}" />
         </div>
 
     </div>

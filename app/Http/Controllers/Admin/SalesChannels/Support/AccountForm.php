@@ -7,14 +7,16 @@ use App\Enums\SalesChannels\ExecutionPolicy;
 use App\Enums\SalesChannels\SalesChannel;
 use App\Models\SalesChannelAccount;
 use App\Models\Seller;
+use App\Services\SalesChannels\Support\ChannelAccountCountry;
+use App\Services\SalesChannels\Support\ChannelAccountEntity;
 use App\Services\SalesChannels\Support\ChannelSettings;
+use App\Services\Storefront\StorefrontResolver;
 use App\Utils\Helpers;
 use Illuminate\Contracts\Validation\Factory as ValidationFactory;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Unique;
 
 /**
  * What an administrator may type for a channel account, how it is validated, and how it becomes the arguments of ChannelAccountService.
@@ -33,17 +35,41 @@ final class AccountForm
     public const SECRET_FIELDS = [
         'amazon' => ['lwa_client_id', 'lwa_client_secret', 'refresh_token'],
         'trendyol' => ['api_key', 'api_secret'],
+        // noon hands out a JSON key file once, from its Access app, and `NoonClient::signIn()` needs all three of its values. There was
+        // no entry here at all, so `SECRET_FIELDS[$channel->value]` was an undefined index for noon and the account form could not be
+        // opened, let alone submitted: the channel was connectable in the enum and unreachable in the panel (H2-02).
+        'noon' => ['key_id', 'private_key', 'project_code'],
     ];
 
-    /** The settings that say WHICH seller account a connection test was about: changing one leaves the earlier test describing something else. */
-    public const IDENTITY_SETTINGS = ['amazon' => ['region'], 'trendyol' => ['storefront_code']];
+    /**
+     * The settings that say WHICH seller account a connection test was about: changing one leaves the earlier test describing something else.
+     *
+     * The DECLARED storefront country is one of them, for every channel (H2-06). `ChannelAccountService::identityOf()` withdraws the
+     * connection result, every approval and the write permission when it changes, and this list is what makes the screen SAY SO -- the
+     * update action compares it before and after to raise `account_identity_changed_withdrawn`. The two have to name the same things or an
+     * operator has everything withdrawn and is told nothing. It reads as nothing for every account that declares no country, which is
+     * every account while storefronts are off.
+     */
+    public const IDENTITY_SETTINGS = [
+        'amazon' => [ChannelSettings::MARKET, 'region'],
+        'trendyol' => [ChannelSettings::MARKET, 'storefront_code'],
+        // A noon price belongs to a COUNTRY and a noon stock figure to a WAREHOUSE, so changing either leaves an earlier connection test
+        // describing something else -- which is exactly what the identity set is for (E12-F02 recorded that neither was in it).
+        'noon' => [ChannelSettings::MARKET, 'country_code', 'warehouse_code'],
+    ];
 
     /** What an account does with an order no rule decides about. It can follow only; creating shipments needs a rule that says from where. */
     public const DEFAULT_POLICIES = [ExecutionPolicy::ManualReview, ExecutionPolicy::ExternallyManaged];
 
+    /**
+     * The settings an administrator may send, per channel. A key that is not here is DROPPED, which is why the declared storefront country
+     * had to be added to all three: the field existed in `ChannelSettings`, was validated there, and was settable from the console and the
+     * service -- and the form threw it away, so the one screen an operator uses could not declare which storefront an account sells in.
+     */
     private const SETTING_FIELDS = [
-        'amazon' => ['region', 'marketplace_ids', 'sync_fba_inventory', 'request_buyer_data', 'auto_link_exact_sku', 'route_cod_orders', 'shipment_creation', 'dispatch_mode'],
-        'trendyol' => ['storefront_code', 'integration_name', 'accept_language', 'auto_link_exact_barcode', 'prices_include_tax', 'route_cod_orders', 'auto_restock_accepted_returns', 'torod_reference_field', 'carrier_codes', 'shipment_creation', 'dispatch_mode'],
+        'amazon' => [ChannelSettings::MARKET, 'region', 'marketplace_ids', 'sync_fba_inventory', 'request_buyer_data', 'auto_link_exact_sku', 'route_cod_orders', 'shipment_creation', 'dispatch_mode'],
+        'trendyol' => [ChannelSettings::MARKET, 'storefront_code', 'integration_name', 'accept_language', 'auto_link_exact_barcode', 'prices_include_tax', 'route_cod_orders', 'auto_restock_accepted_returns', 'torod_reference_field', 'carrier_codes', 'shipment_creation', 'dispatch_mode'],
+        'noon' => [ChannelSettings::MARKET, 'country_code', 'warehouse_code', 'use_sandbox', 'sync_fbn_inventory', 'route_cod_orders'],
     ];
 
     /** A setting that decides something another module owns: changing it needs that module's permission, whichever page the form is on (the account pages need only Sales channels). */
@@ -64,7 +90,7 @@ final class AccountForm
         [$input, $carrierCodesReadable] = $this->normalised($request->all(), $channel);
         $validator = $this->validation->make($input, $this->rules($channel, $account, (string) ($input['environment'] ?? '')), [], $this->attributes());
 
-        $validator->after(function (Validator $validator) use ($input, $carrierCodesReadable, $account): void {
+        $validator->after(function (Validator $validator) use ($input, $carrierCodesReadable, $channel, $account): void {
             if (!$carrierCodesReadable) {
                 $validator->errors()->add('settings.carrier_codes', translate('carrier_codes_line_invalid'));
             }
@@ -74,6 +100,10 @@ final class AccountForm
             $sellerId = (int) ($input['seller_id'] ?? 0);
             if ($account === null && $sellerId > 0 && !Seller::whereKey($sellerId)->exists()) {
                 $validator->errors()->add('seller_id', translate('seller_not_found'));
+            }
+            $externalId = trim((string) ($input['external_account_id'] ?? ''));
+            if ($externalId !== '' && $this->sellerIdIsConnectedElsewhere($channel, $account?->environment ?? (string) ($input['environment'] ?? ''), $account, $externalId, (array) $input['settings'])) {
+                $validator->errors()->add('external_account_id', translate('seller_id_already_connected_for_this_market'));
             }
         });
 
@@ -98,6 +128,9 @@ final class AccountForm
             'execution_policy' => $validated['execution_policy'] ?? null,
             'settings' => $settings,
         ];
+        if (array_key_exists('legal_entity_id', $validated)) {
+            $data['legal_entity_id'] = $validated['legal_entity_id'];
+        }
         if ($creating) {
             $data += ['environment' => $validated['environment'], 'seller_id' => (int) ($validated['seller_id'] ?? 0)];
         } else {
@@ -129,7 +162,7 @@ final class AccountForm
         $creating = $account === null;
         $rules = [
             'name' => ['required', 'string', 'max:120'],
-            'external_account_id' => ['required', 'string', 'max:64', $channel === SalesChannel::Trendyol ? 'regex:/^\d+$/' : 'regex:/^[A-Za-z0-9_-]+$/', $this->uniqueSellerId($channel, $account?->environment ?? $environment, $account)],
+            'external_account_id' => ['required', 'string', 'max:64', $channel === SalesChannel::Trendyol ? 'regex:/^\d+$/' : 'regex:/^[A-Za-z0-9_-]+$/'],
             'currency' => ['nullable', 'string', 'regex:/^[A-Za-z]{3}$/'],
             'execution_policy' => ['nullable', Rule::in(array_map(static fn (ExecutionPolicy $policy): string => $policy->value, self::DEFAULT_POLICIES))],
             'settings' => ['required', 'array'],
@@ -138,6 +171,19 @@ final class AccountForm
             'clear_secrets' => ['nullable', 'array'],
             'clear_secrets.*' => ['string', Rule::in(self::SECRET_FIELDS[$channel->value])],
         ];
+        // The declared storefront country is every channel's, so it is here rather than in one of settingRules()' three branches. The empty
+        // value is allowed and means "declare nothing": the derived answer stands, which is what every account has today. `''` is listed
+        // beside the countries as well as `nullable`, because the global ConvertEmptyStringsToNull turns the form's empty option into null
+        // on a web request and leaves it as `''` for a caller that does not go through it.
+        if (ChannelSettings::marketMayBeDeclared($channel->value)) {
+            $rules['settings.' . ChannelSettings::MARKET] = ['nullable', 'string', Rule::in([...StorefrontResolver::fromConfig()->configuredCountries(), ''])];
+        }
+        // The company the account sells for (H2-06). Offered only while the legal-entity registry is on and migrated, which is no
+        // installation today; `ChannelAccountEntity` is what decides whether the chosen company is the one registered for this account's
+        // market, so the rule here only has to say that the field is an id. Empty means "names no company", which is every account now.
+        if (app(ChannelAccountEntity::class)->isRecorded()) {
+            $rules['legal_entity_id'] = ['nullable', 'integer', 'min:1'];
+        }
         if ($creating) {
             $rules += [
                 'environment' => ['required', Rule::enum(AccountEnvironment::class)],
@@ -155,6 +201,16 @@ final class AccountForm
             array_map(static fn (string $name): string => "settings.{$name}", $names),
             array_fill(0, count($names), ['sometimes', 'boolean']),
         );
+
+        if ($channel === SalesChannel::Noon) {
+            // The country is checked against the countries noon serves (H2-07), read from the configuration so that opening a market is
+            // a list to edit. The warehouse code is optional because noon publishes no way to list the warehouses: an account with none
+            // simply publishes no stock, which the stock gate already says.
+            return $flags(['use_sandbox', 'sync_fbn_inventory', 'route_cod_orders']) + [
+                'settings.country_code' => ['required', 'string', Rule::in(array_map('strtolower', ChannelSettings::marketsOf('noon')))],
+                'settings.warehouse_code' => ['nullable', 'string', 'max:60'],
+            ];
+        }
 
         if ($channel === SalesChannel::Amazon) {
             return $flags(['sync_fba_inventory', 'request_buyer_data', 'auto_link_exact_sku', 'route_cod_orders'])
@@ -174,10 +230,36 @@ final class AccountForm
         ];
     }
 
-    /** One account per seller id, channel and environment: the database says so too, but a rejected form explains it. */
-    private function uniqueSellerId(SalesChannel $channel, string $environment, ?SalesChannelAccount $account): Unique
+    /**
+     * Whether this seller id is already connected for the market the form describes (H2-06).
+     *
+     * One account per seller id, channel, environment AND MARKET: a merchant selling as the same seller in Saudi Arabia and the United Arab
+     * Emirates has an account for each, with its own credentials, its own approvals and its own go-live moment. The database says so too
+     * (`sca_channel_env_external_country_unique`); this is what explains it instead of showing a duplicate-key error.
+     *
+     * The market is asked of `ChannelAccountCountry` for BOTH sides, and not of the stored column, because the column is written by
+     * `ChannelAccountService` and so is `''` on every row saved before its migration: comparing columns would let a second account be
+     * created beside a legacy one of the same market, which is the duplicate this refusal exists for. An account whose market this platform
+     * cannot tell reads as no market and collides only with others of no market, which is exactly today's behaviour.
+     *
+     * @param array<string, mixed> $settings the settings as `normalised()` leaves them, which is what the stored ones will be read from
+     */
+    private function sellerIdIsConnectedElsewhere(SalesChannel $channel, string $environment, ?SalesChannelAccount $account, string $sellerId, array $settings): bool
     {
-        return Rule::unique('sales_channel_accounts', 'external_account_id')->where('channel', $channel->value)->where('environment', $environment)->ignore($account?->id);
+        if ($sellerId === '') {
+            return false;
+        }
+
+        $market = app(ChannelAccountCountry::class);
+        $describes = $market->ofDescribed($channel->value, $settings);
+
+        return SalesChannelAccount::query()
+            ->where('channel', $channel->value)
+            ->where('environment', $environment)
+            ->where('external_account_id', $sellerId)
+            ->when($account !== null, static fn ($query) => $query->whereKeyNot($account->getKey()))
+            ->get()
+            ->contains(static fn (SalesChannelAccount $other): bool => $market->of($other) === $describes);
     }
 
     /** @param array<string, mixed> $input @return list<string> the secrets that were both typed and ticked for clearing */
@@ -198,6 +280,9 @@ final class AccountForm
             'execution_policy' => translate('when_no_rule_matches'),
             'environment' => translate('environment'),
             'seller_id' => translate('seller_id_platform_is_zero'),
+            'legal_entity_id' => translate('selling_company'),
+            // Safe to name, unlike noon's two below: this key has text in every locale already (the fulfilment connection form shows it).
+            'settings.' . ChannelSettings::MARKET => translate('storefront_country_of_this_connection'),
             'settings.region' => translate('amazon_region'),
             'settings.marketplace_ids' => translate('marketplace_ids'),
             'settings.storefront_code' => translate('storefront_code'),
@@ -208,6 +293,10 @@ final class AccountForm
             'settings.dispatch_mode' => translate('dispatch_mode_setting'),
             'settings.carrier_codes' => translate('carrier_codes'),
             'settings.carrier_codes.*' => translate('carrier_codes'),
+            // noon's two fields are deliberately NOT named here. `attributes()` runs on every POST, `translate()` writes a key it cannot
+            // find into the language files, and `AdminPagesTestCase` hashes those files around every page test -- so naming a key that has
+            // no text yet fails tests that never render a page. The validator falls back to the field name, which is what every other noon
+            // field already does; the names come back here with the twelve words the screens owe (see AdminNoonAccountTest::WORDS).
             'clear_secrets' => translate('clear_stored_value'),
         ];
     }

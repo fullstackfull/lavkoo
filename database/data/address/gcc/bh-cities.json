@@ -1,0 +1,123 @@
+{
+  "_meta": {
+    "source": "bh_iso3166_2_c",
+    "country": "BH",
+    "snapshot_date": "2026-12-01",
+    "origin": "https://www.iso.org/obp/ui/#iso:code:3166 (ISO 3166-2 subdivision codes and names) with the Arabic names as each country's own government publishes them",
+    "description": "The principal cities and towns of each division of Bahrain, for an operator to extend. No coordinates: a courier is matched by provider_city_mappings and never by a coordinate."
+  },
+  "cities": [
+    {
+      "ref": "BH-C001",
+      "region": "BH-R01",
+      "ar": "المنامة",
+      "en": "Manama",
+      "rank": 1
+    },
+    {
+      "ref": "BH-C002",
+      "region": "BH-R01",
+      "ar": "الجفير",
+      "en": "Juffair",
+      "rank": 2
+    },
+    {
+      "ref": "BH-C003",
+      "region": "BH-R01",
+      "ar": "السيف",
+      "en": "Seef",
+      "rank": 3
+    },
+    {
+      "ref": "BH-C004",
+      "region": "BH-R01",
+      "ar": "الحورة",
+      "en": "Hoora",
+      "rank": 4
+    },
+    {
+      "ref": "BH-C005",
+      "region": "BH-R02",
+      "ar": "المحرق",
+      "en": "Muharraq",
+      "rank": 1
+    },
+    {
+      "ref": "BH-C006",
+      "region": "BH-R02",
+      "ar": "عراد",
+      "en": "Arad",
+      "rank": 2
+    },
+    {
+      "ref": "BH-C007",
+      "region": "BH-R02",
+      "ar": "الحد",
+      "en": "Hidd",
+      "rank": 3
+    },
+    {
+      "ref": "BH-C008",
+      "region": "BH-R02",
+      "ar": "البسيتين",
+      "en": "Busaiteen",
+      "rank": 4
+    },
+    {
+      "ref": "BH-C009",
+      "region": "BH-R03",
+      "ar": "مدينة حمد",
+      "en": "Hamad Town",
+      "rank": 1
+    },
+    {
+      "ref": "BH-C010",
+      "region": "BH-R03",
+      "ar": "البديع",
+      "en": "Budaiya",
+      "rank": 2
+    },
+    {
+      "ref": "BH-C011",
+      "region": "BH-R03",
+      "ar": "جدحفص",
+      "en": "Jidhafs",
+      "rank": 3
+    },
+    {
+      "ref": "BH-C012",
+      "region": "BH-R03",
+      "ar": "سار",
+      "en": "Saar",
+      "rank": 4
+    },
+    {
+      "ref": "BH-C013",
+      "region": "BH-R04",
+      "ar": "الرفاع",
+      "en": "Riffa",
+      "rank": 1
+    },
+    {
+      "ref": "BH-C014",
+      "region": "BH-R04",
+      "ar": "مدينة عيسى",
+      "en": "Isa Town",
+      "rank": 2
+    },
+    {
+      "ref": "BH-C015",
+      "region": "BH-R04",
+      "ar": "عوالي",
+      "en": "Awali",
+      "rank": 3
+    },
+    {
+      "ref": "BH-C016",
+      "region": "BH-R04",
+      "ar": "الزلاق",
+      "en": "Zallaq",
+      "rank": 4
+    }
+  ]
+}

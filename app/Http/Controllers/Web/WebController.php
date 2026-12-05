@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Web;
 use App\Services\Payments\CheckoutCurrency;
 use App\Services\Address\AddressSchema;
 use App\Services\Address\StorefrontAddressService;
+use App\Services\Checkout\OrderRefused;
 use App\Services\Customer\WalletOrderDebit;
 use App\Services\Analytics\Analytics;
 use App\Services\DigitalFileAddressService;
 use App\Services\DigitalProductFileService;
 use App\Services\Fulfillment\CheckoutCodGuard;
+use App\Services\Payments\PaymentMethodsOnTheRoute;
 use App\Services\Wallet\WalletPaymentRefused;
 use App\Contracts\Repositories\RobotsMetaContentRepositoryInterface;
 use App\Models\Admin;
@@ -33,6 +35,7 @@ use App\Models\ShippingMethod;
 use App\Models\ShippingType;
 use App\Models\Shop;
 use App\Models\Subscription;
+use App\Services\Notification\NewsletterMarkets;
 use App\Services\Marketing\MarketingConsent;
 use App\Services\Marketing\MarketingConsentGate;
 use App\Services\Marketing\MarketingConsentRecorder;
@@ -73,6 +76,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use App\Services\Marketplace\PaymentRoutingService;
+use App\Services\Payments\MethodsThisMarketCanCollectWith;
 use App\Services\Shipping\CheckoutCustomsQuote;
 use App\Services\Shipping\ShippingEligibility;
 use function App\Utils\payment_gateways;
@@ -107,6 +111,32 @@ class WebController extends Controller
         );
 
         return $decision->allowed ? null : translate($decision->reasons[0]);
+    }
+
+    /**
+     * Why this way of paying is not available for where this basket is going, or null when it is (D2-06, D2-18).
+     *
+     * The same service the API path asks, asked here too, so the website and the app refuse one basket for one reason. A ROUTE is the
+     * pair -- the market the goods leave and the country they arrive in -- which `payment_routing_rules` cannot express, and whether a
+     * courier banks cash at the far end is a carrier fact no rule an operator types can answer. Off by default, when it answers null
+     * before reading anything.
+     */
+    private function routeRefusalFor(Request $request, string $method): ?string
+    {
+        if (!PaymentMethodsOnTheRoute::isAsked()) {
+            return null;
+        }
+
+        $addressId = $request['address_id'] ?? session('address_id');
+        $destination = $addressId === null ? null : ShippingAddress::query()->whereKey($addressId)->value('country');
+
+        $refusal = app(PaymentMethodsOnTheRoute::class)->refusalForCheckout(
+            cartGroupIds: CartManager::get_cart_group_ids(request: $request, type: 'checked'),
+            destination: $destination,
+            method: $method,
+        );
+
+        return $refusal === null ? null : translate($refusal);
     }
 
     /**
@@ -501,7 +531,10 @@ class WebController extends Controller
             $isPhysicalProductExistArray[$groupId] = $isPhysicalProductExist;
         }
         $cashOnDeliveryBtnShow = !in_array(false, $isPhysicalProductExistArray)
-            && app(CheckoutCodGuard::class)->blockedReason(CartManager::get_cart_group_ids(request: $request, type: 'checked')) === null;
+            && app(CheckoutCodGuard::class)->blockedReason(CartManager::get_cart_group_ids(request: $request, type: 'checked')) === null
+            // D2-06: cash on delivery is not OFFERED where no courier on this basket's route banks the cash, which is the half of that
+            // criterion a refusal at the submit cannot satisfy -- the customer has to be told before they choose.
+            && $this->routeRefusalFor(request: $request, method: PaymentMethodsOnTheRoute::CASH_ON_DELIVERY) === null;
 
         $vendorWiseCartListCollection = collect($vendorWiseCartList);
         $couponDiscount = $vendorWiseCartListCollection?->sum('coupon_discount') ?? 0;
@@ -564,19 +597,29 @@ class WebController extends Controller
     }
 
     /**
-     * Apply payment-routing rules to the storefront gateway list for the current order context.
+     * The payment methods this checkout may offer: the routing rules of this order, and then the methods this market can actually collect
+     * its money with (D2-06, D2-05, GCC-05).
      *
      * The resolver hides or floats gateways by rules that match this order's total and destination
      * country; it never invents a gateway that was not already offered. With no active routing rule it
      * returns the codes unchanged, so the list keeps its original order and checkout behaves exactly as
      * it did before this hook existed. The returned collection preserves the same model shape the
      * payment view iterates (`->key_name`, `count()`), so the view is untouched.
+     *
+     * `MethodsThisMarketCanCollectWith` then asks the two questions the customer app's own method list has been asking since J-09.4, and
+     * which this page was NOT asking: whether the gateway takes this market's currency at all, and whether the shop's account with that
+     * provider has been confirmed live in this market. Both were asked at the START of a payment and not when the list was drawn, so a
+     * Kuwaiti customer met the refusal after choosing a method rather than never seeing it. Being the same service, the website and the
+     * app cannot disagree about which methods a market has. Dormant on both counts while storefront currencies are off and the capability
+     * register's mode is `off`, which is every installation today, so this page's list is unchanged there.
      */
     private function resolvePaymentGateways(float $amount): \Illuminate\Support\Collection
     {
         $country = session('address_id') ? ShippingAddress::find(session('address_id'))?->country : null;
 
-        return (new PaymentRoutingService())->applyToModels(payment_gateways(), $amount, $country);
+        return app(MethodsThisMarketCanCollectWith::class)->keep(
+            (new PaymentRoutingService())->applyToModels(payment_gateways(), $amount, $country),
+        );
     }
 
     public function getCashOnDeliveryCheckoutComplete(Request $request): View|RedirectResponse|JsonResponse
@@ -621,6 +664,15 @@ class WebController extends Controller
                 return response()->json(['status' => 0, 'message' => $shippingRefusal]);
             }
             Toastr::error($shippingRefusal);
+
+            return back();
+        }
+
+        if ($routeRefusal = $this->routeRefusalFor(request: $request, method: PaymentMethodsOnTheRoute::CASH_ON_DELIVERY)) {
+            if ($request->ajax()) {
+                return response()->json(['status' => 0, 'message' => $routeRefusal]);
+            }
+            Toastr::error($routeRefusal);
 
             return back();
         }
@@ -732,11 +784,12 @@ class WebController extends Controller
             'bring_change_amount_currency' => $this->storefrontCurrency->purchaseCurrencyCode(picked: $pickedByTheVisitor),
         ]);
 
-        // generateOrder() returns an empty list when the order was refused inside its transaction —
-        // stock ran out between the pre-order check and the write. Nothing was created and nothing
-        // was taken, so the cart is intact and the customer can simply try again with less.
+        // generateOrder() returns an empty list when the order was refused inside its transaction — stock ran out between the pre-order
+        // check and the write, or the coupon reached a limit of its own (I1-14). Nothing was created and nothing was taken, so the cart is
+        // intact and the customer can simply try again. The sentence is the refusal's own where the writer named one: a customer whose
+        // coupon is spent is told that, not to go and look for an item that ran out.
         if (empty($orderIds)) {
-            $message = translate('sorry_an_item_in_your_cart_just_went_out_of_stock') . '. ' . translate('your_cart_has_not_been_changed');
+            $message = OrderRefused::message() ?? translate('sorry_an_item_in_your_cart_just_went_out_of_stock') . '. ' . translate('your_cart_has_not_been_changed');
             if ($request->ajax()) {
                 return response()->json(['status' => 0, 'message' => $message], 200);
             }
@@ -818,6 +871,12 @@ class WebController extends Controller
             return redirect()->route('shop-cart');
         }
 
+        if ($routeRefusal = $this->routeRefusalFor(request: $request, method: 'offline_payment')) {
+            Toastr::error($routeRefusal);
+
+            return back();
+        }
+
         $offlinePaymentInfo = [];
         $method = OfflinePaymentMethod::where(['id' => $request['method_id'], 'status' => 1])->first();
 
@@ -838,6 +897,17 @@ class WebController extends Controller
         if ($addressRefusal !== null) {
             Toastr::error($addressRefusal);
             return redirect()->route('checkout-details');
+        }
+
+        // D1-17: the same engine the app and the cash-on-delivery checkout ask. It was asked on ONE of the website's three checkouts, so
+        // a basket the app refused was accepted here -- and the address guard above answers only half the question (whether this market
+        // may send a parcel to that country), not what the PRODUCT is permitted to do, what the carrier is contracted to carry, whether a
+        // regulated line has a recorded clearance, or whether the duty on the route can be determined at all. Asked before the guest's
+        // account is created, for the reason the address refusal above is: a refusal must not leave an account behind with no order.
+        if ($shippingRefusal = $this->crossBorderRefusal($request)) {
+            Toastr::error($shippingRefusal);
+
+            return back();
         }
 
         if (session('newCustomerRegister')) {
@@ -878,11 +948,10 @@ class WebController extends Controller
             'offline_payment_info' => $offlinePaymentInfo,
         ]);
 
-        // generateOrder() returns an empty list when the order was refused inside its transaction —
-        // stock ran out between the pre-order check and the write. Nothing was created and nothing
-        // was taken, so the cart is intact and the customer can simply try again with less.
+        // Same refusal signal as the cash-on-delivery checkout above: an empty list means the order was rolled back, for stock or for
+        // the coupon's own limit, and nothing was created or taken.
         if (empty($orderIds)) {
-            Toastr::error(translate('sorry_an_item_in_your_cart_just_went_out_of_stock') . '. ' . translate('your_cart_has_not_been_changed'));
+            Toastr::error(OrderRefused::message() ?? translate('sorry_an_item_in_your_cart_just_went_out_of_stock') . '. ' . translate('your_cart_has_not_been_changed'));
 
             return back();
         }
@@ -926,6 +995,12 @@ class WebController extends Controller
             return redirect()->route('shop-cart');
         }
 
+        if ($routeRefusal = $this->routeRefusalFor(request: $request, method: 'pay_by_wallet')) {
+            Toastr::error($routeRefusal);
+
+            return back();
+        }
+
         $walletDebit = WalletOrderDebit::forOrderAmount($paymentAmount);
         if (!$walletDebit->isCoveredBy($user->wallet_balance)) {
             Toastr::warning(translate('Inefficient_balance_in_your_wallet_to_pay_for_this_order') . '!!');
@@ -956,6 +1031,14 @@ class WebController extends Controller
                 return redirect()->route('checkout-details');
             }
 
+            // D1-17: as on the offline-payment checkout above, and before the wallet is debited rather than after -- a cross-border refusal
+            // found after the money has left the wallet is a refund and an apology.
+            if ($shippingRefusal = $this->crossBorderRefusal($request)) {
+                Toastr::error($shippingRefusal);
+
+                return back();
+            }
+
             try {
                 $order_ids = OrderManager::generateOrder(data: [
                     'order_status' => 'confirmed',
@@ -975,9 +1058,10 @@ class WebController extends Controller
 
             if (empty($order_ids)) {
                 // generateOrder returns [] after rolling back its transaction (e.g. an item went out of
-                // stock, or a conditional stock decrement failed). The wallet debit is written inside
-                // that transaction, so it rolled back too and the customer was charged nothing.
-                Toastr::error(translate('order_place_failed_please_try_again'));
+                // stock, a conditional stock decrement failed, or the coupon reached a limit of its own).
+                // The wallet debit is written inside that transaction, so it rolled back too and the
+                // customer was charged nothing.
+                Toastr::error(OrderRefused::message() ?? translate('order_place_failed_please_try_again'));
                 return redirect()->route('shop-cart');
             }
 
@@ -1678,13 +1762,18 @@ class WebController extends Controller
         $request->validate([
             'subscription_email' => 'required|email'
         ]);
-        $subscriptionEmail = Subscription::where('email', $request['subscription_email'])->first();
+        // The list belongs to the market the visitor is on (I1-04). The duplicate check moves with it, and that is the part that had
+        // to change: a GLOBAL check meant a Kuwaiti visitor whose address was already on the Saudi list was told they had already
+        // subscribed and no Kuwaiti row was written, so the Kuwaiti operator's list would never hold them. While storefronts are off
+        // the check is the global one and the row is the row this site has always written.
+        $markets = app(NewsletterMarkets::class);
 
-        if (isset($subscriptionEmail)) {
+        if ($markets->alreadySubscribed((string) $request['subscription_email'])) {
             Toastr::info(translate('You_already_subscribed_this_site'));
         } else {
             $newSubscription = new Subscription;
             $newSubscription->email = $request['subscription_email'];
+            $newSubscription->forceFill($markets->columnForThisSignup());
             $newSubscription->save();
             Toastr::success(translate('Your_subscription_successfully_done'));
         }

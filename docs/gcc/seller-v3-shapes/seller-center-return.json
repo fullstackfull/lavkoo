@@ -1,0 +1,26 @@
+{
+    "endpoint": "GET /api/v3/seller/seller-center/returns/1",
+    "shape": {
+        "ledger": {
+            "[]": "empty"
+        },
+        "return": {
+            "carrier": "null",
+            "created_at": "string",
+            "id": "int",
+            "is_open": "bool",
+            "note": "null",
+            "order_id": "int",
+            "product_id": "int",
+            "product_name": "string",
+            "qty": "int",
+            "reason": "string",
+            "received_at": "null",
+            "reference": "string",
+            "refund_request_id": "null",
+            "restock": "bool",
+            "status": "string",
+            "tracking_number": "null"
+        }
+    }
+}

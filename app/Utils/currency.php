@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\Currency;
+use App\Services\Storefront\ProductCountry;
+use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Support\Facades\Cache;
 
@@ -373,6 +375,156 @@ if (!function_exists('orderMoney')) {
     }
 }
 
+if (!function_exists('orderAmount')) {
+    /**
+     * The same figure as `orderMoney()` with no symbol and no formatting: the number a panel's form field is filled with, and compared
+     * against when it is posted back.
+     *
+     * It exists because the courier's incentive is the one amount of an order an operator TYPES rather than reads, so its currency is a
+     * write and not only a label. `cartAmount()` is this for a till's cart, for the same reason and in the same shape.
+     *
+     * An order that records no currency reads exactly as it read before: the same helper, with the same argument.
+     *
+     * @param object|array<string, mixed>|null $order
+     */
+    function orderAmount(object|array|null $order, string|int|float|null $amount = 0): float|int
+    {
+        return app(StorefrontCurrency::class)->withinOrderCurrency(
+            order: $order,
+            callback: fn (): float|int => usdToDefaultCurrency(amount: $amount),
+        );
+    }
+}
+
+if (!function_exists('orderCurrencySymbol')) {
+    /**
+     * The sign of the money one order was sold in, for a label that stands beside a figure rather than carrying one: the `(SAR)` in a form
+     * field's caption.
+     *
+     * A label in one currency over a field in another is the whole defect, so the two are read through the same scope and cannot disagree.
+     *
+     * @param object|array<string, mixed>|null $order
+     */
+    function orderCurrencySymbol(object|array|null $order): string
+    {
+        return app(StorefrontCurrency::class)->withinOrderCurrency(
+            order: $order,
+            callback: fn (): string => (string) getCurrencySymbol(),
+        );
+    }
+}
+
+if (!function_exists('productMoney')) {
+    /**
+     * One amount of one product, written in the money that product's catalogue is priced in.
+     *
+     * A storefront other than the default one prices its catalogue in its own currency, and nothing is converted between storefronts
+     * (GCC-05), so a document that lists the products of more than one country at once cannot put a single currency in force for the
+     * whole page: each row is priced in its own market's money, exactly as `orderMoney()` is each row's own sale. The admin product
+     * list screen already did this inline; this is that same expression, in one place, for the screen and the sheets it exports.
+     *
+     * A product whose country is not recorded — every product while the column does not exist or the storefronts are off, and any
+     * product that was never given one — reads exactly as it read before: the same two helpers, in the same order, with the same
+     * arguments, under whatever money the request already had in force. Nothing is converted here and no rate is introduced.
+     *
+     * @param object|array<string, mixed>|null $product
+     */
+    function productMoney(object|array|null $product, string|int|float|null $amount = 0): string
+    {
+        $money = fn (): string => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $amount), currencyCode: getCurrencyCode());
+        $country = ProductCountry::isTracked() ? data_get($product, StorefrontCatalog::COLUMN) : null;
+
+        return is_string($country) && trim($country) !== ''
+            ? app(StorefrontCurrency::class)->within(country: $country, callback: $money)
+            : $money();
+    }
+}
+
+if (!function_exists('withinTheMarketOf')) {
+    /**
+     * Runs a callback with one market's money in force, or untouched when there is no market to put in force.
+     *
+     * The shared half of `productMoney()`, `cartMoney()`, `cartAmount()` and `cartCurrencySymbol()`: each decides WHOSE market it is
+     * printing in, and all of them put it in force the same way, so a line and the total it is part of cannot be scoped differently.
+     * `StorefrontCurrency::within()` is itself inert while the currency switch or the storefronts are off, so every one of them reads
+     * exactly as it read before on the platform as it stands.
+     */
+    function withinTheMarketOf(mixed $market, Closure $callback): mixed
+    {
+        return is_string($market) && trim($market) !== ''
+            ? app(StorefrontCurrency::class)->within(country: $market, callback: $callback)
+            : $callback();
+    }
+}
+
+if (!function_exists('cartMoney')) {
+    /**
+     * One amount of one till cart, written in the money of the single market its goods belong to.
+     *
+     * A counter sale follows the country of its products (D1-16, owner decision I2-09) and the order it writes records that market, so its
+     * invoice and its order screen print that market's money. The cart screen the cashier reads BEFORE the sale printed the platform's
+     * default currency instead, which is the figure the cashier asks the customer to pay: a Kuwaiti sale was quoted in riyals and invoiced
+     * in dinars. This is the same amount in the same money the sale is about to be written in.
+     *
+     * The market is `StorefrontCatalog::soleMarketOf()` over the cart's own products, carried on the cart data under
+     * `StorefrontCatalog::COLUMN` by whichever controller built it. A cart that spans two markets names none, and then every figure here
+     * reads exactly as it reads today — such a cart has no single currency, and `OneSellingCompanyPerOrder` refuses to write it as one
+     * order a moment later.
+     *
+     * @param object|array<string, mixed>|null $cart
+     */
+    function cartMoney(object|array|null $cart, string|int|float|null $amount = 0): string
+    {
+        return withinTheMarketOf(
+            market: data_get($cart, StorefrontCatalog::COLUMN),
+            callback: fn (): string => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $amount), currencyCode: getCurrencyCode()),
+        );
+    }
+}
+
+if (!function_exists('cartAmount')) {
+    /**
+     * The same figure as `cartMoney()` with no symbol and no formatting: the number a till's payment field is filled with and compared
+     * against.
+     *
+     * It exists because those fields are a NUMBER and not text — the form posts them and the change-amount script subtracts them — and a
+     * number converted at the platform's rate beside a symbol that says dinars is a quotation no one can honour. The two helpers put the
+     * same market in force, so the field and the label beside it cannot disagree.
+     *
+     * @param object|array<string, mixed>|null $cart
+     */
+    function cartAmount(object|array|null $cart, string|int|float|null $amount = 0): float|int
+    {
+        return withinTheMarketOf(
+            market: data_get($cart, StorefrontCatalog::COLUMN),
+            callback: fn (): float|int => usdToDefaultCurrency(amount: $amount),
+        );
+    }
+}
+
+if (!function_exists('cartCurrencySymbol')) {
+    /**
+     * The sign of the money a till's cart is priced in, and how many decimals that money is written with.
+     *
+     * For the one place the browser does the arithmetic instead of the server: the change-amount script reads both off the paid-amount
+     * field and composes the text itself, so it has to be told the cart's currency rather than the platform's. Three decimals matter here
+     * and not only cosmetically — a dinar cart's change rounded to two decimals is a different sum of money.
+     *
+     * @param object|array<string, mixed>|null $cart
+     * @return array{symbol: string, decimals: int}
+     */
+    function cartCurrencySymbol(object|array|null $cart): array
+    {
+        return withinTheMarketOf(
+            market: data_get($cart, StorefrontCatalog::COLUMN),
+            callback: fn (): array => [
+                'symbol' => (string) getCurrencySymbol(),
+                'decimals' => (int) (getWebConfig('decimal_point_settings') ?? 2),
+            ],
+        );
+    }
+}
+
 if (!function_exists('getFormatCurrency')) {
     /**
      * @param string|int|float $amount
@@ -436,7 +588,7 @@ if (!function_exists('getProductPriceByType')) {
             }
 
             if ($from == 'panel') {
-                return $result == 'value' ? $amount : setCurrencySymbol(amount: usdToDefaultCurrency(amount: $amount), currencyCode: getCurrencyCode());
+                return $result == 'value' ? $amount : productMoney(product: $product, amount: $amount);
             }
             return $result == 'value' ? $amount : webCurrencyConverter(amount: $amount);
         }
@@ -456,7 +608,7 @@ if (!function_exists('getProductPriceByType')) {
                 $amount = getProductDiscount(product: $product, price: $price);
             }
             if ($from == 'panel') {
-                return $result == 'value' ? $amount : setCurrencySymbol(amount: usdToDefaultCurrency(amount: $amount), currencyCode: getCurrencyCode());
+                return $result == 'value' ? $amount : productMoney(product: $product, amount: $amount);
             }
             return $result == 'value' ? $amount : webCurrencyConverter(amount: $amount);
         }

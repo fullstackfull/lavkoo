@@ -19,7 +19,7 @@
                         <h3 class="modal-title mb-3">{{ translate('Returned_the_Due_Amount') }}</h3>
                         <div>
                             {{ translate('please_confirm_that_the_due_amount_of') }}
-                            <strong>{{ webCurrencyConverter(amount:  $order?->edit_return_amount ?? 0 ) }}</strong>
+                            <strong>{{ orderMoney(order: $order, amount: $order?->edit_return_amount ?? 0) }}</strong>
                             {{ translate('has_been_returned_to_the_customer') }}.
                         </div>
                     </div>

@@ -6,7 +6,7 @@ As of 2026-11-18. **Not requested. No reviewer is named. No outcome is recorded.
 
 Whether a seller may read or change what these pull requests stop them reading or changing, and whether anything a seller legitimately needs was cut off.
 
-## Pull requests (all drafts, base `main`)
+## Pull requests (read 2026-12-01: **merged into `main`**, not drafts, base `main`)
 
 | PR | Head | What it is | CI of that head |
 |---|---|---|---|
