@@ -37,9 +37,11 @@ use Brick\Math\RoundingMode;
  * cap: taking it down would undercharge, and the over-refund guard that rounds only downwards lives in {@see \App\Services\MyFatoorah\RefundMoney}
  * where a ceiling is what is being computed.
  *
- * What this deliberately does NOT reach: `App\Services\MyFatoorah\Money`, which is two-decimal by definition and decides whether a
- * payment is ACCEPTED, and the MyFatoorah initiation and verification paths that read it. An answer that is wrong by a halala there
- * releases an order that was underpaid -- a larger money change than this one, with its own evidence to gather.
+ * What this deliberately does NOT reach: `App\Services\MyFatoorah\Money`, which decides what a MyFatoorah invoice is created for and
+ * whether a captured payment is ACCEPTED. It has a switch of its own (`gcc.payments.myfatoorah_amounts_in_the_currencys_minor_unit`, also
+ * off as it ships) over the same `StorefrontCurrency::decimalsOf()` authority. The two are deliberately not one row: approving a change to
+ * what a customer is charged on the gateways this governs is not approving a change to what is accepted as settled on another, and
+ * MyFatoorah is handed a decimal amount rather than a count of coins, so it shares none of the arithmetic here.
  */
 final class CurrencyMinorUnit
 {

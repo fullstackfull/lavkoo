@@ -51,7 +51,7 @@ This is an EXTRACT, not a classification: see the file's docblock for the rule s
 - **d:237** — A refund made through the flow after an exchange-rate or settings change returns exactly the amount paid
   - CODED and not MET: off by default behind two switches; a payment in a currency the wallet cannot reach is DECLINED by design and only the amount owed is recorded; and a refund paid in PARTS is exact per part and NOT in composite. The branch's own headline claim that 3.333 + 3.334 + 3.333 = 10.000 KWD was read off a RECORD column: both reviewers checked the WALLET and the buyer held 1.3332 + 1.8522222222222 + 0.606 =
 - **d:376** — The customer app disables checkout and payment on a browse-only storefront and shows the server's refusal
-  - …47.0 in both builds, inside 1,257 dark and 1,331 lit with none failed. **Still CODED, on two clauses:** not run on a device, and no case puts the SERVER's own refusal text on a screen -- what the screens show is the app's own notice out of the language files.)
+  - …the thing a simulator at one size does not answer. Also not claimed: no real HTTP request was made, the list of storefronts is written by the test rather than fetched from this backend, and nothing here says what the server does with a request that does leave.
 - **d:377** — Order creators outside the storefront
   - …webhooks -- are answered by READING the owner's I2-09 as not-a-new-sale and recording that in `OrderCreatorRegister`, which is an interpretation of the owner's words rather than a behaviour a test can prove. The auction claim has no module in this repository.)
 - **d:418** — A return with a wrong HMAC, or success not 'true', marks nothing paid and runs the failure hook
@@ -63,7 +63,7 @@ This is an EXTRACT, not a classification: see the file's docblock for the rule s
 - **d:801** — No payment path falls back to USD or to the first active currency
   - not proved: that any installation runs with the switch on (it ships off and no admin screen turns it on), and that the whole application is unchanged with the switch off -- tests/Feature/Payments, tests/Feature/Address (1,045 tests) and tests/Unit/Payments were measured, not the whole suite. AND getPaymentGatewayCurrencyCode() IS STILL THERE, unchanged byte for byte, holding its own copy of the "declares it and the r
 - **d:802** — Amounts and fixed decimals follow the storefront's currency through the whole payment
-  - …erate. **Three other gateways still multiply by 100**: Bkash (BDT) and RazorPay (INR) are correct at two places; Stripe is NOT safe to guess, because its three-decimal currencies must be sent in multiples of ten, which is a provider fact needing confirmation.)
+  - …the same reasoning PR 3 applies to the two dead payment copies recorded at line 470. Its release cost is one more by-hand deletion on the overlay path and is written into `docs/gcc/RELEASE_PATH_BEYOND_THE_OVERLAY.md` rather than left for a release to discover.
 
 ## Axis E — wallets loyalty and financial records (5)
 

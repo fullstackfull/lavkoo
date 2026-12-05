@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Payments;
 
+use App\Services\Payments\CurrencyMinorUnit;
 use App\Services\Payments\GatewayCapabilityRegistry;
 use App\Services\Payments\StorefrontPaymentReadiness;
 use App\Services\Storefront\StorefrontPreflight;
@@ -153,10 +154,28 @@ class AMarketIsNotReadyWithoutAGatewayTest extends TestCase
     {
         $this->theCheckIsOn();
         $this->aGateway(self::GATEWAY);
-        config(['gcc.storefronts.currency.verified_three_decimal_gateways' => [self::GATEWAY]]);
+        config(['gcc.storefronts.currency.verified_three_decimal_gateways' => [self::GATEWAY], CurrencyMinorUnit::SWITCH => true]);
 
         $this->assertSame(StorefrontPaymentReadiness::READY, $this->verdict());
         $this->assertSame(self::GATEWAY, $this->readiness()->anEligibleGateway(country: self::MARKET, currencyCode: self::MARKET_CURRENCY));
+    }
+
+    /**
+     * The other half of the same failure, and the reason {@see \App\Services\Payments\ThreeDecimalGateways} asks two questions rather
+     * than one: the gateway is verified, switched on and correctly configured, and the platform is still counting the dinar in
+     * hundredths. A market called ready here is a market whose customers would be charged a tenth of their basket, so it is not ready.
+     */
+    public function test_a_verified_gateway_does_not_make_a_dinar_market_ready_while_the_arithmetic_counts_in_hundredths(): void
+    {
+        $this->theCheckIsOn();
+        $this->aGateway(self::GATEWAY);
+        config([
+            'gcc.storefronts.currency.verified_three_decimal_gateways' => [self::GATEWAY],
+            CurrencyMinorUnit::SWITCH => false,
+        ]);
+
+        $this->assertSame(StorefrontPaymentReadiness::NO_ELIGIBLE_GATEWAY, $this->verdict());
+        $this->assertNull($this->readiness()->anEligibleGateway(country: self::MARKET, currencyCode: self::MARKET_CURRENCY));
     }
 
     /**
@@ -166,7 +185,7 @@ class AMarketIsNotReadyWithoutAGatewayTest extends TestCase
     public function test_a_gateway_whose_credentials_are_in_the_other_mode_does_not_make_a_market_ready(): void
     {
         $this->theCheckIsOn();
-        config(['gcc.storefronts.currency.verified_three_decimal_gateways' => [self::GATEWAY]]);
+        config(['gcc.storefronts.currency.verified_three_decimal_gateways' => [self::GATEWAY], CurrencyMinorUnit::SWITCH => true]);
         $this->aGateway(self::GATEWAY, mode: 'live', credentialsInForce: false);
 
         $this->assertSame(StorefrontPaymentReadiness::NO_ELIGIBLE_GATEWAY, $this->verdict());
@@ -175,7 +194,7 @@ class AMarketIsNotReadyWithoutAGatewayTest extends TestCase
     public function test_a_gateway_that_is_not_switched_on_does_not_make_a_market_ready(): void
     {
         $this->theCheckIsOn();
-        config(['gcc.storefronts.currency.verified_three_decimal_gateways' => [self::GATEWAY]]);
+        config(['gcc.storefronts.currency.verified_three_decimal_gateways' => [self::GATEWAY], CurrencyMinorUnit::SWITCH => true]);
         $this->aGateway(self::GATEWAY, active: false);
 
         $this->assertSame(StorefrontPaymentReadiness::NO_ELIGIBLE_GATEWAY, $this->verdict());
@@ -197,7 +216,7 @@ class AMarketIsNotReadyWithoutAGatewayTest extends TestCase
 
         $this->assertSame(StorefrontPaymentReadiness::NO_ELIGIBLE_GATEWAY, $this->verdict(), 'an unverified gateway was accepted for a three-decimal currency');
 
-        config(['gcc.storefronts.currency.verified_three_decimal_gateways' => [self::GATEWAY]]);
+        config(['gcc.storefronts.currency.verified_three_decimal_gateways' => [self::GATEWAY], CurrencyMinorUnit::SWITCH => true]);
 
         $this->assertSame(StorefrontPaymentReadiness::READY, $this->verdict());
     }
@@ -338,7 +357,7 @@ class AMarketIsNotReadyWithoutAGatewayTest extends TestCase
         $this->theCheckIsOn();
         $this->theRegistryIsEnforced();
         $this->aGateway(self::GATEWAY);
-        config(['gcc.storefronts.currency.verified_three_decimal_gateways' => [self::GATEWAY]]);
+        config(['gcc.storefronts.currency.verified_three_decimal_gateways' => [self::GATEWAY], CurrencyMinorUnit::SWITCH => true]);
 
         $this->assertSame(StorefrontPaymentReadiness::NO_ELIGIBLE_GATEWAY, $this->verdict());
 

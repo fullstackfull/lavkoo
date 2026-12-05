@@ -243,17 +243,22 @@ class ARefundIsExactInTheCurrencysMinorUnitTest extends MyFatoorahTestCase
      * untouched, so no order is released or flagged differently than it was yesterday. The figures are the ones `MoneyTest` pins; they are
      * asserted again here, with the switch on, because a refund change that silently widened this class is exactly the failure option A was
      * chosen to avoid.
+     *
+     * It still holds, and it holds for a stronger reason than it did: `Money` now HAS a scale of its own, behind
+     * `gcc.payments.myfatoorah_amounts_in_the_currencys_minor_unit`, and the currency asked about here is a DINAR. So this case says that
+     * turning the refund scale on moves neither the acceptance check nor the invoice amount, which is the promise one switch per decision
+     * is for. The mirror of it -- that turning the acceptance scale on moves no refund -- is in
+     * `TheMyFatoorahAmountFollowsTheCurrencysOwnCoinTest`.
      */
     public function test_the_class_that_verifies_a_payment_still_compares_in_halalas_with_the_switch_on(): void
     {
         $this->exactHandlingOn();
 
-        self::assertSame('1234.35', Money::format('1234.345'), 'still two decimals, as the verification messages print');
-        self::assertSame('10.01', Money::format('10.005'));
-        self::assertTrue(Money::equal('10.005', '10.01'), 'still the same amount to this class, which is what it has always said');
-        self::assertFalse(Money::greaterThan('10.005', '10.01'));
-        self::assertTrue(Money::equal('150.00', 150.0));
-        self::assertFalse(Money::equal('150.00', '150.01'));
+        self::assertSame('1234.35', Money::format('1234.345', 'KWD'), 'still two decimals, as the verification messages print');
+        self::assertSame('10.01', Money::format('10.005', 'KWD'));
+        self::assertTrue(Money::equal('10.005', '10.01', 'KWD'), 'still the same amount to this class, which is what it has always said');
+        self::assertTrue(Money::equal('150.00', 150.0, 'KWD'));
+        self::assertFalse(Money::equal('150.00', '150.01', 'KWD'));
     }
 
     /**

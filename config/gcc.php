@@ -388,6 +388,19 @@ return [
             // A payment gateway takes the amount of a storefront with its own currency only when that currency exists in the gateway's list of currencies
             // (App\Traits\PaymentGatewayTrait) and has two decimals. A currency with three (KWD, BHD, OMR) goes only to a gateway listed here, after
             // somebody has read what that gateway does with a third decimal. Empty until then: a payment in such a currency is refused before it starts.
+            //
+            // LISTING A GATEWAY HERE IS NOT ON ITS OWN ENOUGH, and the two further conditions are not this row's to state, so they are enforced rather
+            // than trusted. THE ARITHMETIC THAT WILL HANDLE THAT GATEWAY'S AMOUNTS must ALSO be counting the currency in its own places, because while
+            // it is counting in hundredths every amount is `round($amount * 100)` whatever the currency -- so a gateway verified here is handed a tenth
+            // of the price, which is the one failure this list exists to prevent. Which switch answers depends on the gateway:
+            // `payments.amount_in_the_currencys_minor_unit` for every gateway sent a COUNT OF COINS, and
+            // `payments.myfatoorah_amounts_in_the_currencys_minor_unit` for MyFatoorah, which is sent a DECIMAL amount and shares none of that
+            // arithmetic. `App\Services\Payments\ThreeDecimalGateways` asks the list and the right one of those, in one place.
+            //
+            // And the gateway's OWN code must have been moved off its hardcoded hundred. Seven sites still hold one, across four gateways, every one of
+            // them an OUTBOUND amount: Bkash, Paystack, RazorPay and Stripe. (Eight until 2026-12-04: Paystack had a second, unrouted
+            // controller under `app/Packages`, deleted that day because its only substantive difference from the routed one was a defect.)
+            // `Tests\Unit\Architecture\NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest` censuses them and fails rather than let one be named here.
             'verified_three_decimal_gateways' => [],
         ],
 
@@ -1313,13 +1326,53 @@ return [
         // never placed, which is worse than the undercharge. So both read the one authority and both move in this one step.
         //
         // What it does NOT reach: `App\Services\MyFatoorah\Money` and the MyFatoorah initiation and verification paths that read it.
-        // That class is two-decimal by definition and decides whether a payment is ACCEPTED, where an answer wrong by a halala releases
-        // an order that was underpaid -- a larger money change than this one, with its own evidence to gather.
+        // That class decides what a MyFatoorah invoice is created for and whether a captured payment is ACCEPTED, and it has a switch of
+        // its own below (`myfatoorah_amounts_in_the_currencys_minor_unit`). The two are deliberately NOT one row: approving a change to
+        // what a customer is charged is not approving a change to what is accepted as payment, and a gateway handed a DECIMAL amount
+        // (MyFatoorah is) shares none of the arithmetic this row governs.
         //
         // A second gate stands in front of this one either way: `App\Services\Storefront\GatewayCurrencyPolicy` lets a three-decimal
         // currency reach only a gateway named in `storefronts.currency.verified_three_decimal_gateways`, which is empty.
+        //
+        // THE TWO ROWS ARE CONJOINED, not independent, and this comment used to read as though only the other one mattered. Being verified
+        // there while this switch is off was once sufficient to let a dinar payment start, and it would then have been charged at a tenth by
+        // this very fallback. `App\Services\Payments\ThreeDecimalGateways` now requires both: a verified gateway AND an arithmetic that is
+        // counting that currency in its own places. So turning this on does not open anything by itself, and filling in that list does not
+        // either.
         'amount_in_the_currencys_minor_unit' => filter_var(
             env('GCC_PAYMENT_AMOUNT_IN_THE_CURRENCYS_MINOR_UNIT', false),
+            FILTER_VALIDATE_BOOLEAN,
+        ),
+
+        // Whether the MyFatoorah invoice amount, the snapshot it is stored as, and the comparison that decides whether a captured payment
+        // is ACCEPTED all count in the smallest coin the currency actually has (D2-V1, owner register item 21).
+        //
+        // MyFatoorah is handed a DECIMAL amount, so nothing on this path multiplies a charge by a hundred and the undercharge of a tenth
+        // that the row above exists for cannot happen here. Two smaller real defects can, and did:
+        //
+        //   - THE INVOICE IS CREATED SHORT. `PaymentInitiationService` rounded the order's amount to two decimals, so a basket of
+        //     10.234 KWD was invoiced and stored as 10.230: four fils of every such basket never collected.
+        //   - THE ACCEPTANCE CHECK CANNOT SEE IT. `App\Services\MyFatoorah\Money` compared both sides as whole halalas, which for a
+        //     three-decimal currency is a tolerance of FIVE FILS either way -- a gateway reporting 10.229 against an expected 10.234 read
+        //     as exact -- and the mismatch message printed both sides to two decimals, so the one place an operator would see the
+        //     difference showed 10.23 twice.
+        //
+        // ONE switch for all three, deliberately, and this is the whole reason it is one row. Widening only the check would turn the
+        // truncation above into a FAULT: an `expected_amount` of 10.23 against a `payment_requests` row of 10.234 is a drift of four fils
+        // at three places, so every dinar payment would be refused with "the payment needs a refund or a deliberate decision". The invoice,
+        // the stored snapshot and the check that reads it back move together or not at all.
+        //
+        // OFF as it ships, and off is the platform of today to the digit: `Money::places()` answers two for every currency, so the charge
+        // is `round($amount, 2)`, the snapshot `number_format($amount, 2)` and the comparison `round($amount * 100)`, PHP's own functions
+        // called rather than reproduced. SAR, AED and QAR are two places whatever this says, so Saudi Arabia, the United Arab Emirates and
+        // Qatar take the same branch in both states -- not as a claim, as the only branch that exists for them.
+        //
+        // TURNING IT ON IS A FINANCIAL CHANGE and it is the owner's: it changes what a customer is charged (by four fils upwards, in the
+        // shop's favour) and what is accepted as settled (to within half a fils instead of five). MyFatoorah settles SAR today, where
+        // nothing moves; the dinar is reached only once `storefronts.currency.enabled` and a KWD storefront exist, and
+        // `storefronts.currency.verified_three_decimal_gateways` still has to name this gateway for a three-decimal payment to start at all.
+        'myfatoorah_amounts_in_the_currencys_minor_unit' => filter_var(
+            env('GCC_MYFATOORAH_AMOUNTS_IN_THE_CURRENCYS_MINOR_UNIT', false),
             FILTER_VALIDATE_BOOLEAN,
         ),
 
