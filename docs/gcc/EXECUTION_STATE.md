@@ -3703,3 +3703,34 @@ to a key of that name one level up; it named a dead read on the day it was switc
 - A JSON leaf's type can differ between two columns of one type on one table: `Order::$casts` casts `shipping_address` to `string`
   and declares no cast for `billing_address`, so one id answers `"7"` and the other `7` — and the seller app's own field types
   mirror the split, so matching them would break an installed app.
+
+### Round 13, fourth batch — the fixtures say what production says (2026-12-05 12:00 UTC)
+
+Head `770ce8e0` of `gcc/r14-safety-seller-contract` and `gcc/r13-the-seller-contract-sees-the-whole-shop`. Full report:
+`handoffs/2026-12-05-1200-round-13-batch-4-the-fixtures-say-what-production-says.md`.
+
+**The shared fixtures now agree with production about every column type the scanner reads.** The last two groups of
+`HarnessColumnTypesMatchProductionTest` went — `orders.is_pause`, declared as the CAST (`boolean`) where
+`2022_10_29_182930` creates a `string(20)`, and the ten columns production caps at `string(255)` that the fixtures took 64 KB for.
+`DIVERGENCES_AT_MOST` is **0** and the named inventory is **empty**. The inline half that guard never read is now measured and
+frozen instead of forgotten: **322 divergences over 119 files**, held as a per-file census that can only shrink.
+
+**Rules this pass adds:**
+
+- A static on a framework class is a leak between test files. `AppServiceProvider::boot()` calls
+  `Schema::defaultStringLength(191)` on a panel request; one test that renders the panel left every LATER file of the process
+  building `varchar(191)`, and a 204-character role name then died with 1406 at test 2,930 of 2,933. It is restored in
+  `Tests\TestCase::setUp()` beside the other process-wide memos, and `TheHarnessKeepsLaravelsStringLengthTest` pins it.
+- **A lenient server hides this whole class of defect**: the same write is silently truncated and the assertion reads a value
+  nobody wrote. Strict mode is what makes it a failure, and a single-process run of many files is what makes it visible —
+  CI's job groups each run a few directories, so the panel render and the long write never met there.
+- When one question is asked of two trees, the rules and the reading belong in one class. `Tests\Support\ColumnTypeFidelity`
+  holds `KIND`, `WIDTH`, the verdict and the production resolution; two private copies could pass on what the other fails and
+  nobody could say which reading was the project's.
+- An empty inventory must say why it is not an idle guard. The floors and the rule's own data-provider cases are what keep it
+  reading, and the docblock now says so where the entries used to be.
+- A ceiling in a guard is a measurement with a date. The figure in this one's docblock had gone stale — 65 columns across 193
+  declarations, long outgrown — and is corrected with the old figure named.
+- **CI capacity is a fact to measure, not assume.** Actions stopped accepting work after 08:38 UTC; 19 runs queued with none in
+  progress, oldest from 2026-12-04 22:43 UTC, across several sessions' branches. No head can be called green on CI today, the
+  runner list is not readable from here, and the cause is the owner's to check.
