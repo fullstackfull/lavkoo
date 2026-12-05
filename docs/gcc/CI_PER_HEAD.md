@@ -8,229 +8,229 @@ whose row says `NOT READ` is one GitHub could not be asked about — which is no
 merged here. `--check` fails when a head in this table is no longer the head the remote has, so a stale table is caught rather than read.
 
 - Heads read: **216** of the 216 the remote has.
-- **1** have every job success or skipped, **215** are NOT GREEN, **0** have no run at all, **0** could not be read.
-- Read at **2026-12-05 08:38 UTC**. A job's verdict is its `conclusion`, or its `status` while it has not completed.
+- **1** have every job success or skipped, **214** are NOT GREEN, **1** have no run at all, **0** could not be read.
+- Read at **2026-12-05 09:43 UTC**. A job's verdict is its `conclusion`, or its `status` while it has not completed.
 
 ## 1. Per head
 
 | PR | head | verdict | jobs | read at | title |
 |---|---|---|---|---|---|
-| 216 | [`352e5ad5`](https://github.com/fullstackfull/lavkoo/pull/216/commits/352e5ad5b94a8c19df1a3ef2fd24430a82f99abc) | NOT GREEN | 9 queued -- Deployment overlay (artifact, deploys nothing) (queued); No secret or personal data added (queued); PHP syntax (8.2) (queued); PHP syntax (8.3) (queued); Saudi baseline expectations unchanged (queued); Tests, SQLite (PHP 8.2) (queued) | 2026-12-05 08:38 UTC | Ask what one change needs from a deployment, beside the package that measures the server |
-| 215 | [`30f1c818`](https://github.com/fullstackfull/lavkoo/pull/215/commits/30f1c81802d5a164ae9d947dab81c12164f3c309) | NOT GREEN | 8 queued -- Deployment overlay (artifact, deploys nothing) (queued); No secret or personal data added (queued); PHP syntax (8.2) (queued); PHP syntax (8.3) (queued); Saudi baseline expectations unchanged (queued); Tests, SQLite (PHP 8.2) (queued) | 2026-12-05 08:38 UTC | Let the seller contract see the whole row the app is sent, and guard the fixtures that make it |
-| 214 | [`a7742b8b`](https://github.com/fullstackfull/lavkoo/pull/214/commits/a7742b8b7eee827a668ec4b7d215511d0619e076) | NOT GREEN | 1 failure, 7 in_progress, 31 queued, 19 success -- Address tests, MariaDB 11.4.2 (queued); Address tests, MySQL 8 (queued); Catalog tests, MariaDB 11.4.2 (queued); Catalog tests, MySQL 8 (queued); Checkout, payment and permission tests, MariaDB 11.4.2 (queued); Checkout, payment and permission tests, MySQL 8 (queued) | 2026-12-05 08:38 UTC | Take the money block off the route, and commit it as the app's contract (B-03 end to end) |
-| 213 | [`5965e586`](https://github.com/fullstackfull/lavkoo/pull/213/commits/5965e5868e35383998f6373537189ca632da8a6e) | NOT GREEN | 8 queued -- Deployment overlay (artifact, deploys nothing) (queued); No secret or personal data added (queued); PHP syntax (8.2) (queued); PHP syntax (8.3) (queued); Saudi baseline expectations unchanged (queued); Tests, SQLite (PHP 8.2) (queued) | 2026-12-05 08:38 UTC | The test named for the whole seller API read one prefix of three |
-| 212 | [`78b2affa`](https://github.com/fullstackfull/lavkoo/pull/212/commits/78b2affa0b5485650f47a5ec04b397481041b5c5) | NOT GREEN | 1 failure, 50 queued, 7 success -- Address tests, MariaDB 11.4.2 (queued); Address tests, MySQL 8 (queued); Catalog tests, MariaDB 11.4.2 (queued); Catalog tests, MySQL 8 (queued); Checkout, payment and permission tests, MariaDB 11.4.2 (queued); Checkout, payment and permission tests, MySQL 8 (queued) | 2026-12-05 08:38 UTC | A census that could not see two of its own writes |
-| 211 | [`7816d307`](https://github.com/fullstackfull/lavkoo/pull/211/commits/7816d3073cb03ce091a6cc8c95fe90460eca23fb) | NOT GREEN | 1 failure, 50 queued, 7 success -- Address tests, MariaDB 11.4.2 (queued); Address tests, MySQL 8 (queued); Catalog tests, MariaDB 11.4.2 (queued); Catalog tests, MySQL 8 (queued); Checkout, payment and permission tests, MariaDB 11.4.2 (queued); Checkout, payment and permission tests, MySQL 8 (queued) | 2026-12-05 08:38 UTC | Refuse an order notification sent outside its order's market |
-| 210 | [`7b5de1f8`](https://github.com/fullstackfull/lavkoo/pull/210/commits/7b5de1f874cb23a2bb4feae6fbeb06719a3bebef) | NOT GREEN | 2 failure, 50 queued, 6 success -- Address tests, MariaDB 11.4.2 (queued); Address tests, MySQL 8 (queued); Catalog tests, MariaDB 11.4.2 (queued); Catalog tests, MySQL 8 (queued); Checkout, payment and permission tests, MariaDB 11.4.2 (queued); Checkout, payment and permission tests, MySQL 8 (queued) | 2026-12-05 08:38 UTC | Twenty dinars typed became five and a third |
-| 209 | [`357e4a3d`](https://github.com/fullstackfull/lavkoo/pull/209/commits/357e4a3da92fa21ae3e248ac712a12274b6ea84a) | NOT GREEN | 1 failure, 1 in_progress, 50 queued, 6 success -- Address tests, MariaDB 11.4.2 (queued); Address tests, MySQL 8 (queued); Catalog tests, MariaDB 11.4.2 (queued); Catalog tests, MySQL 8 (queued); Checkout, payment and permission tests, MariaDB 11.4.2 (queued); Checkout, payment and permission tests, MySQL 8 (queued) | 2026-12-05 08:38 UTC | A variable called a summary was one order's total |
-| 208 | [`4a5aa34d`](https://github.com/fullstackfull/lavkoo/pull/208/commits/4a5aa34d5b4d45795ea84d29ac28806f0e7680f7) | NOT GREEN | 1 failure, 50 queued, 7 success -- Address tests, MariaDB 11.4.2 (queued); Address tests, MySQL 8 (queued); Catalog tests, MariaDB 11.4.2 (queued); Catalog tests, MySQL 8 (queued); Checkout, payment and permission tests, MariaDB 11.4.2 (queued); Checkout, payment and permission tests, MySQL 8 (queued) | 2026-12-05 08:38 UTC | The order-edit picker had two handlers, one of them dead |
-| 207 | [`1a4fe0b7`](https://github.com/fullstackfull/lavkoo/pull/207/commits/1a4fe0b7cde64e033c41e22a597b6b920ca09e1d) | NOT GREEN | 1 failure, 50 queued, 7 success -- Address tests, MariaDB 11.4.2 (queued); Address tests, MySQL 8 (queued); Catalog tests, MariaDB 11.4.2 (queued); Catalog tests, MySQL 8 (queued); Checkout, payment and permission tests, MariaDB 11.4.2 (queued); Checkout, payment and permission tests, MySQL 8 (queued) | 2026-12-05 08:38 UTC | No tax module meant no till, not no tax |
-| 206 | [`3afd6aca`](https://github.com/fullstackfull/lavkoo/pull/206/commits/3afd6aca11c0706a5b97070162c2f3015f74f273) | NOT GREEN | 1 failure, 1 in_progress, 50 queued, 6 success -- Address tests, MariaDB 11.4.2 (queued); Address tests, MySQL 8 (queued); Catalog tests, MariaDB 11.4.2 (queued); Catalog tests, MySQL 8 (queued); Checkout, payment and permission tests, MariaDB 11.4.2 (queued); Checkout, payment and permission tests, MySQL 8 (queued) | 2026-12-05 08:38 UTC | Print the till's receipt and its held carts in their own money |
-| 205 | [`e70548a2`](https://github.com/fullstackfull/lavkoo/pull/205/commits/e70548a25d8803442332f355051eb8ce549d8538) | NOT GREEN | 1 failure, 50 queued, 7 success -- Address tests, MariaDB 11.4.2 (queued); Address tests, MySQL 8 (queued); Catalog tests, MariaDB 11.4.2 (queued); Catalog tests, MySQL 8 (queued); Checkout, payment and permission tests, MariaDB 11.4.2 (queued); Checkout, payment and permission tests, MySQL 8 (queued) | 2026-12-05 08:38 UTC | Price the till's cart in the market of its goods |
-| 204 | [`61a563f3`](https://github.com/fullstackfull/lavkoo/pull/204/commits/61a563f3fb9afacece8c4eeb6017b5ae5b456d73) | NOT GREEN | 1 failure, 50 queued, 7 success -- Address tests, MariaDB 11.4.2 (queued); Address tests, MySQL 8 (queued); Catalog tests, MariaDB 11.4.2 (queued); Catalog tests, MySQL 8 (queued); Checkout, payment and permission tests, MariaDB 11.4.2 (queued); Checkout, payment and permission tests, MySQL 8 (queued) | 2026-12-05 08:38 UTC | The operator's screen prints the order's own money, like its invoice already did |
-| 203 | [`bb71ac35`](https://github.com/fullstackfull/lavkoo/pull/203/commits/bb71ac35032c6eeb5aea47b08f4e4f1f098733bb) | NOT GREEN | 1 failure, 2 in_progress, 48 queued, 7 success -- Address tests, MariaDB 11.4.2 (queued); Address tests, MySQL 8 (queued); Catalog tests, MariaDB 11.4.2 (queued); Catalog tests, MySQL 8 (queued); Checkout, payment and permission tests, MariaDB 11.4.2 (queued); Checkout, payment and permission tests, MySQL 8 (queued) | 2026-12-05 08:38 UTC | One host, one robots file, and it now names every market (a:445) |
-| 202 | [`48a0d417`](https://github.com/fullstackfull/lavkoo/pull/202/commits/48a0d4175e26e4465e5d5a8fec2ce5774d78c06d) | NOT GREEN | 15 cancelled -- ${{ matrix.group }}, ${{ matrix.engine }} (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); No secret or personal data added (cancelled); PHP syntax (8.2) (cancelled); PHP syntax (8.3) (cancelled); Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) (cancelled) | 2026-12-05 08:38 UTC | The shared page carried no address at all on a cached install |
-| 201 | [`20f3b04c`](https://github.com/fullstackfull/lavkoo/pull/201/commits/20f3b04c097d5d365b1a4f50c746e7a1f950942e) | NOT GREEN | 15 cancelled -- ${{ matrix.group }}, ${{ matrix.engine }} (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); No secret or personal data added (cancelled); PHP syntax (8.2) (cancelled); PHP syntax (8.3) (cancelled); Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) (cancelled) | 2026-12-05 08:38 UTC | The fallback page-meta row is read before any market is known (a:445) |
-| 200 | [`6544570e`](https://github.com/fullstackfull/lavkoo/pull/200/commits/6544570e278b341cd591c04439eb11617d096014) | NOT GREEN | 15 cancelled -- ${{ matrix.group }}, ${{ matrix.engine }} (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); No secret or personal data added (cancelled); PHP syntax (8.2) (cancelled); PHP syntax (8.3) (cancelled); Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) (cancelled) | 2026-12-05 08:38 UTC | A page's robots and meta row belongs to one market (a:445) |
-| 199 | [`a198f83f`](https://github.com/fullstackfull/lavkoo/pull/199/commits/a198f83fc69770a6dab31caf1dc5274e2200889e) | NOT GREEN | 15 cancelled -- ${{ matrix.group }}, ${{ matrix.engine }} (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); No secret or personal data added (cancelled); PHP syntax (8.2) (cancelled); PHP syntax (8.3) (cancelled); Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) (cancelled) | 2026-12-05 08:38 UTC | A constant and a string are spellings of a writer too (i:629) |
-| 198 | [`005e637b`](https://github.com/fullstackfull/lavkoo/pull/198/commits/005e637b12f8f3dc681b8e42e85ca694b2d1b8e1) | NOT GREEN | 1 failure, 57 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | Take the freshness window from the stamp the server wrote, not from a second clock read (run 737) |
-| 197 | [`da998ef4`](https://github.com/fullstackfull/lavkoo/pull/197/commits/da998ef4b535ccf3e32f895528af541ae8f187e6) | NOT GREEN | 2 failure, 56 success -- Deployment overlay (artifact, deploys nothing) (failure); Fulfillment + security tests, MariaDB 11.4.2 (failure) | 2026-12-05 08:38 UTC | Prove the three MET rows that said nothing tested them, and fix the 500 one of them exposed |
-| 196 | [`215b93c7`](https://github.com/fullstackfull/lavkoo/pull/196/commits/215b93c780ba75b2b3a017712784fbd43cc90d59) | NOT GREEN | 1 failure, 5 in_progress, 29 queued, 23 success -- Address tests, MariaDB 11.4.2 (queued); Address tests, MySQL 8 (in_progress); Catalog tests, MariaDB 11.4.2 (queued); Catalog tests, MySQL 8 (queued); Checkout, payment and permission tests, MariaDB 11.4.2 (queued); Checkout, payment and permission tests, MySQL 8 (queued) | 2026-12-05 08:38 UTC | Catch the handoff up with the work, which is fifteen pull requests ahead of it |
-| 195 | [`cc810dac`](https://github.com/fullstackfull/lavkoo/pull/195/commits/cc810dacc7be6c28aa0335d3fc08ce2af24a4601) | NOT GREEN | 15 cancelled -- ${{ matrix.group }}, ${{ matrix.engine }} (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); No secret or personal data added (cancelled); PHP syntax (8.2) (cancelled); PHP syntax (8.3) (cancelled); Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) (cancelled) | 2026-12-05 08:38 UTC | Say what j:424 is waiting for, which is a decision and not a branch |
-| 194 | [`cdae06f2`](https://github.com/fullstackfull/lavkoo/pull/194/commits/cdae06f22f606ae4a7d0f8dc30b5152917c508df) | NOT GREEN | 15 cancelled -- ${{ matrix.group }}, ${{ matrix.engine }} (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); No secret or personal data added (cancelled); PHP syntax (8.2) (cancelled); PHP syntax (8.3) (cancelled); Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) (cancelled) | 2026-12-05 08:38 UTC | Count the release path's deletions again, and say why the second pair differs |
-| 193 | [`ad01db8f`](https://github.com/fullstackfull/lavkoo/pull/193/commits/ad01db8f1e5dbba3455a4a7fb089bdb0d3a5edad) | NOT GREEN | 15 cancelled -- ${{ matrix.group }}, ${{ matrix.engine }} (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); No secret or personal data added (cancelled); PHP syntax (8.2) (cancelled); PHP syntax (8.3) (cancelled); Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) (cancelled) | 2026-12-05 08:38 UTC | Say that the four refund races are fixed and proven, because they are |
-| 192 | [`b02bb354`](https://github.com/fullstackfull/lavkoo/pull/192/commits/b02bb3543b2b08802e94e305291a83bce39b8870) | NOT GREEN | 15 cancelled -- ${{ matrix.group }}, ${{ matrix.engine }} (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); No secret or personal data added (cancelled); PHP syntax (8.2) (cancelled); PHP syntax (8.3) (cancelled); Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) (cancelled) | 2026-12-05 08:38 UTC | Census every log call for a secret, instead of banning three named files |
-| 191 | [`198613e6`](https://github.com/fullstackfull/lavkoo/pull/191/commits/198613e6d71d8962f573354ccf0c60d2db8482bd) | NOT GREEN | 1 failure, 57 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | A random identifier is not a Saudi dialling code |
-| 190 | [`885039fb`](https://github.com/fullstackfull/lavkoo/pull/190/commits/885039fb7f0fddd87a34a0f62fe52cdc6e09d16e) | NOT GREEN | 1 failure, 57 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | Take the vendor staff area from the route, not from the path the client typed |
-| 189 | [`ccfb004c`](https://github.com/fullstackfull/lavkoo/pull/189/commits/ccfb004c8269cd380b2bb3a398b7320ed8617c90) | NOT GREEN | 1 failure, 57 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | Pin the clock where a test and the code it tests must agree on the instant |
-| 188 | [`5d3f2065`](https://github.com/fullstackfull/lavkoo/pull/188/commits/5d3f20652379486acb47089396aab6bd72ff2793) | NOT GREEN | 1 failure, 50 queued, 7 success -- Address tests, MariaDB 11.4.2 (queued); Address tests, MySQL 8 (queued); Catalog tests, MariaDB 11.4.2 (queued); Catalog tests, MySQL 8 (queued); Checkout, payment and permission tests, MariaDB 11.4.2 (queued); Checkout, payment and permission tests, MySQL 8 (queued) | 2026-12-05 08:38 UTC | No middleware is left where nothing can reach it |
-| 187 | [`0321cb4f`](https://github.com/fullstackfull/lavkoo/pull/187/commits/0321cb4fb679fac4b587db88983f3b0007526b2e) | NOT GREEN | 1 failure, 57 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | Make the channel rate limiter hold the limit it says it holds |
-| 186 | [`c06949cd`](https://github.com/fullstackfull/lavkoo/pull/186/commits/c06949cd3da61d655c5e5ca52f4277e237333abb) | NOT GREEN | 1 failure, 7 skipped, 7 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | Name what "one running pair" is actually waiting for (b:73, b:211) |
-| 185 | [`27d64a64`](https://github.com/fullstackfull/lavkoo/pull/185/commits/27d64a6425814c357be723bb81f88dc2bac63553) | NOT GREEN | 1 failure, 3 in_progress, 25 queued, 29 success -- Address tests, MariaDB 11.4.2 (queued); Address tests, MySQL 8 (in_progress); Catalog tests, MariaDB 11.4.2 (queued); Checkout, payment and permission tests, MariaDB 11.4.2 (queued); Checkout, payment and permission tests, MySQL 8 (queued); Customer API answer shapes, MySQL 8 (queued) | 2026-12-05 08:38 UTC | Drive the rendered invoice and the operator's screens (d:75) |
-| 184 | [`ad145dbc`](https://github.com/fullstackfull/lavkoo/pull/184/commits/ad145dbc4be8f0bbf591159860dc7e6b8c820ab8) | NOT GREEN | 1 failure, 50 queued, 7 success -- Address tests, MariaDB 11.4.2 (queued); Address tests, MySQL 8 (queued); Catalog tests, MariaDB 11.4.2 (queued); Catalog tests, MySQL 8 (queued); Checkout, payment and permission tests, MariaDB 11.4.2 (queued); Checkout, payment and permission tests, MySQL 8 (queued) | 2026-12-05 08:38 UTC | Read a column name assembled into SQL, not only interpolated (e:71, third hole) |
-| 183 | [`b38f501b`](https://github.com/fullstackfull/lavkoo/pull/183/commits/b38f501b4cf23194fe78dc93faa250ff31ed7905) | NOT GREEN | 8 queued -- Deployment overlay (artifact, deploys nothing) (queued); No secret or personal data added (queued); PHP syntax (8.2) (queued); PHP syntax (8.3) (queued); Saudi baseline expectations unchanged (queued); Tests, SQLite (PHP 8.2) (queued) | 2026-12-05 08:38 UTC | Make the limiter case say which of its two failures happened |
-| 182 | [`3bf0364f`](https://github.com/fullstackfull/lavkoo/pull/182/commits/3bf0364f6e9391bc632de8a85458c6f10ef49a87) | NOT GREEN | 3 failure, 55 success -- Deployment overlay (artifact, deploys nothing) (failure); Fulfillment + security tests, MySQL 8 (failure); Fulfillment, security and customer tests, MySQL 8 (failure) | 2026-12-05 08:38 UTC | Stop the write reader deleting what the engine executes |
-| 181 | [`3ef567bd`](https://github.com/fullstackfull/lavkoo/pull/181/commits/3ef567bd746c727d7b69fc73d988cbdc8c119022) | NOT GREEN | 12 cancelled, 1 failure, 45 success -- Address tests, MariaDB 11.4.2 (cancelled); Checkout, payment and permission tests, MariaDB 11.4.2 (cancelled); Deployment overlay (artifact, deploys nothing) (failure); Fulfillment + security tests, MariaDB 11.4.2 (cancelled); Marketplace and ledger tests, MariaDB 11.4.2 (cancelled); Report pagination tests, MariaDB 11.4.2 (cancelled) | 2026-12-05 08:38 UTC | Stop the wallet guard skipping files its own scanner would flag |
-| 180 | [`f762a75a`](https://github.com/fullstackfull/lavkoo/pull/180/commits/f762a75a4aced2c9a3ee25d007aeb08790a850fb) | NOT GREEN | 1 failure, 7 skipped, 7 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | The seller is told which market stopped — and the row that said so already |
-| 179 | [`cf4d4e16`](https://github.com/fullstackfull/lavkoo/pull/179/commits/cf4d4e1679ab471daf773ec44a763df168075daf) | NOT GREEN | 1 failure, 57 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | Tell a paused market's customers, not only its sellers |
-| 178 | [`eae8f44b`](https://github.com/fullstackfull/lavkoo/pull/178/commits/eae8f44bc64fcc6a3fe9f3947d8e5d6f0adf3120) | NOT GREEN | 2 failure, 56 success -- Deployment overlay (artifact, deploys nothing) (failure); Tests, SQLite (PHP 8.2) (failure) | 2026-12-05 08:38 UTC | Ask the engine whether the products column locks the table, instead of timing it |
-| 177 | [`8912fda9`](https://github.com/fullstackfull/lavkoo/pull/177/commits/8912fda9e8c8991e8f335f83eca783368a125f27) | NOT GREEN | 1 failure, 57 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | Collect every schema change since the baseline into one generated, guarded register |
-| 176 | [`47348017`](https://github.com/fullstackfull/lavkoo/pull/176/commits/47348017e503755a986cca7aa3b770ed8653cd9d) | NOT GREEN | 1 failure, 57 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | Make the push-topic agreement guard name the ref it read, not whichever branch sits beside it |
-| 175 | [`8816b174`](https://github.com/fullstackfull/lavkoo/pull/175/commits/8816b17457d36fac5750b56c4d94005cbec53f9f) | NOT GREEN | 1 failure, 57 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | Close the CI blocker on three CODED cards, and pin the marketplace obligation that was only declared |
-| 174 | [`7a7a03a4`](https://github.com/fullstackfull/lavkoo/pull/174/commits/7a7a03a4a0be9cc11eee5e0488c061bb649087ac) | NOT GREEN | 2 failure, 56 success -- Deployment overlay (artifact, deploys nothing) (failure); Strict-mode tests, MariaDB 11.4.2 (failure) | 2026-12-05 08:38 UTC | Delete the unrouted duplicate Paystack controller, and retire the overlay prediction a job has now read |
-| 173 | [`be5cfc7c`](https://github.com/fullstackfull/lavkoo/pull/173/commits/be5cfc7c28673af603f64b8fcc73479d9c4084f8) | NOT GREEN | 1 failure, 57 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | MyFatoorah: count the invoice and the acceptance check in the currency's own coin, behind a closed switch |
-| 172 | [`00b68242`](https://github.com/fullstackfull/lavkoo/pull/172/commits/00b682421ecd30f51f4cb5a4b54ad505a4b781f4) | NOT GREEN | 1 failure, 57 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | d:802: require the arithmetic as well as the list before a dinar reaches a gateway |
-| 171 | [`c31df562`](https://github.com/fullstackfull/lavkoo/pull/171/commits/c31df56220c47fd833635d1be196c89c8d8975a1) | NOT GREEN | 1 failure, 57 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | Round 13: CI 717 and 718 read per job, their failures fixed at the root, and I2-16's four undriven flows close |
-| 170 | [`9455f327`](https://github.com/fullstackfull/lavkoo/pull/170/commits/9455f3272ffe304a793ee48727eb02453d969a36) | NOT GREEN | 27 failure, 2 skipped, 67 success -- Catalog tests, MariaDB 11.4.2 (failure); Catalog tests, MariaDB 11.4.2 (failure); Catalog tests, MySQL 8 (failure); Catalog tests, MySQL 8 (failure); Checkout, payment and permission tests, MariaDB 11.4.2 (failure); Checkout, payment and permission tests, MariaDB 11.4.2 (failure) | 2026-12-05 08:38 UTC | Final integration: consolidate all outstanding GCC work before main |
-| 169 | [`a7f58989`](https://github.com/fullstackfull/lavkoo/pull/169/commits/a7f58989fcfee8f7b3c0265919f3e7f74fd31483) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | Integration: order belongs to one selling company |
-| 168 | [`d94390f3`](https://github.com/fullstackfull/lavkoo/pull/168/commits/d94390f3ad94d288448894836389b18f90d016ea) | NOT GREEN | 5 failure, 18 success -- Address tests, MariaDB 11.4.2 (failure); Address tests, MySQL 8 (failure); Deployment overlay (artifact, deploys nothing) (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 08:38 UTC | E-11: the admin and vendor tills charge the server's total, in whole minor units |
-| 167 | [`df7d03ab`](https://github.com/fullstackfull/lavkoo/pull/167/commits/df7d03ab9894594a42b5c82f7dab717ec2e68ae6) | NOT GREEN | 6 failure, 17 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 08:38 UTC | D2-V1: a gateway payment refuses a currency it cannot take, instead of substituting one |
-| 166 | [`6d5a9bd3`](https://github.com/fullstackfull/lavkoo/pull/166/commits/6d5a9bd3afea669619490b0804145c187c2f9a0d) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | GCC-21 stage C: the address a payment recorded is the address that confirms it |
-| 165 | [`60a4c14c`](https://github.com/fullstackfull/lavkoo/pull/165/commits/60a4c14c41bc62f69a70bcc8129b3cf651b717ca) | NOT GREEN | 6 failure, 15 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 08:38 UTC | Cover the per-line commission snapshot and vendor ledger written at checkout (D1-12 criterion 4) |
-| 164 | [`7509c94c`](https://github.com/fullstackfull/lavkoo/pull/164/commits/7509c94ced9aa9ba9e4fb1a796ef94b70fb639b9) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | I1-06: an order's notifications are built from the storefront the order was sold in, and a queued job does not |
-| 163 | [`1f1b8086`](https://github.com/fullstackfull/lavkoo/pull/163/commits/1f1b80866b63d7f691e007f25252073c24596fed) | NOT GREEN | 6 failure, 17 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 08:38 UTC | A2-13 + I1-08: marketing consent per market and channel, every marketing sender gated, signed unsubscribe link |
-| 162 | [`3f4b23e5`](https://github.com/fullstackfull/lavkoo/pull/162/commits/3f4b23e520e73db9b9338b743a4e6f7c7f7d2053) | NOT GREEN | 6 failure, 15 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 08:38 UTC | D1-12, B-02 and A2-05: sub-orders split per vendor, a price write touches one row, and one-time codes come fro |
-| 161 | [`1b843fe4`](https://github.com/fullstackfull/lavkoo/pull/161/commits/1b843fe40a645fc5d75b013baf3ec6970e3efa1e) | NOT GREEN | 6 failure, 15 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 08:38 UTC | D2-01: Paymob, the live Saudi gateway, had no test of any kind — pinned, plus three fail-closed hardenings |
-| 160 | [`f2f482ac`](https://github.com/fullstackfull/lavkoo/pull/160/commits/f2f482aca5dfb69303fdcdf961e2ae457e1359d9) | NOT GREEN | 6 failure, 15 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 08:38 UTC | D2-17: the 49 public gateway endpoints are rate-limited, and a real engine now runs the payment tests in CI |
-| 159 | [`588a10b3`](https://github.com/fullstackfull/lavkoo/pull/159/commits/588a10b37beb031abdf87490e08c5b22f5db42b4) | NOT GREEN | 6 failure, 15 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 08:38 UTC | D2-V1: the order's currency is the customer's or the platform's, never USD because a lookup found nothing |
-| 158 | [`222fe1eb`](https://github.com/fullstackfull/lavkoo/pull/158/commits/222fe1ebd0e1cb229f2383906ce3b56624c607b9) | NOT GREEN | 6 failure, 15 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 08:38 UTC | D2-04/D2-06: one gateway catalogue, the routing rules reach every surface and match by ISO code, and the table |
-| 157 | [`4504a41a`](https://github.com/fullstackfull/lavkoo/pull/157/commits/4504a41a7e0c58e13693f2537dfc2820a0d6a95e) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | GCC-21 stages A and B: a payment records the confirmation address it expects, and initiation sends it |
-| 156 | [`60f5a605`](https://github.com/fullstackfull/lavkoo/pull/156/commits/60f5a605c6a2c12d9ce5ffd84fcef3d5e88e6068) | NOT GREEN | 5 failure, 18 success -- Address tests, MariaDB 11.4.2 (failure); Address tests, MySQL 8 (failure); Deployment overlay (artifact, deploys nothing) (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 08:38 UTC | All three tills refuse a sale they cannot cover instead of charging for it — the two panels and the seller app |
-| 155 | [`1b1df467`](https://github.com/fullstackfull/lavkoo/pull/155/commits/1b1df46725a0f3870323f6d3dec3312ea10e5a88) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | C-11 criterion 5: a restock never puts back more units than left the shelf |
-| 154 | [`06fcfaf5`](https://github.com/fullstackfull/lavkoo/pull/154/commits/06fcfaf593f2e5a13dde62c0d0f7630a65d56f35) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | D1-10: a refund names the merchant account that took the payment, and can give back exactly what was paid |
-| 153 | [`b7ea97b6`](https://github.com/fullstackfull/lavkoo/pull/153/commits/b7ea97b618d5cbf5cab64384e7db8f8322af5ad1) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | D1-06 criterion 3: the invoice, the order e-mail and the exports print the money the order was sold in |
-| 152 | [`457b14b7`](https://github.com/fullstackfull/lavkoo/pull/152/commits/457b14b78500003b04b9ff40cbf188e0417ec9c8) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | D2-07 to D2-12: a payment belongs to a company, through that company's own account, verified by that company's |
-| 151 | [`13bfc69e`](https://github.com/fullstackfull/lavkoo/pull/151/commits/13bfc69e8c441385f16e5a2ba4c0f4154253e6c9) | NOT GREEN | 6 failure, 15 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 08:38 UTC | Security: a gateway confirmation settles only its own payment, once, and a wallet top-up is credited once |
-| 150 | [`431d0aeb`](https://github.com/fullstackfull/lavkoo/pull/150/commits/431d0aebe1659908dae7383d5f0b23168947aa31) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | K-09 / K-04 / K-V2: the markets a seller token may use — the grant, the refusal, and the row-level bound on ev |
-| 149 | [`ccb490a1`](https://github.com/fullstackfull/lavkoo/pull/149/commits/ccb490a1166161f0836005c46529041201cf42c1) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | The currency of a purchase is asked once, by name (GCC-05, D1-06, D2-V1) |
-| 148 | [`0b2c5e79`](https://github.com/fullstackfull/lavkoo/pull/148/commits/0b2c5e797b6a721a70c872ab3f626c70ac8dea05) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | Product identity per country: a code is unique and resolved inside its country, and a copy to another is delib |
-| 147 | [`6f9fea5d`](https://github.com/fullstackfull/lavkoo/pull/147/commits/6f9fea5d3cc47cd8af492e885b69eba42721ee80) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | B-03, B-14, B-16, B-17: a storefront shows its own money and is indexed as itself |
-| 146 | [`3688f6a7`](https://github.com/fullstackfull/lavkoo/pull/146/commits/3688f6a7cb1ce8ba47851606f0d5a3649a534e2c) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | One mechanism makes a catalogue entity visible or hidden per storefront, and attributes are the ninth type (B- |
-| 145 | [`095d537f`](https://github.com/fullstackfull/lavkoo/pull/145/commits/095d537f8251575657dd046af87a0a1380b09666) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | one locked writer for a customer's balance, and the row agrees with it |
-| 144 | [`9cb0fd84`](https://github.com/fullstackfull/lavkoo/pull/144/commits/9cb0fd84fa7d3bda4c51db50206b3fdf45974706) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | D1-02: every order writer refuses a mixed selling company, the two halves of the scope are read apart, and a r |
-| 143 | [`a7f58989`](https://github.com/fullstackfull/lavkoo/pull/143/commits/a7f58989fcfee8f7b3c0265919f3e7f74fd31483) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | D1-02.4: an order names one country and one selling company, with the switch off or an unbound request (draft, |
-| 142 | [`d4516614`](https://github.com/fullstackfull/lavkoo/pull/142/commits/d45166141163820eb06bb5165b5acb9038985f44) | NOT GREEN | 6 failure, 15 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 08:38 UTC | E-08: the money ledgers are append-only, and closing a customer account keeps the balance and the history |
-| 141 | [`9242fce7`](https://github.com/fullstackfull/lavkoo/pull/141/commits/9242fce780cbbf8569b9cabe61ee9d33c236a50f) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | one currency conversion for the withdraw guard, the row and the debit (E-12.5) |
-| 140 | [`aa7ba270`](https://github.com/fullstackfull/lavkoo/pull/140/commits/aa7ba270b2155f53ce36c6d6f9b065410fe868c8) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | main's suite has a test that fails on the calendar, every day, since 11 November |
-| 139 | [`dea94433`](https://github.com/fullstackfull/lavkoo/pull/139/commits/dea94433d3e6acb0042a17ebfddb5b26f8080ab4) | NOT GREEN | 6 failure, 17 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 08:38 UTC | A paginated report shows every row once, whatever order the database feels like (12 screens) |
-| 138 | [`fe588e44`](https://github.com/fullstackfull/lavkoo/pull/138/commits/fe588e44497a39da307554e6feaed2cc7a19d743) | NOT GREEN | 1 failure, 26 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | A1-08 and A2-14: the Saudi route surface and the customer tables are compared with main, not counted by hand |
-| 137 | [`f708d5f5`](https://github.com/fullstackfull/lavkoo/pull/137/commits/f708d5f58df737e919bd2886d9854fbe4a3c820f) | NOT GREEN | 6 failure, 17 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 08:38 UTC | E-17.2: a running balance belongs to one seller, one selling company and one currency (off by default; the dou |
-| 136 | [`d95ed39b`](https://github.com/fullstackfull/lavkoo/pull/136/commits/d95ed39ba54781b9dae871126e2f2981ea092e33) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | D2-V2.1 to .3: a country switches cash on delivery, digital payment or offline payment off for its own storefr |
-| 135 | [`ebbce05a`](https://github.com/fullstackfull/lavkoo/pull/135/commits/ebbce05a5fa9203b16ba7d15cd59a6d96abfc22b) | NOT GREEN | 6 failure, 17 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 08:38 UTC | E-17.1: a settlement is drawn in one currency, and never nets two (draft, off by default, stacked on #118) |
-| 134 | [`14c85671`](https://github.com/fullstackfull/lavkoo/pull/134/commits/14c8567101e7cb530eb2ab540aea90405d950f30) | NOT GREEN | 6 failure, 15 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 08:38 UTC | G-V2: tests for the admin sign-in throttle and the status check (under rework: reviewers found them weaker tha |
-| 133 | [`18bd311f`](https://github.com/fullstackfull/lavkoo/pull/133/commits/18bd311fcaa2f72c2a1b062b15edc7dc9aaac429) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | I2-06: the legal texts a customer accepts are not the operating rules the platform applies to itself |
-| 132 | [`9510d42d`](https://github.com/fullstackfull/lavkoo/pull/132/commits/9510d42de0c2a9e644a53d40d83708fe5b83f243) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | D2-04: pin the six payment gateway registries to each other with a test that reads them |
-| 131 | [`cf0228b8`](https://github.com/fullstackfull/lavkoo/pull/131/commits/cf0228b8f4dc17222288a85f1ba1e5427fdbfae1) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | E-08: an account deletion that keeps the customer's money, behind a flag that is off |
-| 130 | [`c53ac2c3`](https://github.com/fullstackfull/lavkoo/pull/130/commits/c53ac2c351ae241707625ae69534f9fd3df12ecd) | NOT GREEN | 1 failure, 24 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | E-02.3: the room the structure leaves for shared balances, which nothing reads (draft, expand only, stacked on |
-| 129 | [`7ca87a9f`](https://github.com/fullstackfull/lavkoo/pull/129/commits/7ca87a9f0526823e1408da91440e9ed5fe3a5200) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | I1-12.1, I1-12.2: a coupon is read and written only in the money it was typed in — and a session leak that cor |
-| 128 | [`2629b9f1`](https://github.com/fullstackfull/lavkoo/pull/128/commits/2629b9f151b373c15de472e6fea2b28e511770ca) | NOT GREEN | 1 failure, 24 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | E-01, E-02 foundation: a dormant wallet and loyalty account per market, expand only, with a read-only reconcil |
-| 127 | [`2976ebb2`](https://github.com/fullstackfull/lavkoo/pull/127/commits/2976ebb2a2cfa0e72974c55cca8855ed9165c23c) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | F-10.2, F-12.2, F-12.3: a banner section's theme folder is chosen before the storefront narrows it, and a them |
-| 126 | [`331ee671`](https://github.com/fullstackfull/lavkoo/pull/126/commits/331ee6712974c8299eaa64ad621175c31cb277f1) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | J-13.1 backend half: every customer answer that carries an order carries the storefront and the currency it wa |
-| 125 | [`6b1bf942`](https://github.com/fullstackfull/lavkoo/pull/125/commits/6b1bf942f8273622290548bb01f336572d960f56) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | I1-07.2, I1-07.3: a storefront that may not sell is sent no marketing, and every notification type is listed a |
-| 124 | [`3a23dadc`](https://github.com/fullstackfull/lavkoo/pull/124/commits/3a23dadc1c2a8fb61fa8a2958ddf4a28ad8a3075) | NOT GREEN | 6 failure, 15 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 08:38 UTC | M2-19: the Saudi literals in the platform's code are a closed list that fails on a new one (tests only) |
-| 123 | [`53b1d22f`](https://github.com/fullstackfull/lavkoo/pull/123/commits/53b1d22ff80ff909a4086c79397612d612c9e008) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | the status, refund and due-payment notifications of an earlier order are sent in every state in which a storef |
-| 122 | [`ce8786b7`](https://github.com/fullstackfull/lavkoo/pull/122/commits/ce8786b777a327336324a7f8e41b3eef15721f4e) | NOT GREEN | 6 failure, 17 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 08:38 UTC | six legacy behaviours of main are pinned as they are: push language, push topics, the abandoned-cart ledger, o |
-| 121 | [`af88f045`](https://github.com/fullstackfull/lavkoo/pull/121/commits/af88f04560aa243157a8bc7e83c2cc28787804af) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | the legal text version key, the policy registry kept apart from legal documents and a scan for claims of compl |
-| 120 | [`2ab62bb5`](https://github.com/fullstackfull/lavkoo/pull/120/commits/2ab62bb5836a27295b1c3ff5dd4f2ab6fa83e6a8) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | the coupon rules of the customer API, the currency round trip and the vendor ownership are pinned as they are |
-| 119 | [`71a05e62`](https://github.com/fullstackfull/lavkoo/pull/119/commits/71a05e62af27a1ca123b4d09362e5c614fd07d82) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | a stopped storefront still serves its cart, wishlist and catalogue and refuses only a new sale, and the platfo |
-| 118 | [`533e4cbf`](https://github.com/fullstackfull/lavkoo/pull/118/commits/533e4cbf09acf15a827797f6dd1a5e5c5b1d0a85) | NOT GREEN | 6 failure, 15 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 08:38 UTC | the customer balance answers, the ledger edit scan and the vendor ledger entry are pinned as they are (E-04.2; |
-| 117 | [`7a638ed1`](https://github.com/fullstackfull/lavkoo/pull/117/commits/7a638ed1d4a44a4b7f872c5ff5c0ec7689f3a9cf) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | every writer of orders says what keeps a stopped storefront out of it, and the marketplace dispatch is pinned |
-| 116 | [`8ab3a4dd`](https://github.com/fullstackfull/lavkoo/pull/116/commits/8ab3a4dd0cd2fe1440812c8f08c4e9dbdb0a3174) | NOT GREEN | 6 failure, 15 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 08:38 UTC | a vendor lists, views, edits, switches and deletes only the coupons that are theirs, in the seller app and in |
-| 115 | [`d5755860`](https://github.com/fullstackfull/lavkoo/pull/115/commits/d57558609e6040bf3fabecf90fd0e9e3cb172663) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | the lifecycle and the legal texts of a storefront are run from the admin panel, behind three permissions, by t |
-| 114 | [`c440a9f1`](https://github.com/fullstackfull/lavkoo/pull/114/commits/c440a9f18d46a46c87a43a84c6a92e7ee5b70a29) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | the legal text of a storefront is written, approved, published and revoked through one audited service and a c |
-| 113 | [`71c01d0d`](https://github.com/fullstackfull/lavkoo/pull/113/commits/71c01d0d8cbc26caf12397fdc9a0e296e1522b74) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | a channel with no renderer (the seller app) is sent no theme section; a channel never shares a cached page; th |
-| 112 | [`eaa04e2f`](https://github.com/fullstackfull/lavkoo/pull/112/commits/eaa04e2f66eed2f4d0c9373f254ae21f7b5e2a43) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | one storefront's theme is published, scheduled, previewed and delivered without touching another's, and the ca |
-| 111 | [`7e19d284`](https://github.com/fullstackfull/lavkoo/pull/111/commits/7e19d28401b822126df03fd1db3c4b8c1d71353b) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | a storefront is a draft, ready, active or paused (browse only, maintenance or redirect), kept in the database |
-| 110 | [`13eda6f1`](https://github.com/fullstackfull/lavkoo/pull/110/commits/13eda6f1a1d0da439e39e3076375782c9d8eecb9) | NOT GREEN | 23 cancelled -- Address tests, MariaDB 11.4.2 (cancelled); Address tests, MySQL 8 (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); Fulfillment + security tests, MariaDB 11.4.2 (cancelled); Fulfillment + security tests, MySQL 8 (cancelled); No secret or personal data added (cancelled) | 2026-12-05 08:38 UTC | a storefront's business pages carry its own legal texts, in the visitor's language, and the agreement links na |
-| 109 | [`bb55ab83`](https://github.com/fullstackfull/lavkoo/pull/109/commits/bb55ab8350bdf1776be22876c7ea2095533877cf) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | a wallet or loyalty ledger row says what stands behind it, who made a manual one, and the market it was made i |
-| 108 | [`11a9707f`](https://github.com/fullstackfull/lavkoo/pull/108/commits/11a9707f8d76e4e300d401f07642b343da9b4058) | NOT GREEN | 18 cancelled, 5 success -- Address tests, MariaDB 11.4.2 (cancelled); Address tests, MySQL 8 (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); Fulfillment + security tests, MariaDB 11.4.2 (cancelled); Fulfillment + security tests, MySQL 8 (cancelled); Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) (cancelled) | 2026-12-05 08:38 UTC | the seller app can ask who it is, and the seller order list and detail carry the storefront and currency of ea |
-| 107 | [`62b8e4ad`](https://github.com/fullstackfull/lavkoo/pull/107/commits/62b8e4ad9c2cf5efed56167e9f95e9e076b73e93) | NOT GREEN | 11 cancelled, 1 failure, 11 success -- Deployment overlay (artifact, deploys nothing) (failure); Fulfillment + security tests, MySQL 8 (cancelled); Sales-channel and cost tests, MariaDB 11.4.2 (costs) (cancelled); Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) (cancelled); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) (cancelled); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (cancelled) | 2026-12-05 08:38 UTC | each storefront serves its own active theme, and activating one never deactivates another's (F-01 criteria 0 t |
-| 106 | [`a8069b1a`](https://github.com/fullstackfull/lavkoo/pull/106/commits/a8069b1a6e58b4871be7cbe6d2cb8d8bb115d936) | NOT GREEN | 21 cancelled -- Address tests, MariaDB 11.4.2 (cancelled); Address tests, MySQL 8 (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); Fulfillment + security tests, MariaDB 11.4.2 (cancelled); Fulfillment + security tests, MySQL 8 (cancelled); No secret or personal data added (cancelled) | 2026-12-05 08:38 UTC | the vendor password reset and the Zender gateway no longer write one-time codes or their message to the log (m |
-| 105 | [`01cefbc1`](https://github.com/fullstackfull/lavkoo/pull/105/commits/01cefbc1328a0e91286e61bd7b9b68c5d430d2db) | NOT GREEN | 23 cancelled -- Address tests, MariaDB 11.4.2 (cancelled); Address tests, MySQL 8 (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); Fulfillment + security tests, MariaDB 11.4.2 (cancelled); Fulfillment + security tests, MySQL 8 (cancelled); No secret or personal data added (cancelled) | 2026-12-05 08:38 UTC | a market does not sell on an empty legal requirement or without a recorded independent legal review (I2-02, I2 |
-| 104 | [`c1aac4f7`](https://github.com/fullstackfull/lavkoo/pull/104/commits/c1aac4f7a189e024b9bbd110a42905a6bf480cb1) | NOT GREEN | 23 cancelled, 1 success -- Address tests, MariaDB 11.4.2 (cancelled); Address tests, MySQL 8 (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); Fulfillment + security tests, MariaDB 11.4.2 (cancelled); Fulfillment + security tests, MySQL 8 (cancelled); No secret or personal data added (cancelled) | 2026-12-05 08:38 UTC | the Saudi baseline pack is a named job on both engines and no pull request may change a golden answer (M2-01, |
-| 103 | [`d100dd01`](https://github.com/fullstackfull/lavkoo/pull/103/commits/d100dd01827347cb6734977ed8938542c48eb36d) | NOT GREEN | 13 cancelled, 1 failure, 9 success -- Address tests, MariaDB 11.4.2 (cancelled); Deployment overlay (artifact, deploys nothing) (failure); Fulfillment + security tests, MariaDB 11.4.2 (cancelled); PHP syntax (8.3) (cancelled); Sales-channel and cost tests, MariaDB 11.4.2 (costs) (cancelled); Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) (cancelled) | 2026-12-05 08:38 UTC | a refund worked out from the original payment (D1-10, draft, prepared and not adopted) |
-| 102 | [`d2d130f8`](https://github.com/fullstackfull/lavkoo/pull/102/commits/d2d130f8a59b3562eb1b2b26122884a6d5cf0c2f) | NOT GREEN | 15 cancelled, 1 failure, 5 success -- Address tests, MariaDB 11.4.2 (cancelled); Deployment overlay (artifact, deploys nothing) (failure); Fulfillment + security tests, MySQL 8 (cancelled); No secret or personal data added (cancelled); PHP syntax (8.3) (cancelled); Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) (cancelled) | 2026-12-05 08:38 UTC | the rows of order_taxes add up to the tax of the order (D1-07, draft, awaiting finance review) |
-| 101 | [`1447d433`](https://github.com/fullstackfull/lavkoo/pull/101/commits/1447d43359808ad92eef8fbf032725527d91e4da) | NOT GREEN | 4 cancelled, 1 failure, 18 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) (cancelled); Sales-channel and cost tests, MySQL 8.0 (costs) (cancelled); Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) (cancelled); Strict-mode tests, MariaDB 11.4.2 (cancelled) | 2026-12-05 08:38 UTC | a refund names the money and the company of its order (D1-10 first criterion, additive, recording only) (draft |
-| 100 | [`9908240c`](https://github.com/fullstackfull/lavkoo/pull/100/commits/9908240c50e269ee11e6309c9bea8fd618ddc95d) | NOT GREEN | 7 cancelled, 1 failure, 13 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (costs) (cancelled); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) (cancelled); Sales-channel and cost tests, MySQL 8.0 (concurrency) (cancelled); Sales-channel and cost tests, MySQL 8.0 (costs) (cancelled); Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) (cancelled) | 2026-12-05 08:38 UTC | a customer embedded in an order, refund, review or chat carries no wallet balance, loyalty points or referral |
-| 99 | [`9a57012e`](https://github.com/fullstackfull/lavkoo/pull/99/commits/9a57012e6a63ad83e1f57a18e5955f5c496a8b4b) | NOT GREEN | 23 cancelled -- Address tests, MariaDB 11.4.2 (cancelled); Address tests, MySQL 8 (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); Fulfillment + security tests, MariaDB 11.4.2 (cancelled); Fulfillment + security tests, MySQL 8 (cancelled); No secret or personal data added (cancelled) | 2026-12-05 08:38 UTC | a storefront is taxed by its own setup and cannot sell before its tax is approved (D1-07, GCC-05 step 11, off |
-| 98 | [`718edb99`](https://github.com/fullstackfull/lavkoo/pull/98/commits/718edb99542cc3f07169bbf4a09fe03a0b270f2a) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | what an order keeps of its tax is pinned, and its tax row stops writing '' into an integer column (D1-07 step |
-| 97 | [`177d80bc`](https://github.com/fullstackfull/lavkoo/pull/97/commits/177d80bc6997f5942227b02c262fedfdafcda5ac) | NOT GREEN | 21 cancelled -- Address tests, MariaDB 11.4.2 (cancelled); Address tests, MySQL 8 (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); Fulfillment + security tests, MariaDB 11.4.2 (cancelled); Fulfillment + security tests, MySQL 8 (cancelled); No secret or personal data added (cancelled) | 2026-12-05 08:38 UTC | golden answers of the checkout, recorded from main, that every GCC branch must leave unchanged while its switc |
-| 96 | [`e624e43e`](https://github.com/fullstackfull/lavkoo/pull/96/commits/e624e43e7039a2dad088d4c659cf5cc6d83737ed) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | six-country isolation for every ordered pair (M2-02) and one customer across the storefronts (M2-04) (draft, s |
-| 95 | [`61899f41`](https://github.com/fullstackfull/lavkoo/pull/95/commits/61899f41d53241a8b35381cb7a9b9bd4aec0db95) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | a customer's balances are written by their known writers and by nothing else — the review found one spelling c |
-| 94 | [`a0289e75`](https://github.com/fullstackfull/lavkoo/pull/94/commits/a0289e75df1c77e5a3a9929b60fb59aa0dd2492b) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | every test directory runs on a real MySQL or MariaDB, or says why it does not (draft) |
-| 93 | [`5e128f06`](https://github.com/fullstackfull/lavkoo/pull/93/commits/5e128f062f020e51e77c113327be7e60fab2dd9a) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | a paid order no longer appends its customer, guest, address and order ids to a file under storage/logs (draft) |
-| 92 | [`cdf825b2`](https://github.com/fullstackfull/lavkoo/pull/92/commits/cdf825b21e85762ca67415db8a5c7af42eac2839) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | every test starts from an empty database on a real server (draft) |
-| 91 | [`2a175311`](https://github.com/fullstackfull/lavkoo/pull/91/commits/2a17531173ef17840b0fca30c8dde7258a61f13b) | NOT GREEN | 19 cancelled, 2 success -- Deployment overlay (artifact, deploys nothing) (cancelled); Fulfillment + security tests, MariaDB 11.4.2 (cancelled); Fulfillment + security tests, MySQL 8 (cancelled); No secret or personal data added (cancelled); PHP syntax (8.2) (cancelled); PHP syntax (8.3) (cancelled) | 2026-12-05 08:38 UTC | the exact protection rule for main and a CODEOWNERS file, for a person to apply (draft; nothing is applied) |
-| 90 | [`05c554a3`](https://github.com/fullstackfull/lavkoo/pull/90/commits/05c554a333961300fd663c7c17dbce744067d7d6) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | GCC-13: the company that sells in each country is registered and stamped on the order (draft, off by default, |
-| 89 | [`ea6827da`](https://github.com/fullstackfull/lavkoo/pull/89/commits/ea6827da67a959c2cae938dfc68db73e5174903a) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | three checkout statements a strict SQL server refuses now name the column they group by (draft) |
-| 88 | [`b5a3b5d1`](https://github.com/fullstackfull/lavkoo/pull/88/commits/b5a3b5d15a24f9e2127eb3fd843a157afd3cec44) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | E-06: wallet:reconcile, a read-only proof that wallet balances and loyalty points equal their ledgers (draft) |
-| 87 | [`fd40399c`](https://github.com/fullstackfull/lavkoo/pull/87/commits/fd40399c1aed9d684868ef3edb7f4d11994742bf) | NOT GREEN | 23 cancelled -- Address tests, MariaDB 11.4.2 (cancelled); Address tests, MySQL 8 (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); Fulfillment + security tests, MariaDB 11.4.2 (cancelled); Fulfillment + security tests, MySQL 8 (cancelled); No secret or personal data added (cancelled) | 2026-12-05 08:38 UTC | GCC-05 slices 1 to 5: a storefront trades in its own currency; its amounts, shipping and coupons are its own; |
-| 86 | [`49e170fe`](https://github.com/fullstackfull/lavkoo/pull/86/commits/49e170fecbc2680802508e54194f5bff97fbf1a4) | NOT GREEN | 1 failure, 7 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | CI evidence only, do not merge: the baseline hotfix tree on MariaDB 11.4.2 and MySQL 8 (draft) |
-| 85 | [`b83fd189`](https://github.com/fullstackfull/lavkoo/pull/85/commits/b83fd1895a885af8b618ce3ff8a3869c8186b731) | every job success or skipped | 7 success | 2026-12-05 08:38 UTC | Baseline hotfix, stage 0: remove the open maintenance routes and stop logging one-time codes (draft, deploymen |
-| 84 | [`630d28e1`](https://github.com/fullstackfull/lavkoo/pull/84/commits/630d28e184ef25b1e0925691ba85fd8f52eaeba9) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | GCC-20 x GCC-14c: the platform admin API reaches the markets of the grant that the staff country scope leaves |
-| 83 | [`8ff34109`](https://github.com/fullstackfull/lavkoo/pull/83/commits/8ff3410955fb14c6c27a66f7b74834bcfa216ff4) | NOT GREEN | 1 failure, 26 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | integration check of the GCC stack on MySQL 8 and MariaDB 11.4, Catalog and StaffScope groups added (CI eviden |
-| 82 | [`8a7e7baf`](https://github.com/fullstackfull/lavkoo/pull/82/commits/8a7e7bafd2bd8b95e3869ca28dea3c4f2a77a910) | NOT GREEN | 23 cancelled -- Address tests, MariaDB 11.4.2 (cancelled); Address tests, MySQL 8 (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); Fulfillment + security tests, MariaDB 11.4.2 (cancelled); Fulfillment + security tests, MySQL 8 (cancelled); No secret or personal data added (cancelled) | 2026-12-05 08:38 UTC | GCC-14c slice 3: staff country scopes for the shared layout, the people, the dashboard, the reports and the he |
-| 81 | [`0f512114`](https://github.com/fullstackfull/lavkoo/pull/81/commits/0f512114f4b216551f858d5876df86994fa95d8e) | NOT GREEN | 1 failure, 6 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | CI evidence for the security hotfix with a 45-minute MySQL job (do not merge) |
-| 80 | [`cb3db363`](https://github.com/fullstackfull/lavkoo/pull/80/commits/cb3db36359e9b4e86b2734645e1a21b640e34228) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | GCC-20 phase 2, delivery 2: grants that can end and be narrowed, a tamper-evident audit trail, isolation tests |
-| 79 | [`ebf59d2c`](https://github.com/fullstackfull/lavkoo/pull/79/commits/ebf59d2c75467350222bee43f43e70d18fd9e935) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | GCC-20 phase 2, delivery 1: second factor and session rules for the platform admin API (default off) |
-| 78 | [`fafa1a2e`](https://github.com/fullstackfull/lavkoo/pull/78/commits/fafa1a2e863579c0741a6f28e832025420fb458d) | NOT GREEN | 1 cancelled, 1 failure, 5 success -- Deployment overlay (artifact, deploys nothing) (failure); Fulfillment + security tests, MySQL 8 (cancelled) | 2026-12-05 08:38 UTC | security hotfix from the server baseline 698aa1e, 24 pull requests as one net change each (deployment branch, |
-| 77 | [`81a28367`](https://github.com/fullstackfull/lavkoo/pull/77/commits/81a28367522853acd6b8d0a07a081a29f60fbfe1) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | GCC-14c slice 2: staff country scopes for the order, POS and refund screens of the admin panel (default off) |
-| 76 | [`0ad49d2a`](https://github.com/fullstackfull/lavkoo/pull/76/commits/0ad49d2a1ac92ea9b2885c7a60801dbf591c4321) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | GCC-14b slice 2: close the sites slice 1 left open, and prove the isolation between the six countries (default |
-| 75 | [`47b78ab8`](https://github.com/fullstackfull/lavkoo/pull/75/commits/47b78ab8952edaf72f36b27c38d56d3e53135518) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | integration check of the whole security set on main (CI evidence only, do not merge) |
-| 74 | [`712509a1`](https://github.com/fullstackfull/lavkoo/pull/74/commits/712509a10366308f709d74d06b29a71a47612f56) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | staff country scopes for the product screens of the admin panel (GCC-14c slice 1, off by default; stacked on # |
-| 73 | [`41749729`](https://github.com/fullstackfull/lavkoo/pull/73/commits/417497291f7eb0add1de5b1b8eb4d4c1bb8e40e6) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | the module middleware takes a list of permissions, and the routes several screens call ask for them (stacked o |
-| 72 | [`1c779d27`](https://github.com/fullstackfull/lavkoo/pull/72/commits/1c779d27b8cc5d2c8f689695c07bf1c1329cfe31) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | a SKU or barcode is unique inside a country, not across all of them (GCC-14b slice 1, switch off by default; s |
-| 71 | [`b83a8151`](https://github.com/fullstackfull/lavkoo/pull/71/commits/b83a8151e18cf3b690736bc1b2634cb712a0a78a) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | platform admin API level 1, a read-only monitor for the platform owner (GCC-20, off by default; stacked on #64 |
-| 70 | [`8cd82250`](https://github.com/fullstackfull/lavkoo/pull/70/commits/8cd82250efb3d0ac9db7492e3de3f0ea593ce0f8) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | the classic admin header search drops what the employee's role does not hold, and its recent searches only lis |
-| 69 | [`4096f1be`](https://github.com/fullstackfull/lavkoo/pull/69/commits/4096f1bedcb75bc67d81d5bdef91ab98b791535a) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | paid digital files can be kept off the public disk and streamed through the checks the routes already make (op |
-| 68 | [`9a1c850c`](https://github.com/fullstackfull/lavkoo/pull/68/commits/9a1c850c18e5f423c3b9a69b4e7837aab5a1518c) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | the AI helpers of the auction and product forms ask staff for their permission, and the barcode sheet is no lo |
-| 67 | [`822e16c6`](https://github.com/fullstackfull/lavkoo/pull/67/commits/822e16c669351926f6ce18f2fb76c9fb6eee383e) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | the admin routes that asked for no permission ask for the permission of their menu, part 2 (stacked on #65) |
-| 66 | [`7bdc7d9f`](https://github.com/fullstackfull/lavkoo/pull/66/commits/7bdc7d9f66d252bf118e6b4e0c448cf4f1f7b10c) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | three admin handlers use the list their own screen is built from |
-| 65 | [`8e3479dc`](https://github.com/fullstackfull/lavkoo/pull/65/commits/8e3479dc326b3e94d1fc4ff7314c77207f33c834) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | the AI settings, the VAT and tax settings and the tax reports ask for the permission of their menu |
-| 64 | [`216c2795`](https://github.com/fullstackfull/lavkoo/pull/64/commits/216c2795d2ee845a2d076b06e366bc12b2028495) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | the admin chooses, shows and filters a product's country (GCC-14a, off by default) |
-| 63 | [`de0a7d5e`](https://github.com/fullstackfull/lavkoo/pull/63/commits/de0a7d5ec401957528b1bfbe2c9912f0b47b5469) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | uploads are stored under a data extension, an SVG is never an image, stored names are plain, and the digital d |
-| 62 | [`f96cc6cd`](https://github.com/fullstackfull/lavkoo/pull/62/commits/f96cc6cdf2ec5e2f7449a7cf581151baf3bd37cd) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | customer and delivery-man password resets and order tracking name one account by equality, and only the server |
-| 61 | [`c26ad9da`](https://github.com/fullstackfull/lavkoo/pull/61/commits/c26ad9da295d3e6fbac75228cc0ac2bc92f2a63a) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | the vendor panel's shop pages act on the signed-in seller's shop, not on an id from the request |
-| 60 | [`75512094`](https://github.com/fullstackfull/lavkoo/pull/60/commits/7551209451df1f587aacef7c45563f62a866498b) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | the REST existing-account-check needs the token the social login gave, not just an email |
-| 59 | [`edbb1675`](https://github.com/fullstackfull/lavkoo/pull/59/commits/edbb16754dc3944d57344a0e21c0988ab411b440) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | the customer web sign-in pages act only for the phone or account this browser verified |
-| 58 | [`40020ae5`](https://github.com/fullstackfull/lavkoo/pull/58/commits/40020ae5f67eb5e503d78b95d98629b8edce01b6) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | a seller's password reset names one seller by equality, and only the server can issue the proof |
-| 57 | [`8858800a`](https://github.com/fullstackfull/lavkoo/pull/57/commits/8858800aeccae82f58c70d4df590b1dab697a4cd) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | an admin edits only their own profile, never the account named in the URL |
-| 56 | [`f2e6f2c7`](https://github.com/fullstackfull/lavkoo/pull/56/commits/f2e6f2c7cc16519f2952527adca85faeb8f40195) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | a payment is settled for the payer it names, and leaves the process as it found it |
-| 55 | [`cbd976a6`](https://github.com/fullstackfull/lavkoo/pull/55/commits/cbd976a6267abde89337c68efcd24a0244a4109b) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | the first order of a referred customer no longer fails after it is committed |
-| 54 | [`54a0be56`](https://github.com/fullstackfull/lavkoo/pull/54/commits/54a0be563ddd11aa62a5c3b72ef402e3a059751a) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | a cart row can only be changed by the customer it belongs to, into a variation of its own product |
-| 53 | [`7e32bba2`](https://github.com/fullstackfull/lavkoo/pull/53/commits/7e32bba2d4df4853644b031eb1053b90b0530098) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | a payment is finished in the storefront it was started in, and the flag runbook (GCC-02/03, default off) |
-| 52 | [`ead8e2a8`](https://github.com/fullstackfull/lavkoo/pull/52/commits/ead8e2a883fbab16be1a76a54dee33459fadaf34) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | the seller APIs act only on the seller's own products and reviews |
-| 51 | [`a4356eed`](https://github.com/fullstackfull/lavkoo/pull/51/commits/a4356eede9e40d1dda37d020e026fb3d26b9ab51) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | only the panels see unapproved reviews, not pages that start with the same letters |
-| 50 | [`98191fff`](https://github.com/fullstackfull/lavkoo/pull/50/commits/98191fff196767cd0edc66d632480e32e741feff) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | caches built from a storefront's products are kept per storefront (GCC-02/03, default off) |
-| 49 | [`b52d9b2a`](https://github.com/fullstackfull/lavkoo/pull/49/commits/b52d9b2a9050bd9c036df6a3657a65c5ee668ba6) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | the web checkout and web payment routes refuse a storefront that may not sell (GCC-11, default off) |
-| 48 | [`4a821d3c`](https://github.com/fullstackfull/lavkoo/pull/48/commits/4a821d3ca29fa60afe07cf378c71c80304ae0e21) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | a cart only holds and changes the rows of its storefront; by-id reads, banners and search follow it (GCC-02/03 |
-| 47 | [`e0dd5dc2`](https://github.com/fullstackfull/lavkoo/pull/47/commits/e0dd5dc206a77201f61df32a0ce43998971f90b8) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | products belong to one country, and a storefront shows only its own (GCC-02/03, default off) |
-| 46 | [`c07cd364`](https://github.com/fullstackfull/lavkoo/pull/46/commits/c07cd3641be7d488ccd93e1848615aa7cc256744) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | searches only return products a customer may see |
-| 45 | [`d78ef203`](https://github.com/fullstackfull/lavkoo/pull/45/commits/d78ef20356dd42d9643624004f9056bb4110fe97) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | social login confirmation needs the provider email of this session |
-| 44 | [`61798e85`](https://github.com/fullstackfull/lavkoo/pull/44/commits/61798e8592ff24934de67a41995f4fba967d03c8) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | public seller registration cannot approve itself, a seller who is not approved has no session, and a seller is |
-| 43 | [`82b6dfa3`](https://github.com/fullstackfull/lavkoo/pull/43/commits/82b6dfa3c3cd195d7da7265e378efec93764a513) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | record explicit legal acceptances against the text a customer saw (GCC-11, test-only) |
-| 42 | [`25349536`](https://github.com/fullstackfull/lavkoo/pull/42/commits/253495361293e4d7532dd3706148031865facbaa) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | new-sale routes refuse a storefront that may not sell yet (GCC-11, default off) |
-| 41 | [`f096f4bc`](https://github.com/fullstackfull/lavkoo/pull/41/commits/f096f4bcc7d9f7a4bb2f534019d67e3bedcf865b) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | unpublished posts and draft copies are no longer public |
-| 40 | [`8c6236dc`](https://github.com/fullstackfull/lavkoo/pull/40/commits/8c6236dcd1a9a35b78ad5614ae7964068a376688) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | unpublished business pages no longer leak through source=admin |
-| 39 | [`8149090c`](https://github.com/fullstackfull/lavkoo/pull/39/commits/8149090c54014903ef02ba1c98ca7920cab9216e) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | list whether each storefront may sell yet (GCC-11) |
-| 38 | [`122960e9`](https://github.com/fullstackfull/lavkoo/pull/38/commits/122960e9dd91cfeb0db615e3369b1430ea2bb3ab) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | GCC-11 legal readiness per storefront, not enforced |
-| 37 | [`2344fa30`](https://github.com/fullstackfull/lavkoo/pull/37/commits/2344fa303c3801a653b5ee58f066fb62e247d9d9) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | scope storefront-facing caches by market, bind the storefront on product, theme and page routes |
-| 36 | [`8a4eca3b`](https://github.com/fullstackfull/lavkoo/pull/36/commits/8a4eca3b18c7b6ce19b6e857c8da11a46960b40d) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | debit the USD order amount in whole cents in every store currency |
-| 35 | [`7c75b7f4`](https://github.com/fullstackfull/lavkoo/pull/35/commits/7c75b7f4f838e78d9c516f775919fed6963de9fd) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | charge the seller app POS sale its server total, in the store currency |
-| 34 | [`832377a3`](https://github.com/fullstackfull/lavkoo/pull/34/commits/832377a3c987db74119d3ae7db8b52ed9375ccb8) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | characterize checkout and POS wallet debit boundaries |
-| 33 | [`8af7d149`](https://github.com/fullstackfull/lavkoo/pull/33/commits/8af7d149519d6869ae0c43ba273cce4262b5964a) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | close withdraw requests on POST with CSRF instead of GET |
-| 32 | [`726e681e`](https://github.com/fullstackfull/lavkoo/pull/32/commits/726e681e48d3f0c62959459d963f7a57a777179d) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | scope seller withdraw updates and closes to the owning seller |
-| 31 | [`00b99740`](https://github.com/fullstackfull/lavkoo/pull/31/commits/00b9974091fcf9b0abecdb170841941c24fa268a) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | characterize seller withdraw creation boundaries on v3 and v2 |
-| 30 | [`4f66dce1`](https://github.com/fullstackfull/lavkoo/pull/30/commits/4f66dce11f21691b136bab6e55a9f53c5644979d) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | refuse a non-positive wallet paid amount in the v3 seller POS |
-| 29 | [`73708954`](https://github.com/fullstackfull/lavkoo/pull/29/commits/73708954825e14b66e36abe365cc97a6a71d77d8) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | grant the first-order referral reward at most once |
-| 28 | [`8c8d32a6`](https://github.com/fullstackfull/lavkoo/pull/28/commits/8c8d32a67f123ea11138ea4fade1d1de30bc4667) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | X-Storefront header and public storefront list, Saudi-only while off |
-| 27 | [`df1c778a`](https://github.com/fullstackfull/lavkoo/pull/27/commits/df1c778a16f0332b3fca04c5be22b68563fc5120) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | refuse rejected, pending and suspended seller tokens on v2 refunds |
-| 26 | [`d65a7f5d`](https://github.com/fullstackfull/lavkoo/pull/26/commits/d65a7f5d3e3a7c9f284379b1e9cb026196f6b6c6) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | characterize who may change order status and decide refunds on each surface |
-| 25 | [`bb0ec132`](https://github.com/fullstackfull/lavkoo/pull/25/commits/bb0ec13243126ceaccc4863e43a10036f6a13517) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | characterize the referral reward writers and pin their defects as they run today |
-| 24 | [`eebb5884`](https://github.com/fullstackfull/lavkoo/pull/24/commits/eebb58841ded87581743c06a626c8daf37489d50) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | characterize stock and hold behaviour, four findings pinned as they are |
-| 23 | [`59aa9789`](https://github.com/fullstackfull/lavkoo/pull/23/commits/59aa97892c818ba3788b1c04b2e3c4bab4aa2576) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | request identity comes only from the guard, the request's resolver or the session |
-| 22 | [`20a99a50`](https://github.com/fullstackfull/lavkoo/pull/22/commits/20a99a5082070ac064a8b2c9cc357ecbd8629227) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | web due payments act only for the order's owner or a verified tracking session |
-| 21 | [`af862ff3`](https://github.com/fullstackfull/lavkoo/pull/21/commits/af862ff301658d0199d6a12449783f81e90ad653) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | edit-order due payments act only for the order's owner or its guest order |
-| 20 | [`75afe858`](https://github.com/fullstackfull/lavkoo/pull/20/commits/75afe858eecf7f2e57bc76a7dc537b6696c0d0c5) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | scope seller API order and refund lookups to the seller's own orders |
-| 19 | [`74372ebf`](https://github.com/fullstackfull/lavkoo/pull/19/commits/74372ebf8c830b82fcc3142423039c6f316e335f) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | add opt-in storefront middleware alias and per-country activation |
-| 18 | [`de1270f8`](https://github.com/fullstackfull/lavkoo/pull/18/commits/de1270f85c18367b3b0f53df66645b300e75c5f2) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | cover generateOrder stock refusal and lock order |
-| 17 | [`5cbc3844`](https://github.com/fullstackfull/lavkoo/pull/17/commits/5cbc384427621377d9bb1cbdc15be9c5c41dd3f9) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | receive a return once and restock its variant |
-| 16 | [`65d2d096`](https://github.com/fullstackfull/lavkoo/pull/16/commits/65d2d0963aef626b609895eb790be4a950a5f1be) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | scope signed-in customer order access to registered orders |
-| 15 | [`59133c35`](https://github.com/fullstackfull/lavkoo/pull/15/commits/59133c3523b5da08aa789a9e8a0381e6c6c319d2) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | characterize refund, loyalty formula and idempotency guards |
-| 14 | [`2ae74598`](https://github.com/fullstackfull/lavkoo/pull/14/commits/2ae74598d599c62c88f0687831475048cd2091b6) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | run the wallet and loyalty tests on MySQL 8.0 and MariaDB 11.4.2 |
-| 13 | [`516881c5`](https://github.com/fullstackfull/lavkoo/pull/13/commits/516881c580c0a6d03ecef5e94c71b502431ed24d) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | wallet POS sales and edited-order due payments are atomic and lock in product order |
-| 12 | [`dd5f95e4`](https://github.com/fullstackfull/lavkoo/pull/12/commits/dd5f95e40c055d6615fa87d081ef3e5c86abf7fc) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | checkout and return credit honour a refused wallet debit |
-| 11 | [`7fc382c8`](https://github.com/fullstackfull/lavkoo/pull/11/commits/7fc382c869df82dce43a4516b07d4b880892ef4e) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | refuse a debit that would take the balance below zero, inside the customer lock |
-| 10 | [`9b398748`](https://github.com/fullstackfull/lavkoo/pull/10/commits/9b398748e81b31c5b7538c07f4f781c22cf9ed80) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | serialise point balance writes and make point-to-wallet conversion atomic |
-| 9 | [`f2866840`](https://github.com/fullstackfull/lavkoo/pull/9/commits/f286684077aa0da6bc0ed4730f9156586558f4b2) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | serialise customer wallet writes behind a row lock |
-| 8 | [`a8c6a42b`](https://github.com/fullstackfull/lavkoo/pull/8/commits/a8c6a42bad0a4e9cc2ca41cd113a65dc97cd0b80) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | storefront country resolution behind a default-off flag |
-| 7 | [`ad09d6c6`](https://github.com/fullstackfull/lavkoo/pull/7/commits/ad09d6c6402b7f44e12f058816445cdc3d21bf4b) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | read Paymera header secret from config; stop logging the callback |
-| 6 | [`5c4b3e66`](https://github.com/fullstackfull/lavkoo/pull/6/commits/5c4b3e6615ecf8357b26baa89ebcdf7a3f6dd1c5) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | Saudi wallet: characterize the customer wallet ledger (test-only, draft) |
-| 5 | [`cf7d3e28`](https://github.com/fullstackfull/lavkoo/pull/5/commits/cf7d3e283347a5524a09e895eae54e905823c036) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | Define two coupon refusal messages that were written into language files at runtime (draft) |
-| 4 | [`1d000dfa`](https://github.com/fullstackfull/lavkoo/pull/4/commits/1d000dfa995f75c85bfa5c9a466a86de38fe32f6) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | Coupon minimum boundary: customer channels, eligible subtotal at least min_purchase (test-only, draft) |
-| 3 | [`24cc1033`](https://github.com/fullstackfull/lavkoo/pull/3/commits/24cc1033a6cba33a375c4cc59e8052fb60aa54f2) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | Remove two dead duplicate class declarations and guard against new ones (draft) |
-| 2 | [`1ca1c4d8`](https://github.com/fullstackfull/lavkoo/pull/2/commits/1ca1c4d81d60adfd694b0999e7af39119a9b42e3) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | Admin coupon minimum message: use the translation key the files define (draft) |
-| 1 | [`d664ab4b`](https://github.com/fullstackfull/lavkoo/pull/1/commits/d664ab4b0a9a9f87137e7a739e091d50b9cc1802) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 08:38 UTC | Saudi baseline: test-only repair of Torod shipment discovery fixture (draft) |
+| 216 | [`352e5ad5`](https://github.com/fullstackfull/lavkoo/pull/216/commits/352e5ad5b94a8c19df1a3ef2fd24430a82f99abc) | NOT GREEN | 58 queued, 1 success -- Address tests, MariaDB 11.4.2 (queued); Address tests, MySQL 8 (queued); Catalog tests, MariaDB 11.4.2 (queued); Catalog tests, MySQL 8 (queued); Checkout, payment and permission tests, MariaDB 11.4.2 (queued); Checkout, payment and permission tests, MySQL 8 (queued) | 2026-12-05 09:43 UTC | Ask what one change needs from a deployment, beside the package that measures the server |
+| 215 | [`44003032`](https://github.com/fullstackfull/lavkoo/pull/215/commits/44003032db7689e83ff50e235474e93892d2bb9e) | NO RUN | no check run exists for this head | 2026-12-05 09:43 UTC | Let the seller contract see the whole row the app is sent, and guard the fixtures that make it |
+| 214 | [`a7742b8b`](https://github.com/fullstackfull/lavkoo/pull/214/commits/a7742b8b7eee827a668ec4b7d215511d0619e076) | NOT GREEN | 1 failure, 3 in_progress, 14 queued, 40 success -- Catalog tests, MySQL 8 (queued); Checkout, payment and permission tests, MySQL 8 (in_progress); Customer API answer shapes, MariaDB 11.4.2 (queued); Deployment overlay (artifact, deploys nothing) (failure); Fulfillment + security tests, MariaDB 11.4.2 (queued); Fulfillment, security and customer tests, MariaDB 11.4.2 (queued) | 2026-12-05 09:43 UTC | Take the money block off the route, and commit it as the app's contract (B-03 end to end) |
+| 213 | [`5965e586`](https://github.com/fullstackfull/lavkoo/pull/213/commits/5965e5868e35383998f6373537189ca632da8a6e) | NOT GREEN | 8 queued -- Deployment overlay (artifact, deploys nothing) (queued); No secret or personal data added (queued); PHP syntax (8.2) (queued); PHP syntax (8.3) (queued); Saudi baseline expectations unchanged (queued); Tests, SQLite (PHP 8.2) (queued) | 2026-12-05 09:43 UTC | The test named for the whole seller API read one prefix of three |
+| 212 | [`78b2affa`](https://github.com/fullstackfull/lavkoo/pull/212/commits/78b2affa0b5485650f47a5ec04b397481041b5c5) | NOT GREEN | 1 failure, 50 queued, 7 success -- Address tests, MariaDB 11.4.2 (queued); Address tests, MySQL 8 (queued); Catalog tests, MariaDB 11.4.2 (queued); Catalog tests, MySQL 8 (queued); Checkout, payment and permission tests, MariaDB 11.4.2 (queued); Checkout, payment and permission tests, MySQL 8 (queued) | 2026-12-05 09:43 UTC | A census that could not see two of its own writes |
+| 211 | [`7816d307`](https://github.com/fullstackfull/lavkoo/pull/211/commits/7816d3073cb03ce091a6cc8c95fe90460eca23fb) | NOT GREEN | 1 failure, 50 queued, 7 success -- Address tests, MariaDB 11.4.2 (queued); Address tests, MySQL 8 (queued); Catalog tests, MariaDB 11.4.2 (queued); Catalog tests, MySQL 8 (queued); Checkout, payment and permission tests, MariaDB 11.4.2 (queued); Checkout, payment and permission tests, MySQL 8 (queued) | 2026-12-05 09:43 UTC | Refuse an order notification sent outside its order's market |
+| 210 | [`7b5de1f8`](https://github.com/fullstackfull/lavkoo/pull/210/commits/7b5de1f874cb23a2bb4feae6fbeb06719a3bebef) | NOT GREEN | 2 failure, 50 queued, 6 success -- Address tests, MariaDB 11.4.2 (queued); Address tests, MySQL 8 (queued); Catalog tests, MariaDB 11.4.2 (queued); Catalog tests, MySQL 8 (queued); Checkout, payment and permission tests, MariaDB 11.4.2 (queued); Checkout, payment and permission tests, MySQL 8 (queued) | 2026-12-05 09:43 UTC | Twenty dinars typed became five and a third |
+| 209 | [`357e4a3d`](https://github.com/fullstackfull/lavkoo/pull/209/commits/357e4a3da92fa21ae3e248ac712a12274b6ea84a) | NOT GREEN | 1 failure, 50 queued, 7 success -- Address tests, MariaDB 11.4.2 (queued); Address tests, MySQL 8 (queued); Catalog tests, MariaDB 11.4.2 (queued); Catalog tests, MySQL 8 (queued); Checkout, payment and permission tests, MariaDB 11.4.2 (queued); Checkout, payment and permission tests, MySQL 8 (queued) | 2026-12-05 09:43 UTC | A variable called a summary was one order's total |
+| 208 | [`4a5aa34d`](https://github.com/fullstackfull/lavkoo/pull/208/commits/4a5aa34d5b4d45795ea84d29ac28806f0e7680f7) | NOT GREEN | 1 failure, 50 queued, 7 success -- Address tests, MariaDB 11.4.2 (queued); Address tests, MySQL 8 (queued); Catalog tests, MariaDB 11.4.2 (queued); Catalog tests, MySQL 8 (queued); Checkout, payment and permission tests, MariaDB 11.4.2 (queued); Checkout, payment and permission tests, MySQL 8 (queued) | 2026-12-05 09:43 UTC | The order-edit picker had two handlers, one of them dead |
+| 207 | [`1a4fe0b7`](https://github.com/fullstackfull/lavkoo/pull/207/commits/1a4fe0b7cde64e033c41e22a597b6b920ca09e1d) | NOT GREEN | 1 failure, 50 queued, 7 success -- Address tests, MariaDB 11.4.2 (queued); Address tests, MySQL 8 (queued); Catalog tests, MariaDB 11.4.2 (queued); Catalog tests, MySQL 8 (queued); Checkout, payment and permission tests, MariaDB 11.4.2 (queued); Checkout, payment and permission tests, MySQL 8 (queued) | 2026-12-05 09:43 UTC | No tax module meant no till, not no tax |
+| 206 | [`3afd6aca`](https://github.com/fullstackfull/lavkoo/pull/206/commits/3afd6aca11c0706a5b97070162c2f3015f74f273) | NOT GREEN | 2 failure, 50 queued, 6 success -- Address tests, MariaDB 11.4.2 (queued); Address tests, MySQL 8 (queued); Catalog tests, MariaDB 11.4.2 (queued); Catalog tests, MySQL 8 (queued); Checkout, payment and permission tests, MariaDB 11.4.2 (queued); Checkout, payment and permission tests, MySQL 8 (queued) | 2026-12-05 09:43 UTC | Print the till's receipt and its held carts in their own money |
+| 205 | [`e70548a2`](https://github.com/fullstackfull/lavkoo/pull/205/commits/e70548a25d8803442332f355051eb8ce549d8538) | NOT GREEN | 1 failure, 50 queued, 7 success -- Address tests, MariaDB 11.4.2 (queued); Address tests, MySQL 8 (queued); Catalog tests, MariaDB 11.4.2 (queued); Catalog tests, MySQL 8 (queued); Checkout, payment and permission tests, MariaDB 11.4.2 (queued); Checkout, payment and permission tests, MySQL 8 (queued) | 2026-12-05 09:43 UTC | Price the till's cart in the market of its goods |
+| 204 | [`61a563f3`](https://github.com/fullstackfull/lavkoo/pull/204/commits/61a563f3fb9afacece8c4eeb6017b5ae5b456d73) | NOT GREEN | 2 failure, 4 in_progress, 41 queued, 11 success -- Address tests, MariaDB 11.4.2 (queued); Address tests, MySQL 8 (queued); Catalog tests, MariaDB 11.4.2 (queued); Catalog tests, MySQL 8 (queued); Checkout, payment and permission tests, MariaDB 11.4.2 (queued); Checkout, payment and permission tests, MySQL 8 (queued) | 2026-12-05 09:43 UTC | The operator's screen prints the order's own money, like its invoice already did |
+| 203 | [`bb71ac35`](https://github.com/fullstackfull/lavkoo/pull/203/commits/bb71ac35032c6eeb5aea47b08f4e4f1f098733bb) | NOT GREEN | 1 failure, 5 in_progress, 34 queued, 18 success -- Address tests, MariaDB 11.4.2 (queued); Address tests, MySQL 8 (queued); Catalog tests, MariaDB 11.4.2 (queued); Catalog tests, MySQL 8 (queued); Checkout, payment and permission tests, MariaDB 11.4.2 (queued); Checkout, payment and permission tests, MySQL 8 (queued) | 2026-12-05 09:43 UTC | One host, one robots file, and it now names every market (a:445) |
+| 202 | [`48a0d417`](https://github.com/fullstackfull/lavkoo/pull/202/commits/48a0d4175e26e4465e5d5a8fec2ce5774d78c06d) | NOT GREEN | 15 cancelled -- ${{ matrix.group }}, ${{ matrix.engine }} (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); No secret or personal data added (cancelled); PHP syntax (8.2) (cancelled); PHP syntax (8.3) (cancelled); Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) (cancelled) | 2026-12-05 09:43 UTC | The shared page carried no address at all on a cached install |
+| 201 | [`20f3b04c`](https://github.com/fullstackfull/lavkoo/pull/201/commits/20f3b04c097d5d365b1a4f50c746e7a1f950942e) | NOT GREEN | 15 cancelled -- ${{ matrix.group }}, ${{ matrix.engine }} (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); No secret or personal data added (cancelled); PHP syntax (8.2) (cancelled); PHP syntax (8.3) (cancelled); Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) (cancelled) | 2026-12-05 09:43 UTC | The fallback page-meta row is read before any market is known (a:445) |
+| 200 | [`6544570e`](https://github.com/fullstackfull/lavkoo/pull/200/commits/6544570e278b341cd591c04439eb11617d096014) | NOT GREEN | 15 cancelled -- ${{ matrix.group }}, ${{ matrix.engine }} (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); No secret or personal data added (cancelled); PHP syntax (8.2) (cancelled); PHP syntax (8.3) (cancelled); Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) (cancelled) | 2026-12-05 09:43 UTC | A page's robots and meta row belongs to one market (a:445) |
+| 199 | [`a198f83f`](https://github.com/fullstackfull/lavkoo/pull/199/commits/a198f83fc69770a6dab31caf1dc5274e2200889e) | NOT GREEN | 15 cancelled -- ${{ matrix.group }}, ${{ matrix.engine }} (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); No secret or personal data added (cancelled); PHP syntax (8.2) (cancelled); PHP syntax (8.3) (cancelled); Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) (cancelled) | 2026-12-05 09:43 UTC | A constant and a string are spellings of a writer too (i:629) |
+| 198 | [`005e637b`](https://github.com/fullstackfull/lavkoo/pull/198/commits/005e637b12f8f3dc681b8e42e85ca694b2d1b8e1) | NOT GREEN | 1 failure, 57 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | Take the freshness window from the stamp the server wrote, not from a second clock read (run 737) |
+| 197 | [`da998ef4`](https://github.com/fullstackfull/lavkoo/pull/197/commits/da998ef4b535ccf3e32f895528af541ae8f187e6) | NOT GREEN | 2 failure, 56 success -- Deployment overlay (artifact, deploys nothing) (failure); Fulfillment + security tests, MariaDB 11.4.2 (failure) | 2026-12-05 09:43 UTC | Prove the three MET rows that said nothing tested them, and fix the 500 one of them exposed |
+| 196 | [`215b93c7`](https://github.com/fullstackfull/lavkoo/pull/196/commits/215b93c780ba75b2b3a017712784fbd43cc90d59) | NOT GREEN | 1 failure, 3 in_progress, 4 queued, 50 success -- Address tests, MariaDB 11.4.2 (queued); Checkout, payment and permission tests, MariaDB 11.4.2 (queued); Deployment overlay (artifact, deploys nothing) (failure); Fulfillment + security tests, MySQL 8 (in_progress); Fulfillment, security and customer tests, MariaDB 11.4.2 (queued); Marketplace and ledger tests, MariaDB 11.4.2 (queued) | 2026-12-05 09:43 UTC | Catch the handoff up with the work, which is fifteen pull requests ahead of it |
+| 195 | [`cc810dac`](https://github.com/fullstackfull/lavkoo/pull/195/commits/cc810dacc7be6c28aa0335d3fc08ce2af24a4601) | NOT GREEN | 15 cancelled -- ${{ matrix.group }}, ${{ matrix.engine }} (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); No secret or personal data added (cancelled); PHP syntax (8.2) (cancelled); PHP syntax (8.3) (cancelled); Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) (cancelled) | 2026-12-05 09:43 UTC | Say what j:424 is waiting for, which is a decision and not a branch |
+| 194 | [`cdae06f2`](https://github.com/fullstackfull/lavkoo/pull/194/commits/cdae06f22f606ae4a7d0f8dc30b5152917c508df) | NOT GREEN | 15 cancelled -- ${{ matrix.group }}, ${{ matrix.engine }} (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); No secret or personal data added (cancelled); PHP syntax (8.2) (cancelled); PHP syntax (8.3) (cancelled); Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) (cancelled) | 2026-12-05 09:43 UTC | Count the release path's deletions again, and say why the second pair differs |
+| 193 | [`ad01db8f`](https://github.com/fullstackfull/lavkoo/pull/193/commits/ad01db8f1e5dbba3455a4a7fb089bdb0d3a5edad) | NOT GREEN | 15 cancelled -- ${{ matrix.group }}, ${{ matrix.engine }} (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); No secret or personal data added (cancelled); PHP syntax (8.2) (cancelled); PHP syntax (8.3) (cancelled); Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) (cancelled) | 2026-12-05 09:43 UTC | Say that the four refund races are fixed and proven, because they are |
+| 192 | [`b02bb354`](https://github.com/fullstackfull/lavkoo/pull/192/commits/b02bb3543b2b08802e94e305291a83bce39b8870) | NOT GREEN | 15 cancelled -- ${{ matrix.group }}, ${{ matrix.engine }} (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); No secret or personal data added (cancelled); PHP syntax (8.2) (cancelled); PHP syntax (8.3) (cancelled); Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) (cancelled) | 2026-12-05 09:43 UTC | Census every log call for a secret, instead of banning three named files |
+| 191 | [`198613e6`](https://github.com/fullstackfull/lavkoo/pull/191/commits/198613e6d71d8962f573354ccf0c60d2db8482bd) | NOT GREEN | 1 failure, 57 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | A random identifier is not a Saudi dialling code |
+| 190 | [`885039fb`](https://github.com/fullstackfull/lavkoo/pull/190/commits/885039fb7f0fddd87a34a0f62fe52cdc6e09d16e) | NOT GREEN | 1 failure, 57 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | Take the vendor staff area from the route, not from the path the client typed |
+| 189 | [`ccfb004c`](https://github.com/fullstackfull/lavkoo/pull/189/commits/ccfb004c8269cd380b2bb3a398b7320ed8617c90) | NOT GREEN | 1 failure, 57 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | Pin the clock where a test and the code it tests must agree on the instant |
+| 188 | [`5d3f2065`](https://github.com/fullstackfull/lavkoo/pull/188/commits/5d3f20652379486acb47089396aab6bd72ff2793) | NOT GREEN | 1 failure, 50 queued, 7 success -- Address tests, MariaDB 11.4.2 (queued); Address tests, MySQL 8 (queued); Catalog tests, MariaDB 11.4.2 (queued); Catalog tests, MySQL 8 (queued); Checkout, payment and permission tests, MariaDB 11.4.2 (queued); Checkout, payment and permission tests, MySQL 8 (queued) | 2026-12-05 09:43 UTC | No middleware is left where nothing can reach it |
+| 187 | [`0321cb4f`](https://github.com/fullstackfull/lavkoo/pull/187/commits/0321cb4fb679fac4b587db88983f3b0007526b2e) | NOT GREEN | 1 failure, 57 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | Make the channel rate limiter hold the limit it says it holds |
+| 186 | [`c06949cd`](https://github.com/fullstackfull/lavkoo/pull/186/commits/c06949cd3da61d655c5e5ca52f4277e237333abb) | NOT GREEN | 1 failure, 7 skipped, 7 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | Name what "one running pair" is actually waiting for (b:73, b:211) |
+| 185 | [`27d64a64`](https://github.com/fullstackfull/lavkoo/pull/185/commits/27d64a6425814c357be723bb81f88dc2bac63553) | NOT GREEN | 1 failure, 4 in_progress, 5 queued, 48 success -- Address tests, MariaDB 11.4.2 (in_progress); Deployment overlay (artifact, deploys nothing) (failure); Fulfillment, security and customer tests, MariaDB 11.4.2 (queued); Fulfillment, security and customer tests, MySQL 8 (queued); Marketplace and ledger tests, MariaDB 11.4.2 (in_progress); Marketplace and ledger tests, MySQL 8 (in_progress) | 2026-12-05 09:43 UTC | Drive the rendered invoice and the operator's screens (d:75) |
+| 184 | [`ad145dbc`](https://github.com/fullstackfull/lavkoo/pull/184/commits/ad145dbc4be8f0bbf591159860dc7e6b8c820ab8) | NOT GREEN | 1 failure, 50 queued, 7 success -- Address tests, MariaDB 11.4.2 (queued); Address tests, MySQL 8 (queued); Catalog tests, MariaDB 11.4.2 (queued); Catalog tests, MySQL 8 (queued); Checkout, payment and permission tests, MariaDB 11.4.2 (queued); Checkout, payment and permission tests, MySQL 8 (queued) | 2026-12-05 09:43 UTC | Read a column name assembled into SQL, not only interpolated (e:71, third hole) |
+| 183 | [`b38f501b`](https://github.com/fullstackfull/lavkoo/pull/183/commits/b38f501b4cf23194fe78dc93faa250ff31ed7905) | NOT GREEN | 8 queued -- Deployment overlay (artifact, deploys nothing) (queued); No secret or personal data added (queued); PHP syntax (8.2) (queued); PHP syntax (8.3) (queued); Saudi baseline expectations unchanged (queued); Tests, SQLite (PHP 8.2) (queued) | 2026-12-05 09:43 UTC | Make the limiter case say which of its two failures happened |
+| 182 | [`3bf0364f`](https://github.com/fullstackfull/lavkoo/pull/182/commits/3bf0364f6e9391bc632de8a85458c6f10ef49a87) | NOT GREEN | 3 failure, 55 success -- Deployment overlay (artifact, deploys nothing) (failure); Fulfillment + security tests, MySQL 8 (failure); Fulfillment, security and customer tests, MySQL 8 (failure) | 2026-12-05 09:43 UTC | Stop the write reader deleting what the engine executes |
+| 181 | [`3ef567bd`](https://github.com/fullstackfull/lavkoo/pull/181/commits/3ef567bd746c727d7b69fc73d988cbdc8c119022) | NOT GREEN | 12 cancelled, 1 failure, 45 success -- Address tests, MariaDB 11.4.2 (cancelled); Checkout, payment and permission tests, MariaDB 11.4.2 (cancelled); Deployment overlay (artifact, deploys nothing) (failure); Fulfillment + security tests, MariaDB 11.4.2 (cancelled); Marketplace and ledger tests, MariaDB 11.4.2 (cancelled); Report pagination tests, MariaDB 11.4.2 (cancelled) | 2026-12-05 09:43 UTC | Stop the wallet guard skipping files its own scanner would flag |
+| 180 | [`f762a75a`](https://github.com/fullstackfull/lavkoo/pull/180/commits/f762a75a4aced2c9a3ee25d007aeb08790a850fb) | NOT GREEN | 1 failure, 7 skipped, 7 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | The seller is told which market stopped — and the row that said so already |
+| 179 | [`cf4d4e16`](https://github.com/fullstackfull/lavkoo/pull/179/commits/cf4d4e1679ab471daf773ec44a763df168075daf) | NOT GREEN | 1 failure, 57 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | Tell a paused market's customers, not only its sellers |
+| 178 | [`eae8f44b`](https://github.com/fullstackfull/lavkoo/pull/178/commits/eae8f44bc64fcc6a3fe9f3947d8e5d6f0adf3120) | NOT GREEN | 2 failure, 56 success -- Deployment overlay (artifact, deploys nothing) (failure); Tests, SQLite (PHP 8.2) (failure) | 2026-12-05 09:43 UTC | Ask the engine whether the products column locks the table, instead of timing it |
+| 177 | [`8912fda9`](https://github.com/fullstackfull/lavkoo/pull/177/commits/8912fda9e8c8991e8f335f83eca783368a125f27) | NOT GREEN | 1 failure, 57 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | Collect every schema change since the baseline into one generated, guarded register |
+| 176 | [`47348017`](https://github.com/fullstackfull/lavkoo/pull/176/commits/47348017e503755a986cca7aa3b770ed8653cd9d) | NOT GREEN | 1 failure, 57 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | Make the push-topic agreement guard name the ref it read, not whichever branch sits beside it |
+| 175 | [`8816b174`](https://github.com/fullstackfull/lavkoo/pull/175/commits/8816b17457d36fac5750b56c4d94005cbec53f9f) | NOT GREEN | 1 failure, 57 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | Close the CI blocker on three CODED cards, and pin the marketplace obligation that was only declared |
+| 174 | [`7a7a03a4`](https://github.com/fullstackfull/lavkoo/pull/174/commits/7a7a03a4a0be9cc11eee5e0488c061bb649087ac) | NOT GREEN | 2 failure, 56 success -- Deployment overlay (artifact, deploys nothing) (failure); Strict-mode tests, MariaDB 11.4.2 (failure) | 2026-12-05 09:43 UTC | Delete the unrouted duplicate Paystack controller, and retire the overlay prediction a job has now read |
+| 173 | [`be5cfc7c`](https://github.com/fullstackfull/lavkoo/pull/173/commits/be5cfc7c28673af603f64b8fcc73479d9c4084f8) | NOT GREEN | 1 failure, 57 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | MyFatoorah: count the invoice and the acceptance check in the currency's own coin, behind a closed switch |
+| 172 | [`00b68242`](https://github.com/fullstackfull/lavkoo/pull/172/commits/00b682421ecd30f51f4cb5a4b54ad505a4b781f4) | NOT GREEN | 1 failure, 57 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | d:802: require the arithmetic as well as the list before a dinar reaches a gateway |
+| 171 | [`c31df562`](https://github.com/fullstackfull/lavkoo/pull/171/commits/c31df56220c47fd833635d1be196c89c8d8975a1) | NOT GREEN | 1 failure, 57 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | Round 13: CI 717 and 718 read per job, their failures fixed at the root, and I2-16's four undriven flows close |
+| 170 | [`9455f327`](https://github.com/fullstackfull/lavkoo/pull/170/commits/9455f3272ffe304a793ee48727eb02453d969a36) | NOT GREEN | 27 failure, 2 skipped, 67 success -- Catalog tests, MariaDB 11.4.2 (failure); Catalog tests, MariaDB 11.4.2 (failure); Catalog tests, MySQL 8 (failure); Catalog tests, MySQL 8 (failure); Checkout, payment and permission tests, MariaDB 11.4.2 (failure); Checkout, payment and permission tests, MariaDB 11.4.2 (failure) | 2026-12-05 09:43 UTC | Final integration: consolidate all outstanding GCC work before main |
+| 169 | [`a7f58989`](https://github.com/fullstackfull/lavkoo/pull/169/commits/a7f58989fcfee8f7b3c0265919f3e7f74fd31483) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | Integration: order belongs to one selling company |
+| 168 | [`d94390f3`](https://github.com/fullstackfull/lavkoo/pull/168/commits/d94390f3ad94d288448894836389b18f90d016ea) | NOT GREEN | 5 failure, 18 success -- Address tests, MariaDB 11.4.2 (failure); Address tests, MySQL 8 (failure); Deployment overlay (artifact, deploys nothing) (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 09:43 UTC | E-11: the admin and vendor tills charge the server's total, in whole minor units |
+| 167 | [`df7d03ab`](https://github.com/fullstackfull/lavkoo/pull/167/commits/df7d03ab9894594a42b5c82f7dab717ec2e68ae6) | NOT GREEN | 6 failure, 17 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 09:43 UTC | D2-V1: a gateway payment refuses a currency it cannot take, instead of substituting one |
+| 166 | [`6d5a9bd3`](https://github.com/fullstackfull/lavkoo/pull/166/commits/6d5a9bd3afea669619490b0804145c187c2f9a0d) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | GCC-21 stage C: the address a payment recorded is the address that confirms it |
+| 165 | [`60a4c14c`](https://github.com/fullstackfull/lavkoo/pull/165/commits/60a4c14c41bc62f69a70bcc8129b3cf651b717ca) | NOT GREEN | 6 failure, 15 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 09:43 UTC | Cover the per-line commission snapshot and vendor ledger written at checkout (D1-12 criterion 4) |
+| 164 | [`7509c94c`](https://github.com/fullstackfull/lavkoo/pull/164/commits/7509c94ced9aa9ba9e4fb1a796ef94b70fb639b9) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | I1-06: an order's notifications are built from the storefront the order was sold in, and a queued job does not |
+| 163 | [`1f1b8086`](https://github.com/fullstackfull/lavkoo/pull/163/commits/1f1b80866b63d7f691e007f25252073c24596fed) | NOT GREEN | 6 failure, 17 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 09:43 UTC | A2-13 + I1-08: marketing consent per market and channel, every marketing sender gated, signed unsubscribe link |
+| 162 | [`3f4b23e5`](https://github.com/fullstackfull/lavkoo/pull/162/commits/3f4b23e520e73db9b9338b743a4e6f7c7f7d2053) | NOT GREEN | 6 failure, 15 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 09:43 UTC | D1-12, B-02 and A2-05: sub-orders split per vendor, a price write touches one row, and one-time codes come fro |
+| 161 | [`1b843fe4`](https://github.com/fullstackfull/lavkoo/pull/161/commits/1b843fe40a645fc5d75b013baf3ec6970e3efa1e) | NOT GREEN | 6 failure, 15 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 09:43 UTC | D2-01: Paymob, the live Saudi gateway, had no test of any kind — pinned, plus three fail-closed hardenings |
+| 160 | [`f2f482ac`](https://github.com/fullstackfull/lavkoo/pull/160/commits/f2f482aca5dfb69303fdcdf961e2ae457e1359d9) | NOT GREEN | 6 failure, 15 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 09:43 UTC | D2-17: the 49 public gateway endpoints are rate-limited, and a real engine now runs the payment tests in CI |
+| 159 | [`588a10b3`](https://github.com/fullstackfull/lavkoo/pull/159/commits/588a10b37beb031abdf87490e08c5b22f5db42b4) | NOT GREEN | 6 failure, 15 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 09:43 UTC | D2-V1: the order's currency is the customer's or the platform's, never USD because a lookup found nothing |
+| 158 | [`222fe1eb`](https://github.com/fullstackfull/lavkoo/pull/158/commits/222fe1ebd0e1cb229f2383906ce3b56624c607b9) | NOT GREEN | 6 failure, 15 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 09:43 UTC | D2-04/D2-06: one gateway catalogue, the routing rules reach every surface and match by ISO code, and the table |
+| 157 | [`4504a41a`](https://github.com/fullstackfull/lavkoo/pull/157/commits/4504a41a7e0c58e13693f2537dfc2820a0d6a95e) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | GCC-21 stages A and B: a payment records the confirmation address it expects, and initiation sends it |
+| 156 | [`60f5a605`](https://github.com/fullstackfull/lavkoo/pull/156/commits/60f5a605c6a2c12d9ce5ffd84fcef3d5e88e6068) | NOT GREEN | 5 failure, 18 success -- Address tests, MariaDB 11.4.2 (failure); Address tests, MySQL 8 (failure); Deployment overlay (artifact, deploys nothing) (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 09:43 UTC | All three tills refuse a sale they cannot cover instead of charging for it — the two panels and the seller app |
+| 155 | [`1b1df467`](https://github.com/fullstackfull/lavkoo/pull/155/commits/1b1df46725a0f3870323f6d3dec3312ea10e5a88) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | C-11 criterion 5: a restock never puts back more units than left the shelf |
+| 154 | [`06fcfaf5`](https://github.com/fullstackfull/lavkoo/pull/154/commits/06fcfaf593f2e5a13dde62c0d0f7630a65d56f35) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | D1-10: a refund names the merchant account that took the payment, and can give back exactly what was paid |
+| 153 | [`b7ea97b6`](https://github.com/fullstackfull/lavkoo/pull/153/commits/b7ea97b618d5cbf5cab64384e7db8f8322af5ad1) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | D1-06 criterion 3: the invoice, the order e-mail and the exports print the money the order was sold in |
+| 152 | [`457b14b7`](https://github.com/fullstackfull/lavkoo/pull/152/commits/457b14b78500003b04b9ff40cbf188e0417ec9c8) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | D2-07 to D2-12: a payment belongs to a company, through that company's own account, verified by that company's |
+| 151 | [`13bfc69e`](https://github.com/fullstackfull/lavkoo/pull/151/commits/13bfc69e8c441385f16e5a2ba4c0f4154253e6c9) | NOT GREEN | 6 failure, 15 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 09:43 UTC | Security: a gateway confirmation settles only its own payment, once, and a wallet top-up is credited once |
+| 150 | [`431d0aeb`](https://github.com/fullstackfull/lavkoo/pull/150/commits/431d0aebe1659908dae7383d5f0b23168947aa31) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | K-09 / K-04 / K-V2: the markets a seller token may use — the grant, the refusal, and the row-level bound on ev |
+| 149 | [`ccb490a1`](https://github.com/fullstackfull/lavkoo/pull/149/commits/ccb490a1166161f0836005c46529041201cf42c1) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | The currency of a purchase is asked once, by name (GCC-05, D1-06, D2-V1) |
+| 148 | [`0b2c5e79`](https://github.com/fullstackfull/lavkoo/pull/148/commits/0b2c5e797b6a721a70c872ab3f626c70ac8dea05) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | Product identity per country: a code is unique and resolved inside its country, and a copy to another is delib |
+| 147 | [`6f9fea5d`](https://github.com/fullstackfull/lavkoo/pull/147/commits/6f9fea5d3cc47cd8af492e885b69eba42721ee80) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | B-03, B-14, B-16, B-17: a storefront shows its own money and is indexed as itself |
+| 146 | [`3688f6a7`](https://github.com/fullstackfull/lavkoo/pull/146/commits/3688f6a7cb1ce8ba47851606f0d5a3649a534e2c) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | One mechanism makes a catalogue entity visible or hidden per storefront, and attributes are the ninth type (B- |
+| 145 | [`095d537f`](https://github.com/fullstackfull/lavkoo/pull/145/commits/095d537f8251575657dd046af87a0a1380b09666) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | one locked writer for a customer's balance, and the row agrees with it |
+| 144 | [`9cb0fd84`](https://github.com/fullstackfull/lavkoo/pull/144/commits/9cb0fd84fa7d3bda4c51db50206b3fdf45974706) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | D1-02: every order writer refuses a mixed selling company, the two halves of the scope are read apart, and a r |
+| 143 | [`a7f58989`](https://github.com/fullstackfull/lavkoo/pull/143/commits/a7f58989fcfee8f7b3c0265919f3e7f74fd31483) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | D1-02.4: an order names one country and one selling company, with the switch off or an unbound request (draft, |
+| 142 | [`d4516614`](https://github.com/fullstackfull/lavkoo/pull/142/commits/d45166141163820eb06bb5165b5acb9038985f44) | NOT GREEN | 6 failure, 15 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 09:43 UTC | E-08: the money ledgers are append-only, and closing a customer account keeps the balance and the history |
+| 141 | [`9242fce7`](https://github.com/fullstackfull/lavkoo/pull/141/commits/9242fce780cbbf8569b9cabe61ee9d33c236a50f) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | one currency conversion for the withdraw guard, the row and the debit (E-12.5) |
+| 140 | [`aa7ba270`](https://github.com/fullstackfull/lavkoo/pull/140/commits/aa7ba270b2155f53ce36c6d6f9b065410fe868c8) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | main's suite has a test that fails on the calendar, every day, since 11 November |
+| 139 | [`dea94433`](https://github.com/fullstackfull/lavkoo/pull/139/commits/dea94433d3e6acb0042a17ebfddb5b26f8080ab4) | NOT GREEN | 6 failure, 17 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 09:43 UTC | A paginated report shows every row once, whatever order the database feels like (12 screens) |
+| 138 | [`fe588e44`](https://github.com/fullstackfull/lavkoo/pull/138/commits/fe588e44497a39da307554e6feaed2cc7a19d743) | NOT GREEN | 1 failure, 26 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | A1-08 and A2-14: the Saudi route surface and the customer tables are compared with main, not counted by hand |
+| 137 | [`f708d5f5`](https://github.com/fullstackfull/lavkoo/pull/137/commits/f708d5f58df737e919bd2886d9854fbe4a3c820f) | NOT GREEN | 6 failure, 17 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 09:43 UTC | E-17.2: a running balance belongs to one seller, one selling company and one currency (off by default; the dou |
+| 136 | [`d95ed39b`](https://github.com/fullstackfull/lavkoo/pull/136/commits/d95ed39ba54781b9dae871126e2f2981ea092e33) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | D2-V2.1 to .3: a country switches cash on delivery, digital payment or offline payment off for its own storefr |
+| 135 | [`ebbce05a`](https://github.com/fullstackfull/lavkoo/pull/135/commits/ebbce05a5fa9203b16ba7d15cd59a6d96abfc22b) | NOT GREEN | 6 failure, 17 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 09:43 UTC | E-17.1: a settlement is drawn in one currency, and never nets two (draft, off by default, stacked on #118) |
+| 134 | [`14c85671`](https://github.com/fullstackfull/lavkoo/pull/134/commits/14c8567101e7cb530eb2ab540aea90405d950f30) | NOT GREEN | 6 failure, 15 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 09:43 UTC | G-V2: tests for the admin sign-in throttle and the status check (under rework: reviewers found them weaker tha |
+| 133 | [`18bd311f`](https://github.com/fullstackfull/lavkoo/pull/133/commits/18bd311fcaa2f72c2a1b062b15edc7dc9aaac429) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | I2-06: the legal texts a customer accepts are not the operating rules the platform applies to itself |
+| 132 | [`9510d42d`](https://github.com/fullstackfull/lavkoo/pull/132/commits/9510d42de0c2a9e644a53d40d83708fe5b83f243) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | D2-04: pin the six payment gateway registries to each other with a test that reads them |
+| 131 | [`cf0228b8`](https://github.com/fullstackfull/lavkoo/pull/131/commits/cf0228b8f4dc17222288a85f1ba1e5427fdbfae1) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | E-08: an account deletion that keeps the customer's money, behind a flag that is off |
+| 130 | [`c53ac2c3`](https://github.com/fullstackfull/lavkoo/pull/130/commits/c53ac2c351ae241707625ae69534f9fd3df12ecd) | NOT GREEN | 1 failure, 24 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | E-02.3: the room the structure leaves for shared balances, which nothing reads (draft, expand only, stacked on |
+| 129 | [`7ca87a9f`](https://github.com/fullstackfull/lavkoo/pull/129/commits/7ca87a9f0526823e1408da91440e9ed5fe3a5200) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | I1-12.1, I1-12.2: a coupon is read and written only in the money it was typed in — and a session leak that cor |
+| 128 | [`2629b9f1`](https://github.com/fullstackfull/lavkoo/pull/128/commits/2629b9f151b373c15de472e6fea2b28e511770ca) | NOT GREEN | 1 failure, 24 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | E-01, E-02 foundation: a dormant wallet and loyalty account per market, expand only, with a read-only reconcil |
+| 127 | [`2976ebb2`](https://github.com/fullstackfull/lavkoo/pull/127/commits/2976ebb2a2cfa0e72974c55cca8855ed9165c23c) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | F-10.2, F-12.2, F-12.3: a banner section's theme folder is chosen before the storefront narrows it, and a them |
+| 126 | [`331ee671`](https://github.com/fullstackfull/lavkoo/pull/126/commits/331ee6712974c8299eaa64ad621175c31cb277f1) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | J-13.1 backend half: every customer answer that carries an order carries the storefront and the currency it wa |
+| 125 | [`6b1bf942`](https://github.com/fullstackfull/lavkoo/pull/125/commits/6b1bf942f8273622290548bb01f336572d960f56) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | I1-07.2, I1-07.3: a storefront that may not sell is sent no marketing, and every notification type is listed a |
+| 124 | [`3a23dadc`](https://github.com/fullstackfull/lavkoo/pull/124/commits/3a23dadc1c2a8fb61fa8a2958ddf4a28ad8a3075) | NOT GREEN | 6 failure, 15 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 09:43 UTC | M2-19: the Saudi literals in the platform's code are a closed list that fails on a new one (tests only) |
+| 123 | [`53b1d22f`](https://github.com/fullstackfull/lavkoo/pull/123/commits/53b1d22ff80ff909a4086c79397612d612c9e008) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | the status, refund and due-payment notifications of an earlier order are sent in every state in which a storef |
+| 122 | [`ce8786b7`](https://github.com/fullstackfull/lavkoo/pull/122/commits/ce8786b777a327336324a7f8e41b3eef15721f4e) | NOT GREEN | 6 failure, 17 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 09:43 UTC | six legacy behaviours of main are pinned as they are: push language, push topics, the abandoned-cart ledger, o |
+| 121 | [`af88f045`](https://github.com/fullstackfull/lavkoo/pull/121/commits/af88f04560aa243157a8bc7e83c2cc28787804af) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | the legal text version key, the policy registry kept apart from legal documents and a scan for claims of compl |
+| 120 | [`2ab62bb5`](https://github.com/fullstackfull/lavkoo/pull/120/commits/2ab62bb5836a27295b1c3ff5dd4f2ab6fa83e6a8) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | the coupon rules of the customer API, the currency round trip and the vendor ownership are pinned as they are |
+| 119 | [`71a05e62`](https://github.com/fullstackfull/lavkoo/pull/119/commits/71a05e62af27a1ca123b4d09362e5c614fd07d82) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | a stopped storefront still serves its cart, wishlist and catalogue and refuses only a new sale, and the platfo |
+| 118 | [`533e4cbf`](https://github.com/fullstackfull/lavkoo/pull/118/commits/533e4cbf09acf15a827797f6dd1a5e5c5b1d0a85) | NOT GREEN | 6 failure, 15 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 09:43 UTC | the customer balance answers, the ledger edit scan and the vendor ledger entry are pinned as they are (E-04.2; |
+| 117 | [`7a638ed1`](https://github.com/fullstackfull/lavkoo/pull/117/commits/7a638ed1d4a44a4b7f872c5ff5c0ec7689f3a9cf) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | every writer of orders says what keeps a stopped storefront out of it, and the marketplace dispatch is pinned |
+| 116 | [`8ab3a4dd`](https://github.com/fullstackfull/lavkoo/pull/116/commits/8ab3a4dd0cd2fe1440812c8f08c4e9dbdb0a3174) | NOT GREEN | 6 failure, 15 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (failure); Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) (failure); Strict-mode tests, MariaDB 11.4.2 (failure); Tests, SQLite (PHP 8.2) (failure); Tests, SQLite (PHP 8.3) (failure) | 2026-12-05 09:43 UTC | a vendor lists, views, edits, switches and deletes only the coupons that are theirs, in the seller app and in |
+| 115 | [`d5755860`](https://github.com/fullstackfull/lavkoo/pull/115/commits/d57558609e6040bf3fabecf90fd0e9e3cb172663) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | the lifecycle and the legal texts of a storefront are run from the admin panel, behind three permissions, by t |
+| 114 | [`c440a9f1`](https://github.com/fullstackfull/lavkoo/pull/114/commits/c440a9f18d46a46c87a43a84c6a92e7ee5b70a29) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | the legal text of a storefront is written, approved, published and revoked through one audited service and a c |
+| 113 | [`71c01d0d`](https://github.com/fullstackfull/lavkoo/pull/113/commits/71c01d0d8cbc26caf12397fdc9a0e296e1522b74) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | a channel with no renderer (the seller app) is sent no theme section; a channel never shares a cached page; th |
+| 112 | [`eaa04e2f`](https://github.com/fullstackfull/lavkoo/pull/112/commits/eaa04e2f66eed2f4d0c9373f254ae21f7b5e2a43) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | one storefront's theme is published, scheduled, previewed and delivered without touching another's, and the ca |
+| 111 | [`7e19d284`](https://github.com/fullstackfull/lavkoo/pull/111/commits/7e19d28401b822126df03fd1db3c4b8c1d71353b) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | a storefront is a draft, ready, active or paused (browse only, maintenance or redirect), kept in the database |
+| 110 | [`13eda6f1`](https://github.com/fullstackfull/lavkoo/pull/110/commits/13eda6f1a1d0da439e39e3076375782c9d8eecb9) | NOT GREEN | 23 cancelled -- Address tests, MariaDB 11.4.2 (cancelled); Address tests, MySQL 8 (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); Fulfillment + security tests, MariaDB 11.4.2 (cancelled); Fulfillment + security tests, MySQL 8 (cancelled); No secret or personal data added (cancelled) | 2026-12-05 09:43 UTC | a storefront's business pages carry its own legal texts, in the visitor's language, and the agreement links na |
+| 109 | [`bb55ab83`](https://github.com/fullstackfull/lavkoo/pull/109/commits/bb55ab8350bdf1776be22876c7ea2095533877cf) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | a wallet or loyalty ledger row says what stands behind it, who made a manual one, and the market it was made i |
+| 108 | [`11a9707f`](https://github.com/fullstackfull/lavkoo/pull/108/commits/11a9707f8d76e4e300d401f07642b343da9b4058) | NOT GREEN | 18 cancelled, 5 success -- Address tests, MariaDB 11.4.2 (cancelled); Address tests, MySQL 8 (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); Fulfillment + security tests, MariaDB 11.4.2 (cancelled); Fulfillment + security tests, MySQL 8 (cancelled); Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) (cancelled) | 2026-12-05 09:43 UTC | the seller app can ask who it is, and the seller order list and detail carry the storefront and currency of ea |
+| 107 | [`62b8e4ad`](https://github.com/fullstackfull/lavkoo/pull/107/commits/62b8e4ad9c2cf5efed56167e9f95e9e076b73e93) | NOT GREEN | 11 cancelled, 1 failure, 11 success -- Deployment overlay (artifact, deploys nothing) (failure); Fulfillment + security tests, MySQL 8 (cancelled); Sales-channel and cost tests, MariaDB 11.4.2 (costs) (cancelled); Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) (cancelled); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) (cancelled); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) (cancelled) | 2026-12-05 09:43 UTC | each storefront serves its own active theme, and activating one never deactivates another's (F-01 criteria 0 t |
+| 106 | [`a8069b1a`](https://github.com/fullstackfull/lavkoo/pull/106/commits/a8069b1a6e58b4871be7cbe6d2cb8d8bb115d936) | NOT GREEN | 21 cancelled -- Address tests, MariaDB 11.4.2 (cancelled); Address tests, MySQL 8 (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); Fulfillment + security tests, MariaDB 11.4.2 (cancelled); Fulfillment + security tests, MySQL 8 (cancelled); No secret or personal data added (cancelled) | 2026-12-05 09:43 UTC | the vendor password reset and the Zender gateway no longer write one-time codes or their message to the log (m |
+| 105 | [`01cefbc1`](https://github.com/fullstackfull/lavkoo/pull/105/commits/01cefbc1328a0e91286e61bd7b9b68c5d430d2db) | NOT GREEN | 23 cancelled -- Address tests, MariaDB 11.4.2 (cancelled); Address tests, MySQL 8 (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); Fulfillment + security tests, MariaDB 11.4.2 (cancelled); Fulfillment + security tests, MySQL 8 (cancelled); No secret or personal data added (cancelled) | 2026-12-05 09:43 UTC | a market does not sell on an empty legal requirement or without a recorded independent legal review (I2-02, I2 |
+| 104 | [`c1aac4f7`](https://github.com/fullstackfull/lavkoo/pull/104/commits/c1aac4f7a189e024b9bbd110a42905a6bf480cb1) | NOT GREEN | 23 cancelled, 1 success -- Address tests, MariaDB 11.4.2 (cancelled); Address tests, MySQL 8 (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); Fulfillment + security tests, MariaDB 11.4.2 (cancelled); Fulfillment + security tests, MySQL 8 (cancelled); No secret or personal data added (cancelled) | 2026-12-05 09:43 UTC | the Saudi baseline pack is a named job on both engines and no pull request may change a golden answer (M2-01, |
+| 103 | [`d100dd01`](https://github.com/fullstackfull/lavkoo/pull/103/commits/d100dd01827347cb6734977ed8938542c48eb36d) | NOT GREEN | 13 cancelled, 1 failure, 9 success -- Address tests, MariaDB 11.4.2 (cancelled); Deployment overlay (artifact, deploys nothing) (failure); Fulfillment + security tests, MariaDB 11.4.2 (cancelled); PHP syntax (8.3) (cancelled); Sales-channel and cost tests, MariaDB 11.4.2 (costs) (cancelled); Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) (cancelled) | 2026-12-05 09:43 UTC | a refund worked out from the original payment (D1-10, draft, prepared and not adopted) |
+| 102 | [`d2d130f8`](https://github.com/fullstackfull/lavkoo/pull/102/commits/d2d130f8a59b3562eb1b2b26122884a6d5cf0c2f) | NOT GREEN | 15 cancelled, 1 failure, 5 success -- Address tests, MariaDB 11.4.2 (cancelled); Deployment overlay (artifact, deploys nothing) (failure); Fulfillment + security tests, MySQL 8 (cancelled); No secret or personal data added (cancelled); PHP syntax (8.3) (cancelled); Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) (cancelled) | 2026-12-05 09:43 UTC | the rows of order_taxes add up to the tax of the order (D1-07, draft, awaiting finance review) |
+| 101 | [`1447d433`](https://github.com/fullstackfull/lavkoo/pull/101/commits/1447d43359808ad92eef8fbf032725527d91e4da) | NOT GREEN | 4 cancelled, 1 failure, 18 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) (cancelled); Sales-channel and cost tests, MySQL 8.0 (costs) (cancelled); Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) (cancelled); Strict-mode tests, MariaDB 11.4.2 (cancelled) | 2026-12-05 09:43 UTC | a refund names the money and the company of its order (D1-10 first criterion, additive, recording only) (draft |
+| 100 | [`9908240c`](https://github.com/fullstackfull/lavkoo/pull/100/commits/9908240c50e269ee11e6309c9bea8fd618ddc95d) | NOT GREEN | 7 cancelled, 1 failure, 13 success -- Deployment overlay (artifact, deploys nothing) (failure); Sales-channel and cost tests, MariaDB 11.4.2 (costs) (cancelled); Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) (cancelled); Sales-channel and cost tests, MySQL 8.0 (concurrency) (cancelled); Sales-channel and cost tests, MySQL 8.0 (costs) (cancelled); Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) (cancelled) | 2026-12-05 09:43 UTC | a customer embedded in an order, refund, review or chat carries no wallet balance, loyalty points or referral |
+| 99 | [`9a57012e`](https://github.com/fullstackfull/lavkoo/pull/99/commits/9a57012e6a63ad83e1f57a18e5955f5c496a8b4b) | NOT GREEN | 23 cancelled -- Address tests, MariaDB 11.4.2 (cancelled); Address tests, MySQL 8 (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); Fulfillment + security tests, MariaDB 11.4.2 (cancelled); Fulfillment + security tests, MySQL 8 (cancelled); No secret or personal data added (cancelled) | 2026-12-05 09:43 UTC | a storefront is taxed by its own setup and cannot sell before its tax is approved (D1-07, GCC-05 step 11, off |
+| 98 | [`718edb99`](https://github.com/fullstackfull/lavkoo/pull/98/commits/718edb99542cc3f07169bbf4a09fe03a0b270f2a) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | what an order keeps of its tax is pinned, and its tax row stops writing '' into an integer column (D1-07 step |
+| 97 | [`177d80bc`](https://github.com/fullstackfull/lavkoo/pull/97/commits/177d80bc6997f5942227b02c262fedfdafcda5ac) | NOT GREEN | 21 cancelled -- Address tests, MariaDB 11.4.2 (cancelled); Address tests, MySQL 8 (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); Fulfillment + security tests, MariaDB 11.4.2 (cancelled); Fulfillment + security tests, MySQL 8 (cancelled); No secret or personal data added (cancelled) | 2026-12-05 09:43 UTC | golden answers of the checkout, recorded from main, that every GCC branch must leave unchanged while its switc |
+| 96 | [`e624e43e`](https://github.com/fullstackfull/lavkoo/pull/96/commits/e624e43e7039a2dad088d4c659cf5cc6d83737ed) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | six-country isolation for every ordered pair (M2-02) and one customer across the storefronts (M2-04) (draft, s |
+| 95 | [`61899f41`](https://github.com/fullstackfull/lavkoo/pull/95/commits/61899f41d53241a8b35381cb7a9b9bd4aec0db95) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | a customer's balances are written by their known writers and by nothing else — the review found one spelling c |
+| 94 | [`a0289e75`](https://github.com/fullstackfull/lavkoo/pull/94/commits/a0289e75df1c77e5a3a9929b60fb59aa0dd2492b) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | every test directory runs on a real MySQL or MariaDB, or says why it does not (draft) |
+| 93 | [`5e128f06`](https://github.com/fullstackfull/lavkoo/pull/93/commits/5e128f062f020e51e77c113327be7e60fab2dd9a) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | a paid order no longer appends its customer, guest, address and order ids to a file under storage/logs (draft) |
+| 92 | [`cdf825b2`](https://github.com/fullstackfull/lavkoo/pull/92/commits/cdf825b21e85762ca67415db8a5c7af42eac2839) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | every test starts from an empty database on a real server (draft) |
+| 91 | [`2a175311`](https://github.com/fullstackfull/lavkoo/pull/91/commits/2a17531173ef17840b0fca30c8dde7258a61f13b) | NOT GREEN | 19 cancelled, 2 success -- Deployment overlay (artifact, deploys nothing) (cancelled); Fulfillment + security tests, MariaDB 11.4.2 (cancelled); Fulfillment + security tests, MySQL 8 (cancelled); No secret or personal data added (cancelled); PHP syntax (8.2) (cancelled); PHP syntax (8.3) (cancelled) | 2026-12-05 09:43 UTC | the exact protection rule for main and a CODEOWNERS file, for a person to apply (draft; nothing is applied) |
+| 90 | [`05c554a3`](https://github.com/fullstackfull/lavkoo/pull/90/commits/05c554a333961300fd663c7c17dbce744067d7d6) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | GCC-13: the company that sells in each country is registered and stamped on the order (draft, off by default, |
+| 89 | [`ea6827da`](https://github.com/fullstackfull/lavkoo/pull/89/commits/ea6827da67a959c2cae938dfc68db73e5174903a) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | three checkout statements a strict SQL server refuses now name the column they group by (draft) |
+| 88 | [`b5a3b5d1`](https://github.com/fullstackfull/lavkoo/pull/88/commits/b5a3b5d15a24f9e2127eb3fd843a157afd3cec44) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | E-06: wallet:reconcile, a read-only proof that wallet balances and loyalty points equal their ledgers (draft) |
+| 87 | [`fd40399c`](https://github.com/fullstackfull/lavkoo/pull/87/commits/fd40399c1aed9d684868ef3edb7f4d11994742bf) | NOT GREEN | 23 cancelled -- Address tests, MariaDB 11.4.2 (cancelled); Address tests, MySQL 8 (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); Fulfillment + security tests, MariaDB 11.4.2 (cancelled); Fulfillment + security tests, MySQL 8 (cancelled); No secret or personal data added (cancelled) | 2026-12-05 09:43 UTC | GCC-05 slices 1 to 5: a storefront trades in its own currency; its amounts, shipping and coupons are its own; |
+| 86 | [`49e170fe`](https://github.com/fullstackfull/lavkoo/pull/86/commits/49e170fecbc2680802508e54194f5bff97fbf1a4) | NOT GREEN | 1 failure, 7 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | CI evidence only, do not merge: the baseline hotfix tree on MariaDB 11.4.2 and MySQL 8 (draft) |
+| 85 | [`b83fd189`](https://github.com/fullstackfull/lavkoo/pull/85/commits/b83fd1895a885af8b618ce3ff8a3869c8186b731) | every job success or skipped | 7 success | 2026-12-05 09:43 UTC | Baseline hotfix, stage 0: remove the open maintenance routes and stop logging one-time codes (draft, deploymen |
+| 84 | [`630d28e1`](https://github.com/fullstackfull/lavkoo/pull/84/commits/630d28e184ef25b1e0925691ba85fd8f52eaeba9) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | GCC-20 x GCC-14c: the platform admin API reaches the markets of the grant that the staff country scope leaves |
+| 83 | [`8ff34109`](https://github.com/fullstackfull/lavkoo/pull/83/commits/8ff3410955fb14c6c27a66f7b74834bcfa216ff4) | NOT GREEN | 1 failure, 26 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | integration check of the GCC stack on MySQL 8 and MariaDB 11.4, Catalog and StaffScope groups added (CI eviden |
+| 82 | [`8a7e7baf`](https://github.com/fullstackfull/lavkoo/pull/82/commits/8a7e7bafd2bd8b95e3869ca28dea3c4f2a77a910) | NOT GREEN | 23 cancelled -- Address tests, MariaDB 11.4.2 (cancelled); Address tests, MySQL 8 (cancelled); Deployment overlay (artifact, deploys nothing) (cancelled); Fulfillment + security tests, MariaDB 11.4.2 (cancelled); Fulfillment + security tests, MySQL 8 (cancelled); No secret or personal data added (cancelled) | 2026-12-05 09:43 UTC | GCC-14c slice 3: staff country scopes for the shared layout, the people, the dashboard, the reports and the he |
+| 81 | [`0f512114`](https://github.com/fullstackfull/lavkoo/pull/81/commits/0f512114f4b216551f858d5876df86994fa95d8e) | NOT GREEN | 1 failure, 6 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | CI evidence for the security hotfix with a 45-minute MySQL job (do not merge) |
+| 80 | [`cb3db363`](https://github.com/fullstackfull/lavkoo/pull/80/commits/cb3db36359e9b4e86b2734645e1a21b640e34228) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | GCC-20 phase 2, delivery 2: grants that can end and be narrowed, a tamper-evident audit trail, isolation tests |
+| 79 | [`ebf59d2c`](https://github.com/fullstackfull/lavkoo/pull/79/commits/ebf59d2c75467350222bee43f43e70d18fd9e935) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | GCC-20 phase 2, delivery 1: second factor and session rules for the platform admin API (default off) |
+| 78 | [`fafa1a2e`](https://github.com/fullstackfull/lavkoo/pull/78/commits/fafa1a2e863579c0741a6f28e832025420fb458d) | NOT GREEN | 1 cancelled, 1 failure, 5 success -- Deployment overlay (artifact, deploys nothing) (failure); Fulfillment + security tests, MySQL 8 (cancelled) | 2026-12-05 09:43 UTC | security hotfix from the server baseline 698aa1e, 24 pull requests as one net change each (deployment branch, |
+| 77 | [`81a28367`](https://github.com/fullstackfull/lavkoo/pull/77/commits/81a28367522853acd6b8d0a07a081a29f60fbfe1) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | GCC-14c slice 2: staff country scopes for the order, POS and refund screens of the admin panel (default off) |
+| 76 | [`0ad49d2a`](https://github.com/fullstackfull/lavkoo/pull/76/commits/0ad49d2a1ac92ea9b2885c7a60801dbf591c4321) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | GCC-14b slice 2: close the sites slice 1 left open, and prove the isolation between the six countries (default |
+| 75 | [`47b78ab8`](https://github.com/fullstackfull/lavkoo/pull/75/commits/47b78ab8952edaf72f36b27c38d56d3e53135518) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | integration check of the whole security set on main (CI evidence only, do not merge) |
+| 74 | [`712509a1`](https://github.com/fullstackfull/lavkoo/pull/74/commits/712509a10366308f709d74d06b29a71a47612f56) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | staff country scopes for the product screens of the admin panel (GCC-14c slice 1, off by default; stacked on # |
+| 73 | [`41749729`](https://github.com/fullstackfull/lavkoo/pull/73/commits/417497291f7eb0add1de5b1b8eb4d4c1bb8e40e6) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | the module middleware takes a list of permissions, and the routes several screens call ask for them (stacked o |
+| 72 | [`1c779d27`](https://github.com/fullstackfull/lavkoo/pull/72/commits/1c779d27b8cc5d2c8f689695c07bf1c1329cfe31) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | a SKU or barcode is unique inside a country, not across all of them (GCC-14b slice 1, switch off by default; s |
+| 71 | [`b83a8151`](https://github.com/fullstackfull/lavkoo/pull/71/commits/b83a8151e18cf3b690736bc1b2634cb712a0a78a) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | platform admin API level 1, a read-only monitor for the platform owner (GCC-20, off by default; stacked on #64 |
+| 70 | [`8cd82250`](https://github.com/fullstackfull/lavkoo/pull/70/commits/8cd82250efb3d0ac9db7492e3de3f0ea593ce0f8) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | the classic admin header search drops what the employee's role does not hold, and its recent searches only lis |
+| 69 | [`4096f1be`](https://github.com/fullstackfull/lavkoo/pull/69/commits/4096f1bedcb75bc67d81d5bdef91ab98b791535a) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | paid digital files can be kept off the public disk and streamed through the checks the routes already make (op |
+| 68 | [`9a1c850c`](https://github.com/fullstackfull/lavkoo/pull/68/commits/9a1c850c18e5f423c3b9a69b4e7837aab5a1518c) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | the AI helpers of the auction and product forms ask staff for their permission, and the barcode sheet is no lo |
+| 67 | [`822e16c6`](https://github.com/fullstackfull/lavkoo/pull/67/commits/822e16c669351926f6ce18f2fb76c9fb6eee383e) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | the admin routes that asked for no permission ask for the permission of their menu, part 2 (stacked on #65) |
+| 66 | [`7bdc7d9f`](https://github.com/fullstackfull/lavkoo/pull/66/commits/7bdc7d9f66d252bf118e6b4e0c448cf4f1f7b10c) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | three admin handlers use the list their own screen is built from |
+| 65 | [`8e3479dc`](https://github.com/fullstackfull/lavkoo/pull/65/commits/8e3479dc326b3e94d1fc4ff7314c77207f33c834) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | the AI settings, the VAT and tax settings and the tax reports ask for the permission of their menu |
+| 64 | [`216c2795`](https://github.com/fullstackfull/lavkoo/pull/64/commits/216c2795d2ee845a2d076b06e366bc12b2028495) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | the admin chooses, shows and filters a product's country (GCC-14a, off by default) |
+| 63 | [`de0a7d5e`](https://github.com/fullstackfull/lavkoo/pull/63/commits/de0a7d5ec401957528b1bfbe2c9912f0b47b5469) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | uploads are stored under a data extension, an SVG is never an image, stored names are plain, and the digital d |
+| 62 | [`f96cc6cd`](https://github.com/fullstackfull/lavkoo/pull/62/commits/f96cc6cdf2ec5e2f7449a7cf581151baf3bd37cd) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | customer and delivery-man password resets and order tracking name one account by equality, and only the server |
+| 61 | [`c26ad9da`](https://github.com/fullstackfull/lavkoo/pull/61/commits/c26ad9da295d3e6fbac75228cc0ac2bc92f2a63a) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | the vendor panel's shop pages act on the signed-in seller's shop, not on an id from the request |
+| 60 | [`75512094`](https://github.com/fullstackfull/lavkoo/pull/60/commits/7551209451df1f587aacef7c45563f62a866498b) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | the REST existing-account-check needs the token the social login gave, not just an email |
+| 59 | [`edbb1675`](https://github.com/fullstackfull/lavkoo/pull/59/commits/edbb16754dc3944d57344a0e21c0988ab411b440) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | the customer web sign-in pages act only for the phone or account this browser verified |
+| 58 | [`40020ae5`](https://github.com/fullstackfull/lavkoo/pull/58/commits/40020ae5f67eb5e503d78b95d98629b8edce01b6) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | a seller's password reset names one seller by equality, and only the server can issue the proof |
+| 57 | [`8858800a`](https://github.com/fullstackfull/lavkoo/pull/57/commits/8858800aeccae82f58c70d4df590b1dab697a4cd) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | an admin edits only their own profile, never the account named in the URL |
+| 56 | [`f2e6f2c7`](https://github.com/fullstackfull/lavkoo/pull/56/commits/f2e6f2c7cc16519f2952527adca85faeb8f40195) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | a payment is settled for the payer it names, and leaves the process as it found it |
+| 55 | [`cbd976a6`](https://github.com/fullstackfull/lavkoo/pull/55/commits/cbd976a6267abde89337c68efcd24a0244a4109b) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | the first order of a referred customer no longer fails after it is committed |
+| 54 | [`54a0be56`](https://github.com/fullstackfull/lavkoo/pull/54/commits/54a0be563ddd11aa62a5c3b72ef402e3a059751a) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | a cart row can only be changed by the customer it belongs to, into a variation of its own product |
+| 53 | [`7e32bba2`](https://github.com/fullstackfull/lavkoo/pull/53/commits/7e32bba2d4df4853644b031eb1053b90b0530098) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | a payment is finished in the storefront it was started in, and the flag runbook (GCC-02/03, default off) |
+| 52 | [`ead8e2a8`](https://github.com/fullstackfull/lavkoo/pull/52/commits/ead8e2a883fbab16be1a76a54dee33459fadaf34) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | the seller APIs act only on the seller's own products and reviews |
+| 51 | [`a4356eed`](https://github.com/fullstackfull/lavkoo/pull/51/commits/a4356eede9e40d1dda37d020e026fb3d26b9ab51) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | only the panels see unapproved reviews, not pages that start with the same letters |
+| 50 | [`98191fff`](https://github.com/fullstackfull/lavkoo/pull/50/commits/98191fff196767cd0edc66d632480e32e741feff) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | caches built from a storefront's products are kept per storefront (GCC-02/03, default off) |
+| 49 | [`b52d9b2a`](https://github.com/fullstackfull/lavkoo/pull/49/commits/b52d9b2a9050bd9c036df6a3657a65c5ee668ba6) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | the web checkout and web payment routes refuse a storefront that may not sell (GCC-11, default off) |
+| 48 | [`4a821d3c`](https://github.com/fullstackfull/lavkoo/pull/48/commits/4a821d3ca29fa60afe07cf378c71c80304ae0e21) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | a cart only holds and changes the rows of its storefront; by-id reads, banners and search follow it (GCC-02/03 |
+| 47 | [`e0dd5dc2`](https://github.com/fullstackfull/lavkoo/pull/47/commits/e0dd5dc206a77201f61df32a0ce43998971f90b8) | NOT GREEN | 1 failure, 22 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | products belong to one country, and a storefront shows only its own (GCC-02/03, default off) |
+| 46 | [`c07cd364`](https://github.com/fullstackfull/lavkoo/pull/46/commits/c07cd3641be7d488ccd93e1848615aa7cc256744) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | searches only return products a customer may see |
+| 45 | [`d78ef203`](https://github.com/fullstackfull/lavkoo/pull/45/commits/d78ef20356dd42d9643624004f9056bb4110fe97) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | social login confirmation needs the provider email of this session |
+| 44 | [`61798e85`](https://github.com/fullstackfull/lavkoo/pull/44/commits/61798e8592ff24934de67a41995f4fba967d03c8) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | public seller registration cannot approve itself, a seller who is not approved has no session, and a seller is |
+| 43 | [`82b6dfa3`](https://github.com/fullstackfull/lavkoo/pull/43/commits/82b6dfa3c3cd195d7da7265e378efec93764a513) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | record explicit legal acceptances against the text a customer saw (GCC-11, test-only) |
+| 42 | [`25349536`](https://github.com/fullstackfull/lavkoo/pull/42/commits/253495361293e4d7532dd3706148031865facbaa) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | new-sale routes refuse a storefront that may not sell yet (GCC-11, default off) |
+| 41 | [`f096f4bc`](https://github.com/fullstackfull/lavkoo/pull/41/commits/f096f4bcc7d9f7a4bb2f534019d67e3bedcf865b) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | unpublished posts and draft copies are no longer public |
+| 40 | [`8c6236dc`](https://github.com/fullstackfull/lavkoo/pull/40/commits/8c6236dcd1a9a35b78ad5614ae7964068a376688) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | unpublished business pages no longer leak through source=admin |
+| 39 | [`8149090c`](https://github.com/fullstackfull/lavkoo/pull/39/commits/8149090c54014903ef02ba1c98ca7920cab9216e) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | list whether each storefront may sell yet (GCC-11) |
+| 38 | [`122960e9`](https://github.com/fullstackfull/lavkoo/pull/38/commits/122960e9dd91cfeb0db615e3369b1430ea2bb3ab) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | GCC-11 legal readiness per storefront, not enforced |
+| 37 | [`2344fa30`](https://github.com/fullstackfull/lavkoo/pull/37/commits/2344fa303c3801a653b5ee58f066fb62e247d9d9) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | scope storefront-facing caches by market, bind the storefront on product, theme and page routes |
+| 36 | [`8a4eca3b`](https://github.com/fullstackfull/lavkoo/pull/36/commits/8a4eca3b18c7b6ce19b6e857c8da11a46960b40d) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | debit the USD order amount in whole cents in every store currency |
+| 35 | [`7c75b7f4`](https://github.com/fullstackfull/lavkoo/pull/35/commits/7c75b7f4f838e78d9c516f775919fed6963de9fd) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | charge the seller app POS sale its server total, in the store currency |
+| 34 | [`832377a3`](https://github.com/fullstackfull/lavkoo/pull/34/commits/832377a3c987db74119d3ae7db8b52ed9375ccb8) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | characterize checkout and POS wallet debit boundaries |
+| 33 | [`8af7d149`](https://github.com/fullstackfull/lavkoo/pull/33/commits/8af7d149519d6869ae0c43ba273cce4262b5964a) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | close withdraw requests on POST with CSRF instead of GET |
+| 32 | [`726e681e`](https://github.com/fullstackfull/lavkoo/pull/32/commits/726e681e48d3f0c62959459d963f7a57a777179d) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | scope seller withdraw updates and closes to the owning seller |
+| 31 | [`00b99740`](https://github.com/fullstackfull/lavkoo/pull/31/commits/00b9974091fcf9b0abecdb170841941c24fa268a) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | characterize seller withdraw creation boundaries on v3 and v2 |
+| 30 | [`4f66dce1`](https://github.com/fullstackfull/lavkoo/pull/30/commits/4f66dce11f21691b136bab6e55a9f53c5644979d) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | refuse a non-positive wallet paid amount in the v3 seller POS |
+| 29 | [`73708954`](https://github.com/fullstackfull/lavkoo/pull/29/commits/73708954825e14b66e36abe365cc97a6a71d77d8) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | grant the first-order referral reward at most once |
+| 28 | [`8c8d32a6`](https://github.com/fullstackfull/lavkoo/pull/28/commits/8c8d32a67f123ea11138ea4fade1d1de30bc4667) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | X-Storefront header and public storefront list, Saudi-only while off |
+| 27 | [`df1c778a`](https://github.com/fullstackfull/lavkoo/pull/27/commits/df1c778a16f0332b3fca04c5be22b68563fc5120) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | refuse rejected, pending and suspended seller tokens on v2 refunds |
+| 26 | [`d65a7f5d`](https://github.com/fullstackfull/lavkoo/pull/26/commits/d65a7f5d3e3a7c9f284379b1e9cb026196f6b6c6) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | characterize who may change order status and decide refunds on each surface |
+| 25 | [`bb0ec132`](https://github.com/fullstackfull/lavkoo/pull/25/commits/bb0ec13243126ceaccc4863e43a10036f6a13517) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | characterize the referral reward writers and pin their defects as they run today |
+| 24 | [`eebb5884`](https://github.com/fullstackfull/lavkoo/pull/24/commits/eebb58841ded87581743c06a626c8daf37489d50) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | characterize stock and hold behaviour, four findings pinned as they are |
+| 23 | [`59aa9789`](https://github.com/fullstackfull/lavkoo/pull/23/commits/59aa97892c818ba3788b1c04b2e3c4bab4aa2576) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | request identity comes only from the guard, the request's resolver or the session |
+| 22 | [`20a99a50`](https://github.com/fullstackfull/lavkoo/pull/22/commits/20a99a5082070ac064a8b2c9cc357ecbd8629227) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | web due payments act only for the order's owner or a verified tracking session |
+| 21 | [`af862ff3`](https://github.com/fullstackfull/lavkoo/pull/21/commits/af862ff301658d0199d6a12449783f81e90ad653) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | edit-order due payments act only for the order's owner or its guest order |
+| 20 | [`75afe858`](https://github.com/fullstackfull/lavkoo/pull/20/commits/75afe858eecf7f2e57bc76a7dc537b6696c0d0c5) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | scope seller API order and refund lookups to the seller's own orders |
+| 19 | [`74372ebf`](https://github.com/fullstackfull/lavkoo/pull/19/commits/74372ebf8c830b82fcc3142423039c6f316e335f) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | add opt-in storefront middleware alias and per-country activation |
+| 18 | [`de1270f8`](https://github.com/fullstackfull/lavkoo/pull/18/commits/de1270f85c18367b3b0f53df66645b300e75c5f2) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | cover generateOrder stock refusal and lock order |
+| 17 | [`5cbc3844`](https://github.com/fullstackfull/lavkoo/pull/17/commits/5cbc384427621377d9bb1cbdc15be9c5c41dd3f9) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | receive a return once and restock its variant |
+| 16 | [`65d2d096`](https://github.com/fullstackfull/lavkoo/pull/16/commits/65d2d0963aef626b609895eb790be4a950a5f1be) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | scope signed-in customer order access to registered orders |
+| 15 | [`59133c35`](https://github.com/fullstackfull/lavkoo/pull/15/commits/59133c3523b5da08aa789a9e8a0381e6c6c319d2) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | characterize refund, loyalty formula and idempotency guards |
+| 14 | [`2ae74598`](https://github.com/fullstackfull/lavkoo/pull/14/commits/2ae74598d599c62c88f0687831475048cd2091b6) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | run the wallet and loyalty tests on MySQL 8.0 and MariaDB 11.4.2 |
+| 13 | [`516881c5`](https://github.com/fullstackfull/lavkoo/pull/13/commits/516881c580c0a6d03ecef5e94c71b502431ed24d) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | wallet POS sales and edited-order due payments are atomic and lock in product order |
+| 12 | [`dd5f95e4`](https://github.com/fullstackfull/lavkoo/pull/12/commits/dd5f95e40c055d6615fa87d081ef3e5c86abf7fc) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | checkout and return credit honour a refused wallet debit |
+| 11 | [`7fc382c8`](https://github.com/fullstackfull/lavkoo/pull/11/commits/7fc382c869df82dce43a4516b07d4b880892ef4e) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | refuse a debit that would take the balance below zero, inside the customer lock |
+| 10 | [`9b398748`](https://github.com/fullstackfull/lavkoo/pull/10/commits/9b398748e81b31c5b7538c07f4f781c22cf9ed80) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | serialise point balance writes and make point-to-wallet conversion atomic |
+| 9 | [`f2866840`](https://github.com/fullstackfull/lavkoo/pull/9/commits/f286684077aa0da6bc0ed4730f9156586558f4b2) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | serialise customer wallet writes behind a row lock |
+| 8 | [`a8c6a42b`](https://github.com/fullstackfull/lavkoo/pull/8/commits/a8c6a42bad0a4e9cc2ca41cd113a65dc97cd0b80) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | storefront country resolution behind a default-off flag |
+| 7 | [`ad09d6c6`](https://github.com/fullstackfull/lavkoo/pull/7/commits/ad09d6c6402b7f44e12f058816445cdc3d21bf4b) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | read Paymera header secret from config; stop logging the callback |
+| 6 | [`5c4b3e66`](https://github.com/fullstackfull/lavkoo/pull/6/commits/5c4b3e6615ecf8357b26baa89ebcdf7a3f6dd1c5) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | Saudi wallet: characterize the customer wallet ledger (test-only, draft) |
+| 5 | [`cf7d3e28`](https://github.com/fullstackfull/lavkoo/pull/5/commits/cf7d3e283347a5524a09e895eae54e905823c036) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | Define two coupon refusal messages that were written into language files at runtime (draft) |
+| 4 | [`1d000dfa`](https://github.com/fullstackfull/lavkoo/pull/4/commits/1d000dfa995f75c85bfa5c9a466a86de38fe32f6) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | Coupon minimum boundary: customer channels, eligible subtotal at least min_purchase (test-only, draft) |
+| 3 | [`24cc1033`](https://github.com/fullstackfull/lavkoo/pull/3/commits/24cc1033a6cba33a375c4cc59e8052fb60aa54f2) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | Remove two dead duplicate class declarations and guard against new ones (draft) |
+| 2 | [`1ca1c4d8`](https://github.com/fullstackfull/lavkoo/pull/2/commits/1ca1c4d81d60adfd694b0999e7af39119a9b42e3) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | Admin coupon minimum message: use the translation key the files define (draft) |
+| 1 | [`d664ab4b`](https://github.com/fullstackfull/lavkoo/pull/1/commits/d664ab4b0a9a9f87137e7a739e091d50b9cc1802) | NOT GREEN | 1 failure, 20 success -- Deployment overlay (artifact, deploys nothing) (failure) | 2026-12-05 09:43 UTC | Saudi baseline: test-only repair of Torod shipment discovery fixture (draft) |
 
 ## 2. Every job that is not success or skipped
 
@@ -239,1461 +239,1419 @@ skipped at the time stated.
 
 | PR | head | job | verdict | read at |
 |---|---|---|---|---|
-| 216 | `352e5ad5` | Deployment overlay (artifact, deploys nothing) | queued | 2026-12-05 08:38 UTC |
-| 216 | `352e5ad5` | No secret or personal data added | queued | 2026-12-05 08:38 UTC |
-| 216 | `352e5ad5` | PHP syntax (8.2) | queued | 2026-12-05 08:38 UTC |
-| 216 | `352e5ad5` | PHP syntax (8.3) | queued | 2026-12-05 08:38 UTC |
-| 216 | `352e5ad5` | Saudi baseline expectations unchanged | queued | 2026-12-05 08:38 UTC |
-| 216 | `352e5ad5` | Tests, SQLite (PHP 8.2) | queued | 2026-12-05 08:38 UTC |
-| 216 | `352e5ad5` | Tests, SQLite (PHP 8.3) | queued | 2026-12-05 08:38 UTC |
-| 216 | `352e5ad5` | What this change asks of a deployment | queued | 2026-12-05 08:38 UTC |
-| 216 | `352e5ad5` | What this change can affect | queued | 2026-12-05 08:38 UTC |
-| 215 | `30f1c818` | Deployment overlay (artifact, deploys nothing) | queued | 2026-12-05 08:38 UTC |
-| 215 | `30f1c818` | No secret or personal data added | queued | 2026-12-05 08:38 UTC |
-| 215 | `30f1c818` | PHP syntax (8.2) | queued | 2026-12-05 08:38 UTC |
-| 215 | `30f1c818` | PHP syntax (8.3) | queued | 2026-12-05 08:38 UTC |
-| 215 | `30f1c818` | Saudi baseline expectations unchanged | queued | 2026-12-05 08:38 UTC |
-| 215 | `30f1c818` | Tests, SQLite (PHP 8.2) | queued | 2026-12-05 08:38 UTC |
-| 215 | `30f1c818` | Tests, SQLite (PHP 8.3) | queued | 2026-12-05 08:38 UTC |
-| 215 | `30f1c818` | What this change can affect | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Address tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Address tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Catalog tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Catalog tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Checkout, payment and permission tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Checkout, payment and permission tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Customer API answer shapes, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Customer API answer shapes, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Fulfillment + security tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Fulfillment + security tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Fulfillment, security and customer tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Marketing consent tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Marketing consent tests, MySQL 8 | in_progress | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Marketplace and ledger tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Marketplace and ledger tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Notification and localization tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Notification and localization tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Payment tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Payment tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Report pagination tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Report pagination tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | in_progress | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels Ad) | in_progress | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M except Ad) | in_progress | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Sales-channel and cost tests, MySQL 8.0 (sales channels Ad) | in_progress | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Saudi baseline pack, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Saudi baseline pack, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Staff scope tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Staff scope tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Storefront tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | in_progress | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Strict-mode tests, MariaDB 11.4.2 | in_progress | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Till stock tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Till stock tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 214 | `a7742b8b` | Wallet tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 213 | `5965e586` | Deployment overlay (artifact, deploys nothing) | queued | 2026-12-05 08:38 UTC |
-| 213 | `5965e586` | No secret or personal data added | queued | 2026-12-05 08:38 UTC |
-| 213 | `5965e586` | PHP syntax (8.2) | queued | 2026-12-05 08:38 UTC |
-| 213 | `5965e586` | PHP syntax (8.3) | queued | 2026-12-05 08:38 UTC |
-| 213 | `5965e586` | Saudi baseline expectations unchanged | queued | 2026-12-05 08:38 UTC |
-| 213 | `5965e586` | Tests, SQLite (PHP 8.2) | queued | 2026-12-05 08:38 UTC |
-| 213 | `5965e586` | Tests, SQLite (PHP 8.3) | queued | 2026-12-05 08:38 UTC |
-| 213 | `5965e586` | What this change can affect | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Address tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Address tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Catalog tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Catalog tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Checkout, payment and permission tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Checkout, payment and permission tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Customer API answer shapes, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Customer API answer shapes, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Fulfillment + security tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Fulfillment + security tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Fulfillment, security and customer tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Marketing consent tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Marketing consent tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Marketplace and ledger tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Marketplace and ledger tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Notification and localization tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Notification and localization tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Payment tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Payment tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Report pagination tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Report pagination tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M except Ad) | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels Ad) | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Sales-channel and cost tests, MySQL 8.0 (costs) | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M except Ad) | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Sales-channel and cost tests, MySQL 8.0 (sales channels Ad) | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Saudi baseline pack, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Saudi baseline pack, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Staff scope tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Staff scope tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Storefront tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Strict-mode migration apply and rollback, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Strict-mode migration apply and rollback, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Strict-mode storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Strict-mode tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Strict-mode wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Till stock tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Till stock tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 212 | `78b2affa` | Wallet tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Address tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Address tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Catalog tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Catalog tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Checkout, payment and permission tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Checkout, payment and permission tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Customer API answer shapes, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Customer API answer shapes, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Fulfillment + security tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Fulfillment + security tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Fulfillment, security and customer tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Marketing consent tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Marketing consent tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Marketplace and ledger tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Marketplace and ledger tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Notification and localization tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Notification and localization tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Payment tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Payment tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Report pagination tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Report pagination tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M except Ad) | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels Ad) | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Sales-channel and cost tests, MySQL 8.0 (costs) | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M except Ad) | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Sales-channel and cost tests, MySQL 8.0 (sales channels Ad) | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Saudi baseline pack, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Saudi baseline pack, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Staff scope tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Staff scope tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Storefront tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Strict-mode migration apply and rollback, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Strict-mode migration apply and rollback, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Strict-mode storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Strict-mode tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Strict-mode wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Till stock tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Till stock tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 211 | `7816d307` | Wallet tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Address tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Address tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Catalog tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Catalog tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Checkout, payment and permission tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Checkout, payment and permission tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Customer API answer shapes, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Customer API answer shapes, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Fulfillment + security tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Fulfillment + security tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Fulfillment, security and customer tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Marketing consent tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Marketing consent tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Marketplace and ledger tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Marketplace and ledger tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Notification and localization tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Notification and localization tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Payment tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Payment tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Report pagination tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Report pagination tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M except Ad) | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels Ad) | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Sales-channel and cost tests, MySQL 8.0 (costs) | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M except Ad) | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Sales-channel and cost tests, MySQL 8.0 (sales channels Ad) | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Saudi baseline pack, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Saudi baseline pack, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Staff scope tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Staff scope tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Storefront tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Strict-mode migration apply and rollback, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Strict-mode migration apply and rollback, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Strict-mode storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Strict-mode tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Strict-mode wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Till stock tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Till stock tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 210 | `7b5de1f8` | Wallet tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Address tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Address tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Catalog tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Catalog tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Checkout, payment and permission tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Checkout, payment and permission tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Customer API answer shapes, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Customer API answer shapes, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Fulfillment + security tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Fulfillment + security tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Fulfillment, security and customer tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Marketing consent tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Marketing consent tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Marketplace and ledger tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Marketplace and ledger tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Notification and localization tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Notification and localization tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Payment tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Payment tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Report pagination tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Report pagination tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M except Ad) | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels Ad) | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Sales-channel and cost tests, MySQL 8.0 (costs) | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M except Ad) | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Sales-channel and cost tests, MySQL 8.0 (sales channels Ad) | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Saudi baseline pack, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Saudi baseline pack, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Staff scope tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Staff scope tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Storefront tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Strict-mode migration apply and rollback, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Strict-mode migration apply and rollback, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Strict-mode storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Strict-mode tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Strict-mode wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Tests, SQLite (PHP 8.2) | in_progress | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Till stock tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Till stock tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 209 | `357e4a3d` | Wallet tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Address tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Address tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Catalog tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Catalog tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Checkout, payment and permission tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Checkout, payment and permission tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Customer API answer shapes, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Customer API answer shapes, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Fulfillment + security tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Fulfillment + security tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Fulfillment, security and customer tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Marketing consent tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Marketing consent tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Marketplace and ledger tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Marketplace and ledger tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Notification and localization tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Notification and localization tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Payment tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Payment tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Report pagination tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Report pagination tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M except Ad) | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels Ad) | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Sales-channel and cost tests, MySQL 8.0 (costs) | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M except Ad) | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Sales-channel and cost tests, MySQL 8.0 (sales channels Ad) | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Saudi baseline pack, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Saudi baseline pack, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Staff scope tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Staff scope tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Storefront tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Strict-mode migration apply and rollback, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Strict-mode migration apply and rollback, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Strict-mode storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Strict-mode tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Strict-mode wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Till stock tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Till stock tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 208 | `4a5aa34d` | Wallet tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Address tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Address tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Catalog tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Catalog tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Checkout, payment and permission tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Checkout, payment and permission tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Customer API answer shapes, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Customer API answer shapes, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Fulfillment + security tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Fulfillment + security tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Fulfillment, security and customer tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Marketing consent tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Marketing consent tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Marketplace and ledger tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Marketplace and ledger tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Notification and localization tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Notification and localization tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Payment tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Payment tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Report pagination tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Report pagination tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M except Ad) | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels Ad) | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Sales-channel and cost tests, MySQL 8.0 (costs) | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M except Ad) | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Sales-channel and cost tests, MySQL 8.0 (sales channels Ad) | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Saudi baseline pack, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Saudi baseline pack, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Staff scope tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Staff scope tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Storefront tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Strict-mode migration apply and rollback, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Strict-mode migration apply and rollback, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Strict-mode storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Strict-mode tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Strict-mode wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Till stock tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Till stock tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 207 | `1a4fe0b7` | Wallet tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Address tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Address tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Catalog tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Catalog tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Checkout, payment and permission tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Checkout, payment and permission tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Customer API answer shapes, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Customer API answer shapes, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Fulfillment + security tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Fulfillment + security tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Fulfillment, security and customer tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Marketing consent tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Marketing consent tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Marketplace and ledger tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Marketplace and ledger tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Notification and localization tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Notification and localization tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Payment tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Payment tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Report pagination tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Report pagination tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M except Ad) | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels Ad) | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Sales-channel and cost tests, MySQL 8.0 (costs) | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M except Ad) | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Sales-channel and cost tests, MySQL 8.0 (sales channels Ad) | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Saudi baseline pack, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Saudi baseline pack, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Staff scope tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Staff scope tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Storefront tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Strict-mode migration apply and rollback, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Strict-mode migration apply and rollback, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Strict-mode storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Strict-mode tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Strict-mode wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Tests, SQLite (PHP 8.2) | in_progress | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Till stock tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Till stock tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 206 | `3afd6aca` | Wallet tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Address tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Address tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Catalog tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Catalog tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Checkout, payment and permission tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Checkout, payment and permission tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Customer API answer shapes, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Customer API answer shapes, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Fulfillment + security tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Fulfillment + security tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Fulfillment, security and customer tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Marketing consent tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Marketing consent tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Marketplace and ledger tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Marketplace and ledger tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Notification and localization tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Notification and localization tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Payment tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Payment tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Report pagination tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Report pagination tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M except Ad) | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels Ad) | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Sales-channel and cost tests, MySQL 8.0 (costs) | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M except Ad) | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Sales-channel and cost tests, MySQL 8.0 (sales channels Ad) | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Saudi baseline pack, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Saudi baseline pack, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Staff scope tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Staff scope tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Storefront tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Strict-mode migration apply and rollback, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Strict-mode migration apply and rollback, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Strict-mode storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Strict-mode tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Strict-mode wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Till stock tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Till stock tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 205 | `e70548a2` | Wallet tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Address tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Address tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Catalog tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Catalog tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Checkout, payment and permission tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Checkout, payment and permission tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Customer API answer shapes, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Customer API answer shapes, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Fulfillment + security tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Fulfillment + security tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Fulfillment, security and customer tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Marketing consent tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Marketing consent tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Marketplace and ledger tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Marketplace and ledger tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Notification and localization tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Notification and localization tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Payment tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Payment tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Report pagination tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Report pagination tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M except Ad) | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels Ad) | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Sales-channel and cost tests, MySQL 8.0 (costs) | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M except Ad) | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Sales-channel and cost tests, MySQL 8.0 (sales channels Ad) | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Saudi baseline pack, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Saudi baseline pack, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Staff scope tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Staff scope tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Storefront tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Strict-mode migration apply and rollback, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Strict-mode migration apply and rollback, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Strict-mode storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Strict-mode tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Strict-mode wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Till stock tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Till stock tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 204 | `61a563f3` | Wallet tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Address tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Address tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Catalog tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Catalog tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Checkout, payment and permission tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Checkout, payment and permission tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Customer API answer shapes, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Customer API answer shapes, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Fulfillment + security tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Fulfillment + security tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Fulfillment, security and customer tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Marketing consent tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Marketing consent tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Marketplace and ledger tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Marketplace and ledger tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Notification and localization tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Notification and localization tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Payment tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Payment tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Report pagination tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Report pagination tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M except Ad) | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels Ad) | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Sales-channel and cost tests, MySQL 8.0 (costs) | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M except Ad) | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Sales-channel and cost tests, MySQL 8.0 (sales channels Ad) | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Saudi baseline pack, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Saudi baseline pack, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Staff scope tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Staff scope tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Storefront tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Strict-mode migration apply and rollback, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Strict-mode migration apply and rollback, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Strict-mode storefront tests, MariaDB 11.4.2 | in_progress | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Strict-mode tests, MariaDB 11.4.2 | in_progress | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Strict-mode wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Till stock tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Till stock tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 203 | `bb71ac35` | Wallet tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 202 | `48a0d417` | ${{ matrix.group }}, ${{ matrix.engine }} | cancelled | 2026-12-05 08:38 UTC |
-| 202 | `48a0d417` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 08:38 UTC |
-| 202 | `48a0d417` | No secret or personal data added | cancelled | 2026-12-05 08:38 UTC |
-| 202 | `48a0d417` | PHP syntax (8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 202 | `48a0d417` | PHP syntax (8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 202 | `48a0d417` | Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) | cancelled | 2026-12-05 08:38 UTC |
-| 202 | `48a0d417` | Saudi baseline expectations unchanged | cancelled | 2026-12-05 08:38 UTC |
-| 202 | `48a0d417` | Strict-mode migration apply and rollback, ${{ matrix.engine }} | cancelled | 2026-12-05 08:38 UTC |
-| 202 | `48a0d417` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 202 | `48a0d417` | Strict-mode storefront tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 202 | `48a0d417` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 202 | `48a0d417` | Strict-mode wallet tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 202 | `48a0d417` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 202 | `48a0d417` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 202 | `48a0d417` | What this change can affect | cancelled | 2026-12-05 08:38 UTC |
-| 201 | `20f3b04c` | ${{ matrix.group }}, ${{ matrix.engine }} | cancelled | 2026-12-05 08:38 UTC |
-| 201 | `20f3b04c` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 08:38 UTC |
-| 201 | `20f3b04c` | No secret or personal data added | cancelled | 2026-12-05 08:38 UTC |
-| 201 | `20f3b04c` | PHP syntax (8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 201 | `20f3b04c` | PHP syntax (8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 201 | `20f3b04c` | Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) | cancelled | 2026-12-05 08:38 UTC |
-| 201 | `20f3b04c` | Saudi baseline expectations unchanged | cancelled | 2026-12-05 08:38 UTC |
-| 201 | `20f3b04c` | Strict-mode migration apply and rollback, ${{ matrix.engine }} | cancelled | 2026-12-05 08:38 UTC |
-| 201 | `20f3b04c` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 201 | `20f3b04c` | Strict-mode storefront tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 201 | `20f3b04c` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 201 | `20f3b04c` | Strict-mode wallet tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 201 | `20f3b04c` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 201 | `20f3b04c` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 201 | `20f3b04c` | What this change can affect | cancelled | 2026-12-05 08:38 UTC |
-| 200 | `6544570e` | ${{ matrix.group }}, ${{ matrix.engine }} | cancelled | 2026-12-05 08:38 UTC |
-| 200 | `6544570e` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 08:38 UTC |
-| 200 | `6544570e` | No secret or personal data added | cancelled | 2026-12-05 08:38 UTC |
-| 200 | `6544570e` | PHP syntax (8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 200 | `6544570e` | PHP syntax (8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 200 | `6544570e` | Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) | cancelled | 2026-12-05 08:38 UTC |
-| 200 | `6544570e` | Saudi baseline expectations unchanged | cancelled | 2026-12-05 08:38 UTC |
-| 200 | `6544570e` | Strict-mode migration apply and rollback, ${{ matrix.engine }} | cancelled | 2026-12-05 08:38 UTC |
-| 200 | `6544570e` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 200 | `6544570e` | Strict-mode storefront tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 200 | `6544570e` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 200 | `6544570e` | Strict-mode wallet tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 200 | `6544570e` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 200 | `6544570e` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 200 | `6544570e` | What this change can affect | cancelled | 2026-12-05 08:38 UTC |
-| 199 | `a198f83f` | ${{ matrix.group }}, ${{ matrix.engine }} | cancelled | 2026-12-05 08:38 UTC |
-| 199 | `a198f83f` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 08:38 UTC |
-| 199 | `a198f83f` | No secret or personal data added | cancelled | 2026-12-05 08:38 UTC |
-| 199 | `a198f83f` | PHP syntax (8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 199 | `a198f83f` | PHP syntax (8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 199 | `a198f83f` | Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) | cancelled | 2026-12-05 08:38 UTC |
-| 199 | `a198f83f` | Saudi baseline expectations unchanged | cancelled | 2026-12-05 08:38 UTC |
-| 199 | `a198f83f` | Strict-mode migration apply and rollback, ${{ matrix.engine }} | cancelled | 2026-12-05 08:38 UTC |
-| 199 | `a198f83f` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 199 | `a198f83f` | Strict-mode storefront tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 199 | `a198f83f` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 199 | `a198f83f` | Strict-mode wallet tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 199 | `a198f83f` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 199 | `a198f83f` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 199 | `a198f83f` | What this change can affect | cancelled | 2026-12-05 08:38 UTC |
-| 198 | `005e637b` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 197 | `da998ef4` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 197 | `da998ef4` | Fulfillment + security tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Address tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Address tests, MySQL 8 | in_progress | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Catalog tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Catalog tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Checkout, payment and permission tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Checkout, payment and permission tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Customer API answer shapes, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Customer API answer shapes, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Fulfillment + security tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Fulfillment + security tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Fulfillment, security and customer tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Marketing consent tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Marketing consent tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Marketplace and ledger tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Marketplace and ledger tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Notification and localization tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Notification and localization tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Payment tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Payment tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Report pagination tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | queued | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Sales-channel and cost tests, MySQL 8.0 (costs) | in_progress | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | in_progress | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Saudi baseline pack, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Staff scope tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Staff scope tests, MySQL 8 | in_progress | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Storefront tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Strict-mode tests, MariaDB 11.4.2 | in_progress | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Till stock tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Till stock tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 196 | `215b93c7` | Wallet tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 195 | `cc810dac` | ${{ matrix.group }}, ${{ matrix.engine }} | cancelled | 2026-12-05 08:38 UTC |
-| 195 | `cc810dac` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 08:38 UTC |
-| 195 | `cc810dac` | No secret or personal data added | cancelled | 2026-12-05 08:38 UTC |
-| 195 | `cc810dac` | PHP syntax (8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 195 | `cc810dac` | PHP syntax (8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 195 | `cc810dac` | Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) | cancelled | 2026-12-05 08:38 UTC |
-| 195 | `cc810dac` | Saudi baseline expectations unchanged | cancelled | 2026-12-05 08:38 UTC |
-| 195 | `cc810dac` | Strict-mode migration apply and rollback, ${{ matrix.engine }} | cancelled | 2026-12-05 08:38 UTC |
-| 195 | `cc810dac` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 195 | `cc810dac` | Strict-mode storefront tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 195 | `cc810dac` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 195 | `cc810dac` | Strict-mode wallet tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 195 | `cc810dac` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 195 | `cc810dac` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 195 | `cc810dac` | What this change can affect | cancelled | 2026-12-05 08:38 UTC |
-| 194 | `cdae06f2` | ${{ matrix.group }}, ${{ matrix.engine }} | cancelled | 2026-12-05 08:38 UTC |
-| 194 | `cdae06f2` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 08:38 UTC |
-| 194 | `cdae06f2` | No secret or personal data added | cancelled | 2026-12-05 08:38 UTC |
-| 194 | `cdae06f2` | PHP syntax (8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 194 | `cdae06f2` | PHP syntax (8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 194 | `cdae06f2` | Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) | cancelled | 2026-12-05 08:38 UTC |
-| 194 | `cdae06f2` | Saudi baseline expectations unchanged | cancelled | 2026-12-05 08:38 UTC |
-| 194 | `cdae06f2` | Strict-mode migration apply and rollback, ${{ matrix.engine }} | cancelled | 2026-12-05 08:38 UTC |
-| 194 | `cdae06f2` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 194 | `cdae06f2` | Strict-mode storefront tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 194 | `cdae06f2` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 194 | `cdae06f2` | Strict-mode wallet tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 194 | `cdae06f2` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 194 | `cdae06f2` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 194 | `cdae06f2` | What this change can affect | cancelled | 2026-12-05 08:38 UTC |
-| 193 | `ad01db8f` | ${{ matrix.group }}, ${{ matrix.engine }} | cancelled | 2026-12-05 08:38 UTC |
-| 193 | `ad01db8f` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 08:38 UTC |
-| 193 | `ad01db8f` | No secret or personal data added | cancelled | 2026-12-05 08:38 UTC |
-| 193 | `ad01db8f` | PHP syntax (8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 193 | `ad01db8f` | PHP syntax (8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 193 | `ad01db8f` | Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) | cancelled | 2026-12-05 08:38 UTC |
-| 193 | `ad01db8f` | Saudi baseline expectations unchanged | cancelled | 2026-12-05 08:38 UTC |
-| 193 | `ad01db8f` | Strict-mode migration apply and rollback, ${{ matrix.engine }} | cancelled | 2026-12-05 08:38 UTC |
-| 193 | `ad01db8f` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 193 | `ad01db8f` | Strict-mode storefront tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 193 | `ad01db8f` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 193 | `ad01db8f` | Strict-mode wallet tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 193 | `ad01db8f` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 193 | `ad01db8f` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 193 | `ad01db8f` | What this change can affect | cancelled | 2026-12-05 08:38 UTC |
-| 192 | `b02bb354` | ${{ matrix.group }}, ${{ matrix.engine }} | cancelled | 2026-12-05 08:38 UTC |
-| 192 | `b02bb354` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 08:38 UTC |
-| 192 | `b02bb354` | No secret or personal data added | cancelled | 2026-12-05 08:38 UTC |
-| 192 | `b02bb354` | PHP syntax (8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 192 | `b02bb354` | PHP syntax (8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 192 | `b02bb354` | Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) | cancelled | 2026-12-05 08:38 UTC |
-| 192 | `b02bb354` | Saudi baseline expectations unchanged | cancelled | 2026-12-05 08:38 UTC |
-| 192 | `b02bb354` | Strict-mode migration apply and rollback, ${{ matrix.engine }} | cancelled | 2026-12-05 08:38 UTC |
-| 192 | `b02bb354` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 192 | `b02bb354` | Strict-mode storefront tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 192 | `b02bb354` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 192 | `b02bb354` | Strict-mode wallet tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 192 | `b02bb354` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 192 | `b02bb354` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 192 | `b02bb354` | What this change can affect | cancelled | 2026-12-05 08:38 UTC |
-| 191 | `198613e6` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 190 | `885039fb` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 189 | `ccfb004c` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Address tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Address tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Catalog tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Catalog tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Checkout, payment and permission tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Checkout, payment and permission tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Customer API answer shapes, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Customer API answer shapes, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Fulfillment + security tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Fulfillment + security tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Fulfillment, security and customer tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Marketing consent tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Marketing consent tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Marketplace and ledger tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Marketplace and ledger tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Notification and localization tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Notification and localization tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Payment tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Payment tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Report pagination tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Report pagination tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M except Ad) | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels Ad) | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Sales-channel and cost tests, MySQL 8.0 (costs) | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M except Ad) | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Sales-channel and cost tests, MySQL 8.0 (sales channels Ad) | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Saudi baseline pack, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Saudi baseline pack, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Staff scope tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Staff scope tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Storefront tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Strict-mode migration apply and rollback, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Strict-mode migration apply and rollback, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Strict-mode storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Strict-mode tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Strict-mode wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Till stock tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Till stock tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 188 | `5d3f2065` | Wallet tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 187 | `0321cb4f` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 186 | `c06949cd` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 185 | `27d64a64` | Address tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 185 | `27d64a64` | Address tests, MySQL 8 | in_progress | 2026-12-05 08:38 UTC |
-| 185 | `27d64a64` | Catalog tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 185 | `27d64a64` | Checkout, payment and permission tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 185 | `27d64a64` | Checkout, payment and permission tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 185 | `27d64a64` | Customer API answer shapes, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 185 | `27d64a64` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 185 | `27d64a64` | Fulfillment + security tests, MariaDB 11.4.2 | in_progress | 2026-12-05 08:38 UTC |
-| 185 | `27d64a64` | Fulfillment + security tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 185 | `27d64a64` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 185 | `27d64a64` | Fulfillment, security and customer tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 185 | `27d64a64` | Marketing consent tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 185 | `27d64a64` | Marketplace and ledger tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 185 | `27d64a64` | Marketplace and ledger tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 185 | `27d64a64` | Notification and localization tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 185 | `27d64a64` | Notification and localization tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 185 | `27d64a64` | Payment tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 185 | `27d64a64` | Payment tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 185 | `27d64a64` | Report pagination tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 185 | `27d64a64` | Report pagination tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 185 | `27d64a64` | Saudi baseline pack, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 185 | `27d64a64` | Staff scope tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 185 | `27d64a64` | Staff scope tests, MySQL 8 | in_progress | 2026-12-05 08:38 UTC |
-| 185 | `27d64a64` | Storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 185 | `27d64a64` | Storefront tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 185 | `27d64a64` | Till stock tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 185 | `27d64a64` | Till stock tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 185 | `27d64a64` | Wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 185 | `27d64a64` | Wallet tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Address tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Address tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Catalog tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Catalog tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Checkout, payment and permission tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Checkout, payment and permission tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Customer API answer shapes, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Customer API answer shapes, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Fulfillment + security tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Fulfillment + security tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Fulfillment, security and customer tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Marketing consent tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Marketing consent tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Marketplace and ledger tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Marketplace and ledger tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Notification and localization tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Notification and localization tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Payment tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Payment tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Report pagination tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Report pagination tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M except Ad) | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels Ad) | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Sales-channel and cost tests, MySQL 8.0 (costs) | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M except Ad) | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Sales-channel and cost tests, MySQL 8.0 (sales channels Ad) | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Saudi baseline pack, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Saudi baseline pack, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Staff scope tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Staff scope tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Storefront tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Strict-mode migration apply and rollback, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Strict-mode migration apply and rollback, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Strict-mode storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Strict-mode tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Strict-mode wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Till stock tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Till stock tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 08:38 UTC |
-| 184 | `ad145dbc` | Wallet tests, MySQL 8 | queued | 2026-12-05 08:38 UTC |
-| 183 | `b38f501b` | Deployment overlay (artifact, deploys nothing) | queued | 2026-12-05 08:38 UTC |
-| 183 | `b38f501b` | No secret or personal data added | queued | 2026-12-05 08:38 UTC |
-| 183 | `b38f501b` | PHP syntax (8.2) | queued | 2026-12-05 08:38 UTC |
-| 183 | `b38f501b` | PHP syntax (8.3) | queued | 2026-12-05 08:38 UTC |
-| 183 | `b38f501b` | Saudi baseline expectations unchanged | queued | 2026-12-05 08:38 UTC |
-| 183 | `b38f501b` | Tests, SQLite (PHP 8.2) | queued | 2026-12-05 08:38 UTC |
-| 183 | `b38f501b` | Tests, SQLite (PHP 8.3) | queued | 2026-12-05 08:38 UTC |
-| 183 | `b38f501b` | What this change can affect | queued | 2026-12-05 08:38 UTC |
-| 182 | `3bf0364f` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 182 | `3bf0364f` | Fulfillment + security tests, MySQL 8 | failure | 2026-12-05 08:38 UTC |
-| 182 | `3bf0364f` | Fulfillment, security and customer tests, MySQL 8 | failure | 2026-12-05 08:38 UTC |
-| 181 | `3ef567bd` | Address tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 181 | `3ef567bd` | Checkout, payment and permission tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 181 | `3ef567bd` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 181 | `3ef567bd` | Fulfillment + security tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 181 | `3ef567bd` | Marketplace and ledger tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 181 | `3ef567bd` | Report pagination tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 181 | `3ef567bd` | Report pagination tests, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 181 | `3ef567bd` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | cancelled | 2026-12-05 08:38 UTC |
-| 181 | `3ef567bd` | Sales-channel and cost tests, MySQL 8.0 (sales channels Ad) | cancelled | 2026-12-05 08:38 UTC |
-| 181 | `3ef567bd` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | cancelled | 2026-12-05 08:38 UTC |
-| 181 | `3ef567bd` | Staff scope tests, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 181 | `3ef567bd` | Storefront tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 181 | `3ef567bd` | Wallet tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 180 | `f762a75a` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 179 | `cf4d4e16` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 178 | `eae8f44b` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 178 | `eae8f44b` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 08:38 UTC |
-| 177 | `8912fda9` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 176 | `47348017` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 175 | `8816b174` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 174 | `7a7a03a4` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 174 | `7a7a03a4` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 173 | `be5cfc7c` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 172 | `00b68242` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 171 | `c31df562` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 170 | `9455f327` | Catalog tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 170 | `9455f327` | Catalog tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 170 | `9455f327` | Catalog tests, MySQL 8 | failure | 2026-12-05 08:38 UTC |
-| 170 | `9455f327` | Catalog tests, MySQL 8 | failure | 2026-12-05 08:38 UTC |
-| 170 | `9455f327` | Checkout, payment and permission tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 170 | `9455f327` | Checkout, payment and permission tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 170 | `9455f327` | Checkout, payment and permission tests, MySQL 8 | failure | 2026-12-05 08:38 UTC |
-| 170 | `9455f327` | Checkout, payment and permission tests, MySQL 8 | failure | 2026-12-05 08:38 UTC |
-| 170 | `9455f327` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 170 | `9455f327` | Marketplace and ledger tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 170 | `9455f327` | Marketplace and ledger tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 170 | `9455f327` | Marketplace and ledger tests, MySQL 8 | failure | 2026-12-05 08:38 UTC |
-| 170 | `9455f327` | Marketplace and ledger tests, MySQL 8 | failure | 2026-12-05 08:38 UTC |
-| 170 | `9455f327` | Staff scope tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 170 | `9455f327` | Staff scope tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 170 | `9455f327` | Staff scope tests, MySQL 8 | failure | 2026-12-05 08:38 UTC |
-| 170 | `9455f327` | Staff scope tests, MySQL 8 | failure | 2026-12-05 08:38 UTC |
-| 170 | `9455f327` | Storefront tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 170 | `9455f327` | Storefront tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 170 | `9455f327` | Storefront tests, MySQL 8 | failure | 2026-12-05 08:38 UTC |
-| 170 | `9455f327` | Storefront tests, MySQL 8 | failure | 2026-12-05 08:38 UTC |
-| 170 | `9455f327` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 170 | `9455f327` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 170 | `9455f327` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 08:38 UTC |
-| 170 | `9455f327` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 08:38 UTC |
-| 170 | `9455f327` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 08:38 UTC |
-| 170 | `9455f327` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 08:38 UTC |
-| 169 | `a7f58989` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 168 | `d94390f3` | Address tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 168 | `d94390f3` | Address tests, MySQL 8 | failure | 2026-12-05 08:38 UTC |
-| 168 | `d94390f3` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 168 | `d94390f3` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 08:38 UTC |
-| 168 | `d94390f3` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 08:38 UTC |
-| 167 | `df7d03ab` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 167 | `df7d03ab` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 167 | `df7d03ab` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 167 | `df7d03ab` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 167 | `df7d03ab` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 08:38 UTC |
-| 167 | `df7d03ab` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 08:38 UTC |
-| 166 | `6d5a9bd3` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 165 | `60a4c14c` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 165 | `60a4c14c` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 165 | `60a4c14c` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 165 | `60a4c14c` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 165 | `60a4c14c` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 08:38 UTC |
-| 165 | `60a4c14c` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 08:38 UTC |
-| 164 | `7509c94c` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 163 | `1f1b8086` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 163 | `1f1b8086` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 163 | `1f1b8086` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 163 | `1f1b8086` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 163 | `1f1b8086` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 08:38 UTC |
-| 163 | `1f1b8086` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 08:38 UTC |
-| 162 | `3f4b23e5` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 162 | `3f4b23e5` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 162 | `3f4b23e5` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 162 | `3f4b23e5` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 162 | `3f4b23e5` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 08:38 UTC |
-| 162 | `3f4b23e5` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 08:38 UTC |
-| 161 | `1b843fe4` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 161 | `1b843fe4` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 161 | `1b843fe4` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 161 | `1b843fe4` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 161 | `1b843fe4` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 08:38 UTC |
-| 161 | `1b843fe4` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 08:38 UTC |
-| 160 | `f2f482ac` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 160 | `f2f482ac` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 160 | `f2f482ac` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 160 | `f2f482ac` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 160 | `f2f482ac` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 08:38 UTC |
-| 160 | `f2f482ac` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 08:38 UTC |
-| 159 | `588a10b3` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 159 | `588a10b3` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 159 | `588a10b3` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 159 | `588a10b3` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 159 | `588a10b3` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 08:38 UTC |
-| 159 | `588a10b3` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 08:38 UTC |
-| 158 | `222fe1eb` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 158 | `222fe1eb` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 158 | `222fe1eb` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 158 | `222fe1eb` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 158 | `222fe1eb` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 08:38 UTC |
-| 158 | `222fe1eb` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 08:38 UTC |
-| 157 | `4504a41a` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 156 | `60f5a605` | Address tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 156 | `60f5a605` | Address tests, MySQL 8 | failure | 2026-12-05 08:38 UTC |
-| 156 | `60f5a605` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 156 | `60f5a605` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 08:38 UTC |
-| 156 | `60f5a605` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 08:38 UTC |
-| 155 | `1b1df467` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 154 | `06fcfaf5` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 153 | `b7ea97b6` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 152 | `457b14b7` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 151 | `13bfc69e` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 151 | `13bfc69e` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 151 | `13bfc69e` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 151 | `13bfc69e` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 151 | `13bfc69e` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 08:38 UTC |
-| 151 | `13bfc69e` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 08:38 UTC |
-| 150 | `431d0aeb` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 149 | `ccb490a1` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 148 | `0b2c5e79` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 147 | `6f9fea5d` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 146 | `3688f6a7` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 145 | `095d537f` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 144 | `9cb0fd84` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 143 | `a7f58989` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 142 | `d4516614` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 142 | `d4516614` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 142 | `d4516614` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 142 | `d4516614` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 142 | `d4516614` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 08:38 UTC |
-| 142 | `d4516614` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 08:38 UTC |
-| 141 | `9242fce7` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 140 | `aa7ba270` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 139 | `dea94433` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 139 | `dea94433` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 139 | `dea94433` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 139 | `dea94433` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 139 | `dea94433` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 08:38 UTC |
-| 139 | `dea94433` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 08:38 UTC |
-| 138 | `fe588e44` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 137 | `f708d5f5` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 137 | `f708d5f5` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 137 | `f708d5f5` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 137 | `f708d5f5` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 137 | `f708d5f5` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 08:38 UTC |
-| 137 | `f708d5f5` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 08:38 UTC |
-| 136 | `d95ed39b` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 135 | `ebbce05a` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 135 | `ebbce05a` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 135 | `ebbce05a` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 135 | `ebbce05a` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 135 | `ebbce05a` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 08:38 UTC |
-| 135 | `ebbce05a` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 08:38 UTC |
-| 134 | `14c85671` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 134 | `14c85671` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 134 | `14c85671` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 134 | `14c85671` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 134 | `14c85671` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 08:38 UTC |
-| 134 | `14c85671` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 08:38 UTC |
-| 133 | `18bd311f` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 132 | `9510d42d` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 131 | `cf0228b8` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 130 | `c53ac2c3` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 129 | `7ca87a9f` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 128 | `2629b9f1` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 127 | `2976ebb2` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 126 | `331ee671` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 125 | `6b1bf942` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 124 | `3a23dadc` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 124 | `3a23dadc` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 124 | `3a23dadc` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 124 | `3a23dadc` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 124 | `3a23dadc` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 08:38 UTC |
-| 124 | `3a23dadc` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 08:38 UTC |
-| 123 | `53b1d22f` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 122 | `ce8786b7` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 122 | `ce8786b7` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 122 | `ce8786b7` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 122 | `ce8786b7` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 122 | `ce8786b7` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 08:38 UTC |
-| 122 | `ce8786b7` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 08:38 UTC |
-| 121 | `af88f045` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 120 | `2ab62bb5` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 119 | `71a05e62` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 118 | `533e4cbf` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 118 | `533e4cbf` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 118 | `533e4cbf` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 118 | `533e4cbf` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 118 | `533e4cbf` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 08:38 UTC |
-| 118 | `533e4cbf` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 08:38 UTC |
-| 117 | `7a638ed1` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 116 | `8ab3a4dd` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 116 | `8ab3a4dd` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 116 | `8ab3a4dd` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 08:38 UTC |
-| 116 | `8ab3a4dd` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 08:38 UTC |
-| 116 | `8ab3a4dd` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 08:38 UTC |
-| 116 | `8ab3a4dd` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 08:38 UTC |
-| 115 | `d5755860` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 114 | `c440a9f1` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 113 | `71c01d0d` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 112 | `eaa04e2f` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 111 | `7e19d284` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 110 | `13eda6f1` | Address tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 110 | `13eda6f1` | Address tests, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 110 | `13eda6f1` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 08:38 UTC |
-| 110 | `13eda6f1` | Fulfillment + security tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 110 | `13eda6f1` | Fulfillment + security tests, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 110 | `13eda6f1` | No secret or personal data added | cancelled | 2026-12-05 08:38 UTC |
-| 110 | `13eda6f1` | PHP syntax (8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 110 | `13eda6f1` | PHP syntax (8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 110 | `13eda6f1` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | cancelled | 2026-12-05 08:38 UTC |
-| 110 | `13eda6f1` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | cancelled | 2026-12-05 08:38 UTC |
-| 110 | `13eda6f1` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | cancelled | 2026-12-05 08:38 UTC |
-| 110 | `13eda6f1` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) | cancelled | 2026-12-05 08:38 UTC |
-| 110 | `13eda6f1` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | cancelled | 2026-12-05 08:38 UTC |
-| 110 | `13eda6f1` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | cancelled | 2026-12-05 08:38 UTC |
-| 110 | `13eda6f1` | Sales-channel and cost tests, MySQL 8.0 (costs) | cancelled | 2026-12-05 08:38 UTC |
-| 110 | `13eda6f1` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | cancelled | 2026-12-05 08:38 UTC |
-| 110 | `13eda6f1` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) | cancelled | 2026-12-05 08:38 UTC |
-| 110 | `13eda6f1` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | cancelled | 2026-12-05 08:38 UTC |
-| 110 | `13eda6f1` | Storefront tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 110 | `13eda6f1` | Storefront tests, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 110 | `13eda6f1` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 110 | `13eda6f1` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 110 | `13eda6f1` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 109 | `bb55ab83` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 108 | `11a9707f` | Address tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 108 | `11a9707f` | Address tests, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 108 | `11a9707f` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 08:38 UTC |
-| 108 | `11a9707f` | Fulfillment + security tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 108 | `11a9707f` | Fulfillment + security tests, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 108 | `11a9707f` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | cancelled | 2026-12-05 08:38 UTC |
-| 108 | `11a9707f` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | cancelled | 2026-12-05 08:38 UTC |
-| 108 | `11a9707f` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) | cancelled | 2026-12-05 08:38 UTC |
-| 108 | `11a9707f` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | cancelled | 2026-12-05 08:38 UTC |
-| 108 | `11a9707f` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | cancelled | 2026-12-05 08:38 UTC |
-| 108 | `11a9707f` | Sales-channel and cost tests, MySQL 8.0 (costs) | cancelled | 2026-12-05 08:38 UTC |
-| 108 | `11a9707f` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | cancelled | 2026-12-05 08:38 UTC |
-| 108 | `11a9707f` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) | cancelled | 2026-12-05 08:38 UTC |
-| 108 | `11a9707f` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | cancelled | 2026-12-05 08:38 UTC |
-| 108 | `11a9707f` | Storefront tests, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 108 | `11a9707f` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 108 | `11a9707f` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 108 | `11a9707f` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 107 | `62b8e4ad` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 107 | `62b8e4ad` | Fulfillment + security tests, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 107 | `62b8e4ad` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | cancelled | 2026-12-05 08:38 UTC |
-| 107 | `62b8e4ad` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | cancelled | 2026-12-05 08:38 UTC |
-| 107 | `62b8e4ad` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) | cancelled | 2026-12-05 08:38 UTC |
-| 107 | `62b8e4ad` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | cancelled | 2026-12-05 08:38 UTC |
-| 107 | `62b8e4ad` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | cancelled | 2026-12-05 08:38 UTC |
-| 107 | `62b8e4ad` | Sales-channel and cost tests, MySQL 8.0 (costs) | cancelled | 2026-12-05 08:38 UTC |
-| 107 | `62b8e4ad` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) | cancelled | 2026-12-05 08:38 UTC |
-| 107 | `62b8e4ad` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | cancelled | 2026-12-05 08:38 UTC |
-| 107 | `62b8e4ad` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 107 | `62b8e4ad` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 106 | `a8069b1a` | Address tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 106 | `a8069b1a` | Address tests, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 106 | `a8069b1a` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 08:38 UTC |
-| 106 | `a8069b1a` | Fulfillment + security tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 106 | `a8069b1a` | Fulfillment + security tests, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 106 | `a8069b1a` | No secret or personal data added | cancelled | 2026-12-05 08:38 UTC |
-| 106 | `a8069b1a` | PHP syntax (8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 106 | `a8069b1a` | PHP syntax (8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 106 | `a8069b1a` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | cancelled | 2026-12-05 08:38 UTC |
-| 106 | `a8069b1a` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | cancelled | 2026-12-05 08:38 UTC |
-| 106 | `a8069b1a` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | cancelled | 2026-12-05 08:38 UTC |
-| 106 | `a8069b1a` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) | cancelled | 2026-12-05 08:38 UTC |
-| 106 | `a8069b1a` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | cancelled | 2026-12-05 08:38 UTC |
-| 106 | `a8069b1a` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | cancelled | 2026-12-05 08:38 UTC |
-| 106 | `a8069b1a` | Sales-channel and cost tests, MySQL 8.0 (costs) | cancelled | 2026-12-05 08:38 UTC |
-| 106 | `a8069b1a` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | cancelled | 2026-12-05 08:38 UTC |
-| 106 | `a8069b1a` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) | cancelled | 2026-12-05 08:38 UTC |
-| 106 | `a8069b1a` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | cancelled | 2026-12-05 08:38 UTC |
-| 106 | `a8069b1a` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 106 | `a8069b1a` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 106 | `a8069b1a` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 105 | `01cefbc1` | Address tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 105 | `01cefbc1` | Address tests, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 105 | `01cefbc1` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 08:38 UTC |
-| 105 | `01cefbc1` | Fulfillment + security tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 105 | `01cefbc1` | Fulfillment + security tests, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 105 | `01cefbc1` | No secret or personal data added | cancelled | 2026-12-05 08:38 UTC |
-| 105 | `01cefbc1` | PHP syntax (8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 105 | `01cefbc1` | PHP syntax (8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 105 | `01cefbc1` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | cancelled | 2026-12-05 08:38 UTC |
-| 105 | `01cefbc1` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | cancelled | 2026-12-05 08:38 UTC |
-| 105 | `01cefbc1` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | cancelled | 2026-12-05 08:38 UTC |
-| 105 | `01cefbc1` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) | cancelled | 2026-12-05 08:38 UTC |
-| 105 | `01cefbc1` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | cancelled | 2026-12-05 08:38 UTC |
-| 105 | `01cefbc1` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | cancelled | 2026-12-05 08:38 UTC |
-| 105 | `01cefbc1` | Sales-channel and cost tests, MySQL 8.0 (costs) | cancelled | 2026-12-05 08:38 UTC |
-| 105 | `01cefbc1` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | cancelled | 2026-12-05 08:38 UTC |
-| 105 | `01cefbc1` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) | cancelled | 2026-12-05 08:38 UTC |
-| 105 | `01cefbc1` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | cancelled | 2026-12-05 08:38 UTC |
-| 105 | `01cefbc1` | Storefront tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 105 | `01cefbc1` | Storefront tests, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 105 | `01cefbc1` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 105 | `01cefbc1` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 105 | `01cefbc1` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 104 | `c1aac4f7` | Address tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 104 | `c1aac4f7` | Address tests, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 104 | `c1aac4f7` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 08:38 UTC |
-| 104 | `c1aac4f7` | Fulfillment + security tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 104 | `c1aac4f7` | Fulfillment + security tests, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 104 | `c1aac4f7` | No secret or personal data added | cancelled | 2026-12-05 08:38 UTC |
-| 104 | `c1aac4f7` | PHP syntax (8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 104 | `c1aac4f7` | PHP syntax (8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 104 | `c1aac4f7` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | cancelled | 2026-12-05 08:38 UTC |
-| 104 | `c1aac4f7` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | cancelled | 2026-12-05 08:38 UTC |
-| 104 | `c1aac4f7` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | cancelled | 2026-12-05 08:38 UTC |
-| 104 | `c1aac4f7` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) | cancelled | 2026-12-05 08:38 UTC |
-| 104 | `c1aac4f7` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | cancelled | 2026-12-05 08:38 UTC |
-| 104 | `c1aac4f7` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | cancelled | 2026-12-05 08:38 UTC |
-| 104 | `c1aac4f7` | Sales-channel and cost tests, MySQL 8.0 (costs) | cancelled | 2026-12-05 08:38 UTC |
-| 104 | `c1aac4f7` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | cancelled | 2026-12-05 08:38 UTC |
-| 104 | `c1aac4f7` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) | cancelled | 2026-12-05 08:38 UTC |
-| 104 | `c1aac4f7` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | cancelled | 2026-12-05 08:38 UTC |
-| 104 | `c1aac4f7` | Saudi baseline expectations unchanged | cancelled | 2026-12-05 08:38 UTC |
-| 104 | `c1aac4f7` | Saudi baseline pack, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 104 | `c1aac4f7` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 104 | `c1aac4f7` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 104 | `c1aac4f7` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 103 | `d100dd01` | Address tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 103 | `d100dd01` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 103 | `d100dd01` | Fulfillment + security tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 103 | `d100dd01` | PHP syntax (8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 103 | `d100dd01` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | cancelled | 2026-12-05 08:38 UTC |
-| 103 | `d100dd01` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | cancelled | 2026-12-05 08:38 UTC |
-| 103 | `d100dd01` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) | cancelled | 2026-12-05 08:38 UTC |
-| 103 | `d100dd01` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | cancelled | 2026-12-05 08:38 UTC |
-| 103 | `d100dd01` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | cancelled | 2026-12-05 08:38 UTC |
-| 103 | `d100dd01` | Sales-channel and cost tests, MySQL 8.0 (costs) | cancelled | 2026-12-05 08:38 UTC |
-| 103 | `d100dd01` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) | cancelled | 2026-12-05 08:38 UTC |
-| 103 | `d100dd01` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | cancelled | 2026-12-05 08:38 UTC |
-| 103 | `d100dd01` | Storefront tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 103 | `d100dd01` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 102 | `d2d130f8` | Address tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 102 | `d2d130f8` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 102 | `d2d130f8` | Fulfillment + security tests, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 102 | `d2d130f8` | No secret or personal data added | cancelled | 2026-12-05 08:38 UTC |
-| 102 | `d2d130f8` | PHP syntax (8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 102 | `d2d130f8` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | cancelled | 2026-12-05 08:38 UTC |
-| 102 | `d2d130f8` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | cancelled | 2026-12-05 08:38 UTC |
-| 102 | `d2d130f8` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | cancelled | 2026-12-05 08:38 UTC |
-| 102 | `d2d130f8` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) | cancelled | 2026-12-05 08:38 UTC |
-| 102 | `d2d130f8` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | cancelled | 2026-12-05 08:38 UTC |
-| 102 | `d2d130f8` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | cancelled | 2026-12-05 08:38 UTC |
-| 102 | `d2d130f8` | Sales-channel and cost tests, MySQL 8.0 (costs) | cancelled | 2026-12-05 08:38 UTC |
-| 102 | `d2d130f8` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) | cancelled | 2026-12-05 08:38 UTC |
-| 102 | `d2d130f8` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | cancelled | 2026-12-05 08:38 UTC |
-| 102 | `d2d130f8` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 102 | `d2d130f8` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 101 | `1447d433` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 101 | `1447d433` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) | cancelled | 2026-12-05 08:38 UTC |
-| 101 | `1447d433` | Sales-channel and cost tests, MySQL 8.0 (costs) | cancelled | 2026-12-05 08:38 UTC |
-| 101 | `1447d433` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) | cancelled | 2026-12-05 08:38 UTC |
-| 101 | `1447d433` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 100 | `9908240c` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 100 | `9908240c` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | cancelled | 2026-12-05 08:38 UTC |
-| 100 | `9908240c` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) | cancelled | 2026-12-05 08:38 UTC |
-| 100 | `9908240c` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | cancelled | 2026-12-05 08:38 UTC |
-| 100 | `9908240c` | Sales-channel and cost tests, MySQL 8.0 (costs) | cancelled | 2026-12-05 08:38 UTC |
-| 100 | `9908240c` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) | cancelled | 2026-12-05 08:38 UTC |
-| 100 | `9908240c` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | cancelled | 2026-12-05 08:38 UTC |
-| 100 | `9908240c` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 99 | `9a57012e` | Address tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 99 | `9a57012e` | Address tests, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 99 | `9a57012e` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 08:38 UTC |
-| 99 | `9a57012e` | Fulfillment + security tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 99 | `9a57012e` | Fulfillment + security tests, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 99 | `9a57012e` | No secret or personal data added | cancelled | 2026-12-05 08:38 UTC |
-| 99 | `9a57012e` | PHP syntax (8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 99 | `9a57012e` | PHP syntax (8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 99 | `9a57012e` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | cancelled | 2026-12-05 08:38 UTC |
-| 99 | `9a57012e` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | cancelled | 2026-12-05 08:38 UTC |
-| 99 | `9a57012e` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | cancelled | 2026-12-05 08:38 UTC |
-| 99 | `9a57012e` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) | cancelled | 2026-12-05 08:38 UTC |
-| 99 | `9a57012e` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | cancelled | 2026-12-05 08:38 UTC |
-| 99 | `9a57012e` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | cancelled | 2026-12-05 08:38 UTC |
-| 99 | `9a57012e` | Sales-channel and cost tests, MySQL 8.0 (costs) | cancelled | 2026-12-05 08:38 UTC |
-| 99 | `9a57012e` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | cancelled | 2026-12-05 08:38 UTC |
-| 99 | `9a57012e` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) | cancelled | 2026-12-05 08:38 UTC |
-| 99 | `9a57012e` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | cancelled | 2026-12-05 08:38 UTC |
-| 99 | `9a57012e` | Storefront tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 99 | `9a57012e` | Storefront tests, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 99 | `9a57012e` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 99 | `9a57012e` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 99 | `9a57012e` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 98 | `718edb99` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 97 | `177d80bc` | Address tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 97 | `177d80bc` | Address tests, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 97 | `177d80bc` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 08:38 UTC |
-| 97 | `177d80bc` | Fulfillment + security tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 97 | `177d80bc` | Fulfillment + security tests, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 97 | `177d80bc` | No secret or personal data added | cancelled | 2026-12-05 08:38 UTC |
-| 97 | `177d80bc` | PHP syntax (8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 97 | `177d80bc` | PHP syntax (8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 97 | `177d80bc` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | cancelled | 2026-12-05 08:38 UTC |
-| 97 | `177d80bc` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | cancelled | 2026-12-05 08:38 UTC |
-| 97 | `177d80bc` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | cancelled | 2026-12-05 08:38 UTC |
-| 97 | `177d80bc` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) | cancelled | 2026-12-05 08:38 UTC |
-| 97 | `177d80bc` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | cancelled | 2026-12-05 08:38 UTC |
-| 97 | `177d80bc` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | cancelled | 2026-12-05 08:38 UTC |
-| 97 | `177d80bc` | Sales-channel and cost tests, MySQL 8.0 (costs) | cancelled | 2026-12-05 08:38 UTC |
-| 97 | `177d80bc` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | cancelled | 2026-12-05 08:38 UTC |
-| 97 | `177d80bc` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) | cancelled | 2026-12-05 08:38 UTC |
-| 97 | `177d80bc` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | cancelled | 2026-12-05 08:38 UTC |
-| 97 | `177d80bc` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 97 | `177d80bc` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 97 | `177d80bc` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 96 | `e624e43e` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 95 | `61899f41` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 94 | `a0289e75` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 93 | `5e128f06` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 92 | `cdf825b2` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 91 | `2a175311` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 08:38 UTC |
-| 91 | `2a175311` | Fulfillment + security tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 91 | `2a175311` | Fulfillment + security tests, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 91 | `2a175311` | No secret or personal data added | cancelled | 2026-12-05 08:38 UTC |
-| 91 | `2a175311` | PHP syntax (8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 91 | `2a175311` | PHP syntax (8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 91 | `2a175311` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | cancelled | 2026-12-05 08:38 UTC |
-| 91 | `2a175311` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | cancelled | 2026-12-05 08:38 UTC |
-| 91 | `2a175311` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | cancelled | 2026-12-05 08:38 UTC |
-| 91 | `2a175311` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) | cancelled | 2026-12-05 08:38 UTC |
-| 91 | `2a175311` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | cancelled | 2026-12-05 08:38 UTC |
-| 91 | `2a175311` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | cancelled | 2026-12-05 08:38 UTC |
-| 91 | `2a175311` | Sales-channel and cost tests, MySQL 8.0 (costs) | cancelled | 2026-12-05 08:38 UTC |
-| 91 | `2a175311` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | cancelled | 2026-12-05 08:38 UTC |
-| 91 | `2a175311` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) | cancelled | 2026-12-05 08:38 UTC |
-| 91 | `2a175311` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | cancelled | 2026-12-05 08:38 UTC |
-| 91 | `2a175311` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 91 | `2a175311` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 91 | `2a175311` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 90 | `05c554a3` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 89 | `ea6827da` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 88 | `b5a3b5d1` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 87 | `fd40399c` | Address tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 87 | `fd40399c` | Address tests, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 87 | `fd40399c` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 08:38 UTC |
-| 87 | `fd40399c` | Fulfillment + security tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 87 | `fd40399c` | Fulfillment + security tests, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 87 | `fd40399c` | No secret or personal data added | cancelled | 2026-12-05 08:38 UTC |
-| 87 | `fd40399c` | PHP syntax (8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 87 | `fd40399c` | PHP syntax (8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 87 | `fd40399c` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | cancelled | 2026-12-05 08:38 UTC |
-| 87 | `fd40399c` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | cancelled | 2026-12-05 08:38 UTC |
-| 87 | `fd40399c` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | cancelled | 2026-12-05 08:38 UTC |
-| 87 | `fd40399c` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) | cancelled | 2026-12-05 08:38 UTC |
-| 87 | `fd40399c` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | cancelled | 2026-12-05 08:38 UTC |
-| 87 | `fd40399c` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | cancelled | 2026-12-05 08:38 UTC |
-| 87 | `fd40399c` | Sales-channel and cost tests, MySQL 8.0 (costs) | cancelled | 2026-12-05 08:38 UTC |
-| 87 | `fd40399c` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | cancelled | 2026-12-05 08:38 UTC |
-| 87 | `fd40399c` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) | cancelled | 2026-12-05 08:38 UTC |
-| 87 | `fd40399c` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | cancelled | 2026-12-05 08:38 UTC |
-| 87 | `fd40399c` | Storefront tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 87 | `fd40399c` | Storefront tests, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 87 | `fd40399c` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 87 | `fd40399c` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 87 | `fd40399c` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 86 | `49e170fe` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 84 | `630d28e1` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 83 | `8ff34109` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 82 | `8a7e7baf` | Address tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 82 | `8a7e7baf` | Address tests, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 82 | `8a7e7baf` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 08:38 UTC |
-| 82 | `8a7e7baf` | Fulfillment + security tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 82 | `8a7e7baf` | Fulfillment + security tests, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 82 | `8a7e7baf` | No secret or personal data added | cancelled | 2026-12-05 08:38 UTC |
-| 82 | `8a7e7baf` | PHP syntax (8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 82 | `8a7e7baf` | PHP syntax (8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 82 | `8a7e7baf` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | cancelled | 2026-12-05 08:38 UTC |
-| 82 | `8a7e7baf` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | cancelled | 2026-12-05 08:38 UTC |
-| 82 | `8a7e7baf` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | cancelled | 2026-12-05 08:38 UTC |
-| 82 | `8a7e7baf` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) | cancelled | 2026-12-05 08:38 UTC |
-| 82 | `8a7e7baf` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | cancelled | 2026-12-05 08:38 UTC |
-| 82 | `8a7e7baf` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | cancelled | 2026-12-05 08:38 UTC |
-| 82 | `8a7e7baf` | Sales-channel and cost tests, MySQL 8.0 (costs) | cancelled | 2026-12-05 08:38 UTC |
-| 82 | `8a7e7baf` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | cancelled | 2026-12-05 08:38 UTC |
-| 82 | `8a7e7baf` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) | cancelled | 2026-12-05 08:38 UTC |
-| 82 | `8a7e7baf` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | cancelled | 2026-12-05 08:38 UTC |
-| 82 | `8a7e7baf` | Storefront tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 82 | `8a7e7baf` | Storefront tests, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 82 | `8a7e7baf` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 08:38 UTC |
-| 82 | `8a7e7baf` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 08:38 UTC |
-| 82 | `8a7e7baf` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 08:38 UTC |
-| 81 | `0f512114` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 80 | `cb3db363` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 79 | `ebf59d2c` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 78 | `fafa1a2e` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 78 | `fafa1a2e` | Fulfillment + security tests, MySQL 8 | cancelled | 2026-12-05 08:38 UTC |
-| 77 | `81a28367` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 76 | `0ad49d2a` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 75 | `47b78ab8` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 74 | `712509a1` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 73 | `41749729` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 72 | `1c779d27` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 71 | `b83a8151` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 70 | `8cd82250` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 69 | `4096f1be` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 68 | `9a1c850c` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 67 | `822e16c6` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 66 | `7bdc7d9f` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 65 | `8e3479dc` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 64 | `216c2795` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 63 | `de0a7d5e` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 62 | `f96cc6cd` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 61 | `c26ad9da` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 60 | `75512094` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 59 | `edbb1675` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 58 | `40020ae5` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 57 | `8858800a` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 56 | `f2e6f2c7` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 55 | `cbd976a6` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 54 | `54a0be56` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 53 | `7e32bba2` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 52 | `ead8e2a8` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 51 | `a4356eed` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 50 | `98191fff` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 49 | `b52d9b2a` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 48 | `4a821d3c` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 47 | `e0dd5dc2` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 46 | `c07cd364` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 45 | `d78ef203` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 44 | `61798e85` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 43 | `82b6dfa3` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 42 | `25349536` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 41 | `f096f4bc` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 40 | `8c6236dc` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 39 | `8149090c` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 38 | `122960e9` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 37 | `2344fa30` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 36 | `8a4eca3b` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 35 | `7c75b7f4` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 34 | `832377a3` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 33 | `8af7d149` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 32 | `726e681e` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 31 | `00b99740` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 30 | `4f66dce1` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 29 | `73708954` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 28 | `8c8d32a6` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 27 | `df1c778a` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 26 | `d65a7f5d` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 25 | `bb0ec132` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 24 | `eebb5884` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 23 | `59aa9789` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 22 | `20a99a50` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 21 | `af862ff3` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 20 | `75afe858` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 19 | `74372ebf` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 18 | `de1270f8` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 17 | `5cbc3844` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 16 | `65d2d096` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 15 | `59133c35` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 14 | `2ae74598` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 13 | `516881c5` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 12 | `dd5f95e4` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 11 | `7fc382c8` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 10 | `9b398748` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 9 | `f2866840` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 8 | `a8c6a42b` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 7 | `ad09d6c6` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 6 | `5c4b3e66` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 5 | `cf7d3e28` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 4 | `1d000dfa` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 3 | `24cc1033` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 2 | `1ca1c4d8` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
-| 1 | `d664ab4b` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 08:38 UTC |
+| 216 | `352e5ad5` | Address tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Address tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Catalog tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Catalog tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Checkout, payment and permission tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Checkout, payment and permission tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Customer API answer shapes, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Customer API answer shapes, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Deployment overlay (artifact, deploys nothing) | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Fulfillment + security tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Fulfillment + security tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Fulfillment, security and customer tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Marketing consent tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Marketing consent tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Marketplace and ledger tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Marketplace and ledger tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | No secret or personal data added | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Notification and localization tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Notification and localization tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | PHP syntax (8.2) | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | PHP syntax (8.3) | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Payment tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Payment tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Report pagination tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Report pagination tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M except Ad) | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels Ad) | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Sales-channel and cost tests, MySQL 8.0 (costs) | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M except Ad) | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Sales-channel and cost tests, MySQL 8.0 (sales channels Ad) | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Saudi baseline expectations unchanged | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Saudi baseline pack, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Saudi baseline pack, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Staff scope tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Staff scope tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Storefront tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Strict-mode migration apply and rollback, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Strict-mode migration apply and rollback, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Strict-mode storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Strict-mode tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Strict-mode wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Tests, SQLite (PHP 8.2) | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Tests, SQLite (PHP 8.3) | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Till stock tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Till stock tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | Wallet tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 216 | `352e5ad5` | What this change asks of a deployment | queued | 2026-12-05 09:43 UTC |
+| 214 | `a7742b8b` | Catalog tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 214 | `a7742b8b` | Checkout, payment and permission tests, MySQL 8 | in_progress | 2026-12-05 09:43 UTC |
+| 214 | `a7742b8b` | Customer API answer shapes, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 214 | `a7742b8b` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 214 | `a7742b8b` | Fulfillment + security tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 214 | `a7742b8b` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 214 | `a7742b8b` | Marketing consent tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 214 | `a7742b8b` | Marketplace and ledger tests, MariaDB 11.4.2 | in_progress | 2026-12-05 09:43 UTC |
+| 214 | `a7742b8b` | Marketplace and ledger tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 214 | `a7742b8b` | Notification and localization tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 214 | `a7742b8b` | Notification and localization tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 214 | `a7742b8b` | Payment tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 214 | `a7742b8b` | Staff scope tests, MySQL 8 | in_progress | 2026-12-05 09:43 UTC |
+| 214 | `a7742b8b` | Storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 214 | `a7742b8b` | Storefront tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 214 | `a7742b8b` | Till stock tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 214 | `a7742b8b` | Till stock tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 214 | `a7742b8b` | Wallet tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 213 | `5965e586` | Deployment overlay (artifact, deploys nothing) | queued | 2026-12-05 09:43 UTC |
+| 213 | `5965e586` | No secret or personal data added | queued | 2026-12-05 09:43 UTC |
+| 213 | `5965e586` | PHP syntax (8.2) | queued | 2026-12-05 09:43 UTC |
+| 213 | `5965e586` | PHP syntax (8.3) | queued | 2026-12-05 09:43 UTC |
+| 213 | `5965e586` | Saudi baseline expectations unchanged | queued | 2026-12-05 09:43 UTC |
+| 213 | `5965e586` | Tests, SQLite (PHP 8.2) | queued | 2026-12-05 09:43 UTC |
+| 213 | `5965e586` | Tests, SQLite (PHP 8.3) | queued | 2026-12-05 09:43 UTC |
+| 213 | `5965e586` | What this change can affect | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Address tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Address tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Catalog tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Catalog tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Checkout, payment and permission tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Checkout, payment and permission tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Customer API answer shapes, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Customer API answer shapes, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Fulfillment + security tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Fulfillment + security tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Fulfillment, security and customer tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Marketing consent tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Marketing consent tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Marketplace and ledger tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Marketplace and ledger tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Notification and localization tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Notification and localization tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Payment tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Payment tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Report pagination tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Report pagination tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M except Ad) | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels Ad) | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Sales-channel and cost tests, MySQL 8.0 (costs) | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M except Ad) | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Sales-channel and cost tests, MySQL 8.0 (sales channels Ad) | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Saudi baseline pack, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Saudi baseline pack, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Staff scope tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Staff scope tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Storefront tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Strict-mode migration apply and rollback, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Strict-mode migration apply and rollback, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Strict-mode storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Strict-mode tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Strict-mode wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Till stock tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Till stock tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 212 | `78b2affa` | Wallet tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Address tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Address tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Catalog tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Catalog tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Checkout, payment and permission tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Checkout, payment and permission tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Customer API answer shapes, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Customer API answer shapes, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Fulfillment + security tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Fulfillment + security tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Fulfillment, security and customer tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Marketing consent tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Marketing consent tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Marketplace and ledger tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Marketplace and ledger tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Notification and localization tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Notification and localization tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Payment tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Payment tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Report pagination tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Report pagination tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M except Ad) | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels Ad) | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Sales-channel and cost tests, MySQL 8.0 (costs) | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M except Ad) | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Sales-channel and cost tests, MySQL 8.0 (sales channels Ad) | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Saudi baseline pack, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Saudi baseline pack, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Staff scope tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Staff scope tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Storefront tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Strict-mode migration apply and rollback, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Strict-mode migration apply and rollback, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Strict-mode storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Strict-mode tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Strict-mode wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Till stock tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Till stock tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 211 | `7816d307` | Wallet tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Address tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Address tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Catalog tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Catalog tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Checkout, payment and permission tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Checkout, payment and permission tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Customer API answer shapes, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Customer API answer shapes, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Fulfillment + security tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Fulfillment + security tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Fulfillment, security and customer tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Marketing consent tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Marketing consent tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Marketplace and ledger tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Marketplace and ledger tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Notification and localization tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Notification and localization tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Payment tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Payment tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Report pagination tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Report pagination tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M except Ad) | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels Ad) | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Sales-channel and cost tests, MySQL 8.0 (costs) | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M except Ad) | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Sales-channel and cost tests, MySQL 8.0 (sales channels Ad) | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Saudi baseline pack, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Saudi baseline pack, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Staff scope tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Staff scope tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Storefront tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Strict-mode migration apply and rollback, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Strict-mode migration apply and rollback, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Strict-mode storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Strict-mode tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Strict-mode wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Till stock tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Till stock tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 210 | `7b5de1f8` | Wallet tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Address tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Address tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Catalog tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Catalog tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Checkout, payment and permission tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Checkout, payment and permission tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Customer API answer shapes, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Customer API answer shapes, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Fulfillment + security tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Fulfillment + security tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Fulfillment, security and customer tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Marketing consent tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Marketing consent tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Marketplace and ledger tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Marketplace and ledger tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Notification and localization tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Notification and localization tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Payment tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Payment tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Report pagination tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Report pagination tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M except Ad) | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels Ad) | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Sales-channel and cost tests, MySQL 8.0 (costs) | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M except Ad) | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Sales-channel and cost tests, MySQL 8.0 (sales channels Ad) | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Saudi baseline pack, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Saudi baseline pack, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Staff scope tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Staff scope tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Storefront tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Strict-mode migration apply and rollback, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Strict-mode migration apply and rollback, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Strict-mode storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Strict-mode tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Strict-mode wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Till stock tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Till stock tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 209 | `357e4a3d` | Wallet tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Address tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Address tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Catalog tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Catalog tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Checkout, payment and permission tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Checkout, payment and permission tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Customer API answer shapes, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Customer API answer shapes, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Fulfillment + security tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Fulfillment + security tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Fulfillment, security and customer tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Marketing consent tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Marketing consent tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Marketplace and ledger tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Marketplace and ledger tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Notification and localization tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Notification and localization tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Payment tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Payment tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Report pagination tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Report pagination tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M except Ad) | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels Ad) | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Sales-channel and cost tests, MySQL 8.0 (costs) | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M except Ad) | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Sales-channel and cost tests, MySQL 8.0 (sales channels Ad) | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Saudi baseline pack, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Saudi baseline pack, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Staff scope tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Staff scope tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Storefront tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Strict-mode migration apply and rollback, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Strict-mode migration apply and rollback, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Strict-mode storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Strict-mode tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Strict-mode wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Till stock tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Till stock tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 208 | `4a5aa34d` | Wallet tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Address tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Address tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Catalog tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Catalog tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Checkout, payment and permission tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Checkout, payment and permission tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Customer API answer shapes, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Customer API answer shapes, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Fulfillment + security tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Fulfillment + security tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Fulfillment, security and customer tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Marketing consent tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Marketing consent tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Marketplace and ledger tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Marketplace and ledger tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Notification and localization tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Notification and localization tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Payment tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Payment tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Report pagination tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Report pagination tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M except Ad) | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels Ad) | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Sales-channel and cost tests, MySQL 8.0 (costs) | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M except Ad) | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Sales-channel and cost tests, MySQL 8.0 (sales channels Ad) | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Saudi baseline pack, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Saudi baseline pack, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Staff scope tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Staff scope tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Storefront tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Strict-mode migration apply and rollback, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Strict-mode migration apply and rollback, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Strict-mode storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Strict-mode tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Strict-mode wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Till stock tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Till stock tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 207 | `1a4fe0b7` | Wallet tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Address tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Address tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Catalog tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Catalog tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Checkout, payment and permission tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Checkout, payment and permission tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Customer API answer shapes, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Customer API answer shapes, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Fulfillment + security tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Fulfillment + security tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Fulfillment, security and customer tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Marketing consent tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Marketing consent tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Marketplace and ledger tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Marketplace and ledger tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Notification and localization tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Notification and localization tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Payment tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Payment tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Report pagination tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Report pagination tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M except Ad) | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels Ad) | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Sales-channel and cost tests, MySQL 8.0 (costs) | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M except Ad) | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Sales-channel and cost tests, MySQL 8.0 (sales channels Ad) | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Saudi baseline pack, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Saudi baseline pack, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Staff scope tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Staff scope tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Storefront tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Strict-mode migration apply and rollback, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Strict-mode migration apply and rollback, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Strict-mode storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Strict-mode tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Strict-mode wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Till stock tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Till stock tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 206 | `3afd6aca` | Wallet tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Address tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Address tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Catalog tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Catalog tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Checkout, payment and permission tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Checkout, payment and permission tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Customer API answer shapes, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Customer API answer shapes, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Fulfillment + security tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Fulfillment + security tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Fulfillment, security and customer tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Marketing consent tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Marketing consent tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Marketplace and ledger tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Marketplace and ledger tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Notification and localization tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Notification and localization tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Payment tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Payment tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Report pagination tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Report pagination tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M except Ad) | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels Ad) | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Sales-channel and cost tests, MySQL 8.0 (costs) | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M except Ad) | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Sales-channel and cost tests, MySQL 8.0 (sales channels Ad) | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Saudi baseline pack, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Saudi baseline pack, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Staff scope tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Staff scope tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Storefront tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Strict-mode migration apply and rollback, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Strict-mode migration apply and rollback, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Strict-mode storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Strict-mode tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Strict-mode wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Till stock tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Till stock tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 205 | `e70548a2` | Wallet tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Address tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Address tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Catalog tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Catalog tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Checkout, payment and permission tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Checkout, payment and permission tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Customer API answer shapes, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Customer API answer shapes, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Fulfillment + security tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Fulfillment + security tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Fulfillment, security and customer tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Marketing consent tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Marketing consent tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Marketplace and ledger tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Marketplace and ledger tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Notification and localization tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Notification and localization tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Payment tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Payment tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Report pagination tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Report pagination tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M except Ad) | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels Ad) | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Sales-channel and cost tests, MySQL 8.0 (costs) | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | in_progress | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M except Ad) | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Sales-channel and cost tests, MySQL 8.0 (sales channels Ad) | in_progress | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | in_progress | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Saudi baseline pack, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Saudi baseline pack, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Staff scope tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Staff scope tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Storefront tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Strict-mode storefront tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Strict-mode tests, MariaDB 11.4.2 | in_progress | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Till stock tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Till stock tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 204 | `61a563f3` | Wallet tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Address tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Address tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Catalog tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Catalog tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Checkout, payment and permission tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Checkout, payment and permission tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Customer API answer shapes, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Customer API answer shapes, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Fulfillment + security tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Fulfillment + security tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Fulfillment, security and customer tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Marketing consent tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Marketing consent tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Marketplace and ledger tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Marketplace and ledger tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Notification and localization tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Notification and localization tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Payment tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Payment tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Report pagination tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Report pagination tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | in_progress | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Sales-channel and cost tests, MySQL 8.0 (costs) | in_progress | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Sales-channel and cost tests, MySQL 8.0 (sales channels Ad) | in_progress | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | in_progress | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Saudi baseline pack, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Saudi baseline pack, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Staff scope tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Staff scope tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Storefront tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Strict-mode tests, MariaDB 11.4.2 | in_progress | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Till stock tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Till stock tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 203 | `bb71ac35` | Wallet tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 202 | `48a0d417` | ${{ matrix.group }}, ${{ matrix.engine }} | cancelled | 2026-12-05 09:43 UTC |
+| 202 | `48a0d417` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 09:43 UTC |
+| 202 | `48a0d417` | No secret or personal data added | cancelled | 2026-12-05 09:43 UTC |
+| 202 | `48a0d417` | PHP syntax (8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 202 | `48a0d417` | PHP syntax (8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 202 | `48a0d417` | Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) | cancelled | 2026-12-05 09:43 UTC |
+| 202 | `48a0d417` | Saudi baseline expectations unchanged | cancelled | 2026-12-05 09:43 UTC |
+| 202 | `48a0d417` | Strict-mode migration apply and rollback, ${{ matrix.engine }} | cancelled | 2026-12-05 09:43 UTC |
+| 202 | `48a0d417` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 202 | `48a0d417` | Strict-mode storefront tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 202 | `48a0d417` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 202 | `48a0d417` | Strict-mode wallet tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 202 | `48a0d417` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 202 | `48a0d417` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 202 | `48a0d417` | What this change can affect | cancelled | 2026-12-05 09:43 UTC |
+| 201 | `20f3b04c` | ${{ matrix.group }}, ${{ matrix.engine }} | cancelled | 2026-12-05 09:43 UTC |
+| 201 | `20f3b04c` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 09:43 UTC |
+| 201 | `20f3b04c` | No secret or personal data added | cancelled | 2026-12-05 09:43 UTC |
+| 201 | `20f3b04c` | PHP syntax (8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 201 | `20f3b04c` | PHP syntax (8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 201 | `20f3b04c` | Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) | cancelled | 2026-12-05 09:43 UTC |
+| 201 | `20f3b04c` | Saudi baseline expectations unchanged | cancelled | 2026-12-05 09:43 UTC |
+| 201 | `20f3b04c` | Strict-mode migration apply and rollback, ${{ matrix.engine }} | cancelled | 2026-12-05 09:43 UTC |
+| 201 | `20f3b04c` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 201 | `20f3b04c` | Strict-mode storefront tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 201 | `20f3b04c` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 201 | `20f3b04c` | Strict-mode wallet tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 201 | `20f3b04c` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 201 | `20f3b04c` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 201 | `20f3b04c` | What this change can affect | cancelled | 2026-12-05 09:43 UTC |
+| 200 | `6544570e` | ${{ matrix.group }}, ${{ matrix.engine }} | cancelled | 2026-12-05 09:43 UTC |
+| 200 | `6544570e` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 09:43 UTC |
+| 200 | `6544570e` | No secret or personal data added | cancelled | 2026-12-05 09:43 UTC |
+| 200 | `6544570e` | PHP syntax (8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 200 | `6544570e` | PHP syntax (8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 200 | `6544570e` | Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) | cancelled | 2026-12-05 09:43 UTC |
+| 200 | `6544570e` | Saudi baseline expectations unchanged | cancelled | 2026-12-05 09:43 UTC |
+| 200 | `6544570e` | Strict-mode migration apply and rollback, ${{ matrix.engine }} | cancelled | 2026-12-05 09:43 UTC |
+| 200 | `6544570e` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 200 | `6544570e` | Strict-mode storefront tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 200 | `6544570e` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 200 | `6544570e` | Strict-mode wallet tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 200 | `6544570e` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 200 | `6544570e` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 200 | `6544570e` | What this change can affect | cancelled | 2026-12-05 09:43 UTC |
+| 199 | `a198f83f` | ${{ matrix.group }}, ${{ matrix.engine }} | cancelled | 2026-12-05 09:43 UTC |
+| 199 | `a198f83f` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 09:43 UTC |
+| 199 | `a198f83f` | No secret or personal data added | cancelled | 2026-12-05 09:43 UTC |
+| 199 | `a198f83f` | PHP syntax (8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 199 | `a198f83f` | PHP syntax (8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 199 | `a198f83f` | Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) | cancelled | 2026-12-05 09:43 UTC |
+| 199 | `a198f83f` | Saudi baseline expectations unchanged | cancelled | 2026-12-05 09:43 UTC |
+| 199 | `a198f83f` | Strict-mode migration apply and rollback, ${{ matrix.engine }} | cancelled | 2026-12-05 09:43 UTC |
+| 199 | `a198f83f` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 199 | `a198f83f` | Strict-mode storefront tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 199 | `a198f83f` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 199 | `a198f83f` | Strict-mode wallet tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 199 | `a198f83f` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 199 | `a198f83f` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 199 | `a198f83f` | What this change can affect | cancelled | 2026-12-05 09:43 UTC |
+| 198 | `005e637b` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 197 | `da998ef4` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 197 | `da998ef4` | Fulfillment + security tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 196 | `215b93c7` | Address tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 196 | `215b93c7` | Checkout, payment and permission tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 196 | `215b93c7` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 196 | `215b93c7` | Fulfillment + security tests, MySQL 8 | in_progress | 2026-12-05 09:43 UTC |
+| 196 | `215b93c7` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 196 | `215b93c7` | Marketplace and ledger tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 196 | `215b93c7` | Storefront tests, MariaDB 11.4.2 | in_progress | 2026-12-05 09:43 UTC |
+| 196 | `215b93c7` | Storefront tests, MySQL 8 | in_progress | 2026-12-05 09:43 UTC |
+| 195 | `cc810dac` | ${{ matrix.group }}, ${{ matrix.engine }} | cancelled | 2026-12-05 09:43 UTC |
+| 195 | `cc810dac` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 09:43 UTC |
+| 195 | `cc810dac` | No secret or personal data added | cancelled | 2026-12-05 09:43 UTC |
+| 195 | `cc810dac` | PHP syntax (8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 195 | `cc810dac` | PHP syntax (8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 195 | `cc810dac` | Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) | cancelled | 2026-12-05 09:43 UTC |
+| 195 | `cc810dac` | Saudi baseline expectations unchanged | cancelled | 2026-12-05 09:43 UTC |
+| 195 | `cc810dac` | Strict-mode migration apply and rollback, ${{ matrix.engine }} | cancelled | 2026-12-05 09:43 UTC |
+| 195 | `cc810dac` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 195 | `cc810dac` | Strict-mode storefront tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 195 | `cc810dac` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 195 | `cc810dac` | Strict-mode wallet tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 195 | `cc810dac` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 195 | `cc810dac` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 195 | `cc810dac` | What this change can affect | cancelled | 2026-12-05 09:43 UTC |
+| 194 | `cdae06f2` | ${{ matrix.group }}, ${{ matrix.engine }} | cancelled | 2026-12-05 09:43 UTC |
+| 194 | `cdae06f2` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 09:43 UTC |
+| 194 | `cdae06f2` | No secret or personal data added | cancelled | 2026-12-05 09:43 UTC |
+| 194 | `cdae06f2` | PHP syntax (8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 194 | `cdae06f2` | PHP syntax (8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 194 | `cdae06f2` | Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) | cancelled | 2026-12-05 09:43 UTC |
+| 194 | `cdae06f2` | Saudi baseline expectations unchanged | cancelled | 2026-12-05 09:43 UTC |
+| 194 | `cdae06f2` | Strict-mode migration apply and rollback, ${{ matrix.engine }} | cancelled | 2026-12-05 09:43 UTC |
+| 194 | `cdae06f2` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 194 | `cdae06f2` | Strict-mode storefront tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 194 | `cdae06f2` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 194 | `cdae06f2` | Strict-mode wallet tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 194 | `cdae06f2` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 194 | `cdae06f2` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 194 | `cdae06f2` | What this change can affect | cancelled | 2026-12-05 09:43 UTC |
+| 193 | `ad01db8f` | ${{ matrix.group }}, ${{ matrix.engine }} | cancelled | 2026-12-05 09:43 UTC |
+| 193 | `ad01db8f` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 09:43 UTC |
+| 193 | `ad01db8f` | No secret or personal data added | cancelled | 2026-12-05 09:43 UTC |
+| 193 | `ad01db8f` | PHP syntax (8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 193 | `ad01db8f` | PHP syntax (8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 193 | `ad01db8f` | Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) | cancelled | 2026-12-05 09:43 UTC |
+| 193 | `ad01db8f` | Saudi baseline expectations unchanged | cancelled | 2026-12-05 09:43 UTC |
+| 193 | `ad01db8f` | Strict-mode migration apply and rollback, ${{ matrix.engine }} | cancelled | 2026-12-05 09:43 UTC |
+| 193 | `ad01db8f` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 193 | `ad01db8f` | Strict-mode storefront tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 193 | `ad01db8f` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 193 | `ad01db8f` | Strict-mode wallet tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 193 | `ad01db8f` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 193 | `ad01db8f` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 193 | `ad01db8f` | What this change can affect | cancelled | 2026-12-05 09:43 UTC |
+| 192 | `b02bb354` | ${{ matrix.group }}, ${{ matrix.engine }} | cancelled | 2026-12-05 09:43 UTC |
+| 192 | `b02bb354` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 09:43 UTC |
+| 192 | `b02bb354` | No secret or personal data added | cancelled | 2026-12-05 09:43 UTC |
+| 192 | `b02bb354` | PHP syntax (8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 192 | `b02bb354` | PHP syntax (8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 192 | `b02bb354` | Sales-channel and cost tests, ${{ matrix.engine }} (${{ matrix.group }}) | cancelled | 2026-12-05 09:43 UTC |
+| 192 | `b02bb354` | Saudi baseline expectations unchanged | cancelled | 2026-12-05 09:43 UTC |
+| 192 | `b02bb354` | Strict-mode migration apply and rollback, ${{ matrix.engine }} | cancelled | 2026-12-05 09:43 UTC |
+| 192 | `b02bb354` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 192 | `b02bb354` | Strict-mode storefront tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 192 | `b02bb354` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 192 | `b02bb354` | Strict-mode wallet tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 192 | `b02bb354` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 192 | `b02bb354` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 192 | `b02bb354` | What this change can affect | cancelled | 2026-12-05 09:43 UTC |
+| 191 | `198613e6` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 190 | `885039fb` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 189 | `ccfb004c` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Address tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Address tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Catalog tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Catalog tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Checkout, payment and permission tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Checkout, payment and permission tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Customer API answer shapes, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Customer API answer shapes, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Fulfillment + security tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Fulfillment + security tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Fulfillment, security and customer tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Marketing consent tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Marketing consent tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Marketplace and ledger tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Marketplace and ledger tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Notification and localization tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Notification and localization tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Payment tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Payment tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Report pagination tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Report pagination tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M except Ad) | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels Ad) | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Sales-channel and cost tests, MySQL 8.0 (costs) | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M except Ad) | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Sales-channel and cost tests, MySQL 8.0 (sales channels Ad) | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Saudi baseline pack, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Saudi baseline pack, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Staff scope tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Staff scope tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Storefront tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Strict-mode migration apply and rollback, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Strict-mode migration apply and rollback, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Strict-mode storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Strict-mode tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Strict-mode wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Till stock tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Till stock tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 188 | `5d3f2065` | Wallet tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 187 | `0321cb4f` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 186 | `c06949cd` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 185 | `27d64a64` | Address tests, MariaDB 11.4.2 | in_progress | 2026-12-05 09:43 UTC |
+| 185 | `27d64a64` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 185 | `27d64a64` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 185 | `27d64a64` | Fulfillment, security and customer tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 185 | `27d64a64` | Marketplace and ledger tests, MariaDB 11.4.2 | in_progress | 2026-12-05 09:43 UTC |
+| 185 | `27d64a64` | Marketplace and ledger tests, MySQL 8 | in_progress | 2026-12-05 09:43 UTC |
+| 185 | `27d64a64` | Report pagination tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 185 | `27d64a64` | Saudi baseline pack, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 185 | `27d64a64` | Storefront tests, MySQL 8 | in_progress | 2026-12-05 09:43 UTC |
+| 185 | `27d64a64` | Till stock tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Address tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Address tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Catalog tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Catalog tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Checkout, payment and permission tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Checkout, payment and permission tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Customer API answer shapes, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Customer API answer shapes, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Fulfillment + security tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Fulfillment + security tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Fulfillment, security and customer tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Fulfillment, security and customer tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Marketing consent tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Marketing consent tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Marketplace and ledger tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Marketplace and ledger tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Notification and localization tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Notification and localization tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Payment tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Payment tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Report pagination tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Report pagination tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M except Ad) | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels Ad) | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Sales-channel and cost tests, MySQL 8.0 (costs) | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M except Ad) | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Sales-channel and cost tests, MySQL 8.0 (sales channels Ad) | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Saudi baseline pack, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Saudi baseline pack, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Staff scope tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Staff scope tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Storefront tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Strict-mode migration apply and rollback, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Strict-mode migration apply and rollback, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Strict-mode staff scope and platform tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Strict-mode storefront tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Strict-mode tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Strict-mode wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Till stock tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Till stock tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Wallet tests, MariaDB 11.4.2 | queued | 2026-12-05 09:43 UTC |
+| 184 | `ad145dbc` | Wallet tests, MySQL 8 | queued | 2026-12-05 09:43 UTC |
+| 183 | `b38f501b` | Deployment overlay (artifact, deploys nothing) | queued | 2026-12-05 09:43 UTC |
+| 183 | `b38f501b` | No secret or personal data added | queued | 2026-12-05 09:43 UTC |
+| 183 | `b38f501b` | PHP syntax (8.2) | queued | 2026-12-05 09:43 UTC |
+| 183 | `b38f501b` | PHP syntax (8.3) | queued | 2026-12-05 09:43 UTC |
+| 183 | `b38f501b` | Saudi baseline expectations unchanged | queued | 2026-12-05 09:43 UTC |
+| 183 | `b38f501b` | Tests, SQLite (PHP 8.2) | queued | 2026-12-05 09:43 UTC |
+| 183 | `b38f501b` | Tests, SQLite (PHP 8.3) | queued | 2026-12-05 09:43 UTC |
+| 183 | `b38f501b` | What this change can affect | queued | 2026-12-05 09:43 UTC |
+| 182 | `3bf0364f` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 182 | `3bf0364f` | Fulfillment + security tests, MySQL 8 | failure | 2026-12-05 09:43 UTC |
+| 182 | `3bf0364f` | Fulfillment, security and customer tests, MySQL 8 | failure | 2026-12-05 09:43 UTC |
+| 181 | `3ef567bd` | Address tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 181 | `3ef567bd` | Checkout, payment and permission tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 181 | `3ef567bd` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 181 | `3ef567bd` | Fulfillment + security tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 181 | `3ef567bd` | Marketplace and ledger tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 181 | `3ef567bd` | Report pagination tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 181 | `3ef567bd` | Report pagination tests, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 181 | `3ef567bd` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | cancelled | 2026-12-05 09:43 UTC |
+| 181 | `3ef567bd` | Sales-channel and cost tests, MySQL 8.0 (sales channels Ad) | cancelled | 2026-12-05 09:43 UTC |
+| 181 | `3ef567bd` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | cancelled | 2026-12-05 09:43 UTC |
+| 181 | `3ef567bd` | Staff scope tests, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 181 | `3ef567bd` | Storefront tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 181 | `3ef567bd` | Wallet tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 180 | `f762a75a` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 179 | `cf4d4e16` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 178 | `eae8f44b` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 178 | `eae8f44b` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 09:43 UTC |
+| 177 | `8912fda9` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 176 | `47348017` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 175 | `8816b174` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 174 | `7a7a03a4` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 174 | `7a7a03a4` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 173 | `be5cfc7c` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 172 | `00b68242` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 171 | `c31df562` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 170 | `9455f327` | Catalog tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 170 | `9455f327` | Catalog tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 170 | `9455f327` | Catalog tests, MySQL 8 | failure | 2026-12-05 09:43 UTC |
+| 170 | `9455f327` | Catalog tests, MySQL 8 | failure | 2026-12-05 09:43 UTC |
+| 170 | `9455f327` | Checkout, payment and permission tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 170 | `9455f327` | Checkout, payment and permission tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 170 | `9455f327` | Checkout, payment and permission tests, MySQL 8 | failure | 2026-12-05 09:43 UTC |
+| 170 | `9455f327` | Checkout, payment and permission tests, MySQL 8 | failure | 2026-12-05 09:43 UTC |
+| 170 | `9455f327` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 170 | `9455f327` | Marketplace and ledger tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 170 | `9455f327` | Marketplace and ledger tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 170 | `9455f327` | Marketplace and ledger tests, MySQL 8 | failure | 2026-12-05 09:43 UTC |
+| 170 | `9455f327` | Marketplace and ledger tests, MySQL 8 | failure | 2026-12-05 09:43 UTC |
+| 170 | `9455f327` | Staff scope tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 170 | `9455f327` | Staff scope tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 170 | `9455f327` | Staff scope tests, MySQL 8 | failure | 2026-12-05 09:43 UTC |
+| 170 | `9455f327` | Staff scope tests, MySQL 8 | failure | 2026-12-05 09:43 UTC |
+| 170 | `9455f327` | Storefront tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 170 | `9455f327` | Storefront tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 170 | `9455f327` | Storefront tests, MySQL 8 | failure | 2026-12-05 09:43 UTC |
+| 170 | `9455f327` | Storefront tests, MySQL 8 | failure | 2026-12-05 09:43 UTC |
+| 170 | `9455f327` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 170 | `9455f327` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 170 | `9455f327` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 09:43 UTC |
+| 170 | `9455f327` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 09:43 UTC |
+| 170 | `9455f327` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 09:43 UTC |
+| 170 | `9455f327` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 09:43 UTC |
+| 169 | `a7f58989` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 168 | `d94390f3` | Address tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 168 | `d94390f3` | Address tests, MySQL 8 | failure | 2026-12-05 09:43 UTC |
+| 168 | `d94390f3` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 168 | `d94390f3` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 09:43 UTC |
+| 168 | `d94390f3` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 09:43 UTC |
+| 167 | `df7d03ab` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 167 | `df7d03ab` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 167 | `df7d03ab` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 167 | `df7d03ab` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 167 | `df7d03ab` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 09:43 UTC |
+| 167 | `df7d03ab` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 09:43 UTC |
+| 166 | `6d5a9bd3` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 165 | `60a4c14c` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 165 | `60a4c14c` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 165 | `60a4c14c` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 165 | `60a4c14c` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 165 | `60a4c14c` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 09:43 UTC |
+| 165 | `60a4c14c` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 09:43 UTC |
+| 164 | `7509c94c` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 163 | `1f1b8086` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 163 | `1f1b8086` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 163 | `1f1b8086` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 163 | `1f1b8086` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 163 | `1f1b8086` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 09:43 UTC |
+| 163 | `1f1b8086` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 09:43 UTC |
+| 162 | `3f4b23e5` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 162 | `3f4b23e5` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 162 | `3f4b23e5` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 162 | `3f4b23e5` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 162 | `3f4b23e5` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 09:43 UTC |
+| 162 | `3f4b23e5` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 09:43 UTC |
+| 161 | `1b843fe4` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 161 | `1b843fe4` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 161 | `1b843fe4` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 161 | `1b843fe4` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 161 | `1b843fe4` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 09:43 UTC |
+| 161 | `1b843fe4` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 09:43 UTC |
+| 160 | `f2f482ac` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 160 | `f2f482ac` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 160 | `f2f482ac` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 160 | `f2f482ac` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 160 | `f2f482ac` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 09:43 UTC |
+| 160 | `f2f482ac` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 09:43 UTC |
+| 159 | `588a10b3` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 159 | `588a10b3` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 159 | `588a10b3` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 159 | `588a10b3` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 159 | `588a10b3` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 09:43 UTC |
+| 159 | `588a10b3` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 09:43 UTC |
+| 158 | `222fe1eb` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 158 | `222fe1eb` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 158 | `222fe1eb` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 158 | `222fe1eb` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 158 | `222fe1eb` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 09:43 UTC |
+| 158 | `222fe1eb` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 09:43 UTC |
+| 157 | `4504a41a` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 156 | `60f5a605` | Address tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 156 | `60f5a605` | Address tests, MySQL 8 | failure | 2026-12-05 09:43 UTC |
+| 156 | `60f5a605` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 156 | `60f5a605` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 09:43 UTC |
+| 156 | `60f5a605` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 09:43 UTC |
+| 155 | `1b1df467` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 154 | `06fcfaf5` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 153 | `b7ea97b6` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 152 | `457b14b7` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 151 | `13bfc69e` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 151 | `13bfc69e` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 151 | `13bfc69e` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 151 | `13bfc69e` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 151 | `13bfc69e` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 09:43 UTC |
+| 151 | `13bfc69e` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 09:43 UTC |
+| 150 | `431d0aeb` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 149 | `ccb490a1` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 148 | `0b2c5e79` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 147 | `6f9fea5d` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 146 | `3688f6a7` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 145 | `095d537f` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 144 | `9cb0fd84` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 143 | `a7f58989` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 142 | `d4516614` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 142 | `d4516614` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 142 | `d4516614` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 142 | `d4516614` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 142 | `d4516614` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 09:43 UTC |
+| 142 | `d4516614` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 09:43 UTC |
+| 141 | `9242fce7` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 140 | `aa7ba270` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 139 | `dea94433` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 139 | `dea94433` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 139 | `dea94433` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 139 | `dea94433` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 139 | `dea94433` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 09:43 UTC |
+| 139 | `dea94433` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 09:43 UTC |
+| 138 | `fe588e44` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 137 | `f708d5f5` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 137 | `f708d5f5` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 137 | `f708d5f5` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 137 | `f708d5f5` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 137 | `f708d5f5` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 09:43 UTC |
+| 137 | `f708d5f5` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 09:43 UTC |
+| 136 | `d95ed39b` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 135 | `ebbce05a` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 135 | `ebbce05a` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 135 | `ebbce05a` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 135 | `ebbce05a` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 135 | `ebbce05a` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 09:43 UTC |
+| 135 | `ebbce05a` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 09:43 UTC |
+| 134 | `14c85671` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 134 | `14c85671` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 134 | `14c85671` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 134 | `14c85671` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 134 | `14c85671` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 09:43 UTC |
+| 134 | `14c85671` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 09:43 UTC |
+| 133 | `18bd311f` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 132 | `9510d42d` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 131 | `cf0228b8` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 130 | `c53ac2c3` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 129 | `7ca87a9f` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 128 | `2629b9f1` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 127 | `2976ebb2` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 126 | `331ee671` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 125 | `6b1bf942` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 124 | `3a23dadc` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 124 | `3a23dadc` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 124 | `3a23dadc` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 124 | `3a23dadc` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 124 | `3a23dadc` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 09:43 UTC |
+| 124 | `3a23dadc` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 09:43 UTC |
+| 123 | `53b1d22f` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 122 | `ce8786b7` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 122 | `ce8786b7` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 122 | `ce8786b7` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 122 | `ce8786b7` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 122 | `ce8786b7` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 09:43 UTC |
+| 122 | `ce8786b7` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 09:43 UTC |
+| 121 | `af88f045` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 120 | `2ab62bb5` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 119 | `71a05e62` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 118 | `533e4cbf` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 118 | `533e4cbf` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 118 | `533e4cbf` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 118 | `533e4cbf` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 118 | `533e4cbf` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 09:43 UTC |
+| 118 | `533e4cbf` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 09:43 UTC |
+| 117 | `7a638ed1` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 116 | `8ab3a4dd` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 116 | `8ab3a4dd` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 116 | `8ab3a4dd` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | failure | 2026-12-05 09:43 UTC |
+| 116 | `8ab3a4dd` | Strict-mode tests, MariaDB 11.4.2 | failure | 2026-12-05 09:43 UTC |
+| 116 | `8ab3a4dd` | Tests, SQLite (PHP 8.2) | failure | 2026-12-05 09:43 UTC |
+| 116 | `8ab3a4dd` | Tests, SQLite (PHP 8.3) | failure | 2026-12-05 09:43 UTC |
+| 115 | `d5755860` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 114 | `c440a9f1` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 113 | `71c01d0d` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 112 | `eaa04e2f` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 111 | `7e19d284` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 110 | `13eda6f1` | Address tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 110 | `13eda6f1` | Address tests, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 110 | `13eda6f1` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 09:43 UTC |
+| 110 | `13eda6f1` | Fulfillment + security tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 110 | `13eda6f1` | Fulfillment + security tests, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 110 | `13eda6f1` | No secret or personal data added | cancelled | 2026-12-05 09:43 UTC |
+| 110 | `13eda6f1` | PHP syntax (8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 110 | `13eda6f1` | PHP syntax (8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 110 | `13eda6f1` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | cancelled | 2026-12-05 09:43 UTC |
+| 110 | `13eda6f1` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | cancelled | 2026-12-05 09:43 UTC |
+| 110 | `13eda6f1` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | cancelled | 2026-12-05 09:43 UTC |
+| 110 | `13eda6f1` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) | cancelled | 2026-12-05 09:43 UTC |
+| 110 | `13eda6f1` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | cancelled | 2026-12-05 09:43 UTC |
+| 110 | `13eda6f1` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | cancelled | 2026-12-05 09:43 UTC |
+| 110 | `13eda6f1` | Sales-channel and cost tests, MySQL 8.0 (costs) | cancelled | 2026-12-05 09:43 UTC |
+| 110 | `13eda6f1` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | cancelled | 2026-12-05 09:43 UTC |
+| 110 | `13eda6f1` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) | cancelled | 2026-12-05 09:43 UTC |
+| 110 | `13eda6f1` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | cancelled | 2026-12-05 09:43 UTC |
+| 110 | `13eda6f1` | Storefront tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 110 | `13eda6f1` | Storefront tests, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 110 | `13eda6f1` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 110 | `13eda6f1` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 110 | `13eda6f1` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 109 | `bb55ab83` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 108 | `11a9707f` | Address tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 108 | `11a9707f` | Address tests, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 108 | `11a9707f` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 09:43 UTC |
+| 108 | `11a9707f` | Fulfillment + security tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 108 | `11a9707f` | Fulfillment + security tests, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 108 | `11a9707f` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | cancelled | 2026-12-05 09:43 UTC |
+| 108 | `11a9707f` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | cancelled | 2026-12-05 09:43 UTC |
+| 108 | `11a9707f` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) | cancelled | 2026-12-05 09:43 UTC |
+| 108 | `11a9707f` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | cancelled | 2026-12-05 09:43 UTC |
+| 108 | `11a9707f` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | cancelled | 2026-12-05 09:43 UTC |
+| 108 | `11a9707f` | Sales-channel and cost tests, MySQL 8.0 (costs) | cancelled | 2026-12-05 09:43 UTC |
+| 108 | `11a9707f` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | cancelled | 2026-12-05 09:43 UTC |
+| 108 | `11a9707f` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) | cancelled | 2026-12-05 09:43 UTC |
+| 108 | `11a9707f` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | cancelled | 2026-12-05 09:43 UTC |
+| 108 | `11a9707f` | Storefront tests, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 108 | `11a9707f` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 108 | `11a9707f` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 108 | `11a9707f` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 107 | `62b8e4ad` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 107 | `62b8e4ad` | Fulfillment + security tests, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 107 | `62b8e4ad` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | cancelled | 2026-12-05 09:43 UTC |
+| 107 | `62b8e4ad` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | cancelled | 2026-12-05 09:43 UTC |
+| 107 | `62b8e4ad` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) | cancelled | 2026-12-05 09:43 UTC |
+| 107 | `62b8e4ad` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | cancelled | 2026-12-05 09:43 UTC |
+| 107 | `62b8e4ad` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | cancelled | 2026-12-05 09:43 UTC |
+| 107 | `62b8e4ad` | Sales-channel and cost tests, MySQL 8.0 (costs) | cancelled | 2026-12-05 09:43 UTC |
+| 107 | `62b8e4ad` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) | cancelled | 2026-12-05 09:43 UTC |
+| 107 | `62b8e4ad` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | cancelled | 2026-12-05 09:43 UTC |
+| 107 | `62b8e4ad` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 107 | `62b8e4ad` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 106 | `a8069b1a` | Address tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 106 | `a8069b1a` | Address tests, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 106 | `a8069b1a` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 09:43 UTC |
+| 106 | `a8069b1a` | Fulfillment + security tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 106 | `a8069b1a` | Fulfillment + security tests, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 106 | `a8069b1a` | No secret or personal data added | cancelled | 2026-12-05 09:43 UTC |
+| 106 | `a8069b1a` | PHP syntax (8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 106 | `a8069b1a` | PHP syntax (8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 106 | `a8069b1a` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | cancelled | 2026-12-05 09:43 UTC |
+| 106 | `a8069b1a` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | cancelled | 2026-12-05 09:43 UTC |
+| 106 | `a8069b1a` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | cancelled | 2026-12-05 09:43 UTC |
+| 106 | `a8069b1a` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) | cancelled | 2026-12-05 09:43 UTC |
+| 106 | `a8069b1a` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | cancelled | 2026-12-05 09:43 UTC |
+| 106 | `a8069b1a` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | cancelled | 2026-12-05 09:43 UTC |
+| 106 | `a8069b1a` | Sales-channel and cost tests, MySQL 8.0 (costs) | cancelled | 2026-12-05 09:43 UTC |
+| 106 | `a8069b1a` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | cancelled | 2026-12-05 09:43 UTC |
+| 106 | `a8069b1a` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) | cancelled | 2026-12-05 09:43 UTC |
+| 106 | `a8069b1a` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | cancelled | 2026-12-05 09:43 UTC |
+| 106 | `a8069b1a` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 106 | `a8069b1a` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 106 | `a8069b1a` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 105 | `01cefbc1` | Address tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 105 | `01cefbc1` | Address tests, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 105 | `01cefbc1` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 09:43 UTC |
+| 105 | `01cefbc1` | Fulfillment + security tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 105 | `01cefbc1` | Fulfillment + security tests, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 105 | `01cefbc1` | No secret or personal data added | cancelled | 2026-12-05 09:43 UTC |
+| 105 | `01cefbc1` | PHP syntax (8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 105 | `01cefbc1` | PHP syntax (8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 105 | `01cefbc1` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | cancelled | 2026-12-05 09:43 UTC |
+| 105 | `01cefbc1` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | cancelled | 2026-12-05 09:43 UTC |
+| 105 | `01cefbc1` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | cancelled | 2026-12-05 09:43 UTC |
+| 105 | `01cefbc1` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) | cancelled | 2026-12-05 09:43 UTC |
+| 105 | `01cefbc1` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | cancelled | 2026-12-05 09:43 UTC |
+| 105 | `01cefbc1` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | cancelled | 2026-12-05 09:43 UTC |
+| 105 | `01cefbc1` | Sales-channel and cost tests, MySQL 8.0 (costs) | cancelled | 2026-12-05 09:43 UTC |
+| 105 | `01cefbc1` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | cancelled | 2026-12-05 09:43 UTC |
+| 105 | `01cefbc1` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) | cancelled | 2026-12-05 09:43 UTC |
+| 105 | `01cefbc1` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | cancelled | 2026-12-05 09:43 UTC |
+| 105 | `01cefbc1` | Storefront tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 105 | `01cefbc1` | Storefront tests, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 105 | `01cefbc1` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 105 | `01cefbc1` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 105 | `01cefbc1` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 104 | `c1aac4f7` | Address tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 104 | `c1aac4f7` | Address tests, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 104 | `c1aac4f7` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 09:43 UTC |
+| 104 | `c1aac4f7` | Fulfillment + security tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 104 | `c1aac4f7` | Fulfillment + security tests, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 104 | `c1aac4f7` | No secret or personal data added | cancelled | 2026-12-05 09:43 UTC |
+| 104 | `c1aac4f7` | PHP syntax (8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 104 | `c1aac4f7` | PHP syntax (8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 104 | `c1aac4f7` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | cancelled | 2026-12-05 09:43 UTC |
+| 104 | `c1aac4f7` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | cancelled | 2026-12-05 09:43 UTC |
+| 104 | `c1aac4f7` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | cancelled | 2026-12-05 09:43 UTC |
+| 104 | `c1aac4f7` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) | cancelled | 2026-12-05 09:43 UTC |
+| 104 | `c1aac4f7` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | cancelled | 2026-12-05 09:43 UTC |
+| 104 | `c1aac4f7` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | cancelled | 2026-12-05 09:43 UTC |
+| 104 | `c1aac4f7` | Sales-channel and cost tests, MySQL 8.0 (costs) | cancelled | 2026-12-05 09:43 UTC |
+| 104 | `c1aac4f7` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | cancelled | 2026-12-05 09:43 UTC |
+| 104 | `c1aac4f7` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) | cancelled | 2026-12-05 09:43 UTC |
+| 104 | `c1aac4f7` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | cancelled | 2026-12-05 09:43 UTC |
+| 104 | `c1aac4f7` | Saudi baseline expectations unchanged | cancelled | 2026-12-05 09:43 UTC |
+| 104 | `c1aac4f7` | Saudi baseline pack, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 104 | `c1aac4f7` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 104 | `c1aac4f7` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 104 | `c1aac4f7` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 103 | `d100dd01` | Address tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 103 | `d100dd01` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 103 | `d100dd01` | Fulfillment + security tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 103 | `d100dd01` | PHP syntax (8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 103 | `d100dd01` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | cancelled | 2026-12-05 09:43 UTC |
+| 103 | `d100dd01` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | cancelled | 2026-12-05 09:43 UTC |
+| 103 | `d100dd01` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) | cancelled | 2026-12-05 09:43 UTC |
+| 103 | `d100dd01` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | cancelled | 2026-12-05 09:43 UTC |
+| 103 | `d100dd01` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | cancelled | 2026-12-05 09:43 UTC |
+| 103 | `d100dd01` | Sales-channel and cost tests, MySQL 8.0 (costs) | cancelled | 2026-12-05 09:43 UTC |
+| 103 | `d100dd01` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) | cancelled | 2026-12-05 09:43 UTC |
+| 103 | `d100dd01` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | cancelled | 2026-12-05 09:43 UTC |
+| 103 | `d100dd01` | Storefront tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 103 | `d100dd01` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 102 | `d2d130f8` | Address tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 102 | `d2d130f8` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 102 | `d2d130f8` | Fulfillment + security tests, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 102 | `d2d130f8` | No secret or personal data added | cancelled | 2026-12-05 09:43 UTC |
+| 102 | `d2d130f8` | PHP syntax (8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 102 | `d2d130f8` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | cancelled | 2026-12-05 09:43 UTC |
+| 102 | `d2d130f8` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | cancelled | 2026-12-05 09:43 UTC |
+| 102 | `d2d130f8` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | cancelled | 2026-12-05 09:43 UTC |
+| 102 | `d2d130f8` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) | cancelled | 2026-12-05 09:43 UTC |
+| 102 | `d2d130f8` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | cancelled | 2026-12-05 09:43 UTC |
+| 102 | `d2d130f8` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | cancelled | 2026-12-05 09:43 UTC |
+| 102 | `d2d130f8` | Sales-channel and cost tests, MySQL 8.0 (costs) | cancelled | 2026-12-05 09:43 UTC |
+| 102 | `d2d130f8` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) | cancelled | 2026-12-05 09:43 UTC |
+| 102 | `d2d130f8` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | cancelled | 2026-12-05 09:43 UTC |
+| 102 | `d2d130f8` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 102 | `d2d130f8` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 101 | `1447d433` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 101 | `1447d433` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) | cancelled | 2026-12-05 09:43 UTC |
+| 101 | `1447d433` | Sales-channel and cost tests, MySQL 8.0 (costs) | cancelled | 2026-12-05 09:43 UTC |
+| 101 | `1447d433` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) | cancelled | 2026-12-05 09:43 UTC |
+| 101 | `1447d433` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 100 | `9908240c` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 100 | `9908240c` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | cancelled | 2026-12-05 09:43 UTC |
+| 100 | `9908240c` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) | cancelled | 2026-12-05 09:43 UTC |
+| 100 | `9908240c` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | cancelled | 2026-12-05 09:43 UTC |
+| 100 | `9908240c` | Sales-channel and cost tests, MySQL 8.0 (costs) | cancelled | 2026-12-05 09:43 UTC |
+| 100 | `9908240c` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) | cancelled | 2026-12-05 09:43 UTC |
+| 100 | `9908240c` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | cancelled | 2026-12-05 09:43 UTC |
+| 100 | `9908240c` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 99 | `9a57012e` | Address tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 99 | `9a57012e` | Address tests, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 99 | `9a57012e` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 09:43 UTC |
+| 99 | `9a57012e` | Fulfillment + security tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 99 | `9a57012e` | Fulfillment + security tests, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 99 | `9a57012e` | No secret or personal data added | cancelled | 2026-12-05 09:43 UTC |
+| 99 | `9a57012e` | PHP syntax (8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 99 | `9a57012e` | PHP syntax (8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 99 | `9a57012e` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | cancelled | 2026-12-05 09:43 UTC |
+| 99 | `9a57012e` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | cancelled | 2026-12-05 09:43 UTC |
+| 99 | `9a57012e` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | cancelled | 2026-12-05 09:43 UTC |
+| 99 | `9a57012e` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) | cancelled | 2026-12-05 09:43 UTC |
+| 99 | `9a57012e` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | cancelled | 2026-12-05 09:43 UTC |
+| 99 | `9a57012e` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | cancelled | 2026-12-05 09:43 UTC |
+| 99 | `9a57012e` | Sales-channel and cost tests, MySQL 8.0 (costs) | cancelled | 2026-12-05 09:43 UTC |
+| 99 | `9a57012e` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | cancelled | 2026-12-05 09:43 UTC |
+| 99 | `9a57012e` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) | cancelled | 2026-12-05 09:43 UTC |
+| 99 | `9a57012e` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | cancelled | 2026-12-05 09:43 UTC |
+| 99 | `9a57012e` | Storefront tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 99 | `9a57012e` | Storefront tests, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 99 | `9a57012e` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 99 | `9a57012e` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 99 | `9a57012e` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 98 | `718edb99` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 97 | `177d80bc` | Address tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 97 | `177d80bc` | Address tests, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 97 | `177d80bc` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 09:43 UTC |
+| 97 | `177d80bc` | Fulfillment + security tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 97 | `177d80bc` | Fulfillment + security tests, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 97 | `177d80bc` | No secret or personal data added | cancelled | 2026-12-05 09:43 UTC |
+| 97 | `177d80bc` | PHP syntax (8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 97 | `177d80bc` | PHP syntax (8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 97 | `177d80bc` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | cancelled | 2026-12-05 09:43 UTC |
+| 97 | `177d80bc` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | cancelled | 2026-12-05 09:43 UTC |
+| 97 | `177d80bc` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | cancelled | 2026-12-05 09:43 UTC |
+| 97 | `177d80bc` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) | cancelled | 2026-12-05 09:43 UTC |
+| 97 | `177d80bc` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | cancelled | 2026-12-05 09:43 UTC |
+| 97 | `177d80bc` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | cancelled | 2026-12-05 09:43 UTC |
+| 97 | `177d80bc` | Sales-channel and cost tests, MySQL 8.0 (costs) | cancelled | 2026-12-05 09:43 UTC |
+| 97 | `177d80bc` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | cancelled | 2026-12-05 09:43 UTC |
+| 97 | `177d80bc` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) | cancelled | 2026-12-05 09:43 UTC |
+| 97 | `177d80bc` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | cancelled | 2026-12-05 09:43 UTC |
+| 97 | `177d80bc` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 97 | `177d80bc` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 97 | `177d80bc` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 96 | `e624e43e` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 95 | `61899f41` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 94 | `a0289e75` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 93 | `5e128f06` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 92 | `cdf825b2` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 91 | `2a175311` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 09:43 UTC |
+| 91 | `2a175311` | Fulfillment + security tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 91 | `2a175311` | Fulfillment + security tests, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 91 | `2a175311` | No secret or personal data added | cancelled | 2026-12-05 09:43 UTC |
+| 91 | `2a175311` | PHP syntax (8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 91 | `2a175311` | PHP syntax (8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 91 | `2a175311` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | cancelled | 2026-12-05 09:43 UTC |
+| 91 | `2a175311` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | cancelled | 2026-12-05 09:43 UTC |
+| 91 | `2a175311` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | cancelled | 2026-12-05 09:43 UTC |
+| 91 | `2a175311` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) | cancelled | 2026-12-05 09:43 UTC |
+| 91 | `2a175311` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | cancelled | 2026-12-05 09:43 UTC |
+| 91 | `2a175311` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | cancelled | 2026-12-05 09:43 UTC |
+| 91 | `2a175311` | Sales-channel and cost tests, MySQL 8.0 (costs) | cancelled | 2026-12-05 09:43 UTC |
+| 91 | `2a175311` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | cancelled | 2026-12-05 09:43 UTC |
+| 91 | `2a175311` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) | cancelled | 2026-12-05 09:43 UTC |
+| 91 | `2a175311` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | cancelled | 2026-12-05 09:43 UTC |
+| 91 | `2a175311` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 91 | `2a175311` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 91 | `2a175311` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 90 | `05c554a3` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 89 | `ea6827da` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 88 | `b5a3b5d1` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 87 | `fd40399c` | Address tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 87 | `fd40399c` | Address tests, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 87 | `fd40399c` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 09:43 UTC |
+| 87 | `fd40399c` | Fulfillment + security tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 87 | `fd40399c` | Fulfillment + security tests, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 87 | `fd40399c` | No secret or personal data added | cancelled | 2026-12-05 09:43 UTC |
+| 87 | `fd40399c` | PHP syntax (8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 87 | `fd40399c` | PHP syntax (8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 87 | `fd40399c` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | cancelled | 2026-12-05 09:43 UTC |
+| 87 | `fd40399c` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | cancelled | 2026-12-05 09:43 UTC |
+| 87 | `fd40399c` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | cancelled | 2026-12-05 09:43 UTC |
+| 87 | `fd40399c` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) | cancelled | 2026-12-05 09:43 UTC |
+| 87 | `fd40399c` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | cancelled | 2026-12-05 09:43 UTC |
+| 87 | `fd40399c` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | cancelled | 2026-12-05 09:43 UTC |
+| 87 | `fd40399c` | Sales-channel and cost tests, MySQL 8.0 (costs) | cancelled | 2026-12-05 09:43 UTC |
+| 87 | `fd40399c` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | cancelled | 2026-12-05 09:43 UTC |
+| 87 | `fd40399c` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) | cancelled | 2026-12-05 09:43 UTC |
+| 87 | `fd40399c` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | cancelled | 2026-12-05 09:43 UTC |
+| 87 | `fd40399c` | Storefront tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 87 | `fd40399c` | Storefront tests, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 87 | `fd40399c` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 87 | `fd40399c` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 87 | `fd40399c` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 86 | `49e170fe` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 84 | `630d28e1` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 83 | `8ff34109` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 82 | `8a7e7baf` | Address tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 82 | `8a7e7baf` | Address tests, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 82 | `8a7e7baf` | Deployment overlay (artifact, deploys nothing) | cancelled | 2026-12-05 09:43 UTC |
+| 82 | `8a7e7baf` | Fulfillment + security tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 82 | `8a7e7baf` | Fulfillment + security tests, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 82 | `8a7e7baf` | No secret or personal data added | cancelled | 2026-12-05 09:43 UTC |
+| 82 | `8a7e7baf` | PHP syntax (8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 82 | `8a7e7baf` | PHP syntax (8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 82 | `8a7e7baf` | Sales-channel and cost tests, MariaDB 11.4.2 (concurrency) | cancelled | 2026-12-05 09:43 UTC |
+| 82 | `8a7e7baf` | Sales-channel and cost tests, MariaDB 11.4.2 (costs) | cancelled | 2026-12-05 09:43 UTC |
+| 82 | `8a7e7baf` | Sales-channel and cost tests, MariaDB 11.4.2 (myfatoorah) | cancelled | 2026-12-05 09:43 UTC |
+| 82 | `8a7e7baf` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels A-M) | cancelled | 2026-12-05 09:43 UTC |
+| 82 | `8a7e7baf` | Sales-channel and cost tests, MariaDB 11.4.2 (sales channels N-Z) | cancelled | 2026-12-05 09:43 UTC |
+| 82 | `8a7e7baf` | Sales-channel and cost tests, MySQL 8.0 (concurrency) | cancelled | 2026-12-05 09:43 UTC |
+| 82 | `8a7e7baf` | Sales-channel and cost tests, MySQL 8.0 (costs) | cancelled | 2026-12-05 09:43 UTC |
+| 82 | `8a7e7baf` | Sales-channel and cost tests, MySQL 8.0 (myfatoorah) | cancelled | 2026-12-05 09:43 UTC |
+| 82 | `8a7e7baf` | Sales-channel and cost tests, MySQL 8.0 (sales channels A-M) | cancelled | 2026-12-05 09:43 UTC |
+| 82 | `8a7e7baf` | Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z) | cancelled | 2026-12-05 09:43 UTC |
+| 82 | `8a7e7baf` | Storefront tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 82 | `8a7e7baf` | Storefront tests, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 82 | `8a7e7baf` | Strict-mode tests, MariaDB 11.4.2 | cancelled | 2026-12-05 09:43 UTC |
+| 82 | `8a7e7baf` | Tests, SQLite (PHP 8.2) | cancelled | 2026-12-05 09:43 UTC |
+| 82 | `8a7e7baf` | Tests, SQLite (PHP 8.3) | cancelled | 2026-12-05 09:43 UTC |
+| 81 | `0f512114` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 80 | `cb3db363` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 79 | `ebf59d2c` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 78 | `fafa1a2e` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 78 | `fafa1a2e` | Fulfillment + security tests, MySQL 8 | cancelled | 2026-12-05 09:43 UTC |
+| 77 | `81a28367` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 76 | `0ad49d2a` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 75 | `47b78ab8` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 74 | `712509a1` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 73 | `41749729` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 72 | `1c779d27` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 71 | `b83a8151` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 70 | `8cd82250` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 69 | `4096f1be` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 68 | `9a1c850c` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 67 | `822e16c6` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 66 | `7bdc7d9f` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 65 | `8e3479dc` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 64 | `216c2795` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 63 | `de0a7d5e` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 62 | `f96cc6cd` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 61 | `c26ad9da` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 60 | `75512094` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 59 | `edbb1675` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 58 | `40020ae5` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 57 | `8858800a` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 56 | `f2e6f2c7` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 55 | `cbd976a6` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 54 | `54a0be56` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 53 | `7e32bba2` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 52 | `ead8e2a8` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 51 | `a4356eed` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 50 | `98191fff` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 49 | `b52d9b2a` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 48 | `4a821d3c` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 47 | `e0dd5dc2` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 46 | `c07cd364` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 45 | `d78ef203` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 44 | `61798e85` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 43 | `82b6dfa3` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 42 | `25349536` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 41 | `f096f4bc` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 40 | `8c6236dc` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 39 | `8149090c` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 38 | `122960e9` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 37 | `2344fa30` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 36 | `8a4eca3b` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 35 | `7c75b7f4` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 34 | `832377a3` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 33 | `8af7d149` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 32 | `726e681e` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 31 | `00b99740` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 30 | `4f66dce1` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 29 | `73708954` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 28 | `8c8d32a6` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 27 | `df1c778a` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 26 | `d65a7f5d` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 25 | `bb0ec132` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 24 | `eebb5884` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 23 | `59aa9789` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 22 | `20a99a50` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 21 | `af862ff3` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 20 | `75afe858` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 19 | `74372ebf` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 18 | `de1270f8` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 17 | `5cbc3844` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 16 | `65d2d096` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 15 | `59133c35` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 14 | `2ae74598` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 13 | `516881c5` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 12 | `dd5f95e4` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 11 | `7fc382c8` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 10 | `9b398748` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 9 | `f2866840` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 8 | `a8c6a42b` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 7 | `ad09d6c6` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 6 | `5c4b3e66` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 5 | `cf7d3e28` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 4 | `1d000dfa` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 3 | `24cc1033` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 2 | `1ca1c4d8` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |
+| 1 | `d664ab4b` | Deployment overlay (artifact, deploys nothing) | failure | 2026-12-05 09:43 UTC |

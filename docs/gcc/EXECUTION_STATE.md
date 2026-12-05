@@ -3704,10 +3704,10 @@ to a key of that name one level up; it named a dead read on the day it was switc
   and declares no cast for `billing_address`, so one id answers `"7"` and the other `7` — and the seller app's own field types
   mirror the split, so matching them would break an installed app.
 
-### Round 13, fourth batch — the fixtures say what production says (2026-12-05 12:00 UTC)
+### Round 13, fourth batch — the fixtures say what production says (2026-12-05 09:45 UTC)
 
 Head `770ce8e0` of `gcc/r14-safety-seller-contract` and `gcc/r13-the-seller-contract-sees-the-whole-shop`. Full report:
-`handoffs/2026-12-05-1200-round-13-batch-4-the-fixtures-say-what-production-says.md`.
+`handoffs/2026-12-05-0945-round-13-batch-4-the-fixtures-say-what-production-says.md`.
 
 **The shared fixtures now agree with production about every column type the scanner reads.** The last two groups of
 `HarnessColumnTypesMatchProductionTest` went — `orders.is_pause`, declared as the CAST (`boolean`) where
@@ -3731,6 +3731,6 @@ frozen instead of forgotten: **322 divergences over 119 files**, held as a per-f
   reading, and the docblock now says so where the entries used to be.
 - A ceiling in a guard is a measurement with a date. The figure in this one's docblock had gone stale — 65 columns across 193
   declarations, long outgrown — and is corrected with the old figure named.
-- **CI capacity is a fact to measure, not assume.** Actions stopped accepting work after 08:38 UTC; 19 runs queued with none in
+- **CI capacity is a fact to measure, not assume.** Actions stopped accepting work after 08:38 UTC; at 09:45 UTC, 19 runs queued with none in
   progress, oldest from 2026-12-04 22:43 UTC, across several sessions' branches. No head can be called green on CI today, the
   runner list is not readable from here, and the cause is the owner's to check.

@@ -1,4 +1,4 @@
-# Handoff — round 13, fourth batch — 2026-12-05 12:00 UTC
+# Handoff — round 13, fourth batch — 2026-12-05 09:45 UTC
 
 Written from `/home/user/wt/sla`, a detached worktree of `fullstackfull/lavkoo` pushed to the two branch names
 `gcc/r14-safety-seller-contract` and `gcc/r13-the-seller-contract-sees-the-whole-shop` (PR 215, draft).
@@ -86,8 +86,8 @@ costs nothing, and `StaffRealViewsTest` must keep switching the flag off — tha
 
 ## 6. CI cannot be read for any head right now, and that is a measurement
 
-GitHub Actions stopped accepting work at some point after **08:38 UTC**, when `CI_PER_HEAD.md` was last generated and
-PR 214's head still had jobs `in_progress`. As of 12:00 UTC: **19 workflow runs queued, none in progress**, the oldest
+GitHub Actions stopped accepting work at some point after **08:38 UTC**, when `CI_PER_HEAD.md` had last been generated
+and PR 214's head still had jobs `in_progress`. As of 09:45 UTC: **19 workflow runs queued, none in progress**, the oldest
 created **2026-12-04 22:43 UTC** — and they belong to several sessions' branches, not only this one. PR 215
 (`770ce8e0`), PR 213 (`5965e586`) and PR 183 (`b38f501b`) each hold 8 queued check-runs.
 
@@ -101,7 +101,10 @@ this batch has, and pushing more only lengthens the queue, since a push to a PR 
 1. Read the 186-file strict run to the end; if green, commit the narrowing with the ceiling at 0 and the inline census
    guard, and push. **If it is red, each red is a finding**: production caps these ten columns at 255 and a test that
    needed more room was storing what production cannot.
-2. Regenerate `CI_PER_HEAD.md` once on the settled head, so the queue is recorded with its time rather than described.
+2. Regenerate `CI_PER_HEAD.md` after the narrowing is pushed. **Done once already at 09:43 UTC** — 216 heads read, 1
+   green, 214 not green, **1 with no run: PR 215's own new head `44003032`**, for which GitHub has created no check run
+   at all while the queue stands still. That is a different state from a head whose jobs are queued, and the ledger
+   keeps the two apart rather than merging them.
 3. Close the first file of the inline census — `tests/Feature/Security/SellerProductOwnershipTest` holds 40 of the 322
    — and lower its row. One file is one increment.
 4. The 93 `unsignedBigInteger`-where-production-has-`integer` declarations are the inline group that can change what a
