@@ -125,6 +125,16 @@ trait GrantsSellerMarkets
             // `BoughtTogetherService` reads it as `$product->bought_together_ids ?? ''`, so it is text that holds a list. Declared as
             // text for that reason alone, and the uncertainty is the reason it is left unset below rather than given an invented format.
             $table->text('bought_together_ids')->nullable();
+            // A column the MODEL does not declare at all and the catalogue still carries: `variant_product` is in neither `$fillable`,
+            // the `@property` block nor `$casts`, so the nineteen above do not include it -- and `ProductController::list()` answers the
+            // whole row, so a device IS served it. `InventoryIntegrityPanel::catalogueSample()` selects it from the live catalogue and
+            // reads it as `(int) ($row->variant_product ?? 0) === 1`, which is the only type evidence in this repository: an integer
+            // flag of the same family as `status`, `published` and `request_status`. Whether the dump holds `tinyint(1)` or a wider
+            // integer cannot be settled from here, and for the contract it does not matter: with no cast on the column, both are
+            // served to a device as a JSON number, so the leaf this records is the same either way. The seller app parses it --
+            // `int.parse(json['variant_product'].toString())` in `refund_model.dart`'s `Product` -- which is what made its absence
+            // visible: the recorded answer could not say whether a key the app reads was answered at all.
+            $table->integer('variant_product')->nullable();
         });
 
         if ($withTheMarketColumn) {
@@ -292,6 +302,9 @@ trait GrantsSellerMarkets
             // over again. Seeded they record `int`, and what that pins is worth having: drop the cast and a device is served
             // `"4"` -> `string`, red in the commit that does it.
             'category_id' => 4, 'sub_category_id' => 5, 'sub_sub_category_id' => 6,
+            // 0 and not null: every product of this world has one price and no variants, which is what a product with no choice
+            // options is in production too, and an unseeded column records a `null` that says nothing about the type.
+            'variant_product' => 0,
             // The other seven stay unset, each for its own reason: `barcode` and `denied_note` belong to products that have one and to
             // ones that were refused, neither of which this world is about; `meta_title`, `meta_description` and `meta_image` are
             // optional, and `meta_image` feeds an already-recorded `meta_image_full_url` sub-shape that a filename would rewrite;
@@ -301,7 +314,7 @@ trait GrantsSellerMarkets
         ] + $market);
     }
 
-    /** The seller ledger the statement reads: the columns the statement and the balances ask for, and nothing else. */
+    /** The seller ledger the statement and one order's breakdown read: the columns those two and the balances ask for, and nothing else. */
     protected function createTheSellerLedger(): void
     {
         Schema::dropIfExists('vendor_ledger_entries');
@@ -327,16 +340,104 @@ trait GrantsSellerMarkets
             // defect: the reserve's reference silently becomes 0, and idempotency, which asks for the reference of the event, then reads
             // every reserve as the same event.
             $table->string('reference_id', 100)->nullable();
+            // The line a seller reads on one order's breakdown: `SellerOrderBreakdownService::ledgerEntries()` answers it beside the
+            // entry's type, money, status and `available_at`, and the seller app prints it (`OrderBreakdownModel`'s `description`).
+            // The three fixtures the money tracks wrote declare it the same way (BuildsWalletAndVendorLedgerSchema,
+            // BuildsSellerLedgerWorld), and `VendorLedgerEntry` makes it fillable; without it here the breakdown's ledger list was
+            // empty and the five keys a row carries were measured against nothing.
+            $table->string('description')->nullable();
             $table->timestamp('available_at')->nullable();
             $table->timestamps();
         });
     }
 
-    protected function insertLedgerEntry(int $sellerId, string $currency, float $credit, float $debit, string $status = 'available'): void
+    /**
+     * The frozen commission of one order line, which is the record that says what a sale actually earned.
+     *
+     * `order_item_commissions` has NO migration in this repository -- the live table came from the installation dump, which is not in
+     * the tree -- so the columns are the ones `OrderItemCommission` makes fillable and `CommissionEngine` writes, declared exactly as
+     * `BuildsSellerLedgerWorld::createSellerLedgerTables()` declares them, deliberately and not by coincidence: two fixtures of one
+     * table that drift apart are two different worlds, and a test green in one of them says nothing about the other.
+     *
+     * Built here because `SellerOrderBreakdownService` prefers this table over `order_transactions` and over saying nothing
+     * (`commissionFrom()`), and with no table at all the breakdown answered `source: not_recorded` with every figure null -- so the
+     * four money keys of the answer and the seven a rule carries had no type recorded at all.
+     */
+    protected function createTheCommissionLedger(): void
     {
+        Schema::dropIfExists('order_item_commissions');
+
+        Schema::create('order_item_commissions', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('order_id')->nullable();
+            $table->unsignedBigInteger('order_details_id')->nullable();
+            $table->unsignedBigInteger('product_id')->nullable();
+            $table->unsignedBigInteger('seller_id')->nullable();
+            $table->string('seller_is', 20)->default('seller');
+            $table->unsignedBigInteger('commission_rule_id')->nullable();
+            $table->string('rule_scope_type', 40)->nullable();
+            $table->string('rule_label')->nullable();
+            $table->string('rate_type', 20)->nullable();
+            $table->decimal('percentage', 12, 4)->default(0);
+            $table->decimal('fixed_amount', 24, 4)->default(0);
+            $table->decimal('commissionable_amount', 24, 4)->default(0);
+            $table->decimal('commission_amount', 24, 4)->default(0);
+            $table->decimal('seller_net_amount', 24, 4)->default(0);
+            $table->string('currency', 20)->nullable();
+            $table->decimal('reversed_amount', 24, 4)->default(0);
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * What one line of one order was charged, the way the engine records a percentage rule.
+     *
+     * Every column is filled on purpose: a column left to its default is a column whose type the recorded contract reads as the
+     * default's and not as the value's, and `fixed_amount` on a percentage rule is 0 in production too -- which is a figure and not
+     * an absence, so it is written rather than skipped.
+     */
+    protected function insertCommissionLine(
+        int $orderId,
+        int $lineId,
+        int $productId,
+        int $sellerId,
+        string $currency,
+        float $commissionableAmount,
+        float $percentage,
+    ): void {
+        DB::table('order_item_commissions')->insert([
+            'order_id' => $orderId, 'order_details_id' => $lineId, 'product_id' => $productId, 'seller_id' => $sellerId,
+            'seller_is' => 'seller', 'commission_rule_id' => 1, 'rule_scope_type' => 'category', 'rule_label' => 'Medicines, Saudi Arabia',
+            'rate_type' => 'percentage', 'percentage' => $percentage, 'fixed_amount' => 0,
+            'commissionable_amount' => $commissionableAmount,
+            'commission_amount' => round($commissionableAmount * $percentage / 100, 4),
+            'seller_net_amount' => round($commissionableAmount - ($commissionableAmount * $percentage / 100), 4),
+            'currency' => $currency, 'reversed_amount' => 0,
+            'created_at' => '2026-11-01 10:00:00', 'updated_at' => '2026-11-01 10:00:00',
+        ]);
+    }
+
+    /**
+     * A row of the seller's ledger. `$referenceType` and `$referenceId` are what tie an entry to the thing that caused it: the
+     * breakdown of one order reads only the entries whose reference is one of that order's own LINES, so an entry inserted without
+     * them is an entry no order's breakdown can find.
+     */
+    protected function insertLedgerEntry(
+        int $sellerId,
+        string $currency,
+        float $credit,
+        float $debit,
+        string $status = 'available',
+        ?string $referenceType = null,
+        int|string|null $referenceId = null,
+        ?string $description = null,
+        ?string $availableAt = null,
+    ): void {
         DB::table('vendor_ledger_entries')->insert([
             'seller_id' => $sellerId, 'seller_is' => 'seller', 'entry_type' => 'order_earning', 'status' => $status,
             'credit' => $credit, 'debit' => $debit, 'balance_after' => $credit - $debit, 'currency' => $currency,
+            'reference_type' => $referenceType, 'reference_id' => $referenceId === null ? null : (string) $referenceId,
+            'description' => $description, 'available_at' => $availableAt,
             'created_at' => '2026-11-01 10:00:00', 'updated_at' => '2026-11-01 10:00:00',
         ]);
     }
@@ -508,12 +609,33 @@ trait GrantsSellerMarkets
         });
     }
 
-    /** A customer's refund request against one line of one order, which is the only thing that places it in a market. */
-    protected function insertRefundRequest(int $id, int $orderId, int $productId, float $amount, string $status = 'pending'): int
-    {
+    /**
+     * A customer's refund request against one line of one order, which is the only thing that places it in a market.
+     *
+     * `$paymentInfo` is how the refund was paid back, and it belongs to ONE state: `RefundStatusService` writes
+     * `$refundData['payment_info']` only in the `refunded` branch, beside `change_by = 'admin'`, and leaves it untouched in the
+     * pending, approved and rejected ones. So a request still pending carries null there, which is why a pending row alone cannot
+     * say what type the column serves -- the seller app reads the key (`refund_model.dart`) and a recorded `null` tells it nothing.
+     * Passed, the status is set to `refunded` with it, because a payment note on a request nobody has paid is a state production
+     * does not hold.
+     */
+    protected function insertRefundRequest(
+        int $id,
+        int $orderId,
+        int $productId,
+        float $amount,
+        string $status = 'pending',
+        ?string $paymentInfo = null,
+    ): int {
         $lineId = (int) DB::table('order_details')->where('order_id', $orderId)->value('id');
 
-        DB::table('refund_requests')->insert([
+        $paid = $paymentInfo === null ? [] : [
+            'status' => 'refunded', 'payment_info' => $paymentInfo, 'change_by' => 'admin',
+            'approved_note' => 'Auto approved before refund', 'approved_count' => 1,
+        ];
+
+        // `$paid` first: `+` keeps the LEFT operand's keys, and the `status` it carries is the one that must win.
+        DB::table('refund_requests')->insert($paid + [
             'id' => $id, 'order_id' => $orderId, 'order_details_id' => $lineId, 'customer_id' => 1, 'product_id' => $productId,
             'status' => $status, 'approved_count' => 0, 'denied_count' => 0, 'amount' => $amount,
             'refund_reason' => 'refund-reason-' . $id, 'images' => json_encode([]),

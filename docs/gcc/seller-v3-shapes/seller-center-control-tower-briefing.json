@@ -3,7 +3,7 @@
     "shape": {
         "balance": {
             "currency": "string",
-            "pending": "int",
+            "pending": "float",
             "withdrawable": "int"
         },
         "change": {

@@ -2,11 +2,19 @@
     "endpoint": "GET /api/v3/seller/orders/101/breakdown",
     "shape": {
         "fees": {
-            "commission_amount": "null",
+            "commission_amount": "float",
             "commission_rules": {
-                "[]": "empty"
+                "[]": {
+                    "commission_amount": "float",
+                    "commissionable_amount": "int",
+                    "fixed_amount": "int",
+                    "label": "string",
+                    "percentage": "float",
+                    "rate_type": "string",
+                    "scope": "string"
+                }
             },
-            "commissionable_amount": "null",
+            "commissionable_amount": "int",
             "currency": "string",
             "is_settled": "bool",
             "items": {
@@ -17,13 +25,21 @@
                 "tax": "int"
             },
             "ledger": {
-                "[]": "empty"
+                "[]": {
+                    "available_at": "string",
+                    "created_at": "string",
+                    "credit": "float",
+                    "debit": "int",
+                    "description": "string",
+                    "entry_type": "string",
+                    "status": "string"
+                }
             },
             "order_total": "int",
             "payment_method": "string",
             "payment_status": "string",
-            "reversed_amount": "null",
-            "seller_receives": "null",
+            "reversed_amount": "int",
+            "seller_receives": "float",
             "shipping": {
                 "borne_by": "string",
                 "cost": "int",

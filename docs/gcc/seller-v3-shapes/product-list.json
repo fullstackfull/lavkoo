@@ -173,6 +173,7 @@
             "unit_price": "int",
             "updated_at": "string",
             "user_id": "int",
+            "variant_product": "int",
             "variation": "string",
             "video_provider": "null",
             "video_url": "null"

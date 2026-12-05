@@ -4,8 +4,8 @@
         "[]": {
             "amount": "int",
             "approved_count": "int",
-            "approved_note": "null",
-            "change_by": "null",
+            "approved_note": "null|string",
+            "change_by": "null|string",
             "created_at": "string",
             "customer": {
                 "apartment_no": "null",
@@ -85,7 +85,7 @@
             },
             "order_details_id": "int",
             "order_id": "int",
-            "payment_info": "null",
+            "payment_info": "null|string",
             "product": {
                 "added_by": "string",
                 "attributes": "string",
@@ -256,6 +256,7 @@
                 "unit_price": "int",
                 "updated_at": "string",
                 "user_id": "int",
+                "variant_product": "int",
                 "variation": "string",
                 "video_provider": "null",
                 "video_url": "null"
