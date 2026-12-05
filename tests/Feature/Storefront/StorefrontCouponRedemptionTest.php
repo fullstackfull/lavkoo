@@ -53,6 +53,9 @@ class StorefrontCouponRedemptionTest extends ApiAddressTestCase
 
     private const SAUDI_DISCOUNT = 10.0;
 
+    /** A coupon of this market that is valid in every way except that it belongs to a different customer. */
+    private const ISSUED_TO_SOMEBODY_ELSE = 'HERS';
+
     /** The product each of the two storefronts sells (a cart of 100.00 riyals, a cart of 30.000 dinars), the coupon typed for it and the nearest minimums on either side of the cart. */
     private const CARTS = [
         'SA' => ['product' => 1, 'code' => self::SAUDI, 'discount' => self::SAUDI_DISCOUNT, 'above' => '100.01', 'equal' => '100.00', 'below' => '99.99'],
@@ -319,6 +322,46 @@ class StorefrontCouponRedemptionTest extends ApiAddressTestCase
 
         $this->assertEqualsWithDelta(0.0, (float) DB::table('orders')->value('discount_amount'), 0.000001, 'an amount typed in another currency is never deducted');
         $this->assertSame(0, DB::table('order_details_rewards')->count());
+    }
+
+    /**
+     * A coupon written FOR ONE CUSTOMER takes nothing off ANOTHER customer's order.
+     *
+     * The note at the top of this class says the checkout's own coupon finder is not told apart from the apply route's, because a code is
+     * unique and both find the same row. That is true of FINDING and not of what is done once found. The customer rule lives in
+     * {@see OrderManager::getTotalCouponAmount()} ALONE -- `getGroupWiseCouponArray()`, which its own comment calls the function whose answer
+     * is written onto the order, has no `customer_id` check of any kind -- and nothing gates the second on the first:
+     * `getVendorWiseCartList()` calls them one after the other and never reads the first one's `status`.
+     *
+     * What carries the refusal through is narrower than a gate, which is the reason to drive it rather than read it. A refusal returns
+     * `['status' => false, 'messages' => ...]` and NOTHING else, so the caller's `['discount'] ?? 0` and `['total_cart_amount'] ?? 0` are
+     * both 0 and the second function's own `if ($applicableAmount <= 0 || $discountAmount <= 0 ...)` returns a coupon code of 0. The order is
+     * therefore clean today because of the SHAPE of a refusal. A refusal that ever grew a `discount` key beside its `status` would pass that
+     * guard, and this case is where that would be caught rather than on somebody's order.
+     *
+     * The second leg is what stops a false pass: the same cart on the same platform DOES take the discount for a code this customer may use,
+     * so the zero above is the customer rule biting and not an inert cart, a shut switch or a checkout that discounts nothing.
+     */
+    #[DataProvider('checkoutsOfEveryPlatform')]
+    public function test_a_checkout_takes_nothing_off_for_a_coupon_issued_to_another_customer(string $model, string $storefront): void
+    {
+        $this->runThePlatformAs($model);
+        $discount = self::CARTS[$storefront]['discount'];
+
+        $this->giveCoupon(
+            code: self::ISSUED_TO_SOMEBODY_ELSE,
+            country: $storefront === 'KW' ? 'KW' : null,
+            attributes: ['discount' => $discount, 'min_purchase' => 0, 'customer_id' => $this->makeCustomer()->id],
+        );
+
+        $this->placeFrom(storefront: $storefront, customer: $this->customerWithCartsIn($storefront), code: self::ISSUED_TO_SOMEBODY_ELSE)->assertOk();
+        $this->placeFrom(storefront: $storefront, customer: $this->customerWithCartsIn($storefront), code: self::CARTS[$storefront]['code'])->assertOk();
+
+        [$hers, $his] = DB::table('orders')->orderBy('id')->get()->all();
+
+        $this->assertEqualsWithDelta(0.0, (float) $hers->discount_amount, 0.000001, 'another customer\'s coupon takes nothing off this order');
+        $this->assertNotSame(self::ISSUED_TO_SOMEBODY_ELSE, $hers->coupon_code, 'and her code is not written onto his order');
+        $this->assertEqualsWithDelta($discount, (float) $his->discount_amount, 0.000001, 'while a code this customer may use is deducted from the very same cart');
     }
 
     /**
