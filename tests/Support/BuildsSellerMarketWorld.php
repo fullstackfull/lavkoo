@@ -183,6 +183,72 @@ trait BuildsSellerMarketWorld
         DB::table('orders')->update($this->theColumnsEveryRealOrderCarries());
     }
 
+    /**
+     * The 21 columns of `users` the seller's own order answers carry, which this world did not declare.
+     *
+     * The same hole as the shop, the product and the order, one relation further out. `v3/seller/OrderController::list()`
+     * eager-loads `'customer'` (line 133) with no closure and no `select()`, and `Order::customer()` is a plain
+     * `belongsTo(User::class)`, so the nested `customer` object is the whole `users` row less `User::$hidden`. This world
+     * declared FIVE of its columns -- `f_name`, `l_name`, `email`, `phone` and the timestamps -- and `User` declares
+     * twenty-eight that are not hidden, so 21 keys the seller app is sent were in neither direction of the K-V1.3 contract.
+     *
+     * Opt-in, and separate from the table in `buildSellerMarketWorld()`, for the reason `giveOrdersTheColumnsTheAnswerCarries`
+     * gives: a column added to `users` appears in every serialised order of this world, and the other tests here compare
+     * their answers against golden files it would move.
+     *
+     * WHAT `User::$hidden` ALREADY STOPS, and it is worth reading before adding to this list: `password`,
+     * `remember_token`, `temporary_token`, `cm_firebase_token`, `cm_firebase_token_web`, `payment_card_last_four`,
+     * `payment_card_brand` and `payment_card_fawry_token` are hidden, with a comment on that property naming this very
+     * answer as the reason. So the keys below are what remains after somebody has already drawn that line once. Two of
+     * them are worth the owner's eye and are in the decision register rather than changed here: `wallet_balance` and
+     * `loyalty_point` put a customer's balance in front of every seller who has one of their orders.
+     */
+    protected function giveUsersTheColumnsTheAnswerCarries(): void
+    {
+        Schema::table('users', function (Blueprint $table) {
+            // Laravel's own `create_users_table` columns, which no later migration touches and the installation dump carries.
+            // `name` is written on EVERY registration -- `PassportAuthController` line 54 sets it to "f_name l_name" -- and is
+            // typed `string` by `@property`, `$fillable` and the cast alike.
+            $table->string('name')->nullable();
+            $table->timestamp('email_verified_at')->nullable();
+
+            // The seven address columns and the avatar, which no migration on `users` declares anywhere in this repository.
+            // The installation dump is not in it either, so these are typed from `@property` and `$casts`, which agree on
+            // `string` for all eight. That is the same evidence the products increment used for its dump-only columns.
+            $table->string('image')->nullable();
+            $table->string('street_address')->nullable();
+            $table->string('country')->nullable();
+            $table->string('city')->nullable();
+            $table->string('zip')->nullable();
+            $table->string('house_no')->nullable();
+            $table->string('apartment_no')->nullable();
+
+            $table->boolean('is_active')->default(1);               // 2021_06_29_212549, with this default
+            $table->boolean('is_phone_verified')->default(0);       // 2021_09_13_165535
+            $table->boolean('is_email_verified')->default(0);       // 2021_10_07_185416
+            $table->string('login_medium')->nullable();             // 2021_09_08_211832
+            $table->string('social_id')->nullable();                // 2021_09_08_211832
+            $table->string('referral_code')->nullable();            // 2023_06_05_115153
+            $table->integer('referred_by')->nullable();             // 2023_06_05_115153: an integer, not an unsignedBigInteger
+            // The three columns `2023_05_21_111300` adds together, for the temporary block after repeated failed sign-ins.
+            // `login_hit_count` is a tinyInteger, so production stops counting at 127.
+            $table->tinyInteger('login_hit_count')->default(0);
+            $table->boolean('is_temp_blocked')->default(0);
+            $table->timestamp('temp_block_time')->nullable();
+            // The customer's money. `2022_05_12_104511` adds both as `float`; `2025_07_13_021823` makes `wallet_balance`
+            // DECIMAL(18,12) and `2025_04_16_154104` makes `loyalty_point` DECIMAL(18,4); `2026_05_07_000001` makes both
+            // DECIMAL(40,20), nullable, `wallet_balance` defaulting to NULL and `loyalty_point` to '0.0000'.
+            $table->decimal('wallet_balance', 40, 20)->nullable();
+            $table->decimal('loyalty_point', 40, 20)->nullable()->default(0);
+        });
+
+        // The customers this world inserted were written before these columns existed, so each holds the column default, and a
+        // nullable column's default is `null` -- a leaf type the app can learn nothing from. The two that EVERY registration
+        // writes are put on them here. The rest are left as an ordinary customer has them: an account that has not filled in
+        // an address, has not signed in through a social provider, has not verified its email and has never been blocked.
+        DB::table('users')->update(['name' => 'Customer One', 'referral_code' => 'REFCODE1']);
+    }
+
     /** @param array<string, mixed> $data */
     /** @param array<string, string> $headers what the caller's build sends beside its token, such as the market it names. */
     protected function sellerApi(string $method, string $uri, array $data = [], string $token = self::SELLER_TOKEN, array $headers = []): TestResponse
