@@ -128,7 +128,8 @@ older subsections of this step are estimates and are wrong by hours; these are n
 |---|---|---|---|---|
 | 1 | `39cd4b4a` | 12:47:09 | 13:09:51, killed | **21 failures, every one of them mine.** Both engine gates were run in ONE worktree, so the language-file guard reported each run's writes against the other run's tests. Proven from the messages, not assumed: the same 3,771-test set re-run in two worktrees went from 14 and 17 failures to 2 and 3, and every Address, Odoo, MyFatoorah, Blog and Wallet failure vanished. Fixed at source in `ab363dfc` |
 | 2 | `d9b41f90` | 13:43:36 | SQLite **OOM-killed** 15:27:24 at 95% | `oom-kill ... task=php, pid=32234`, 9.2 GB anon RSS, cgroup `claude-code-bash`. Two runs of 25,249 tests do not fit in this container together. The MariaDB half of this pair was left to finish as a reconnaissance read |
-| 3 | `f5373689` | — | — | the runs that count; one engine at a time |
+| 3 | `f5373689` | — | — | **retired before it started.** The MariaDB reconnaissance pass on `d9b41f90` named two more causes, both fixed; see the subsection below |
+| 4 | the candidate below | — | — | the runs that count; one engine at a time |
 
 **The two failures attempt 2 did print before it died were a real defect, and are fixed.** The dead log stopped before PHPUnit's
 message section, so the order was rebuilt with `--list-tests` (25,249 entries, exactly the gate's count) and positions 19120-19121
@@ -143,6 +144,44 @@ covers all six services that declare such labels, fails on the code before the c
 **The arrangement for attempt 3, and why it is slower:** the gates run **sequentially**, SQLite then MariaDB 10.11.14 strict, each
 alone in the container. Running them at once is what attempt 2 died of. Two worktrees are still required for any two concurrent
 runs, and `tests/TestCase.php` now REFUSES a second unrelated run in one tree rather than blaming an innocent test for its writes.
+
+### What the MariaDB reconnaissance pass found, and the engine fault SQLite cannot report — 2026-12-05 17:40 UTC
+
+The MariaDB half of attempt 2 was left to run to the end after its SQLite twin was OOM-killed, because the delta from
+`d9b41f90` to the candidate is three language lines, one unit test and documentation -- nothing engine-dependent -- so a
+MariaDB-only failure in its remaining 47% was worth having BEFORE the long final gates rather than after them. It ended
+**25,249 tests, 921,732 assertions, 7 failures, 174 skipped**, and every message was read before any of it was judged.
+
+| failures | what the message said | cause, proven | closed by |
+|---|---|---|---|
+| 2 | `translate()` wrote `staff_permission_transactions_every_country` into `en/new-messages.php` | the label key had no text in any language file; same defect the SQLite pass found | `f5373689`, already in the candidate |
+| 1 | `CompatibilityCommandTest`: `'orders.is_pause is varchar(20) (string), expected integer'` does not contain `'... is varchar (string) ...'` | **my own assertion, engine-shaped.** SQLite reports `varchar`, MariaDB `varchar(20)`, for the column production declares `string('is_pause', 20)`. The length is the engine's way of reporting the type, not the mismatch | a regex that still asserts the name, the string-ness and the integer the spec wants |
+| 3 | `OrderCurrencyOnEverySurfaceTest`: HTTP 500, `SQLSTATE[42S22] ... Unknown column 'customer_id' in 'WHERE'`, from `app/Traits/OrderEditManager.php:474` | **a fixture narrower than production.** `tests/Support/BuildsApiAddressSchema.php` declared `coupons` with 8 columns; production's table carries `customer_id` and `seller_id` (`2022_12_17_035723_few_field_add_to_coupons_table`), and `generateEditOrderSummary()` reads both on every panel and vendor order-details page | the fixture widened to production's shape, in the types `BuildsStorefrontCouponWorld` already uses |
+| 1 | the same test class: `Failed asserting that an array contains '30.000KD'` | the same 500, one step further on: a page that did not render prints no money | the same fix |
+
+**Measured, not inferred: the two engines build the SAME table.** A probe extending the failing class printed the column
+listing on each, and both read
+`id,code,coupon_type,status,start_date,expire_date,created_at,updated_at` -- so this was never an engine difference in the
+schema. The difference is what each engine DOES with a name that is not a column:
+
+```
+sqlite> select "customer_id" as c from "coupons";     ->  c = 'customer_id'   (the string; no error)
+mariadb> select ... where `customer_id` in (?, ?)      ->  ERROR 1054 Unknown column 'customer_id'
+```
+
+SQLite reads a double-quoted identifier that resolves to nothing as a STRING LITERAL (proven directly against SQLite 3.45.1,
+not recalled), so `"customer_id" in (?, ?)` is merely false, the coupon is silently never found, and the page renders 200.
+MySQL and MariaDB refuse the statement and the page is a 500.
+
+**The consequence for this gate, stated plainly: a fixture missing a column the code reads is invisible to the SQLite suite by
+construction.** There is no switch to turn it off from PHP -- `SQLITE_DBCONFIG_DQS_DML` is reachable only from SQLite's C API --
+so no amount of SQLite testing can close this class, and the real-engine gate is not a duplicate of the SQLite one. It is the
+only thing that can see this, and it is what saw it. The same reasoning says the owner's point 5 (MySQL 8, MariaDB 11.4.2 in CI)
+is not redundant either.
+
+Two other fixtures declare a thin `coupons` -- `BuildsOrderPipelineSchema` and `BuildsAdvancedSearchSchema`. Their suites,
+`StaffSearchRoleAndCountryTest` among them, DO drive the order-details route and DO pass on MariaDB today, so nothing was
+changed there on a hunch; it is recorded as a named follow-up instead.
 
 ### The reconnaissance pass, and why the fixed SHA moved — 2026-12-05 15:20 UTC
 

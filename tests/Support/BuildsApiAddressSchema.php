@@ -358,13 +358,33 @@ trait BuildsApiAddressSchema
             $table->timestamps();
         });
 
+        // The whole shape production has, not only the columns an address test reads: the panel and vendor order pages run
+        // `OrderEditManager::generateEditOrderSummary()`, which asks `coupons` for `customer_id` and `seller_id`
+        // (`2022_12_17_035723_few_field_add_to_coupons_table` adds both), and the pricing it calls then reads the amounts.
+        // A fixture narrower than that is invisible on SQLite and fatal on a real server: SQLite reads a double-quoted name
+        // that is not a column as the STRING 'customer_id', so `"customer_id" in (?, ?)` is merely false and the page renders,
+        // while MySQL and MariaDB refuse the statement with 1054 and the page is a 500. Measured on 2026-12-05: four cases of
+        // `OrderCurrencyOnEverySurfaceTest` were green on SQLite and red on MariaDB for exactly this.
+        // Types as `BuildsStorefrontCouponWorld` declares them, which is the shape the harness guards already check.
         $this->createTableOnce('coupons', function (Blueprint $table) {
             $table->id();
+            $table->string('added_by')->default('admin');
             $table->string('code')->nullable();
             $table->string('coupon_type')->nullable();
+            $table->string('coupon_bearer')->default('inhouse');
+            $table->unsignedBigInteger('seller_id')->nullable();
+            // `default(0)` for the same reason the storefront coupon world gives: every production writer sets the column, so a
+            // fixture row that does not care about it still gets the 0 those writers write instead of a coupon no list offers.
+            $table->unsignedBigInteger('customer_id')->nullable()->default(0);
+            $table->string('title')->nullable();
             $table->boolean('status')->default(true);
             $table->date('start_date')->nullable();
             $table->date('expire_date')->nullable();
+            $table->decimal('min_purchase', 40, 20)->default(0);
+            $table->decimal('max_discount', 40, 20)->default(0);
+            $table->decimal('discount', 40, 20)->default(0);
+            $table->string('discount_type')->default('amount');
+            $table->integer('limit')->nullable();
             $table->timestamps();
         });
 

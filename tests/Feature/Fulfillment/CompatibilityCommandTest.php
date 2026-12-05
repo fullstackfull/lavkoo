@@ -132,7 +132,14 @@ class CompatibilityCommandTest extends FulfillmentTestCase
          */
         $ordersCheck = $this->check($report, 'structure', 'orders column types');
         $this->assertSame('warn', $ordersCheck['status']);
-        $this->assertStringContainsString('orders.is_pause is varchar (string), expected integer', (string) $ordersCheck['detail']);
+        // The length is the ENGINE's own way of reporting the type, not the mismatch: SQLite reports `varchar` and MariaDB
+        // `varchar(20)` for the one column production declares `string('is_pause', 20)`. Matched rather than pinned so that
+        // this reads the same on both engines -- the whole point of the check is the name, the string-ness and the integer
+        // the spec wants, all three of which are asserted here.
+        $this->assertMatchesRegularExpression(
+            '/orders\.is_pause is varchar(\(\d+\))? \(string\), expected integer/',
+            (string) $ordersCheck['detail'],
+        );
         $this->assertSame(1, $ordersCheck['facts']['mismatches'], 'is_pause is the only column of orders the spec and production disagree about');
 
         $this->assertSame('warn', $this->check($report, 'structure', 'products column types')['status']);
