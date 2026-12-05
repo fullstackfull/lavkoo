@@ -50,7 +50,12 @@ use Tests\Support\MoneyColumnPrecisionScanner;
  *
  * ## The inventory
  *
- * 24 pairs disagree today, named below in five groups by the exact shape of the disagreement. The inventory is closed in BOTH
+ * Counted on 2026-12-05: the shared fixtures declare **1,047** table-and-column pairs, **514** of which no migration of this
+ * repository declares, and **24** of those 514 are declared differently by two fixtures. (The commit that added this guard said
+ * 348 silent pairs in its message. That number was never measured -- the floor below was, and the true count is 514. It is written
+ * here so the tree carries the figure a reader can recompute rather than one typed from memory.)
+ *
+ * The 24 are named below in five groups by the exact shape of the disagreement. The inventory is closed in BOTH
  * directions: a disagreement that is not named fails, and a named pair that no longer disagrees fails as well, so an entry cannot
  * be left behind once its column is settled and the list can only shrink.
  */
@@ -75,7 +80,7 @@ class HarnessFixturesAgreeWhereProductionIsSilentTest extends TestCase
      */
     private const HARNESS_PAIRS_AT_LEAST = 1000;
 
-    private const PAIRS_PRODUCTION_IS_SILENT_ABOUT_AT_LEAST = 300;
+    private const PAIRS_PRODUCTION_IS_SILENT_ABOUT_AT_LEAST = 480;
 
     /**
      * How many of those pairs the fixtures disagree about, which must only ever fall.
