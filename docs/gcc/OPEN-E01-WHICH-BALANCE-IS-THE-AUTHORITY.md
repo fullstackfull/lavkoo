@@ -39,9 +39,21 @@ copy of the real database (separate authorisation under the charter), `wallet:re
 market, and the owner's word. Until then `writes_for` is empty and the platform reads and writes exactly the one balance it does
 today.
 
-Pinned by `tests/Feature/Wallet/MarketWritesToItsOwnAccountTest` -- 18 cases, both wallet writers, the gateway's own
-no-storefront-served shape included -- with six mutations proven to bite: reading the market off the request instead of the row,
-judging a debit against the column instead of the account, and stopping the column being kept, in each of the two writers.
+Pinned by `tests/Feature/Wallet/MarketWritesToItsOwnAccountTest` -- 18 cases, the gateway's own no-storefront-served shape
+included -- with six mutations proven to bite: reading the market off the request instead of the row, judging a debit against the
+column instead of the account, and stopping the column being kept.
+
+**All five writers of this money obey it, and a sixth cannot appear quietly.** This platform holds five copies of one wallet write
+(`CustomerWalletWriter`, which six callers come through, and the four originals the panels, the repositories and the order
+pipeline still use) and two of one points write. Wiring some of them would be worse than wiring none: a listed market's top-up
+landing in its account through the seller API and only in the one column through the admin panel would put the two figures
+permanently out of step, and the backfill's reconciliation is what would then be wrong. So
+`tests/Feature/Wallet/EveryWalletWriterWritesToTheMarketsAccountTest` drives each of the five through the same case -- the
+market's account credited, no other market touched, the one column kept, the row carrying that market's balance -- and refuses
+a market with no open account from every one of them; the points pair has the same guard in
+`MarketPointsStayInTheirMarketTest`. Each file is also named in an inventory that fails when a file writes one of these two
+tables and is not in it, or is in it and does not ask `MarketBalanceAuthority`. All five mutations bite: neutering the switch in
+any one writer fails that writer's case alone.
 
 ## What is already built, and is not the question
 

@@ -3,6 +3,7 @@
 namespace App\Services\Wallet;
 
 use App\Enums\Wallet\MarketBalanceKind;
+use Closure;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Support\Facades\Log;
 
@@ -76,6 +77,21 @@ final class MarketBalanceAuthority
     public function balanceOf(MarketBalanceKind $kind, int|string $customerId, string $market): float
     {
         return $this->accounts->amount(kind: $kind, customerId: $customerId, market: $market);
+    }
+
+    /**
+     * The balance a movement is to be judged against: the market's own account where this class applies, and otherwise whatever the
+     * caller would have judged it against before -- its one `users` column, or what the market being served reads.
+     *
+     * The alternative is a callback and not a value because reading it can cost a query, and a market that keeps its own balance must
+     * not pay for a figure it is not going to use. Each of the four writers of a customer's money and points asks this, so the rule that
+     * a debit is judged against the balance it will be taken FROM lives in one place.
+     */
+    public function balanceToJudge(MarketBalanceKind $kind, int|string $customerId, ?string $market, Closure $otherwise): float
+    {
+        return $this->appliesTo($market)
+            ? $this->balanceOf(kind: $kind, customerId: $customerId, market: (string) $market)
+            : (float) $otherwise();
     }
 
     /**

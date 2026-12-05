@@ -2,10 +2,13 @@
 
 namespace Tests\Feature\Referral;
 
+use App\Enums\Wallet\MarketBalanceKind;
 use App\Services\Storefront\LedgerAttribution;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontResolver;
+use App\Services\Wallet\CustomerMarketBalances;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -138,6 +141,73 @@ class ReferralRewardMarketTest extends TestCase
         $this->assertEqualsWithDelta(10.0, (float) $row->credit, 0.000001);
         $this->assertSame('earned_by_referral', $row->reference);
         $this->assertArrayNotHasKey('storefront_country', (array) $row);
+    }
+
+    /**
+     * E-15's remaining half, and axis E line 352: once a market keeps its own balance (E-01, `writes_for`), the reward of an order sold
+     * there is credited to THAT market's account -- not to the referrer's one global balance, and not to the market of the panel that
+     * delivered the order.
+     *
+     * Nothing in the delivery request says Kuwait: the admin panel serves no storefront. The market comes off the ledger row, which
+     * `LedgerAttribution` copied from the order, which is what the cases above pin. This case is what that is FOR.
+     */
+    public function test_the_reward_is_credited_to_the_account_of_the_orders_market(): void
+    {
+        $this->openTheMarketAccounts();
+        app(CustomerMarketBalances::class)->credit(kind: MarketBalanceKind::Wallet, customerId: self::REFERRER_ID, market: 'KW', amount: 40.0);
+        app(CustomerMarketBalances::class)->credit(kind: MarketBalanceKind::Wallet, customerId: self::REFERRER_ID, market: 'SA', amount: 7.0);
+        config(['gcc.storefronts.market_accounts.writes_for' => ['KW', 'SA'], 'gcc.storefronts.market_accounts.answers_for' => ['KW', 'SA']]);
+        $this->makeOrder(id: self::KUWAITI_ORDER, attributes: ['storefront_country' => 'KW', 'order_status' => 'confirmed']);
+
+        $this->deliverThroughAdminPanel(self::KUWAITI_ORDER);
+
+        $this->assertSame(50.0, $this->accountBalance('KW'), "the reward is in the Kuwaiti account the Kuwaiti order earned it in");
+        $this->assertSame(7.0, $this->accountBalance('SA'), 'and no other market was credited');
+        $this->assertEqualsWithDelta(10.0, $this->walletBalance(self::REFERRER_ID), 0.000001, 'the one column goes on recording every movement');
+        $this->assertEqualsWithDelta(50.0, (float) $this->referralRows()->sole()->balance, 0.000001, "and the row carries the Kuwaiti account's balance");
+    }
+
+    /**
+     * And the money-safety half: a market that keeps its own balance and has no account open for this referrer is not credited at all --
+     * and because the credit is refused, `ReferralRewardService` removes the grant it had written, so the reward is still owed rather than
+     * marked as paid and lost. The precondition the backfill exists for is exactly this: no market is listed until every customer who can
+     * be paid in it has an account.
+     */
+    public function test_a_reward_is_not_marked_as_paid_when_the_market_has_no_account_to_credit(): void
+    {
+        $this->openTheMarketAccounts();
+        config(['gcc.storefronts.market_accounts.writes_for' => ['KW'], 'gcc.storefronts.market_accounts.answers_for' => ['KW']]);
+        $this->makeOrder(id: self::KUWAITI_ORDER, attributes: ['storefront_country' => 'KW', 'order_status' => 'confirmed']);
+
+        $this->deliverThroughAdminPanel(self::KUWAITI_ORDER);
+
+        $this->assertCount(0, $this->referralRows(), 'nothing was credited');
+        $this->assertNull($this->accountBalance('KW'), 'and no account was opened by the write');
+        $this->assertEqualsWithDelta(0.0, $this->walletBalance(self::REFERRER_ID), 0.000001, 'nor was the column credited instead');
+        $this->assertSame(0, DB::table('referral_reward_grants')->count(), 'the reward is still owed, not recorded as paid');
+    }
+
+    /** The feature's own migration, and the switches that make an account openable: the state a switched-over market runs in. */
+    private function openTheMarketAccounts(): void
+    {
+        (require database_path('migrations/2026_12_05_120000_create_customer_market_balance_accounts.php'))->up();
+
+        // An account is opened in the currency its market SELLS in, and the world sells in dollars and riyals only.
+        DB::table('currencies')->insert(['id' => 3, 'name' => 'Kuwaiti Dinar', 'symbol' => 'KD', 'code' => 'KWD', 'exchange_rate' => 0.3075, 'status' => 1]);
+        Cache::forget('active_currency_list');
+
+        config(['gcc.storefronts.currency.enabled' => true, 'gcc.storefronts.market_accounts.enabled' => true]);
+
+        foreach (array_keys((array) config('gcc.storefronts.countries')) as $country) {
+            config(["gcc.storefronts.countries.{$country}.active" => true]);
+        }
+    }
+
+    private function accountBalance(string $market): ?float
+    {
+        $balance = DB::table('customer_market_wallet_accounts')->where(['customer_id' => self::REFERRER_ID, 'market' => $market])->value('balance');
+
+        return $balance === null ? null : (float) $balance;
     }
 
     /** Runs the callback as a request of one storefront, the way the storefront middleware binds it. */

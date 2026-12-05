@@ -109,9 +109,12 @@ final class CustomerWalletWriter
             // from and not one another writer has since moved; the account path judges again inside the account's own lock, which is the
             // one that cannot be raced. Cast because the balance of a customer whose column was never filled is null, and nothing
             // recorded is nothing to spend.
-            $balanceBefore = $marketKeepsItsOwnBalance
-                ? $authority->balanceOf(kind: MarketBalanceKind::Wallet, customerId: $customer->id, market: $market)
-                : (float) app(MarketBalanceReader::class)->wallet($customer);
+            $balanceBefore = $authority->balanceToJudge(
+                kind: MarketBalanceKind::Wallet,
+                customerId: $customer->id,
+                market: $market,
+                otherwise: static fn (): float => (float) app(MarketBalanceReader::class)->wallet($customer),
+            );
 
             if (WalletOverdraft::refuses($balanceBefore, $posting->debit)) {
                 return false;

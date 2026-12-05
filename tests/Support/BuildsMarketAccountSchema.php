@@ -45,6 +45,58 @@ trait BuildsMarketAccountSchema
         $this->createMoneyOfTheSixMarkets();
     }
 
+    /**
+     * The orders a movement can belong to, with the market each was sold in (GCC-05, GCC-13).
+     *
+     * Points are credited from a panel or a seller API, where the request serves no storefront, so the market of an earned or refunded
+     * point is read off `orders.storefront_country` and nowhere else -- `App\Services\Loyalty\LoyaltyEarning` reads the order with the
+     * query builder, and `App\Services\Storefront\LedgerAttribution` reads the same row. The snapshot columns come from the REAL
+     * migration that adds them, and the four columns under it are the ones `Tests\Support\BuildsLedgerWorld` declares, which is where
+     * production declares them.
+     */
+    protected function createOrdersOfTheMarkets(): void
+    {
+        Schema::dropIfExists('orders');
+        Schema::create('orders', function (Blueprint $table): void {
+            $table->unsignedBigInteger('id')->primary();
+            $table->unsignedBigInteger('customer_id')->nullable();
+            // `2023_08_12_215659_add_is_guest_column_to_orders_table` declares a tinyInteger, and the referral rule reads it.
+            $table->tinyInteger('is_guest')->default(0);
+            $table->string('order_group_id')->default('def-order-group');
+            $table->string('order_status')->default('pending');
+            $table->string('payment_status')->default('unpaid');
+            $table->decimal('order_amount', 40, 20)->default(0);
+            $table->timestamps();
+        });
+
+        (require database_path('migrations/2026_11_26_100000_add_storefront_snapshot_to_orders_table.php'))->up();
+    }
+
+    /** An order of the given market, as the sale records it; a null market is every order placed before the snapshot columns existed. */
+    protected function anOrderSoldIn(
+        int $orderId,
+        ?string $market,
+        int $customerId,
+        float $amount = 100.0,
+        string $orderStatus = 'pending',
+        string $paymentStatus = 'unpaid',
+    ): int {
+        DB::table('orders')->insert([
+            'id' => $orderId,
+            'customer_id' => $customerId,
+            'is_guest' => 0,
+            'order_group_id' => 'group-' . $orderId,
+            'order_status' => $orderStatus,
+            'payment_status' => $paymentStatus,
+            'order_amount' => $amount,
+            'storefront_country' => $market,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return $orderId;
+    }
+
     /** The feature's REAL migration, run the way `php artisan migrate --path=…` runs it. */
     protected function runMarketAccountMigration(): void
     {

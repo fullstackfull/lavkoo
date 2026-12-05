@@ -1,0 +1,254 @@
+<?php
+
+namespace Tests\Feature\Wallet;
+
+use App\Contracts\Repositories\CustomerRepositoryInterface;
+use App\Contracts\Repositories\LoyaltyPointTransactionRepositoryInterface;
+use App\Contracts\Repositories\OrderDetailRepositoryInterface;
+use App\Contracts\Repositories\PhoneOrEmailVerificationRepositoryInterface;
+use App\Contracts\Repositories\WalletTransactionRepositoryInterface;
+use App\Enums\Wallet\MarketBalanceKind;
+use App\Models\User;
+use App\Services\Customer\CustomerWalletWriter;
+use App\Services\Storefront\StorefrontResolver;
+use App\Services\Wallet\CustomerMarketBalances;
+use App\Traits\CustomerTrait;
+use App\Utils\CustomerManager;
+use App\Utils\OrderManager;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Tests\Support\BuildsMarketAccountSchema;
+use Tests\Support\RestoresLanguageFiles;
+use Tests\TestCase;
+
+/**
+ * ALL FIVE writers of a customer's wallet write to the market's own account, and a sixth cannot appear without being wired.
+ *
+ * This platform has five copies of one write -- that is the finding E-371 and E-16 are about, and consolidating them is not this
+ * slice's job. What this slice cannot allow is some of them obeying the market switch and others not: a listed market's top-up landing
+ * in its account through the seller API and only in the one column through the admin panel would put the two figures permanently out of
+ * step, and the backfill's reconciliation is what would then be wrong.
+ *
+ * So each writer is driven here through the same case, and a census refuses a sixth copy: every file that constructs a
+ * `WalletTransaction` is named in the inventory below and asks `MarketBalanceAuthority`. The census is the half that survives the next
+ * person who copies a writer.
+ */
+class EveryWalletWriterWritesToTheMarketsAccountTest extends TestCase
+{
+    use BuildsMarketAccountSchema;
+    use RestoresLanguageFiles;
+
+    private const CUSTOMER = 1;
+
+    private const IN_THE_USERS_ROW = 200.0;
+
+    private const IN_THE_KUWAITI_ACCOUNT = 50.0;
+
+    private const A_TOP_UP = 20.0;
+
+    /**
+     * Every file that writes a row of `wallet_transactions`, and nothing else does.
+     *
+     * Five copies of one write: `App\Services\Customer\CustomerWalletWriter` is the consolidated one six callers come through, and the
+     * other four are the originals the panels, the repositories and the order pipeline still use.
+     *
+     * @var list<string>
+     */
+    private const WRITERS = [
+        'app/Services/Customer/CustomerWalletWriter.php',
+        'app/Utils/CustomerManager.php',
+        'app/Utils/OrderManager.php',
+        'app/Traits/CustomerTrait.php',
+        'app/Repositories/WalletTransactionRepository.php',
+    ];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->rememberLanguageFiles();
+        $this->buildMarketAccountSchema();
+        $this->runMarketAccountMigration();
+        $this->withMarketAccountsOn();
+        $this->seedCustomer(self::CUSTOMER, walletBalance: self::IN_THE_USERS_ROW);
+        DB::table('business_settings')->insert(['type' => 'wallet_status', 'value' => '1']);
+        clearWebConfigCacheKeys();
+        // `2023_08_26_173523_add_payment_method_column_to_wallet_transactions_table`, which every one of the five writers writes.
+        Schema::table(MarketBalanceKind::Wallet->ledgerTable(), static function (Blueprint $table): void {
+            $table->string('payment_method', 191)->nullable();
+        });
+    }
+
+    protected function tearDown(): void
+    {
+        $this->restoreLanguageFiles();
+
+        parent::tearDown();
+    }
+
+    // ---- the census: no sixth writer, and every one of the five asks ----------------------------------------------------------
+
+    public function test_the_inventory_names_every_file_that_writes_a_wallet_row(): void
+    {
+        $found = [];
+
+        foreach ($this->phpFilesOfTheApplication() as $file) {
+            if (str_contains((string) file_get_contents(base_path($file)), 'new WalletTransaction(')) {
+                $found[] = $file;
+            }
+        }
+
+        sort($found);
+        $named = self::WRITERS;
+        sort($named);
+
+        $this->assertSame(
+            $named,
+            $found,
+            'a writer of this money is missing from the inventory, or one in it no longer writes: both need reading, because every one of '
+            . 'them has to obey the market switch',
+        );
+    }
+
+    public function test_every_writer_in_the_inventory_asks_which_balance_to_write_to(): void
+    {
+        foreach (self::WRITERS as $writer) {
+            $source = (string) file_get_contents(base_path($writer));
+
+            $this->assertStringContainsString('MarketBalanceAuthority', $source, "{$writer} does not ask which balance a movement belongs to");
+            $this->assertStringContainsString('balanceToJudge', $source, "{$writer} does not judge a debit against the balance it takes it from");
+        }
+    }
+
+    // ---- each writer, driven ------------------------------------------------------------------------------------------------
+
+    public function test_the_consolidated_writer_credits_the_markets_account(): void
+    {
+        $this->assertCreditsTheMarket(fn (): mixed => CustomerWalletWriter::record(
+            customerId: self::CUSTOMER,
+            amount: self::A_TOP_UP,
+            transactionType: 'add_fund_by_admin',
+            reference: 'add_fund_by_admin',
+        ));
+    }
+
+    public function test_the_customer_manager_writer_credits_the_markets_account(): void
+    {
+        $this->assertCreditsTheMarket(fn (): mixed => CustomerManager::create_wallet_transaction(
+            self::CUSTOMER,
+            self::A_TOP_UP,
+            'add_fund_by_admin',
+            'add_fund_by_admin',
+        ));
+    }
+
+    public function test_the_order_manager_writer_credits_the_markets_account(): void
+    {
+        $this->assertCreditsTheMarket(fn (): mixed => OrderManager::createWalletTransaction(
+            self::CUSTOMER,
+            self::A_TOP_UP,
+            'add_fund_by_admin',
+            'add_fund_by_admin',
+        ));
+    }
+
+    public function test_the_customer_traits_writer_credits_the_markets_account(): void
+    {
+        $caller = new class (
+            app(OrderDetailRepositoryInterface::class),
+            app(CustomerRepositoryInterface::class),
+            app(LoyaltyPointTransactionRepositoryInterface::class),
+            app(PhoneOrEmailVerificationRepositoryInterface::class),
+        ) {
+            use CustomerTrait;
+
+            public function credit(int $customerId, float $amount): mixed
+            {
+                return $this->createWalletTransaction($customerId, $amount, 'add_fund_by_admin', 'add_fund_by_admin');
+            }
+        };
+
+        $this->assertCreditsTheMarket(fn (): mixed => $caller->credit(self::CUSTOMER, self::A_TOP_UP));
+    }
+
+    public function test_the_repository_writer_credits_the_markets_account(): void
+    {
+        $this->assertCreditsTheMarket(fn (): mixed => app(WalletTransactionRepositoryInterface::class)->addWalletTransaction(
+            user_id: (string) self::CUSTOMER,
+            amount: self::A_TOP_UP,
+            transactionType: 'add_fund_by_admin',
+            reference: 'add_fund_by_admin',
+        ));
+    }
+
+    // ---- and each of them refuses a market with no open account ------------------------------------------------------------
+
+    public function test_no_writer_writes_anything_when_the_market_has_no_open_account(): void
+    {
+        $writers = [
+            'CustomerWalletWriter' => fn (): mixed => CustomerWalletWriter::record(customerId: self::CUSTOMER, amount: self::A_TOP_UP, transactionType: 'add_fund_by_admin', reference: 'add_fund_by_admin'),
+            'CustomerManager' => fn (): mixed => CustomerManager::create_wallet_transaction(self::CUSTOMER, self::A_TOP_UP, 'add_fund_by_admin', 'add_fund_by_admin'),
+            'OrderManager' => fn (): mixed => OrderManager::createWalletTransaction(self::CUSTOMER, self::A_TOP_UP, 'add_fund_by_admin', 'add_fund_by_admin'),
+            'WalletTransactionRepository' => fn (): mixed => app(WalletTransactionRepositoryInterface::class)->addWalletTransaction(user_id: (string) self::CUSTOMER, amount: self::A_TOP_UP, transactionType: 'add_fund_by_admin', reference: 'add_fund_by_admin'),
+        ];
+
+        config(['gcc.storefronts.market_accounts.writes_for' => ['KW'], 'gcc.storefronts.market_accounts.answers_for' => ['KW']]);
+
+        foreach ($writers as $name => $write) {
+            $this->assertFalse($this->servedBy('KW', $write), "{$name} wrote a movement into a market with no account");
+        }
+
+        $this->assertNull($this->marketWalletBalance(self::CUSTOMER, 'KW'), 'no account was opened');
+        $this->assertSame(self::IN_THE_USERS_ROW, $this->theOneColumn(), 'and the column was not written to instead');
+        $this->assertSame(0, DB::table(MarketBalanceKind::Wallet->ledgerTable())->count());
+    }
+
+    // ---- helpers ---------------------------------------------------------------------------------------------------------
+
+    private function assertCreditsTheMarket(callable $write): void
+    {
+        app(CustomerMarketBalances::class)->credit(kind: MarketBalanceKind::Wallet, customerId: self::CUSTOMER, market: 'KW', amount: self::IN_THE_KUWAITI_ACCOUNT);
+        app(CustomerMarketBalances::class)->credit(kind: MarketBalanceKind::Wallet, customerId: self::CUSTOMER, market: 'SA', amount: 5.0);
+        config(['gcc.storefronts.market_accounts.writes_for' => ['KW', 'SA'], 'gcc.storefronts.market_accounts.answers_for' => ['KW', 'SA']]);
+
+        $this->assertNotFalse($this->servedBy('KW', $write));
+
+        $this->assertSame(self::IN_THE_KUWAITI_ACCOUNT + self::A_TOP_UP, $this->marketWalletBalance(self::CUSTOMER, 'KW'));
+        $this->assertSame(5.0, $this->marketWalletBalance(self::CUSTOMER, 'SA'), 'and no other market was credited');
+        $this->assertSame(self::IN_THE_USERS_ROW + self::A_TOP_UP, $this->theOneColumn(), 'the one column goes on being kept');
+        $this->assertSame(
+            self::IN_THE_KUWAITI_ACCOUNT + self::A_TOP_UP,
+            (float) DB::table(MarketBalanceKind::Wallet->ledgerTable())->latest('id')->value('balance'),
+            "and the row carries that market's balance",
+        );
+    }
+
+    private function servedBy(string $market, callable $write): mixed
+    {
+        return StorefrontResolver::fromConfig()->context(explicitChoice: $market)->serve($write);
+    }
+
+    private function theOneColumn(): float
+    {
+        return (float) User::query()->findOrFail(self::CUSTOMER)->wallet_balance;
+    }
+
+    /** @return list<string> every PHP file of the application's own code, as paths relative to the project root. */
+    private function phpFilesOfTheApplication(): array
+    {
+        $files = [];
+
+        foreach (['app', 'Modules'] as $tree) {
+            $directory = new \RecursiveDirectoryIterator(base_path($tree), \FilesystemIterator::SKIP_DOTS);
+
+            foreach (new \RecursiveIteratorIterator($directory) as $file) {
+                if ($file->isFile() && $file->getExtension() === 'php') {
+                    $files[] = str_replace(base_path() . '/', '', $file->getPathname());
+                }
+            }
+        }
+
+        return $files;
+    }
+}

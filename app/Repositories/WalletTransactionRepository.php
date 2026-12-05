@@ -9,7 +9,9 @@ use App\Models\BusinessSetting;
 use App\Models\User;
 use App\Services\Customer\CustomerBalanceLock;
 use App\Services\Customer\WalletMinorUnit;
+use App\Enums\Wallet\MarketBalanceKind;
 use App\Services\Storefront\LedgerAttribution;
+use App\Services\Wallet\MarketBalanceAuthority;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Wallet\WalletOverdraft;
 use Illuminate\Database\Eloquent\Collection;
@@ -135,7 +137,21 @@ class WalletTransactionRepository implements WalletTransactionRepositoryInterfac
             // One unit for the credit, whichever writer is asked (E-16). Off as it ships: the amount is handed straight back.
             $credit_amount = WalletMinorUnit::credited(currencyConverter(amount: $credit));
             $debit_amount = currencyConverter(amount: $debit);
-            if (WalletOverdraft::refuses($currentBalance, $debit_amount)) {
+            // Read BEFORE the overdraft guard, because it is what says which market this movement belongs to: a market switched over for
+            // writes (E-01, GCC-15 slice 4) is judged against ITS OWN account -- the balance the movement is about to be made from --
+            // and not against this column, which for such a market is no longer its balance. The market is read off the ROW and not off
+            // the request, the way the four other writers of this money read it.
+            $wallet_transaction->fill(app(LedgerAttribution::class)->of(table: $wallet_transaction->getTable(), origin: $origin));
+            $market = (string) ($wallet_transaction->{MarketBalanceKind::MARKET_COLUMN} ?? '');
+            $authority = app(MarketBalanceAuthority::class);
+            $balanceBefore = $authority->balanceToJudge(
+                kind: MarketBalanceKind::Wallet,
+                customerId: $user->id,
+                market: $market,
+                otherwise: static fn (): float => (float) $currentBalance,
+            );
+
+            if (WalletOverdraft::refuses($balanceBefore, $debit_amount)) {
                 return false;
             }
             // The row carries the balance the account ENDS with, bonus included (E-16). All four copies of this write set the
@@ -152,11 +168,26 @@ class WalletTransactionRepository implements WalletTransactionRepositoryInterfac
             $wallet_transaction['balance'] = $balanceAfter;
             $wallet_transaction['created_at'] = now();
             $wallet_transaction['updated_at'] = now();
-            // What stands behind the row (E-05). Dormant until its migration runs: of() answers [] while none of the
-            // attribution columns exist. It is written AFTER the overdraft guard and inside the balance lock, so it
-            // records the write rather than deciding it.
-            $wallet_transaction->fill(app(LedgerAttribution::class)->of(table: $wallet_transaction->getTable(), origin: $origin));
 
+            if ($authority->appliesTo($market)) {
+                $held = $authority->apply(
+                    kind: MarketBalanceKind::Wallet,
+                    customerId: $user->id,
+                    market: $market,
+                    delta: $addFundToWalletBonus + $credit_amount - $debit_amount,
+                );
+
+                // No account is open in that market, so nothing is written: not the account, not the column, not the ledger row.
+                if ($held === null) {
+                    return false;
+                }
+
+                // The row carries the balance of the market the movement was in, because a statement of that market is read against it.
+                $wallet_transaction['balance'] = $held;
+            }
+
+            // And the one column goes on recording every movement exactly as it does today, so no reader of it goes stale and turning
+            // `writes_for` off leaves nothing in it that was ever wrong.
             $this->user->where('id', $user_id)->update(['wallet_balance' => $balanceAfter]);
             $wallet_transaction->save();
 

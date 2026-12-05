@@ -14,7 +14,9 @@ use App\Services\Customer\CustomerBalanceLock;
 use App\Services\Customer\WalletMinorUnit;
 use App\Services\Loyalty\WhatAPointIsWorth;
 use App\Services\Wallet\WalletOverdraft;
+use App\Enums\Wallet\MarketBalanceKind;
 use App\Services\Storefront\LedgerAttribution;
+use App\Services\Wallet\MarketBalanceAuthority;
 use App\Services\Storefront\LedgerOrigin;
 use App\Models\BusinessSetting;
 use App\Models\WalletTransaction;
@@ -79,7 +81,21 @@ trait CustomerTrait
             // One unit for the credit, whichever writer is asked (E-16). Off as it ships: the amount is handed straight back.
             $creditAmount = WalletMinorUnit::credited(currencyConverter($credit));
             $debitAmount = currencyConverter($debit);
-            if (WalletOverdraft::refuses($currentBalance, $debitAmount)) {
+            // Read BEFORE the overdraft guard, because it is what says which market this movement belongs to: a market switched over for
+            // writes (E-01, GCC-15 slice 4) is judged against ITS OWN account -- the balance the movement is about to be made from --
+            // and not against this column, which for such a market is no longer its balance. The market is read off the ROW and not off
+            // the request, the way the four other writers of this money read it.
+            $walletTransaction->fill(app(LedgerAttribution::class)->of(table: $walletTransaction->getTable(), origin: $origin));
+            $market = (string) ($walletTransaction->{MarketBalanceKind::MARKET_COLUMN} ?? '');
+            $authority = app(MarketBalanceAuthority::class);
+            $balanceBefore = $authority->balanceToJudge(
+                kind: MarketBalanceKind::Wallet,
+                customerId: $user->id,
+                market: $market,
+                otherwise: static fn (): float => (float) $currentBalance,
+            );
+
+            if (WalletOverdraft::refuses($balanceBefore, $debitAmount)) {
                 return false;
             }
             // The row carries the balance the account ENDS with, bonus included (E-16). All four copies of this write set the
@@ -96,7 +112,26 @@ trait CustomerTrait
             $walletTransaction->balance = $balanceAfter;
             $walletTransaction->created_at = now();
             $walletTransaction->updated_at = now();
-            $walletTransaction->fill(app(LedgerAttribution::class)->of(table: $walletTransaction->getTable(), origin: $origin));
+
+            if ($authority->appliesTo($market)) {
+                $held = $authority->apply(
+                    kind: MarketBalanceKind::Wallet,
+                    customerId: $user->id,
+                    market: $market,
+                    delta: $addFundToWalletBonus + $creditAmount - $debitAmount,
+                );
+
+                // No account is open in that market, so nothing is written: not the account, not the column, not the ledger row.
+                if ($held === null) {
+                    return false;
+                }
+
+                // The row carries the balance of the market the movement was in, because a statement of that market is read against it.
+                $walletTransaction->balance = $held;
+            }
+
+            // And the one column goes on recording every movement exactly as it does today, so no reader of it goes stale and turning
+            // `writes_for` off leaves nothing in it that was ever wrong.
             $user->wallet_balance = $balanceAfter;
 
             $user->save();

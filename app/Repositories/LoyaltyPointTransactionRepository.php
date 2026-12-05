@@ -8,7 +8,9 @@ use App\Contracts\Repositories\LoyaltyPointTransactionRepositoryInterface;
 use App\Models\BusinessSetting;
 use App\Models\LoyaltyPointTransaction;
 use App\Models\User;
+use App\Enums\Wallet\MarketBalanceKind;
 use App\Services\Storefront\LedgerAttribution;
+use App\Services\Wallet\MarketBalanceAuthority;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Customer\CustomerBalanceLock;
 use Illuminate\Database\Eloquent\Collection;
@@ -130,23 +132,54 @@ class LoyaltyPointTransactionRepository implements LoyaltyPointTransactionReposi
         }
 
         return CustomerBalanceLock::apply($userId, function (User $user) use ($reference, $transactionType, $credit, $debit, $origin) {
+            // What stands behind the row (E-05), read BEFORE the two point guards because it is what says which market's points these
+            // are: a market switched over for writes (E-01, GCC-15 slice 4) is judged against ITS OWN account -- the balance the
+            // movement is about to be made from -- and not against the one column. The market is read off the ROW and not off the
+            // request: this writer is reached from the admin and vendor order pages, where the request serves no storefront.
+            $attribution = app(LedgerAttribution::class)->of(table: $this->loyaltyPointTransaction->getTable(), origin: $origin);
+            $market = (string) ($attribution[MarketBalanceKind::MARKET_COLUMN] ?? '');
+            $authority = app(MarketBalanceAuthority::class);
+            $pointsHeld = $authority->balanceToJudge(
+                kind: MarketBalanceKind::Loyalty,
+                customerId: $user['id'],
+                market: $market,
+                otherwise: static fn (): float => (float) $user['loyalty_point'],
+            );
+
             // A refund takes back more points than the customer still holds and the balance goes NEGATIVE: the conversion
             // debit below has always been checked against the balance and the refund debit never was (E-14). What should
             // happen instead -- refuse, clamp, or allow and report -- is the owner's, so the rule is a setting that ships
             // as today's behaviour and this call returns $debit unchanged while it does.
             if ($transactionType == 'refund_order') {
-                $allowed = WhenARefundWouldTakePointsBelowZero::debitFor(held: (float) $user['loyalty_point'], debit: (float) $debit);
+                $allowed = WhenARefundWouldTakePointsBelowZero::debitFor(held: $pointsHeld, debit: (float) $debit);
                 if ($allowed === null) {
                     return false;
                 }
                 $debit = $allowed;
             }
 
-            $currentBalance = $user['loyalty_point'] + $credit - $debit;
-            if ($transactionType == 'point_to_wallet' && $currentBalance < 0) {
+            $movement = $credit - $debit;
+
+            if ($transactionType == 'point_to_wallet' && $pointsHeld + $movement < 0) {
                 return false;
             }
 
+            $currentBalance = $user['loyalty_point'] + $movement;
+            $rowBalance = $currentBalance;
+
+            if ($authority->appliesTo($market)) {
+                $held = $authority->apply(kind: MarketBalanceKind::Loyalty, customerId: $user['id'], market: $market, delta: $movement);
+
+                // No account is open in that market, so nothing is written: not the account, not the column, not the ledger row.
+                if ($held === null) {
+                    return false;
+                }
+
+                // The row carries the points of the market the movement was in, because a statement of that market is read against it.
+                $rowBalance = $held;
+            }
+
+            // And the one column goes on recording every movement exactly as it does today, so no reader of it goes stale.
             $user->loyalty_point = $currentBalance;
             $user->save();
             $this->loyaltyPointTransaction->create([
@@ -154,14 +187,12 @@ class LoyaltyPointTransactionRepository implements LoyaltyPointTransactionReposi
                 'transaction_id' => Str::uuid(),
                 'transaction_type' => $transactionType,
                 'reference' => $reference,
-                'balance' => $currentBalance,
+                'balance' => $rowBalance,
                 'credit' => $credit,
                 'debit' => $debit,
                 'created_at' => now(),
                 'updated_at' => now(),
-                // What stands behind the row (E-05); dormant until its migration runs, and written inside the balance
-                // lock after the point guard above, so it records the write rather than deciding it.
-            ] + app(LedgerAttribution::class)->of(table: $this->loyaltyPointTransaction->getTable(), origin: $origin));
+            ] + $attribution);
 
             return true;
         });

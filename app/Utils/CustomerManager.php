@@ -104,9 +104,12 @@ class CustomerManager
             $authority = app(MarketBalanceAuthority::class);
             $marketKeepsItsOwnBalance = $authority->appliesTo($market);
 
-            $balance_before = $marketKeepsItsOwnBalance
-                ? $authority->balanceOf(kind: MarketBalanceKind::Wallet, customerId: $user->id, market: $market)
-                : ($amountInUsd ? round((float) $current_balance, 2) : $current_balance);
+            $balance_before = $authority->balanceToJudge(
+                kind: MarketBalanceKind::Wallet,
+                customerId: $user->id,
+                market: $market,
+                otherwise: static fn (): float => $amountInUsd ? round((float) $current_balance, 2) : (float) $current_balance,
+            );
 
             if (WalletOverdraft::refuses($balance_before, $debit_amount)) {
                 return false;
@@ -180,32 +183,62 @@ class CustomerManager
         }
 
         return CustomerBalanceLock::apply($user_id, function (User $user) use ($reference, $transaction_type, $credit, $debit, $origin) {
+            $loyalty_point_transaction = new LoyaltyPointTransaction();
+            $loyalty_point_transaction->user_id = $user->id;
+            $loyalty_point_transaction->transaction_id = \Str::uuid();
+            $loyalty_point_transaction->reference = $reference;
+            $loyalty_point_transaction->transaction_type = $transaction_type;
+            // Read BEFORE the two point guards below, because it is what says which market's points these are: a market switched over
+            // for writes (E-01, GCC-15 slice 4) is judged against ITS OWN account, which is the balance the movement is about to be made
+            // from, and not against the one column. The market is read off the ROW and not off the request -- every caller of this is a
+            // seller API or an admin page, where the request serves no storefront and only the order knows the market.
+            $loyalty_point_transaction->fill(app(LedgerAttribution::class)->of(table: $loyalty_point_transaction->getTable(), origin: $origin));
+            $market = (string) ($loyalty_point_transaction->{MarketBalanceKind::MARKET_COLUMN} ?? '');
+            $authority = app(MarketBalanceAuthority::class);
+            $pointsHeld = $authority->balanceToJudge(
+                kind: MarketBalanceKind::Loyalty,
+                customerId: $user->id,
+                market: $market,
+                otherwise: static fn (): float => (float) $user->loyalty_point,
+            );
+
             // The same question as the repository writer's, asked in the same place and answered by the same rule: two
             // writers of one customer's points must not disagree about whether a refund may take them below zero (E-14).
             if ($transaction_type == 'refund_order') {
-                $allowed = WhenARefundWouldTakePointsBelowZero::debitFor(held: (float) $user->loyalty_point, debit: (float) $debit);
+                $allowed = WhenARefundWouldTakePointsBelowZero::debitFor(held: $pointsHeld, debit: (float) $debit);
                 if ($allowed === null) {
                     return false;
                 }
                 $debit = $allowed;
             }
 
-            $current_balance = $user->loyalty_point + $credit - $debit;
-            if ($transaction_type == 'point_to_wallet' && $current_balance < 0) {
+            $movement = $credit - $debit;
+
+            if ($transaction_type == 'point_to_wallet' && $pointsHeld + $movement < 0) {
                 return false;
             }
 
-            $loyalty_point_transaction = new LoyaltyPointTransaction();
-            $loyalty_point_transaction->user_id = $user->id;
-            $loyalty_point_transaction->transaction_id = \Str::uuid();
-            $loyalty_point_transaction->reference = $reference;
-            $loyalty_point_transaction->transaction_type = $transaction_type;
+            $current_balance = $user->loyalty_point + $movement;
             $loyalty_point_transaction->balance = $current_balance;
             $loyalty_point_transaction->credit = $credit;
             $loyalty_point_transaction->debit = $debit;
             $loyalty_point_transaction->created_at = now();
             $loyalty_point_transaction->updated_at = now();
-            $loyalty_point_transaction->fill(app(LedgerAttribution::class)->of(table: $loyalty_point_transaction->getTable(), origin: $origin));
+
+            if ($authority->appliesTo($market)) {
+                $held = $authority->apply(kind: MarketBalanceKind::Loyalty, customerId: $user->id, market: $market, delta: $movement);
+
+                // No account is open in that market, so nothing is written: not the account, not the column, not the ledger row.
+                if ($held === null) {
+                    return false;
+                }
+
+                // The row carries the points of the market the movement was in, because a statement of that market is read against it.
+                $loyalty_point_transaction->balance = $held;
+            }
+
+            // And the one column goes on recording every movement exactly as it does today, so no reader of it goes stale and turning
+            // `writes_for` off leaves nothing in it that was ever wrong (option 2 of OPEN-E01-WHICH-BALANCE-IS-THE-AUTHORITY.md).
             $user->loyalty_point = $current_balance;
 
             $user->save();
