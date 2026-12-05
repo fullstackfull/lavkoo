@@ -72,9 +72,35 @@ The local runs stay as corroboration and do not replace it.
 
 ## 7. The full test set on a fixed SHA
 
-**The fixed SHA is `e30db846`** (`gcc/r14-integration`, and the same tree on `gcc/r14-a-top-up-credits-what-was-paid`). It is the
+### The reconnaissance pass, and why the fixed SHA moved — 2026-12-05 15:20 UTC
+
+The first pair of runs on `e30db846` was stopped once it had named its failures, and the failures are why that SHA is not the
+one. **Eight on SQLite and eight on MariaDB, and not one of them is a product defect:**
+
+| what | where | what it was | closed by |
+|---|---|---|---|
+| 5, both engines | `tests/Unit/Ci` | two GENERATED documents the branch merge left stale: `EXECUTIVE_ASSESSMENT.md` still read 124 CODED / 95 MISSING where the counter prints 130 / 89, and `MIGRATION_REGISTER.md` was missing `2027_02_09_100000_add_storefront_country_to_robots_meta_contents_table` | their own tools; `tests/Unit/Ci` is 236 tests / 2,822 assertions green |
+| 3 on SQLite | `Address\SaudiGoldenResponsesTest` | a golden file recording a FIXTURE's lie: `is_pause` as the number 0 where production declares the column `string('is_pause', 20)`. The key is only at `/rows/orders[0]`, never in `body`, so no Saudi answer moved -- `order_list.json`, where it IS in the body, reads `false` through the model's boolean cast and did not move a byte | three single values, by hand, one per file |
+| 6 more on SQLite | `Address\StorefrontAccountAddressTest`, `Address\StorefrontCheckoutTest` | **nothing of their own.** They pass in isolation and failed only after the golden test failed ahead of them in the same process and left the world dirty. The whole `tests/Feature/Address` directory is **1,285 tests / 5,875 assertions green** with the golden corrected | the golden fix |
+| 3 on MariaDB | `Accounting\OdooClientTest`, `Accounting\OdooDraftBuilderTest` | **not reproducible alone.** `tests/Feature/Accounting` on MariaDB 10.11.14 under `DB_STRICT_TESTS=1` is **233 tests / 1,237 assertions green**. Order-dependent, and the final run is what says whether they survive the fixes above | open; watched in the run below |
+
+**The lesson, written down because it nearly cost the merge its evidence:** `fc06fedb` made seven shared fixtures faithful to
+production and measured 102 files on MariaDB to prove it -- and `SaudiGoldenResponsesTest`, which captures a row of one of those
+very tables, was not among the 102. A fixture-fidelity change has to be measured against everything that CAPTURES a row, not
+only everything that writes one.
+
+**`.github/scripts/saudi-baseline-guard.sh` goes RED on the golden correction, by design.** Its marker `[saudi-baseline-change]`
+says in the script's own words that a person decides a baseline change, so it is not for a session to add. The evidence in the
+table above is what that decision needs; nothing else in the pack is touched.
+
+**The fixed SHA is `39cd4b4a`** (`gcc/r14-integration`; `9bc2bebb` on `gcc/r14-a-top-up-credits-what-was-paid` carries the same
+code, the two differing only in this file). The superseded reading follows, kept because it is how the SHA was frozen the first
+time:
+
+**The fixed SHA was `e30db846`** (`gcc/r14-integration`, and the same tree on `gcc/r14-a-top-up-credits-what-was-paid`). It is the
 first SHA that carries the guard of the owner's point 4, so results taken on `0f137e04` or earlier do not stand: a code change
-retires the test run before it. The two runs were started on it at 2026-12-05 13:45 UTC from `/home/user/wt/r215`:
+retires the test run before it. The two runs on it were started at 2026-12-05 13:45 UTC from `/home/user/wt/r215` and stopped at 15:20 once they had named
+their failures; the runs that count were started on `39cd4b4a` at 15:25 with the same two commands:
 
 | gate | command | state |
 |---|---|---|
