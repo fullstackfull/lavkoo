@@ -2,12 +2,9 @@
 
 namespace Tests\Unit\Architecture;
 
-use FilesystemIterator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
-use Tests\Support\MoneyColumnPrecisionScanner;
+use Tests\Support\ColumnTypeFidelity;
 
 /**
  * Every column the shared test harness builds has production's own type, or is named here with the reason it has not.
@@ -56,59 +53,17 @@ use Tests\Support\MoneyColumnPrecisionScanner;
  *
  * ## The inventory, and why it is a work list rather than an apology
  *
- * 65 columns diverge today, across 193 declarations. They are named below, grouped by the exact shape of the
+ * 21 declarations of 10 columns diverge today, all of one shape. Measured on 2026-12-05, when the last
+ * `string declared boolean` entry was settled; the figure this paragraph carried before that was 65 columns across 193
+ * declarations, which the groups below had long outgrown. They are named below, grouped by the exact shape of the
  * divergence, each group carrying the reason it is what it is and what it risks. The inventory is closed in BOTH
  * directions: a divergence that is not named fails, and a named divergence that no longer exists fails as well. So an
  * entry cannot be left behind once its column is fixed, and the list can only shrink.
  */
 class HarnessColumnTypesMatchProductionTest extends TestCase
 {
-    /** Where the platform declares its own columns. The installation dump is not in this repository, so migrations are all there is. */
-    private const MIGRATION_TREES = [
-        'database/migrations',
-        'Modules/AI/database/migrations',
-        'Modules/Blog/database/migrations',
-        'Modules/TaxModule/database/migrations',
-    ];
-
     /** The shared fixtures. A test file's own inline table is out of scope, as the docblock says. */
     private const HARNESS_TREE = 'tests/Support';
-
-    /**
-     * What each Blueprint type is, and how much it holds, as MySQL implements it.
-     *
-     * `json` is its own kind rather than a long text, because MySQL validates what is written to a `json` column and
-     * refuses what does not parse, and because the `->` path operators only work on one. A fixture that builds a
-     * `json` column as a text takes values production rejects.
-     *
-     * The width of a string is its DECLARED length, which this map cannot see, so every `string` and `char` counts as
-     * Laravel's default 255. A `string('x', 191)` against a production `string('x', 255)` therefore reads as equal.
-     * That is a deliberate floor: catching the length would need the scanner to carry it, which is a change to the
-     * money guard's own reading and belongs in its own increment.
-     */
-    private const KIND = [
-        'boolean' => 'whole', 'tinyInteger' => 'whole', 'unsignedTinyInteger' => 'whole',
-        'smallInteger' => 'whole', 'unsignedSmallInteger' => 'whole',
-        'mediumInteger' => 'whole', 'unsignedMediumInteger' => 'whole',
-        'integer' => 'whole', 'unsignedInteger' => 'whole',
-        'bigInteger' => 'whole', 'unsignedBigInteger' => 'whole',
-        'char' => 'text', 'string' => 'text', 'tinyText' => 'text', 'text' => 'text',
-        'mediumText' => 'text', 'longText' => 'text',
-        'json' => 'json', 'jsonb' => 'json',
-        'decimal' => 'fraction', 'float' => 'fraction', 'double' => 'fraction',
-    ];
-
-    /** How many bytes a whole number holds, and how many characters a text column does. */
-    private const WIDTH = [
-        'boolean' => 1, 'tinyInteger' => 1, 'unsignedTinyInteger' => 1,
-        'smallInteger' => 2, 'unsignedSmallInteger' => 2,
-        'mediumInteger' => 3, 'unsignedMediumInteger' => 3,
-        'integer' => 4, 'unsignedInteger' => 4,
-        'bigInteger' => 8, 'unsignedBigInteger' => 8,
-        'char' => 255, 'string' => 255, 'tinyText' => 255, 'text' => 65535,
-        'mediumText' => 16777215, 'longText' => 4294967295,
-        'json' => 4294967295, 'jsonb' => 4294967295,
-    ];
 
     /**
      * The floors the scan must clear before any claim it makes means anything.
@@ -200,22 +155,20 @@ class HarnessColumnTypesMatchProductionTest extends TestCase
     /** @var list<array{key: string, harness: string, production: string, at: string, declared: string}>|null */
     private static ?array $divergences = null;
 
-    /** @var array<string, array<string, mixed>>|null */
-    private static ?array $production = null;
 
     /** @var list<array<string, mixed>>|null */
     private static ?array $harness = null;
 
     public function test_the_scan_reads_both_trees_before_it_claims_anything_about_them(): void
     {
-        $this->assertGreaterThanOrEqual(self::PRODUCTION_COLUMNS_AT_LEAST, count($this->production()),
+        $this->assertGreaterThanOrEqual(self::PRODUCTION_COLUMNS_AT_LEAST, count(ColumnTypeFidelity::production()),
             'the migration scan has stopped reading: it resolves fewer columns than it did when this guard was written');
         $this->assertGreaterThanOrEqual(self::HARNESS_DECLARATIONS_AT_LEAST, count($this->harness()),
             'the fixture scan has stopped reading ' . self::HARNESS_TREE);
 
         $compared = 0;
         foreach ($this->harness() as $declaration) {
-            if ($declaration['unresolved'] === [] && isset($this->production()[$declaration['table'] . '.' . $declaration['column']])) {
+            if ($declaration['unresolved'] === [] && isset(ColumnTypeFidelity::production()[$declaration['table'] . '.' . $declaration['column']])) {
                 $compared++;
             }
         }
@@ -230,7 +183,7 @@ class HarnessColumnTypesMatchProductionTest extends TestCase
     public function test_no_fixture_declares_a_column_of_a_kind_production_does_not_give_it(): void
     {
         $this->assertDivergencesOfThisSortAreAllNamed(
-            fn (array $row): bool => self::KIND[$row['harness']] !== self::KIND[$row['production']],
+            fn (array $row): bool => ColumnTypeFidelity::KIND[$row['harness']] !== ColumnTypeFidelity::KIND[$row['production']],
             'builds a column of a different kind than the one production has',
         );
     }
@@ -238,8 +191,8 @@ class HarnessColumnTypesMatchProductionTest extends TestCase
     public function test_no_fixture_declares_a_column_narrower_than_the_one_production_gives_it(): void
     {
         $this->assertDivergencesOfThisSortAreAllNamed(
-            fn (array $row): bool => self::KIND[$row['harness']] === self::KIND[$row['production']]
-                && self::WIDTH[$row['harness']] < self::WIDTH[$row['production']],
+            fn (array $row): bool => ColumnTypeFidelity::KIND[$row['harness']] === ColumnTypeFidelity::KIND[$row['production']]
+                && ColumnTypeFidelity::WIDTH[$row['harness']] < ColumnTypeFidelity::WIDTH[$row['production']],
             'builds a column narrower than production, so a value production keeps is truncated in the test',
         );
     }
@@ -247,8 +200,8 @@ class HarnessColumnTypesMatchProductionTest extends TestCase
     public function test_no_fixture_declares_a_column_wider_than_the_one_production_gives_it(): void
     {
         $this->assertDivergencesOfThisSortAreAllNamed(
-            fn (array $row): bool => self::KIND[$row['harness']] === self::KIND[$row['production']]
-                && self::WIDTH[$row['harness']] > self::WIDTH[$row['production']],
+            fn (array $row): bool => ColumnTypeFidelity::KIND[$row['harness']] === ColumnTypeFidelity::KIND[$row['production']]
+                && ColumnTypeFidelity::WIDTH[$row['harness']] > ColumnTypeFidelity::WIDTH[$row['production']],
             'builds a column wider than production, so the test accepts a value production refuses',
         );
     }
@@ -305,7 +258,7 @@ class HarnessColumnTypesMatchProductionTest extends TestCase
     #[DataProvider('disagreementsTheRuleMustSee')]
     public function test_the_rule_sees_each_sort_of_disagreement(string $harness, string $production, string $expected): void
     {
-        $this->assertSame($expected, $this->sortOfDisagreement(harness: $harness, production: $production));
+        $this->assertSame($expected, ColumnTypeFidelity::sortOfDisagreement(harness: $harness, production: $production));
     }
 
     /** @return array<string, array{string, string, string}> */
@@ -322,18 +275,6 @@ class HarnessColumnTypesMatchProductionTest extends TestCase
             'a boolean where production has a tinyInteger' => ['boolean', 'tinyInteger', 'none'],
             'a decimal where production has a float' => ['decimal', 'float', 'none'],
         ];
-    }
-
-    private function sortOfDisagreement(string $harness, string $production): string
-    {
-        if (self::KIND[$harness] !== self::KIND[$production]) {
-            return 'kind';
-        }
-        if (self::KIND[$harness] === 'fraction' || self::WIDTH[$harness] === self::WIDTH[$production]) {
-            return 'none';
-        }
-
-        return self::WIDTH[$harness] < self::WIDTH[$production] ? 'narrower' : 'wider';
     }
 
     /** @param callable(array<string, string>): bool $isOfThisSort */
@@ -380,14 +321,14 @@ class HarnessColumnTypesMatchProductionTest extends TestCase
             }
 
             $key = $declaration['table'] . '.' . $declaration['column'];
-            $production = $this->production()[$key] ?? null;
-            if ($production === null || !isset(self::KIND[$declaration['type']], self::KIND[$production['type']])) {
+            $production = ColumnTypeFidelity::production()[$key] ?? null;
+            if ($production === null || !isset(ColumnTypeFidelity::KIND[$declaration['type']], ColumnTypeFidelity::KIND[$production['type']])) {
                 continue;
             }
-            if (self::KIND[$declaration['type']] === 'fraction' && self::KIND[$production['type']] === 'fraction') {
+            if (ColumnTypeFidelity::KIND[$declaration['type']] === 'fraction' && ColumnTypeFidelity::KIND[$production['type']] === 'fraction') {
                 continue;
             }
-            if ($this->sortOfDisagreement(harness: $declaration['type'], production: $production['type']) === 'none') {
+            if (ColumnTypeFidelity::sortOfDisagreement(harness: $declaration['type'], production: $production['type']) === 'none') {
                 continue;
             }
 
@@ -403,73 +344,12 @@ class HarnessColumnTypesMatchProductionTest extends TestCase
         return self::$divergences = $divergences;
     }
 
-    /**
-     * What each column IS in production: its last forward declaration, in migration order.
-     *
-     * Forward only, so the `down()` of a later migration never counts as the state the column is in -- which is the
-     * whole reason `reviews.attachment` read as a `string` until `json` was added to the scanner.
-     *
-     * @return array<string, array<string, mixed>>
-     */
-    private function production(): array
-    {
-        if (self::$production !== null) {
-            return self::$production;
-        }
-
-        $forward = [];
-        foreach (self::MIGRATION_TREES as $tree) {
-            foreach ($this->declarationsUnder($tree) as $declaration) {
-                if ($declaration['table'] === null || $declaration['column'] === null || $declaration['method'] === 'down') {
-                    continue;
-                }
-
-                $forward[$declaration['table'] . '.' . $declaration['column']][] = $declaration;
-            }
-        }
-
-        $columns = [];
-        foreach ($forward as $key => $rows) {
-            usort($rows, fn (array $a, array $b) => [basename($a['file']), $a['line']] <=> [basename($b['file']), $b['line']]);
-            $columns[$key] = end($rows);
-        }
-
-        return self::$production = $columns;
-    }
-
     /** @return list<array<string, mixed>> */
     private function harness(): array
     {
         return self::$harness ??= array_values(array_filter(
-            $this->declarationsUnder(self::HARNESS_TREE),
+            ColumnTypeFidelity::declarationsUnder(self::HARNESS_TREE),
             fn (array $declaration) => $declaration['form'] === 'blueprint',
         ));
-    }
-
-    /** @return list<array<string, mixed>> */
-    private function declarationsUnder(string $tree): array
-    {
-        $root = dirname(__DIR__, 3);
-        $directory = $root . '/' . $tree;
-        $this->assertDirectoryExists($directory, $tree . ' is not there any more, so this guard is reading nothing');
-
-        $scanner = new MoneyColumnPrecisionScanner();
-        $files = [];
-        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS)) as $file) {
-            if ($file->isFile() && $file->getExtension() === 'php') {
-                $files[] = $file->getPathname();
-            }
-        }
-        sort($files);
-
-        $declarations = [];
-        foreach ($files as $file) {
-            $relative = str_replace($root . '/', '', str_replace('\\', '/', $file));
-            foreach ($scanner->declarationsIn((string) file_get_contents($file), $relative) as $declaration) {
-                $declarations[] = $declaration;
-            }
-        }
-
-        return $declarations;
     }
 }
