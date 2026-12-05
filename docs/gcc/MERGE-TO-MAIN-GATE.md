@@ -273,6 +273,35 @@ row above is the single-process re-read; the red one is not evidence of anything
 **Code is now frozen at `2c1b8d68`.** The 439 skips were read: 3 of them are `StrictModeTest` and the installation-dump
 scan, which say in their own text why SQLite cannot run them.
 
+### The full SQLite gate on the frozen `2c1b8d68` is green, and what its 439 skips are — 2026-12-05 22:10 UTC
+
+The one comprehensive run the owner's point 7 asks for, on the frozen code, alone in the container, 20:24:51 to 22:09:39:
+
+```
+Tests: 25256, Assertions: 920034, PHPUnit Deprecations: 9, Skipped: 439.
+```
+
+**Zero errors, zero failures.** The 175 errors and 3 failures the `0192d664` gate reported are all gone, and the
+assertion count went UP, from 918,159 to 920,034: the 1,875 assertions the ten coupon classes could not reach while
+their fixture threw are now being made. That is the number to look at. A repair that silenced a failing test would have
+moved the assertion count the other way.
+
+Every skip was read, and none of them is a test being hidden. Grouped by the reason each one gives in its own text
+(439 of 439 accounted for, counted by script, not by eye):
+
+| skips | why this run cannot answer it |
+|---:|---|
+| 154 | SQLite in memory is private to one process, and has no row locks: concurrency and `lockForUpdate` need a real server |
+| 140 | engine semantics SQLite has not got -- declared types and lengths, collation, `YEAR()`/`MONTH()`/`IF()`, `information_schema`, `ALGORITHM`/`LOCK`, executable comments, query plans, strict mode |
+| 116 | the migration changed nothing on a database built from the migrations alone, so applying it twice, or rolling it back, proves nothing |
+| 24 | a table the SQLite fixture world has not got, named in the skip message |
+| 5 | this checkout or this container, not the engine: `installation/backup/database.sql` is not in the repository, `lavkooapp` is not checked out beside it, and the file-permission case cannot fail as root |
+
+The first four groups, 434 of the 439, are the cases the MariaDB and MySQL runs exist to carry. Which means the SQLite
+gate alone proves nothing about them, and the only reading that does is the one on a real engine -- next in this file.
+A skip that is skipped on BOTH engines is a coverage gap wearing a pass, so the two skip lists get compared, not just
+counted.
+
 ### The reconnaissance pass, and why the fixed SHA moved — 2026-12-05 15:20 UTC
 
 The first pair of runs on `e30db846` was stopped once it had named its failures, and the failures are why that SHA is not the
