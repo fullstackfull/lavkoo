@@ -1,6 +1,0 @@
-app/Utils/currency.php
-resources/views/admin-views/product/list.blade.php
-resources/views/file-exports/customer-review-list.blade.php
-resources/views/file-exports/product-list.blade.php
-resources/views/file-exports/product-report-export.blade.php
-tests/Feature/Storefront/AdminProductMoneyTest.php
