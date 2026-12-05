@@ -4,37 +4,61 @@ The owner's point 8 of round 14: the merge is not the end, and the work continue
 CODED and 89 MISSING. This file is the route, written before the merge so that the next session does not spend its first hour
 rediscovering it. Figures are from `count.php`, never retyped: **MET 1,540 / CODED 130 / MISSING 89 of 1,759**.
 
-## The one fact that changes the arithmetic
+## The claim this file opened with was wrong, and here is the measurement that replaced it
 
-**CODED mostly does not mean "unwritten". It means "written, on a head nobody has measured."** The integration branch merges
-every open pull request of all three repositories (46 + 7 + 3, each head an ancestor — `MERGE-TO-MAIN-GATE.md` steps 1 and 2),
-so for the first time the code of those drafts sits on **one** head, and one gate run over it is evidence for all of them at
-once. A criterion whose only reason for not being MET is "this is a draft head" or "no CI job has read this head" is closable by
-**citing the gate run on the merged SHA** — a measurement, not a reinterpretation.
+The first version of this file said that CODED mostly means "written on a head nobody has measured", and that one gate run
+over the merged SHA would therefore lift roughly 26 criteria to MET by citation. **That was a guess dressed as arithmetic, and
+reading the criteria killed it.** Measured over all 130 CODED lines of `docs/gcc/tracker/axis-*.md`:
 
-That is the cheapest large batch available after the merge, and it should be first.
+| measured | what the criterion's own text says |
+|---|---|
+| **3** | mention that no CI job has read the head — and **all 3** also name an owner decision or a dormant switch |
+| **0** | have an unread head as their ONLY stated blocker |
+| 30 | cite a draft pull request; 14 of those also name an owner decision, 6 a dormant switch, **13 name neither** |
+| 52 | name an owner decision |
+| 23 | name a switch that ships empty, a dormant feature or an unapplied migration |
+| 32 | contain the words "no test" |
 
-## A first cut of the 130, by the reason each gives for not being MET
+So **the cheap batch does not exist.** The gate run on the merged SHA is still required evidence — it is the owner's point 1 and
+point 5 — but it is not a lever that moves the count, and a session that expected one would have spent its first hour looking for
+it.
 
-Counted by reading the reason text of every CODED line, which is a crude instrument: the sixth row is the residue the keywords
-could not place, and every number here must be refined by reading the item. **It is a map, not a measurement.**
+Two of the 13 draft-cited criteria that name no owner decision were read in full, to see whether the hypothesis survived
+anywhere:
 
-| how many | the reason it gives | can a session close it? |
-|---|---|---|
-| ~50 | the keywords could not place it | unknown — read these first, they are where the real work is |
-| ~33 | waits on an owner decision | **no.** Record the decision it waits on; do not reword the criterion to raise the count |
-| ~18 | built and dormant until a switch is listed or a migration runs | **no.** Listing a market or applying a migration is the owner's |
-| ~14 | the code is on a draft head | **yes** — cite the gate run on the merged SHA |
-| ~12 | no CI job has read the head | **yes** — cite the CI run on the merged SHA, job by job |
-| 3 | waits on independent verification | **no.** The implementer does not write their own verification |
+- **D, "orders and money rows store the currency code in force at placement"** — the implementer wrote four reasons it is not MET,
+  and none is a missing measurement: no independent verification step exists so every figure is self-measured;
+  `order_item_commissions.currency` still writes the system default over an amount in the storefront's currency; three
+  order-creating paths record no currency because their orders carry none; and per-row decimal places are still read from the
+  platform setting at print time.
+- **I, "cart add, wishlist and order viewing are not gated"** — names uncovered routes: order-again, six other API cart routes, the
+  website's own cart and wishlist pages, and wishlist routes that carry neither middleware nor gate. Owner question Q-40 sits
+  inside it.
 
-By axis, the 130 are: **M 49, I 31, D 13, E 11, A 8, H 6, B 5, K 4, J 2, F 1.** M and I hold 62% of them, so the first batch
-after the merge should be an M-and-I pass, not a tour of every axis.
+Both are blocked by work, not by a reading. That is the shape to expect.
+
+## What this means for the order of work
+
+The remaining 130 are not a measurement backlog. **Each CODED line already names, in its own tail, the specific thing that is
+missing** — a route nobody drives, a column that writes the wrong currency, a verification step the implementer cannot perform on
+their own work. The route is therefore to read the tail and do what it says, item by item, and the only real grouping available is
+by what KIND of missing thing it names:
+
+1. **The 32 that say "no test".** Write the test. This is the largest honest batch and it needs no decision from anybody.
+2. **The 13 draft-cited criteria naming neither an owner decision nor a dormant switch.** Read each; expect uncovered paths and
+   self-measurement, as both samples showed.
+3. **The 23 dormant ones and the 52 owner-named ones.** Not closable by a session. Keep them stated; never reword one to move it.
+4. **The 3 that mention an unread head** close only after their owner decision and their switch, so the CI citation is the last
+   step of those three, not the first.
+
+By axis the 130 are: **M 49, I 31, D 13, E 11, A 8, H 6, B 5, K 4, J 2, F 1.** M and I hold 62%, so the first pass after the merge
+should be an M-and-I pass.
 
 ## The 89 MISSING
 
-47 of the 89 name no owner decision in their text and 42 do. Of the 47, the ones a session can start on without waiting for
-anybody, read from the tracker rather than guessed:
+Measured the same way: **55 of the 89 name an owner decision or an owner question, and 34 name none.** By axis they are
+**M 28, E 9, K 8, D 7, G 7, L 7, A 6, H 5, B 3, J 3, C 2, F 2, I 2.** Of the 34 that name nobody's decision, the ones a session
+can start on, read from the tracker rather than guessed:
 
 - **E** — admin-cancelled non-POS wallet-paid order returning its debit once; one rule for points across admin, vendor, seller
   API and delivery-man deliveries; points per LINE on delivery and refund; one helper for points-to-wallet, refund and referral.
@@ -54,14 +78,14 @@ production read, the old repository, repository settings, or named reviewers. Th
 
 ## The order to do it in
 
-1. **The gate and CI citations.** One pass over the ~26 that wait only on a measurement of a head, citing the runs on the merged
-   SHA. Largest gain per hour by a wide margin, and it needs no new code.
-2. **Read the ~50 unplaced CODED**, M and I first. Expect a mix of real half-built code and criteria whose evidence has simply
-   gone stale.
-3. **The actionable MISSING, by axis**, starting with E (the money axis is where a defect costs most) and then D's BNPL block,
-   which is the only large piece of genuinely unwritten work in the list.
+1. **The 32 CODED criteria whose own text says "no test".** Write the missing test. No decision from anybody is needed, and this
+   is the only large batch in the list with that property.
+2. **The 34 MISSING that name no owner decision**, starting with E (the money axis is where a defect costs most) and then D's BNPL
+   block, which is the largest genuinely unwritten piece.
+3. **The 13 draft-cited CODED criteria that name neither an owner decision nor a dormant switch**, read one at a time. Expect
+   uncovered routes and self-measurement rather than a missing CI read.
 4. **Never** a documentation-only round. The owner said so in this round's direction, and the rule is now in
-   `EXECUTION_STATE.md`.
+   `EXECUTION_STATE.md`. This file is the last documentation this round owes before implementation resumes.
 
 ## What this file is not
 
