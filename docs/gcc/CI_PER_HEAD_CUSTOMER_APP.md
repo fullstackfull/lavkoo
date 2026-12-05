@@ -7,36 +7,43 @@ Every reading below carries **the time it was taken**, because a head moves and 
 whose row says `NOT READ` is one GitHub could not be asked about — which is not the same as a head with no run, and the two are never
 merged here. `--check` fails when a head in this table is no longer the head the remote has, so a stale table is caught rather than read.
 
-- Heads read: **22** of the 22 the remote has.
-- **21** have every job success or skipped, **0** are NOT GREEN, **1** have no run at all, **0** could not be read.
-- Read at **2026-12-01 09:18 UTC**. A job's verdict is its `conclusion`, or its `status` while it has not completed.
+- Heads read: **29** of the 29 the remote has.
+- **27** have every job success or skipped, **1** are NOT GREEN, **1** have no run at all, **0** could not be read.
+- Read at **2026-12-05 08:26 UTC**. A job's verdict is its `conclusion`, or its `status` while it has not completed.
 
 ## 1. Per head
 
 | PR | head | verdict | jobs | read at | title |
 |---|---|---|---|---|---|
-| 22 | [`17081515`](https://github.com/fullstackfull/lavkooapp/pull/22/commits/1708151525b610bee428b203db74947d7c0b107e) | every job success or skipped | 2 success | 2026-12-01 09:18 UTC | web due payments act only for the order's owner or a verified tracking session |
-| 21 | [`3b22f15e`](https://github.com/fullstackfull/lavkooapp/pull/21/commits/3b22f15e8ec548e8678de4d30e66535af95fd952) | every job success or skipped | 2 success | 2026-12-01 09:18 UTC | edit-order due payments act only for the order's owner or its guest order |
-| 20 | [`80069745`](https://github.com/fullstackfull/lavkooapp/pull/20/commits/80069745064e502e669489ac7df8ad9e48747033) | every job success or skipped | 2 success | 2026-12-01 09:18 UTC | scope seller API order and refund lookups to the seller's own orders |
-| 19 | [`0ed2c844`](https://github.com/fullstackfull/lavkooapp/pull/19/commits/0ed2c8443f6b38056691cf14b70a77f4b1e9a450) | every job success or skipped | 2 success | 2026-12-01 09:18 UTC | add opt-in storefront middleware alias and per-country activation |
-| 18 | [`4e3a895c`](https://github.com/fullstackfull/lavkooapp/pull/18/commits/4e3a895c292b0d05d05ed0ac555ba3a14230f248) | every job success or skipped | 2 success | 2026-12-01 09:18 UTC | cover generateOrder stock refusal and lock order |
-| 17 | [`7713cd8e`](https://github.com/fullstackfull/lavkooapp/pull/17/commits/7713cd8e1b1492953d53c1a257e82808720e363f) | every job success or skipped | 2 success | 2026-12-01 09:18 UTC | receive a return once and restock its variant |
-| 16 | [`b84de443`](https://github.com/fullstackfull/lavkooapp/pull/16/commits/b84de443d486157e55aa5fa03f49bc00020a50c4) | every job success or skipped | 3 success | 2026-12-01 09:18 UTC | scope signed-in customer order access to registered orders |
-| 15 | [`016fd713`](https://github.com/fullstackfull/lavkooapp/pull/15/commits/016fd713d9b3127374d35de8ec1516c83ff34efa) | every job success or skipped | 2 success | 2026-12-01 09:18 UTC | characterize refund, loyalty formula and idempotency guards |
-| 14 | [`49b63de9`](https://github.com/fullstackfull/lavkooapp/pull/14/commits/49b63de915f589ace30d4fe55884598c35c80ead) | every job success or skipped | 2 success | 2026-12-01 09:18 UTC | run the wallet and loyalty tests on MySQL 8.0 and MariaDB 11.4.2 |
-| 13 | [`9c276dd8`](https://github.com/fullstackfull/lavkooapp/pull/13/commits/9c276dd8ac3943f518d4f47cf2d304541d72a753) | every job success or skipped | 2 success | 2026-12-01 09:18 UTC | wallet POS sales and edited-order due payments are atomic and lock in product order |
-| 12 | [`abf7ed97`](https://github.com/fullstackfull/lavkooapp/pull/12/commits/abf7ed9740ca1adbaf92da31d071971356c6896d) | every job success or skipped | 1 success | 2026-12-01 09:18 UTC | checkout and return credit honour a refused wallet debit |
-| 11 | [`ba6f03b7`](https://github.com/fullstackfull/lavkooapp/pull/11/commits/ba6f03b727767715e364a1d99c21eadf8cad5f38) | every job success or skipped | 1 success | 2026-12-01 09:18 UTC | refuse a debit that would take the balance below zero, inside the customer lock |
-| 10 | [`0ec24fd1`](https://github.com/fullstackfull/lavkooapp/pull/10/commits/0ec24fd1bb66130f3c449259b48f48550ef6258a) | every job success or skipped | 1 success | 2026-12-01 09:18 UTC | serialise point balance writes and make point-to-wallet conversion atomic |
-| 9 | [`45bfed30`](https://github.com/fullstackfull/lavkooapp/pull/9/commits/45bfed30657af5e54a41bc94aae9f35f63f6f568) | every job success or skipped | 1 success | 2026-12-01 09:18 UTC | serialise customer wallet writes behind a row lock |
-| 8 | [`97399d4f`](https://github.com/fullstackfull/lavkooapp/pull/8/commits/97399d4f8ba8ddab86675ff226fe565d0d412617) | every job success or skipped | 1 success | 2026-12-01 09:18 UTC | storefront country resolution behind a default-off flag |
-| 7 | [`56deea72`](https://github.com/fullstackfull/lavkooapp/pull/7/commits/56deea720d665a3fcbee8deb7cf7dd08b4cba076) | every job success or skipped | 1 success | 2026-12-01 09:18 UTC | read Paymera header secret from config; stop logging the callback |
-| 6 | [`547c9d94`](https://github.com/fullstackfull/lavkooapp/pull/6/commits/547c9d94dfc2cfb4f9367430ef5d5a2ced00e17a) | every job success or skipped | 1 success | 2026-12-01 09:18 UTC | Saudi wallet: characterize the customer wallet ledger (test-only, draft) |
-| 5 | [`5526c4b0`](https://github.com/fullstackfull/lavkooapp/pull/5/commits/5526c4b0744333e356f9874e47d53d80188e4702) | every job success or skipped | 1 success | 2026-12-01 09:18 UTC | Define two coupon refusal messages that were written into language files at runtime (draft) |
-| 4 | [`08b9b9d0`](https://github.com/fullstackfull/lavkooapp/pull/4/commits/08b9b9d03ac860d8cf96c10de56e21ad1684b4ce) | NO RUN | no check run exists for this head | 2026-12-01 09:18 UTC | Coupon minimum boundary: customer channels, eligible subtotal at least min_purchase (test-only, draft) |
-| 3 | [`eda78143`](https://github.com/fullstackfull/lavkooapp/pull/3/commits/eda781432da0a1a9060a787ff81b9ff76cea994d) | every job success or skipped | 1 success | 2026-12-01 09:18 UTC | Remove two dead duplicate class declarations and guard against new ones (draft) |
-| 2 | [`6b745240`](https://github.com/fullstackfull/lavkooapp/pull/2/commits/6b7452408ce859e06b48dbe9c0be73967bf7478e) | every job success or skipped | 1 success | 2026-12-01 09:18 UTC | Admin coupon minimum message: use the translation key the files define (draft) |
-| 1 | [`2a8c84c9`](https://github.com/fullstackfull/lavkooapp/pull/1/commits/2a8c84c9c7becdf61ae4a0f153081009f5564b88) | every job success or skipped | 2 success | 2026-12-01 09:18 UTC | Saudi baseline: test-only repair of Torod shipment discovery fixture (draft) |
+| 29 | [`e3e52195`](https://github.com/fullstackfull/lavkooapp/pull/29/commits/e3e521959e99ad84c6d1c05c36efdc8b5a4c8ea7) | NOT GREEN | 12 queued -- Changed Dart files are formatted (queued); Changed Dart files are formatted (queued); No secret or personal data added (queued); No secret or personal data added (queued); analyze-whole-project (queued); analyze-whole-project (queued) | 2026-12-05 08:26 UTC | grant the first-order referral reward at most once |
+| 28 | [`272afaf0`](https://github.com/fullstackfull/lavkooapp/pull/28/commits/272afaf0dc813974f61160f23fba9d7b65f50f0e) | every job success or skipped | 12 success | 2026-12-05 08:26 UTC | X-Storefront header and public storefront list, Saudi-only while off |
+| 27 | [`1f518fa0`](https://github.com/fullstackfull/lavkooapp/pull/27/commits/1f518fa0ed4cf62c910e73561e53860ab381a1cb) | every job success or skipped | 12 success | 2026-12-05 08:26 UTC | refuse rejected, pending and suspended seller tokens on v2 refunds |
+| 26 | [`c4807965`](https://github.com/fullstackfull/lavkooapp/pull/26/commits/c48079655eaf1124bc76b4b598d120b67cab3fa5) | every job success or skipped | 12 success | 2026-12-05 08:26 UTC | characterize who may change order status and decide refunds on each surface |
+| 25 | [`74e7fd3b`](https://github.com/fullstackfull/lavkooapp/pull/25/commits/74e7fd3bb32cb75f1f261af87fcdce8262812997) | every job success or skipped | 12 success | 2026-12-05 08:26 UTC | characterize the referral reward writers and pin their defects as they run today |
+| 24 | [`81644dd7`](https://github.com/fullstackfull/lavkooapp/pull/24/commits/81644dd77742e7f3ffa76c3b181c98a0743bc4b8) | every job success or skipped | 12 success | 2026-12-05 08:26 UTC | characterize stock and hold behaviour, four findings pinned as they are |
+| 23 | [`c8ecc7da`](https://github.com/fullstackfull/lavkooapp/pull/23/commits/c8ecc7da0c9d44f9dd23391bf6070d8db3d0a348) | every job success or skipped | 12 success | 2026-12-05 08:26 UTC | request identity comes only from the guard, the request's resolver or the session |
+| 22 | [`17081515`](https://github.com/fullstackfull/lavkooapp/pull/22/commits/1708151525b610bee428b203db74947d7c0b107e) | every job success or skipped | 2 success | 2026-12-05 08:26 UTC | web due payments act only for the order's owner or a verified tracking session |
+| 21 | [`3b22f15e`](https://github.com/fullstackfull/lavkooapp/pull/21/commits/3b22f15e8ec548e8678de4d30e66535af95fd952) | every job success or skipped | 2 success | 2026-12-05 08:26 UTC | edit-order due payments act only for the order's owner or its guest order |
+| 20 | [`80069745`](https://github.com/fullstackfull/lavkooapp/pull/20/commits/80069745064e502e669489ac7df8ad9e48747033) | every job success or skipped | 2 success | 2026-12-05 08:26 UTC | scope seller API order and refund lookups to the seller's own orders |
+| 19 | [`0ed2c844`](https://github.com/fullstackfull/lavkooapp/pull/19/commits/0ed2c8443f6b38056691cf14b70a77f4b1e9a450) | every job success or skipped | 2 success | 2026-12-05 08:26 UTC | add opt-in storefront middleware alias and per-country activation |
+| 18 | [`4e3a895c`](https://github.com/fullstackfull/lavkooapp/pull/18/commits/4e3a895c292b0d05d05ed0ac555ba3a14230f248) | every job success or skipped | 2 success | 2026-12-05 08:26 UTC | cover generateOrder stock refusal and lock order |
+| 17 | [`7713cd8e`](https://github.com/fullstackfull/lavkooapp/pull/17/commits/7713cd8e1b1492953d53c1a257e82808720e363f) | every job success or skipped | 2 success | 2026-12-05 08:26 UTC | receive a return once and restock its variant |
+| 16 | [`b84de443`](https://github.com/fullstackfull/lavkooapp/pull/16/commits/b84de443d486157e55aa5fa03f49bc00020a50c4) | every job success or skipped | 3 success | 2026-12-05 08:26 UTC | scope signed-in customer order access to registered orders |
+| 15 | [`016fd713`](https://github.com/fullstackfull/lavkooapp/pull/15/commits/016fd713d9b3127374d35de8ec1516c83ff34efa) | every job success or skipped | 2 success | 2026-12-05 08:26 UTC | characterize refund, loyalty formula and idempotency guards |
+| 14 | [`49b63de9`](https://github.com/fullstackfull/lavkooapp/pull/14/commits/49b63de915f589ace30d4fe55884598c35c80ead) | every job success or skipped | 2 success | 2026-12-05 08:26 UTC | run the wallet and loyalty tests on MySQL 8.0 and MariaDB 11.4.2 |
+| 13 | [`9c276dd8`](https://github.com/fullstackfull/lavkooapp/pull/13/commits/9c276dd8ac3943f518d4f47cf2d304541d72a753) | every job success or skipped | 2 success | 2026-12-05 08:26 UTC | wallet POS sales and edited-order due payments are atomic and lock in product order |
+| 12 | [`abf7ed97`](https://github.com/fullstackfull/lavkooapp/pull/12/commits/abf7ed9740ca1adbaf92da31d071971356c6896d) | every job success or skipped | 1 success | 2026-12-05 08:26 UTC | checkout and return credit honour a refused wallet debit |
+| 11 | [`ba6f03b7`](https://github.com/fullstackfull/lavkooapp/pull/11/commits/ba6f03b727767715e364a1d99c21eadf8cad5f38) | every job success or skipped | 1 success | 2026-12-05 08:26 UTC | refuse a debit that would take the balance below zero, inside the customer lock |
+| 10 | [`0ec24fd1`](https://github.com/fullstackfull/lavkooapp/pull/10/commits/0ec24fd1bb66130f3c449259b48f48550ef6258a) | every job success or skipped | 1 success | 2026-12-05 08:26 UTC | serialise point balance writes and make point-to-wallet conversion atomic |
+| 9 | [`45bfed30`](https://github.com/fullstackfull/lavkooapp/pull/9/commits/45bfed30657af5e54a41bc94aae9f35f63f6f568) | every job success or skipped | 1 success | 2026-12-05 08:26 UTC | serialise customer wallet writes behind a row lock |
+| 8 | [`97399d4f`](https://github.com/fullstackfull/lavkooapp/pull/8/commits/97399d4f8ba8ddab86675ff226fe565d0d412617) | every job success or skipped | 1 success | 2026-12-05 08:26 UTC | storefront country resolution behind a default-off flag |
+| 7 | [`56deea72`](https://github.com/fullstackfull/lavkooapp/pull/7/commits/56deea720d665a3fcbee8deb7cf7dd08b4cba076) | every job success or skipped | 1 success | 2026-12-05 08:26 UTC | read Paymera header secret from config; stop logging the callback |
+| 6 | [`547c9d94`](https://github.com/fullstackfull/lavkooapp/pull/6/commits/547c9d94dfc2cfb4f9367430ef5d5a2ced00e17a) | every job success or skipped | 1 success | 2026-12-05 08:26 UTC | Saudi wallet: characterize the customer wallet ledger (test-only, draft) |
+| 5 | [`5526c4b0`](https://github.com/fullstackfull/lavkooapp/pull/5/commits/5526c4b0744333e356f9874e47d53d80188e4702) | every job success or skipped | 1 success | 2026-12-05 08:26 UTC | Define two coupon refusal messages that were written into language files at runtime (draft) |
+| 4 | [`08b9b9d0`](https://github.com/fullstackfull/lavkooapp/pull/4/commits/08b9b9d03ac860d8cf96c10de56e21ad1684b4ce) | NO RUN | no check run exists for this head | 2026-12-05 08:26 UTC | Coupon minimum boundary: customer channels, eligible subtotal at least min_purchase (test-only, draft) |
+| 3 | [`eda78143`](https://github.com/fullstackfull/lavkooapp/pull/3/commits/eda781432da0a1a9060a787ff81b9ff76cea994d) | every job success or skipped | 1 success | 2026-12-05 08:26 UTC | Remove two dead duplicate class declarations and guard against new ones (draft) |
+| 2 | [`6b745240`](https://github.com/fullstackfull/lavkooapp/pull/2/commits/6b7452408ce859e06b48dbe9c0be73967bf7478e) | every job success or skipped | 1 success | 2026-12-05 08:26 UTC | Admin coupon minimum message: use the translation key the files define (draft) |
+| 1 | [`2a8c84c9`](https://github.com/fullstackfull/lavkooapp/pull/1/commits/2a8c84c9c7becdf61ae4a0f153081009f5564b88) | every job success or skipped | 2 success | 2026-12-05 08:26 UTC | Saudi baseline: test-only repair of Torod shipment discovery fixture (draft) |
 
 ## 2. Every job that is not success or skipped
 
@@ -45,3 +52,15 @@ skipped at the time stated.
 
 | PR | head | job | verdict | read at |
 |---|---|---|---|---|
+| 29 | `e3e52195` | Changed Dart files are formatted | queued | 2026-12-05 08:26 UTC |
+| 29 | `e3e52195` | Changed Dart files are formatted | queued | 2026-12-05 08:26 UTC |
+| 29 | `e3e52195` | No secret or personal data added | queued | 2026-12-05 08:26 UTC |
+| 29 | `e3e52195` | No secret or personal data added | queued | 2026-12-05 08:26 UTC |
+| 29 | `e3e52195` | analyze-whole-project | queued | 2026-12-05 08:26 UTC |
+| 29 | `e3e52195` | analyze-whole-project | queued | 2026-12-05 08:26 UTC |
+| 29 | `e3e52195` | storefront-header | queued | 2026-12-05 08:26 UTC |
+| 29 | `e3e52195` | storefront-header | queued | 2026-12-05 08:26 UTC |
+| 29 | `e3e52195` | test-whole-suite (off) | queued | 2026-12-05 08:26 UTC |
+| 29 | `e3e52195` | test-whole-suite (off) | queued | 2026-12-05 08:26 UTC |
+| 29 | `e3e52195` | test-whole-suite (on) | queued | 2026-12-05 08:26 UTC |
+| 29 | `e3e52195` | test-whole-suite (on) | queued | 2026-12-05 08:26 UTC |
