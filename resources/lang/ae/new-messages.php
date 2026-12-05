@@ -18581,4 +18581,5 @@ return [
 	'send_me_offers_and_news_by_whatsapp' => 'أرسلوا لي العروض والأخبار على واتساب',
 	'send_me_offers_and_news_by_push' => 'أرسلوا لي العروض والأخبار كإشعارات',
 	'staff_scope' => 'نطاق الموظف',
+	'staff_permission_transactions_every_country' => 'المعاملات: قراءة معاملات المحفظة والولاء والطلبات والاستردادات في كل الدول',
 ];

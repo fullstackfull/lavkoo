@@ -6841,4 +6841,5 @@ return [
 	'send_me_offers_and_news_by_whatsapp' => 'Send me offers and news on WhatsApp',
 	'send_me_offers_and_news_by_push' => 'Send me offers and news as notifications',
 	'staff_scope' => 'Staff scope',
+	'staff_permission_transactions_every_country' => 'Transactions: read the wallet, loyalty, order and refund transactions of every country',
 ];
