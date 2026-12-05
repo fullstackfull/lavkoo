@@ -3674,3 +3674,57 @@ PANEL tills posting to their own place-order routes, which moved I2-09's creator
   turned on, with its reasoning comment, after the card was written.
 - Mutation-check every new guard test before committing it: four of the tests written in this pass were green on the first run, and the
   mutation is what showed they had teeth.
+
+## Round 13 — the operator's screen was the surface nobody had driven (2026-12-04)
+
+`OrderController::getView` renders `order-details` with no currency in force. `generateInvoice`, **the next method in the same file**, wraps
+its render in `withinOrderCurrency`. So one operator opening one Kuwaiti sale read riyals on the screen and dinars on the invoice of that
+same sale, and had done since the order currency work landed — because every case written for that work drove a DOCUMENT (invoice, e-mail,
+export, courier cash) and none drove the SCREEN.
+
+**Why the controller could not simply be scoped like the invoice.** `view()` returns a view Laravel renders when it builds the response,
+which is after a controller-level closure has put the previous currency back. The invoice path works because mpdf renders eagerly. A
+`withinOrderCurrency` around `return view(...)` would have looked right, compiled, and changed nothing. The cells ask `orderMoney()`
+themselves instead, which is what the closed report screens already do.
+
+**123 cells, each classified by what it is a figure OF before it was touched.** 123 helper calls removed and 123 `orderMoney` put in their place, counted off the diff rather than totalled by hand. Per-order figures took the order's money: the four detail
+screens (admin, vendor, and both POS), the edit offcanvas and its product list, the product chooser, the variant quick-view, the
+return-amount modal, the vendor's per-order earning panel, and the last-five-orders list in both panel headers. Cross-order aggregates were
+left exactly as they were and are named here so the next reader does not "finish the job": `order/list.blade.php`'s
+`$orderTotalPriceSummary['totalAmount']`, the courier history's three period totals, and the vendor dashboard's chart average. Those are the
+same open owner question as the two earning reports — whether a mixed period prints per-currency blocks or refuses to total.
+
+**Rules this increment adds:**
+
+- A money cell is classified by what it is a figure OF, never by the helper it currently calls. `webCurrencyConverter` and
+  `setCurrencySymbol` both appeared on per-order and on cross-order figures; a sweep of either name alone would have converted the wrong
+  ones and missed thirteen. An earlier sweep of this lane searched only `setCurrencySymbol` and left every `webCurrencyConverter` standing
+  in the same files.
+- A test that renders a panel screen has to boot `AppServiceProvider` the way a panel request boots it, and must put
+  `isRunningInConsole` back afterwards. Left down it also re-enables CSRF verification, and every POST in the suite sharing that harness
+  answers 419 — nine did.
+- Two tests that each create the same table is one table with two shapes, decided by whichever ran first. A `delivery_men` without
+  `deleted_at` left the soft-delete scope with no column and the courier's delivery silently vanished from their own history. One
+  definition, in the trait.
+
+**Two reads this increment owed, now made.** A full local regression on this head (24,786 tests) reported three failures and five errors.
+They triage as follows and all three findings are written down rather than summarised away:
+
+- **Five errors, mine.** `PickerCountryLabelTest` renders the two order-edit product pickers directly, and this increment gave those
+  partials an `$order` to print their prices from without giving the one test that renders them an order to pass. The live path was never
+  affected — all four reachable callers were patched with it, and `OrderEditPickerCountryTest` drives that path and stayed green — but the
+  commit that adds a variable to a partial owns every render of it. The test now passes the order its callers do, unsnapshotted, which is
+  the state of every order today and so leaves the markup it measures byte for byte what it was.
+- **One failure, mine.** `EXECUTIVE_ASSESSMENT.md` was stale on this head: the tracker rows this increment added cite three more test files
+  than the document's figure named. Regenerated with `docs/gcc/tools/refresh_executive_assessment.php`; the only change is 269 → 272
+  distinct test files cited, which is a documented figure corrected, not a percentage moved.
+- **Two failures, not real.** `CiLanguageFilesStayUnchangedTest`'s two switch cases spawn a nested `vendor/bin/phpunit`, and in a git
+  worktree whose `vendor/*` entries are symlinks into the main checkout while `vendor/composer` is a real copy, the child declares
+  `ComposerAutoloaderInit<hash>` twice and dies with exit 255. All nine cases pass in a real checkout, which was run to confirm it rather
+  than assumed, and the language tree was untouched afterwards. A worktree limitation of this container, not a defect, and recorded so the
+  next reader of a worktree regression does not chase it.
+
+**Recorded, not folded in:** `Admin\Order\OrderController::getSearchEditOrderProductsView` is an unrouted duplicate of the
+`OrderEditController` method both panels' routes actually name, and it renders the picker with neither `orderId` nor `order` — so it was
+already fatal before this increment touched the partial. Third member of the unrouted-duplicate family (the second Paystack controller, the
+two unwired middleware traps). Its own increment, with the deletion reviewed on its own.

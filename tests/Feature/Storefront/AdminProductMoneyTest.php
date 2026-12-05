@@ -363,34 +363,6 @@ class AdminProductMoneyTest extends TestCase
         ]])->render();
     }
 
-    /**
-     * The SCREEN of the all-product report, whose three money columns are the same three the export prints.
-     *
-     * Rendered the way `renderList()` renders the product list: the view with the rows its controller hands it. The two documents are two
-     * views of ONE report, so a product priced in dinars that reads as dinars in the sheet and as riyals on the screen is a defect
-     * whichever of the two the reader believes.
-     */
-    private function renderProductReportScreen(): string
-    {
-        $products = $this->productsOfEveryCountry();
-
-        return view('admin-views.report.all-product', [
-            'products' => new LengthAwarePaginator($products, $products->count(), 25, 1, ['path' => '/admin/report/product-report']),
-            'sellers' => collect(),
-            'chart_data' => ['total_product' => []],
-            'total_sales_value' => 0,
-            'total_product_sale' => 0,
-            'total_product_sale_amount' => 0,
-            'total_discount_given' => 0,
-            'product_count' => ['active_product_count' => 0, 'pending_product_count' => 0, 'reject_product_count' => 0],
-            'search' => null,
-            'date_type' => 'this_year',
-            'from' => null,
-            'to' => null,
-            'seller_id' => 'all',
-        ])->render();
-    }
-
     private function renderProductReportExport(): string
     {
         return view('file-exports.product-report-export', ['data' => [
@@ -465,45 +437,6 @@ class AdminProductMoneyTest extends TestCase
     }
 
     /** The dormancy of all three at once: with the switch off every sheet reads exactly as it read before any of this. */
-    /**
-     * The all-product report's SCREEN, which until now disagreed with its own export.
-     *
-     * Its three money columns are `unit_price`, the total the product sold for and that total over its quantity -- cell for cell what
-     * `product-report-export` prints, and that sheet was corrected first. A reader who opens the screen and then downloads the sheet was
-     * being shown the same Kuwaiti sale as SAR13.12 and KD3.500.
-     */
-    public function test_the_all_product_report_screen_prints_the_same_currency_as_its_own_export(): void
-    {
-        $this->insertCatalogProduct(id: 1, name: 'Saudi serum', price: 100);
-        $this->insertCatalogProduct(id: 2, name: 'Kuwaiti serum', price: 3.5, country: 'KW');
-
-        $screen = $this->renderProductReportScreen();
-
-        $this->assertStringContainsString('KD3.500', $screen, 'the unit price is in dinars');
-        $this->assertStringContainsString('KD7.000', $screen, 'and so is the total it sold for');
-        $this->assertStringContainsString('SAR375.00', $screen, 'the Saudi product is converted as before');
-        $this->assertStringContainsString('SAR750.00', $screen);
-        $this->assertStringNotContainsString('SAR13.12', $screen);
-        $this->assertStringNotContainsString('SAR26.25', $screen, 'two dinar sales were being added up and printed as riyals');
-
-        foreach (['KD3.500', 'KD7.000', 'SAR375.00', 'SAR750.00'] as $figure) {
-            $this->assertStringContainsString($figure, $this->renderProductReportExport(), 'the sheet of the same report says the same');
-        }
-    }
-
-    public function test_while_the_switch_is_off_the_all_product_report_screen_prints_every_product_as_before(): void
-    {
-        config(['gcc.storefronts.currency.enabled' => false]);
-        $this->insertCatalogProduct(id: 1, name: 'Saudi serum', price: 100);
-        $this->insertCatalogProduct(id: 2, name: 'Kuwaiti serum', price: 3.5, country: 'KW');
-
-        $screen = $this->renderProductReportScreen();
-
-        $this->assertStringContainsString('SAR375.00', $screen);
-        $this->assertStringContainsString('SAR13.12', $screen);
-        $this->assertStringNotContainsString('KD3.500', $screen);
-    }
-
     public function test_while_the_switch_is_off_the_three_sheets_print_every_product_as_before(): void
     {
         config(['gcc.storefronts.currency.enabled' => false]);

@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\Product\ProductController;
 use App\Http\Controllers\Admin\Product\ReviewController;
 use App\Http\Controllers\Admin\Promotion\ClearanceSaleController;
 use App\Http\Controllers\Admin\Promotion\FlashDealController;
+use App\Models\Order;
 use App\Models\Product;
 use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Http\JsonResponse;
@@ -86,7 +87,20 @@ class PickerCountryLabelTest extends TestCase
     {
         $products = Product::withoutGlobalScopes()->orderBy('id')->get();
 
-        return view($view, [$variable => $products, 'orderId' => 7, 'clearanceConfig' => null])->render();
+        return view($view, [$variable => $products, 'orderId' => 7, 'order' => $this->theOrderBeingEdited(), 'clearanceConfig' => null])->render();
+    }
+
+    /**
+     * The order the two order-edit pickers are opened from, which their callers pass beside the products.
+     *
+     * It carries no currency snapshot, which is the state of every order on an installation today, so `orderMoney()` prints each price
+     * through the platform's own currency -- what this test measures the markup of. An order IS passed rather than nothing, because the
+     * screen has one: a picker with no order is not a state the panel can be in, and a test that renders one would be measuring a surface
+     * that does not exist.
+     */
+    private function theOrderBeingEdited(): Order
+    {
+        return (new Order())->forceFill(['id' => 7]);
     }
 
     #[DataProvider('adminPickerViews')]

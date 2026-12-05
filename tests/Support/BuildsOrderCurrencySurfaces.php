@@ -3,11 +3,14 @@
 namespace Tests\Support;
 
 use App\Models\User;
+use App\Providers\AppServiceProvider;
 use Illuminate\Events\CallQueuedListener;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
+use ReflectionProperty;
 
 /**
  * The world of the surfaces that print what an order was sold for: a platform that runs the multi-currency model with the Saudi riyal as its
@@ -32,6 +35,7 @@ trait BuildsOrderCurrencySurfaces
         $this->buildSixStorefrontCheckoutWorld();
         $this->quotePlatformRatesAgainstTheDollar();
         $this->createInvoicePageTables();
+        $this->createOrderScreenTables();
     }
 
     /**
@@ -76,6 +80,62 @@ trait BuildsOrderCurrencySurfaces
         }
     }
 
+    /**
+     * The tables the operator's order-details SCREEN reads and the invoice does not.
+     *
+     * `OrderController::getView` eager-loads relations the invoice never asks for, so a world built for the invoice answers the screen with a
+     * 500 rather than a document — which is one reason the screen's money cells went unmeasured while every document surface was covered.
+     */
+    private function createOrderScreenTables(): void
+    {
+        $this->givenTheCourierTable();
+
+        if (!Schema::hasTable('order_status_histories')) {
+            Schema::create('order_status_histories', function ($table): void {
+                $table->id();
+                $table->bigInteger('order_id');
+                $table->bigInteger('user_id');
+                $table->string('user_type');
+                $table->string('status');
+                $table->string('cause')->nullable();
+                $table->timestamps();
+            });
+        }
+
+        if (!Schema::hasTable('order_delivery_verifications')) {
+            Schema::create('order_delivery_verifications', function ($table): void {
+                $table->id();
+                $table->unsignedBigInteger('order_id');
+                $table->string('image')->nullable();
+                $table->timestamps();
+            });
+        }
+    }
+
+    /**
+     * The couriers. One definition, in the trait, because two tests wanted this table and whichever created it first silently decided its
+     * shape for the other: a copy without `deleted_at` left `DeliveryMan`'s soft-delete scope with no column to read, and the courier's own
+     * delivery quietly stopped appearing on their history.
+     */
+    protected function givenTheCourierTable(): void
+    {
+        if (Schema::hasTable('delivery_men')) {
+            return;
+        }
+
+        Schema::create('delivery_men', function ($table): void {
+            $table->id();
+            $table->unsignedBigInteger('seller_id')->default(0);
+            $table->string('f_name')->nullable();
+            $table->string('l_name')->nullable();
+            $table->string('email')->nullable();
+            $table->string('phone')->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+            $table->softDeletes();
+        });
+    }
+
     /** The master administrator and the panel's own middleware, so the panel's routes can be called as an administrator calls them. */
     protected function openTheAdminPanel(): static
     {
@@ -105,8 +165,117 @@ trait BuildsOrderCurrencySurfaces
 
         $this->asAFreshVisitor();
         $this->actingAs(\App\Models\Admin::findOrFail(1), 'admin');
+        $this->bootTheProviderTheWayAPanelRequestBootsIt();
 
         return $this;
+    }
+
+    /**
+     * `AppServiceProvider::boot()` as a PANEL REQUEST runs it, which a PHPUnit process never does.
+     *
+     * Everything the panel's chrome needs sits inside `if (!App::runningInConsole())` -- `web_config` above all, which every admin template
+     * reads and the layout's first partial reads unguarded. A console process skips the block, so the panel's own screens answer 500 in a
+     * test for a reason that has nothing to do with what the test is about. Sharing a stub `web_config` would mean the screen renders
+     * against a stub, so the provider is booted again with the flag the real check reads set to what an HTTP request sets it, and the real
+     * block builds the variable from the real tables.
+     *
+     * For a PANEL request that block is the short one: the catalogue-and-banner half is inside `if (!RequestArea::isPanel())`. The technique
+     * is `StaffRealViewsTest`'s, measured there against the real admin layout; it is repeated rather than shared because that file is cited
+     * as evidence on tracker rows and is open in other branches.
+     */
+    private function bootTheProviderTheWayAPanelRequestBootsIt(): void
+    {
+        // The block reads the about-us page for its meta description OUTSIDE any `hasTable` guard. Its try/catch reports and carries on, so
+        // a missing table here does not fail the request -- it leaves `web_config` unshared, which is the 500 this method exists to stop.
+        if (!Schema::hasTable('business_pages')) {
+            (require database_path('migrations/2025_03_08_201607_create_business_pages_table.php'))->up();
+        }
+
+        // The per-page meta a storefront page reads through its repository. The panel chrome's boot is what puts a storefront render in
+        // reach of these tests, so the table that render needs is created here with its own migrations rather than hand-written.
+        if (!Schema::hasTable('robots_meta_contents')) {
+            (require database_path('migrations/2024_06_10_174952_create_robots_meta_contents_table.php'))->up();
+            (require database_path('migrations/2027_02_09_100000_add_storefront_country_to_robots_meta_contents_table.php'))->up();
+        }
+
+        // The sidebar's unseen-message counter, read by the layout composer the same block registers.
+        if (!Schema::hasTable('contacts')) {
+            Schema::create('contacts', function ($table): void {
+                $table->id();
+                $table->boolean('seen')->default(false);
+            });
+        }
+
+        // The rail's setup-guide badge counts `Category::all()`, `Brand::all()` and `Product::all()` (`app/Utils/panel-helpers.php`). It
+        // counts rows and reads no column, so an empty table is the whole of what it needs -- and empty is also what it reads on an
+        // installation with no catalogue yet. The catalogue world builds `products`; these two are only ever counted, never read.
+        foreach (['categories', 'brands'] as $counted) {
+            if (!Schema::hasTable($counted)) {
+                Schema::create($counted, function ($table): void {
+                    $table->id();
+                    $table->string('name')->nullable();
+                    $table->timestamps();
+                });
+            }
+        }
+
+        // The sidebar's seller-product badges (`getVendorProductsCount`, `app/Utils/product.php`) sum over a column the catalogue world's
+        // products table does not carry, because nothing that reads products for a storefront has ever needed it.
+        if (Schema::hasTable('products') && !Schema::hasColumn('products', 'is_shipping_cost_updated')) {
+            Schema::table('products', fn ($table) => $table->boolean('is_shipping_cost_updated')->default(true));
+        }
+
+        // The vendor panel's header counts its own notifications and unseen messages on every page. The queries read columns, not rows, so
+        // empty tables answer them -- but a missing table is a 500 on every screen of the panel, whichever one was asked for.
+        if (!Schema::hasTable('notifications')) {
+            Schema::create('notifications', function ($table): void {
+                $table->id();
+                $table->string('sent_to')->nullable();
+                $table->string('title')->nullable();
+                $table->text('description')->nullable();
+                $table->string('image')->nullable();
+                $table->boolean('status')->default(1);
+                $table->timestamps();
+            });
+        }
+
+        if (!Schema::hasTable('notification_seens')) {
+            Schema::create('notification_seens', function ($table): void {
+                $table->id();
+                $table->unsignedBigInteger('notification_id')->nullable();
+                $table->unsignedBigInteger('user_id')->nullable();
+                $table->unsignedBigInteger('vendor_id')->nullable();
+                $table->unsignedBigInteger('delivery_man_id')->nullable();
+                $table->timestamps();
+            });
+        }
+
+        if (!Schema::hasTable('chattings')) {
+            Schema::create('chattings', function ($table): void {
+                $table->id();
+                $table->unsignedBigInteger('user_id')->nullable();
+                $table->unsignedBigInteger('seller_id')->nullable();
+                $table->unsignedBigInteger('delivery_man_id')->nullable();
+                $table->boolean('seen_by_seller')->default(1);
+                $table->boolean('seen_by_customer')->default(1);
+                $table->timestamps();
+            });
+        }
+
+        $this->app->instance('request', Request::create('/admin/zz-panel-chrome-probe'));
+
+        // The flag is lowered for the registration and put straight back. Left down it also switches CSRF verification back on -- the
+        // framework exempts a request only while `runningUnitTests()`, which reads this same flag -- and every POST in the suite that shares
+        // this trait starts answering 419. Nothing the chrome renders reads the flag again: the provider reads it once, at boot.
+        $console = new ReflectionProperty($this->app, 'isRunningInConsole');
+        $wasRunningInConsole = $console->getValue($this->app);
+        $console->setValue($this->app, false);
+
+        try {
+            $this->app->register(new AppServiceProvider($this->app), force: true);
+        } finally {
+            $console->setValue($this->app, $wasRunningInConsole);
+        }
     }
 
     /**
@@ -118,7 +287,12 @@ trait BuildsOrderCurrencySurfaces
         if (DB::table('sellers')->where('id', $vendorId)->doesntExist()) {
             DB::table('sellers')->insert(['id' => $vendorId, 'status' => 'approved']);
         }
-        DB::table('shops')->updateOrInsert(['seller_id' => $vendorId], ['author_type' => 'vendor', 'name' => 'The vendor shop']);
+        if (!Schema::hasColumn('shops', 'slug')) {
+            Schema::table('shops', fn ($table) => $table->string('slug')->nullable());
+        }
+        // The vendor panel's own header links to the shop's public page, and `route('vendor-shop')` needs the slug: without one the whole
+        // panel answers 500, whatever screen was asked for.
+        DB::table('shops')->updateOrInsert(['seller_id' => $vendorId], ['author_type' => 'vendor', 'name' => 'The vendor shop', 'slug' => 'the-vendor-shop']);
 
         // The tax number the vendor templates print beside the shop. A real sellers table has it; the catalog
         // world builds the table with the few columns its own tests read.
@@ -137,6 +311,7 @@ trait BuildsOrderCurrencySurfaces
     {
         $this->asAFreshVisitor();
         $this->actingAs(\App\Models\Seller::findOrFail($vendorId), 'seller');
+        $this->bootTheProviderTheWayAPanelRequestBootsIt();
 
         return $this;
     }

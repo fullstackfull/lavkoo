@@ -120,6 +120,76 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
         $this->assertNotContains(self::KUWAITI_ORDER_AT_TODAYS_SAUDI_RATE, $printed);
     }
 
+    /**
+     * The operator's SCREEN, which every document surface above had covered and this one had not.
+     *
+     * `OrderController::getView` renders `order-details` with no currency in force, while `generateInvoice` -- the next method in the same
+     * file -- wraps its render in `withinOrderCurrency`. So one operator opening one Kuwaiti order saw riyals on the screen and dinars on the
+     * invoice of that same sale. Eighty-two cells across the four detail screens, admin and vendor, default and POS; every one of them a
+     * figure of THIS order -- its lines, its totals, its edit history -- and not one a sum over markets, which is why all eighty-two take the
+     * order's money and none keeps the platform's.
+     *
+     * The controller could not be scoped the way the invoice is: `view()` returns a view that Laravel renders when it builds the response,
+     * after the closure has put the previous currency back, so the scope would be gone by the time a single cell was printed. The cells
+     * therefore ask `orderMoney()` themselves, which is the same expression the closed report screens use.
+     *
+     * What this drives and what it does not. It renders the real route through the real panel chrome, so the screen, its edit offcanvas, its
+     * product chooser and the header's own order list are all measured -- the chooser included, because an operator adding a line to a
+     * Kuwaiti order was being shown that product at the riyal price it would not be charged at. It does NOT drive the four AJAX endpoints of
+     * the order-edit flow, whose JSON carries an `edit_order_total_amount` built by the same expression as the offcanvas cell this renders;
+     * that one string is changed by the same edit and proven only by reading it, which is weaker than the rest of this case and is said so
+     * here rather than left for someone to assume.
+     */
+    public function test_the_panel_order_details_screen_of_a_kuwaiti_order_prints_dinars(): void
+    {
+        $order = $this->placeOrderFrom(country: 'KW', productId: self::KUWAITI_PRODUCT);
+        $this->openTheAdminPanel();
+
+        $printed = $this->moneyPrintedIn($this->captureRender(
+            'admin-views.order.order-details',
+            fn () => $this->get(route('admin.orders.details', ['id' => $order->id]))->assertOk(),
+        ));
+
+        $this->assertContains(self::KUWAITI_ORDER_IN_ITS_OWN_MONEY, $printed, 'the screen states the dinars that were charged');
+        $this->assertNotContains(self::KUWAITI_ORDER_AT_TODAYS_SAUDI_RATE, $printed, 'and never the riyals today would turn them into');
+    }
+
+    public function test_the_sellers_order_details_screen_of_a_kuwaiti_order_prints_dinars(): void
+    {
+        $order = $this->placeOrderFrom(country: 'KW', productId: self::KUWAITI_PRODUCT);
+        $this->sellTheOrderToTheVendor(order: $order, vendorId: self::VENDOR);
+        $this->openTheVendorPanel(vendorId: self::VENDOR);
+
+        $printed = $this->moneyPrintedIn($this->captureRender(
+            'vendor-views.order.order-details',
+            fn () => $this->get(route('vendor.orders.details', ['id' => $order->id]))->assertOk(),
+        ));
+
+        $this->assertContains(self::KUWAITI_ORDER_IN_ITS_OWN_MONEY, $printed, "the seller's screen states the dinars that were charged");
+        $this->assertNotContains(self::KUWAITI_ORDER_AT_TODAYS_SAUDI_RATE, $printed, 'and never the riyals today would turn them into');
+    }
+
+    /** The defect in one sentence: one operator, one order, two surfaces, two answers. Stated as an agreement so that fixing either one alone cannot satisfy it. */
+    public function test_the_screen_and_the_invoice_of_one_order_do_not_disagree(): void
+    {
+        $order = $this->placeOrderFrom(country: 'KW', productId: self::KUWAITI_PRODUCT);
+        $this->openTheAdminPanel();
+
+        $screen = $this->moneyPrintedIn($this->captureRender(
+            'admin-views.order.order-details',
+            fn () => $this->get(route('admin.orders.details', ['id' => $order->id])),
+        ));
+        $invoice = $this->moneyPrintedIn($this->captureRender(
+            'admin-views.order.invoice',
+            fn () => $this->get(route('admin.orders.generate-invoice', ['id' => $order->id])),
+        ));
+
+        $this->assertContains(self::KUWAITI_ORDER_IN_ITS_OWN_MONEY, $invoice, 'the invoice states the dinars that were charged');
+        $this->assertContains(self::KUWAITI_ORDER_IN_ITS_OWN_MONEY, $screen, 'and the screen of that same sale states something else');
+        $this->assertNotContains(self::KUWAITI_ORDER_AT_TODAYS_SAUDI_RATE, $screen, 'the screen converts the sale at the reader\'s rate while the invoice does not');
+        $this->assertNotContains(self::KUWAITI_ORDER_AT_TODAYS_SAUDI_RATE, $invoice);
+    }
+
     /** The order's own record wins over the storefront serving the request, not only over the platform's default. */
     public function test_a_kuwaiti_order_read_from_the_emirati_storefront_still_prints_dinars(): void
     {
@@ -1311,25 +1381,6 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
      * count the couriers of the platform before the page reaches a single money cell. Guarded and local for the reason written at
      * {@see giveTheDeliveryTo}: a table put into a shared harness is an addition to every world that harness builds.
      */
-    private function givenTheCourierTable(): void
-    {
-        if (Schema::hasTable('delivery_men')) {
-            return;
-        }
-
-        Schema::create('delivery_men', function (Blueprint $table): void {
-            $table->id();
-            $table->unsignedBigInteger('seller_id')->default(0);
-            $table->string('f_name')->nullable();
-            $table->string('l_name')->nullable();
-            $table->string('email')->nullable();
-            $table->string('phone')->nullable();
-            $table->boolean('is_active')->default(true);
-            $table->timestamps();
-            $table->softDeletes();
-        });
-    }
-
     /** One delivered sale of this vendor, in the currency of the storefront it was bought from, with a commission the platform kept. */
     private function vendorSold(string $country, int $productId, float $commission): object
     {
