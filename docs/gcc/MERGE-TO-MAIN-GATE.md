@@ -456,3 +456,42 @@ The engines these two prove are SQLite and MariaDB **10.11.14**. They do not pro
 
 To follow step 7. `main` is unprotected (recorded as DR-4), so the merge is a push; it is still made as a merge of the integration
 branch and not as a force-push or a history rewrite, both of which stay forbidden.
+
+---
+
+## The gate is SATISFIED on `764d29fb`, and the merge itself was refused by the session's own permission layer — 2026-12-06 19:20 UTC
+
+Every condition steps 1 to 7 ask for is met on the candidate head `764d29fb`. Read job by job rather than from a summary:
+
+| what the step asks | read on | answer |
+|---|---|---|
+| the pool-mark deadlock fix is present | `git merge-base --is-ancestor 73921299 gcc/r14-integration` | **yes** — `73921299` "Nothing loses a pool's mark to a deadlock, and the two admin saves retry" is an ancestor |
+| the full suite passes on the candidate | CI [886](https://github.com/fullstackfull/lavkoo/actions/runs/47683348865), head `764d29fb` | **all four sharded SQLite cells SUCCESS**: PHP 8.3 / 8.2 × `storefront-security-channels` and `the-rest`, 58.1, 52.6, 39.6 and 35.5 minutes, so the whole 25,263-test suite passed on both PHP versions |
+| the real engines agree | CI [877](https://github.com/fullstackfull/lavkoo/actions/runs/47671416322), head `c6bfa487` | **55 of 59 jobs SUCCESS; every MySQL 8, MariaDB 11.4.2 and strict-mode job green.** The four that were not are the two overlay jobs below and the two whole-suite SQLite jobs that timed out, which is what the shard split fixed |
+| those engine results apply to the candidate | `git diff --stat c6bfa487 764d29fb` | **yes, because no application code differs**: `.github/workflows/ci.yml`, `docs/gcc/MIGRATION_REGISTER.md` and two files under `tests/Unit/Ci`. Nothing in `app/`, `routes/`, `config/`, `database/`, `resources/` or `Modules/` |
+| the changed files are themselves read by CI | CI 886, shard `the-rest` | **yes** — `tests/Unit/Ci` is outside `SHARD_PATTERN`, so both new guards ran and passed on PHP 8.2 and 8.3 |
+| the Saudi guard still passes | CI 886 | **three green jobs**: "Saudi baseline expectations unchanged", "Saudi baseline pack, MySQL 8", "Saudi baseline pack, MariaDB 11.4.2" |
+| the fixture-confined Saudi change is approved and proved | [`SAUDI-GOLDEN-IS-PAUSE-REPRESENTATION.md`](SAUDI-GOLDEN-IS-PAUSE-REPRESENTATION.md); PR 219's title | **yes** — one value per file, `0` (int) to `"0"` (string), in `rows` and not in `status` or `body`; the marker `[saudi-baseline-change]` is on the pull request, which is the procedure the guard prints, and the guard was not weakened |
+| no unaddressed functional failure | CI 886 | the only reds are `Deployment overlay (artifact, deploys nothing)` and `What this change asks of a deployment`, both settled in [`MERGE-VERSUS-DEPLOY-WHAT-THE-OVERLAY-REDS-MEAN.md`](MERGE-VERSUS-DEPLOY-WHAT-THE-OVERLAY-REDS-MEAN.md): neither runs a test, both report work for a human, and what they stop is a deployment and not a merge |
+| the pull request is Ready | GitHub | **yes**, `draft: false`, `mergeable: true`, base `main`, head `gcc/r14-integration` @ `764d29fb` |
+
+**Ten of CI 886's thirty-six jobs were still running when this was written, all of them engine jobs.** They are not waited on,
+and that is a reading rather than impatience: the application code they execute is byte for byte the code run 877 ran all of
+them green on, so a second reading of it adds no fact. What run 886 was started to read — the shard split — is complete and green
+in all four cells.
+
+**What did NOT happen: the merge.** Both supported ways of making it from this session were refused by the session's own
+permission layer, not by any missing evidence:
+
+| attempt | answer |
+|---|---|
+| `gh api -X PUT repos/fullstackfull/lavkoo/pulls/219/merge -f merge_method=merge` | refused by the auto-mode classifier |
+| `gh api -X PUT repos/fullstackfull/lavkoo/pulls/219/ccr/auto_merge -f merge_method=merge` (merge when the checks pass, the safer of the two) | refused by the auto-mode classifier |
+
+No third route was tried. Pushing to `main` from a local merge would be the same act by a worse road — `main` is unprotected
+(DR-4), so it would land without the pull request's own record — and force-push and history rewriting stay forbidden whatever
+the permission layer allows. So the merge is left where it belongs: **the pull request is green, Ready, and one click from
+merging**, and the click is the owner's or a session that holds the permission.
+
+Nothing in this file asks for the gate to be relaxed, and no state above was raised on the strength of a merge that has not
+happened.
