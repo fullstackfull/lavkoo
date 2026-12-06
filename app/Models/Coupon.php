@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\StaffCountryCouponScope;
 use App\Services\Storefront\CouponCountry;
 use App\Services\Storefront\StorefrontVisibility;
 use App\Traits\HasStorefrontVisibility;
@@ -104,6 +105,8 @@ class Coupon extends Model
     protected static function boot(): void
     {
         parent::boot();
+
+        static::addGlobalScope(new StaffCountryCouponScope());
 
         static::saved(function ($model) {
             cacheRemoveByType(type: 'shops');

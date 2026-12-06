@@ -2,6 +2,8 @@
 
 namespace App\Services\Storefront;
 
+use App\Rules\NewCouponCountryInStaffScope;
+use App\Services\Staff\StaffCountryScope;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
@@ -131,15 +133,26 @@ final class CouponCountry
      * The validation of the storefront field of a new coupon: a configured country, and for a storefront with its own currency, one whose currency is
      * active, because the amounts are typed in that currency and stored as typed. Nothing is validated while coupons are not tracked.
      *
+     * For a RESTRICTED employee the storefront is also checked against the markets they work with (GCC-14c; G-11), and it is checked even
+     * while coupons are untracked: a coupon stored with no country is the default market's, so an employee who does not hold the default
+     * market may not create one either. This is the rule `StaffCouponRoutes` named as missing under `new_not_checked` -- the coupon form
+     * offers every storefront whose currency is active, and the id-checking middleware has nothing to check on a coupon that does not exist
+     * yet. It sits here rather than in the form request, as the product rule sits in `ProductCountry`, so that every writer of a new coupon
+     * asks for it by asking what a new coupon must be.
+     *
      * @return array<string, list<mixed>>
      */
     public static function newCouponRules(): array
     {
+        $restricted = app(StaffCountryScope::class)->restricts();
+
         if (!self::isTracked()) {
-            return [];
+            return $restricted ? [self::COLUMN => ['bail', new NewCouponCountryInStaffScope()]] : [];
         }
 
-        return [self::COLUMN => ['bail', 'nullable', Rule::in(ProductCountry::options()), self::mustHaveAnActiveCurrency(...)]];
+        $rules = ['bail', 'nullable', Rule::in(ProductCountry::options()), self::mustHaveAnActiveCurrency(...)];
+
+        return [self::COLUMN => $restricted ? [...$rules, new NewCouponCountryInStaffScope()] : $rules];
     }
 
     /**
