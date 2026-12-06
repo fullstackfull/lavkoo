@@ -10,6 +10,7 @@ use App\Enums\GlobalConstant;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
 use App\Http\Requests\Admin\PaymentMethodUpdateRequest;
+use App\Services\Payments\GatewayCurrencySupport;
 use App\Services\SettingService;
 use App\Services\Settings\MaskedCredentials;
 use App\Traits\PaymentGatewayTrait;
@@ -101,6 +102,7 @@ class PaymentMethodController extends BaseController
             'cashOnDelivery' => getWebConfig(name: 'cash_on_delivery'),
             'digitalPayment' => getWebConfig(name: 'digital_payment'),
             'offlinePayment' => getWebConfig(name: 'offline_payment'),
+            'currencyRefusal' => app(GatewayCurrencySupport::class)->enabled(),
         ]);
     }
 
@@ -229,6 +231,31 @@ class PaymentMethodController extends BaseController
 
         updateSetupGuideCacheKey(key: 'digital_payment_setup', panel: 'admin');
         ToastMagic::success(translate('Updated_successfully'));
+        return redirect()->route('admin.third-party.payment-method.index');
+    }
+
+    /**
+     * Turns the gateway-currency refusal on or off (D2-V1).
+     *
+     * The rule itself was built and switched off, and had no screen: the only way to turn it on was a row typed into
+     * `business_settings` by hand, which means the platform shipped a decision about customers' money that no operator
+     * could reach. A gateway that cannot take the currency a cart is priced in is charged in a currency somebody else
+     * chose -- the gateway's first active declared currency, or a hard-coded dollar -- and whether that is better than
+     * refusing the payment is an operator's call about their own shop, which is why it is a switch and not a release.
+     *
+     * Written as the literal `'1'` or `'0'`, which is what {@see GatewayCurrencySupport::enabled()} reads and what the
+     * migration wrote: anything else there is off. It is one row for the whole installation, like every gateway's
+     * credentials on this page, so the country scopes of the constructor answer this the same way they answer the form.
+     */
+    public function UpdateCurrencyRefusal(Request $request): RedirectResponse
+    {
+        $this->businessSettingRepo->updateOrInsert(
+            type: GatewayCurrencySupport::SETTING,
+            value: $request->boolean('status') ? '1' : '0',
+        );
+
+        ToastMagic::success(translate('Updated_successfully'));
+
         return redirect()->route('admin.third-party.payment-method.index');
     }
 }

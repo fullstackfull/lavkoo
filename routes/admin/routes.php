@@ -1367,6 +1367,9 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
                     // merchant account at once. `admin_step_up` asks the employee to prove who they are again; inert while the switch is off.
                     Route::put('addon-payment-set', 'UpdatePaymentConfig')->name('addon-payment-set')->middleware('admin_step_up');
                     Route::post('payment-status', 'UpdateStatus')->name('payment-status');
+                    // D2-V1: the refusal of a currency a gateway cannot take, which had no screen and so could only be
+                    // switched on by a hand-written settings row.
+                    Route::post('currency-refusal', 'UpdateCurrencyRefusal')->name('currency-refusal');
                 });
 
                 /*
