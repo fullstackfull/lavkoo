@@ -195,3 +195,74 @@ behaviour, and the Saudi storefront's own path is the same code it was in each o
    genuine code gaps were found by reading code instead — H1-05's postal check and A1-18's market opening — and both
    are closed. The remaining code work is the twelve rows of point 2 and the ~55 CODED rows whose blocker is a run
    nobody has recorded.
+
+---
+
+## 7. After the first write, continued: three reds that were real, and one more fallback closed
+
+Everything in this section is on `gcc/r15-bnpl-platform-core`, pushed, with the two app repositories on
+`claude/adoring-davinci-xtmecg`.
+
+### A CI guard went red and a real defect was behind it
+
+`EveryScheduledCommandDeclaresItsMarketTest`'s pause census answered **32 of the 38** scheduled commands on
+`Notification and localization tests, MariaDB 11.4.2` (run 47692511666). Nothing had started asking about a pause.
+Its rule held the bare name `StorefrontLifecycle` and read *names the class that knows about pauses* as *asks whether
+this market is paused*; `MarketsAnOperatorHasOpened` named `StorefrontLifecycle::ACTIVE` to read a state NAME, and it
+is reached from `StorefrontResolver`, which nearly the whole schedule reaches.
+
+Two things were wrong and both are fixed:
+
+1. **The reader.** It counted the ACTIVE state alone, so a market it had opened VANISHED the moment an operator
+   stopped it — no stop page, and the operator's own message to its customers never drawn — while a CONFIGURED market
+   paused in browse-only stays shown and stops selling. The same pause meant two different things, and the test beside
+   it carried the defect in its own data (`paused` was listed as a state that opens no market, two assertions below
+   one saying reachability is not what a pause takes away). A pause is reached from active and nowhere else, so a
+   paused market is one an operator opened: the set is `[ACTIVE, PAUSED]` now, and the new case fails on the old
+   condition.
+2. **The census rule.** It asks whether a file names a READER on the lifecycle, not whether it names the class, and a
+   name a file DECLARES is not a question it asks. Four readers are the lifecycle's alone and count by themselves;
+   `statusOf` counts only beside the lifecycle, because a dozen classes declare one about their own subject — and
+   which four are exclusive is MEASURED against `app` and `Modules` rather than assumed. Teeth: restoring the bare
+   class name reproduces the over-count exactly at 32, and giving `analytics:rollup` a real call to
+   `StorefrontSellingGate::maySell()` turns both census tests red and names it.
+
+### Both app repositories' `main` carried a red nobody could see
+
+Reading the app repositories back after the round-14 merges — which is step 6 of the owner's order — found this:
+
+- **`lavkooappseller` `main` is RED.** Run 47673852144 on `fdd557e7` fails `analyze-and-test` on its formatting step
+  alone, on one file. [PR 27](https://github.com/fullstackfull/lavkooappseller/pull/27) formats it.
+- **`lavkooapp` `main` has no run at all**: its workflow is `push: branches: ['gcc/**']`, so main is never built. One
+  commit got two answers on `eae7cbc6` — the push run green on `Changed Dart files are formatted`, the pull-request
+  run (base `main`) red on it and naming six files, all six now on main.
+  [PR 31](https://github.com/fullstackfull/lavkooapp/pull/31) formats those six. Its format job is green.
+
+Both are formatting only, and the style matters more than it looks: `dart format` with no resolved package config falls
+back to the latest language version and rewrites **950 of the seller app's 988** Dart files in tall style. The style
+these repositories are judged in comes from their SDK constraints (`>=3.2.0`, `^3.6.2`), both below 3.7, so short
+style. The control is every file the failing run itself treats as formatted — all 78 of them in the customer app —
+which this formatter leaves untouched while still rewriting the ones the run named. There is no Flutter in the
+container; the Dart SDK alone is enough for `dart format` and needs no `pub get`.
+
+With those merges, **M465 and M466 lose the reason both gave for staying open**: `main` of each app now carries the
+leak-guard job (and the customer app's carries the format gate), so a pull request cut from main is scanned. Both stay
+CODED on the reason that was always the owner's — `main` is unprotected, so a red check is not a gate.
+
+### D803: one of its two dollar fallbacks is closed
+
+`GatewayCurrencySupport::codeToCharge()` is the one answer all three payment starters read. For a gateway the
+catalogue makes **no claim** about, it answers the currency the cart is priced in instead of letting the legacy
+resolver reach its final `return 'USD';`. `mercadopago_pix` with a Saudi customer was charged USD 100 on a cart worth
+SAR 375; it is charged SAR 375 now. Of the 39 keys with a start route, exactly one declares nothing and none in the
+shipped default list does, so no shipped installation has a payment this moves — and it is dormant anyway while
+`gateway_currency_refusal` is off, pinned at the base branch's figure by its own test. Three mutations, each caught.
+The criterion stays CODED: the second fallback is a deliberate limit (a store whose default currency names no row) and
+the switch ships off.
+
+### What is still not done, and why
+
+- **Pull request 219 is not merged.** The gate is satisfied on `764d29fb` and both merge calls were refused by this
+  session's own permission layer, which is recorded with the two exact commands in `MERGE-TO-MAIN-GATE.md`. It needs
+  the owner's click or a permission rule. Nothing else in the plan is waiting on code.
+- The two app pull requests above are open and want merging into each repository's `main` for the same reason.
