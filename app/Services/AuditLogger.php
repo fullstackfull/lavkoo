@@ -220,6 +220,12 @@ class AuditLogger
      *
      * A host whose `audit_logs` table has not been migrated is told so by name rather than passing silently.
      *
+     * **It asks for the line through the same mark `whileLinesAreRequired()` sets, and not by checking what `record()` returned.** A
+     * required line is exactly what the mark means, and saying it twice in two shapes gave the platform's two kinds of required line two
+     * different CONTENTS: under the mark a line carries the asker's country scope, and here it did not -- so an action whose only durable
+     * trace is its line could not answer "could this employee have done this", which is half of what G-14 asks of it. One way of saying
+     * "required" keeps them one line.
+     *
      * @param array{type: string, id: int|string}|object|null $subject
      * @throws \RuntimeException when the line could not be stored
      */
@@ -231,13 +237,12 @@ class AuditLogger
         ?array $context = null,
         ?string $country = null,
     ): AuditLog {
-        if (!Schema::hasTable('audit_logs')) {
-            throw new \RuntimeException('audit_logs has not been migrated, so this decision cannot be recorded: ' . $action);
-        }
+        $line = self::whileLinesAreRequired(fn (): ?AuditLog => $this->record($action, $subject, $before, $after, $context, $country));
 
-        $line = $this->record($action, $subject, $before, $after, $context, $country);
+        // Narrowing `?AuditLog` to the line this method promises. `record()` throws under the mark rather than returning null, so what this
+        // names is a `record()` that one day returns null again: a named failure here, rather than a type error at the caller.
         if ($line === null) {
-            throw new \RuntimeException('The audit line for this decision could not be written: ' . $action);
+            throw new AuditLineNotWrittenException('The audit line for this decision could not be written: ' . $action);
         }
 
         return $line;

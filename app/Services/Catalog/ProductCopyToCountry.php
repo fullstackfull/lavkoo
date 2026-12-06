@@ -173,6 +173,9 @@ final class ProductCopyToCountry
                     'variant_skus_not_kept' => $made->variantSkusNotKept,
                     'images_not_copied' => $made->imagesNotCopied,
                 ],
+                // Filed under the market that GAINS the product (G-14). A copy is one market's catalogue changing, not the platform's, and
+                // the source market is in the context above rather than in this column, because a copy adds nothing to the source.
+                country: $target,
             );
 
             return $made;

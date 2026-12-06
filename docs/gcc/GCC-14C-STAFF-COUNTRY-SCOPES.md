@@ -1219,7 +1219,7 @@ audit line is NOT part of it -- forty controllers record one, and that is G1-08'
 | `Admin\Settings\InhouseShopController` | 6 | 1 | not needed |
 | `Admin\OperationalCosts\ContractController` | 9 | 1 | not needed |
 | `Admin\OperationalCosts\CostEntryController` | 6 | 1 | not needed |
-| `Admin\ThirdParty\PaymentMethodController` | 3 | 3 | out (owner) |
+| `Admin\ThirdParty\PaymentMethodController` | 4 | 3 | out (owner) |
 | `Admin\ThirdParty\SMSModuleController` | 3 | 2 | out (owner) |
 
 **`master_only` is a real answer, not an omission.** The employee and role groups carry `EnsureMasterAdmin`, so no restricted employee reaches them at all, and the three

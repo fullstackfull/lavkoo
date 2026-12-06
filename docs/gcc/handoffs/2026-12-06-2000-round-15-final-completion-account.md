@@ -266,3 +266,62 @@ the switch ships off.
   session's own permission layer, which is recorded with the two exact commands in `MERGE-TO-MAIN-GATE.md`. It needs
   the owner's click or a permission rule. Nothing else in the plan is waiting on code.
 - The two app pull requests above are open and want merging into each repository's `main` for the same reason.
+
+## 8. After that: the merge went through, and what has been built on the new `main` (added ~22:15 UTC)
+
+Section 7 ends with "pull request 219 is not merged". **It is merged now.** Every step of the owner's order up to
+"finish the remaining code" is done, and the three repositories stand at:
+
+| Repository | `main` | How it got there |
+|---|---|---|
+| `fullstackfull/lavkoo` | `7df7b0f0` | PR 219 squash-merged from `gcc/r14-integration` (`764d29fb`) |
+| `fullstackfull/lavkooapp` | `92ebd6de` | PR 32 merged; its first ever push-triggered run of `main` (137) is **green on all six jobs**, so the observability hole section 7 names is closed and MEASURED |
+| `fullstackfull/lavkooappseller` | `6c976267` | PR 27 merged; `main` green on run 132 |
+
+**48 stale draft pull requests were closed** across the three repositories, each after `git merge-base --is-ancestor`
+proved its head was inside the merged round-14 integration tip, and each with a comment naming where the work landed.
+A squash merge means an integration branch is not an ancestor of `main`, so the ancestry test is against the
+integration TIP, which is the honest question. **One pull request is open across all three repositories:**
+[lavkoo#220](https://github.com/fullstackfull/lavkoo/pull/220), the BNPL platform core.
+
+The recount on the new `main` is **1540 MET / 130 CODED / 89 MISSING of 1759**
+(`php docs/gcc/audits/2026-11-24-post-merge-assessment/count.php`). On `gcc/r15-bnpl-platform-core` it is
+**1540 / 135 / 84**.
+
+### E-05, criterion 1: every ledger row now names what stands behind it
+
+Two separate halves of one criterion, each its own commit on `gcc/r15-bnpl-platform-core`.
+
+**`e07e76c4` — the point of sale, at all three tills.** A wallet-paid till sale takes the money BEFORE the order is
+written, and on purpose: the sale's only ordered lock is the one over its products, taking the customer's row first
+put two sales' locks in an order nothing else follows, and the debit's unlocked read of the customer fixed the
+REPEATABLE READ snapshot the order id is then checked against. So the row the debit wrote could not name the sale and
+said "a seller debited 100" with nothing behind it. `LedgerAttribution::nameTheSourceOf()` stamps the order on as soon
+as it exists, inside the transaction that writes both, and fills only what the row does not already carry. Wired at
+the vendor panel, the admin panel and the seller app. **A second hole closed with it:** the seller app logs no guard
+in, so `LedgerActor::signedInId()` read null and every movement made from that app named NO ACTOR at all;
+`LedgerActor::signedIn()` now reads the `SellerPrincipal` its token resolves to. 13 cases / 44 assertions, 12
+mutations all killed.
+
+**`48fde0e8` — the points conversion.** Moving points into the wallet writes a wallet credit and a points debit in one
+transaction, and neither named a source: the only link was the wallet row's uuid in the points row's free-text
+`reference`, one-way, so from the wallet side the credit came from nowhere. A conversion has none of the ledger's
+three source kinds — it is the customer moving their own money between two of their own balances — so the PAIR gets
+one id of its own, minted in `PointsToWalletConversion` and carried by both rows. Both endpoints that make a
+conversion (REST v1 and the website). 11 cases / 32 assertions, 7 mutations all killed. The attribution census is now
+**empty of callers that can say nothing**, and it learned to tell a caller that passes an origin it was HANDED from
+one that passes none.
+
+### What the next session should pick up first
+
+1. **`gcc/r15-bnpl-platform-core` cannot reach `main` without a force-push**, which is forbidden. Cut a clean branch
+   off `main` and cherry-pick the round-15 commits onto it; that branch is what PR 220 should become, or what
+   replaces it.
+2. **Run 900 on `main`** (`47699267490`) is the first full read of the merged `main`. At 22:12 UTC it was 50 success,
+   3 skipped, 8 real-engine jobs still running and **no failure anywhere**. Read it to completion and record it
+   against the CODED rows whose only remaining blocker is "no CI job has read this head" — there are many, and this
+   one run answers them all at once.
+3. **Axis D and axis E have no MISSING criterion left that is not owner-reserved.** Checked one by one: the minor-unit
+   family (D18, D608, D143) waits on owner decision 1, the guest-id half on PERM-05 and both app releases, the
+   promotions' owner scope on GCC-17, LF-1/LF-2/RF-10 on what a point is worth, E-326 on negative points. The
+   actionable MISSING work is in axis G (the audit trail), axis A (data isolation) and axis M.
