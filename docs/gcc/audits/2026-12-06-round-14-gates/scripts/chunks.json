@@ -1,0 +1,96 @@
+[
+ {
+  "n": 5900,
+  "paths": [
+   "tests/Feature/Storefront",
+   "tests/Feature/SellerV3",
+   "tests/Feature/StrictModeTest.php",
+   "tests/Unit/ExampleTest.php",
+   "tests/Feature/ExampleTest.php"
+  ]
+ },
+ {
+  "n": 5898,
+  "paths": [
+   "tests/Feature/Security",
+   "tests/Feature/PlatformAdmin",
+   "tests/Feature/Reports",
+   "tests/Feature/CiDatabaseTest.php"
+  ]
+ },
+ {
+  "n": 5895,
+  "paths": [
+   "tests/Feature/SalesChannels",
+   "tests/Feature/Fulfillment",
+   "tests/Feature/Address",
+   "tests/Unit/Storefront",
+   "tests/Feature/Monitoring"
+  ]
+ },
+ {
+  "n": 5894,
+  "paths": [
+   "tests/Feature/StaffScope",
+   "tests/Feature/Wallet",
+   "tests/Feature/Catalog",
+   "tests/Feature/Payments",
+   "tests/Feature/OperationalCosts",
+   "tests/Unit/Fulfillment",
+   "tests/Unit/Architecture",
+   "tests/Feature/MyFatoorah",
+   "tests/Feature/Marketplace",
+   "tests/Unit/Deploy",
+   "tests/Unit/Ci",
+   "tests/Feature/Accounting",
+   "tests/Unit/OperationalCosts",
+   "tests/Feature/Notifications",
+   "tests/Feature/Marketing",
+   "tests/Unit/Utils",
+   "tests/Unit/SalesChannels",
+   "tests/Feature/Queue"
+  ]
+ },
+ {
+  "n": 1669,
+  "paths": [
+   "tests/Feature/Pos",
+   "tests/Feature/Concurrency",
+   "tests/Unit/PlatformAdmin",
+   "tests/Unit/Accounting",
+   "tests/Feature/Checkout",
+   "tests/Unit/Security",
+   "tests/Feature/Loyalty",
+   "tests/Unit/Customer",
+   "tests/Feature/Referral",
+   "tests/Feature/Inventory",
+   "tests/Feature/Catalogue",
+   "tests/Feature/Refund",
+   "tests/Unit/Payments",
+   "tests/Unit/Money",
+   "tests/Feature/Localization",
+   "tests/Feature/Coupon",
+   "tests/Feature/Customer",
+   "tests/Feature/Payment",
+   "tests/Feature/DeepLink",
+   "tests/Unit/Http",
+   "tests/Feature/CustomerApi",
+   "tests/Unit/Wallet",
+   "tests/Feature/Permissions",
+   "tests/Feature/Api",
+   "tests/Unit/MyFatoorah",
+   "tests/Feature/Cart",
+   "tests/Feature/Retention",
+   "tests/Feature/Theme",
+   "tests/Feature/Seeders",
+   "tests/Feature/Money",
+   "tests/Feature/Migrations",
+   "tests/Feature/Auth",
+   "tests/Feature/Web",
+   "tests/Feature/Currency",
+   "tests/Unit/Marketplace",
+   "tests/Unit/Localization",
+   "tests/Feature/Blog"
+  ]
+ }
+]
