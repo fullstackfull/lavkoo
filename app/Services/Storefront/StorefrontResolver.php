@@ -78,6 +78,8 @@ final class StorefrontResolver
      * It only ever turns `active` ON. A market the configuration serves is left exactly as it is, whatever its lifecycle says, because
      * turning it off here would change what a PAUSED market does today -- browse-only means shown and not selling, which is the
      * lifecycle's own job and is already built. So Saudi Arabia, which the configuration serves, is untouched in every configuration.
+     * A market an operator opened through this path answers the same way: it stays reachable once stopped, and the stop decides what
+     * it may sell ({@see MarketsAnOperatorHasOpened}, which counts a paused market as one an operator has opened).
      *
      * **Ships off** (`gcc.storefronts.lifecycle.opens_a_market`), and with it off not one row is read: the switch is answered before
      * {@see MarketsAnOperatorHasOpened} is asked anything, so an installation that has not opted in makes no query here at all. It is

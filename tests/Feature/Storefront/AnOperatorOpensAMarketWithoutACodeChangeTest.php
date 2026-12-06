@@ -31,7 +31,8 @@ use Tests\TestCase;
  *   list of reachable markets -- the four answers that all ask `isActive()`.
  * - **It only ever opens.** A market the configuration serves stays reachable whatever its record says, including while it is PAUSED,
  *   because browse-only means shown and not selling and that is the lifecycle's own job. Saudi Arabia is one of those markets.
- * - **Only an ACTIVE record opens a market**: a draft, a ready one and a paused one do not.
+ * - **Only a market an operator has opened is reachable**: a draft and a ready one are not. A market opened here and then STOPPED
+ *   stays reachable, in the mode the operator chose, for the same reason a configured market does.
  * - **A market the configuration does not describe at all is not conjured** by a record, and an incomplete entry is not either.
  * - **It is inert while storefronts are off**, where every request resolves to the default country anyway.
  */
@@ -131,16 +132,16 @@ class AnOperatorOpensAMarketWithoutACodeChangeTest extends TestCase
         $this->assertSame('KW', $this->resolver()->contextForRequest(request()->create('/' . $path . '/anything'))->country);
     }
 
-    // ---- only an active record opens --------------------------------------------------------------------------------
+    // ---- only a market an operator opened ---------------------------------------------------------------------------
 
     /** @return array<string, array{0: string}> */
-    public static function theStatesThatAreNotActive(): array
+    public static function theStatesOfAMarketNobodyHasOpened(): array
     {
-        return ['a draft' => ['draft'], 'ready' => ['ready'], 'paused' => ['paused']];
+        return ['a draft' => ['draft'], 'ready' => ['ready']];
     }
 
-    #[DataProvider('theStatesThatAreNotActive')]
-    public function test_only_an_active_record_opens_a_market(string $state): void
+    #[DataProvider('theStatesOfAMarketNobodyHasOpened')]
+    public function test_only_a_market_an_operator_has_opened_is_reachable(string $state): void
     {
         DB::table('business_settings')->updateOrInsert(
             ['type' => StorefrontLifecycle::settingName('KW')],
@@ -171,6 +172,40 @@ class AnOperatorOpensAMarketWithoutACodeChangeTest extends TestCase
         $this->assertTrue($this->resolver()->servesStorefront('KW'), 'a paused market is shown and does not sell; reachability is not what a pause takes away');
         $this->assertTrue($this->resolver()->servesStorefront('SA'), 'the default market has no record and must not need one');
         $this->assertContains('SA', $this->resolver()->reachableCountries());
+    }
+
+    /**
+     * A market this reader opened and an operator has since STOPPED stays reachable, and the stop decides what it may sell.
+     *
+     * This was a defect, and the test beside it carried the defect in its own data: `paused` was listed as a state that opens no
+     * market, so the same pause meant two different things. A configured market paused in browse-only is shown and does not sell --
+     * the test directly above says so -- while a market opened here vanished instead: no stop page, and the operator's own
+     * message to its customers never drawn. A pause is reached from active and nowhere else, so a paused market is one an operator
+     * opened; what a pause takes away is selling, which is the lifecycle's job and is proven in its own suite.
+     */
+    public function test_a_market_an_operator_opened_and_then_stopped_is_still_reachable_and_still_stopped(): void
+    {
+        $this->anOperatorActivatesKuwait();
+        $this->openTheSwitch();
+        $this->assertTrue($this->resolver()->servesStorefront('KW'), 'the market an operator opened');
+
+        app(StorefrontLifecycle::class)->pause(
+            country: 'KW',
+            mode: StorefrontLifecycle::BROWSE_ONLY,
+            by: self::PERSON,
+            reason: self::REASON,
+        );
+        clearWebConfigCacheKeys();
+        app(MarketsAnOperatorHasOpened::class)->forget();
+
+        $this->assertSame(StorefrontLifecycle::PAUSED, app(StorefrontLifecycle::class)->statusOf('KW')['state'], 'the operator did stop it');
+        $this->assertTrue($this->resolver()->servesStorefront('KW'), 'a stop decides what a market SELLS, not whether it is there');
+        $this->assertContains('KW', $this->resolver()->reachableCountries(), 'it is still one of the markets a visitor can reach');
+        $this->assertSame(
+            StorefrontLifecycle::BROWSE_ONLY,
+            app(StorefrontLifecycle::class)->stopModeOf('KW'),
+            'and the mode the operator chose is the one the stop is shown in',
+        );
     }
 
     // ---- what a record cannot do -----------------------------------------------------------------------------------
