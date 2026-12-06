@@ -462,6 +462,23 @@ return [
             // during an incident is an operational decision and not a code one. `status` is never gated either way -- it reads and writes
             // nothing, and an operator who cannot see what a market still needs cannot fix it.
             'console_requires_an_employee' => filter_var(env('GCC_STOREFRONT_STATE_REQUIRES_AN_EMPLOYEE', false), FILTER_VALIDATE_BOOLEAN),
+
+            // Whether a market an operator has taken to ACTIVE becomes REACHABLE, as well as able to sell (A1-18).
+            //
+            // The lifecycle has always decided whether a market sells. It never decided whether a market is reachable:
+            // `StorefrontResolver::isActive()` reads the literal `active` key of the `countries` map below and nothing else, and no
+            // command, screen or setting writes that key -- so closing a market is an operator's to do and OPENING one is a
+            // developer's, by an edit to this file and a deploy. That is half of "an operator opens or closes one market without
+            // editing code and without touching the others", and this switch is the other half.
+            //
+            // With it on, a market whose stored lifecycle state is `active` is reachable even where `active` here is false. It only
+            // ever turns reachability ON: a market this file already serves is left alone whatever its record says, because taking it
+            // away here would change what a PAUSED market does today -- browse-only means shown and not selling, which is the
+            // lifecycle's own job. Saudi Arabia is served by this file, so it is untouched either way.
+            //
+            // OFF as the platform ships, and with it off not one row is read: the switch is answered before the reader is asked, so an
+            // installation that has not opted in makes no query and gets the configuration it always got.
+            'opens_a_market' => filter_var(env('GCC_LIFECYCLE_OPENS_A_MARKET', false), FILTER_VALIDATE_BOOLEAN),
         ],
 
         'legal_entities' => [

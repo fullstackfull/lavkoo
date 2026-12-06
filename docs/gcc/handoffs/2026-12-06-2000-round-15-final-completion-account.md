@@ -1,0 +1,131 @@
+# Round 15 — the final-completion account, mid-session handoff
+
+**Written:** 2026-12-06, ~20:00 UTC, by the account the owner gave the "FINAL COMPLETION / MERGE TO MAIN → FINISH ALL
+REMAINING CODE → CLOSE THE DEVELOPMENT PHASE" directive to. Written while the work is still running, so that nothing
+here depends on this session continuing.
+
+Read this with `docs/gcc/MERGE-TO-MAIN-GATE.md`, `docs/gcc/handoffs/2026-12-06-ROUND-14-MERGE-HANDOFF.md` and
+`docs/gcc/AFTER-THE-MERGE-WHAT-IS-ACTIONABLE.md`. It does not repeat them.
+
+## 1. Where the merge stands, and the one thing that was blocking it
+
+The owner's order was: close the security gate → merge pull request 219 → merge both Flutter apps → finish the
+remaining code. The first two of those were done before this handoff; the third was already done; **the merge of 219
+was blocked by CI and the block was not in the code.**
+
+| Step | State |
+|---|---|
+| Leak-guard gate (CI 875, 15 findings) | **CLOSED.** `docs/gcc/SECRET-SCAN-CI-875-TRIAGE.md`. No value published, no blanket allowlist, no guard disabled. |
+| The two deployment-overlay reds | **Separated from the merge**, `docs/gcc/MERGE-VERSUS-DEPLOY-WHAT-THE-OVERLAY-REDS-MEAN.md`. They are a deployment runbook and stop no merge. |
+| Both Flutter apps | **MERGED** to their own `main`. |
+| Pull request 219 | **Ready, not draft, not merged.** Base `main`, head `gcc/r14-integration`. |
+
+### What blocked it: the SQLite suite outgrew one runner
+
+In **run 877** (`47671416322`, head `c6bfa487`) the two whole-suite SQLite jobs reached the `timeout 6600` their own
+step gives them at **25,016 of 25,263 tests — 99 per cent** — with **no failure anywhere in either log**. Every other
+check on that head was green: 59 check runs, 55 success, and the only two reds were the documented overlay pair. Every
+database-engine job — Storefront on MySQL 8 and on MariaDB 11.4.2, strict-mode MariaDB, the sales-channel matrix —
+passed.
+
+So the head had no functional failure and still had no answer from SQLite. The step's own error line names the fix it
+needs first, and it is the one that was applied: **split the suite**, not raise the bound a second time.
+
+**`764d29fb` on `gcc/r14-integration`** splits `tests-sqlite` into two shards that are **complements by construction**:
+one `--filter` of `SHARD_PATTERN` and one `--exclude-filter` of the same pattern, so every test is in exactly one shard
+and a test file added tomorrow is in the second without being listed anywhere. The cut is where the weight is
+(`Feature\Storefront` 5,792, `Feature\Security` 4,690, `Feature\SalesChannels` 2,177), and the two shards were counted
+as the workflow runs them: **12,655 and 12,608, which sum to the 25,263 run 877 counted** — nothing in both, nothing in
+neither. Bounds and ceiling are unchanged at 6600 and 130.
+
+`tests/Unit/Ci/CiTheSqliteSuiteSplitRunsEveryTestTest` (5 tests / 35 assertions) is the proof, with seven mutations each
+run alone and all seven caught. `CiNoJobIsCancelledByItsOwnCeilingTest` records run 877 **in prose and not as a wall
+time**, for the reason run 722's own docblock gives: a job that did not finish gives a floor, not a measurement.
+
+### What the next account has to do, in order
+
+1. Read **CI 886** (`47683348865`, head `764d29fb`) — the first run with the four sharded SQLite jobs
+   (`PHP 8.2/8.3 × storefront-security-channels/the-rest`).
+2. If the only reds are the two overlay jobs: `gh api -X PUT repos/fullstackfull/lavkoo/pulls/219/merge -f merge_method=merge`.
+   No force push. Then read `main` back and record its SHA.
+3. **Record the four shard wall times** in `CiNoJobIsCancelledByItsOwnCeilingTest` as `MEASURED_IN_RUN_886`. If a shard
+   is near 110 minutes, move a directory across `SHARD_PATTERN` — do not raise the bound.
+4. Immediately re-run `php docs/gcc/audits/2026-11-24-post-merge-assessment/count.php` on the new `main` and go on with
+   the code. The owner's instruction is explicit: **do not stop after the merge.**
+
+## 2. What this session built, and what it measured instead of claiming
+
+Branch `gcc/r15-bnpl-platform-core`, every commit pushed. The counter moved **CODED 130 → 135, MISSING 89 → 84**, and
+every one of those moves has an implementing object and a test behind it. Nothing was reclassified.
+
+| Commit | What |
+|---|---|
+| `151e4e49` | BNPL platform core (D2-03): the provider port, the mode switch, the one callback route. Three criteria MISSING → CODED. |
+| `4b4b36a4` | The coupon staff-country gap: the list scope, the new-coupon country rule, both pinning inventories moved only after they went red. |
+| `83de7eda` | The Trendyol form read the market list twice; it now reads the register. H2-07's "verified against vendor documentation" stays MISSING, because that needs a document. |
+| `8877df2e` | A frozen commission takes its currency from the order's record. |
+| `fb06a95b` | The BNPL route declared in the Saudi surface guard, which caught it; the two generated registers refreshed by their own tools. |
+| `be33cc41`, `c583f8fb` | **H1-05's fourth check**: a postal code judged by its own market's published format. |
+| `ea5f9040` | The CI split merged in from `gcc/r14-integration`. |
+
+### Two corrections this session made to its own earlier claims
+
+- **A documented `order_item_commissions.currency` defect did not exist.** Single mutations were inert because
+  `StorefrontCurrency` *intercepts* `getWebConfig('system_default_currency')` and answers the served storefront's
+  currency. Removing both sources makes the row record **null**, not a wrong code. The test docblock, the production
+  comment and the tracker's reason now state the measurement; the change was kept on its own stated merit.
+- **Two query-count assertions in the market-opening test measured nothing.** They filtered a query's SQL for a string
+  that is only ever in its *bindings*. Found by dropping the memo and watching the case stay green. Both read the
+  bindings now, and one of them proves the counter counts.
+
+## 3. The honest state of what is left
+
+The previous account's classification holds up. Of the 84 MISSING criteria, the large majority are blocked on something
+no session can supply, and the tracker rows say which:
+
+- **Owner money decisions** — every one of Axis E's nine (wallet cancellation, the point value, points below zero, who
+  earns on delivery, one reward one amount, the POS cent, one credit helper, and what a conversion credits under
+  `multi_currency`). Each is built and dormant behind a switch, or pinned by a characterisation test, with the decision
+  named. `docs/gcc/OPEN-FINANCIAL-DECISIONS.md`.
+- **Production access** — the Saudi structure-only schema copy, the migration rehearsal, the backfill, the ALTER
+  timings, the staging rehearsal, the release-runbook log. Axis M's share of MISSING is mostly this.
+- **External documents** — a vendor's market coverage (H2-07), a native Arabic reader's approval (I1-17, K), a courier's
+  city codes for the other five markets (M2-09), a device run (J, K).
+- **Architecture the owner reserved** — a storefront identity distinct from the country (A1-09), a role per scope row
+  and a legal-entity scope (G; and `legal_entities.country` is UNIQUE, so an entity scope selects exactly the rows a
+  country scope already selects).
+- **Another account's reports** — the 118 untagged rows of discovery report 04 (M3-03). The collaboration rule is that
+  they are not overwritten.
+
+**What is genuinely still code, and was found by reading the code rather than the tracker:**
+
+1. `A1-13` surfaces (3) and (4): the fulfilment webhook's **apply** path (`WebhookEventProcessor::process()`, after the
+   fulfillment is located, resolvable from `provider_fulfillments.order_id`) and
+   `DeliverySyriaWebhookController::updateStatus` bind no storefront. The tracker calls surface (4) "the one surface
+   whose resolution is unambiguous and whose work is purely engineering". The pattern to follow is
+   `App\Jobs\Middleware\ServeInItsStorefront`: `StorefrontResolver::contextOfRecordedCountry($code)->serve(fn)`.
+   Surfaces (1) and (2) of that row are owner decisions and must stay as they are.
+2. The 109 criteria whose evidence was read **on a draft head** rather than after a merge. Once 219 is in `main` and
+   `main`'s own CI is green, that run is the evidence those rows are waiting for — which is also what closes
+   `M1-16`'s "main's own CI is green". This is the single largest honest CODED → MET move available, and it needs the
+   merge first, not more code.
+
+## 4. Rules this session kept, so the next one does not have to re-derive them
+
+- `resources/lang` is **snapshotted once per phpunit process** (`Tests\Support\LanguageFiles`) and put back after every
+  test. **Two runs in one working tree will undo each other's edits to those files** — this session lost three language
+  lines that way and had to put them back after stopping the other run. Edit `resources/lang` with no test process
+  running, and check `git diff resources/lang/` before every commit.
+- `php docs/gcc/tools/build_migration_register.php` and `php docs/gcc/tools/refresh_executive_assessment.php` must be
+  re-run after adding a test file or moving a criterion, or their guards go red. The register counts test files that
+  *name* a column, so a new file mentioning `storefront` moves a number.
+- `StorefrontLifecycle::statusOf()` asks `isDefault()`, which builds a `StorefrontResolver`. **Anything the resolver
+  calls must not call the lifecycle**, or it recurses for ever. `MarketsAnOperatorHasOpened` reads the rows directly
+  for that reason.
+- `gh api` REST only. The PR operations that need GraphQL are at `repos/{owner}/{repo}/pulls/{n}/ccr/`.
+
+## 5. Nothing in this session touched
+
+No merge to `main` of the backend. No production, no real payment, no real shipment, no credential, no force push, no
+history rewrite, no seller app version. Every behaviour change ships behind a switch whose default is today's
+behaviour, and the Saudi storefront's own path is the same code it was in each of them.

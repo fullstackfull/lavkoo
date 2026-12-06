@@ -11,6 +11,11 @@ use InvalidArgumentException;
  * chose on an earlier page and the site remembered (A1-06, {@see StorefrontChoice}), then the path prefix of a request that was not
  * stripped, then the default. While storefronts are switched off, every request resolves to the default country, which is the
  * Saudi storefront the platform runs today. A country that is configured but not active is never chosen.
+ *
+ * What makes a country ACTIVE is the `active` key of its configured entry, and -- once
+ * `gcc.storefronts.lifecycle.opens_a_market` is on, which it is not as the platform ships -- also a lifecycle record an operator wrote
+ * taking it to active ({@see alsoTheMarketsAnOperatorOpened()}). That overlay only ever opens a market; nothing here closes one, which
+ * stays the lifecycle's own job ({@see StorefrontLifecycle}).
  */
 final class StorefrontResolver
 {
@@ -59,7 +64,45 @@ final class StorefrontResolver
             );
         }
 
-        return new self(enabled: $enabled, defaultCountry: $defaultCountry, countries: $countries);
+        return new self(enabled: $enabled, defaultCountry: $defaultCountry, countries: self::alsoTheMarketsAnOperatorOpened(countries: $countries, enabled: $enabled));
+    }
+
+    /**
+     * The configured markets, plus any an operator has taken to ACTIVE through the lifecycle (A1-18).
+     *
+     * Closing a market has always been an operator's to do -- `gcc:storefront:state ... pause` and the admin screen, in the database,
+     * per market, with an audit line. OPENING one was a developer's: `isActive()` reads the literal `active` key of `config/gcc.php`,
+     * which no command, screen or setting writes, so making a market reachable meant an edit and a deploy. That is the half of
+     * "an operator opens or closes one market without editing code" this closes.
+     *
+     * It only ever turns `active` ON. A market the configuration serves is left exactly as it is, whatever its lifecycle says, because
+     * turning it off here would change what a PAUSED market does today -- browse-only means shown and not selling, which is the
+     * lifecycle's own job and is already built. So Saudi Arabia, which the configuration serves, is untouched in every configuration.
+     *
+     * **Ships off** (`gcc.storefronts.lifecycle.opens_a_market`), and with it off not one row is read: the switch is answered before
+     * {@see MarketsAnOperatorHasOpened} is asked anything, so an installation that has not opted in makes no query here at all. It is
+     * inert as well while storefronts are off, where every request resolves to the default country anyway.
+     *
+     * @param array<string, array{path: string, currency: string, active?: bool}> $countries
+     *
+     * @return array<string, array{path: string, currency: string, active?: bool}>
+     */
+    private static function alsoTheMarketsAnOperatorOpened(array $countries, bool $enabled): array
+    {
+        if (!$enabled || !(bool) config('gcc.storefronts.lifecycle.opens_a_market', false)) {
+            return $countries;
+        }
+
+        foreach (app(MarketsAnOperatorHasOpened::class)->codes() as $code) {
+            // A market this map does not describe is not conjured by a record. Completeness is NOT checked here: the constructor
+            // below refuses a configured market with no path or currency while storefronts are on, which is the only state this
+            // runs in, so a check here would be a branch nothing can reach. Pinned by the test of that refusal.
+            if (isset($countries[$code])) {
+                $countries[$code]['active'] = true;
+            }
+        }
+
+        return $countries;
     }
 
     private static function servesDefaultCountry(array $countries, string $defaultCountry): bool
