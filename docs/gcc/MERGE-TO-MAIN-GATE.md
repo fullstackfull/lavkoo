@@ -302,6 +302,45 @@ gate alone proves nothing about them, and the only reading that does is the one 
 A skip that is skipped on BOTH engines is a coverage gap wearing a pass, so the two skip lists get compared, not just
 counted.
 
+### The MariaDB gate does not fit in one run, and the one failure it named was my own gate script — 2026-12-06 00:30 UTC
+
+The comprehensive MariaDB run on the frozen code was **killed at 49%** -- 12,390 of 25,256 tests in two hours, which is
+the hard ceiling on a background command here. At that rate the whole set needs about four. So it does not fit, and
+saying "the gate ran" after a run that was stopped would be the plainest kind of false evidence.
+
+It did name one thing before it died: a single `F` in the progress stream, at 21%, and 158 skips. The progress stream
+gives no name, and a name read off a log line number is a guess, so the ordinal was used only to pick which test to RUN
+AGAIN, and the name below comes from that run's own message, not from arithmetic:
+
+```
+1) Tests\Feature\CiDatabaseTest::test_the_suite_runs_on_the_database_the_ci_job_declares
+Failed asserting that '10.11.14-MariaDB-0ubuntu0.24.04.1' matches PCRE pattern "/^8\./".
+```
+
+**The test is right and my script was wrong.** `CiDatabaseTest` exists so that a job cannot claim an engine it is not
+running on; when `EXPECT_DB_DRIVER=mysql` it reads `EXPECT_DB_VERSION` for the version pattern and falls back to MySQL
+8. `scratchpad/gate_mysql.sh` never set `EXPECT_DB_VERSION`, so the test was told to expect MySQL 8, found MariaDB
+10.11.14, and refused -- exactly its job. Nothing in the frozen code is implicated, and the code stays frozen at
+`2c1b8d68`: the fix is `EXPECT_DB_VERSION='^10\.11\.'` in my own runner, declaring the engine this container actually
+has.
+
+**How the gate runs instead.** `phpunit.mysql.xml` split into five chunks by top-level test path, each under 5,900
+tests and so under an hour, run one at a time, alone in the container:
+
+| chunk | tests | the largest paths in it |
+|---:|---:|---|
+| 1 | 5,900 | `Feature/Storefront` |
+| 2 | 5,898 | `Feature/Security`, `Unit/Storefront`, `Feature/Catalog` |
+| 3 | 5,895 | `Feature/SalesChannels`, `Feature/Fulfillment`, `Feature/Address` |
+| 4 | 5,894 | `Feature/PlatformAdmin`, `Feature/StaffScope`, `Feature/Wallet`, `Feature/Payments`, `Feature/OperationalCosts` |
+| 5 | 1,669 | the remaining 37 paths |
+
+The partition is generated, not written by hand, and checked: every test in the configuration lands in exactly one
+chunk, and the five counts sum to 25,256. A chunked gate is weaker than one process in one way that has to be said
+plainly -- it cannot catch a leak between two tests that land in different chunks -- and stronger in none. It is what
+this container can actually finish. The one-process reading of the whole set on a real engine is the CI strict-mode
+job's, on MariaDB 11.4.2, and that is still owed.
+
 ### The reconnaissance pass, and why the fixed SHA moved — 2026-12-05 15:20 UTC
 
 The first pair of runs on `e30db846` was stopped once it had named its failures, and the failures are why that SHA is not the
