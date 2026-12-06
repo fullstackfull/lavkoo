@@ -11382,6 +11382,7 @@ return [
 	'you_can_not_delete_account_while_your_wallet_holds_money' => 'You can not delete account while your wallet holds money',
 	'you_can_not_delete_account_while_you_still_have_loyalty_points' => 'You can not delete account while you still have loyalty points',
 	'this_payment_method_cannot_take_payments_in_your_currency' => 'This payment method cannot take payments in your currency',
+	'this_store_cannot_tell_which_currency_to_charge_this_payment_in' => 'This store cannot tell which currency to charge this payment in',
 	'this_storefront_trades_in_one_currency' => 'This storefront trades in one currency, so the currency cannot be changed here.',
 	'a_sale_needs_at_least_one_product' => 'A sale needs at least one product',
 	'your_account_does_not_work_in_that_market' => 'Your account does not work in that market',

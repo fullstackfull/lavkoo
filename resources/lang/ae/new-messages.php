@@ -17943,6 +17943,7 @@ return [
 	'its_tax_is_approved_or_recorded_as_none' => 'ضريبته معتمدة أو مسجّل أنه لا ضريبة عليه',
 	'this_payment_method_is_not_available_in_this_storefront' => 'طريقة الدفع هذه غير متاحة في هذا المتجر.',
 	'this_payment_method_cannot_take_payments_in_your_currency' => 'وسيلة الدفع هذه لا تقبل الدفع بعملتك',
+	'this_store_cannot_tell_which_currency_to_charge_this_payment_in' => 'لا يمكن لهذا المتجر تحديد العملة التي سيتم تحصيل هذه الدفعة بها',
 	'this_storefront_trades_in_one_currency' => 'يتداول هذا المتجر بعملة واحدة، لذلك لا يمكن تغيير العملة هنا.',
 	'your_account_does_not_work_in_that_market' => 'حسابك لا يعمل في ذلك السوق',
 	'your_account_does_not_work_in_any_market' => 'حسابك لا يعمل في أي سوق',

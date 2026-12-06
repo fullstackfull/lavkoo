@@ -2908,6 +2908,7 @@ return [
 	'Please_add_item_to_cart' => 'Please add item to cart',
 	'when_discount_type_percentage,discount_amount_will_be_less_than_100' => 'When discount type percentage,discount amount will be less than 100',
 	'this_payment_method_cannot_take_payments_in_your_currency' => 'وسيلة الدفع هذه لا تقبل الدفع بعملتك',
+	'this_store_cannot_tell_which_currency_to_charge_this_payment_in' => 'لا يمكن لهذا المتجر تحديد العملة التي سيتم تحصيل هذه الدفعة بها',
 	'Test_Email_Sender' => 'رسالة اختبار',
 	'test_Mail' => 'بريد اختبار',
 	'mail_configuration_check' => 'التحقق من إعدادات البريد',
