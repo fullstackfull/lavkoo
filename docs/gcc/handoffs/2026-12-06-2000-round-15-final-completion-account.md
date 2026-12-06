@@ -105,10 +105,19 @@ no session can supply, and the tracker rows say which:
    whose resolution is unambiguous and whose work is purely engineering". The pattern to follow is
    `App\Jobs\Middleware\ServeInItsStorefront`: `StorefrontResolver::contextOfRecordedCountry($code)->serve(fn)`.
    Surfaces (1) and (2) of that row are owner decisions and must stay as they are.
-2. The 109 criteria whose evidence was read **on a draft head** rather than after a merge. Once 219 is in `main` and
-   `main`'s own CI is green, that run is the evidence those rows are waiting for — which is also what closes
-   `M1-16`'s "main's own CI is green". This is the single largest honest CODED → MET move available, and it needs the
-   merge first, not more code.
+2. **`M1-16`'s "main's own CI is green"**, which the merge itself closes once a run on `main` comes back green. That
+   row, and the three Axis E rows whose stated blocker is literally "No CI job has read this head", are what the merge
+   converts.
+
+   **A correction to an earlier draft of this handoff, because it would have sent the next account the wrong way:** the
+   counter's "109 on a draft head" figure is NOT a queue of criteria waiting for a merge. Read `count.php`'s own
+   comment — it classifies whether a line's evidence can be *re-checked today*, and it says in terms that it "does not
+   promote a criterion". Merging does not mechanically move anything from CODED to MET.
+
+   What does move a CODED criterion to MET is running the test it cites and recording the result, criterion by
+   criterion. Of the 135 CODED rows, about 55 do not name an owner decision, a dormant switch or an external document
+   as their blocker; those are the real candidates, and each needs its cited tests run and the run written into the
+   row. That is the owner's Priority C, and it is work, not bookkeeping.
 
 ## 4. Rules this session kept, so the next one does not have to re-derive them
 
