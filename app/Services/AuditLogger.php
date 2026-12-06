@@ -109,6 +109,11 @@ class AuditLogger
                 'ip_address' => $this->clientIp(),
                 'user_agent' => $this->userAgent(),
             ]);
+        } catch (AuditLineNotWrittenException $named) {
+            // The refusal above, which says WHY the line could not be written: a host whose `audit_logs` has never been migrated. Catching
+            // `Throwable` below would wrap it in the generic message and lose that, leaving the two reasons indistinguishable to a reader
+            // and to `StaffScopeGrantTrailTest`, which asks to be told the table by name.
+            throw $named;
         } catch (\Throwable $failed) {
             if (self::$linesAreRequired) {
                 throw new AuditLineNotWrittenException('The audit line for this action could not be written: ' . $action, previous: $failed);

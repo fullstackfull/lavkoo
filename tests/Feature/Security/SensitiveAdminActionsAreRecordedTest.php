@@ -284,7 +284,13 @@ class SensitiveAdminActionsAreRecordedTest extends TestCase
         }
     }
 
-    /** The refusal is loud by design: an action that reported success while nothing recorded it would be the lie the guard exists to stop. */
+    /**
+     * The refusal is loud by design: an action that reported success while nothing recorded it would be the lie the guard exists to stop.
+     *
+     * It names the ACTION and the REASON. On a host whose `audit_logs` has never been migrated the reason is that table, said by name --
+     * `AuditLogger::record()` lets that refusal through its own catch rather than rewrapping it in the generic wording, so a reader is not
+     * left to guess between a missing table and a failed write.
+     */
     public function test_the_refusal_names_the_action_it_could_not_record(): void
     {
         config()->set('gcc.staff.sensitive_actions.recorded', true);
@@ -293,7 +299,7 @@ class SensitiveAdminActionsAreRecordedTest extends TestCase
         try {
             $this->withoutExceptionHandling();
             $this->expectException(\App\Exceptions\AuditLineNotWrittenException::class);
-            $this->expectExceptionMessageMatches('/could not be written: access\.employee_updated/');
+            $this->expectExceptionMessageMatches('/audit_logs has not been migrated.*: access\.employee_updated/');
 
             $this->signedInAsTheAsker()->post('/admin/employee/status', ['id' => self::EMPLOYEE, 'status' => 0]);
         } finally {
