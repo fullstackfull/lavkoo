@@ -140,7 +140,7 @@ final class LedgerAttribution
     private function sourceOf(?LedgerOrigin $origin, ?object $order): array
     {
         return match ($origin?->sourceType) {
-            LedgerOrigin::ORDER, LedgerOrigin::REFUND, LedgerOrigin::PAYMENT => ['source_type' => $origin->sourceType, 'source_id' => (string) $origin->subject],
+            LedgerOrigin::ORDER, LedgerOrigin::REFUND, LedgerOrigin::PAYMENT, LedgerOrigin::CONVERSION => ['source_type' => $origin->sourceType, 'source_id' => (string) $origin->subject],
             LedgerOrigin::ORDER_GROUP => $order?->order_group_id === null ? [] : ['source_type' => $origin->sourceType, 'source_id' => $order->order_group_id],
             default => [],
         };

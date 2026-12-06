@@ -8,6 +8,7 @@ use App\Http\Requests\Web\LoyaltyExchangeCurrencyRequest;
 use App\Mail\AddFundToWallet;
 use App\Models\LoyaltyPointTransaction;
 use App\Services\Loyalty\PointsToWalletConversion;
+use App\Services\Storefront\LedgerOrigin;
 use App\Traits\CustomerTrait;
 use Brian2694\Toastr\Facades\Toastr;
 use Carbon\Carbon;
@@ -17,8 +18,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
-use App\Services\Customer\CustomerWalletWriter;
-use App\Services\Customer\WalletPosting;
 use App\Services\Wallet\MarketBalanceReader;
 
 class UserLoyaltyController extends Controller
@@ -140,7 +139,7 @@ class UserLoyaltyController extends Controller
         $walletTransaction = $this->pointsToWallet->convert(
             customerId: $user['id'],
             points: $request['point'],
-            creditWallet: fn () => $this->createWalletTransaction(user_id: $user['id'], amount: $request['point'], transaction_type: 'loyalty_point', reference: 'point_to_wallet'),
+            creditWallet: fn (LedgerOrigin $conversion) => $this->createWalletTransaction(user_id: $user['id'], amount: $request['point'], transaction_type: 'loyalty_point', reference: 'point_to_wallet', origin: $conversion),
         );
         if ($walletTransaction === false) {
             Toastr::warning(translate('conversion_is_limited_to_current_points_only'));
