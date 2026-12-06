@@ -511,7 +511,12 @@ class PaymentController extends Controller
             // allowed. Switched off this is the expression that was here before, unchanged.
             $currencySupport = app(GatewayCurrencySupport::class);
             $currentCurrency = $currencySupport->chargedCurrencyCode($request);
-            $currency_code = $this->getPaymentGatewayCurrencyCode(key: $currencySupport->chargedGatewayKey($request), currentCurrency: $currentCurrency);
+            $chargedGateway = $currencySupport->chargedGatewayKey($request);
+            $currency_code = $currencySupport->codeToCharge(
+                gateway: $chargedGateway,
+                currency: $currentCurrency,
+                resolved: $this->getPaymentGatewayCurrencyCode(key: $chargedGateway, currentCurrency: $currentCurrency),
+            );
             $paymentAmount = usdToAnotherCurrencyConverter(currencyCode: $currency_code, amount: $paymentAmount);
         } else {
             $default = getWebConfig(name: 'system_default_currency');
@@ -627,7 +632,12 @@ class PaymentController extends Controller
             // Same one code and the same one gateway, judged above and charged here.
             $currencySupport = app(GatewayCurrencySupport::class);
             $currentCurrency = $currencySupport->chargedCurrencyCode($request);
-            $currency_code = $this->getPaymentGatewayCurrencyCode(key: $currencySupport->chargedGatewayKey($request), currentCurrency: $currentCurrency);
+            $chargedGateway = $currencySupport->chargedGatewayKey($request);
+            $currency_code = $currencySupport->codeToCharge(
+                gateway: $chargedGateway,
+                currency: $currentCurrency,
+                resolved: $this->getPaymentGatewayCurrencyCode(key: $chargedGateway, currentCurrency: $currentCurrency),
+            );
             // The figure comes through the guard: it is what the gateway will be asked for and what the credit will be written at, and
             // under `multi_currency` the two readings of a payment disagree by the rate of the default currency (E-V1). A top-up is
             // refused rather than started at a figure nobody has decided; where the readings agree the figure is today's, to the digit.

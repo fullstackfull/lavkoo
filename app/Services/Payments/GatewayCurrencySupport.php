@@ -143,6 +143,63 @@ final class GatewayCurrencySupport
     }
 
     /**
+     * The code this payment is really charged in: what the legacy resolver answered, unless the catalogue makes no claim
+     * about the gateway, in which case see below. The three starters read this one answer so none of them can drift.
+     *
+     * The gateway and the code are HANDED IN rather than read off the request again, and they are the same two values the
+     * resolver above was given -- the discipline the rest of this class keeps, for the reason it gives: a second reading is
+     * a second chance for the code judged and the code charged to disagree.
+     */
+    public function codeToCharge(mixed $gateway, mixed $currency, string $resolved): string
+    {
+        return $this->codeToChargeWhenTheCatalogueMakesNoClaim(
+            gateway: is_scalar($gateway) ? (string) $gateway : null,
+            currencyCode: is_scalar($currency) ? (string) $currency : null,
+        ) ?? $resolved;
+    }
+
+    /**
+     * The code to charge in when the catalogue makes NO claim about this gateway, or null when that is not the question.
+     *
+     * `decide()` answers "allowed" for such a gateway and says why: the platform has no declaration to contradict, and
+     * refusing every currency there is would stop a gateway an operator configured from taking money. What it cannot do is
+     * say what to CHARGE, and the legacy resolver answers that with a hard-coded dollar -- `getPaymentGatewayCurrencyCode()`
+     * ends in `return 'USD';`, reached exactly when the declared set is empty. Measured: `mercadopago_pix` with a Saudi
+     * customer is charged **USD 100 on a cart worth SAR 375** (D803). Nothing about the gateway says it takes dollars; the
+     * catalogue says nothing about it at all, and a hole in a map is not a claim about a customer's money.
+     *
+     * So this answers the one question that IS answerable: the customer is charged in the currency the cart is priced in,
+     * which needs no conversion and no claim. The store's default currency is the second answer, for a request that named
+     * none. When neither is an ACTIVE row there is no rate to charge against and this answers null, which leaves the
+     * resolver exactly where it was -- a dollar is a poor last resort and it is still better than a currency the store
+     * cannot price.
+     *
+     * ONE GATEWAY, MEASURED, NOT A CLASS OF THEM: of the 39 keys with a start route, `mercadopago_pix` is the only one that
+     * declares nothing, and no gateway in the shipped default list does. `GatewayRegistryConsistencyTest` holds that set.
+     *
+     * Dormant with the rest of this guard: it answers null while the refusal switch is off or the store prices in one
+     * currency, so a shipped installation -- a Saudi one included -- reads what it read before.
+     */
+    public function codeToChargeWhenTheCatalogueMakesNoClaim(?string $gateway, ?string $currencyCode): ?string
+    {
+        $gateway = trim((string) $gateway);
+
+        if (!$this->answers() || $gateway === '' || !$this->catalog->declaresNoCurrency(gateway: $gateway)) {
+            return null;
+        }
+
+        $code = strtoupper(trim((string) $currencyCode));
+
+        foreach ([$code, (string) $this->storeDefaultCurrencyCode()] as $candidate) {
+            if ($candidate !== '' && Currency::where(['code' => $candidate, 'status' => 1])->exists()) {
+                return $candidate;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * The answer the checkout, the wallet top-up and an order edit's due payment all read.
      *
      * A currency is takeable when the gateway declares it AND the store still prices in it. Both halves

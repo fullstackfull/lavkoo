@@ -814,6 +814,15 @@ class GatewayRefusesACurrencyItCannotTakeTest extends PaymentCurrencyTestCase
      * question asked about no currency -- so the answer is the same: allowed, and the catalogue hole is
      * recorded rather than charged to the customer. The base branch's own catalogue test already pinned
      * the hole; this asserts it from the same maps so the two cannot drift apart.
+     *
+     * WHAT IT IS CHARGED IN CHANGED THIS ROUND, and the old figure was the defect D803 kept open. Allowed
+     * is not the same as answered: the legacy resolver decided the currency, and with an empty declared
+     * set it reaches its final `return 'USD';` -- so this gateway was charged **USD 100 on a cart worth
+     * SAR 375**, which is the dollar fallback that criterion forbids in so many words. Nothing says this
+     * gateway takes dollars; the catalogue says nothing about it at all, and a hole in a map is not a
+     * claim about a customer's money. It is charged in the currency the cart is priced in, which needs no
+     * conversion and no claim, and the dollar stays only as the last resort for a store that prices in
+     * nothing active.
      */
     public function test_a_gateway_that_declares_no_currency_at_all_is_not_refused(): void
     {
@@ -833,9 +842,87 @@ class GatewayRefusesACurrencyItCannotTakeTest extends PaymentCurrencyTestCase
             'a gateway that declares no currency was refused a currency'
         );
 
-        // And through the real route it pays, at the figure the base branch produces.
+        // And through the real route it pays, in the money the customer is shopping in.
+        $this->startsAppPayment('mercadopago_pix', 'SAR')->assertOk();
+        $this->assertSame(['currency' => 'SAR', 'amount' => 375.0], $this->theCharge(), 'the dollar fallback is back, on a cart priced in riyals');
+    }
+
+    /**
+     * Switched off, that same request falls through to the dollar exactly as it does today (D803).
+     *
+     * This is the half that keeps the change dormant, and it is asserted rather than argued: the figure
+     * below is the one the base branch produces, and it is what every installation that has not switched
+     * the refusal on goes on producing -- a shipped Saudi one included.
+     */
+    public function test_with_the_switch_off_a_gateway_that_declares_nothing_still_falls_through_to_the_dollar(): void
+    {
+        $this->aMultiCurrencyStore();
+
         $this->startsAppPayment('mercadopago_pix', 'SAR')->assertOk();
         $this->assertSame(['currency' => 'USD', 'amount' => 100.0], $this->theCharge());
+    }
+
+    /**
+     * Browsing in a currency the store has switched OFF, the store's own default is charged -- still not a dollar.
+     *
+     * The first candidate has to be an ACTIVE row, because an inactive currency has no rate anybody may
+     * charge against; that is the same reason `decide()` refuses one for a gateway that DOES declare it.
+     * So the second candidate is the currency the store prices in, and the Riyal here is reached by that
+     * second step and not the first.
+     */
+    public function test_a_gateway_that_declares_nothing_charges_the_stores_own_currency_when_the_browsing_one_is_switched_off(): void
+    {
+        $this->aMultiCurrencyStore(activeCodes: ['SAR', 'USD', 'BDT']);
+        $this->switchTheRefusalOn();
+
+        $this->startsAppPayment('mercadopago_pix', 'KWD')->assertOk();
+        $this->assertSame(['currency' => 'SAR', 'amount' => 375.0], $this->theCharge(), 'an inactive currency was charged, or the dollar was');
+    }
+
+    /**
+     * A store that prices in nothing active is left to the resolver, dollar and all.
+     *
+     * Deliberate, and the limit of what this can answer: with neither the browsing currency nor the
+     * store's default an active row there is no rate to charge against, and inventing one is worse than
+     * the fallback. Asserted here rather than left implicit, so the null branch is a decision somebody
+     * can disagree with instead of an untested path. It is asked of the rule directly: a store in that
+     * state cannot complete a checkout at all, so driving the route would measure the checkout's refusal
+     * and not this.
+     */
+    public function test_a_store_that_prices_in_nothing_active_is_left_to_the_resolver(): void
+    {
+        $this->aMultiCurrencyStore(activeCodes: ['USD']);
+        $this->switchTheRefusalOn();
+
+        $this->assertNull(
+            app(GatewayCurrencySupport::class)->codeToChargeWhenTheCatalogueMakesNoClaim(gateway: 'mercadopago_pix', currencyCode: 'KWD'),
+            'a currency with no active row was offered as the one to charge in',
+        );
+        $this->assertSame(
+            'USD',
+            app(GatewayCurrencySupport::class)->codeToCharge(gateway: 'mercadopago_pix', currency: 'KWD', resolved: 'USD'),
+            'the resolver answer stopped being the last word where this rule has nothing to say',
+        );
+    }
+
+    /** A gateway that DOES declare its currencies is untouched by the rule above: the resolver still decides. */
+    public function test_a_gateway_that_declares_its_currencies_is_not_touched_by_the_no_claim_rule(): void
+    {
+        $this->aMultiCurrencyStore();
+        $this->switchTheRefusalOn();
+        $support = app(GatewayCurrencySupport::class);
+
+        foreach (['fatoorah', 'my_fatoorah', 'paystack', 'bkash'] as $gateway) {
+            $this->assertNull(
+                $support->codeToChargeWhenTheCatalogueMakesNoClaim(gateway: $gateway, currencyCode: 'SAR'),
+                $gateway . ' declares its currencies and the no-claim rule answered for it anyway',
+            );
+            $this->assertSame(
+                'whatever the resolver said',
+                $support->codeToCharge(gateway: $gateway, currency: 'SAR', resolved: 'whatever the resolver said'),
+                $gateway . ': the resolver stopped being the one that decides',
+            );
+        }
     }
 
     /**
