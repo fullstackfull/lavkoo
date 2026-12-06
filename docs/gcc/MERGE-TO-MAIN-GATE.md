@@ -341,6 +341,76 @@ plainly -- it cannot catch a leak between two tests that land in different chunk
 this container can actually finish. The one-process reading of the whole set on a real engine is the CI strict-mode
 job's, on MariaDB 11.4.2, and that is still owed.
 
+### The MariaDB gate on `2c1b8d68`, the two skip lists compared, and the one failure is a product defect — 2026-12-06 03:40 UTC
+
+The five chunks, run one at a time on MariaDB 10.11.14 with `DB_STRICT_TESTS=1`, totalled by script:
+
+| chunk | tests | assertions | failures | errors | skipped | time |
+|---|---:|---:|---:|---:|---:|---|
+| 1 `Feature/Storefront` + 4 | 5,900 | 32,754 | 0 | 0 | 16 | 35m40 |
+| 2 `Feature/Security`, `Unit/Storefront`, `Feature/Catalog` + 1 | 5,898 | 48,144 | 0 | 0 | 3 | 26m35 |
+| 3 `SalesChannels`, `Fulfillment`, `Address` + 2 | 5,895 | 40,758 | 0 | 0 | 2 | 1h16m |
+| 4 `PlatformAdmin`, `StaffScope`, `Wallet`, `Payments`, `OperationalCosts` + 13 | 5,894 | 790,184 | 0 | 0 | 149 | 33m51 |
+| 5 the remaining 37 paths | 1,669 | 9,912 | **1** | 0 | 4 | 22m41 |
+| **total** | **25,256** | **921,752** | **1** | **0** | **174** | ~3h15 |
+
+The test count is the whole configuration, so the partition held. **One failure, and it is not a test problem.**
+
+#### The two skip lists, compared and not counted
+
+| | count |
+|---|---:|
+| skipped on SQLite | 439 |
+| skipped on MariaDB | 174 |
+| SQLite skips that MariaDB RAN | 292 |
+| MariaDB skips that SQLite ran | 27 |
+| **skipped on BOTH** | **147** |
+
+147 cases run on neither engine here, which counting skips could never have shown. Every one was read:
+
+| cases | what carries it, or does not |
+|---:|---|
+| 140 | `MigrationsRunTwiceTest`: 116 say the migration changed nothing on a database built from the migrations alone, so `down()` has nothing to put back; 24 name a table the from-migrations database has not got -- 16 of those are `products`, `orders` and `coupons`, which come from `installation/backup/database.sql` and not from any migration, so a migration that ALTERS a core table cannot be exercised this way at all. The remaining 8 are this programme's own `platform_admin_*` and `customer_market_wallet_accounts`, and one skip names the prerequisite by file: ordering inside the test, not a defect in the migration. **A real, pre-existing coverage gap, and it belongs on the after-the-merge list, not in a gate that pretends it is covered.** |
+| 2 | `AGuestIdThatIsNotANumberTest`: SQLite will not coerce and a strict server refuses the write (1366). Its text says "that is the case below", and that claim was CHECKED rather than taken: `test_a_strict_server_refuses_the_write_rather_than_coercing_it` is absent from the MariaDB skip list, so it ran. The behaviour is covered. |
+| 2 | need `installation/backup/database.sql`, which is not in the repository (one of them Laravel's stock `ExampleTest`) |
+| 1 | `OverviewOnASaudiSizeDatasetTest`: a quarter of a million rows, asked for with `PLATFORM_ADMIN_PERF=1`. **Runs in no job today**: a performance budget nothing measures. |
+| 1 | needs `lavkooapp` checked out beside this repository |
+| 1 | cannot fail as root |
+
+#### The failure: `DirtyPools::mark()` has no retry, and two production call sites do not give it one
+
+```
+Tests\Feature\Concurrency\CountryPoolPublishTest::test_four_processes_buying_and_dividing_in_two_markets_never_show_a_market_more_than_it_holds
+worker 0 failed: SQLSTATE[40001]: Serialization failure: 1213 Deadlock found when trying to get lock
+  (SQL: insert into `inventory_pools` (`created_at`, `dirty_at`, `location_id`, `product_id`, `storefront_country`, `updated_at`, `variant_key`) ...)
+```
+
+Reproduced alone, **1 run in 5**, so it is a race and not an artefact of the chunking or of test order.
+
+The `dirty_at` column in that INSERT is what names the writer: `PoolAllocationService::ensureRow()` never sets it, so this is
+`DirtyPools::mark()`, whose `upsert` takes the same unique-index gap lock on `inventory_pools` that `ensureRow()`'s
+`insertOrIgnore` does. `ensureRow()` carries `attempts: 5` and a comment measuring this exact deadlock on MySQL 8 in CI;
+`PoolSettings::save()` carries the same guard on its own insert. `DirtyPools::mark()` carries none.
+
+What that means for production, call site by call site -- read, not assumed:
+
+| call site | protection | what a deadlock does |
+|---|---|---|
+| `ChannelOrderReservations::sync()` | `DB::transaction(..., attempts: 3)` around the holds and the mark | retried; this is the pattern |
+| `StockEventDrain` | `try/catch` that puts the batch back with `retryLater` | handled |
+| `PoolSettings::save()` | inside a transaction with **no** `attempts` | the admin's pool-settings save fails, rolled back |
+| `ChannelProductController` (listing settings) | **none**: marked outside any transaction | the admin's listing-settings save fails, rolled back |
+
+So the direction is safe -- nothing is half written, no figure comes out wrong, and no money is miscounted -- but two
+admin paths can throw under concurrent order import, and the stock mark that keeps a channel's quantity fresh is the thing
+that gets lost. The test's worker marks bare, which is why it is the one that broke; production's busiest marker already
+retries.
+
+**This is a product defect, not a test to adjust, and the gate found it.** It is also one line of wrapping away from the
+pattern its two siblings in the same directory already use. Fixing it edits production code and so unfreezes `2c1b8d68`
+and costs the gate again (about 5 hours for both engines here). That is the owner's call and it is recorded here
+unresolved rather than quietly either way.
+
 ### The reconnaissance pass, and why the fixed SHA moved — 2026-12-05 15:20 UTC
 
 The first pair of runs on `e30db846` was stopped once it had named its failures, and the failures are why that SHA is not the
