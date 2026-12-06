@@ -2,8 +2,8 @@
 
 namespace App\Services\Storefront;
 
+use App\Services\Notification\MessageLanguage;
 use Closure;
-use Illuminate\Support\Facades\App;
 
 /**
  * The storefront a notification about an order is built from (GCC-13, I1-06): the one the order itself recorded when it was sold, never the
@@ -47,6 +47,27 @@ final class OrderNotificationContext
         ));
     }
 
+    /**
+     * The market of an order, as a key to add to a push payload, or nothing at all (K-11, GCC-12).
+     *
+     * A push about an order has to say which market the order belongs to, or an app serving several has to guess -- and the guess it would
+     * make is the market the seller happens to be looking at, which is how a tap on a Kuwaiti order opens a Saudi screen.
+     *
+     * It is the SAME resolution the notification itself is sent under ({@see storefrontOf}), not a second reading of the record: the money,
+     * the language, the selling company and now the market a tap opens all come from one answer, so they cannot disagree about one order.
+     *
+     * An ARRAY rather than a value, so that a platform with storefronts off sends exactly the payload it always sent -- no key at all,
+     * nothing for an older app to misread, and nothing to strip. An app that has never heard of the key is unaffected either way.
+     *
+     * @return array<string, string>
+     */
+    public static function marketOf(object|array $order): array
+    {
+        $context = self::storefrontOf(order: $order);
+
+        return $context === null || $context->country === '' ? [] : ['storefront' => $context->country];
+    }
+
     /** The storefront the order records, the default storefront when it records none, or null while storefronts are off. */
     private static function storefrontOf(object|array $order): ?StorefrontContext
     {
@@ -87,7 +108,12 @@ final class OrderNotificationContext
             default => null,
         };
 
-        return is_string($language) && trim($language) !== '' ? $language : MarketLanguage::of($country);
+        $language = is_string($language) && trim($language) !== '' ? trim($language) : null;
+
+        // A language the ORDER'S MARKET does not present is not used (I1-16): writing to a customer in a language that market's own
+        // storefront is not translated into sends them a message whose links do not lead where it reads. A market that lists nothing
+        // presents whatever the platform presents, which is every market today.
+        return $language !== null && MarketLanguage::presents(country: $country, locale: $language) ? $language : MarketLanguage::of($country);
     }
 
     /**
@@ -132,22 +158,13 @@ final class OrderNotificationContext
      * move the language: getDefaultLanguage() writes the session language when it is empty, and translate() rewrites the locale on every
      * call (on an /api request it reads the locale back, so the locale walks sa -> ar -> es over successive sends). A notification about one
      * order may not decide the language of the next one, whoever it was addressed to.
+     *
+     * The binding itself lives in {@see MessageLanguage}, because a message that is about no order has to be written in its recipient's
+     * language too and the sender of such a message has only the address to go on. Choosing it HERE still wins: an order knows its own
+     * recipients and its market, which an address lookup does not, and the sender leaves a language that has already been chosen alone.
      */
     private static function inLanguage(?string $language, Closure $callback): mixed
     {
-        $previousLocale = App::getLocale();
-        $previousRequestLanguage = session('local');
-
-        if ($language !== null) {
-            App::setLocale($language);
-            session()->put('local', $language);
-        }
-
-        try {
-            return $callback();
-        } finally {
-            App::setLocale($previousLocale);
-            $previousRequestLanguage === null ? session()->forget('local') : session()->put('local', $previousRequestLanguage);
-        }
+        return app(MessageLanguage::class)->write(language: $language, callback: $callback);
     }
 }

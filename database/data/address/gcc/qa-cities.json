@@ -1,0 +1,158 @@
+{
+  "_meta": {
+    "source": "qa_iso3166_2_c",
+    "country": "QA",
+    "snapshot_date": "2026-12-01",
+    "origin": "https://www.iso.org/obp/ui/#iso:code:3166 (ISO 3166-2 subdivision codes and names) with the Arabic names as each country's own government publishes them",
+    "description": "The principal cities and towns of each division of Qatar, for an operator to extend. No coordinates: a courier is matched by provider_city_mappings and never by a coordinate."
+  },
+  "cities": [
+    {
+      "ref": "QA-C001",
+      "region": "QA-R01",
+      "ar": "الدوحة",
+      "en": "Doha",
+      "rank": 1
+    },
+    {
+      "ref": "QA-C002",
+      "region": "QA-R01",
+      "ar": "الوعب",
+      "en": "Al Waab",
+      "rank": 2
+    },
+    {
+      "ref": "QA-C003",
+      "region": "QA-R01",
+      "ar": "بن محمود",
+      "en": "Bin Mahmoud",
+      "rank": 3
+    },
+    {
+      "ref": "QA-C004",
+      "region": "QA-R02",
+      "ar": "الريان",
+      "en": "Al Rayyan",
+      "rank": 1
+    },
+    {
+      "ref": "QA-C005",
+      "region": "QA-R02",
+      "ar": "معيذر",
+      "en": "Muaither",
+      "rank": 2
+    },
+    {
+      "ref": "QA-C006",
+      "region": "QA-R02",
+      "ar": "الشحانية القديمة",
+      "en": "Old Al Rayyan",
+      "rank": 3
+    },
+    {
+      "ref": "QA-C007",
+      "region": "QA-R03",
+      "ar": "الوكرة",
+      "en": "Al Wakrah",
+      "rank": 1
+    },
+    {
+      "ref": "QA-C008",
+      "region": "QA-R03",
+      "ar": "الوكير",
+      "en": "Al Wukair",
+      "rank": 2
+    },
+    {
+      "ref": "QA-C009",
+      "region": "QA-R03",
+      "ar": "مسيعيد",
+      "en": "Mesaieed",
+      "rank": 3
+    },
+    {
+      "ref": "QA-C010",
+      "region": "QA-R04",
+      "ar": "الخور",
+      "en": "Al Khor",
+      "rank": 1
+    },
+    {
+      "ref": "QA-C011",
+      "region": "QA-R04",
+      "ar": "الذخيرة",
+      "en": "Al Dhakhira",
+      "rank": 2
+    },
+    {
+      "ref": "QA-C012",
+      "region": "QA-R05",
+      "ar": "مدينة الشمال",
+      "en": "Madinat Al Shamal",
+      "rank": 1
+    },
+    {
+      "ref": "QA-C013",
+      "region": "QA-R05",
+      "ar": "أبو ظلوف",
+      "en": "Abu Dhalouf",
+      "rank": 2
+    },
+    {
+      "ref": "QA-C014",
+      "region": "QA-R05",
+      "ar": "الرويس",
+      "en": "Al Ruwais",
+      "rank": 3
+    },
+    {
+      "ref": "QA-C015",
+      "region": "QA-R06",
+      "ar": "الظعاين",
+      "en": "Al Daayen",
+      "rank": 1
+    },
+    {
+      "ref": "QA-C016",
+      "region": "QA-R06",
+      "ar": "لوسيل",
+      "en": "Lusail",
+      "rank": 2
+    },
+    {
+      "ref": "QA-C017",
+      "region": "QA-R06",
+      "ar": "سميسمة",
+      "en": "Simaisma",
+      "rank": 3
+    },
+    {
+      "ref": "QA-C018",
+      "region": "QA-R07",
+      "ar": "أم صلال محمد",
+      "en": "Umm Salal Mohammed",
+      "rank": 1
+    },
+    {
+      "ref": "QA-C019",
+      "region": "QA-R07",
+      "ar": "أم صلال علي",
+      "en": "Umm Salal Ali",
+      "rank": 2
+    },
+    {
+      "ref": "QA-C020",
+      "region": "QA-R08",
+      "ar": "الشحانية",
+      "en": "Al Shahaniya",
+      "rank": 1
+    },
+    {
+      "ref": "QA-C021",
+      "region": "QA-R08",
+      "ar": "دخان",
+      "en": "Dukhan",
+      "rank": 2
+    }
+  ]
+}

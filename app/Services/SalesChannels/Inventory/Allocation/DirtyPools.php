@@ -13,17 +13,41 @@ use Illuminate\Support\Facades\DB;
  */
 class DirtyPools
 {
-    /** @param iterable<PoolKey> $keys */
+    /**
+     * A mark is an UPSERT, so it INSERTS when the pool has no row yet, and an insert into the unique key on
+     * (product, variant, location, market) locks that key's GAP until the statement commits. Several processes marking
+     * NEIGHBOURING keys into one gap form a lock cycle, and InnoDB answers the victim 1213 instead of letting both
+     * through. Measured, not reasoned about: `CountryPoolPublishTest::test_four_processes_buying_and_dividing_in_two
+     * _markets_never_show_a_market_more_than_it_holds` lost its Saudi buyer to exactly that on MariaDB 10.11.14, one run
+     * in five, with `insert into inventory_pools ... dirty_at ...` in the message. The same gap is why
+     * {@see PoolAllocationService::ensureRow} and {@see PoolSettings::save} already carry `attempts: 5` on their own
+     * inserts; marking had nothing.
+     *
+     * `attempts: 5` here, the same bound as those two and no higher: a mark only writes a time, so a retry is the same
+     * work again and the winner's row is simply updated.
+     *
+     * **This retry reaches a caller that marks OUTSIDE a transaction of its own, and only that caller.** Inside one,
+     * Laravel rethrows a concurrency error as a `DeadlockException` without retrying
+     * ({@see \Illuminate\Database\Concerns\ManagesTransactions::handleTransactionException}), because InnoDB has
+     * already rolled the whole outer transaction back and a savepoint cannot bring it back. So every caller that marks
+     * inside its own transaction carries the attempts ITSELF, and all three do: {@see \App\Services\SalesChannels\Inventory\ChannelOrderReservations::sync},
+     * {@see PoolSettings::save} and `ChannelProductController::settings`. A new caller has to be one or the other.
+     *
+     * @param iterable<PoolKey> $keys
+     */
     public function mark(iterable $keys): void
     {
         if (!config('sales_channels.stock.allocation.enabled')) {
             return;
         }
         foreach ($keys as $key) {
-            DB::table('inventory_pools')->upsert(
-                [$key->columns() + ['dirty_at' => now(), 'created_at' => now(), 'updated_at' => now()]],
-                ['location_id', 'product_id', 'variant_key'],
-                ['dirty_at', 'updated_at'],
+            DB::transaction(
+                fn (): int => DB::table('inventory_pools')->upsert(
+                    [$key->poolColumns() + ['dirty_at' => now(), 'created_at' => now(), 'updated_at' => now()]],
+                    PoolKey::poolUniqueBy(),
+                    ['dirty_at', 'updated_at'],
+                ),
+                attempts: 5,
             );
         }
     }
@@ -32,6 +56,17 @@ class DirtyPools
     public function pending(int $limit = 500): array
     {
         return InventoryPool::whereNotNull('dirty_at')->orderBy('dirty_at')->orderBy('id')->limit($limit)->get()
-            ->map(static fn (InventoryPool $pool): PoolKey => new PoolKey((int) $pool->location_id, (int) $pool->product_id, (string) $pool->variant_key))->all();
+            ->map(static fn (InventoryPool $pool): PoolKey => self::keyOf($pool))->all();
+    }
+
+    /** The row's own market, not the product's: a pool is worked out again as the market it was marked under, whatever the product says now. */
+    private static function keyOf(InventoryPool $pool): PoolKey
+    {
+        return new PoolKey(
+            locationId: (int) $pool->location_id,
+            productId: (int) $pool->product_id,
+            variantKey: (string) $pool->variant_key,
+            market: (string) ($pool->storefront_country ?? PoolKey::DEFAULT_MARKET),
+        );
     }
 }

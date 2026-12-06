@@ -66,32 +66,52 @@ class OrderTransactionRepository implements OrderTransactionRepositoryInterface
         return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit)->appends($filters);
     }
 
+    /**
+     * The date expressions each grouping may select, and they are exactly the expressions it groups by.
+     *
+     * This used to select all four (year, month, day and the day's name) whatever the grouping, which a server with
+     * ONLY_FULL_GROUP_BY refuses with error 1055 on `order_transactions.created_at` -- and which left the unselected
+     * parts functionally undetermined on a server that answers anyway. Nothing reads them: every caller hands the rows
+     * to {@see \App\Services\DashboardService::getDateWiseAmount()} (or its USD twin), which reads `sums` and the one
+     * key it grouped by. So the columns are the group's own, and the figures are the same figures.
+     */
+    private const DATE_PARTS_OF_GROUPING = [
+        'month' => 'YEAR(created_at) year, MONTH(created_at) month',
+        'day' => 'MONTH(created_at) month, DAY(created_at) day',
+        'day_of_week' => 'DAYNAME(created_at) day_of_week',
+    ];
+
+    /** @var array<string, list<string>> the aliases above, which is what the GROUP BY names */
+    private const COLUMNS_OF_GROUPING = [
+        'month' => ['year', 'month'],
+        'day' => ['month', 'day'],
+        'day_of_week' => ['day_of_week'],
+    ];
+
     public function getListWhereBetween(array $filters = [], ?string $selectColumn = null, ?string $whereBetween = null, ?string $groupBy = null, array $whereBetweenFilters = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
     {
+        $groupColumns = self::COLUMNS_OF_GROUPING[$groupBy] ?? [];
+
         return $this->orderTransaction->with($relations)->where($filters)
-            ->when($selectColumn == 'seller_amount', function ($query) {
-                $query->select(
-                    DB::raw('IFNULL(sum(seller_amount),0) as sums'),
-                    DB::raw('YEAR(created_at) year, MONTH(created_at) month,DAY(created_at) day,DAYNAME(created_at) day_of_week')
-                );
+            ->when($selectColumn == 'seller_amount', function ($query) use ($groupBy) {
+                $query->select($this->sumOfTheGroup(sum: 'IFNULL(sum(seller_amount),0) as sums', groupBy: $groupBy));
             })
-            ->when($selectColumn == 'admin_commission', function ($query) {
-                $query->select(
-                    DB::raw('IFNULL(sum(admin_commission),0) as sums'),
-                    DB::raw('YEAR(created_at) year, MONTH(created_at) month,DAY(created_at) day,DAYNAME(created_at) day_of_week')
-                );
+            ->when($selectColumn == 'admin_commission', function ($query) use ($groupBy) {
+                $query->select($this->sumOfTheGroup(sum: 'IFNULL(sum(admin_commission),0) as sums', groupBy: $groupBy));
             })
             ->whereBetween($whereBetween, $whereBetweenFilters)
-            ->when($groupBy == 'month', function ($query) use ($filters) {
-                return $query->groupBy('year', 'month');
-            })
-            ->when($groupBy == 'day', function ($query) use ($filters) {
-                return $query->groupBy('month', 'day');
-            })
-            ->when($groupBy == 'day_of_week', function ($query) use ($filters) {
-                return $query->groupBy('day_of_week');
+            ->when($groupColumns, function ($query) use ($groupColumns) {
+                return $query->groupBy($groupColumns);
             })
             ->get();
+    }
+
+    /** @return list<\Illuminate\Contracts\Database\Query\Expression> the aggregate, and the date parts of this grouping and no others */
+    private function sumOfTheGroup(string $sum, ?string $groupBy): array
+    {
+        $dateParts = self::DATE_PARTS_OF_GROUPING[$groupBy] ?? null;
+
+        return $dateParts === null ? [DB::raw($sum)] : [DB::raw($sum), DB::raw($dateParts)];
     }
 
     public function update(string $id, array $data): bool

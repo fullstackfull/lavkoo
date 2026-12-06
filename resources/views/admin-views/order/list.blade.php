@@ -250,7 +250,7 @@
 
 
                         <td class="k-table__num">
-                            <div class="k-num">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['totalAmount']), currencyCode: getCurrencyCode()) }}</div>
+                            <div class="k-num">{{ orderMoney(order: $order, amount: $orderTotalPriceSummary['totalAmount']) }}</div>
                             @if ($order->payment_status == 'paid')
                                 <span class="k-text-subtle" style="color:var(--k-success-text)">{{ translate('paid') }}</span>
                             @else

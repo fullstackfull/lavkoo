@@ -17,7 +17,7 @@ class ThemeVersion extends Model
     public const STATUS_ARCHIVED  = 'archived';
 
     protected $fillable = [
-        'theme_id', 'label', 'change_note', 'status', 'settings', 'based_on_version_id', 'published_at',
+        'theme_id', 'label', 'change_note', 'status', 'published_channel', 'settings', 'based_on_version_id', 'published_at',
         'publish_at', 'revision', 'checksum',
     ];
 
@@ -46,6 +46,33 @@ class ThemeVersion extends Model
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_PUBLISHED);
+    }
+
+    /** The website, as a value of `published_channel` (F-02). Null on the column means BOTH, which is what every version means today. */
+    public const CHANNEL_WEB = 'web';
+
+    /** The apps. */
+    public const CHANNEL_APP = 'app';
+
+    public const CHANNELS = [self::CHANNEL_WEB, self::CHANNEL_APP];
+
+    /**
+     * The versions that are live for one channel: those published FOR it, and those published for both.
+     *
+     * Asked only where `gcc.theme.publish_per_channel` is on; with it off the column is ignored and `published()` is the whole answer, so
+     * a platform that has never switched it on resolves exactly the version it resolves today.
+     */
+    public function scopeLiveFor(Builder $query, string $channel): Builder
+    {
+        return $query->published()->where(function (Builder $live) use ($channel): void {
+            $live->whereNull('published_channel');
+
+            if (in_array($channel, self::CHANNELS, true)) {
+                $live->orWhere('published_channel', $channel);
+            }
+        })
+            // A channel's own version wins over the one published for both: `order by published_channel is null` puts the specific first.
+            ->orderByRaw('case when published_channel is null then 1 else 0 end');
     }
 
     /**

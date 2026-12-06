@@ -201,7 +201,9 @@ Route::get('/cash', function () {
         Route::get('fulfillments', [FulfillmentController::class, 'orderFulfillments']);
     });
 
-    Route::group(['prefix' => 'notifications'], function () {
+    // `storefront` so that the app's X-Storefront header reaches the inbox: a broadcast limited to one market must not be listed by
+    // another market's app, and a reader that is never told which market it is serving cannot narrow anything (I1-04).
+    Route::group(['prefix' => 'notifications', 'middleware' => ['storefront']], function () {
         Route::controller(NotificationController::class)->group(function () {
             Route::get('/', 'list');
             Route::get('/seen', 'notification_seen')->middleware('auth:api');
@@ -345,8 +347,14 @@ Route::get('/cash', function () {
     });
 
     Route::group(['prefix' => 'customer', 'middleware' => 'auth:api'], function () {
+        // `storefront` on the profile READ alone, and not on the group around it nor on the whole customer group: the two balances it
+        // answers are the market's
+        // (J-09, E-04), and the app names that market in its `X-Storefront` header. Binding the context for the whole group would
+        // also narrow the lists under it -- the wish list, the comparison, the addresses -- and whether those belong to a market is
+        // not settled, so a wide bind could hide rows a customer already has. The middleware only READS the request, and while
+        // storefronts are off it answers the default storefront, so this is the Saudi platform as it stands.
         Route::controller(CustomerController::class)->group(function () {
-            Route::get('info', 'info');
+            Route::get('info', 'info')->middleware('storefront');
             Route::put('update-profile', 'update_profile');
             Route::get('account-delete/{id}', 'account_delete');
         });
@@ -419,8 +427,10 @@ Route::get('/cash', function () {
             });
         });
 
+        // The balance and the statement these two answer are the market's: both controllers already ask MarketBalanceReader, and
+        // without this the header never reached them, so the per-market read was unreachable (E-01, E-04).
         //wallet
-        Route::group(['prefix' => 'wallet'], function () {
+        Route::group(['prefix' => 'wallet', 'middleware' => 'storefront'], function () {
             Route::controller(UserWalletController::class)->group(function () {
                 Route::get('list', 'list');
                 Route::get('bonus-list', 'bonus_list');
@@ -428,7 +438,7 @@ Route::get('/cash', function () {
         });
 
         //loyalty
-        Route::group(['prefix' => 'loyalty'], function () {
+        Route::group(['prefix' => 'loyalty', 'middleware' => 'storefront'], function () {
             Route::controller(UserLoyaltyController::class)->group(function () {
                 Route::get('list', 'list');
                 Route::post('loyalty-exchange-currency', 'loyalty_exchange_currency');
@@ -488,6 +498,13 @@ Route::get('/cash', function () {
              */
             Route::get('home', 'home')->name('api.v1.theme.home');
             Route::get('version', 'version')->name('api.v1.theme.version');
+
+            /*
+             * The marketing name, logos and favicon of this storefront (F-13). It lives in this group rather than on
+             * /api/v1/config because that route deliberately resolves no storefront -- an app asks it before it knows
+             * which storefront it is in -- so a storefront's brand asked for there would always be the default's.
+             */
+            Route::get('brand', 'brand')->name('api.v1.theme.brand');
         });
     });
 

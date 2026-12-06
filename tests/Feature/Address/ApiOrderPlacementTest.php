@@ -59,7 +59,11 @@ class ApiOrderPlacementTest extends ApiAddressTestCase
      */
     private function openTheBorderTo(string $destination): void
     {
-        config(['gcc.shipping.cross_border.enabled' => true]);
+        config([
+            'gcc.shipping.cross_border.enabled' => true,
+            // H1-01: opening the border means the owner's pair list says so, which is what this helper's name has always claimed.
+            'gcc.shipping.cross_border.pairs' => ['SA' => [$destination]],
+        ]);
         (require database_path('migrations/2026_12_20_100000_create_product_destination_permissions_table.php'))->up();
         \App\Services\Shipping\ProductDestinationPermission::forget();
 
@@ -420,16 +424,6 @@ class ApiOrderPlacementTest extends ApiAddressTestCase
     #[DataProvider('modesAndAddresses')]
     public function test_the_money_of_an_order_is_what_the_cart_says_whatever_the_address_and_the_mode(string $mode, bool $structuredAddress): void
     {
-        Schema::table('coupons', function (Blueprint $table) {
-            $table->string('discount_type')->nullable();
-            $table->decimal('discount', 16, 2)->default(0);
-            $table->decimal('min_purchase', 16, 2)->default(0);
-            $table->decimal('max_discount', 16, 2)->default(0);
-            $table->integer('limit')->default(0);
-            $table->unsignedBigInteger('seller_id')->nullable();
-            $table->unsignedBigInteger('customer_id')->default(0);
-            $table->string('coupon_bearer')->nullable();
-        });
         Schema::create('order_details_rewards', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('order_id');

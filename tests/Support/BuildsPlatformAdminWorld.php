@@ -33,6 +33,12 @@ trait BuildsPlatformAdminWorld
         '2026_11_30_100200_create_platform_admin_audit_chain_tables.php',
     ];
 
+    /** Phase 3, additive like the rest: what a session gained so that an action can ask for the second factor again (L-15), and the devices it may be alerted on (L-16). */
+    private const PLATFORM_ADMIN_PHASE_THREE_MIGRATIONS = [
+        '2026_12_31_100000_add_step_up_to_platform_admin_tokens_table.php',
+        '2026_12_31_100100_create_platform_admin_devices_table.php',
+    ];
+
     /** The store tables and the admin sign-in columns, without the tables of the platform admin API. */
     protected function buildStoreTables(): void
     {
@@ -49,10 +55,10 @@ trait BuildsPlatformAdminWorld
             $table->unsignedBigInteger('order_details_id')->default(0);
             $table->unsignedBigInteger('customer_id')->default(0);
             $table->string('status');
-            $table->decimal('amount', 24, 2)->default(0);
+            $table->decimal('amount', 40, 20)->default(0);
             $table->unsignedBigInteger('product_id');
             $table->unsignedBigInteger('order_id')->default(0);
-            $table->text('refund_reason')->nullable();
+            $table->longText('refund_reason')->nullable();
             $table->timestamps();
         });
 
@@ -65,6 +71,7 @@ trait BuildsPlatformAdminWorld
         $this->buildSellerTables();
         $this->runPlatformAdminMigrations();
         $this->runPlatformAdminPhaseTwoMigrations();
+        $this->runPlatformAdminPhaseThreeMigrations();
     }
 
     /** What the seller credentials need: a seller, its staff, their roles and the keys it issued. Inferred, like the rest of the store tables. */
@@ -77,8 +84,8 @@ trait BuildsPlatformAdminWorld
             $table->string('email')->nullable();
             $table->string('password')->nullable();
             $table->string('status')->default('approved');
-            $table->string('auth_token')->nullable();
-            $table->decimal('stock_limit', 24, 2)->default(0);
+            $table->text('auth_token')->nullable();
+            $table->integer('stock_limit')->default(0);
             $table->softDeletes();
             $table->timestamps();
         });
@@ -142,6 +149,16 @@ trait BuildsPlatformAdminWorld
     protected function runPlatformAdminPhaseTwoMigrations(?string $only = null, array $except = []): void
     {
         foreach (self::PLATFORM_ADMIN_PHASE_TWO_MIGRATIONS as $file) {
+            if (($only === null || $only === $file) && !in_array($file, $except, true)) {
+                (require database_path("migrations/{$file}"))->up();
+            }
+        }
+    }
+
+    /** @param list<string> $except */
+    protected function runPlatformAdminPhaseThreeMigrations(?string $only = null, array $except = []): void
+    {
+        foreach (self::PLATFORM_ADMIN_PHASE_THREE_MIGRATIONS as $file) {
             if (($only === null || $only === $file) && !in_array($file, $except, true)) {
                 (require database_path("migrations/{$file}"))->up();
             }

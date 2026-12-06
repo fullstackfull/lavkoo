@@ -5,6 +5,8 @@ namespace App\Services\Shipping;
 use App\Models\Cart;
 use App\Models\ShippingAddress;
 use App\Services\Marketplace\ShippingRateService;
+use App\Services\Storefront\StorefrontCatalog;
+use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -58,13 +60,19 @@ final class DestinationShippingCost
     {
         $fromTheMethod = ['cost' => $methodCost, 'source' => $methodId === null ? null : 'method:' . $methodId];
 
-        if (!self::isOn() || $addressId === null) {
-            return $fromTheMethod;
+        $address = $addressId === null || !Schema::hasTable('shipping_addresses') ? null : ShippingAddress::find($addressId);
+
+        // The ROUTE first, where there is one. A route is more specific than a destination: Riyadh to Kuwait City and Kuwait City to
+        // Riyadh are two prices, from two warehouses, in two currencies, and a zone that rates "Kuwait" cannot tell them apart. It has
+        // its own switch and its own table rather than the zone setting, so a shop can price its routes without turning zones on --
+        // tying it to `zone_wise_shipping` would have made it undiscoverable.
+        $route = $this->crossBorderRoute(cartGroupId: $cartGroupId, address: $address);
+
+        if ($route !== null) {
+            return $route;
         }
 
-        $address = Schema::hasTable('shipping_addresses') ? ShippingAddress::find($addressId) : null;
-
-        if ($address === null) {
+        if (!self::isOn() || $address === null) {
             return $fromTheMethod;
         }
 
@@ -78,6 +86,61 @@ final class DestinationShippingCost
         return $rate === null
             ? $fromTheMethod
             : ['cost' => (float) $rate['cost'], 'source' => 'zone:' . $rate['zone']->id];
+    }
+
+    /**
+     * The rate of this basket's own ROUTE, or null when there is nothing a route can say (H1-07).
+     *
+     * `CrossBorderRouteRate` was built with its table, its three decimals and its decimal arithmetic, and it had NO CALLER: a route rate
+     * nobody asks is a rate nobody charges, which is the same shape as a capability register only a report consulted. This is the caller,
+     * and it is here rather than at the two surfaces for the reason this whole service exists -- the website and the app must be told the
+     * same figure, and two call sites are two chances to differ.
+     *
+     * Null for everything it cannot answer, so every caller then charges exactly what it charges today: no address, the switch off, no
+     * table, a market shipping to itself, a basket whose selling market is unknown, a storefront with no currency of its own (which is
+     * every default storefront, where a row typed in another currency is not an answer), or a parcel outside every band.
+     *
+     * **The source is the basket's selling market, with no fallback.** `StorefrontCatalog::countryOfCartGroup()` is the one reader of
+     * that question, and it answers null while storefronts are off or when the group's products name no country. `CheckoutCustomsQuote`
+     * falls back to the default market for the same question, deliberately, because a duty of nothing is the right answer for a domestic
+     * basket -- a PRICE has no such safe default, and charging a route rate for a route the basket is not on would be charging the wrong
+     * money.
+     *
+     * The weight and the value are handed over as TEXT at three decimals, because that is the unit a band is written in (a fils) and the
+     * rate service compares with bcmath: a float would put a parcel in the wrong band at the edge.
+     *
+     * @return array{cost: float, source: string}|null
+     */
+    private function crossBorderRoute(string|int $cartGroupId, ?ShippingAddress $address): ?array
+    {
+        $rates = app(CrossBorderRouteRate::class);
+
+        if ($address === null || !$rates->isEnabled()) {
+            return null;
+        }
+
+        $source = StorefrontCatalog::countryOfCartGroup((string) $cartGroupId);
+        $destination = DestinationCountryCode::of($address->country);
+
+        if ($source === null || $destination === null) {
+            return null;
+        }
+
+        $quote = $rates->quote(
+            source: $source,
+            destination: $destination,
+            currency: (string) (app(StorefrontCurrency::class)->currencyCodeInForce() ?? ''),
+            weight: $this->asText($this->basketWeightInKilograms($cartGroupId)),
+            orderValue: $this->asText($this->basketValue($cartGroupId)),
+        );
+
+        return $quote === null ? null : ['cost' => (float) $quote['cost'], 'source' => 'route:' . $quote['rate_id']];
+    }
+
+    /** A figure as the rate service reads one: plain text at three decimals, never exponent notation. */
+    private function asText(float $amount): string
+    {
+        return number_format($amount, 3, '.', '');
     }
 
     /**

@@ -31,7 +31,7 @@
             {{ $product['name'] }}
         </div>
         @if (getProductPriceByType(product: $product, type: 'discount', result: 'value') > 0)
-            <div class="fs-12 fw-medium text-decoration-line-through">{{ webCurrencyConverter(amount: $product['unit_price']) }}</div>
+            <div class="fs-12 fw-medium text-decoration-line-through">{{ productMoney(product: $product, amount: $product['unit_price']) }}</div>
         @endif
         <div class="pos-product-item_price">
             {{ getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'string', price: $product['unit_price'], from: 'panel') }}

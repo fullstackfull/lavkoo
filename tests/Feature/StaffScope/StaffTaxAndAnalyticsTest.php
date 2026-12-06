@@ -107,13 +107,22 @@ class StaffTaxAndAnalyticsTest extends TestCase
         $this->assertSame(0, (int) $this->sumOfTheShop()->total_orders);
     }
 
-    public function test_the_vendor_tax_report_narrows_its_raw_sum_by_the_rule_of_the_model_and_builds_without_a_statement_sqlite_does_not_know(): void
+    /**
+     * The driver guard this case used to require is GONE, because the statement it guarded is gone (2026-12-04).
+     *
+     * It ran `SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''))` in the constructor and the guard kept SQLite out of it;
+     * both are deleted, measured safe by `TaxReportsNeedNoLooseSqlModeTest`, which drives this controller's query and this raw sum with
+     * rows and gets the same figures on SQLite, MariaDB and MariaDB under `DB_STRICT_TESTS=1`. So what this case still holds is the two
+     * things that made it worth writing: the raw read of `orders` goes through the staff rule, and the controller builds on any engine --
+     * now without a guard, which is the stronger version of the same claim.
+     */
+    public function test_the_vendor_tax_report_narrows_its_raw_sum_by_the_rule_of_the_model_and_builds_on_any_engine(): void
     {
         $source = (string) file_get_contents((string) (new \ReflectionClass(VendorTaxReportController::class))->getFileName());
 
         $this->assertStringContainsString("app(StaffCountryScope::class)->narrowRawOrders(query: DB::table('orders'), orderIdColumn: 'orders.id')", $source);
-        $this->assertStringContainsString("in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)", $source);
-        $this->assertInstanceOf(VendorTaxReportController::class, app(VendorTaxReportController::class), 'the controller is built before the sign-in check of its routes, and the statement that is MySQL\'s is not run elsewhere');
+        $this->assertStringNotContainsString('sql_mode', $source, 'the report may not ask the server to stop enforcing ONLY_FULL_GROUP_BY again');
+        $this->assertInstanceOf(VendorTaxReportController::class, app(VendorTaxReportController::class), 'the controller is built before the sign-in check of its routes, and it no longer needs a statement only MySQL understands');
     }
 
     // ---- analytics ----------------------------------------------------------------------------------------------------------------------

@@ -131,6 +131,117 @@ class PublishedAppLinkTest extends TestCase
         }
     }
 
+    // ---- a market's own prefix (J-10) --------------------------------------------------------------
+
+    /**
+     * `/ae/product/x` means what `/product/x` means, in the Emirates.
+     *
+     * The app reads a market off the first segment the same way and under the same switch
+     * (`DeepLinkResolver.readLocally` in lavkooapp), so the two sides agree in both states: while
+     * storefronts are off a market's path is not a path this shop serves, and the link opens the web.
+     * That agreement is the criterion -- a shop that resolved a prefixed link while the app did not,
+     * or the other way round, would send the customer to a different screen depending on whether the
+     * network answered.
+     */
+    /**
+     * Both switches, because a market's path only EXISTS when the website serves one.
+     *
+     * `gcc.storefronts.paths.enabled` ships off and `config/gcc.php` says what that means: "the web routes answer at the root only, as
+     * today, and a country path answers 404". So with the master switch on and this one off, `/ae/product/x` is a page the website
+     * REFUSES -- and a resolver that answered a screen for it would send an app user to a product page that is not there, while an
+     * association file claiming it would hand iOS a path nothing serves.
+     *
+     * These tests were written switching the master flag alone, which is a configuration in which the links they resolve cannot be
+     * generated. `StorefrontPathPrefix::isEnabled()` requires both, which is the condition under which a prefixed link is real, and it is
+     * the one definition the website, the theme's actions and these links now share.
+     */
+    private function switchMarketPathsOn(): void
+    {
+        config(['gcc.storefronts.enabled' => true, 'gcc.storefronts.paths.enabled' => true]);
+
+        // And the markets this exercises have to be REACHABLE, because only an active market has a path. Every market but Saudi Arabia
+        // ships `'active' => false` -- the six-market design is approved and not switched on, and switching one on is the owner's G0
+        // decision, not a test's. So the markets are made active HERE, in this test's own configuration, exactly as
+        // `BuildsCompanyGatewayAccounts` does: nothing that ships changes, and the test still exercises six markets.
+        foreach (array_keys((array) config('gcc.storefronts.countries', [])) as $country) {
+            config(["gcc.storefronts.countries.{$country}.active" => true]);
+        }
+    }
+
+    public function test_a_market_prefix_resolves_to_the_same_screen_and_names_the_market(): void
+    {
+        $this->switchMarketPathsOn();
+
+        $answer = $this->resolve('/ae/product/panadol-extra-24-tablets');
+
+        $this->assertTrue($answer['resolved']);
+        $this->assertSame('product', $answer['target']);
+        $this->assertSame('panadol-extra-24-tablets', $answer['parameter']);
+        $this->assertSame('AE', $answer['storefront']);
+        $this->assertSame('/ae/product/panadol-extra-24-tablets', $answer['path'], 'the path is the one that was asked for, so the web fallback opens the real page');
+    }
+
+    public function test_every_market_of_the_configuration_is_read_off_the_path(): void
+    {
+        $this->switchMarketPathsOn();
+
+        foreach ((array) config('gcc.storefronts.countries') as $code => $market) {
+            $answer = $this->resolve('/' . $market['path'] . '/products');
+
+            $this->assertSame('product_list', $answer['target'], (string) $code);
+            $this->assertSame((string) $code, $answer['storefront'], (string) $code);
+        }
+    }
+
+    public function test_a_market_s_own_home_page_is_the_home_screen_of_that_market(): void
+    {
+        $this->switchMarketPathsOn();
+
+        $answer = $this->resolve('/kw');
+
+        $this->assertSame('home', $answer['target']);
+        $this->assertSame('KW', $answer['storefront']);
+    }
+
+    public function test_while_storefronts_are_off_a_market_s_path_is_not_a_path_this_shop_serves(): void
+    {
+        $this->assertFalse(config('gcc.storefronts.enabled'), 'the switch ships off, so this is the shipped behaviour');
+
+        $answer = $this->resolve('/ae/product/panadol-extra-24-tablets');
+
+        $this->assertSame('web', $answer['target']);
+        $this->assertNull($answer['storefront']);
+        $this->assertSame('this_path_is_not_published_as_an_app_link', $answer['reason']);
+    }
+
+    public function test_a_segment_that_is_not_a_market_is_not_stripped(): void
+    {
+        $this->switchMarketPathsOn();
+
+        $this->assertSame('web', $this->resolve('/zz/product/x')['target']);
+        $this->assertNull($this->resolve('/zz/product/x')['storefront']);
+        // And an unprefixed link is untouched by any of this.
+        $this->assertSame('product', $this->resolve('/product/x')['target']);
+        $this->assertNull($this->resolve('/product/x')['storefront']);
+    }
+
+    public function test_the_published_paths_cover_each_market_once_storefronts_are_on_and_not_before(): void
+    {
+        $service = app(DeepLinkResolver::class)->appLinks();
+
+        $this->assertNotContains('/ae/product/*', $service->paths('ios'), 'nothing of a market is published while the shop serves no market path');
+
+        $this->switchMarketPathsOn();
+        $ios = $service->paths('ios');
+
+        foreach ((array) config('gcc.storefronts.countries') as $market) {
+            $this->assertContains('/' . $market['path'], $ios);
+            $this->assertContains('/' . $market['path'] . '/product/*', $ios);
+            $this->assertContains('/' . $market['path'] . '/products', $ios);
+        }
+        $this->assertContains('/product/*', $ios, 'the unprefixed paths are still published');
+    }
+
     public function test_the_published_ios_paths_cover_every_route_the_app_can_open(): void
     {
         // iOS reads its path list out of the association file and opens the browser for anything

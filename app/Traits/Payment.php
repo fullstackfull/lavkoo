@@ -2,6 +2,7 @@
 
 namespace App\Traits;
 
+use App\Services\Payments\ConfirmedGatewayPolicy;
 use App\Services\Payments\PaymentAccountBinding;
 use App\Services\Storefront\GatewayCurrencyPolicy;
 use App\Services\Storefront\PaymentStorefront;
@@ -26,6 +27,7 @@ trait Payment
 
         app(StorefrontPaymentMethods::class)->assertNotSwitchedOff(method: StorefrontPaymentMethods::DIGITAL_PAYMENT);
         app(GatewayCurrencyPolicy::class)->assertAcceptable(gateway: (string) $payment_info->getPaymentMethod(), currencyCode: (string) $payment_info->getCurrencyCode());
+        app(ConfirmedGatewayPolicy::class)->assertConfirmed(gateway: (string) $payment_info->getPaymentMethod(), currencyCode: (string) $payment_info->getCurrencyCode());
 
         $payment = new PaymentRequest();
         $payment->payment_amount = $payment_info->getPaymentAmount();

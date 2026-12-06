@@ -112,3 +112,6 @@ id_ed25519
 auth.json
 credentials.json
 service-account*.json
+
+# Logs of a chunked gate run (scripts/ci/gate-in-chunks.sh). Run artifacts, sometimes hundreds of megabytes: the summary belongs in a handoff, the raw logs do not belong in git.
+/storage/gate/

@@ -59,6 +59,15 @@ class WalletBalanceWritersTest extends TestCase
      * @var array<string, list<string>> file => the kind of each write-shaped form reported in it
      */
     private const WALLET_READS_THE_SCANNER_REPORTS = [
+        // In the scanner's own order, which is the order the file paths sort in: the comparison below is an assertSame, so a list written
+        // in another order fails on the order and says nothing about the files.
+        //
+        // The customer profile answer (J-09, E-01): `array_replace($user->toArray(), ['wallet_balance' => ..., 'loyalty_point' => ...])`
+        // puts the two market balances into the RESPONSE and deliberately not onto the model -- `$user` is the authenticated instance for
+        // the whole request, and writing a market's figure onto it would leave the wrong number in the one column every movement is still
+        // written to, for anything later in the request that saved it. Read and confirmed against the commit that introduced it
+        // (7e8386f4), which says exactly that in its own comment. Nothing here reaches the database.
+        'app/Http/Controllers/RestAPI/v1/CustomerController.php' => ['array key given a value'],
         // The POS customer lookup (E-04): 'wallet_balance' => the market balance MarketBalanceReader answered. A payload key, not a column.
         'app/Http/Resources/Seller/PosCustomerResource.php' => ['array key given a value'],
     ];
@@ -67,6 +76,17 @@ class WalletBalanceWritersTest extends TestCase
     private const LOYALTY_WRITERS = [
         'app/Repositories/LoyaltyPointTransactionRepository.php' => ['assignment'],
         'app/Utils/CustomerManager.php' => ['assignment'],
+    ];
+
+    /**
+     * The same thing for the points, and it needed its own list rather than a share of the wallet's: the profile answer replaces BOTH
+     * balances in one `array_replace`, so the scanner reports the file once per column and the loyalty assertion had no reads allowance at
+     * all. A file on neither list still fails, which is the whole point of both.
+     *
+     * @var array<string, list<string>> file => the kind of each write-shaped form reported in it
+     */
+    private const LOYALTY_READS_THE_SCANNER_REPORTS = [
+        'app/Http/Controllers/RestAPI/v1/CustomerController.php' => ['array key given a value'],
     ];
 
     /**
@@ -162,13 +182,35 @@ class WalletBalanceWritersTest extends TestCase
     }
 
     /**
-     * A file the scan can read past without reading it: to write a balance a file has to name its column, and to name it the file has to spell `wallet` or `loyalty`, or escape a
-     * character of one. Nothing else the scanner resolves -- a constant, a list a constant holds, a concatenation, a property, the variable a loop binds -- can produce the name
-     * out of a file that holds none of those three. It is an optimisation and nothing more, and it is pinned as one: the whole scan was measured with it and without it over all
-     * 4511 files, byte-identical both ways (md5 094e7856fb41f03533b0606ebdec8038), 24.3s down to 7.8s with 4219 files skipped. The roots stay as they are; reading less is
-     * not how this test is made affordable.
+     * The writes of one column in one file, or nothing when the file cannot be naming a balance column at all.
+     *
+     * The skip is an optimisation and nothing more, and it reads the file THE WAY THE SCANNER READS IT -- [namesABalanceColumn], which spells
+     * indirect names out first and is the same reading the migration list above is held to. One reading, asked once, is the whole point: a file
+     * is skipped only where the scanner's own reader cannot find the name in it.
+     *
+     * **WHAT STOOD HERE LOST MONEY WRITES, and how is worth keeping.** The skip matched the RAW source for `wallet`, `loyalty` or an escape of a
+     * character of one, under a docblock asserting that nothing the scanner resolves -- a constant, a list a constant holds, a concatenation, a
+     * property, the variable a loop binds -- could produce the name out of a file holding none of the three. A CONCATENATION can, and WHERE it is
+     * cut is the whole of it: `'wallet' . '_balance'` the skip finds, because the file spells `wallet` whole, and `'wal' . 'let_balance'` it does
+     * not, because the file spells no part of the name whole while the scanner joins it back together.
+     * Measured over this tree on 2026-12-04: of the two-piece splits of the two names, **5 of the 13 splits of `wallet_balance` and 6 of the 12
+     * of `loyalty_point` -- eleven forms -- were SEEN by the scanner and SKIPPED before it ever saw them**, which is every split that cuts the
+     * first word before it is complete. e:71 proved a planted write in such a file taking a `decimal(40,20)` balance to zero with this guard
+     * green at 121 tests.
+     *
+     * The measurement that bought the raw skip compared the SCANNER's output over the tree, not the GUARD's behaviour on a file the skip
+     * excludes, and those are two different questions. Re-measured here over all 5,200 files: the three readings give byte-identical output on
+     * today's tree (md5 `2e12ad16a6ac3c2cd37affdd9cd6cb3a`), at no skip 30.2s with 5,200 files handed to the scanner, the raw skip 10.0s with
+     * 402, and **this reading 7.4s with 58**. The correct skip is the cheapest of the three, because it hands over a seventh of what the raw one
+     * did, so there was never a trade here to make. And byte-identical output TODAY is exactly what the raw skip could claim as well: that claim
+     * is worth the eleven forms, which is to say it holds until somebody writes one of them.
+     *
+     * @return list<string>
      */
-    private const NAMES_OR_ESCAPES_A_BALANCE_COLUMN = '/wallet|loyalty|\\\\x[0-9a-fA-F]|\\\\[0-7]{2}/i';
+    private static function writesFoundIn(string $source, string $column): array
+    {
+        return self::namesABalanceColumn($source) ? self::writesOf($column, $source) : [];
+    }
 
     /** @return array<string, list<string>> relative path => the writes of the column found in it */
     private function writersOf(string $column): array
@@ -176,11 +218,7 @@ class WalletBalanceWritersTest extends TestCase
         $found = [];
 
         foreach ($this->scannedFiles() as $file) {
-            $source = (string) file_get_contents(self::root() . '/' . $file);
-            if (preg_match(self::NAMES_OR_ESCAPES_A_BALANCE_COLUMN, $source) !== 1) {
-                continue;
-            }
-            $writes = self::writesOf($column, $source);
+            $writes = self::writesFoundIn((string) file_get_contents(self::root() . '/' . $file), $column);
             if ($writes !== []) {
                 $found[$file] = $writes;
             }
@@ -228,7 +266,7 @@ class WalletBalanceWritersTest extends TestCase
 
     public function test_the_loyalty_points_are_written_by_their_two_writers_and_nothing_else(): void
     {
-        $this->assertOnlyTheseWrite(column: 'loyalty_point', allowed: self::LOYALTY_WRITERS);
+        $this->assertOnlyTheseWrite(column: 'loyalty_point', allowed: self::LOYALTY_WRITERS + self::LOYALTY_READS_THE_SCANNER_REPORTS);
     }
 
     public function test_the_scan_reads_every_root_it_names_so_a_narrowed_root_cannot_make_it_pass(): void
@@ -271,6 +309,59 @@ class WalletBalanceWritersTest extends TestCase
             $this->assertSame([], self::writesOf('wallet_balance', $source), $migration);
             $this->assertSame([], self::writesOf('loyalty_point', $source), $migration);
         }
+    }
+
+    /**
+     * EVERY two-piece split of both column names reaches the scanner, which is the hole e:71 proved and the only thing the skip above may not do.
+     *
+     * This drives [writesFoundIn], the guard's own per-file path -- the skip and the scan together, in that order -- and not the scanner alone.
+     * Calling the scanner directly is what the round that introduced the raw skip did, and it is why its four-way harness could not have caught
+     * this: `columnWritesIn()` has no skip in front of it, so a test that calls it proves nothing about a file the guard never opens.
+     *
+     * Each case plants ONE write of the column, under a name cut in two, in a source that holds nothing else. 25 forms: 13 splits of
+     * `wallet_balance` and 12 of `loyalty_point`. Eleven of them were skipped before this change -- every split that cuts the first word short --
+     * and a raw-source skip reinstated in any spelling turns those eleven red here. There is no prefix of either name that a two-piece split
+     * cannot straddle, so widening a substring is not a cure and this case is what says so.
+     */
+    #[DataProvider('everySplitOfABalanceColumn')]
+    public function test_a_balance_column_cut_in_two_still_reaches_the_scanner(string $column, string $source, bool $theRawSkipSawIt): void
+    {
+        $this->assertSame(
+            ['array key given a value'],
+            self::writesFoundIn($source, $column),
+            $theRawSkipSawIt
+                ? "the guard must find this write of {$column}"
+                : "the guard must find this write of {$column}, and the raw-source skip this replaced did NOT: the file spells no part of the name whole",
+        );
+    }
+
+    /**
+     * Both column names, split at every position, with whether the RAW-source skip would have handed the file over.
+     *
+     * The flag is not an assertion about dead code: it is what makes the eleven forms legible in the failure message, so that a future round
+     * reinstating a cheap skip reads WHY its red cases are red instead of re-deriving it.
+     *
+     * @return array<string, array{string, string, bool}>
+     */
+    public static function everySplitOfABalanceColumn(): array
+    {
+        $cases = [];
+
+        foreach (['wallet_balance', 'loyalty_point'] as $column) {
+            $firstWord = strstr($column, '_', true);
+
+            for ($at = 1; $at < strlen($column); $at++) {
+                $left = substr($column, 0, $at);
+                $right = substr($column, $at);
+                $cases["{$left}|{$right}"] = [
+                    $column,
+                    "<?php\n\$column = '{$left}' . '{$right}';\nDB::table('users')->update([\$column => 0]);\n",
+                    $at >= strlen((string) $firstWord),
+                ];
+            }
+        }
+
+        return $cases;
     }
 
     public function test_a_file_that_spells_a_balance_column_indirectly_still_names_one(): void
@@ -346,6 +437,58 @@ class WalletBalanceWritersTest extends TestCase
             'the column held by a static property' => ["class X { private static \$col = 'wallet_balance';\npublic function z() { DB::table('users')->update([self::\$col => 0]); } }", 'wallet_balance', 1],
             'the column read out of a list a constant holds' => ["class X { private const MONEY = ['wallet' => 'wallet_balance'];\npublic function z() { DB::table('users')->update([self::MONEY['wallet'] => 0]); } }", 'wallet_balance', 1],
             'raw SQL behind a block comment' => ['DB::statement("/* nightly reset */ update users set wallet_balance = 0");', 'wallet_balance', 1],
+
+            // An EXECUTABLE comment is not a comment: MySQL and MariaDB run what is inside it, and MariaDB runs a /*M! one too. Each of
+            // these was measured writing on MariaDB 10.11.14, and they are in the loss ledger (NoRoundMayLoseABalanceWriteFormTest)
+            // because 61899f41 named them and left them open. ExecutableCommentsRunOnTheEngineTest re-reads them on the CI engines.
+            'raw SQL inside an executable comment' => ['DB::statement("/*! update users set wallet_balance = 0 */");', 'wallet_balance', 1],
+            'raw SQL inside an executable comment gated below the server' => ['DB::statement("/*!50000 update users set loyalty_point = 0 */");', 'loyalty_point', 1],
+            'raw SQL inside a MariaDB-only executable comment' => ['DB::statement("/*M!100000 update users set wallet_balance = 0 */");', 'wallet_balance', 1],
+            'raw SQL where only the balance assignment is inside the executable comment' => ['DB::statement("update users set /*! wallet_balance = 0, */ loyalty_point = 1 where id = 1");', 'wallet_balance', 1],
+            'raw SQL that inserts the column inside an executable comment' => ['DB::unprepared("/*!40000 insert into users (id, wallet_balance) values (1, 0) */");', 'wallet_balance', 1],
+            // Reported although the gate is shut on BOTH engines we run (999999 is above MySQL 8.0's number and above MariaDB 11.4.2's):
+            // a gate opens on the SERVER's number, and no server is attached to a file being read, so the reader assumes the worst. This
+            // is the false alarm that choice costs, and it is cheaper than the write it would otherwise lose. Not in the loss ledger,
+            // which is for forms that move money.
+            'raw SQL inside an executable comment whose gate is shut on both our engines' => ['DB::statement("/*!999999 update users set wallet_balance = 0 */");', 'wallet_balance', 1],
+            // The two markers no engine runs, both measured inert on MariaDB 10.11.14: the M is case-sensitive and no space is allowed
+            // before the marker. These are comments, so they are stripped, so nothing is reported -- which is what the engine does too.
+            'a comment whose executable marker is lowercase, which no engine runs' => ['DB::statement("/*m! update users set wallet_balance = 0 */");', 'wallet_balance', 0],
+            'a comment with a space before its executable marker, which no engine runs' => ['DB::statement("/* ! update users set wallet_balance = 0 */");', 'wallet_balance', 0],
+            // THE NAME ASSEMBLED INTO THE STATEMENT rather than interpolated into it, the third of the three holes 61899f41 named. Fourteen forms, each one measured on
+            // MariaDB 10.11.14 to write a balance: thirteen take a decimal(40,20) seeded at 350.12345678901234567890 to zero, and the concatenated INSERT writes a zero
+            // balance into a new row. In every one of them the file spells the name in full -- in a variable, a constant, or a literal argument -- so none of them is the
+            // name this reader declares it cannot see. They are read by substituting the holders of the name and then resolving the builders, which is one normalisation
+            // more and not a second reading: see PlatformWriteScanner::withHeldNamesRead() and ::withStringsAssembled().
+            'raw SQL whose column name is concatenated from a variable' => ['$column = \'wallet_balance\'; DB::statement("update users set " . $column . " = 0");', 'wallet_balance', 1],
+            'raw SQL whose column name is concatenated with no space around the operator' => ['$column = \'wallet_balance\'; DB::statement("update users set ".$column." = 0");', 'wallet_balance', 1],
+            'raw SQL built by sprintf out of a variable holding the name' => ['$column = \'wallet_balance\'; DB::statement(sprintf("update users set %s = 0", $column));', 'wallet_balance', 1],
+            'raw SQL built by sprintf out of the name itself' => ['DB::statement(sprintf("update users set %s = 0", \'wallet_balance\'));', 'wallet_balance', 1],
+            'raw SQL built by vsprintf out of a list' => ['$column = \'wallet_balance\'; DB::statement(vsprintf("update users set %s = 0", [$column]));', 'wallet_balance', 1],
+            'raw SQL built by imploding the pieces of the statement' => ['$column = \'wallet_balance\'; DB::statement(implode("", ["update users set ", $column, " = 0"]));', 'wallet_balance', 1],
+            'raw SQL built by imploding whole assignments' => ['DB::statement("update users set " . implode(", ", ["wallet_balance = 0", "loyalty_point = 0"]));', 'wallet_balance', 1],
+            'raw SQL built by putting the name in a placeholder with str_replace' => ['$column = \'wallet_balance\'; DB::statement(str_replace(":c", $column, "update users set :c = 0"));', 'wallet_balance', 1],
+            'raw SQL built by putting the name in a placeholder with strtr' => ['$column = \'wallet_balance\'; DB::statement(strtr("update users set :c = 0", [":c" => $column]));', 'wallet_balance', 1],
+            'raw SQL whose column name is appended to the statement on a line of its own' => ['$column = \'wallet_balance\'; $sql = "update users set "; $sql .= $column; $sql .= " = 0"; DB::statement($sql);', 'wallet_balance', 1],
+            'raw SQL half built in a variable and finished at the call that runs it' => ['$column = \'wallet_balance\'; $sql = "update users set " . $column; DB::statement($sql . " = 0");', 'wallet_balance', 1],
+            'raw SQL built by sprintf out of a constant' => ['class X { private const C = \'wallet_balance\'; public function z() { DB::statement(sprintf("update users set %s = 0", self::C)); } }', 'wallet_balance', 1],
+            'raw SQL whose column name is read out of a list a constant holds by its number' => ['class X { private const C = [\'wallet_balance\']; public function z() { DB::statement("update users set " . self::C[0] . " = 0"); } }', 'wallet_balance', 1],
+            'raw SQL that inserts a column list concatenated from a variable' => ['$column = \'wallet_balance\'; DB::statement("insert into users (id, " . $column . ") values (1, 0)");', 'wallet_balance', 1],
+            // And the twelve that must stay QUIET, which is the half of this reading that can go wrong without a test saying so: a reader that substitutes a name and
+            // resolves a builder can invent a statement nobody wrote. Each of these names the column, or builds a string, and writes no balance -- the name read, the
+            // statement reached and the clause it lands in all still have to agree.
+            'a builder that selects the column rather than writing it' => ['$column = \'wallet_balance\'; DB::select(sprintf("select %s from users where id = 1", $column));', 'wallet_balance', 0],
+            'a builder that names the column in a where and writes another' => ['$column = \'wallet_balance\'; DB::statement(sprintf("update users set is_active = 1 where %s > 0", $column));', 'wallet_balance', 0],
+            'an implode that names the column in a where and writes another' => ['$column = \'wallet_balance\'; DB::statement("update users set is_active = 1 where " . implode(" and ", [$column . " > 0"]));', 'wallet_balance', 0],
+            'a builder handed a value this reader cannot see, which it must not guess at' => ['DB::statement(sprintf("update users set %s = 0", $whatever));', 'wallet_balance', 0],
+            'strtr in its two-string form, which maps single characters and cannot spell a column' => ['$column = \'wallet_balance\'; DB::statement(strtr("update users set :c = 0", ":c", $column));', 'wallet_balance', 0],
+            'a list indexed past its end, which holds no name to read' => ['class X { private const C = [\'wallet_balance\']; public function z() { DB::statement("update users set " . self::C[3] . " = 0"); } }', 'wallet_balance', 0],
+            'the name assembled into a statement that changes the shape of the column and writes no value' => ['$column = \'wallet_balance\'; DB::statement("alter table users modify " . $column . " decimal(40,20) not null");', 'wallet_balance', 0],
+            'a conversion that takes a number where no name goes' => ['DB::statement(sprintf("update users set is_active = %d where id = 1", 1));', 'wallet_balance', 0],
+            'a variable assembled across statements that never becomes a statement' => ['$note = "balance "; $note .= "checked"; Log::info($note . " today");', 'wallet_balance', 0],
+            'the column concatenated into a line of a log' => ['$column = \'wallet_balance\'; Log::info("read " . $column . " for the seller screen");', 'wallet_balance', 0],
+            'an implode that builds the list a select reads' => ['$column = \'wallet_balance\'; DB::select("select " . implode(", ", ["id", $column]) . " from users");', 'wallet_balance', 0],
+            'a str_replace that builds a label and not a statement' => ['$column = \'wallet_balance\'; $label = str_replace("_", " ", $column);', 'wallet_balance', 0],
             'raw SQL behind a comment line' => ['DB::unprepared("-- reset\nupdate users set wallet_balance = 0");', 'wallet_balance', 1],
             'raw SQL with a semicolon inside one of its literals' => ['DB::statement("update users set remark = \'cleared; see ticket\', wallet_balance = 0");', 'wallet_balance', 1],
             // The eight below set the balance to zero on MariaDB 10.11.14 and were each read as no write at all while the reader cut the statement at its first `where` instead of

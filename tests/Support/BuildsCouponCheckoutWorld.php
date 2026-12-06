@@ -5,10 +5,8 @@ namespace Tests\Support;
 use App\Models\User;
 use App\Services\Storefront\CouponCountry;
 use App\Services\Storefront\StorefrontCatalog;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 
 /**
@@ -43,34 +41,10 @@ trait BuildsCouponCheckoutWorld
     {
         $this->buildSixStorefrontCheckoutWorld();
         $this->setSetting(type: 'minimum_order_amount_status', value: '0');
-        $this->giveTheCouponAndOrderTablesTheirRealColumns();
+        $this->buildTheCouponsOfTheCheckout();
         $this->useOneShippingCostForTheWholeOrder();
         $this->giveTheVendorAProduct();
         $this->runThePlatformAsItShips();
-    }
-
-    /** The coupons table of the checkout world only knows what the cart reads, and an order keeps its amounts to the fraction the real table does. */
-    private function giveTheCouponAndOrderTablesTheirRealColumns(): void
-    {
-        Schema::table(table: 'coupons', callback: function (Blueprint $table) {
-            $table->string('added_by')->default('admin');
-            $table->string('coupon_bearer')->default('inhouse');
-            $table->unsignedBigInteger('seller_id')->nullable();
-            $table->unsignedBigInteger('customer_id')->default(0);
-            $table->string('title')->nullable();
-            $table->decimal('min_purchase', 40, 20)->default(0);
-            $table->decimal('max_discount', 40, 20)->default(0);
-            $table->decimal('discount', 40, 20)->default(0);
-            $table->string('discount_type')->default('amount');
-            $table->integer('limit')->nullable();
-        });
-        $this->runCouponCountryMigration();
-
-        (require database_path('migrations/2025_07_24_104352_create_order_details_rewards_table.php'))->up();
-        Schema::table(table: 'orders', callback: function (Blueprint $table) {
-            $table->decimal('discount_amount', 40, 20)->nullable()->change();
-            $table->decimal('order_amount', 40, 20)->default(0)->change();
-        });
     }
 
     /** The shop's own shipping with one cost per order: the only mode in which the cost a customer was quoted stays on the cart, and the vendor's shipping follows it. */

@@ -12,6 +12,7 @@ use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Models\Admin;
 use Illuminate\Cache\RateLimiter;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Http\Request;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +21,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
+use Illuminate\Testing\TestResponse;
 use Tests\Support\BuildsFulfillmentSchema;
 use Tests\Support\ReadsRouteMiddleware;
 use Tests\TestCase;
@@ -37,6 +39,14 @@ class AdminRouteAuthenticationTest extends TestCase
 {
     use BuildsFulfillmentSchema;
     use ReadsRouteMiddleware;
+
+    /** Two callers of the sign-in form, so that being throttled can be told from the screen being shut. */
+    private const ONE_CALLER = '203.0.113.9';
+
+    private const ANOTHER_CALLER = '198.51.100.7';
+
+    /** What the signed-in employee of the mid-session test knows. Not a credential of anything: the fixture makes the account. */
+    private const THEIR_PASSWORD = 'Their#Own1Password';
 
     /** Public by design: the admin sign-in screens (guest-only, throttled). */
     private const PUBLIC_BY_DESIGN = [
@@ -93,6 +103,12 @@ class AdminRouteAuthenticationTest extends TestCase
             RecordHttpTelemetry::class, MonitorRequest::class, RecordAnalytics::class, ActivationCheckMiddleware::class,
         ]);
         Http::preventStrayRequests();
+        // The limiter's counters live in the cache and outlast a test, so a class that sends attempts until a 429 would otherwise start
+        // the next test already barred.
+        foreach ([self::ONE_CALLER, self::ANOTHER_CALLER] as $caller) {
+            app(RateLimiter::class)->clear(sha1('auth' . $caller));
+        }
+        Cache::flush();
     }
 
     public function test_a_route_that_opts_out_of_the_guard_is_not_counted_as_guarded(): void
@@ -251,6 +267,107 @@ class AdminRouteAuthenticationTest extends TestCase
         DB::table('admins')->where('id', 1)->update(['status' => 0]);
 
         $this->actingAs(Admin::findOrFail(1), 'admin')->get('admin/zz-status-probe')->assertOk()->assertSee('in');
+    }
+
+    /**
+     * The limiter LIMITS, which is the half no test covered: attempts are sent until the barrier answers.
+     *
+     * `test_the_auth_throttle_is_counted_per_caller_and_is_not_unlimited` reads the limit object -- its `maxAttempts` and its key -- and a
+     * limit object says nothing about what the stack does with it. A `Limit::none()->by($request->ip())` passes that test, so the only
+     * evidence that a guessing attack is stopped is a 429 arriving at the attempt after the policy's own number.
+     *
+     * The number is read from the policy rather than typed, because `auth_attempts_per_minute` is configurable between 1 and 600 and a
+     * literal here would pin the default instead of the rule.
+     */
+    public function test_the_sign_in_throttle_answers_429_after_the_policys_number_of_attempts(): void
+    {
+        $allowed = app(RateLimiter::class)->limiter('auth')(Request::create('/login', 'POST', server: ['REMOTE_ADDR' => self::ONE_CALLER]))->maxAttempts;
+
+        $this->assertGreaterThan(0, $allowed);
+        $this->assertLessThan(60, $allowed, 'a barrier that lets sixty guesses a minute through is not what this test should be driving');
+
+        for ($attempt = 1; $attempt <= $allowed; $attempt++) {
+            $this->assertNotSame(
+                429,
+                $this->guessAPasswordFrom(self::ONE_CALLER)->getStatusCode(),
+                "attempt {$attempt} of {$allowed} was refused by the throttle, so the barrier is tighter than the policy says",
+            );
+        }
+
+        $this->guessAPasswordFrom(self::ONE_CALLER)->assertStatus(429);
+    }
+
+    /** And it is counted per caller in the stack as well as in the limit object: the next IP along starts at nothing. */
+    public function test_one_caller_being_throttled_does_not_shut_the_sign_in_screen_for_everybody(): void
+    {
+        $allowed = app(RateLimiter::class)->limiter('auth')(Request::create('/login', 'POST', server: ['REMOTE_ADDR' => self::ONE_CALLER]))->maxAttempts;
+
+        for ($attempt = 0; $attempt <= $allowed; $attempt++) {
+            $this->guessAPasswordFrom(self::ONE_CALLER);
+        }
+
+        $this->guessAPasswordFrom(self::ONE_CALLER)->assertStatus(429);
+        $this->assertNotSame(429, $this->guessAPasswordFrom(self::ANOTHER_CALLER)->getStatusCode(), 'the throttle is shared by every caller at once');
+    }
+
+    /**
+     * The exemption is the first admin's ID and not the Master Admin ROLE, which is what the only fixture for it could not tell apart.
+     *
+     * `AdminMiddleware` compares `Auth::guard('admin')->id() != 1`. Admin 1 holds the Master Admin role in every fixture and on every
+     * installation, so a test that switches admin 1 off and sees it let in cannot say which of the two let it in -- and the difference
+     * matters: if the rule were the role, switching off a second holder of the master role would not lock them out either, and an account
+     * somebody had deliberately disabled would keep the panel.
+     *
+     * So the two are separated: admin 1 is given an ORDINARY role and switched off, and admin 2 is given the MASTER role and switched off.
+     */
+    public function test_the_status_check_exempts_the_first_admin_by_its_id_and_not_by_its_role(): void
+    {
+        Route::get('admin/zz-status-probe', static fn (): string => 'in')->middleware('admin');
+
+        DB::table('admins')->where('id', 1)->update(['status' => 0, 'admin_role_id' => 2]);
+        DB::table('admins')->where('id', 2)->update(['status' => 0, 'admin_role_id' => 1]);
+
+        $this->actingAs(Admin::findOrFail(1), 'admin')->get('admin/zz-status-probe')->assertOk()->assertSee('in');
+
+        $this->actingAs(Admin::findOrFail(2), 'admin')->get('admin/zz-status-probe')->assertRedirect();
+        $this->assertFalse(Auth::guard('admin')->check(), 'holding the master role is not the exemption: only being the first admin is');
+    }
+
+    /**
+     * And the turning-out is a real sign-out of a real session, not the guard forgetting its in-memory user.
+     *
+     * `actingAs` writes no session, so the sibling assertion above reads only what the guard holds for the length of one request. The
+     * employee is signed in through the REAL sign-in route here, so there is a session cookie to lose, and the account is switched off
+     * between that and the next request -- which is the shape of the thing in life: a session opened while the account was live, used after
+     * somebody disabled it.
+     *
+     * The second request is the proof: once turned out, the next one is answered 404, which is what `AdminMiddleware` does to a request
+     * that is not a signed-in admin at all. A guard that merely redirected would still be signed in for it.
+     */
+    public function test_an_account_switched_off_mid_session_loses_the_session_and_not_only_the_request(): void
+    {
+        Route::get('admin/zz-status-probe', static fn (): string => 'in')->middleware('admin');
+        Schema::table('admins', fn (Blueprint $table) => $table->string('password')->nullable());
+        DB::table('admins')->where('id', 2)->update(['password' => bcrypt(self::THEIR_PASSWORD), 'status' => 1]);
+
+        $this->post('/login', ['email' => 'catalog@example.test', 'password' => self::THEIR_PASSWORD, 'role' => 'employee'])->assertRedirect();
+        $this->assertTrue(Auth::guard('admin')->check(), 'the employee did not sign in, so this test would prove nothing about losing a session');
+        $this->get('admin/zz-status-probe')->assertOk()->assertSee('in');
+
+        DB::table('admins')->where('id', 2)->update(['status' => 0]);
+        // One process serves every request of a test, and the session guard holds the user it already resolved; production starts a new
+        // process per request and reads the row again. Forgetting the resolved user is what makes the next request the next request.
+        Auth::guard('admin')->forgetUser();
+
+        $this->get('admin/zz-status-probe')->assertRedirect();
+        $this->get('admin/zz-status-probe')->assertNotFound();
+        $this->assertFalse(Auth::guard('admin')->check(), 'the session survived the account being switched off');
+    }
+
+    /** One wrong guess at the sign-in form, from one caller. */
+    private function guessAPasswordFrom(string $ip): TestResponse
+    {
+        return $this->post('/login', ['email' => 'master@example.test', 'password' => 'not#Their1Password', 'role' => 'admin'], ['REMOTE_ADDR' => $ip]);
     }
 
     /** Whether a route is one a stranger can present a password to: an action of SIGN_IN_ACTIONS on a sign-in controller. */

@@ -18,6 +18,7 @@ use App\Enums\ViewPaths\Vendor\POS;
 use App\Http\Controllers\BaseController;
 use App\Services\CartService;
 use App\Services\POSService;
+use App\Services\Storefront\StorefrontCatalog;
 use App\Traits\CalculatorTrait;
 use App\Traits\CommonTrait;
 use App\Traits\CustomerTrait;
@@ -426,6 +427,7 @@ class POSController extends BaseController
     protected function calculateCartItemsData(string $cartName, array $customerCartData): array
     {
         $cartItemValue = [];
+        $cartProductsOnScreen = [];
         $subTotalCalculation = [
             'countItem' => 0,
             'totalQuantity' => 0,
@@ -456,6 +458,7 @@ class POSController extends BaseController
                         if ($cartItem['customerId'] == $customerCartData[$cartName]['customerId']) {
                             $cartItem['productSubtotal'] = $cartSubTotalCalculation['productSubtotal'];
                             $cartItemValue[] = $cartItem;
+                            $cartProductsOnScreen[] = $product;
                             $subTotalCalculation['customerOnHold'] = $cartItem['customerOnHold'];
 
                             $subTotalCalculation['countItem'] += $cartSubTotalCalculation['countItem'];
@@ -480,6 +483,9 @@ class POSController extends BaseController
             'productSubtotal' => $subTotalCalculation['productSubtotal'],
             'totalTax' => $subTotalCalculation['totalTax'],
             'cartItemValue' => $cartItemValue,
+            // The one market the goods on the counter belong to, so the screen prices the sale in the money it will be
+            // written and invoiced in. Read off the lines actually shown, which are this customer's alone.
+            StorefrontCatalog::COLUMN => StorefrontCatalog::soleMarketOf(products: $cartProductsOnScreen),
             'customerOnHold' => $subTotalCalculation['customerOnHold'] ?? false,
             'couponDiscount' => $totalCalculation['couponDiscount'],
             'extraDiscount' => $totalCalculation['extraDiscount'],

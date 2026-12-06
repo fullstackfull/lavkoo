@@ -32,6 +32,8 @@ class LegacyModeSafetyTest extends TestCase
 
     private mixed $portBefore = null;
 
+    private mixed $socketBefore = null;
+
     private const PERSON = 'The head of the Kuwait market';
 
     private const REASON = 'Decision of the operations meeting';
@@ -243,12 +245,30 @@ class LegacyModeSafetyTest extends TestCase
         $connection = (string) config('database.default');
         $this->databaseBefore = config("database.connections.{$connection}.database");
         $this->portBefore = config("database.connections.{$connection}.port");
+        $this->socketBefore = config("database.connections.{$connection}.unix_socket");
 
         config(config("database.connections.{$connection}.driver") === 'sqlite'
             ? ["database.connections.{$connection}.database" => '/a-directory-that-is-not-there/nothing.sqlite']
-            : ["database.connections.{$connection}.port" => 1]);
+            : [
+                "database.connections.{$connection}.port" => 1,
+                // The socket has to go with it. Laravel's `MySqlConnector::hasSocket()` builds a `unix_socket` DSN whenever
+                // one is configured and the port is then not in the DSN at all, so a suite run over a socket -- which is how
+                // this one runs against a local engine -- would keep a perfectly good connection and these tests would be
+                // measuring an unreachable database that is reachable.
+                "database.connections.{$connection}.unix_socket" => null,
+            ]);
 
         DB::purge($connection);
+
+        // **The premise, asserted rather than assumed.** Everything below reads "the platform cannot tell what any market
+        // holds", and a connection that silently still works would make each of those tests pass for another reason.
+        try {
+            DB::connection($connection)->select('select 1');
+        } catch (Throwable) {
+            return;
+        }
+
+        $this->fail('the connection still answers, so nothing below would be testing an unreadable database');
     }
 
     /** Puts the connection back, so what the test world built can still be taken down when the test ends. */
@@ -259,6 +279,7 @@ class LegacyModeSafetyTest extends TestCase
         config([
             "database.connections.{$connection}.database" => $this->databaseBefore,
             "database.connections.{$connection}.port" => $this->portBefore,
+            "database.connections.{$connection}.unix_socket" => $this->socketBefore,
         ]);
 
         DB::purge($connection);

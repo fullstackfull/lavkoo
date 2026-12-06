@@ -46,6 +46,15 @@ class HiddenProductExposureTest extends TestCase
     private const HIDDEN_PRODUCTS = [2, 4, 5, 6];
 
     /** What the storefront's scripts send with every request, and what makes the cart answer with JSON instead of a redirect. */
+    /**
+     * A guest id is `guest_users.id`: GuestMiddleware issues it by inserting a row and putting that auto-increment id in the
+     * session, and it is written into `carts.customer_id`, which `2021_10_02_185124_create_carts_table` declares
+     * `bigInteger`. A non-numeric guest id is therefore a shape production never has. This test used to send one, and a real
+     * server refuses it with 1366 Incorrect integer value -- the cart answers 500 -- while a lenient server stores it as 0
+     * and gives every such guest the same cart. Four cases in this file were red on MariaDB for that reason alone.
+     */
+    private const GUEST_ID = 1;
+
     private const AJAX = ['X-Requested-With' => 'XMLHttpRequest'];
 
     protected function setUp(): void
@@ -515,11 +524,11 @@ class HiddenProductExposureTest extends TestCase
         $customer = User::find(1);
 
         return match ($door) {
-            'app as guest' => $this->postJson('/api/v1/cart/add', ['id' => $productId, 'guest_id' => 'guest-1', 'quantity' => 1, 'variant' => null, 'buy_now' => 0]),
+            'app as guest' => $this->postJson('/api/v1/cart/add', ['id' => $productId, 'guest_id' => self::GUEST_ID, 'quantity' => 1, 'variant' => null, 'buy_now' => 0]),
             'app as customer' => $this->actingAs($customer, 'api')->postJson('/api/v1/cart/add', ['id' => $productId, 'quantity' => 1, 'variant' => null, 'buy_now' => 0]),
-            'storefront as guest' => $this->withSession(['guest_id' => 'guest-1'])->postJson('/cart/add', ['id' => $productId, 'quantity' => 1], self::AJAX),
+            'storefront as guest' => $this->withSession(['guest_id' => self::GUEST_ID])->postJson('/cart/add', ['id' => $productId, 'quantity' => 1], self::AJAX),
             'storefront as customer' => $this->actingAs($customer, 'customer')->postJson('/cart/add', ['id' => $productId, 'quantity' => 1], self::AJAX),
-            'shop check' => $this->withSession(['guest_id' => 'guest-1'])->getJson('/ajax-shop-vacation-check?' . http_build_query(['id' => $productId, 'added_by' => 'admin']), self::AJAX),
+            'shop check' => $this->withSession(['guest_id' => self::GUEST_ID])->getJson('/ajax-shop-vacation-check?' . http_build_query(['id' => $productId, 'added_by' => 'admin']), self::AJAX),
         };
     }
 
@@ -578,7 +587,7 @@ class HiddenProductExposureTest extends TestCase
 
     private function updateVariation(int $productId, int $cartRowId = 987654): TestResponse
     {
-        return $this->withSession(['guest_id' => 'guest-1'])->postJson('/cart/update-variation', ['product_id' => $productId, 'id' => $cartRowId, 'quantity' => 1, 'variant_key' => null, 'current_variant_key' => null], self::AJAX);
+        return $this->withSession(['guest_id' => self::GUEST_ID])->postJson('/cart/update-variation', ['product_id' => $productId, 'id' => $cartRowId, 'quantity' => 1, 'variant_key' => null, 'current_variant_key' => null], self::AJAX);
     }
 
     /** The route that re-prices a cart line (it has no caller in this repository) answered for a hidden product with its price, and put a row in the cart for a hidden digital product. */
@@ -604,7 +613,7 @@ class HiddenProductExposureTest extends TestCase
         $wishedProductIds = [999, ...self::HIDDEN_PRODUCTS, 1, 3];
         $wishlist = ['items' => ['data' => array_map(fn (int $id) => ['product_id' => $id, 'product_full_info' => ['minimum_order_qty' => 1]], $wishedProductIds)]];
 
-        $this->withSession(['guest_id' => 'guest-1'])->postJson('/cart/add-all-to-cart', $wishlist)->assertOk()->assertJson(['success' => true]);
+        $this->withSession(['guest_id' => self::GUEST_ID])->postJson('/cart/add-all-to-cart', $wishlist)->assertOk()->assertJson(['success' => true]);
 
         $this->assertEquals([1, 3], DB::table('carts')->orderBy('product_id')->pluck('product_id')->all());
     }

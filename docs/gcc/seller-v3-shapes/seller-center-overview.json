@@ -1,0 +1,42 @@
+{
+    "endpoint": "GET /api/v3/seller/seller-center/overview",
+    "shape": {
+        "finance": {
+            "available": "int",
+            "balance": "float",
+            "pending": "float",
+            "recent_payout_reference": "null",
+            "recent_payout_status": "null",
+            "withdrawable": "int"
+        },
+        "performance": {
+            "avg_rating": "null",
+            "canceled": "int",
+            "cancellation_rate": "int",
+            "delivered": "int",
+            "failed": "int",
+            "fulfillment_rate": "int",
+            "items_refunded": "int",
+            "items_total": "int",
+            "kyc_status": "string",
+            "moderation_strikes": "int",
+            "orders_total": "int",
+            "refund_rate": "int",
+            "return_rate": "int",
+            "returned": "int",
+            "review_count": "int",
+            "seller_id": "int",
+            "tier": "string"
+        },
+        "sla": {
+            "open_breach_count": "int",
+            "open_breaches": {
+                "[]": "empty"
+            }
+        },
+        "verification": {
+            "required_for_payout": "bool",
+            "status": "string"
+        }
+    }
+}

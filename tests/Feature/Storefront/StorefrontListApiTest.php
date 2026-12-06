@@ -5,7 +5,10 @@ namespace Tests\Feature\Storefront;
 use App\Http\Controllers\RestAPI\v1\ConfigController;
 use App\Http\Controllers\RestAPI\v1\StorefrontController;
 use App\Http\Middleware\ResolveStorefront;
+use App\Services\Theme\LocalisedSettings;
 use Illuminate\Routing\Route as RoutingRoute;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\ApprovesStorefrontTax;
@@ -39,6 +42,45 @@ class StorefrontListApiTest extends TestCase
             ]);
     }
 
+    /**
+     * I1-16: each listed storefront says which languages it presents, which it writes in and which way that one reads.
+     *
+     * A market with no list of its own is listed with the PLATFORM's languages and not with an empty list: an app that read an empty list
+     * would offer no language at all, and "this market has not been given a list yet" means "it presents what the shop presents".
+     */
+    public function test_each_storefront_is_listed_with_the_languages_it_presents(): void
+    {
+        config([
+            'gcc.storefronts.enabled' => true,
+            'gcc.storefronts.countries.AE.active' => true,
+            'gcc.storefronts.language.lists_by_country' => ['AE' => ['ar']],
+            'gcc.storefronts.language.by_country' => ['AE' => 'ar'],
+        ]);
+        // This class deliberately builds no `business_settings`, so the shop's language list has to be built here for this one test.
+        Schema::dropIfExists('business_settings');
+        Schema::create('business_settings', static function (\Illuminate\Database\Schema\Blueprint $table): void {
+            $table->id();
+            $table->string('type')->nullable();
+            $table->longText('value')->nullable();
+            $table->timestamps();
+        });
+        DB::table('business_settings')->insert(['type' => 'language', 'value' => json_encode([
+            ['id' => 1, 'name' => 'English', 'direction' => 'ltr', 'code' => 'en', 'status' => 1, 'default' => true],
+            ['id' => 2, 'name' => 'Arabic', 'direction' => 'rtl', 'code' => 'ar', 'status' => 1, 'default' => false],
+        ])]);
+        Cache::flush();
+        LocalisedSettings::forget();
+        $this->beforeApplicationDestroyed(static fn () => Schema::dropIfExists('business_settings'));
+
+        $listed = collect($this->getJson('/api/v1/storefronts')->assertOk()->json('storefronts'))->keyBy('country');
+
+        $this->assertSame(['ar'], $listed['AE']['languages'], 'the market presents its own list');
+        $this->assertSame('ar', $listed['AE']['default_language']);
+        $this->assertSame('rtl', $listed['AE']['direction'], "the direction the shop's language list declares, not one read off the code");
+        $this->assertSame(['en', 'ar'], $listed['SA']['languages'], "a market with no list of its own is listed with the platform's languages");
+        $this->assertSame('ltr', $listed['SA']['direction']);
+    }
+
     public function test_flag_on_lists_active_countries(): void
     {
         config([
@@ -52,10 +94,16 @@ class StorefrontListApiTest extends TestCase
             ->assertExactJson([
                 'enabled' => true,
                 'default_country' => 'SA',
+                // The three language keys are additive (I1-16) and describe a shop whose language list cannot be read here -- this test
+                // builds no `business_settings`, so the platform names no installed locale and no market can present one. On an installed
+                // shop a market with no list of its own is listed with the PLATFORM's languages, which the language test asserts.
                 'storefronts' => [
-                    ['country' => 'SA', 'path' => 'sa', 'currency' => 'SAR', 'is_default' => true, 'sellable' => true, 'state' => 'active'],
-                    ['country' => 'AE', 'path' => 'ae', 'currency' => 'AED', 'is_default' => false, 'sellable' => false, 'state' => 'draft'],
-                    ['country' => 'OM', 'path' => 'om', 'currency' => 'OMR', 'is_default' => false, 'sellable' => false, 'state' => 'draft'],
+                    ['country' => 'SA', 'path' => 'sa', 'currency' => 'SAR', 'is_default' => true, 'sellable' => true, 'state' => 'active',
+                     'languages' => [], 'default_language' => null, 'direction' => 'ltr'],
+                    ['country' => 'AE', 'path' => 'ae', 'currency' => 'AED', 'is_default' => false, 'sellable' => false, 'state' => 'draft',
+                     'languages' => [], 'default_language' => null, 'direction' => 'ltr'],
+                    ['country' => 'OM', 'path' => 'om', 'currency' => 'OMR', 'is_default' => false, 'sellable' => false, 'state' => 'draft',
+                     'languages' => [], 'default_language' => null, 'direction' => 'ltr'],
                 ],
             ]);
     }
@@ -138,10 +186,22 @@ class StorefrontListApiTest extends TestCase
     /**
      * The configuration endpoint is not narrowed by a storefront: it carries no storefront middleware, and it reads no flag of its own.
      *
-     * It does state one storefront thing, and only one: the money of the storefront the app asked for (B-03), so that an app formats
-     * prices in the currency that storefront trades in, with that currency's decimals, instead of working them out from a numeric
-     * setting. That statement is absent while the markets are off, which {@see test_the_config_answer_can_carry_storefront_money_only_from_the_money_service}
-     * pins here and StorefrontMoneyAndSeoTest proves against the service that produces it.
+     * It states storefront things, and it asks ONE service for all of them -- the money service -- which is what this counts. The answer
+     * does vary by the `X-Storefront` header, and always did: `storefront.vary` is on the route for exactly that reason, so "not
+     * narrowed" means no middleware BINDS a storefront here and the controller resolves none itself, not that the answer is identical
+     * for every market.
+     *
+     * Two asks, and each is named so a third cannot arrive unannounced:
+     *
+     *   - `apiMoney()` (B-03), so an app formats prices in the currency its storefront trades in, with that currency's decimals,
+     *     instead of working them out from a numeric setting;
+     *   - `currencyCodeInForce()` (D2-V1 / J-09.4), so the payment-method list this market may offer can be judged against the money it
+     *     trades in -- a gateway with no currency list for this market, and a three-decimal market whose gateway nobody has verified,
+     *     are the two cases that need it.
+     *
+     * Both statements are absent while the markets are off, which
+     * {@see test_the_config_answer_can_carry_storefront_money_only_from_the_money_service} pins here and StorefrontMoneyAndSeoTest
+     * proves against the service that produces them.
      */
     public function test_the_config_route_is_not_narrowed_by_a_storefront(): void
     {
@@ -157,7 +217,11 @@ class StorefrontListApiTest extends TestCase
         $this->assertSame(
             1,
             preg_match_all('/StorefrontCurrency/', $configControllerSource) - 1,
-            'the only storefront the controller names is the money service it asks, once',
+            'the only storefront service the controller names is the money service, and it asks it ONCE: for the money of the market. It '
+            . 'used to ask twice, the second time for the currency the payment-method list is judged against -- and that ask moved into '
+            . '`App\\Services\\Payments\\MethodsThisMarketCanCollectWith` when the WEBSITE\'s payment page had to judge its own list '
+            . 'the same way (D:500). One rule in one place; a second ask here, or any other storefront service, is a decision somebody '
+            . 'should make deliberately rather than discover here.',
         );
     }
 

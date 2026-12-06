@@ -47,6 +47,9 @@ abstract class AdminStorefrontScreenTestCase extends TestCase
 
     protected const OTHER_LEGAL_WRITER = 26;
 
+    /** Holds the permission that moves the platform's default storefront, and nothing else (I2-17). */
+    protected const DEFAULT_MOVER = 27;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -119,7 +122,7 @@ abstract class AdminStorefrontScreenTestCase extends TestCase
             $table->timestamps();
         });
 
-        $all = [StorefrontPermissionService::LIFECYCLE, StorefrontPermissionService::LEGAL_WRITE, StorefrontPermissionService::LEGAL_APPROVE];
+        $all = array_keys(StorefrontPermissionService::all());
         DB::table('admin_roles')->insert([
             ['id' => 1, 'name' => 'Master Admin', 'module_access' => null, 'status' => 1],
             ['id' => 11, 'name' => 'Lifecycle', 'module_access' => json_encode([StorefrontPermissionService::LIFECYCLE]), 'status' => 1],
@@ -127,6 +130,7 @@ abstract class AdminStorefrontScreenTestCase extends TestCase
             ['id' => 13, 'name' => 'Legal approver', 'module_access' => json_encode([StorefrontPermissionService::LEGAL_APPROVE]), 'status' => 1],
             ['id' => 14, 'name' => 'Catalog only', 'module_access' => json_encode(['catalog']), 'status' => 1],
             ['id' => 15, 'name' => 'Switched off', 'module_access' => json_encode($all), 'status' => 0],
+            ['id' => 16, 'name' => 'Default mover', 'module_access' => json_encode([StorefrontPermissionService::DEFAULT_STOREFRONT]), 'status' => 1],
         ]);
         DB::table('admins')->insert([
             ['id' => self::MASTER, 'name' => 'Master admin', 'email' => 'master@example.test', 'admin_role_id' => 1],
@@ -136,6 +140,7 @@ abstract class AdminStorefrontScreenTestCase extends TestCase
             ['id' => self::CATALOG_ADMIN, 'name' => 'Catalog admin', 'email' => 'catalog@example.test', 'admin_role_id' => 14],
             ['id' => self::ADMIN_OF_A_SWITCHED_OFF_ROLE, 'name' => 'Switched off admin', 'email' => 'off@example.test', 'admin_role_id' => 15],
             ['id' => self::OTHER_LEGAL_WRITER, 'name' => 'Other legal writer', 'email' => 'writer2@example.test', 'admin_role_id' => 12],
+            ['id' => self::DEFAULT_MOVER, 'name' => 'Default mover', 'email' => 'default@example.test', 'admin_role_id' => 16],
         ]);
     }
 

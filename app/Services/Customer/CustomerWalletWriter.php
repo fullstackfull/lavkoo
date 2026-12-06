@@ -9,6 +9,8 @@ use App\Services\Wallet\WalletOverdraft;
 use Illuminate\Support\Str;
 use App\Services\Storefront\LedgerAttribution;
 use App\Services\Storefront\LedgerOrigin;
+use App\Enums\Wallet\MarketBalanceKind;
+use App\Services\Wallet\MarketBalanceAuthority;
 use App\Services\Wallet\MarketBalanceReader;
 
 /**
@@ -71,14 +73,8 @@ final class CustomerWalletWriter
             // CustomerTrait), and this one answers the six callers that now come through here.
             // The balance a debit is judged against is the one of the market being served: its own account's once that market has been
             // switched over, and this same column for every other market and for every write no storefront serves -- a queue worker, a
-            // panel, a console command (E-01). What is WRITTEN is unchanged either way: the column below, mirrored into the account of the
-            // market the row names.
-            if (WalletOverdraft::refuses(app(MarketBalanceReader::class)->wallet($customer), $posting->debit)) {
-                return false;
-            }
-
-            $balanceAfter = $customer->wallet_balance + $posting->bonus + $posting->credit - $posting->debit;
-
+            // panel, a console command (E-01). WHERE the movement is then written follows the same account for a market switched over for
+            // writes as well, which is what makes the question and the write agree ({@see MarketBalanceAuthority}).
             $transaction = new WalletTransaction();
             $transaction->user_id = $customer->id;
             $transaction->transaction_id = Str::uuid();
@@ -88,7 +84,6 @@ final class CustomerWalletWriter
             $transaction->credit = $posting->credit;
             $transaction->debit = $posting->debit;
             $transaction->admin_bonus = $posting->bonus;
-            $transaction->balance = $balanceAfter;
             $transaction->created_at = now();
             $transaction->updated_at = now();
 
@@ -97,8 +92,58 @@ final class CustomerWalletWriter
             // lock, so it records the write rather than deciding it.
             $transaction->fill(app(LedgerAttribution::class)->of(table: $transaction->getTable(), origin: $origin));
 
-            $customer->wallet_balance = $balanceAfter;
+            // WHICH balance this movement is read from and written to: the account of the market the ROW names, for a market that has
+            // been switched over for writes, and this same column for every other market and for every movement no market names (E-01,
+            // GCC-15 slice 4). The market is read off the row rather than off the request, so the guard below, the write, and the mirror
+            // that follows them cannot disagree about which market a movement was in -- a gateway reports a top-up back in a request
+            // that serves no storefront, and only the row knows which market the payment was started in.
+            $market = (string) ($transaction->{MarketBalanceKind::MARKET_COLUMN} ?? '');
+            $authority = app(MarketBalanceAuthority::class);
+            $movement = $posting->bonus + $posting->credit - $posting->debit;
+            $marketKeepsItsOwnBalance = $authority->appliesTo($market);
+
+            // A debit never takes a wallet below nothing, and the balance it is judged against is the one it is about to be taken from:
+            // the market's own account for a market switched over for writes, and otherwise what the market being served reads -- its own
+            // account once that market reads from it, and this column for every other market and for every write no storefront serves, a
+            // queue worker, a panel, a console command. Read under the customer's row lock, so it judges the figure the write is made
+            // from and not one another writer has since moved; the account path judges again inside the account's own lock, which is the
+            // one that cannot be raced. Cast because the balance of a customer whose column was never filled is null, and nothing
+            // recorded is nothing to spend.
+            $balanceBefore = $authority->balanceToJudge(
+                kind: MarketBalanceKind::Wallet,
+                customerId: $customer->id,
+                market: $market,
+                otherwise: static fn (): float => (float) app(MarketBalanceReader::class)->wallet($customer),
+            );
+
+            if (WalletOverdraft::refuses($balanceBefore, $posting->debit)) {
+                return false;
+            }
+
+            $columnAfter = $customer->wallet_balance + $movement;
+            $transaction->balance = $columnAfter;
+
+            if ($marketKeepsItsOwnBalance) {
+                $held = $authority->apply(kind: MarketBalanceKind::Wallet, customerId: $customer->id, market: $market, delta: $movement);
+
+                // The account refused it -- there is none open in that market -- so nothing is written here either: not the account, not
+                // the column, not the ledger. The refusal is logged by the authority as the configuration error it is.
+                if ($held === null) {
+                    return false;
+                }
+
+                // The row carries the balance of the market the movement was in, because a statement of that market is read against it.
+                $transaction->balance = $held;
+            }
+
+            // The one column goes on recording every movement exactly as it does today, switched-over market or not: it is the platform's
+            // one total, every reader of it keeps the figure it has always read, and turning `writes_for` off leaves nothing in it that
+            // was ever wrong. What a switched-over market changes is which balance is READ, JUDGED and REPORTED as that market's --
+            // its own account's -- and not whether this column goes on being kept (E-01, option 2 of
+            // docs/gcc/OPEN-E01-WHICH-BALANCE-IS-THE-AUTHORITY.md).
+            $customer->wallet_balance = $columnAfter;
             $customer->save();
+
             $transaction->save();
 
             return in_array($posting->transactionType, self::RETURNS_THE_ROW, true) ? $transaction : true;

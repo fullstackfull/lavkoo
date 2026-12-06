@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\RestAPI\v3\seller;
 
+use App\Exceptions\StorefrontNotSellableException;
 use App\Http\Resources\Seller\PosCustomerResource;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\DigitalProductVariationRepositoryInterface;
@@ -25,6 +26,7 @@ use App\Services\Marketplace\SellerMarketScope;
 use App\Services\PasswordResetService;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\Storefront\StorefrontCurrency;
+use App\Services\Checkout\PointOfSaleSaleRule;
 use App\Services\Storefront\OneSellingCompanyPerOrder;
 use App\Models\User;
 use App\Traits\API\v3\VendorPOSManagement;
@@ -110,15 +112,6 @@ class POSController extends Controller
             referenceType: 'pos_order',
             referenceId: $orderId,
         );
-    }
-
-    public static function getOrderNewId()
-    {
-        $generateOrderID = 100000 + Order::all()->count() + 1;
-        if (Order::find($generateOrderID)) {
-            $generateOrderID = Order::orderBy('id', 'DESC')->first()->id + 1;
-        }
-        return $generateOrderID;
     }
 
     public function get_categories(): JsonResponse
@@ -252,9 +245,10 @@ class POSController extends Controller
         $search = $request['name'];
         $categoryIds = $request->has('category_id') && $request['category_id'] != 0 ? json_decode($request['category_id'], true) : [];
 
-        // Held to the markets the token was granted, as the product list is (K-09). Without it the till served a product of a
-        // market the token could not read anywhere else, in full, price and stock included.
-        $products = $this->markets->narrowQuery(Product::active()->with(['digitalVariation', 'clearanceSale' => function ($query) {
+        // Held to the market the app is working in, inside the markets the token was granted, as the product list is (A1-06,
+        // K-09). Without the bound the till served a product of a market the token could not read anywhere else, in full, price
+        // and stock included; without the choice inside it, a till open in Dubai offered Riyadh's shelf.
+        $products = $this->markets->narrowToTheWorkingMarket(Product::active()->with(['digitalVariation', 'clearanceSale' => function ($query) {
             return $query->active();
         }])
             ->withCount('reviews')
@@ -409,7 +403,14 @@ class POSController extends Controller
                     throw new WalletDebitRefusedException(customerId: $customerId);
                 }
 
-                $generateOrderID = self::getOrderNewId();
+                // The web checkout's own picker, and the panel tills' since the duplicate-key crash was measured on the running
+                // store. This till had kept a copy of the OLD rule -- `100000 + Order::all()->count() + 1` -- which differs from
+                // it in three ways that all matter: it loaded EVERY order row into memory to count them, once per sale; a gap in
+                // the ids (any order ever deleted) made the count smaller than the highest id, so it handed out a number BELOW
+                // the top and a new sale could take an id that old records and invoices already name; and its read took no lock,
+                // leaving `writeOrderRetryingOnDuplicateId` around this closure as the only thing between two overlapping sales
+                // and a 500. The retry stays, because the locking read closes the common case and not every case.
+                $generateOrderID = OrderManager::generateNewOrderID();
 
                 if ($request['modified_cart']) {
                     // Ascending product id, as generateOrder locks: two sales never lock the same product rows in opposite orders.
@@ -567,6 +568,15 @@ class POSController extends Controller
         // lines are written. It is above the wallet block for the same reason the two panels are: nothing has been charged yet, so a
         // refused receipt leaves the balance where it was.
         OneSellingCompanyPerOrder::assertProductsBelongToOne(products: $products);
+
+        // And the market of those goods has to be one that may still sell (D1-16, owner decision I2-09). Thrown rather than answered with
+        // a key, like the rule above it: `StorefrontNotSellableException` renders itself as the same 422 `storefront_not_sellable` the
+        // customer-facing routes answer, so a till and a shopper are told the same thing in the same words, in the market's own message
+        // where a person has written one. Silent while storefronts are off.
+        $marketThatMayNotSell = app(PointOfSaleSaleRule::class)->marketThatMayNotSell(products: $products);
+        if ($marketThatMayNotSell !== null) {
+            throw new StorefrontNotSellableException(countryCode: $marketThatMayNotSell);
+        }
 
         return null;
     }

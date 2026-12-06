@@ -19,6 +19,9 @@ use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Models\OrderEditHistory;
 use App\Services\CustomerWalletService;
 use App\Services\DigitalProductFileService;
+use App\Services\Loyalty\DeliveryEarnFacts;
+use App\Services\Loyalty\WhenADeliveryEarnsPoints;
+use App\Services\Money\DecimalAmount;
 use App\Services\Refund\RefundClaims;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Wallet\WalletCreditRefused;
@@ -258,7 +261,27 @@ class OrderController extends BaseController
         ]);
         try {
             $order = $this->orderRepo->getFirstWhere(params: ['id' => $validated['order_id']], relations: ['latestEditHistory']);
-            if ($validated['amount'] !== $order['edit_return_amount']) {
+            /*
+             * The amount as the DRIVER returned it, not as the model casts it. `edit_due_amount` and
+             * `edit_return_amount` are cast to float so they reach an API response as numbers like their eleven money
+             * siblings -- but a float is not a decimal, and every sum below has to be the stored one to the last
+             * digit. `getRawOriginal()` is the text the column holds, unaffected by the cast, so the money path here
+             * is byte for byte what it was before the cast existed.
+             */
+            $returnAmount = $order->getRawOriginal('edit_return_amount');
+
+            /*
+             * The amount in front of the operator must be the amount the order owes -- compared as MONEY, not as
+             * text. `!==` was true of two spellings of one amount: the column answers `"50.50"` as a DECIMAL(16,2),
+             * `"50.50000000000000000000"` once `2026_05_07_000001` has widened it, and `50.5` on SQLite or through a
+             * cast attribute, while the form posts whatever the page rendered. It held only while nothing on either
+             * side was cast, and a legitimate return was refused the moment the two spellings differed.
+             *
+             * This is a read, not the concurrency guard: `claimReturnAmount()` below is what makes a second
+             * submission of this screen pay nothing, and it compares in SQL. And no amount here is ever paid -- every
+             * sum that moves below is `$returnAmount`, the stored text.
+             */
+            if (!DecimalAmount::same($validated['amount'], $returnAmount)) {
                 ToastMagic::error(translate('Return amount must be equal to return amount'));
                 return redirect()->back();
             }
@@ -268,7 +291,7 @@ class OrderController extends BaseController
             // above is a read: two submissions of the same screen both passed it and both credited the customer, and the zeroing at the
             // end of the handler came too late to stop the second. The claim is in this transaction, so a credit that fails gives the
             // amount back and the operator can try again.
-            if (!$claims->claimReturnAmount(orderId: $validated['order_id'], amount: $order['edit_return_amount'])) {
+            if (!$claims->claimReturnAmount(orderId: $validated['order_id'], amount: $returnAmount)) {
                 DB::rollBack();
                 ToastMagic::error(translate('Return amount must be equal to return amount'));
                 return redirect()->back();
@@ -279,19 +302,23 @@ class OrderController extends BaseController
                     ToastMagic::error(translate('Amount_returned_currently_not_possible_to_wallet'));
                     return redirect()->back();
                 }
-                $walletCredit = CustomerManager::create_wallet_transaction($order['customer_id'], $order['edit_return_amount'], 'return_order_amount_by_admin', 'add_wallet_amount', ['payment_method' => 'wallet'], origin: LedgerOrigin::order(id: $order['id'], by: LedgerActor::Admin));
+                $walletCredit = CustomerManager::create_wallet_transaction($order['customer_id'], $returnAmount, 'return_order_amount_by_admin', 'add_wallet_amount', ['payment_method' => 'wallet'], origin: LedgerOrigin::order(id: $order['id'], by: LedgerActor::Admin));
                 if ($walletCredit === false) {
-                    throw new WalletCreditRefused(customerId: $order['customer_id'], amount: (float) $order['edit_return_amount']);
+                    throw new WalletCreditRefused(customerId: $order['customer_id'], amount: (float) $returnAmount);
                 }
             }
 
+            // NOT routed through PlatformWalletChain, and the reason is a defect this change deliberately does not fix: the figure is READ from the
+            // platform's own row (`admin_id` 1) and WRITTEN to a row keyed by `$order['seller_id']`, so a seller's order reduces nothing at all while an
+            // inhouse order reduces the platform. Naming the chain here would reduce the platform's pending amount on a seller's order for the first
+            // time, which moves a Saudi figure. Recorded in E-17.3 and left for the owner.
             $adminWallet = $this->adminWalletRepo->getFirstWhere(params: ['admin_id' => 1]);
             $this->adminWalletRepo->updateWhere(
                 params: ['admin_id' => $order['seller_id']],
-                data: ['pending_amount' => $adminWallet['pending_amount'] - $order['edit_return_amount']]
+                data: ['pending_amount' => $adminWallet['pending_amount'] - $returnAmount]
             );
 
-            $data = $orderEditReturnAmountService->getReturnAmountData($validated, $order['edit_return_amount']);
+            $data = $orderEditReturnAmountService->getReturnAmountData($validated, $returnAmount);
             $data += [
                 'edit_by' => 'admin',
                 'edited_user_id' => auth('admin')->id(),
@@ -302,7 +329,7 @@ class OrderController extends BaseController
             // `edit_return_amount` is not written again here: the claim above has already zeroed it, and writing it a second time would
             // clear an amount an operator had added in the meantime.
             $this->orderRepo->updateWhere(params: ['id' => $validated['order_id']], data: [
-                'order_amount' => ($order['order_amount'] - $order['edit_return_amount']),
+                'order_amount' => ($order['order_amount'] - $returnAmount),
             ]);
             DB::commit();
 
@@ -759,9 +786,23 @@ class OrderController extends BaseController
         // IDEM-08: the reward is claimed before its points are credited, not marked delivered after. Two deliveries of one order both
         // read `reward_delivered != 1` and both credited; the conditional UPDATE lets one of them through, and it is in the same
         // transaction as the credit so a credit that fails gives the claim back.
-        if ($orderDetailsRewards && $orderDetailsRewards['reward_delivered'] != 1 && $orderDetailsRewards['reward_amount'] > 0 && $loyaltyPointStatus == 1 && $loyaltyPointEachOrder == 1 && !$order['is_guest'] && $request['order_status'] == 'delivered') {
+        // The one place the five delivery channels ask the same question, so that they can stop answering it differently (E-14, LO-08).
+        // This channel's own conditions are what the rule's default answers, to the condition, so nothing here changed.
+        $earns = WhenADeliveryEarnsPoints::earns(channel: WhenADeliveryEarnsPoints::ADMIN_PANEL, facts: new DeliveryEarnFacts(
+            statusIsDelivered: $request['order_status'] == 'delivered',
+            isGuest: (bool) $order['is_guest'],
+            paymentIsPaid: $order['payment_status'] == 'paid',
+            walletIsOn: getWebConfig(name: 'wallet_status') == 1,
+            programmeIsOn: $loyaltyPointStatus == 1,
+            pointsForEachOrder: $loyaltyPointEachOrder == 1,
+            rewardIsClaimable: (bool) $orderDetailsRewards && $orderDetailsRewards['reward_delivered'] != 1 && $orderDetailsRewards['reward_amount'] > 0,
+            hasSeller: $order['seller_id'] !== null,
+        ));
+
+        if ($earns) {
             DB::transaction(function () use ($order, $orderDetailsRewards, $claims): void {
-                if (!$claims->claimRewardDelivered($orderDetailsRewards['id'])) {
+                if (WhenADeliveryEarnsPoints::claimsTheRewardRow(channel: WhenADeliveryEarnsPoints::ADMIN_PANEL)
+                    && !$claims->claimRewardDelivered($orderDetailsRewards['id'])) {
                     return;
                 }
 
@@ -1045,23 +1086,6 @@ class OrderController extends BaseController
         abort_if($orderDetails === null, 404);
 
         return $this->digitalFiles->download(name: $orderDetails->deliveredDigitalFile()) ?? abort(404);
-    }
-
-    public function getSearchEditOrderProductsView(Request $request): JsonResponse
-    {
-        $searchValue = $request['searchValue'] ?? null;
-        $products = $this->productRepo->getListWithScope(
-            orderBy: ['id' => 'desc'],
-            searchValue: $searchValue,
-            scope: "active",
-            filters: ['added_by' => 'in_house'],
-            relations: ['brand', 'category', 'seller.shop'],
-            dataLimit: 'all');
-
-        return response()->json([
-            'count' => $products->count(),
-            'result' => view('admin-views.order.partials._search-product', compact('products'))->render(),
-        ]);
     }
 
     public function getEditOrderProductModalView(Request $request): JsonResponse

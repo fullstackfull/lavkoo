@@ -4,7 +4,12 @@ namespace Tests\Feature\StaffScope;
 
 use App\Http\Controllers\Admin\Report\RefundTransactionController;
 use App\Http\Controllers\Admin\TransactionController;
+use App\Services\Staff\StaffCountryScope;
+use App\Services\Staff\StaffCostRoutes;
+use App\Services\Staff\StaffIntegrationRoutes;
+use App\Services\Staff\StaffMarketplaceRoutes;
 use App\Services\Staff\StaffOrderRoutes;
+use App\Services\Staff\StaffPromotionRoutes;
 use Illuminate\Support\Facades\Route;
 use Tests\Support\StaffOrderInventory;
 use Tests\Support\StaffOrderRouteScanner;
@@ -83,12 +88,12 @@ class StaffOrderRouteInventoryTest extends TestCase
                 $this->assertArrayHasKey($entry['slice'], StaffOrderInventory::SLICES, $controller . ': the slice that takes it, or the owner');
             }
             if ($entry['class'] === StaffOrderInventory::SCOPED) {
-                $this->assertContains($entry['slice'], ['slice 2', 'slice 3'], $controller);
+                $this->assertContains($entry['slice'], ['slice 2', 'slice 3', 'slice 4', 'slice 5', 'slice 6'], $controller);
             }
         }
         foreach (StaffOrderInventory::READ_THROUGH_SERVICES as $controller => $entry) {
             $this->assertNotSame('', trim($entry['reason']), $controller);
-            $this->assertArrayHasKey($entry['slice'], ($entry['class'] ?? null) === StaffOrderInventory::SCOPED ? ['slice 2' => true, 'slice 3' => true] : StaffOrderInventory::SLICES, $controller);
+            $this->assertArrayHasKey($entry['slice'], ($entry['class'] ?? null) === StaffOrderInventory::SCOPED ? ['slice 2' => true, 'slice 3' => true, 'slice 4' => true, 'slice 5' => true, 'slice 6' => true] : StaffOrderInventory::SLICES, $controller);
         }
         foreach (StaffOrderInventory::SCOPED_WITHOUT_ORDER_READS as $controller => $entry) {
             $this->assertNotSame('', trim($entry['reason']), $controller);
@@ -126,7 +131,14 @@ class StaffOrderRouteInventoryTest extends TestCase
         sort($slice2);
         sort($slice3);
 
-        $this->assertSame(['slice 2' => $slice2, 'slice 3' => $slice3], $this->scopedBySurvey());
+        // Slice 6's registries span both surveys, so what this survey can assert of them is containment: see the product survey's own
+        // test for the same reasoning and the other direction.
+        $survey = $this->scopedBySurvey();
+        $slice6 = array_values(array_unique([...StaffIntegrationRoutes::controllers(), ...StaffCostRoutes::controllers()]));
+        $this->assertSame([], array_values(array_diff($survey['slice 6'] ?? [], $slice6)), 'a controller the order survey calls scoped in slice 6 has no rules in either slice-6 registry');
+        unset($survey['slice 6']);
+
+        $this->assertSame(['slice 2' => $slice2, 'slice 3' => $slice3], $survey);
     }
 
     public function test_the_controller_of_the_transactions_nobody_reaches_has_no_admin_route(): void
@@ -144,23 +156,59 @@ class StaffOrderRouteInventoryTest extends TestCase
         }
     }
 
-    public function test_a_controller_scoped_by_its_search_has_no_rules_and_no_middleware_and_says_what_narrows_it(): void
+    /**
+     * A scoped entry whose rules are NOT in StaffOrderRoutes says so with `by`, and the set of them is exact: there are two reasons for it
+     * and no third, so a controller that quietly stops being covered cannot hide behind the word.
+     */
+    public function test_a_controller_narrowed_by_something_other_than_the_order_registry_says_what_narrows_it(): void
     {
-        $bySearch = [];
+        $byAnother = [];
         foreach ([...StaffOrderInventory::CONTROLLERS, ...StaffOrderInventory::READ_THROUGH_SERVICES, ...\Tests\Support\StaffProductInventory::READ_THROUGH_SERVICES] as $controller => $entry) {
             if (isset($entry['by'])) {
-                $bySearch[$controller] = $entry;
+                $byAnother[$controller] = $entry['by'];
             }
         }
+        ksort($byAnother);
 
-        $names = array_keys($bySearch);
-        sort($names);
+        $this->assertSame([
+            'App\Http\Controllers\Admin\AdvancedSearchController' => 'the search',
+            'App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController' => 'the integration screens',
+            'App\Http\Controllers\Admin\Marketplace\FulfillmentController' => 'the marketplace screens',
+            'App\Http\Controllers\Admin\Marketplace\ReturnLogisticsController' => 'the marketplace screens',
+            'App\Http\Controllers\Admin\Marketplace\SellerScorecardController' => 'the marketplace screens',
+            'App\Http\Controllers\Admin\Marketplace\SettlementController' => 'the marketplace screens',
+            'App\Http\Controllers\Admin\MyFatoorah\SettingsController' => 'the integration screens',
+            'App\Http\Controllers\Admin\OperationalCosts\ProfitabilityController' => 'the cost screens',
+            'App\Http\Controllers\Admin\Product\ReviewController' => 'the marketplace screens',
+            'App\Http\Controllers\Admin\SalesChannels\ChannelOrderController' => 'the integration screens',
+            'App\Http\Controllers\Admin\Settings\InhouseShopController' => 'the promotion screens',
+            'App\Http\Controllers\Admin\V2AdvancedSearchController' => 'the search',
+        ], $byAnother);
 
-        $this->assertSame(['App\Http\Controllers\Admin\AdvancedSearchController', 'App\Http\Controllers\Admin\V2AdvancedSearchController'], $names);
-        foreach ($bySearch as $controller => $entry) {
-            $this->assertSame('the search', $entry['by'], $controller);
-            $this->assertSame([], StaffOrderRoutes::rulesOf(controller: $controller), $controller . ' narrows what it hands back: it registers no middleware (it would narrow the query that fills a cache every employee shares)');
-            $this->assertStringNotContainsString('ScopeOrdersToStaffCountries', (string) file_get_contents((string) (new \ReflectionClass($controller))->getFileName()), $controller);
+        foreach ($byAnother as $controller => $by) {
+            $this->assertSame([], StaffOrderRoutes::rulesOf(controller: $controller), $controller . ' is not covered by the order registry');
+            $source = (string) file_get_contents((string) (new \ReflectionClass($controller))->getFileName());
+            if ($by === 'the search') {
+                // It narrows what it hands back, not its query: the query fills a cache every employee shares.
+                $this->assertStringNotContainsString('ScopeOrdersToStaffCountries', $source, $controller);
+                continue;
+            }
+            // Another slice's middleware carries the order subject for it, so the order middleware must NOT also be registered: two
+            // middlewares would each read a rule out of a registry that does not hold the other's, and the first 404 would win.
+            $this->assertStringNotContainsString('ScopeOrdersToStaffCountries', $source, $controller);
+            if ($by === 'the marketplace screens') {
+                $this->assertStringContainsString('ScopeMarketplaceToStaffCountries', $source, $controller);
+                $this->assertNotSame([], StaffMarketplaceRoutes::rulesOf(controller: $controller), $controller . ' is covered by the marketplace registry');
+                continue;
+            }
+            if ($by === 'the integration screens' || $by === 'the cost screens') {
+                $this->assertStringContainsString('ScopeIntegrationsToStaffCountries', $source, $controller);
+                $rules = $by === 'the cost screens' ? StaffCostRoutes::rulesOf(controller: $controller) : StaffIntegrationRoutes::rulesOf(controller: $controller);
+                $this->assertNotSame([], $rules, $controller . ' is covered by its slice-6 registry');
+                continue;
+            }
+            $this->assertStringContainsString('ScopePromotionsToStaffCountries', $source, $controller);
+            $this->assertContains(StaffCountryScope::SUBJECT_ORDERS, StaffPromotionRoutes::subjectsOf(rule: StaffPromotionRoutes::ruleOf($controller, 'index') ?? []), $controller);
         }
     }
 

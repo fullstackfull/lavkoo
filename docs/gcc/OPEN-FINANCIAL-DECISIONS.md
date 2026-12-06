@@ -1,9 +1,13 @@
 # The money questions that are the owner's, with what each answer costs
 
-**Status:** nothing in this file has been implemented. It exists because three parts of the plan cannot be finished without an answer that
+**Status:** nothing in this file has been implemented. It exists because parts of the plan cannot be finished without an answer that
 is not a technical one: each option moves real money in a different direction, and picking one myself would be deciding what the platform
 pays its customers and its couriers. Every figure below is **measured**, with the test or the line of code that produced it named, so the
 decision can be taken on numbers rather than on description.
+
+Sections 7 (2026-11-25) and 8 (2026-11-30) are the two whose **safe default is already running**: each is listed because a reporting
+property is open, not because money is waiting on it. Section 8 is the one place in this file where a figure a reader is shown is
+measurably wrong today, and the reason it is a question rather than a fix is that correcting it moves that figure.
 
 The owner's instruction of 2026-11-24: *do not assume the loyalty point price, the courier settlement currency, or change the refund
 behaviour automatically; implement the independent safe parts and prepare the cases that need a decision with the impact of each option.*
@@ -57,6 +61,17 @@ of the label, the website path is the one that does not do what the setting says
 The divergence is pinned by tests, so whichever answer is given, the change is one line in each formula and the tests fail loudly if a
 third formula appears. `App\Services\Loyalty\PointsToWalletConversion` is the one place both paths already go through for the debit side.
 
+Since 2026-11-25 the credit side goes through one place too, and the REST writer reads the exchange rate the way every other reader of the
+four loyalty settings reads it — through `getWebConfig`, so a market with its own rate converts at ITS rate rather than at the platform's.
+That was a straight defect and needed no decision: on a market with no rate of its own, and on every market while storefronts are off, the
+figure is the one that line read before.
+
+**One thing this uncovered, and it is not a decision either — it is a gap.** A per-market exchange rate cannot yet be observed through a
+conversion at all, because the switch that makes a market answer its own loyalty settings (`gcc.storefronts.currency.enabled`) is the same
+switch that CLOSES THE WALLET in a market trading in its own currency (GCC-05 slice 5b). Both loyalty controllers read `wallet_status`
+through the storefront seam, which answers 0 there, so they refuse with 422 before any rate is read. Measured at 0 for Kuwait. Nothing about
+this decision depends on it; it is why the per-market half of E-02 is tested at the writer and not at the endpoint.
+
 ### One more thing this decision holds up
 
 `Convert::default()` rounds every amount it converts to **two** decimals, in both currency models. Both loyalty formulas read it
@@ -67,11 +82,23 @@ function, was separable and is fixed.
 
 ---
 
-### Prepared, and waiting only on the answer — `4f349593`
+### Prepared, and waiting only on the answer — `4f349593`, **and a correction of 2026-11-25 that matters to the owner**
 
 `App\Services\Loyalty\WhatAPointIsWorth` holds both formulas and hands each path its own. The setting
 `gcc.loyalty.point_value` (`GCC_LOYALTY_POINT_VALUE`) names the three answers, and an unrecognised value is read as today's
 behaviour, so a typo in an environment file cannot move money.
+
+> **CORRECTION.** Until 2026-11-25 this section said the answer was one setting away. **It was not: the setting reached no
+> customer.** `WhatAPointIsWorth` was read only by `App\Services\Customer\WalletPosting`, and nothing in the application
+> calls that class — both loyalty controllers even import it and then use the older writers. The REST conversion went to
+> `CustomerManager::create_wallet_transaction` and the website's to `CustomerTrait::createWalletTransaction`, each carrying its
+> own copy of a formula. Answering LF-1 and setting the value would have changed nothing anybody was paid.
+>
+> Both writers now ask the one class, with the default rule reproducing each path's own formula to the digit — measured, not
+> asserted: `PointsToWalletFormulaCharacterizationTest` still reads the same two figures through the real controllers.
+> `TheLoyaltyDecisionReachesTheRealEndpointsTest` (9 tests) drives both endpoints and shows that option A makes both credit one
+> dollar's worth, option B makes both credit one unit in force, and the two agree under either answer — which is the criterion
+> this decision unblocks. So the answer IS now one setting, and the claim can be relied on.
 
 - **Default, as it ships:** `as_each_path_does_today` — the apps keep the app formula, the website keeps the website's, to the digit.
   `PointsToWalletFormulaCharacterizationTest` still measures the same two figures, which is the proof that nothing was adopted.
@@ -195,7 +222,326 @@ and deciding what happens to orders already cancelled and never refunded.
 
 ---
 
+---
+
+## 4. What a payment a gateway took is worth in the unit the platform stores money in (E-V1)
+
+### What the platform does today
+
+Under `multi_currency`, a customer who pays **100 riyals** into the wallet has **100** stored, and every screen reads that account back as
+**375 riyals**. Measured end to end in `tests/Feature/Payments/WhatAPaymentIsWorthTest.php` and
+`tests/Feature/Wallet/ATopUpCreditsWhatWasPaidTest.php`, with the riyal at 3.75 to the dollar.
+
+The stored unit is the dollar: `usdToDefaultCurrency()` multiplies a stored figure by `default_rate / usd_rate` to show it, and
+`usdToAnotherCurrencyConverter()` multiplies it by `code_rate / usd_rate` to charge it. The inverse of both is
+`amount * usd_rate / rate_of_the_currency_paid`, and **26.67** is what 100 riyals is worth.
+
+`Convert::usdPaymentModule()` does not compute that. It converts the payment into the store's **default currency** and stops:
+
+```php
+// app/Utils/Convert.php, before this work; now App\Services\Payments\WhatAPaymentIsWorth::asTheModuleHasAlwaysDoneIt()
+$defaultAmount = ... ;                       // the amount in the DEFAULT currency, which this part gets right
+$value = $defaultAmount * $usdRate;          // and here the division by the default rate is missing
+```
+
+So its answer is `default_rate` times the figure that should be stored — 3.75 times on a Saudi store, 3.67 in the Emirates, 0.31 in Kuwait.
+A store whose default currency **is** the dollar takes an earlier branch and is correct, which is the shape of a missing final division
+rather than of a deliberate rule.
+
+The remaining two conversions of the top-up cancel each other exactly (`usdToDefaultCurrency` multiplies by `default/usd`,
+`Convert::usd` inside `create_wallet_transaction` divides by it again), so the stored figure is `usdPaymentModule`'s answer and nothing
+else.
+
+### Where that conversion is actually read — a correction to the earlier record
+
+An earlier note in `docs/gcc/tracker/coverage-gaps.md` and in E-V1 said this conversion is on the path of **every** gateway payment. It is
+not, and the difference matters to the size of the decision. Every caller, measured:
+
+| caller | what it converts |
+|---|---|
+| `app/Utils/module-helper.php:258` | the wallet top-up's credit — the figure above |
+| `app/Http/Controllers/Customer/PaymentController.php:577` | the amount a wallet top-up hands the gateway |
+| `app/Http/Controllers/Customer/PaymentController.php:587` | the minimum and maximum top-up checks |
+| `app/Utils/ProductManager.php:2390`, `:2394` | the website catalogue's price-range filter bounds |
+| `app/Http/Controllers/RestAPI/v3/seller/ProductController.php:314`, `:318`, `:569`, `:573` | the same filter in the seller API |
+
+An **order** payment does not go through it: `PaymentController::payment()` converts the already-stored order total with
+`usdToAnotherCurrencyConverter()` (line 478), which is the correct arithmetic. So the money at stake is the wallet top-up; the filter
+bounds are a search range and not a figure anybody is charged.
+
+### The options
+
+| | What it means | What it costs |
+|---|---|---|
+| **A. Keep today's reading** | A payment is stored as its value in the default currency, under a function named for dollars. | No code changes. But a top-up credits `default_rate` times what the customer paid — 3.75× on a Saudi store — so the day a market is switched to `multi_currency` the wallet becomes a money printer, and the price filter asks for a range 3.75× wider than the one that was typed. Workable only while the platform stays single-currency, where both readings are the identity. **Since 2026-12-05 it is not even workable as a silent default: a money path refuses rather than store a figure the two readings disagree about, so choosing A means choosing to switch the guard's setting deliberately.** |
+| **B. Correct the conversion** (recommended) | `amount * usd_rate / rate_paid`, the exact inverse of the conversion that charged the gateway. A 100 riyal top-up stores 26.67 and reads back as 100 riyals. | One setting, already built and tested. It changes **what a stored unit is worth to a payment**, which is the same question as section 1 (what a loyalty point is worth), so the two should be answered together. **Historical question:** a platform that has already run `multi_currency` holds balances written at the old reading, and whether those are restated is a second decision; `wallet_transactions` carries `credit`, `balance` and, for rows written since E-05, the payment behind each one, so the difference is computable. |
+| **C. Correct it and stop calling it dollars** | B, plus renaming the stored unit in the code so the next reader is not told a figure is in dollars when it is in the default currency. | The clearest, and the largest diff: `usd`, `usdPaymentModule`, `usdToDefaultCurrency`, `usdAmountInDefaultCurrency` and `bdtTousd` all carry the same assumption, and four of them are read from Blade. Not worth doing before B is answered, and not worth doing as part of it. |
+
+### What is blocked until it is answered
+
+- E-V1's criterion "a conversion credits what was paid" — its floor half is closed and measured; this is the other half.
+- Switching any market to `multi_currency`. While the platform is single-currency both readings are the identity, which is why this has
+  cost nothing so far; it is a precondition of the first multi-currency market, not a live defect.
+
+### Until it is answered, no money moves at the undecided figure — `2026-12-05`
+
+The owner's direction of round 14: this defect must not reach an active money path, and the wrong behaviour stays disabled behind a clear
+guard until the money-unit model is decided and the fix is proven. So the two paths that MOVE money with this figure — the credit of a
+confirmed top-up and the amount a top-up hands the gateway — ask for it through
+`WhatAPaymentIsWorth::storedUnitsWhereMoneyMoves()`, which computes both readings and **refuses** instead of answering where they
+disagree. The refusal is `App\Exceptions\PaymentConversionNotSettledException`, it carries the amount, the currency, the path and both
+figures, and `Log::critical('payments.stored_unit_is_not_settled', ...)` records the same beside it.
+
+It fails closed and leaves nothing behind. The refusal happens before `WalletTopUpRegister::creditOnce`, so no balance moves, no ledger row
+is written and no register entry is made — and the payment it refused is still creditable the moment the reading is settled, which is
+asserted rather than argued. Nothing already paid is reversed and nothing already stored is restated.
+
+Three configurations pass through untouched, and they are every configuration this platform runs in:
+
+- `single_currency`, where the conversion converts nothing and both readings are the same identity;
+- a payment taken in dollars, or a store whose default currency IS the dollar, where the two readings agree arithmetically;
+- the correction switched on, which **is** the owner taking this decision.
+
+Reading the catalogue is deliberately not refused: a price-range bound that misreads shows the wrong products and moves no money, so the
+filter keeps the plain reading. What this costs, said plainly: on a store running `multi_currency` with a non-dollar default, **adding funds
+to a wallet is unavailable** until this decision is taken. That is the safe state, not the answer.
+
+Proven in `tests/Feature/Payments/NoMoneyMovesAtAnUndecidedFigureTest` (10 tests), which includes an inventory so a new money path cannot
+reach the conversion quietly. Teeth: neutering the comparison fails 6 cases across three files; putting a money path back on the unguarded
+conversion fails 6 of the 10.
+
+### Done already, needing no decision
+
+The defect is pinned in two places and the dormant default is proved rather than assumed: a matrix of 60 cases — five amounts × four paid
+currencies × three default currencies — compares the conversion in force against a frozen copy of the arithmetic as it stood, with
+`assertSame` on the floats, so a figure differing in its last bit fails. The same matrix asserts that the two readings agree **only** where
+the dollar is the default or the dollar was paid, so it is measuring the difference it claims to measure.
+
+### Prepared, and waiting only on the answer
+
+`App\Services\Payments\WhatAPaymentIsWorth` holds both readings and `Convert::usdPaymentModule()` is one line into it, so all nine call
+sites move together or not at all. The setting is `gcc.payments.what_a_payment_is_worth` (`GCC_WHAT_A_PAYMENT_IS_WORTH`), and an
+unrecognised value reads as today's behaviour.
+
+- **Default, as it ships:** `as_today` — the module's own arithmetic, branch for branch, to the digit.
+- **Option B:** `the_rate_of_the_currency_paid` — the correction. On a Saudi store a 100 riyal top-up then stores 26.67 and reads back as
+  100 riyals.
+
+**What is deliberately NOT done:** nothing restates a balance, and nothing is converted on a schedule. Turning the setting on changes new
+payments only; existing balances keep the figure they were written with, and deciding what happens to those is part of adopting it.
+
+---
+
+## 5. What happens when a refund takes back more loyalty points than the customer still holds (E-14)
+
+### What the platform does today
+
+The balance goes **negative**. A customer holding 10 points whose order is refunded for 30 points ends on **-20**, and the next
+order they place starts by paying that off. Pinned since this work began, in
+`tests/Feature/Loyalty/LoyaltyPointCharacterizationTest::test_current_behaviour_a_refund_can_take_the_points_below_zero`.
+
+Both writers of a point balance refuse a debit above the balance for a **conversion** -- a customer cannot convert points they
+have not got -- and neither checks a **refund** debit at all:
+
+```php
+// app/Repositories/LoyaltyPointTransactionRepository.php and app/Utils/CustomerManager.php, the same two lines in each
+$currentBalance = $user['loyalty_point'] + $credit - $debit;
+if ($transactionType == 'point_to_wallet' && $currentBalance < 0) {
+    return false;        // and `refund_order` falls straight through
+}
+```
+
+It is a reachable state and not a theoretical one: a customer earns points on an order, converts them to wallet money, and the
+order is then refunded. The points are already spent and the refund reclaims them anyway.
+
+The criterion itself was written with the three answers in it -- *"refuse, clamp or allow and report: owner choice"* -- so this
+section is the costing of those three rather than a new question.
+
+### The options
+
+| | What it means | What it costs |
+|---|---|---|
+| **A. Allow and report** | Today's behaviour, kept on purpose, with the negative balance made visible to an operator rather than left to be discovered. | No money and no points move. But a customer with a negative balance earns nothing from their next orders until it is paid off, which no screen explains to them, and nothing distinguishes a balance that went negative from one that was never earned. |
+| **B. Refuse** | The points row is refused and nothing is written. The refund's **money** is unaffected -- only the points side is refused. | The customer keeps points they were paid for goods they returned, which is a cost to the platform and the one case where it cannot reclaim them. It is also the shape the conversion guard already has, so the code is consistent with itself. The refund's money still moves, so an operator never sees a refund blocked by this. |
+| **C. Clamp to zero** (recommended) | The refund takes what is there and no more; the balance lands on zero and the row records the debit that was **actually taken**. | The platform reclaims everything it still can, no customer is ever in debt for points, and the ledger still adds up to the balance -- which a negative balance does too, but only if every reader expects one. The cost is that the figure on the points row is no longer the figure the refund asked for, so a reconciliation between a refund and its points has to read the row rather than recompute it. |
+
+### What is blocked until it is answered
+
+E-14's criterion "a refund cannot take points below zero", and nothing else. No money figure depends on it: the wallet credit of
+a refund is computed and paid separately.
+
+### Done already, needing no decision
+
+The one question is asked in one place for both writers. Before this, the admin and vendor refund screens (the repository) and
+the seller API (`CustomerManager`) each carried their own copy of the guard, and a repair applied to one and not the other
+would have been a worse defect than the one it fixed -- which the teeth check measures: removing the call from one writer turns
+exactly that writer's three cases red and no others.
+
+### Prepared, and waiting only on the answer
+
+`App\Services\Loyalty\WhenARefundWouldTakePointsBelowZero` holds all three answers and both writers ask it, inside the
+customer's balance lock and with the balance that lock read, so two refunds of one customer cannot both clamp against the same
+figure. The setting is `gcc.loyalty.when_a_refund_would_take_points_below_zero` (`GCC_REFUND_POINTS_BELOW_ZERO`), and an
+unrecognised value reads as today's behaviour.
+
+- **Default, as it ships:** `allow_as_today` -- the debit is written in full and the balance goes negative, to the point. The
+  characterization test still measures -20, which is the proof that nothing was adopted.
+- **Option B:** `refuse` -- no points row at all.
+- **Option C:** `clamp_to_zero` -- the balance lands on zero and the row carries the debit that was taken.
+
+A refund the customer **can** afford behaves identically under all three, which is asserted rather than assumed, and the
+conversion guard is unreachable from this setting, which is asserted too.
+
+**What is deliberately NOT done, and is part of adopting an option:** the "report" half of option A -- no screen shows an
+operator that a balance is negative -- and nothing restates a balance that is negative already.
+
+---
+
+## 6. What happens to the market accounts stamped with the wrong company (GCC-13, E-01)
+
+### What the platform did, and what it does now
+
+`App\Services\Wallet\CustomerMarketBalances` recorded the single platform-wide
+`gcc.storefronts.legal.legal_entity` on EVERY market's wallet and loyalty account as it was opened, above a comment saying it would do so
+until per-market entities existed. **They exist**: `legal_entities` holds one row per country, `country` is UNIQUE on it, and the
+platform-admin market list, the health answer and the per-market reports all read it that way. The company on a money account is who the
+customer's balance is a **liability of**, so one company's name on six markets' accounts is a false statement about whose money it is.
+
+**The writer is corrected and nothing is back-filled.** From now on an account opened in a market the registry names carries that market's
+own company; a market the registry does NOT name records **nothing**, rather than another company's name, because an absent answer is better
+than a guessed one and the account still has to open (refusing a customer's credit over a missing company record would move a bookkeeping gap
+onto their money). While the registry is off or not migrated — today's platform — the one platform-wide value is still recorded, so no Saudi
+account changes. Proved in `tests/Feature/Wallet/AMarketAccountCarriesItsOwnCompanyTest` (9 tests), teeth at 5, 2 and 1 of 9.
+
+### The decision
+
+Accounts opened before this carry the platform-wide company whatever market they belong to. **Changing a stored legal entity on live balance
+rows has legal meaning and is not a code fix**, so nothing here touches one. The figure the decision needs is read, not estimated:
+`CustomerMarketBalances::companiesThatDoNotMatchTheirMarket()` counts, per market and per account kind, how many accounts carry a company
+that is not the one their market's row names — and counts apart the accounts of a market the registry names no company for, because nothing
+says what those should have carried. It writes nothing.
+
+| | What it means | What it costs |
+|---|---|---|
+| **A. Leave them** | Every account keeps the company it was opened under. | The record then says that a Kuwaiti balance is a liability of the Saudi company, which is what it said when the account was opened and is not what anybody intended. Cheapest, and the one that leaves a wrong label on a money account. |
+| **B. Restate them, per market** | Each account's `legal_entity` is set to the company its market's row names, in one migration, with the before and after recorded. | The record becomes true. It is a write to live balance rows with legal meaning, so it needs the owner's signature, a count taken first, and a statement of what happens to an account whose market still has no company. |
+| **C. Restate only where the market has a company, and report the rest** | B for the markets the registry names; the others are listed for a person. | Splits the difference and leaves no guessed value behind. Two states to keep track of instead of one. |
+
+### One schema question that comes with it
+
+The account column is `legal_entity varchar(64)`; `legal_entities.legal_name` is `varchar(191)`. A company whose name is longer than 64
+characters therefore **cannot be recorded faithfully**, and MySQL truncates silently while this application's connection is not strict — a
+truncated company name is a different company to any reader. The writer now records **nothing** in that case and logs the market and the
+length (`wallet.market_account_company_too_long_to_record`) rather than inventing a company. Widening the column is a migration on a money
+table and is not done here.
+
+---
+
+## 7. Which sale a gateway refund of a multi-vendor payment belongs to (D2-15)
+
+### What the platform does today
+
+Nothing could answer the question at all until this batch: `MyFatoorah\RefundService::request()` has always taken `$orderId` and
+`$refundRequestId`, `myfatoorah_refunds` has always had the columns, and the only caller — the gateway screen's refund button — passed
+**neither**. Every refund this platform has sent back through a gateway was therefore recorded against a payment attempt and against
+nothing a customer, an accountant or a seller could find it by.
+
+`App\Services\Refund\GatewayRefundLink` now works both links out from the payment itself, and for a payment that produced ONE order it
+answers both. **The open question is the other case.** One payment becomes one order per vendor under one `order_group_id` — that is what
+a multi-vendor basket is — and `myfatoorah_refunds.order_id` is a single column.
+
+### What it does in that case, and why that is the safe default rather than the answer
+
+It records **no order and no refund request**, and the refund still goes through. Naming one of three orders would file the refund against
+an arbitrary vendor's sale, and a wrong link on a refund is worse than none: it is the row somebody reads a year later to answer "was this
+customer paid back, and for what". A missing link never stops a customer being refunded.
+
+### The options
+
+- **7A — record the order GROUP.** Add `order_group_id` to the refund row (nullable, additive) and record it whenever the payment's orders
+  share one. Every refund becomes findable from the purchase, including a multi-vendor one. Cost: a migration on a money table, and the
+  group is not the order, so a reader still cannot say which vendor's goods came back.
+- **7B — keep recording nothing for a multi-vendor payment** (today, after this batch). No migration, no wrong link, and the multi-vendor
+  case stays unanswerable from the refund row — it can still be reached through the payment attempt by hand.
+- **7C — split the gateway refund into one record per order, by each order's share of the payment.** Every order gets a link and a figure.
+  Cost: the share is an arithmetic rule nobody has approved, a partial refund of a single line would be spread across vendors who sold
+  nothing back, and it is the only one of the three that invents a number.
+
+### What is blocked until it is answered
+
+Nothing is blocked: D2-15's inbound criterion closed on 7B's behaviour. What is open is whether a multi-vendor gateway refund should be
+findable from the purchase, which is a reporting and reconciliation property rather than a figure.
+
+### Done already, needing no decision
+
+The single-order case, which is every order of a one-vendor basket: the order and, where exactly one agreed line asks for exactly the
+amount, the refund request are both recorded. The refusals are deliberate and tested — two identical returned lines record no request, a
+`pending` or `denied` line is not treated as agreed, an order of another payment is never named, and an installation whose
+`refund_requests` table has not been migrated records the order alone. `tests/Feature/Refund/TheGatewayRefundNamesItsOrderTest.php`,
+13 tests, green on SQLite and MariaDB 10.11.14.
+
+### One thing this decision does NOT include
+
+The **ledger**. The vendor and commission ledger is moved by the refund DECISION, once, under `RefundClaims::claimRefunded()` and capped by
+`OrderItemCommission::reversed_amount`; the gateway send is the money leaving afterwards and moves nothing. That is settled, not open:
+moving it at the send as well would reverse one refund twice — the seller debited for a return they gave back once — and the test holds
+both ledger tables empty across the send to keep it that way.
+
+## 8. Which date the dashboard's chart of a MONTH credits a day's takings to (M2-15, strict-SQL family 2)
+
+### What the platform does today
+
+One query feeds all three of the admin dashboard's order charts — `OrderRepository::getListWhereBetween`, grouped by
+`year, month, day_of_week` — and the caller (`Admin\DashboardController::getOrderStatisticsData`) then picks the rows it wants out of that
+one answer in PHP. For the YEAR chart it adds up whole groups, and for the WEEK chart it adds up whole groups: both are right. For the
+MONTH chart (`?type=MonthEarn`) it looks a row up by `day`, **which is not one of the grouped expressions**. So one date of each weekday
+carries that whole weekday's takings and every other date of the month reads zero.
+
+Measured (`tests/Feature/Reports/MoneyReportsGroupOnlyWhatTheySelectTest::test_the_chart_of_one_month_still_puts_a_whole_weekdays_takings_under_one_date`,
+MariaDB 10.11.14): two paid orders, 10.00 on Sunday 2026-01-04 and 30.00 on Sunday 2026-01-11, read as **40.00 on the 4th and 0.00 on the
+11th**. The month total is right, which is why this has never been reported.
+
+### Why it is listed rather than fixed
+
+Because correcting it moves figures a reader is shown. The repair of the batch this came from was a strict-SQL one: the statement selected
+`DAY(created_at)` while grouping by something else, which a server with `ONLY_FULL_GROUP_BY` refuses outright (error 1055) and a server
+without it answers from an arbitrary row of the group. It now selects `MIN(DAY(created_at))`, which is that arbitrary value made explicit
+and deterministic, changes no sum and no group, and — measured on MariaDB 10.11.14 — returns exactly the rows the lenient server already
+returned, `day` included. That makes the screen legal under strict mode without deciding what it should show.
+
+### The options
+
+- **8A — group by the day as well** (`year, month, day, day_of_week`). The month chart becomes right: each date shows its own takings. The
+  year and the week charts are arithmetically unchanged, because the caller sums whole groups and finer groups sum to the same figure.
+  Cost: the bars of the month chart MOVE. Anyone comparing against a chart they read last week sees different numbers, and a figure moving
+  without an explanation is how a reporting change becomes a support question.
+- **8B — leave it as it is** (today). No figure moves. The month chart keeps showing a weekday's takings under one date of that weekday.
+
+### DECIDED 2026-11-30 — 8A, and done
+
+The owner took **8A**: group by the day as well. `OrderRepository::getListWhereBetween` now groups by
+`year, month, day, day_of_week` and selects `DAY(created_at)` plainly -- a grouped expression may be selected plainly, so the aggregate
+that only ever existed to be legal while ungrouped is gone, and the statement is strict-legal for the plain reason instead of the clever
+one.
+
+Measured after the change, on MariaDB 10.11.14 with `DB_STRICT_TESTS=1`: the 4th reads **10.00**, the 11th reads **30.00**, the month
+total is the same **40.00** it always was, and no other date of the month carries anything. The weekday total a week chart adds up is
+still 40.00, and the sum of every group is still 40.00 -- the claim 8A rested on, now asserted rather than reasoned about, because the
+instruction was to move each day to its own date WITHOUT changing the financial total.
+
+The characterisation test is rewritten to assert the fix, and the source guard beside it is inverted with it: it used to require
+`MIN(DAY(created_at))` and now requires the grouping and the absence of the aggregate, because either half alone would let the other slip
+back.
+
+### Done already, needing no decision
+
+The eight statements of this family, repaired and measured: `tests/Feature/StaffScope` went from **14 failures in 50 tests** of its three
+report files to **778 tests and 0 failures** for the whole directory under `DB_STRICT_TESTS=1`. What each repair does and does not move is
+in `docs/gcc/audits/2026-11-30-strict-sql-staff-scope/README.md`, which also counts the 33 statements of the same family that are only
+reachable with `date_type=this_month`, `this_week` or `today` and were deliberately left for a batch that can measure them
+(`tests/Feature/Reports/ReportsAStrictServerStillRefusesTest` is the register that keeps that number from growing unnoticed).
+
 ## How to answer
 
-One line each is enough, e.g. *"1A with no back-credit"*, *"2B"*, *"3A"*. Each answer is written into
-`docs/gcc/DECISIONS.md` with the date, and the work it unblocks is listed above it.
+One line each is enough, e.g. *"1A with no back-credit"*, *"2B"*, *"3A"*, *"4B, new payments only"*, *"5C"*, *"7B"*, *"8A"*. Each answer is written
+into `docs/gcc/DECISIONS.md` with the date, and the work it unblocks is listed above it.

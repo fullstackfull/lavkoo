@@ -8,7 +8,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Schema;
 use RuntimeException;
 use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\KeepsOrderDebugLogClean;
@@ -89,16 +88,6 @@ class SettlementsInOneProcessTest extends ApiAddressTestCase
 
     private function createCouponTable(): void
     {
-        Schema::table('coupons', function ($table) {
-            $table->decimal('discount', 16, 2)->default(0);
-            $table->string('discount_type')->nullable();
-            $table->integer('limit')->default(5);
-            $table->decimal('min_purchase', 16, 2)->default(0);
-            $table->decimal('max_discount', 16, 2)->default(1000);
-            $table->unsignedBigInteger('seller_id')->nullable()->default(0);
-            $table->unsignedBigInteger('customer_id')->default(0);
-            $table->string('coupon_bearer')->default('inhouse');
-        });
         (require database_path('migrations/2025_07_24_104352_create_order_details_rewards_table.php'))->up();
         DB::table('coupons')->insert([
             'code' => 'SAVE10', 'coupon_type' => 'discount_on_purchase', 'status' => 1, 'start_date' => '2020-01-01', 'expire_date' => '2099-01-01',

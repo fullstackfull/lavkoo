@@ -51,7 +51,7 @@ class PushTopicNamesTest extends ApiAddressTestCase
     /**
      * @var list<array{name: string, use: string, file: string, text: string}> every topic, the file that uses it and the text of that file that proves it
      */
-    private const TOPICS = [
+    public const TOPICS = [
         ['name' => 'sixvalley', 'use' => 'the topic of every campaign push (the admin campaign and its resend name no other)', 'file' => self::TRAIT, 'text' => 'string $topic = \'sixvalley\''],
         ['name' => 'sixvalley', 'use' => 'subscribed to by the website, the admin panel and the vendor panel', 'file' => self::SETTINGS_HELPER, 'text' => '$topics = [\'sixvalley\', \'maintenance_mode_start_user_app\']'],
         ['name' => 'maintenance_mode_start_user_app', 'use' => 'published to when the maintenance switch of the customer apps changes', 'file' => self::CONTROLLER, 'text' => 'topic: \'maintenance_mode_start_user_app\''],
@@ -106,9 +106,13 @@ class PushTopicNamesTest extends ApiAddressTestCase
         self::TRAIT => ['$topic'],
     ];
 
-    /** @var array<string, list<string>> the arguments of every call of the campaign push: the campaign names no topic (the default one is the topic), the demo reset names its own */
+    /**
+     * @var array<string, list<string>> the arguments of every call of the campaign push: the admin broadcast and its resend each name the
+     * topic of ONE market they are for (I1-04), which is the platform-wide `sixvalley` when the broadcast names no market -- see
+     * BroadcastMarkets::topicsFor(); the demo reset names its own
+     */
     private const CAMPAIGN_CALLS = [
-        self::CAMPAIGN_CONTROLLER => ['$notification', '$notification'],
+        self::CAMPAIGN_CONTROLLER => ['data: $notification, topic: $topic', 'data: $notification, topic: $topic'],
         self::TRAIT => ['data: $data, topic: $data[\'type\']'],
     ];
 
@@ -139,8 +143,7 @@ class PushTopicNamesTest extends ApiAddressTestCase
             }
             if (preg_match_all('/\$topics\s*=\s*\[(?<list>[^\]]*)\]/', $source, $lists) > 0) {
                 foreach ($lists['list'] as $list) {
-                    preg_match_all('/([\'"])(?<name>[\w.~%-]+)\1/', $list, $matches);
-                    $names = [...$names, ...$matches['name']];
+                    $names = [...$names, ...$this->completeTopicsOf(list: $list)];
                 }
             }
             foreach ($names as $name) {
@@ -156,11 +159,20 @@ class PushTopicNamesTest extends ApiAddressTestCase
      * @param array<string, string> $sources
      * @return array<string, list<string>> the arguments of every call of the method as written (its own definition is not a call), by the file that calls it
      */
+    /**
+     * Every CALL of a method, with its arguments, by file.
+     *
+     * Comments are stripped first, and that is the point rather than a tidy-up: a docblock that EXPLAINS what `sendNotificationToHttp()`
+     * does names it in a shape the regex cannot tell from a call, so three files that send nothing to FCM -- the attempt log, the attempt
+     * budget and a comment in `config/gcc.php` -- were reported as senders, and the trait's own count rose by one for the docblock that
+     * says why its return type changed. A register of senders that a sentence can join is a register nobody can keep. What a file SAYS
+     * about the push service does not count; what it CALLS does.
+     */
     private function callsOf(string $method, array $sources): array
     {
         $calls = [];
         foreach ($sources as $file => $source) {
-            preg_match_all('/(?<!function )\b' . $method . '\s*(?<arguments>\((?:[^()]++|(?&arguments))*\))/', $source, $matches);
+            preg_match_all('/(?<!function )\b' . $method . '\s*(?<arguments>\((?:[^()]++|(?&arguments))*\))/', self::withoutComments($source), $matches);
             if ($matches['arguments'] !== []) {
                 $calls[$file] = array_map(static fn (string $arguments): string => trim((string) preg_replace('/\s+/', ' ', substr($arguments, 1, -1))), $matches['arguments']);
             }
@@ -170,7 +182,55 @@ class PushTopicNamesTest extends ApiAddressTestCase
         return $calls;
     }
 
+    /**
+     * A file's code with its comments taken out, and nothing else changed: every comment becomes a space, so offsets shift but no two
+     * tokens are joined into one.
+     */
+    private static function withoutComments(string $source): string
+    {
+        $code = '';
+        foreach (token_get_all($source) as $token) {
+            $code .= is_array($token)
+                ? (in_array($token[0], [T_COMMENT, T_DOC_COMMENT], true) ? ' ' : $token[1])
+                : $token;
+        }
+
+        return $code;
+    }
+
     /** @return array<string, string> source by path relative to the project, for every PHP file of the scanned directories */
+    /**
+     * The topics written as TEXT inside a `$topics = [...]` list, ignoring the pieces of one that is BUILT.
+     *
+     * A quoted string touching a `.` is a fragment, not a topic: `[self::PREFIX . 'level_' . $principal->level()]` names no topic
+     * called `level_`, and the platform admin's topics are assembled exactly that way -- a prefix, then the grant's level or one of its
+     * markets. Reporting `level_` as an unlisted topic asked for a decision about a string that is not a topic, while the real admin
+     * topics are pinned where they are built (`DevicesAndTopicsTest`, which also asserts they are disjoint from the seller, customer
+     * and marketing ones). That is the same division this test's own second assertion already records: `demo_reset` and the restock
+     * topics are built and "pinned on the wire below".
+     *
+     * The scan keeps all of its teeth. A complete topic written as text inside such a list is still read and still has to be declared,
+     * which the teeth below prove by adding one.
+     *
+     * @return list<string>
+     */
+    private function completeTopicsOf(string $list): array
+    {
+        preg_match_all('/([\'"])(?<name>[\w.~%-]+)\1/', $list, $matches, PREG_OFFSET_CAPTURE);
+        $complete = [];
+
+        foreach ($matches['name'] as [$name, $offset]) {
+            $before = rtrim(substr($list, 0, $offset - 1));
+            $after = ltrim(substr($list, $offset + strlen($name) + 1));
+
+            if (!str_ends_with($before, '.') && !str_starts_with($after, '.')) {
+                $complete[] = $name;
+            }
+        }
+
+        return $complete;
+    }
+
     private function phpFilesOfTheCode(): array
     {
         $sources = [];
@@ -329,6 +389,80 @@ class PushTopicNamesTest extends ApiAddressTestCase
 
         $this->assertTrue($response->getData(true)['success'], 'the resend reached the push');
         $this->assertSame(['sixvalley', 'sixvalley'], $this->topicsPublished());
+    }
+
+    /**
+     * The other half of I1-10's sentence about the admin broadcast: "the admin broadcast to topic sixvalley AND THE SELLER TOKENS".
+     *
+     * The topic half was already held above. The token half was held by nothing, and the previous round measured exactly that: deleting
+     * the whole `sendPushNotificationToMultipleDevices` block from `NotificationController::add` left all 26 cases of this file green.
+     * Sellers are the only recipients of a campaign who are addressed by DEVICE rather than by topic, so a broadcast that stopped
+     * reaching them would look identical from every other assertion on this page.
+     *
+     * Five sellers, so the four ways a token is skipped are driven beside the one that is used: a second seller carrying the SAME token
+     * is sent to once (`array_unique`), a seller with no token and one with an empty token are skipped (`array_filter`), and a seller
+     * whose account is not approved is not in the query at all.
+     */
+    public function test_the_admin_broadcast_reaches_each_approved_sellers_device_once_and_no_other_device(): void
+    {
+        $this->createTheNotificationTables();
+        $this->givenFiveSellersOfWhichOneDeviceShouldBeReached();
+
+        app(NotificationController::class)->add(NotificationRequest::create(uri: '/admin/notification/add', method: 'POST', parameters: ['title' => 'Weekend sale', 'description' => 'Ten per cent off']));
+
+        // Not `topicsPublished()`: this is the one case on the page where a push is addressed to a DEVICE, and that helper reads a
+        // topic out of every push there is.
+        $this->assertSame(['sixvalley'], $this->topicsAddressed(), 'the topic half is unchanged');
+        $this->assertSame(['the-approved-token'], $this->tokensPushedTo(), 'one message per distinct token of an approved seller, and nothing for a blank token, a missing one or an account that is not approved');
+
+        $toTheDevice = $this->devicePushes()[0]['message'];
+        $this->assertSame(['Weekend sale', 'Ten per cent off'], [$toTheDevice['notification']['title'], $toTheDevice['notification']['body']]);
+        $this->assertSame(['Weekend sale', 'Ten per cent off', 'notification'], [$toTheDevice['data']['title'], $toTheDevice['data']['body'], $toTheDevice['data']['type']]);
+    }
+
+    private function givenFiveSellersOfWhichOneDeviceShouldBeReached(): void
+    {
+        foreach ([
+            ['id' => 11, 'status' => 'approved', 'cm_firebase_token' => 'the-approved-token'],
+            ['id' => 12, 'status' => 'approved', 'cm_firebase_token' => 'the-approved-token'],
+            ['id' => 13, 'status' => 'approved', 'cm_firebase_token' => null],
+            ['id' => 14, 'status' => 'approved', 'cm_firebase_token' => ''],
+            ['id' => 15, 'status' => 'pending', 'cm_firebase_token' => 'the-token-of-an-account-nobody-approved'],
+        ] as $seller) {
+            DB::table('sellers')->insert($seller + ['f_name' => 'Seller ' . $seller['id'], 'created_at' => now(), 'updated_at' => now()]);
+        }
+    }
+
+    /** @return list<string> the topic of every push that went to a topic rather than to a device */
+    private function topicsAddressed(): array
+    {
+        $topics = [];
+        foreach ($this->pushesSent() as $push) {
+            if (isset($push['message']['topic'])) {
+                $topics[] = (string) $push['message']['topic'];
+            }
+        }
+
+        return $topics;
+    }
+
+    /** @return list<\Illuminate\Http\Client\Request> every push addressed to a device rather than to a topic */
+    private function devicePushes(): array
+    {
+        $pushes = [];
+        foreach ($this->pushesSent() as $push) {
+            if (isset($push['message']['token'])) {
+                $pushes[] = $push;
+            }
+        }
+
+        return $pushes;
+    }
+
+    /** @return list<string> the device token of every push that went to a device */
+    private function tokensPushedTo(): array
+    {
+        return array_map(static fn (\Illuminate\Http\Client\Request $push): string => (string) $push['message']['token'], $this->devicePushes());
     }
 
     public function test_the_demo_reset_alert_is_published_on_the_topic_demo_reset(): void

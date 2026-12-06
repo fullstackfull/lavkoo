@@ -156,7 +156,7 @@
                                                             </a>
                                                             <div class="fs-10">
                                                                 <strong>{{ translate('unit_price') }} :</strong>
-                                                                {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount:  $detail['price'] ?? 0)) }}
+                                                                {{ orderMoney(order: $order, amount: $detail['price'] ?? 0) }}
                                                             </div>
                                                             @if (! empty($detail['variant'] ?? null))
                                                                 <div class="max-w-150px text-wrap fs-10">
@@ -176,13 +176,13 @@
                                                 </div>
                                             </td>
                                             <td class="k-table__num"><span class="k-num">{{$detail['qty'] ?? 0}}</span></td>
-                                            <td class="k-table__num"><span class="k-num">{{setCurrencySymbol(amount:  usdToDefaultCurrency(amount:   ($detail['price'] ?? 0)*($detail['qty'] ?? 0)), currencyCode: getCurrencyCode()) }}</span></td>
-                                            <td class="k-table__num"><span class="k-num">{{setCurrencySymbol(amount:  usdToDefaultCurrency(amount:   $detail['discount'] ?? 0), currencyCode: getCurrencyCode()) }}</span></td>
+                                            <td class="k-table__num"><span class="k-num">{{orderMoney(order: $order, amount: ($detail['price'] ?? 0)*($detail['qty'] ?? 0)) }}</span></td>
+                                            <td class="k-table__num"><span class="k-num">{{orderMoney(order: $order, amount: $detail['discount'] ?? 0) }}</span></td>
                                             @php($itemPrice+=(($detail['price'] ?? 0)*($detail['qty'] ?? 0)))
                                             @php($subtotal=(($detail['price'] ?? 0)*($detail['qty'] ?? 0))-($detail['discount'] ?? 0))
                                             @php($productPrice = ($detail['price'] ?? 0)*($detail['qty'] ?? 0))
                                             @php($totalProductPrice+=$productPrice)
-                                            <td class="k-table__num"><span class="k-num">{{setCurrencySymbol(amount:  usdToDefaultCurrency(amount:  $subtotal), currencyCode: getCurrencyCode()) }}</span></td>
+                                            <td class="k-table__num"><span class="k-num">{{orderMoney(order: $order, amount: $subtotal) }}</span></td>
                                         </tr>
                                         @php($discount+=($detail['discount'] ?? 0))
                                         @php($total+=$subtotal)
@@ -315,45 +315,45 @@
                                         <tr>
                                             <td class="text-end text-capitalize">{{ translate('item_price') }}</td>
                                             <td class="text-end title-color">
-                                                <span>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['itemPrice'] ?? 0), currencyCode: getCurrencyCode()) }}</span>
+                                                <span>{{ orderMoney(order: $order, amount: $orderTotalPriceSummary['itemPrice'] ?? 0) }}</span>
                                             </td>
                                         </tr>
                                         <tr>
                                             <td class="text-end text-capitalize">{{ translate('item_discount') }}</td>
                                             <td class="text-end title-color">
-                                                - <span>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['itemDiscount'] ?? 0), currencyCode: getCurrencyCode()) }}</span>
+                                                - <span>{{ orderMoney(order: $order, amount: $orderTotalPriceSummary['itemDiscount'] ?? 0) }}</span>
                                             </td>
                                         </tr>
                                         <tr>
                                             <td class="text-end">{{ translate('extra_discount') }}</td>
                                             <td class="text-end title-color">
-                                                <span>- {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['extraDiscount'] ?? 0), currencyCode: getCurrencyCode()) }}</span>
+                                                <span>- {{ orderMoney(order: $order, amount: $orderTotalPriceSummary['extraDiscount'] ?? 0) }}</span>
                                             </td>
                                         </tr>
                                         <tr>
                                             <td class="text-end text-capitalize">{{ translate('sub_total') }}</td>
                                             <td class="text-end title-color">
-                                                <span>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['subTotal'] ?? 0), currencyCode: getCurrencyCode()) }}</span>
+                                                <span>{{ orderMoney(order: $order, amount: $orderTotalPriceSummary['subTotal'] ?? 0) }}</span>
                                             </td>
                                         </tr>
                                         <tr>
                                             <td class="text-end">{{ translate('coupon_discount') }}</td>
                                             <td class="text-end title-color">
-                                                <span>- {{ setCurrencySymbol(amount:  usdToDefaultCurrency(amount: $orderTotalPriceSummary['couponDiscount'] ?? 0), currencyCode: getCurrencyCode()) }}</span>
+                                                <span>- {{ orderMoney(order: $order, amount: $orderTotalPriceSummary['couponDiscount'] ?? 0) }}</span>
                                             </td>
                                         </tr>
                                         @if(($orderTotalPriceSummary['referAndEarnDiscount'] ?? 0) > 0)
                                             <tr>
                                                 <td class="text-end">{{ translate('referral_discount') }}</td>
                                                 <td class="text-end title-color">
-                                                    <span>- {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['referAndEarnDiscount'] ?? 0), currencyCode: getCurrencyCode()) }}</span>
+                                                    <span>- {{ orderMoney(order: $order, amount: $orderTotalPriceSummary['referAndEarnDiscount'] ?? 0) }}</span>
                                                 </td>
                                             </tr>
                                         @endif
                                         <tr>
                                             <td class="text-end text-uppercase">{{ translate('vat') }}/{{ translate('tax') }}</td>
                                             <td class="text-end title-color">
-                                                <span>{{ setCurrencySymbol(amount:  usdToDefaultCurrency(amount: $orderTotalPriceSummary['taxTotal'] ?? 0), currencyCode: getCurrencyCode()) }}</span>
+                                                <span>{{ orderMoney(order: $order, amount: $orderTotalPriceSummary['taxTotal'] ?? 0) }}</span>
                                             </td>
                                         </tr>
                                         <tr>
@@ -364,20 +364,20 @@
                                                     </span>
                                             </td>
                                             <td class="text-end title-color">
-                                                <strong>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['totalAmount'] ?? 0), currencyCode: getCurrencyCode()) }}</strong>
+                                                <strong>{{ orderMoney(order: $order, amount: $orderTotalPriceSummary['totalAmount'] ?? 0) }}</strong>
                                             </td>
                                         </tr>
                                         @if ((($order['order_type'] ?? '') == 'pos') || (($order['order_type'] ?? '') == 'POS'))
                                             <tr>
                                                 <td class="text-end"><span>{{ translate('paid_amount') }}</span></td>
                                                 <td class="text-end title-color">
-                                                    <span>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['paidAmount'] ?? 0), currencyCode: getCurrencyCode()) }}</span>
+                                                    <span>{{ orderMoney(order: $order, amount: $orderTotalPriceSummary['paidAmount'] ?? 0) }}</span>
                                                 </td>
                                             </tr>
                                             <tr>
                                                 <td class="text-end"><span>{{ translate('change_amount') }}</span></td>
                                                 <td class="text-end title-color">
-                                                    <span>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount:  $orderTotalPriceSummary['changeAmount'] ?? 0), currencyCode: getCurrencyCode()) }}</span>
+                                                    <span>{{ orderMoney(order: $order, amount: $orderTotalPriceSummary['changeAmount'] ?? 0) }}</span>
                                                 </td>
                                             </tr>
                                         @endif

@@ -44,20 +44,45 @@ final class StorefrontThemeResolver
     /** The active theme of the storefront the request is served from, else the default storefront's. */
     public function activeTheme(): ?Theme
     {
+        // The switch is read BEFORE the request's storefront, and that order is a property somebody pinned: switched off, the storefront
+        // is not read at all, so a configuration that cannot be resolved does not break the one theme the platform serves
+        // (`StorefrontThemeSwitchTest::test_switched_off_the_storefront_is_not_read_at_all`). Delegating straight to the method below
+        // resolves the storefront first and threw. Found by that test, which is what it is for.
         if (!$this->keepsThemesByStorefront()) {
             return Theme::query()->where('is_active', true)->first();
         }
 
-        $country = $this->requestStorefront();
-        $default = $this->defaultStorefront();
-
-        return $this->activeThemeOf(storefront: $country) ?? ($country === $default ? null : $this->activeThemeOf(storefront: $default));
+        return $this->activeThemeServedBy(storefront: $this->requestStorefront());
     }
 
     /** The published version of the active theme, which is what a customer is shown. */
     public function publishedVersion(): ?ThemeVersion
     {
         return $this->publishedVersionOf(theme: $this->activeTheme());
+    }
+
+    /**
+     * The active theme the storefront NAMED would be served -- its own, else the default storefront's -- for a reader asking about a
+     * market nobody is being served from (I2-12: the readiness check of a market an operator is about to open).
+     *
+     * {@see self::activeTheme()} is this question asked of the request's own storefront, so there is one answer and not two: a readiness
+     * report that resolved the theme its own way could say a market is ready while the renderer serves it nothing.
+     */
+    public function activeThemeServedBy(string $storefront): ?Theme
+    {
+        if (!$this->keepsThemesByStorefront()) {
+            return Theme::query()->where('is_active', true)->first();
+        }
+
+        $default = $this->defaultStorefront();
+
+        return $this->activeThemeOf(storefront: $storefront) ?? ($storefront === $default ? null : $this->activeThemeOf(storefront: $default));
+    }
+
+    /** The published version a named storefront would serve, which is what its customers would be shown. */
+    public function publishedVersionServedBy(string $storefront): ?ThemeVersion
+    {
+        return $this->publishedVersionOf(theme: $this->activeThemeServedBy(storefront: $storefront));
     }
 
     /**
@@ -198,13 +223,45 @@ final class StorefrontThemeResolver
         return $theme === null ? null : ThemeVersion::query()->where('theme_id', $theme->id)->published()->first();
     }
 
+    /**
+     * The version live for ONE channel (F-02): the one published for it, or the one published for both.
+     *
+     * While `gcc.theme.publish_per_channel` is off this is the same question as {@see publishedVersionOf()} and is answered by the same
+     * query, so a platform that has never switched it on resolves exactly the version it resolves today -- and so does one whose rows all
+     * carry a null channel, which is every row until something is published for a channel.
+     */
+    public function versionLiveFor(string $channel, ?Theme $theme): ?ThemeVersion
+    {
+        if ($theme === null) {
+            return null;
+        }
+
+        if (!(bool) config('gcc.theme.publish_per_channel', false)) {
+            return $this->publishedVersionOf(theme: $theme);
+        }
+
+        return ThemeVersion::query()->where('theme_id', $theme->id)->liveFor($channel)->first();
+    }
+
+    /** The version the WEBSITE of a storefront serves, which is what the renderer asks for. */
+    public function versionServedToTheWebBy(string $storefront): ?ThemeVersion
+    {
+        return $this->versionLiveFor(ThemeVersion::CHANNEL_WEB, $this->activeThemeServedBy(storefront: $storefront));
+    }
+
+    /** The version the APPS of a storefront are served, which is what the delivery payload is built from. */
+    public function versionServedToTheAppsBy(string $storefront): ?ThemeVersion
+    {
+        return $this->versionLiveFor(ThemeVersion::CHANNEL_APP, $this->activeThemeServedBy(storefront: $storefront));
+    }
+
     private function activeThemeOf(string $storefront): ?Theme
     {
         return $this->themesOf(storefront: $storefront)->where('is_active', true)->orderBy('id')->first();
     }
 
     /** The themes of a storefront: those of the default storefront include the ones that name no country. */
-    private function themesOf(string $storefront): Builder
+    public function themesOf(string $storefront): Builder
     {
         $default = $this->defaultStorefront();
 

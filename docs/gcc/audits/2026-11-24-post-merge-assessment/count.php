@@ -103,9 +103,30 @@ printf("%-3s %5d %6d %5d %6d %8d %6s %7s %7d %6d %8d %8d %8d %8d %6d\n",
     $percent($totals['met'] + $totals['coded'], $totals['criteria']), $percent($totals['met'], $totals['criteria']),
     $totals['proven'], $totals['codedReqs'], $totals['partial'], $totals['notStarted'], $totals['decisions'], $totals['reviews'], $totals['launchReady']);
 
-// The evidence a met or coded criterion rests on, which is the other figure the report used to state by hand: a line that names `main`,
-// a CI run of the 600s or this branch was read after the merge; one that names a draft pull request or an integration run of the 200s or
-// 300s was read on a head that no longer exists. A line naming neither is counted as unattributed rather than quietly as either.
+// The evidence a met or coded criterion rests on, which is the other figure the report used to state by hand.
+//
+// The question it answers is whether the evidence can be RE-CHECKED TODAY. A line that names `main`, a CI run from
+// 600 up, any `gcc/` branch, an Actions URL or a commit SHA was read on a head that still exists; one that names a
+// draft pull request or an integration run of the 200s or 300s was read on a head that no longer does. A line naming
+// neither is counted as unattributed rather than quietly as either.
+//
+// **The branch forms and the SHA were added on 2026-11-30, and the comment here used to claim them while the pattern
+// did not match them.** It read "names `main`, a CI run of the 600s or this branch" and then matched only
+// `gcc/development`, so every criterion whose proof cites the feature branch it was proven on -- which is where all
+// of this work happens -- was counted as naming no evidence at all. Track I/D measured the consequence: it added 14
+// entries citing runs read on its own head and watched this figure go DOWN, 251 to 250. A SHA is the strongest form
+// there is (permanent, and anyone can check it out), and it was the one form that scored zero.
+//
+// The SHA pattern requires a digit, so ordinary hex-looking English ("deface", "decade") is not mistaken for one.
+// Measured after the change: 704 criteria are matched by the SHA form ALONE -- they cite a commit and nothing else --
+// against 76 matched by a branch, run or URL alone, so the SHA was carrying most of the evidence in this repository
+// and scoring none of it.
+//
+// **Precedence, stated because it moves the number:** a line that names BOTH a draft pull request and a commit or
+// branch now counts as re-checkable, where it used to count as a dead head. A draft PR's run may be gone, but a SHA
+// can still be checked out and re-run, and that is what the figure is for. Before and after, on the same tree:
+// 251/626/751 became 1060/130/438. The MET, CODED and MISSING totals did not move at all -- this classifies
+// evidence, it does not promote a criterion.
 $evidence = ['post' => 0, 'pre' => 0, 'none' => 0];
 $testFiles = [];
 
@@ -115,7 +136,7 @@ foreach ($axes as $axis) {
             continue;
         }
 
-        $post = preg_match('/\bmain\b|run 6\d\d|gcc\/development|github\.com\/[^ ]*actions\/runs/i', $line) === 1;
+        $post = preg_match('/\bmain\b|run [6-9]\d\d|\brun \d{4,}|gcc\/[a-z0-9][a-z0-9._\/-]*|github\.com\/[^ ]*actions\/runs|\b(?=[0-9a-f]{7,40}\b)(?=[0-9a-f]*\d)[0-9a-f]{7,40}\b/i', $line) === 1;
         $pre = preg_match('/\b(PR|pull request) \d+|\bdraft\b|run [23]\d\d\b/i', $line) === 1;
         $evidence[$post ? 'post' : ($pre ? 'pre' : 'none')]++;
 

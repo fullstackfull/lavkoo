@@ -41,10 +41,10 @@ trait BuildsDeliveryManWithdrawSchema
         Schema::create('deliveryman_wallets', static function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('delivery_man_id');
-            $table->decimal('current_balance', 16, 2)->default(0);
-            $table->decimal('cash_in_hand', 16, 2)->default(0);
-            $table->decimal('pending_withdraw', 16, 2)->default(0);
-            $table->decimal('total_withdraw', 16, 2)->default(0);
+            $table->decimal('current_balance', 40, 20)->default(0);
+            $table->decimal('cash_in_hand', 40, 20)->default(0);
+            $table->decimal('pending_withdraw', 40, 20)->default(0);
+            $table->decimal('total_withdraw', 40, 20)->default(0);
             $table->timestamps();
         });
     }

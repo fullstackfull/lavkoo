@@ -1,0 +1,67 @@
+{
+    "endpoint": "GET /api/v3/seller/orders/101/breakdown",
+    "shape": {
+        "fees": {
+            "commission_amount": "float",
+            "commission_rules": {
+                "[]": {
+                    "commission_amount": "float",
+                    "commissionable_amount": "int",
+                    "fixed_amount": "int",
+                    "label": "string",
+                    "percentage": "float",
+                    "rate_type": "string",
+                    "scope": "string"
+                }
+            },
+            "commissionable_amount": "int",
+            "currency": "string",
+            "is_settled": "bool",
+            "items": {
+                "count": "int",
+                "discount": "int",
+                "price": "int",
+                "quantity": "int",
+                "tax": "int"
+            },
+            "ledger": {
+                "[]": {
+                    "available_at": "string",
+                    "created_at": "string",
+                    "credit": "float",
+                    "debit": "int",
+                    "description": "string",
+                    "entry_type": "string",
+                    "status": "string"
+                }
+            },
+            "order_total": "int",
+            "payment_method": "string",
+            "payment_status": "string",
+            "reversed_amount": "int",
+            "seller_receives": "float",
+            "shipping": {
+                "borne_by": "string",
+                "cost": "int",
+                "deliveryman_charge": "int",
+                "is_free": "bool"
+            },
+            "source": "string"
+        },
+        "order_id": "int",
+        "sla": {
+            "deadline": "string",
+            "hours_left": "float",
+            "is_late": "bool",
+            "window_hours": "int"
+        },
+        "timeline": {
+            "[]": {
+                "actor": "null",
+                "at": "string",
+                "key": "string",
+                "note": "null|string"
+            }
+        }
+    }
+}

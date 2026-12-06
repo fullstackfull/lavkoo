@@ -451,6 +451,34 @@ class AdminSalesChannelsHygieneTest extends AdminSalesChannelsTestCase
         $this->assertSame([], array_values(array_diff(ListingLabels::CHANNEL_REFUSALS, [...$reasons, 'rate_limited'])), 'ListingLabels claims a reason the transport does not have');
     }
 
+    /**
+     * **The test above was satisfied while the screen printed the bare code, and this is what that cost.**
+     *
+     * Being in `ListingLabels::CHANNEL_REFUSALS` says a code reaches the listing screen; what puts WORDS to it is
+     * `ChannelLabels::FAMILIES['channel_reason_']`, a second list the test above never read. So `market_stopped` and, later,
+     * `marketplace_ambiguous` were added to the first and not the second, and an operator trying to find out why nothing was sent
+     * was shown `market_stopped` -- with both guards green. Measured on 2026-11-29: two of the fourteen refusals were in that
+     * state, one of them for several commits.
+     *
+     * This asks the operator-facing question instead of comparing lists: for every refusal the transport can give, does the method
+     * the screen calls return something other than the code itself. A code added to one list and not the other fails here.
+     */
+    public function test_every_channel_refusal_renders_words_rather_than_its_code(): void
+    {
+        $labels = app(ListingLabels::class);
+        $bare = [];
+
+        foreach ((new \ReflectionClass(ChannelUnavailableException::class))->getConstants() as $value) {
+            $code = (string) $value;
+
+            if ($labels->refusal($code) === $code) {
+                $bare[] = $code;
+            }
+        }
+
+        $this->assertSame([], $bare, 'the listing screen prints these refusals as the bare code: ' . implode(', ', $bare));
+    }
+
     public function test_a_count_of_zero_says_nothing_and_a_run_with_nothing_to_report_says_so(): void
     {
         $labels = app(ChannelLabels::class);

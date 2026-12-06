@@ -165,6 +165,8 @@
                                         </div>
                                         <div id='message' class="mt-1"></div>
                                     </div>
+                                    {{-- The marketing choice, shown only while the store asks for one (A2-13); it draws nothing by default. --}}
+                                    @include('web-views.partials._marketing-consent-boxes', ['marketingConsentCustomerId' => auth('customer')->id()])
                                     <div class="col-12 text-end d-none d-md-block">
                                         <button type="submit" class="btn btn--primary px-4 fs-14 font-semi-bold py-2">
                                             {{ translate('update') }}

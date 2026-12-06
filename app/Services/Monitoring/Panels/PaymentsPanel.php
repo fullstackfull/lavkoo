@@ -95,8 +95,17 @@ class PaymentsPanel implements Panel
     /** Money is compared to the cent. Below this two decimal(40,20) columns are the same amount. */
     private const MONEY_TOLERANCE = 0.01;
 
-    /** orders.transaction_ref is varchar(30); payment_requests.transaction_id is varchar(100). */
-    private const REFERENCE_WIDTH = 30;
+    /**
+     * orders.transaction_ref and payment_requests.transaction_id are both varchar(100).
+     *
+     * This said 30 until `2026_11_30_120000_widen_orders_transaction_ref` widened the order's column to match the
+     * payment's. At 30 the reasoning below it was sound: a 32-character gateway reference could not be written to
+     * `orders.transaction_ref` in full, so a capture carrying one could never have found its order and its absence
+     * was a column-width artefact rather than a finding. At 100 that is false -- and this constant is what decided
+     * which rows an operator is shown, so leaving it behind would have hidden exactly the class of row the widening
+     * exists to make visible: a long-referenced capture with no order against it.
+     */
+    private const REFERENCE_WIDTH = 100;
 
     /** The payment methods that never travel through a gateway, so they can never fail through one. */
     private const OFFLINE_METHODS = ['cash_on_delivery', 'offline_payment', 'wallet_payment', 'wallet'];

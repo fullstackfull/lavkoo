@@ -3,9 +3,16 @@
 namespace App\Services\Staff;
 
 use App\Models\Admin;
+use App\Models\SalesChannelAccount;
+use App\Models\Scopes\StaffCountryChannelAccountScope;
+use App\Services\Marketplace\SellerMarketScope;
+use App\Services\SalesChannels\Inventory\InventoryLocationMarket;
+use App\Services\SalesChannels\Support\ChannelAccountCountry;
 use App\Services\Storefront\CouponCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCategoryShippingCosts;
+use App\Services\Storefront\StorefrontMarketRows;
+use App\Services\Storefront\StorefrontResolver;
 use App\Services\Storefront\StorefrontShippingMethods;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Http\Request;
@@ -30,12 +37,22 @@ final class StaffCountryScope
 {
     public const SWITCH = 'gcc.staff.country_scopes';
 
+    /** What turning {@see SWITCH} off again means once the panel has more than one market's rows in it (M1-18). */
+    public const OFF_IS_ONE_MARKET = 'gcc.staff.off_is_one_market';
+
     public const TABLE = 'admin_country_scopes';
 
     /** The country of a product no path gave one to: the default of the column. A bulk import without a country and a new product while countries are not tracked take it. */
     public const TABLE_DEFAULT_COUNTRY = 'SA';
 
     private const MASTER_ADMIN_ROLE_ID = 1;
+
+    public const GRANTED_BY = 'granted_by';
+
+    public const EXPIRES_AT = 'expires_at';
+
+    /** Whether a scope row carries its grant trail. Asked once per process: every bind of a request asks it. */
+    private static ?bool $rowsRecordTheirGrant = null;
 
     /** The orders a request lists: their lists, counters and exports. */
     public const SUBJECT_ORDERS = 'orders';
@@ -52,6 +69,27 @@ final class StaffCountryScope
     /** The money records of refunds a request reads (`refund_transactions`), each through the order line it is about. */
     public const SUBJECT_REFUND_TRANSACTIONS = 'refund_transactions';
 
+    /**
+     * The wallet ledger rows a request reads (`wallet_transactions`), each by the market the ROW records -- not through an order, because a
+     * movement may have none: a top-up by an administrator, a conversion of points, a bonus.
+     */
+    public const SUBJECT_WALLET_TRANSACTIONS = 'wallet_transactions';
+
+    /** The loyalty ledger rows a request reads (`loyalty_point_transactions`), by the market the row records, for the same reason. */
+    public const SUBJECT_LOYALTY_TRANSACTIONS = 'loyalty_point_transactions';
+
+    /** The returns a request lists (`return_shipments`), each through the order it is a return of (slice 5). */
+    public const SUBJECT_RETURNS = 'returns';
+
+    /** The fulfilments a request lists (`order_fulfillments`), each through the order it ships (slice 5). */
+    public const SUBJECT_FULFILLMENTS = 'fulfillments';
+
+    /** The provider shipments a request lists (`provider_fulfillments`), each through the order the provider is shipping (slice 6). */
+    public const SUBJECT_PROVIDER_FULFILLMENTS = 'provider_fulfillments';
+
+    /** The ledger payouts a request lists (`vendor_payout_requests`), each through the market of the shop whose money it moves (G-14.2). */
+    public const SUBJECT_PAYOUTS = 'payouts';
+
     private const REQUEST_ATTRIBUTE = 'staff_country_scope';
 
     private const SUBJECTS_ATTRIBUTE = 'staff_country_scope_subjects';
@@ -65,7 +103,64 @@ final class StaffCountryScope
     /** Whether scopes are enforced: the switch is on and both the table of countries and the column of the products exist. */
     public function enabled(): bool
     {
-        return $this->isOn() && Schema::hasTable(self::TABLE) && Schema::hasColumn('products', StorefrontCatalog::COLUMN);
+        return $this->isOn() && $this->tablesReady();
+    }
+
+    /** Whether there is anything to narrow BY: the table of countries and the column of the products. Asked by both states of the switch. */
+    private function tablesReady(): bool
+    {
+        return Schema::hasTable(self::TABLE) && Schema::hasColumn('products', StorefrontCatalog::COLUMN);
+    }
+
+    /**
+     * The market the panel is left with once the country scopes have been turned OFF AGAIN, or null while nothing is left behind (M1-18).
+     *
+     * Off used to mean "narrow nothing", which is the right answer for the platform of today -- one market, one country's rows, no column
+     * to narrow by -- and the WRONG answer AFTER the switch has been used. A second market's rows are then in the tables, every scope row
+     * that was written stops being read, and the employee who was restricted to Dubai is served Riyadh's products, orders, refunds and
+     * money. So turning the switch off was never a way of stopping the feature; it was a way of handing every employee every market, which
+     * is the thing the criterion asks a switch not to do.
+     *
+     * Off now means ONE MARKET, as `gcc.storefronts.off_is_one_market` already means for the catalogue: the panel is the market the platform
+     * started as (`gcc.storefronts.default_country`), and the rows of the markets that were added stay out of every screen until the switch
+     * is turned on again. Nothing is deleted and no scope row is rewritten, so turning it back on restores exactly what was granted.
+     *
+     * It ships off (`gcc.staff.off_is_one_market`) and off is today's behaviour in every detail. It is inert until there is something to
+     * narrow by, so a platform that never ran the storefront migration is untouched whatever the switch says.
+     *
+     * The platform admin API is NOT answered from here ({@see countriesOfAdmin}): it is a cross-country API by design, reached only through
+     * its own switch, and what it serves an admin is bounded by that admin's own `platform_admin_grants` row and not by this one.
+     */
+    private function theMarketLeftBehind(): ?string
+    {
+        if ($this->isOn() || !filter_var(config(self::OFF_IS_ONE_MARKET, false), FILTER_VALIDATE_BOOLEAN) || !$this->tablesReady()) {
+            return null;
+        }
+
+        return StorefrontResolver::fromConfig()->defaultCountry();
+    }
+
+    /**
+     * What an employee is restricted to while the switch is off and one market is left behind: that market, and never more than the rows
+     * they were granted already allowed.
+     *
+     * The overlap and not the market alone, because this branch may only ever narrow. An employee granted Dubai alone is restricted to
+     * NOTHING once the panel is one Saudi market: they were never granted Riyadh, and a switch being turned off is not a grant. An employee
+     * who holds no row is restricted to the one market, which is what every employee of a one-market platform already sees.
+     *
+     * @return list<string>|null
+     */
+    private function countriesOfTheMarketLeftBehind(int $adminId, ?int $roleId): ?array
+    {
+        $market = $this->theMarketLeftBehind();
+
+        if ($market === null) {
+            return null;
+        }
+
+        $granted = $this->resolve(adminId: $adminId, roleId: $roleId);
+
+        return $granted === null ? [$market] : array_values(array_intersect($granted, [$market]));
     }
 
     /**
@@ -89,7 +184,13 @@ final class StaffCountryScope
      */
     public function countriesOf(?Admin $admin): ?array
     {
-        return $admin !== null && !$this->isMasterAdmin(roleId: $admin->admin_role_id) && $this->enabled() ? $this->resolve(adminId: (int) $admin->getKey(), roleId: $admin->admin_role_id) : null;
+        if ($admin === null || $this->isMasterAdmin(roleId: $admin->admin_role_id)) {
+            return null;
+        }
+
+        return $this->enabled()
+            ? $this->resolve(adminId: (int) $admin->getKey(), roleId: $admin->admin_role_id)
+            : $this->countriesOfTheMarketLeftBehind(adminId: (int) $admin->getKey(), roleId: $admin->admin_role_id);
     }
 
     /**
@@ -117,15 +218,54 @@ final class StaffCountryScope
             return null;
         }
 
+        // Read TWICE on purpose (G1-14). An employee with NO row is unrestricted on this platform, so "ignore the expired rows" written as
+        // one query would turn the last row's expiry into a privilege escalation on a timer: the employee would hold no country and be
+        // read as unrestricted. Whether the employee HAS rows and which of them are still in force are two different questions, and an
+        // employee whose every row has expired is restricted to NOTHING.
         $stored = $this->storedCountriesOf(adminId: $adminId);
         if ($stored === []) {
             return null;
         }
 
-        $granted = array_values(array_unique(array_intersect($stored, $this->configuredCountries())));
+        $granted = array_values(array_unique(array_intersect($this->countriesStillInForceFor(adminId: $adminId), $this->configuredCountries())));
         sort($granted);
 
         return $granted;
+    }
+
+    /** Whether a scope row can record who granted it and when it ends, and whether anything should read or write those. */
+    public function rowsRecordTheirGrant(): bool
+    {
+        return self::$rowsRecordTheirGrant ??= Schema::hasTable(self::TABLE)
+            && Schema::hasColumn(self::TABLE, self::GRANTED_BY)
+            && Schema::hasColumn(self::TABLE, self::EXPIRES_AT);
+    }
+
+    /**
+     * The countries of an employee whose grant has not ended: every row of theirs before the expiry column exists, which is the same
+     * answer, since a row that cannot record an end never ends.
+     *
+     * @return list<string>
+     */
+    public function countriesStillInForceFor(int $adminId): array
+    {
+        if (!$this->rowsRecordTheirGrant()) {
+            return $this->storedCountriesOf(adminId: $adminId);
+        }
+
+        return DB::table(self::TABLE)
+            ->where('admin_id', $adminId)
+            ->where(static fn (QueryBuilder $row) => $row->whereNull(self::EXPIRES_AT)->orWhere(self::EXPIRES_AT, '>', now()))
+            ->orderBy('country')
+            ->pluck('country')
+            ->map(static fn ($country): string => (string) $country)
+            ->all();
+    }
+
+    /** Forgets what was read about the scope table's shape, for a test that migrates it mid-run. */
+    public static function forgetTheSchema(): void
+    {
+        self::$rowsRecordTheirGrant = null;
     }
 
     private function isMasterAdmin(?int $roleId): bool
@@ -228,7 +368,18 @@ final class StaffCountryScope
     {
         $bound = $this->boundCountries();
 
-        return $bound !== null && in_array($subject, $this->narrowedSubjects(), true) ? $bound : null;
+        if ($bound === null || !in_array($subject, $this->narrowedSubjects(), true)) {
+            return null;
+        }
+
+        // G1-11: a role may hold the named permission to read customer TRANSACTIONS of every country -- the finance reader the requirement
+        // names -- while the rest of that employee's panel stays narrowed. It lifts the four transaction subjects and nothing else, it is
+        // held by no role until an operator adds it, and it can only widen what this scope governs: see StaffEveryCountryTransactions.
+        if (app(StaffEveryCountryTransactions::class)->granted(admin: auth('admin')->user(), subject: $subject)) {
+            return null;
+        }
+
+        return $bound;
     }
 
     /** @return list<string> */
@@ -326,6 +477,96 @@ final class StaffCountryScope
     }
 
     /**
+     * Whether the money of every one of these sellers belongs to a market the current request may work with (G-14, second criterion).
+     *
+     * A seller's money -- a withdrawal approved, a payout paid -- is the business of the market the shop sells in, and that rule already
+     * exists in ONE place: `SellerMarketScope::soleMarketOfShop()`, which the platform monitor reads to file a payout awaiting approval
+     * under a market (L-09). It is read here and never restated.
+     *
+     * Two states, and the difference between them is the whole of this method:
+     *
+     *  - while the seller market grants are not in force -- which is every installation today -- no shop names a market at all, so a
+     *    shop's money is the DEFAULT storefront's, by the one rule the whole platform follows for a row naming no market
+     *    (`coversTheDefaultMarket()`). A one-market platform therefore keeps working: the employees of that market decide its payouts and
+     *    nobody else does. Reading `soleMarketOfShop()` alone here would refuse EVERY payout to EVERY restricted employee, which is safe
+     *    and useless;
+     *  - with the grants in force, a shop granted exactly one market belongs to it. A shop granted SEVERAL, and a shop granted none and so
+     *    unrestricted, belongs to no single market, and its money is refused rather than guessed at -- the same answer a sales-channel
+     *    account naming no country gets, and for the same reason: this decides whether money leaves the platform.
+     *
+     * @param list<int|string> $sellerIds
+     */
+    public function coversEverySeller(array $sellerIds): bool
+    {
+        $bound = $this->boundCountries();
+        $ids = array_values(array_unique($sellerIds));
+
+        if ($bound === null || $ids === []) {
+            return true;
+        }
+
+        $markets = app(SellerMarketScope::class);
+        if (!$markets->enabled()) {
+            return $this->coversTheDefaultMarket();
+        }
+
+        foreach ($ids as $id) {
+            $market = $markets->soleMarketOfShop(sellerId: $id);
+            if ($market === null || !in_array($market, $bound, true)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * The shops whose money the current request may list, for a screen that was narrowed to `SUBJECT_PAYOUTS` (G-14, second criterion).
+     *
+     * The two states are `coversEverySeller()`'s and are not restated: while the seller market grants are off -- every installation today
+     * -- no shop names a market, so every shop's money is the DEFAULT storefront's, and the answer is "every shop" or "no shop" with
+     * nothing in between. With the grants in force a shop granted exactly one market belongs to it, and a shop granted several or none
+     * belongs to no single market and so to no restricted employee.
+     *
+     * Only the GRANTED shops are read, not every seller on the platform: with the grants in force a shop outside that table belongs to no
+     * market, so it can never be listed. There are tens to hundreds of shops, and this runs once per narrowed query -- the same trade
+     * `channelAccountIdsOfTheRequest()` makes, and for the same reason: a shop's market is derived rather than stored, so no SQL can ask
+     * the question.
+     *
+     * @return list<int>|null null when nothing is to be narrowed (the request is not narrowed to this subject, or every shop's money is
+     *                       this employee's); an empty list when no shop's money is
+     */
+    public function sellerIdsOfPayoutsOfTheRequest(): ?array
+    {
+        $countries = $this->narrowedCountries(subject: self::SUBJECT_PAYOUTS);
+
+        if ($countries === null) {
+            return null;
+        }
+
+        $markets = app(SellerMarketScope::class);
+
+        if (!$markets->enabled()) {
+            return $this->coversTheDefaultMarket() ? null : [];
+        }
+
+        if (!Schema::hasTable(SellerMarketScope::TABLE)) {
+            return [];
+        }
+
+        $granted = DB::table(SellerMarketScope::TABLE)
+            ->where('staff_id', SellerMarketScope::OWNER_STAFF_ID)
+            ->distinct()
+            ->pluck('seller_id');
+
+        return $granted
+            ->filter(static fn ($sellerId): bool => in_array($markets->soleMarketOfShop(sellerId: $sellerId), $countries, true))
+            ->map(static fn ($sellerId): int => (int) $sellerId)
+            ->values()
+            ->all();
+    }
+
+    /**
      * Whether every one of these orders is visible to the current request: it has a line and every line is a product of the employee's countries. An order that does not
      * exist is not. A request that is not narrowed may work with every order, existing or not: the screens answer for an unknown one as they always did.
      *
@@ -365,6 +606,40 @@ final class StaffCountryScope
     }
 
     /**
+     * The market a shipping row this request creates belongs to (GCC-14c slice 6; H1-14).
+     *
+     * A restricted employee creates in the ONE market they work with. An employee of several has not said which, and an employee of none is
+     * restricted to nothing; neither may create, because a row made with no market becomes the DEFAULT storefront's -- the one market whose
+     * rows that employee is least likely to have meant and most likely to be unable to touch afterwards.
+     *
+     * A request that is not narrowed answers null and the row is written exactly as it always was: unmarked, which is the default
+     * storefront's. That is every request while the staff country scopes are off.
+     *
+     * The same shape as `countryOfImportedRows()`, which settles this for a sheet of products, and for the same reason: one country or a
+     * refusal, never a guess.
+     */
+    public function countryOfNewShippingRow(): ?string
+    {
+        $bound = $this->boundCountries();
+
+        return $bound !== null && count($bound) === 1 ? $bound[0] : null;
+    }
+
+    /** @return string|null the language key of why a narrowed request may not create a shipping row, or null when it may */
+    public function whyItMayNotCreateAShippingRow(): ?string
+    {
+        $bound = $this->boundCountries();
+
+        if ($bound === null || count($bound) === 1) {
+            return null;
+        }
+
+        return $bound === []
+            ? 'your_account_works_with_no_country_so_it_cannot_create_a_shipping_rule'
+            : 'your_account_works_with_more_than_one_country_so_say_which_one_this_shipping_rule_is_for';
+    }
+
+    /**
      * Whether every one of these shipping methods belongs to a country the current request may work with (GCC-14c slice 6; H1-14).
      *
      * The rule of which market a method belongs to is `StorefrontShippingMethods`' and stays there -- a method with none is the default
@@ -382,6 +657,53 @@ final class StaffCountryScope
         }
 
         return app(StorefrontShippingMethods::class)->allMethodsBelongTo(methodIds: $ids, countries: $bound);
+    }
+
+    /**
+     * Whether every one of these inventory locations is in a country the current request may work with (GCC-14c slice 5 and 6; G1-05).
+     *
+     * A warehouse is in a country, and since `inventory_locations.storefront_country` it says so. Before that the only country a stock
+     * screen could be asked about was the PRODUCT's, which answers for the units on the shelf and never for the shelf -- so a restricted
+     * employee could be shown another market's warehouse itself, with its code, its name and its figures.
+     *
+     * The rule of which market a location is in is `InventoryLocationMarket`'s and stays there: a location with no market is the default
+     * storefront's. A request that is not narrowed may work with every location, existing or not.
+     *
+     * @param list<int|string> $locationIds
+     */
+    public function coversEveryInventoryLocation(array $locationIds): bool
+    {
+        $bound = $this->boundCountries();
+        $ids = array_values(array_unique($locationIds));
+
+        if ($bound === null || $ids === []) {
+            return true;
+        }
+
+        return app(InventoryLocationMarket::class)->allLocationsBelongTo(locationIds: $ids, countries: $bound);
+    }
+
+    /**
+     * Whether every one of these themes belongs to a market the current request may work with (GCC-14c slice 4; F-01).
+     *
+     * A theme has a market of its own (`themes.storefront_country`, the `2026_12_04` migration), so unlike a deal or a banner it can be
+     * judged directly. The rule of which market a theme belongs to is `StorefrontMarketRows`' and stays there: a theme that names no market
+     * is the DEFAULT storefront's, which is every theme that exists today, and before the column exists every theme is that storefront's --
+     * the same answer, not a special case. A theme that does not exist is not covered, so which ids are themes is not something an employee
+     * can find out by asking.
+     *
+     * @param list<int|string> $themeIds
+     */
+    public function coversEveryTheme(array $themeIds): bool
+    {
+        $bound = $this->boundCountries();
+        $ids = array_values(array_unique($themeIds));
+
+        if ($bound === null || $ids === []) {
+            return true;
+        }
+
+        return app(StorefrontMarketRows::class)->allRowsBelongTo(table: 'themes', ids: $ids, countries: $bound);
     }
 
     /**
@@ -420,5 +742,91 @@ final class StaffCountryScope
         });
 
         return $lines->count() === count($ids);
+    }
+
+    /**
+     * Whether the current request may work with the market that the rows carrying NO market belong to (GCC-14c slice 6).
+     *
+     * Two kinds of slice-6 screen need this. A provider's own catalogue -- M5azn's items, the Torod point-of-sale matching -- has no market
+     * column at all and imports what it matches into the default storefront, so the screen belongs to that market and to no other. And a row
+     * of a table that CAN carry a market but does not is the default storefront's by the one rule the whole platform follows
+     * (`StorefrontMarketRows`), which is why this asks that class for the market rather than naming `SA` again here.
+     *
+     * A request that is not narrowed may work with it, as it may with everything.
+     */
+    public function coversTheDefaultMarket(): bool
+    {
+        return $this->allows(country: app(StorefrontMarketRows::class)->defaultCountry());
+    }
+
+    /**
+     * Whether every one of these sales-channel accounts sells in a market the current request may work with (GCC-14c slice 6; H2-04).
+     *
+     * A channel account is the one thing on the sales-channel screens that always has a market: Trendyol names its storefront, noon its
+     * country, and an Amazon account names marketplace ids that say which country it sells in. The rule of how an account's settings become
+     * a country is `ChannelAccountCountry`'s and stays there.
+     *
+     * An account whose settings name NO country -- an Amazon account holding two countries' marketplaces, an empty setting, a country this
+     * platform has no storefront for -- belongs to no market and so to no restricted employee: it fails closed. That is the same answer an
+     * order with no line gets, and for the same reason: nobody has said which market it is, and guessing on a screen that pushes prices and
+     * stock to a marketplace is the one thing that must not happen.
+     *
+     * @param list<int|string> $accountIds
+     */
+    public function coversEveryChannelAccount(array $accountIds): bool
+    {
+        $bound = $this->boundCountries();
+        $ids = array_values(array_unique($accountIds));
+
+        if ($bound === null || $ids === []) {
+            return true;
+        }
+
+        $covered = $this->channelAccountIdsIn(countries: $bound, onlyIds: $ids);
+
+        return count($covered) === count($ids);
+    }
+
+    /**
+     * The sales-channel accounts that sell in the countries of the current request, for the listing scopes of slice 6: the channel listings,
+     * the channel orders and their lines are rows of an account, so what an employee may see of them is what their account's market says.
+     *
+     * Resolved in PHP because an account's market is read from its settings and not from a column, so no SQL can ask the question. There are
+     * tens of accounts on a platform, not thousands, and the scopes that call this run once per query.
+     *
+     * @return list<int>|null null when the request is not narrowed and nothing should be narrowed
+     */
+    public function channelAccountIdsOfTheRequest(): ?array
+    {
+        $bound = $this->boundCountries();
+
+        return $bound === null ? null : $this->channelAccountIdsIn(countries: $bound);
+    }
+
+    /**
+     * @param list<string> $countries
+     * @param list<int|string>|null $onlyIds the accounts asked about, or null for every account there is
+     * @return list<int>
+     */
+    private function channelAccountIdsIn(array $countries, ?array $onlyIds = null): array
+    {
+        if ($countries === [] || !Schema::hasTable('sales_channel_accounts')) {
+            return [];
+        }
+
+        // Without the scope, because this IS the query that answers it: `SalesChannelAccount` carries
+        // `StaffCountryChannelAccountScope` so the hub and the account pages are narrowed (H2-06), and that scope asks this method which
+        // accounts are in the request's markets. Leaving it on would make the answer depend on itself.
+        $accounts = SalesChannelAccount::query()
+            ->withoutGlobalScope(StaffCountryChannelAccountScope::class)
+            ->when($onlyIds !== null, static fn ($query) => $query->whereIn('id', (array) $onlyIds))
+            ->get();
+        $market = app(ChannelAccountCountry::class);
+
+        return $accounts
+            ->filter(static fn (SalesChannelAccount $account): bool => in_array($market->of($account), $countries, true))
+            ->map(static fn (SalesChannelAccount $account): int => (int) $account->getKey())
+            ->values()
+            ->all();
     }
 }

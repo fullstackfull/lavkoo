@@ -95,9 +95,59 @@ class CompatibilityCommandTest extends FulfillmentTestCase
         $this->assertSame(0, $report['counts']['fail']);
         $this->assertContains($report['verdict'], ['compatible', 'compatible_with_warnings']);
         $this->assertSame($before, $this->countEverything());
-        foreach (['orders', 'order_details', 'products', 'business_settings', 'currencies', 'admins', 'admin_roles', 'categories', 'carts', 'attributes'] as $table) {
+        foreach (['order_details', 'business_settings', 'currencies', 'admins', 'admin_roles', 'categories', 'carts', 'attributes'] as $table) {
             $this->assertSame('pass', $this->check($report, 'structure', "{$table} column types")['status'], $table);
         }
+
+        /*
+         * `products` WARNS, and the schema is healthy all the same -- which is why this loop no longer claims it passes
+         * and why the assertions above still hold (`fail` is 0 and the verdict is compatible).
+         *
+         * `CompatibilitySpec` declares `products.discount` and `products.tax` as `ColumnExpectation::MONEY`, which
+         * accepts DECIMAL and FLOAT. **Production declares both as varchar** and has since
+         * `2021_06_04_195853_product_dis_tax` ran `$table->string('discount')->change()`; nothing moves them back. The
+         * fixtures used to declare them decimal and this check used to pass on a shape production has never had --
+         * round 8 corrected 35 such declarations across 29 fixtures, and the warn is what the truthful shape produces.
+         *
+         * So the warn is the SPEC disagreeing with production, not a schema problem, and it is the owner's decision
+         * which way it is settled: the spec accepts text for these two -- the precedent is in the same file, where
+         * `currencies.exchange_rate` is `ColumnExpectation::RATE` with the note "The platform keeps it as text; the
+         * values are judged separately" -- or the columns are migrated, which is a production migration. Pinned here
+         * as it stands rather than decided, so a readiness report run against a real schema is not a surprise.
+         */
+        /*
+         * `orders` WARNS for the same reason, and was in the loop above until 2026-12-05 claiming it passes.
+         *
+         * `CompatibilitySpec` declares `orders.is_pause` as `ColumnExpectation::FLAG`, which wants an integer.
+         * **Production declares it `string('is_pause', 20)->default(0)`** -- `database/migrations/2022_10_29_182930_add_is_pause_cause_to_orders_table.php`
+         * line 17, never changed since -- and `App\Models\Order` casts it to boolean on the way out. The fixtures
+         * declared it integer until round 8 corrected 35 such declarations across 29 fixtures, so this check used to
+         * pass on a shape production has never had, exactly as `products` did.
+         *
+         * The warn is therefore the SPEC disagreeing with production, not a schema fault: `fail` is 0, the exit code
+         * is 0 and the verdict is `compatible_with_warnings`, all asserted above. Which way it settles is the owner's
+         * -- the spec accepts a text flag, the precedent being `currencies.exchange_rate` in the same file, or the
+         * column is migrated, which is a production migration. Pinned as it stands, with the column named, so that the
+         * mismatch cannot change or disappear in silence.
+         */
+        $ordersCheck = $this->check($report, 'structure', 'orders column types');
+        $this->assertSame('warn', $ordersCheck['status']);
+        // The length is the ENGINE's own way of reporting the type, not the mismatch: SQLite reports `varchar` and MariaDB
+        // `varchar(20)` for the one column production declares `string('is_pause', 20)`. Matched rather than pinned so that
+        // this reads the same on both engines -- the whole point of the check is the name, the string-ness and the integer
+        // the spec wants, all three of which are asserted here.
+        $this->assertMatchesRegularExpression(
+            '/orders\.is_pause is varchar(\(\d+\))? \(string\), expected integer/',
+            (string) $ordersCheck['detail'],
+        );
+        $this->assertSame(1, $ordersCheck['facts']['mismatches'], 'is_pause is the only column of orders the spec and production disagree about');
+
+        $this->assertSame('warn', $this->check($report, 'structure', 'products column types')['status']);
+        $this->assertStringContainsString(
+            'discount',
+            (string) $this->check($report, 'structure', 'products column types')['detail'],
+            'and the warn names the column, so a reader is not left guessing which one',
+        );
     }
 
     public function test_the_table_output_names_the_verdict_and_what_it_does_not_prove(): void

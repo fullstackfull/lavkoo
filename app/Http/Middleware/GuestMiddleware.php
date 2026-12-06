@@ -2,15 +2,24 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Identity\GuestIdentifier;
 use Closure;
-use App\Models\GuestUser;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class GuestMiddleware
 {
+    public function __construct(private readonly GuestIdentifier $identifiers)
+    {
+    }
 
     /**
+     * Gives a visitor who is not signed in a guest identity, kept in their session.
+     *
+     * It mints through `GuestIdentifier` rather than inserting here, because this is the SECOND creation path of a guest id and a guessable
+     * id issued by either one is guessable (A2-07): the website's id goes into the same `customer_id` columns, and the mobile API accepts
+     * any guest id a caller names. One place decides what an identifier is.
+     *
      * @param Request $request
      * @param Closure $next
      * @return mixed
@@ -19,12 +28,12 @@ class GuestMiddleware
     {
         if (!Auth::guard('customer')->check()) {
             if (!session('guest_id')) {
-                $guestId = GuestUser::create([
+                $guest = $this->identifiers->create([
                     'ip_address' => $request->ip(),
                     'created_at' => now(),
                 ]);
 
-                session()->put('guest_id', $guestId?->id);
+                session()->put('guest_id', $guest->id);
             }
         }
         return $next($request);

@@ -26,6 +26,13 @@ use LogicException;
  */
 class ProviderFulfillmentItem extends Model
 {
+    /**
+     * The source of a line the platform fulfils ITSELF (C-04). A line with no provider is in-house by absence today; where
+     * `fulfillment.record_in_house_source` is on it is written down with this code instead, so a reader can tell "we packed it" from
+     * "nothing was recorded". It is deliberately not a `ProviderCode`: there is no provider, no mapping and no supplier cost.
+     */
+    public const SOURCE_IN_HOUSE = 'in_house';
+
     public const STATUS_UNROUTED = 'unrouted';
     public const STATUS_ROUTED = 'routed';
     public const STATUS_CANCELLED = 'cancelled';

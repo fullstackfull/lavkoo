@@ -615,12 +615,13 @@ final class PlatformWriteScanner
     {
         $literals = self::withLiteralsRead($code);
         $read = self::withNamesSpelledOut($code);
-        // The SQL side reads the constants too, and the literals a substituted constant leaves adjacent are joined again: `"update users set " . self::WALLET . " = 0"` is one
-        // statement, and reading the literals alone left the column's name out of it while the array side read the same constant. One normalisation for both sides, or the
-        // spelling a writer picks decides which side sees it.
-        $sql = self::withConcatenationJoined(self::withConstantsRead($literals));
         $name = preg_quote($column, '/');
         $held = self::expressionsHolding($read, $column);
+        // The SQL side reads the constants too, and the literals a substituted constant leaves adjacent are joined again: `"update users set " . self::WALLET . " = 0"` is one
+        // statement, and reading the literals alone left the column's name out of it while the array side read the same constant. One normalisation for both sides, or the
+        // spelling a writer picks decides which side sees it. The expressions that HOLD the name are read the same way and for the same reason: a name assembled into SQL out
+        // of a variable is the name, and leaving it as a variable left `"update users set " . $column . " = 0"` as two harmless pieces.
+        $sql = self::withStringsAssembled(self::withHeldNamesRead(self::withConstantsRead($literals), $held, $column));
         // A group that cannot match, so that the code that binds no name to the column is read by the column's own name alone.
         $heldName = $held === [] ? '(?!)' : implode('|', array_map(static fn (string $expression): string => preg_quote($expression, '/'), $held));
         $named = '(?:[\'"]' . $name . '[\'"]|' . $heldName . ')';
@@ -835,12 +836,12 @@ final class PlatformWriteScanner
         $pieces = [];
 
         foreach ($statements as $statement) {
-            if (preg_match('/\$(?:this->)?(\w+)\s*\.?=(?!=)/', $statement, $built) !== 1) {
+            $strings = self::stringsIn($statement);
+            if ($strings === []) {
                 continue;
             }
-            $strings = self::stringsIn($statement);
-            if ($strings !== []) {
-                $pieces[$built[1]][] = implode('', $strings);
+            foreach (self::variablesAssembledIn($statement) as $variable) {
+                $pieces[$variable][] = implode('', $strings);
             }
         }
 
@@ -848,6 +849,23 @@ final class PlatformWriteScanner
             static fn (array $parts): string => implode('', $parts),
             array_filter($pieces, static fn (array $parts): bool => count($parts) > 1),
         ));
+    }
+
+    /**
+     * Every variable a statement puts a piece of SQL into: the one it assigns or appends to, and the one it CONCATENATES WITH -- `DB::statement($sql . " = 0")` adds ` = 0` to
+     * what $sql holds as surely as `$sql .= " = 0"` does, and reading only the assignment left `$sql = "update users set " . $column;` and its use in two different statements
+     * as a name with no value beside it and a value with no name.
+     *
+     * @return list<string>
+     */
+    private static function variablesAssembledIn(string $statement): array
+    {
+        preg_match_all('/\$(?:this->)?(\w+)\s*(?:\.?=(?!=)|\.(?!=))|\.\s*\$(?:this->)?(\w+)\b/', $statement, $found, PREG_SET_ORDER);
+
+        return array_values(array_unique(array_filter(array_merge(
+            array_column($found, 1),
+            array_column($found, 2),
+        ))));
     }
 
     /**
@@ -1003,6 +1021,167 @@ final class PlatformWriteScanner
         return $code;
     }
 
+    /** A string literal of either quote, its escapes left as they stand, which is what every pass below reads an argument and an operand as. */
+    private const LITERAL = '\'(?:[^\'\\\\]|\\\\.)*\'|"(?:[^"\\\\]|\\\\.)*"';
+
+    /**
+     * The code with every string it assembles out of literals written out: the concatenations joined, the lists read at their keys, and the string the standard builders build
+     * put in the call's place. Repeated until nothing more resolves, because each pass feeds the others -- `"update users set " . implode(", ", [...])` is a builder inside a
+     * concatenation, and `sprintf("update %s", self::T[0])` is a list inside a builder.
+     *
+     * Only the all-literal call is resolved. A builder handed anything this reader cannot see the value of is left exactly as it stands, so nothing is reported out of a string
+     * that was never built: the holders of the column's name are already literals by the time this runs, which is what makes the all-literal case the usual one.
+     */
+    private static function withStringsAssembled(string $code): string
+    {
+        do {
+            $before = $code;
+            $code = self::withConcatenationJoined(self::withIndexedListsRead(self::withStringBuildersRead($code)));
+        } while ($code !== $before);
+
+        return $code;
+    }
+
+    /**
+     * The code with the string that sprintf, vsprintf, implode, str_replace or strtr builds out of literals standing in the call's place.
+     *
+     * These are the rest of the ways a column name reaches a statement without being written next to the verb. The concatenation join alone read none of them, and a reader that
+     * reads `"update users set " . $column . " = 0"` but not `sprintf("update users set %s = 0", $column)` is a reader whose coverage depends on which function a writer
+     * happened to reach for.
+     */
+    private static function withStringBuildersRead(string $code): string
+    {
+        $literal = self::LITERAL;
+        $list = '\[\s*(?:(?:' . $literal . ')\s*,\s*)*(?:' . $literal . ')\s*,?\s*\]';
+        $map = '\[\s*(?:(?:' . $literal . ')\s*=>\s*(?:' . $literal . ')\s*,\s*)*(?:' . $literal . ')\s*=>\s*(?:' . $literal . ')\s*,?\s*\]';
+
+        $read = [
+            // sprintf('update users set %s = 0', 'wallet_balance'), and vsprintf with the same arguments in a list.
+            '/\bsprintf\(\s*(' . $literal . ')((?:\s*,\s*(?:' . $literal . '))+)\s*,?\s*\)/i'
+                => static fn (array $call): string => self::asLiteral(self::formatted(self::textOf($call[1]), self::literalsOf($call[2]))),
+            '/\bvsprintf\(\s*(' . $literal . ')\s*,\s*(' . $list . ')\s*,?\s*\)/i'
+                => static fn (array $call): string => self::asLiteral(self::formatted(self::textOf($call[1]), self::literalsOf($call[2]))),
+            // implode('', ['update users set ', 'wallet_balance', ' = 0']), and the one-argument form.
+            '/\bimplode\(\s*(' . $literal . ')\s*,\s*(' . $list . ')\s*,?\s*\)/i'
+                => static fn (array $call): string => self::asLiteral(implode(self::textOf($call[1]), self::literalsOf($call[2]))),
+            '/\b(?:implode|join)\(\s*(' . $list . ')\s*,?\s*\)/i'
+                => static fn (array $call): string => self::asLiteral(implode('', self::literalsOf($call[1]))),
+            // str_replace(':c', 'wallet_balance', 'update users set :c = 0'), the scalar form, which is the one that builds a statement.
+            '/\bstr_replace\(\s*(' . $literal . ')\s*,\s*(' . $literal . ')\s*,\s*(' . $literal . ')\s*,?\s*\)/i'
+                => static fn (array $call): string => self::asLiteral(str_replace(self::textOf($call[1]), self::textOf($call[2]), self::textOf($call[3]))),
+            // strtr('update users set :c = 0', [':c' => 'wallet_balance']). The two-string form maps single characters and cannot spell a column name, so it is not read.
+            '/\bstrtr\(\s*(' . $literal . ')\s*,\s*(' . $map . ')\s*,?\s*\)/i'
+                => static fn (array $call): string => self::asLiteral(strtr(self::textOf($call[1]), self::pairsOf($call[2]))),
+        ];
+
+        foreach ($read as $pattern => $build) {
+            $code = (string) preg_replace_callback($pattern, $build, $code);
+        }
+
+        return $code;
+    }
+
+    /** The text a string literal holds, its quotes taken off. */
+    private static function textOf(string $literal): string
+    {
+        return stripcslashes(substr($literal, 1, -1));
+    }
+
+    /**
+     * The text of every string literal in a piece of code, in the order it writes them: the arguments of a call, or the values of a list.
+     *
+     * @return list<string>
+     */
+    private static function literalsOf(string $code): array
+    {
+        preg_match_all('/' . self::LITERAL . '/', $code, $found);
+
+        return array_map(static fn (string $literal): string => self::textOf($literal), $found[0]);
+    }
+
+    /**
+     * The pairs a map of literals holds, by the text of each key.
+     *
+     * @return array<string, string>
+     */
+    private static function pairsOf(string $code): array
+    {
+        preg_match_all('/(' . self::LITERAL . ')\s*=>\s*(' . self::LITERAL . ')/', $code, $found, PREG_SET_ORDER);
+
+        return array_combine(
+            array_map(static fn (array $pair): string => self::textOf($pair[1]), $found),
+            array_map(static fn (array $pair): string => self::textOf($pair[2]), $found),
+        );
+    }
+
+    /**
+     * A format string with each conversion written out as the argument it takes: the arguments in order, and a numbered one at the place its number names. The width, the
+     * precision and the padding are not applied -- the question is which name lands next to the verb, not how wide it is printed -- and a conversion with no argument left is
+     * left as it stands rather than dropped, so a format this reader misreads reports a name it cannot place instead of a statement it invented.
+     *
+     * @param list<string> $arguments
+     */
+    private static function formatted(string $format, array $arguments): string
+    {
+        $next = 0;
+
+        return (string) preg_replace_callback(
+            '/%(?:(\d+)\$)?[-+ 0#\']*\d*(?:\.\d+)?([bcdeEfFgGosuxX%])/',
+            static function (array $conversion) use ($arguments, &$next): string {
+                if ($conversion[2] === '%') {
+                    return '%';
+                }
+                $at = $conversion[1] !== '' ? (int) $conversion[1] - 1 : $next++;
+
+                return $arguments[$at] ?? $conversion[0];
+            },
+            $format,
+        );
+    }
+
+    /** A piece of text written as the single-quoted literal that holds it, so that every pass that reads literals reads what a builder built. */
+    private static function asLiteral(string $text): string
+    {
+        return "'" . str_replace(['\\', "'"], ['\\\\', "\\'"], $text) . "'";
+    }
+
+    /**
+     * The code with every expression that holds the column's name standing for the name itself, so that a name ASSEMBLED into SQL reads like a name spelled into it:
+     * `"update users set " . $column . " = 0"` becomes one statement instead of two pieces that are each harmless alone.
+     *
+     * Substituting rather than pattern-matching is what makes this one rule instead of a second copy of sqlWritesOf's: the join and the statement reader already read a name
+     * that is spelled, and the holders are exactly the list expressionsHolding() already built for the patterns above.
+     *
+     * A holder INSIDE a string is left as it stands, and that is not an omission: there it is already the interpolated spelling sqlWritesOf reads through $heldName, and
+     * substituting it there turned `"update users set {$column} = 0"`, which was read, into `{'wallet_balance'}`, which was not. Widening one reading by narrowing another
+     * is the trade NoRoundMayLoseABalanceWriteFormTest exists to redden, and it reddened for this.
+     *
+     * @param list<string> $held every expression the code gives the column's name to
+     */
+    private static function withHeldNamesRead(string $code, array $held, string $column): string
+    {
+        if ($held === []) {
+            return $code;
+        }
+
+        $holder = '/(?:' . implode('|', array_map(static fn (string $expression): string => preg_quote($expression, '/'), $held)) . ')(?![\w$])/';
+        $quoted = "'" . $column . "'";
+        $read = '';
+        $inside = false;
+
+        foreach (self::tokensOf($code) as $token) {
+            $text = is_array($token) ? $token[1] : $token;
+            if ($token === '"' || (is_array($token) && in_array($token[0], [T_START_HEREDOC, T_END_HEREDOC], true))) {
+                $inside = !$inside;
+                $read .= $text;
+                continue;
+            }
+            $read .= $inside ? $text : (string) preg_replace($holder, $quoted, $text);
+        }
+
+        return $read;
+    }
+
     /** The code with the string and list constants it defines standing for their values wherever it names them, so that a column named `self::WALLET` is named plainly. */
     private static function withConstantsRead(string $code): string
     {
@@ -1022,12 +1201,22 @@ final class PlatformWriteScanner
         return self::withIndexedListsRead(self::withConstantsRead(self::withLiteralsRead($code)));
     }
 
-    /** A list read at one of its keys standing for the name it holds there, so that a writer cannot spell the column by indexing a map of its own: `self::MONEY['wallet']`. */
+    /**
+     * A list read at one of its keys standing for the name it holds there, so that a writer cannot spell the column by indexing a map of its own: `self::MONEY['wallet']`, and
+     * `self::COLUMNS[0]` for a list that gives its values no keys of their own -- a numbered key is the one every plain list has.
+     */
     private static function withIndexedListsRead(string $code): string
     {
         return (string) preg_replace_callback(
-            '/\[([^\[\]]*)\]\s*\[\s*([\'"])([a-z0-9_]+)\2\s*\]/',
+            '/\[([^\[\]]*)\]\s*\[\s*(?:([\'"])([a-z0-9_]+)\2|(\d+))\s*\]/',
             static function (array $indexed): string {
+                if (($indexed[4] ?? '') !== '') {
+                    $values = self::literalsOf($indexed[1]);
+
+                    return str_contains($indexed[1], '=>') || !isset($values[(int) $indexed[4]])
+                        ? $indexed[0]
+                        : self::asLiteral($values[(int) $indexed[4]]);
+                }
                 preg_match_all('/([\'"])([a-z0-9_]+)\1\s*=>\s*([\'"])([a-z0-9_]+)\3/', $indexed[1], $pairs, PREG_SET_ORDER);
                 foreach ($pairs as $pair) {
                     if ($pair[2] === $indexed[3]) {
@@ -1117,7 +1306,7 @@ final class PlatformWriteScanner
      * The assignment is read as `=` or as `:=`, because MariaDB takes both in a SET clause: `update users set wallet_balance := 0` stores 0.00000000000000000000 over a
      * `decimal(40,20)` seeded at 350.12345678901234567890, measured on MariaDB 10.11.14, and reading only `=` let it past.
      *
-     * The verb is the first word of the statement, so the comments are stripped before it is read: a block comment or a `-- reset` line in front of the verb is not a way past this. A WHERE
+     * The verb is the first word of the statement, so the comments are read before it is: a block comment or a `-- reset` line in front of the verb is not a way past this, and an EXECUTABLE comment is unwrapped rather than removed, because the engine runs what is inside it. A WHERE
      * clause filters on a column and assigns nothing, so it is cut away before the assignment is looked for: `update users set is_active = 0 where wallet_balance = 0` reads a
      * balance and writes none.
      *
@@ -1133,7 +1322,7 @@ final class PlatformWriteScanner
         $name = '(?<!\w)(?:' . self::SQL_IDENTIFIER . preg_quote($column, '/') . self::SQL_IDENTIFIER . '|\{?(?:' . $heldName . ')\}?)';
         $writes = [];
 
-        foreach (self::sqlStatementsOf(self::withSqlCommentsStripped($sql)) as $statement) {
+        foreach (self::sqlStatementsOf(self::withSqlCommentsRead($sql)) as $statement) {
             if (preg_match('/^\s*(?:' . self::sqlVerbsThatChangeRows() . ')\b/i', $statement) !== 1) {
                 continue;
             }
@@ -1192,10 +1381,39 @@ final class PlatformWriteScanner
         return $from === null ? $assigning : $assigning . substr($statement, $from);
     }
 
-    /** SQL without its comments, so that the verb a statement starts with is the verb and not a comment in front of it. A `--` that ends a line is a comment to the engine, and the space the pattern used to ask for after it let `"--\nupdate users set wallet_balance = 0"` read as a statement with no verb at all. */
-    private static function withSqlCommentsStripped(string $sql): string
+    /**
+     * SQL with its comments read the way the ENGINE reads them: a real comment removed, and an EXECUTABLE comment -- `/*!`, or MariaDB's
+     * `/*M!`, with or without a version gate -- UNWRAPPED, because what stands inside one is SQL the engine runs.
+     *
+     * Removing both is how a money write disappeared, and the wrapper need not hold a whole statement: `update users set`, then a wrapped
+     * `wallet_balance = 0,`, then `loyalty_point = 1` is ONE statement whose balance assignment lives inside the comment, and stripping it
+     * left a statement that writes the points alone. Measured on MariaDB 10.11.14 against a `decimal(40,20)` seeded at
+     * 350.12345678901234567890: ungated, gated below the server, MariaDB-gated, that partial wrap, and a wrapped INSERT each wrote --
+     * 0.00000000000000000000 read back, or the row inserted. A plain block comment did not, and still does not.
+     *
+     * THE VERSION GATE IS NOT READ, which is a measurement and not a shortcut. A gate opens on the SERVER's number, so one file is live on
+     * one engine and dead on another, and this project's money shard runs on MySQL 8.0 AND MariaDB 11.4.2. On MariaDB it is not even
+     * monotonic: on 10.11.14, `/*!50600` ran, `/*!50700` through `/*!99999` did not, `/*!100000` and `/*!101114` ran again, and `/*!110402`
+     * did not -- MariaDB answers `/*!` from a MySQL-compatibility number AND from its own, while `/*M!` is answered from its own alone. So
+     * `/*!80000` is dead on that MariaDB and alive on MySQL 8.0. `/*!100000` is not merely the reverse: MariaDB runs it, and MySQL REFUSES
+     * THE STATEMENT with error 1064, because a MySQL gate is exactly five digits and the sixth is read as the start of the body. Measured in
+     * CI, not taken from a manual: {@see \Tests\Feature\Fulfillment\ExecutableCommentsRunOnTheEngineTest}. So the difference between the
+     * engines is a dialect and not just a number. A file read here has no engine attached to it, so there is no gate to honour: every
+     * executable comment is unwrapped whatever its number, on the principle this file is already built on -- a false alarm a person can read
+     * is cheaper than a write nobody sees.
+     *
+     * The marker is case-sensitive and takes no space: `/*m!` and `/* !` are inert on MariaDB 10.11.14, measured, so they are left to be
+     * stripped as the comments they are. tests/Feature/Fulfillment/ExecutableCommentsRunOnTheEngineTest takes every one of these readings
+     * again on whichever engine runs it, which is the only place they can be taken: no engine runs where this file is read.
+     *
+     * A `--` that ends a line is a comment to the engine, and the space the pattern used to ask for after it let `"--\nupdate users set
+     * wallet_balance = 0"` read as a statement with no verb at all. An optimizer hint assigns nothing and goes with the comments.
+     */
+    private static function withSqlCommentsRead(string $sql): string
     {
-        return (string) preg_replace(['/\/\*.*?\*\//s', '/(?:--(?=\s|$)|#)[^\n]*/'], '', $sql);
+        $executable = (string) preg_replace('/\/\*M?!\d*(.*?)\*\//s', '$1', $sql);
+
+        return (string) preg_replace(['/\/\*.*?\*\//s', '/(?:--(?=\s|$)|#)[^\n]*/'], '', $executable);
     }
 
     /**

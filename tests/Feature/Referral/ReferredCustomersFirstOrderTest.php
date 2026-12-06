@@ -74,5 +74,40 @@ class ReferredCustomersFirstOrderTest extends ApiAddressTestCase
         $this->referredCustomerPaysThroughTheApp();
 
         Event::assertDispatched(OrderPlacedEvent::class, fn (OrderPlacedEvent $event) => ($event->notification->type ?? null) === 'promoter');
+        $this->assertSame(1, $this->promoterNotifications(), 'the promoter is told exactly once, however many sub-orders the cart makes');
+    }
+
+    /**
+     * The word ONCE of the criterion, which the assertion above does not reach: a promoter is told about the FIRST order, so the
+     * second order of the same referred customer tells nobody. `referral_customers.is_used` is what spends the referral, and it is
+     * set by the first checkout -- so without this the reward could be announced on every order the referred customer ever places.
+     */
+    public function test_the_second_order_of_the_same_referred_customer_tells_the_promoter_nothing(): void
+    {
+        Event::fake([OrderPlacedEvent::class]);
+        $payerId = $this->referredCustomerPaysThroughTheApp();
+        $this->assertSame(1, (int) DB::table('referral_customers')->where('user_id', $payerId)->value('is_used'));
+
+        $this->putOneProductInTheCart($payerId);
+        request()->replace([]);
+        digital_payment_success([
+            'is_paid' => 1, 'payment_method' => 'ssl_commerz', 'transaction_id' => 'TXN-2',
+            'additional_data' => json_encode([
+                'customer_id' => $payerId, 'is_guest' => 0, 'is_guest_in_order' => 0, 'order_note' => null, 'coupon_code' => null,
+                'payment_mode' => 'app', 'payment_request_from' => 'app', 'new_customer_id' => 0,
+            ]),
+        ]);
+
+        $this->assertSame(2, DB::table('orders')->where('customer_id', $payerId)->count(), 'the second order was placed');
+        $this->assertSame(1, $this->promoterNotifications(), 'still the one notification of the first order');
+    }
+
+    /**
+     * How many promoter notifications were dispatched. `OrderPlacedEvent` carries every notification of a checkout, the customer's own
+     * among them, so counting the events would count the wrong thing: only the ones typed `promoter` are this criterion's.
+     */
+    private function promoterNotifications(): int
+    {
+        return Event::dispatched(OrderPlacedEvent::class, fn (OrderPlacedEvent $event) => ($event->notification->type ?? null) === 'promoter')->count();
     }
 }

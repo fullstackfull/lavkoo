@@ -139,7 +139,7 @@
         </div>
 
         <div class="col-lg-7" id="product_quick_view_details">
-            @include("admin-views.order.partials._quick-view-details", ['product' => $product])
+            @include("admin-views.order.partials._quick-view-details", ['product' => $product, 'order' => $order])
         </div>
     </div>
 </div>

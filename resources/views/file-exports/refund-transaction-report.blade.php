@@ -47,7 +47,7 @@
                 {{translate($transaction->paid_by)}}
             </td>
             <td>
-                {{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction->amount), currencyCode: getCurrencyCode())}}
+                {{orderMoney(order: $transaction, amount: $transaction->amount)}}
             </td>
             <td>
                 {{ $transaction->transaction_type == 'Refund' ? translate('refunded') : str_replace('_',' ',$transaction->transaction_type)}}

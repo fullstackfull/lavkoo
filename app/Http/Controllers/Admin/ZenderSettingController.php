@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ZenderSetting;
+use App\Services\Security\LoggableMessagingPayload;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -278,8 +279,7 @@ public function test(Request $request)
         | Debug - SMS
         |--------------------------------------------------------------------------
         */
-        $debugPayload = $payload;
-        $debugPayload['secret'] = '***HIDDEN***';
+        $debugPayload = LoggableMessagingPayload::of(payload: $payload);
 
         \Log::info('========== ZENDER SMS TEST ==========');
 
@@ -306,7 +306,12 @@ public function test(Request $request)
 
             \Log::info('Zender SMS Response', [
                 'http_status' => $response->status(),
-                'body' => $responseData ?? $response->body(),
+                'body' => LoggableMessagingPayload::ofResponse(
+                    body: $responseData ?? $response->body(),
+                    message: $message,
+                    code: (string) $testOtp,
+                    destination: (string) $request->phone,
+                ),
             ]);
 
             \Log::info('=====================================');
@@ -374,8 +379,7 @@ public function test(Request $request)
         'priority' => (int) ($settings->priority ?? 2),
     ];
 
-    $debugPayload = $payload;
-    $debugPayload['secret'] = '***HIDDEN***';
+    $debugPayload = LoggableMessagingPayload::of(payload: $payload);
 
     \Log::info('========== ZENDER WHATSAPP TEST ==========');
 
@@ -407,7 +411,12 @@ public function test(Request $request)
 
         \Log::info('Zender WhatsApp Response', [
             'http_status' => $response->status(),
-            'body' => $responseData ?? $response->body(),
+            'body' => LoggableMessagingPayload::ofResponse(
+                body: $responseData ?? $response->body(),
+                message: $message,
+                code: (string) $testOtp,
+                destination: (string) $request->phone,
+            ),
         ]);
 
         \Log::info('==========================================');

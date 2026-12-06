@@ -10,6 +10,7 @@ use App\Models\ExternalOrderMapping;
 use App\Services\AuditLogger;
 use App\Services\Fulfillment\OrderItemOwnershipSnapshotter;
 use App\Services\Fulfillment\Support\ProviderCurrency;
+use App\Services\SalesChannels\Support\ChannelAccountCountry;
 use App\Services\Storefront\OneSellingCompanyPerOrder;
 use App\Utils\OrderManager;
 use Illuminate\Database\QueryException;
@@ -177,9 +178,44 @@ class ChannelOrderMaterializer
             'updated_at' => $now,
         ];
 
-        DB::table('orders')->insert($this->rowFor('orders', $row));
+        DB::table('orders')->insert($this->rowFor('orders', $row + $this->marketOf($mapping)));
 
         return $orderId;
+    }
+
+    /**
+     * The market a channel order was sold in, for the order row: the market of the ACCOUNT the channel order came through (M2-13).
+     *
+     * A channel order has no cart of ours, no storefront request and no customer, so the only thing on it that knows a market is the
+     * account: a Trendyol storefront code, a noon country, an Amazon marketplace. `ChannelAccountCountry` already answers that question for
+     * every screen this module scopes, and this asks it the same way rather than reading the settings again.
+     *
+     * **An account that names no market is REFUSED** while the stamp is on, and refused rather than stamped with the default storefront:
+     * guessing here would put another market's order into Saudi Arabia's inventory and its figures into Saudi Arabia's reports, which is the
+     * exact failure the sale rule exists to prevent. The refusal is the dispatch's own and is not retried, like the selling-company one, as
+     * an account that names no market will not start naming one by itself.
+     *
+     * **Dormant.** `gcc.sales_channels.dispatch.stamp_market` ships off and the column is only written where `orders` has it, so a channel
+     * order is created exactly as it is today -- no market on the row, nothing refused -- until an operator turns it on.
+     *
+     * @return array<string, string> the one column to add to the order row, or none at all
+     *
+     * @throws DispatchRefused
+     */
+    private function marketOf(ExternalOrderMapping $mapping): array
+    {
+        if (!(bool) config('gcc.sales_channels.dispatch.stamp_market', false) || !Schema::hasColumn('orders', 'storefront_country')) {
+            return [];
+        }
+
+        $account = $mapping->account;
+        $market = $account === null ? null : app(ChannelAccountCountry::class)->of($account);
+
+        if ($market === null) {
+            throw new DispatchRefused('account_names_no_market');
+        }
+
+        return ['storefront_country' => strtoupper($market)];
     }
 
     /**

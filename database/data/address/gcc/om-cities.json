@@ -1,0 +1,375 @@
+{
+  "_meta": {
+    "source": "om_iso3166_2_c",
+    "country": "OM",
+    "snapshot_date": "2026-12-01",
+    "origin": "https://www.iso.org/obp/ui/#iso:code:3166 (ISO 3166-2 subdivision codes and names) with the Arabic names as each country's own government publishes them",
+    "description": "The principal cities and towns of each division of Oman, for an operator to extend. No coordinates: a courier is matched by provider_city_mappings and never by a coordinate."
+  },
+  "cities": [
+    {
+      "ref": "OM-C001",
+      "region": "OM-R01",
+      "ar": "مسقط",
+      "en": "Muscat",
+      "rank": 1
+    },
+    {
+      "ref": "OM-C002",
+      "region": "OM-R01",
+      "ar": "مطرح",
+      "en": "Mutrah",
+      "rank": 2
+    },
+    {
+      "ref": "OM-C003",
+      "region": "OM-R01",
+      "ar": "بوشر",
+      "en": "Bawshar",
+      "rank": 3
+    },
+    {
+      "ref": "OM-C004",
+      "region": "OM-R01",
+      "ar": "السيب",
+      "en": "As Seeb",
+      "rank": 4
+    },
+    {
+      "ref": "OM-C005",
+      "region": "OM-R01",
+      "ar": "العامرات",
+      "en": "Al Amerat",
+      "rank": 5
+    },
+    {
+      "ref": "OM-C006",
+      "region": "OM-R01",
+      "ar": "قريات",
+      "en": "Quriyat",
+      "rank": 6
+    },
+    {
+      "ref": "OM-C007",
+      "region": "OM-R02",
+      "ar": "صلالة",
+      "en": "Salalah",
+      "rank": 1
+    },
+    {
+      "ref": "OM-C008",
+      "region": "OM-R02",
+      "ar": "طاقة",
+      "en": "Taqah",
+      "rank": 2
+    },
+    {
+      "ref": "OM-C009",
+      "region": "OM-R02",
+      "ar": "مرباط",
+      "en": "Mirbat",
+      "rank": 3
+    },
+    {
+      "ref": "OM-C010",
+      "region": "OM-R02",
+      "ar": "ثمريت",
+      "en": "Thumrait",
+      "rank": 4
+    },
+    {
+      "ref": "OM-C011",
+      "region": "OM-R03",
+      "ar": "خصب",
+      "en": "Khasab",
+      "rank": 1
+    },
+    {
+      "ref": "OM-C012",
+      "region": "OM-R03",
+      "ar": "بخا",
+      "en": "Bukha",
+      "rank": 2
+    },
+    {
+      "ref": "OM-C013",
+      "region": "OM-R03",
+      "ar": "دبا",
+      "en": "Daba",
+      "rank": 3
+    },
+    {
+      "ref": "OM-C014",
+      "region": "OM-R04",
+      "ar": "البريمي",
+      "en": "Al Buraimi",
+      "rank": 1
+    },
+    {
+      "ref": "OM-C015",
+      "region": "OM-R04",
+      "ar": "محضة",
+      "en": "Mahda",
+      "rank": 2
+    },
+    {
+      "ref": "OM-C016",
+      "region": "OM-R04",
+      "ar": "السنينة",
+      "en": "As Sunaynah",
+      "rank": 3
+    },
+    {
+      "ref": "OM-C017",
+      "region": "OM-R05",
+      "ar": "نزوى",
+      "en": "Nizwa",
+      "rank": 1
+    },
+    {
+      "ref": "OM-C018",
+      "region": "OM-R05",
+      "ar": "بهلا",
+      "en": "Bahla",
+      "rank": 2
+    },
+    {
+      "ref": "OM-C019",
+      "region": "OM-R05",
+      "ar": "سمائل",
+      "en": "Samail",
+      "rank": 3
+    },
+    {
+      "ref": "OM-C020",
+      "region": "OM-R05",
+      "ar": "إزكي",
+      "en": "Izki",
+      "rank": 4
+    },
+    {
+      "ref": "OM-C021",
+      "region": "OM-R05",
+      "ar": "منح",
+      "en": "Manah",
+      "rank": 5
+    },
+    {
+      "ref": "OM-C022",
+      "region": "OM-R05",
+      "ar": "أدم",
+      "en": "Adam",
+      "rank": 6
+    },
+    {
+      "ref": "OM-C023",
+      "region": "OM-R06",
+      "ar": "صحار",
+      "en": "Sohar",
+      "rank": 1
+    },
+    {
+      "ref": "OM-C024",
+      "region": "OM-R06",
+      "ar": "شناص",
+      "en": "Shinas",
+      "rank": 2
+    },
+    {
+      "ref": "OM-C025",
+      "region": "OM-R06",
+      "ar": "لوى",
+      "en": "Liwa",
+      "rank": 3
+    },
+    {
+      "ref": "OM-C026",
+      "region": "OM-R06",
+      "ar": "صحم",
+      "en": "Saham",
+      "rank": 4
+    },
+    {
+      "ref": "OM-C027",
+      "region": "OM-R06",
+      "ar": "الخابورة",
+      "en": "Al Khaburah",
+      "rank": 5
+    },
+    {
+      "ref": "OM-C028",
+      "region": "OM-R06",
+      "ar": "السويق",
+      "en": "As Suwayq",
+      "rank": 6
+    },
+    {
+      "ref": "OM-C029",
+      "region": "OM-R07",
+      "ar": "الرستاق",
+      "en": "Ar Rustaq",
+      "rank": 1
+    },
+    {
+      "ref": "OM-C030",
+      "region": "OM-R07",
+      "ar": "العوابي",
+      "en": "Al Awabi",
+      "rank": 2
+    },
+    {
+      "ref": "OM-C031",
+      "region": "OM-R07",
+      "ar": "نخل",
+      "en": "Nakhal",
+      "rank": 3
+    },
+    {
+      "ref": "OM-C032",
+      "region": "OM-R07",
+      "ar": "وادي المعاول",
+      "en": "Wadi Al Maawil",
+      "rank": 4
+    },
+    {
+      "ref": "OM-C033",
+      "region": "OM-R07",
+      "ar": "بركاء",
+      "en": "Barka",
+      "rank": 5
+    },
+    {
+      "ref": "OM-C034",
+      "region": "OM-R07",
+      "ar": "المصنعة",
+      "en": "Al Musannah",
+      "rank": 6
+    },
+    {
+      "ref": "OM-C035",
+      "region": "OM-R08",
+      "ar": "إبراء",
+      "en": "Ibra",
+      "rank": 1
+    },
+    {
+      "ref": "OM-C036",
+      "region": "OM-R08",
+      "ar": "المضيبي",
+      "en": "Al Mudhaibi",
+      "rank": 2
+    },
+    {
+      "ref": "OM-C037",
+      "region": "OM-R08",
+      "ar": "بدية",
+      "en": "Bidiyah",
+      "rank": 3
+    },
+    {
+      "ref": "OM-C038",
+      "region": "OM-R08",
+      "ar": "وادي بني خالد",
+      "en": "Wadi Bani Khalid",
+      "rank": 4
+    },
+    {
+      "ref": "OM-C039",
+      "region": "OM-R08",
+      "ar": "القابل",
+      "en": "Al Qabil",
+      "rank": 5
+    },
+    {
+      "ref": "OM-C040",
+      "region": "OM-R08",
+      "ar": "دماء والطائيين",
+      "en": "Dima Wa Attaieen",
+      "rank": 6
+    },
+    {
+      "ref": "OM-C041",
+      "region": "OM-R09",
+      "ar": "صور",
+      "en": "Sur",
+      "rank": 1
+    },
+    {
+      "ref": "OM-C042",
+      "region": "OM-R09",
+      "ar": "الكامل والوافي",
+      "en": "Al Kamil Wal Wafi",
+      "rank": 2
+    },
+    {
+      "ref": "OM-C043",
+      "region": "OM-R09",
+      "ar": "جعلان بني بو حسن",
+      "en": "Jaalan Bani Bu Hassan",
+      "rank": 3
+    },
+    {
+      "ref": "OM-C044",
+      "region": "OM-R09",
+      "ar": "جعلان بني بو علي",
+      "en": "Jaalan Bani Bu Ali",
+      "rank": 4
+    },
+    {
+      "ref": "OM-C045",
+      "region": "OM-R09",
+      "ar": "مصيرة",
+      "en": "Masirah",
+      "rank": 5
+    },
+    {
+      "ref": "OM-C046",
+      "region": "OM-R10",
+      "ar": "عبري",
+      "en": "Ibri",
+      "rank": 1
+    },
+    {
+      "ref": "OM-C047",
+      "region": "OM-R10",
+      "ar": "ينقل",
+      "en": "Yanqul",
+      "rank": 2
+    },
+    {
+      "ref": "OM-C048",
+      "region": "OM-R10",
+      "ar": "ضنك",
+      "en": "Dhank",
+      "rank": 3
+    },
+    {
+      "ref": "OM-C049",
+      "region": "OM-R11",
+      "ar": "هيماء",
+      "en": "Haima",
+      "rank": 1
+    },
+    {
+      "ref": "OM-C050",
+      "region": "OM-R11",
+      "ar": "محوت",
+      "en": "Mahout",
+      "rank": 2
+    },
+    {
+      "ref": "OM-C051",
+      "region": "OM-R11",
+      "ar": "الدقم",
+      "en": "Duqm",
+      "rank": 3
+    },
+    {
+      "ref": "OM-C052",
+      "region": "OM-R11",
+      "ar": "الجازر",
+      "en": "Al Jazer",
+      "rank": 4
+    }
+  ]
+}

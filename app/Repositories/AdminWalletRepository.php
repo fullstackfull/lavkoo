@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Contracts\Repositories\AdminWalletRepositoryInterface;
 use App\Models\AdminWallet;
+use App\Services\Marketplace\PlatformWalletChain;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -55,6 +56,18 @@ class AdminWalletRepository implements AdminWalletRepositoryInterface
     public function updateWhere(array $params, array $data): bool
     {
         $this->adminWallet->where($params)->update($data);
+        return true;
+    }
+
+    public function getTheWalletOfTheChain(PlatformWalletChain $chain, array $params): ?AdminWallet
+    {
+        return $chain->rowOf($this->adminWallet->where($params));
+    }
+
+    public function updateTheWalletOfTheChain(PlatformWalletChain $chain, array $params, array $data): bool
+    {
+        $chain->narrow($this->adminWallet->where($params))->update($data);
+
         return true;
     }
 

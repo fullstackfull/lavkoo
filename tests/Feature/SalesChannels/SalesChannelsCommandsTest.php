@@ -5,6 +5,7 @@ namespace Tests\Feature\SalesChannels;
 use App\Console\ScheduleDefinition;
 use App\Models\ExternalOrderMapping;
 use App\Models\InventoryLocation;
+use App\Models\SalesChannelAccount;
 use App\Services\Fulfillment\Support\CurrencyRateSource;
 use App\Services\SalesChannels\Support\ChannelOperations;
 use Carbon\CarbonImmutable;
@@ -61,6 +62,35 @@ class SalesChannelsCommandsTest extends TestCase
         Cache::flush();
         $this->artisan('costs:accrue-storage')->assertSuccessful();
         $this->assertSame(3, InventoryLocation::count(), 'Only what was missing is created.');
+    }
+
+    /**
+     * **One enabled accounting connection used to end the synchronisation of every channel account created after it** (H2-04, Discovery
+     * E12-F23, recorded P1 with no test).
+     *
+     * The Odoo accounting connection is a `sales_channel_accounts` row -- kept there for its switches, its approvals and its encrypted
+     * credentials -- with `channel = 'odoo'`, which no connector is registered for, and `financial_reconciliation` already held. So
+     * `ChannelSyncService::permitted()` asked `ChannelConnectorRegistry::supports()`, which went straight to `for()` and THREW; the
+     * command walks accounts in id order, so the throw stopped the run and every account with a higher id was never read. Every five
+     * minutes, in silence, from the moment somebody enabled that row.
+     *
+     * The odoo row is given the LOWER id here on purpose: that is the arrangement in which the old code loses the Trendyol account, and
+     * the one a real installation has, since an accounting connection is saved before the channels it reconciles.
+     */
+    public function test_an_enabled_accounting_connection_does_not_stop_the_sync_of_the_accounts_after_it(): void
+    {
+        $odoo = SalesChannelAccount::create([
+            'channel' => 'odoo', 'name' => 'Odoo accounting', 'accounting_destination' => 'odoo', 'enabled' => true,
+            'write_enabled' => false, 'dry_run' => true, 'capabilities' => ['connection_test', 'financial_reconciliation'],
+            'settings' => ['base_url' => 'https://books.example.test'],
+        ]);
+        $trendyol = $this->trendyolAccount();
+        $this->assertLessThan($trendyol->id, $odoo->id, 'the accounting connection is the earlier row, as it is on a real installation');
+        Http::fake([self::TY . '/*' => Http::response(Trendyol::stream([Trendyol::package()]))]);
+
+        $this->artisan('channels:sync', ['--due' => true])->assertSuccessful();
+
+        $this->assertSame(1, ExternalOrderMapping::count(), 'the Trendyol account after it was read');
     }
 
     public function test_sync_reads_the_chosen_resource_of_the_chosen_account(): void

@@ -69,10 +69,10 @@ trait BuildsStorefrontRefundWorld
             $table->unsignedBigInteger('order_details_id')->nullable();
             $table->unsignedBigInteger('customer_id')->nullable();
             $table->string('status')->nullable();
-            $table->decimal('amount', 16, 2)->default(0);
+            $table->decimal('amount', 40, 20)->default(0);
             $table->unsignedBigInteger('product_id')->nullable();
             $table->unsignedBigInteger('order_id')->nullable();
-            $table->text('refund_reason')->nullable();
+            $table->longText('refund_reason')->nullable();
             $table->text('images')->nullable();
             $table->timestamps();
         });
@@ -83,7 +83,7 @@ trait BuildsStorefrontRefundWorld
             $table->id();
             $table->unsignedBigInteger('order_details_id')->nullable();
             $table->string('reward_type')->nullable();
-            $table->decimal('reward_amount', 16, 2)->default(0);
+            $table->decimal('reward_amount', 40, 20)->default(0);
             $table->timestamps();
         });
 

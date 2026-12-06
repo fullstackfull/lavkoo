@@ -32,12 +32,12 @@ trait BuildsLegalEntityWorld
         Schema::create('products', function (Blueprint $table) {
             $table->id();
             $table->string('name')->nullable();
-            $table->decimal('unit_price', 16, 3)->default(0);
+            $table->decimal('unit_price', 40, 20)->default(0);
         });
         $this->runStorefrontCountryMigration();
         Schema::create('orders', function (Blueprint $table) {
             $table->unsignedBigInteger('id')->primary();
-            $table->decimal('order_amount', 16, 3)->default(0);
+            $table->decimal('order_amount', 40, 20)->default(0);
             $table->timestamps();
         });
         Schema::create('order_details', function (Blueprint $table) {

@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Contracts\Repositories\RobotsMetaContentRepositoryInterface;
 use App\Services\Analytics\Analytics;
 use App\Models\Author;
 use App\Models\BusinessSetting;
 use App\Models\FlashDeal;
 use App\Models\FlashDealProduct;
 use App\Models\PublishingHouse;
-use App\Models\RobotsMetaContent;
 use App\Models\StockClearanceSetup;
 use App\Utils\BrandManager;
 use App\Utils\CategoryManager;
@@ -32,8 +32,9 @@ use Throwable;
 class ProductListController extends Controller
 {
     public function __construct(
-        private readonly CategoryPageService $categoryPageService,
-        private readonly BrandPageService    $brandPageService,
+        private readonly CategoryPageService                  $categoryPageService,
+        private readonly BrandPageService                     $brandPageService,
+        private readonly RobotsMetaContentRepositoryInterface $robotsMetaContentRepo,
     )
     {
     }
@@ -104,7 +105,7 @@ class ProductListController extends Controller
             request: $request,
             pageType: 'featured',
             pageTitle: translate('Featured_Products'),
-            metaData: RobotsMetaContent::where('page_name', 'featured-products')->first()
+            metaData: $this->robotsMetaContentRepo->getFirstWhere(params: ['page_name' => 'featured-products'])
         );
     }
 
@@ -128,7 +129,7 @@ class ProductListController extends Controller
             request: $request,
             pageType: 'latest',
             pageTitle: translate('Latest_Products'),
-            metaData: RobotsMetaContent::where('page_name', 'latest-products')->first()
+            metaData: $this->robotsMetaContentRepo->getFirstWhere(params: ['page_name' => 'latest-products'])
         );
     }
 
@@ -139,7 +140,7 @@ class ProductListController extends Controller
             request: $request,
             pageType: 'best-selling',
             pageTitle: translate('Best_Selling_Products'),
-            metaData: RobotsMetaContent::where('page_name', 'best-selling-products')->first()
+            metaData: $this->robotsMetaContentRepo->getFirstWhere(params: ['page_name' => 'best-selling-products'])
         );
     }
 
@@ -150,7 +151,7 @@ class ProductListController extends Controller
             request: $request,
             pageType: 'top-rated',
             pageTitle: translate('Top_Rated_Products'),
-            metaData: RobotsMetaContent::where('page_name', 'top-rated-products')->first()
+            metaData: $this->robotsMetaContentRepo->getFirstWhere(params: ['page_name' => 'top-rated-products'])
         );
     }
 
@@ -161,7 +162,7 @@ class ProductListController extends Controller
             request: $request,
             pageType: 'most-favorite',
             pageTitle: translate('Most_Favorite_Products'),
-            metaData: RobotsMetaContent::where('page_name', 'most-favorite-products')->first()
+            metaData: $this->robotsMetaContentRepo->getFirstWhere(params: ['page_name' => 'most-favorite-products'])
         );
     }
 
@@ -172,7 +173,7 @@ class ProductListController extends Controller
             request: $request,
             pageType: 'discounted',
             pageTitle: translate('Discounted_Products'),
-            metaData: RobotsMetaContent::where('page_name', 'discounted-products')->first()
+            metaData: $this->robotsMetaContentRepo->getFirstWhere(params: ['page_name' => 'discounted-products'])
         );
     }
 

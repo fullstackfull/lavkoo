@@ -76,6 +76,56 @@ return [
     'settlement_currency' => env('FULFILLMENT_SETTLEMENT_CURRENCY', App\Services\Fulfillment\Support\WhatACourierIsPaidIn::AS_CONFIGURED_TODAY),
 
     /*
+    | What the CHECKOUT does with a line whose stored execution source this installation cannot resolve (C-03, finding E11-F05).
+    |
+    | `products.fulfillment_provider` is free text. A carrier taken out of `providers` below while products still name it, an import
+    | that wrote a supplier's own spelling, or a hand edit all leave a value nothing can route. Such a line used to be packed
+    | in-house without a word -- the one outcome nobody chose. The admin product list already shows it as its own state; the
+    | checkout's answer is the owner's decision, because the two safe ones fail in opposite directions:
+    |
+    |   'in_house_today'  the default: packed in-house, no ownership snapshot, the order is placed. The platform as it runs now
+    |   'refuse'          the checkout refuses the line, which rolls the order transaction back. Nothing is sold that nobody can ship
+    |   'hold'            the order is placed and the line is frozen unrouted, so a person looks at it before anything ships
+    |
+    | A carrier DECLARED in `providers` below is not an unknown source, whether or not it has a case in ProviderCode: the registry
+    | answers for it and its lines are snapshotted like any other. An unrecognised value here is read as the default, so a typo in
+    | the environment cannot stop a checkout.
+    */
+    'unknown_source' => env('FULFILLMENT_UNKNOWN_SOURCE', App\Services\Fulfillment\Support\WhatAnUnknownSourceDoes::IN_HOUSE_TODAY),
+
+    /*
+    | Which source fulfils a MARKET's own goods: the products of that market that name no carrier of their own (C-03).
+    |
+    | In-house is an implicit NULL on a product, which is the right default for the one country this platform has served -- the shop
+    | and the country are the same thing there. For a second country it is a guess dressed as a default: a Kuwaiti product that names
+    | no carrier would be packed by the Saudi shop, because nothing says what Kuwait's own goods are fulfilled by.
+    |
+    | A map of market code to carrier code, EMPTY as it ships, so every market keeps the implicit in-house default and a Saudi
+    | checkout freezes exactly the rows it freezes today. A market that names a source has its unsourced lines frozen with that source
+    | and routed to it; a product that names a carrier itself always wins, because it was assigned to it on purpose.
+    |
+    |   'market_own_goods_source' => ['KW' => 'torod_point'],
+    |
+    | A code no carrier answers for is not read as in-house: it is an unknown source and follows `unknown_source` above, whose default
+    | is today's platform -- so a misspelt entry cannot stop a checkout and cannot quietly send a parcel anywhere either.
+    */
+    'market_own_goods_source' => [],
+
+    /*
+    | C-04: whether a line the PLATFORM fulfils itself is written down with the source `in_house`, or left as an absence.
+    |
+    | Today a line nobody else fulfils writes no fulfillment row at all, and the absence IS the in-house default. That is unambiguous for
+    | an operator reading one order and useless for a reader of the records: "we packed it" and "nothing was recorded" look the same, and
+    | only one of them is a fact. With this on, such a line is frozen like any other -- same figures, same variation, same market -- with
+    | `provider` = `in_house`, no mapping, no external id and no supplier cost, because there is no supplier.
+    |
+    | FALSE as it ships, so the Saudi checkout writes exactly the rows it writes today and every test that counts them is unchanged.
+    | Turning it on writes one row per in-house line from that moment: it says nothing about the lines that came before, and nothing reads
+    | it as a routing instruction -- the source says who packs a line, not where it goes.
+    */
+    'record_in_house_source' => filter_var(env('FULFILLMENT_RECORD_IN_HOUSE_SOURCE', false), FILTER_VALIDATE_BOOLEAN),
+
+    /*
     | Codes the store's own currency table may use for a currency that providers know by its ISO code. This store's riyal is
     | stored as "KSA" (the country, not the currency): it is the same money as SAR, so an amount in it needs no conversion, and a
     | provider is always sent the ISO code. The map is read in one direction only (store spelling => ISO code); it never changes a

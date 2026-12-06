@@ -112,6 +112,9 @@ class LeakGuardTest extends TestCase
             'a camel case key' => ['app/Leaky.php', "['dbPassword' => 'Zq81-mailbox-pass-4417']", 'credential-literal'],
             'define of a constant' => ['config/db.php', "define('DB_PASSWORD', 'Zq81-mailbox-pass-4417');", 'credential-literal'],
             'a setter' => ['app/Leaky.php', "\$client->setPassword('Zq81-mailbox-pass-4417');", 'credential-literal'],
+            // Interpolation must not become a way to smuggle one past the guard: the literal half is still judged, so this stays refused.
+            'a secret assembled around an interpolated tail' => ['app/Leaky.php', "'api_key' => \"sk_live_" . "abcdef1234567890{\$suffix}\",", 'credential-literal'],
+            'a secret assembled around an interpolated head' => ['app/Leaky.php', "'password' => \"{\$prefix}" . "Zq81-mailbox-pass-4417\",", 'credential-literal'],
             'a bearer value' => ['app/Leaky.php', "'Authorization' => 'Bearer abcdefghijklmnopqrstuvwxyz0123456789',", 'credential-literal'],
             'dotenv style, quoted' => ['deploy/app.conf', 'MAIL_PASSWORD="Zq81-mailbox-pass-4417"', 'credential-literal'],
             'dotenv style, bare' => ['deploy/.env.production', 'MAIL_PASSWORD=Zq81mailboxpass4417', 'credential-literal'],
@@ -125,6 +128,13 @@ class LeakGuardTest extends TestCase
             'a number with spaces' => ['app/Leaky.php', 'call +966 55 123 ' . '4567', 'saudi-mobile-number'],
             'a number with dashes' => ['app/Leaky.php', 'call 00966-55-123-' . '4567', 'saudi-mobile-number'],
             'a number in arabic digits' => ['app/Leaky.php', 'call ٠٥٥١٢٣' . '٤٥٦٧', 'saudi-mobile-number'],
+            'an emirati mobile number' => ['app/Leaky.php', 'call +9715' . '01234567', 'gcc-mobile-number'],
+            'a kuwaiti mobile number' => ['app/Leaky.php', 'call +9655' . '0123456', 'gcc-mobile-number'],
+            'a qatari mobile number' => ['app/Leaky.php', 'call +9743' . '3123456', 'gcc-mobile-number'],
+            'a bahraini mobile number' => ['app/Leaky.php', 'call +9733' . '6123456', 'gcc-mobile-number'],
+            'an omani mobile number' => ['app/Leaky.php', 'call +9689' . '2123456', 'gcc-mobile-number'],
+            'a gcc number with spaces and dashes' => ['app/Leaky.php', 'call 00971-50 123 ' . '4567', 'gcc-mobile-number'],
+            'a gcc number in arabic digits' => ['app/Leaky.php', 'call +٩٦٥٥٠١٢٣' . '٤٥٦', 'gcc-mobile-number'],
             'a personal e-mail address' => ['app/Leaky.php', 'owner: someone' . '@gmail.com', 'email-address'],
             'a work e-mail address' => ['docs/team.md', 'write to omar.alharbi' . '@pharmacy.sa', 'email-address'],
             'a number in a json fixture' => ['tests/Fixtures/order.json', '{"phone": "05' . '51234567"}', 'saudi-mobile-number'],
@@ -148,6 +158,11 @@ class LeakGuardTest extends TestCase
             'a constant that names a route' => ['app/Http/Controllers/Auth.php', "const FORGET_PASSWORD = 'forgot-password';"],
             'a constant that names a key' => ['app/Services/Hooks.php', "const SECRET_KEY_NAME = 'webhook_secret_key';"],
             'reading a secret' => ['app/Services/Thing.php', "\$password = \$config->secret('webhook_secret');"],
+            // The finding that sent me here: CI 674 refused this line of app/Services/Notification/NotificationProfile.php. It reads a
+            // credential BY ITS KEY PATH -- the argument is `gateways.sms`, not a secret -- and it reached the length-and-entropy branch
+            // only because the interpolation made it exactly 16 characters.
+            'reading a credential by an interpolated key path' => ['app/Services/Notification/NotificationProfile.php', "\$secrets = \$this->credential(\"gateways.{\$name}\");"],
+            'an interpolated key path in an array' => ['app/Services/Thing.php', "['token' => \"gateways.{\$channel}.{\$account}\"]"],
             'a variable as the value' => ['app/Services/Thing.php', "['secret' => \$value]"],
             'a short value' => ['app/Services/Thing.php', "['token' => 'short']"],
             'a placeholder' => ['app/Services/Thing.php', "['password' => 'changeme-please-now']"],
@@ -169,6 +184,13 @@ class LeakGuardTest extends TestCase
             'an example in the documentation' => ['docs/guide.md', "Use password = 'something-long-enough-1' in the form"],
             'an address in a lock file' => ['composer.lock', '"email": "someone@gmail.com"'],
             'a number in a vendored script' => ['public/assets/lib.min.js', 'var example = "0551234567";'],
+            // The four shapes the GCC numbering rule must NOT read as a telephone number. A bare run of eight digits is a Kuwaiti or
+            // Qatari number's LENGTH, which is why that rule requires the country code: stock counts, order totals and identifiers are
+            // eight digits all over this codebase, and a rule that refused them would be switched off within the week.
+            'a bare eight-digit figure is a stock count, not a kuwaiti number' => ['app/Services/Thing.php', 'const CEILING = 50123456;'],
+            'a country code reached through a dot is part of a version' => ['docs/deploy.md', 'toolchain v1.971.5012345678 installed'],
+            'a country code reached through digits is part of an identifier' => ['app/Services/Thing.php', "\$reference = '4400971501234567';"],
+            'an omani number in a php fixture is an invented person' => ['tests/Feature/CheckoutTest.php', "\$phone = '+96892123456';"],
         ];
     }
 
@@ -362,6 +384,67 @@ class LeakGuardTest extends TestCase
         $this->assertContains('config/notes.php:1 private-key', $findings);
         $this->assertContains('data/blob.dat:0 binary-not-scanned', $findings);
         $this->assertSame([], preg_grep('#logo\.png#', $findings), 'an image needs no reading');
+    }
+
+    /**
+     * A gzipped text file is EXPANDED and read, so the content rules reach it, and the ways it could be read only in part are refused
+     * rather than passed.
+     *
+     * This is the rule that fifteen committed run logs broke on one change: each came back `binary-not-scanned`, and the alternatives on
+     * offer were an allow entry per file -- which excuses a file instead of reading it, and would have excused a credential inside one
+     * just the same -- or deleting the evidence. The four cases below are the whole contract: a clean log is silent, a secret inside one
+     * is found AT ITS LINE, a `.gz` name over something that is not gzip is still reported, and a stream that would expand only in part
+     * is reported rather than half-read and called clean.
+     */
+    public function test_a_gzipped_file_is_expanded_and_read_rather_than_reported_as_one_nobody_read(): void
+    {
+        $key = 'AKIA' . str_repeat('Q', 16);
+        $findings = $this->findingsFor([
+            'logs/clean.log.gz' => (string) gzencode("Tests: 25259, Assertions: 920058\nOK\n"),
+            'logs/leaky.log.gz' => (string) gzencode("a first line\nAWS_ACCESS_KEY_ID={$key}\na third\n"),
+        ]);
+
+        $this->assertSame([], preg_grep('#clean\.log\.gz#', $findings), 'a gzipped log that holds nothing is read and stays silent');
+        $this->assertContains('logs/leaky.log.gz:2 api-token', $findings, 'a secret inside a gzip has to be found, and at its own line');
+    }
+
+    public function test_a_gzip_stream_it_cannot_expand_whole_is_reported_rather_than_read_in_part(): void
+    {
+        $buried = 'sk_live_' . str_repeat('9', 24);
+        $whole = (string) gzencode(str_repeat("padding\n", 40) . "AWS_ACCESS_KEY_ID=AKIA" . str_repeat('Q', 16) . "\n");
+
+        $findings = $this->findingsFor([
+            // A `.gz` name over bytes that are not a gzip stream buys nothing: the name does not decide, the magic does.
+            'logs/misnamed.log.gz' => "\x00\x01not a gzip stream at all\x00{$buried}",
+            // The trailer still claims the full length, so what expanded is short of what the stream says it holds.
+            'logs/truncated.log.gz' => substr($whole, 0, -6) . substr($whole, -4),
+        ]);
+
+        $this->assertContains('logs/misnamed.log.gz:0 binary-not-scanned', $findings);
+        $this->assertContains('logs/truncated.log.gz:0 binary-not-scanned', $findings);
+        $this->assertSame([], preg_grep('#truncated\.log\.gz:\d*[1-9]#', $findings), 'a partly expanded stream must not be reported as read');
+    }
+
+    public function test_a_compressed_dump_or_archive_keeps_its_file_name_rule_whatever_it_holds(): void
+    {
+        $findings = $this->findingsFor([
+            'db/prod.sql.gz' => (string) gzencode("INSERT INTO settings VALUES (1, 'nothing');\n"),
+            'files.tar.gz' => (string) gzencode(str_repeat("innocent\n", 10)),
+        ]);
+
+        $this->assertContains('db/prod.sql.gz:0 database-dump', $findings, 'reading a dump is not a way to accept it');
+        $this->assertContains('files.tar.gz:0 archive', $findings);
+    }
+
+    public function test_a_modified_gzipped_file_is_read_whole_because_a_patch_between_two_streams_says_nothing(): void
+    {
+        $this->commit(['logs/run.log.gz' => (string) gzencode("first run\nOK\n")], 'the first log');
+        $this->base = $this->revision();
+
+        $key = 'AKIA' . str_repeat('R', 16);
+        $this->commit(['logs/run.log.gz' => (string) gzencode("first run\nOK\nAWS_ACCESS_KEY_ID={$key}\n")], 'the log grows a secret');
+
+        $this->assertContains('logs/run.log.gz:3 api-token', $this->findings());
     }
 
     public function test_a_file_too_big_to_read_is_reported_instead_of_passed(): void

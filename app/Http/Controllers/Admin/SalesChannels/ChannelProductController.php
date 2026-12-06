@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\SalesChannels\Support\ProductDirectory;
 use App\Http\Controllers\Admin\SalesChannels\Support\ReadsFilters;
 use App\Enums\SalesChannels\SalesChannel;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Models\ChannelStockEvent;
 use App\Models\InventoryLocation;
 use App\Models\SalesChannelAccount;
@@ -21,12 +22,16 @@ use App\Services\SalesChannels\Inventory\Allocation\StockShareValidator;
 use App\Services\SalesChannels\Inventory\Outbox\StockEventNudge;
 use App\Services\SalesChannels\Inventory\Outbox\StockEventOutbox;
 use App\Services\SalesChannels\Inventory\PoolKey;
+use App\Services\SalesChannels\Publishing\ChannelMarketMatch;
 use App\Services\SalesChannels\Publishing\PublishPolicyResolver;
+use App\Services\Storefront\StorefrontCatalog;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Exists;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -68,6 +73,10 @@ class ChannelProductController extends Controller
         private readonly StockEventNudge $nudge,
         private readonly PublishPolicyResolver $policies,
     ) {
+        // Slice 6 of the staff country scopes (GCC-14c): a channel listing and a channel order belong to the market their ACCOUNT
+        // sells in, a draft and a cost layer to their product, a warehouse to its own market. A restricted employee reaches only theirs,
+        // and the screens that cannot be told apart by market answer them like something that does not exist. Inert while the switch is off.
+        $this->middleware(ScopeIntegrationsToStaffCountries::class);
     }
 
     public function index(Request $request): View
@@ -100,7 +109,7 @@ class ChannelProductController extends Controller
     public function link(Request $request, SalesChannelProductMapping $mapping): RedirectResponse
     {
         $validated = $request->validateWithBag($this->bag($mapping), [
-            'product_id' => ['required', 'integer', Rule::exists('products', 'id')->where('added_by', 'admin')->where('product_type', 'physical')],
+            'product_id' => ['required', 'integer', $this->aProductThisListingMayPointAt($mapping)],
             'variant_key' => ['nullable', 'string', 'max:191'],
         ]);
         if ($mapping->status === SalesChannelProductMapping::IGNORED) {
@@ -118,6 +127,14 @@ class ChannelProductController extends Controller
     {
         $suggested = $mapping->status === SalesChannelProductMapping::SUGGESTED ? $mapping->suggested_product_id : null;
         if ($suggested === null || $this->products->named([$suggested])->isEmpty()) {
+            SafeToast::warning(translate('no_suggestion_to_accept'));
+
+            return back();
+        }
+        if ($this->ofAnotherMarket($mapping, (int) $suggested)) {
+            // A suggestion of another market is not a suggestion this account may act on, and it is said in those words
+            // because the matcher that WRITES suggestions is itself held to the account's market (ListingSyncService): a
+            // suggestion that reaches this branch is one left over from before that bound, or one written by hand.
             SafeToast::warning(translate('no_suggestion_to_accept'));
 
             return back();
@@ -207,40 +224,53 @@ class ChannelProductController extends Controller
         $this->refuseSwitchesThatCannotWork($mapping, $validated, $bag);
         $share = $this->shares->share($request->all(), $bag);
 
-        $before = $mapping->only(self::SETTINGS);
-        $poolBefore = $this->poolOf($mapping);
-        $snapshot = (array) $mapping->snapshot;
-        if ($validated['price_source'] === 'manual') {
-            $snapshot['manual_price'] = Money::of((string) $validated['manual_price'])->toStorage();
-        }
-        $mapping->forceFill([
-            'stock_location_id' => $validated['stock_location_id'] ?? null,
-            'price_source' => $validated['price_source'],
-            'inventory_publish' => (bool) ($validated['inventory_publish'] ?? false),
-            'price_publish' => (bool) ($validated['price_publish'] ?? false),
-            'safety_buffer' => $validated['safety_buffer'] ?? null,
-            'max_publish_quantity' => $validated['max_publish_quantity'] ?? null,
-            'snapshot' => $snapshot,
-        ] + $share);
-        // What the last division said about the listing stays as long as the listing stays in the same pool: it is how the hub knows what the pool's channels show, and the next division
-        // brings it up to date. A listing that moves to another pool is no longer part of the old one.
-        $poolAfter = $this->poolOf($mapping);
-        if ((string) $poolBefore !== (string) $poolAfter) {
-            $mapping->allocation = null;
-        }
-        $mapping->save();
-        $this->audit->record(
-            action: 'sales_channel.listing_settings_changed',
-            subject: $mapping,
-            before: $before,
-            after: $mapping->only(self::SETTINGS),
-            context: ['by' => auth('admin')->id(), 'manual_price_set' => $validated['price_source'] === 'manual'],
-        );
-        // What the pool this listing took part in is shared out as has changed, and so has the pool it takes part in now: both are worked out again, and recorded so that a
-        // setting saved while the queue was down is still acted on.
-        $pools = array_filter([$poolBefore, $poolAfter]);
-        $this->dirtyPools->mark($pools);
-        $this->outbox->record($pools, ChannelStockEvent::LISTING_SETTINGS, subjectType: 'sales_channel_product_mapping', subjectId: (int) $mapping->id);
+        // The settings, the audit and the marks are ONE transaction, and it retries: the settings of a listing saved
+        // without its pools marked are settings the channels are never divided by, which is the one outcome that must
+        // not survive a deadlock. The mark inside cannot retry itself -- Laravel rethrows a concurrency error from a
+        // nested transaction and InnoDB has rolled this one back by then ({@see DirtyPools::mark}) -- so the attempts
+        // belong here, as they do in PoolSettings::save and ChannelOrderReservations::sync.
+        //
+        // `refresh()` first, because a retry starts from a model this closure has already filled: without it the audit's
+        // `before` would be the values of the attempt that was rolled back. One read of a primary key, and the only
+        // thing that makes a second attempt tell the truth.
+        DB::transaction(function () use ($mapping, $validated, $share): void {
+            $mapping->refresh();
+            $before = $mapping->only(self::SETTINGS);
+            $poolBefore = $this->poolOf($mapping);
+            $snapshot = (array) $mapping->snapshot;
+            if ($validated['price_source'] === 'manual') {
+                $snapshot['manual_price'] = Money::of((string) $validated['manual_price'])->toStorage();
+            }
+            $mapping->forceFill([
+                'stock_location_id' => $validated['stock_location_id'] ?? null,
+                'price_source' => $validated['price_source'],
+                'inventory_publish' => (bool) ($validated['inventory_publish'] ?? false),
+                'price_publish' => (bool) ($validated['price_publish'] ?? false),
+                'safety_buffer' => $validated['safety_buffer'] ?? null,
+                'max_publish_quantity' => $validated['max_publish_quantity'] ?? null,
+                'snapshot' => $snapshot,
+            ] + $share);
+            // What the last division said about the listing stays as long as the listing stays in the same pool: it is how the hub knows what the pool's channels show, and the next division
+            // brings it up to date. A listing that moves to another pool is no longer part of the old one.
+            $poolAfter = $this->poolOf($mapping);
+            if ((string) $poolBefore !== (string) $poolAfter) {
+                $mapping->allocation = null;
+            }
+            $mapping->save();
+            $this->audit->record(
+                action: 'sales_channel.listing_settings_changed',
+                subject: $mapping,
+                before: $before,
+                after: $mapping->only(self::SETTINGS),
+                context: ['by' => auth('admin')->id(), 'manual_price_set' => $validated['price_source'] === 'manual'],
+            );
+            // What the pool this listing took part in is shared out as has changed, and so has the pool it takes part in now: both are worked out again, and recorded so that a
+            // setting saved while the queue was down is still acted on.
+            $pools = array_filter([$poolBefore, $poolAfter]);
+            $this->dirtyPools->mark($pools);
+            $this->outbox->record($pools, ChannelStockEvent::LISTING_SETTINGS, subjectType: 'sales_channel_product_mapping', subjectId: (int) $mapping->id);
+        }, attempts: 3);
+        // After the commit, never inside it: a worker that started first would read the database as it was.
         $this->nudge->soon();
 
         ToastMagic::success(translate('listing_settings_saved_nothing_published'));
@@ -305,6 +335,35 @@ class ChannelProductController extends Controller
     }
 
     /** @param array{lines: int, orders: int, alsoLinkedTo: list<string>} $result */
+    /**
+     * What this listing may be linked to: one of OUR OWN physical products, of the market this account sells in (H2-16).
+     *
+     * The market belongs in this rule rather than in a check after it, because it is part of what a choosable product IS --
+     * exactly as "added by us" and "physical" are -- so a product of another market is refused in the words this form already
+     * uses for a product that cannot be chosen, in the listing's own error bag, and no new vocabulary is invented for it.
+     *
+     * Until now the picker only LABELLED each product's country (#76). A label is a help, not a refusal: a product id typed
+     * into the form put a Kuwaiti product on a Saudi account's listing, and from there its stock and its price would have gone
+     * to the wrong country's marketplace -- where the figures add up and only the market is wrong, which is why nobody would
+     * have seen it.
+     *
+     * While the storefronts are off, or before the products carry a market, the rule is the rule as it is today: the market
+     * narrowing is added only where an account names a market this platform serves.
+     */
+    private function aProductThisListingMayPointAt(SalesChannelProductMapping $mapping): Exists
+    {
+        $rule = Rule::exists('products', 'id')->where('added_by', 'admin')->where('product_type', 'physical');
+        $market = $mapping->account === null ? null : app(ChannelMarketMatch::class)->marketOf($mapping->account);
+
+        return $market === null ? $rule : $rule->where(StorefrontCatalog::COLUMN, $market);
+    }
+
+    /** Whether a product belongs to a market this account does not sell in. The stock share's own question, asked of a product id. */
+    private function ofAnotherMarket(SalesChannelProductMapping $mapping, int $productId): bool
+    {
+        return $mapping->account !== null && app(ChannelMarketMatch::class)->productRefusal($mapping->account, $productId) !== null;
+    }
+
     private function announceLinked(array $result): void
     {
         ToastMagic::success(translate('listing_linked'));
