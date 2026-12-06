@@ -11,7 +11,8 @@ namespace LeakGuard;
  *
  * It is a pattern check, not a promise: it recognises the shapes below, and a person reading what is committed remains the control.
  * What it does read is every line the change adds, commit by commit (a secret that is added and removed again in the same range is
- * still in the pushed history and still needs rotating) and as one net difference (which also covers what a merge resolved). It never
+ * still in the pushed history and still needs rotating) and as one net difference (which also covers what a merge resolved). A gzip
+ * stream named `.gz` is expanded first and read whole, because compressing a file is not a reason for nobody to read it. It never
  * prints the text it matched, only where it found it and which rule, because a log that quotes a leaked secret is a second leak.
  *
  *   php scripts/ci/leak-guard.php --base=<revision> [--head=<revision>] [--root=<repository>] [--allow=<file>]
@@ -39,6 +40,20 @@ final class Scanner
 
     /** What a binary file may be without being read: media and fonts carry no text worth reading. */
     private const MEDIA = '/\.(png|jpe?g|gif|webp|avif|ico|bmp|woff2?|ttf|otf|eot|pdf|mp3|mp4|webm|ogg|wav)$/i';
+
+    /**
+     * A container whose contents are text somebody compressed, and which is therefore EXPANDED and read rather than reported as a file
+     * nobody read.
+     *
+     * Before this, every gzipped run log committed as audit evidence came back `binary-not-scanned` -- fifteen of them on one change --
+     * and the only ways out were an allow entry per file, which excuses the file rather than reading it, or deleting the evidence. Both
+     * leave the same hole: a credential inside a `.gz` would be reported as unread and then allow-listed away. Expanding it closes the
+     * hole in the direction that makes the guard stricter: the bytes are now subject to every content rule.
+     *
+     * `.sql.gz`, `.tar.gz` and `.tgz` keep their own file-name rules (`database-dump`, `archive`) whatever is inside them: a dump stays
+     * refused by its name, and reading it is not a way to accept it.
+     */
+    private const COMPRESSED = '/\.gz$/i';
 
     /** Fake by policy: fixtures hold made-up people, and the language files hold words. Real keys and tokens are still refused there. */
     private const FIXTURES = '#^(tests/.*\.php|resources/lang/)#';
@@ -204,7 +219,10 @@ final class Scanner
     private function scanContent(string $status, string $path, string $oldBlob, string $newBlob): \Generator
     {
         $isMedia = preg_match(self::MEDIA, $path) === 1;
-        $data = $status === 'A'
+        $compressed = preg_match(self::COMPRESSED, $path) === 1;
+        // A patch between two compressed blobs says nothing a rule can read, so a modified container is read WHOLE. That reads more of
+        // it than the change added, never less, which is the safe direction for a guard.
+        $data = $compressed || $status === 'A'
             ? $this->read(['cat-file', 'blob', $newBlob])
             : $this->read(['diff', '--no-color', '--no-ext-diff', '--no-textconv', '--text', '--unified=0', $oldBlob, $newBlob]);
 
@@ -212,6 +230,16 @@ final class Scanner
             yield ['path' => $path, 'line' => 0, 'rule' => 'oversized-not-scanned'];
 
             return;
+        }
+        if ($compressed) {
+            $expanded = $this->expanded($data);
+            if ($expanded === null) {
+                yield ['path' => $path, 'line' => 0, 'rule' => 'binary-not-scanned'];
+
+                return;
+            }
+            $data = $expanded;
+            $status = 'A';
         }
         if (str_starts_with($data, "\xFF\xFE") || str_starts_with($data, "\xFE\xFF")) {
             $data = (string) mb_convert_encoding($data, 'UTF-8', 'UTF-16');
@@ -229,6 +257,32 @@ final class Scanner
                 yield ['path' => $path, 'line' => $number, 'rule' => $rule];
             }
         }
+    }
+
+    /**
+     * What a gzip stream holds, or null when it cannot be read as text with confidence.
+     *
+     * Null is yielded as `binary-not-scanned`, which is what an unread file is. It is returned when the bytes are not gzip at all (a
+     * `.gz` name over something else), when zlib is absent, when the stream is broken, when expanding it would exceed what a file may
+     * be, or -- the case that matters -- when what came out is SHORTER than the stream's own trailer says it should be. That last check
+     * is why this cannot become a way past the guard: a truncated or multi-member stream that expanded only in part would otherwise be
+     * read in part and then declared clean, and a secret in the unread half would pass. ISIZE is the length modulo 2^32, exact for
+     * anything under the size bound above.
+     */
+    private function expanded(string $data): ?string
+    {
+        if (!str_starts_with($data, "\x1f\x8b") || strlen($data) < 18 || !function_exists('gzdecode')) {
+            return null;
+        }
+
+        $text = @gzdecode($data);
+        if (!is_string($text) || strlen($text) > self::MAX_BYTES) {
+            return null;
+        }
+
+        $declared = unpack('V', substr($data, -4));
+
+        return $declared !== false && strlen($text) % 4_294_967_296 === $declared[1] ? $text : null;
     }
 
     /** @return \Generator<int, array{0: int, 1: string}> every line of a file that was added whole */

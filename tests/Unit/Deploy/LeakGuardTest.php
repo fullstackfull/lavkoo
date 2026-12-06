@@ -386,6 +386,67 @@ class LeakGuardTest extends TestCase
         $this->assertSame([], preg_grep('#logo\.png#', $findings), 'an image needs no reading');
     }
 
+    /**
+     * A gzipped text file is EXPANDED and read, so the content rules reach it, and the ways it could be read only in part are refused
+     * rather than passed.
+     *
+     * This is the rule that fifteen committed run logs broke on one change: each came back `binary-not-scanned`, and the alternatives on
+     * offer were an allow entry per file -- which excuses a file instead of reading it, and would have excused a credential inside one
+     * just the same -- or deleting the evidence. The four cases below are the whole contract: a clean log is silent, a secret inside one
+     * is found AT ITS LINE, a `.gz` name over something that is not gzip is still reported, and a stream that would expand only in part
+     * is reported rather than half-read and called clean.
+     */
+    public function test_a_gzipped_file_is_expanded_and_read_rather_than_reported_as_one_nobody_read(): void
+    {
+        $key = 'AKIA' . str_repeat('Q', 16);
+        $findings = $this->findingsFor([
+            'logs/clean.log.gz' => (string) gzencode("Tests: 25259, Assertions: 920058\nOK\n"),
+            'logs/leaky.log.gz' => (string) gzencode("a first line\nAWS_ACCESS_KEY_ID={$key}\na third\n"),
+        ]);
+
+        $this->assertSame([], preg_grep('#clean\.log\.gz#', $findings), 'a gzipped log that holds nothing is read and stays silent');
+        $this->assertContains('logs/leaky.log.gz:2 api-token', $findings, 'a secret inside a gzip has to be found, and at its own line');
+    }
+
+    public function test_a_gzip_stream_it_cannot_expand_whole_is_reported_rather_than_read_in_part(): void
+    {
+        $buried = 'sk_live_' . str_repeat('9', 24);
+        $whole = (string) gzencode(str_repeat("padding\n", 40) . "AWS_ACCESS_KEY_ID=AKIA" . str_repeat('Q', 16) . "\n");
+
+        $findings = $this->findingsFor([
+            // A `.gz` name over bytes that are not a gzip stream buys nothing: the name does not decide, the magic does.
+            'logs/misnamed.log.gz' => "\x00\x01not a gzip stream at all\x00{$buried}",
+            // The trailer still claims the full length, so what expanded is short of what the stream says it holds.
+            'logs/truncated.log.gz' => substr($whole, 0, -6) . substr($whole, -4),
+        ]);
+
+        $this->assertContains('logs/misnamed.log.gz:0 binary-not-scanned', $findings);
+        $this->assertContains('logs/truncated.log.gz:0 binary-not-scanned', $findings);
+        $this->assertSame([], preg_grep('#truncated\.log\.gz:\d*[1-9]#', $findings), 'a partly expanded stream must not be reported as read');
+    }
+
+    public function test_a_compressed_dump_or_archive_keeps_its_file_name_rule_whatever_it_holds(): void
+    {
+        $findings = $this->findingsFor([
+            'db/prod.sql.gz' => (string) gzencode("INSERT INTO settings VALUES (1, 'nothing');\n"),
+            'files.tar.gz' => (string) gzencode(str_repeat("innocent\n", 10)),
+        ]);
+
+        $this->assertContains('db/prod.sql.gz:0 database-dump', $findings, 'reading a dump is not a way to accept it');
+        $this->assertContains('files.tar.gz:0 archive', $findings);
+    }
+
+    public function test_a_modified_gzipped_file_is_read_whole_because_a_patch_between_two_streams_says_nothing(): void
+    {
+        $this->commit(['logs/run.log.gz' => (string) gzencode("first run\nOK\n")], 'the first log');
+        $this->base = $this->revision();
+
+        $key = 'AKIA' . str_repeat('R', 16);
+        $this->commit(['logs/run.log.gz' => (string) gzencode("first run\nOK\nAWS_ACCESS_KEY_ID={$key}\n")], 'the log grows a secret');
+
+        $this->assertContains('logs/run.log.gz:3 api-token', $this->findings());
+    }
+
     public function test_a_file_too_big_to_read_is_reported_instead_of_passed(): void
     {
         $this->commit(['data/huge.txt' => str_repeat("line of nothing\n", 600_000)], 'big');
