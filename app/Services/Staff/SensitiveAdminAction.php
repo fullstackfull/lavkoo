@@ -77,6 +77,27 @@ final class SensitiveAdminAction
     }
 
     /**
+     * The same, for a write that reaches an audited record from the panel AND from a customer's own path.
+     *
+     * A coupon is rewritten by an administrator and its usage counter is moved by a customer placing an order; both are
+     * `Coupon::save()`. The trail is answering "who decided this" about the first and about nothing at all in the second, and refusing a
+     * CHECKOUT because a line could not be written would turn a logging problem into lost sales. So the mark is taken only while a panel
+     * account is signed in, and a customer's path keeps today's behaviour whatever the switch says.
+     *
+     * Asked of the guard rather than of the audit line, because the line is written after the decision to take the mark has been made.
+     *
+     * @template TResult
+     * @param callable(): TResult $write the change itself
+     * @return TResult
+     *
+     * @throws AuditLineNotWrittenException when an administrator's change could not be recorded; the change is taken back first
+     */
+    public function performWhenAnAdministratorIsActing(callable $write): mixed
+    {
+        return $this->carry(required: $this->isRecorded() && auth('admin')->check(), write: $write);
+    }
+
+    /**
      * @template TResult
      * @param callable(): TResult $write
      * @return TResult

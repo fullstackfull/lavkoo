@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsEveryChangeAsOneAction;
 use App\Services\Storefront\StorefrontVisibility;
 use App\Traits\HasStorefrontVisibility;
 use App\Utils\Helpers;
@@ -31,6 +32,7 @@ use Illuminate\Support\Facades\App;
 class DealOfTheDay extends Model
 {
     use HasStorefrontVisibility;
+    use RecordsEveryChangeAsOneAction;
 
     public const STOREFRONT_ENTITY_TYPE = StorefrontVisibility::DEAL_OF_THE_DAY;
 

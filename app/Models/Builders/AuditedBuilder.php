@@ -4,6 +4,7 @@ namespace App\Models\Builders;
 
 use App\Services\AuditLogger;
 use App\Services\AuditTrail;
+use App\Services\Staff\SensitiveAdminAction;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -23,6 +24,24 @@ use Illuminate\Database\Eloquent\Model;
  * Reading the rows before writing them costs one extra query per settings save. Settings are saved
  * by an administrator pressing a button, so that is a price nobody will ever notice; it is what
  * makes a previous value available at all.
+ *
+ * ## The write and its line are ONE action (G-14)
+ *
+ * Writing the line is not the same as the line being there to read. `AuditLogger::record()` swallows a failure on purpose -- a missing
+ * note is better than a refund rolled back for want of one -- so a settings write whose line could not be written went through anyway,
+ * leaving the platform's gateway credentials, its mail password or an employee role changed with nothing to say by whom. For a change
+ * that decides who may do what, or which gateway takes the money, a change nobody can trace is worse than a change that did not happen.
+ *
+ * So every statement here is carried out through {@see SensitiveAdminAction::perform()}: one transaction around the write and its line,
+ * with the trail marked fail-closed, so a line that cannot be written throws and the write is taken back. This is the one place it
+ * belongs, rather than in each of the roughly hundred call sites -- a credential screen written next year is covered without being
+ * remembered. `AdminRole` and the two settings models are all three audited here, which is every subject this builder serves.
+ *
+ * While `gcc.staff.sensitive_actions.recorded` is off -- which is how it ships -- `perform()` opens NO transaction and marks nothing: the
+ * statement runs exactly as it does today, the line is still written, and a line that fails is still swallowed. With it ON and
+ * `audit_logs` not migrated, every audited settings write is refused, which is the trade the switch names and the same one
+ * {@see SensitiveAdminAction::performAndRecord()} already makes. An INSTALLATION is not caught by it: the installer writes the `.env` it
+ * runs on from `.env.example`, which carries the switch off.
  */
 class AuditedBuilder extends Builder
 {
@@ -37,22 +56,26 @@ class AuditedBuilder extends Builder
 
     public function update(array $values): int
     {
-        $before = $this->snapshot();
-        $affected = parent::update($this->encodedForTheQueryBuilder($values));
+        return $this->asOneAction(function () use ($values): int {
+            $before = $this->snapshot();
+            $affected = parent::update($this->encodedForTheQueryBuilder($values));
 
-        $this->record('updated', $before, $values);
+            $this->record('updated', $before, $values);
 
-        return $affected;
+            return $affected;
+        });
     }
 
     public function delete(): mixed
     {
-        $before = $this->snapshot();
-        $deleted = parent::delete();
+        return $this->asOneAction(function (): mixed {
+            $before = $this->snapshot();
+            $deleted = parent::delete();
 
-        $this->record('deleted', $before, null);
+            $this->record('deleted', $before, null);
 
-        return $deleted;
+            return $deleted;
+        });
     }
 
     /**
@@ -60,19 +83,21 @@ class AuditedBuilder extends Builder
      */
     public function insert(array $values): bool
     {
-        $inserted = $this->toBase()->insert(
-            array_is_list($values)
-                ? array_map(fn (mixed $row): mixed => is_array($row) ? $this->encodedForTheQueryBuilder($row) : $row, $values)
-                : $this->encodedForTheQueryBuilder($values),
-        );
+        return $this->asOneAction(function () use ($values): bool {
+            $inserted = $this->toBase()->insert(
+                array_is_list($values)
+                    ? array_map(fn (mixed $row): mixed => is_array($row) ? $this->encodedForTheQueryBuilder($row) : $row, $values)
+                    : $this->encodedForTheQueryBuilder($values),
+            );
 
-        // One row arrives as a flat map of columns, several as a list of them.
-        $rows = array_is_list($values) ? $values : [$values];
-        foreach (array_slice($rows, 0, self::MAX_ROWS) as $row) {
-            $this->write('created', null, is_array($row) ? $row : [], $row);
-        }
+            // One row arrives as a flat map of columns, several as a list of them.
+            $rows = array_is_list($values) ? $values : [$values];
+            foreach (array_slice($rows, 0, self::MAX_ROWS) as $row) {
+                $this->write('created', null, is_array($row) ? $row : [], $row);
+            }
 
-        return $inserted;
+            return $inserted;
+        });
     }
 
     /**
@@ -81,23 +106,59 @@ class AuditedBuilder extends Builder
      */
     public function updateOrInsert(array $attributes, array|callable $values = []): bool
     {
-        $existing = $this->clone()->where($attributes)->first();
-        $result = $this->toBase()->updateOrInsert(
-            $attributes,
-            is_callable($values) ? $values : $this->encodedForTheQueryBuilder($values),
-        );
+        return $this->asOneAction(function () use ($attributes, $values): bool {
+            $existing = $this->clone()->where($attributes)->first();
+            $result = $this->toBase()->updateOrInsert(
+                $attributes,
+                is_callable($values) ? $values : $this->encodedForTheQueryBuilder($values),
+            );
 
-        $resolved = is_callable($values) ? [] : $values;
+            $resolved = is_callable($values) ? [] : $values;
 
-        $this->write(
-            $existing ? 'updated' : 'created',
-            $existing ? AuditTrail::summarise(array_intersect_key($existing->getRawOriginal(), $resolved)) : null,
-            $resolved,
-            $existing?->getAttributes() ?? $attributes,
-            $existing?->getKey(),
-        );
+            $this->write(
+                $existing ? 'updated' : 'created',
+                $existing ? AuditTrail::summarise(array_intersect_key($existing->getRawOriginal(), $resolved)) : null,
+                $resolved,
+                $existing?->getAttributes() ?? $attributes,
+                $existing?->getKey(),
+            );
 
-        return $result;
+            return $result;
+        });
+    }
+
+    /**
+     * The statement and its line as one action: a line an administrator's change cannot do without takes the write back with it.
+     *
+     * Only an administrator's, for the reason {@see \App\Models\Concerns\RecordsEveryChangeAsOneAction} sets out: these statements also
+     * reach from a customer's own path and from the installer, and refusing a checkout or an installation because the trail could not be
+     * written would be a logging problem turned into an outage. The line is still written in both cases; only the REFUSAL is an
+     * administrator's.
+     *
+     * Resolved from the container per statement rather than held, because a builder is made by Eloquent -- `newEloquentBuilder($query)`
+     * takes the query and nothing else -- so there is nowhere to inject it. It is a stateless reader of one config key.
+     *
+     * @template TResult
+     * @param callable(): TResult $statement
+     * @return TResult
+     */
+    private function asOneAction(callable $statement): mixed
+    {
+        return app(SensitiveAdminAction::class)->performWhenAnAdministratorIsActing($statement);
+    }
+
+    /**
+     * Whether this statement is a MASS one, which is the only kind this builder records.
+     *
+     * A model saving or deleting ITSELF issues its statement through this builder too -- `Model::performUpdate()` is
+     * `$this->newModelQuery()->where($key, ...)->update($dirty)` -- and that write already raises the model event
+     * `App\Observers\AuditTrailObserver` watches. Recording it here as well would put two lines in the trail for one change, each the
+     * same change read a different way. The builder of a model's own save carries that model, already existing; the builder of a mass
+     * statement carries a fresh instance that exists nowhere, which is the difference between the two.
+     */
+    private function isAMassStatement(): bool
+    {
+        return !$this->model->exists;
     }
 
     /**
@@ -146,7 +207,7 @@ class AuditedBuilder extends Builder
      */
     private function record(string $event, \Illuminate\Support\Collection $before, ?array $values): void
     {
-        if ($before->isEmpty()) {
+        if ($before->isEmpty() || !$this->isAMassStatement()) {
             return;
         }
 
@@ -184,7 +245,7 @@ class AuditedBuilder extends Builder
         $model = $this->getModel();
         $action = AuditTrail::action($model, $event);
 
-        if ($action === null) {
+        if ($action === null || !$this->isAMassStatement()) {
             return;
         }
 

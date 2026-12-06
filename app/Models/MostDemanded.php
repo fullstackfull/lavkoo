@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsEveryChangeAsOneAction;
 use App\Traits\StorageTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -26,6 +27,7 @@ use Illuminate\Support\Facades\DB;
 class MostDemanded extends Model
 {
     use HasFactory,StorageTrait;
+    use RecordsEveryChangeAsOneAction;
 
     /**
      * The attributes that are mass assignable.
