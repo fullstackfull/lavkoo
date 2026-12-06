@@ -29,6 +29,7 @@ use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
 use Illuminate\Validation\ValidationException;
@@ -223,40 +224,53 @@ class ChannelProductController extends Controller
         $this->refuseSwitchesThatCannotWork($mapping, $validated, $bag);
         $share = $this->shares->share($request->all(), $bag);
 
-        $before = $mapping->only(self::SETTINGS);
-        $poolBefore = $this->poolOf($mapping);
-        $snapshot = (array) $mapping->snapshot;
-        if ($validated['price_source'] === 'manual') {
-            $snapshot['manual_price'] = Money::of((string) $validated['manual_price'])->toStorage();
-        }
-        $mapping->forceFill([
-            'stock_location_id' => $validated['stock_location_id'] ?? null,
-            'price_source' => $validated['price_source'],
-            'inventory_publish' => (bool) ($validated['inventory_publish'] ?? false),
-            'price_publish' => (bool) ($validated['price_publish'] ?? false),
-            'safety_buffer' => $validated['safety_buffer'] ?? null,
-            'max_publish_quantity' => $validated['max_publish_quantity'] ?? null,
-            'snapshot' => $snapshot,
-        ] + $share);
-        // What the last division said about the listing stays as long as the listing stays in the same pool: it is how the hub knows what the pool's channels show, and the next division
-        // brings it up to date. A listing that moves to another pool is no longer part of the old one.
-        $poolAfter = $this->poolOf($mapping);
-        if ((string) $poolBefore !== (string) $poolAfter) {
-            $mapping->allocation = null;
-        }
-        $mapping->save();
-        $this->audit->record(
-            action: 'sales_channel.listing_settings_changed',
-            subject: $mapping,
-            before: $before,
-            after: $mapping->only(self::SETTINGS),
-            context: ['by' => auth('admin')->id(), 'manual_price_set' => $validated['price_source'] === 'manual'],
-        );
-        // What the pool this listing took part in is shared out as has changed, and so has the pool it takes part in now: both are worked out again, and recorded so that a
-        // setting saved while the queue was down is still acted on.
-        $pools = array_filter([$poolBefore, $poolAfter]);
-        $this->dirtyPools->mark($pools);
-        $this->outbox->record($pools, ChannelStockEvent::LISTING_SETTINGS, subjectType: 'sales_channel_product_mapping', subjectId: (int) $mapping->id);
+        // The settings, the audit and the marks are ONE transaction, and it retries: the settings of a listing saved
+        // without its pools marked are settings the channels are never divided by, which is the one outcome that must
+        // not survive a deadlock. The mark inside cannot retry itself -- Laravel rethrows a concurrency error from a
+        // nested transaction and InnoDB has rolled this one back by then ({@see DirtyPools::mark}) -- so the attempts
+        // belong here, as they do in PoolSettings::save and ChannelOrderReservations::sync.
+        //
+        // `refresh()` first, because a retry starts from a model this closure has already filled: without it the audit's
+        // `before` would be the values of the attempt that was rolled back. One read of a primary key, and the only
+        // thing that makes a second attempt tell the truth.
+        DB::transaction(function () use ($mapping, $validated, $share): void {
+            $mapping->refresh();
+            $before = $mapping->only(self::SETTINGS);
+            $poolBefore = $this->poolOf($mapping);
+            $snapshot = (array) $mapping->snapshot;
+            if ($validated['price_source'] === 'manual') {
+                $snapshot['manual_price'] = Money::of((string) $validated['manual_price'])->toStorage();
+            }
+            $mapping->forceFill([
+                'stock_location_id' => $validated['stock_location_id'] ?? null,
+                'price_source' => $validated['price_source'],
+                'inventory_publish' => (bool) ($validated['inventory_publish'] ?? false),
+                'price_publish' => (bool) ($validated['price_publish'] ?? false),
+                'safety_buffer' => $validated['safety_buffer'] ?? null,
+                'max_publish_quantity' => $validated['max_publish_quantity'] ?? null,
+                'snapshot' => $snapshot,
+            ] + $share);
+            // What the last division said about the listing stays as long as the listing stays in the same pool: it is how the hub knows what the pool's channels show, and the next division
+            // brings it up to date. A listing that moves to another pool is no longer part of the old one.
+            $poolAfter = $this->poolOf($mapping);
+            if ((string) $poolBefore !== (string) $poolAfter) {
+                $mapping->allocation = null;
+            }
+            $mapping->save();
+            $this->audit->record(
+                action: 'sales_channel.listing_settings_changed',
+                subject: $mapping,
+                before: $before,
+                after: $mapping->only(self::SETTINGS),
+                context: ['by' => auth('admin')->id(), 'manual_price_set' => $validated['price_source'] === 'manual'],
+            );
+            // What the pool this listing took part in is shared out as has changed, and so has the pool it takes part in now: both are worked out again, and recorded so that a
+            // setting saved while the queue was down is still acted on.
+            $pools = array_filter([$poolBefore, $poolAfter]);
+            $this->dirtyPools->mark($pools);
+            $this->outbox->record($pools, ChannelStockEvent::LISTING_SETTINGS, subjectType: 'sales_channel_product_mapping', subjectId: (int) $mapping->id);
+        }, attempts: 3);
+        // After the commit, never inside it: a worker that started first would read the database as it was.
         $this->nudge->soon();
 
         ToastMagic::success(translate('listing_settings_saved_nothing_published'));

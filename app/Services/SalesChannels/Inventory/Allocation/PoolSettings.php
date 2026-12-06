@@ -41,6 +41,11 @@ class PoolSettings
             attempts: 5,
         );
 
+        // `attempts: 3`, because the mark inside this transaction CANNOT retry itself: Laravel rethrows a concurrency error
+        // from a nested transaction rather than retrying it ({@see DirtyPools::mark} spells out why), and InnoDB has rolled
+        // this whole transaction back by then. Without attempts here an admin's save was the one thing a deadlock could
+        // take that every other writer of this table already survives. The work is idempotent -- the settings are read
+        // again under the lock, written again, audited again and marked again -- so a retry is the same save.
         $pool = DB::transaction(function () use ($key, $values, $adminId): InventoryPool {
             $pool = InventoryPool::where($key->poolColumns())->lockForUpdate()->firstOrFail();
             $before = $pool->only(array_keys($values));
@@ -51,7 +56,7 @@ class PoolSettings
             $this->outbox->record([$key], ChannelStockEvent::POOL_SETTINGS, subjectType: 'inventory_pool', subjectId: (int) $pool->id);
 
             return $pool;
-        });
+        }, attempts: 3);
         $this->nudge->soon();
 
         return $pool;
