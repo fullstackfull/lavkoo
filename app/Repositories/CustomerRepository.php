@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Models\User;
+use App\Services\Marketplace\CustomersASellerMayServe;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -182,10 +183,20 @@ class CustomerRepository implements CustomerRepositoryInterface
         return true;
     }
 
-    public function getCustomerNameList(object $request, array|object|null $skipIds = [], int|string $dataLimit = DEFAULT_DATA_LIMIT): object
+    /**
+     * The picker list of customers: id and a label, for the admin screens and for a seller's.
+     *
+     * `$servedBySeller` is the shop whose own screen is asking, and the seller screens are the only callers that pass one. Narrowing a
+     * SELLER's lookup to the customers that shop has served is {@see CustomersASellerMayServe}'s rule and its switch; while that switch is
+     * off, and for every admin caller, this reads the whole table exactly as it always has.
+     */
+    public function getCustomerNameList(object $request, array|object|null $skipIds = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $servedBySeller = null): object
     {
         $searchValue = searchTerms($request['searchValue'] ?? null);
-        return $this->user->with('storage')
+        $customers = $this->user->with('storage');
+        app(CustomersASellerMayServe::class)->narrow(customers: $customers, sellerId: $servedBySeller);
+
+        return $customers
             ->when(!empty($skipIds) && count($skipIds) > 0, function ($query) use ($skipIds) {
                 $query->whereNotIn('id', $skipIds);
             })

@@ -24,7 +24,7 @@ interface CustomerRepositoryInterface extends RepositoryInterface
      * @param int|string $dataLimit
      * @return object
      */
-    public function getCustomerNameList(object $request, array|object|null $skipIds = [], int|string $dataLimit = DEFAULT_DATA_LIMIT): object;
+    public function getCustomerNameList(object $request, array|object|null $skipIds = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $servedBySeller = null): object;
 
     public function updateWhere(array $params, array $data): bool;
 

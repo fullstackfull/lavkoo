@@ -24,6 +24,7 @@ use App\Models\Product;
 use App\Models\WalletTransaction;
 use App\Services\Address\CheckoutAddressGuard;
 use App\Services\Address\OrderAddressService;
+use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\PasswordResetService;
 use App\Services\Storefront\LedgerAttribution;
@@ -37,6 +38,7 @@ use App\Traits\API\v3\VendorPOSManagement;
 use App\Traits\CustomerTrait;
 use App\Utils\CartManager;
 use App\Utils\Helpers;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -80,6 +82,7 @@ class POSController extends Controller
         private readonly OrderAddressService                        $orderAddresses,
         private readonly CheckoutAddressGuard                       $addressGuard,
         private readonly SellerMarketScope                          $markets,
+        private readonly CustomersASellerMayServe                   $mayServe,
     )
     {
     }
@@ -174,7 +177,6 @@ class POSController extends Controller
 
     public function customers(Request $request):JsonResponse
     {
-        $seller = $request->seller;
         $customers = User::when(!empty($request['name']), function ($query) use ($request) {
             $search = $request['name'];
                 $query->where(function ($q) use ($search) {
@@ -183,6 +185,7 @@ class POSController extends Controller
                 });
             })
             ->whereNotNull(['f_name', 'l_name', 'phone'])
+            ->tap(fn (Builder $query) => $this->mayServe->narrow(customers: $query, sellerId: $this->mayServe->apiSeller($request)))
             ->take(10)
             ->get();
 

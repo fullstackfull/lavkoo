@@ -309,6 +309,21 @@ return [
         // currency key in `analytics_sessions`, `analytics_visitors` and `analytics_campaigns`; that is the owner's and is written up in
         // docs/gcc/SELLER-REVENUE-ACROSS-CURRENCIES.md.
         'revenue_by_currency' => filter_var(env('GCC_SELLER_REVENUE_BY_CURRENCY', false), FILTER_VALIDATE_BOOLEAN),
+
+        // Whether a seller's customer lookups answer only with the customers that shop has SERVED (A2-10).
+        //
+        // Off by default, and off is today's platform exactly: the order filter, the review filter, the coupon picker and the till each
+        // read the whole `users` table, so three letters typed into any of them returns the name, telephone number and e-mail address of
+        // every customer the platform has -- after the six markets open, five other countries' customers included.
+        //
+        // With it on, each of those lookups is narrowed to the customers who have an order with this shop
+        // ({@see \App\Services\Marketplace\CustomersASellerMayServe}). It is a switch rather than a fix because it TAKES SOMETHING AWAY
+        // that the screens have always given: a seller cannot pick a customer they have never sold to, so a till customer who shopped
+        // elsewhere on the platform is added again instead of found. Whether that trade is right is the owner's decision, recorded against
+        // the A2 criterion and in PR 52's body; until it is made, nothing changes.
+        //
+        // It narrows WHICH customers and never which fields. What one row says is `PosCustomerResource`'s, and that is not switched.
+        'customers_served_only' => filter_var(env('GCC_SELLER_CUSTOMERS_SERVED_ONLY', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
     'storefronts' => [

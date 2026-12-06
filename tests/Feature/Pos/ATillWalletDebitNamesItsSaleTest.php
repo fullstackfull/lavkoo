@@ -67,7 +67,7 @@ class ATillWalletDebitNamesItsSaleTest extends PosTillTestCase
         (require database_path(self::ORDERS_SNAPSHOT_MIGRATION))->up();
         app(LedgerAttribution::class)->flush();
 
-        Schema::table('sellers', static fn (Blueprint $table) => $table->string('auth_token')->nullable());
+        Schema::table('sellers', static fn (Blueprint $table) => $table->text('auth_token')->nullable());
         DB::table('sellers')->where('id', self::SELLER_ID)->update(['auth_token' => self::SELLER_TOKEN]);
     }
 
