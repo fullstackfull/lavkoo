@@ -60,7 +60,7 @@ partition is generated and checked — every test in `phpunit.mysql.xml` in exac
 | 1 | 5,900 | 32,754 | 0 | 16 | **green** |
 | 2 | 5,898 | 48,144 | 0 | 3 | **green** |
 | 3 | 5,898 | 40,782 | 0 | 2 | **green** |
-| 4 | 5,894 | — | — | — | **was running when this was written; log `mariadb_73921299_chunk4.log`** |
+| 4 | 5,894 | — | — | — | **NO READING YET.** The published `mariadb_73921299_chunk4.log.gz` is a DEAD-SERVER run: this session's worker restarted, took MariaDB with it, and every test errored. It is kept only as the record of that hazard. Run it again |
 | 5 | 1,669 | — | — | — | **not started** |
 
 17,696 of 25,256 read on a real engine with nothing red. **Chunk 5 is the one that held the deadlock**, so it is the chunk that matters
@@ -73,8 +73,15 @@ cd /home/user/wt/r215 && DB_PASSWORD=<throwaway> docs/gcc/audits/2026-12-06-roun
 cd /home/user/wt/r215 && DB_PASSWORD=<throwaway> docs/gcc/audits/2026-12-06-round-14-gates/scripts/gate_mariadb_chunk5.sh
 ```
 
-If the server answers `[2002] Connection refused`, it has died (it did once): `sudo service mariadb start`. **A run against a dead
-server is not a red gate — it is no reading at all.** Check `mysqladmin ping` before believing any result.
+**The server dies.** It happened TWICE in this session, once on its own and once when the session's worker restarted. The symptom is
+`[2002] Connection refused`, or a progress stream of nothing but `E`. `sudo service mariadb start` brings it back. **A run against a
+dead server is not a red gate — it is no reading at all**, and the first time it cost me twelve attempts I almost believed. So:
+
+```bash
+mysqladmin --protocol=tcp -h 127.0.0.1 -P 3306 -uroot -p<throwaway> ping   # before
+...run the chunk...
+mysqladmin --protocol=tcp -h 127.0.0.1 -P 3306 -uroot -p<throwaway> ping   # and after, before believing anything
+```
 
 ## 4. CI on real engines — read, and what it says
 
