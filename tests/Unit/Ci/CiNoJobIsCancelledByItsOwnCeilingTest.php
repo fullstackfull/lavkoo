@@ -116,7 +116,7 @@ class CiNoJobIsCancelledByItsOwnCeilingTest extends TestCase
      * counted. `tests/Unit/Ci/CiTheSqliteSuiteSplitRunsEveryTestTest` holds the proof that the two are still the whole suite.
      *
      * The bounds and the ceiling are UNCHANGED -- 6600 and 130 -- because what changed is how much suite one of them has to cover. The
-     * two readings of the first sharded run are the measurement to record here; if a shard still comes in near the bound, the answer is
+     * readings of the first sharded run are recorded in `MEASURED_IN_RUN_886` below; if a shard comes in near the bound, the answer is
      * to move a directory across the pattern rather than to raise it, for the same reason the engine matrix's comment gives.
      *
      * The four SQLite names in the tables above are kept as the record of what the unsharded job cost. They are keyed by display name,
@@ -125,6 +125,27 @@ class CiNoJobIsCancelledByItsOwnCeilingTest extends TestCase
      * about a job that runs today.
      */
     private const RUN_877_DID_NOT_FINISH = 'see the docblock';
+
+    /**
+     * RUN 886 (`47683348865`, head `764d29fb`) is the first run of the sharded job, and all four cells FINISHED and passed. The
+     * readings are what the split was for: the heaviest shard is 58.1 minutes where the unsharded job did not finish inside 110.
+     *
+     * Read as wall times of the jobs themselves (`started_at` to `completed_at`), which is what the ceiling bounds, so they include
+     * the checkout, the PHP setup and the Composer install as well as the suite -- the same basis as every table above.
+     *
+     * The two shards are NOT the same size, and that is the pattern and not a mistake: `storefront-security-channels` holds 12,655
+     * tests of the heaviest three directories and `the-rest` 12,608 of everything else, so an equal count of tests is not an equal
+     * amount of work. Both have more than 45 minutes of headroom against the 110 the bound allows, which is why no directory was
+     * moved across the pattern on this reading.
+     *
+     * @var array<string, array{job: string, minutes: float}>
+     */
+    private const MEASURED_IN_RUN_886 = [
+        'Tests, SQLite (PHP 8.3, storefront-security-channels)' => ['job' => 'tests-sqlite', 'minutes' => 58.1],
+        'Tests, SQLite (PHP 8.2, storefront-security-channels)' => ['job' => 'tests-sqlite', 'minutes' => 52.6],
+        'Tests, SQLite (PHP 8.2, the-rest)' => ['job' => 'tests-sqlite', 'minutes' => 39.6],
+        'Tests, SQLite (PHP 8.3, the-rest)' => ['job' => 'tests-sqlite', 'minutes' => 35.5],
+    ];
 
     public function test_every_job_declares_a_ceiling(): void
     {
@@ -244,7 +265,7 @@ class CiNoJobIsCancelledByItsOwnCeilingTest extends TestCase
     {
         $slowest = self::MEASURED_IN_RUN_682;
 
-        foreach ([self::MEASURED_IN_RUN_722, self::MEASURED_IN_RUN_724] as $record) {
+        foreach ([self::MEASURED_IN_RUN_722, self::MEASURED_IN_RUN_724, self::MEASURED_IN_RUN_886] as $record) {
             foreach ($record as $name => $measurement) {
                 if (!isset($slowest[$name]) || $measurement['minutes'] > $slowest[$name]['minutes']) {
                     $slowest[$name] = $measurement;
