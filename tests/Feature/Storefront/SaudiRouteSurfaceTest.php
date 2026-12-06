@@ -143,6 +143,13 @@ class SaudiRouteSurfaceTest extends TestCase
         'GET api/v3/seller/seller-center/security/me | (none)',
         'POST api/v3/seller/auth/logout | (none)',
 
+        // The one address a buy-now-pay-later provider delivers to (D2-03), and the Saudi platform of today serves NOTHING at it: it answers
+        // 404 while `gcc.payments.bnpl.mode` is off, which is how it ships, and 404 again for a provider key with no adapter bound -- and
+        // nothing in `app/` implements the provider interface, so no key has one. A POST because a provider posts; `{provider}` is held to
+        // `[a-z0-9_-]{1,32}` so the path cannot carry anything else; and it is rate-limited per provider and per IP. It believes nothing the
+        // body tells it: it reads only an `external_identifier` and then asks the provider itself, server to server.
+        'POST api/payments/bnpl/{provider}/notification | payments.bnpl.notification',
+
         // A blog draft is previewed through a route of its own rather than by publishing it.
         'GET admin/blog/draft-preview/{id} | admin.blog.draft-preview',
 
