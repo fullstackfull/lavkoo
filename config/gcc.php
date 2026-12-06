@@ -419,6 +419,32 @@ return [
             'OM' => ['country_code' => '968', 'national_length' => 8, 'trunk_zero' => false, 'pattern' => null],
         ],
 
+        // The postal code of an address, per market (H1-05). The platform has never judged one in ANY market, Saudi Arabia included:
+        // `zip` is the customer's own text and is never derived, and the only ZIP judgment there was is the shop's ZIP-restriction
+        // list, which is per shop and not per country. So an impossible code was refused by nobody, in the market whose structured
+        // address IS checked and in the five whose are not.
+        //
+        // `markets` holds each market's published addressing format: five digits in Saudi Arabia and Kuwait, three in Oman, three or
+        // four in Bahrain, and NO postal code at all in the Emirates and Qatar -- which is why those two are null rather than a
+        // pattern nobody could satisfy. Which ranges inside a length are allocated is not a fact that holds still, so no range is
+        // compiled in; an operator with a licensed gazetteer narrows a pattern here rather than in a release.
+        //
+        // `enforced` is OFF, and off is today's behaviour in every market: nothing is judged, and an empty `zip` is never refused
+        // even with it on, because `zip` is optional on every path that writes an address and two markets have no code to give. It is
+        // a switch rather than a default because turning it on refuses an address a customer can save today -- a Saudi address whose
+        // `zip` holds free text -- so it is adopted after the stored codes have been read, not on the day the code lands.
+        'postal_code' => [
+            'enforced' => filter_var(env('GCC_POSTAL_CODE_ENFORCED', false), FILTER_VALIDATE_BOOLEAN),
+            'markets' => [
+                'SA' => '/^\\d{5}$/',
+                'AE' => null,
+                'KW' => '/^\\d{5}$/',
+                'QA' => null,
+                'BH' => '/^\\d{3,4}$/',
+                'OM' => '/^\\d{3}$/',
+            ],
+        ],
+
         // The lifecycle of a storefront: draft, ready, active, paused (I2-11).
         'lifecycle' => [
             // Whether `gcc:storefront:state` asks for an EMPLOYEE before it takes one of the four steps, instead of recording whatever
