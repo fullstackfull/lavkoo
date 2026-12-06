@@ -214,6 +214,27 @@ class AMarketJudgesItsPostalCodeByItsOwnRuleTest extends AddressTestCase
     }
 
     /**
+     * And the fallback is the SETTING, not a market written into this class: a platform whose default storefront is blank judges
+     * nothing rather than having Saudi Arabia's plan applied to it.
+     *
+     * This is the half the sibling phone class answers the other way round, and the reason is which way a null answer falls: a
+     * null phone rule holds a shipment, so that class keeps a last resort; a null postal pattern accepts the address, so this one
+     * needs none and a Saudi literal in here would only be a default somebody has to come back and move.
+     */
+    public function test_a_configuration_that_names_no_default_market_judges_nothing_rather_than_borrowing_saudi_arabias_plan(): void
+    {
+        $this->enforce();
+        config(['gcc.storefronts.default_country' => '']);
+
+        $this->assertNull(MarketPostalCode::patternOf(null));
+        $this->assertNull(MarketPostalCode::patternOf(''));
+        $this->assertTrue(MarketPostalCode::answersItsMarket(country: null, zip: 'not a postal code at all'));
+        $this->assertNull($this->refusalFor(country: '', zip: 'not a postal code at all'));
+
+        $this->assertSame(config('gcc.storefronts.postal_code.markets.KW'), MarketPostalCode::patternOf('KW'));
+    }
+
+    /**
      * The market is resolved from the spelling the address book actually holds -- the English name -- and from a code and an Arabic
      * name too. Without this the rule was keyed by ISO code and reachable by nothing a real address carries.
      *

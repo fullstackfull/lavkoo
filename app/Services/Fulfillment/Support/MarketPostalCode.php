@@ -27,9 +27,6 @@ namespace App\Services\Fulfillment\Support;
  */
 final class MarketPostalCode
 {
-    /** What the configuration ships as the default storefront, and the answer when it names none at all. */
-    private const COUNTRY_OF_LAST_RESORT = 'SA';
-
     /**
      * Whether a postal code is judged at all. Off as the platform ships, and off is today's behaviour in every market.
      *
@@ -73,6 +70,10 @@ final class MarketPostalCode
             $code = self::defaultCountry();
         }
 
+        if ($code === '') {
+            return null;
+        }
+
         $rules = config('gcc.storefronts.postal_code.markets');
         $pattern = is_array($rules) ? ($rules[$code] ?? null) : null;
 
@@ -80,13 +81,16 @@ final class MarketPostalCode
     }
 
     /**
-     * The market an address that names no country is read by: the default storefront, read from the configuration for the reason
-     * {@see MarketPhone::defaultCountry()} gives -- an address is never refused because the default storefront is misconfigured.
+     * The market a caller that names no country is read by: the default storefront, and NOTHING when the configuration names none.
+     *
+     * The sibling phone class keeps a Saudi last resort here, and this one deliberately does not, because the two answer opposite
+     * ways round: a null phone rule is a REFUSAL and the shipment is held on it, so a misconfigured default would stop every
+     * shipment, while a null postal pattern means there is nothing to judge and the address is accepted. Judging nothing is the
+     * same answer this class already gives a country outside the six, so a platform whose default storefront is blank keeps the
+     * behaviour it has today instead of having Saudi Arabia's plan applied to it from a literal written in here.
      */
     private static function defaultCountry(): string
     {
-        $configured = strtoupper(trim((string) config('gcc.storefronts.default_country')));
-
-        return $configured === '' ? self::COUNTRY_OF_LAST_RESORT : $configured;
+        return strtoupper(trim((string) config('gcc.storefronts.default_country')));
     }
 }
