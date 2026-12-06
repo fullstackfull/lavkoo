@@ -132,6 +132,13 @@ no session can supply, and the tracker rows say which:
   calls must not call the lifecycle**, or it recurses for ever. `MarketsAnOperatorHasOpened` reads the rows directly
   for that reason.
 - `gh api` REST only. The PR operations that need GraphQL are at `repos/{owner}/{repo}/pulls/{n}/ccr/`.
+- **A local MariaDB run needs a database whose name contains `test`**, and MariaDB's `root` here is `unix_socket`
+  while Laravel connects over TCP. So: `CREATE USER 'lav'@'%' IDENTIFIED BY 'lav'; GRANT ALL ON *.* TO 'lav'@'%';`
+  and a database called something like `r15_mf_test`. A name without `test` costs a whole run:
+  `Tests\Support\RefusesToTouchALiveDatabase` throws on every class that builds its own schema, which reads as 1,211
+  errors that look like a code defect and are not one.
+- **A push cancels the run in flight** on the same branch (the workflow's concurrency group). Eight rapid pushes this
+  session produced six cancelled runs and no result. Batch a docs-only commit behind the run that is proving a fix.
 
 ## 5. Nothing in this session touched
 
