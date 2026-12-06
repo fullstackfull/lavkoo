@@ -103,7 +103,13 @@ return new class extends Migration {
             $table->string('hook_error', 255)->nullable();
 
             // Safe-to-display diagnostics only: the provider's code and message, never a payload and never a token.
-            $table->string('last_error_code', 32)->nullable();
+            //
+            // 96 and not 32, MEASURED: this module's own refusal codes are sentences in snake_case and the longest of them,
+            // `an_authorisation_can_only_be_given_up_before_anything_is_captured`, is 65 characters. At 32 a real engine
+            // silently stored `the_authorised_amount_is_not_the` for two different refusals and threw under strict mode, which
+            // is a refusal path losing the reason it refused. SQLite cannot report it: it keeps whatever length it is given.
+            // `BnplRefusalCodesFitTheirColumnTest` reads the codes out of the services and holds this number to them.
+            $table->string('last_error_code', 96)->nullable();
             $table->string('last_error_message', 255)->nullable();
 
             $table->timestamps();

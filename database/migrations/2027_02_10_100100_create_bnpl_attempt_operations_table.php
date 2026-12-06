@@ -68,7 +68,9 @@ return new class extends Migration {
             // Why, for a refund: the reason an operator typed. Never a payload, never a token.
             $table->string('reason', 255)->nullable();
 
-            $table->string('last_error_code', 32)->nullable();
+            // 96 for the reason the attempts table's own column gives: the longest refusal code this module can write is 65
+            // characters, and at 32 a real engine truncated two different refusals to the same string.
+            $table->string('last_error_code', 96)->nullable();
             $table->string('last_error_message', 255)->nullable();
 
             $table->timestamp('settled_at')->nullable();
