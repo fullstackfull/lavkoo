@@ -1470,6 +1470,49 @@ return [
             ],
         ],
 
+        // Buy-now-pay-later: the platform half of D2-09, and OFF as it ships.
+        //
+        // `mode` has two readings and neither of them is "on":
+        //
+        //   'off'       the default, and the platform of today exactly. No gateway is offered, no provider
+        //               notification is accepted, `BnplSettlement` refuses every operation, and the two tables
+        //               (`bnpl_payment_attempts`, `bnpl_attempt_operations`) exist and stay empty.
+        //   'prepared'  the state machine, the attempt ledger and the notification path are LIVE, so an integration
+        //               test, an operator on a staging copy or a provider's own sandbox can drive them -- and
+        //               NOTHING IS GRANTED BY IT. Eligibility still needs a positively confirmed capability cell
+        //               above and a recorded amount range below, and both are empty in shipped configuration. So
+        //               turning this to 'prepared' on a production server changes nothing a customer sees, because
+        //               there is nothing yet for it to offer.
+        //
+        // Taking real money needs all four: this switch, a confirmed cell, a recorded range, AND an adapter that
+        // implements App\Services\Payments\Bnpl\BnplProvider. **No adapter exists**, deliberately: which provider,
+        // in which markets, on whose merchant account is the owner's Q-09, and the written per-market confirmation
+        // is Q-33. An adapter guessed from a provider's marketing pages would be an endpoint taking real money
+        // against a contract nobody read, which is worse than no endpoint.
+        'bnpl' => [
+            'mode' => env('GCC_BNPL_MODE', App\Services\Payments\Bnpl\BnplMode::OFF),
+
+            // The amount range each provider will take, per market and per currency -- the half of the first D2-09
+            // criterion ("...enabled for the order's currency AND AMOUNT RANGE") that had no mechanism at all before
+            // App\Services\Payments\Bnpl\BnplAmountRange.
+            //
+            // EMPTY, and an empty range is NOT ELIGIBLE rather than unbounded. That direction is the whole point: an
+            // absent range read as "any amount" would mean the first operator to confirm a provider's market in the
+            // register above had accidentally offered instalments on a 2-riyal order and on a 200,000-riyal one,
+            // because nobody had written the limits down yet. Read as "not eligible", the limits become a thing
+            // somebody has to obtain -- exactly as the confirmation is -- and the readiness report names which of
+            // the two is missing.
+            //
+            // The limits are the provider's own figures and arrive with the Q-33 confirmation. The shape, when they
+            // do, is one entry per currency under each market:
+            //
+            //   'tabby' => ['SA' => ['SAR' => ['minimum' => '100.00', 'maximum' => '5000.00']]],
+            //
+            // A currency a market's range does not name is refused by that absence, so a provider confirmed for a
+            // market in riyals does not become eligible in dinars here.
+            'amount_ranges' => [],
+        ],
+
         // Finding the payments a gateway TOOK and this shop never heard about (D2-12, D2-16).
         //
         // Every Paymob payment here is settled by the customer's browser coming back, and the callback reads
