@@ -10454,6 +10454,7 @@ return [
 	'address_national_address_invalid' => 'Enter a valid National Address: four English letters (A–Z) followed by four digits, for example RAGI2929.',
 	'address_district_invalid' => 'The district is too long or contains characters that are not allowed.',
 	'address_phone_invalid' => 'Enter a valid Saudi mobile number, for example 05XXXXXXXX.',
+	'address_postal_code_invalid' => 'Enter a postal code in the format used in this country.',
 	'address_complete_required' => 'This saved address needs to be completed with a region, city and National Address before it can be used for an order.',
 	'address_region' => 'Region',
 	'address_city' => 'City',

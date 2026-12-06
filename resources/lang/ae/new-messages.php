@@ -17035,6 +17035,7 @@ return [
 	'address_national_address_invalid' => 'أدخل عنوانًا وطنيًا صحيحًا: أربعة أحرف إنجليزية (A–Z) تتبعها أربعة أرقام، مثل RAGI2929.',
 	'address_district_invalid' => 'اسم الحي طويل جدًا أو يحتوي على رموز غير مسموحة.',
 	'address_phone_invalid' => 'أدخل رقم جوال سعودي صحيحًا، مثل 05XXXXXXXX.',
+	'address_postal_code_invalid' => 'أدخل رمزًا بريديًا بالصيغة المستخدمة في هذا البلد.',
 	'address_complete_required' => 'يجب استكمال هذا العنوان المحفوظ بالمنطقة والمدينة والعنوان الوطني قبل استخدامه في الطلب.',
 	'address_region' => 'المنطقة',
 	'address_city' => 'المدينة',
