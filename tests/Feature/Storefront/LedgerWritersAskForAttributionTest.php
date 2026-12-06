@@ -16,8 +16,16 @@ use Tests\TestCase;
  */
 class LedgerWritersAskForAttributionTest extends TestCase
 {
-    /** @var list<string> the names of the six writers of the two ledgers (OrderManager and CustomerTrait share one name): the generic `add()` of a repository is not a writer of a ledger, nothing calls it for one */
-    private const WRITER_FUNCTIONS = ['create_wallet_transaction', 'createWalletTransaction', 'addWalletTransaction', 'create_loyalty_point_transaction', 'addLoyaltyPointTransaction'];
+    /**
+     * The names the census reads: the six writers of the two ledgers (OrderManager and CustomerTrait share one name), and
+     * `nameTheSourceOf`, which is not a writer of a row but the other way a row gets its attribution -- the stamp a till's debit is
+     * given once its order exists. A caller that stopped stamping would otherwise leave this census unchanged.
+     *
+     * The generic `add()` of a repository is not a writer of a ledger; nothing calls it for one.
+     *
+     * @var list<string>
+     */
+    private const WRITER_FUNCTIONS = ['create_wallet_transaction', 'createWalletTransaction', 'addWalletTransaction', 'create_loyalty_point_transaction', 'addLoyaltyPointTransaction', 'nameTheSourceOf'];
 
     /**
      * The writer whose method names are too common to match on their own: `record(` and `write(` would also catch
@@ -57,28 +65,33 @@ class LedgerWritersAskForAttributionTest extends TestCase
         'app/Http/Controllers/Admin/Customer/CustomerWalletController.php' => ['by'],
         'app/Http/Controllers/Admin/Order/OrderController.php' => ['order', 'order', 'order'],
         'app/Http/Controllers/Admin/Order/RefundController.php' => ['refund'],
-        'app/Http/Controllers/Admin/POS/POSOrderController.php' => ['by'],
+        'app/Http/Controllers/Admin/POS/POSOrderController.php' => ['by', 'order'],
         'app/Http/Controllers/Vendor/Order/OrderController.php' => ['order', 'order', 'order', 'order'],
         'app/Http/Controllers/Vendor/RefundController.php' => ['refund'],
-        'app/Http/Controllers/Vendor/POS/POSOrderController.php' => ['by'],
+        'app/Http/Controllers/Vendor/POS/POSOrderController.php' => ['by', 'order'],
         'app/Http/Controllers/RestAPI/v2/delivery_man/DeliveryManController.php' => ['order'],
         'app/Http/Controllers/RestAPI/v2/seller/OrderController.php' => ['order'],
         'app/Http/Controllers/RestAPI/v3/seller/OrderController.php' => ['order', 'order', 'order', 'order'],
+        'app/Http/Controllers/RestAPI/v3/seller/POSController.php' => ['by', 'order'],
     ];
 
     /**
-     * The callers that pass no origin, with why. A conversion of points writes two rows that already point at each other (the loyalty row's reference is the wallet row's
-     * id) and has no order, refund or payment behind it; the seller app's point of sale takes the money before its order exists and has no staff guard to read the seller from.
+     * The callers that pass no origin, with why. What is left is the conversion of points, whose two rows already point at each other
+     * (the loyalty row's reference is the wallet row's id) and which has no order, refund or payment behind it.
      *
-     * The conversion is split across two files: PointsToWalletConversion debits the points, inside the transaction that credits the wallet, and each loyalty controller
-     * passes the wallet credit into it as a closure. That is why there is one call in each of the three rather than two in each of the controllers.
+     * The conversion is split across three files: PointsToWalletConversion debits the points, inside the transaction that credits the
+     * wallet, and each loyalty controller passes the wallet credit into it as a closure. That is why there is one call in each of the
+     * three rather than two in each of the controllers.
+     *
+     * The seller app's point of sale is no longer here: it takes the money before its order exists, as both panels do, and names the
+     * order afterwards with the stamp (`by` for the debit, `order` for the stamp, which is what its entry above reads). Its actor comes
+     * from the principal the token resolves to, because that app logs no guard in.
      *
      * @var array<string, int>
      */
     private const CALLERS_WITHOUT_AN_ORIGIN = [
         'app/Http/Controllers/RestAPI/v1/UserLoyaltyController.php' => 1,
         'app/Http/Controllers/Web/UserLoyaltyController.php' => 1,
-        'app/Http/Controllers/RestAPI/v3/seller/POSController.php' => 1,
         'app/Services/Loyalty/PointsToWalletConversion.php' => 1,
     ];
 
