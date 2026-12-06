@@ -120,6 +120,29 @@ final class OrderStorefrontSnapshot
     }
 
     /**
+     * The currency the order's own record says its amounts are counted in, or null when it has none.
+     *
+     * For a writer whose money row this class does NOT stamp, because the row's currency column is its own shape rather than the
+     * `currency_code`/`currency_rate` pair {@see stampMoneyRows} writes: `order_item_commissions.currency` is one column and no rate, and it is
+     * written EAGERLY at placement rather than left null to be filled in, so the generic stamper could never reach it. Such a writer asks this
+     * and falls back to whatever it recorded before, which is what keeps a single-currency platform exactly as it was.
+     *
+     * It is the order's SAVED record and not the lines, so it must be called after {@see record()}: an order written by a path that records no
+     * storefront, an order of the default storefront on a platform that converts from a base currency, and an order placed before the columns
+     * existed all answer null, as they must.
+     */
+    public function currencyOfRecord(int|string $orderId): ?string
+    {
+        if (!$this->columnExists(table: 'orders', column: self::CURRENCY)) {
+            return null;
+        }
+
+        $code = DB::table('orders')->where('id', $orderId)->value(self::CURRENCY);
+
+        return is_string($code) && trim($code) !== '' ? $code : null;
+    }
+
+    /**
      * The storefront whose money an order's amounts are counted in, as {@see record()} reads it: the one country the products of its lines
      * belong to, or null when there is none, more than one, or nothing is recorded on this platform at all.
      *

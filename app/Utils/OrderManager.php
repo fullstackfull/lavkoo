@@ -1559,8 +1559,23 @@ class OrderManager
                     'seller_id' => $sellerId,
                     'seller_is' => $sellerIs,
                     'commission_rule_id' => $calculated['rule_id'],
-                    // Base currency, not the viewer's display currency — the amounts are stored in base.
-                    'currency' => optional(\App\Models\Currency::find(getWebConfig(name: 'system_default_currency')))->code ?? session('currency_code'),
+                    // The currency the ORDER's own record says its amounts are in, falling back to what this row read before.
+                    //
+                    // The fallback is not dead code and the order of the two is the whole point. The amount handed in here is a LINE's net
+                    // amount, so it is counted in whatever money that line is: dinars on a storefront with its own currency. The old reading
+                    // asked `system_default_currency`, which looks like the platform's default and is not -- StorefrontCurrency intercepts that
+                    // setting and answers the SERVED storefront's currency -- so on a storefront request it already gave the right code. What it
+                    // gives on a request with no storefront settings in force is NOTHING: measured, the row then records null, because there is
+                    // no currency row to find and no session to fall back to. So this is not a wrong unit being corrected; it is a right answer
+                    // that depended on the request, now taken from the order's own saved record, which is the rule this platform states
+                    // everywhere else for a money row. An order that carries no currency -- the default storefront, a path that records no
+                    // storefront, an order placed before the columns -- falls through to exactly what it recorded before.
+                    //
+                    // The record is already there to read: OrderStorefrontSnapshot::record() stamps the order once every line is saved, which is
+                    // BEFORE the loop that reaches this method, and the docblock of that call says so for this very reason.
+                    'currency' => app(OrderStorefrontSnapshot::class)->currencyOfRecord(orderId: $orderId)
+                        ?? optional(\App\Models\Currency::find(getWebConfig(name: 'system_default_currency')))->code
+                        ?? session('currency_code'),
                 ])
             );
 
