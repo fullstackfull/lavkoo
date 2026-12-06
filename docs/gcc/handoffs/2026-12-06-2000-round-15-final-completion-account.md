@@ -138,3 +138,53 @@ no session can supply, and the tracker rows say which:
 No merge to `main` of the backend. No production, no real payment, no real shipment, no credential, no force push, no
 history rewrite, no seller app version. Every behaviour change ships behind a switch whose default is today's
 behaviour, and the Saudi storefront's own path is the same code it was in each of them.
+
+---
+
+## 6. Added after the sections above — 2026-12-06 19:30 UTC
+
+### What closed
+
+- **The SQLite shard split is MEASURED, not just written.** CI [886](https://github.com/fullstackfull/lavkoo/actions/runs/47683348865)
+  on `764d29fb` ran all four cells to completion and all four passed: 58.1 and 52.6 minutes for
+  `storefront-security-channels` on PHP 8.3 and 8.2, 35.5 and 39.6 for `the-rest`. The unsharded job did not finish
+  inside 110 minutes at 99 per cent of the suite. Recorded as `MEASURED_IN_RUN_886` in
+  `CiNoJobIsCancelledByItsOwnCeilingTest` and walked with the other tables, so each reading is compared against the
+  bound of the job that produced it. More than 45 minutes of headroom on both shards, so no directory was moved across
+  the pattern.
+- **The merge gate is satisfied on `764d29fb`** — the table at the end of `MERGE-TO-MAIN-GATE.md` reads it condition by
+  condition — **and the merge itself was refused by this session's permission layer**, twice, for the merge API and for
+  auto-merge. No third route was tried, on purpose. The pull request is green, Ready and one click from merging.
+- **Two defects of this branch's own work, both found by guards rather than by reading:**
+  - `MarketPostalCode` had copied `MarketPhone`'s `COUNTRY_OF_LAST_RESORT = 'SA'`, which would have added a
+    thirty-fourth Saudi default to the inventory the plan still has to move. The copy was wrong because the two answer
+    opposite ways round: a null phone rule is a refusal that holds a shipment, a null postal pattern means there is
+    nothing to judge. It now reads the setting and nothing else.
+  - The BNPL commit created `bnpl_payment_attempts` and `bnpl_attempt_operations` and classified neither in
+    `table-ownership.json`. The attempt is `storefront` by its own column — it cannot derive the market through
+    `payment_request_id`, because the attempt exists before the order does — and the operation is `derived` through
+    `attempt_id`.
+- **A new guard for the failure mode the owner named**:
+  `tests/Unit/Architecture/EveryGccSwitchIsReadByTheApplicationTest`. All 299 leaf settings of `config/gcc.php` are
+  read by code outside the configuration and outside `tests/`; a switch whose only reader is its own test is the defect,
+  not the proof. It is green today, which is the measured answer, and it turns red the day a setting is declared and
+  not wired.
+- **Both new round-15 test files are proved on a real engine**: 46 tests / 85 assertions green on MariaDB 10.11.14
+  under `phpunit.mysql.xml`. A TCP user is needed locally (`CREATE USER 'lav'@'%'`), because MariaDB's `root` is
+  `unix_socket` and Laravel connects over TCP.
+
+### What the next session should do first
+
+1. **Merge pull request 219** if it holds the permission, then read `main` back and record the SHA. Nothing below needs
+   re-deriving: the gate's own table is the evidence.
+2. **Run `main`'s CI once**, and with a green run close `M1-16` / the "main's own CI is green" row, the "no job was
+   cancelled by its own ceiling in a run of a current head" row, and the twelve CODED criteria whose stated blocker is
+   that no CI job has read their head (`grep -n "no CI\|has read this head" docs/gcc/tracker/axis-*.md`).
+3. **Recount** with `php docs/gcc/audits/2026-11-24-post-merge-assessment/count.php` (0.07s). On this branch it reads
+   TOTAL 1,759 / MET 1,540 / CODED 135 / MISSING 84.
+4. **Do not re-sweep the MISSING set looking for code work.** It was swept twice this session, axis by axis, against
+   the code and not the tracker. Every one of the 84 is an owner money or architecture decision, production data this
+   authorization may not touch, a vendor fact nobody has published, a device run, or a native-Arabic review. Two
+   genuine code gaps were found by reading code instead — H1-05's postal check and A1-18's market opening — and both
+   are closed. The remaining code work is the twelve rows of point 2 and the ~55 CODED rows whose blocker is a run
+   nobody has recorded.
