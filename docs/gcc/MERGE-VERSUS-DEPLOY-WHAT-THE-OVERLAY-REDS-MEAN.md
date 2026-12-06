@@ -1,0 +1,107 @@
+# The two overlay reds: what they stop, and what they do not
+
+**Read on:** CI [`47653978352`](https://github.com/fullstackfull/lavkoo/actions/runs/47653978352) (875), head
+`5928c85e`, base `ce536e2a` · **Written:** 2026-12-06
+
+Three jobs were red on CI 875. One was the secret scan, settled in
+[`SECRET-SCAN-CI-875-TRIAGE.md`](SECRET-SCAN-CI-875-TRIAGE.md). The other two are the deployment overlay and its
+per-change sibling, and the owner's instruction about them was precise: read both, separate **what stops safe code
+being merged in GitHub** from **what stops that code being deployed to Production**, weaken nothing, and claim nothing
+about an overlay being able to deploy what it cannot.
+
+That separation is the whole of this document, and the answer to the first half is **nothing**.
+
+## 1. Neither job examines the code. Both examine a deployment method.
+
+| job | question it answers | measured against |
+|---|---|---|
+| `Deployment overlay (artifact, deploys nothing)` | *what would a release package hold* | `PILOT_BASELINE` = **`698aa1e`**, the commit the pilot server runs, 2026-11-06 |
+| `What this change asks of a deployment` | *what does THIS change ask a deployer to do by hand* | this pull request's own base, `ce536e2a` |
+
+Neither runs a test. Neither reads behaviour. Both ask what a **file-copy overlay** can and cannot carry, and both go
+red by **reporting work for a human**, which is what they were built to do. `ci.yml` says so in its own comments, and
+`OWNER_DECISION_REGISTER.md` section 0 row 12 records the decision that created the second job.
+
+So a red square here is not a defect in the store, and a green one would not be evidence that the code works. The
+evidence that the code works is the 50 engine jobs on MySQL 8 and MariaDB 11.4.2, the two Saudi baseline jobs, and the
+strict-mode runs — all of which were **green on `5928c85e`**.
+
+## 2. `Deployment overlay` — red for every pull request alike, and known to be
+
+Nothing has been deployed since `698aa1e` on 2026-11-06, so this job measures every branch against a month-old server
+and reports the whole accumulated backlog. Its list is **the same list on a pull request that changes one comment**.
+`ci.yml` records it as verified that way on PRs 183, 185, 196, 204, 205 and 206: the intersection between what it
+reports and the pull request's own changed files was empty every time.
+
+On CI 875 it reported, among the backlog: `.htaccess`, `firebase-messaging-sw.js`, and some two dozen `Modules/` and
+`public/` files from the AI, Blog and Tax modules — almost none of which `gcc/r14-integration` touches.
+
+**It is working as designed and is not a merge gate.** This document does not propose changing it, silencing it, or
+passing `--outside` to make it green: `--outside` exists so a person states that they have *read* what a release writes
+outside the application directories, and a session passing it to clear a red square would be exactly the "installed
+itself because nobody looked" the tool's own message warns about.
+
+## 3. `What this change asks of a deployment` — twelve true statements, every one about deployment
+
+This one *is* scoped to the change, and everything it said on CI 875 is correct. Verified against the diff by hand:
+
+### Seven it cannot do
+
+| # | item | measured | why an overlay cannot |
+|---|---|---|---|
+| 1-5 | five deleted files: `DeliverySyriaWebhookController`, `AuthorizationToolMiddleware`, `SellerApiMiddleware`, `NewPaystackController`, `DeliverySyriaService` | `git diff --diff-filter=D` → exactly **5**, all five named | an overlay adds and modifies; it never deletes. The server keeps a deleted file until a person removes it |
+| 6 | `composer.json` changes | **one line**: `"ext-bcmath": "*"` added to `require` | a dependency list change needs `composer install`, which a file copy does not run |
+| 7 | `composer.lock` changes | 7 lines, the content hash following line 6 | same |
+
+The five deletions are each the *removal of code that nothing reaches* — an unrouted duplicate Paystack controller
+(`7a7a03a4`), middleware no route maps to (`aa2813ea`), the Syria delivery service and its webhook left from the
+upstream product (`b02bb354`). Deleting them is a reduction in attack surface, and the overlay's inability to carry a
+deletion is the overlay's limit, not a reason to keep dead code. Item 6 is a **declaration** of an extension the code
+already uses and that CI already installs (`PHP_EXTENSIONS` has had `bcmath` in it all along); it adds no package.
+
+### Five that need a human to say they were read
+
+`Modules/TaxModule/…/VendorTaxReportController.php` (admin and v3), `public/assets/back-end/js/{admin,vendor}/pos-script.js`,
+`public/robots.txt`. These are outside `app`, `bootstrap`, `config`, `database`, `resources`, `routes`, so a build must
+be given `--outside=Modules` / `--outside=public` **by a person who has read them**. That is a deployment step, and it
+is the step the flag exists to force.
+
+## 4. The separation, stated
+
+| | blocks merging this code into `main` on GitHub | blocks deploying it to Production |
+|---|---|---|
+| the 15 leak-guard findings | **no longer anything** — closed by reading the files ([triage](SECRET-SCAN-CI-875-TRIAGE.md)) | — |
+| 5 deleted files | **no** | **yes**: a person removes them by hand after the deployment |
+| `composer.json` / `.lock` | **no** | **yes**: `composer install` on the server |
+| 5 files outside the application directories | **no** | **yes**: a person reads them, then the build is told `--outside` |
+| the whole `698aa1e` backlog | **no** — it is not this change | **yes**, and it is a month of releases, not this one |
+| the engine test evidence | would, and does not: 50 engine jobs green | — |
+
+A merge into `main` moves commits between two refs on GitHub. It copies no file to a server, runs no migration, and
+installs no dependency. **`main` is not the pilot server**, and this programme has never treated a push as a
+deployment (`COLLABORATION.md`: "Git push is not deployment").
+
+So the twelve items above are a **deployment runbook**, not a merge blocker. They are listed as one in §5, and
+Production stays a separate, later, separately-approved phase — exactly as the owner's instruction requires.
+
+## 5. What a deployment of this release will have to do, in order
+
+Not now, and not under this authorisation. Recorded so that the next person does not re-derive it:
+
+1. `composer install --no-dev --optimize-autoloader`, because `require` gained `ext-bcmath` and the lock hash moved.
+2. Confirm `bcmath` is loaded on the server (`php -m`). It is a declaration of what the code already uses; if the
+   extension is genuinely absent, money formatting is what breaks, and that is better found here than in a cart.
+3. Install the five files outside the application directories, having read them: the two Tax-module vendor report
+   controllers, the two POS scripts, `robots.txt`.
+4. After the release is serving, remove the five dead files by hand. Nothing routes to them; removing them is cleanup,
+   not a cutover step.
+5. `php artisan optimize:clear`, then the migrations — which are their own gate and their own register
+   (`MIGRATION_REGISTER.md`), and are **not** part of an overlay either.
+
+## 6. What this document does not claim
+
+- It does not claim either job passed, or should pass, or was made to pass. Both are expected to stay red on the merge
+  pull request, and the merge proceeds on the evidence in §1 and the separation in §4.
+- It does not claim an overlay can carry a deletion, a dependency change, or a file outside the application
+  directories. It cannot, the tool says so, and nothing here was passed to it to pretend otherwise.
+- It does not authorise, schedule or prepare a production deployment. §5 is a record, not a plan with a date.
