@@ -82,8 +82,23 @@ jobs:
           echo "all files parse"
 
   tests-sqlite:
-    name: Tests, SQLite (PHP ${{ matrix.php }})
+    name: Tests, SQLite (PHP ${{ matrix.php }}, ${{ matrix.shard }})
     runs-on: ubuntu-latest
+    # SPLIT IN ROUND 15, and the split is what the comment below asked for rather than a second raise of the bound. In run 877
+    # (`47671416322`, head `c6bfa487`, the merge head of pull request 219) BOTH whole-suite jobs reached `timeout 6600` at
+    # **25,016 of 25,263 tests, 99%**, with no failure anywhere in either log: the step's own ::error:: line reported it, which is
+    # what that bound is for, but the head still got no answer from SQLite. The suite had simply outgrown one runner.
+    #
+    # The suite now runs in two shards, and they are COMPLEMENTARY BY CONSTRUCTION: one `--filter` of `SHARD_PATTERN` and one
+    # `--exclude-filter` of the SAME pattern, so every test is in exactly one shard and a test file added tomorrow is in the second
+    # without anybody listing it. A split by two independent lists is the mistake this avoids -- a class matching neither would run
+    # nowhere and nothing would say so. `tests/Unit/Ci/CiTheSqliteSuiteSplitRunsEveryTestTest` holds that proof.
+    #
+    # The cut is where the weight is. `--list-tests` on this head, bucketed by namespace: Feature\Storefront 5,792, Feature\Security
+    # 4,690 and Feature\SalesChannels 2,177 are the three heaviest, so the pattern names exactly those three. Then the two shards were
+    # counted as the workflow will run them -- `--filter` 12,655 and `--exclude-filter` 12,608, which sum to the 25,263 run 877 counted,
+    # so nothing is in both and nothing in neither. Test counts are not minutes; the first sharded run's readings are the measurement,
+    # and if one shard still comes in near the bound the answer is to move a directory across the pattern, not to raise it.
     # The whole suite took 14 minutes on one runner, 37 on another (run 293) and 45 minutes 16 seconds on a third (run 334, PHP 8.3, which this job's old ceiling of 45 minutes cancelled);
     # it has grown by about a thousand tests since (89.7 minutes on PHP 8.2 in run 682).
     #
@@ -93,10 +108,19 @@ jobs:
     # times (runs 334, 651, 679 and the sales-channel job at exactly 110). A bound inside the job makes the overrun a RED job with an
     # ::error:: line that says it timed out. tests/Unit/Ci/CiNoJobIsCancelledByItsOwnCeilingTest holds the arithmetic.
     timeout-minutes: 130
+    env:
+      # One pattern, read by both shards. Dots rather than backslashes, as the sales-channel split's own regexes use, so it survives YAML.
+      SHARD_PATTERN: '/^Tests.Feature.(Storefront|Security|SalesChannels)/'
     strategy:
       fail-fast: false
       matrix:
         php: ['8.2', '8.3']
+        shard: ['storefront-security-channels', 'the-rest']
+        include:
+          - shard: 'storefront-security-channels'
+            select: '--filter'
+          - shard: 'the-rest'
+            select: '--exclude-filter'
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -123,7 +147,7 @@ jobs:
         # line it is produced on and nowhere else.
         run: |
           status=0
-          timeout --signal=TERM --kill-after=60 6600 vendor/bin/phpunit --display-skipped || status=$?
+          timeout --signal=TERM --kill-after=60 6600 vendor/bin/phpunit --display-skipped ${{ matrix.select }} "$SHARD_PATTERN" || status=$?
           if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
             echo "::error::TIMEOUT after 6600s. phpunit prints its failure list at the END, so a killed run names nothing: this is not a pass and not a test failure. Split the suite or raise this bound and the job ceiling together."
           fi
@@ -134,7 +158,9 @@ jobs:
         if: always()
         run: php scripts/ci/language-files-unchanged.php
       - name: Deployment tooling once more as root (the tests of file ownership need it; the rest run as the user a server would use)
-        if: matrix.php == '8.3'
+        # One shard only, and the one whose filter holds tests/Unit/Deploy: on both it would run twice for nothing, and on the other it
+        # would run a suite its own filter has emptied. `tests/Unit/Ci/CiTheSqliteSuiteSplitRunsEveryTestTest` holds that too.
+        if: matrix.php == '8.3' && matrix.shard == 'the-rest'
         env:
           EXPECT_DB_DRIVER: sqlite
         # `timeout` inside the sudo, not around it: around it the kill lands on sudo and the php it started keeps the runner.

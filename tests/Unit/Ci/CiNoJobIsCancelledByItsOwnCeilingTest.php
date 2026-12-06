@@ -103,6 +103,29 @@ class CiNoJobIsCancelledByItsOwnCeilingTest extends TestCase
         'Storefront tests, MySQL 8' => ['job' => 'tests-mysql', 'minutes' => 86.6],
     ];
 
+    /**
+     * RUN 877 (`47671416322`, head `c6bfa487`, the merge head of pull request 219) IS NOT IN A TABLE ABOVE, and for the reason run 722's
+     * docblock gives for the storefront group: **both whole-suite SQLite jobs did not finish.** They reached `timeout 6600` at 25,016 of
+     * 25,263 tests, 99 per cent, with no failure in either log. The bound reported it, which is the whole point of putting one inside the
+     * job -- but 110 minutes is a floor on those readings and not a measurement, so recording it as one would be a figure this class then
+     * compared bounds against.
+     *
+     * What was done about it is the answer the step's own error line names first, and NOT a second raise: `tests-sqlite` now runs the
+     * suite in TWO shards, one `--filter` and one `--exclude-filter` of the same pattern, so they are complements by construction and
+     * every test is in exactly one. Measured with `--list-tests` on this head: 12,655 and 12,608, which sum to the 25,263 the run
+     * counted. `tests/Unit/Ci/CiTheSqliteSuiteSplitRunsEveryTestTest` holds the proof that the two are still the whole suite.
+     *
+     * The bounds and the ceiling are UNCHANGED -- 6600 and 130 -- because what changed is how much suite one of them has to cover. The
+     * two readings of the first sharded run are the measurement to record here; if a shard still comes in near the bound, the answer is
+     * to move a directory across the pattern rather than to raise it, for the same reason the engine matrix's comment gives.
+     *
+     * The four SQLite names in the tables above are kept as the record of what the unsharded job cost. They are keyed by display name,
+     * which no cell of this matrix carries any more -- the names now end `, storefront-security-channels` or `, the-rest` -- while the
+     * `job` each is checked against is still `tests-sqlite`, so they go on holding its bound honestly and nothing above them is a claim
+     * about a job that runs today.
+     */
+    private const RUN_877_DID_NOT_FINISH = 'see the docblock';
+
     public function test_every_job_declares_a_ceiling(): void
     {
         $missing = [];
