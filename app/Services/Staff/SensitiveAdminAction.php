@@ -27,12 +27,21 @@ use Illuminate\Support\Facades\DB;
  *
  * While `gcc.staff.sensitive_actions.recorded` is off -- which is how it ships -- this is the write and nothing else: no transaction is
  * opened and the trail behaves exactly as it does today, swallowing a failure and recording what it already records.
+ *
+ * A MONEY action is the same mechanism with its own switch and its own reason, which {@see performMoneyAction()} sets out: there the line is
+ * written whatever the switch says, and the switch decides only whether a line that failed may stop the money.
  */
 final class SensitiveAdminAction
 {
     public function isRecorded(): bool
     {
         return (bool) config('gcc.staff.sensitive_actions.recorded', false);
+    }
+
+    /** Whether a MONEY action may not proceed without its line. Its own switch, because it is its own decision: see {@see performMoneyAction()}. */
+    public function isRequiredForMoney(): bool
+    {
+        return (bool) config('gcc.staff.sensitive_actions.money_required', false);
     }
 
     /**
@@ -44,7 +53,37 @@ final class SensitiveAdminAction
      */
     public function perform(callable $write): mixed
     {
-        if (!$this->isRecorded()) {
+        return $this->carry(required: $this->isRecorded(), write: $write);
+    }
+
+    /**
+     * A MONEY action -- a refund settled, a payout released, a seller's earnings adjusted -- carried out with its own switch.
+     *
+     * These are the actions `AuditLogger::record()` was written for: it swallows a failure because a missing note is better than a refund
+     * rolled back for want of one, and **that trade is the operator's to make and not the code's.** So the LINE is unconditional -- a money
+     * action that left no line at all is the gap, and a line written through `record()` costs nothing it could refuse -- and only the
+     * REFUSAL sits behind `gcc.staff.sensitive_actions.money_required`, which ships off. With it on, the action and its line are one
+     * transaction and a line that cannot be written takes the money movement back with it.
+     *
+     * @template TResult
+     * @param callable(): TResult $write the money movement, which writes its own line inside
+     * @return TResult
+     *
+     * @throws AuditLineNotWrittenException when the line could not be written and the switch says the action may not proceed without it
+     */
+    public function performMoneyAction(callable $write): mixed
+    {
+        return $this->carry(required: $this->isRequiredForMoney(), write: $write);
+    }
+
+    /**
+     * @template TResult
+     * @param callable(): TResult $write
+     * @return TResult
+     */
+    private function carry(bool $required, callable $write): mixed
+    {
+        if (!$required) {
             return $write();
         }
 

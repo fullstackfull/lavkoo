@@ -117,9 +117,20 @@ final class RefundFlows
     /** @return array<string, string> the controller's JSON answer */
     public static function markRefunded(): array
     {
+        return self::decideRefundAs('refunded');
+    }
+
+    /**
+     * The same screen deciding the refund any other way, for the decisions that settle nothing: a refund already paid out cannot be
+     * moved to `approved`, so the controller answers with an error and no money and no points move.
+     *
+     * @return array<string, string> the controller's JSON answer
+     */
+    public static function decideRefundAs(string $refundStatus): array
+    {
         $request = RefundStatusRequest::create('/admin/refund-section/refund/refund-status-update', 'POST', [
             'id' => self::REFUND_ID,
-            'refund_status' => 'refunded',
+            'refund_status' => $refundStatus,
             'payment_method' => 'customer_wallet',
             'payment_info' => 'wallet',
         ]);

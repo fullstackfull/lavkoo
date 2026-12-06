@@ -121,8 +121,21 @@ return [
         | It needs `audit_logs`, which `2026_12_29_100000_create_audit_logs_and_name_the_market_each_line_concerns` creates. On a host that
         | has not run it, every one of these actions would be refused, which is the second reason this ships off.
         */
+        /*
+        | And the same question for a MONEY action -- a refund settled by an administrator, and the seller earnings, commission reversal,
+        | wallet credit and loyalty points that go with it (G-14).
+        |
+        | The LINE is not behind this switch and is written whatever it says: before round 15 a refund decision wrote NO audit line at all --
+        | `RefundRequest` is not in the trail's subject map and the screen called nothing -- so an administrator could hand back a customer's
+        | money and leave the trail silent. A line written through `record()` cannot fail the refund, so there is nothing to switch off.
+        |
+        | What this switch decides is the REFUSAL, and that is a policy rather than a defect: with it ON, the refund and its line are one
+        | transaction and a line that cannot be written takes the refund back with it. Off, as it ships, a line that fails is a missing note,
+        | which is the trade `AuditLogger::record()` was written for and the one every host keeps until somebody decides otherwise.
+        */
         'sensitive_actions' => [
             'recorded' => filter_var(env('GCC_ADMIN_SENSITIVE_ACTION_AUDIT', false), FILTER_VALIDATE_BOOLEAN),
+            'money_required' => filter_var(env('GCC_ADMIN_MONEY_ACTION_AUDIT_REQUIRED', false), FILTER_VALIDATE_BOOLEAN),
         ],
 
         /*
