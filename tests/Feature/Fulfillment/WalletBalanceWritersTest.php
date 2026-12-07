@@ -9,7 +9,7 @@ use RecursiveIteratorIterator;
 use Tests\Support\PlatformWriteScanner;
 
 /**
- * E-03 of the master plan: a customer's balances are changed by their writers and by nothing else. The wallet balance (users.wallet_balance) has four writers and the
+ * E-03 of the master plan: a customer's balances are changed by their writers and by nothing else. The wallet balance (users.wallet_balance) has ONE writer and the
  * loyalty points (users.loyalty_point) two, every one of them taking the row lock and writing the ledger row with the balance. Anything else that assigns, updates,
  * increments or rewrites either column skips the lock or the ledger and cannot be reconciled (wallet:reconcile), so this test fails when a new one appears. It reads
  * the source and needs no database.
@@ -28,7 +28,7 @@ use Tests\Support\PlatformWriteScanner;
  * of config() or off a database row needs a static analyser and not a reader of text.
  *
  * The scanner fails open, which is what being on this list costs: a form it cannot prove harmless is reported, in a listed writer as readily as anywhere else, so a
- * money write added to one of the four files below changes the kinds named against it and fails this test. Every form the scanner has ever been shown to miss, and the
+ * money write added to one of the files below changes the kinds named against it and fails this test. Every form the scanner has ever been shown to miss, and the
  * round that lost it, is asserted in NoRoundMayLoseABalanceWriteFormTest: a round that widens one reading by narrowing another goes red there.
  */
 class WalletBalanceWritersTest extends TestCase
@@ -38,14 +38,14 @@ class WalletBalanceWritersTest extends TestCase
      * another kind -- `$user->wallet_balance = $x` traded for an unlocked `update(['wallet_balance' => 0])` keeps the count at 1 and passes. Naming the kind is what makes the
      * sentence "being on this list grants no permission" true.
      *
+     * ONE, where there were five. `App\Repositories\WalletTransactionRepository`, `App\Traits\CustomerTrait`, `App\Utils\CustomerManager` and `App\Utils\OrderManager`
+     * each held a copy of this write and now hand it to `App\Services\Customer\CustomerWalletWriter`, which is the one place the balance is read and written. They keep
+     * their names and their callers; what they no longer keep is the write, which `Tests\Unit\Wallet\OneWalletWriterTest` asks of each of them by method.
+     *
      * @var array<string, list<string>> file => the kind of each write of users.wallet_balance it makes
      */
     private const WALLET_WRITERS = [
-        'app/Repositories/WalletTransactionRepository.php' => ['array key given a value'],
         'app/Services/Customer/CustomerWalletWriter.php' => ['assignment'],
-        'app/Traits/CustomerTrait.php' => ['assignment'],
-        'app/Utils/CustomerManager.php' => ['assignment'],
-        'app/Utils/OrderManager.php' => ['assignment'],
     ];
 
     /**
@@ -250,24 +250,23 @@ class WalletBalanceWritersTest extends TestCase
     }
 
     /**
-     * Five, not four. CustomerWalletWriter arrived with the one-locked-writer work and three callers now go through it, so it
-     * writes users.wallet_balance like the other four and belongs on this list. Being listed grants it no permission: it holds
-     * the row lock and refuses an overdraft, which Tests\Unit\Wallet\OneWalletWriterTest checks of every writer by name --
-     * and that census had the opposite gap, listing CustomerWalletWriter and missing OrderManager. Between the two of them all
-     * five are now accounted for.
+     * One, not five. The four copies of this write hand it over now, so the only file that writes users.wallet_balance is the one that
+     * takes the row lock and refuses an overdraft -- which Tests\Unit\Wallet\OneWalletWriterTest asks of it, and asks of each former
+     * copy that it holds none of the write. Being listed here still grants no permission: the kinds are named, so a second kind of write
+     * added to the one writer fails this test as readily as a write added anywhere else.
      */
-    public function test_the_wallet_balance_is_written_by_its_five_writers_and_nothing_else(): void
+    public function test_the_wallet_balance_is_written_by_its_one_writer_and_nothing_else(): void
     {
         $this->assertOnlyTheseWrite(column: 'wallet_balance', allowed: self::WALLET_WRITERS + self::WALLET_READS_THE_SCANNER_REPORTS);
     }
 
-    /** And the files the scanner reports are the five writers plus the reads named above: a sixth writer cannot hide among the reads. */
+    /** And the files the scanner reports are the one writer plus the reads named above: a second writer cannot hide among the reads. */
     public function test_nothing_but_a_named_read_is_reported_without_being_a_writer(): void
     {
         $this->assertSame(
             array_keys(self::WALLET_READS_THE_SCANNER_REPORTS),
             array_values(array_diff(array_keys($this->writersOf('wallet_balance')), array_keys(self::WALLET_WRITERS))),
-            'a file reporting a wallet write is either one of the five writers or a read named on the reads list, and nothing else',
+            'a file reporting a wallet write is either the one writer or a read named on the reads list, and nothing else',
         );
     }
 

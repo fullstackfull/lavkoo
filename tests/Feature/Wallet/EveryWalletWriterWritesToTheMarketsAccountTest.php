@@ -23,16 +23,16 @@ use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
 
 /**
- * ALL FIVE writers of a customer's wallet write to the market's own account, and a sixth cannot appear without being wired.
+ * Every path that writes a customer's wallet writes to the market's own account, and a second writer cannot appear without being wired.
  *
- * This platform has five copies of one write -- that is the finding E-371 and E-16 are about, and consolidating them is not this
- * slice's job. What this slice cannot allow is some of them obeying the market switch and others not: a listed market's top-up landing
- * in its account through the seller API and only in the one column through the admin panel would put the two figures permanently out of
- * step, and the backfill's reconciliation is what would then be wrong.
+ * This platform HAD five copies of one write -- the finding E-371 and E-16 are about -- and what it could not allow was some of them
+ * obeying the market switch and others not: a listed market's top-up landing in its account through the seller API and only in the one
+ * column through the admin panel would put the two figures permanently out of step, and the backfill's reconciliation is what would then
+ * be wrong. The five are now ONE: `App\Services\Customer\CustomerWalletWriter` holds the write and the other four call it.
  *
- * So each writer is driven here through the same case, and a census refuses a sixth copy: every file that constructs a
- * `WalletTransaction` is named in the inventory below and asks `MarketBalanceAuthority`. The census is the half that survives the next
- * person who copies a writer.
+ * All five entry points are still driven here through the same case, because a delegate that stopped delegating would pass a census and
+ * fail a customer. The census is the other half, and it is now the stronger of the two: exactly one file may construct a
+ * `WalletTransaction`, so a copy of the write fails here the moment it is written rather than the day two markets disagree.
  */
 class EveryWalletWriterWritesToTheMarketsAccountTest extends TestCase
 {
@@ -48,19 +48,16 @@ class EveryWalletWriterWritesToTheMarketsAccountTest extends TestCase
     private const A_TOP_UP = 20.0;
 
     /**
-     * Every file that writes a row of `wallet_transactions`, and nothing else does.
+     * The file that writes a row of `wallet_transactions`, and nothing else does.
      *
-     * Five copies of one write: `App\Services\Customer\CustomerWalletWriter` is the consolidated one six callers come through, and the
-     * other four are the originals the panels, the repositories and the order pipeline still use.
+     * One, where there were five. `App\Utils\CustomerManager`, `App\Utils\OrderManager`, `App\Traits\CustomerTrait` and
+     * `App\Repositories\WalletTransactionRepository` kept copies of this write and now hand it over, so the market switch is asked
+     * once and cannot be asked differently by one path than by another.
      *
      * @var list<string>
      */
     private const WRITERS = [
         'app/Services/Customer/CustomerWalletWriter.php',
-        'app/Utils/CustomerManager.php',
-        'app/Utils/OrderManager.php',
-        'app/Traits/CustomerTrait.php',
-        'app/Repositories/WalletTransactionRepository.php',
     ];
 
     protected function setUp(): void
@@ -106,8 +103,8 @@ class EveryWalletWriterWritesToTheMarketsAccountTest extends TestCase
         $this->assertSame(
             $named,
             $found,
-            'a writer of this money is missing from the inventory, or one in it no longer writes: both need reading, because every one of '
-            . 'them has to obey the market switch',
+            'a writer of this money is missing from the inventory, or one in it no longer writes: both need reading, because a second '
+            . 'copy of this write is a second answer to which balance a movement belongs to',
         );
     }
 

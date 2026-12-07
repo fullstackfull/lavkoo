@@ -109,18 +109,23 @@ final class CustomerWalletWriter
             // from and not one another writer has since moved; the account path judges again inside the account's own lock, which is the
             // one that cannot be raced. Cast because the balance of a customer whose column was never filled is null, and nothing
             // recorded is nothing to spend.
+            //
+            // A posting whose amounts are already in the stored unit settles both balances to the cent, which is what the checkout's
+            // wallet payment has always done with the figures it holds; every other posting is left at the precision it arrives in.
+            $settle = static fn (float $balance): float => $posting->settlesBalancesToTwoPlaces ? round($balance, 2) : $balance;
+
             $balanceBefore = $authority->balanceToJudge(
                 kind: MarketBalanceKind::Wallet,
                 customerId: $customer->id,
                 market: $market,
-                otherwise: static fn (): float => (float) app(MarketBalanceReader::class)->wallet($customer),
+                otherwise: static fn (): float => $settle((float) app(MarketBalanceReader::class)->wallet($customer)),
             );
 
             if (WalletOverdraft::refuses($balanceBefore, $posting->debit)) {
                 return false;
             }
 
-            $columnAfter = $customer->wallet_balance + $movement;
+            $columnAfter = $settle((float) $customer->wallet_balance + $movement);
             $transaction->balance = $columnAfter;
 
             if ($marketKeepsItsOwnBalance) {
@@ -155,9 +160,9 @@ final class CustomerWalletWriter
      *
      * Loyalty-point conversions do not come through here — they have two formulas and the caller has to name the one it means.
      *
-     * @param array<string, mixed> $paymentData
+     * @param array<string, mixed>|object $paymentData
      */
-    public static function record(int|string $customerId, float $amount, string $transactionType, ?string $reference = null, array $paymentData = [], ?LedgerOrigin $origin = null): bool|WalletTransaction
+    public static function record(int|string $customerId, float $amount, string $transactionType, ?string $reference = null, array|object $paymentData = [], ?LedgerOrigin $origin = null): bool|WalletTransaction
     {
         return self::write(
             customerId: $customerId,
