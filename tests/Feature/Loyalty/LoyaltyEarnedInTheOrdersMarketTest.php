@@ -159,7 +159,7 @@ class LoyaltyEarnedInTheOrdersMarketTest extends TestCase
         return app(LoyaltyPointTransactionRepositoryInterface::class);
     }
 
-    /** @return array{0: string, 1: callable(int, float): bool} the two writers of an order's points, by name */
+    /** @return array{0: string, 1: callable(int, float): bool} the two entry points of an order's points, by name */
     public static function bothWriters(): array
     {
         return [
@@ -261,7 +261,7 @@ class LoyaltyEarnedInTheOrdersMarketTest extends TestCase
         $this->assertSame(4.0, LoyaltyTables::loyaltyPointsOf(self::CUSTOMER), 'Kuwait pays 4%, whoever is allowed to see which market');
     }
 
-    /** The two writers agree, which is the point of reading the rate in one place. */
+    /** The two entry points agree, which is the point of reading the rate in one place. */
     public function test_both_writers_credit_the_same_points_for_the_same_order(): void
     {
         $this->giveTheMarketItsOwnProgramme('KW', self::KUWAIT);

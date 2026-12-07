@@ -301,10 +301,10 @@ final class GccStagingSeederTest extends TestCase
     }
 
     /**
-     * E-03, from the seeder's side. users.wallet_balance has five writers, every one of which takes the customer's row lock and writes the
-     * ledger row carrying the balance the account ends with, and Tests\Feature\Fulfillment\WalletBalanceWritersTest fails when a sixth
-     * appears. This seeder WAS a sixth -- it updated the column and inserted the ledger row by hand -- and the fix was to go through the
-     * one writer rather than to be added to that list. Pinned here, next to the seeder, so that re-adding a direct write fails beside the
+     * E-03, from the seeder's side. users.wallet_balance has ONE writer, which takes the customer's row lock and writes the ledger row
+     * carrying the balance the account ends with, and Tests\Feature\Fulfillment\WalletBalanceWritersTest fails when a second appears.
+     * This seeder WAS one of them, when there were five -- it updated the column and inserted the ledger row by hand -- and the fix was to
+     * go through the one writer rather than to be added to that list. Pinned here, next to the seeder, so that re-adding a direct write fails beside the
      * code that did it and not only in a guard three directories away.
      */
     public function test_it_writes_no_balance_column_of_its_own_and_goes_through_the_platforms_one_wallet_writer(): void

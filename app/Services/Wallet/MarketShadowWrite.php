@@ -17,9 +17,10 @@ use Illuminate\Support\Facades\Log;
  * written down and never allowed to fail the write it was following. That is the whole point of a shadow: it is how the two shapes are
  * proved to agree before a market is switched over to read its own account, and it must not be able to break the shape that works.
  *
- * It hangs off the two ledgers rather than off the writers. There are five writers of a wallet balance and two of a points balance, and
- * each of them ends by saving a ledger row inside the customer's balance lock; a mirror at each would be seven copies of one rule, which
- * is how every drift in this part of the application started. The row also already carries what the mirror needs: the market, from the
+ * It hangs off the two ledgers rather than off the writers. When it was written there were five writers of a wallet balance and two of a
+ * points balance, each ending by saving a ledger row inside the customer's balance lock; a mirror at each would have been seven copies of
+ * one rule, which is how every drift in this part of the application started. The copies are gone -- one writer each, `CustomerWalletWriter`
+ * and `CustomerPointsWriter` -- and hanging the mirror off the ledgers is still what keeps it from being a rule a writer can forget. The row also already carries what the mirror needs: the market, from the
  * attribution the writer asked for (E-05), and the amounts.
  *
  * The movement is read as the balance writers compute it: credit plus the add-fund bonus, less the debit. The bonus is part of what the

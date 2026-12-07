@@ -15,7 +15,7 @@ use Tests\TestCase;
  * E-16: the ledger row's `balance` is the balance the account holds after that row -- the add-fund bonus included -- whichever writer
  * wrote it.
  *
- * There are five writers of `wallet_transactions` on this platform and four of them set the account to
+ * There were five writers of `wallet_transactions` on this platform and four of them set the account to
  * `previous + bonus + credit - debit` while writing `previous + credit - debit` on the row. An `add_fund` that earned a bonus therefore
  * left a row short of the account by exactly the bonus it was printing in the next column -- on the admin wallet report, which prints
  * both on one line, and in the add-fund email, which prints the row's balance as the customer's new balance. A statement whose running

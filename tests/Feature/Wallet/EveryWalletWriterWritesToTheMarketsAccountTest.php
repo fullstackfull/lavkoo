@@ -71,7 +71,7 @@ class EveryWalletWriterWritesToTheMarketsAccountTest extends TestCase
         $this->seedCustomer(self::CUSTOMER, walletBalance: self::IN_THE_USERS_ROW);
         DB::table('business_settings')->insert(['type' => 'wallet_status', 'value' => '1']);
         clearWebConfigCacheKeys();
-        // `2023_08_26_173523_add_payment_method_column_to_wallet_transactions_table`, which every one of the five writers writes.
+        // `2023_08_26_173523_add_payment_method_column_to_wallet_transactions_table`, which every one of the five entry points writes.
         Schema::table(MarketBalanceKind::Wallet->ledgerTable(), static function (Blueprint $table): void {
             $table->string('payment_method', 191)->nullable();
         });
@@ -182,13 +182,13 @@ class EveryWalletWriterWritesToTheMarketsAccountTest extends TestCase
     // ---- no writer moves the account twice, and the row agrees with the balance it was judged against ---------------------
 
     /**
-     * The mirror of E-07 hangs off the ledger MODEL, so it follows every one of these five writers at once: each ends by saving a row
+     * The mirror of E-07 hangs off the ledger MODEL, so it follows every one of these five entry points at once: each ends by saving a row
      * inside the customer's balance lock, and `MarketShadowWriteObserver::created()` mirrors that row into the account of the market it
      * names. For a market that writes to its own account the writer has ALREADY applied the movement, so a mirror would apply it a
      * second time -- a double credit here, and a double debit on the other side of the ledger.
      *
      * `MarketShadowWrite::mirror()` returns early for such a market and one case in `MarketWritesToItsOwnAccountTest` reads that. This
-     * reads it through all five writers with the mirror ON, because the early return is one line and the writers are five, and a reading
+     * reads it through all five entry points with the mirror ON, because the early return is one line and the entry points are five, and a reading
      * of one writer does not say what the other four do.
      */
     public function test_no_writer_moves_the_account_twice_while_the_mirror_is_on(): void
@@ -258,7 +258,7 @@ class EveryWalletWriterWritesToTheMarketsAccountTest extends TestCase
     // ---- helpers ---------------------------------------------------------------------------------------------------------
 
     /**
-     * The five writers, each as the call its own callers make.
+     * The five entry points, each as the call its own callers make.
      *
      * @return array<string, callable(): mixed>
      */

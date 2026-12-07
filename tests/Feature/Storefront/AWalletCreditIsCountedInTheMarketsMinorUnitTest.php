@@ -14,7 +14,7 @@ use Tests\TestCase;
  * The unit a wallet CREDIT is counted in, per market (E-16), and the one place every writer of a wallet balance asks for it.
  *
  * The debit side already has its own unit per market ({@see AWalletDebitIsCountedInTheMarketsMinorUnitTest}). The credit side had none at
- * all: five writers each computed a credit where it stood and none of them rounded, so a points conversion, a refund and a referral
+ * all: five copies of the write each computed a credit where it stood and none of them rounded, so a points conversion, a refund and a referral
  * reward of one amount were whatever each path's conversion produced -- in Kuwait, Bahrain and Oman a figure with more places than the
  * currency has coins for.
  *
@@ -23,7 +23,7 @@ use Tests\TestCase;
  *
  * It lives beside the other storefront-money tests rather than in `tests/Feature/Wallet`, because the fixture it needs builds
  * `business_settings` and `currencies` and drops them again, which in the wallet group would take those tables away from every class that
- * ran after it -- the same reason the debit test is here. The figures asserted through the five writers are in
+ * ran after it -- the same reason the debit test is here. The figures asserted through the five entry points are in
  * `Tests\Feature\Wallet\EveryWriterCreditsTheSameAmountTest`, which that fixture serves.
  *
  * The figure is **10.0155**: 10.02 at two places and 10.016 at three, so every assertion reads a number that could only have come from

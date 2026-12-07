@@ -20,7 +20,7 @@ class CustomerAccountDeletionGuardService
      * addition and a subtraction that should cancel can leave a residual of the order of 1e-16 behind; refusing a deletion over that is a support ticket,
      * not a guard. One halala -- the smallest unit the storefront quotes a price in, and the difference the reconciliation services already treat as the
      * smallest one that is money (App\Services\Marketplace\ReconciliationService) -- is some fourteen orders of magnitude above such a residual and below
-     * anything a customer can be credited with: points are credited in whole units (App\Utils\CustomerManager::create_loyalty_point_transaction).
+     * anything a customer can be credited with: points are credited in whole units (App\Services\Customer\CustomerPointsWriter).
      */
     private const SMALLEST_HOLDING = 0.01;
 

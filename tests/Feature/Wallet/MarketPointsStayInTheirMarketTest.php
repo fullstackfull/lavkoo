@@ -171,7 +171,7 @@ class MarketPointsStayInTheirMarketTest extends TestCase
     /**
      * A refund of more points than that market holds, and the ONE answer a switched-over market gives that the column path does not.
      *
-     * `App\Services\Loyalty\WhenARefundWouldTakePointsBelowZero` is the one rule both writers ask, and as it ships it ALLOWS the debit
+     * `App\Services\Loyalty\WhenARefundWouldTakePointsBelowZero` is the one rule the one writer asks, and as it ships it ALLOWS the debit
      * and reports it -- the column goes negative, which is pinned as today's behaviour elsewhere and is open owner decision E-326
      * (refuse, clamp, or allow and report). A market account cannot go negative: `CustomerMarketBalances` refuses a debit of what is not
      * there (`MarketBalanceRefusal::Overdraft`), which is a protection that was there before this slice.
@@ -244,7 +244,7 @@ class MarketPointsStayInTheirMarketTest extends TestCase
         $this->assertSame(self::IN_THE_USERS_ROW + self::POINTS_EARNED, $this->theOneColumn());
     }
 
-    // ---- the older of the two writers, which the admin and vendor pages use -------------------------------------------------
+    // ---- the older of the two entry points, which the admin and vendor pages use -------------------------------------------------
 
     public function test_the_admin_and_vendor_writer_also_earns_in_the_markets_own_account(): void
     {

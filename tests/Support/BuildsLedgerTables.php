@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * The two ledgers as the migrations that define them leave them, the ledger migration of E-05, the six writers of the ledgers called the same way from a test, and a reading of
+ * The two ledgers as the migrations that define them leave them, the ledger migration of E-05, the six ENTRY POINTS of the ledgers called the same way from a test, and a reading of
  * the newest row of a ledger that serves SQLite and MySQL alike. For a test that builds the rest of its world itself.
  */
 trait BuildsLedgerTables

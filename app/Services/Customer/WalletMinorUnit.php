@@ -7,9 +7,10 @@ use App\Services\Storefront\StorefrontCurrency;
 /**
  * The unit a movement of a customer's wallet is counted in, and the one place every writer of that wallet asks for it (E-16).
  *
- * There are five writers of a wallet balance -- `CustomerWalletWriter`, `CustomerTrait::createWalletTransaction`,
- * `CustomerManager::create_wallet_transaction`, `OrderManager::createWalletTransaction` and
- * `WalletTransactionRepository::addWalletTransaction` -- and each of them computed its CREDIT where it stood, unrounded. The same reward
+ * There were five copies of this write -- `CustomerWalletWriter` and the four that now hand it over
+ * (`CustomerTrait::createWalletTransaction`, `CustomerManager::create_wallet_transaction`,
+ * `OrderManager::createWalletTransaction`, `WalletTransactionRepository::addWalletTransaction`) -- and each of them computed its
+ * CREDIT where it stood, unrounded. The same reward
  * therefore reached the ledger as a different figure depending on which writer the path went through, and in Kuwait, Bahrain and Oman a
  * credit could carry more places than the currency has coins for: a points conversion, a refund and a referral reward of one amount were
  * three amounts.
