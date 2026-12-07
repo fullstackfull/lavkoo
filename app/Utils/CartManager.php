@@ -3,6 +3,8 @@
 namespace App\Utils;
 
 use App\Services\Analytics\Analytics;
+use App\Services\Shipping\ChosenShippingMethod;
+use App\Services\Shipping\DestinationShippingCost;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Tax\IncludedTax;
 use App\Models\DigitalProductVariation;
@@ -668,13 +670,30 @@ class CartManager
                     if (!isset($shipping)) {
                         $shipping = new CartShipping();
                     }
-                    $getShippingCost = ShippingMethod::find($request['shipping_method_id']);
-                    if (!$getShippingCost) {
+                    // The third write of a cart-shipping row, and the same question the two shipping steps ask: whether the id the
+                    // device sent names a method THIS cart group may be charged (H1-14). `$sellerShippingList` above is that list, and
+                    // this used to look the id up with `ShippingMethod::find()` beside it.
+                    $chosenMethod = app(ChosenShippingMethod::class)->offeredFor(
+                        cartGroupId: $cart['cart_group_id'],
+                        methodId: $request['shipping_method_id'],
+                    );
+                    if (!$chosenMethod) {
                         return ['status' => 0, 'message' => translate('Selected_shipping_method_not_found')];
                     }
+                    // And the same destination rate, so a charge banked here and one banked at the shipping step are one rule. No address
+                    // has been chosen at this point in most baskets, and the quote then falls back to the method's own cost, as before.
+                    $quote = app(DestinationShippingCost::class)->quoteFor(
+                        cartGroupId: $cart['cart_group_id'],
+                        methodCost: (float) $chosenMethod->cost,
+                        addressId: session('address_id'),
+                        methodId: $chosenMethod->id,
+                    );
                     $shipping['cart_group_id'] = $cart['cart_group_id'];
-                    $shipping['shipping_method_id'] = $request['shipping_method_id'];
-                    $shipping['shipping_cost'] = $getShippingCost->cost ?? 0;
+                    $shipping['shipping_method_id'] = $chosenMethod->id;
+                    $shipping['shipping_cost'] = $quote['cost'];
+                    if (Schema::hasColumn('cart_shippings', 'rate_source')) {
+                        $shipping['rate_source'] = $quote['source'];
+                    }
                     $shipping->save();
 
                     $cart['free_delivery_order_amount'] = OrderManager::getFreeDeliveryOrderAmountArray($cart['cart_group_id']);
@@ -683,7 +702,7 @@ class CartManager
                         'status' => 1,
                         'redirect_to' => 'checkout',
                         'cart' => $cart,
-                        'cart_shipping_cost' => $getShippingCost->cost ?? 0,
+                        'cart_shipping_cost' => $quote['cost'],
                         'message' => translate('successfully_added') . '!',
                     ];
                 }

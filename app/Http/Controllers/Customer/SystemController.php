@@ -38,27 +38,37 @@ class SystemController extends Controller
 
     public function setShippingMethod(Request $request): JsonResponse
     {
-        // Resolved once, for the whole request, and before the loop below starts rewriting the request it reads.
-        $method = app(ChosenShippingMethod::class)->offered($request['id']);
+        $chosenId = $request['id'];
+        $groupIds = $request['cart_group_id'] == 'all_cart_group'
+            ? CartManager::get_cart_group_ids()
+            : (CartManager::holdsCartGroup(cartGroupId: $request['cart_group_id']) ? [$request['cart_group_id']] : null);
 
-        if ($method === null) {
-            return response()->json(['status' => 0, 'message' => translate('shipping_method_is_unavailable')]);
-        }
-
-        if ($request['cart_group_id'] == 'all_cart_group') {
-            foreach (CartManager::get_cart_group_ids() as $groupId) {
-                $request['cart_group_id'] = $groupId;
-                self::insertIntoCartShipping($request, $method);
-            }
-        } elseif (CartManager::holdsCartGroup(cartGroupId: $request['cart_group_id'])) {
-            self::insertIntoCartShipping($request, $method);
-        } else {
+        if ($groupIds === null) {
             return response()->json(['status' => 0]);
         }
+
+        // Every group is asked for itself and nothing is written until all of them have answered, so one refused group leaves the cart
+        // exactly as it was rather than half re-rated.
+        $methods = [];
+        foreach ($groupIds as $groupId) {
+            $method = app(ChosenShippingMethod::class)->offeredFor(cartGroupId: $groupId, methodId: $chosenId);
+
+            if ($method === null) {
+                return response()->json(['status' => 0, 'message' => translate('shipping_method_is_unavailable')]);
+            }
+
+            $methods[] = ['group_id' => $groupId, 'method' => $method];
+        }
+
+        foreach ($methods as $chosen) {
+            $request['cart_group_id'] = $chosen['group_id'];
+            self::insertIntoCartShipping($request, $chosen['method']);
+        }
+
         return response()->json(['status' => 1]);
     }
 
-    /** @param ShippingMethod $method the method this checkout may be charged for, as `ChosenShippingMethod::offered()` resolved it */
+    /** @param ShippingMethod $method the method this cart group may be charged, as `ChosenShippingMethod::offeredFor()` resolved it */
     public static function insertIntoCartShipping($request, ShippingMethod $method): void
     {
         $shipping = CartShipping::where(['cart_group_id' => $request['cart_group_id']])->first();
