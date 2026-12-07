@@ -112,13 +112,18 @@ class StorefrontCouponFormMoneyTest extends TestCase
     }
 
     /** The platform's own currency settings. Three decimals mean the platform itself trades in dinars, so its rate is the dinar's. */
-    private function usePlatform(string $currencyModel, int $decimals): void
+    /**
+     * `$currency` names the platform's default currency when it is not the one the decimals imply: every case but the mismatch below
+     * trades in a currency whose own decimals are the setting, which is why three decimals means the dinar and two mean the riyal.
+     */
+    private function usePlatform(string $currencyModel, int $decimals, ?string $currency = null): void
     {
         DB::table('business_settings')->where('type', 'currency_model')->update(['value' => $currencyModel]);
         DB::table('business_settings')->where('type', 'decimal_point_settings')->update(['value' => (string) $decimals]);
 
-        if ($decimals === 3) {
-            DB::table('business_settings')->where('type', 'system_default_currency')->update(['value' => (string) DB::table('currencies')->where('code', 'KWD')->value('id')]);
+        if ($currency !== null || $decimals === 3) {
+            DB::table('business_settings')->where('type', 'system_default_currency')
+                ->update(['value' => (string) DB::table('currencies')->where('code', $currency ?? 'KWD')->value('id')]);
         }
 
         clearWebConfigCacheKeys();
@@ -314,6 +319,44 @@ class StorefrontCouponFormMoneyTest extends TestCase
 
         $this->assertSame($before, $this->storedAmounts($id));
         $this->assertSame($this->fieldsTheVendorTyped($typed), $this->fieldsOfTheVendorsEditForm($id), 'and the form is stable: a second edit shows the same figures');
+    }
+
+    /**
+     * THE PLATFORM'S FALLBACK SETTING LOSES THE THIRD DECIMAL OF A THREE-DECIMAL CURRENCY, and a seller who opens a coupon and saves it
+     * unchanged is what spends it. Pinned, not repaired: which repair is wanted is money policy (the register's decimals family), and
+     * the cases above cover the dinar with the setting at 3, where nothing is lost.
+     *
+     * The form field is floored to `decimal_point_settings` (`usdToDefaultCurrencyForEditing`), so a dinar coupon of 50.505 is shown as
+     * 50.5 while the platform setting is 2 -- which is what the platform falls back to when the setting is absent. The field is not a
+     * read-out: it posts back what it shows, so the save writes 50.5 and five fils of the minimum purchase are gone from the row. The
+     * vendor form also hard-codes `step=".01"`, so the seller could not type the third decimal back in even having noticed.
+     */
+    public function test_a_three_decimal_coupon_loses_its_third_decimal_when_the_platform_shows_two(): void
+    {
+        $this->usePlatform(currencyModel: 'single_currency', decimals: 2, currency: 'KWD');
+        $this->actAsTheVendor();
+        $id = $this->addTheVendorsCoupon(['discount_type' => 'amount', 'min_purchase' => 50.505, 'discount' => 5.505, 'max_discount' => 10.505]);
+
+        $shown = $this->fieldsOfTheVendorsEditForm($id);
+        $this->postTheVendorsEditFormBack($id, $shown, 'amount');
+
+        $this->assertSame(
+            ['discount' => '5.5', 'max_discount' => '0', 'min_purchase' => '50.5'],
+            $shown,
+            'the dinar amounts 5.505 and 50.505 are shown with the third decimal cut, because the platform setting is 2. If this case '
+            . 'fails because the figures now come back whole, the loss has been repaired: say which repair was chosen here and in I-279',
+        );
+        $this->assertSame(
+            ['min_purchase' => 50.5, 'discount' => 5.5, 'max_discount' => 0.0],
+            $this->storedAmounts($id),
+            'and the loss is spent, not only displayed: posting the form back unchanged wrote the floored figures over the typed ones',
+        );
+        $this->assertStringContainsString(
+            'step=".01"',
+            $this->get(route('vendor.coupon.update', ['id' => $id]))->assertOk()->getContent(),
+            'the seller cannot type the third decimal back either: the vendor form fixes its step at two decimals whatever the currency '
+            . 'is, where the admin form uses step="any"',
+        );
     }
 
     // ---- the helpers, and what the platform still displays ------------------------------------------------------------------------
