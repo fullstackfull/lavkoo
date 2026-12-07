@@ -157,10 +157,11 @@ class NotificationTypeRegistryTest extends TestCase
         return $cases;
     }
 
-    public function test_only_the_two_marketing_senders_ask_the_stop(): void
+    public function test_only_the_marketing_senders_ask_the_stop(): void
     {
         $this->assertSame([
             'app/Http/Controllers/Admin/CartMarketingController.php',
+            'app/Listeners/SendReferralRegistrationNotificationListener.php',
             'app/Services/Retention/AbandonedCartService.php',
             'app/Services/Storefront/StorefrontMarketingStop.php',
         ], $this->scanner()->filesNaming('StorefrontMarketingStop'), 'A sender that asks the stop is a marketing sender: classify it in NotificationTypeRegistry and list it here. No order, refund, payment or code message asks it.');
