@@ -3,6 +3,7 @@
 namespace Tests\Feature\Storefront;
 
 use App\Services\Storefront\OrderStorefrontSnapshot;
+use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use RuntimeException;
@@ -117,6 +118,66 @@ class OrderMoneyRowCurrencyTest extends ApiAddressTestCase
      * its products belong to, so a line that asked for the order's currency at the moment it was inserted would find the order still empty and
      * record a NULL. No money row of a stamped order may hold one.
      */
+    /**
+     * An order whose lines belong to one market, stamped while ANOTHER market is being served: it records the market its lines belong to
+     * and NO currency.
+     *
+     * This is the one branch of this writer nothing drove. `recordCurrency` asks for a currency only when the request names no market or
+     * names the order's own; otherwise it writes the country and leaves the currency null. It is a refusal and not a fallback: an order
+     * reached from a storefront other than its own is an order whose amounts could be in either market's money, and a writer that guessed
+     * would label thirty dinars as thirty dirhams -- the whole defect this column exists to stop. Null means unknown, which every reader
+     * of these columns already treats as "print by the platform's settings as before".
+     *
+     * Called on the service rather than through a checkout, because a checkout cannot reach it: the catalogue is narrowed per market, so
+     * no shopper on the Emirati storefront can buy a Kuwaiti line. It guards the paths that do not go through that narrowing -- a console
+     * command, a queue worker, an import -- and the control below is the same call from the order's own market, which must still record
+     * the dinars.
+     */
+    public function test_an_order_stamped_while_another_market_is_served_records_its_market_and_no_currency(): void
+    {
+        $order = $this->placeOrderFrom(country: 'KW', productId: self::KUWAITI_PRODUCT);
+        $this->forgetWhatTheOrderRecorded(orderId: $order->id);
+
+        StorefrontResolver::fromConfig()->context(explicitChoice: 'AE')->serve(
+            fn (): null => app(OrderStorefrontSnapshot::class)->record(orderId: $order->id),
+        );
+
+        $this->assertSame(
+            ['KW', null, null],
+            $this->whatTheOrderRecorded(orderId: $order->id),
+            'the market of the lines is recorded and the money is left unknown rather than guessed from the storefront being served',
+        );
+
+        $this->forgetWhatTheOrderRecorded(orderId: $order->id);
+
+        StorefrontResolver::fromConfig()->context(explicitChoice: 'KW')->serve(
+            fn (): null => app(OrderStorefrontSnapshot::class)->record(orderId: $order->id),
+        );
+
+        $this->assertSame(
+            ['KW', self::SOLD_IN, '1'],
+            $this->whatTheOrderRecorded(orderId: $order->id),
+            'the control: asked from the order\'s own market, the same call records the dinars it was sold in',
+        );
+    }
+
+    private function forgetWhatTheOrderRecorded(int|string $orderId): void
+    {
+        DB::table('orders')->where('id', $orderId)->update(['storefront_country' => null, 'currency_code' => null, 'currency_rate' => null]);
+    }
+
+    /** @return array{0: ?string, 1: ?string, 2: ?string} the market, the currency and the rate the order holds, the rate as text so engines that answer "1.00" and "1" agree */
+    private function whatTheOrderRecorded(int|string $orderId): array
+    {
+        $recorded = DB::table('orders')->where('id', $orderId)->sole();
+
+        return [
+            $recorded->storefront_country,
+            $recorded->currency_code,
+            $recorded->currency_rate === null ? null : (string) (float) $recorded->currency_rate,
+        ];
+    }
+
     public function test_no_money_row_of_a_stamped_order_is_left_without_a_currency(): void
     {
         $order = $this->liveThroughAnOrder(country: 'KW', productId: self::KUWAITI_PRODUCT);
