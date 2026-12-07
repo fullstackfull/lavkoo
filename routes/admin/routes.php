@@ -111,13 +111,10 @@ use App\Http\Controllers\Admin\Settings\VendorRegistrationSettingController;
 use App\Http\Controllers\Admin\Notification\PushNotificationSettingsController;
 use App\Http\Controllers\Admin\ThirdParty\MetaAppIntegrationController;
 //التكامل مع باقي المنصات////////////////////////////////////////////////////////////////// 30/8/2026
-use App\Http\Controllers\Admin\IntegrationController;
-use App\Http\Controllers\Admin\IntegrationTemplateController;
 use App\Http\Controllers\Admin\CartMarketingController;
 use App\Http\Controllers\Admin\ManualMessageController;
 use App\Http\Controllers\Admin\AppCarouselController;
 use App\Http\Controllers\Admin\ZenderSettingController;
-use App\Http\Controllers\Admin\DeliverySyriaSettingController;
 use App\Http\Middleware\EnsureMasterAdmin;
 /*
 | Lynomia/Zender OTP gateway settings, app carousel, manual messages and cart marketing.
