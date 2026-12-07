@@ -6563,6 +6563,10 @@ ____________________________________________________on_search_engines_and_see_th
 	'channel_taxonomy_mapping_not_recorded' => 'لم يُسجّل شيء: لم تُنفّذ هذه المنصّة ترحيل مطابقات التصنيفات',
 	'channel_taxonomy_mapping_not_found' => 'لم تعد هذه المطابقة موجودة',
 	'channel_taxonomy_mapping_forgotten' => 'أُزيلت المطابقة',
+	'what_this_publish_is_for' => 'ما يشمله هذا النشر',
+	'the_website_and_the_apps' => 'الموقع والتطبيقات',
+	'the_website_only' => 'الموقع فقط',
+	'the_apps_only' => 'التطبيقات فقط',
 	'choose_the_channels_product_type' => 'اختر نوع المنتج لدى القناة',
 	'the_channels_product_type_from_the_list_help' => 'الأنواع التي سجّلها المشغّل لهذه القناة. سجّل نوعًا آخر من شاشة مطابقة تصنيفات القنوات.',
 ];

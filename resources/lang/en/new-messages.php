@@ -11906,6 +11906,10 @@ return [
 	'channel_taxonomy_mapping_not_recorded' => 'Nothing was recorded: this installation has not run the taxonomy mapping migration',
 	'channel_taxonomy_mapping_not_found' => 'That mapping no longer exists',
 	'channel_taxonomy_mapping_forgotten' => 'Mapping forgotten',
+	'what_this_publish_is_for' => 'What this publish is for',
+	'the_website_and_the_apps' => 'The website and the apps',
+	'the_website_only' => 'The website only',
+	'the_apps_only' => 'The apps only',
 	'choose_the_channels_product_type' => 'Choose the channel\'s product type',
 	'the_channels_product_type_from_the_list_help' => 'The types an operator recorded for this channel. Record one more on the channel taxonomy screen.',
 ];
