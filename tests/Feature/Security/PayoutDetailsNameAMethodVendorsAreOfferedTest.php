@@ -209,7 +209,7 @@ class PayoutDetailsNameAMethodVendorsAreOfferedTest extends TestCase
             $table->unsignedBigInteger('user_id');
             $table->unsignedBigInteger('withdraw_method_id');
             $table->string('method_name');
-            $table->text('method_info')->nullable();
+            $table->json('method_info')->nullable();
             $table->boolean('is_active')->default(true);
             $table->boolean('is_default')->default(false);
             $table->timestamps();

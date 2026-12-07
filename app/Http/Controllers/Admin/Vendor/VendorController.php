@@ -844,7 +844,7 @@ class VendorController extends BaseController
         }
 
         if (isset($withdraw->seller->cm_firebase_token) && $withdraw->seller->cm_firebase_token) {
-            event(new WithdrawStatusUpdateEvent(key: 'withdraw_request_status_message', type: 'seller', lang: $withdraw->deliveryMan?->app_language ?? getDefaultLanguage(), status: $request['approved'], fcmToken: $withdraw->seller?->cm_firebase_token));
+            event(new WithdrawStatusUpdateEvent(key: 'withdraw_request_status_message', type: 'seller', lang: $withdraw->seller?->app_language ?? getDefaultLanguage(), status: $request['approved'], fcmToken: $withdraw->seller?->cm_firebase_token));
         }
 
         if ($request['approved'] == 1) {

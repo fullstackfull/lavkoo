@@ -50,6 +50,8 @@ trait BuildsSellerWithdrawSchema
             $table->text('auth_token')->nullable();
             $table->string('bank_name')->nullable();
             $table->string('account_no')->nullable();
+            $table->string('app_language')->nullable();
+            $table->string('cm_firebase_token')->nullable();
             $table->string('remember_token')->nullable();
             $table->timestamps();
             $table->softDeletes();

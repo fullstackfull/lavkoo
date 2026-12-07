@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Security;
 
+use App\Events\WithdrawStatusUpdateEvent;
 use App\Exceptions\AuditLineNotWrittenException;
 use App\Http\Controllers\Admin\Vendor\VendorController;
 use App\Models\Admin;
@@ -160,6 +161,23 @@ class AWithdrawalDecisionRecordsItselfTest extends TestCase
         $this->assertSame((string) self::REQUEST, $line['subject_id']);
         $this->assertSame(['approved' => 0], json_decode((string) $line['before'], true));
         $this->assertSame(['approved' => self::APPROVE], json_decode((string) $line['after'], true));
+    }
+
+    /**
+     * The seller is told in the language their own app asked for.
+     *
+     * The push read `$withdraw->deliveryMan?->app_language`, and a seller's payout request names no delivery man, so every seller was
+     * told in the platform's default language however their app was set.
+     */
+    public function test_the_seller_is_told_in_their_own_language(): void
+    {
+        DB::table('sellers')->where('id', self::SELLER)->update(['app_language' => 'ar', 'cm_firebase_token' => 'seller-device-token']);
+
+        $this->decide(self::APPROVE);
+
+        Event::assertDispatched(WithdrawStatusUpdateEvent::class, static fn (WithdrawStatusUpdateEvent $event): bool => $event->lang === 'ar'
+            && $event->type === 'seller'
+            && $event->fcmToken === 'seller-device-token');
     }
 
     public function test_a_denial_leaves_a_line_saying_it_was_refused(): void
