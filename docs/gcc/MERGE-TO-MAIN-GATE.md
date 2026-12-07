@@ -556,9 +556,30 @@ is unchanged from `4256f69b` because the one commit between them edits a file th
 ## The CI reading, job by job — run 933 on `4256f69b`
 
 Run [933](https://github.com/fullstackfull/lavkoo/actions/runs/47769151090) was **dispatched on the branch**, which is
-why it survived the pushes that had cancelled five PR runs in a row: `cancel-in-progress` applies to the
-`pull_request` event, and a `workflow_dispatch` run on the same ref is not in that group. It was verified to survive
-one: `5389ed22` was pushed while it was running and it kept running.
+why it survived the pushes that had cancelled five runs in a row. Read from the workflow rather than inferred, and the
+reason is twofold:
+
+```yaml
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+```
+
+A push to a feature branch triggers **no run at all** — `push` is limited to `main` — so what those five pushes
+cancelled was never a run of the branch: each push updated PR 220's head, which re-triggered PR 220's own run in group
+`ci-refs/pull/220/merge` and cancelled the previous one. A dispatch run sits in `ci-refs/heads/<branch>`, a different
+group, and `cancel-in-progress` is false for it anyway. Verified on this run: three pushes of this branch landed while
+933 was running and it kept running.
+
+An earlier draft of this section claimed `5389ed22` had been pushed while 933 ran and that this was the proof. That
+push had in fact gone to a stale local ref of another name and had not landed, so the claim was wrong even though its
+conclusion was right. The pushes above are the ones that did land.
 
 The five criteria that convert on this run live in five test directories, and what was read is that each directory ran
 inside a **green** job on **both** engines. The job's own `phpunit` invocation is in its log, so the path list below is
