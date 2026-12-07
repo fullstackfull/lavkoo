@@ -126,6 +126,43 @@ class CiNoJobIsCancelledByItsOwnCeilingTest extends TestCase
      */
     private const RUN_877_DID_NOT_FINISH = 'see the docblock';
 
+    /**
+     * RUN 947 (`47794382812`, head `eea5897a`, the merge head of pull request 221): 61 of 62 jobs green, the one red being
+     * `Deployment overlay (artifact, deploys nothing)`, which is red on every head by design. It is the first run in which BOTH of the
+     * splits the docblocks above promised have readings, so it is the run that says whether splitting was the right answer.
+     *
+     * **The SQLite shards, which run 877's docblock asked for.** Four cells, 40.4 to 54.8 minutes, against the SAME `timeout 6600` the
+     * unsharded job reached at 99 per cent of the suite. The slowest shard has about 55 minutes of margin where the job it replaced had
+     * none, and the bound was never raised to get it: the suite was cut in two complements and each half now fits twice over. That is the
+     * measurement the shard's own docblock said to come back with.
+     *
+     * **`Storefront tests, MySQL 8` is now a THIRD reading of the group this bound has twice bitten:** 76m07s in run 723, 86m34s in run
+     * 724, 79m06s here. Three readings spanning 14 per cent, every one under the 110 the step allows, so the bound stays where run 724 put
+     * it back. The newest figure is NOT the one to carry forward -- `theSlowestEachJobHasBeenMeasuredAt()` keeps run 724's 86.6, because a
+     * run that happened to be quicker retires nothing -- and the answer if a later reading eats the remaining margin is still the split
+     * `.github/workflows/ci.yml` names in the job's own comment, not a second raise.
+     *
+     * **The strict-mode split.** The single `Strict-mode tests, MariaDB 11.4.2` that read 93.5 in run 722 -- 16.5 minutes under its bound,
+     * the tightest margin this class has ever recorded -- is two cells here, 75.3 and 34.7. They sum to more than the old reading because
+     * each pays its own checkout, install and engine start; what the split bought is that the larger half now has 35 minutes of margin
+     * instead of 16.5, and a failure in one half no longer costs the other half's result.
+     *
+     * @var array<string, array{job: string, minutes: float}>
+     */
+    private const MEASURED_IN_RUN_947 = [
+        'Storefront tests, MySQL 8' => ['job' => 'tests-mysql', 'minutes' => 79.1],
+        'Fulfillment + security tests, MySQL 8' => ['job' => 'tests-mysql', 'minutes' => 64.8],
+        'Marketplace and ledger tests, MySQL 8' => ['job' => 'tests-mysql', 'minutes' => 64.2],
+        'Strict-mode tests, MariaDB 11.4.2 (channels, money and catalogue)' => ['job' => 'tests-strict-mode', 'minutes' => 75.3],
+        'Strict-mode tests, MariaDB 11.4.2 (fulfillment, costs and the rest)' => ['job' => 'tests-strict-mode', 'minutes' => 34.7],
+        'Strict-mode storefront tests, MariaDB 11.4.2' => ['job' => 'tests-strict-mode-storefront', 'minutes' => 50.3],
+        'Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z)' => ['job' => 'tests-mysql-sales-channels', 'minutes' => 48.8],
+        'Tests, SQLite (PHP 8.3, storefront-security-channels)' => ['job' => 'tests-sqlite', 'minutes' => 54.8],
+        'Tests, SQLite (PHP 8.2, the-rest)' => ['job' => 'tests-sqlite', 'minutes' => 51.2],
+        'Tests, SQLite (PHP 8.2, storefront-security-channels)' => ['job' => 'tests-sqlite', 'minutes' => 45.5],
+        'Tests, SQLite (PHP 8.3, the-rest)' => ['job' => 'tests-sqlite', 'minutes' => 40.4],
+    ];
+
     public function test_every_job_declares_a_ceiling(): void
     {
         $missing = [];
@@ -244,7 +281,7 @@ class CiNoJobIsCancelledByItsOwnCeilingTest extends TestCase
     {
         $slowest = self::MEASURED_IN_RUN_682;
 
-        foreach ([self::MEASURED_IN_RUN_722, self::MEASURED_IN_RUN_724] as $record) {
+        foreach ([self::MEASURED_IN_RUN_722, self::MEASURED_IN_RUN_724, self::MEASURED_IN_RUN_947] as $record) {
             foreach ($record as $name => $measurement) {
                 if (!isset($slowest[$name]) || $measurement['minutes'] > $slowest[$name]['minutes']) {
                     $slowest[$name] = $measurement;
