@@ -7230,4 +7230,5 @@ return [
 	"zip" => "ज़िप",
 	"zip_Code" => "ज़िप कोड",
 	"zip_code" => "ज़िप कोड",
+	'shipping_method_is_unavailable' => 'यह शिपिंग विधि उपलब्ध नहीं है',
 ];

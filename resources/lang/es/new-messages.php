@@ -7812,4 +7812,5 @@ return [
 	'mail_configuration_check' => 'Mail configuration check',
 	'in_house_fulfillment' => 'Fulfilled in house',
 	'unknown_fulfillment_source' => 'Fulfillment source unknown',
+	'shipping_method_is_unavailable' => 'This shipping method is not available',
 ];

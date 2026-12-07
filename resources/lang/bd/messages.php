@@ -7230,4 +7230,5 @@ return [
 	"zip" => "জিপ",
 	"zip_Code" => "জিপ কোড",
 	"zip_code" => "জিপ কোড",
+	'shipping_method_is_unavailable' => 'এই শিপিং পদ্ধতি উপলব্ধ নয়',
 ];

@@ -10,6 +10,7 @@ use App\Models\ShippingMethod;
 use App\Models\ShippingType;
 use App\Utils\CartManager;
 use App\Services\Address\OrderAddressService;
+use App\Services\Shipping\ChosenShippingMethod;
 use App\Services\Shipping\DestinationShippingCost;
 use Illuminate\Support\Facades\Schema;
 use App\Utils\Helpers;
@@ -49,16 +50,22 @@ class ShippingMethodController extends Controller
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)]);
         }
 
-        // Once, for the whole request, and before the loop below starts rewriting the request it reads.
+        // Both ids a device sent are resolved once, for the whole request, and before the loop below starts rewriting the request it reads.
+        $method = app(ChosenShippingMethod::class)->offered($request['id']);
+
+        if ($method === null) {
+            return response()->json(['errors' => [['code' => 'id', 'message' => translate('shipping_method_is_unavailable')]]], 403);
+        }
+
         $destinationId = self::destinationOwnedByTheCaller($request)?->id;
 
         if ($request['cart_group_id'] == 'all_cart_group') {
             foreach (CartManager::get_cart_group_ids(request: $request) as $group_id) {
                 $request['cart_group_id'] = $group_id;
-                self::insert_into_cart_shipping($request, $destinationId);
+                self::insert_into_cart_shipping($request, $method, $destinationId);
             }
         } elseif (CartManager::holdsCartGroup(cartGroupId: $request['cart_group_id'], request: $request)) {
-            self::insert_into_cart_shipping($request, $destinationId);
+            self::insert_into_cart_shipping($request, $method, $destinationId);
         } else {
             return response()->json(['errors' => [['code' => 'cart_group_id', 'message' => translate('Unauthorized')]]], 403);
         }
@@ -89,22 +96,25 @@ class ShippingMethodController extends Controller
         );
     }
 
-    /** @param int|string|null $destinationId the address the caller owns, as `destinationOwnedByTheCaller()` resolved it */
-    public static function insert_into_cart_shipping($request, int|string|null $destinationId): void
+    /**
+     * @param ShippingMethod $method the method this checkout may be charged for, as `ChosenShippingMethod::offered()` resolved it
+     * @param int|string|null $destinationId the address the caller owns, as `destinationOwnedByTheCaller()` resolved it
+     */
+    public static function insert_into_cart_shipping($request, ShippingMethod $method, int|string|null $destinationId): void
     {
         $shipping = CartShipping::where(['cart_group_id' => $request['cart_group_id']])->first();
         if (isset($shipping) == false) {
             $shipping = new CartShipping();
         }
         $shipping['cart_group_id'] = $request['cart_group_id'];
-        $shipping['shipping_method_id'] = $request['id'];
+        $shipping['shipping_method_id'] = $method->id;
         // The same destination rate the website charges (H1-08). While no address of the caller's has been chosen the method's own cost
         // stands, exactly as it did before this existed.
         $quote = app(DestinationShippingCost::class)->quoteFor(
             cartGroupId: $request['cart_group_id'],
-            methodCost: (float) ShippingMethod::find($request['id'])->cost,
+            methodCost: (float) $method->cost,
             addressId: $destinationId,
-            methodId: $request['id'],
+            methodId: $method->id,
         );
         $shipping['shipping_cost'] = $quote['cost'];
         if (Schema::hasColumn('cart_shippings', 'rate_source')) {

@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Utils\Helpers;
 use App\Http\Controllers\Controller;
 use App\Models\ShippingMethod;
+use App\Services\Shipping\ChosenShippingMethod;
 use App\Services\Shipping\DestinationShippingCost;
 use Illuminate\Support\Facades\Schema;
 use App\Models\CartShipping;
@@ -37,32 +38,40 @@ class SystemController extends Controller
 
     public function setShippingMethod(Request $request): JsonResponse
     {
+        // Resolved once, for the whole request, and before the loop below starts rewriting the request it reads.
+        $method = app(ChosenShippingMethod::class)->offered($request['id']);
+
+        if ($method === null) {
+            return response()->json(['status' => 0, 'message' => translate('shipping_method_is_unavailable')]);
+        }
+
         if ($request['cart_group_id'] == 'all_cart_group') {
             foreach (CartManager::get_cart_group_ids() as $groupId) {
                 $request['cart_group_id'] = $groupId;
-                self::insertIntoCartShipping($request);
+                self::insertIntoCartShipping($request, $method);
             }
         } elseif (CartManager::holdsCartGroup(cartGroupId: $request['cart_group_id'])) {
-            self::insertIntoCartShipping($request);
+            self::insertIntoCartShipping($request, $method);
         } else {
             return response()->json(['status' => 0]);
         }
         return response()->json(['status' => 1]);
     }
 
-    public static function insertIntoCartShipping($request): void
+    /** @param ShippingMethod $method the method this checkout may be charged for, as `ChosenShippingMethod::offered()` resolved it */
+    public static function insertIntoCartShipping($request, ShippingMethod $method): void
     {
         $shipping = CartShipping::where(['cart_group_id' => $request['cart_group_id']])->first();
         if (isset($shipping) == false) {
             $shipping = new CartShipping();
         }
         $shipping['cart_group_id'] = $request['cart_group_id'];
-        $shipping['shipping_method_id'] = $request['id'];
+        $shipping['shipping_method_id'] = $method->id;
         $quote = app(DestinationShippingCost::class)->quoteFor(
             cartGroupId: $request['cart_group_id'],
-            methodCost: (float) ShippingMethod::find($request['id'])->cost,
+            methodCost: (float) $method->cost,
             addressId: session('address_id'),
-            methodId: $request['id'],
+            methodId: $method->id,
         );
         $shipping['shipping_cost'] = $quote['cost'];
         // Which rule produced the charge (H1-08), so the order can carry it and the figure can be explained afterwards.

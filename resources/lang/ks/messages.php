@@ -9535,4 +9535,5 @@ return [
 	"notify_finance_integrity" => "أرباح مفقودة",
 	"issue_updated" => "تم تحديث المشكلة",
 	"issue_not_found" => "المشكلة غير موجودة",
+	'shipping_method_is_unavailable' => 'طريقة الشحن هذه غير متاحة',
 ];

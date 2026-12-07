@@ -11888,4 +11888,5 @@ return [
 	'channel_taxonomy_mapping_forgotten' => 'The mapping was forgotten',
 	'choose_the_channels_product_type' => 'Choose the product type the channel uses',
 	'the_channels_product_type_from_the_list_help' => 'The types recorded for this channel on the channel taxonomy screen. What the channel requires is asked for the type chosen here.',
+	'shipping_method_is_unavailable' => 'This shipping method is not available',
 ];
