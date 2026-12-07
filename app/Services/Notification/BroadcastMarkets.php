@@ -2,10 +2,8 @@
 
 namespace App\Services\Notification;
 
-use App\Services\Staff\StaffCountryScope;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Storefront\StorefrontPushTopics;
-use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\Schema;
@@ -50,20 +48,15 @@ final class BroadcastMarkets
      */
     public function choices(): array
     {
-        if (!$this->applies()) {
-            return [];
-        }
-
-        $configured = StorefrontResolver::fromConfig()->configuredCountries();
-        $allowed = app(StaffCountryScope::class)->countriesOf(admin: auth('admin')->user());
-
-        return $allowed === null ? $configured : array_values(array_intersect($configured, $allowed));
+        // The rule itself is OperatorMarkets', because the wording screens ask the same question about the market whose words are being
+        // written and a second copy of it would be a broadcast published to one market and wording written for another.
+        return $this->applies() ? app(OperatorMarkets::class)->choices() : [];
     }
 
     /** Whether this employee may send a broadcast to every market. A restricted employee may not: their reach is their own markets. */
     public function mayChooseEveryMarket(): bool
     {
-        return app(StaffCountryScope::class)->countriesOf(admin: auth('admin')->user()) === null;
+        return app(OperatorMarkets::class)->mayActForThePlatform();
     }
 
     /**

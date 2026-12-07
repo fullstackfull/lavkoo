@@ -18590,4 +18590,8 @@ return [
 	'send_me_offers_and_news_by_push' => 'أرسلوا لي العروض والأخبار كإشعارات',
 	'staff_scope' => 'نطاق الموظف',
 	'staff_permission_transactions_every_country' => 'المعاملات: قراءة معاملات المحفظة والولاء والطلبات والاستردادات في كل الدول',
+	'wording_for' => 'صياغة الرسائل لـ',
+	'all_markets_platform_default' => 'كل الأسواق (صياغة المنصّة نفسها)',
+	'you_are_writing_the_wording_of_one_market' => 'أنت تكتب صياغة سوق واحد',
+	'a_message_left_empty_follows_the_platform_wording_shown_as_the_placeholder' => 'الرسالة التي تُترك فارغة تتبع صياغة المنصّة، وهي الظاهرة كنص توضيحي',
 ];

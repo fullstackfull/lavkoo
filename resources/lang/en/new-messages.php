@@ -11876,4 +11876,8 @@ return [
 	'confirm_your_password_to_continue' => 'Confirm your password to continue',
 	'the_country_you_chose_for_this_import_is_not_a_country_this_shop_sells_in' => 'The country you chose for this import is not a country this shop sells in',
 	'the_country_these_products_are_imported_into' => 'The country these products are imported into',
+	'wording_for' => 'Wording for',
+	'all_markets_platform_default' => 'All markets (the platform\'s own wording)',
+	'you_are_writing_the_wording_of_one_market' => 'You are writing the wording of one market',
+	'a_message_left_empty_follows_the_platform_wording_shown_as_the_placeholder' => 'A message left empty follows the platform wording, shown as the placeholder',
 ];

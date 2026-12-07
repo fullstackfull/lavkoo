@@ -6533,4 +6533,8 @@ ____________________________________________________on_search_engines_and_see_th
 	'confirm_your_password_to_continue' => 'أكِّد كلمة المرور للمتابعة',
 	'the_country_you_chose_for_this_import_is_not_a_country_this_shop_sells_in' => 'الدولة التي اخترتها لهذا الاستيراد ليست دولة يبيع فيها هذا المتجر',
 	'the_country_these_products_are_imported_into' => 'الدولة التي تُستورد إليها هذه المنتجات',
+	'wording_for' => 'صياغة الرسائل لـ',
+	'all_markets_platform_default' => 'كل الأسواق (صياغة المنصّة نفسها)',
+	'you_are_writing_the_wording_of_one_market' => 'أنت تكتب صياغة سوق واحد',
+	'a_message_left_empty_follows_the_platform_wording_shown_as_the_placeholder' => 'الرسالة التي تُترك فارغة تتبع صياغة المنصّة، وهي الظاهرة كنص توضيحي',
 ];

@@ -4,6 +4,7 @@ namespace App\Services\Notification;
 
 use App\Models\NotificationMessage;
 use App\Models\Translation;
+use App\Services\Notification\Contracts\HoldsAMarketsOwnRow;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Container\Attributes\Singleton;
@@ -38,7 +39,7 @@ use Illuminate\Support\Facades\Schema;
  * reads the row it has always read.
  */
 #[Singleton]
-final class MarketNotificationText
+final class MarketNotificationText implements HoldsAMarketsOwnRow
 {
     public const COLUMN = 'storefront_country';
 

@@ -2,7 +2,7 @@
     <ul class="nav nav-pills nav--tab" id="pills-tab" role="tablist">
         <li class="nav-item" role="presentation">
             <a class="nav-link {{ Request::is('admin/push-notification/index') && (!request('type') || request('type') == 'customer') ? 'active' : '' }}"
-               href="{{ route('admin.push-notification.index', ['type' => 'customer']) }}"
+               href="{{ route('admin.push-notification.index', ['type' => 'customer', 'market' => request('market')]) }}"
                role="tab" aria-selected="true">
                 {{ translate('Customer') }}
             </a>
@@ -10,7 +10,7 @@
 
         <li class="nav-item" role="presentation">
             <a class="nav-link {{ Request::is('admin/push-notification/index') && request('type') == 'vendor' ? 'active' : '' }}"
-               href="{{ route('admin.push-notification.index', ['type' => 'vendor']) }}"
+               href="{{ route('admin.push-notification.index', ['type' => 'vendor', 'market' => request('market')]) }}"
                role="tab" aria-selected="true">
                 {{ translate('Vendor') }}
             </a>
@@ -18,7 +18,7 @@
 
         <li class="nav-item" role="presentation">
             <a class="nav-link {{ Request::is('admin/push-notification/index') && request('type') == 'deliveryman' ? 'active' : '' }}"
-               href="{{ route('admin.push-notification.index', ['type' => 'deliveryman']) }}"
+               href="{{ route('admin.push-notification.index', ['type' => 'deliveryman', 'market' => request('market')]) }}"
                role="tab" aria-selected="true">
                 {{ translate('Deliveryman') }}
             </a>
