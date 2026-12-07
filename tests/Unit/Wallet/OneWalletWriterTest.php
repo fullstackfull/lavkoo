@@ -3,6 +3,7 @@
 namespace Tests\Unit\Wallet;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\MethodSource;
 use Tests\TestCase;
 
 /**
@@ -132,7 +133,7 @@ class OneWalletWriterTest extends TestCase
     #[DataProvider('theFormerCopies')]
     public function test_every_former_copy_hands_the_write_over_and_keeps_none_of_it(string $file, string $method): void
     {
-        $body = self::withoutComments("<?php\n" . self::bodyOf($file, $method));
+        $body = MethodSource::withoutComments(MethodSource::bodyOf($file, $method));
 
         $this->assertNotSame('', trim($body), "{$file} has no {$method}() to read: the delegate has been renamed or removed.");
 
@@ -187,34 +188,6 @@ class OneWalletWriterTest extends TestCase
     }
 
     /**
-     * One method's body, brace by brace, so that a rule about a method is not answered by its neighbour. The file is read as text
-     * rather than reflected on, because what is being asked is what the SOURCE holds.
-     */
-    private static function bodyOf(string $file, string $method): string
-    {
-        $source = (string) file_get_contents(base_path($file));
-        $at = strpos($source, ' function ' . $method . '(');
-        if ($at === false) {
-            return '';
-        }
-
-        $open = strpos($source, '{', $at);
-        if ($open === false) {
-            return '';
-        }
-
-        $depth = 0;
-        for ($cursor = $open; $cursor < strlen($source); $cursor++) {
-            $depth += (int) ($source[$cursor] === '{') - (int) ($source[$cursor] === '}');
-            if ($depth === 0) {
-                return substr($source, $open, $cursor - $open + 1);
-            }
-        }
-
-        return '';
-    }
-
-    /**
      * The file's code with its comments and string literals taken out, so that a rule DESCRIBED in a docblock --
      * App\Services\Wallet\Reconciliation\LedgerSpec states this very arithmetic in prose -- is not counted as a write of it.
      */
@@ -235,21 +208,6 @@ class OneWalletWriterTest extends TestCase
                 continue;
             }
             $clean .= $token[1];
-        }
-
-        return $clean;
-    }
-
-    /** The same, with the string literals left in place: see test_every_former_copy_hands_the_write_over_and_keeps_none_of_it. */
-    private static function withoutComments(string $source): string
-    {
-        $clean = '';
-        foreach (@token_get_all($source) ?: [] as $token) {
-            if (!is_array($token)) {
-                $clean .= $token;
-                continue;
-            }
-            $clean .= in_array($token[0], [T_COMMENT, T_DOC_COMMENT], true) ? "\n" : $token[1];
         }
 
         return $clean;

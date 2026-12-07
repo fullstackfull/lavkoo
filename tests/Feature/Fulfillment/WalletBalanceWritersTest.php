@@ -9,8 +9,8 @@ use RecursiveIteratorIterator;
 use Tests\Support\PlatformWriteScanner;
 
 /**
- * E-03 of the master plan: a customer's balances are changed by their writers and by nothing else. The wallet balance (users.wallet_balance) has ONE writer and the
- * loyalty points (users.loyalty_point) two, every one of them taking the row lock and writing the ledger row with the balance. Anything else that assigns, updates,
+ * E-03 of the master plan: a customer's balances are changed by their writers and by nothing else. The wallet balance (users.wallet_balance) has ONE writer and so do
+ * the loyalty points (users.loyalty_point), each taking the row lock and writing the ledger row with the balance. Anything else that assigns, updates,
  * increments or rewrites either column skips the lock or the ledger and cannot be reconciled (wallet:reconcile), so this test fails when a new one appears. It reads
  * the source and needs no database.
  *
@@ -79,10 +79,17 @@ class WalletBalanceWritersTest extends TestCase
         'app/Http/Resources/Seller/PosCustomerResource.php' => ['array key given a value'],
     ];
 
-    /** @var array<string, list<string>> file => the kind of each write of users.loyalty_point it makes */
+    /**
+     * The one file that may write users.loyalty_point.
+     *
+     * `App\Repositories\LoyaltyPointTransactionRepository::addLoyaltyPointTransaction()` and
+     * `App\Utils\CustomerManager::create_loyalty_point_transaction()` each held a copy of this write and both now hand it to
+     * `App\Services\Customer\CustomerPointsWriter`, so neither names the column any more.
+     *
+     * @var array<string, list<string>> file => the kind of each write of users.loyalty_point it makes
+     */
     private const LOYALTY_WRITERS = [
-        'app/Repositories/LoyaltyPointTransactionRepository.php' => ['assignment'],
-        'app/Utils/CustomerManager.php' => ['assignment'],
+        'app/Services/Customer/CustomerPointsWriter.php' => ['assignment'],
     ];
 
     /**
@@ -270,7 +277,8 @@ class WalletBalanceWritersTest extends TestCase
         );
     }
 
-    public function test_the_loyalty_points_are_written_by_their_two_writers_and_nothing_else(): void
+    /** One, not two: both copies of the points write hand it to App\Services\Customer\CustomerPointsWriter and keep none of it. */
+    public function test_the_loyalty_points_are_written_by_their_one_writer_and_nothing_else(): void
     {
         $this->assertOnlyTheseWrite(column: 'loyalty_point', allowed: self::LOYALTY_WRITERS + self::LOYALTY_READS_THE_SCANNER_REPORTS);
     }

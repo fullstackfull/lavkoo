@@ -58,13 +58,23 @@ class LoyaltyPointCharacterizationTest extends TestCase
         $this->assertSame(0, DB::table('loyalty_point_transactions')->count());
     }
 
-    /** Not endorsed. The repository refuses the same zero-point credit that CustomerManager writes as a zero-point row. */
-    public function test_current_behaviour_customer_manager_writes_a_zero_point_row_for_the_same_order(): void
+    /**
+     * The divergence this file pinned is gone: the two entry points answer the same.
+     *
+     * `CustomerManager::create_loyalty_point_transaction()` used to write a row of two zeroes for an order worth less than one point and
+     * answer `true`, where the repository refused it and wrote nothing -- so the same order left a ledger row through the seller APIs and
+     * none through the panels. The case was marked `test_current_behaviour` and the behaviour was never endorsed. Both methods now hand
+     * the write to `App\Services\Customer\CustomerPointsWriter`, which keeps the refusal: a statement row that records no movement is
+     * not a movement. No live caller reads the answer that changed -- the three seller endpoints discard it.
+     */
+    public function test_an_order_worth_less_than_one_point_writes_nothing_through_either_entry_point(): void
     {
         $this->withPoints(0);
 
-        $this->assertTrue(CustomerManager::create_loyalty_point_transaction(self::CUSTOMER_ID, 'order-3', 5.0, 'order_place'));
-        $this->assertSame(1, DB::table('loyalty_point_transactions')->count());
+        $this->assertFalse(CustomerManager::create_loyalty_point_transaction(self::CUSTOMER_ID, 'order-3', 5.0, 'order_place'));
+        $this->assertFalse($this->repository()->addLoyaltyPointTransaction(self::CUSTOMER_ID, 'order-3b', 5.0, 'order_place'));
+        $this->assertSame(0, DB::table('loyalty_point_transactions')->count());
+        $this->assertSame(0.0, LoyaltyTables::loyaltyPointsOf(self::CUSTOMER_ID));
     }
 
     public function test_with_loyalty_points_switched_off_nothing_is_written(): void

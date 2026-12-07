@@ -399,18 +399,27 @@ class MarketPointsStayInTheirMarketTest extends TestCase
     }
 
     /**
-     * Both writers of a customer's points, and nothing else writes them.
+     * The one writer of a customer's points, and nothing else writes them.
      *
-     * The wallet's five copies have the same guard in `EveryWalletWriterWritesToTheMarketsAccountTest`, and for the same reason: a
-     * listed market's points landing in its account through one writer and only in the one column through the other would put the two
-     * figures permanently out of step, and the backfill's reconciliation is what would then be wrong.
+     * ONE, where there were two: `App\Repositories\LoyaltyPointTransactionRepository::addLoyaltyPointTransaction()` and
+     * `App\Utils\CustomerManager::create_loyalty_point_transaction()` each held a copy of this write and both now hand it to
+     * `App\Services\Customer\CustomerPointsWriter`, which `Tests\Unit\Loyalty\OnePointsWriterTest` asks to be the only one. The
+     * wallet's four copies went the same way, into `CustomerWalletWriter`, and for the same reason: a listed market's points landing in
+     * its account through one writer and only in the one column through the other would put the two figures permanently out of step,
+     * and the backfill's reconciliation is what would then be wrong. The guard stays: a second writer of these points has to answer it.
      *
      * @var list<string>
      */
     private const WRITERS = [
-        'app/Repositories/LoyaltyPointTransactionRepository.php',
-        'app/Utils/CustomerManager.php',
+        'app/Services/Customer/CustomerPointsWriter.php',
     ];
+
+    /**
+     * The generic `add()` the repository's interface requires: it creates a row its caller has already built, reads and writes no
+     * balance, and nothing in the application calls it for a movement. The scan below reports the file because of it, so it is named
+     * here rather than left to look like a second writer -- `Tests\Unit\Loyalty\OnePointsWriterTest` names it the same way.
+     */
+    private const THE_GENERIC_CREATE = 'app/Repositories/LoyaltyPointTransactionRepository.php';
 
     public function test_the_inventory_names_every_file_that_writes_a_points_row(): void
     {
@@ -426,14 +435,14 @@ class MarketPointsStayInTheirMarketTest extends TestCase
 
                 $source = (string) file_get_contents($file->getPathname());
 
-                if (str_contains($source, 'new LoyaltyPointTransaction(') || str_contains($source, 'loyaltyPointTransaction->create(')) {
+                if (str_contains($source, 'LoyaltyPointTransaction::query()->create(') || str_contains($source, 'loyaltyPointTransaction->create(')) {
                     $found[] = str_replace(base_path() . '/', '', $file->getPathname());
                 }
             }
         }
 
         sort($found);
-        $named = self::WRITERS;
+        $named = [...self::WRITERS, self::THE_GENERIC_CREATE];
         sort($named);
 
         $this->assertSame(
@@ -444,7 +453,7 @@ class MarketPointsStayInTheirMarketTest extends TestCase
         );
     }
 
-    public function test_both_writers_ask_which_balance_to_write_to(): void
+    public function test_every_writer_asks_which_balance_to_write_to(): void
     {
         foreach (self::WRITERS as $writer) {
             $source = (string) file_get_contents(base_path($writer));
