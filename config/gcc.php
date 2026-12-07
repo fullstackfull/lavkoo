@@ -1348,6 +1348,22 @@ return [
         // why this is the owner's switch and not a default: docs/gcc/OWNER_DECISION_REGISTER.md, item 18. Nothing else about either path
         // changes with it: the events, the listeners, the recipients and the payload are the ones already in service.
         'vendor_due_payment_and_refund_request' => filter_var(env('GCC_NOTIFICATION_VENDOR_DUE_PAYMENT_AND_REFUND_REQUEST', false), FILTER_VALIDATE_BOOLEAN),
+
+        // Whether the courier's own app tells the BUYER that their parcel was cancelled or returned (I 159).
+        //
+        // The four other writers of an order's status -- the admin panel, the vendor panel and both seller APIs -- raise a `customer`
+        // event keyed on whatever the status became, so a buyer whose order is cancelled from a panel is told. The courier's endpoint
+        // tells the buyer about `out_for_delivery` and `delivered`, tells the COURIER about `canceled` -- the person who just pressed the
+        // button -- and tells nobody about `returned`. So the one surface where somebody is holding the parcel is the one where the buyer
+        // is not told it is not coming.
+        //
+        // OFF, which is the platform of today, status for status: {@see App\Services\Notification\WhichCourierStatusesTellTheBuyer}.
+        //
+        // On, the buyer is sent the message the panels already send them for the same status -- `order_canceled` and
+        // `order_returned_message`, both already in `PushNotificationTrait::pushNotificationMessage()`'s map with a row of their own per
+        // user type. No new message, no new wording and no change to the courier's own notification. It is a switch rather than a default
+        // because it starts sending a real customer a notification they do not receive today, and who is told what is the owner's (D18).
+        'courier_status_tells_the_buyer' => filter_var(env('GCC_NOTIFICATION_COURIER_STATUS_TELLS_THE_BUYER', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
     'loyalty' => [

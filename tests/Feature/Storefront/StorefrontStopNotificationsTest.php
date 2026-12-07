@@ -20,6 +20,7 @@ use App\Models\Admin;
 use App\Models\OrderEditHistory;
 use App\Models\Seller;
 use App\Models\User;
+use App\Services\Notification\WhichCourierStatusesTellTheBuyer;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Storefront\StorefrontLifecycle;
 use App\Services\Storefront\StorefrontPushTopics;
@@ -55,7 +56,9 @@ use Tests\Support\FakesPushNotifications;
  * administrator DELIVERS the order of a vendor the vendor is told as well: those two statuses are the only ones the panel tells a vendor
  * about. A cancellation taken by somebody other than the administrator is driven too, and the two answer differently: the vendor
  * cancelling from the panel tells the buyer and the courier and not itself, while the courier cancelling from the delivery-man API tells
- * the courier and NOBODY else, the buyer included. The refund of a line, and the
+ * the courier and NOBODY else, the buyer included -- and the courier RETURNING an order tells nobody at all. Both of those are the off
+ * state of `WhichCourierStatusesTellTheBuyer` and both are driven with it on as well, where the buyer is sent the message the panels
+ * already send them for the same status. The refund of a line, and the
  * customer is told in each: rejected and refunded by the administrator on an order of the shop, rejected by the administrator on an order of a vendor, rejected by the vendor in the panel, in the seller API v3 and in the
  * seller API v2. The decision in between is driven from both panels and tells the vendor alone: an APPROVAL reaches no customer, on an
  * order of a vendor or of the shop. The vendor PAYING the refund from its own panel tells the customer and the vendor, as the
@@ -151,6 +154,7 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
         'out_for_delivery' => 'out_for_delivery_message',
         'delivered' => 'order_delivered_message',
         'canceled' => 'order_canceled',
+        'returned' => 'order_returned_message',
     ];
 
     /** The steps of an order from the moment it is confirmed to the moment it is delivered. */
@@ -163,6 +167,7 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
         'out_for_delivery_message' => 'Your order #{orderId} is on its way',
         'order_delivered_message' => 'Your order #{orderId} was delivered',
         'order_canceled' => 'Your order #{orderId} was canceled',
+        'order_returned_message' => 'Your order #{orderId} was returned',
         'refund_request_canceled_message' => 'The refund of order #{orderId} was refused',
         'order_refunded_message' => 'The refund of order #{orderId} was paid',
         'order_edit_return_amount_message' => 'An amount of order #{orderId} was returned to you',
@@ -977,9 +982,11 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
      *
      * The delivery-man API answers `out_for_delivery` and `delivered` with a message to the customer and a cancellation with a message to
      * the `delivery_man`, which is the person who has just pressed the button. So the one status change that a buyer most needs to hear
-     * about reaches only the courier, in a storefront that sells as well as in one that may not. Pinned, not fixed: who is to be told when
-     * a courier gives an order back is the owner's decision, and this records what the application does today so that the day it changes
-     * is visible.
+     * about reaches only the courier, in a storefront that sells as well as in one that may not.
+     *
+     * This is now the OFF state of {@see WhichCourierStatusesTellTheBuyer}, and it is the platform of today to the recipient: the switch
+     * ships off because telling the buyer starts sending a real customer a notification they do not receive, and who is told what is the
+     * owner's. The two cases below are the same route with the switch on.
      */
     #[DataProvider('everyStateThatMayNotSellAndItsControl')]
     public function test_the_courier_alone_is_told_when_the_courier_cancels_an_earlier_order_in_every_state_that_may_not_sell(string $country, ?string $state): void
@@ -994,6 +1001,76 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
 
         $this->assertSame('canceled', DB::table('orders')->where('id', $orderId)->value('order_status'), 'the order is canceled');
         $this->assertTheDevicesWereToldOnce(orderId: $orderId, told: [self::DELIVERY_MAN_DEVICE => $this->toTheDeliveryMan(key: 'canceled')]);
+        $this->assertANewSaleFollowsTheState(shopper: $shopper, country: $country, state: $state);
+    }
+
+    /**
+     * The courier giving the parcel back, which today tells NOBODY AT ALL -- not even the courier.
+     *
+     * `returned` is one of the four statuses the courier's own endpoint accepts, and it is the only one of the four that raises no event
+     * on any installation: the buyer is not told their order came back, and neither is the shop. The message exists and the panels send
+     * it (`order_returned_message`, in `PushNotificationTrait::pushNotificationMessage()`'s map with a row of its own), so what is
+     * missing is the raising of it and not the wording. The OFF state, pinned, so that the switch below is measured against it.
+     */
+    #[DataProvider('everyStateThatMayNotSellAndItsControl')]
+    public function test_nobody_is_told_when_the_courier_returns_an_earlier_order_in_every_state_that_may_not_sell(string $country, ?string $state): void
+    {
+        $this->skipInStrictModeUntilTheCouponCountIsFixed();
+        [, $orderId] = $this->placeAnOrder(country: $country);
+        DB::table('orders')->where('id', $orderId)->update(['delivery_man_id' => self::DELIVERY_MAN_ID]);
+        $shopper = $this->stopWithANewSaleWaiting(country: $country, state: $state);
+
+        $this->asTheDeliveryMan()->putJson(self::DELIVERY_MAN_STATUS, ['order_id' => $orderId, 'status' => 'returned'])
+            ->assertOk()->assertJsonPath('message', 'Order status updated successfully!');
+
+        $this->assertSame('returned', DB::table('orders')->where('id', $orderId)->value('order_status'), 'the order is returned');
+        $this->assertTheDevicesWereToldOnce(orderId: $orderId, told: []);
+        $this->assertANewSaleFollowsTheState(shopper: $shopper, country: $country, state: $state);
+    }
+
+    /**
+     * The same cancellation once the operator has switched it on: the buyer is told, under the message the panels already send them.
+     *
+     * The courier keeps the message it has always had -- `order_canceled` to the `delivery_man`, with the delivery man's own wording --
+     * and the buyer is sent the `customer` row of the same key, which is what `Admin\Order\OrderController` and
+     * `Vendor\Order\OrderController` send for a cancellation. Nothing else about the path moves: the order is still cancelled by the
+     * same request, and a storefront that may not sell still refuses a NEW sale.
+     */
+    #[DataProvider('everyStateThatMayNotSellAndItsControl')]
+    public function test_the_buyer_and_the_courier_are_told_when_the_courier_cancels_an_earlier_order_once_the_operator_switches_it_on_in_every_state_that_may_not_sell(string $country, ?string $state): void
+    {
+        $this->skipInStrictModeUntilTheCouponCountIsFixed();
+        config([WhichCourierStatusesTellTheBuyer::SWITCH => true]);
+        [, $orderId] = $this->placeAnOrder(country: $country);
+        DB::table('orders')->where('id', $orderId)->update(['delivery_man_id' => self::DELIVERY_MAN_ID]);
+        $shopper = $this->stopWithANewSaleWaiting(country: $country, state: $state);
+
+        $this->asTheDeliveryMan()->putJson(self::DELIVERY_MAN_STATUS, ['order_id' => $orderId, 'status' => 'canceled'])
+            ->assertOk()->assertJsonPath('message', 'Order status updated successfully!');
+
+        $this->assertSame('canceled', DB::table('orders')->where('id', $orderId)->value('order_status'), 'the order is canceled');
+        $this->assertTheDevicesWereToldOnce(orderId: $orderId, told: [
+            self::CUSTOMER_DEVICE => $this->toTheCustomer(key: 'canceled'),
+            self::DELIVERY_MAN_DEVICE => $this->toTheDeliveryMan(key: 'canceled'),
+        ]);
+        $this->assertANewSaleFollowsTheState(shopper: $shopper, country: $country, state: $state);
+    }
+
+    /** And the return, where the buyer is the only person the platform has a message for: the courier is told nothing either way. */
+    #[DataProvider('everyStateThatMayNotSellAndItsControl')]
+    public function test_the_buyer_is_told_when_the_courier_returns_an_earlier_order_once_the_operator_switches_it_on_in_every_state_that_may_not_sell(string $country, ?string $state): void
+    {
+        $this->skipInStrictModeUntilTheCouponCountIsFixed();
+        config([WhichCourierStatusesTellTheBuyer::SWITCH => true]);
+        [, $orderId] = $this->placeAnOrder(country: $country);
+        DB::table('orders')->where('id', $orderId)->update(['delivery_man_id' => self::DELIVERY_MAN_ID]);
+        $shopper = $this->stopWithANewSaleWaiting(country: $country, state: $state);
+
+        $this->asTheDeliveryMan()->putJson(self::DELIVERY_MAN_STATUS, ['order_id' => $orderId, 'status' => 'returned'])
+            ->assertOk()->assertJsonPath('message', 'Order status updated successfully!');
+
+        $this->assertSame('returned', DB::table('orders')->where('id', $orderId)->value('order_status'), 'the order is returned');
+        $this->assertTheDevicesWereToldOnce(orderId: $orderId, told: [self::CUSTOMER_DEVICE => $this->toTheCustomer(key: 'returned')]);
         $this->assertANewSaleFollowsTheState(shopper: $shopper, country: $country, state: $state);
     }
 

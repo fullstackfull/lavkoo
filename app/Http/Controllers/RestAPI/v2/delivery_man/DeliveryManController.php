@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\RestAPI\v2\delivery_man;
 
 use App\Services\Fulfillment\FulfillmentOrderGuard;
+use App\Services\Notification\WhichCourierStatusesTellTheBuyer;
 use App\Services\Referral\ReferralRewardService;
 use App\Events\OrderStatusEvent;
 use App\Http\Controllers\Controller;
@@ -45,6 +46,7 @@ class DeliveryManController extends Controller
     public function __construct(
         private Order $order,
         private readonly ReferralRewardService $referralRewards,
+        private readonly WhichCourierStatusesTellTheBuyer $statusesThatTellTheBuyer,
     )
     {
 
@@ -221,11 +223,11 @@ class DeliveryManController extends Controller
                 $deliveryManWallet->save();
             }
         }
-        if ($request['status'] == 'out_for_delivery') {
-            event(new OrderStatusEvent(key: 'out_for_delivery', type: 'customer', order: $order));
-        } elseif ($request['status'] == 'delivered') {
-            event(new OrderStatusEvent(key: 'delivered', type: 'customer', order: $order));
-        } elseif ($request['status'] == 'canceled') {
+        if ($this->statusesThatTellTheBuyer->tellsTheBuyer((string) $request['status'])) {
+            event(new OrderStatusEvent(key: $request['status'], type: 'customer', order: $order));
+        }
+
+        if ($request['status'] == 'canceled') {
             event(new OrderStatusEvent(key: 'canceled', type: 'delivery_man', order: $order));
         }
 
