@@ -8,6 +8,7 @@ use App\Enums\Fulfillment\FulfillmentStatus;
 use App\Enums\Fulfillment\ProviderCode;
 use App\Http\Middleware\EnsureStorefrontIsAvailable;
 use App\Http\Middleware\EnsureStorefrontMaySell;
+use App\Http\Middleware\ResolveStorefront;
 use App\Models\Order;
 use App\Models\OrderEditHistory;
 use App\Models\User;
@@ -214,6 +215,23 @@ class StorefrontStopContinuityTest extends ApiAddressTestCase
         'api/sales-channel-webhooks/',
         'api/delivery-syria/',
     ];
+
+    /**
+     * The addresses a MACHINE calls, which carry no storefront of their own: a gateway's own webhook, a courier's, a marketplace's, the Syrian
+     * courier's, and the status an app reads a payment back from. None of these requests comes from a browser that was served a storefront.
+     */
+    private const MACHINE_CALLED_PREFIXES = [
+        'api/v1/payment/',
+        'api/myfatoorah/',
+        'api/fulfillment-webhooks/',
+        'api/sales-channel-webhooks/',
+        'api/delivery-syria/',
+    ];
+
+    /** The website's own payment pages and the browser's return from a gateway, which DO resolve a storefront. Measured, and asserted below. */
+    private const BROWSER_PAYMENT_PREFIX = 'payment/';
+
+    private const RESOLVER = ResolveStorefront::class;
 
     /** The routes that settle an earlier order with its seller, its vendor, its courier or the staff: earnings, transactions, withdrawals, payouts and settlements. */
     private const SETTLEMENT_ACTIONS = [
@@ -997,6 +1015,54 @@ class StorefrontStopContinuityTest extends ApiAddressTestCase
         }
     }
 
+    /**
+     * The RESOLVER is the third thing the criterion's sentence names -- "outside the storefront ... middleware" -- and in this codebase "the
+     * storefront middleware" is the resolver (alias `storefront`, {@see ResolveStorefront}) as much as it is the two stop gates. The gates were
+     * already proven absent from these families; the resolver was not, and the surviving mutation was recorded rather than closed: adding the
+     * resolver to the MyFatoorah webhook route left all 65 cases of this class green.
+     *
+     * It is asserted in BOTH directions, because a census kept only one way is "fixed" by emptying it. A machine-called address must not resolve
+     * a storefront: its caller sends none, so a resolver there either binds the default storefront -- making the answer depend on a market the
+     * gateway never named -- or, the day the resolver learns to refuse what it cannot place, strands a payment the platform has already taken.
+     * The website's own payment pages must KEEP it: a browser DOES arrive on a storefront, those 49 routes have always resolved one, and the
+     * card's measurement of them is a fact about the shipped platform, not an exemption. So stripping it from them fails here too.
+     *
+     * The route table and nothing else: no request is made, which is what lets one statement cover a whole address family, including a webhook
+     * added tomorrow.
+     */
+    public function test_a_machine_called_address_resolves_no_storefront_and_the_browsers_payment_pages_resolve_one(): void
+    {
+        foreach (self::MACHINE_CALLED_PREFIXES as $prefix) {
+            $routes = $this->routesUnder(prefix: $prefix);
+
+            $this->assertNotEmpty($routes, "No route has an address under [{$prefix}].");
+
+            foreach ($routes as $route) {
+                $this->assertNotContains(
+                    self::RESOLVER,
+                    $this->middlewareClassesOf(route: $route),
+                    "{$route->methods()[0]} {$route->uri()} resolves a storefront, but its caller is a gateway, a courier or a marketplace and "
+                    . 'names no market. Such a request must be answered from what it carries -- its signature, its reference, its order -- and '
+                    . 'not from whichever storefront the resolver settles on.',
+                );
+            }
+        }
+
+        $browserPages = $this->routesUnder(prefix: self::BROWSER_PAYMENT_PREFIX);
+
+        $this->assertNotEmpty($browserPages, 'No route has an address under [' . self::BROWSER_PAYMENT_PREFIX . '].');
+
+        foreach ($browserPages as $route) {
+            $this->assertContains(
+                self::RESOLVER,
+                $this->middlewareClassesOf(route: $route),
+                "{$route->methods()[0]} {$route->uri()} is a page a browser is served and every other route under "
+                . self::BROWSER_PAYMENT_PREFIX . ' resolves a storefront. A payment page that does not would price a cart in one market and '
+                . 'take the money in another.',
+            );
+        }
+    }
+
     public function test_no_settlement_route_of_a_seller_a_vendor_a_courier_or_the_staff_carries_a_storefront_gate(): void
     {
         foreach (self::SETTLEMENT_ACTIONS as $action) {
@@ -1009,6 +1075,15 @@ class StorefrontStopContinuityTest extends ApiAddressTestCase
         foreach (collect(Route::getRoutes()->getRoutes())->filter(fn (RoutingRoute $route) => preg_match(self::SETTLEMENT_ADDRESS, $route->uri()) === 1) as $route) {
             $this->assertStopGatesAbsent(route: $route, found: 'the sweep by address');
         }
+    }
+
+    /** @return list<RoutingRoute> every route whose address begins with the prefix, so a family is covered rather than the addresses known today. */
+    private function routesUnder(string $prefix): array
+    {
+        return collect(Route::getRoutes()->getRoutes())
+            ->filter(fn (RoutingRoute $route) => str_starts_with($route->uri(), $prefix))
+            ->values()
+            ->all();
     }
 
     /** @return list<RoutingRoute> every route that runs the action: the web and the API often share a controller method name. */

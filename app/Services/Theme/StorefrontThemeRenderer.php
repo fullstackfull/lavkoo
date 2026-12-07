@@ -84,9 +84,9 @@ class StorefrontThemeRenderer
             // Wrapped in an array so the common "nothing published" result is cached
             // too: Cache::remember treats a bare null as a miss, and this runs several
             // times per storefront render (once per page area, plus the banner
-            // hand-off), each miss costing a publishedVersion() lookup.
+            // hand-off), each miss costing a version lookup.
             $cached = Cache::remember(StorefrontContext::current()->scopedCacheKey(self::CACHE_KEY_PREFIX . $page), self::CACHE_TTL, function () use ($page) {
-                $version = $this->publishedVersion();
+                $version = $this->versionServedToTheWeb();
 
                 return ['sections' => $version ? $this->buildSections($version->id, $page) : null];
             });
@@ -300,7 +300,7 @@ class StorefrontThemeRenderer
         }
 
         try {
-            return $manager->resolveSettings($this->publishedVersion());
+            return $manager->resolveSettings($this->versionServedToTheWeb());
         } catch (\Throwable) {
             return $manager->defaultSettings();
         }
@@ -330,11 +330,11 @@ class StorefrontThemeRenderer
             }
 
             // Cached like sectionsFor(): this runs in the storefront <head> on EVERY request, so an
-            // uncached publishedVersion() lookup would hit the DB per page even with nothing published.
+            // uncached version lookup would hit the DB per page even with nothing published.
             // Wrapped in an array so the common "no published theme" (null) result is cached too —
             // Cache::remember treats a bare null as a miss and would re-query every request.
             $cached = Cache::remember(StorefrontContext::current()->scopedCacheKey(self::GLOBAL_SETTINGS_CACHE_KEY), self::CACHE_TTL, function () use ($manager) {
-                $version = $this->publishedVersion();
+                $version = $this->versionServedToTheWeb();
 
                 return ['settings' => $version ? $manager->resolveSettings($version) : null];
             });
@@ -477,9 +477,10 @@ class StorefrontThemeRenderer
         }
     }
 
-    private function publishedVersion(): ?ThemeVersion
+    /** F-02: the version the WEBSITE is serving, which is not the apps' while a redesign is live on one surface and not the other. */
+    private function versionServedToTheWeb(): ?ThemeVersion
     {
-        return app(StorefrontThemeResolver::class)->publishedVersion();
+        return app(StorefrontThemeResolver::class)->versionServedToTheWeb();
     }
 
     private function tablesReady(): bool

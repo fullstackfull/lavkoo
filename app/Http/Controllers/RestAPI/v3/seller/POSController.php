@@ -10,6 +10,7 @@ use App\Contracts\Repositories\PasswordResetRepositoryInterface;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\StorageRepositoryInterface;
 use App\Enums\Address\AddressChannel;
+use App\Enums\LedgerActor;
 use App\Events\CustomerRegistrationEvent;
 use App\Events\DigitalProductDownloadEvent;
 use App\Exceptions\OrderMixesSellingCompaniesException;
@@ -20,10 +21,14 @@ use App\Models\BusinessSetting;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\WalletTransaction;
 use App\Services\Address\CheckoutAddressGuard;
 use App\Services\Address\OrderAddressService;
+use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\PasswordResetService;
+use App\Services\Storefront\LedgerAttribution;
+use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Checkout\PointOfSaleSaleRule;
@@ -33,6 +38,7 @@ use App\Traits\API\v3\VendorPOSManagement;
 use App\Traits\CustomerTrait;
 use App\Utils\CartManager;
 use App\Utils\Helpers;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -76,6 +82,7 @@ class POSController extends Controller
         private readonly OrderAddressService                        $orderAddresses,
         private readonly CheckoutAddressGuard                       $addressGuard,
         private readonly SellerMarketScope                          $markets,
+        private readonly CustomersASellerMayServe                   $mayServe,
     )
     {
     }
@@ -170,7 +177,6 @@ class POSController extends Controller
 
     public function customers(Request $request):JsonResponse
     {
-        $seller = $request->seller;
         $customers = User::when(!empty($request['name']), function ($query) use ($request) {
             $search = $request['name'];
                 $query->where(function ($q) use ($search) {
@@ -179,6 +185,7 @@ class POSController extends Controller
                 });
             })
             ->whereNotNull(['f_name', 'l_name', 'phone'])
+            ->tap(fn (Builder $query) => $this->mayServe->narrow(customers: $query, sellerId: $this->mayServe->apiSeller($request)))
             ->take(10)
             ->get();
 
@@ -399,8 +406,15 @@ class POSController extends Controller
                 if ($idempotencyKey !== null && !$this->claimIdempotencyKey(sellerId: $seller->id, key: $idempotencyKey)) {
                     throw new PosSaleReplayedException(orderId: (int) $this->placedOrderIdOf(sellerId: $seller->id, key: $idempotencyKey, lock: true));
                 }
-                if ($payByWallet && $this->createWalletTransaction(user_id: $customerId, amount: floatval($orderTotal), transaction_type: 'order_place', reference: 'order_place_in_pos') === false) {
-                    throw new WalletDebitRefusedException(customerId: $customerId);
+                $walletDebit = null;
+                if ($payByWallet) {
+                    // The debit names who took it. The app logs no guard in -- it carries a token the middleware resolves to a
+                    // principal -- so this line used to record a movement nobody made; `LedgerActor::signedIn` reads that
+                    // principal, which is what the audit trail already records for the same request.
+                    $walletDebit = $this->createWalletTransaction(user_id: $customerId, amount: floatval($orderTotal), transaction_type: 'order_place', reference: 'order_place_in_pos', origin: LedgerOrigin::by(actor: LedgerActor::Seller));
+                    if ($walletDebit === false) {
+                        throw new WalletDebitRefusedException(customerId: $customerId);
+                    }
                 }
 
                 // The web checkout's own picker, and the panel tills' since the duplicate-key crash was measured on the running
@@ -496,6 +510,18 @@ class POSController extends Controller
                 // currency afterwards. Asked any earlier, a line would read an order that is not there yet and record nothing.
                 $storefrontSnapshot->record(orderId: $generateOrderID);
                 $storefrontSnapshot->stampMoneyRows(table: 'order_details', orderId: $generateOrderID);
+
+                // The debit above was taken before this order existed, so the ledger row it wrote named no sale (E-05). It does now: the
+                // order is stamped onto it here, inside the same transaction, which also copies the sale's market off the order's own
+                // record -- written a line above by the snapshot. Only columns the row does not already carry are filled, and the actor
+                // is not named again: the debit recorded who took it, this records what it was for.
+                if ($walletDebit instanceof WalletTransaction) {
+                    app(LedgerAttribution::class)->nameTheSourceOf(
+                        table: 'wallet_transactions',
+                        rowId: $walletDebit->getKey(),
+                        origin: LedgerOrigin::order(id: $generateOrderID),
+                    );
+                }
                 if ($idempotencyKey !== null) {
                     $this->recordIdempotencyKeyOrder(sellerId: $seller->id, key: $idempotencyKey, orderId: $generateOrderID);
                 }

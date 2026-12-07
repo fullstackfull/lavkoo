@@ -146,6 +146,13 @@ class SaudiRouteSurfaceTest extends TestCase
         'GET api/v3/seller/seller-center/security/me | (none)',
         'POST api/v3/seller/auth/logout | (none)',
 
+        // The one address a buy-now-pay-later provider delivers to (D2-03), and the Saudi platform of today serves NOTHING at it: it answers
+        // 404 while `gcc.payments.bnpl.mode` is off, which is how it ships, and 404 again for a provider key with no adapter bound -- and
+        // nothing in `app/` implements the provider interface, so no key has one. A POST because a provider posts; `{provider}` is held to
+        // `[a-z0-9_-]{1,32}` so the path cannot carry anything else; and it is rate-limited per provider and per IP. It believes nothing the
+        // body tells it: it reads only an `external_identifier` and then asks the provider itself, server to server.
+        'POST api/payments/bnpl/{provider}/notification | payments.bnpl.notification',
+
         // A blog draft is previewed through a route of its own rather than by publishing it.
         'GET admin/blog/draft-preview/{id} | admin.blog.draft-preview',
 
@@ -222,6 +229,30 @@ class SaudiRouteSurfaceTest extends TestCase
         'POST admin/attribute/{attribute}/option-values/store | admin.attribute.option-values.store',
         'POST admin/attribute/{attribute}/option-values/{value}/delete | admin.attribute.option-values.delete',
         'POST admin/attribute/{attribute}/option-values/{value}/status | admin.attribute.option-values.status',
+
+        // Refusing a currency the gateway cannot take (D2-V1). The rule it switches was already in the code and already off; it had no
+        // screen at all, so the only way to turn it on was a hand-written `business_settings` row, which is not a decision anybody should
+        // have to make in a database client. Inside the existing payment-method group, so behind admin + module:3rd_party_setup, and it
+        // writes one setting and nothing else. The Saudi platform is served nothing new: the switch it writes ships off, and off is the
+        // behaviour main has.
+        'POST admin/third-party/payment-method/currency-refusal | admin.third-party.payment-method.currency-refusal',
+
+        // Taking back one market's own e-mail template (I1-03), beside the save and the status change the group already serves. A removal
+        // and not a save, because a market that should follow the platform again has to have its row GONE: the resolver reads an override
+        // whole, so a row emptied field by field would send blank subjects. Same module:system_settings as the screen it belongs to, and
+        // it refuses any market the employee's country scope does not grant. It serves the Saudi platform nothing: with storefronts off
+        // the screen offers no market, so there is no market row to remove.
+        'POST admin/system-setup/email-templates/forget-market/{type}/{tab} | admin.system-setup.email-templates.forget-market',
+
+        // The channel taxonomy map (H2-08, H2-09, H2-10): what our categories, brands and product types are called on a channel, per
+        // market. The table and its reader were already here and NOTHING could write a row, so it shipped empty and stayed empty. These
+        // three are the operator's screen for it, inside the existing sales-channels group, so behind the same admin, module and
+        // migrated-module gates as every other page of it. Reading is a GET and the two writes are POSTs. The Saudi platform is served
+        // nothing new: `gcc.sales_channels.taxonomy_mapping.enabled` ships off, the reader answers null, and every connector goes on
+        // looking a brand up by name exactly as it does on main.
+        'GET admin/sales-channels/taxonomy | admin.sales-channels.taxonomy.index',
+        'POST admin/sales-channels/taxonomy | admin.sales-channels.taxonomy.store',
+        'POST admin/sales-channels/taxonomy/{mapping}/forget | admin.sales-channels.taxonomy.forget',
     ];
 
     /**

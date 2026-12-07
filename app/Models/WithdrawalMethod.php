@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsEveryChangeAsOneAction;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Database\Eloquent\Model;
@@ -25,6 +26,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 class WithdrawalMethod extends Model
 {
     use HasFactory;
+    use RecordsEveryChangeAsOneAction;
 
     /**
      * The attributes that are mass assignable.

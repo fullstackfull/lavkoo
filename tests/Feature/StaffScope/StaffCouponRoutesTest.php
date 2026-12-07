@@ -177,11 +177,13 @@ class StaffCouponRoutesTest extends TestCase
     }
 
     /**
-     * The two kinds of rule the middleware does NOT enforce, pinned so they cannot grow quietly and cannot be mistaken for enforcement: a
-     * restricted employee still sees every market's coupons on the list, and can still create one for a market they do not work with.
-     * Coupons have no query scope of their own, which is why these are named gaps rather than called `list` and `new`.
+     * The actions the middleware does not judge by an id, pinned so the list cannot grow quietly: each of them is narrowed somewhere else,
+     * and the rule says where. `list` is the query scope on the `Coupon` model (`StaffCountryCouponScope`), `new` is the storefront check of
+     * the add path (`NewCouponCountryInStaffScope`, asked for by `CouponCountry::newCouponRules()`), and both are driven through the real
+     * routes by `ACouponListAndANewCouponStayInTheEmployeesMarketsTest`. They were called `list_not_narrowed` and `new_not_checked` while
+     * there was nothing narrowing them; an action that appears here under one of those old names, or under a name of its own, is a gap.
      */
-    public function test_the_rules_that_are_not_enforced_are_the_two_named_gaps(): void
+    public function test_every_action_not_judged_by_an_id_is_narrowed_somewhere_else(): void
     {
         $unenforced = [];
         foreach (StaffCouponRoutes::rulesOf(CouponController::class) as $action => $rule) {
@@ -191,10 +193,10 @@ class StaffCouponRoutesTest extends TestCase
         }
 
         $this->assertSame([
-            'getAddListView' => 'list_not_narrowed',
-            'add' => 'new_not_checked',
-            'exportList' => 'list_not_narrowed',
-        ], $unenforced, 'what the coupon scope does not yet cover changed: narrow it, or say why a new action may narrow nothing');
+            'getAddListView' => 'list',
+            'add' => 'new',
+            'exportList' => 'list',
+        ], $unenforced, 'what the coupon scope does not cover by id changed: narrow it, or say where the new action is narrowed instead');
     }
 
     /** The middleware is registered by the controller, so it runs after the sign-in check and the module permission of the route. */

@@ -22,6 +22,8 @@ use Illuminate\Support\Facades\Schema;
  */
 trait GrantsSellerMarkets
 {
+    use BuildsTheCommissionLedger;
+
     /** The one saved address of the customer every order of this world was placed by. */
     private const CUSTOMER_ADDRESS = 7;
 
@@ -460,28 +462,7 @@ trait GrantsSellerMarkets
      */
     protected function createTheCommissionLedger(): void
     {
-        Schema::dropIfExists('order_item_commissions');
-
-        Schema::create('order_item_commissions', function (Blueprint $table) {
-            $table->id();
-            $table->unsignedBigInteger('order_id')->nullable();
-            $table->unsignedBigInteger('order_details_id')->nullable();
-            $table->unsignedBigInteger('product_id')->nullable();
-            $table->unsignedBigInteger('seller_id')->nullable();
-            $table->string('seller_is', 20)->default('seller');
-            $table->unsignedBigInteger('commission_rule_id')->nullable();
-            $table->string('rule_scope_type', 40)->nullable();
-            $table->string('rule_label')->nullable();
-            $table->string('rate_type', 20)->nullable();
-            $table->decimal('percentage', 12, 4)->default(0);
-            $table->decimal('fixed_amount', 24, 4)->default(0);
-            $table->decimal('commissionable_amount', 24, 4)->default(0);
-            $table->decimal('commission_amount', 24, 4)->default(0);
-            $table->decimal('seller_net_amount', 24, 4)->default(0);
-            $table->string('currency', 20)->nullable();
-            $table->decimal('reversed_amount', 24, 4)->default(0);
-            $table->timestamps();
-        });
+        $this->createTheCommissionLedgerTable();
     }
 
     /**

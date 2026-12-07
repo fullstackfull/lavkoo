@@ -131,9 +131,27 @@ class ThemeManager
      */
     public function publish(ThemeVersion $version, ?string $changeNote = null, ?string $channel = null): ThemeVersion
     {
-        $channel = $this->publishesPerChannel() && in_array($channel, ThemeVersion::CHANNELS, true) ? $channel : null;
+        // A channel is also ignored before the column exists: a deploy is not atomic with its migrations, and a publish that recorded a
+        // channel the lookup cannot read would go live on both surfaces while reading as one channel's alone.
+        $channel = $this->publishesPerChannel()
+            && in_array($channel, ThemeVersion::CHANNELS, true)
+            && Schema::hasColumn($version->getTable(), 'published_channel')
+                ? $channel
+                : null;
 
         $published = DB::transaction(function () use ($version, $changeNote, $channel) {
+            // What the OTHER surface is serving as this publish begins -- so it goes on serving it. A shop's ordinary starting state is
+            // ONE design live everywhere, and that version is what the other surface is being served: archiving it on the way past would
+            // leave that surface with no live version at all, which is the opposite of "leave the apps on the design they have". It is
+            // narrowed to the other channel instead. Where that channel already has a version of its own, the one published for both was
+            // serving nobody else and is archived as before.
+            $narrowed = $channel === null ? null : ThemeVersion::query()
+                ->where('theme_id', $version->theme_id)
+                ->where('id', '!=', $version->id)
+                ->liveFor($this->theOtherChannel($channel))
+                ->first();
+            $narrowed = $narrowed?->published_channel === null ? $narrowed : null;
+
             // What this publish replaces. For a publish of BOTH that is every other published version, as it always was. For a publish of
             // ONE channel it is the version live on that channel and the version live on both -- the one live on the OTHER channel is
             // deliberately left alone, which is the whole point.
@@ -141,10 +159,14 @@ class ThemeManager
                 ->where('theme_id', $version->theme_id)
                 ->where('status', ThemeVersion::STATUS_PUBLISHED)
                 ->where('id', '!=', $version->id)
-                ->when($channel !== null, fn ($query) => $query->where(function ($replaced) use ($channel): void {
-                    $replaced->whereNull('published_channel')->orWhere('published_channel', $channel);
-                }))
+                ->when($channel !== null, fn ($query) => $query
+                    ->when($narrowed !== null, fn ($kept) => $kept->where('id', '!=', $narrowed->id))
+                    ->where(function ($replaced) use ($channel): void {
+                        $replaced->whereNull('published_channel')->orWhere('published_channel', $channel);
+                    }))
                 ->update(['status' => ThemeVersion::STATUS_ARCHIVED]);
+
+            $narrowed?->forceFill(['published_channel' => $this->theOtherChannel((string) $channel)])->save();
 
             $version->status = ThemeVersion::STATUS_PUBLISHED;
             $version->published_at = now();
@@ -227,6 +249,11 @@ class ThemeManager
     private function publishesPerChannel(): bool
     {
         return (bool) config('gcc.theme.publish_per_channel', false);
+    }
+
+    private function theOtherChannel(string $channel): string
+    {
+        return $channel === ThemeVersion::CHANNEL_WEB ? ThemeVersion::CHANNEL_APP : ThemeVersion::CHANNEL_WEB;
     }
 
     /** Duplicate a version (with its sections + blocks) into a new draft. */

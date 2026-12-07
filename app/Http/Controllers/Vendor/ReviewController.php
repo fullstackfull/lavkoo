@@ -10,6 +10,7 @@ use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Enums\ViewPaths\Vendor\Review;
 use App\Exports\CustomerReviewListExport;
 use App\Http\Controllers\BaseController;
+use App\Services\Marketplace\CustomersASellerMayServe;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -56,7 +57,7 @@ class ReviewController extends BaseController
             'to' => $request['to'],
 
         ];
-        $customers = $this->customerRepo->getCustomerNameList(request: $request)->filter(function ($customer) {
+        $customers = $this->customerRepo->getCustomerNameList(request: $request, servedBySeller: app(CustomersASellerMayServe::class)->panelSeller())->filter(function ($customer) {
                 return $customer['id'] != 0 && $customer['text'] !== 'Walk-In Customer';
             })->values()->toArray();
         if ($request->has('searchValue')) {

@@ -6,6 +6,7 @@ use App\Enums\Wallet\MarketBalanceKind;
 use App\Http\Controllers\Controller;
 use App\Models\LoyaltyPointTransaction;
 use App\Services\Loyalty\PointsToWalletConversion;
+use App\Services\Storefront\LedgerOrigin;
 use App\Utils\CustomerManager;
 use App\Utils\Helpers;
 use Carbon\Carbon;
@@ -13,8 +14,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
-use App\Services\Customer\CustomerWalletWriter;
-use App\Services\Customer\WalletPosting;
 use App\Services\Wallet\MarketBalanceReader;
 
 class UserLoyaltyController extends Controller
@@ -111,7 +110,7 @@ class UserLoyaltyController extends Controller
         $walletTransaction = $pointsToWallet->convert(
             customerId: $user->id,
             points: $request['point'],
-            creditWallet: fn () => CustomerManager::create_wallet_transaction($user->id, $request['point'], 'loyalty_point', 'point_to_wallet'),
+            creditWallet: fn (LedgerOrigin $conversion) => CustomerManager::create_wallet_transaction($user->id, $request['point'], 'loyalty_point', 'point_to_wallet', origin: $conversion),
         );
         if ($walletTransaction === false) {
             return response()->json([

@@ -1573,7 +1573,20 @@ class OrderManager
                     'seller_id' => $sellerId,
                     'seller_is' => $sellerIs,
                     'commission_rule_id' => $calculated['rule_id'],
-                    'currency' => $currency,
+                    // The currency the ORDER's own record says its amounts are in, and then the one answer read once above; never the money the
+                    // viewer happens to be browsing in.
+                    //
+                    // The order's record comes FIRST because a line is not always written while its order's storefront is being served: an edit
+                    // that adds a line, and a queue worker, have no storefront settings in force, and the order's saved record is the only thing
+                    // that still knows what its figures are counted in. `$currency` is the answer for every line written at placement, read once
+                    // and handed to the two ledger entries below as well, so the commission charged on a line and the earning it is charged
+                    // against cannot disagree.
+                    //
+                    // What is NOT here is the old third step, `session('currency_code')`, which labelled a stored amount with the money the
+                    // CUSTOMER was looking at whenever the default currency row could not be found -- the defect VendorLedger::baseCurrency()
+                    // records having fixed on the ledger's side, where a payout reads the code. An unknown currency now reads as unknown on all
+                    // three rows, which is the answer the ledger already gave.
+                    'currency' => app(OrderStorefrontSnapshot::class)->currencyOfRecord(orderId: $orderId) ?? $currency,
                 ])
             );
 

@@ -620,6 +620,15 @@ class OneTimeCodesByAppModeTest extends ApiAddressTestCase
      *
      * A fixed code written at this draw fails all three of these cases whatever form the constant takes -- which is the hole the card
      * recorded, where `(int) str_pad('9', 4, '9')` passed every case this class had.
+     *
+     * What it asserts of the fixed codes is that the three are not ALL one of them, which is the form the moded case above settled on in
+     * round 13 and this case, written later, had not taken: it asked whether ANY of the three WAS one (`array_intersect`), which is the
+     * per-draw assertion spread over three draws. The draw behind it is `random_int(1000, 9999)` with no condition at all
+     * (`EmailVerificationController::resend_otp_check_email()`), so 1234 is one of its 9,000 answers and the `mt_srand` above cannot
+     * make the case deterministic -- `random_int` reads the system's CSPRNG, not the Mersenne Twister that seed sets. Nine four-digit
+     * codes a run at 1 in 9,000 is about 1 run in 1,000, and CI run 933 was that run: it drew 1234 once of three, in live mode only,
+     * while the same issuer's demo and dev cases passed beside it. On the SET the mutation is caught all the same, because an issuer
+     * that answers with a fixed code answers all three requests with it.
      */
     #[DataProvider('issuersThatNoModeDecides')]
     public function test_an_issuer_that_no_mode_decides_gives_a_random_code_whatever_mode_the_server_is_in(string $issuer, string $randomShape, string $mode): void
@@ -632,7 +641,10 @@ class OneTimeCodesByAppModeTest extends ApiAddressTestCase
         foreach ($codes as $code) {
             $this->assertMatchesRegularExpression($randomShape, $code);
         }
-        $this->assertSame([], array_values(array_intersect($codes, ['1234', '123456'])), 'a code that no mode decides was one of the fixed test codes');
+        $this->assertNotEmpty(
+            array_diff($codes, ['1234', '123456']),
+            'every request was given a fixed test code, so this issuer is not drawing one: ' . implode(', ', $codes),
+        );
         $this->assertGreaterThan(1, count(array_unique($codes)), 'three requests were given the same code: ' . implode(', ', $codes));
     }
 

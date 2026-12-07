@@ -146,7 +146,14 @@ class RefundGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
      *
      *   - the payout route, on MariaDB only: the customer's row is read `for update`, under the lock every wallet write now takes
      *     (App\Services\Customer\CustomerBalanceLock), so two refunds of one customer can no longer read the same balance and each write it back.
-     *     SQLite compiles that lock to nothing, which is why the SQLite payout digest is still the base's, byte for byte, and is left as it was.
+     *     SQLite compiled that lock to nothing, so the SQLite payout digest was still the base's, byte for byte, until the line below.
+     *
+     * The payout route gained ONE more statement on 2026-12-07, on both engines, and both its payout digests were recorded again with it: the
+     * INSERT of its own audit line (G-14). A refund paid out by hand is a person's decision about somebody's money, and it recorded nothing,
+     * so the trail could not say who paid it. It was measured rather than assumed: with that one insert taken out of the captured statements
+     * the digests are again b48dd2ce... on SQLite and 71d7ae9f... on MariaDB, byte for byte, so the route still issues exactly the base's
+     * statements in the base's order and does ONE more write, at the end, on purpose. `pay` moves 31 -> 32 for that insert and nothing else.
+     * The payout switch this test is about still adds nothing at all: the line is written whether it is open or closed.
      *
      * @var array<string, array{ask: int, ask_digest: string, pay: int, pay_digest: string}>
      */
@@ -154,14 +161,14 @@ class RefundGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
         'sqlite' => [
             'ask' => 21,
             'ask_digest' => 'af2926e03efb701f955f82466088c21a2d7ae079ac51bf247c483c7f921e37f6',
-            'pay' => 31,
-            'pay_digest' => 'b48dd2ce28b15638daab511f9c211e85737b5da12b208409770f8deae961254c',
+            'pay' => 32,
+            'pay_digest' => 'c68adeb956407d338822474411968278cb8aee6e69a78ecdf88e4ee8ce754921',
         ],
         'mysql' => [
             'ask' => 21,
             'ask_digest' => 'db43a9cb1b24259716fe9fe8cbbacb5360b60b36f1f4a8e30c243cecac4ebc7d',
-            'pay' => 31,
-            'pay_digest' => '71d7ae9f8119566aa5c3e739dc0f2e965d8f2fa2404075bdb4fb7f19fba87d0c',
+            'pay' => 32,
+            'pay_digest' => '0e52cc64b38feacd155d8bc567dd4f4922228c7e6f0ad4cecc5b19b93e0b47ae',
         ],
     ];
 

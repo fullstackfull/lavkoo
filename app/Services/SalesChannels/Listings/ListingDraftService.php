@@ -48,6 +48,9 @@ class ListingDraftService
     {
         $draft = $this->existing($account, $productId, $variantKey);
         $payload = $this->withTheSellerSku($payload, $draft, $productId);
+        $productType = $productType !== null && trim($productType) !== ''
+            ? $productType
+            : $this->theProductTypeAnOperatorRecorded($account, $productId);
 
         if ($draft === null) {
             return $this->create($account, $productId, $variantKey, $productType, $payload);
@@ -157,6 +160,58 @@ class ListingDraftService
      *
      * The product's brand is read only once the map is on, so a platform that has mapped nothing asks the database nothing extra.
      */
+    /**
+     * The channel's own product type an operator recorded for this product's category, in this account's market (H2-10), or null when
+     * nothing is mapped, the switch is off or the product is in no category -- in which case the type is whatever was typed, as before.
+     *
+     * This is what makes the product type a thing recorded ONCE for the store rather than typed again per draft, per account, product and
+     * variant. A product can sit in several categories; the first that has an answer gives it, and a product whose categories have none
+     * leaves the draft without a type, so the check still reports it missing rather than sending a guess.
+     */
+    private function theProductTypeAnOperatorRecorded(SalesChannelAccount $account, int $productId): ?string
+    {
+        $map = app(ChannelTaxonomyMap::class);
+
+        if (!$map->isEnabled()) {
+            return null;
+        }
+
+        $market = app(ChannelAccountCountry::class)->of($account);
+
+        foreach ($this->categoryIdsOf($productId) as $categoryId) {
+            $productType = $map->productTypeFor(channel: (string) $account->channel, market: $market, localCategoryId: $categoryId);
+
+            if ($productType !== null) {
+                return $productType;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The categories a product is in, in the order the product carries them.
+     *
+     * The platform keeps them as JSON (`[{"id":"5","position":1}]`) and an id there may be a string or a number, so both are read as text.
+     *
+     * @return list<string>
+     */
+    private function categoryIdsOf(int $productId): array
+    {
+        $decoded = json_decode((string) DB::table('products')->where('id', $productId)->value('category_ids'), true);
+        $ids = [];
+
+        foreach (is_array($decoded) ? $decoded : [] as $entry) {
+            $id = is_array($entry) ? ($entry['id'] ?? null) : $entry;
+
+            if ($id !== null && (string) $id !== '') {
+                $ids[] = (string) $id;
+            }
+        }
+
+        return array_values(array_unique($ids));
+    }
+
     private function theBrandIdAnOperatorRecorded(ChannelListingDraft $draft, SalesChannelAccount $account): ?string
     {
         $map = app(ChannelTaxonomyMap::class);

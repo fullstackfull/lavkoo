@@ -10,7 +10,9 @@ use App\Enums\GlobalConstant;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Http\Requests\Admin\VendorAddRequest;
 use App\Models\VendorLedgerEntry;
+use App\Services\AuditLogger;
 use App\Services\DeliveryCountryCodeService;
+use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\VendorLedger;
 use App\Services\OrderEditService;
 use App\Services\OrderService;
@@ -21,6 +23,7 @@ use App\Traits\CommonTrait;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Http\Request;
 use App\Services\ShopService;
+use App\Services\Staff\SensitiveAdminAction;
 use App\Traits\PaginatorTrait;
 use App\Services\VendorService;
 use App\Exports\VendorListExport;
@@ -39,6 +42,7 @@ use App\Events\WithdrawStatusUpdateEvent;
 use App\Models\SellerWallet;
 use App\Models\WithdrawRequest;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use App\Contracts\Repositories\ShopRepositoryInterface;
 use App\Contracts\Repositories\OrderRepositoryInterface;
@@ -93,7 +97,8 @@ class VendorController extends BaseController
         private readonly DeliveryCountryCodeRepositoryInterface   $deliveryCountryCodeRepo,
         private readonly OrderEditService                         $orderEditService,
         private readonly OrderEditHistoryRepositoryInterface      $orderEditHistoryRepo,
-
+        private readonly SensitiveAdminAction                     $sensitive,
+        private readonly AuditLogger                              $audit,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -785,7 +790,12 @@ class VendorController extends BaseController
         }
 
         $ledger = app(VendorLedger::class);
-        $isDecided = DB::transaction(function () use ($withdraw, $id, $request, $withdrawData, $ledger) {
+
+        // G-14: the decision records itself. `WithdrawRequest` is in no observer's subject map and this screen called nothing, so a
+        // seller's money could be released or refused and the trail say nothing about it. The line is written inside the transaction that
+        // moves the wallet, so a decision that is rolled back takes its line with it; whether a line that cannot be written may STOP the
+        // decision is the operator's choice, which `performMoneyAction()` carries.
+        $isDecided = $this->sensitive->performMoneyAction(fn (): bool => DB::transaction(function () use ($withdraw, $id, $request, $withdrawData, $ledger) {
             $wallet = SellerWallet::where('seller_id', $withdraw['seller_id'])->lockForUpdate()->first();
             $pendingRequest = WithdrawRequest::where(['id' => $id, 'seller_id' => $withdraw['seller_id'], 'approved' => 0])->lockForUpdate()->first();
             if (!$pendingRequest || WithdrawRequest::where(['id' => $id, 'approved' => 0])->update($withdrawData) !== 1) {
@@ -824,8 +834,10 @@ class VendorController extends BaseController
                 $wallet->save();
             }
 
+            $this->recordTheWithdrawalDecision(withdraw: $withdraw, decision: (int) $request['approved'], amount: (float) $pendingRequest['amount'], note: $request['note']);
+
             return true;
-        });
+        }));
         if (!$isDecided) {
             ToastMagic::warning(translate('this_withdraw_request_has_already_been_processed'));
             return redirect()->route('admin.vendors.withdraw_list');
@@ -843,6 +855,30 @@ class VendorController extends BaseController
         ToastMagic::info(translate('Vendor_Payment_request_has_been_Denied_successfully'));
         return redirect()->route('admin.vendors.withdraw_list');
 
+    }
+
+    /**
+     * The audit line of one withdrawal decision: who decided, which way, whose money, how much and why (G-14).
+     *
+     * A withdrawal names no order, so the market is the SHOP'S -- `SellerMarketScope::soleMarketOfShop()`, whose rule is that a shop
+     * granted several markets or none belongs to no single one and is attributed to none rather than to the first found. The note is the
+     * administrator's own reason for the decision, which is the one thing about it the rows do not already hold; it is bounded because it
+     * is free text typed into a screen.
+     */
+    private function recordTheWithdrawalDecision(object|array $withdraw, int $decision, float $amount, mixed $note): void
+    {
+        $this->audit->record(
+            action: 'seller.withdrawal_decided',
+            subject: ['type' => 'withdraw_request', 'id' => $withdraw['id']],
+            before: ['approved' => 0],
+            after: ['approved' => $decision],
+            context: array_filter([
+                'seller_id' => $withdraw['seller_id'],
+                'amount' => $amount,
+                'note' => is_string($note) && $note !== '' ? Str::limit($note, 500) : null,
+            ], static fn (mixed $value): bool => $value !== null),
+            country: app(SellerMarketScope::class)->soleMarketOfShop(sellerId: $withdraw['seller_id']),
+        );
     }
 
 

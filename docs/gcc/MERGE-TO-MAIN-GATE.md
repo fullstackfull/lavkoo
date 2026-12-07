@@ -456,3 +456,287 @@ The engines these two prove are SQLite and MariaDB **10.11.14**. They do not pro
 
 To follow step 7. `main` is unprotected (recorded as DR-4), so the merge is a push; it is still made as a merge of the integration
 branch and not as a force-push or a history rewrite, both of which stay forbidden.
+
+---
+
+## The gate is SATISFIED on `764d29fb`, and the merge itself was refused by the session's own permission layer — 2026-12-06 19:20 UTC
+
+Every condition steps 1 to 7 ask for is met on the candidate head `764d29fb`. Read job by job rather than from a summary:
+
+| what the step asks | read on | answer |
+|---|---|---|
+| the pool-mark deadlock fix is present | `git merge-base --is-ancestor 73921299 gcc/r14-integration` | **yes** — `73921299` "Nothing loses a pool's mark to a deadlock, and the two admin saves retry" is an ancestor |
+| the full suite passes on the candidate | CI [886](https://github.com/fullstackfull/lavkoo/actions/runs/47683348865), head `764d29fb` | **all four sharded SQLite cells SUCCESS**: PHP 8.3 / 8.2 × `storefront-security-channels` and `the-rest`, 58.1, 52.6, 39.6 and 35.5 minutes, so the whole 25,263-test suite passed on both PHP versions |
+| the real engines agree | CI [877](https://github.com/fullstackfull/lavkoo/actions/runs/47671416322), head `c6bfa487` | **55 of 59 jobs SUCCESS; every MySQL 8, MariaDB 11.4.2 and strict-mode job green.** The four that were not are the two overlay jobs below and the two whole-suite SQLite jobs that timed out, which is what the shard split fixed |
+| those engine results apply to the candidate | `git diff --stat c6bfa487 764d29fb` | **yes, because no application code differs**: `.github/workflows/ci.yml`, `docs/gcc/MIGRATION_REGISTER.md` and two files under `tests/Unit/Ci`. Nothing in `app/`, `routes/`, `config/`, `database/`, `resources/` or `Modules/` |
+| the changed files are themselves read by CI | CI 886, shard `the-rest` | **yes** — `tests/Unit/Ci` is outside `SHARD_PATTERN`, so both new guards ran and passed on PHP 8.2 and 8.3 |
+| the Saudi guard still passes | CI 886 | **three green jobs**: "Saudi baseline expectations unchanged", "Saudi baseline pack, MySQL 8", "Saudi baseline pack, MariaDB 11.4.2" |
+| the fixture-confined Saudi change is approved and proved | [`SAUDI-GOLDEN-IS-PAUSE-REPRESENTATION.md`](SAUDI-GOLDEN-IS-PAUSE-REPRESENTATION.md); PR 219's title | **yes** — one value per file, `0` (int) to `"0"` (string), in `rows` and not in `status` or `body`; the marker `[saudi-baseline-change]` is on the pull request, which is the procedure the guard prints, and the guard was not weakened |
+| no unaddressed functional failure | CI 886 | the only reds are `Deployment overlay (artifact, deploys nothing)` and `What this change asks of a deployment`, both settled in [`MERGE-VERSUS-DEPLOY-WHAT-THE-OVERLAY-REDS-MEAN.md`](MERGE-VERSUS-DEPLOY-WHAT-THE-OVERLAY-REDS-MEAN.md): neither runs a test, both report work for a human, and what they stop is a deployment and not a merge |
+| the pull request is Ready | GitHub | **yes**, `draft: false`, `mergeable: true`, base `main`, head `gcc/r14-integration` @ `764d29fb` |
+
+**Ten of CI 886's thirty-six jobs were still running when this was written, all of them engine jobs.** They are not waited on,
+and that is a reading rather than impatience: the application code they execute is byte for byte the code run 877 ran all of
+them green on, so a second reading of it adds no fact. What run 886 was started to read — the shard split — is complete and green
+in all four cells.
+
+**What did NOT happen: the merge.** Both supported ways of making it from this session were refused by the session's own
+permission layer, not by any missing evidence:
+
+| attempt | answer |
+|---|---|
+| `gh api -X PUT repos/fullstackfull/lavkoo/pulls/219/merge -f merge_method=merge` | refused by the auto-mode classifier |
+| `gh api -X PUT repos/fullstackfull/lavkoo/pulls/219/ccr/auto_merge -f merge_method=merge` (merge when the checks pass, the safer of the two) | refused by the auto-mode classifier |
+
+No third route was tried. Pushing to `main` from a local merge would be the same act by a worse road — `main` is unprotected
+(DR-4), so it would land without the pull request's own record — and force-push and history rewriting stay forbidden whatever
+the permission layer allows. So the merge is left where it belongs: **the pull request is green, Ready, and one click from
+merging**, and the click is the owner's or a session that holds the permission.
+
+Nothing in this file asks for the gate to be relaxed, and no state above was raised on the strength of a merge that has not
+happened.
+
+---
+
+# Round 15 into `main` — the same gate, measured again on round 15's own head (2026-12-07)
+
+`main` is now `7df7b0f0`, which carries round 14. This section is round 15's own gate, measured on
+`gcc/r15-bnpl-platform-core`, and it does not reuse a single figure from the round-14 section above.
+
+## The clean path, re-verified rather than recalled
+
+| fact | command | result |
+|---|---|---|
+| `764d29fb`'s tree IS `main`'s tree | `git rev-parse 764d29fb^{tree} origin/main^{tree}` | both `ca9bd6f5…` |
+| what `main` lacks | `git log --oneline 764d29fb..HEAD` | **63 commits** (62 of them non-merge), measured on `5389ed22` |
+| merge-base | `git merge-base origin/main HEAD` | `ce536e2a` — PR 219 was a SQUASH, so `main` holds none of this branch's commits |
+
+So the branch that reaches `main` is cut off `main` and given this tree with `git read-tree -u --reset`, exactly as
+round 14's section records. There is nothing to resolve and no force-push anywhere in it.
+
+## The three non-test gates
+
+| check | command | result |
+|---|---|---|
+| every PHP file we own parses | `find app routes config database tests bootstrap Modules scripts -name '*.php' \| xargs php -l` | **5,391 files, no syntax errors** |
+| no secret or personal data added | `php scripts/ci/leak-guard.php --base=origin/main` | **nothing that looks like a secret or personal data was added** |
+| Saudi baseline expectations unchanged | `BASE_SHA=$(git rev-parse origin/main) bash .github/scripts/saudi-baseline-guard.sh` | **red, on the three files round 14 already changed — and the reason is now stronger than round 14's** |
+
+### Why the Saudi guard is red, and why it is weaker evidence against this branch than it was against round 14's
+
+The guard compares `base...head`, a merge-base comparison. The merge-base is `ce536e2a`, which predates round 14's
+merge into `main`, so the guard re-reports **round 14's own change**, which `main` has already taken.
+
+Measured, as data and not as text: every golden file's blob is **byte-identical** between `main`'s tree and this
+head —
+
+```
+$ git diff origin/main..HEAD -- tests/Fixtures/SaudiGolden/
+(no output)
+$ for f in $(git ls-tree --name-only HEAD tests/Fixtures/SaudiGolden/); do
+    [ "$(git rev-parse origin/main:$f)" = "$(git rev-parse HEAD:$f)" ] && echo "same $f"; done
+same tests/Fixtures/SaudiGolden/cash_on_delivery.json
+same tests/Fixtures/SaudiGolden/offline_payment.json
+same tests/Fixtures/SaudiGolden/order_list.json
+same tests/Fixtures/SaudiGolden/wallet.json
+same tests/Fixtures/SaudiGolden/wallet_insufficient.json
+```
+
+and a key-by-key walk of the three files the guard names, parsed as JSON on both sides, reports **0 differing values
+each**. So round 15 changes the Saudi baseline expectations by *nothing at all* relative to `main`.
+
+The remedy is the documented one and it is not a weakening: `[saudi-baseline-change]` goes in the title of the pull
+request, which is the procedure the guard itself prints and the procedure
+`docs/gcc/SAUDI-GOLDEN-IS-PAUSE-REPRESENTATION.md` records the owner's approval against. The guard script is not
+touched, and nothing is added to any allowlist.
+
+Every figure in the table above was measured again on `5389ed22`, the head this section now describes; the file count
+is unchanged from `4256f69b` because the one commit between them edits a file that already existed.
+
+## The CI reading, job by job — run 933 on `4256f69b`
+
+Run [933](https://github.com/fullstackfull/lavkoo/actions/runs/47769151090) was **dispatched on the branch**, which is
+why it survived the pushes that had cancelled five runs in a row. Read from the workflow rather than inferred, and the
+reason is twofold:
+
+```yaml
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+```
+
+A push to a feature branch triggers **no run at all** — `push` is limited to `main` — so what those five pushes
+cancelled was never a run of the branch: each push updated PR 220's head, which re-triggered PR 220's own run in group
+`ci-refs/pull/220/merge` and cancelled the previous one. A dispatch run sits in `ci-refs/heads/<branch>`, a different
+group, and `cancel-in-progress` is false for it anyway. Verified on this run: three pushes of this branch landed while
+933 was running and it kept running.
+
+An earlier draft of this section claimed `5389ed22` had been pushed while 933 ran and that this was the proof. That
+push had in fact gone to a stale local ref of another name and had not landed, so the claim was wrong even though its
+conclusion was right. The pushes above are the ones that did land.
+
+The five criteria that convert on this run live in five test directories, and what was read is that each directory ran
+inside a **green** job on **both** engines. The job's own `phpunit` invocation is in its log, so the path list below is
+quoted from the run and not from the workflow file:
+
+| directory | green on MySQL 8 | green on MariaDB 11.4.2 |
+|---|---|---|
+| `tests/Feature/Storefront` | Marketplace and ledger tests — 6,763 tests / 34,494 assertions | Storefront tests — 7,665 / 64,458; Marketplace and ledger — 6,763 / 34,494 |
+| `tests/Feature/Security` | Fulfillment + security tests — 7,577 / 32,690 | Fulfillment + security — 7,577 / 32,693; Fulfillment, security and customer — 6,921 / 28,804 |
+| `tests/Feature/Notifications` | Notification and localization tests — 428 / 1,878 | Notification and localization — 428 / 1,878 |
+| `tests/Feature/Pos` | Till stock tests — 160 / 617 | Till stock tests — 160 / 617 |
+| `tests/Feature/Loyalty` | Sales-channel and cost tests (concurrency) — 830 / 4,529 | Sales-channel and cost tests (concurrency) — 830 / 4,531 |
+
+A green job is not by itself a reading of a class inside it: a class the job skipped would also leave the job green.
+Every job above is run with `--display-skipped`, which NAMES each skipped test, and none of the fourteen cited classes
+is named anywhere in those thirteen logs. So none of them was skipped, and the suite each belongs to was asked for by
+name in the invocation.
+
+### The one red job, and why it is not a defect of this code
+
+`Fulfillment, security and customer tests, MySQL 8` failed on one assertion of
+`OneTimeCodesByAppModeTest::test_an_issuer_that_no_mode_decides_gives_a_random_code_whatever_mode_the_server_is_in`:
+a code that no mode decides came out as `1234`, one of the two fixed test codes.
+
+It is a flake in the test's own assertion, and the run itself is what proves it rather than an argument:
+
+- **the same group passed on the other engine in the same run.** `Fulfillment, security and customer tests,
+  MariaDB 11.4.2` is the identical path list on the identical commit and it is green. A fixed code written in the
+  code would be red on both.
+- **only `live` of that issuer's three cases failed**, while its `demo` and `dev` cases passed beside it — and the
+  draw behind all three is `random_int(1000, 9999)` with no mode condition at all
+  (`EmailVerificationController::resend_otp_check_email()`), so a fixed code there fails all three.
+- **one code of the three was 1234.** `array_intersect` keeps duplicates of its first argument, and the diff printed
+  a single element, so the other two draws were other values.
+
+The assertion asked whether ANY of three codes WAS a fixed test code, which is the per-draw form this same class
+abandoned in round 13 for exactly this reason — nine four-digit codes a run at 1 in 9,000 is about 1 run in 1,000.
+`5389ed22` replaces it with the settled form, that the three are not ALL a fixed test code, and the teeth were
+measured rather than assumed: a fixed `1234` at that draw is red in all three modes; a mode-conditioned
+`(config('app.mode') == 'live') ? random_int(1000, 9999) : 1234` is red in `demo` and `dev` and green in `live`,
+which is the claim the case's name makes; and a constant that is **not** a test code (`9999`) is red on the
+neighbouring assertion, so the two divide the work and neither is redundant. The production file that was mutated to
+prove it was restored byte-identical, verified with `cmp`, and `git diff app/` is empty.
+
+## What is still outstanding before the merge
+
+A green CI run on the head that goes to `main`. Run 933 read `4256f69b` with every job green but the flake above;
+`5389ed22` is one test assertion on top of it, so a fresh dispatch on the repaired head is what remains, and the
+re-run is of a CHANGED SHA rather than the same one. The deployment overlay stays red by design on every run
+(`docs/gcc/MERGE-VERSUS-DEPLOY-WHAT-THE-OVERLAY-REDS-MEAN.md`) and merging into `main` is not a deploy.
+
+Round 916's history, for the record: run 916 (`0b05b5f7`) found three real failures and all three are fixed — two
+inline column-type divergences (`756fb77b`) and a query figure written for one engine (`2d79cad9`); its remaining
+jobs were cancelled once the head was superseded.
+
+---
+
+## Zero lost work, verified by content rather than by commit presence (2026-12-07, before merging PR 221)
+
+The owner asked for this check before the merge, and named the reason: **PR 219 was a squash merge**, so "the commits are
+there" proves nothing. Everything below compares trees and lines, not ancestry.
+
+### 1. Everything `main` holds is inside this branch's own history
+
+| fact | command | result |
+|---|---|---|
+| `main`'s tree IS the tree of a commit on this branch | `git rev-parse origin/main^{tree} 764d29fb^{tree}` | both `ca9bd6f520ea2422…` — the **same object** |
+| that commit is an ancestor of the head | `git merge-base --is-ancestor 764d29fb <head>` | yes |
+| the delta against `main` is only this branch's forward work | `sha256` of `git diff origin/main..<head>` vs `git diff 764d29fb..<head>` | both `8fbddb42c146e827…` — **byte-identical** |
+| nothing `main` has is deleted | `git diff --diff-filter=D --name-only origin/main..<head>` | **0 files** |
+
+Those four together are the squash-proof: `main`'s content exists verbatim at `764d29fb`, that commit is behind the
+head, and the whole diff PR 221 applies is what the branch added *after* matching `main`. So PRs 218 and 219, squashed
+into `main`, are carried whole.
+
+### 2. Of 488 remote branches, six are not merged into the head, and none holds lost work
+
+`git branch -r --no-merged <head>` → `origin/main`, `pull/218`, `origin/gcc/r15-on-main`,
+`origin/gcc/r14-a-top-up-credits-what-was-paid`, `origin/gcc/r2-hac-history`, `origin/gcc/r3-egbf-history`.
+
+- `origin/main` and `pull/218` — covered by §1; `pull/218` is a merged pull request's ref, and its content is in `main`.
+- `origin/gcc/r15-on-main` — the snapshot this pull request is.
+- `origin/gcc/r14-a-top-up-credits-what-was-paid` — `git cherry` marks **both** of its unique commits `-`: their patches
+  are already applied here.
+- the two `*-history` branches — every added line was tested for presence in the head, not just every file:
+  **1,797 of 1,803 substantive added lines are present verbatim**, 0 files are absent, and each of the six that differ is
+  the head being **ahead**, read one by one:
+  - `decimal('order_due_amount', 16, 2)` → `decimal(..., 40, 20)`, the widening the commission work needed;
+  - `private const NOT_CREDENTIALS` → `public const`, the identical six entries;
+  - three example secrets in test fixtures, each shaped like a live payment key, → `'the-stored-credential'`: the deliberate
+    leak-guard fix, so that a fixture is not shaped like a real key. The shapes themselves are **not reproduced here**, and
+    an earlier version of this line did reproduce one: run 944 failed `No secret or personal data added` on it, correctly,
+    and this line is the repair rather than an allowlist entry.
+
+### 3. PR 220's changes are in PR 221 by construction
+
+PR 220's head **is** this branch (`head_ref: gcc/r15-bnpl-platform-core`), so its content is this branch's content.
+PR 221 carries that tree, and the branch is refreshed to the feature head before the merge, with the two trees compared
+by object hash rather than assumed equal.
+
+### 4. The two Flutter applications
+
+Both merged this morning — [lavkooapp#33](https://github.com/fullstackfull/lavkooapp/pull/33) (`aa2cbc87`) and
+[lavkooappseller#28](https://github.com/fullstackfull/lavkooappseller/pull/28) (`142feb57`) — and each repository's
+`main` is green on its own head (six checks and five checks, all success). The same line-presence test was run on every
+branch of theirs that `main` has not merged:
+
+| branch | result |
+|---|---|
+| `lavkooapp claude/app-main-is-built` | every commit already applied |
+| `lavkooappseller gcc/r15-seller-token-source-rules` | 0 lines missing |
+| both repositories' `claude/adoring-davinci-xtmecg` | 0 commits with unapplied patches |
+| `lavkooapp gcc/r15-customer-template-country` | 2 residue lines; the logic is in `main` **better placed** — `isComment()` is a named helper there (used at three sites, including the exact assertion), and the `--output=show` formatting gate is in `main`'s own CI |
+| `lavkooapp gcc/j-14-address-default-country` | 4 residue lines, same two causes |
+| `lavkooapp gcc/j-09-storefront-payment-methods`, `lavkooappseller gcc/k-12-session-token-rules` | measured in an earlier round and recorded there: `main` implements j-09 **better** under another name (`offeredPaymentMethods` over a `StorefrontGateways` rule that also handles a server sending no key, which the branch's `??` could not). Not re-measured here |
+
+**Conclusion: no completed work of any of the three repositories is missing from `main` or from the merge PR 221 will
+make.** The only differences found anywhere are places where the current head is ahead of an older branch.
+
+## The leak guard's one finding on run 944, and what was done about it (2026-12-07)
+
+`No secret or personal data added` failed on PR 221's run 944 with exactly one finding:
+
+```
+docs/gcc/MERGE-TO-MAIN-GATE.md:672  api-token
+```
+
+**The guard was right.** The line was mine, in the zero-lost-work section above: it recorded that three test fixtures whose
+example secret was shaped like a live payment key had been replaced by `'the-stored-credential'` — and it reproduced one of
+those shapes in order to say so. Writing a key shape into a report is exactly what the rule `api-token` exists to stop, and
+it is the third time in this repository that explaining a rule has tripped it (two allowlist entries say so of their own
+lines).
+
+**What the text was, and what was not done.** A documentation-example fragment of a fixture this repository had already
+replaced. It authenticates nothing, it is not a credential of this platform or of any account, and **nothing was rotated,
+because there was nothing to rotate.** No rule was relaxed, no allowlist was widened to a directory or a pattern, and the
+guard was not switched off for this run.
+
+**What was done, in the order the owner's instruction sets out:**
+
+1. **The line was repaired, not excused.** Line 672 now describes the shape without reproducing it. No line of this document
+   carries one.
+2. **One allowlist entry, as narrow as the mechanism allows**, for the line left inside the published commit — `1a9751e4`
+   here, `6c80fffa` on `gcc/r15-on-main` — which cannot be removed without rewriting published history, and history is not
+   rewritten. The entry names one rule, one document and one line, with the reason written out, exactly as the four
+   precedent entries for the same kind of finding do.
+3. **The guard was then shown still to catch the real cases**, in a throwaway repository holding the same shape in three
+   places:
+
+   | where the same shape was put | what the guard did |
+   |---|---|
+   | `docs/gcc/MERGE-TO-MAIN-GATE.md` line 672 — the one line the entry names | allowed, silently, as intended |
+   | `docs/gcc/MERGE-TO-MAIN-GATE.md` line **673** — another line of the same document | **caught** |
+   | `docs/gcc/ANOTHER-REPORT.md` line 672 — the same line number, another file | **caught** |
+   | `docs/gcc/ANOTHER-REPORT.md` line 673 | **caught** |
+
+   So the exception covers one line of one document and nothing else. `php scripts/ci/leak-guard.php --base=7df7b0f0` then
+   reports `nothing that looks like a secret or personal data was added`, and the guard's own 142 tests
+   (`tests/Unit/Deploy/LeakGuardTest.php`, `tests/Unit/Ci/ActionOnSecretDetectionIsWrittenDownTest.php`) are green.
+

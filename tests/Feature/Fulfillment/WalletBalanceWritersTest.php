@@ -67,6 +67,13 @@ class WalletBalanceWritersTest extends TestCase
         // the whole request, and writing a market's figure onto it would leave the wrong number in the one column every movement is still
         // written to, for anything later in the request that saved it. Read and confirmed against the commit that introduced it
         // (7e8386f4), which says exactly that in its own comment. Nothing here reaches the database.
+        //
+        // The hand-made wallet credit's AUDIT LINE (G-14): `before: ['wallet_balance' => $after - $moved]` and
+        // `after: ['wallet_balance' => $after]`. Both figures are read -- the balance after the credit comes from `MarketBalanceReader`,
+        // and the one before it is that figure less what moved -- and both go into the `audit_logs` row, so a reader of the trail can see
+        // what a credit did. The credit itself is written by `CustomerManager::create_wallet_transaction`, which is on the writers list
+        // above and is where the lock and the ledger row are. Two entries because the line carries two figures.
+        'app/Http/Controllers/Admin/Customer/CustomerWalletController.php' => ['array key given a value', 'array key given a value'],
         'app/Http/Controllers/RestAPI/v1/CustomerController.php' => ['array key given a value'],
         // The POS customer lookup (E-04): 'wallet_balance' => the market balance MarketBalanceReader answered. A payload key, not a column.
         'app/Http/Resources/Seller/PosCustomerResource.php' => ['array key given a value'],

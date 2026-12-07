@@ -14,6 +14,7 @@ use Tests\Support\BuildsOrderMoneyRowCurrency;
 use Tests\Support\BuildsSixStorefrontCheckoutWorld;
 use Tests\Support\BuildsStorefrontCart;
 use Tests\Support\BuildsStorefrontCatalog;
+use Tests\Support\BuildsTheCommissionLedger;
 
 /**
  * What the money rows of an order are counted in (D1-06): every order line, every payment transaction of the order and both refund rows record
@@ -33,6 +34,7 @@ class OrderMoneyRowCurrencyTest extends ApiAddressTestCase
     use BuildsSixStorefrontCheckoutWorld;
     use BuildsStorefrontCart;
     use BuildsStorefrontCatalog;
+    use BuildsTheCommissionLedger;
 
     private const KUWAITI_PRODUCT = 3;
 
@@ -214,6 +216,65 @@ class OrderMoneyRowCurrencyTest extends ApiAddressTestCase
                 $table . ' labelled an amount of dinars with the currency of the platform settings',
             );
         }
+    }
+
+    /**
+     * `order_item_commissions` is a money row this class's generic stamper cannot reach, and it was labelling dinars as riyals.
+     *
+     * Its currency column is its own shape -- one `currency`, no rate -- and it is written EAGERLY when the order is placed rather than left
+     * null to be filled in, so `stampMoneyRows()` has no row to stamp and no column to stamp it in. Nothing had proven what it records, and
+     * D1-06's own record claimed it "writes the system default over an amount in the storefront's currency". **THAT CLAIM IS WRONG AND THIS
+     * TEST IS THE MEASUREMENT THAT REPLACED IT.** The row is correct today, and the single mutation says why: there are TWO independent
+     * sources of the right answer and either alone suffices, so neither one on its own has teeth here.
+     *
+     *   - `OrderStorefrontSnapshot::currencyOfRecord()`, the order's own saved record, which this writer now asks first;
+     *   - `getWebConfig('system_default_currency')` itself, which `StorefrontCurrency` INTERCEPTS and answers with the served storefront's
+     *     currency -- so the "platform default" reading was never the platform's default on a storefront request.
+     *
+     * Reverting the writer to the base reading alone leaves this green; so does making `currencyOfRecord()` answer null; so does taking
+     * `system_default_currency` out of the settings `StorefrontCurrency` intercepts. Removing the writer's reading AND that interception
+     * together turns this red -- and the value it then records is **null**, not the wrong code: with no storefront settings to ask, the old
+     * reading found no currency row and no session, so what the claim called a wrong unit is in fact an absent one. That is the honest shape of
+     * it, and why the writer now reads the order's record: a money row that is right only because the request's settings happen to be in force
+     * is a money row a queue worker or a console command writes blank.
+     *
+     * The order placed here is a real cash-on-delivery checkout of the customer API, so the figure is read back out of what the real writer
+     * wrote. The commissions table has to EXIST for that writer to run at all (it returns early when it does not), which is also why this test
+     * asserts that a row is there before it asserts anything about it.
+     */
+    public function test_the_frozen_commission_of_a_kuwaiti_line_names_the_dinars_the_line_is_counted_in(): void
+    {
+        $this->createTheCommissionLedgerTable();
+
+        $order = $this->placeOrderFrom(country: 'KW', productId: self::KUWAITI_PRODUCT);
+
+        $commission = DB::table('order_item_commissions')->where('order_id', $order->id)->sole();
+
+        $this->assertSame(self::SOLD_IN, $commission->currency, 'the frozen commission names the currency its amount is counted in');
+        $this->assertNotSame(self::PLATFORM_DEFAULT, $commission->currency, 'not the currency of the platform settings');
+        $this->assertSame(
+            (float) DB::table('order_details')->where('order_id', $order->id)->value('price'),
+            (float) $commission->commissionable_amount,
+            'and the amount it is a share of is the line amount it was handed, in that same currency',
+        );
+    }
+
+    /** The default storefront records exactly what it always recorded: the order carries no currency of its own, so the base reading stands. */
+    public function test_the_frozen_commission_of_a_saudi_line_records_what_it_always_recorded(): void
+    {
+        $this->createTheCommissionLedgerTable();
+
+        $order = $this->placeOrderFrom(country: 'SA', productId: self::SAUDI_PRODUCT);
+
+        $this->assertNull(
+            DB::table('orders')->where('id', $order->id)->value('currency_code'),
+            'the default storefront converts from a base currency, so its order records none',
+        );
+        $this->assertSame(
+            self::PLATFORM_DEFAULT,
+            DB::table('order_item_commissions')->where('order_id', $order->id)->sole()->currency,
+            'so the commission falls back to the platform base currency, which is what it recorded before',
+        );
     }
 
     /**

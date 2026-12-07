@@ -33,6 +33,35 @@ class MigrationRegisterIsCompleteTest extends TestCase
     /** Fewer migrations than this means the scan found nothing and the cases below would pass by being empty. */
     private const AT_LEAST = 100;
 
+    /**
+     * The `$table->...()` calls of these migrations that do NOT add a column, with what each one is.
+     *
+     * The tool reads a migration's columns out of its column-adding calls, and a type missing from its list reads as a migration that adds
+     * NO column -- which is how `unsignedSmallInteger`, `dateTime` and `unsignedTinyInteger` came to be described in the register as
+     * changing a column in place. Every call these migrations make is either one of the tool's column types or one of these, so a new
+     * migration reaching for a type nobody listed fails here instead of being misdescribed.
+     *
+     * @var array<string, string>
+     */
+    private const NOT_A_COLUMN = [
+        'id' => 'the primary key of a new table',
+        'bigIncrements' => 'the primary key of a new table, written out',
+        'increments' => 'the primary key of a new table, written out',
+        'timestamps' => 'created_at and updated_at, which no row of this register is about',
+        'softDeletes' => 'deleted_at, the same',
+        'index' => 'an index',
+        'unique' => 'a unique key',
+        'dropIndex' => 'an index removed',
+        'dropUnique' => 'a unique key removed',
+        'dropColumn' => 'a column removed, which is the rollback half',
+        'renameColumn' => 'a column renamed, not added',
+        'foreign' => 'a foreign key over a column named elsewhere',
+        'engine' => 'the storage engine of a new table',
+        'morphs' => 'a pair of columns, and no migration of this programme uses it',
+        'charset' => 'the character set of a new table',
+        'collation' => 'the collation of a new table',
+    ];
+
     private function repositoryRoot(): string
     {
         return dirname(__DIR__, 3);
@@ -164,6 +193,78 @@ class MigrationRegisterIsCompleteTest extends TestCase
                 . 'Put the reason in the migration\'s own docblock, where the person running it reads it, and regenerate the register',
             );
         }
+    }
+
+    public function test_every_blueprint_call_is_a_column_type_the_tool_reads_or_is_declared_not_to_be_a_column(): void
+    {
+        $known = $this->columnTypesTheToolReads();
+        $unaccounted = [];
+
+        foreach ($this->migrations() as $file => $source) {
+            preg_match_all('/\$(?:table|blueprint)->([A-Za-z]+)\(/', $source, $calls);
+
+            foreach (array_unique($calls[1]) as $call) {
+                if (!in_array($call, $known, true) && !array_key_exists($call, self::NOT_A_COLUMN)) {
+                    $unaccounted[$call][] = $file;
+                }
+            }
+        }
+
+        $this->assertSame(
+            [],
+            array_map(static fn (array $files): string => $files[0], $unaccounted),
+            'a Blueprint call is in neither the tool\'s COLUMN_TYPES nor NOT_A_COLUMN, so the register either misses the column it adds '
+            . 'or counts something that is not one. Add it to whichever it belongs to',
+        );
+    }
+
+    public function test_a_row_that_says_the_migration_adds_no_column_is_a_migration_that_adds_none(): void
+    {
+        $types = implode('|', $this->columnTypesTheToolReads());
+        $migrations = $this->migrations();
+        $wrong = [];
+
+        foreach (explode("\n", $this->register()) as $line) {
+            if (!str_starts_with($line, '| `20') || !str_contains($line, 'changes an existing column, adds none')) {
+                continue;
+            }
+
+            $file = explode('`', $line)[1];
+            $source = $migrations[$file] ?? '';
+            $down = $this->bodyOf(method: 'down', source: $source);
+            $forward = $down === null ? $source : str_replace($down, '', $source);
+
+            foreach (explode(';', $forward) as $statement) {
+                // `->change()` is the one shape that names a column and adds none, which is what these rows are FOR.
+                if (!str_contains($statement, '->change()') && preg_match('/->(?:' . $types . ')\(\s*[^,)]/', $statement) === 1) {
+                    $wrong[$file] = trim((string) preg_replace('/\s+/', ' ', $statement));
+                }
+            }
+        }
+
+        $this->assertSame([], $wrong, 'the register says these migrations add no column, and each of them adds one');
+    }
+
+    /**
+     * The column types the tool reads, taken from the tool itself so that there is one list and not two.
+     *
+     * @return list<string>
+     */
+    private function columnTypesTheToolReads(): array
+    {
+        $tool = (string) file_get_contents($this->repositoryRoot() . '/' . self::TOOL);
+
+        $this->assertSame(
+            1,
+            preg_match('/const COLUMN_TYPES = \[(.*?)\];/s', $tool, $declared),
+            self::TOOL . ' no longer declares COLUMN_TYPES, so this case cannot read what the register reads',
+        );
+
+        preg_match_all("/'([A-Za-z]+)'/", $declared[1], $types);
+
+        $this->assertGreaterThan(20, count($types[1]), 'COLUMN_TYPES came back nearly empty, so the cases here would pass by being blind');
+
+        return $types[1];
     }
 
     public function test_every_migration_can_be_rolled_back_or_says_in_its_own_words_why_it_cannot(): void

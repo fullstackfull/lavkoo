@@ -5,6 +5,7 @@ namespace Tests\Feature\SalesChannels;
 use App\Models\Admin;
 use App\Models\ChannelListingDraft;
 use App\Models\SalesChannelAccount;
+use App\Services\SalesChannels\Listings\ChannelTaxonomyMap;
 use App\Services\SalesChannels\Listings\RegulatedProductGate;
 use App\Services\SalesChannels\Support\ChannelOperations;
 use Illuminate\Support\Facades\DB;
@@ -159,6 +160,136 @@ class AdminChannelListingScreenTest extends AdminSalesChannelsTestCase
         ])->assertRedirect($this->screen());
 
         return ChannelListingDraft::where('product_id', $this->productId)->firstOrFail();
+    }
+
+    // ---- the channel's own product type, instead of one typed per draft (H2-10) ----------------------------
+
+    public function test_the_product_type_is_typed_while_an_operator_has_recorded_none(): void
+    {
+        $html = $this->get($this->screen())->assertOk()->getContent();
+
+        $this->assertStringContainsString('id="product-type-' . $this->account->id . '" name="product_type"', $html);
+        $this->assertStringNotContainsString(
+            '<select class="form-select form-select-sm" id="product-type-',
+            $html,
+            'nothing is mapped, so this field has to stay exactly what it is today',
+        );
+    }
+
+    public function test_a_recorded_type_changes_nothing_while_the_switch_is_off(): void
+    {
+        $this->recordTheChannelsProductType(localCategoryId: '7', remoteId: 'HEALTH_PERSONAL_CARE', label: 'Health and personal care');
+        config(['gcc.sales_channels.taxonomy_mapping.enabled' => false]);
+        app(ChannelTaxonomyMap::class)->forget();
+
+        $html = $this->get($this->screen())->assertOk()->getContent();
+        $this->assertStringNotContainsString('<select class="form-select form-select-sm" id="product-type-', $html);
+
+        $sql = [];
+        DB::listen(static function ($query) use (&$sql): void {
+            $sql[] = $query->sql;
+        });
+
+        $this->assertNull(
+            $this->saveTheDraft(['brand' => 'Acme'], productType: '')->product_type,
+            'the switch is what makes the map answer: with it off a recorded row must not reach a draft',
+        );
+        // And it asks the database NOTHING EXTRA to find that out, which is what the early return in
+        // ListingDraftService::theProductTypeAnOperatorRecorded() is for and the only thing that distinguishes it from the map's own
+        // dormancy. Without this the case passes with the guard removed -- measured.
+        $this->assertSame(
+            [],
+            array_values(array_filter(
+                $sql,
+                static fn (string $statement): bool => str_contains($statement, 'channel_taxonomy_mappings')
+                    || str_contains($statement, 'category_ids'),
+            )),
+            'a platform with this feature off must pay nothing for it on the draft path',
+        );
+    }
+
+    public function test_the_product_type_is_chosen_from_the_channels_own_list_once_one_is_recorded(): void
+    {
+        $this->recordTheChannelsProductType(localCategoryId: '7', remoteId: 'HEALTH_PERSONAL_CARE', label: 'Health and personal care');
+        $this->recordTheChannelsProductType(localCategoryId: '9', remoteId: 'BEAUTY', label: 'Beauty');
+
+        $html = $this->get($this->screen())->assertOk()->getContent();
+
+        $this->assertStringContainsString(
+            '<select class="form-select form-select-sm" id="product-type-' . $this->account->id . '" name="product_type">',
+            $html,
+            'the list is recorded, so the field is a choice from it and not a string to retype',
+        );
+        $this->assertStringContainsString('<option value="HEALTH_PERSONAL_CARE"', $html);
+        $this->assertStringContainsString('Health and personal care', $html);
+        $this->assertStringContainsString('<option value="BEAUTY"', $html);
+        $this->assertStringContainsString(e(translate('choose_the_channels_product_type')), $html);
+    }
+
+    public function test_a_type_the_draft_already_carries_stays_on_a_list_it_is_not_on(): void
+    {
+        $draft = $this->saveTheDraft(['brand' => 'Acme'], productType: 'TYPED_BY_HAND');
+        $this->recordTheChannelsProductType(localCategoryId: '7', remoteId: 'HEALTH_PERSONAL_CARE', label: 'Health and personal care');
+
+        $html = $this->get($this->screen())->assertOk()->getContent();
+
+        $this->assertStringContainsString(
+            '<option value="TYPED_BY_HAND" selected>',
+            $html,
+            'opening the screen would otherwise drop the type the draft was sent with, which is a listing changed by looking at it',
+        );
+        $this->assertSame('TYPED_BY_HAND', (string) $draft->fresh()->product_type);
+    }
+
+    public function test_a_draft_saved_with_no_type_takes_the_one_recorded_for_its_category(): void
+    {
+        $this->recordTheChannelsProductType(localCategoryId: '7', remoteId: 'HEALTH_PERSONAL_CARE', label: 'Health and personal care');
+
+        $this->assertSame(
+            'HEALTH_PERSONAL_CARE',
+            (string) $this->saveTheDraft(['brand' => 'Acme'], productType: '')->product_type,
+            'the type is recorded once for the store, not typed again per draft, account, product and variant',
+        );
+    }
+
+    public function test_a_category_nobody_mapped_does_not_borrow_another_categorys_type(): void
+    {
+        $this->recordTheChannelsProductType(localCategoryId: '9', remoteId: 'BEAUTY', label: 'Beauty');
+
+        $draft = $this->saveTheDraft(['brand' => 'Acme'], productType: '');
+
+        $this->assertNull($draft->product_type);
+        $this->forgetToasts();
+
+        $this->post(route('admin.sales-channels.listings.check', $draft))->assertRedirect($this->screen());
+
+        $this->assertSame(
+            'listing_product_type_missing',
+            $draft->fresh()->refusal_code,
+            'a product whose category has no answer is reported as missing its type, never sent with a guessed one',
+        );
+    }
+
+    /** One answer on the channel taxonomy map, in the table the module's own migration builds, with the reading switched on. */
+    private function recordTheChannelsProductType(string $localCategoryId, string $remoteId, string $label): void
+    {
+        if (!Schema::hasTable(ChannelTaxonomyMap::TABLE)) {
+            (require database_path('migrations/2027_02_03_100000_create_channel_taxonomy_mappings_table.php'))->up();
+        }
+
+        DB::table(ChannelTaxonomyMap::TABLE)->insert([
+            'channel' => $this->account->channel,
+            'market' => ChannelTaxonomyMap::EVERY_MARKET,
+            'kind' => ChannelTaxonomyMap::PRODUCT_TYPE,
+            'local_id' => $localCategoryId,
+            'remote_id' => $remoteId,
+            'remote_label' => $label,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        config(['gcc.sales_channels.taxonomy_mapping.enabled' => true]);
+        app(ChannelTaxonomyMap::class)->forget();
     }
 
     private function approveProductWrites(): void

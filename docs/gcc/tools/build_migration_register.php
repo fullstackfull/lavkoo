@@ -74,15 +74,16 @@ function constants(string $source): array
 }
 
 /**
- * The table names one `Schema::create(...)` or `Schema::table(...)` acts on.
+ * The names one expression stands for: the tables a `Schema::create(...)` or `Schema::table(...)` acts on, or the columns a
+ * `$table->string(...)` adds.
  *
- * A migration of this programme names its table as a literal, as a constant of its own class, or as the variable of a `foreach` over a
- * constant or an inline array. An expression none of those explain is returned as null, and the caller stops rather than guess: a register
- * that silently drops a migration it could not read is worse than no register.
+ * A migration of this programme names a table or a column as a literal, as a constant of its own class, or as the variable of a `foreach`
+ * over a constant or an inline array of either. An expression none of those explain is returned as null, and the caller stops rather than
+ * guess: a register that silently drops a migration it could not read is worse than no register.
  *
  * @return list<string>|null
  */
-function resolveTables(string $expression, string $source, array $constants): ?array
+function resolveName(string $expression, string $source, array $constants): ?array
 {
     $expression = trim($expression);
 
@@ -95,19 +96,35 @@ function resolveTables(string $expression, string $source, array $constants): ?a
     }
 
     if (preg_match('/^\$([A-Za-z_][A-Za-z0-9_]*)$/', $expression, $variable) === 1) {
-        if (preg_match('/foreach\s*\(\s*(.+?)\s+as\s+(?:\$[A-Za-z_][A-Za-z0-9_]*\s*=>\s*)?\$' . preg_quote($variable[1], '/') . '\b/s', $source, $loop) !== 1) {
+        // `(?!foreach)` keeps the span inside ONE loop header: without it, a `foreach` nested in another that binds a different
+        // variable matched from the OUTER loop's first character, and the expression read as two loop headers and a body.
+        if (preg_match('/foreach\s*\(\s*((?:(?!foreach).)+?)\s+as\s+(?:\$[A-Za-z_][A-Za-z0-9_]*\s*=>\s*)?\$' . preg_quote($variable[1], '/') . '\b/s', $source, $loop) !== 1) {
             return null;
         }
 
         $over = trim($loop[1]);
 
         if (preg_match('/^\[(.*)\]$/s', $over, $inline) === 1) {
-            preg_match_all("/'([^']+)'/", $inline[1], $items);
+            $items = [];
 
-            return $items[1] === [] ? null : $items[1];
+            foreach (explode(',', $inline[1]) as $item) {
+                if (trim($item) === '') {
+                    continue;
+                }
+
+                $resolved = resolveName(trim($item), $source, $constants);
+
+                if ($resolved === null) {
+                    return null;
+                }
+
+                $items = [...$items, ...$resolved];
+            }
+
+            return $items === [] ? null : $items;
         }
 
-        return resolveTables($over, $source, $constants);
+        return resolveName($over, $source, $constants);
     }
 
     return null;
@@ -130,7 +147,7 @@ function tableLiterals(string $source, array $constants): array
         preg_match_all('/' . preg_quote($call, '/') . '\(\s*([^,)]+?)\s*[,)]/', $source, $calls);
 
         foreach ($calls[1] as $expression) {
-            $resolved = resolveTables($expression, $source, $constants);
+            $resolved = resolveName($expression, $source, $constants);
 
             if ($resolved !== null) {
                 $tables = [...$tables, ...$resolved];
@@ -139,6 +156,68 @@ function tableLiterals(string $source, array $constants): array
     }
 
     return array_values(array_unique($tables));
+}
+
+/**
+ * The Blueprint calls that ADD a column, each taking the column's name as its first argument.
+ *
+ * Every `$table->...()` call this programme's migrations make is either one of these or one of the structural calls
+ * `MigrationRegisterIsCompleteTest::NOT_A_COLUMN` names, and that test fails on a call in neither -- because a type missing from this list
+ * reads as a migration that adds NO column, which is how four shapes (`unsignedSmallInteger`, `dateTime`, `unsignedTinyInteger` and a
+ * column named by a constant) were each described in the register as changing a column in place.
+ *
+ * @var list<string>
+ */
+const COLUMN_TYPES = [
+    'bigInteger', 'binary', 'boolean', 'char', 'date', 'dateTime', 'dateTimeTz', 'decimal', 'double', 'enum', 'float', 'foreignId',
+    'foreignUuid', 'integer', 'ipAddress', 'json', 'jsonb', 'longText', 'macAddress', 'mediumInteger', 'mediumText', 'set', 'smallInteger',
+    'string', 'text', 'time', 'timeTz', 'timestamp', 'timestampTz', 'tinyInteger', 'tinyText', 'unsignedBigInteger', 'unsignedDecimal',
+    'unsignedInteger', 'unsignedMediumInteger', 'unsignedSmallInteger', 'unsignedTinyInteger', 'uuid', 'year',
+];
+
+/** The column-adding calls as one expression: `->type('name'` or `->type(self::NAME` or `->type($name`. */
+function columnCall(): string
+{
+    return '/->(?:' . implode('|', COLUMN_TYPES) . ')\(\s*([^,)]+?)\s*[,)]/';
+}
+
+/**
+ * The columns one block of a migration adds, with the migration's own constants and loops resolved.
+ *
+ * It exists because the first version of this tool read a column name only where it was written out as a literal, and the migrations of
+ * this programme name their columns by a constant of their own class -- so the register said that 31 of its 44 column migrations add no
+ * column at all, and the compatibility line of each said "changes an existing column in place" of a migration that adds one. A register
+ * that misreads what a migration does is worse than one that says it could not read it, which is what `$throughAnUnreadableName` is for.
+ *
+ * @return list<string>
+ */
+function columnsOf(string $block, string $source, array $constants, bool &$throughAnUnreadableName): array
+{
+    $columns = [];
+
+    foreach (explode(';', $block) as $statement) {
+        // A call that ends in `->change()` names a column the migration ALTERS, not one it adds. Counted as added, it made the register
+        // say that a migration widening six money columns to three decimals adds six columns.
+        if (str_contains($statement, '->change()')) {
+            continue;
+        }
+
+        preg_match_all(columnCall(), $statement, $calls);
+
+        foreach ($calls[1] as $expression) {
+            $resolved = resolveName($expression, $source, $constants);
+
+            if ($resolved === null) {
+                $throughAnUnreadableName = true;
+
+                continue;
+            }
+
+            $columns = [...$columns, ...$resolved];
+        }
+    }
+
+    return array_values(array_unique($columns));
 }
 
 /**
@@ -153,7 +232,7 @@ function tablesOf(string $haystack, string $call, string $source, array $constan
     $tables = [];
 
     foreach ($calls[1] as $expression) {
-        $resolved = resolveTables($expression, $source, $constants);
+        $resolved = resolveName($expression, $source, $constants);
 
         if ($resolved === null) {
             $throughAHelper = true;
@@ -347,7 +426,8 @@ function describe(string $path, array $tests): array
         $alters = array_values(array_diff(tableLiterals($source, $constants), $creates));
     }
 
-    preg_match_all("/->(?:string|integer|unsignedBigInteger|bigInteger|boolean|json|text|decimal|timestamp|date|char|tinyInteger|unsignedInteger|foreignId|enum|uuid|float|double|longText|mediumText|smallInteger)\(\s*'([^']+)'/", $up, $columns);
+    $throughAnUnreadableColumnName = false;
+    $columns = columnsOf($up, $source, $constants, $throughAnUnreadableColumnName);
 
     $addedToExisting = [];
 
@@ -357,9 +437,27 @@ function describe(string $path, array $tests): array
                 continue;
             }
 
-            preg_match_all("/->(?:string|integer|unsignedBigInteger|bigInteger|boolean|json|text|decimal|timestamp|date|char|tinyInteger|unsignedInteger|foreignId|enum|uuid|float|double|longText|mediumText|smallInteger)\(\s*'([^']+)'/", $block, $blockColumns);
-            $addedToExisting = [...$addedToExisting, ...$blockColumns[1]];
+            // The whole `up()` is the haystack a column name's loop is looked for in: a `foreach` can be OUTSIDE the `Schema::table()`
+            // call it feeds, which is how three of this programme's migrations add their columns.
+            $addedToExisting = [...$addedToExisting, ...columnsOf($block, $up, $constants, $throughAnUnreadableColumnName)];
         }
+    }
+
+    // The columns an altering migration adds through a PRIVATE HELPER of its own: the `Schema::table()` call names a closure and the
+    // `$table->string(...)` is one method away, so the blocks above read nothing and the row claimed the migration adds no column. Read
+    // from the file instead, with `down()` cut out so that a column only the rollback names is not reported as added, and SAID to be read
+    // that way.
+    $throughAHelpersColumns = false;
+
+    if ($alters !== [] && $addedToExisting === []) {
+        $down = methodBody($source, 'down');
+        $addedToExisting = columnsOf(
+            $down === null ? $source : str_replace($down, '', $source),
+            $source,
+            $constants,
+            $throughAnUnreadableColumnName,
+        );
+        $throughAHelpersColumns = $addedToExisting !== [];
     }
 
     $writesData = str_contains($up, 'DB::table(')
@@ -387,7 +485,9 @@ function describe(string $path, array $tests): array
         'creates' => $creates,
         'alters' => $alters,
         'columns_added' => array_values(array_unique($addedToExisting)),
-        'column_count' => count(array_unique($columns[1])),
+        'columns_unreadable' => $throughAnUnreadableColumnName,
+        'columns_through_a_helper' => $throughAHelpersColumns,
+        'column_count' => count($columns),
         'nullable' => substr_count($up, '->nullable()'),
         'default' => substr_count($up, '->default('),
         'guarded' => str_contains($up, 'Schema::hasTable(') || str_contains($up, 'Schema::hasColumn('),
@@ -398,6 +498,20 @@ function describe(string $path, array $tests): array
         'tests' => $testCount,
         'first_test' => $firstTest,
     ];
+}
+
+/** What a row's column cell says: the columns the migration adds, that it adds none, or that a name could not be read. */
+function columnsCell(array $row): string
+{
+    if ($row['columns_added'] === []) {
+        return $row['columns_unreadable']
+            ? '*adds a column whose name this tool could not read: open the migration*'
+            : '*changes an existing column, adds none*';
+    }
+
+    return implode(', ', array_map(static fn (string $column): string => '`' . $column . '`', $row['columns_added']))
+        . ($row['columns_through_a_helper'] ? ' *(named in a helper of this migration, read from the file)*' : '')
+        . ($row['columns_unreadable'] ? ' *(and at least one more whose name this tool could not read)*' : '');
 }
 
 function build(): string
@@ -535,7 +649,7 @@ function build(): string
                     $row['file'],
                     implode(', ', array_map(static fn (string $t): string => '`' . $t . '`', $row['alters']))
                         . ($row['through_a_helper'] ? ' *(named through this migration\'s own helper, read from its literals)*' : ''),
-                    $row['columns_added'] === [] ? '*changes an existing column, adds none*' : implode(', ', array_map(static fn (string $c): string => '`' . $c . '`', $row['columns_added'])),
+                    columnsCell($row),
                     compatibility($row),
                     $row['rollback'] . ($row['rollback_why'] !== '' ? ' — ' . $row['rollback_why'] : ''),
                     $row['tests'],

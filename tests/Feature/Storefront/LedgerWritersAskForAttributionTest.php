@@ -16,8 +16,16 @@ use Tests\TestCase;
  */
 class LedgerWritersAskForAttributionTest extends TestCase
 {
-    /** @var list<string> the names of the six writers of the two ledgers (OrderManager and CustomerTrait share one name): the generic `add()` of a repository is not a writer of a ledger, nothing calls it for one */
-    private const WRITER_FUNCTIONS = ['create_wallet_transaction', 'createWalletTransaction', 'addWalletTransaction', 'create_loyalty_point_transaction', 'addLoyaltyPointTransaction'];
+    /**
+     * The names the census reads: the six writers of the two ledgers (OrderManager and CustomerTrait share one name), and
+     * `nameTheSourceOf`, which is not a writer of a row but the other way a row gets its attribution -- the stamp a till's debit is
+     * given once its order exists. A caller that stopped stamping would otherwise leave this census unchanged.
+     *
+     * The generic `add()` of a repository is not a writer of a ledger; nothing calls it for one.
+     *
+     * @var list<string>
+     */
+    private const WRITER_FUNCTIONS = ['create_wallet_transaction', 'createWalletTransaction', 'addWalletTransaction', 'create_loyalty_point_transaction', 'addLoyaltyPointTransaction', 'nameTheSourceOf'];
 
     /**
      * The writer whose method names are too common to match on their own: `record(` and `write(` would also catch
@@ -57,28 +65,51 @@ class LedgerWritersAskForAttributionTest extends TestCase
         'app/Http/Controllers/Admin/Customer/CustomerWalletController.php' => ['by'],
         'app/Http/Controllers/Admin/Order/OrderController.php' => ['order', 'order', 'order'],
         'app/Http/Controllers/Admin/Order/RefundController.php' => ['refund'],
-        'app/Http/Controllers/Admin/POS/POSOrderController.php' => ['by'],
+        'app/Http/Controllers/Admin/POS/POSOrderController.php' => ['by', 'order'],
         'app/Http/Controllers/Vendor/Order/OrderController.php' => ['order', 'order', 'order', 'order'],
         'app/Http/Controllers/Vendor/RefundController.php' => ['refund'],
-        'app/Http/Controllers/Vendor/POS/POSOrderController.php' => ['by'],
+        'app/Http/Controllers/Vendor/POS/POSOrderController.php' => ['by', 'order'],
         'app/Http/Controllers/RestAPI/v2/delivery_man/DeliveryManController.php' => ['order'],
         'app/Http/Controllers/RestAPI/v2/seller/OrderController.php' => ['order'],
         'app/Http/Controllers/RestAPI/v3/seller/OrderController.php' => ['order', 'order', 'order', 'order'],
+        'app/Http/Controllers/RestAPI/v3/seller/POSController.php' => ['by', 'order'],
     ];
 
     /**
-     * The callers that pass no origin, with why. A conversion of points writes two rows that already point at each other (the loyalty row's reference is the wallet row's
-     * id) and has no order, refund or payment behind it; the seller app's point of sale takes the money before its order exists and has no staff guard to read the seller from.
+     * The callers that pass no origin, with why. **The list is empty, and that is the point: every caller of a ledger writer now says
+     * what its movement is for.** Two of them used to be here and each is accounted for above instead.
      *
-     * The conversion is split across two files: PointsToWalletConversion debits the points, inside the transaction that credits the wallet, and each loyalty controller
-     * passes the wallet credit into it as a closure. That is why there is one call in each of the three rather than two in each of the controllers.
+     * The seller app's point of sale takes the money before its order exists, as both panels do, and names the order afterwards with
+     * the stamp -- `by` for the debit, `order` for the stamp. Its actor comes from the principal the token resolves to, because that
+     * app logs no guard in.
+     *
+     * The conversion of points has none of the three sources this ledger otherwise records: it is the customer moving their own money
+     * between two of their own balances. Its two rows are given one id of their own, minted in PointsToWalletConversion, and both carry
+     * it, so a reader walks from the credit to the debit and back. It is split across three files -- that service debits the points,
+     * inside the transaction that credits the wallet, and each loyalty controller passes the wallet credit into it as a closure -- which
+     * is why the `conversion` origin appears once in each of the three rather than twice in each controller.
+     *
+     * A new caller that can say nothing goes here, with its reason, so that adding one is a decision and not an accident.
      *
      * @var array<string, int>
      */
-    private const CALLERS_WITHOUT_AN_ORIGIN = [
+    private const CALLERS_WITHOUT_AN_ORIGIN = [];
+
+    /**
+     * The callers that pass an origin they were HANDED, rather than one they build: the kind is not written at the call, so this reader
+     * cannot name it, and what it can say is that an `origin:` is passed at all.
+     *
+     * All three are parts of a points conversion. The id the pair of rows shares has to be minted in ONE place or the two would name two
+     * different conversions: PointsToWalletConversion mints it and hands it both to the closure each controller passes in and to its own
+     * debit of the points, so all three calls pass a variable. Which place that is, and that there is only one, is asserted separately
+     * (test_the_id_a_conversions_two_rows_share_is_minted_in_one_place). A caller that dropped the argument would fall into
+     * CALLERS_WITHOUT_AN_ORIGIN and break that list instead.
+     *
+     * @var array<string, int>
+     */
+    private const CALLERS_GIVEN_THEIR_ORIGIN = [
         'app/Http/Controllers/RestAPI/v1/UserLoyaltyController.php' => 1,
         'app/Http/Controllers/Web/UserLoyaltyController.php' => 1,
-        'app/Http/Controllers/RestAPI/v3/seller/POSController.php' => 1,
         'app/Services/Loyalty/PointsToWalletConversion.php' => 1,
     ];
 
@@ -181,14 +212,44 @@ class LedgerWritersAskForAttributionTest extends TestCase
         $this->assertSame([], $strangers, 'a new writer of a ledger has to take an origin and ask LedgerAttribution for the columns of its row');
     }
 
+    /**
+     * The two rows of one conversion name the SAME conversion, which holds only while one place mints the id they share.
+     *
+     * A second `LedgerOrigin::conversion()` anywhere would be a second id: the wallet credit would name one conversion and the points
+     * debit another, and the pair a reconciler is meant to walk between would be two halves that point at nothing. The one place is the
+     * service that writes both rows in one transaction.
+     */
+    public function test_the_id_a_conversions_two_rows_share_is_minted_in_one_place(): void
+    {
+        $minted = [];
+
+        foreach ($this->sources() as $file => $source) {
+            $count = preg_match_all('/LedgerOrigin\s*::\s*conversion\s*\(/', $source);
+
+            if ($count > 0) {
+                $minted[$file] = $count;
+            }
+        }
+
+        $this->assertSame(['app/Services/Loyalty/PointsToWalletConversion.php' => 1], $minted);
+    }
+
     public function test_every_caller_that_knows_what_stands_behind_its_movement_says_so_and_with_the_right_kind_of_origin(): void
     {
         $origins = [];
         $withoutOrigin = [];
+        $givenTheirOrigin = [];
 
         foreach ($this->callsOfTheWriters() as $call) {
-            if (preg_match_all('/LedgerOrigin\s*::\s*(order|checkout|refund|payment|by)\s*\(/', $call['arguments'], $found) === 0) {
-                $withoutOrigin[$call['file']] = ($withoutOrigin[$call['file']] ?? 0) + 1;
+            if (preg_match_all('/LedgerOrigin\s*::\s*(order|checkout|refund|payment|conversion|by)\s*\(/', $call['arguments'], $found) === 0) {
+                // An `origin:` whose kind is not written at the call: it was handed to this caller, which is a different thing from
+                // passing none, and the two were indistinguishable here until a conversion's two rows had to share one id.
+                // `\borigin\s*:` and not `origin:`: the argument text is tokens joined with spaces, so a named argument reads `origin : $x`.
+                if (preg_match('/\borigin\s*:/', $call['arguments']) === 1) {
+                    $givenTheirOrigin[$call['file']] = ($givenTheirOrigin[$call['file']] ?? 0) + 1;
+                } else {
+                    $withoutOrigin[$call['file']] = ($withoutOrigin[$call['file']] ?? 0) + 1;
+                }
 
                 continue;
             }
@@ -202,6 +263,7 @@ class LedgerWritersAskForAttributionTest extends TestCase
         unset($kinds);
         ksort($origins);
         ksort($withoutOrigin);
+        ksort($givenTheirOrigin);
         $expected = self::ORIGINS;
         foreach ($expected as &$kinds) {
             sort($kinds);
@@ -210,8 +272,11 @@ class LedgerWritersAskForAttributionTest extends TestCase
         ksort($expected);
         $expectedWithout = self::CALLERS_WITHOUT_AN_ORIGIN;
         ksort($expectedWithout);
+        $expectedGiven = self::CALLERS_GIVEN_THEIR_ORIGIN;
+        ksort($expectedGiven);
 
         $this->assertSame($expected, $origins, 'the origin each caller passes: a caller that stopped passing one, or passes another kind, changes this');
         $this->assertSame($expectedWithout, $withoutOrigin, 'a caller with no origin has to be listed here with the reason, and one that now passes an origin has to be taken off the list');
+        $this->assertSame($expectedGiven, $givenTheirOrigin, 'a caller that passes an origin it was handed has to be listed here: dropping the argument moves it to the list above');
     }
 }

@@ -9,6 +9,7 @@ use App\Http\Controllers\BaseController;
 use App\Http\Requests\Vendor\CustomerRequest;
 use App\Repositories\ShippingAddressRepository;
 use App\Services\CustomerService;
+use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\PasswordResetService;
 use App\Services\ShippingAddressService;
 use App\Traits\EmailTemplateTrait;
@@ -47,7 +48,8 @@ class CustomerController extends BaseController
     {
         $customers = $this->customerRepo->getCustomerNameList(
             request: $request,
-            dataLimit: getWebConfig(name: 'pagination_limit')
+            dataLimit: getWebConfig(name: 'pagination_limit'),
+            servedBySeller: app(CustomersASellerMayServe::class)->panelSeller(),
         );
         return response()->json($customers);
     }

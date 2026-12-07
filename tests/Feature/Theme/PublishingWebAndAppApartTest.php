@@ -4,6 +4,7 @@ namespace Tests\Feature\Theme;
 
 use App\Models\Theme;
 use App\Models\ThemeVersion;
+use App\Services\Theme\StorefrontThemeResolver;
 use App\Services\Theme\ThemeManager;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\BuildsThemeWorld;
@@ -65,6 +66,35 @@ class PublishingWebAndAppApartTest extends TestCase
         $this->assertSame(ThemeVersion::CHANNEL_WEB, $redesign->refresh()->published_channel);
         $this->assertSame(ThemeVersion::STATUS_PUBLISHED, $forTheApps->refresh()->status, "the apps' own live version was archived by a publish for the website");
         $this->assertSame(ThemeVersion::STATUS_ARCHIVED, $forBoth->refresh()->status, 'the version live on both channels had to be replaced on the web side');
+    }
+
+    /**
+     * The state every shop starts in: ONE design live everywhere. Publishing a redesign for the website alone used to archive it, and the
+     * apps were then served NOTHING -- `versionLiveFor('app')` answered null, so the surface this feature exists to protect was the one
+     * surface it emptied. The version live on both is narrowed to the other channel instead: the apps go on serving exactly what they
+     * were serving, which is the sentence the criterion is written in.
+     */
+    public function test_from_one_design_live_everywhere_a_web_publish_leaves_the_apps_serving_it(): void
+    {
+        config(['gcc.theme.publish_per_channel' => true]);
+        $everywhere = $this->version('the one design', ThemeVersion::STATUS_PUBLISHED);
+        $redesign = $this->version('the redesign');
+
+        app(ThemeManager::class)->publish($redesign, null, ThemeVersion::CHANNEL_WEB);
+
+        $themes = app(StorefrontThemeResolver::class);
+        $theme = Theme::query()->findOrFail(1);
+
+        $this->assertSame(
+            [$redesign->id, $everywhere->id],
+            [$themes->versionLiveFor(ThemeVersion::CHANNEL_WEB, $theme)?->id, $themes->versionLiveFor(ThemeVersion::CHANNEL_APP, $theme)?->id],
+            'the apps were left with no live version by a publish that was only ever meant to change the website',
+        );
+        $this->assertSame(
+            [ThemeVersion::STATUS_PUBLISHED, ThemeVersion::CHANNEL_APP],
+            [$everywhere->refresh()->status, $everywhere->published_channel],
+            'what the apps serve has to stay published, and has to say which surface it is now live on',
+        );
     }
 
     public function test_the_live_version_of_a_channel_is_its_own_or_the_one_published_for_both(): void

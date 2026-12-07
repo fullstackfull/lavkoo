@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsEveryChangeAsOneAction;
 use App\Services\Storefront\StorefrontVisibility;
 use App\Traits\CacheManagerTrait;
 use App\Traits\HasStorefrontVisibility;
@@ -39,6 +40,7 @@ use Illuminate\Support\Facades\DB;
 class FlashDeal extends Model
 {
     use StorageTrait, CacheManagerTrait, HasStorefrontVisibility;
+    use RecordsEveryChangeAsOneAction;
 
     public const STOREFRONT_ENTITY_TYPE = StorefrontVisibility::FLASH_DEAL;
 

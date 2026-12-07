@@ -16,12 +16,14 @@ use App\Events\DigitalProductDownloadEvent;
 use App\Exceptions\InsufficientStockException;
 use App\Exceptions\WalletDebitFailedException;
 use App\Http\Controllers\BaseController;
+use App\Models\WalletTransaction;
 use App\Services\Checkout\PointOfSaleSaleRule;
 use App\Services\CartService;
 use App\Services\Marketplace\InventoryService;
 use App\Services\OrderDetailsService;
 use App\Services\OrderService;
 use App\Services\POSService;
+use App\Services\Storefront\LedgerAttribution;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\OneSellingCompanyPerOrder;
 use App\Services\Storefront\StorefrontCatalog;
@@ -253,6 +255,7 @@ class POSOrderController extends BaseController
                 // debit's unlocked read of the customer was the transaction's first consistent read, which fixed the
                 // REPEATABLE READ snapshot the order id is then checked against, so an overlapping sale's order was invisible
                 // and its id was chosen again.
+                $walletDebit = null;
                 if ($payByWallet) {
                     // The answer is checked, because this call is what MAKES the sale paid and it has two ways of
                     // doing nothing and saying so: it returns false outright when the `wallet_status` setting is off,
@@ -261,7 +264,8 @@ class POSOrderController extends BaseController
                     // measured at this branch's base and at its head alike (reviewer A, F6). Throwing here rolls the
                     // whole sale back the way an InsufficientStockException already does, which is the only honest
                     // answer: a wallet sale that took nothing is not a sale.
-                    if (!$this->createWalletTransaction(user_id: $userId, amount: $saleAmount, transaction_type: 'order_place', reference: 'order_place_in_pos', origin: LedgerOrigin::by(actor: LedgerActor::Seller))) {
+                    $walletDebit = $this->createWalletTransaction(user_id: $userId, amount: $saleAmount, transaction_type: 'order_place', reference: 'order_place_in_pos', origin: LedgerOrigin::by(actor: LedgerActor::Seller));
+                    if (!$walletDebit) {
                         throw new WalletDebitFailedException(userId: $userId, amount: $saleAmount);
                     }
                 }
@@ -380,6 +384,18 @@ class POSOrderController extends BaseController
                 // dinars. The seller API's till already did this (RestAPI/v3/seller/POSController); these two panel tills did not. It has
                 // to come AFTER record(), which is what gives it the code to copy, and it writes nothing for an order that records none.
                 $storefrontSnapshot->stampMoneyRows(table: 'order_details', orderId: $orderId);
+
+                // The debit above was taken before this order existed, so the ledger row it wrote named no sale (E-05). It does now: the
+                // order is stamped onto it here, inside the same transaction, which also copies the sale's market off the order's own
+                // record -- written a line above by the snapshot. Only columns the row does not already carry are filled, and the actor
+                // is not named again: the debit recorded who took it, this records what it was for.
+                if ($walletDebit instanceof WalletTransaction) {
+                    app(LedgerAttribution::class)->nameTheSourceOf(
+                        table: 'wallet_transactions',
+                        rowId: $walletDebit->getKey(),
+                        origin: LedgerOrigin::order(id: $orderId),
+                    );
+                }
 
                 return $orderId;
             });

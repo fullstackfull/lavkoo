@@ -21,6 +21,7 @@ use App\Services\Staff\StaffCountryScope;
 use App\Services\Staff\StaffIntegrationRoutes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 use ReflectionClass;
 use ReflectionMethod;
 use Tests\Feature\SalesChannels\AdminPagesTestCase;
@@ -363,6 +364,72 @@ class StaffSliceSixScreensTest extends AdminPagesTestCase
         $this->assertSame(0, (int) DB::table('fulfillment_routing_rules')->where('id', 91)->value('is_active'));
     }
 
+    // ---- the channel taxonomy map ------------------------------------------------------------------------------------------------------
+
+    public function test_a_taxonomy_mapping_of_another_market_cannot_be_recorded_or_forgotten(): void
+    {
+        $this->buildTheTaxonomyTable();
+        $saudiMapping = $this->recordedMapping(market: 'SA');
+
+        $this->asKuwaitHand()->post(route('admin.sales-channels.taxonomy.forget', $saudiMapping))->assertNotFound();
+        $this->asKuwaitHand()->post(route('admin.sales-channels.taxonomy.store'), $this->mappingForm(market: 'SA'))->assertNotFound();
+
+        $this->assertSame(1, DB::table('channel_taxonomy_mappings')->count(), 'a Kuwaiti hand wrote what Saudi listings are sent as');
+    }
+
+    public function test_a_mapping_that_names_no_market_answers_everywhere_and_is_refused_to_every_markets_hand(): void
+    {
+        $this->buildTheTaxonomyTable();
+        $everyMarket = $this->recordedMapping(market: '');
+
+        $this->asKuwaitHand()->post(route('admin.sales-channels.taxonomy.forget', $everyMarket))->assertNotFound();
+        $this->asSaudiHand()->post(route('admin.sales-channels.taxonomy.forget', $everyMarket))->assertNotFound();
+        $this->asKuwaitHand()->post(route('admin.sales-channels.taxonomy.store'), $this->mappingForm(market: ''))->assertNotFound();
+        $this->assertSame(1, DB::table('channel_taxonomy_mappings')->count());
+
+        $this->asUnrestrictedHand()->post(route('admin.sales-channels.taxonomy.forget', $everyMarket))->assertRedirect();
+        $this->assertSame(0, DB::table('channel_taxonomy_mappings')->count(), 'an employee of every market may still forget it');
+    }
+
+    public function test_a_mapping_of_the_employees_own_market_is_theirs_to_record_and_to_forget(): void
+    {
+        $this->buildTheTaxonomyTable();
+
+        $this->asKuwaitHand()->post(route('admin.sales-channels.taxonomy.store'), $this->mappingForm(market: 'KW'))->assertRedirect();
+        $recorded = (int) DB::table('channel_taxonomy_mappings')->where('market', 'KW')->value('id');
+        $this->assertGreaterThan(0, $recorded);
+
+        $this->asKuwaitHand()->post(route('admin.sales-channels.taxonomy.forget', $recorded))->assertRedirect();
+        $this->assertSame(0, DB::table('channel_taxonomy_mappings')->count());
+    }
+
+    /** The map's own table, built by its own migration: the installation dump this repository does not hold is where it would come from. */
+    private function buildTheTaxonomyTable(): void
+    {
+        if (!Schema::hasTable('channel_taxonomy_mappings')) {
+            (require database_path('migrations/2027_02_03_100000_create_channel_taxonomy_mappings_table.php'))->up();
+        }
+    }
+
+    private function recordedMapping(string $market): int
+    {
+        return (int) DB::table('channel_taxonomy_mappings')->insertGetId([
+            'channel' => 'trendyol',
+            'market' => $market,
+            'kind' => 'category',
+            'local_id' => '41',
+            'remote_id' => '1234',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    /** @return array<string, string> */
+    private function mappingForm(string $market): array
+    {
+        return ['channel' => 'trendyol', 'kind' => 'brand', 'market' => $market, 'local_id' => '7', 'remote_id' => 'B0ABC'];
+    }
+
     // ---- the fulfilment providers ------------------------------------------------------------------------------------------------------
 
     public function test_a_provider_shipment_of_another_markets_order_cannot_be_opened(): void
@@ -600,7 +667,8 @@ class StaffSliceSixScreensTest extends AdminPagesTestCase
      * pages under the integration registry (+2); G-10 put the live-verification controller under it as well (+1) and added one to the cost
      * registry. Thirteen and five. G1-12 then put Odoo's four controllers under the integration registry (+4) -- the connection, the
      * mapping, the outbox and the reconciliation, every action `unavailable` because there is one Odoo instance and nothing to narrow it
-     * to -- so seventeen and five.
+     * to -- so seventeen and five. H2-08 to H2-10 then added the channel taxonomy screen (+1), the one surface that can WRITE what a
+     * channel calls our categories, brands and product types: eighteen and five.
      *
      * The number is no longer in this test's NAME. It used to be, and it was wrong -- it said sixteen while the registries held fourteen --
      * because a count in a name is not checked by anything and goes stale the first time somebody adds a controller. The assertions are the
@@ -608,7 +676,7 @@ class StaffSliceSixScreensTest extends AdminPagesTestCase
      */
     public function test_the_two_registries_name_every_controller_of_the_slice(): void
     {
-        $this->assertCount(17, StaffIntegrationRoutes::controllers());
+        $this->assertCount(18, StaffIntegrationRoutes::controllers());
         $this->assertCount(5, StaffCostRoutes::controllers());
     }
 }

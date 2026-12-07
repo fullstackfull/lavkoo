@@ -573,6 +573,7 @@
                     ['sales-channels-inventory', 'Stock_by_Location', 'admin.sales-channels.inventory.index', 'admin/sales-channels/inventory*'],
                     ['sales-channels-orders', 'Unified_Orders', 'admin.sales-channels.orders.index', 'admin/sales-channels/orders*'],
                     ['sales-channels-routing', 'Dynamic_Routing', 'admin.sales-channels.routing.index', 'admin/sales-channels/routing*'],
+                    ['sales-channels-taxonomy', 'Channel_Taxonomy', 'admin.sales-channels.taxonomy.index', 'admin/sales-channels/taxonomy*'],
                     ['sales-channels-logs', 'Channel_API_Logs', 'admin.sales-channels.logs.index', 'admin/sales-channels/logs*'],
                 ]];
             }

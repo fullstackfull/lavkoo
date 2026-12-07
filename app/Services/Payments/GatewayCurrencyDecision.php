@@ -17,6 +17,12 @@ final readonly class GatewayCurrencyDecision
     /** The gateway declares the currency, but the store has switched that currency off, so nothing can be priced in it. */
     public const CURRENCY_INACTIVE = 'currency_inactive';
 
+    /**
+     * Nobody has named a currency: the request named none and the store's own default names no row either, so there is no
+     * figure to charge. The gateway is not at fault here and the message says so.
+     */
+    public const NO_CURRENCY_TO_CHARGE_IN = 'no_currency_to_charge_in';
+
     private function __construct(
         private bool $isRefused,
         public string $gateway,
@@ -46,6 +52,12 @@ final readonly class GatewayCurrencyDecision
      */
     public function message(): string
     {
+        // The store prices in nothing anybody can name, so the sentence about the payment METHOD would be untrue: no method
+        // could take this payment, and naming a currency the customer was being charged in is impossible because there is none.
+        if ($this->reason === self::NO_CURRENCY_TO_CHARGE_IN) {
+            return translate('this_store_cannot_tell_which_currency_to_charge_this_payment_in');
+        }
+
         $message = translate('this_payment_method_cannot_take_payments_in_your_currency');
 
         return $this->currencyCode === null ? $message : $message . ' (' . $this->currencyCode . ')';

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsEveryChangeAsOneAction;
 use App\Services\Storefront\StorefrontVisibility;
 use App\Traits\HasStorefrontVisibility;
 use App\Traits\StorageTrait;
@@ -35,6 +36,7 @@ use Illuminate\Support\Facades\Schema;
 class Banner extends Model
 {
     use StorageTrait, HasStorefrontVisibility;
+    use RecordsEveryChangeAsOneAction;
 
     public const STOREFRONT_ENTITY_TYPE = StorefrontVisibility::BANNER;
 

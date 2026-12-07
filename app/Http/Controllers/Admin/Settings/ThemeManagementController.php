@@ -260,7 +260,13 @@ class ThemeManagementController extends BaseController
             return $this->backToIndex()->with('theme_publish_findings', $findings);
         }
 
-        $this->themeManager->publish($version, $request['change_note'] ?? null);
+        // F-02: which surface this publish is for. The service judges both the value and the switch, so a channel named while the
+        // feature is off changes nothing and a publish for both stays exactly what it was.
+        $this->themeManager->publish(
+            version: $version,
+            changeNote: $request['change_note'] ?? null,
+            channel: is_string($request['publish_channel'] ?? null) ? $request['publish_channel'] : null,
+        );
         ToastMagic::success(translate('theme_version_published_successfully'));
 
         return $findings['warnings'] === []

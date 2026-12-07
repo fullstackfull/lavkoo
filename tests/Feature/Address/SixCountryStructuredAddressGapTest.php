@@ -25,9 +25,12 @@ use PHPUnit\Framework\Attributes\DataProvider;
  *   Kuwaiti address is given no structured columns even when the Kuwaiti region and city it names ARE in the master, and is
  *   accepted exactly the same way when the ids it names exist nowhere. Importing the other five countries' lists (the
  *   licensed-data blocker the card records) would therefore not by itself close this half: the save path has to ask.
- * - **No market has a POSTAL CODE rule at all**, Saudi Arabia included. `zip` is carried as the customer typed it and is
- *   never derived (`docs/address/README.md`), and the only ZIP judgment in the platform is the shop's ZIP-restriction list,
- *   which is per shop and not per country.
+ * - **No market had a POSTAL CODE rule at all**, Saudi Arabia included -- and that is now the only one of the four whose
+ *   absence this file still pins, because the rule EXISTS and ships OFF. `App\Services\Fulfillment\Support\MarketPostalCode`
+ *   holds each market's published format and `ShippingAddressService::assertPostalCode()` asks it, behind
+ *   `gcc.storefronts.postal_code.enforced`, which is off; see {@see AMarketJudgesItsPostalCodeByItsOwnRuleTest}. So the case
+ *   below goes on passing, and what it now measures is the DORMANCY rather than an empty platform. `zip` is still carried as
+ *   the customer typed it and is never derived (`docs/address/README.md`); the per-shop ZIP-restriction list is unchanged.
  *
  * Every test here is named `current_behaviour` where it pins a gap, so that none of them reads as an endorsement: each one
  * fails on the day the missing check is written, which is when the tracker line is meant to be re-read.
@@ -143,8 +146,11 @@ class SixCountryStructuredAddressGapTest extends AddressTestCase
 
     /**
      * A postal code no numbering plan could produce is refused by nobody, in the market whose structured address IS checked
-     * and in one whose is not. `zip` is the customer's own text and is never derived; what the criterion asks for is a
-     * per-country pattern, and there is none to ask.
+     * and in one whose is not. `zip` is the customer's own text and is never derived.
+     *
+     * Since the per-market rule was written this measures its DORMANCY rather than the platform's silence: the pattern for
+     * Saudi Arabia is in `gcc.storefronts.postal_code.markets` and is not asked, because `enforced` ships off. Switched on,
+     * both halves of this case are refused, which is what {@see AMarketJudgesItsPostalCodeByItsOwnRuleTest} asserts.
      */
     public function test_current_behaviour_an_impossible_postal_code_is_refused_in_no_market(): void
     {
