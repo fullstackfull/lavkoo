@@ -207,6 +207,21 @@ class Order extends Model
         return $query->where('customer_id', $customerId)->where('is_guest', 0);
     }
 
+    /** The statuses of an order that has not finished: the parcel is still the shop's to deliver, cancel or return. */
+    public const ON_ITS_WAY = ['pending', 'confirmed', 'processing', 'out_for_delivery'];
+
+    /**
+     * The customer's own orders that have not finished, which is the question both account-deletion routes ask before closing an account.
+     *
+     * One place, because the two routes asked it twice and differently: the website counted by `customer_id` alone, so a GUEST whose id
+     * happened to equal the customer's -- `guest_users` has its own counter, starting at 1 like the customers' -- refused that customer
+     * their own account closure, while the app let the same person through.
+     */
+    public function scopeOnItsWayForCustomer(Builder $query, int|string|null $customerId): Builder
+    {
+        return $query->ownedByCustomer($customerId)->whereIn('order_status', self::ON_ITS_WAY);
+    }
+
     public function details(): HasMany
     {
         return $this->hasMany(OrderDetail::class)->orderBy('seller_id', 'ASC');

@@ -137,9 +137,7 @@ class UserProfileController extends Controller
         if (auth('customer')->id() == $id) {
             $user = User::find($id);
 
-            $ongoing = ['out_for_delivery', 'processing', 'confirmed', 'pending'];
-            $order = Order::where('customer_id', $user->id)->whereIn('order_status', $ongoing)->count();
-            if ($order > 0) {
+            if (Order::onItsWayForCustomer($user->id)->exists()) {
                 Toastr::warning(translate('you_can_not_delete_account_due_ongoing_order'));
                 return redirect()->back();
             }

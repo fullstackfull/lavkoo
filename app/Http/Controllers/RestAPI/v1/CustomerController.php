@@ -159,9 +159,7 @@ class CustomerController extends Controller
     {
         if ($request->user()->id == $id) {
             $user = User::find($id);
-            $ongoing = ['out_for_delivery', 'processing', 'confirmed', 'pending'];
-            $order = Order::where('customer_id', $user->id)->where('is_guest', 0)->whereIn('order_status', $ongoing)->count();
-            if ($order > 0) {
+            if (Order::onItsWayForCustomer($user->id)->exists()) {
                 return response()->json(['message' => 'Due to ongoing orders, you are unable to delete your account.'], 403);
             }
 
