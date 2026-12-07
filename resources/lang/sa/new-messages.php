@@ -6546,4 +6546,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'choose_the_channels_product_type' => 'اختر نوع المنتج عند القناة',
 	'the_channels_product_type_from_the_list_help' => 'الأنواع المسجّلة لهذه القناة في شاشة تصنيفات القنوات. ما تطلبه القناة يُستعلم عنه للنوع المختار هنا.',
 	'shipping_method_is_unavailable' => 'طريقة الشحن هذه غير متاحة',
+	'this_order_has_no_due_payment_to_pay' => 'لا يوجد مبلغ مستحق للدفع على هذا الطلب',
 ];

@@ -6,16 +6,15 @@ use App\Services\Payments\CheckoutCurrency;
 use App\Events\DigitalProductOtpVerificationEvent;
 use App\Events\RefundEvent;
 use App\Http\Controllers\Controller;
+use App\Services\Payments\OfferedOfflinePaymentMethod;
 use App\Http\Requests\API\v1\RefundStoreRequest;
 use App\Models\AdminWallet;
 use App\Models\Cart;
 use App\Models\Currency;
 use App\Models\DigitalProductOtpVerification;
-use App\Models\OfflinePaymentMethod;
 use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\OrderDetailsRewards;
-use App\Models\OrderEditHistory;
 use App\Models\RefundRequest;
 use App\Models\Setting;
 use App\Models\ShippingAddress;
@@ -129,9 +128,16 @@ class OrderEditController extends Controller
         }
 
 
-        OrderEditHistory::where('id', $order?->latestEditHistory?->id)->update([
-            'order_due_payment_method' => 'cash_on_delivery',
-        ]);
+        // Same rule as its offline sibling below: with no edit that left a due amount there is no row to record a choice on, and this
+        // matched none and answered `payment_method_updated` regardless.
+        $history = $order->latestEditHistory;
+
+        if ($history === null) {
+            return response()->json(['errors' => [['code' => 'order_id', 'message' => translate('this_order_has_no_due_payment_to_pay')]]], 403);
+        }
+
+        $history->update(['order_due_payment_method' => 'cash_on_delivery']);
+
         if ($request['bring_change_amount']) {
             // One answer to what currency this purchase is in, shared with the website's own checkout: the money of the storefront the
             // request is served from while it trades in its own, and otherwise the code this endpoint has always used.
@@ -164,26 +170,30 @@ class OrderEditController extends Controller
             return response()->json(['message' => translate('Order_not_found')], 401);
         }
 
-        $offlinePaymentInfo = [];
-        $method = OfflinePaymentMethod::where(['id' => $request['method_id'], 'status' => 1])->first();
+        $offeredMethods = app(OfferedOfflinePaymentMethod::class);
+        $method = $offeredMethods->offered($request['method_id']);
 
-        if (isset($method)) {
-            $fields = array_column($method->method_informations, 'customer_input');
-            $values = (array)json_decode(base64_decode($request['method_informations']));
-            $offlinePaymentInfo['method_id'] = $request['method_id'];
-            $offlinePaymentInfo['method_name'] = $method->method_name;
-            foreach ($fields as $field) {
-                if (key_exists($field, $values)) {
-                    $offlinePaymentInfo[$field] = $values[$field];
-                }
-            }
+        if ($method === null) {
+            return response()->json(['errors' => [['code' => 'method_id', 'message' => translate('offline_payment_method_not_found')]]], 403);
         }
 
-        OrderEditHistory::where('id', $order?->latestEditHistory?->id)->update([
+        // An order with no edit that left a due amount has nothing to pay and no row to record a payment on. This matched no row and
+        // answered `Payment_Method_Updated` all the same, so an app was told a payment it never recorded had been made.
+        $history = $order->latestEditHistory;
+
+        if ($history === null) {
+            return response()->json(['errors' => [['code' => 'order_id', 'message' => translate('this_order_has_no_due_payment_to_pay')]]], 403);
+        }
+
+        $history->update([
             'order_due_payment_method' => 'offline_payment',
-            'order_due_payment_info' => $offlinePaymentInfo,
+            'order_due_payment_info' => $offeredMethods->detailsFor(
+                method: $method,
+                values: (array) json_decode(base64_decode((string) $request['method_informations']), associative: true),
+            ),
             'order_due_payment_note' => $request['order_due_payment_note'] ?? '',
         ]);
+
         return response()->json(['message' => translate('Payment_Method_Updated')], 200);
     }
 

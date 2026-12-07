@@ -375,6 +375,64 @@ class ApiOrderPlacementTest extends ApiAddressTestCase
         $this->assertNull(\App\Services\Shipping\OrderShippingDecision::of(100001));
     }
 
+    public function test_an_offline_order_naming_a_method_the_platform_does_not_offer_is_refused_before_an_order_exists(): void
+    {
+        $customer = $this->makeCustomer();
+        $mine = $this->makeLegacyAddress($customer->id);
+        $this->putOneProductInTheCart($customer->id);
+        $this->insertOfflinePaymentMethods();
+
+        foreach (['switched off' => 2, 'no such row' => 9999, 'not an id' => '1 OR 1=1'] as $what => $methodId) {
+            $response = $this->asCustomer($customer)->postJson(self::OFFLINE, ['address_id' => $mine->id, 'method_id' => $methodId]);
+
+            $this->assertSame(403, $response->status(), $what . ': ' . $response->getContent());
+            $this->assertSame('method_id', $response->json('errors.0.code'), $what);
+            $this->assertSame(0, $this->ordersCount(), $what . ': an order was placed anyway');
+            $this->assertSame(10, $this->stock(), $what . ': stock was taken');
+        }
+    }
+
+    public function test_an_offline_order_naming_an_offered_method_records_the_method_and_the_fields_the_admin_asked_for(): void
+    {
+        $customer = $this->makeCustomer();
+        $mine = $this->makeLegacyAddress($customer->id);
+        $this->putOneProductInTheCart($customer->id);
+        $this->insertOfflinePaymentMethods();
+
+        $this->asCustomer($customer)->postJson(self::OFFLINE, [
+            'address_id' => $mine->id, 'method_id' => 1,
+            'method_informations' => base64_encode(json_encode(['transaction_number' => 'TX-9', 'not_a_field_of_this_method' => 'x'])),
+        ])->assertOk()->assertJsonPath('order_ids.0', 100001);
+
+        $this->assertSame(
+            ['method_id' => 1, 'method_name' => 'Bank transfer', 'transaction_number' => 'TX-9'],
+            json_decode((string) DB::table('offline_payments')->where('order_id', 100001)->value('payment_info'), true),
+            'the record is the method and the fields the admin asked for, and nothing a device added',
+        );
+    }
+
+    public function test_an_offline_order_that_names_no_method_at_all_is_still_placed(): void
+    {
+        $customer = $this->makeCustomer();
+        $mine = $this->makeLegacyAddress($customer->id);
+        $this->putOneProductInTheCart($customer->id);
+        $this->insertOfflinePaymentMethods();
+
+        $this->asCustomer($customer)->postJson(self::OFFLINE, ['address_id' => $mine->id])->assertOk()->assertJsonPath('order_ids.0', 100001);
+
+        $this->assertSame([], json_decode((string) DB::table('offline_payments')->where('order_id', 100001)->value('payment_info'), true));
+    }
+
+    private function insertOfflinePaymentMethods(): void
+    {
+        $fields = json_encode([['customer_input' => 'transaction_number', 'customer_placeholder' => 'Number', 'is_required' => 1]]);
+
+        DB::table('offline_payment_methods')->insert([
+            ['id' => 1, 'method_name' => 'Bank transfer', 'status' => 1, 'method_informations' => $fields],
+            ['id' => 2, 'method_name' => 'Counter deposit', 'status' => 0, 'method_informations' => $fields],
+        ]);
+    }
+
     private function assertRefusedBeforeAnythingWasCreated($response, string $expectedMessage): void
     {
         $response->assertStatus(403)->assertJsonPath('message', $expectedMessage);

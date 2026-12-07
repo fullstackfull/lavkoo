@@ -11,6 +11,7 @@ use App\Events\OrderEditDuePaymentEvent;
 use App\Services\Address\OrderAddressService;
 use App\Services\Analytics\Analytics;
 use App\Services\Payments\GatewayCurrencySupport;
+use App\Services\Payments\OfferedOfflinePaymentMethod;
 use App\Services\Payments\PaymentMethodsOnTheRoute;
 use App\Services\Payments\PaymentStartRefused;
 use App\Services\Payments\WhatAPaymentIsWorth;
@@ -18,9 +19,7 @@ use App\Services\Storefront\StorefrontPaymentMethods;
 use App\Models\AdminWallet;
 use App\Models\Cart;
 use App\Models\CustomerWallet;
-use App\Models\OfflinePaymentMethod;
 use App\Models\Order;
-use App\Models\OrderEditHistory;
 use App\Models\Seller;
 use App\Models\User;
 use App\Library\Payer;
@@ -756,7 +755,15 @@ class PaymentController extends Controller
             return back();
         }
 
-        $orderEditHistory = OrderEditHistory::where('order_id', $validated['order_id'])->latest('created_at')->first();
+        // The row a due payment belongs to is the one the admin and vendor order screens READ it from -- `latestEditHistory`, which is an
+        // edit that left a due or a return amount -- and the one the app's own due-payment route writes. This read the newest edit of any
+        // kind instead, so a payment could be recorded on a row no screen shows; and when an order had no such edit at all, `update()` on
+        // null was a 500 on this route for cash and for offline payment alike.
+        $orderEditHistory = $order->latestEditHistory;
+
+        if ($orderEditHistory === null) {
+            return $this->refuseTheDuePayment(request: $request, message: translate('this_order_has_no_due_payment_to_pay'));
+        }
 
         if ($validated['payment_method'] === 'wallet') {
             if (getWebConfig('wallet_status') != 1 && $request['payment_method'] == 'wallet') {
@@ -775,25 +782,23 @@ class PaymentController extends Controller
         }
 
         if ($validated['payment_method'] === 'offline_payment') {
-            $offlinePaymentInfo = [];
-            $method = OfflinePaymentMethod::where(['id' => $validated['method_id'], 'status' => 1])->first();
+            // The record IS the payment here: nobody can check a transfer against the bank without the method and the reference the admin
+            // asked for. This used to build the record only `if (isset($method))` and record `offline_payment` with an EMPTY block when the
+            // id named no offered method -- then push the seller and tell the customer `payment_successful`.
+            $offeredMethods = app(OfferedOfflinePaymentMethod::class);
+            $method = $offeredMethods->offered($validated['method_id']);
 
-            if (isset($method)) {
-                $fields = array_column($method->method_informations, 'customer_input');
-                $values = $request->all();
-
-                $offlinePaymentInfo['method_id'] = $request['method_id'];
-                $offlinePaymentInfo['method_name'] = $method->method_name;
-                $offlinePaymentInfo['payment_note'] = $validated['payment_note'] ?? '';
-                foreach ($fields as $field) {
-                    if (key_exists($field, $values)) {
-                        $offlinePaymentInfo[$field] = $values[$field];
-                    }
-                }
+            if ($method === null) {
+                return $this->refuseTheDuePayment(request: $request, message: translate('offline_payment_method_not_found'));
             }
+
             $orderEditHistory->update([
                 'order_due_payment_method' => 'offline_payment',
-                'order_due_payment_info' => $offlinePaymentInfo,
+                'order_due_payment_info' => $offeredMethods->detailsFor(
+                    method: $method,
+                    values: $request->all(),
+                    alsoRecord: ['payment_note' => $validated['payment_note'] ?? ''],
+                ),
             ]);
             OrderManager::sendPushNotificationAfterDuePayment(order: $order);
             Toastr::success(translate('payment_successful'));
@@ -829,6 +834,23 @@ class PaymentController extends Controller
         if ($response['redirect_link']) {
             return $request->payment_request_from === 'app' ? response()->json(['redirect_link' => $response['redirect_link']]) : redirect($response['redirect_link']);
         }
+        return back();
+    }
+
+    /**
+     * How this route says no, to whichever of its two callers asked: the app reads `errors`, the website reads the toast it is sent back to.
+     *
+     * One place, because every refusal here must also do the thing a refusal is FOR -- leave the order's record untouched, send no push and
+     * never show `payment_successful`.
+     */
+    private function refuseTheDuePayment(Request $request, string $message): JsonResponse|RedirectResponse
+    {
+        if ($request->payment_request_from === 'app') {
+            return response()->json(['errors' => [['code' => 'payment_method', 'message' => $message]]], 403);
+        }
+
+        Toastr::error($message);
+
         return back();
     }
 

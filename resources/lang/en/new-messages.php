@@ -11889,4 +11889,5 @@ return [
 	'choose_the_channels_product_type' => 'Choose the product type the channel uses',
 	'the_channels_product_type_from_the_list_help' => 'The types recorded for this channel on the channel taxonomy screen. What the channel requires is asked for the type chosen here.',
 	'shipping_method_is_unavailable' => 'This shipping method is not available',
+	'this_order_has_no_due_payment_to_pay' => 'This order has no due payment to pay',
 ];

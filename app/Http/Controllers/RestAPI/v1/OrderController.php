@@ -13,6 +13,7 @@ use App\Services\DigitalFileAddressService;
 use App\Services\DigitalProductFileService;
 use App\Services\Customer\WalletOrderDebit;
 use App\Services\Fulfillment\CheckoutCodGuard;
+use App\Services\Payments\OfferedOfflinePaymentMethod;
 use App\Services\Payments\PaymentMethodsOnTheRoute;
 use App\Services\Fulfillment\CustomerFulfillmentPresenter;
 use App\Services\Storefront\StorefrontCurrency;
@@ -20,7 +21,6 @@ use App\Http\Requests\API\v1\RefundStoreRequest;
 use App\Models\Cart;
 use App\Models\Currency;
 use App\Models\DigitalProductOtpVerification;
-use App\Models\OfflinePaymentMethod;
 use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\OrderDetailsRewards;
@@ -472,19 +472,21 @@ class OrderController extends Controller
             }
         }
 
+        // An offline payment is a CLAIM the admin has to be able to check, so an id that names no OFFERED method is refused rather
+        // than recorded as nothing: this used to place the order with an empty offline block. A request that names NO method at all
+        // is left exactly as it was -- the Saudi baseline places one and is accepted (tests/Fixtures/SaudiGolden/offline_payment.json),
+        // and requiring one there is the owner's call.
         $offlinePaymentInfo = [];
-        $method = OfflinePaymentMethod::where(['id' => $request['method_id'], 'status' => 1])->first();
 
-        if (isset($method)) {
-            $fields = array_column($method->method_informations, 'customer_input');
-            $values = (array)json_decode(base64_decode($request['method_informations']));
-            $offlinePaymentInfo['method_id'] = $request['method_id'];
-            $offlinePaymentInfo['method_name'] = $method->method_name;
-            foreach ($fields as $field) {
-                if (key_exists($field, $values)) {
-                    $offlinePaymentInfo[$field] = $values[$field];
-                }
+        if ($request->filled('method_id')) {
+            $offeredMethods = app(OfferedOfflinePaymentMethod::class);
+            $method = $offeredMethods->offered($request['method_id']);
+
+            if ($method === null) {
+                return response()->json(['errors' => [['code' => 'method_id', 'message' => translate('offline_payment_method_not_found')]]], 403);
             }
+
+            $offlinePaymentInfo = $offeredMethods->detailsFor(method: $method, values: (array) json_decode(base64_decode((string) $request['method_informations']), associative: true));
         }
 
         $orderIds = OrderManager::generateOrder(data: [
@@ -1118,7 +1120,7 @@ class OrderController extends Controller
 
     public function offline_payment_method_list(Request $request): JsonResponse
     {
-        $data = OfflinePaymentMethod::where('status', 1)->get();
+        $data = app(OfferedOfflinePaymentMethod::class)->listForCustomers()->get();
         return response()->json(['offline_methods' => $data], 200);
     }
 

@@ -43,6 +43,9 @@ class StorefrontPaymentMethodCheckoutTest extends ApiAddressTestCase
 
     private const THE_HANDLER_ANSWERS = 'the handler answers';
 
+    /** The offline method both the app's and the website's requests below name, offered to customers and asking for one field. */
+    private const OFFLINE_METHOD = 1;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -52,6 +55,10 @@ class StorefrontPaymentMethodCheckoutTest extends ApiAddressTestCase
         foreach (StorefrontPaymentMethods::METHODS as $method) {
             $this->setSetting($method, '{"status":1}');
         }
+        DB::table('offline_payment_methods')->insert([
+            'id' => self::OFFLINE_METHOD, 'method_name' => 'Bank transfer', 'status' => 1,
+            'method_informations' => json_encode([['customer_input' => 'transaction_number', 'customer_placeholder' => 'Number', 'is_required' => 1]]),
+        ]);
         foreach (['add_funds_to_wallet' => '1', 'minimum_add_fund_amount' => '1', 'maximum_add_fund_amount' => '1000', 'company_name' => 'Lavkoo', 'company_web_logo' => '{"image_name":"logo.png","storage":"public"}'] as $type => $value) {
             $this->setSetting($type, $value);
         }
@@ -81,7 +88,7 @@ class StorefrontPaymentMethodCheckoutTest extends ApiAddressTestCase
     private function placeByOfflinePayment(User $customer, string $country): TestResponse
     {
         return $this->asCustomer($customer)->withHeader('X-Storefront', $country)->postJson('/api/v1/customer/order/place-by-offline-payment', [
-            'method_id' => 1, 'method_informations' => base64_encode('{}'), 'payment_note' => 'paid at the bank',
+            'method_id' => self::OFFLINE_METHOD, 'method_informations' => base64_encode('{}'), 'payment_note' => 'paid at the bank',
         ]);
     }
 
@@ -324,10 +331,10 @@ class StorefrontPaymentMethodCheckoutTest extends ApiAddressTestCase
 
         return [
             'an order by cash on delivery' => [StorefrontPaymentMethods::CASH_ON_DELIVERY, '/checkout-complete', ['payment_method' => 'cash_on_delivery'], 'orders'],
-            'an order by offline payment' => [StorefrontPaymentMethods::OFFLINE_PAYMENT, '/offline-payment-checkout-complete', ['payment_method' => 'offline_payment', 'method_id' => 1], 'orders'],
+            'an order by offline payment' => [StorefrontPaymentMethods::OFFLINE_PAYMENT, '/offline-payment-checkout-complete', ['payment_method' => 'offline_payment', 'method_id' => self::OFFLINE_METHOD], 'orders'],
             'a payment through a gateway' => [StorefrontPaymentMethods::DIGITAL_PAYMENT, '/customer/web-payment-request', ['payment_method' => 'ssl_commerz', 'payment_platform' => 'web'], 'payment_requests'],
             'a wallet top-up through a gateway' => [StorefrontPaymentMethods::DIGITAL_PAYMENT, '/customer/customer-add-fund-request', ['amount' => 50, 'payment_method' => 'ssl_commerz', 'payment_platform' => 'web'], 'payment_requests'],
-            'the due of an edited order by offline payment' => [StorefrontPaymentMethods::OFFLINE_PAYMENT, $due, ['order_id' => 999, 'payment_method' => 'offline_payment', 'payment_platform' => 'web', 'method_id' => 1], self::THE_HANDLER_ANSWERS],
+            'the due of an edited order by offline payment' => [StorefrontPaymentMethods::OFFLINE_PAYMENT, $due, ['order_id' => 999, 'payment_method' => 'offline_payment', 'payment_platform' => 'web', 'method_id' => self::OFFLINE_METHOD], self::THE_HANDLER_ANSWERS],
             'the due of an edited order by cash on delivery' => [StorefrontPaymentMethods::CASH_ON_DELIVERY, $due, ['order_id' => 999, 'payment_method' => 'cash_on_delivery', 'payment_platform' => 'web'], self::THE_HANDLER_ANSWERS],
             'the due of an edited order through a gateway' => [StorefrontPaymentMethods::DIGITAL_PAYMENT, $due, ['order_id' => 999, 'payment_method' => 'ssl_commerz', 'payment_platform' => 'web'], self::THE_HANDLER_ANSWERS],
         ];
@@ -390,6 +397,42 @@ class StorefrontPaymentMethodCheckoutTest extends ApiAddressTestCase
         $customer = $this->aCustomerWithACartIn('KW');
 
         $this->assertTakenByTheWebsite($this->onTheWebsite($customer, 'KW')->post($address, $form), $proof);
+    }
+
+    /**
+     * D2-17: the record the admin verifies against the bank is the method the request named and the fields that method asked for.
+     *
+     * The switch of this file is off for this one: it is not about the storefront's choice but about what the taken request LEAVES, which is
+     * the whole of what an offline payment is -- a claim with no method on it is a claim nobody can check.
+     */
+    public function test_an_offline_order_records_the_method_it_named_and_the_fields_that_method_asked_for(): void
+    {
+        $this->skipInStrictModeUntilTheCouponCountIsFixed();
+        $customer = $this->aCustomerWithACartIn('SA');
+
+        $this->onTheWebsite($customer, 'SA')->post('/offline-payment-checkout-complete', [
+            'payment_method' => 'offline_payment', 'method_id' => self::OFFLINE_METHOD,
+            'transaction_number' => 'TX-WEB-1', 'payment_note' => 'paid at the bank', 'not_a_field_of_this_method' => 'x',
+        ])->assertRedirect();
+
+        $this->assertSame(1, DB::table('orders')->count(), 'the order is placed');
+        $this->assertSame(
+            ['method_id' => self::OFFLINE_METHOD, 'method_name' => 'Bank transfer', 'transaction_number' => 'TX-WEB-1'],
+            json_decode((string) DB::table('offline_payments')->value('payment_info'), true),
+            'the record is the method and the fields the admin asked for, and nothing a device added of its own',
+        );
+        $this->assertSame('paid at the bank', DB::table('orders')->value('payment_note'), 'the note the shopper typed is on the order, where this path puts it');
+    }
+
+    public function test_an_offline_order_naming_a_method_the_platform_does_not_offer_is_refused_before_anything_is_placed(): void
+    {
+        $customer = $this->aCustomerWithACartIn('SA');
+
+        $this->onTheWebsite($customer, 'SA')->post('/offline-payment-checkout-complete', [
+            'payment_method' => 'offline_payment', 'method_id' => 9999, 'transaction_number' => 'TX-WEB-2',
+        ])->assertRedirect();
+
+        $this->assertNothingWasWritten();
     }
 
     public function test_a_script_of_the_website_is_answered_like_an_app(): void

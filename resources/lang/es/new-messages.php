@@ -7813,4 +7813,6 @@ return [
 	'in_house_fulfillment' => 'Fulfilled in house',
 	'unknown_fulfillment_source' => 'Fulfillment source unknown',
 	'shipping_method_is_unavailable' => 'This shipping method is not available',
+	'this_order_has_no_due_payment_to_pay' => 'This order has no due payment to pay',
+	'offline_payment_method_not_found' => 'Offline payment method not found',
 ];

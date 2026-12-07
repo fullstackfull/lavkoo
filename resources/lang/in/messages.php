@@ -7231,4 +7231,6 @@ return [
 	"zip_Code" => "ज़िप कोड",
 	"zip_code" => "ज़िप कोड",
 	'shipping_method_is_unavailable' => 'यह शिपिंग विधि उपलब्ध नहीं है',
+	'this_order_has_no_due_payment_to_pay' => 'इस ऑर्डर पर भुगतान के लिए कोई बकाया राशि नहीं है',
+	'offline_payment_method_not_found' => 'ऑफ़लाइन भुगतान विधि नहीं मिली',
 ];
