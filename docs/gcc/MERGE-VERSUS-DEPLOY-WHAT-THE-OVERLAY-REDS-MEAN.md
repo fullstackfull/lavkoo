@@ -105,3 +105,42 @@ Not now, and not under this authorisation. Recorded so that the next person does
 - It does not claim an overlay can carry a deletion, a dependency change, or a file outside the application
   directories. It cannot, the tool says so, and nothing here was passed to it to pretend otherwise.
 - It does not authorise, schedule or prepare a production deployment. §5 is a record, not a plan with a date.
+
+## 7. Round 16 (pull request 225, head `ea24b311`): the same two reds, and a by-hand list made only of deletions
+
+**Read on:** CI [`47828843995`](https://github.com/fullstackfull/lavkoo/actions/runs/47828843995) (957), head
+`ea24b311`, base `dd06beaa` (main) · **Written:** 2026-12-07
+
+Both jobs are red again, for the reason §1 and §3 give and for no new one. `build-overlay --check-only` reports **26
+things an overlay cannot do and 2 files outside the application directories**, and this time the shape is simpler than
+on CI 875: **all 26 are deleted files**, and nothing in the release changes a dependency — `composer.json` and
+`composer.lock` are untouched, so items 6 and 7 of §3 have no counterpart here. Counted against the diff by hand:
+`git diff --diff-filter=D --name-only dd06beaa..ea24b311 | wc -l` → **26**, the same 26 the job names.
+
+| group | what is deleted | what reaches it |
+|---|---|---|
+| Laravel's scaffolding auth controllers | `Auth/{ConfirmPassword,ForgotPassword,Login,Register,ResetPassword,Verification}Controller.php`, and the second `LoginController.php` beside them | nothing: this application authenticates through its own controllers, and no route and no class named any of these |
+| two files named `newcontroller.php` | `Customer/newcontroller.php`, `RestAPI/v3/newcontroller.php` | nothing: a scaffold left in the upstream product, one of them an empty class |
+| four admin screens whose successor is elsewhere | `Admin/PaymentMethodController.php`, `Admin/ThirdParty/RecaptchaController.php` with `Enums/ViewPaths/Admin/Recaptcha.php`, `Admin/DeliverySyriaSettingController.php`, `Admin/TransactionController.php`, and the four Blade views only they rendered | nothing: each screen is served today by the controller that replaced it, and the census that found them is `Tests\Unit\Architecture\EveryControllerIsReachableTest` |
+| the two module screens of the nine unserveable addresses (`6050b543`) | `Modules/AI/.../AIController.php`, `Modules/TaxModule/.../TaxModuleController.php`, and the two `index`/`master` views of each | nothing: their routes were among the nine addresses the platform served and could never answer, and the routes went with them |
+| two more the census named | `Vendor/PaymentInformationController.php`, `Web/CompareController.php` | nothing: no route, and no class names either |
+
+The two outside the application directories are **modified, not added**: `Modules/AI/routes/web.php` and
+`Modules/Blog/routes/admin/routes.php`, each losing the route of a screen deleted above. They are the whole of what
+`--outside` has to be said about for this release, and saying it is a person's step, not a session's (§2).
+
+### What a deployment of round 16 will have to do, in order
+
+Not now, and not under this authorisation. Recorded so that the next person does not re-derive it:
+
+1. Install the two `Modules/` route files, having **read** them first: `--outside=Modules` (or the two paths
+   separately). Each removes one route and adds none.
+2. `php artisan optimize:clear`, so the route cache stops serving the two addresses those files no longer declare.
+3. After the release is serving, remove the 26 dead files by hand. Nothing routes to them and nothing names them;
+   removing them is cleanup, not a cutover step, and leaving them in place breaks nothing.
+4. **No `composer install` for this release**: no dependency changed. Migrations remain their own gate and their own
+   register (`MIGRATION_REGISTER.md`).
+
+Nothing above blocks the merge, for the reasons set out in §1 and §4: neither job runs a test, and the evidence that
+the code works is the engine, Saudi-baseline and strict jobs of run 957 read one by one. Nothing was passed to the
+overlay to make either square green, and §6 still holds word for word.
