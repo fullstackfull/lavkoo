@@ -19,6 +19,8 @@ use Illuminate\Support\Facades\Schema;
  */
 trait BuildsSellerLedgerWorld
 {
+    use BuildsTheCommissionLedger;
+
     /** @var list<string> */
     private array $sellerLedgerWorldTables = [
         'vendor_ledger_entries', 'vendor_payout_requests', 'order_item_commissions', 'orders', 'sellers', 'currencies', 'business_settings',
@@ -109,26 +111,7 @@ trait BuildsSellerLedgerWorld
      */
     protected function createSellerLedgerTables(): void
     {
-        Schema::create('order_item_commissions', static function (Blueprint $table): void {
-            $table->id();
-            $table->unsignedBigInteger('order_id')->nullable();
-            $table->unsignedBigInteger('order_details_id')->nullable();
-            $table->unsignedBigInteger('product_id')->nullable();
-            $table->unsignedBigInteger('seller_id')->nullable();
-            $table->string('seller_is', 20)->default('seller');
-            $table->unsignedBigInteger('commission_rule_id')->nullable();
-            $table->string('rule_scope_type', 40)->nullable();
-            $table->string('rule_label')->nullable();
-            $table->string('rate_type', 20)->nullable();
-            $table->decimal('percentage', 12, 4)->default(0);
-            $table->decimal('fixed_amount', 24, 4)->default(0);
-            $table->decimal('commissionable_amount', 24, 4)->default(0);
-            $table->decimal('commission_amount', 24, 4)->default(0);
-            $table->decimal('seller_net_amount', 24, 4)->default(0);
-            $table->string('currency', 20)->nullable();
-            $table->decimal('reversed_amount', 24, 4)->default(0);
-            $table->timestamps();
-        });
+        $this->createTheCommissionLedgerTable(fresh: false);
 
         Schema::create('vendor_ledger_entries', static function (Blueprint $table): void {
             $table->id();

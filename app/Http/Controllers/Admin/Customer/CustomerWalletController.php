@@ -8,6 +8,7 @@ use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\WalletTransactionRepositoryInterface;
 use App\Enums\LedgerActor;
+use App\Enums\Wallet\MarketBalanceKind;
 use App\Enums\WebConfigKey;
 use App\Events\AddFundToWalletEvent;
 use App\Exports\CustomerTransactionsExport;
@@ -16,8 +17,11 @@ use App\Http\Requests\Admin\AddFundBonusCategoriesDeleteRequest;
 use App\Http\Requests\Admin\AddFundBonusCategoriesUpdateRequest;
 use App\Http\Requests\Admin\AddFundRequest;
 use App\Http\Requests\Admin\BonusSetupRequest;
+use App\Services\AuditLogger;
 use App\Services\CustomerWalletService;
+use App\Services\Staff\SensitiveAdminAction;
 use App\Services\Storefront\LedgerOrigin;
+use App\Services\Wallet\MarketBalanceReader;
 use App\Traits\PaginatorTrait;
 use Carbon\Carbon;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -25,6 +29,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use App\Services\Customer\CustomerWalletWriter;
@@ -38,6 +43,8 @@ class CustomerWalletController extends BaseController
         private readonly BusinessSettingRepositoryInterface        $businessSettingRepo,
         private readonly WalletTransactionRepositoryInterface      $walletTransactionRepo,
         private readonly AddFundBonusCategoriesRepositoryInterface $addFundBonusCategoriesRepo,
+        private readonly SensitiveAdminAction                      $sensitive,
+        private readonly AuditLogger                               $audit,
     )
     {
         // A restricted employee reads this customer's ledger narrowed to their own markets, and is refused an action with no rule
@@ -102,12 +109,24 @@ class CustomerWalletController extends BaseController
 
     public function addFund(AddFundRequest $request, CustomerWalletService $customerWalletService): JsonResponse
     {
-        $walletTransaction = CustomerWalletWriter::record(
-            customerId: $request['customer_id'],
-            amount: $request['amount'],
-            transactionType: 'add_fund_by_admin',
-            reference: ($request['reference'] ?? 'add_fund_by_admin'),
-            origin: LedgerOrigin::by(actor: LedgerActor::Admin));
+        // G-14: the credit records itself. The LEDGER has always had the movement and its origin; the TRAIL said nothing, so it did not
+        // say which administrator put money into a customer's wallet by hand, or why. Written inside the transaction that credits the
+        // wallet, so a credit that is rolled back takes its line with it; whether a line that cannot be written may STOP the credit is the
+        // operator's choice, which `performMoneyAction()` carries.
+        $walletTransaction = $this->sensitive->performMoneyAction(fn (): bool|object => DB::transaction(function () use ($request): bool|object {
+            $credit = CustomerWalletWriter::record(
+                customerId: $request['customer_id'],
+                amount: $request['amount'],
+                transactionType: 'add_fund_by_admin',
+                reference: ($request['reference'] ?? 'add_fund_by_admin'),
+                origin: LedgerOrigin::by(actor: LedgerActor::Admin));
+
+            if (is_object($credit)) {
+                $this->recordTheCredit(credit: $credit, reference: $request['reference'] ?? null);
+            }
+
+            return $credit;
+        }));
 
         $customer = $this->customerRepo->getFirstWhere(params: ['id' => $request['customer_id']]);
         $customerWalletService->sendPushNotificationMessage(request: $request, customer: $customer);
@@ -128,6 +147,41 @@ class CustomerWalletController extends BaseController
         return response()->json(['errors' => [
             'message' => translate('failed_to_create_transaction')
         ]], 200);
+    }
+
+    /**
+     * The audit line of one hand-made wallet credit: who credited whom, how much, why, and in which market (G-14).
+     *
+     * The market is NOT passed, and that is a decision rather than an omission. For every other required line the market had to be named
+     * because the caller held it and the request did not -- the order's own snapshot, the storefront being switched, the market a product
+     * was copied into. A hand-made credit has no such thing: the market of the WALLET ROW is read off the request being served
+     * ({@see \App\Services\Storefront\LedgerAttribution}), which is the very fallback `AuditLogger` uses, so naming it here would restate
+     * one rule in two places. It would also be WORSE on an installation whose ledger attribution is dormant: the row has no market column
+     * at all there, and the line should still say which market the administrator was serving rather than throw that away.
+     *
+     * `before` and `after` are the customer's balance around this credit: `after` is read once after the write, and `before` is that
+     * figure less what this row actually moved, so the two cannot disagree with each other. Neither is a figure the credit was DECIDED
+     * from -- the balance a debit is judged against is read under the customer's own lock inside the writer, and this is a note about a
+     * credit, which no balance can refuse.
+     */
+    private function recordTheCredit(object $credit, ?string $reference): void
+    {
+        $customer = $this->customerRepo->getFirstWhere(params: ['id' => $credit->user_id]);
+        $moved = (float) $credit->credit + (float) $credit->admin_bonus;
+        $after = (float) app(MarketBalanceReader::class)->wallet($customer, (string) ($credit->{MarketBalanceKind::MARKET_COLUMN} ?? '') ?: null);
+
+        $this->audit->record(
+            action: 'customer.wallet_credited_by_hand',
+            subject: ['type' => 'customer', 'id' => $credit->user_id],
+            before: ['wallet_balance' => $after - $moved],
+            after: ['wallet_balance' => $after],
+            context: array_filter([
+                'wallet_transaction_id' => $credit->transaction_id,
+                'amount' => (float) $credit->credit,
+                'bonus' => (float) $credit->admin_bonus,
+                'reference' => $reference,
+            ], static fn (mixed $value): bool => $value !== null && $value !== ''),
+        );
     }
 
     public function exportList(Request $request): BinaryFileResponse

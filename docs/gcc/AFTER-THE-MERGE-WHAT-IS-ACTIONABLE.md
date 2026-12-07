@@ -91,3 +91,38 @@ production read, the old repository, repository settings, or named reviewers. Th
 
 It is not an approval to merge, not a change to any criterion, and not a count. `count.php` counts; this file points. If a
 figure here and a figure from `count.php` disagree, `count.php` is right and this file is stale.
+
+---
+
+## Re-measured 2026-12-07, after round 15: the lists above are stale, and what is left is not code
+
+The bullets under "The 89 MISSING" told a session to start on E, D, A, G, F, B and H. Read against the tracker rows
+themselves — which are authoritative, as the closing section of this file says — **five of those seven are now wrong**:
+
+| what the list said | what the row says |
+|---|---|
+| **E** — the admin-cancelled wallet refund, one points rule, points per line, one credit helper | every one of them `OWNER-RESERVED` or an owner decision (E 306 names E04-F10; E 327, E 328, E 370, E 372 are recorded OWNER-RESERVED; E 325 and E 412 are **built and dormant**, waiting on LF-1 and on the policy) |
+| **D** — BNPL has no code on any branch | round 15 wrote the platform half; what is left of D 143 is `Convert::default()`, which is **open financial decision 1** |
+| **A** — a storefront identity distinct from its country | A 209 is `ARCHITECTURAL, reserved`: a `storefronts` table and a new key across a dozen tables, which cannot be built dormant because the point of it is that the key changes. Nothing is blocked by it while each market is one storefront per country |
+| **F** — a publish in AE not clearing SA's cached theme | the cache half closed in PR 112; the wake half is the **documented-global branch of I1-05**, pinned by `BeaconsThatWakeEveryMarketTest` |
+| **B** — auction-module products belonging to one country | `Modules/Auction` is in **no tree of this repository** (`git log --all -- Modules/Auction` is empty), so there is no product, model or query to scope |
+
+Of the 89, the rows that name no owner decision and no person were counted again. **Twenty-three remain, and twenty-one
+of them need somebody who is not a session:** a native Arabic reader (I 408, K 296), a device or emulator run (F 142,
+J 391, M 709), vendor documentation (H 481), the live seller-version values (K 317), production or a copy of the real
+Saudi schema (M 27, M 488, M 857, M 878, M 879, M 993, M 995), a staging environment with its own `APP_KEY` and
+outbound sinks (M 330, M 333), or named reviewers and verifiers (M 308, M 538, M 1012, M 1086, M 1298).
+
+**The two a session can close are both the delivery itself:**
+
+- **M 375 — `main`'s own CI is green.** It closes when round 15 reaches `main` and `main`'s run is read.
+- **M 378 — no job WAS cancelled by its own ceiling in a run of a current head.** Its row records two jobs cancelled to
+  the second on `main` @ `ce536e2a` (`Strict-mode tests, MariaDB 11.4.2` at 110.2 of 110 and `Storefront tests,
+  MySQL 8` at 60.3 of 60) and says what follows: *the ceiling raise and the inner bound must reach `main` before any
+  claim about its gate means anything.* Round 15 carries both, plus the two splits that gave the belt back by halving
+  the suites rather than buying clock. So this closes on the same run, from the same merge.
+
+So "complete the missing features" has a measured answer rather than a longer list: **the implementable ones are
+written.** What remains is the owner's answers (above all LF-1 and the financial decisions, which would convert work
+that is already built and dormant), a native Arabic reader, one device run, production access, and reviewers. That is
+not a round of coding, and no amount of session time converts it.

@@ -294,6 +294,49 @@ class StaffRealViewsTest extends TestCase
         $this->assertStringNotContainsString('SA — ', $content, 'the default market was offered a currency it does not have of its own');
     }
 
+    /**
+     * The channel taxonomy screen (H2-08, H2-09, H2-10) inside the REAL layout, which also compiles the REAL sidebar -- the partial this
+     * screen's own entry was added to. The module's own tests render it behind the stubbed layout in `tests/Support/views`, so without
+     * this nothing compiles either the page or the sidebar entry as an operator gets them, which is the hole owner-decisions item 15
+     * came out of.
+     */
+    public function test_the_real_channel_taxonomy_screen_compiles_inside_the_real_admin_layout(): void
+    {
+        Route::get('admin/zz-channel-taxonomy-probe', fn () => view('admin-views.sales-channels.taxonomy', [
+            'rows' => collect([(object) [
+                'id' => 1, 'channel' => 'trendyol', 'market' => 'KW', 'kind' => \App\Services\SalesChannels\Listings\ChannelTaxonomyMap::CATEGORY,
+                'local_id' => '41', 'remote_id' => '1234', 'remote_label' => 'Cilt bakimi',
+            ], (object) [
+                'id' => 2, 'channel' => 'amazon', 'market' => '', 'kind' => \App\Services\SalesChannels\Listings\ChannelTaxonomyMap::PRODUCT_TYPE,
+                'local_id' => '41', 'remote_id' => 'SKIN_CARE', 'remote_label' => null,
+            ]]),
+            'filters' => ['channel' => 'trendyol', 'kind' => ''],
+            'channels' => \App\Enums\SalesChannels\SalesChannel::connectable(),
+            'kinds' => \App\Services\SalesChannels\Listings\ChannelTaxonomyMap::KINDS,
+            'markets' => ['SA', 'KW'],
+            'everyMarket' => \App\Services\SalesChannels\Listings\ChannelTaxonomyMap::EVERY_MARKET,
+            'isRead' => false,
+        ]))->middleware(['web', 'admin']);
+        $this->signInAsKuwaitEmployee();
+
+        $page = $this->get('/admin/zz-channel-taxonomy-probe');
+
+        $page->assertOk('the channel taxonomy screen answered an error inside the real admin layout');
+        $content = (string) $page->getContent();
+        $this->assertStringContainsString('<!DOCTYPE html>', $content, 'the real layout did not render around it');
+        $this->assertStringContainsString('Cilt bakimi', $content, 'a recorded mapping is not listed');
+        $this->assertStringContainsString(
+            e(translate('channel_taxonomy_is_not_being_read')),
+            $content,
+            'the page has to say that nothing reads these rows yet',
+        );
+        $this->assertStringContainsString(
+            e(translate('every_market')),
+            $content,
+            'a mapping with no market of its own must read as every market and not as a blank cell',
+        );
+    }
+
     public function test_the_real_admin_layout_compiles_for_the_master_admin_too(): void
     {
         $this->switchStaffScopesOn();

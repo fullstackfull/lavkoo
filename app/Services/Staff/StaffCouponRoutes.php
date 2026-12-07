@@ -21,12 +21,16 @@ use Illuminate\Http\Request;
  *   input:{name}        one coupon id in the request (`name?` when it may be missing)
  *   inputs:{name}       a list of coupon ids in the request: all of them must be in scope, or none is touched
  *   none                it names no existing coupon (the vendor picker)
- *   list_not_narrowed   it returns coupon ROWS and they are NOT yet narrowed to the employee's countries
- *   new_not_checked     it creates a coupon and the country it is created in is NOT yet checked against the employee's
+ *   list                it returns coupon ROWS: the query scope narrows them
+ *   new                 it creates a coupon: the form request checks the storefront it is created in
  *
- * The last two are named rather than called `list` and `new`, because coupons have no query scope of their own: a restricted employee still
- * sees every market's coupons on the list and can still create one for a market they do not work with. Calling those rules `list` would say
- * the opposite. They are this requirement's remaining work, and naming them is what keeps the table from lying about what is enforced.
+ * The last two were called `list_not_narrowed` and `new_not_checked` while they were this requirement's remaining work, because coupons had
+ * no query scope of their own -- a restricted employee saw every market's coupons on the list, its export wrote them all to a file, and a
+ * coupon could be typed into a market the employee does not work with. Both are now closed and the names say so: `StaffCountryCouponScope`
+ * is a global scope on the `Coupon` model, so every list, export, counter and picker of these screens goes through it whichever way the
+ * query is written, and `NewCouponCountryInStaffScope` (asked for by `CouponCountry::newCouponRules()`) checks what the add path would
+ * actually store. Neither rule names a coupon id, so the middleware has none to read for them -- which is why they are listed here as
+ * rules all the same: an action with no rule at all is refused outright.
  *
  * A coupon out of scope is answered like a coupon that does not exist, as a product out of scope is, so belonging to a country is not
  * something an employee can find out by asking.
@@ -38,9 +42,9 @@ final class StaffCouponRoutes
 
     private const RULES = [
         CouponController::class => [
-            'getAddListView' => 'list_not_narrowed',
-            'add' => 'new_not_checked',
-            'exportList' => 'list_not_narrowed',
+            'getAddListView' => 'list',
+            'add' => 'new',
+            'exportList' => 'list',
             'quickView' => 'input:id',
             'getUpdateView' => 'route:id',
             'update' => 'route:id',
@@ -80,7 +84,10 @@ final class StaffCouponRoutes
         $name = rtrim($name, '?');
 
         return match ($kind) {
-            'none', 'list_not_narrowed', 'new_not_checked' => [],
+            // Every rule that names no coupon to judge before the action runs. The old names of two of them are kept beside the new
+            // ones, because a rule spelt either way names no coupon either way -- and because a rename that did not reach this match
+            // once left the shipping-method list and add form refused to the very employees the table said were narrowed elsewhere.
+            'none', 'list', 'new', 'list_not_narrowed', 'new_not_checked' => [],
             'route' => StaffRouteIds::one(value: $request->route($name)),
             'input' => $optional && StaffRouteIds::blank(value: $request->input($name)) ? [] : StaffRouteIds::one(value: $request->input($name)),
             'inputs' => StaffRouteIds::many(value: $request->input($name)),

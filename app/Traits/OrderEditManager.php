@@ -1060,7 +1060,12 @@ trait OrderEditManager
             // in the currency that was allowed. Switched off, the same value as the expression it replaces.
             $currencySupport = app(GatewayCurrencySupport::class);
             $currentCurrency = $currencySupport->chargedCurrencyCode($request);
-            $currency_code = $this->getPaymentGatewayCurrencyCode($currencySupport->chargedGatewayKey($request), $currentCurrency);
+            $chargedGateway = $currencySupport->chargedGatewayKey($request);
+            $currency_code = $currencySupport->codeToCharge(
+                gateway: $chargedGateway,
+                currency: $currentCurrency,
+                resolved: $this->getPaymentGatewayCurrencyCode($chargedGateway, $currentCurrency),
+            );
             $convertedAmount = usdToAnotherCurrencyConverter(currencyCode: $currency_code, amount: $amount);
             return [$convertedAmount, $currency_code];
         }

@@ -51,6 +51,7 @@ use App\Services\SellerAutomation\Triggers\StaleStockTrigger;
 use App\Services\SellerIntelligence\SellerInsightEngine;
 use App\Services\SellerIntelligence\Severity\SellerBaselineProvider;
 use App\Services\SellerIntelligence\Severity\SeverityEngine;
+use App\Services\Storefront\MarketsAnOperatorHasOpened;
 use App\Services\Storefront\StorefrontDefault;
 use App\Traits\UpdateClass;
 use App\Utils\Helpers;
@@ -97,6 +98,12 @@ class AppServiceProvider extends ServiceProvider
         // without this line every one of those constructors received null and
         // every `$this->audit?->record()` in the marketplace was a silent no-op.
         $this->app->singleton(AuditLogger::class);
+
+        // One read of the markets an operator has opened, for the whole request. `StorefrontResolver::fromConfig()` is built on 169
+        // call sites, so a reader rebuilt each time would be 169 queries where one answers them all -- and none at all while
+        // `gcc.storefronts.lifecycle.opens_a_market` is off, which is how the platform ships: the switch is answered before the
+        // reader is asked anything.
+        $this->app->singleton(MarketsAnOperatorHasOpened::class);
 
         // One engine, one ordered set of producers. Registered here rather than discovered, so the
         // order the Action Center falls back on is explicit and a new producer is a deliberate act.

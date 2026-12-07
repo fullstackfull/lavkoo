@@ -25,13 +25,25 @@
 @section('content')
     <div class="content container-fluid">
         @include('admin-views.business-settings.email-template.partials.page-title')
-        @include('admin-views.business-settings.email-template.partials.'.$template['user_type'].'-mail-inline-menu')
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+            <div class="flex-grow-1">
+                @include('admin-views.business-settings.email-template.partials.'.$template['user_type'].'-mail-inline-menu')
+            </div>
+            @include('admin-views.business-settings.email-template.partials._market-chooser')
+        </div>
         <div class="">
-            @include('admin-views.business-settings.email-template.partials.update-status')
+            {{-- One market's own template, or the platform's, which is the screen as it has always been (I1-03). --}}
+            @if(($market ?? null) !== null)
+                @include('admin-views.business-settings.email-template.partials._market-status')
+            @else
+                @include('admin-views.business-settings.email-template.partials.update-status')
+            @endif
             <div class="card">
                 <div class="card-body">
                     <form action="{{ route('admin.system-setup.email-templates.update',[$template['template_name'],$template['user_type']]) }}" method="POST" enctype="multipart/form-data" class="form-advance-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate">
                         @csrf
+                        {{-- The market this save is for, carried once. The controller does not trust it: it accepts only a market this employee may write. --}}
+                        <input type="hidden" name="market" value="{{ $market ?? '' }}">
                         <div class="row g-3">
                             <div class="col-lg-6">
                                 <div class="card card-sm shadow-1 h-100">

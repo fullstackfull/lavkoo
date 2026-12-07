@@ -11,6 +11,7 @@ use App\Services\SalesChannels\ChannelConnectorRegistry;
 use App\Services\SalesChannels\Exceptions\ChannelUnavailableException;
 use App\Services\SalesChannels\Support\ChannelAccountCountry;
 use App\Services\SalesChannels\Support\ChannelCredentialStore;
+use App\Services\SalesChannels\Support\ChannelSettings;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -105,6 +106,42 @@ class AdminSalesChannelsAccountsTest extends AdminSalesChannelsTestCase
         $this->assertSame(['lwa_client_id' => true, 'lwa_client_secret' => true, 'refresh_token' => true], Arr::only(app(ChannelCredentialStore::class)->get($account)->presence(), ['lwa_client_id', 'lwa_client_secret', 'refresh_token']));
         $this->assertToastContains(translate('channel_account_created_disabled'));
         $this->assertNoSecretIn(json_encode(session()->all()), 'the session');
+    }
+
+    /**
+     * The markets a channel serves are DATA (`sales_channels.markets.trendyol.serves`, H2-07), so opening a market is a list to edit and not
+     * a constant to change -- and this form was the one reader that had not been told. It validated against
+     * `ChannelSettings::TRENDYOL_STOREFRONTS`, the list the integration shipped with, which `marketsOf()` keeps only as the FALLBACK, so an
+     * operator who opened Qatar in the configuration could not then save a Qatari account through the form: the register said yes and the
+     * form said no. One rule, read two ways.
+     *
+     * Nothing is claimed here about which markets Trendyol really serves. The register still records `verified: false` and says no vendor
+     * document has been read; this is only that the form reads the register rather than a second copy of it.
+     */
+    public function test_the_trendyol_form_accepts_the_markets_the_register_names_and_not_a_second_copy_of_the_list(): void
+    {
+        $this->assertSame(['SA', 'AE', 'KW'], ChannelSettings::marketsOf('trendyol'), 'the shipped list, as the register falls back to it');
+
+        $refused = $this->post(route('admin.sales-channels.accounts.store'), $this->trendyolForm(['settings' => ['storefront_code' => 'QA']]));
+        $refused->assertSessionHasErrors(['settings.storefront_code']);
+        $this->assertSame(0, SalesChannelAccount::query()->count(), 'a market the register does not name is refused');
+
+        config(['sales_channels.markets.trendyol.serves' => ['SA', 'AE', 'KW', 'QA']]);
+
+        $this->post(route('admin.sales-channels.accounts.store'), $this->trendyolForm(['settings' => ['storefront_code' => 'QA']]))
+            ->assertSessionHasNoErrors()
+            ->assertRedirect();
+
+        $this->assertSame('QA', SalesChannelAccount::latest('id')->firstOrFail()->settings['storefront_code'], 'opening a market is an edit to the list');
+    }
+
+    /** The register says, in writing, that nobody has read a vendor document for any of the three channels. It must not say otherwise by accident. */
+    public function test_no_channel_market_list_claims_to_be_verified_against_a_vendor_document(): void
+    {
+        foreach (['trendyol', 'noon', 'amazon'] as $channel) {
+            $this->assertFalse(ChannelSettings::marketsAreVerified($channel), $channel . ': H2-07 asks for a vendor document, and reading one is not a coding task');
+            $this->assertNotSame('', (string) config('sales_channels.markets.' . $channel . '.source'), $channel . ': where the list came from is recorded beside it');
+        }
     }
 
     public function test_a_trendyol_account_keeps_its_settings_and_carrier_codes_as_a_map(): void

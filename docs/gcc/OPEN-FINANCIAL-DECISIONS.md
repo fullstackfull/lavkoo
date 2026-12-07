@@ -541,6 +541,67 @@ in `docs/gcc/audits/2026-11-30-strict-sql-staff-scope/README.md`, which also cou
 reachable with `date_type=this_month`, `this_week` or `today` and were deliberately left for a batch that can measure them
 (`tests/Feature/Reports/ReportsAStrictServerStillRefusesTest` is the register that keeps that number from growing unnoticed).
 
+## 9. Whether a payment the gateway cannot take in the cart's currency is refused or converted (D2-V1)
+
+### What the platform does today
+
+Three places start a gateway payment -- the app and web checkout, the wallet top-up, and an order edit's due payment -- and all three
+resolve a currency the gateway will accept and then CONVERT the amount into it. `PaymentGatewayTrait::getPaymentGatewayCurrencyCode()`
+answers in this order: the currency the customer is browsing in if the gateway declares it and the store still prices in it; else the
+gateway's only declared currency; else, for a gateway with several, `Currency::whereIn($declared)->where('status', 1)->first()` -- the
+first active row, with no `ORDER BY`; else the literal `return 'USD';`.
+
+Measured through the customer's own route, on a cart worth **375 SAR** (`tests/Feature/Payments/GatewayRefusesACurrencyItCannotTakeTest`):
+
+| what the customer chose | what the gateway was asked to take |
+| --- | --- |
+| SSLCommerz, which takes Bangladeshi Taka and nothing else | **BDT 11,000** |
+| Paystack, which takes six currencies and no Riyal | **USD 100** |
+| MercadoPago Pix, which the catalogue declares nothing about | **USD 100** |
+| the same, with the Taka row switched off | **USD 100** |
+
+None of those figures is a currency the customer saw, and the last three are a currency nothing claims the gateway takes.
+
+### Why it is listed rather than fixed
+
+Because refusing a payment stops takings that some shop is collecting today. The engineering is finished and switched off:
+`gcc.payments.gateway_currency_refusal` (`business_settings`, shipped `0`) makes all three starters refuse before any payment row is
+written, and -- since 2026-12-06 -- there is nothing left for a refusal to fall through to: a gateway the catalogue makes no claim about is
+charged the currency the cart is priced in, and a payment nobody can price at all is refused rather than converted. With the switch off,
+192 measured cells (7 entry points x 4 gateways x 3 money models x 3 ways of naming the currency) reproduce the figures above exactly.
+
+What is NOT an engineering question is whether a shop would rather take 11,000 Taka from a Riyal cart than take nothing. A gateway whose
+declared-currency list is incomplete in the catalogue would refuse payments it can really accept, and the operator is the only person who
+knows which of the two costs them more.
+
+### The options
+
+- **9A -- refuse** (`gateway_currency_refusal` on). A payment in a currency the chosen gateway does not declare, or that the store has
+  retired, is refused before anything is charged, and the customer is told in their own language. Cost: a gateway whose catalogue entry is
+  missing a currency it really takes stops taking that currency until the entry is corrected. The catalogue is
+  `App\Services\Payments\PaymentGatewayCatalog`, of the 39 gateways with a start route exactly one declares nothing, and no gateway in
+  the shipped default list does.
+- **9B -- convert** (today, and what ships). Nothing moves. A customer can be charged in a currency they never saw at the stored rate,
+  which is the table above.
+- **9C -- refuse, but only where the conversion changes the currency the customer was shown.** This is what 9A already does in every case
+  the table lists, and it is written here because it is the reading of 9A that an operator may think they are choosing: a conversion that
+  lands on the SAME currency the cart is priced in is never refused under 9A either.
+
+### What is blocked until it is answered
+
+D2-V1's criterion "no payment path falls back to USD or to the first active currency" (tracker row D803). With the switch on, no path
+does; with the switch off, which is how the platform ships, every path in the table above still does. The criterion is about the platform
+as shipped, so it stays MISSING until the default is the owner's answer rather than the pre-GCC behaviour.
+
+### Done already, needing no decision
+
+The guard, all three fall-throughs it used to have, and the screen that turns it on. An operator switches it from **Payment & Withdraw
+Methods Setup** (`/admin/third-party/payment-method`), inside the panel gates that stand in front of every gateway's credentials; before
+that the only way to turn it on was a settings row typed in by hand, which is a decision about customers' money that no operator could
+reach. `tests/Feature/Payments/AnOperatorSwitchesTheCurrencyRefusalOnTest` drives the panel's own route and then the customer's, so the
+measurement is that the payment changes BECAUSE the screen was used: 11,000 BDT before, refused after, 11,000 BDT again when the operator
+switches it back.
+
 ## How to answer
 
 One line each is enough, e.g. *"1A with no back-credit"*, *"2B"*, *"3A"*, *"4B, new payments only"*, *"5C"*, *"7B"*, *"8A"*. Each answer is written

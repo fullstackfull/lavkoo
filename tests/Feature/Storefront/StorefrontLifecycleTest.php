@@ -170,7 +170,13 @@ class StorefrontLifecycleTest extends TestCase
         $line = $this->auditLines('storefront.lifecycle.ready')[0];
         $this->assertSame('KW', $line->subject_id);
         $this->assertEquals(
-            ['from' => 'draft', 'to' => 'ready', 'mode' => null, 'reason' => self::REASON, 'by' => self::PERSON, 'reference' => null],
+            // `asker_scope` is added by AuditLogger to every line a sensitive action REQUIRES, and a lifecycle move is one: it says which
+            // countries the employee who asked for it could act in, which is what makes the line answer "could this person have done
+            // this". `unrestricted` because the person marking a storefront ready here holds no country scope row.
+            [
+                'from' => 'draft', 'to' => 'ready', 'mode' => null, 'reason' => self::REASON, 'by' => self::PERSON,
+                'reference' => null, 'asker_scope' => ['unrestricted'],
+            ],
             json_decode((string) $line->context, true),
         );
     }

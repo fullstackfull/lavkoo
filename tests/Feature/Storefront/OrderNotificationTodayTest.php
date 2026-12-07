@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Mail;
  * one listener that sends nothing at all.
  *
  * **The query figure moved, and not because a storefront read was added.** The first test asserted exactly
- * {@see self::QUERIES_OF_A_CUSTOMER_PUSH}, which was right when it was written: `OrderStatusListener` was not queued, so the push was built
+ * {@see queriesOfACustomerPush()}, which was right when it was written: `OrderStatusListener` was not queued, so the push was built
  * in the request from the order the caller already had. It is queued now (owner decision of 2026-11-26), and `SerializesModels` hands the
  * worker an id rather than the order, so the worker's first query re-reads it — one query, measured, and the only change. The switches are
  * still off and still buy the platform nothing extra, which is what this class is here to say; the `+ 1` names whose query it is.
@@ -31,6 +31,8 @@ class OrderNotificationTodayTest extends OrderNotificationTestCase
             'customer_id' => $this->customerWhoReadsArabic()->id,
         ]);
 
+        // Measured before the counter starts listening, because the measurement is itself the schema read it is counting.
+        $queriesTheQueuedPushMayCost = $this->queriesOfACustomerPush() + 1;
         $this->countTheQueriesOfTheNotification();
         event(new OrderStatusEvent(key: 'pending', type: 'customer', order: $order));
 
@@ -42,9 +44,10 @@ class OrderNotificationTodayTest extends OrderNotificationTestCase
         $this->assertFalse(app()->bound(StorefrontContext::class), 'nothing was bound');
         $this->assertSame('KW', DB::table('orders')->where('id', self::KW_ORDER)->value('storefront_country'), 'the order does carry a record');
         $this->assertSame(
-            self::QUERIES_OF_A_CUSTOMER_PUSH + 1,
+            $queriesTheQueuedPushMayCost,
             $this->queriesOfTheNotification,
-            'the switched-off platform asks the database nothing extra of its own; the one extra query is the queue\'s',
+            'the switched-off platform asks the database nothing extra of its own beyond the one schema read a process pays once (see '
+            . 'QUERIES_OF_A_CUSTOMER_PUSH_ALONE); the one extra query here is the queue\'s',
         );
     }
 

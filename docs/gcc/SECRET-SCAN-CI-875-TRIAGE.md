@@ -157,3 +157,18 @@ Neither app had a `.gz` finding today; the hole was there waiting all the same.
   here (`security_and_analysis: null`).
 - It does not claim a pattern scanner is a proof of absence. It recognises shapes, and a person reading what is
   committed remains the control — which is what §1 of the scanner's own header says.
+
+## 7. Confirmed on the merge SHA — CI 877
+
+Read from GitHub, not predicted: run [`47671416322`](https://github.com/fullstackfull/lavkoo/actions/runs/47671416322)
+(**CI 877**) on head **`c6bfa487`**, the pull-request head this merge goes in on.
+
+| job | conclusion |
+|---|---|
+| **No secret or personal data added** | **success** |
+| Saudi baseline expectations unchanged | success |
+| PHP syntax (8.2) | success |
+| PHP syntax (8.3) | success |
+
+The security gate is closed on the SHA that merges, and closed the right way: the allow file is the same 28 entries
+`5928c85e` carried, and the fifteen files are green because the guard now reads them.

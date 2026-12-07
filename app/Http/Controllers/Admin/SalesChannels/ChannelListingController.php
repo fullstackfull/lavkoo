@@ -13,6 +13,7 @@ use App\Models\SalesChannelAccount;
 use App\Models\SalesChannelProductMapping;
 use App\Services\Fulfillment\Support\SafeToast;
 use App\Services\SalesChannels\Data\ListingRequirements;
+use App\Services\SalesChannels\Listings\ChannelTaxonomyMap;
 use App\Services\SalesChannels\Listings\ListingCatalogLookup;
 use App\Services\SalesChannels\Listings\ListingDraftService;
 use App\Services\SalesChannels\Listings\ListingOutcome;
@@ -58,6 +59,7 @@ class ChannelListingController extends Controller
         private readonly ChannelAccountCountry $accountCountry,
         private readonly ProductDirectory $products,
         private readonly ListingLabels $labels,
+        private readonly ChannelTaxonomyMap $taxonomy,
     ) {
         // Slice 6 of the staff country scopes (GCC-14c): a channel listing and a channel order belong to the market their ACCOUNT
         // sells in, a draft and a cost layer to their product, a warehouse to its own market. A restricted employee reaches only theirs,
@@ -231,6 +233,12 @@ class ChannelListingController extends Controller
             'needsClearance' => $draft !== null && $this->regulated->needsClearance((int) $draft->product_id, (string) $account->channel, $this->accountCountry->of($account)),
             'requirements' => array_values(array_map('strval', (array) ($requirements['required'] ?? []))),
             'requirementsFromTheOwner' => ($requirements['source'] ?? null) === ListingRequirements::DECLARED_BY_THE_OWNER,
+            // The channel's own product types an operator recorded, for this account's market (H2-10). Empty while nothing is mapped or
+            // the switch is off, and the form then takes a typed one exactly as it did.
+            'productTypes' => $this->taxonomy->productTypesOf(
+                channel: (string) $account->channel,
+                market: $this->accountCountry->of($account),
+            ),
             'sku' => (string) (($draft->payload ?? [])['sku'] ?? ''),
             'readyToSend' => $draft?->state === ChannelListingDraft::VALIDATED,
             'waiting' => $draft !== null && $draft->isWaitingForTheChannel(),

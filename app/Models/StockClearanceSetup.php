@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsEveryChangeAsOneAction;
 use App\Services\Storefront\StorefrontVisibility;
 use App\Traits\HasStorefrontVisibility;
 use Carbon\Carbon;
@@ -36,6 +37,7 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
 class StockClearanceSetup extends Model
 {
     use HasFactory, HasStorefrontVisibility;
+    use RecordsEveryChangeAsOneAction;
 
     public const STOREFRONT_ENTITY_TYPE = StorefrontVisibility::CLEARANCE_SALE;
 

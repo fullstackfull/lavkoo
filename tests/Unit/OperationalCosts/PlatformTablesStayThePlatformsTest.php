@@ -229,6 +229,9 @@ class PlatformTablesStayThePlatformsTest extends TestCase
         $this->assertGreaterThan(300, count($files));
         $this->assertContains('products', $this->tablesRead($this->code(app_path('Services/OperationalCosts/PurchaseOrders/PlatformProcurement.php'))), 'The platform\'s tables are read, in the one place that reads the purchase orders.');
         $this->assertContains('inventory_cost_layers', $this->moduleTables());
+        // Named by a constant rather than written out, which the first version of this check could not see: a table of the modules it
+        // cannot see is a table whose every write reads as a write of the platform's.
+        $this->assertContains('channel_taxonomy_mappings', $this->moduleTables());
         $this->assertNotContains('orders', $this->moduleTables());
     }
 
@@ -309,8 +312,19 @@ class PlatformTablesStayThePlatformsTest extends TestCase
     {
         $tables = [];
         foreach (EnsureSalesChannelsMigrated::MIGRATIONS as $migration) {
-            preg_match_all("/Schema::create\\('([a-z0-9_]+)'/", (string) file_get_contents(database_path("migrations/{$migration}.php")), $created);
+            $code = (string) file_get_contents(database_path("migrations/{$migration}.php"));
+            preg_match_all("/Schema::create\\('([a-z0-9_]+)'/", $code, $created);
             array_push($tables, ...$created[1]);
+
+            // A migration that names its table by a constant makes it just as much as one that writes the name out, and the module's newer
+            // migrations do exactly that (`Schema::create(self::TABLE, ...)`). Read only the constant's own file: a name resolved from
+            // somewhere else would be this check guessing.
+            preg_match_all('/Schema::create\(self::([A-Z][A-Z0-9_]*)/', $code, $byConstant);
+            foreach (array_unique($byConstant[1]) as $constant) {
+                if (preg_match("/const {$constant} = '([a-z0-9_]+)'/", $code, $named) === 1) {
+                    $tables[] = $named[1];
+                }
+            }
         }
 
         return array_values(array_unique($tables));

@@ -531,7 +531,7 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
     ];
 
     /**
-     * The names by which a command's call chain can consult the PAUSE. `isOpenForSale` is the decision itself; the other three reach it.
+     * The two gates a chain reaches the PAUSE through. Naming either is asking the question, wherever in the chain it happens.
      *
      * `StorefrontQueues` is deliberately NOT one of them, and the test it used to sit in is the reason to say so. A market's queue name is
      * how a market's queued work can be HELD -- `queue:pause storefront-kw`, driven by `APausedMarketsJobsWaitRatherThanVanishTest` -- and
@@ -540,7 +540,32 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
      * consults the pause, which is false in the direction that matters: none of those commands asks whether the market is paused, and the
      * work they queue waits only because a person has also paused that market's queue.
      */
-    private const PAUSE_IS_CONSULTED_BY = ['isOpenForSale', 'StorefrontSellingGate', 'StorefrontMarketingStop', 'StorefrontLifecycle'];
+    private const THE_GATES_THAT_ASK = ['StorefrontSellingGate', 'StorefrontMarketingStop'];
+
+    /**
+     * The lifecycle's readers that no other class on this platform declares: naming one is asking it, and nothing else need be named.
+     *
+     * Measured and not assumed, by `test_the_readers_matched_on_their_own_are_the_lifecycles_alone`, so a second class declaring an
+     * `apiPause()` tomorrow fails that test rather than quietly widening this rule.
+     */
+    private const READERS_THE_LIFECYCLE_ALONE_DECLARES = ['isOpenForSale', 'stopModeOf', 'customerMessageOf', 'apiPause'];
+
+    /**
+     * A reader whose NAME is common property, so the lifecycle has to be named beside it -- and the reason the bare class name is not
+     * enough on its own, which cost a run to learn.
+     *
+     * Until this round the rule held the bare name `StorefrontLifecycle` and read "names the class that knows about pauses" as "asks
+     * whether this market is paused". Then `MarketsAnOperatorHasOpened` -- reached from `StorefrontResolver`, which nearly the whole
+     * schedule reaches -- named `StorefrontLifecycle::ACTIVE` to read a STATE NAME, and the census answered thirty-two of thirty-eight. It
+     * is the same mistake `StorefrontQueues` would have made in the paragraph above: borrowing the vocabulary is not putting the question.
+     *
+     * `statusOf` cannot be matched on its own either, in the other direction: `ProductList`, `ShipmentDiscovery` and a dozen more declare
+     * one and answer about their own subject with it. Named beside the lifecycle it is a call to the lifecycle and nothing else.
+     */
+    private const READERS_WHOSE_NAME_IS_COMMON_PROPERTY = ['statusOf'];
+
+    /** The class the readers belong to: a chain that calls a common-named one names this too, as an import, a type or a `::`. */
+    private const THE_LIFECYCLE = 'StorefrontLifecycle';
 
     /**
      * WHAT THIS REPLACED, and why it is the kind of test this programme calls worse than none.
@@ -618,6 +643,81 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
     }
 
     /**
+     * The teeth of the sharpened rule: asking about a stop is told apart from borrowing the lifecycle's vocabulary.
+     *
+     * Without this the rule above is unmeasured in both directions at once, which is how a census comes to answer thirty-two of
+     * thirty-eight and stay green. The four real files are the four cases there are: a file that calls a reader on the lifecycle, a file
+     * that names a gate, the lifecycle itself, and a file that names the lifecycle to read a state NAME and asks nothing.
+     */
+    public function test_asking_whether_a_market_is_stopped_is_told_apart_from_naming_the_class_that_knows(): void
+    {
+        $sourceOf = fn (string $file): string => (string) file_get_contents(base_path($file));
+
+        $this->assertTrue(
+            $this->namesThePause($sourceOf('app/Services/Storefront/StorefrontSellingGate.php')),
+            'the gate calls isOpenForSale on the lifecycle and reads as asking nothing, so every entry above proves nothing',
+        );
+        $this->assertTrue(
+            $this->namesThePause($sourceOf('app/Services/Storefront/StorefrontMarketingStop.php')),
+            'naming a gate is asking through it, and the abandoned-cart entry is reached this way and no other',
+        );
+        $this->assertFalse(
+            $this->namesThePause($sourceOf('app/Services/Storefront/StorefrontLifecycle.php')),
+            'the lifecycle reads as CONSULTING itself, so every chain that reaches its file at all would count as a consultation',
+        );
+        $this->assertFalse(
+            $this->namesThePause($sourceOf('app/Services/Storefront/MarketsAnOperatorHasOpened.php')),
+            'a file that names the lifecycle to read a STATE NAME reads as asking about a stop, which is the over-count this replaced',
+        );
+
+        // The rule's halves, as the smallest sources that hold them, so none of them can quietly stop mattering.
+        $this->assertTrue(
+            $this->namesThePause('<?php function f(StorefrontLifecycle $lifecycle, string $c) { return $lifecycle->statusOf($c); }'),
+            'a common reader called on a named lifecycle is the shape of a real consultation and reads as none',
+        );
+        $this->assertFalse(
+            $this->namesThePause('<?php $state = StorefrontLifecycle::ACTIVE;'),
+            'the lifecycle named without a reader is vocabulary, not a question',
+        );
+        $this->assertFalse(
+            $this->namesThePause('<?php class ProductList { public function statusOf(Product $p): string { return $p->status; } }'),
+            'another class with a statusOf of its own answers about its own subject and must not count',
+        );
+        $this->assertTrue(
+            $this->namesThePause('<?php $this->lifecycle->isOpenForSale($country);'),
+            'a reader the lifecycle alone declares is a call to it whether or not its class is named in the same file',
+        );
+    }
+
+    /**
+     * The four readers this rule matches on their own really are the lifecycle's own, measured rather than assumed.
+     *
+     * This is what lets `isOpenForSale` count without `StorefrontLifecycle` beside it. A second class declaring an `apiPause()` or a
+     * `stopModeOf()` would make that shortcut answer about something else entirely, and it fails here the day it is written.
+     */
+    public function test_the_readers_matched_on_their_own_are_the_lifecycles_alone(): void
+    {
+        foreach (self::READERS_THE_LIFECYCLE_ALONE_DECLARES as $reader) {
+            $found = (string) shell_exec(sprintf(
+                'cd %s && grep -rlI --include=%s -E %s app Modules 2>/dev/null',
+                escapeshellarg(base_path()),
+                escapeshellarg('*.php'),
+                escapeshellarg('function\s+' . $reader . '\s*\('),
+            ));
+
+            $declaredIn = array_values(array_filter(array_map('trim', explode("\n", $found))));
+            sort($declaredIn);
+
+            $this->assertSame(
+                ['app/Services/Storefront/StorefrontLifecycle.php'],
+                $declaredIn,
+                $reader . ' is declared outside the lifecycle now, so matching it on its own answers about something else: move it '
+                    . 'to READERS_WHOSE_NAME_IS_COMMON_PROPERTY',
+            );
+        }
+    }
+
+    /**
      * The teeth of the scan, and the reason the old one was green: the consultation is NOT in the command's own file, so a scan that reads
      * only that file finds nothing. This asserts both halves -- each command's own source is clean, and each chain is not.
      */
@@ -626,7 +726,7 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
         foreach (array_keys(self::WHICH_COMMANDS_CONSULT_THE_PAUSE) as $command) {
             $own = $this->withoutComments((string) $this->sourceOf($command));
 
-            foreach (self::PAUSE_IS_CONSULTED_BY as $name) {
+            foreach ([...self::THE_GATES_THAT_ASK, ...self::READERS_THE_LIFECYCLE_ALONE_DECLARES, ...self::READERS_WHOSE_NAME_IS_COMMON_PROPERTY, self::THE_LIFECYCLE] as $name) {
                 $this->assertStringNotContainsString(
                     $name,
                     $own,
@@ -750,18 +850,43 @@ class EveryScheduledCommandDeclaresItsMarketTest extends TestCase
         };
     }
 
-    /** Whether one file's CODE -- not its comments -- names something that reaches the market pause. */
+    /**
+     * Whether one file's CODE -- not its comments -- ASKS whether a market is stopped.
+     *
+     * A name the file DECLARES is not a question it asks: `StorefrontLifecycle` holds every reader in the list and is the answer, not a
+     * caller of it, and counting it would have made every chain that merely reaches the lifecycle's file read as a consultation.
+     */
     private function namesThePause(string $source): bool
     {
         $code = $this->withoutComments($source);
 
-        foreach (self::PAUSE_IS_CONSULTED_BY as $name) {
-            if (str_contains($code, $name)) {
+        foreach ([...self::THE_GATES_THAT_ASK, ...self::READERS_THE_LIFECYCLE_ALONE_DECLARES] as $name) {
+            if ($this->namesWithoutDeclaring($code, $name)) {
+                return true;
+            }
+        }
+
+        if (!$this->namesWithoutDeclaring($code, self::THE_LIFECYCLE)) {
+            return false;
+        }
+
+        foreach (self::READERS_WHOSE_NAME_IS_COMMON_PROPERTY as $reader) {
+            if ($this->namesWithoutDeclaring($code, $reader)) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    /** One name, present in this code and not declared by it -- a call or a reference rather than the thing itself. */
+    private function namesWithoutDeclaring(string $code, string $name): bool
+    {
+        if (!str_contains($code, $name)) {
+            return false;
+        }
+
+        return preg_match('/\b(?:function|class|interface|trait|enum)\s+' . preg_quote($name, '/') . '\b/', $code) !== 1;
     }
 
     /** PHP's own tokeniser rather than a regular expression, so a string holding `//` is not mistaken for a comment. */

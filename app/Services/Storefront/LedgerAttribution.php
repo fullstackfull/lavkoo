@@ -62,7 +62,45 @@ final class LedgerAttribution
         return array_intersect_key(array_filter($values, static fn (mixed $value): bool => $value !== null && $value !== ''), array_flip($columns));
     }
 
-    /** Forgets what was remembered about the tables, after a migration ran or was rolled back in this process. */
+    /**
+     * Names what stands behind a row that is ALREADY written, for a movement whose source did not exist when it was made (E-05).
+     *
+     * A till's wallet debit is the case this was written for. The money is taken before the order is saved, deliberately: the sale's
+     * only ordered lock is the one over its products, taking the customer's row first put two sales' locks in an order nothing else
+     * follows, and the debit's unlocked read of the customer fixed the snapshot the order id is then checked against. So the row is
+     * written with no source -- "a seller debited 100", with no sale behind it -- and the order is stamped on here as soon as it
+     * exists, inside the transaction that writes both. A reader outside that transaction never sees the unattributed state, and a sale
+     * that rolls back leaves neither the debit nor the stamp.
+     *
+     * It only ever FILLS. A column the row already carries is left exactly as it is, so a writer that learns its source late can never
+     * overwrite what a writer that knew it recorded -- the same rule {@see OrderStorefrontSnapshot} keeps for an order's own market.
+     * Nothing is read or written before the ledger migration has run.
+     *
+     * @return bool whether anything was written
+     */
+    public function nameTheSourceOf(string $table, int|string $rowId, LedgerOrigin $origin): bool
+    {
+        $values = $this->of(table: $table, origin: $origin);
+
+        if ($values === []) {
+            return false;
+        }
+
+        $row = DB::table($table)->where('id', $rowId)->first(array_keys($values));
+
+        if ($row === null) {
+            return false;
+        }
+
+        $missing = array_filter(
+            $values,
+            static fn (mixed $value, string $column): bool => ($row->{$column} ?? null) === null || $row->{$column} === '',
+            ARRAY_FILTER_USE_BOTH,
+        );
+
+        return $missing !== [] && DB::table($table)->where('id', $rowId)->update($missing) > 0;
+    }
+
     /**
      * Whether this ledger records the market a movement belongs to, which is the column a per-market statement is narrowed by (E-04).
      *
@@ -74,6 +112,7 @@ final class LedgerAttribution
         return in_array(self::MARKET_COLUMN, $this->columnsOf($table, self::MARKET_COLUMNS), true);
     }
 
+    /** Forgets what was remembered about the tables, after a migration ran or was rolled back in this process. */
     public function flush(): void
     {
         $this->listings = [];
@@ -101,7 +140,7 @@ final class LedgerAttribution
     private function sourceOf(?LedgerOrigin $origin, ?object $order): array
     {
         return match ($origin?->sourceType) {
-            LedgerOrigin::ORDER, LedgerOrigin::REFUND, LedgerOrigin::PAYMENT => ['source_type' => $origin->sourceType, 'source_id' => (string) $origin->subject],
+            LedgerOrigin::ORDER, LedgerOrigin::REFUND, LedgerOrigin::PAYMENT, LedgerOrigin::CONVERSION => ['source_type' => $origin->sourceType, 'source_id' => (string) $origin->subject],
             LedgerOrigin::ORDER_GROUP => $order?->order_group_id === null ? [] : ['source_type' => $origin->sourceType, 'source_id' => $order->order_group_id],
             default => [],
         };
@@ -110,9 +149,9 @@ final class LedgerAttribution
     /** @return array<string, int|string> */
     private function actorOf(?LedgerOrigin $origin): array
     {
-        $actorId = $origin?->actor?->signedInId();
+        $actor = $origin?->actor?->signedIn();
 
-        return $actorId === null ? [] : ['actor_type' => $origin->actor->value, 'actor_id' => $actorId];
+        return $actor === null ? [] : ['actor_type' => $actor['type'], 'actor_id' => $actor['id']];
     }
 
     /** @return array<string, int|string|null> */

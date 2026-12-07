@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsEveryChangeAsOneAction;
+use App\Models\Scopes\StaffCountryCouponScope;
 use App\Services\Storefront\CouponCountry;
 use App\Services\Storefront\StorefrontVisibility;
 use App\Traits\HasStorefrontVisibility;
@@ -32,6 +34,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Coupon extends Model
 {
     use HasStorefrontVisibility;
+    use RecordsEveryChangeAsOneAction;
 
     public const STOREFRONT_ENTITY_TYPE = StorefrontVisibility::COUPON;
 
@@ -104,6 +107,8 @@ class Coupon extends Model
     protected static function boot(): void
     {
         parent::boot();
+
+        static::addGlobalScope(new StaffCountryCouponScope());
 
         static::saved(function ($model) {
             cacheRemoveByType(type: 'shops');

@@ -121,8 +121,21 @@ return [
         | It needs `audit_logs`, which `2026_12_29_100000_create_audit_logs_and_name_the_market_each_line_concerns` creates. On a host that
         | has not run it, every one of these actions would be refused, which is the second reason this ships off.
         */
+        /*
+        | And the same question for a MONEY action -- a refund settled by an administrator, and the seller earnings, commission reversal,
+        | wallet credit and loyalty points that go with it (G-14).
+        |
+        | The LINE is not behind this switch and is written whatever it says: before round 15 a refund decision wrote NO audit line at all --
+        | `RefundRequest` is not in the trail's subject map and the screen called nothing -- so an administrator could hand back a customer's
+        | money and leave the trail silent. A line written through `record()` cannot fail the refund, so there is nothing to switch off.
+        |
+        | What this switch decides is the REFUSAL, and that is a policy rather than a defect: with it ON, the refund and its line are one
+        | transaction and a line that cannot be written takes the refund back with it. Off, as it ships, a line that fails is a missing note,
+        | which is the trade `AuditLogger::record()` was written for and the one every host keeps until somebody decides otherwise.
+        */
         'sensitive_actions' => [
             'recorded' => filter_var(env('GCC_ADMIN_SENSITIVE_ACTION_AUDIT', false), FILTER_VALIDATE_BOOLEAN),
+            'money_required' => filter_var(env('GCC_ADMIN_MONEY_ACTION_AUDIT_REQUIRED', false), FILTER_VALIDATE_BOOLEAN),
         ],
 
         /*
@@ -296,6 +309,21 @@ return [
         // currency key in `analytics_sessions`, `analytics_visitors` and `analytics_campaigns`; that is the owner's and is written up in
         // docs/gcc/SELLER-REVENUE-ACROSS-CURRENCIES.md.
         'revenue_by_currency' => filter_var(env('GCC_SELLER_REVENUE_BY_CURRENCY', false), FILTER_VALIDATE_BOOLEAN),
+
+        // Whether a seller's customer lookups answer only with the customers that shop has SERVED (A2-10).
+        //
+        // Off by default, and off is today's platform exactly: the order filter, the review filter, the coupon picker and the till each
+        // read the whole `users` table, so three letters typed into any of them returns the name, telephone number and e-mail address of
+        // every customer the platform has -- after the six markets open, five other countries' customers included.
+        //
+        // With it on, each of those lookups is narrowed to the customers who have an order with this shop
+        // ({@see \App\Services\Marketplace\CustomersASellerMayServe}). It is a switch rather than a fix because it TAKES SOMETHING AWAY
+        // that the screens have always given: a seller cannot pick a customer they have never sold to, so a till customer who shopped
+        // elsewhere on the platform is added again instead of found. Whether that trade is right is the owner's decision, recorded against
+        // the A2 criterion and in PR 52's body; until it is made, nothing changes.
+        //
+        // It narrows WHICH customers and never which fields. What one row says is `PosCustomerResource`'s, and that is not switched.
+        'customers_served_only' => filter_var(env('GCC_SELLER_CUSTOMERS_SERVED_ONLY', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
     'storefronts' => [
@@ -419,6 +447,32 @@ return [
             'OM' => ['country_code' => '968', 'national_length' => 8, 'trunk_zero' => false, 'pattern' => null],
         ],
 
+        // The postal code of an address, per market (H1-05). The platform has never judged one in ANY market, Saudi Arabia included:
+        // `zip` is the customer's own text and is never derived, and the only ZIP judgment there was is the shop's ZIP-restriction
+        // list, which is per shop and not per country. So an impossible code was refused by nobody, in the market whose structured
+        // address IS checked and in the five whose are not.
+        //
+        // `markets` holds each market's published addressing format: five digits in Saudi Arabia and Kuwait, three in Oman, three or
+        // four in Bahrain, and NO postal code at all in the Emirates and Qatar -- which is why those two are null rather than a
+        // pattern nobody could satisfy. Which ranges inside a length are allocated is not a fact that holds still, so no range is
+        // compiled in; an operator with a licensed gazetteer narrows a pattern here rather than in a release.
+        //
+        // `enforced` is OFF, and off is today's behaviour in every market: nothing is judged, and an empty `zip` is never refused
+        // even with it on, because `zip` is optional on every path that writes an address and two markets have no code to give. It is
+        // a switch rather than a default because turning it on refuses an address a customer can save today -- a Saudi address whose
+        // `zip` holds free text -- so it is adopted after the stored codes have been read, not on the day the code lands.
+        'postal_code' => [
+            'enforced' => filter_var(env('GCC_POSTAL_CODE_ENFORCED', false), FILTER_VALIDATE_BOOLEAN),
+            'markets' => [
+                'SA' => '/^\\d{5}$/',
+                'AE' => null,
+                'KW' => '/^\\d{5}$/',
+                'QA' => null,
+                'BH' => '/^\\d{3,4}$/',
+                'OM' => '/^\\d{3}$/',
+            ],
+        ],
+
         // The lifecycle of a storefront: draft, ready, active, paused (I2-11).
         'lifecycle' => [
             // Whether `gcc:storefront:state` asks for an EMPLOYEE before it takes one of the four steps, instead of recording whatever
@@ -436,6 +490,23 @@ return [
             // during an incident is an operational decision and not a code one. `status` is never gated either way -- it reads and writes
             // nothing, and an operator who cannot see what a market still needs cannot fix it.
             'console_requires_an_employee' => filter_var(env('GCC_STOREFRONT_STATE_REQUIRES_AN_EMPLOYEE', false), FILTER_VALIDATE_BOOLEAN),
+
+            // Whether a market an operator has taken to ACTIVE becomes REACHABLE, as well as able to sell (A1-18).
+            //
+            // The lifecycle has always decided whether a market sells. It never decided whether a market is reachable:
+            // `StorefrontResolver::isActive()` reads the literal `active` key of the `countries` map below and nothing else, and no
+            // command, screen or setting writes that key -- so closing a market is an operator's to do and OPENING one is a
+            // developer's, by an edit to this file and a deploy. That is half of "an operator opens or closes one market without
+            // editing code and without touching the others", and this switch is the other half.
+            //
+            // With it on, a market whose stored lifecycle state is `active` is reachable even where `active` here is false. It only
+            // ever turns reachability ON: a market this file already serves is left alone whatever its record says, because taking it
+            // away here would change what a PAUSED market does today -- browse-only means shown and not selling, which is the
+            // lifecycle's own job. Saudi Arabia is served by this file, so it is untouched either way.
+            //
+            // OFF as the platform ships, and with it off not one row is read: the switch is answered before the reader is asked, so an
+            // installation that has not opted in makes no query and gets the configuration it always got.
+            'opens_a_market' => filter_var(env('GCC_LIFECYCLE_OPENS_A_MARKET', false), FILTER_VALIDATE_BOOLEAN),
         ],
 
         'legal_entities' => [
@@ -1237,6 +1308,13 @@ return [
         // untranslated words, then the global ones. A market with a row of its own may also switch that message OFF for itself.
         //
         // The DEFAULT market is always read as the global row, so Saudi wording cannot be moved by this even by writing an SA row.
+        //
+        // The same switch governs the E-MAIL half of the requirement, and once
+        // `2027_01_11_100000_add_storefront_to_email_templates_table` has run as well: a row of `email_templates` naming a country is that
+        // market's own template for that `(user_type, template_name)`. There the unit is the ROW and not the field
+        // ({@see App\Services\Notification\MarketEmailTemplate}), so an e-mail is never assembled out of two markets' templates, and an
+        // override whose `status` is 0 is read as not written -- the platform's template is sent, because a template screen must not be
+        // able to stop an order confirmation.
         'market_templates' => filter_var(env('GCC_NOTIFICATION_MARKET_TEMPLATES', false), FILTER_VALIDATE_BOOLEAN),
 
         // Whether a message's identity is claimed before it is sent, so a replay of one business event sends nothing twice (I1-09).
@@ -1468,6 +1546,49 @@ return [
                 'tabby' => App\Services\Payments\GatewayCapabilityRegistry::unconfirmedInEveryMarket(method: 'bnpl'),
                 'tamara' => App\Services\Payments\GatewayCapabilityRegistry::unconfirmedInEveryMarket(method: 'bnpl'),
             ],
+        ],
+
+        // Buy-now-pay-later: the platform half of D2-09, and OFF as it ships.
+        //
+        // `mode` has two readings and neither of them is "on":
+        //
+        //   'off'       the default, and the platform of today exactly. No gateway is offered, no provider
+        //               notification is accepted, `BnplSettlement` refuses every operation, and the two tables
+        //               (`bnpl_payment_attempts`, `bnpl_attempt_operations`) exist and stay empty.
+        //   'prepared'  the state machine, the attempt ledger and the notification path are LIVE, so an integration
+        //               test, an operator on a staging copy or a provider's own sandbox can drive them -- and
+        //               NOTHING IS GRANTED BY IT. Eligibility still needs a positively confirmed capability cell
+        //               above and a recorded amount range below, and both are empty in shipped configuration. So
+        //               turning this to 'prepared' on a production server changes nothing a customer sees, because
+        //               there is nothing yet for it to offer.
+        //
+        // Taking real money needs all four: this switch, a confirmed cell, a recorded range, AND an adapter that
+        // implements App\Services\Payments\Bnpl\BnplProvider. **No adapter exists**, deliberately: which provider,
+        // in which markets, on whose merchant account is the owner's Q-09, and the written per-market confirmation
+        // is Q-33. An adapter guessed from a provider's marketing pages would be an endpoint taking real money
+        // against a contract nobody read, which is worse than no endpoint.
+        'bnpl' => [
+            'mode' => env('GCC_BNPL_MODE', App\Services\Payments\Bnpl\BnplMode::OFF),
+
+            // The amount range each provider will take, per market and per currency -- the half of the first D2-09
+            // criterion ("...enabled for the order's currency AND AMOUNT RANGE") that had no mechanism at all before
+            // App\Services\Payments\Bnpl\BnplAmountRange.
+            //
+            // EMPTY, and an empty range is NOT ELIGIBLE rather than unbounded. That direction is the whole point: an
+            // absent range read as "any amount" would mean the first operator to confirm a provider's market in the
+            // register above had accidentally offered instalments on a 2-riyal order and on a 200,000-riyal one,
+            // because nobody had written the limits down yet. Read as "not eligible", the limits become a thing
+            // somebody has to obtain -- exactly as the confirmation is -- and the readiness report names which of
+            // the two is missing.
+            //
+            // The limits are the provider's own figures and arrive with the Q-33 confirmation. The shape, when they
+            // do, is one entry per currency under each market:
+            //
+            //   'tabby' => ['SA' => ['SAR' => ['minimum' => '100.00', 'maximum' => '5000.00']]],
+            //
+            // A currency a market's range does not name is refused by that absence, so a provider confirmed for a
+            // market in riyals does not become eligible in dinars here.
+            'amount_ranges' => [],
         ],
 
         // Finding the payments a gateway TOOK and this shop never heard about (D2-12, D2-16).

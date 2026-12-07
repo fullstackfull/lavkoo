@@ -152,6 +152,16 @@
         "billing_addresses": {
             "scope": "inherited"
         },
+        "bnpl_attempt_operations": {
+            "scope": "derived",
+            "by": "attempt_id -> bnpl_payment_attempts.storefront_country",
+            "why": "One row per authorise, capture, cancel or refund asked of a provider, unique on (attempt_id, operation, idempotency_key) so an operation is asked once however often it is retried. It carries no market of its own on purpose: an operation belongs to the attempt it is an operation ON, and a second copy of the market could disagree with it after an order is re-bound."
+        },
+        "bnpl_payment_attempts": {
+            "scope": "storefront",
+            "by": "storefront_country",
+            "why": "A buy-now-pay-later authorisation of one order in one market (D2). It carries the market itself rather than deriving it through payment_request_id because the attempt is created BEFORE the order exists -- an authorisation is what the order is placed on -- so at the moment the row is written there is no order to read a storefront from. Nullable for the same reason the gateway tables' is: a platform with storefronts off writes none, and a NULL here is 'the single market this installation has always had', never a seventh market."
+        },
         "business_pages": {
             "scope": "inherited"
         },

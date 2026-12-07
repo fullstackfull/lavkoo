@@ -33,6 +33,7 @@ use App\Models\OrderEditHistory;
 use App\Models\ReferralCustomer;
 use App\Repositories\WalletTransactionRepository;
 use App\Services\CustomerWalletService;
+use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Wallet\WalletCreditRefused;
 use App\Services\DeliveryCountryCodeService;
 use App\Services\DeliveryManTransactionService;
@@ -190,7 +191,7 @@ class OrderController extends BaseController
 
         $vendorId = $request['seller_id'];
         $customerId = $request['customer_id'];
-        $customers = $this->customerRepo->getCustomerNameList(request: $request, dataLimit: 'all')->toArray();
+        $customers = $this->customerRepo->getCustomerNameList(request: $request, dataLimit: 'all', servedBySeller: app(CustomersASellerMayServe::class)->panelSeller())->toArray();
         array_unshift($customers, ['id' => 'all', 'text' => translate('All_Customer')]);
         return view('vendor-views.order.list', compact(
             'orders',
@@ -457,7 +458,7 @@ class OrderController extends BaseController
     public function getCustomers(Request $request): JsonResponse
     {
         $allCustomer = ['id' => 'all', 'text' => 'All Customer'];
-        $customers = $this->customerRepo->getCustomerNameList(request: $request)->toArray();
+        $customers = $this->customerRepo->getCustomerNameList(request: $request, servedBySeller: app(CustomersASellerMayServe::class)->panelSeller())->toArray();
         array_unshift($customers, $allCustomer);
 
         return response()->json($customers);

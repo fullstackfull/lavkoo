@@ -73,13 +73,26 @@
                         </div>
                     </div>
 
+                    @include('admin-views.push-notification.partials._market-chooser')
                 </div>
 
-                @if(!request('type') || request('type') == 'customer')
+                {{-- `?:` and not a default, so `?type=` lands on the customer tab exactly as `!request('type')` did before the market chooser. --}}
+                @php($tab = request('type') ?: 'customer')
+                @php($userType = $tab === 'vendor' ? 'seller' : ($tab === 'deliveryman' ? 'delivery_man' : 'customer'))
+                @php($platformMessages = $userType === 'seller' ? $vendorMessages : ($userType === 'delivery_man' ? $deliveryManMessages : $customerMessages))
+
+                {{-- One market's own wording, or the platform's, which is the screen as it has always been (I1-03). --}}
+                @if(($market ?? null) !== null)
+                    @include("admin-views.push-notification.partials._market-notification", [
+                        'userType' => $userType,
+                        'platformMessages' => $platformMessages,
+                        'defaultLanguage' => $default_lang,
+                    ])
+                @elseif($tab === 'customer')
                     @include("admin-views.push-notification.partials._customer-notification")
-                @elseif(request('type') == 'vendor')
+                @elseif($tab === 'vendor')
                     @include("admin-views.push-notification.partials._vendor-notification")
-                @elseif(request('type') == 'deliveryman')
+                @elseif($tab === 'deliveryman')
                     @include("admin-views.push-notification.partials._deliveryman-notification")
                 @endif
             </div>

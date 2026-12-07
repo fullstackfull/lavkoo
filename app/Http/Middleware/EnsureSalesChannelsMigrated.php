@@ -37,6 +37,7 @@ class EnsureSalesChannelsMigrated
         '2026_11_18_100000_create_channel_package_splits_table',
         '2026_11_20_100000_create_channel_attention_reviews_table',
         '2026_11_22_100000_create_amazon_feed_submissions_table',
+        '2027_02_03_100000_create_channel_taxonomy_mappings_table',
     ];
 
     public function handle(Request $request, Closure $next): Response
