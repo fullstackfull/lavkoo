@@ -80,7 +80,7 @@ class ThemeDelivery
 
         try {
             return Cache::remember(StorefrontContext::current()->scopedCacheKey(self::CACHE_PREFIX . 'revision'), self::CACHE_TTL, function () use ($empty) {
-                $version = $this->publishedVersion();
+                $version = $this->versionServedToTheApps();
                 if ($version === null) {
                     return $empty;
                 }
@@ -219,7 +219,7 @@ class ThemeDelivery
      */
     private function build(string $page, ViewerContext $viewer, ?ThemeVersion $version = null, ?array $assignments = null): array
     {
-        $version ??= $this->publishedVersion();
+        $version ??= $this->versionServedToTheApps();
         if ($version === null) {
             return $this->emptyPayload($page);
         }
@@ -769,9 +769,10 @@ $blocks = $row->blocks
         ];
     }
 
-    private function publishedVersion(): ?ThemeVersion
+    /** F-02: the version the APPS are served, which stays what it was while a redesign goes live on the website alone. */
+    private function versionServedToTheApps(): ?ThemeVersion
     {
-        return app(StorefrontThemeResolver::class)->publishedVersion();
+        return app(StorefrontThemeResolver::class)->versionServedToTheApps();
     }
 
     private function tablesReady(): bool

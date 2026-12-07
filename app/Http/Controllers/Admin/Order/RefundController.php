@@ -19,11 +19,14 @@ use App\Exports\RefundRequestExport;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\RefundStatusRequest;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
+use App\Services\AuditLogger;
 use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Refund\RefundClaims;
 use App\Services\RefundStatusService;
 use App\Services\RefundTransactionService;
+use App\Services\Staff\SensitiveAdminAction;
 use App\Services\Storefront\LedgerOrigin;
+use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Traits\CustomerTrait;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -51,6 +54,8 @@ class RefundController extends BaseController
         private readonly RefundTransactionRepositoryInterface       $refundTransactionRepo,
         private readonly LoyaltyPointTransactionRepositoryInterface $loyaltyPointTransactionRepo,
         private readonly OrderDetailsRewardsRepositoryInterface     $orderDetailsRewardsRepo,
+        private readonly SensitiveAdminAction                       $sensitive,
+        private readonly AuditLogger                                $audit,
     ) {
         $this->middleware(ScopeOrdersToStaffCountries::class);
     }
@@ -144,12 +149,17 @@ class RefundController extends BaseController
         // the refund does happens only if that update took the row. A payment that then fails gives the claim back with it.
         $orderDetails = $this->orderDetailRepo->getFirstWhere(params: ['id' => $refund['order_details_id']]);
 
-        $paid = DB::transaction(function () use ($request, $refund, $order, $orderDetails, $loyaltyPoint, $refundStatusService, $refundTransactionService, $claims): bool {
+        // G-14: the decision records itself. `RefundRequest` is not in the trail's subject map and this screen called nothing, so an
+        // administrator could hand back a customer's money and leave the trail silent -- the one sensitive action of this panel that said
+        // nothing at all rather than saying it unreliably. The line is written INSIDE the transaction that moves the money, so a refund that
+        // is rolled back takes its line with it and a reader never sees a line for a refund that did not happen. Whether a line that cannot
+        // be written may STOP the refund is the operator's choice and nothing else about this changes with it: `performMoneyAction()`.
+        $paid = $this->sensitive->performMoneyAction(fn (): bool => DB::transaction(function () use ($request, $refund, $order, $orderDetails, $loyaltyPoint, $refundStatusService, $refundTransactionService, $claims): bool {
             if ($request['refund_status'] == 'refunded' && !$claims->claimRefunded($refund['id'])) {
                 return false;
             }
 
-            return $this->settleRefund(
+            $settled = $this->settleRefund(
                 request: $request,
                 refund: $refund,
                 order: $order,
@@ -158,7 +168,16 @@ class RefundController extends BaseController
                 refundStatusService: $refundStatusService,
                 refundTransactionService: $refundTransactionService,
             );
-        });
+
+            // After the claim and after the money, so that a decision which loses the claim to another request writes no line and the line a
+            // reader sees is one refund's own. `settleRefund()` returning false is this screen's defensive case rather than a reachable one
+            // -- the guard at the top of this method turns an already-refunded row away first -- and the guard says what to do if it ever is.
+            if ($settled) {
+                $this->recordTheDecision(request: $request, refund: $refund, order: $order);
+            }
+
+            return $settled;
+        }));
 
         if (!$paid) {
             return response()->json(['error' => translate('refunded_status_can_not_be_changed') . '.']);
@@ -167,6 +186,43 @@ class RefundController extends BaseController
         event(new RefundEvent(status: $request['refund_status'], order: $order, refund: $refund, orderDetails: $orderDetails));
 
         return response()->json(['message' => translate('refund_status_updated') . '.']);
+    }
+
+    /**
+     * The audit line of one refund decision: who decided, which way, on whose money, and in which market (G-14).
+     *
+     * The market is the ORDER'S, read off the order's own snapshot rather than off the request: a panel request is bound to no storefront --
+     * an administrator sees every country -- so without this the line of a Kuwaiti refund would be filed under no market, in a trail six
+     * markets share. An order written before the snapshot column names none, and the line then says so by saying nothing.
+     */
+    private function recordTheDecision(RefundStatusRequest $request, object|array $refund, object|array|null $order): void
+    {
+        $this->audit->record(
+            action: 'order.refund_decided',
+            subject: ['type' => 'refund_request', 'id' => $refund['id']],
+            before: ['status' => $refund['status']],
+            after: ['status' => $request['refund_status']],
+            context: array_filter([
+                'order_id' => $refund['order_id'],
+                'order_details_id' => $refund['order_details_id'],
+                'customer_id' => $refund['customer_id'],
+                'amount' => (float) $refund['amount'],
+                'payment_method' => $request['payment_method'],
+            ], static fn (mixed $value): bool => $value !== null && $value !== ''),
+            country: $this->marketOfTheOrder($order),
+        );
+    }
+
+    /** The market the order was placed in, or null for an order that names none. */
+    private function marketOfTheOrder(object|array|null $order): ?string
+    {
+        if ($order === null) {
+            return null;
+        }
+
+        $market = is_array($order) ? ($order[OrderStorefrontSnapshot::COLUMN] ?? null) : ($order->{OrderStorefrontSnapshot::COLUMN} ?? null);
+
+        return $market === null || $market === '' ? null : (string) $market;
     }
 
     /**

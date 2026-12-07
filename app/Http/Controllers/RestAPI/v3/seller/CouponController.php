@@ -3,12 +3,15 @@
 namespace App\Http\Controllers\RestAPI\v3\seller;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\Seller\PosCustomerResource;
 use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\User;
+use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Utils\Convert;
 use App\Utils\Helpers;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -219,7 +222,7 @@ class CouponController extends Controller
 
     public function customers(Request $request): JsonResponse
     {
-        $seller = $request->seller;
+        $mayServe = app(CustomersASellerMayServe::class);
         $customers = User::when($request['name'], function ($query) use ($request) {
             $name_array = explode(' ', $request->name);
             foreach ($name_array as $name) {
@@ -229,8 +232,15 @@ class CouponController extends Controller
         })
             ->whereNotNull(['f_name', 'l_name', 'phone'])
             ->whereNotIn('id', [0])
+            ->tap(fn (Builder $query) => $mayServe->narrow(customers: $query, sellerId: $mayServe->apiSeller($request)))
             ->take(10)
-            ->get()->toArray();
+            ->get();
+
+        // The same seven fields the POS lookup names, from the same resource and read by the same model in the seller app
+        // (`lib/features/pos/domain/models/customer_model.dart`, which both pickers decode): this answered `->toArray()`, which is every
+        // column of a customer the model does not hide -- their address, postcode, referral codes, verification flags, temporary token and
+        // loyalty points -- to a seller picking who a coupon is for.
+        $customers = PosCustomerResource::collection($customers)->resolve();
 
         $customer_add = array(
             array('id' => 0, 'f_name' => 'All', 'l_name' => 'Customer')

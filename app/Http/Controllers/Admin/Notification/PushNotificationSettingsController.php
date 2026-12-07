@@ -6,6 +6,8 @@ use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Contracts\Repositories\NotificationMessageRepositoryInterface;
 use App\Contracts\Repositories\TranslationRepositoryInterface;
 use App\Http\Controllers\BaseController;
+use App\Services\Notification\MarketNotificationText;
+use App\Services\Notification\MarketWording;
 use App\Services\PushNotificationService;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Exception;
@@ -28,8 +30,25 @@ class PushNotificationSettingsController extends BaseController
         private readonly NotificationMessageRepositoryInterface $notificationMessageRepo,
         private readonly PushNotificationService                $pushNotificationService,
         private readonly TranslationRepositoryInterface         $translationRepo,
+        private readonly MarketNotificationText                 $marketText,
+        private readonly MarketWording                          $marketWording,
     )
     {
+    }
+
+    /**
+     * This screen edits the PLATFORM's push wording, never a market's override of one (I1-03).
+     *
+     * A market's row shares `(user_type, key)` with the platform's and this table has no unique key, so without the narrowing the save
+     * below would rewrite every market's wording with what the form holds, and the housekeeping above would count an override as the row
+     * for its key -- or delete it. The filter is empty until the column exists, so every query here is unchanged on an installation that
+     * has not run the migration.
+     *
+     * @return array<string, mixed>
+     */
+    private function thePlatformsMessagesOf(string $userType): array
+    {
+        return array_merge(['user_type' => $userType], $this->marketText->thePlatformsOwnRow());
     }
 
     /**
@@ -44,7 +63,21 @@ class PushNotificationSettingsController extends BaseController
         $vendorMessages = $this->getPushNotificationMessageData(userType: 'seller');
         $deliveryManMessages = $this->getPushNotificationMessageData(userType: 'delivery_man');
         $language = $this->businessSettingRepo->getFirstWhere(params: ['type' => 'pnc_language']);
-        return view('admin-views.push-notification.index', compact('customerMessages', 'vendorMessages', 'deliveryManMessages', 'language'));
+
+        // The market whose wording is being written, or null for the platform's own, which is this screen as it has always been (I1-03).
+        // The three collections above stay the PLATFORM's: a market's screen shows the platform's words as the placeholder for every
+        // message it has not written, which is what a market with no row of its own is actually sent.
+        $market = $this->marketWording->chosen($request?->input('market'));
+        $marketChoices = $this->marketWording->choices();
+        $marketWording = $market === null ? [] : [
+            'customer' => $this->marketWording->rowsOf(market: $market, userType: 'customer'),
+            'seller' => $this->marketWording->rowsOf(market: $market, userType: 'seller'),
+            'delivery_man' => $this->marketWording->rowsOf(market: $market, userType: 'delivery_man'),
+        ];
+
+        return view('admin-views.push-notification.index', compact(
+            'customerMessages', 'vendorMessages', 'deliveryManMessages', 'language', 'market', 'marketChoices', 'marketWording',
+        ));
     }
 
     /**
@@ -53,7 +86,7 @@ class PushNotificationSettingsController extends BaseController
      */
     protected function getPushNotificationMessageData($userType): Collection
     {
-        $pushNotificationMessages = $this->notificationMessageRepo->getListWhere(orderBy: ['key' => 'asc'], filters: ['user_type' => $userType]);
+        $pushNotificationMessages = $this->notificationMessageRepo->getListWhere(orderBy: ['key' => 'asc'], filters: $this->thePlatformsMessagesOf(userType: $userType));
         $pushNotificationMessagesKeyArray = $this->pushNotificationService->getMessageKeyData(userType: $userType);
         foreach ($pushNotificationMessagesKeyArray as $value) {
             $checkKey = $pushNotificationMessages->where('key', $value)->first();
@@ -68,13 +101,43 @@ class PushNotificationSettingsController extends BaseController
                 $this->notificationMessageRepo->delete(params: ['id' => $value['id']]);
             }
         }
-        return $this->notificationMessageRepo->getListWhere(orderBy: ['key' => 'asc'], filters: ['user_type' => $userType]);
+        return $this->notificationMessageRepo->getListWhere(orderBy: ['key' => 'asc'], filters: $this->thePlatformsMessagesOf(userType: $userType));
     }
 
 
     public function updatePushNotificationMessage(Request $request): RedirectResponse
     {
-        $pushNotificationMessages = $this->notificationMessageRepo->getListWhere(filters: ['user_type' => $request['type']]);
+        $userType = (string) $request['type'];
+        $asked = $request->input('market');
+        $market = $this->marketWording->chosen($asked);
+        $pushNotificationMessages = $this->notificationMessageRepo->getListWhere(filters: $this->thePlatformsMessagesOf(userType: $userType));
+
+        // A save that NAMES a market this employee may not write is refused rather than treated as a save of the platform's own wording
+        // (I1-03). The two halves of this screen carry different fields -- the platform's by row id, a market's by message key -- so a
+        // market's form that fell through to the platform's save would find none of its own fields and write an empty message over the
+        // wording EVERY market falls back to. Reading the same value is harmless and is left alone: `index()` shows such a request the
+        // platform's screen, which is the screen that employee already has.
+        if ($market === null && $this->marketWording->namesAMarket($asked)) {
+            ToastMagic::error(translate('access_Denied') . '!');
+
+            return redirect()->route('admin.push-notification.index', ['type' => $request->input('tab')]);
+        }
+
+        // A market's save writes that market's rows and never the platform's, and the market is taken from the employee's own scope
+        // rather than from the form. The keys are the PLATFORM's own, because a market may only have wording for a message the platform
+        // has; the platform's save below is untouched.
+        if ($market !== null) {
+            $this->marketWording->save(
+                market: $market,
+                userType: $userType,
+                keys: $pushNotificationMessages->pluck('key')->all(),
+                submitted: $request->all(),
+            );
+            ToastMagic::success(translate('update_successfully'));
+
+            return redirect()->route('admin.push-notification.index', ['type' => $request->input('tab'), 'market' => $market]);
+        }
+
         foreach ($pushNotificationMessages as $pushNotificationMessage) {
             $message = 'message' . $pushNotificationMessage['id'];
             $status = 'status' . $pushNotificationMessage['id'];

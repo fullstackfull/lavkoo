@@ -283,6 +283,16 @@ class RouteServiceProvider extends ServiceProvider
             Limit::perMinute(600)->by('ip:' . (string) $request->ip()),
         ]);
 
+        // A buy-now-pay-later provider's notification address (D2-09). Two buckets, as the per-company address above
+        // has: one per provider, so a storm from one does not spend another's allowance, and one per source address.
+        // The route refuses every delivery while `gcc.payments.bnpl.mode` is `off`, which is how it ships, so this
+        // limit protects a path nothing reaches yet -- registered now because a limiter added at the same time as
+        // the adapter is a limiter somebody has to remember.
+        RateLimiter::for('bnpl-notifications', static fn (Request $request): array => [
+            Limit::perMinute(600)->by('bnpl:' . (string) $request->route('provider')),
+            Limit::perMinute(600)->by('ip:' . (string) $request->ip()),
+        ]);
+
         // The payment-status endpoint the app polls. The `api` group allows 3000 a minute, which is far
         // too generous for a route that can cost one MyFatoorah read per request. The app's own polling
         // tops out near ten requests per payment, so this leaves plenty of room for several customers

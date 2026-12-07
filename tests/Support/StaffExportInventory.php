@@ -128,8 +128,8 @@ final class StaffExportInventory
             'reason' => 'The reviews export is narrowed through the product each review is about (StaffCountryProductRowScope on Review), and the product filter of the export is judged by the product it names.',
         ],
         'App\Http\Controllers\Admin\Promotion\CouponController' => [
-            'class' => self::OUT, 'slice' => 'slice 4',
-            'reason' => 'A coupon HAS a country (GCC-05) and every action that names one is scoped, but the coupon list, its export and the create form are not: coupons have no query scope of their own. The export is one of the three gaps the coupon rule table names as `list_not_narrowed`, so the file still holds every market\'s coupons.',
+            'class' => self::SCOPED, 'slice' => 'slice 4',
+            'reason' => 'The coupon export reads the narrowed coupon list (StaffCountryCouponScope on Coupon), so the file holds the employee\'s own markets\' coupons and no others -- it used to hold every market\'s, which mattered more here than on a screen because the codes, discounts and minimum purchases leave the panel in a file. Every action that names a coupon id is judged by that id, and the create form checks the storefront it would store (NewCouponCountryInStaffScope).',
         ],
         'App\Http\Controllers\Admin\ReportController' => [
             'class' => self::SCOPED, 'slice' => 'slice 3',

@@ -392,6 +392,9 @@ final class StorefrontLegalPublisher
             before: $before === null ? null : $this->summaryOf($before),
             after: $this->summaryOf($after),
             context: ['admin_id' => $admin, 'storefront' => $text->country_code, 'document_type' => $text->document_type, 'locale' => $text->locale, 'version' => (int) $text->version] + $context,
+            // The market a reader FILTERS on, as well as the one the context has always spelt out for a reader of the line itself (G-14): a
+            // legal text belongs to exactly one storefront, so a review of it is not an action of the platform as a whole.
+            country: $text->country_code,
         );
     }
 

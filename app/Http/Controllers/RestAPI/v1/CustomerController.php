@@ -58,7 +58,9 @@ class CustomerController extends Controller
 
     private const ADDRESS_FIELDS = ['contact_person_name', 'address_type', 'address', 'city', 'zip', 'country', 'phone', 'latitude', 'longitude', 'is_billing'];
 
-    private const STRUCTURED_ADDRESS_FIELDS = ['country', 'city', 'region_id', 'city_id', 'district', 'national_address', 'phone'];
+    // `zip` is here so the per-market postal-code rule (H1-05) is asked on this path too; the address service reads it and returns
+    // nothing named `zip`, so what is stored is still only what the customer typed.
+    private const STRUCTURED_ADDRESS_FIELDS = ['country', 'city', 'region_id', 'city_id', 'district', 'national_address', 'phone', 'zip'];
 
     private const LOCATION_FIELDS = ['city', 'country', 'region_id', 'city_id', 'district', 'national_address'];
 

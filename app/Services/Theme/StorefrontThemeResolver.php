@@ -243,16 +243,25 @@ final class StorefrontThemeResolver
         return ThemeVersion::query()->where('theme_id', $theme->id)->liveFor($channel)->first();
     }
 
-    /** The version the WEBSITE of a storefront serves, which is what the renderer asks for. */
-    public function versionServedToTheWebBy(string $storefront): ?ThemeVersion
+    /**
+     * The version the WEBSITE of the request's storefront is serving: what the renderer builds a page from (F-02).
+     *
+     * While `gcc.theme.publish_per_channel` is off this is {@see publishedVersion()}, the same query it always was, so a platform that has
+     * never switched it on renders exactly the version it renders today.
+     *
+     * It asks {@see activeTheme()} and NOT `activeThemeServedBy($storefront)`: switched off, the request's storefront is deliberately not
+     * read at all (`StorefrontThemeSwitchTest::test_switched_off_the_storefront_is_not_read_at_all`), and a reader that resolved it would
+     * throw on a configuration the one theme a platform serves does not need.
+     */
+    public function versionServedToTheWeb(): ?ThemeVersion
     {
-        return $this->versionLiveFor(ThemeVersion::CHANNEL_WEB, $this->activeThemeServedBy(storefront: $storefront));
+        return $this->versionLiveFor(ThemeVersion::CHANNEL_WEB, $this->activeTheme());
     }
 
-    /** The version the APPS of a storefront are served, which is what the delivery payload is built from. */
-    public function versionServedToTheAppsBy(string $storefront): ?ThemeVersion
+    /** The version the APPS of the request's storefront are served: what the delivery payload is built from (F-02). */
+    public function versionServedToTheApps(): ?ThemeVersion
     {
-        return $this->versionLiveFor(ThemeVersion::CHANNEL_APP, $this->activeThemeServedBy(storefront: $storefront));
+        return $this->versionLiveFor(ThemeVersion::CHANNEL_APP, $this->activeTheme());
     }
 
     private function activeThemeOf(string $storefront): ?Theme

@@ -219,7 +219,7 @@ final class AccountForm
         }
 
         return $flags(['auto_link_exact_barcode', 'prices_include_tax', 'route_cod_orders', 'auto_restock_accepted_returns']) + [
-            'settings.storefront_code' => ['nullable', 'string', Rule::in(ChannelSettings::TRENDYOL_STOREFRONTS)],
+            'settings.storefront_code' => ['nullable', 'string', Rule::in(ChannelSettings::marketsOf('trendyol'))],
             'settings.integration_name' => ['required', 'string', 'regex:/^[A-Za-z0-9]{1,30}$/'],
             'settings.accept_language' => ['required', Rule::in(['ar', 'en', 'tr'])],
             'settings.torod_reference_field' => ['required', Rule::in(['order_number', 'package_id', 'tracking_number'])],

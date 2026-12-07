@@ -71,10 +71,15 @@ class OrderStatusNotificationWaitsOnTheQueueTest extends OrderNotificationTestCa
      *  5. the attempt log asking ONCE per process whether its table exists (`NotificationAttemptLog::tableReady()`), which a test pays per
      *     case because each case gets a fresh container.
      *
-     * It is one fewer than {@see self::QUERIES_OF_A_CUSTOMER_PUSH}, the order-PLACED figure, which also writes the notification row the
+     * It is one fewer than {@see queriesOfACustomerPush()}, the order-PLACED figure, which also writes the notification row the
      * customer app's bell reads.
      */
-    private const QUERIES_OF_AN_ORDER_STATUS_PUSH = 5;
+    /**
+     * The push's own queries ALONE, as the five above. One schema read is paid on top, once per process, and its statements are counted
+     * on the engine in front of the test rather than written down here: SQLite spends two and MySQL one.
+     * {@see OrderNotificationTestCase::QUERIES_OF_A_CUSTOMER_PUSH_ALONE} for why that number is not a constant.
+     */
+    private const QUERIES_OF_AN_ORDER_STATUS_PUSH_ALONE = 5;
 
     // ---- the measurement ---------------------------------------------------------------------------------------------------------------
 
@@ -111,12 +116,14 @@ class OrderStatusNotificationWaitsOnTheQueueTest extends OrderNotificationTestCa
      * within the cache's life costs one. Both are blocking, both are to a host on the other side of the internet, and before this change
      * both were on the critical path of an administrator pressing a button.
      *
-     * The query count is the platform's own figure for a customer push ({@see self::QUERIES_OF_A_CUSTOMER_PUSH}), asserted here so that the
+     * The query count is the platform's own figure for a customer push ({@see queriesOfACustomerPush()}), asserted here so that the
      * two measurements are taken together.
      */
     public function test_what_one_notification_costs_when_it_is_sent_inside_the_request(): void
     {
         $order = $this->aKuwaitiOrderOfTheHouse();
+        // Measured before the counter starts listening, because the measurement is itself the schema read it is counting.
+        $queriesOneSendMayCost = self::QUERIES_OF_AN_ORDER_STATUS_PUSH_ALONE + $this->statementsOfOneSchemaRead();
         $this->countTheQueriesOfTheNotification();
 
         $this->sendItTheWayTheRequestUsedTo($order, key: 'pending', type: 'customer');
@@ -125,7 +132,7 @@ class OrderStatusNotificationWaitsOnTheQueueTest extends OrderNotificationTestCa
             'https://oauth2.googleapis.com/token',
             self::FCM_SEND_URL,
         ], $this->everyRequestThatLeftTheServer(), 'the first send of the hour pays for the token as well as for the push');
-        $this->assertSame(self::QUERIES_OF_AN_ORDER_STATUS_PUSH, $this->queriesOfTheNotification);
+        $this->assertSame($queriesOneSendMayCost, $this->queriesOfTheNotification);
 
         $this->sendItTheWayTheRequestUsedTo($order, key: 'pending', type: 'customer');
 
@@ -169,6 +176,8 @@ class OrderStatusNotificationWaitsOnTheQueueTest extends OrderNotificationTestCa
     public function test_queueing_the_notification_costs_exactly_one_more_query_and_it_is_the_order_read_again(): void
     {
         $order = $this->aKuwaitiOrderOfTheHouse();
+        // Measured before the listener below records anything, because the measurement is itself the schema read it is counting.
+        $statementsTheQueueHopMayCost = self::QUERIES_OF_AN_ORDER_STATUS_PUSH_ALONE + $this->statementsOfOneSchemaRead() + 1;
         $queries = [];
         DB::listen(static function (QueryExecuted $query) use (&$queries): void {
             $queries[] = $query->sql;
@@ -176,7 +185,7 @@ class OrderStatusNotificationWaitsOnTheQueueTest extends OrderNotificationTestCa
 
         event(new OrderStatusEvent(key: 'pending', type: 'customer', order: $order));
 
-        $this->assertCount(self::QUERIES_OF_AN_ORDER_STATUS_PUSH + 1, $queries, 'the queue hop is one query, not a handful');
+        $this->assertCount($statementsTheQueueHopMayCost, $queries, 'the queue hop is one query, not a handful');
 
         // The identifier quoting is the engine's: SQLite writes "orders" and MariaDB writes `orders`, so the quotes come out before the
         // comparison rather than the assertion being written for whichever engine it was first run on.

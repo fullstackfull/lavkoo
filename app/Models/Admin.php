@@ -3,6 +3,7 @@
 namespace App\Models;
 
 
+use App\Models\Concerns\RecordsEveryChangeAsOneAction;
 use App\Traits\StorageTrait;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -33,6 +34,8 @@ use Illuminate\Support\Facades\DB;
  */
 class Admin extends Authenticatable
 {
+    use RecordsEveryChangeAsOneAction;
+
     /**
      * Whether the master admin's e-mail is this one, compared the way the database compares an e-mail (a case variant of it is the same address
      * on MySQL), so a registration door can refuse it. Anything that is not text is not an e-mail.

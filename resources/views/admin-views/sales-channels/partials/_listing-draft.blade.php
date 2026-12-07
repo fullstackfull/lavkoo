@@ -74,8 +74,24 @@
         <div class="row g-2">
             <div class="col-md-6">
                 <label class="form-label fs-12 mb-0" for="product-type-{{ $account->id }}">{{ translate('the_channels_product_type') }}</label>
-                <input class="form-control form-control-sm" id="product-type-{{ $account->id }}" name="product_type" maxlength="191" value="{{ old('product_type', $draft->product_type ?? '') }}">
-                <div class="fs-12 text-muted">{{ translate('the_channels_product_type_help') }}</div>
+                @php($chosenProductType = (string) old('product_type', $draft->product_type ?? ''))
+                @if ($row['productTypes'] !== [])
+                    {{-- The channel's own list, recorded once for the store, in place of the same type typed again per draft (H2-10). --}}
+                    <select class="form-select form-select-sm" id="product-type-{{ $account->id }}" name="product_type">
+                        <option value="">{{ translate('choose_the_channels_product_type') }}</option>
+                        @foreach ($row['productTypes'] as $remoteId => $label)
+                            <option value="{{ $remoteId }}" @selected($chosenProductType === (string) $remoteId)>{{ $label }}</option>
+                        @endforeach
+                        @if ($chosenProductType !== '' && !array_key_exists($chosenProductType, $row['productTypes']))
+                            {{-- What the draft already carries is kept on the list, so opening the screen cannot quietly drop it. --}}
+                            <option value="{{ $chosenProductType }}" selected>{{ $chosenProductType }}</option>
+                        @endif
+                    </select>
+                    <div class="fs-12 text-muted">{{ translate('the_channels_product_type_from_the_list_help') }}</div>
+                @else
+                    <input class="form-control form-control-sm" id="product-type-{{ $account->id }}" name="product_type" maxlength="191" value="{{ $chosenProductType }}">
+                    <div class="fs-12 text-muted">{{ translate('the_channels_product_type_help') }}</div>
+                @endif
                 @if ($draftBag->has('product_type'))<div class="text-danger fs-12" role="alert">{{ $draftBag->first('product_type') }}</div>@endif
             </div>
             <div class="col-md-6">

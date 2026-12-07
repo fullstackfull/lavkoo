@@ -11,6 +11,7 @@ use App\Services\Address\NationalAddress;
 use App\Models\AddressRegion;
 use App\Models\ShippingAddress;
 use App\Services\Fulfillment\Support\MarketPhone;
+use App\Services\Fulfillment\Support\MarketPostalCode;
 use App\Services\Fulfillment\Support\SaudiPhone;
 use Closure;
 use Illuminate\Support\Facades\DB;
@@ -112,6 +113,8 @@ class ShippingAddressService
         }
 
         $country = $input['country'] ?? $existing?->country ?? null;
+        $this->assertPostalCode(zip: $input['zip'] ?? null, country: is_scalar($country) ? (string) $country : null);
+
         if (!AddressCountry::isSaudi($country)) {
             return $this->placeOfAnotherMarket(input: $input, existing: $existing, country: $country);
         }
@@ -185,6 +188,43 @@ class ShippingAddressService
         }
 
         return ['region_id' => $region->id, 'city_id' => $city->id, 'city' => $city->name_ar];
+    }
+
+    /**
+     * The postal code of an address, judged by the numbering plan of the market the address is in (H1-05).
+     *
+     * This is the fourth of the four checks that criterion names, and it was the one no market had: `zip` was carried as the customer
+     * typed it and judged by nobody, in Saudi Arabia as much as in the five markets whose structured address is not checked at all.
+     * The rule is per market and read from the one table of published addressing formats the platform keeps beside the phone facts
+     * ({@see MarketPostalCode}, `gcc.storefronts.postal_code`).
+     *
+     * **It still never derives a postal code**, which is the address system's own rule (`docs/address/README.md`): `zip` is read here
+     * and written nowhere, the National Address is not consulted, and the attributes this service returns do not name `zip` either
+     * way. An EMPTY code is never refused -- it is optional on every path that writes an address, and the Emirates and Qatar operate
+     * no postal code to give.
+     *
+     * **Dormant.** `gcc.storefronts.postal_code.enforced` ships off and with it off nothing is judged, which is today's behaviour in
+     * every market including Saudi Arabia; it is also unreachable while the unified address is off, because this is called after that
+     * guard. Switched on, a Saudi address whose `zip` holds free text is refused -- which is exactly why it is a switch and not a
+     * default, and why it is adopted after an operator has read what their stored codes actually hold.
+     *
+     * **A country is resolved the way the phone rule resolves one**, through {@see AddressCountry::isoCode()}: the address book holds
+     * the English NAME ("Kuwait"), an older client may send a code, and an operator may have typed Arabic, so a rule keyed by ISO code
+     * is unreachable without it -- which is the bug this method had before a Kuwaiti address was driven through it. A country the six
+     * markets do not name is judged by nothing, including an address that names no country at all: the platform has no plan for it and
+     * does not fall back to the default market's, exactly as the phone rule does not.
+     *
+     * @throws ValidationException
+     */
+    public function assertPostalCode(mixed $zip, ?string $country): void
+    {
+        $market = AddressCountry::isoCode($country);
+
+        if ($market === null || MarketPostalCode::answersItsMarket(country: $market, zip: $zip)) {
+            return;
+        }
+
+        throw ValidationException::withMessages(['zip' => [translate('address_postal_code_invalid')]]);
     }
 
     /**

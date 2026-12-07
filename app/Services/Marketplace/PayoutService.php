@@ -4,6 +4,7 @@ namespace App\Services\Marketplace;
 
 use App\Models\VendorBankChangeLog;
 use App\Services\Platform\Policy;
+use App\Services\Staff\SensitiveAdminAction;
 use App\Models\VendorLedgerEntry;
 use App\Models\VendorPayoutRequest;
 use App\Services\Marketplace\ExchangeRateService;
@@ -34,7 +35,7 @@ use Illuminate\Support\Facades\Schema;
  */
 class PayoutService
 {
-    public function __construct(private readonly VendorLedger $ledger)
+    public function __construct(private readonly VendorLedger $ledger, private readonly SensitiveAdminAction $sensitive)
     {
     }
 
@@ -119,10 +120,14 @@ class PayoutService
             // A seller-initiated request had no trace of its own: the audit log only ever saw an
             // admin's later approve/pay. Recorded here rather than in the controllers so the vendor
             // panel and the seller app both produce it.
+            //
+            // Not behind the money-action mark the four ADMIN decisions carry: this is the seller asking, and refusing a shop its own
+            // request because the platform's trail is down is a different decision from refusing to let money leave untraceably.
             app(\App\Services\AuditLogger::class)->record(
                 action: 'payout.requested',
                 subject: $request,
                 context: ['reference' => $request->reference, 'amount' => $amount, 'method' => $method],
+                country: $this->marketOfTheShop($sellerId),
             );
 
             try {
@@ -176,7 +181,7 @@ class PayoutService
     /** Admin moves a request forward without paying: requested -> under_review -> approved. */
     public function review(VendorPayoutRequest $request, bool $approve, int|string|null $reviewer = null, ?string $note = null): bool
     {
-        return DB::transaction(function () use ($request, $approve, $reviewer, $note) {
+        return $this->sensitive->performMoneyAction(fn (): bool => DB::transaction(function () use ($request, $approve, $reviewer, $note) {
             // Lock the row and re-read status under the lock: two admins acting on the same request
             // must not both win. The caller's in-memory status is stale by the time we get here.
             $locked = VendorPayoutRequest::whereKey($request->getKey())->lockForUpdate()->first();
@@ -196,10 +201,11 @@ class PayoutService
                 action: $approve ? 'payout.approved' : 'payout.under_review',
                 subject: $locked,
                 context: ['reference' => $locked->reference, 'amount' => $locked->amount, 'seller_id' => $locked->seller_id],
+                country: $this->marketOfTheShop($locked->seller_id),
             );
 
             return true;
-        });
+        }));
     }
 
     /**
@@ -209,7 +215,7 @@ class PayoutService
      */
     public function markPaid(VendorPayoutRequest $request, ?string $paymentReference = null): bool
     {
-        return DB::transaction(function () use ($request, $paymentReference) {
+        return $this->sensitive->performMoneyAction(fn (): bool => DB::transaction(function () use ($request, $paymentReference) {
             // Lock + re-assert status under the lock so markPaid and releaseReservation can never both
             // process the same APPROVED payout — that race would pay the seller AND release the funds
             // back to withdrawable, letting the same money be drawn twice.
@@ -242,10 +248,11 @@ class PayoutService
                 action: 'payout.paid',
                 subject: $locked,
                 context: ['reference' => $locked->reference, 'amount' => $locked->amount, 'payment_reference' => $paymentReference],
+                country: $this->marketOfTheShop($locked->seller_id),
             );
 
             return true;
-        });
+        }));
     }
 
     /**
@@ -262,7 +269,7 @@ class PayoutService
      */
     public function markFailed(VendorPayoutRequest $request, ?string $reason = null): bool
     {
-        return DB::transaction(function () use ($request, $reason) {
+        return $this->sensitive->performMoneyAction(fn (): bool => DB::transaction(function () use ($request, $reason) {
             $locked = VendorPayoutRequest::whereKey($request->getKey())->lockForUpdate()->first();
 
             // Payable states and paid ones both. A bank bounce arrives days after the payment was
@@ -311,10 +318,11 @@ class PayoutService
                 before: ['status' => $request->getOriginal('status')],
                 after: ['status' => VendorPayoutRequest::STATUS_FAILED],
                 context: ['reference' => $locked->reference, 'amount' => $locked->amount, 'reason' => $reason],
+                country: $this->marketOfTheShop($locked->seller_id),
             );
 
             return true;
-        });
+        }));
     }
 
     /**
@@ -350,6 +358,7 @@ class PayoutService
                 action: 'payout.reissued',
                 subject: $result['request'],
                 context: ['replaces' => $failed->reference, 'amount' => $failed->amount],
+                country: $this->marketOfTheShop($failed->seller_id),
             );
         }
 
@@ -364,7 +373,7 @@ class PayoutService
      */
     public function releaseReservation(VendorPayoutRequest $request, string $toStatus = VendorPayoutRequest::STATUS_REJECTED, ?string $note = null): bool
     {
-        return DB::transaction(function () use ($request, $toStatus, $note) {
+        return $this->sensitive->performMoneyAction(fn (): bool => DB::transaction(function () use ($request, $toStatus, $note) {
             // Lock + re-assert isOpen() under the lock (see markPaid): a payout being paid concurrently
             // must not also be released, or the reserved money would be handed back after payment.
             $locked = VendorPayoutRequest::whereKey($request->getKey())->lockForUpdate()->first();
@@ -392,14 +401,32 @@ class PayoutService
                 );
             }
 
+            $before = $locked->getOriginal('status');
+
             $locked->forceFill([
                 'status' => $toStatus,
                 'review_note' => $note ?? $locked->review_note,
             ])->save();
             $request->setRawAttributes($locked->getAttributes(), true);
 
+            // The one payout decision that left NO line (G-14). Approve, pay, fail and re-issue each recorded themselves; a payout
+            // REJECTED from the panel -- which is this method's own default, and the action the reject button calls -- changed the row and
+            // handed the reserved money back with nothing in the trail to say who decided it or why.
+            app(\App\Services\AuditLogger::class)->record(
+                action: 'payout.released',
+                subject: $locked,
+                before: ['status' => $before],
+                after: ['status' => $toStatus],
+                context: array_filter([
+                    'reference' => $locked->reference,
+                    'amount' => $locked->amount,
+                    'note' => $note,
+                ], static fn (mixed $value): bool => $value !== null && $value !== ''),
+                country: $this->marketOfTheShop($locked->seller_id),
+            );
+
             return true;
-        });
+        }));
     }
 
     /**
@@ -430,6 +457,7 @@ class PayoutService
             before: $previous,
             after: $current,
             context: ['cooling_until' => $log->cooling_until?->toDateTimeString()],
+            country: $this->marketOfTheShop($sellerId),
         );
 
         return $log;
@@ -471,6 +499,18 @@ class PayoutService
         return VendorBankChangeLog::where('seller_id', $sellerId)
             ->where('cooling_until', '>', now())
             ->exists();
+    }
+
+    /**
+     * The market a payout's money belongs to: the one market the SHOP was granted (G-14).
+     *
+     * `SellerMarketScope::soleMarketOfShop()`'s rule and not a second one -- a shop granted several markets, or none, belongs to no single
+     * one and is filed under none rather than under the first found, which is the same rule the platform monitor reads. A payout names no
+     * order, so the shop is the only thing it has to say which market's money left.
+     */
+    private function marketOfTheShop(int|string|null $sellerId): ?string
+    {
+        return $sellerId === null ? null : app(SellerMarketScope::class)->soleMarketOfShop(sellerId: $sellerId);
     }
 
     private function nextReference(): string

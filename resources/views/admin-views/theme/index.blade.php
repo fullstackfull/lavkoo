@@ -153,6 +153,14 @@
                                     @php
                                         $published = $theme->versions->firstWhere('status', 'published');
                                         $latestDraft = $theme->versions->where('status', 'draft')->sortByDesc('id')->first();
+                                        // F-02: with per-channel publishing a theme can have TWO live versions -- the website's and the
+                                        // apps' -- so every one of them is listed. `firstWhere` showed one and hid the other, which read
+                                        // as "this is what is live" while something else also was. With the switch off there is one, and
+                                        // the list is what it always was.
+                                        $publishesPerChannel = (bool) config('gcc.theme.publish_per_channel', false);
+                                        $liveVersions = $publishesPerChannel
+                                            ? $theme->versions->where('status', 'published')->sortBy('published_channel')->values()
+                                            : collect(array_filter([$published]));
                                     @endphp
                                     @php $findings = $readiness[$theme->id] ?? ['blocking' => [], 'warnings' => []]; @endphp
                                     <tr>
@@ -195,12 +203,12 @@
                                         </td>
                                         <td class="text-center">
                                             <span class="badge badge-soft-info">{{ $theme->versions->count() }}</span>
-                                            @if($published)
-                                                <span class="badge badge-soft-success">{{ translate('published') }} #{{ $published->id }}</span>
-                                                @if($published->change_note)
-                                                    <div class="small text-muted mt-1">{{ $published->change_note }}</div>
+                                            @foreach($liveVersions as $live)
+                                                <span class="badge badge-soft-success">{{ translate('published') }} #{{ $live->id }}@if($publishesPerChannel && $live->published_channel) · {{ translate($live->published_channel === \App\Models\ThemeVersion::CHANNEL_WEB ? 'the_website_only' : 'the_apps_only') }}@endif</span>
+                                                @if($live->change_note)
+                                                    <div class="small text-muted mt-1">{{ $live->change_note }}</div>
                                                 @endif
-                                            @endif
+                                            @endforeach
                                             @if($latestDraft)
                                                 <span class="badge badge-soft-warning">{{ translate('draft') }} #{{ $latestDraft->id }}</span>
                                                 @if($latestDraft->isScheduled())
@@ -261,6 +269,18 @@
                                                             <input type="text" name="change_note" maxlength="300"
                                                                    class="form-control form-control-sm"
                                                                    placeholder="{{ translate('what_changed_optional') }}">
+                                                            {{-- F-02: a shop puts a redesign on its website first and lets its apps take
+                                                                 it when their release goes out, so a publish says which surface it is
+                                                                 for. Offered only while `gcc.theme.publish_per_channel` is on; with it
+                                                                 off this form is the one it always was and a publish is for both. --}}
+                                                            @if($publishesPerChannel)
+                                                                <select name="publish_channel" class="form-control form-control-sm"
+                                                                        aria-label="{{ translate('what_this_publish_is_for') }}">
+                                                                    <option value="">{{ translate('the_website_and_the_apps') }}</option>
+                                                                    <option value="{{ \App\Models\ThemeVersion::CHANNEL_WEB }}">{{ translate('the_website_only') }}</option>
+                                                                    <option value="{{ \App\Models\ThemeVersion::CHANNEL_APP }}">{{ translate('the_apps_only') }}</option>
+                                                                </select>
+                                                            @endif
                                                             <button type="submit" class="btn btn-sm btn-outline-success">{{ translate('publish_draft') }}</button>
                                                         </form>
 

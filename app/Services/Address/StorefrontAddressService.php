@@ -393,6 +393,13 @@ class StorefrontAddressService
     {
         $prefix = $billing ? 'billing_' : '';
         $input = ['country' => $attributes['country'], 'city' => $attributes['city'], 'phone' => $attributes['phone']];
+
+        // The posted postal code, only where the form carried the field, so the per-market rule (H1-05) is asked on the website too.
+        // It is read and not stored from here: `zip` reaches the row through $attributes, exactly as it did before.
+        if (array_key_exists('zip', $attributes)) {
+            $input['zip'] = $attributes['zip'];
+        }
+
         foreach (self::STRUCTURED_FIELDS as $field) {
             if (array_key_exists($prefix . $field, $posted)) {
                 $input[$field] = $posted[$prefix . $field];

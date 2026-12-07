@@ -10,6 +10,7 @@ use App\Models\NotificationMessage;
 use App\Models\Order;
 use App\Models\Translation;
 use App\Models\User;
+use App\Services\Notification\MarketNotificationText;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontContext;
@@ -82,7 +83,24 @@ abstract class OrderNotificationTestCase extends ApiAddressTestCase
      * and only here. Raised rather than worked around, because the alternative is a notification path that cannot say whether it
      * delivered anything.
      */
-    protected const QUERIES_OF_A_CUSTOMER_PUSH = 6;
+    /**
+     * **RE-MEASURED 2026-12-06: 6, plus one schema read whose statements are COUNTED rather than written down.** A push reads the
+     * PLATFORM's own notification row, and since a market may hold a row for the same `(user_type, key)` that read narrows to the rows
+     * whose `storefront_country` is NULL -- without it, an installation that has run the migration could be handed a market's wording
+     * while the switch is OFF, because the table has no unique key and the read has no order. Asking whether the column is there is a
+     * schema read, and `MarketNotificationText::columnExists()` asks it AT MOST ONCE in a process: a worker pays it on its first push and
+     * never again, so this is the cost of the FIRST push in a fresh process, which is what a test measures because each case gets its own
+     * container. The claim this figure used to carry -- that a switched-off platform asks the database nothing of its own -- is therefore
+     * true of every push but the first one of a process, and is written that way wherever it is asserted.
+     *
+     * This constant is the push's own queries ALONE. What one schema read costs is the ENGINE's business and not the platform's:
+     * `Schema::hasColumn()` is ONE statement on MySQL and MariaDB, which read `information_schema.columns`, and TWO on SQLite, which reads
+     * `pragma_table_xinfo` and then the table's CREATE statement ({@see \Illuminate\Database\Schema\SQLiteBuilder::getColumns()}). A
+     * single number was right on SQLite and one short on MariaDB -- CI 916's `Strict-mode storefront tests` red, 8 where 9 was expected --
+     * and the repair that must NOT be made is a per-engine allowance, which is how a pin stops pinning. {@see queriesOfACustomerPush()}
+     * measures the read on the engine in front of it, so the pin still says exactly one schema read and not one query more.
+     */
+    protected const QUERIES_OF_A_CUSTOMER_PUSH_ALONE = 6;
 
     protected function setUp(): void
     {
@@ -360,6 +378,37 @@ abstract class OrderNotificationTestCase extends ApiAddressTestCase
         DB::listen(function (): void {
             $this->queriesOfTheNotification++;
         });
+    }
+
+    /**
+     * What one push costs the database in a fresh process: its own queries ({@see QUERIES_OF_A_CUSTOMER_PUSH_ALONE}) plus whatever this
+     * engine charges for the one schema read a process pays once.
+     *
+     * Ask it BEFORE {@see countTheQueriesOfTheNotification()}: it runs the schema read itself, and a counter already listening would count
+     * those statements as the notification's.
+     */
+    protected function queriesOfACustomerPush(): int
+    {
+        return static::QUERIES_OF_A_CUSTOMER_PUSH_ALONE + $this->statementsOfOneSchemaRead();
+    }
+
+    /**
+     * How many statements THIS engine spends answering one `Schema::hasColumn`, measured by asking the very question the push path asks.
+     *
+     * It does not spend the push's own allowance. `MarketNotificationText` remembers its answer for the life of the process, but the
+     * remembering is the service's and this call is the schema builder's, so the push still pays the read itself -- which is the point of
+     * measuring here rather than reading the service's figure back out of it.
+     */
+    protected function statementsOfOneSchemaRead(): int
+    {
+        $statements = 0;
+        DB::listen(static function () use (&$statements): void {
+            $statements++;
+        });
+
+        Schema::hasColumn(MarketNotificationText::TABLE, MarketNotificationText::COLUMN);
+
+        return $statements;
     }
 
     protected function customerWhoReadsArabic(): User

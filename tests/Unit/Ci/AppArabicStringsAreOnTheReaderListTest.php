@@ -21,9 +21,16 @@ use PHPUnit\Framework\TestCase;
  *    Arabic, and it still says that nothing on it has been read and that the outcome belongs in REVIEW_GATES.md. A list that recorded an
  *    approval would be an approval nobody gave.
  *  - **The tool**, on a repository built here for the purpose: a keyed JSON file is read, an added Arabic line is found with its key, an
- *    added English line is not, and a line that was already on `main` is not. The app checkouts are not in this repository, so what cannot
- *    be checked here is that the list is COMPLETE against the apps as they stand today -- that is what re-running the tool is for, and the
- *    list says at which commit of each app it was generated.
+ *    added English line is not, and a line that was already on `main` is not -- including the line a branch that has not been rebased
+ *    reports as its own because the baseline changed under it, which is how one documentation branch came to offer 1,925 live lines of
+ *    `sa/new-messages.php` to this reader. The app checkouts are not in this repository, so what cannot be checked here is that the list is
+ *    COMPLETE against the apps as they stand today -- that is what re-running the tool is for, and the list says at which commit of each app
+ *    it was generated.
+ *
+ * And since 2026-12-06, when the thirteen pull requests R5 names merged with the reading still not done, one more: **the list keeps what
+ * merged before a reader saw it.** A list of what UNMERGED work adds cannot hold a merged line, so regenerating this file drops every row of
+ * those pull requests and of both apps' branches -- the reader's list would read as empty while the text is live and unread. That part of
+ * the file is frozen, and this is what says so, because the failure is silent: the tool exits 0 and writes a shorter document.
  */
 class AppArabicStringsAreOnTheReaderListTest extends TestCase
 {
@@ -160,6 +167,89 @@ class AppArabicStringsAreOnTheReaderListTest extends TestCase
         $this->assertSame(0, $status, 'the tool exited ' . $status . ":\n" . $text);
 
         return $text;
+    }
+
+    public function test_the_list_keeps_the_text_that_merged_before_a_reader_saw_it(): void
+    {
+        $frozen = $this->theFrozenPart();
+
+        $this->assertSame(
+            13,
+            preg_match_all('/^## PR \d+$/m', $frozen),
+            'the thirteen merged pull requests R5 names are no longer all on the list, so a reading nobody did now reads as a reading with nothing left to do',
+        );
+        $this->assertStringContainsString('247 lines in 13 pull requests.', $frozen, 'the frozen count is gone');
+        $this->assertStringContainsString(
+            'مسحوب',
+            $frozen,
+            'a row of the frozen part is missing, so text that merged unread was dropped by a regeneration',
+        );
+    }
+
+    public function test_the_tool_leaves_out_a_line_the_baseline_already_has_under_a_stale_branch(): void
+    {
+        $repository = $this->aRepositoryWhoseBranchFellBehind();
+
+        try {
+            $output = $this->toolOn($repository);
+
+            $this->assertStringContainsString('`genuinely_new`', $output, 'the line the baseline does not have was not listed at all');
+            $this->assertStringNotContainsString(
+                'stale_but_live',
+                $output,
+                'a line `main` already has was listed because the branch diff calls it added, which is how a reviewer is sent 1,925 live lines',
+            );
+            $this->assertStringContainsString('1 line(s) with Arabic text', $output, 'the count does not match the one line that is new');
+        } finally {
+            $this->remove($repository);
+        }
+    }
+
+    /**
+     * A repository whose branch has not been rebased: `main` and the branch each added the same Arabic line after they parted, so the
+     * branch's diff against their merge base reports a line that is already live, beside the one line that really is the branch's own.
+     */
+    private function aRepositoryWhoseBranchFellBehind(): string
+    {
+        $directory = sys_get_temp_dir() . '/arabic-list-stale-' . getmypid();
+        $this->remove($directory);
+        mkdir($directory . '/assets/language', 0o777, true);
+
+        $git = 'git -C ' . escapeshellarg($directory) . ' -c user.email=t@example.test -c user.name=T ';
+        exec($git . 'init --quiet --initial-branch=main');
+
+        file_put_contents($directory . '/assets/language/ar.json', "{\n  \"base\": \"مرحبا\"\n}\n");
+        exec($git . 'add -A && ' . $git . 'commit --quiet -m parted');
+
+        exec($git . 'checkout --quiet -b stale');
+        file_put_contents(
+            $directory . '/assets/language/ar.json',
+            "{\n  \"base\": \"مرحبا\",\n  \"stale_but_live\": \"هذا السوق متوقف\",\n  \"genuinely_new\": \"اختر نوع المنتج\"\n}\n",
+        );
+        exec($git . 'add -A && ' . $git . 'commit --quiet -m "the branch, left behind"');
+
+        exec($git . 'checkout --quiet main');
+        file_put_contents(
+            $directory . '/assets/language/ar.json',
+            "{\n  \"base\": \"مرحبا\",\n  \"stale_but_live\": \"هذا السوق متوقف\"\n}\n",
+        );
+        exec($git . 'add -A && ' . $git . 'commit --quiet -m "and main moved on"');
+
+        exec($git . 'update-ref refs/remotes/origin/main refs/heads/main');
+        exec($git . 'update-ref refs/remotes/origin/gcc/left-behind refs/heads/stale');
+
+        return $directory;
+    }
+
+    /** What the list holds above the part a regeneration rewrites: the rows that merged before the reader saw them. */
+    private function theFrozenPart(): string
+    {
+        $text = $this->contentsOf(path: self::LIST);
+        $openWork = strpos($text, '## Open pull requests');
+
+        $this->assertNotFalse($openWork, 'the list no longer separates what merged unread from what is still open, so a regeneration overwrites both');
+
+        return substr($text, 0, $openWork);
     }
 
     /**

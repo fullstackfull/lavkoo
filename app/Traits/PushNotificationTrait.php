@@ -324,9 +324,15 @@ trait PushNotificationTrait
                 return $forThisMarket;
             }
 
+            // The PLATFORM's own row, and not whichever row the planner returns first: a market's override shares `(user_type, key)` with
+            // it and this table has no unique key, so without the narrowing an override could be sent WHILE THE SWITCH IS OFF. The filter
+            // is empty until the column exists, so this is the query it has always been on an installation without the migration.
             $data = NotificationMessage::with(['translations' => function ($query) use ($lang) {
                 $query->where('locale', $lang);
-            }])->where(['key' => $notificationKey[$key], 'user_type' => $userType])->first() ?? ["status" => 0, "message" => "", "translations" => []];
+            }])->where(array_merge(
+                ['key' => $notificationKey[$key], 'user_type' => $userType],
+                app(MarketNotificationText::class)->thePlatformsOwnRow(),
+            ))->first() ?? ["status" => 0, "message" => "", "translations" => []];
             if ($data) {
                 if ($data['status'] == 0) {
                     return false;

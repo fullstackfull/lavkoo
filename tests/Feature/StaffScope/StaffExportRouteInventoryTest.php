@@ -3,6 +3,7 @@
 namespace Tests\Feature\StaffScope;
 
 use App\Services\Staff\StaffCostRoutes;
+use App\Services\Staff\StaffCouponRoutes;
 use App\Services\Staff\StaffIntegrationRoutes;
 use App\Services\Staff\StaffMarketplaceRoutes;
 use App\Services\Staff\StaffOrderRoutes;
@@ -93,7 +94,11 @@ class StaffExportRouteInventoryTest extends TestCase
             'slice 1' => StaffProductRoutes::rulesOf(...),
             'slice 2' => StaffOrderRoutes::rulesOf(...),
             'slice 3' => StaffOrderRoutes::rulesOf(...),
-            'slice 4' => StaffPromotionRoutes::rulesOf(...),
+            // Slice 4 spans TWO registries as slice 6 does: the promotion screens and the coupon screens, which have a table of their own.
+            'slice 4' => static fn (string $controller): array => [
+                ...StaffPromotionRoutes::rulesOf(controller: $controller),
+                ...StaffCouponRoutes::rulesOf(controller: $controller),
+            ],
             'slice 5' => StaffMarketplaceRoutes::rulesOf(...),
             'slice 6' => static fn (string $controller): array => [
                 ...StaffIntegrationRoutes::rulesOf(controller: $controller),
@@ -153,6 +158,7 @@ class StaffExportRouteInventoryTest extends TestCase
                     ...StaffProductRoutes::rulesOf(controller: $controller),
                     ...StaffOrderRoutes::rulesOf(controller: $controller),
                     ...StaffPromotionRoutes::rulesOf(controller: $controller),
+                    ...StaffCouponRoutes::rulesOf(controller: $controller),
                     ...StaffMarketplaceRoutes::rulesOf(controller: $controller),
                     ...StaffIntegrationRoutes::rulesOf(controller: $controller),
                     ...StaffCostRoutes::rulesOf(controller: $controller),
@@ -193,16 +199,17 @@ class StaffExportRouteInventoryTest extends TestCase
 
         $counts = StaffExportInventory::countsByStatus();
         $this->assertSame(count(StaffExportInventory::CONTROLLERS), array_sum($counts));
-        // What the guard is for, in one number: FOUR of the panel's thirty-nine export controllers still hand a restricted employee every
-        // market's rows, and each of the four says which slice or decision settles it -- the coupon export (slice 4's coupon scope), a
-        // delivery man's withdrawals and the VAT rates (both the owner's), and the file manager, which serves a file by NAME and is the one
-        // export a country scope cannot reach even in principle. It was ten until the guard above gained the two slice-6 registries and
-        // found the profitability export already settled, then nine, and then four: the cost reports and the courier verification log joined
-        // the refusals of slice 6, the theme library joined slice 4, and the employee and role exports turned out to be behind
-        // EnsureMasterAdmin, so no restricted employee can ask for either. Three of those five were a STALE `out` read off the file's
-        // contents without reading the route group in front of it.
+        // What the guard is for, in one number: THREE of the panel's thirty-nine export controllers still hand a restricted employee every
+        // market's rows, and each of the three says which slice or decision settles it -- a delivery man's withdrawals and the VAT rates
+        // (both the owner's), and the file manager, which serves a file by NAME and is the one export a country scope cannot reach even in
+        // principle. It was ten until the guard above gained the two slice-6 registries and found the profitability export already settled,
+        // then nine, then four: the cost reports and the courier verification log joined the refusals of slice 6, the theme library joined
+        // slice 4, and the employee and role exports turned out to be behind EnsureMasterAdmin, so no restricted employee can ask for
+        // either. Three of those five were a STALE `out` read off the file's contents without reading the route group in front of it. The
+        // fourth went when the COUPON export stopped being every market's: `StaffCountryCouponScope` narrows the rows it reads, which was
+        // the last of the three gaps the coupon rule table had named in writing.
         $this->assertSame(
-            ['scoped' => 26, 'not_needed' => 9, 'out' => 4],
+            ['scoped' => 27, 'not_needed' => 9, 'out' => 3],
             $counts,
             'the figures of the export survey moved: say so in G-10 and in the handoff rather than only here',
         );

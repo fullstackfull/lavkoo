@@ -15,6 +15,10 @@ use Tests\TestCase;
  *
  * It catches the forms a direct read has taken: the Theme model, or the themes table, constrained to the active flag, in one statement. It is a lint, not a proof: a
  * read that hides the model behind an alias or the flag behind a variable is not seen, so a reviewer still reads a new theme query.
+ *
+ * Since F-02 the two SURFACES ask the resolver a narrower question than the others -- the version live on the website, or the version live
+ * in the apps -- because a theme can have two published versions at once. The property this class holds is unchanged: which version a
+ * surface serves is decided in the resolver and nowhere else.
  */
 class ActiveThemeReadersTest extends TestCase
 {
@@ -39,8 +43,11 @@ class ActiveThemeReadersTest extends TestCase
     public static function routedReaders(): array
     {
         return [
-            'the web renderer' => ['app/Services/Theme/StorefrontThemeRenderer.php', 1, 'app(StorefrontThemeResolver::class)->publishedVersion()'],
-            'the app delivery' => ['app/Services/Theme/ThemeDelivery.php', 1, 'app(StorefrontThemeResolver::class)->publishedVersion()'],
+            // F-02: these two are the SURFACES, and each asks for its own. A renderer that asked `versionServedToTheApps()`, or a delivery
+            // that asked `versionServedToTheWeb()`, would serve one surface the design published for the other -- so the call each makes
+            // is pinned by name and not merely "it asks the resolver".
+            'the web renderer' => ['app/Services/Theme/StorefrontThemeRenderer.php', 1, 'app(StorefrontThemeResolver::class)->versionServedToTheWeb()'],
+            'the app delivery' => ['app/Services/Theme/ThemeDelivery.php', 1, 'app(StorefrontThemeResolver::class)->versionServedToTheApps()'],
             'the banner link' => ['app/Services/Theme/ThemeBannerLink.php', 1, 'app(StorefrontThemeResolver::class)->activeTheme()'],
             'the published version of the active theme' => ['app/Services/Theme/ThemeManager.php', 1, 'app(StorefrontThemeResolver::class)->publishedVersion()'],
             'the theme API page list' => ['app/Http/Controllers/RestAPI/v1/ThemeSectionController.php', 1, '$this->themes->activeTheme()'],

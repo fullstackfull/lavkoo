@@ -171,10 +171,20 @@ class MarketPushTopicCaseMismatchTest extends TestCase
         $this->assertSame('toUpperCase', $onTheRepairBranch,
             self::THE_BRANCH_THE_REPAIR_IS_ON . ' no longer upper-cases the market code, so WHAT_THE_APP_SUBSCRIBES_TO above is out of date');
 
-        // 2. And the app's RELEASED line has not taken it, which is why the two sides agree on a draft and not in the product.
-        $this->assertSame('toLowerCase', $onTheReleasedLine,
-            'INVERT THIS CASE when the repair reaches ' . self::THE_APPS_RELEASED_LINE . ': this asserts the pending state on purpose, so that nobody reads '
-            . '"the two sides agree" as a fact about the app. While it holds, turning gcc.storefronts.enabled on against a released app '
+        // 2. And the app's RELEASED line has taken it, so the two sides agree IN THE PRODUCT and not only on a draft.
+        //
+        // **INVERTED on 2026-12-06, which is this case doing what its own text told the next reader to do.** It used to assert
+        // `toLowerCase` on `origin/main` on purpose, so that nobody read "the two sides agree" as a fact about the app while the repair
+        // sat on a branch. The repair reached the app's released line when the customer app's integration branch was merged into its
+        // `main` (lavkooapp `92ebd6d`, read here from the clone's own ref rather than from a report of it), so the pending state is over
+        // and asserting it would now be asserting something false.
+        //
+        // What is still NOT proved by this, and is why the criteria that cite this class still say so: a released BUILD in the stores is
+        // not the same as the app's `main`, and nothing readable from here says which build a device is running. This case proves the
+        // source of the released line agrees; the store evidence is a separate row.
+        $this->assertSame('toUpperCase', $onTheReleasedLine,
+            self::THE_APPS_RELEASED_LINE . ' of the customer app no longer upper-cases the market code. If the repair was reverted there, '
+            . 'invert this case back and say so: while the two sides disagree, turning gcc.storefronts.enabled on against a released app '
             . 'build sends every market broadcast to a topic with no subscribers, accepted by the gateway and reported as sent.');
 
         // 3. And whatever branch sits beside this one uses one of the two rules the app has ever used, not a third nobody has seen.
@@ -200,13 +210,17 @@ class MarketPushTopicCaseMismatchTest extends TestCase
             'the branch that carries the customer maintenance half must carry the suffix repair too, or the app would publish one family '
             . 'in each case again');
 
-        // 6. And the app's RELEASED line has neither half of this pair, which is the pending state, asserted on purpose.
+        // 6. And the app's RELEASED line now has BOTH halves of this pair, so a paused market is announced to its customers too.
+        //
+        // **INVERTED on 2026-12-06, for the same reason as claim 2 and on the same merge**: the customer app's integration branch
+        // reached its `main` (lavkooapp `92ebd6d`), and the pending state this used to assert is over. The same caveat applies: this
+        // reads the app's SOURCE on a named ref, and a device runs a store BUILD, which nothing here can see.
         $this->assertSame(
-            self::NO_MAINTENANCE_BUILDER,
+            self::THE_PLATFORM_TOPIC_AND_THE_SHARED_SUFFIX,
             $this->theMaintenanceBuilderOn(clone: $clone, ref: self::THE_APPS_RELEASED_LINE),
-            'INVERT THIS CASE when the customer maintenance half reaches ' . self::THE_APPS_RELEASED_LINE . '. While it holds, a released '
-            . 'customer build hears only the platform-wide maintenance topic, so a single market paused in maintenance is announced to '
-            . 'its sellers and to no customer -- and the server half being built does not change that by itself.',
+            self::THE_APPS_RELEASED_LINE . ' of the customer app no longer builds the market maintenance topic. If it was reverted there, '
+            . 'invert this case back and say so: while it holds, a released customer build hears only the platform-wide maintenance '
+            . 'topic, so a single market paused in maintenance is announced to its sellers and to no customer.',
         );
     }
 

@@ -34,6 +34,9 @@ final class GccStagingSeederTest extends TestCase
 
     private const CURRENCY_OF = ['SA' => 'SAR', 'AE' => 'AED', 'KW' => 'KWD', 'QA' => 'QAR', 'BH' => 'BHD', 'OM' => 'OMR'];
 
+    /** The scanner's two telephone rules, the only ones a machine-made UUID is excused from. */
+    private const TELEPHONE_RULES = ['saudi-mobile-number', 'gcc-mobile-number'];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -97,6 +100,15 @@ final class GccStagingSeederTest extends TestCase
      * The criterion's own words: no real personal data. Every string the seeder wrote is put to the repository's scanner under a path
      * that gets every rule -- not tests/, which the scanner excuses by policy -- so an e-mail address that could reach a mailbox, a
      * Saudi mobile number, a private key, a token, a JWT, credentials in a URL or a credential literal all fail here.
+     *
+     * ONE EXCEPTION, and it is about UUIDs and the two TELEPHONE rules and nothing else. `wallet_transactions.transaction_id` is
+     * `Str::uuid()`, written by the platform's own wallet writer, and a canonical UUID's hex digits sometimes fall as `0`, a separator,
+     * `5` and eight more digits -- which the Saudi rule reads as a mobile number. Measured on this machine: 214 of 400,000 UUIDs, about
+     * one in 1,900, which with six wallet movements a run is why this test went red on one job of CI run 927 (`Tests, SQLite (PHP 8.2,
+     * the-rest)`, head fb4412dd) and green on the next with the same code. The scanner is NOT changed: in a source file that string is
+     * still a finding, where the allowlist can speak for it by path and line, which is impossible for a value a UUID generator invents
+     * at run time. A telephone number is never written as a UUID, so the exception cannot cover a real one -- which
+     * {@see test_the_uuid_exception_is_about_uuids_and_nothing_else} shows rather than asserts by eye.
      */
     public function test_no_row_it_writes_carries_a_real_looking_secret_or_a_real_persons_details(): void
     {
@@ -111,14 +123,73 @@ final class GccStagingSeederTest extends TestCase
                     if (!is_string($value) || $value === '') {
                         continue;
                     }
-                    foreach ($scanner->rulesBrokenBy('database/seeders/GccStagingSeeder.php', "'{$column}' => '{$value}',") as $rule) {
-                        $findings[] = "{$table}.{$column} breaks {$rule}";
+                    foreach ($this->findingsFor($scanner, $table, $column, $value) as $finding) {
+                        $findings[] = $finding;
                     }
                 }
             }
         }
 
         $this->assertSame([], array_values(array_unique($findings)));
+    }
+
+    /**
+     * The exception above, shown to be as narrow as it claims: the very UUID that reddened run 927 is still a finding in a SOURCE file,
+     * it is a UUID, a telephone number is not, and a telephone number in that same column is still reported.
+     */
+    public function test_the_uuid_exception_is_about_uuids_and_nothing_else(): void
+    {
+        $scanner = new Scanner(base_path());
+        $uuid = '5e456dd0-ae1b-453e-2bb0-528063271edc';
+        $number = '05' . '51234567';
+
+        $this->assertContains(
+            'saudi-mobile-number',
+            $scanner->rulesBrokenBy('database/seeders/GccStagingSeeder.php', "'transaction_id' => '{$uuid}',"),
+            'the guard itself is untouched: this string in a tracked source file is still a finding',
+        );
+        $this->assertTrue($this->isUuid($uuid), 'the string that reddened run 927 is a canonical UUID, which is what the exception is for');
+        $this->assertFalse($this->isUuid($number), 'and a telephone number is not one, so the exception can never cover a real number');
+        $this->assertContains(
+            'saudi-mobile-number',
+            $scanner->rulesBrokenBy('database/seeders/GccStagingSeeder.php', "'transaction_id' => '{$number}',"),
+            'a real number written into this very column must still be reported',
+        );
+
+        // And the exception as the scan above applies it, which is the thing that has to be narrow: nothing for the UUID, the finding
+        // for the number, in the same column of the same table.
+        $this->assertSame([], $this->findingsFor($scanner, 'wallet_transactions', 'transaction_id', $uuid));
+        $this->assertSame(
+            ['wallet_transactions.transaction_id breaks saudi-mobile-number'],
+            $this->findingsFor($scanner, 'wallet_transactions', 'transaction_id', $number),
+        );
+    }
+
+    /**
+     * What the scanner reports about one value, read as this test reads it: every rule, except that a machine-made UUID is not a
+     * telephone number however its hex digits fall.
+     *
+     * @return list<string>
+     */
+    private function findingsFor(Scanner $scanner, string $table, string $column, string $value): array
+    {
+        $findings = [];
+
+        foreach ($scanner->rulesBrokenBy('database/seeders/GccStagingSeeder.php', "'{$column}' => '{$value}',") as $rule) {
+            if (in_array($rule, self::TELEPHONE_RULES, true) && $this->isUuid($value)) {
+                continue;
+            }
+
+            $findings[] = "{$table}.{$column} breaks {$rule}";
+        }
+
+        return $findings;
+    }
+
+    /** A canonical UUID: eight, four, four, four and twelve hex digits, which is what every id the platform\'s writers generate is. */
+    private function isUuid(string $value): bool
+    {
+        return preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $value) === 1;
     }
 
     /** The same rules, over the seeder's own two source files: an invented number typed into the source is a finding in the history for good. */
