@@ -36,16 +36,20 @@ class LedgerWritersAskForAttributionTest extends TestCase
      */
     private const QUALIFIED_WRITER_FUNCTIONS = ['CustomerWalletWriter' => ['record', 'write']];
 
-    /** @var array<string, int> the files that hold a writer, with the number of places in each that ask LedgerAttribution for the columns of the row */
+    /**
+     * The files that hold a writer, with the number of places in each that ask LedgerAttribution for the columns of the row.
+     *
+     * THREE, where there were six. `App\Utils\OrderManager`, `App\Traits\CustomerTrait` and
+     * `App\Repositories\WalletTransactionRepository` each held a copy of the wallet write and now hand it to
+     * `App\Services\Customer\CustomerWalletWriter`; `App\Utils\CustomerManager` held the wallet copy too and keeps only its loyalty
+     * write, which is why its count falls from two to one. The four of them still CALL a writer, so they are still read as callers --
+     * each passes on the origin it was handed, which is what puts them in CALLERS_GIVEN_THEIR_ORIGIN below.
+     *
+     * @var array<string, int>
+     */
     private const WRITERS = [
-        'app/Utils/CustomerManager.php' => 2,
-        'app/Utils/OrderManager.php' => 1,
-        'app/Traits/CustomerTrait.php' => 1,
-        // CustomerWalletWriter arrived with the one-locked-writer work and three callers go through it, so it writes a wallet row
-        // like the rest and takes an origin like the rest. This census is the third to have been missing one of the writers --
-        // Tests\Unit\Wallet\OneWalletWriterTest was missing OrderManager and WalletBalanceWritersTest was missing this one.
+        'app/Utils/CustomerManager.php' => 1,
         'app/Services/Customer/CustomerWalletWriter.php' => 1,
-        'app/Repositories/WalletTransactionRepository.php' => 1,
         'app/Repositories/LoyaltyPointTransactionRepository.php' => 1,
     ];
 
@@ -99,18 +103,27 @@ class LedgerWritersAskForAttributionTest extends TestCase
      * The callers that pass an origin they were HANDED, rather than one they build: the kind is not written at the call, so this reader
      * cannot name it, and what it can say is that an `origin:` is passed at all.
      *
-     * All three are parts of a points conversion. The id the pair of rows shares has to be minted in ONE place or the two would name two
-     * different conversions: PointsToWalletConversion mints it and hands it both to the closure each controller passes in and to its own
-     * debit of the points, so all three calls pass a variable. Which place that is, and that there is only one, is asserted separately
-     * (test_the_id_a_conversions_two_rows_share_is_minted_in_one_place). A caller that dropped the argument would fall into
+     * Three of them are parts of a points conversion. The id the pair of rows shares has to be minted in ONE place or the two would name
+     * two different conversions: PointsToWalletConversion mints it and hands it both to the closure each controller passes in and to its
+     * own debit of the points, so all three calls pass a variable. Which place that is, and that there is only one, is asserted
+     * separately (test_the_id_a_conversions_two_rows_share_is_minted_in_one_place). A caller that dropped the argument would fall into
      * CALLERS_WITHOUT_AN_ORIGIN and break that list instead.
+     *
+     * The other four are the files that used to hold a copy of the wallet write and now hand it over. A delegate is handed an origin by
+     * its own caller and passes it straight on, which is the one thing it may do with it: asking LedgerAttribution itself would be a
+     * second reading of what stands behind one row. They are on this list rather than among the WRITERS above because that is now
+     * exactly what they are -- callers.
      *
      * @var array<string, int>
      */
     private const CALLERS_GIVEN_THEIR_ORIGIN = [
         'app/Http/Controllers/RestAPI/v1/UserLoyaltyController.php' => 1,
         'app/Http/Controllers/Web/UserLoyaltyController.php' => 1,
+        'app/Repositories/WalletTransactionRepository.php' => 1,
         'app/Services/Loyalty/PointsToWalletConversion.php' => 1,
+        'app/Traits/CustomerTrait.php' => 1,
+        'app/Utils/CustomerManager.php' => 1,
+        'app/Utils/OrderManager.php' => 1,
     ];
 
     /** @return array<string, string> the source of every PHP file of the application, by its path from the root */

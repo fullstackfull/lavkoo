@@ -56,30 +56,41 @@ class CustomerManager
     {
         return CustomerWalletWriter::write(
             customerId: $user_id,
-            posting: match (true) {
-                // The API's reading of what a point is worth (E-14, LF-1), which is the formula this copy used: the points over the
-                // rate in dollars, taken to the store's currency. `$amountInUsd` with a conversion is a combination no caller makes --
-                // a conversion is handed points and not money -- so the reading is asked for first.
-                $transaction_type === 'loyalty_point' => WalletPosting::loyaltyPointsConvertedInTheApi(
-                    points: $amount,
-                    reference: $reference,
-                    paymentData: $payment_data,
-                ),
-                $amountInUsd => WalletPosting::alreadyInTheStoredUnit(
-                    transactionType: $transaction_type,
-                    amount: $amount,
-                    reference: $reference,
-                    paymentData: $payment_data,
-                ),
-                default => WalletPosting::of(
-                    transactionType: $transaction_type,
-                    amount: $amount,
-                    reference: $reference,
-                    paymentData: $payment_data,
-                ),
-            },
+            posting: self::whatThisMovementIs(
+                transactionType: $transaction_type,
+                amount: $amount,
+                reference: $reference,
+                paymentData: $payment_data,
+                amountIsAlreadyStored: $amountInUsd,
+            ),
             origin: $origin,
         );
+    }
+
+    /**
+     * Which shape of posting this write is, and the one place that answers it for this entry point.
+     *
+     * An `if` chain and deliberately NOT a `match`: a `match` arm is written `'loyalty_point' => ...`, which the balance-write scanner
+     * reads as an array key being given the column's value and reports as a write of `users.loyalty_point`
+     * ({@see \Tests\Support\PlatformWriteScanner}). The scanner fails open by design, so the false alarm is the guard working as
+     * built; writing the condition where it cannot be mistaken for a write costs nothing and keeps the guard's list to real writers.
+     *
+     * @param array<string, mixed>|object $paymentData
+     */
+    private static function whatThisMovementIs(string $transactionType, float $amount, ?string $reference, array|object $paymentData, bool $amountIsAlreadyStored): WalletPosting
+    {
+        // The API's reading of what a point is worth (E-14, LF-1), which is the formula this copy used: the points over the rate in
+        // dollars, taken to the store's currency. Asked first because a conversion is handed POINTS and not money, so it is not a
+        // figure `$amountIsAlreadyStored` can describe, and no caller passes the two together.
+        if ($transactionType === 'loyalty_point') {
+            return WalletPosting::loyaltyPointsConvertedInTheApi(points: $amount, reference: $reference, paymentData: $paymentData);
+        }
+
+        if ($amountIsAlreadyStored) {
+            return WalletPosting::alreadyInTheStoredUnit(transactionType: $transactionType, amount: $amount, reference: $reference, paymentData: $paymentData);
+        }
+
+        return WalletPosting::of(transactionType: $transactionType, amount: $amount, reference: $reference, paymentData: $paymentData);
     }
     public static function create_loyalty_point_transaction($user_id, $reference, $amount, $transaction_type, ?LedgerOrigin $origin = null): bool
     {

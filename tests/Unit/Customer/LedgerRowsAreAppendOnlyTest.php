@@ -92,9 +92,9 @@ class LedgerRowsAreAppendOnlyTest extends TestCase
      * @var array<class-string, list<string>>
      */
     private const EVERY_PUBLIC_METHOD = [
-        WalletTransactionRepository::class => ['__construct', 'add', 'addFundToWalletBonus', 'addWalletTransaction', 'getFirstWhere', 'getList', 'getListWhere', 'getListWhereSelect'],
+        WalletTransactionRepository::class => ['__construct', 'add', 'addWalletTransaction', 'getFirstWhere', 'getList', 'getListWhere', 'getListWhereSelect'],
         LoyaltyPointTransactionRepository::class => ['__construct', 'add', 'addLoyaltyPointTransaction', 'getFirstWhere', 'getList', 'getListWhere', 'getListWhereSelect'],
-        WalletTransactionRepositoryInterface::class => ['add', 'addFundToWalletBonus', 'addWalletTransaction', 'getFirstWhere', 'getList', 'getListWhere', 'getListWhereSelect'],
+        WalletTransactionRepositoryInterface::class => ['add', 'addWalletTransaction', 'getFirstWhere', 'getList', 'getListWhere', 'getListWhereSelect'],
         LoyaltyPointTransactionRepositoryInterface::class => ['add', 'addLoyaltyPointTransaction', 'getFirstWhere', 'getList', 'getListWhere', 'getListWhereSelect'],
     ];
 
