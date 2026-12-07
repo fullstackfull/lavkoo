@@ -670,7 +670,7 @@ jobs:
   # The application's own connection is not strict (config/database.php), so a value strict mode would refuse can pass in production unnoticed. The tests run on the server's
   # MariaDB with the test connection in strict mode (DB_STRICT_TESTS=1: tests/CreatesApplication.php), which proves the new code writes nothing strict mode would refuse.
   tests-strict-mode:
-    name: Strict-mode tests, MariaDB 11.4.2
+    name: Strict-mode tests, MariaDB 11.4.2 (${{ matrix.group }})
     needs: decide
     if: needs.decide.outputs.documentation_only != 'true'
     runs-on: ubuntu-latest
@@ -698,9 +698,31 @@ jobs:
     # finished. ONE run under 110 is not two: leave 140/150 until a second one comes in, then put both back to 110/120 and record it in
     # tests/Unit/Ci/CiNoJobIsCancelledByItsOwnCeilingTest.
     #
-    # IF A LATER RUN GOES BACK OVER 110, the next step is structural and not another raise: split the path list into two matrix
-    # entries the way the sales-channel group is already split, which halves the wall clock instead of buying more of it.
-    timeout-minutes: 150
+    # IT WENT BACK OVER 110, AND THEN OVER 140. Run 925 (47734959031, job 146352894331) on head 6f5f2129 reported
+    # `TIMEOUT after 8400s in strict mode: the run named no failures, so this is not a pass.` and exited 124 after 2h20m, which is the
+    # inner bound doing its job -- a red job with its log, not a ceiling cancellation that names nothing. Round 15 added the tests that
+    # took it from 93m14s to past 140 without any one directory being at fault.
+    #
+    # SO THE STRUCTURAL STEP THE LINE ABOVE NAMED IS TAKEN, and the raise is given back with it: the path list is split into two matrix
+    # entries, each with the bound and the ceiling this job had BEFORE the belt (`timeout 6600` and 120 minutes). The split is by test
+    # METHOD COUNT, 3,523 against 3,524 of 7,047, with each `tests/Feature/X` kept beside its `tests/Unit/X` twin so one area's strict-mode
+    # refusal lands in one cell. A count is a proxy and not a measurement -- `tests/Feature/Accounting` is 233 tests in 5m19s where
+    # `tests/Unit/Accounting` is 132 in 0.03s -- so the readings of the first split run are the real basis, and if a cell comes in near its
+    # bound the answer is to move a directory ACROSS the two lists, not to raise anything. Recorded in
+    # tests/Unit/Ci/CiNoJobIsCancelledByItsOwnCeilingTest; the union is held to the old list by
+    # tests/Unit/Ci/CiStrictModeSplitRunsEveryDirectoryTest.
+    timeout-minutes: 120
+    strategy:
+      # Each cell is a read of its own half, so one half's failure must not take the other half's answer away with it.
+      fail-fast: false
+      matrix:
+        include:
+          - group: channels, money and catalogue
+            paths: >-
+              tests/Feature/SalesChannels tests/Unit/SalesChannels tests/Feature/Money tests/Feature/Marketing tests/Feature/Auth tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Marketplace tests/Unit/Marketplace tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Pos tests/Feature/Refund tests/Unit/Http tests/Unit/PlatformAdmin tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Feature/Theme tests/Feature/Queue tests/Feature/Reports tests/Feature/CustomerApi
+          - group: fulfillment, costs and the rest
+            paths: >-
+              tests/Feature/StrictModeTest.php tests/Feature/Fulfillment tests/Unit/Fulfillment tests/Feature/OperationalCosts tests/Unit/OperationalCosts tests/Feature/Payments tests/Unit/Payments tests/Feature/Accounting tests/Unit/Accounting tests/Feature/SellerV3 tests/Feature/Customer tests/Unit/Customer tests/Feature/Loyalty tests/Feature/Api tests/Feature/Blog tests/Feature/Inventory tests/Feature/Permissions tests/Feature/Referral tests/Feature/Web tests/Unit/Architecture tests/Unit/Security tests/Feature/Catalogue tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront tests/Feature/Seeders tests/Feature/Currency tests/Unit/Localization
     services:
       mysql:
         image: mariadb:11.4.2
@@ -759,17 +781,21 @@ jobs:
         # of all four, with tests/Feature/Wallet LAST because it starts from an empty database and anything after it would find its
         # own tables gone.
         #
-        # THAT LAST SENTENCE IS STALE, read 2026-12-03: tests/Feature/Wallet is NOT in the list below -- tests/Unit/Wallet is, and the
-        # feature directory has a real-engine group of its own (`Wallet tests`). So the ordering constraint it describes does not apply
-        # here, and the thing it was protecting is now a COVERAGE GAP instead: tests/Feature/Wallet has never run in strict mode. It is
-        # left out deliberately for now rather than quietly added, because this job just overran its budget and adding the directory
-        # that empties the database is the wrong change to make in the same breath as the one that is meant to speed it up. Give it its
-        # own strict-mode matrix entry when this list is split.
+        # THAT LAST SENTENCE IS STALE, read 2026-12-03: tests/Feature/Wallet is NOT in the lists above -- tests/Unit/Wallet is -- so the
+        # ordering constraint it describes does not apply here.
+        #
+        # AND THE NOTE THAT REPLACED IT WAS WRONG WHEN IT WAS WRITTEN, corrected 2026-12-07. It called tests/Feature/Wallet a coverage
+        # gap -- "has never run in strict mode" -- and asked for a strict-mode matrix entry of its own when this list was split. That
+        # entry already existed: `tests-strict-mode-wallet` runs exactly that directory with DB_STRICT_TESTS=1, and it was added in
+        # e8cf6e38 on 2026-11-24, nine days BEFORE the note (cd94fac8, 2026-12-03). The directory is covered, which is why
+        # CiStrictModeCoverageIsDeclaredTest counts five strict-mode jobs and not four. Written `=1` and not as the env key is spelt,
+        # deliberately: that guard counts the env key as a literal string across the whole file, so a comment quoting it reads as a
+        # sixth strict-mode job and turns the guard red. Every other comment here spells it the same way for the same reason.
         run: |
           status=0
-          timeout --signal=TERM --kill-after=60 8400 vendor/bin/phpunit -c phpunit.mysql.xml tests/Feature/StrictModeTest.php tests/Feature/SalesChannels tests/Feature/OperationalCosts tests/Unit/Fulfillment tests/Feature/Fulfillment tests/Feature/SellerV3 tests/Feature/Money tests/Feature/Customer tests/Feature/Marketing tests/Feature/Loyalty tests/Feature/Api tests/Feature/Auth tests/Feature/Blog tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Inventory tests/Feature/Marketplace tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Payments tests/Feature/Permissions tests/Feature/Pos tests/Feature/Referral tests/Feature/Refund tests/Feature/Web tests/Unit/Architecture tests/Unit/Customer tests/Unit/Http tests/Unit/Marketplace tests/Unit/PlatformAdmin tests/Unit/Security tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Feature/Catalogue tests/Feature/Theme tests/Feature/Queue tests/Feature/Reports tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront tests/Unit/OperationalCosts tests/Unit/Payments tests/Unit/SalesChannels tests/Feature/Seeders tests/Feature/Currency tests/Unit/Accounting tests/Feature/Accounting tests/Feature/CustomerApi tests/Unit/Localization --display-skipped || status=$?
+          timeout --signal=TERM --kill-after=60 6600 vendor/bin/phpunit -c phpunit.mysql.xml ${{ matrix.paths }} --display-skipped || status=$?
           if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
-            echo "::error::TIMEOUT after 8400s in strict mode: the run named no failures, so this is not a pass."
+            echo "::error::TIMEOUT after 6600s in strict mode (${{ matrix.group }}): the run named no failures, so this is not a pass. The bound is the one this job had before round 13's belt, and the belt has been given back by splitting the list: move a directory across the two lists above rather than raising this."
           fi
           exit "$status"
       - name: The run left the language files as they were
