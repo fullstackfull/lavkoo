@@ -56,8 +56,6 @@ class EveryApiPathThatMakesACustomerIsClassifiedTest extends TestCase
         // ---- the WEBSITE and the panels, which are not this criterion's app half and are covered where they were built ----
         // The website's own registration, wired to the same service in round 10 (A2-13's first three clauses).
         'app/Http/Controllers/Customer/Auth/RegisterController.php' => true,
-        // Laravel's scaffolded web registration, which this platform does not route: the customer registration above is the one.
-        'app/Http/Controllers/Auth/RegisterController.php' => 'the scaffolded controller, routed nowhere on this platform',
         // An administrator typing a customer in, and a seller doing the same from the vendor panel: the person deciding is not the
         // customer, and a consent filed from either would be a decision somebody else made.
         'app/Http/Controllers/Admin/Customer/CustomerController.php' => 'an administrator types the customer in, and cannot decide for them',

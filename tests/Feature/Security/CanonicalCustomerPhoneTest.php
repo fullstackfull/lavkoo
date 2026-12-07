@@ -63,8 +63,6 @@ class CanonicalCustomerPhoneTest extends TestCase
             'app/Http/Controllers/RestAPI/v1/OrderController.php' => 'a guest order being turned into an account',
             'app/Utils/module-helper.php' => 'the payment settlement path, after the money is taken',
             'app/Http/Controllers/RestAPI/v1/auth/PassportAuthController.php' => 'the legacy passport sign-up, which the apps no longer call',
-            // Not a customer of the storefront at all.
-            'app/Http/Controllers/Auth/RegisterController.php' => 'the framework scaffolding\'s own sign-up, unrouted on this platform',
             // The website social and OTP sign-ins, which write the row the provider or the code proved: the number they write is the one
             // the customer just proved they hold, and the account they find first is the one they sign in to (A2-04).
             'app/Http/Controllers/Customer/Auth/CustomerAuthController.php' => 'the website one-time-code sign-in',
