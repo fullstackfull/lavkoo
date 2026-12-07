@@ -465,3 +465,68 @@ than absorbed. Green on both at the real figures: 20 tests, 63 assertions.
 
 `MarketNotificationText::TABLE` became public so the measurement asks about the table the push path asks about
 instead of repeating its name. That is the only production-file change in the fix.
+
+## 11. Added 2026-12-07 ~04:00 UTC — the two reds closed, a named survivor killed, and what the remaining 219 rows actually wait on
+
+### A recorded survivor was re-measured and it is REAL, which is the opposite of what this handoff expected
+
+An earlier note in this session said the `MarketEmailTemplate` card's "TEETH: 11 mutations, 10 killed" was stale,
+because both resolvers now have a storefronts-off case (`test_a_context_still_bound_to_a_market_while_storefronts_are_off_reads_the_platform_row`,
+`test_nothing_is_answered_while_storefronts_are_off`) and the count should therefore be 11 of 11. **It was measured
+rather than assumed, and the mutation still SURVIVES:** removing the `!$resolver->isEnabled()` guard from
+`MarketEmailTemplate::marketInForce()` leaves `AMarketsOwnEmailTemplateTest` and `AMarketsOwnTemplateScreenTest`
+green together — 44 cases / 188 assertions.
+
+And the reason is now read off the call site rather than reasoned about. `EmailTemplateTrait.php:102` is the ONLY
+caller of `of()` and it passes **no country**, so the market always comes from `StorefrontContext::current()`, which
+with storefronts off answers the default market whatever is bound — and the default market's answer is the platform
+row either way. The `?string $country` parameter is the only way to reach a state where that guard changes an answer,
+and nothing in `app/` uses it. So the card's own explanation of its survivor is correct as written, the count stays
+10 of 11, and the guard stays: it reads `gcc.storefronts.enabled`, a DIFFERENT switch from the
+`gcc.notifications.market_templates` that `isEnabled()` reads, so it is not the duplicated-rule shape that was
+removed from `MarketChooser` in this round. **Nothing was changed, and the note that asked for a change is retracted
+here so it is not acted on later.**
+
+### What the 137 CODED and 82 MISSING wait on, counted rather than estimated
+
+`count.php` on this head: **MET 1,540 / CODED 137 / MISSING 82 of 1,759** (95% in code, 88% proven). That is 7 rows
+MISSING→CODED since the `AFTER-THE-MERGE` file was written, which is round 15's own work and not a reclassification.
+
+A regex pass over all 219 non-MET rows put 73 CODED and 39 MISSING in a bucket naming no owner decision, no dormant
+switch and no external dependency. **That bucket is NOT a to-do list, and reading it is what shows why.** Eight rows
+were opened and read in full in this segment, each chosen because the classifier called it open:
+
+| row | what it actually waits on |
+|---|---|
+| E, admin-cancelled non-POS wallet refund | owner decision **E04-F10**; the seam is built and unadopted (`00f7670c`) |
+| E, four delivery paths earn under one rule | **D18** — any single rule starts or stops granting points to somebody |
+| E, one helper for three credits | **D18** — adopting any one arithmetic changes what at least two credit |
+| D, BNPL | the platform half is DONE in this round; **Q-09** and **Q-33** are a provider's confirmation |
+| B, every price writer names its row | an owner RULING on whether a global digital-stock write counts, plus a two-market product world no fixture builds |
+| M, no path restocks more than was sold | owner-decisions item 11 — what a return naming no order line means |
+| G, credentials encrypted at rest | a cast change that rewrites stored live credentials: a migration over production secrets |
+| A, deleting an account keeps its orders | the retention-versus-anonymisation decision, the owner's and legal's |
+
+So the honest figure is not 73 + 39. The classifier reads the WORDS "owner decision" and misses a gate stated as a
+fact — "a migration over production secrets", "needs a disposable copy of the real database", "a staging environment
+exists behind authentication". **The next session should not re-run that classification**: it is a documentation
+round, the owner forbade one, and the per-row read is the only thing that answers it. Read the row and do what its
+tail says, which is what `AFTER-THE-MERGE-WHAT-IS-ACTIONABLE.md` already prescribes.
+
+### The one batch that is real: five rows wait on a CI read and nothing else
+
+Measured per row, with the three that LOOK like it excluded because they are not:
+
+| row | converts on a green run? |
+|---|---|
+| A, sitemap / robots / SEO redirects per market | **yes** — "stays CODED only until a run reads this test on a real engine" |
+| E, a ledger row names what stands behind it | **yes** — "STILL CODED on one thing only: no CI job has read this head" |
+| G, every sensitive action writes an audit line | **yes** — "MET waits on ONE thing and it is not more code" |
+| I, a KW order's push and e-mail from KW's own profile | **yes** — and its stale "no admin SCREEN" clause is corrected in this round |
+| I, gateway and webhook addresses outside the storefront middleware | **yes** — the resolver clause is now proven in both directions |
+| E, a gateway top-up credits only its own entity | **no** — `writes_for` ships EMPTY and the backfill needs the owner |
+| E, points earned on a KW order | **no** — same two gates |
+| A, a seller's customer search | **no** — switch ships OFF and the refusal is the owner's decision |
+
+Three rows that name an unread head were therefore NOT counted, which is the difference between a citation and
+raising MET by reclassification.
