@@ -68,7 +68,7 @@ use Tests\Support\FakesPushNotifications;
  * PushNotificationTrait::pushNotificationMessage, so the push is dropped in a storefront that sells as well as in one that may not. The test asserts that no push is sent, in every state, as a characterisation:
  * the day the key is mapped it fails, and the assertion becomes one message to the vendor. The customer gets no message of a due payment from this path: the only recipient it names is the vendor.
  *
- * Not driven: the MyFatoorah refund, the expected delivery date and the delivery charge, the notification of an order edit and the reward of a referral; the
+ * Not driven: the MyFatoorah refund, the expected delivery date, the notification of an order edit and the reward of a referral; the
  * approval of a refund, and its payment by a vendor; the push to a vendor when the administrator delivers its order, and the pushes to a delivery man that a cancellation by the vendor or by the delivery man raises;
  * a queued listener run by a worker (the queue is sync here); the delivery of the message by Firebase to the device (the stub answers 200).
  */
@@ -172,6 +172,7 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
     private const DELIVERY_MAN_TEXTS = [
         'order_canceled' => 'The order #{orderId} was canceled: do not deliver it',
         'new_order_assigned_message' => 'You have been given order #{orderId}',
+        'delivery_man_charge' => 'Your fee for order #{orderId} was set',
     ];
 
     /** The request middleware that needs the installation or is not what a staff test is about: the same ones the panel tests of the address work leave out. */
@@ -802,6 +803,32 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
             self::DELIVERY_MAN_DEVICE => $this->toTheDeliveryMan(key: 'new_order_assigned_message'),
             self::VENDOR_DEVICE => $this->toTheVendor(key: 'delivery_man_assign_by_admin_message'),
         ]);
+        $this->assertANewSaleFollowsTheState(shopper: $shopper, country: $country, state: $state);
+    }
+
+    /**
+     * Setting the courier's fee on an earlier order, which tells the courier and nobody else.
+     *
+     * The write itself is driven elsewhere, in the money the order was sold in
+     * ({@see OrderCurrencyOnEverySurfaceTest::test_an_incentive_typed_on_a_kuwaiti_order_is_recorded_in_dinars}); what was never driven is
+     * the message it raises, and the courier is the only recipient this path names. The other field of the same endpoint, the expected
+     * delivery date, writes a history row this world has no table for and is still not driven here.
+     */
+    #[DataProvider('everyStateThatMayNotSellAndItsControl')]
+    public function test_the_courier_is_told_when_the_administrator_sets_their_fee_on_an_earlier_order_in_every_state_that_may_not_sell(string $country, ?string $state): void
+    {
+        $this->skipInStrictModeUntilTheCouponCountIsFixed();
+        [, $orderId] = $this->placeAnOrder(country: $country, soldByTheVendor: true);
+        DB::table('orders')->where('id', $orderId)->update(['delivery_man_id' => self::DELIVERY_MAN_ID]);
+        $shopper = $this->stopWithANewSaleWaiting(country: $country, state: $state);
+
+        $this->asTheAdministrator()
+            ->postJson(route('admin.orders.amount-date-update'), ['order_id' => $orderId, 'field_name' => 'deliveryman_charge', 'field_val' => 20])
+            ->assertOk()
+            ->assertJsonPath('status', true);
+
+        $this->assertSame(20.0, (float) DB::table('orders')->where('id', $orderId)->value('deliveryman_charge'), 'the fee is on the order');
+        $this->assertTheDevicesWereToldOnce(orderId: $orderId, told: [self::DELIVERY_MAN_DEVICE => $this->toTheDeliveryMan(key: 'delivery_man_charge')]);
         $this->assertANewSaleFollowsTheState(shopper: $shopper, country: $country, state: $state);
     }
 
