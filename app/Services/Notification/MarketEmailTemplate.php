@@ -50,6 +50,9 @@ final class MarketEmailTemplate
     /** @var array{value: bool, at: int}|null */
     private ?array $columnAnswer = null;
 
+    /** The same question asked once for good, for the narrowing below: see {@see columnExists()} for why the two differ. */
+    private ?bool $columnEverSeen = null;
+
     /** Whether a market may have a template of its own at all: the switch is on and the migration has run. */
     public function isEnabled(): bool
     {
@@ -101,9 +104,23 @@ final class MarketEmailTemplate
      *
      * @return array<string, null> empty while the column is absent
      */
+    /**
+     * Whether the column is there, asked AT MOST ONCE in this process whatever the answer.
+     *
+     * {@see columnReady()} forgets a "no" after thirty seconds, because a worker started before the migration must notice that a market
+     * may now have wording of its own. The narrowing below needs the opposite: a stale "no" there costs nothing, because a host that has
+     * only just run the migration holds no override yet -- the column and the first override cannot arrive in the same instant -- and a
+     * host that never runs it can never hold one. So this answer is kept for the life of the process, and the platform's readers pay two
+     * statements once rather than two every thirty seconds forever on an installation that has not migrated.
+     */
+    private function columnExists(): bool
+    {
+        return $this->columnEverSeen ??= $this->columnReady();
+    }
+
     public function thePlatformsOwnRow(): array
     {
-        return $this->columnReady() ? [self::COLUMN => null] : [];
+        return $this->columnExists() ? [self::COLUMN => null] : [];
     }
 
     /**
@@ -140,5 +157,6 @@ final class MarketEmailTemplate
     public function forgetTheSchema(): void
     {
         $this->columnAnswer = null;
+        $this->columnEverSeen = null;
     }
 }

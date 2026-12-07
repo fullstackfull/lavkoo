@@ -74,7 +74,8 @@ class OrderStatusNotificationWaitsOnTheQueueTest extends OrderNotificationTestCa
      * It is one fewer than {@see self::QUERIES_OF_A_CUSTOMER_PUSH}, the order-PLACED figure, which also writes the notification row the
      * customer app's bell reads.
      */
-    private const QUERIES_OF_AN_ORDER_STATUS_PUSH = 5;
+    /** 5 -> 7 on 2026-12-06: the two statements of one schema read, asked once per process. {@see OrderNotificationTestCase::QUERIES_OF_A_CUSTOMER_PUSH} for why. */
+    private const QUERIES_OF_AN_ORDER_STATUS_PUSH = 7;
 
     // ---- the measurement ---------------------------------------------------------------------------------------------------------------
 

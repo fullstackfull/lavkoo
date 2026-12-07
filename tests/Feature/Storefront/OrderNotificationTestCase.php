@@ -82,7 +82,17 @@ abstract class OrderNotificationTestCase extends ApiAddressTestCase
      * and only here. Raised rather than worked around, because the alternative is a notification path that cannot say whether it
      * delivered anything.
      */
-    protected const QUERIES_OF_A_CUSTOMER_PUSH = 6;
+    /**
+     * **RE-MEASURED 2026-12-06, 6 -> 8, and the two statements are named rather than absorbed.** A push reads the PLATFORM's own
+     * notification row, and since a market may hold a row for the same `(user_type, key)` that read narrows to the rows whose
+     * `storefront_country` is NULL -- without it, an installation that has run the migration could be handed a market's wording while the
+     * switch is OFF, because the table has no unique key and the read has no order. Asking whether the column is there is a schema read,
+     * which SQLite answers in two statements, and `MarketNotificationText::columnExists()` asks it AT MOST ONCE in a process: a worker
+     * pays it on its first push and never again, and this figure is the cost of the FIRST push in a fresh process, which is what this
+     * test measures. The claim this constant used to carry -- that a switched-off platform asks the database nothing of its own -- is
+     * therefore true of every push but the first one of a process, and is written that way wherever it is asserted.
+     */
+    protected const QUERIES_OF_A_CUSTOMER_PUSH = 8;
 
     protected function setUp(): void
     {

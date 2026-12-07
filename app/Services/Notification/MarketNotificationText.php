@@ -50,6 +50,9 @@ final class MarketNotificationText
     /** @var array{value: bool, at: int}|null */
     private ?array $columnAnswer = null;
 
+    /** The same question asked once for good, for the narrowing below: see {@see columnExists()} for why the two differ. */
+    private ?bool $columnEverSeen = null;
+
     /** Whether a market may have wording of its own at all: the switch is on and the migration has run. */
     public function isEnabled(): bool
     {
@@ -90,6 +93,42 @@ final class MarketNotificationText
             ?? ($global === null ? null : $this->translationOf(row: $global, language: $language))
             ?? $this->messageOf($override)
             ?? ($global === null ? null : $this->messageOf($global));
+    }
+
+    /**
+     * The filter that narrows a read to the PLATFORM's own message, which is the row the push-message screen edits, the row its
+     * housekeeping counts and the row every send falls back to.
+     *
+     * It is NOT a nicety, and it was missing when the column was added. The screen reads
+     * `getListWhere(filters: ['user_type' => $userType])` and its save then writes EVERY row it was handed from the form, so the first
+     * market override written would have been rewritten with the platform's wording the next time an operator pressed Save -- and the
+     * housekeeping beside it deletes a row whose key is no longer offered, which would have taken a market's wording with it. The
+     * sender's fallback has the same exposure: `where(key, user_type)->first()` with no order could be handed an override WHILE THE
+     * SWITCH IS OFF.
+     *
+     * Read off the schema and not off the switch: a market's row can only have been written while the switch was on, but it does not
+     * disappear when the switch goes off, and the platform's readers must find the platform's row either way. Empty until the column
+     * exists, so an installation that has not run the migration runs the queries it runs today.
+     *
+     * @return array<string, null> empty while the column is absent
+     */
+    /**
+     * Whether the column is there, asked AT MOST ONCE in this process whatever the answer.
+     *
+     * {@see columnReady()} forgets a "no" after thirty seconds, because a worker started before the migration must notice that a market
+     * may now have wording of its own. The narrowing below needs the opposite: a stale "no" there costs nothing, because a host that has
+     * only just run the migration holds no override yet -- the column and the first override cannot arrive in the same instant -- and a
+     * host that never runs it can never hold one. So this answer is kept for the life of the process, and the platform's readers pay two
+     * statements once rather than two every thirty seconds forever on an installation that has not migrated.
+     */
+    private function columnExists(): bool
+    {
+        return $this->columnEverSeen ??= $this->columnReady();
+    }
+
+    public function thePlatformsOwnRow(): array
+    {
+        return $this->columnExists() ? [self::COLUMN => null] : [];
     }
 
     /**
@@ -159,5 +198,6 @@ final class MarketNotificationText
     public function forgetTheSchema(): void
     {
         $this->columnAnswer = null;
+        $this->columnEverSeen = null;
     }
 }

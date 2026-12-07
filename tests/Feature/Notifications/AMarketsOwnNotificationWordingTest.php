@@ -4,11 +4,14 @@ namespace Tests\Feature\Notifications;
 
 use App\Events\OrderStatusEvent;
 use App\Models\NotificationMessage;
+use App\Http\Controllers\Admin\Notification\PushNotificationSettingsController;
 use App\Models\Order;
 use App\Models\Translation;
 use App\Services\Notification\MarketNotificationText;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Feature\Storefront\OrderNotificationTestCase;
 
@@ -296,6 +299,67 @@ class AMarketsOwnNotificationWordingTest extends OrderNotificationTestCase
         $customer->forceFill(['app_language' => $language])->save();
 
         return $customer;
+    }
+
+    // ---- the platform's own readers still find the platform's own row ------------------------------------------------------------------
+
+    /**
+     * The trap the column lays, and it was open until 2026-12-06: the OVERRIDE row is written FIRST, so it holds the lower id and an
+     * unordered `first()` can hand it back. With the switch off the sender must still send the platform's words -- "off changes nothing"
+     * is the whole contract of the switch, and a market's row does not disappear when the switch is turned off again.
+     */
+    public function test_off_a_push_reads_the_platform_row_even_when_the_override_was_written_first(): void
+    {
+        $order = $this->aKuwaitiOrder();
+        $override = $this->giveTheMarketItsOwnWording(country: 'KW', message: self::KUWAITI_WORDING);
+        $global = $this->theGlobalRow();
+        self::assertLessThan($override->id, $global->id, 'the fixture seeds the global row first, so the override is moved below it');
+        DB::table('notification_messages')->where('id', $override->id)->update(['id' => $global->id - 1]);
+
+        $this->tellTheCustomer($order);
+
+        self::assertSame(
+            'Order ' . self::KW_ORDER . ' is pending',
+            $this->theBodySent(),
+            "the platform's words, whatever id a market's row holds",
+        );
+    }
+
+    /**
+     * The push-message SCREEN edits the platform's wording and never a market's, and its save writes back only the rows it was given.
+     *
+     * This is the half that shipped open with the column: `PushNotificationSettingsController::updatePushNotificationMessage` reads every
+     * row of the user type and writes each one from the form, so the first market override written would have been overwritten with the
+     * platform's wording the next time an operator pressed Save on an unrelated screen -- silently, and with no way to tell afterwards.
+     */
+    public function test_the_screens_save_rewrites_the_platform_row_and_leaves_a_markets_wording_alone(): void
+    {
+        $global = $this->theGlobalRow();
+        $override = $this->giveTheMarketItsOwnWording(country: 'KW', message: self::KUWAITI_WORDING);
+
+        app(PushNotificationSettingsController::class)->updatePushNotificationMessage(Request::create('/', 'POST', [
+            'type' => 'customer',
+            'message' . $global->id => ['the platform rewritten by its own screen'],
+            'status' . $global->id => 1,
+            'lang' . $global->id => ['en'],
+        ]));
+
+        self::assertSame('the platform rewritten by its own screen', (string) $global->fresh()->message, 'the screen saved what it was given');
+        self::assertSame(self::KUWAITI_WORDING, (string) $override->fresh()->message, "and Kuwait's wording is what Kuwait wrote");
+    }
+
+    /** The screen's own filter, read from the controller: a market's row is not the row it counts or offers to edit. */
+    public function test_the_screens_read_finds_the_platform_row_and_not_a_markets(): void
+    {
+        $global = $this->theGlobalRow();
+        $this->giveTheMarketItsOwnWording(country: 'KW', message: self::KUWAITI_WORDING);
+
+        $filter = (new \ReflectionMethod(PushNotificationSettingsController::class, 'thePlatformsMessagesOf'))
+            ->invoke(app(PushNotificationSettingsController::class), userType: 'customer');
+        $found = NotificationMessage::query()->where($filter)->where('key', self::GLOBAL_KEY)->get();
+
+        self::assertCount(1, $found, 'one row for this key belongs to the platform');
+        self::assertSame($global->id, $found->first()->id);
     }
 
     private function tellTheCustomer(Order $order): void

@@ -6,6 +6,7 @@ use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Contracts\Repositories\NotificationMessageRepositoryInterface;
 use App\Contracts\Repositories\TranslationRepositoryInterface;
 use App\Http\Controllers\BaseController;
+use App\Services\Notification\MarketNotificationText;
 use App\Services\PushNotificationService;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Exception;
@@ -28,8 +29,24 @@ class PushNotificationSettingsController extends BaseController
         private readonly NotificationMessageRepositoryInterface $notificationMessageRepo,
         private readonly PushNotificationService                $pushNotificationService,
         private readonly TranslationRepositoryInterface         $translationRepo,
+        private readonly MarketNotificationText                 $marketText,
     )
     {
+    }
+
+    /**
+     * This screen edits the PLATFORM's push wording, never a market's override of one (I1-03).
+     *
+     * A market's row shares `(user_type, key)` with the platform's and this table has no unique key, so without the narrowing the save
+     * below would rewrite every market's wording with what the form holds, and the housekeeping above would count an override as the row
+     * for its key -- or delete it. The filter is empty until the column exists, so every query here is unchanged on an installation that
+     * has not run the migration.
+     *
+     * @return array<string, mixed>
+     */
+    private function thePlatformsMessagesOf(string $userType): array
+    {
+        return array_merge(['user_type' => $userType], $this->marketText->thePlatformsOwnRow());
     }
 
     /**
@@ -53,7 +70,7 @@ class PushNotificationSettingsController extends BaseController
      */
     protected function getPushNotificationMessageData($userType): Collection
     {
-        $pushNotificationMessages = $this->notificationMessageRepo->getListWhere(orderBy: ['key' => 'asc'], filters: ['user_type' => $userType]);
+        $pushNotificationMessages = $this->notificationMessageRepo->getListWhere(orderBy: ['key' => 'asc'], filters: $this->thePlatformsMessagesOf(userType: $userType));
         $pushNotificationMessagesKeyArray = $this->pushNotificationService->getMessageKeyData(userType: $userType);
         foreach ($pushNotificationMessagesKeyArray as $value) {
             $checkKey = $pushNotificationMessages->where('key', $value)->first();
@@ -68,13 +85,13 @@ class PushNotificationSettingsController extends BaseController
                 $this->notificationMessageRepo->delete(params: ['id' => $value['id']]);
             }
         }
-        return $this->notificationMessageRepo->getListWhere(orderBy: ['key' => 'asc'], filters: ['user_type' => $userType]);
+        return $this->notificationMessageRepo->getListWhere(orderBy: ['key' => 'asc'], filters: $this->thePlatformsMessagesOf(userType: $userType));
     }
 
 
     public function updatePushNotificationMessage(Request $request): RedirectResponse
     {
-        $pushNotificationMessages = $this->notificationMessageRepo->getListWhere(filters: ['user_type' => $request['type']]);
+        $pushNotificationMessages = $this->notificationMessageRepo->getListWhere(filters: $this->thePlatformsMessagesOf(userType: (string) $request['type']));
         foreach ($pushNotificationMessages as $pushNotificationMessage) {
             $message = 'message' . $pushNotificationMessage['id'];
             $status = 'status' . $pushNotificationMessage['id'];

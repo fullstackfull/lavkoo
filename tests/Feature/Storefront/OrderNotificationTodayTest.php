@@ -44,7 +44,8 @@ class OrderNotificationTodayTest extends OrderNotificationTestCase
         $this->assertSame(
             self::QUERIES_OF_A_CUSTOMER_PUSH + 1,
             $this->queriesOfTheNotification,
-            'the switched-off platform asks the database nothing extra of its own; the one extra query is the queue\'s',
+            'the switched-off platform asks the database nothing extra of its own beyond the one schema read a process pays once (see '
+            . 'QUERIES_OF_A_CUSTOMER_PUSH); the one extra query here is the queue\'s',
         );
     }
 
