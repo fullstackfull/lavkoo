@@ -90,6 +90,22 @@ class WebController extends Controller
     use CacheManagerTrait;
 
     /**
+     * The address the order this checkout is about to place will carry, and the only address its gates may be asked about.
+     *
+     * `session('address_id')` and nothing else. Every checkout of this controller writes that id on the order it makes, and no template
+     * of either theme posts an `address_id` -- so a request that carries one is a request asking these gates about an address the order
+     * will not use, and the gates preferred it. A Saudi address id (ANYONE's: the row was read by key alone) made the cross-border
+     * engine answer "crosses no border" for a basket being delivered to Kuwait, and the payment-route refusal and the duty notice took
+     * the same detour. One reader, so the three cannot disagree about which address this checkout is for.
+     */
+    private function destinationOfThisCheckout(): ?ShippingAddress
+    {
+        $addressId = session('address_id');
+
+        return $addressId === null ? null : ShippingAddress::query()->whereKey($addressId)->first(['country', 'city_id']);
+    }
+
+    /**
      * Why this basket may not be shipped to the address the checkout is using (H1-06), already translated, or null when it may.
      *
      * The website reads the address the session is checking out with, which is the same address the order will carry. One engine answers
@@ -101,8 +117,7 @@ class WebController extends Controller
             return null;
         }
 
-        $addressId = $request['address_id'] ?? session('address_id');
-        $address = $addressId === null ? null : ShippingAddress::query()->whereKey($addressId)->first(['country', 'city_id']);
+        $address = $this->destinationOfThisCheckout();
 
         $decision = app(ShippingEligibility::class)->decide(
             CartManager::get_cart_group_ids(request: $request, type: 'checked'),
@@ -127,8 +142,7 @@ class WebController extends Controller
             return null;
         }
 
-        $addressId = $request['address_id'] ?? session('address_id');
-        $destination = $addressId === null ? null : ShippingAddress::query()->whereKey($addressId)->value('country');
+        $destination = $this->destinationOfThisCheckout()?->country;
 
         $refusal = app(PaymentMethodsOnTheRoute::class)->refusalForCheckout(
             cartGroupIds: CartManager::get_cart_group_ids(request: $request, type: 'checked'),
@@ -149,8 +163,7 @@ class WebController extends Controller
      */
     private function customsDutyQuote(Request $request): ?array
     {
-        $addressId = $request['address_id'] ?? session('address_id');
-        $destination = $addressId === null ? null : ShippingAddress::query()->whereKey($addressId)->value('country');
+        $destination = $this->destinationOfThisCheckout()?->country;
 
         $quote = app(CheckoutCustomsQuote::class)->forCart(
             CartManager::get_cart_group_ids(request: $request, type: 'checked'),

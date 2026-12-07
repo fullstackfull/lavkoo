@@ -228,6 +228,55 @@ class CheckoutAsksOneDestinationGateTest extends TestCase
     }
 
     /**
+     * The gate must be asked about the address the ORDER will carry, and only the session holds that: every one of these checkouts
+     * writes `session('address_id')` on the order it makes. The helpers preferred a `address_id` POSTED with the request, which no
+     * template of either theme sends -- so the only caller that could send one is a caller that wants a different answer than the order
+     * it is about to place deserves. A Saudi address id (anyone's: the read was by key alone) turned the engine's answer into "crosses
+     * no border" while the order went on being delivered to Kuwait.
+     */
+    public function test_a_posted_address_id_cannot_decide_the_gate_for_an_order_that_will_go_somewhere_else(): void
+    {
+        $this->switchTheCrossBorderEngineOn(openTo: ['KW']);
+        $customer = $this->shopperWithCart(walletBalance: 100);
+        $somebodyElsesSaudiAddress = $this->makeLegacyAddress(
+            customerId: $this->makeCustomer()->id,
+            overrides: ['country' => 'Saudi Arabia'],
+        );
+        $theirOwnKuwaitiAddress = $this->makeLegacyAddress(customerId: $customer->id, overrides: ['country' => 'Kuwait']);
+
+        $response = $this->actingAs($customer, 'customer')
+            ->withSession(['address_id' => $theirOwnKuwaitiAddress->id, 'billing_address_id' => $theirOwnKuwaitiAddress->id])
+            ->from(route('checkout-payment'))
+            ->post(route('checkout-complete-wallet'), ['address_id' => $somebodyElsesSaudiAddress->id]);
+
+        $response->assertRedirect(route('checkout-payment'), 'refused, as the address this order will carry is refused');
+        $this->assertSame(0, DB::table('orders')->count(), 'an order was placed on a decision taken about an address it does not use');
+        $this->assertEquals(100.0, DB::table('users')->where('id', $customer->id)->value('wallet_balance'));
+    }
+
+    /**
+     * The two OTHER gates of the same checkout were reading the address the same way, and they are shut by the same reader rather than by
+     * three copies of one rule: the payment-route refusal (D2-06) decides which methods a route may be paid with, and the duty notice
+     * (H1-09) tells the customer what the crossing costs. Measured where they are written, because driving each one needs a world of its
+     * own -- a routing rule and a tariff table -- and what has to hold of all three is that they ask about ONE address: the order's.
+     */
+    public function test_no_gate_of_the_website_checkout_takes_its_address_from_the_request(): void
+    {
+        $source = (string) file_get_contents(app_path('Http/Controllers/Web/WebController.php'));
+
+        $this->assertStringNotContainsString(
+            "\$request['address_id']",
+            $source,
+            'a gate of this checkout reads an address the request names, which is not the address the order it places will carry',
+        );
+        $this->assertSame(
+            3,
+            substr_count($source, '$this->destinationOfThisCheckout()'),
+            'the cross-border engine, the payment-route refusal and the duty notice ask the one reader',
+        );
+    }
+
+    /**
      * The other half of the same question, and why half a gate looked like a whole one: a market that may not sell into that country at
      * all is refused by the ADDRESS guard, which those two checkouts did carry. That guard answers the first of the engine's five
      * questions and no more, which is why it is named here rather than relied on.
