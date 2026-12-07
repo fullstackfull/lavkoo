@@ -871,12 +871,20 @@ class OrderController extends BaseController
      * Partial success is the normal outcome: an order that fails its guards is
      * skipped and reported by number, so the operator learns which ones need
      * attention instead of the whole batch failing.
+     *
+     * Every collaborator updateStatus() takes is taken here and handed on, which
+     * is why they are listed again on a method that uses none of them itself: the
+     * container fills a controller method's parameters, and nothing fills the
+     * arguments of a call. One of them, the claims, went missing from this call
+     * when it was added to updateStatus() and the route answered 500 to every
+     * batch until a test drove it, so the list is not decoration.
      */
     public function bulkUpdateStatus(
         Request                       $request,
         DeliveryManTransactionService $deliveryManTransactionService,
         DeliveryManWalletService      $deliveryManWalletService,
         OrderStatusHistoryService     $orderStatusHistoryService,
+        RefundClaims                  $claims,
     ): JsonResponse
     {
         $ids = array_values(array_unique(array_filter((array) $request->input('ids', []))));
@@ -908,6 +916,7 @@ class OrderController extends BaseController
                 $deliveryManTransactionService,
                 $deliveryManWalletService,
                 $orderStatusHistoryService,
+                $claims,
             );
             $payload = $result->getData(true);
 

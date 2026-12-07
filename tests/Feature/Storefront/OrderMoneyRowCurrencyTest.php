@@ -3,8 +3,10 @@
 namespace Tests\Feature\Storefront;
 
 use App\Services\Storefront\OrderStorefrontSnapshot;
+use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\BuildsOrderCurrencySurfaces;
@@ -119,6 +121,66 @@ class OrderMoneyRowCurrencyTest extends ApiAddressTestCase
      * its products belong to, so a line that asked for the order's currency at the moment it was inserted would find the order still empty and
      * record a NULL. No money row of a stamped order may hold one.
      */
+    /**
+     * An order whose lines belong to one market, stamped while ANOTHER market is being served: it records the market its lines belong to
+     * and NO currency.
+     *
+     * This is the one branch of this writer nothing drove. `recordCurrency` asks for a currency only when the request names no market or
+     * names the order's own; otherwise it writes the country and leaves the currency null. It is a refusal and not a fallback: an order
+     * reached from a storefront other than its own is an order whose amounts could be in either market's money, and a writer that guessed
+     * would label thirty dinars as thirty dirhams -- the whole defect this column exists to stop. Null means unknown, which every reader
+     * of these columns already treats as "print by the platform's settings as before".
+     *
+     * Called on the service rather than through a checkout, because a checkout cannot reach it: the catalogue is narrowed per market, so
+     * no shopper on the Emirati storefront can buy a Kuwaiti line. It guards the paths that do not go through that narrowing -- a console
+     * command, a queue worker, an import -- and the control below is the same call from the order's own market, which must still record
+     * the dinars.
+     */
+    public function test_an_order_stamped_while_another_market_is_served_records_its_market_and_no_currency(): void
+    {
+        $order = $this->placeOrderFrom(country: 'KW', productId: self::KUWAITI_PRODUCT);
+        $this->forgetWhatTheOrderRecorded(orderId: $order->id);
+
+        StorefrontResolver::fromConfig()->context(explicitChoice: 'AE')->serve(
+            fn (): null => app(OrderStorefrontSnapshot::class)->record(orderId: $order->id),
+        );
+
+        $this->assertSame(
+            ['KW', null, null],
+            $this->whatTheOrderRecorded(orderId: $order->id),
+            'the market of the lines is recorded and the money is left unknown rather than guessed from the storefront being served',
+        );
+
+        $this->forgetWhatTheOrderRecorded(orderId: $order->id);
+
+        StorefrontResolver::fromConfig()->context(explicitChoice: 'KW')->serve(
+            fn (): null => app(OrderStorefrontSnapshot::class)->record(orderId: $order->id),
+        );
+
+        $this->assertSame(
+            ['KW', self::SOLD_IN, '1'],
+            $this->whatTheOrderRecorded(orderId: $order->id),
+            'the control: asked from the order\'s own market, the same call records the dinars it was sold in',
+        );
+    }
+
+    private function forgetWhatTheOrderRecorded(int|string $orderId): void
+    {
+        DB::table('orders')->where('id', $orderId)->update(['storefront_country' => null, 'currency_code' => null, 'currency_rate' => null]);
+    }
+
+    /** @return array{0: ?string, 1: ?string, 2: ?string} the market, the currency and the rate the order holds, the rate as text so engines that answer "1.00" and "1" agree */
+    private function whatTheOrderRecorded(int|string $orderId): array
+    {
+        $recorded = DB::table('orders')->where('id', $orderId)->sole();
+
+        return [
+            $recorded->storefront_country,
+            $recorded->currency_code,
+            $recorded->currency_rate === null ? null : (string) (float) $recorded->currency_rate,
+        ];
+    }
+
     public function test_no_money_row_of_a_stamped_order_is_left_without_a_currency(): void
     {
         $order = $this->liveThroughAnOrder(country: 'KW', productId: self::KUWAITI_PRODUCT);
@@ -229,6 +291,58 @@ class OrderMoneyRowCurrencyTest extends ApiAddressTestCase
 
         $this->assertSame(self::SOLD_IN, $line->currency_code, 'and the line takes that currency afterwards, not before the order exists');
         $this->assertSame(1.0, (float) $line->currency_rate);
+    }
+
+    /**
+     * The TWO PANEL tills, which recorded their order's currency and left its lines unlabelled.
+     *
+     * Three screens write a till sale on this platform -- the admin panel's, the vendor panel's and the seller app's -- and only the seller
+     * app's labelled the lines it wrote. The other two called `record()` and stopped there, so a Kuwaiti sale rung up on either panel got an
+     * order row saying "dinars at rate one" over lines that said nothing at all, and every reader of a line (the invoice, the seller's
+     * statement, a refund of that line) falls back to the platform's settings when the line is silent: thirty dinars printed as thirty
+     * riyals, under an order that says dinars.
+     *
+     * The case is parameterised over both screens rather than written twice, because the defect was the same omission in two files and a
+     * reader should see that it is one rule and not two.
+     *
+     * **The teeth.** Taking the two `stampMoneyRows()` calls out again reddens exactly these two cases and leaves the dormancy pair below
+     * green, which is what a dormancy case is for: it asserts the empty column the mutation produces by accident. `PosSingleCompanyTest`'s
+     * query pin (26/25/26) is unmoved by the repair, because an order that records no currency costs the writer two schema questions and no
+     * read, and that test does not count schema questions.
+     */
+    #[DataProvider('theTwoPanelTills')]
+    public function test_the_lines_of_a_panel_till_sale_record_the_currency_the_till_sold_in(string $till): void
+    {
+        $order = $this->sellAtAPanelTill(till: $till, productId: self::KUWAITI_PRODUCT);
+
+        $this->assertSame(self::SOLD_IN, $order->currency_code, 'the premise: the ' . $till . ' till stamps the order from the one country its lines belong to');
+
+        $line = DB::table('order_details')->where('order_id', $order->id)->sole();
+
+        $this->assertSame(self::SOLD_IN, $line->currency_code, 'the ' . $till . " till's line says nothing, so its amount is counted by the platform's settings and not by the order's own record");
+        $this->assertSame(1.0, (float) $line->currency_rate);
+    }
+
+    /**
+     * DORMANCY at the same two screens: a sale of the default storefront records no order currency, so the lines stay exactly as empty as
+     * they were and a Saudi till is untouched by this.
+     */
+    #[DataProvider('theTwoPanelTills')]
+    public function test_a_panel_till_sale_of_the_default_storefront_leaves_its_lines_alone(string $till): void
+    {
+        $order = $this->sellAtAPanelTill(till: $till, productId: self::SAUDI_PRODUCT);
+
+        $this->assertNull($order->currency_code, 'the default storefront of a converting platform records no currency');
+        $this->assertNull(
+            DB::table('order_details')->where('order_id', $order->id)->value('currency_code'),
+            'an order that records no currency may not hand one to its lines',
+        );
+    }
+
+    /** @return array<string, array{0: string}> */
+    public static function theTwoPanelTills(): array
+    {
+        return ['the admin panel' => ['admin'], 'the vendor panel' => ['vendor']];
     }
 
     /**

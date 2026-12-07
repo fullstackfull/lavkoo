@@ -380,7 +380,6 @@ return [
 	'Please_add_item_to_cart' => 'Please add item to cart',
 	'when_discount_type_percentage,discount_amount_will_be_less_than_100' => 'When discount type percentage,discount amount will be less than 100',
 	'this_payment_method_cannot_take_payments_in_your_currency' => 'This payment method cannot take payments in your currency',
-	'this_store_cannot_tell_which_currency_to_charge_this_payment_in' => 'This store cannot tell which currency to charge this payment in',
 	'Test_Email_Sender' => 'Test e-mail',
 	'test_Mail' => 'Test mail',
 	'mail_configuration_check' => 'Mail configuration check',

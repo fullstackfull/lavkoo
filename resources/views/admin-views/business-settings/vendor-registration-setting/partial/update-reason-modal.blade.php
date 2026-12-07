@@ -1,7 +1,7 @@
 <div class="modal fade" id="update-vendor-registration-reason-modal" tabindex="-1" role="dialog" aria-labelledby="reasonEditModalLabel" aria-hidden="true">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
-            <form action="{{route('admin.business-settings.vendor-registration-reason.update',['id'=>$vendorRegistrationReason['id']])}}" method="post">
+            <form action="{{route('admin.pages-and-media.vendor-registration-reason.update',['id'=>$vendorRegistrationReason['id']])}}" method="post">
                 @csrf
                 <div class="modal-header">
                     <h5 class="modal-title flex-grow-1 text-center text-capitalize" id="reasonEditModalLabel">{{translate('why_sell_with_us')}}</h5>
