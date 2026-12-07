@@ -68,14 +68,32 @@ names neither for **404**. **280** distinct test files are cited.
 - **VERIFIED: the capability ships off.** Of the 65 `GCC_*` switches in `config/gcc.php` whose default is a boolean, exactly **two** default
   on — `GCC_SALE_GATE_AT_THE_TILL` and `GCC_PLATFORM_ADMIN_MFA_REQUIRED`, both owner-approved. Every other new capability is dormant, and
   the first test of each asserts that with it off nothing changed.
-- **VERIFIED: GCC code is on `main`.** `main` at `ce536e2a` is a merge of `gcc/development` ("the cross-border, per-market shipping and
-  Super Admin health stage"), and `docs/gcc` on `main` carries 211 files. The earlier record that the audit documents live on one branch of
-  142 is no longer true.
+- **VERIFIED: GCC code is on `main`, and the rounds are merging.** `main` is `8feba418` (2026-12-07), the merge of round 16 as one tree
+  ([#225](https://github.com/fullstackfull/lavkoo/pull/225)), and `docs/gcc` on `main` carries **404** files. The earlier records -- that the
+  audit documents live on one branch of 142, and then that `main` was `ce536e2a` with 211 -- are both out of date; a reader who needs the
+  current head should read it from the remote rather than from any document.
+- **VERIFIED: the 134 CODED criteria are not a citation backlog, and a sweep of them will not raise the proven figure.** Each CODED row was
+  read against a completed run of a current tree (PR 225's head `0ccd50c1`, run
+  [47856323397](https://github.com/fullstackfull/lavkoo/actions/runs/47856323397)), mapping every test file it cites to the CI jobs whose
+  `paths:` cover it. **82 of the 134 cite tests that this run really executed and passed** -- so the citation could be refreshed on all 82 --
+  and that would change nothing, because the rows are not CODED for want of a run: **33 say in their own words that the capability ships
+  behind a switch that is off, 43 name a residual the cited test does not reach, 8 need a device or a production read, and 4 say no run has
+  executed them.** Of the 82, eleven state no reason in their opening clause; ten of those name one later in the same row (an owner decision
+  nobody has written, a second writer that still exists, a register that measures how much is unanswered), and exactly **one** is CODED for
+  its citation alone -- the design-document row of axis M, which cannot be MET on a refreshed citation either, because it would have to speak
+  for every built slice and the three tests it names speak for two. The lesson for the next round is the direction of the work: a CODED row
+  moves when its residual is built, not when its evidence is re-read.
+
 - **UNKNOWN: nothing is known about production.** What commit the server runs, what engine, what `APP_MODE`, which migrations have been
   applied: no session has read any of it, and [`SERVER_PREFLIGHT.md`](./SERVER_PREFLIGHT.md) H-0 has never been run. A merge is not a
   deployment, and no statement here is a statement about a live shop.
-- **UNKNOWN: the gate on the current heads.** CI has not run on the heads these rounds produce; the last read per-job table is older than
-  the code. Row 16 of [`COVERAGE_GAPS.md`](./COVERAGE_GAPS.md) is that gap.
+- **VERIFIED: the gate has now run on the heads these rounds produce, and on `main`.** Round 16's own tree (`0ccd50c1`, PR 225) ran as
+  [47856323397](https://github.com/fullstackfull/lavkoo/actions/runs/47856323397): **60 jobs success and 2 failures, both the deployment-overlay
+  jobs that fail by design on a pull request** and are not merge gates. `main` @ `dd06beaa` ran its own push event as
+  [47814839233](https://github.com/fullstackfull/lavkoo/actions/runs/47814839233): **59 success, 3 skipped by their own `if`, nothing red and
+  nothing cancelled**, the tightest job using 61% of its ceiling. What is still unread is the run of `main`'s newest head `8feba418`
+  ([47871530955](https://github.com/fullstackfull/lavkoo/actions/runs/47871530955), queued when this was written). Row 16 of
+  [`COVERAGE_GAPS.md`](./COVERAGE_GAPS.md) is the register entry for this gap and is the thing that moved.
 
 ## 3. How far from six markets, by what is left rather than by a percentage
 
