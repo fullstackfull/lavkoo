@@ -36,13 +36,17 @@ use Tests\Support\FakesThePushService;
  *   3. `deviceData()`'s FIXED KEY LIST, which is the reason to pin a payload here rather than at each sender: every push is filtered
  *      through that list, so a key a sender adds and the list does not name never leaves the server. That already cost K-11 a CI run.
  *
- * TWO KEYS PRODUCTION CODE PASSES ARE NOT IN THE MAP, which pinning it is how one finds: `refund_request_message`
+ * TWO KEYS PRODUCTION CODE PASSES WERE NOT IN THE MAP, which pinning it is how one finds: `refund_request_message`
  * (`RefundListener`, when a refund is REQUESTED) and `order_edit_due_payment_message`
  * (`OrderManager::sendPushNotificationAfterDuePayment`). Both are seeded by `InstallationTrail`, both are classified NECESSARY by
  * `NotificationTypeRegistry`, and both are offered to a vendor by `PushNotificationService`'s settings screen -- and the one function
- * that turns a key into a row does not carry either, so the lookup raises, `catch (Exception)` swallows it, and the seller is sent
- * nothing. Today's behaviour is pinned below rather than changed: adding the two entries would START sending two messages that are not
- * being sent, which is a decision about what reaches a real seller and is item 18 of the owner's register.
+ * that turns a key into a row carried neither, so the lookup found no row, the send found no message and the seller was told nothing.
+ *
+ * Since 2026-12-07 both entries exist and are DORMANT, behind `config('gcc.notifications.vendor_due_payment_and_refund_request')`,
+ * because turning them on starts two messages arriving on a real seller's device -- item 18 of the owner's register, which is the
+ * owner's to answer and not a session's. Both states are asserted below: with the switch off this class pins exactly the 33-key map it
+ * always pinned, and with it on each of the two reads the operator's own row. What the vendor is then sent, through the real raisers and
+ * listeners, is `Tests\Feature\Notifications\TheTwoVendorMessagesBehindTheSwitchTest`.
  *
  * The push service is faked at its HTTP boundary, so what is read is the request body that would have left the server.
  */
@@ -225,23 +229,42 @@ class ThePushPayloadIsPinnedPerKeyAndUserTypeTest extends ApiAddressTestCase
         $this->assertFalse((bool) $this->resolver()->read('pending', 'customer'), "a customer was sent the seller's message");
     }
 
-    /**
-     * The finding, pinned as TODAY'S BEHAVIOUR and not fixed: two keys production code passes are not in the map, so the lookup raises,
-     * `catch (Exception)` swallows it, and nothing is sent. Adding them would start sending messages that are not being sent, which is
-     * the owner's call (item 18).
-     */
-    public function test_two_keys_production_code_passes_resolve_to_nothing(): void
+    /** @return array<string, array{string, string}> the two keys owner-decisions item 18 is about, and what passes each one */
+    public static function theTwoKeysBehindTheSwitch(): array
     {
-        foreach (['refund_request_message' => 'RefundListener, when a refund is requested', 'order_edit_due_payment_message' => 'OrderManager::sendPushNotificationAfterDuePayment'] as $key => $caller) {
-            $this->messageFor(userType: 'seller', notificationKey: $key, text: 'A message the installer seeds for ' . $key);
+        return [
+            'a new refund request' => ['refund_request_message', 'RefundListener, when a refund is requested'],
+            'the due payment of an edited order' => ['order_edit_due_payment_message', 'OrderManager::sendPushNotificationAfterDuePayment'],
+        ];
+    }
 
-            $this->assertNotSame(
-                'A message the installer seeds for ' . $key,
-                $this->resolver()->read($key, 'seller'),
-                "{$key} now resolves. It is passed by {$caller} and a seller would start receiving it -- which is owner-decisions item 18, so update that item rather than this assertion.",
-            );
-            $this->assertArrayNotHasKey($key, self::MAP);
-        }
+    /**
+     * The finding, still pinned as TODAY'S BEHAVIOUR: with the switch off -- which is how this platform ships -- neither key is in the map,
+     * so the lookup finds no row and nothing is sent, however the operator has filled the screen in. The two entries are written and
+     * dormant rather than absent, because sending them starts two messages arriving on a real vendor's device: owner-decisions item 18.
+     */
+    #[DataProvider('theTwoKeysBehindTheSwitch')]
+    public function test_with_the_switch_off_the_two_keys_production_code_passes_resolve_to_nothing(string $key, string $caller): void
+    {
+        $this->messageFor(userType: 'seller', notificationKey: $key, text: 'A message the installer seeds for ' . $key);
+
+        $this->assertNotSame(
+            'A message the installer seeds for ' . $key,
+            $this->resolver()->read($key, 'seller'),
+            "{$key} resolves while the switch is OFF. It is passed by {$caller} and a seller would start receiving it -- which is owner-decisions item 18, so move that item rather than this assertion.",
+        );
+        $this->assertArrayNotHasKey($key, self::MAP, 'the map this class pins is the one the platform answers with the switch off');
+    }
+
+    /** And what the switch buys, so that the dormant half is read and not merely written: each key then reads the operator's own row. */
+    #[DataProvider('theTwoKeysBehindTheSwitch')]
+    public function test_with_the_switch_on_each_of_the_two_reads_the_operators_own_row(string $key): void
+    {
+        config(['gcc.notifications.vendor_due_payment_and_refund_request' => true]);
+        $this->messageFor(userType: 'seller', notificationKey: $key, text: 'A message the installer seeds for ' . $key);
+
+        $this->assertSame('A message the installer seeds for ' . $key, $this->resolver()->read($key, 'seller'));
+        $this->assertFalse($this->resolver()->read($key, 'customer'), 'and only for the user type it was written for');
     }
 
     // ---------------------------------------------------------------- 2. the payload per user type

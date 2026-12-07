@@ -1253,6 +1253,23 @@ return [
         //
         // It also does nothing at all until `2027_01_09_100000_add_idempotency_key_to_notification_send_attempts` has run.
         'idempotency' => filter_var(env('GCC_NOTIFICATION_IDEMPOTENCY', false), FILTER_VALIDATE_BOOLEAN),
+
+        // Whether the two VENDOR messages the key map has never answered are sent (owner-decisions item 18):
+        // `order_edit_due_payment_message`, which `OrderManager::sendPushNotificationAfterDuePayment()` raises when the customer pays the
+        // due amount of an edited order, and `refund_request_message`, which `RefundListener` is meant to choose when a refund is
+        // REQUESTED.
+        //
+        // OFF, which is the platform of today, to the message: `PushNotificationTrait::pushNotificationMessage()`'s map carries neither
+        // key, so the lookup reads no row, `sendOrderNotification()` finds no message and the vendor is told nothing -- while the admin's
+        // push-message screen offers both for editing and `InstallationTrail` seeds one of them, so an operator who switched them on
+        // believes both are being sent. A new refund request keeps borrowing the wording of a staff status change
+        // (`refund_request_status_changed_by_admin`), which is what it is sent under today.
+        //
+        // On, each is sent exactly as its neighbours are, under the operator's own row for that key -- which still decides whether it is
+        // sent at all, and whether it carries that operator's words. Two messages that reach a real seller then start arriving, which is
+        // why this is the owner's switch and not a default: docs/gcc/OWNER_DECISION_REGISTER.md, item 18. Nothing else about either path
+        // changes with it: the events, the listeners, the recipients and the payload are the ones already in service.
+        'vendor_due_payment_and_refund_request' => filter_var(env('GCC_NOTIFICATION_VENDOR_DUE_PAYMENT_AND_REFUND_REQUEST', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
     'loyalty' => [

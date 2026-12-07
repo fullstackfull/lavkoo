@@ -22,6 +22,16 @@ trait PushNotificationTrait
     use CommonTrait;
 
     /**
+     * The two keys `config('gcc.notifications.vendor_due_payment_and_refund_request')` adds to the map, each reading the
+     * `notification_messages` row the admin's push screen writes under that same name: the due payment of an edited order, and a vendor's
+     * notice of a new refund request.
+     */
+    private const THE_VENDOR_MESSAGES_THAT_WAIT_ON_A_DECISION = [
+        'order_edit_due_payment_message' => 'order_edit_due_payment_message',
+        'refund_request_message' => 'refund_request_message',
+    ];
+
+    /**
      * @param string $key
      * @param string $type
      * @param object|array $order
@@ -310,6 +320,14 @@ trait PushNotificationTrait
                 'your_referred_customer_has_been_place_order' => 'your_referred_customer_has_been_place_order',
                 'your_referred_customer_order_has_been_delivered' => 'your_referred_customer_order_has_been_delivered',
             ];
+
+            // Two keys the application PASSES and this map has never carried, so each read no row, found no message and sent nothing
+            // while the admin's push screen offered both for editing (owner-decisions item 18). They are added only when the operator
+            // switches them on, because turning them on starts sending two messages a real vendor does not receive today; off, this
+            // method answers exactly the 33 keys it has always answered. The operator's own row still decides each one.
+            if (config('gcc.notifications.vendor_due_payment_and_refund_request')) {
+                $notificationKey += self::THE_VENDOR_MESSAGES_THAT_WAIT_ON_A_DECISION;
+            }
             // A market's own wording for this message, where it has written one (I1-03). It answers null for the default market, for a
             // market with no override, and for every market while `gcc.notifications.market_templates` is off or its migration has not
             // run -- and on null this reads the one global row exactly as it always has. `false` is the market having switched the

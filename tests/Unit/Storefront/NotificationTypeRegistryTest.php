@@ -197,9 +197,14 @@ class NotificationTypeRegistryTest extends TestCase
     /**
      * Three pushes the code prepares and never sends. customer_block_message and customer_unblock_message are messages the push map
      * answers to, and their only sender, customerStatusUpdateNotification, is named by no other file. order_edit_due_payment_message is a
-     * message the admin can edit and a key the push map does not answer to at all, so the due-payment push that OrderManager raises,
-     * through OrderEditDuePaymentEvent and its listener, finds no message and sends nothing. Findings about the application, not about the
-     * marketing stop. Pinned so that sending any of them is deliberate.
+     * message the admin can edit and a key the push map's own literal does not answer to, so the due-payment push that OrderManager raises,
+     * through OrderEditDuePaymentEvent and its listener, finds no message and sends nothing -- which is what this platform ships, and is
+     * asserted of the map as the scanner reads it.
+     *
+     * Since 2026-12-07 that key, and `refund_request_message` beside it, are added to the map when
+     * `config('gcc.notifications.vendor_due_payment_and_refund_request')` is on, which is owner-decisions item 18 and is off by default;
+     * `Tests\Feature\Notifications\TheTwoVendorMessagesBehindTheSwitchTest` drives both states through the real senders. Findings about
+     * the application, not about the marketing stop. Pinned so that sending any of them is deliberate.
      */
     public function test_the_blocked_customer_pushes_and_the_due_payment_push_are_never_sent(): void
     {
@@ -210,7 +215,7 @@ class NotificationTypeRegistryTest extends TestCase
         $this->assertContains('customer_unblock_message', $answered);
         $this->assertSame(['app/Traits/PushNotificationTrait.php'], $named['customerStatusUpdateNotification'], 'their only sender has no caller');
 
-        $this->assertNotContains('order_edit_due_payment_message', $answered, 'the push map answers to no such key, so the send finds no message');
+        $this->assertNotContains('order_edit_due_payment_message', $answered, "the push map's literal answers to no such key, so with the switch off the send finds no message");
         $this->assertArrayHasKey('order_edit_due_payment_message', $this->scanner()->typesNamedInCode()[NotificationTypeRegistry::PUSH], 'the admin can still edit the message');
         $this->assertContains('app/Utils/OrderManager.php', $named['sendPushNotificationAfterDuePayment'], 'the push is raised; it is the message that is missing');
     }
