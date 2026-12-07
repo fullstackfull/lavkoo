@@ -18,6 +18,7 @@ use App\Models\Admin;
 use App\Models\Color;
 use App\Models\Order;
 use App\Models\Coupon;
+use App\Models\Currency;
 use App\Models\Seller;
 use App\Models\Product;
 use App\Models\Storage;
@@ -1551,6 +1552,19 @@ class OrderManager
                 commissionableAmount: $netLineAmount,
             );
 
+            // What money this line's three rows are in (D1-06). Read ONCE and handed to the snapshot and to both ledger entries below, so the
+            // commission charged on a line and the earning it is charged against cannot carry two different currencies -- the reason the company
+            // beside it is read once too. The amounts are the line's own, and the setting is the storefront's while one is served
+            // (StorefrontCurrency::override()), so a Kuwaiti line is labelled in dinars without this method knowing what a storefront is.
+            //
+            // The viewer's display currency is NOT a fallback here, and that is the change: this row took `session('currency_code')` whenever the
+            // default currency could not be found, which labelled a stored amount with the money the CUSTOMER happened to be browsing in -- the
+            // same defect VendorLedger::baseCurrency() records having fixed on the ledger's side, where a payout reads the code. The ledger
+            // answers null in that case and now so does this row: an unknown currency reads as unknown, and the three rows still agree.
+            $currency = app(StorefrontCurrency::class)->purchaseCurrencyCode(
+                picked: Currency::find(getWebConfig(name: 'system_default_currency'))?->code,
+            );
+
             $snapshot = \App\Models\OrderItemCommission::updateOrCreate(
                 ['order_details_id' => $orderDetailsId],
                 array_merge($calculated, [
@@ -1559,8 +1573,7 @@ class OrderManager
                     'seller_id' => $sellerId,
                     'seller_is' => $sellerIs,
                     'commission_rule_id' => $calculated['rule_id'],
-                    // Base currency, not the viewer's display currency — the amounts are stored in base.
-                    'currency' => optional(\App\Models\Currency::find(getWebConfig(name: 'system_default_currency')))->code ?? session('currency_code'),
+                    'currency' => $currency,
                 ])
             );
 
@@ -1600,6 +1613,7 @@ class OrderManager
                     referenceType: 'order_details',
                     referenceId: $orderDetailsId,
                     description: 'Order #' . $orderId,
+                    currency: $currency,
                     availableAt: $availableAt,
                     legalEntityId: $legalEntityId,
                 );
@@ -1612,6 +1626,7 @@ class OrderManager
                         referenceType: 'order_details',
                         referenceId: $orderDetailsId,
                         description: $calculated['rule_label'] ?? 'Marketplace commission',
+                        currency: $currency,
                         availableAt: $availableAt,
                         legalEntityId: $legalEntityId,
                     );
