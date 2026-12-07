@@ -24,10 +24,16 @@ final class MarketChooser
     {
     }
 
-    /** Whether a market may be given text of its own in this table at all: storefronts are on and the migration has run. */
-    public function isAvailable(HoldsAMarketsOwnRow $table): bool
+    /**
+     * Whether this table can hold one market's own text at all, which is true once its migration has added the column.
+     *
+     * It does NOT read the storefront switch, although both callers below are closed while that switch is off. The switch is
+     * {@see OperatorMarkets}' to read: it answers no markets at all while storefronts are off, so a second read here would be a second
+     * place to keep a rule in step with -- and one no test could tell apart from the first, which is exactly how such a copy goes wrong.
+     */
+    private function marketsMayHaveTheirOwn(HoldsAMarketsOwnRow $table): bool
     {
-        return (bool) config('gcc.storefronts.enabled', false) && $table->thePlatformsOwnRow() !== [];
+        return $table->thePlatformsOwnRow() !== [];
     }
 
     /**
@@ -37,13 +43,13 @@ final class MarketChooser
      */
     public function choices(HoldsAMarketsOwnRow $table): array
     {
-        return $this->isAvailable($table) ? $this->markets->choices() : [];
+        return $this->marketsMayHaveTheirOwn($table) ? $this->markets->choices() : [];
     }
 
     /** The market this request is editing, or null for the platform's own text, which is the screen as it has always been. */
     public function chosen(mixed $asked, HoldsAMarketsOwnRow $table): ?string
     {
-        return $this->isAvailable($table) ? $this->markets->oneOf($asked) : null;
+        return $this->marketsMayHaveTheirOwn($table) ? $this->markets->oneOf($asked) : null;
     }
 
     /**

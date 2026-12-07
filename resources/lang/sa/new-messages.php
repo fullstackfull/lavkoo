@@ -6537,4 +6537,10 @@ ____________________________________________________on_search_engines_and_see_th
 	'all_markets_platform_default' => 'كل الأسواق (صياغة المنصّة نفسها)',
 	'you_are_writing_the_wording_of_one_market' => 'أنت تكتب صياغة سوق واحد',
 	'a_message_left_empty_follows_the_platform_wording_shown_as_the_placeholder' => 'الرسالة التي تُترك فارغة تتبع صياغة المنصّة، وهي الظاهرة كنص توضيحي',
+	'you_are_writing_the_template_of_one_market' => 'أنت تكتب قالب سوق واحد',
+	'this_market_follows_the_platforms_template_until_you_save_one_of_its_own' => 'يتبع هذا السوق قالب المنصّة حتى تحفظ له قالبًا خاصًا به',
+	'the_platforms_template_is_not_changed_by_anything_on_this_screen' => 'لا يُغيّر أي شيء في هذه الشاشة قالب المنصّة',
+	'send_this_market_its_own_template' => 'أرسل لهذا السوق قالبه الخاص',
+	'switched_off_this_market_follows_the_platforms_template_and_keeps_its_own_wording' => 'عند الإيقاف يتبع هذا السوق قالب المنصّة ويحتفظ بصياغته الخاصة',
+	'remove_this_markets_template' => 'حذف قالب هذا السوق',
 ];

@@ -226,6 +226,20 @@ class SaudiRouteSurfaceTest extends TestCase
         'POST admin/attribute/{attribute}/option-values/store | admin.attribute.option-values.store',
         'POST admin/attribute/{attribute}/option-values/{value}/delete | admin.attribute.option-values.delete',
         'POST admin/attribute/{attribute}/option-values/{value}/status | admin.attribute.option-values.status',
+
+        // Refusing a currency the gateway cannot take (D2-V1). The rule it switches was already in the code and already off; it had no
+        // screen at all, so the only way to turn it on was a hand-written `business_settings` row, which is not a decision anybody should
+        // have to make in a database client. Inside the existing payment-method group, so behind admin + module:3rd_party_setup, and it
+        // writes one setting and nothing else. The Saudi platform is served nothing new: the switch it writes ships off, and off is the
+        // behaviour main has.
+        'POST admin/third-party/payment-method/currency-refusal | admin.third-party.payment-method.currency-refusal',
+
+        // Taking back one market's own e-mail template (I1-03), beside the save and the status change the group already serves. A removal
+        // and not a save, because a market that should follow the platform again has to have its row GONE: the resolver reads an override
+        // whole, so a row emptied field by field would send blank subjects. Same module:system_settings as the screen it belongs to, and
+        // it refuses any market the employee's country scope does not grant. It serves the Saudi platform nothing: with storefronts off
+        // the screen offers no market, so there is no market row to remove.
+        'POST admin/system-setup/email-templates/forget-market/{type}/{tab} | admin.system-setup.email-templates.forget-market',
     ];
 
     /**

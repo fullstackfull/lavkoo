@@ -35,12 +35,6 @@ final class MarketWording
     {
     }
 
-    /** Whether a market may be given wording of its own at all: storefronts are on and the column is there. */
-    public function isAvailable(): bool
-    {
-        return $this->chooser->isAvailable($this->resolver);
-    }
-
     /**
      * The markets this screen offers, empty while the mechanism is unavailable.
      *

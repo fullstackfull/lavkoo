@@ -7,7 +7,7 @@ use App\Enums\EmailTemplateKey;
         @foreach(EmailTemplateKey::ADMIN_EMAIL_LIST as $key=>$value)
             <li class="nav-item">
                 <a class="nav-link {{ Request::is('admin/system-setup/email-templates/admin/'.$value) ?'active':'' }}"
-                    href="{{ route('admin.system-setup.email-templates.view',['admin',$value]) }}">
+                    href="{{ route('admin.system-setup.email-templates.view',['admin',$value,'market' => request('market')]) }}">
                     {{ translate(str_replace('-','_',$value)) }}
                 </a>
             </li>

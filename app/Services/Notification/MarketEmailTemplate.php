@@ -3,6 +3,7 @@
 namespace App\Services\Notification;
 
 use App\Models\EmailTemplate;
+use App\Services\Notification\Contracts\HoldsAMarketsOwnRow;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Container\Attributes\Singleton;
@@ -38,7 +39,7 @@ use Illuminate\Support\Facades\Schema;
  * always read.
  */
 #[Singleton]
-final class MarketEmailTemplate
+final class MarketEmailTemplate implements HoldsAMarketsOwnRow
 {
     public const COLUMN = 'storefront_country';
 

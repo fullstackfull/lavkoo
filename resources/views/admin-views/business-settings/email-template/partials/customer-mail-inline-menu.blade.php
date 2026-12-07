@@ -7,7 +7,7 @@
         @foreach(EmailTemplateKey::CUSTOMER_EMAIL_LIST as $key=>$value)
             <li class="nav-item">
                 <a class="nav-link {{ Request::is('admin/system-setup/email-templates/customer/'.$value) ?'active':'' }}"
-                    href="{{route('admin.system-setup.email-templates.view',['customer',$value])}}">
+                    href="{{route('admin.system-setup.email-templates.view',['customer',$value,'market' => request('market')])}}">
                     {{translate(str_replace('-','_',$value))}}
                 </a>
             </li>

@@ -11880,4 +11880,10 @@ return [
 	'all_markets_platform_default' => 'All markets (the platform\'s own wording)',
 	'you_are_writing_the_wording_of_one_market' => 'You are writing the wording of one market',
 	'a_message_left_empty_follows_the_platform_wording_shown_as_the_placeholder' => 'A message left empty follows the platform wording, shown as the placeholder',
+	'you_are_writing_the_template_of_one_market' => 'You are writing the template of one market',
+	'this_market_follows_the_platforms_template_until_you_save_one_of_its_own' => 'This market follows the platform\'s template until you save one of its own',
+	'the_platforms_template_is_not_changed_by_anything_on_this_screen' => 'The platform\'s template is not changed by anything on this screen',
+	'send_this_market_its_own_template' => 'Send this market its own template',
+	'switched_off_this_market_follows_the_platforms_template_and_keeps_its_own_wording' => 'Switched off, this market follows the platform\'s template and keeps its own wording',
+	'remove_this_markets_template' => 'Remove this market\'s template',
 ];

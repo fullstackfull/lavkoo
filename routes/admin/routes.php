@@ -1345,6 +1345,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
                     Route::get('/' . '/{type}' . '/{tab}', 'getView')->name('view');
                     Route::post('update/{type}' . '/{tab}', 'update')->name('update');
                     Route::post( 'update-status/{type}' . '/{tab}', 'updateStatus')->name('update-status');
+                    Route::post('forget-market/{type}' . '/{tab}', 'forgetMarketTemplate')->name('forget-market');
                 });
             });
 
