@@ -45,9 +45,12 @@ use Tests\TestCase;
  *
  * ## The declared departures
  *
- * Three addresses main serves are not served here, and all three are deliberate; they are in
- * DECLARED_DEPARTURES with the reason. The test still fails for any other one, which is the point:
- * nothing may quietly stop being served.
+ * Twelve addresses main serves are not served here, and every one is deliberate; they are in
+ * DECLARED_DEPARTURES with the reason. Three were hardened or replaced. The other nine could never be
+ * served at all -- a module scaffold's resource routes and one blog POST, each naming a method or a
+ * view nobody wrote, so every request to one of them answered 500 ({@see
+ * \Tests\Unit\Architecture\EveryRouteCanBeServedTest}). The test still fails for any other one,
+ * which is the point: nothing may quietly stop being served.
  *
  * A route added or removed outside those lists fails this test, and the right answer is then to decide
  * whether it belongs in the list, not to widen the list reflexively.
@@ -242,7 +245,28 @@ class SaudiRouteSurfaceTest extends TestCase
         // gained the name customer-api.orders.digital-file, which nothing on main could call because on main it had none. The replacement is
         // in DECLARED_ADDITIONS.
         'GET api/v1/customer/order/digital-product-download/{id} | (none)' => 'replaced by the named, privatised route with an optional file name',
+
+        // The seven routes of `Route::resource('ai', AIController::class)`, registered by the AI module against a controller that had been
+        // scaffolded with four actions and never written. Three of them (POST, PUT/PATCH, DELETE) named methods that do not exist and
+        // answered 500; three more (create, show, edit) named views the scaffold never came with and answered 500 as well; the seventh,
+        // `GET ai`, served the scaffold's "Hello World" page on the public domain behind no middleware at all. Nothing in the application
+        // names one of these route names, the module's real screens are its AI settings under admin/third-party/ai-setting, and the
+        // auction auto-fill endpoints of the same module are untouched. Removed with the scaffolded controller and its two views; pinned as
+        // unservable-before-removal by EveryRouteCanBeServedTest.
+        'GET ai | ai.index' => 'removed: a module scaffold\'s "Hello World" page, public and unauthenticated',
+        'GET ai/create | ai.create' => 'removed: scaffolded resource route, its view was never written (500)',
+        'GET ai/{ai} | ai.show' => 'removed: scaffolded resource route, its view was never written (500)',
+        'GET ai/{ai}/edit | ai.edit' => 'removed: scaffolded resource route, its view was never written (500)',
+        'POST ai | ai.store' => 'removed: scaffolded resource route, no such controller method (500)',
+        'PUT ai/{ai} | ai.update' => 'removed: scaffolded resource route, no such controller method (500)',
+        'PATCH ai/{ai} | ai.update' => 'removed: scaffolded resource route, no such controller method (500)',
+        'DELETE ai/{ai} | ai.destroy' => 'removed: scaffolded resource route, no such controller method (500)',
+
+        // A POST of the blog module's admin routes to `BlogController::sectionView`, a method written nowhere in the module. No screen, no
+        // script and no route() call of the panel names it, so every request it could ever have taken answered 500.
+        'POST admin/blog/section-view | admin.blog.section-view' => 'removed: no such controller method (500), called by nothing',
     ];
+
     /** @return list<string> one line per route of this tree, as the fixture spells them */
     private function routesHere(): array
     {

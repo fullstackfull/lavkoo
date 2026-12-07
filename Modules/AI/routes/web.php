@@ -1,7 +1,6 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\AI\app\Http\Controllers\AIController;
 use Modules\AI\app\Http\Controllers\API\V3\AIAuctionProductController;
 
 /*
@@ -14,10 +13,6 @@ use Modules\AI\app\Http\Controllers\API\V3\AIAuctionProductController;
 | contains the "web" middleware group. Now create something great!
 |
 */
-
-Route::group([], function () {
-    Route::resource('ai', AIController::class)->names('ai');
-});
 
 Route::group(['prefix' => 'customer', 'as' => 'customer.', 'middleware' => ['customer']], function () {
     Route::group(['prefix' => 'auction/product', 'as' => 'auction.product.'], function () {
