@@ -9,7 +9,6 @@ use App\Http\Controllers\RestAPI\v3\seller\OrderController as SellerApiV3OrderCo
 use App\Http\Controllers\Vendor\Order\OrderController as VendorOrderController;
 use App\Models\Seller;
 use App\Repositories\WalletTransactionRepository;
-use App\Services\DeliveryManTransactionService;
 use App\Services\DeliveryManWalletService;
 use App\Services\OrderStatusHistoryService;
 use App\Services\Refund\RefundClaims;
@@ -384,7 +383,11 @@ class ReferralRewardCharacterizationTest extends TestCase
         $secondResponse = $this->deliverThroughAdminPanel(orderId: 100);
 
         $this->assertSame(1, $firstResponse->getData(true)['status']);
-        $this->assertSame(1, $secondResponse->getData(true)['status']);
+        $this->assertSame(
+            0,
+            $secondResponse->getData(true)['status'],
+            'the second submission loses the claim on delivered and is refused, rather than answering success and paying the delivery again',
+        );
         $rows = $this->referralRows(userId: null);
         $this->assertCount(1, $rows);
         $this->assertSame(self::REFERRER_ID, (int) $rows[0]->user_id);
@@ -469,7 +472,6 @@ class ReferralRewardCharacterizationTest extends TestCase
 
         return app(AdminOrderController::class)->updateStatus(
             $request,
-            app(DeliveryManTransactionService::class),
             app(DeliveryManWalletService::class),
             app(OrderStatusHistoryService::class),
             app(RefundClaims::class),
@@ -485,7 +487,6 @@ class ReferralRewardCharacterizationTest extends TestCase
 
         return app(VendorOrderController::class)->updateStatus(
             $request,
-            app(DeliveryManTransactionService::class),
             app(DeliveryManWalletService::class),
             app(OrderStatusHistoryService::class),
             app(RefundClaims::class),

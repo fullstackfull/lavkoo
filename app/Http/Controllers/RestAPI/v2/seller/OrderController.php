@@ -6,14 +6,13 @@ use App\Services\DigitalProductFileService;
 use App\Services\Loyalty\DeliveryEarnFacts;
 use App\Services\Loyalty\TheOrdersLoyaltyReward;
 use App\Services\Loyalty\WhenADeliveryEarnsPoints;
+use App\Services\DeliveryManWalletService;
 use App\Services\Refund\RefundClaims;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
 use App\Services\Storefront\LedgerOrigin;
 use App\Events\OrderStatusEvent;
 use App\Http\Controllers\Controller;
 use App\Models\DeliveryMan;
-use App\Models\DeliveryManTransaction;
-use App\Models\DeliverymanWallet;
 use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\ReferralCustomer;
@@ -27,7 +26,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
-use Ramsey\Uuid\Uuid;
 
 
 class OrderController extends Controller
@@ -241,6 +239,12 @@ class OrderController extends Controller
             return response()->json(['success' => 0, 'message' => $blockedReason], 200);
         }
 
+        // The move to delivered IS the claim on everything that move pays -- the shop's earnings, the courier's charge, the buyer's points
+        // (E-12, RF-04). The check above is a READ, which two taps on one order both pass before either writes, so both paid.
+        if ($request->order_status == 'delivered' && !app(RefundClaims::class)->claimOrderStatus(orderId: $order->id, status: 'delivered')) {
+            return response()->json(['success' => 0, 'message' => translate('order is already delivered')], 200);
+        }
+
         OrderStatusEvent::dispatch($request['order_status'], 'customer', $order);
         if ($request->order_status == 'canceled') {
             OrderStatusEvent::dispatch('canceled', 'delivery_man', $order);
@@ -259,37 +263,16 @@ class OrderController extends Controller
         $order->save();
 
         if ($order->delivery_man_id && $request->order_status == 'delivered') {
-            $dm_wallet = DeliverymanWallet::where('delivery_man_id', $order->delivery_man_id)->first();
-            // Both of these columns are base money already: `order_amount` is computed at checkout from base-money prices, and
-            // `deliveryman_charge` is converted INTO base by the admin write. Converting them again here credited a rider 100 for a
-            // 375 collection and paid 5.33 of a 20 incentive, while v3 of this same endpoint, the vendor panel and the delivery man's
-            // own API all add them as stored.
-            $cash_in_hand = $order->payment_method == 'cash_on_delivery' ? $order->order_amount : 0;
-
-            if (empty($dm_wallet)) {
-                DeliverymanWallet::create([
-                    'delivery_man_id' => $order->delivery_man_id,
-                    'current_balance' => $order?->deliveryman_charge ?? 0,
-                    'cash_in_hand' => $cash_in_hand,
-                    'pending_withdraw' => 0,
-                    'total_withdraw' => 0,
-                ]);
-            } else {
-                $dm_wallet->current_balance += $order?->deliveryman_charge ?? 0;
-                $dm_wallet->cash_in_hand += $cash_in_hand;
-                $dm_wallet->save();
-            }
-
-            if ($order->deliveryman_charge && $request->order_status == 'delivered') {
-                DeliveryManTransaction::create([
-                    'delivery_man_id' => $order->delivery_man_id,
-                    'user_id' => $seller->id,
-                    'user_type' => 'seller',
-                    'credit' => $order?->deliveryman_charge ?? 0,
-                    'transaction_id' => Uuid::uuid4(),
-                    'transaction_type' => 'deliveryman_charge'
-                ]);
-            }
+            // Both figures are base money as they stand -- `order_amount` is computed at checkout from base-money prices and
+            // `deliveryman_charge` is converted INTO base by the admin write -- and the credit itself is one write under the wallet's own
+            // row lock, with its ledger row in the same transaction.
+            app(DeliveryManWalletService::class)->creditTheDelivery(
+                deliveryManId: $order->delivery_man_id,
+                chargeInBaseMoney: $order->deliveryman_charge ?? 0,
+                cashInHandInBaseMoney: $order->payment_method == 'cash_on_delivery' ? $order->order_amount : 0,
+                creditedBy: 'seller',
+                creditorId: $seller->id,
+            );
         }
 
         // The shared rule (E-14, LO-08). Its default answers this channel exactly as the three conditions below it used to -- delivered,

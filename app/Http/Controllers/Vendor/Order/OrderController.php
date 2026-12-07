@@ -9,8 +9,6 @@ use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\DeliveryCountryCodeRepositoryInterface;
 use App\Contracts\Repositories\DeliveryManRepositoryInterface;
-use App\Contracts\Repositories\DeliveryManTransactionRepositoryInterface;
-use App\Contracts\Repositories\DeliveryManWalletRepositoryInterface;
 use App\Contracts\Repositories\DeliveryZipCodeRepositoryInterface;
 use App\Contracts\Repositories\LoyaltyPointTransactionRepositoryInterface;
 use App\Contracts\Repositories\OrderDetailRepositoryInterface;
@@ -36,7 +34,6 @@ use App\Services\CustomerWalletService;
 use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Wallet\WalletCreditRefused;
 use App\Services\DeliveryCountryCodeService;
-use App\Services\DeliveryManTransactionService;
 use App\Services\DeliveryManWalletService;
 use App\Services\DigitalProductFileService;
 use App\Services\OrderAddressUpdateService;
@@ -92,8 +89,6 @@ class OrderController extends BaseController
         private readonly DeliveryZipCodeRepositoryInterface         $deliveryZipCodeRepo,
         private readonly OrderDetailRepositoryInterface             $orderDetailRepo,
         private readonly WalletTransactionRepository                $walletTransactionRepo,
-        private readonly DeliveryManWalletRepositoryInterface       $deliveryManWalletRepo,
-        private readonly DeliveryManTransactionRepositoryInterface  $deliveryManTransactionRepo,
         private readonly OrderStatusHistoryRepositoryInterface      $orderStatusHistoryRepo,
         private readonly OrderTransactionRepositoryInterface        $orderTransactionRepo,
         private readonly LoyaltyPointTransactionRepositoryInterface $loyaltyPointTransactionRepo,
@@ -611,7 +606,6 @@ class OrderController extends BaseController
 
     public function updateStatus(
         Request                       $request,
-        DeliveryManTransactionService $deliveryManTransactionService,
         DeliveryManWalletService      $deliveryManWalletService,
         OrderStatusHistoryService     $orderStatusHistoryService,
         RefundClaims                  $claims,
@@ -701,8 +695,12 @@ class OrderController extends BaseController
         // it separately and identically and the owner's answer to E04-F10 has to land in both at once.
         $refundsThisCancel = WhenACancellationRefundsTheWallet::refunds($order, (string) $request['order_status']);
 
-        DB::transaction(function () use ($request, $order, $claims, $refundsThisCancel): void {
-            if (!$claims->claimOrderStatus(orderId: $request['id'], status: $request['order_status']) || !$refundsThisCancel) {
+        $claimedTheStatus = false;
+
+        DB::transaction(function () use ($request, $order, $claims, $refundsThisCancel, &$claimedTheStatus): void {
+            $claimedTheStatus = $claims->claimOrderStatus(orderId: $request['id'], status: $request['order_status']);
+
+            if (!$claimedTheStatus || !$refundsThisCancel) {
                 return;
             }
 
@@ -714,6 +712,12 @@ class OrderController extends BaseController
                 origin: LedgerOrigin::order(id: $order['id'], by: LedgerActor::Seller),
             );
         });
+        // The claim was already made here and its answer thrown away, so the loser of it carried on and paid the delivery again: the
+        // courier credited twice, two `deliveryman_charge` rows against one delivery, the shop settled twice (E-12, RF-04).
+        if ($request['order_status'] == 'delivered' && !$claimedTheStatus) {
+            return response()->json(['status' => 0, 'message' => translate('order_is_already_delivered')]);
+        }
+
         if ($request['order_status'] == 'delivered') {
             $this->orderRepo->update(id: $request['id'], data: ['payment_status' => 'paid', 'is_pause' => 0]);
             $this->orderDetailRepo->updateWhere(params: ['order_id' => $order['id']], data: ['delivery_status' => $request['order_status'], 'payment_status' => 'paid']);
@@ -787,25 +791,13 @@ class OrderController extends BaseController
         }
 
         if ($order['delivery_man_id'] && $request['order_status'] == 'delivered') {
-            $deliverymanWallet = $this->deliveryManWalletRepo->getFirstWhere(params: ['delivery_man_id' => $order['delivery_man_id']]);
-            $cashInHand = $order['payment_method'] == 'cash_on_delivery' ? $order['order_amount'] : 0;
-
-            if (empty($deliverymanWallet)) {
-                $deliverymanWalletData = $deliveryManWalletService->getDeliveryManData(id: $order['delivery_man_id'], deliverymanCharge: $order['deliveryman_charge'], cashInHand: $cashInHand);
-                $this->deliveryManWalletRepo->add(data: $deliverymanWalletData);
-            } else {
-                $deliverymanWalletData = [
-                    'current_balance' => $deliverymanWallet['current_balance'] + $order['deliveryman_charge'] ?? 0,
-                    'cash_in_hand' => $deliverymanWallet['cash_in_hand'] + $cashInHand ?? 0,
-                ];
-
-                $this->deliveryManWalletRepo->updateWhere(params: ['delivery_man_id' => $order['delivery_man_id']], data: $deliverymanWalletData);
-            }
-
-            if ($order['deliveryman_charge'] && $request['order_status'] == 'delivered') {
-                $deliveryManTransactionData = $deliveryManTransactionService->getDeliveryManTransactionData(amount: $order['deliveryman_charge'], addedBy: 'seller', id: $order['delivery_man_id'], transactionType: 'deliveryman_charge');
-                $this->deliveryManTransactionRepo->add($deliveryManTransactionData);
-            }
+            $deliveryManWalletService->creditTheDelivery(
+                deliveryManId: $order['delivery_man_id'],
+                chargeInBaseMoney: $order['deliveryman_charge'] ?? 0,
+                cashInHandInBaseMoney: $order['payment_method'] == 'cash_on_delivery' ? $order['order_amount'] : 0,
+                creditedBy: 'seller',
+                creditorId: auth('seller')->id(),
+            );
         }
 
         $orderStatusHistoryData = $orderStatusHistoryService->getOrderHistoryData(orderId: $request['id'], userId: auth('seller')->id(), userType: 'seller', status: $request['order_status']);

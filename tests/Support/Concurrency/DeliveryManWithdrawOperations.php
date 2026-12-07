@@ -29,6 +29,8 @@ use Illuminate\Support\Facades\DB;
  */
 final class DeliveryManWithdrawOperations
 {
+    use HoldsTheWalletLock;
+
     /**
      * @param array{request_id: int, approved: int, note?: string, hold_microseconds?: int} $args
      * @return array{status: int, body: mixed}
@@ -109,27 +111,6 @@ final class DeliveryManWithdrawOperations
         );
 
         return ['collection' => $collection->value];
-    }
-
-    /**
-     * Holds the worker after its first read of the wallet inside a transaction -- the read that took the row lock -- so the other worker
-     * is certainly waiting on that lock rather than merely following behind.
-     */
-    private static function pauseWhileHoldingTheWalletLock(int $microseconds): void
-    {
-        if ($microseconds <= 0) {
-            return;
-        }
-
-        $held = false;
-        DB::listen(static function (QueryExecuted $query) use (&$held, $microseconds): void {
-            if ($held || !str_contains($query->sql, 'deliveryman_wallets') || DB::transactionLevel() === 0) {
-                return;
-            }
-
-            $held = true;
-            usleep($microseconds);
-        });
     }
 
     /** @param array{approved: int, note?: string} $args */
