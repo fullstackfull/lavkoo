@@ -2,9 +2,12 @@
 
 namespace Tests\Support;
 
+use App\Enums\SessionKey;
+use App\Http\Controllers\Admin\POS\POSOrderController as AdminPanelTill;
 use App\Http\Controllers\RestAPI\v3\seller\OrderController as SellerOrderController;
 use App\Http\Controllers\RestAPI\v3\seller\POSController;
 use App\Http\Controllers\Vendor\Order\OrderEditController;
+use App\Http\Controllers\Vendor\POS\POSOrderController as VendorPanelTill;
 use App\Models\Order;
 use App\Models\Seller;
 use App\Models\User;
@@ -292,6 +295,43 @@ trait BuildsOrderMoneyRowCurrency
      *
      * @param array<string, mixed> $overrides
      */
+    /**
+     * The same sale rung up at one of the two PANEL tills -- the admin screen or the vendor screen -- instead of at the seller app's.
+     *
+     * They are a third and a fourth writer of an order and its lines, and they take their cart from the SESSION rather than from a request
+     * body, which is the whole reason they need a driver of their own: `CartService` reads the lines out of the key the current till
+     * customer names. Everything else is the sale {@see sellAtTheTill} places, so the two can be compared.
+     *
+     * @param 'admin'|'vendor' $till
+     */
+    protected function sellAtAPanelTill(string $till, int $productId): object
+    {
+        $this->giveTheTillItsOwnStock(productId: $productId);
+
+        $customer = 'walking-customer-1';
+        session([SessionKey::CURRENT_USER => $customer]);
+        session([$customer => [[
+            'id' => $productId, 'customerId' => 0, 'customerOnHold' => false, 'quantity' => 1, 'price' => 30, 'name' => 'A till line',
+            'productType' => 'physical', 'image' => 'x.png', 'discount' => 0, 'variant' => '', 'variations' => [],
+        ]]]);
+
+        $ordersBefore = DB::table('orders')->pluck('id')->all();
+
+        if ($till === 'vendor') {
+            $this->actingAs((new Seller())->forceFill(['id' => self::TILL_SELLER, 'f_name' => 'Vendor']), 'seller');
+        }
+
+        app($till === 'admin' ? AdminPanelTill::class : VendorPanelTill::class)->placeOrder(Request::create(
+            '/' . $till . '/pos/order-place',
+            'POST',
+            ['amount' => 30, 'fulfillment' => 'instant', 'type' => 'cash', 'paid_amount' => 30],
+        ));
+
+        $order = DB::table('orders')->whereNotIn('id', $ordersBefore)->first();
+
+        return $order ?? throw new RuntimeException('The ' . $till . ' till wrote no order, so there is nothing to read a currency off.');
+    }
+
     protected function sellAtTheTill(int $productId, array $overrides = []): object
     {
         $line = ['id' => $productId, 'variant' => null, 'quantity' => 1, 'price' => 30, 'discounted_price' => 30, 'discount' => 0, 'applied_tax_amount' => 0, 'coupon_discount' => 0, 'extra_discount' => 0, 'variation' => []];

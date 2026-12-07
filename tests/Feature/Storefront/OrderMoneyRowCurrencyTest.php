@@ -6,6 +6,7 @@ use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\BuildsOrderCurrencySurfaces;
@@ -229,6 +230,58 @@ class OrderMoneyRowCurrencyTest extends ApiAddressTestCase
 
         $this->assertSame(self::SOLD_IN, $line->currency_code, 'and the line takes that currency afterwards, not before the order exists');
         $this->assertSame(1.0, (float) $line->currency_rate);
+    }
+
+    /**
+     * The TWO PANEL tills, which recorded their order's currency and left its lines unlabelled.
+     *
+     * Three screens write a till sale on this platform -- the admin panel's, the vendor panel's and the seller app's -- and only the seller
+     * app's labelled the lines it wrote. The other two called `record()` and stopped there, so a Kuwaiti sale rung up on either panel got an
+     * order row saying "dinars at rate one" over lines that said nothing at all, and every reader of a line (the invoice, the seller's
+     * statement, a refund of that line) falls back to the platform's settings when the line is silent: thirty dinars printed as thirty
+     * riyals, under an order that says dinars.
+     *
+     * The case is parameterised over both screens rather than written twice, because the defect was the same omission in two files and a
+     * reader should see that it is one rule and not two.
+     *
+     * **The teeth.** Taking the two `stampMoneyRows()` calls out again reddens exactly these two cases and leaves the dormancy pair below
+     * green, which is what a dormancy case is for: it asserts the empty column the mutation produces by accident. `PosSingleCompanyTest`'s
+     * query pin (26/25/26) is unmoved by the repair, because an order that records no currency costs the writer two schema questions and no
+     * read, and that test does not count schema questions.
+     */
+    #[DataProvider('theTwoPanelTills')]
+    public function test_the_lines_of_a_panel_till_sale_record_the_currency_the_till_sold_in(string $till): void
+    {
+        $order = $this->sellAtAPanelTill(till: $till, productId: self::KUWAITI_PRODUCT);
+
+        $this->assertSame(self::SOLD_IN, $order->currency_code, 'the premise: the ' . $till . ' till stamps the order from the one country its lines belong to');
+
+        $line = DB::table('order_details')->where('order_id', $order->id)->sole();
+
+        $this->assertSame(self::SOLD_IN, $line->currency_code, 'the ' . $till . " till's line says nothing, so its amount is counted by the platform's settings and not by the order's own record");
+        $this->assertSame(1.0, (float) $line->currency_rate);
+    }
+
+    /**
+     * DORMANCY at the same two screens: a sale of the default storefront records no order currency, so the lines stay exactly as empty as
+     * they were and a Saudi till is untouched by this.
+     */
+    #[DataProvider('theTwoPanelTills')]
+    public function test_a_panel_till_sale_of_the_default_storefront_leaves_its_lines_alone(string $till): void
+    {
+        $order = $this->sellAtAPanelTill(till: $till, productId: self::SAUDI_PRODUCT);
+
+        $this->assertNull($order->currency_code, 'the default storefront of a converting platform records no currency');
+        $this->assertNull(
+            DB::table('order_details')->where('order_id', $order->id)->value('currency_code'),
+            'an order that records no currency may not hand one to its lines',
+        );
+    }
+
+    /** @return array<string, array{0: string}> */
+    public static function theTwoPanelTills(): array
+    {
+        return ['the admin panel' => ['admin'], 'the vendor panel' => ['vendor']];
     }
 
     /**
