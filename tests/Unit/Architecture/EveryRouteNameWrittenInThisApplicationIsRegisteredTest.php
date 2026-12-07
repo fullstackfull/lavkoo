@@ -80,27 +80,31 @@ final class EveryRouteNameWrittenInThisApplicationIsRegisteredTest extends TestC
     ];
 
     /**
-     * Views that no routed action renders. Each of these writes a name that does not exist, and the screen cannot be opened to find out:
-     * `Admin\TransactionController`, `Admin\IntegrationController`, `Admin\IntegrationTemplateController`,
-     * `Admin\DeliverySyriaSettingController` and `Admin\ThirdParty\RecaptchaController` are not reached by any route (the first four are
-     * imported by `routes/admin/routes.php` and used nowhere in it), and the remaining three views are rendered by nothing at all.
+     * Views that no routed action renders. Each of these writes a name that does not exist, and the screen cannot be opened to find out.
      *
-     * They are unfinished screens, not broken ones: the live delivery-syria screen is a different view
-     * (`admin-views.third-party.delivery-syria-index`), the live transaction exports have their own routes, and nothing links to any of
-     * these. Wiring one up means registering its route, and this is the list that says which name each is waiting for.
+     * The list is three names shorter than it was. {@see EveryControllerIsReachableTest} formalised the reachability of every class under
+     * a `Http/Controllers` folder, and the fourteen it proved superseded were removed with the views only they rendered -- which took
+     * `admin.third-party.captcha` (in `Admin\ThirdParty\RecaptchaController`'s view, superseded by
+     * `Admin\Settings\AuthenticationSecurityController`), `admin.transaction.transaction-export` (in `Admin\TransactionController`'s,
+     * superseded by `Admin\TransactionReportController`) and `admin.delivery-syria.settings.update` (in
+     * `Admin\DeliverySyriaSettingController`'s, superseded by `Admin\ThirdParty\DeliverySyriaController`, whose live screen is a
+     * different view) off it. A name written in a screen nobody can open is not a route somebody is waiting for when the screen itself
+     * is a second copy of a live one.
+     *
+     * What is left belongs to the three classes that census declares unreachable AND unreplaced -- `Admin\IntegrationController` and
+     * `Admin\IntegrationTemplateController` are two of them -- plus two names written in screens that ARE reachable and whose route is
+     * genuinely missing. They are unfinished screens, not broken ones: nothing links to any of them, and wiring one up means registering
+     * its route. This is the list that says which name each is waiting for.
      *
      * @var list<string>
      */
     private const IN_A_SCREEN_NO_ROUTE_RENDERS = [
         'admin.auction.time.update',
         'admin.business-settings.payment-method.payment-option',
-        'admin.delivery-syria.settings.update',
         'admin.integrations.chatwoot.save',
         'admin.integrations.templates.index',
         'admin.integrations.templates.save',
         'admin.pages-and-media.page-update',
-        'admin.third-party.captcha',
-        'admin.transaction.transaction-export',
     ];
 
     /**
