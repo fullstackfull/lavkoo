@@ -530,3 +530,97 @@ Measured per row, with the three that LOOK like it excluded because they are not
 
 Three rows that name an unread head were therefore NOT counted, which is the difference between a citation and
 raising MET by reclassification.
+
+## 12. Added 2026-12-07 ~07:15 UTC — three capabilities with no caller, two generated documents that lied, and the head the citations will name
+
+### F-69 closed in three places, two of them worse than deferred
+
+The row said the screen could not name a surface. That was true, and two things behind it were worse.
+
+1. **The screen.** `ThemeManager::publish()` had taken a `$channel` since the day it was built and **nothing in `app/`
+   ever gave it one**: both callers, `ThemeManagementController::publishVersion()` and the `theme:publish-due` command,
+   called it with two arguments. The publish form now carries a channel, offered only while
+   `gcc.theme.publish_per_channel` is on.
+2. **Neither surface was reading it.** `versionServedToTheWebBy()` and `versionServedToTheAppsBy()` had no caller
+   either; the website drew through `StorefrontThemeRenderer::publishedVersion()` and the app payload through
+   `ThemeDelivery::publishedVersion()`, both asking the same channel-blind question. A version published for one
+   surface was served to both, so the feature changed nothing anybody could see. Each service now asks its own
+   channel, and the two unreachable readers are deleted rather than left to be found again.
+3. **A real defect, found by writing the ordinary case down.** A shop has ONE design live everywhere; publishing a
+   redesign for the website alone **archived** it, leaving the apps — the surface this feature exists to protect —
+   with no live version at all. The everywhere version is now narrowed to the other channel, and archived only where
+   that channel already has a version of its own.
+
+And the list was wrong about what is live: with per-channel publishing a theme can have two published versions at
+once, and the screen showed `firstWhere('status', 'published')` — one of them, with nothing to say the other was also
+live. It now names every live version with its surface.
+
+A non-proof is written into the test rather than counted as coverage: pointing a surface back at the channel-blind
+`publishedVersion()` does **not** turn these cases red, because that query is `published()->first()` with no ORDER BY,
+so which of two published versions it answers is undefined. Pointing either surface at the OTHER surface's reader does
+turn them red, and that is what the inventory now pins by name.
+
+### The migration register claimed 31 of its 44 column rows added no column
+
+`docs/gcc/MIGRATION_REGISTER.md` is generated, and M2-23 leans on it. Four blind spots in the reader: a table named by
+a constant, a `Schema::create` inside a `foreach`, column types absent from its list, and columns added by a helper
+method of the same migration. "Adds none" rows went **44 → 3**, each of those three genuinely only `->change()`s a
+column. The over-correction is also recorded: the helper fallback first counted `->change()` statements as additions,
+so a scale-change migration read as six new columns, and statements containing `->change()` are now skipped.
+
+### The native Arabic reader's list had emptied itself
+
+R5 sends the reviewer to `ARABIC_TEXT_FOR_REVIEW.md`, which lists what **unmerged** work adds to `main`. The thirteen
+pull requests it named merged between 2026-11-18 and 2026-12-06 **with the reading still not done**, so regenerating
+the file dropped all 247 lines and both apps' 20: the tool exits 0 and writes a shorter document, and a gate nobody
+has opened would come to read as a gate with nothing left in it. A merge reads no Arabic.
+
+The merged parts are frozen verbatim under a heading that says so; the open work is a part of its own; and
+`AppArabicStringsAreOnTheReaderListTest` now fails if a regeneration drops the frozen rows again. Two defects in the
+tool were behind the regeneration: a three-dot span is measured from the merge base, so an un-rebased branch reports
+what the baseline changed since as its own addition — **PR 171, a documentation branch, was offering this reviewer
+1,925 live lines of `sa/new-messages.php`**, and the server half came to 9,153 lines in four pull requests. A line
+`main` already has is now left off, whoever reports it.
+
+Measured beside it, and **not** fixable in a pull request: `translate()` appends an unknown key with
+`ucfirst(str_replace('_', ' ', $key))` as its value, and counting values that equal exactly that gives **`ae` 7,231 of
+18,625**, `ks` 642 of 2,921, `sa` 303 of 6,564. So about two keys in five of the Arabic locale with the most runtime
+writes read as English, while this programme's curated Arabic went into `sa`, which has almost no runtime writes at
+all. Which locale the live site serves Arabic from needs the production settings this delegation does not allow.
+`resources/lang/ks` is a further oddity: `ks` is **Kashmiri** in `GlobalConstant`'s language list and has held Arabic
+since the initial commit of 2026-11-04.
+
+### The head the citations name, and the gate re-measured on it
+
+`4256f69b` is the last head with any code in it; everything pushed after it is Markdown, which
+`git diff --stat 4256f69b..HEAD` proves. **CI run 933** (`47769151090`) is dispatched **on the branch**, so a later
+push cannot cancel it — the pull-request runs on this branch have been cancelled by the next push five times in a row,
+which is why a dispatch is the only kind of run worth waiting for here. The duplicate pull-request run on the same
+head was cancelled by hand to free a runner.
+
+| check | result on `4256f69b` |
+|---|---|
+| every PHP file we own parses | **5,391 files, no syntax errors** |
+| `php scripts/ci/leak-guard.php --base=origin/main` | nothing that looks like a secret or personal data was added |
+| Saudi golden expectations | **all five blobs byte-identical to `main`'s**, compared by object hash, not by text |
+
+The Saudi guard still prints three `M` lines, and the reason is the merge base `ce536e2a`, which predates round 14's
+own merge into `main`: the guard re-reports a change `main` has already taken. `[saudi-baseline-change]` in the title
+is the procedure the guard itself prints; the script is untouched and nothing is added to any allowlist.
+
+### What the next session does first
+
+1. Read run 933, then `verify_citation_tests_ran.sh` before citing it: the five rows convert on a **reading**, and a
+   job that skipped a class is not a reading of it.
+2. Apply the five citations, append the ROUND 15 notes to axis-f 69 and axis-h 749/750/751, and leave those four rows
+   **CODED** until the run is read — they are notes, not a reclassification.
+3. Cut `gcc/r15-on-main` off `origin/main`, set its tree with `git read-tree -u --reset`, prove `git diff --stat`
+   against the feature head is empty, and open the **draft** PR with `[saudi-baseline-change]` in the title.
+4. Then go back to the per-row work `AFTER-THE-MERGE-WHAT-IS-ACTIONABLE.md` prescribes. Do not open another
+   documentation round, and do not re-run the classifier section 11 warns about.
+
+A local MariaDB strict pass over `tests/Feature/SalesChannels` + `tests/Feature/StaffScope` was **stopped at a
+background time limit without reporting**, twice costing about 50 minutes between them; it is not evidence and is not
+cited anywhere. The engine claim in the taxonomy notes is CI's, which runs both engines, and the one local MariaDB
+figure that IS cited (1,193 tests / 4,874 assertions, MariaDB 10.11.14 under `DB_STRICT_TESTS=1`) was measured and
+read before that.
