@@ -669,8 +669,10 @@ into `main`, are carried whole.
   the head being **ahead**, read one by one:
   - `decimal('order_due_amount', 16, 2)` → `decimal(..., 40, 20)`, the widening the commission work needed;
   - `private const NOT_CREDENTIALS` → `public const`, the identical six entries;
-  - three `sk_live_51H8wQ2eZvKYlo2C`-shaped example secrets → `'the-stored-credential'`, the deliberate leak-guard fix
-    so a test fixture is not shaped like a real key.
+  - three example secrets in test fixtures, each shaped like a live payment key, → `'the-stored-credential'`: the deliberate
+    leak-guard fix, so that a fixture is not shaped like a real key. The shapes themselves are **not reproduced here**, and
+    an earlier version of this line did reproduce one: run 944 failed `No secret or personal data added` on it, correctly,
+    and this line is the repair rather than an allowlist entry.
 
 ### 3. PR 220's changes are in PR 221 by construction
 
@@ -696,3 +698,45 @@ branch of theirs that `main` has not merged:
 
 **Conclusion: no completed work of any of the three repositories is missing from `main` or from the merge PR 221 will
 make.** The only differences found anywhere are places where the current head is ahead of an older branch.
+
+## The leak guard's one finding on run 944, and what was done about it (2026-12-07)
+
+`No secret or personal data added` failed on PR 221's run 944 with exactly one finding:
+
+```
+docs/gcc/MERGE-TO-MAIN-GATE.md:672  api-token
+```
+
+**The guard was right.** The line was mine, in the zero-lost-work section above: it recorded that three test fixtures whose
+example secret was shaped like a live payment key had been replaced by `'the-stored-credential'` — and it reproduced one of
+those shapes in order to say so. Writing a key shape into a report is exactly what the rule `api-token` exists to stop, and
+it is the third time in this repository that explaining a rule has tripped it (two allowlist entries say so of their own
+lines).
+
+**What the text was, and what was not done.** A documentation-example fragment of a fixture this repository had already
+replaced. It authenticates nothing, it is not a credential of this platform or of any account, and **nothing was rotated,
+because there was nothing to rotate.** No rule was relaxed, no allowlist was widened to a directory or a pattern, and the
+guard was not switched off for this run.
+
+**What was done, in the order the owner's instruction sets out:**
+
+1. **The line was repaired, not excused.** Line 672 now describes the shape without reproducing it. No line of this document
+   carries one.
+2. **One allowlist entry, as narrow as the mechanism allows**, for the line left inside the published commit — `1a9751e4`
+   here, `6c80fffa` on `gcc/r15-on-main` — which cannot be removed without rewriting published history, and history is not
+   rewritten. The entry names one rule, one document and one line, with the reason written out, exactly as the four
+   precedent entries for the same kind of finding do.
+3. **The guard was then shown still to catch the real cases**, in a throwaway repository holding the same shape in three
+   places:
+
+   | where the same shape was put | what the guard did |
+   |---|---|
+   | `docs/gcc/MERGE-TO-MAIN-GATE.md` line 672 — the one line the entry names | allowed, silently, as intended |
+   | `docs/gcc/MERGE-TO-MAIN-GATE.md` line **673** — another line of the same document | **caught** |
+   | `docs/gcc/ANOTHER-REPORT.md` line 672 — the same line number, another file | **caught** |
+   | `docs/gcc/ANOTHER-REPORT.md` line 673 | **caught** |
+
+   So the exception covers one line of one document and nothing else. `php scripts/ci/leak-guard.php --base=7df7b0f0` then
+   reports `nothing that looks like a secret or personal data was added`, and the guard's own 142 tests
+   (`tests/Unit/Deploy/LeakGuardTest.php`, `tests/Unit/Ci/ActionOnSecretDetectionIsWrittenDownTest.php`) are green.
+

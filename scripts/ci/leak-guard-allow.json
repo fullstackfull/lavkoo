@@ -167,6 +167,12 @@
             "path": "docs/gcc/tracker/axis-m-security-tests-and-deployment.md",
             "line": 562,
             "reason": "M2-04 test-plan line: it illustrates \"each market's own national format\" and carried one fabricated sample number per market, two of them Saudi-mobile-shaped. The samples are a data provider's, not anybody's number -- the Kuwaiti and Qatari siblings are plainly sequential -- so nothing was rotated. All six are now FORMAT MASKS (SA 0XXXXXXXXX) in the current tree, which says what the sentence means without a number in it; this entry covers only the string left inside the earlier commit b259ccd5^ of this same change, which cannot be removed without rewriting published history. Owner-approved 2026-11-30. Narrowed to this one rule, this one file and this one line."
+        },
+        {
+            "rule": "api-token",
+            "path": "docs/gcc/MERGE-TO-MAIN-GATE.md",
+            "line": 672,
+            "reason": "A payment-key SHAPE quoted in a Markdown report, in commit 1a9751e4 of the round-15 branch (6c80fffa on gcc/r15-on-main): the line records that three test fixtures whose example secret was shaped like a live key were replaced by 'the-stored-credential', and it reproduced one of those shapes while saying so. The guard was right to stop it, and the next commit of the same branch rewrites the line with no shape in it, so no current line of this document carries one. The text was a documentation-example fragment of a fixture this repository had already replaced: it authenticates nothing and was never a credential of this platform or of any account, so nothing was rotated. Narrowed to this one rule, this one document and this one line: the same shape at line 673 of this same document, and at either line of any other file, is still caught, measured in a throwaway repository and written down in the document itself under 'The leak guard's one finding on run 944'. Entered under the owner's standing instruction of 2026-12-07, which permits the documented exception with a precise, narrow reason once a finding is shown to be a false alarm and the guard is shown still to catch the real cases; no rule was relaxed and the guard was not switched off."
         }
     ]
 }
