@@ -1015,6 +1015,17 @@ return [
         // conversion minimum cannot be converted, and the only admin wallet action adds funds. So a refusal stands until somebody can zero the holding,
         // which is why the administrator's own deletion route is left unguarded, and why anonymising rather than refusing is the question for the owner.
         'refuse_while_balance_remains' => filter_var(env('GCC_REFUSE_ACCOUNT_DELETE_WITH_BALANCE', false), FILTER_VALIDATE_BOOLEAN),
+
+        // Whether an ORDER is history a closed account has to go on naming (E-08, the clause the criterion is still short of). Off by default, and
+        // off means the platform of today: an account that has never moved wallet money or loyalty points is REMOVED when it is closed, and a
+        // finished order it placed is left naming a row that is gone -- `orders.customer_id` carries no foreign key and nothing re-parents an
+        // order, so the order survives with a customer id nobody can resolve, and the oldest ones are the orders a store is most likely to be
+        // asked about. An ongoing order already refuses the deletion outright at both customer routes, so what this decides is only the finished
+        // ones. When it is on, an order counts the way a ledger movement counts: the account is ANONYMISED instead of removed, so the order still
+        // names a real row and nothing of the person is left on it. Turning it on makes a live store begin KEEPING rows it has never kept -- how
+        // long a closed customer's row may be held is a retention question for the owner and their legal advice, not an engineering one -- so it
+        // ships off and nothing changes until somebody decides.
+        'keep_the_row_an_order_names' => filter_var(env('GCC_KEEP_THE_ROW_AN_ORDER_NAMES', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
     'shipping' => [
