@@ -6,7 +6,6 @@ use App\Http\Controllers\Admin\Order\OrderController;
 use App\Http\Controllers\Admin\Order\RefundController;
 use App\Http\Requests\Admin\RefundStatusRequest;
 use App\Services\CustomerWalletService;
-use App\Services\DeliveryManTransactionService;
 use App\Services\DeliveryManWalletService;
 use App\Services\OrderEditReturnAmountService;
 use App\Services\OrderStatusHistoryService;
@@ -158,7 +157,6 @@ final class RefundFlows
 
         app(OrderController::class)->updateStatus(
             $request,
-            app(DeliveryManTransactionService::class),
             app(DeliveryManWalletService::class),
             app(OrderStatusHistoryService::class),
             app(RefundClaims::class),
