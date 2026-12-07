@@ -587,7 +587,12 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
     }
 
     /**
-     * Every device named got exactly one message in the step that has just run, for this order, of the type and with the key and the text the step is to send, and no mail reached the transport of the application.
+     * Every device named got exactly one message in the step that has just run, for this order, of the type and with the key and the text the step is to send; NO OTHER device was told anything; and no mail reached the transport of the application.
+     *
+     * The last clause is the one this file went without: each named device was checked for its one message, so a step that ALSO told
+     * somebody it should not -- the vendor of an order the administrator cancelled on the shopper's behalf, a second customer's device
+     * reached through a shared token -- passed with every assertion green. A push to a TOPIC carries no token and is not a push to a
+     * device (K-11), so topics are excluded from the comparison rather than counted as an unnamed device.
      *
      * @param array<string, array{type: string, key: string, text: string, refund_id: string}> $told the message each device was to get, by device
      */
@@ -608,6 +613,13 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
                 "what {$device} is told",
             );
         }
+
+        $devicesTold = array_values(array_unique(array_filter(array_map(static fn (array $push): ?string => $push['token'] ?? null, $sent))));
+        $named = array_keys($told);
+        sort($devicesTold);
+        sort($named);
+
+        $this->assertSame($named, $devicesTold, 'the devices told are exactly the ones this step names');
 
         $this->assertNoOrderMailWasSent();
     }
