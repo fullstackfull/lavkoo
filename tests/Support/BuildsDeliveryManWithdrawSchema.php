@@ -10,7 +10,8 @@ use Illuminate\Support\Facades\Schema;
  * The tables a delivery man's withdrawal is decided against, on top of the seller withdraw schema: `withdraw_requests` already carries
  * `delivery_man_id`, so what this adds is the delivery man and the wallet the decision moves.
  *
- * Shared by the SQLite feature test of the decision and the MySQL test of two decisions at once, so both are measured against one shape.
+ * Shared by the SQLite feature tests of the decision and of the filing, and by the MySQL tests that race each of them, so all four are
+ * measured against one shape.
  */
 trait BuildsDeliveryManWithdrawSchema
 {
@@ -31,6 +32,7 @@ trait BuildsDeliveryManWithdrawSchema
             $table->string('email')->nullable();
             $table->string('phone')->nullable();
             $table->string('password')->nullable();
+            $table->string('auth_token')->nullable();
             $table->string('fcm_token')->nullable();
             $table->string('app_language')->nullable();
             $table->boolean('is_active')->default(true);

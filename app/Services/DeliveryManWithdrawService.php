@@ -2,16 +2,101 @@
 
 namespace App\Services;
 
+use App\Enums\Wallet\CourierWithdrawalFiling;
 use App\Models\DeliverymanWallet;
 use App\Models\WithdrawRequest;
+use App\Traits\PreciseNumber;
 use Illuminate\Support\Facades\DB;
 
 class DeliveryManWithdrawService
 {
+    use PreciseNumber;
+
     /** What the `approved` column of a withdrawal request means: 0 is still pending, and these two are the decisions. */
     private const APPROVED = 1;
 
     private const DENIED = 2;
+
+
+    /**
+     * What a delivery man may ask to be paid out of this wallet: the balance, less the cash they are still holding and what earlier
+     * requests have already reserved.
+     *
+     * One rule, because the guard that decides whether a request may be filed and the reservation that files it must agree:
+     * `CommonTrait::delivery_man_withdrawable_balance()` is this computation over a wallet it reads for itself, and
+     * {@see self::file()} is this computation over the wallet row it has locked.
+     */
+    public function withdrawableOf(?object $wallet): string
+    {
+        if ($wallet === null) {
+            return '0';
+        }
+
+        $held = self::add($wallet->cash_in_hand ?? 0, $wallet->pending_withdraw ?? 0);
+        $withdrawable = self::sub($wallet->current_balance ?? 0, $held);
+
+        return self::compare($withdrawable, '0') > 0 ? $withdrawable : '0';
+    }
+
+    /**
+     * Files one withdrawal request of a delivery man and reserves its amount, against the wallet as it stands inside the transaction.
+     *
+     * Filing a request is a reservation: `pending_withdraw` is what keeps the same balance from being asked for twice, and an admin
+     * later pays against the row. The courier app read the wallet, worked out the withdrawable balance, INSERTED the request row and
+     * only then added the amount to `pending_withdraw` -- outside any transaction and with nothing locked. So two filings sent at once
+     * each passed the same check and both landed, reserving one balance twice; and a delivery man with no wallet row at all reached
+     * `$wallet->pending_withdraw` on null, which is a 500 AFTER the request row had been written, leaving a request nothing had
+     * reserved.
+     *
+     * The wallet row is the gate: it is read under its own lock inside the transaction that writes it, so a second filing waits and
+     * then reads what the first reserved. Nothing is written unless the locked row covers the amount.
+     *
+     * ONE NARROWING, said plainly: the amount is converted by `WithdrawRequestService::getWithdrawAmountInWalletCurrency()`, the one
+     * conversion the seller paths use, which refuses when the store has no usable USD row instead of falling back to a 1:1 rate. The
+     * courier path used `Convert::usd()` directly and would file a request at an invented rate; refusing is the rule the seller paths
+     * already apply to the same money.
+     *
+     * The amount is converted ONCE, here, and the caller is told which refusal to send: working it out in the controller as well meant
+     * reading the wallet a second time outside the lock, and calling `Convert::usd()` there was a division by zero on a store whose USD
+     * rate is unusable -- a 500 before this method could refuse.
+     *
+     * @return CourierWithdrawalFiling `Filed`, or the refusal to answer with; anything but `Filed` wrote nothing
+     */
+    public function file(int|string $deliveryManId, int|string|null $parentId, mixed $amount, mixed $note): CourierWithdrawalFiling
+    {
+        $amountInWalletCurrency = app(WithdrawRequestService::class)->getWithdrawAmountInWalletCurrency(requestedAmount: $amount);
+
+        if ($amountInWalletCurrency === null || self::compare($amountInWalletCurrency, '0') <= 0) {
+            return CourierWithdrawalFiling::NotAnAmount;
+        }
+
+        return DB::transaction(function () use ($deliveryManId, $parentId, $note, $amountInWalletCurrency): CourierWithdrawalFiling {
+            $wallet = DeliverymanWallet::query()
+                ->where('delivery_man_id', $deliveryManId)
+                ->lockForUpdate()
+                ->first();
+
+            if ($wallet === null || self::compare($this->withdrawableOf($wallet), $amountInWalletCurrency) < 0) {
+                return CourierWithdrawalFiling::BalanceDoesNotCover;
+            }
+
+            WithdrawRequest::query()->insert([
+                'delivery_man_id' => $deliveryManId,
+                ((int) $parentId === 0) ? 'admin_id' : 'seller_id' => $parentId,
+                'amount' => $amountInWalletCurrency,
+                'transaction_note' => $note,
+                'approved' => 0,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            $wallet->forceFill([
+                'pending_withdraw' => self::add($wallet->pending_withdraw ?? 0, $amountInWalletCurrency),
+            ])->save();
+
+            return CourierWithdrawalFiling::Filed;
+        });
+    }
 
     /**
      * @param object $request

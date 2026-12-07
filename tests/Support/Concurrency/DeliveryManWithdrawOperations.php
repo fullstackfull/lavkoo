@@ -3,19 +3,24 @@
 namespace Tests\Support\Concurrency;
 
 use App\Http\Controllers\Admin\Deliveryman\DeliverymanWithdrawController;
+use App\Http\Controllers\RestAPI\v2\delivery_man\WithdrawController as CourierWithdrawController;
 use App\Http\Controllers\Vendor\DeliveryMan\DeliveryManWithdrawController as VendorDeliveryManWithdrawController;
 use App\Http\Requests\Vendor\DeliveryManWithdrawRequest;
+use App\Models\DeliveryMan;
 use App\Models\Seller;
 use App\Services\DeliveryManService;
 use App\Services\DeliveryManWalletService;
 use App\Services\DeliveryManWithdrawService;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
- * What a worker process does in tests/Feature/Concurrency/DeliveryManWithdrawConcurrencyTest.php.
+ * What a worker process does in the two races over a delivery man's withdrawal: the DECISION of one
+ * (tests/Feature/Concurrency/DeliveryManWithdrawConcurrencyTest.php) and the FILING of one
+ * (tests/Feature/Concurrency/CourierWithdrawFilingConcurrencyTest.php).
  *
- * Each worker calls one of the two screens that decide a delivery man's withdrawal, and pauses after its first read of the request --
+ * Each decision worker calls one of the two screens that decide a delivery man's withdrawal, and pauses after its first read of the request --
  * the read the handler makes before any transaction. Every worker has then seen the same pending request and the same wallet before any
  * of them writes, which is the stale read the row lock inside the settlement has to survive.
  *
@@ -57,6 +62,49 @@ final class DeliveryManWithdrawOperations
         ))->updateStatus(self::decision($args), $args['request_id']);
 
         return ['status' => $response->getStatusCode(), 'body' => $response->getData(true)];
+    }
+
+    /**
+     * One delivery man filing a withdrawal through their own app, holding the wallet's row lock once it has it.
+     *
+     * The hold is INSIDE the transaction, after the locking read, which is the opposite of the decision operations above: there is no
+     * stale read to arrange any more -- the controller reads nothing before the service's transaction -- so what has to be shown is that
+     * the second worker WAITS for the row and then sees what the first reserved.
+     *
+     * @param array{delivery_man_id: int, amount: float|int|string, note?: string, hold_microseconds?: int} $args
+     * @return array{status: int, body: mixed}
+     */
+    public static function file(array $args): array
+    {
+        self::pauseWhileHoldingTheWalletLock((int) ($args['hold_microseconds'] ?? 0));
+
+        $request = Request::create('/', 'POST', ['amount' => $args['amount'], 'note' => $args['note'] ?? 'please pay me']);
+        $request['delivery_man'] = DeliveryMan::query()->find($args['delivery_man_id']);
+
+        $response = app(CourierWithdrawController::class)->sendWithdrawRequest($request, app(DeliveryManWithdrawService::class));
+
+        return ['status' => $response->getStatusCode(), 'body' => $response->getData(true)];
+    }
+
+    /**
+     * Holds the worker after its first read of the wallet inside a transaction -- the read that took the row lock -- so the other worker
+     * is certainly waiting on that lock rather than merely following behind.
+     */
+    private static function pauseWhileHoldingTheWalletLock(int $microseconds): void
+    {
+        if ($microseconds <= 0) {
+            return;
+        }
+
+        $held = false;
+        DB::listen(static function (QueryExecuted $query) use (&$held, $microseconds): void {
+            if ($held || !str_contains($query->sql, 'deliveryman_wallets') || DB::transactionLevel() === 0) {
+                return;
+            }
+
+            $held = true;
+            usleep($microseconds);
+        });
     }
 
     /** @param array{approved: int, note?: string} $args */
