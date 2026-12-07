@@ -371,6 +371,13 @@ class SellerWorkContinuesWhileAMarketIsStoppedTest extends TestCase
             $table->text('method_fields')->nullable();
             $table->boolean('is_default')->default(false);
             $table->boolean('is_active')->default(true);
+            // What `2026_04_28_000001_add_vendor_customer_status_to_withdrawal_methods_table` adds in production: whether a method is
+            // offered to vendors and whether it is offered to customers. The seller's own withdrawal screen asks for both of
+            // `App\Services\Marketplace\VendorWithdrawalMethod::OFFERED_TO_VENDORS`, so a table without this column answered the
+            // screen with `Unknown column 'vendor_status'` and the request 500d -- a divergence of this fixture from the schema the
+            // request runs against, and not a refusal the seller would ever see.
+            $table->tinyInteger('vendor_status')->default(0);
+            $table->tinyInteger('customer_status')->default(0);
             $table->timestamps();
         });
 
@@ -388,7 +395,10 @@ class SellerWorkContinuesWhileAMarketIsStoppedTest extends TestCase
         DB::table('withdrawal_methods')->insert([
             'id' => self::WITHDRAWAL_METHOD, 'method_name' => 'Bank transfer',
             'method_fields' => json_encode([['input_name' => 'iban', 'is_required' => 1]]),
-            'is_default' => 1, 'is_active' => 1,
+            // Offered to vendors, because the subject here is a market being stopped and not whether this method is on offer: a method
+            // the platform does not offer vendors is refused whatever the market's state, which is what
+            // PayoutDetailsNameAMethodVendorsAreOfferedTest is for.
+            'is_default' => 1, 'is_active' => 1, 'vendor_status' => 1, 'customer_status' => 0,
         ]);
         DB::table('vendor_withdraw_method_infos')->insert([
             'user_id' => self::SELLER, 'withdraw_method_id' => self::WITHDRAWAL_METHOD, 'method_name' => 'Bank transfer',
