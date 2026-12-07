@@ -3,6 +3,7 @@
 namespace App\Services\Seo;
 
 use App\Models\Redirect;
+use App\Services\Storefront\StorefrontMarketRows;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 
@@ -16,6 +17,8 @@ use Illuminate\Support\Facades\Schema;
  */
 class SlugRedirectSuggester
 {
+    private const TABLE = 'redirects';
+
     /** URL path patterns per entity type. {slug} is substituted. */
     private const PATTERNS = [
         'product'  => '/product/{slug}',
@@ -25,14 +28,25 @@ class SlugRedirectSuggester
         'blog'     => '/blog/{slug}',
     ];
 
+    public function __construct(private readonly StorefrontMarketRows $markets)
+    {
+    }
+
     /**
-     * Create a 301 from the old slug's path to the new one.
+     * Create a 301 from the old slug's path to the new one, in the market the entity belongs to.
      *
      * No-ops (returns null) when: the slug did not really change, the entity type has no known URL
      * pattern, the table is missing, or a rule for that source already exists — so it is safe to
      * call unconditionally after any save.
+     *
+     * `$market` is the market of the thing whose slug changed, and it matters because the rules are READ per market
+     * (`ApplySeoRedirects`): `/product/x` means a different page in each storefront, so a rule made for a Kuwaiti product and left
+     * unmarked is served to SAUDI shoppers -- for a product that is not theirs -- while Kuwait, whose product it was, goes on
+     * answering 404. An entity that names no market, and every caller of a platform-wide thing (a brand, a category), passes null and
+     * gets exactly the unmarked rule this made before; so does every installation with storefronts switched off or the column unbuilt,
+     * because the stamp comes from `StorefrontMarketRows` and it answers nothing in either state.
      */
-    public function suggest(string $entityType, ?string $oldSlug, ?string $newSlug): ?Redirect
+    public function suggest(string $entityType, ?string $oldSlug, ?string $newSlug, ?string $market = null): ?Redirect
     {
         $oldSlug = trim((string) $oldSlug);
         $newSlug = trim((string) $newSlug);
@@ -50,7 +64,16 @@ class SlugRedirectSuggester
         $from = str_replace('{slug}', $oldSlug, self::PATTERNS[$entityType]);
         $to   = str_replace('{slug}', $newSlug, self::PATTERNS[$entityType]);
 
-        if (Redirect::query()->where('from_path', $from)->exists()) {
+        $stamp = $market === null ? null : $this->markets->stampFor(self::TABLE, $market);
+        $rulesForThatPath = Redirect::query()->where('from_path', $from);
+
+        if ($stamp !== null) {
+            // The same market the rule would be made in, so another market's rule for the same path does not stand in for this one -- and,
+            // because the unmarked rows are the default market's, an older unmarked rule still stops a second default-market rule.
+            $rulesForThatPath = $this->markets->narrow($rulesForThatPath, self::TABLE, $stamp);
+        }
+
+        if ($rulesForThatPath->exists()) {
             return null; // never overwrite a rule an admin may have customized
         }
 
@@ -62,7 +85,7 @@ class SlugRedirectSuggester
             'is_active'       => true,
             'note'            => 'Auto-created after a ' . $entityType . ' slug change',
             'created_by_type' => 'system',
-        ]);
+        ] + ($stamp === null ? [] : [StorefrontMarketRows::COLUMN => $stamp]));
 
         Cache::forget(Redirect::ACTIVE_CACHE_KEY);
 

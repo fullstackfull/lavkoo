@@ -46,6 +46,7 @@ use App\Services\Storefront\ProductCountry;
 use App\Traits\FileManagerTrait;
 use App\Traits\ProductTrait;
 use App\Services\Catalog\ProductCodeScope;
+use App\Services\Seo\SlugRedirectSuggester;
 use App\Services\Catalog\ProductCopy;
 use App\Services\Catalog\ProductCopyRefused;
 use App\Services\Catalog\ProductCopyToCountry;
@@ -388,8 +389,14 @@ class ProductController extends BaseController
         $this->updateRestockRequestListAndNotify(product: $product, updatedProduct: $updatedProduct);
         $this->updateStockClearanceProduct(product: $updatedProduct);
 
-        // Preserve SEO value on a slug change: auto-create a 301 from the old product URL to the new one.
-        app(\App\Services\Seo\SlugRedirectSuggester::class)->suggest('product', $product['slug'] ?? null, $updatedProduct['slug'] ?? null);
+        // Preserve SEO value on a slug change: auto-create a 301 from the old product URL to the new one, in this product's own market --
+        // the rules are read per market, so a Kuwaiti product's rule left unmarked would be served to Saudi shoppers instead of to Kuwait.
+        app(SlugRedirectSuggester::class)->suggest(
+            entityType: 'product',
+            oldSlug: $product['slug'] ?? null,
+            newSlug: $updatedProduct['slug'] ?? null,
+            market: app(ProductCodeScope::class)->countryOfProduct($updatedProduct),
+        );
 
         $cartList = $this->cartRepo->getListWhere(filters: ['product_id' => $product['id']], dataLimit: 'all');
         CartManager::updateProductShippingCost(cartList: $cartList);
