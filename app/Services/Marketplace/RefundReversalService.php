@@ -142,19 +142,23 @@ class RefundReversalService
     }
 
     /**
-     * The currency a reversal is labelled with: the one the entry it reverses carries.
+     * The earning this reversal gives back, or null when the ledger holds none for the line -- which is also the currency a reversal is
+     * labelled with: the one the entry it reverses carries.
      *
      * A reversal has to run in the same ledger chain as the credit it gives back, or the earning and the refund
      * of one order line are two kinds of money (E-17.2): the line is settled as payable in one chain while its
      * refund waits in another that can never be collected, so a line refunded IN FULL leaves the marketplace
-     * owing the seller for it. The order's commission snapshot is not that currency. It is stamped when the
-     * order is placed and falls back to `session('currency_code')`, the currency the customer was BROWSING in
-     * (OrderManager::recordOrderItemCommission), so it can name a currency the earning never did; and where the
-     * earning carries no label at all, the reversal must carry none either to stay in the base-currency chain
-     * with it. The snapshot is the fallback for a line whose earning is not on the ledger, which is where it was
-     * the only answer available.
+     * owing the seller for it. The order's commission snapshot is not that currency: it is stamped when the order
+     * is placed, from the settings of that moment, so it can name a currency the earning never did -- and where
+     * the earning carries no label at all, the reversal must carry none either to stay in the base-currency
+     * chain with it. The snapshot is the fallback for a line whose earning is not on the ledger, which is where
+     * it was the only answer available.
+     *
+     * One way it could name a currency the earning never did is now closed at the source: the snapshot used to
+     * fall back to `session('currency_code')`, the money the customer was BROWSING in, and
+     * OrderManager::recordOrderItemCommission now hands the snapshot and both entries one answer. A snapshot
+     * written before that change can still carry such a label, which is the other reason this reads the entry.
      */
-    /** The earning this reversal gives back, or null when the ledger holds none for the line. */
     private function earningBeingReversed(OrderItemCommission $snapshot, int|string $orderDetailsId): ?VendorLedgerEntry
     {
         return $this->ledger->eventAlreadyRecorded(
