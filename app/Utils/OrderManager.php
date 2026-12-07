@@ -18,6 +18,7 @@ use App\Models\Admin;
 use App\Models\Color;
 use App\Models\Order;
 use App\Models\Coupon;
+use App\Models\Currency;
 use App\Models\Seller;
 use App\Models\Product;
 use App\Models\Storage;
@@ -1551,6 +1552,19 @@ class OrderManager
                 commissionableAmount: $netLineAmount,
             );
 
+            // What money this line's three rows are in (D1-06). Read ONCE and handed to the snapshot and to both ledger entries below, so the
+            // commission charged on a line and the earning it is charged against cannot carry two different currencies -- the reason the company
+            // beside it is read once too. The amounts are the line's own, and the setting is the storefront's while one is served
+            // (StorefrontCurrency::override()), so a Kuwaiti line is labelled in dinars without this method knowing what a storefront is.
+            //
+            // The viewer's display currency is NOT a fallback here, and that is the change: this row took `session('currency_code')` whenever the
+            // default currency could not be found, which labelled a stored amount with the money the CUSTOMER happened to be browsing in -- the
+            // same defect VendorLedger::baseCurrency() records having fixed on the ledger's side, where a payout reads the code. The ledger
+            // answers null in that case and now so does this row: an unknown currency reads as unknown, and the three rows still agree.
+            $currency = app(StorefrontCurrency::class)->purchaseCurrencyCode(
+                picked: Currency::find(getWebConfig(name: 'system_default_currency'))?->code,
+            );
+
             $snapshot = \App\Models\OrderItemCommission::updateOrCreate(
                 ['order_details_id' => $orderDetailsId],
                 array_merge($calculated, [
@@ -1559,23 +1573,20 @@ class OrderManager
                     'seller_id' => $sellerId,
                     'seller_is' => $sellerIs,
                     'commission_rule_id' => $calculated['rule_id'],
-                    // The currency the ORDER's own record says its amounts are in, falling back to what this row read before.
+                    // The currency the ORDER's own record says its amounts are in, and then the one answer read once above; never the money the
+                    // viewer happens to be browsing in.
                     //
-                    // The fallback is not dead code and the order of the two is the whole point. The amount handed in here is a LINE's net
-                    // amount, so it is counted in whatever money that line is: dinars on a storefront with its own currency. The old reading
-                    // asked `system_default_currency`, which looks like the platform's default and is not -- StorefrontCurrency intercepts that
-                    // setting and answers the SERVED storefront's currency -- so on a storefront request it already gave the right code. What it
-                    // gives on a request with no storefront settings in force is NOTHING: measured, the row then records null, because there is
-                    // no currency row to find and no session to fall back to. So this is not a wrong unit being corrected; it is a right answer
-                    // that depended on the request, now taken from the order's own saved record, which is the rule this platform states
-                    // everywhere else for a money row. An order that carries no currency -- the default storefront, a path that records no
-                    // storefront, an order placed before the columns -- falls through to exactly what it recorded before.
+                    // The order's record comes FIRST because a line is not always written while its order's storefront is being served: an edit
+                    // that adds a line, and a queue worker, have no storefront settings in force, and the order's saved record is the only thing
+                    // that still knows what its figures are counted in. `$currency` is the answer for every line written at placement, read once
+                    // and handed to the two ledger entries below as well, so the commission charged on a line and the earning it is charged
+                    // against cannot disagree.
                     //
-                    // The record is already there to read: OrderStorefrontSnapshot::record() stamps the order once every line is saved, which is
-                    // BEFORE the loop that reaches this method, and the docblock of that call says so for this very reason.
-                    'currency' => app(OrderStorefrontSnapshot::class)->currencyOfRecord(orderId: $orderId)
-                        ?? optional(\App\Models\Currency::find(getWebConfig(name: 'system_default_currency')))->code
-                        ?? session('currency_code'),
+                    // What is NOT here is the old third step, `session('currency_code')`, which labelled a stored amount with the money the
+                    // CUSTOMER was looking at whenever the default currency row could not be found -- the defect VendorLedger::baseCurrency()
+                    // records having fixed on the ledger's side, where a payout reads the code. An unknown currency now reads as unknown on all
+                    // three rows, which is the answer the ledger already gave.
+                    'currency' => app(OrderStorefrontSnapshot::class)->currencyOfRecord(orderId: $orderId) ?? $currency,
                 ])
             );
 
@@ -1615,6 +1626,7 @@ class OrderManager
                     referenceType: 'order_details',
                     referenceId: $orderDetailsId,
                     description: 'Order #' . $orderId,
+                    currency: $currency,
                     availableAt: $availableAt,
                     legalEntityId: $legalEntityId,
                 );
@@ -1627,6 +1639,7 @@ class OrderManager
                         referenceType: 'order_details',
                         referenceId: $orderDetailsId,
                         description: $calculated['rule_label'] ?? 'Marketplace commission',
+                        currency: $currency,
                         availableAt: $availableAt,
                         legalEntityId: $legalEntityId,
                     );

@@ -374,7 +374,16 @@ class OrderStorefrontSnapshotTest extends TestCase
             // Names it in the PUBLISHED rule beside the figure (`priced_when: currency_rate = 1`), so a reader of the number knows what makes
             // it safe to read. A string in an answer, not a query.
             'app/Services/PlatformAdmin/PlatformOverviewService.php',
-            // The one WRITER of orders.currency_rate on a NEW order, and the subject of this class.
+            // A WRITER, on the orders row it creates and nowhere else. It is one of the four paths in this application that create an
+            // `orders` row ({@see \Tests\Feature\Storefront\StorefrontOrderWritersTest}), and the only one that cannot call the snapshot
+            // first: a channel order is INSERTED whole, so there is no row for the snapshot to stamp until it exists. It therefore records
+            // the same thing the snapshot would have -- the market's own currency at a rate of one, read from
+            // `StorefrontCurrency::currencyOfSales()`, and only while storefront currencies are on and the column is there -- in the insert
+            // itself, and writes the rate on no row it did not just make. A market that trades in no currency of its own records none, which
+            // is what keeps a single-currency platform exactly as it was.
+            'app/Services/SalesChannels/Dispatch/ChannelOrderMaterializer.php',
+            // The WRITER of orders.currency_rate on an order that already exists, which is every path but the channel order above, and the
+            // subject of this class.
             'app/Services/Storefront/OrderStorefrontSnapshot.php',
             // D1-10: copies the order's record onto a REFUND row when that row is made. Reads orders.currency_rate; writes the refund table's own column, not this one.
             'app/Services/Storefront/RefundFromOriginalPayment.php',

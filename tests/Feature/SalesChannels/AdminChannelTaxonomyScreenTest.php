@@ -24,6 +24,27 @@ class AdminChannelTaxonomyScreenTest extends AdminSalesChannelsTestCase
 
     private const THEIR_CATEGORY = '1234';
 
+    /**
+     * Every word these screens ask `translate()` for and that only this work could supply.
+     *
+     * `AdminPagesTestCase` fails any test that renders a page holding an untranslated key, because `translate()` writes the key into
+     * `resources/lang/<locale>/new-messages.php` the first time it is asked for one -- but it can only report a CHANGED HASH, which
+     * names nothing. This case names them, so a word dropped from a locale is a sentence and not a hexadecimal string.
+     *
+     * The last two belong to the listing draft rather than to this screen: the product type a draft offers comes from the mappings
+     * recorded here, so the words arrived with the map and are guarded with it.
+     */
+    private const WORDS = [
+        'Channel_Taxonomy', 'channel_taxonomy_subtitle', 'channel_taxonomy_is_being_read', 'channel_taxonomy_is_not_being_read',
+        'record_a_mapping', 'channel_taxonomy_record_help', 'our_id', 'their_id', 'their_name_for_it', 'recorded_mappings', 'forget',
+        'no_taxonomy_mappings_yet', 'no_taxonomy_mappings_yet_help', 'channel_taxonomy_mapping_recorded',
+        'channel_taxonomy_mapping_not_recorded', 'channel_taxonomy_mapping_forgotten', 'channel_taxonomy_mapping_not_found',
+        'choose_the_channels_product_type', 'the_channels_product_type_from_the_list_help',
+    ];
+
+    /** The locales this platform ships words for. The other four `resources/lang` directories carry none of this module's text. */
+    private const LOCALES = ['en', 'sa', 'ae'];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -35,6 +56,33 @@ class AdminChannelTaxonomyScreenTest extends AdminSalesChannelsTestCase
         // The reader is a singleton and answers each question once per process, so a test that records a mapping mid-process has to be
         // able to ask again. `record()` forgets for the caller; this clears what the screen's own first read may have cached.
         app(ChannelTaxonomyMap::class)->forget();
+    }
+
+    /**
+     * Each kind the map knows is a word of its own, so a fourth kind added to `ChannelTaxonomyMap::KINDS` fails here until it has text
+     * rather than printing the key to an operator.
+     */
+    public function test_the_taxonomy_screens_words_exist_in_every_locale(): void
+    {
+        $words = self::WORDS;
+
+        foreach (ChannelTaxonomyMap::KINDS as $kind) {
+            $words[] = 'channel_taxonomy_kind_' . $kind;
+        }
+
+        $owed = [];
+
+        foreach (self::LOCALES as $locale) {
+            $messages = require base_path("resources/lang/{$locale}/new-messages.php");
+
+            foreach ($words as $key) {
+                if (!array_key_exists($key, $messages) || trim((string) $messages[$key]) === '') {
+                    $owed[] = "{$locale}: {$key}";
+                }
+            }
+        }
+
+        $this->assertSame([], $owed, 'these screens cannot be rendered until every one of these has text');
     }
 
     public function test_the_page_says_the_mappings_are_not_being_read_while_the_switch_is_off(): void

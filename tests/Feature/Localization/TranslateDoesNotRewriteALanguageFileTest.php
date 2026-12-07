@@ -37,6 +37,12 @@ use Tests\TestCase;
  *    those are the only ones a shopper reads. Nothing was filled by humanising a key into the locale it was missing from: that would
  *    move these four numbers without changing a word anybody sees, which is the one thing they must not be allowed to measure.
  *
+ *    **Lowered on 2026-12-07**, on the round-16 tree. The fifteen keys this round's screens added -- one market's own push wording,
+ *    one market's own e-mail template, the publish that says which surface it is for, and the per-market postal-code refusal -- were
+ *    written in all seven locales as text, English in `en`, `bd`, `es`, `in` and Arabic in `sa`, `ae`, `ks`, instead of being left for
+ *    `translate()` to invent at render time; two keys left the scan with the callers the round deleted. That is 1,073 -> 1,071,
+ *    1,216 -> 1,213, 3,122 -> 3,120 and 1,137 -> 1,135.
+ *
  * The figures are expected to FALL as the backlog is worked, and lowering them here is the whole point of the `<=`; a run that finds
  * fewer than the baseline is green and the baseline should then be lowered to the new figure.
  */
@@ -51,7 +57,7 @@ class TranslateDoesNotRewriteALanguageFileTest extends TestCase
      * `no_locale` is the worst case -- the key is absent everywhere, so every shop writes a file for it. The per-locale figures are
      * what one shop writes: a Saudi shop is short of `sa`, and that is the figure with the operational weight.
      */
-    private const BASELINE = ['no_locale' => 1073, 'en' => 1216, 'sa' => 3122, 'ae' => 1137];
+    private const BASELINE = ['no_locale' => 1071, 'en' => 1213, 'sa' => 3120, 'ae' => 1135];
 
     /**
      * The number of keys an ARABIC locale answers in LATIN script, which is the figure the four above hide.

@@ -368,7 +368,14 @@ class POSOrderController extends BaseController
                 // notifications about it, the company on its invoice and the wallet its refund would reach. The lines are saved above, which
                 // is what this reads. It is silent while storefronts are off or before the order column exists, so a Saudi till is unchanged,
                 // and it never rewrites a record an order already has.
-                app(OrderStorefrontSnapshot::class)->record(orderId: $orderId);
+                $storefrontSnapshot = app(OrderStorefrontSnapshot::class);
+                $storefrontSnapshot->record(orderId: $orderId);
+                // And then the LINES, which carried no currency at all while the order above carried one. A line's own amount is read by
+                // the invoice, the seller's statement and the refund, and every one of them falls back to the platform's settings when the
+                // line says nothing -- so a Kuwaiti till sale had its dinars printed as riyals line by line, under an order row that said
+                // dinars. The seller API's till already did this (RestAPI/v3/seller/POSController); these two panel tills did not. It has
+                // to come AFTER record(), which is what gives it the code to copy, and it writes nothing for an order that records none.
+                $storefrontSnapshot->stampMoneyRows(table: 'order_details', orderId: $orderId);
 
                 // The debit above was taken before this order existed, so the ledger row it wrote named no sale (E-05). It does now: the
                 // order is stamped onto it here, inside the same transaction, which also copies the sale's market off the order's own

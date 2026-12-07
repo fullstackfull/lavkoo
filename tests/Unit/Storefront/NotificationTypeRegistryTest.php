@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Storefront;
 
+use App\Enums\EmailTemplateKey;
 use App\Services\Notification\NotificationTypeRegistry;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -157,10 +158,11 @@ class NotificationTypeRegistryTest extends TestCase
         return $cases;
     }
 
-    public function test_only_the_two_marketing_senders_ask_the_stop(): void
+    public function test_only_the_marketing_senders_ask_the_stop(): void
     {
         $this->assertSame([
             'app/Http/Controllers/Admin/CartMarketingController.php',
+            'app/Listeners/SendReferralRegistrationNotificationListener.php',
             'app/Services/Retention/AbandonedCartService.php',
             'app/Services/Storefront/StorefrontMarketingStop.php',
         ], $this->scanner()->filesNaming('StorefrontMarketingStop'), 'A sender that asks the stop is a marketing sender: classify it in NotificationTypeRegistry and list it here. No order, refund, payment or code message asks it.');
@@ -197,9 +199,14 @@ class NotificationTypeRegistryTest extends TestCase
     /**
      * Three pushes the code prepares and never sends. customer_block_message and customer_unblock_message are messages the push map
      * answers to, and their only sender, customerStatusUpdateNotification, is named by no other file. order_edit_due_payment_message is a
-     * message the admin can edit and a key the push map does not answer to at all, so the due-payment push that OrderManager raises,
-     * through OrderEditDuePaymentEvent and its listener, finds no message and sends nothing. Findings about the application, not about the
-     * marketing stop. Pinned so that sending any of them is deliberate.
+     * message the admin can edit and a key the push map's own literal does not answer to, so the due-payment push that OrderManager raises,
+     * through OrderEditDuePaymentEvent and its listener, finds no message and sends nothing -- which is what this platform ships, and is
+     * asserted of the map as the scanner reads it.
+     *
+     * Since 2026-12-07 that key, and `refund_request_message` beside it, are added to the map when
+     * `config('gcc.notifications.vendor_due_payment_and_refund_request')` is on, which is owner-decisions item 18 and is off by default;
+     * `Tests\Feature\Notifications\TheTwoVendorMessagesBehindTheSwitchTest` drives both states through the real senders. Findings about
+     * the application, not about the marketing stop. Pinned so that sending any of them is deliberate.
      */
     public function test_the_blocked_customer_pushes_and_the_due_payment_push_are_never_sent(): void
     {
@@ -210,9 +217,45 @@ class NotificationTypeRegistryTest extends TestCase
         $this->assertContains('customer_unblock_message', $answered);
         $this->assertSame(['app/Traits/PushNotificationTrait.php'], $named['customerStatusUpdateNotification'], 'their only sender has no caller');
 
-        $this->assertNotContains('order_edit_due_payment_message', $answered, 'the push map answers to no such key, so the send finds no message');
+        $this->assertNotContains('order_edit_due_payment_message', $answered, "the push map's literal answers to no such key, so with the switch off the send finds no message");
         $this->assertArrayHasKey('order_edit_due_payment_message', $this->scanner()->typesNamedInCode()[NotificationTypeRegistry::PUSH], 'the admin can still edit the message');
         $this->assertContains('app/Utils/OrderManager.php', $named['sendPushNotificationAfterDuePayment'], 'the push is raised; it is the message that is missing');
+    }
+
+    /**
+     * A FOURTH thing the code prepares and never sends, found by asking of the e-mail family what the push map was asked of: of the
+     * seventeen keys of `App\Enums\EmailTemplateKey`, sixteen are offered on the admin's template screen and sent by a named caller.
+     * `order-delivered` is neither. It is declared in the enum, it has a row in `EmailTemplateService`'s hidden-field map, it is
+     * classified NECESSARY here -- and it is in none of the four lists that screen reads, so no operator can edit or switch it, and no
+     * file of `app/` or `Modules/` names it, in either of the two forms the code names a key by, beyond those three places. There is no title, no body and no sender: it is a vestige of the
+     * product this platform was built from, not a message a customer is failing to receive.
+     *
+     * Pinned rather than built. Writing it would mean authoring a customer-facing e-mail in two languages and switching on a message no
+     * tracker criterion asks for, which is the owner's call; the day somebody does, this case fails and the key is already classified.
+     */
+    public function test_the_delivered_order_email_is_declared_and_offered_to_nobody(): void
+    {
+        $lists = [EmailTemplateKey::ADMIN_EMAIL_LIST, EmailTemplateKey::VENDOR_EMAIL_LIST, EmailTemplateKey::CUSTOMER_EMAIL_LIST, EmailTemplateKey::DELIVERY_MAN_EMAIL_LIST];
+
+        $this->assertNotContains(EmailTemplateKey::ORDER_DELIVERED, array_merge(...$lists), 'no user type is offered this template, so no row is ever written for it');
+        $named = $this->scanner()->filesNamingEachOf("'" . EmailTemplateKey::ORDER_DELIVERED . "'", 'EmailTemplateKey::ORDER_DELIVERED');
+        $complaint = 'something now names the delivered-order e-mail. If it SENDS it, add the key to the list the operator edits and give it a title and a body; this case is the measurement that it was sent by nothing.';
+
+        $this->assertSame(
+            ['app/Enums/EmailTemplateKey.php', 'app/Services/Notification/NotificationTypeRegistry.php'],
+            $named["'" . EmailTemplateKey::ORDER_DELIVERED . "'"],
+            $complaint,
+        );
+        $this->assertSame(
+            ['app/Services/EmailTemplateService.php'],
+            $named['EmailTemplateKey::ORDER_DELIVERED'],
+            $complaint . ' Its one reference is the hidden-field map, which says which fields the screen would hide if the screen offered it.',
+        );
+        $this->assertSame(
+            NotificationTypeRegistry::NECESSARY,
+            NotificationTypeRegistry::classificationOf(channel: NotificationTypeRegistry::EMAIL, type: EmailTemplateKey::ORDER_DELIVERED),
+            'and it is classified already, so wiring it up does not have to classify it first',
+        );
     }
 
     public function test_a_type_nobody_classified_is_refused_rather_than_guessed(): void

@@ -667,8 +667,9 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
      * the platform came to show one reader two different figures for one sale: `TransactionReportController` calls
      * `getOrderTransactionListFormatedData()` at line 100 for the order-transaction page and at line 197 for its sheet, so those sixteen
      * money columns are the same sixteen, and one Kuwaiti settlement read 112.50SAR on the page and 30.000KD in the sheet. The transaction
-     * list page and the copy of it on a vendor's own record in the panel print five more; the expense page prints the one its sheet
-     * already printed correctly.
+     * copy of it on a vendor's own record in the panel prints five more; the expense page prints the one its sheet already printed
+     * correctly. The customer-wallet transaction LIST page was a sixth until `ca5a7c83` deleted it with the unreachable controller that was
+     * its only renderer -- nothing on this platform routed `admin-views.transaction.list`, so there is no document left to read.
      *
      * Pinned at source, for the reason {@see test_the_vendor_report_screen_prints_each_row_in_the_money_of_that_row} gives: the panel's
      * chrome is shared at BOOT from `business_settings`, which this world creates in its own setUp, so no page can be rendered here. What
@@ -683,7 +684,6 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
         $documents = [
             'the order-transaction page' => ['resources/views/admin-views/transaction/order-list.blade.php', 16],
             'the order-transaction sheet' => ['resources/views/file-exports/order-transaction-report-export.blade.php', 16],
-            'the transaction list page' => ['resources/views/admin-views/transaction/list.blade.php', 5],
             "one vendor's transactions in the panel" => ['resources/views/admin-views/vendor/view/transaction.blade.php', 5],
             'the expense page' => ['resources/views/admin-views/transaction/expense-list.blade.php', 1],
             'the expense sheet' => ['resources/views/file-exports/expense-transaction-report-export.blade.php', 2],

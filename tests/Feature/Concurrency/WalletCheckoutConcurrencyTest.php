@@ -43,9 +43,17 @@ class WalletCheckoutConcurrencyTest extends ApiAddressTestCase
 
         $this->assertSame([], array_values(array_filter($reports, fn (array $report): bool => !$report['ok'])), 'a worker failed: ' . json_encode($reports));
         $this->assertTrue(ConcurrentRunner::ranAtTheSameTime($reports), 'the checkouts did not overlap, so the test proves nothing');
+        // ONE of the two placed and the other did not, which is the property. WHICH refusal the loser gets is not: the worker answers
+        // 'refused' when the wallet debit was refused, and 'empty' when the writer placed nothing because the winner had already emptied
+        // the cart, and both are legitimate serialisations of two overlapping checkouts -- `ranAtTheSameTime()` proves the PROCESSES
+        // overlapped, not that the loser read the cart before the winner cleared it. Pinning 'refused' alone made a green run depend on
+        // which of the two the scheduler produced: CI run 942 of 2026-12-07 came back ['empty', 'placed'] on MariaDB with every money
+        // assertion below still true. The counts below are what makes this a test: exactly one order, one line, one unit off the shelf,
+        // one debit, and the balance sixty lighter -- so two placed orders fail here however they are spelled.
         $results = array_column($reports, 'result');
         sort($results);
-        $this->assertSame(['placed', 'refused'], $results);
+        $this->assertSame(['placed'], array_values(array_filter($results, static fn (string $result): bool => $result === 'placed')), 'exactly one of the two checkouts placed an order: ' . implode(', ', $results));
+        $this->assertSame([], array_values(array_diff($results, ['placed', 'refused', 'empty'])), 'the loser lost in one of the two ways the writer can refuse: ' . implode(', ', $results));
         $this->assertSame(1, DB::table('orders')->count(), 'exactly one order');
         $this->assertSame(1, DB::table('order_details')->count());
         $this->assertSame(9, (int) DB::table('products')->where('id', 1)->value('current_stock'), 'one unit left the shelf');

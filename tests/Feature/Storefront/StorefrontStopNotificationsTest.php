@@ -50,7 +50,8 @@ use Tests\Support\FakesPushNotifications;
  * What each step must have sent is asserted exactly: the device of each person named below got one message for that order, of the type and with the key the step raises and the text the operator switched on for it.
  * The status of an order, and the customer is told in each: moved by the administrator (confirmed, processing, out for delivery, delivered; canceled), by the vendor from the vendor panel (confirmed, delivered), from the
  * status route and from the order update route of the seller API v3 (confirmed, delivered) and from the seller API v2 (confirmed, out for delivery: that route refuses to deliver an unpaid order), and by the delivery man
- * from the delivery-man API (out for delivery, delivered). When the administrator cancels the order of a vendor that has a delivery man, the vendor and the delivery man are told as well. The refund of a line, and the
+ * from the delivery-man API (out for delivery, delivered), and by the administrator over a BATCH of orders of two markets at once, which is where
+ * the bulk route was found answering 500 to every batch it was ever given. When the administrator cancels the order of a vendor that has a delivery man, the vendor and the delivery man are told as well. The refund of a line, and the
  * customer is told in each: rejected and refunded by the administrator on an order of the shop, rejected by the administrator on an order of a vendor, rejected by the vendor in the panel, in the seller API v3 and in the
  * seller API v2. On an order of a vendor the vendor is told as well, in every one of these but the seller API v2, whose route raises no event for it. The refund the customer asks for while the storefront is in the
  * state, from the app and from the website: the vendor's device got one message, naming the order and the refund (RefundListener gives it the key of a status change by the staff, see NEW_REFUND_KEY). The amount of an
@@ -67,7 +68,7 @@ use Tests\Support\FakesPushNotifications;
  * PushNotificationTrait::pushNotificationMessage, so the push is dropped in a storefront that sells as well as in one that may not. The test asserts that no push is sent, in every state, as a characterisation:
  * the day the key is mapped it fails, and the assertion becomes one message to the vendor. The customer gets no message of a due payment from this path: the only recipient it names is the vendor.
  *
- * Not driven: the MyFatoorah refund, the bulk status route, the assignment of a delivery man, the expected delivery date and the delivery charge, the notification of an order edit and the reward of a referral; the
+ * Not driven: the MyFatoorah refund, the expected delivery date, the notification of an order edit and the reward of a referral; the
  * approval of a refund, and its payment by a vendor; the push to a vendor when the administrator delivers its order, and the pushes to a delivery man that a cancellation by the vendor or by the delivery man raises;
  * a queued listener run by a worker (the queue is sync here); the delivery of the message by Firebase to the device (the stub answers 200).
  */
@@ -92,6 +93,9 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
     private const WEBSITE_GUARD = 'web';
 
     private const CUSTOMER_DEVICE = 'device-of-the-customer';
+
+    /** The device of a second customer, so that a batch of two orders is a batch of two people and one of them being told twice is visible. */
+    private const OTHER_CUSTOMER_DEVICE = 'device-of-the-other-customer';
 
     private const VENDOR_DEVICE = 'device-of-the-vendor';
 
@@ -162,10 +166,13 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
         'order_refunded_message' => 'The refund of order #{orderId} was paid',
         'order_canceled' => 'The order #{orderId} was canceled',
         'order_edit_due_payment_message' => 'The due amount of order #{orderId} is to be paid in cash',
+        'delivery_man_assign_by_admin_message' => 'A courier was given order #{orderId}',
     ];
 
     private const DELIVERY_MAN_TEXTS = [
         'order_canceled' => 'The order #{orderId} was canceled: do not deliver it',
+        'new_order_assigned_message' => 'You have been given order #{orderId}',
+        'delivery_man_charge' => 'Your fee for order #{orderId} was set',
     ];
 
     /** The request middleware that needs the installation or is not what a staff test is about: the same ones the panel tests of the address work leave out. */
@@ -209,6 +216,12 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
             $table->decimal('edit_due_amount', 18, 12)->default(0);
             $table->decimal('edit_return_amount', 18, 12)->default(0);
             $table->decimal('deliveryman_charge', 16, 2)->default(0);
+            // What `addDeliveryMan` writes when an order is given to a courier, with production's own types
+            // (2022_03_17_070200 and 2025_07_24_223430).
+            $table->string('delivery_type')->nullable();
+            $table->string('delivery_service_name')->nullable();
+            $table->string('third_party_delivery_tracking_id')->nullable();
+            $table->timestamp('deliveryman_assigned_at')->nullable();
         });
         Schema::table('referral_customers', function (Blueprint $table) {
             $table->tinyInteger('ordered_notify')->default(0);
@@ -382,9 +395,9 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
     // ---- the order and the storefront --------------------------------------------------------------------------------------------------------
 
     /** @return array{0: User, 1: int} a customer with a device and the order that the real checkout of the storefront saved for them, of the shop itself or of the vendor */
-    private function placeAnOrder(string $country, bool $soldByTheVendor = false): array
+    private function placeAnOrder(string $country, bool $soldByTheVendor = false, string $device = self::CUSTOMER_DEVICE): array
     {
-        $customer = $this->makeCustomer(['cm_firebase_token' => self::CUSTOMER_DEVICE]);
+        $customer = $this->makeCustomer(['cm_firebase_token' => $device]);
         $this->fillTheCartFrom(customer: $customer, country: $country, productId: self::PRODUCTS[$country][$soldByTheVendor ? 'vendor' : 'house']);
 
         $orderId = (int) $this->asTheApp(customer: $customer, country: $country)->getJson(self::PLACE_ORDER)->assertOk()->json('order_ids.0');
@@ -587,7 +600,12 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
     }
 
     /**
-     * Every device named got exactly one message in the step that has just run, for this order, of the type and with the key and the text the step is to send, and no mail reached the transport of the application.
+     * Every device named got exactly one message in the step that has just run, for this order, of the type and with the key and the text the step is to send; NO OTHER device was told anything; and no mail reached the transport of the application.
+     *
+     * The last clause is the one this file went without: each named device was checked for its one message, so a step that ALSO told
+     * somebody it should not -- the vendor of an order the administrator cancelled on the shopper's behalf, a second customer's device
+     * reached through a shared token -- passed with every assertion green. A push to a TOPIC carries no token and is not a push to a
+     * device (K-11), so topics are excluded from the comparison rather than counted as an unnamed device.
      *
      * @param array<string, array{type: string, key: string, text: string, refund_id: string}> $told the message each device was to get, by device
      */
@@ -609,7 +627,42 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
             );
         }
 
+        $devicesTold = array_values(array_unique(array_filter(array_map(static fn (array $push): ?string => $push['token'] ?? null, $sent))));
+        $named = array_keys($told);
+        sort($devicesTold);
+        sort($named);
+
+        $this->assertSame($named, $devicesTold, 'the devices told are exactly the ones this step names');
+
         $this->assertNoOrderMailWasSent();
+    }
+
+    /**
+     * What each device was told in the step that has just run, by device, for a step that sends about MORE THAN ONE order and so cannot be
+     * read by {@see self::assertTheDevicesWereToldOnce}, which names one order.
+     *
+     * A device told twice keeps both texts joined, so a duplicate shows in the comparison as the two texts instead of the one expected
+     * rather than as a silently kept last message. A push to a topic carries no token and is not a push to a device (K-11).
+     *
+     * @return array<string, string> the text each device was sent, by device token, in token order
+     */
+    private function whatEachDeviceWasTold(): array
+    {
+        $told = [];
+
+        foreach ($this->takeThePushes() as $push) {
+            $token = $push['token'] ?? null;
+
+            if ($token === null) {
+                continue;
+            }
+
+            $told[$token] = isset($told[$token]) ? $told[$token] . ' AND THEN AGAIN: ' . $push['notification']['body'] : $push['notification']['body'];
+        }
+
+        ksort($told);
+
+        return $told;
     }
 
     private function assertTheCustomerWasToldOnce(int $orderId, string $messageKey): void
@@ -671,6 +724,111 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
             self::VENDOR_DEVICE => $this->toTheVendor(key: 'canceled'),
             self::DELIVERY_MAN_DEVICE => $this->toTheDeliveryMan(key: 'canceled'),
         ]);
+        $this->assertANewSaleFollowsTheState(shopper: $shopper, country: $country, state: $state);
+    }
+
+    /**
+     * The bulk status route, the one surface this class named as not driven and by far the heaviest: one request moves up to `BULK_LIMIT`
+     * orders by calling `updateStatus` once per id, so what it sends is the single-order fan-out multiplied, up to three hundred pushes
+     * from one press of one button ({@see \Tests\Feature\Notifications\OrderStatusNotificationWaitsOnTheQueueTest}).
+     *
+     * What it has to get right, and what nothing asserted before, is that each order of the batch is told about as its OWN order. The
+     * controller builds a fresh `Request` per id carrying only the id, the status and the user resolver -- no host, no storefront header,
+     * no currency -- so a batch is the case where one shared context would show: an operator's selection on one screen can hold orders of
+     * two storefronts, and if the loop took the first order's market, or the administrator's own, for the whole batch, one of these two
+     * customers would be told about an order that is not theirs, or told nothing.
+     *
+     * Driven with Kuwait browse-only and the default storefront selling, so the mixed batch also crosses a stop: the pushes of an order
+     * placed before the stop are sent during it, which is this class's subject, and the live market beside it is the control that a
+     * missing push would not have. Each customer is told exactly once, of their own order, and the route reports both as updated with
+     * nothing skipped.
+     */
+    public function test_the_administrator_moves_orders_of_two_markets_in_one_bulk_request_and_each_customer_is_told_of_their_own(): void
+    {
+        $this->skipInStrictModeUntilTheCouponCountIsFixed();
+        [, $kuwaitiOrder] = $this->placeAnOrder(country: 'KW');
+        [, $defaultOrder] = $this->placeAnOrder(country: 'SA', device: self::OTHER_CUSTOMER_DEVICE);
+        $this->putTheStorefrontIn(country: 'KW', state: StorefrontLifecycle::BROWSE_ONLY);
+
+        $this->asTheAdministrator()
+            ->postJson(route('admin.orders.bulk-status'), ['ids' => [$kuwaitiOrder, $defaultOrder], 'order_status' => 'confirmed'])
+            ->assertOk()
+            ->assertJsonPath('status', 1)
+            ->assertJsonPath('updated', 2)
+            ->assertJsonPath('skipped', []);
+
+        $this->assertSame(
+            ['confirmed', 'confirmed'],
+            [DB::table('orders')->where('id', $kuwaitiOrder)->value('order_status'), DB::table('orders')->where('id', $defaultOrder)->value('order_status')],
+            'both orders of the batch were moved',
+        );
+        $this->assertSame([
+            self::CUSTOMER_DEVICE => str_replace('{orderId}', (string) $kuwaitiOrder, self::CUSTOMER_TEXTS['order_confirmation_message']),
+            self::OTHER_CUSTOMER_DEVICE => str_replace('{orderId}', (string) $defaultOrder, self::CUSTOMER_TEXTS['order_confirmation_message']),
+        ], $this->whatEachDeviceWasTold(), 'each customer of the batch is told once, of their own order');
+        $this->assertNoOrderMailWasSent();
+    }
+
+    /**
+     * Giving an earlier order to a courier, which is the other surface this class named as not driven and the only one that tells a
+     * courier something other than a cancellation.
+     *
+     * `addDeliveryMan` raises two messages, and they go to two different people: the courier is told they have been given an order
+     * (`new_order_assigned_message`), and on an order of a vendor the SHOP is told a courier was assigned to one of its orders
+     * (`delivery_man_assign_by_admin_message`). Both keys are in the lookup of `PushNotificationTrait::pushNotificationMessage`, so both
+     * can be sent -- which two other advertised vendor messages cannot, and this case is the one that says so of these two by sending
+     * them. The customer is told nothing: this path names them nowhere.
+     *
+     * Driven on an order of the vendor placed before the state, in every state that may not sell and in the controls, like every other
+     * case here: a courier given an order of a stopped market still has to be told, because the order was taken while the market sold.
+     */
+    #[DataProvider('everyStateThatMayNotSellAndItsControl')]
+    public function test_the_courier_and_the_shop_are_told_when_the_administrator_gives_an_earlier_order_of_the_vendor_to_a_courier_in_every_state_that_may_not_sell(string $country, ?string $state): void
+    {
+        $this->skipInStrictModeUntilTheCouponCountIsFixed();
+        [, $orderId] = $this->placeAnOrder(country: $country, soldByTheVendor: true);
+        $shopper = $this->stopWithANewSaleWaiting(country: $country, state: $state);
+
+        $this->asTheAdministrator()
+            ->getJson(route('admin.orders.add-delivery-man', ['order_id' => $orderId, 'd_man_id' => self::DELIVERY_MAN_ID]))
+            ->assertOk()
+            ->assertJsonPath('status', true);
+
+        $this->assertSame(
+            self::DELIVERY_MAN_ID,
+            (int) DB::table('orders')->where('id', $orderId)->value('delivery_man_id'),
+            'the order was given to the courier',
+        );
+        $this->assertTheDevicesWereToldOnce(orderId: $orderId, told: [
+            self::DELIVERY_MAN_DEVICE => $this->toTheDeliveryMan(key: 'new_order_assigned_message'),
+            self::VENDOR_DEVICE => $this->toTheVendor(key: 'delivery_man_assign_by_admin_message'),
+        ]);
+        $this->assertANewSaleFollowsTheState(shopper: $shopper, country: $country, state: $state);
+    }
+
+    /**
+     * Setting the courier's fee on an earlier order, which tells the courier and nobody else.
+     *
+     * The write itself is driven elsewhere, in the money the order was sold in
+     * ({@see OrderCurrencyOnEverySurfaceTest::test_an_incentive_typed_on_a_kuwaiti_order_is_recorded_in_dinars}); what was never driven is
+     * the message it raises, and the courier is the only recipient this path names. The other field of the same endpoint, the expected
+     * delivery date, writes a history row this world has no table for and is still not driven here.
+     */
+    #[DataProvider('everyStateThatMayNotSellAndItsControl')]
+    public function test_the_courier_is_told_when_the_administrator_sets_their_fee_on_an_earlier_order_in_every_state_that_may_not_sell(string $country, ?string $state): void
+    {
+        $this->skipInStrictModeUntilTheCouponCountIsFixed();
+        [, $orderId] = $this->placeAnOrder(country: $country, soldByTheVendor: true);
+        DB::table('orders')->where('id', $orderId)->update(['delivery_man_id' => self::DELIVERY_MAN_ID]);
+        $shopper = $this->stopWithANewSaleWaiting(country: $country, state: $state);
+
+        $this->asTheAdministrator()
+            ->postJson(route('admin.orders.amount-date-update'), ['order_id' => $orderId, 'field_name' => 'deliveryman_charge', 'field_val' => 20])
+            ->assertOk()
+            ->assertJsonPath('status', true);
+
+        $this->assertSame(20.0, (float) DB::table('orders')->where('id', $orderId)->value('deliveryman_charge'), 'the fee is on the order');
+        $this->assertTheDevicesWereToldOnce(orderId: $orderId, told: [self::DELIVERY_MAN_DEVICE => $this->toTheDeliveryMan(key: 'delivery_man_charge')]);
         $this->assertANewSaleFollowsTheState(shopper: $shopper, country: $country, state: $state);
     }
 

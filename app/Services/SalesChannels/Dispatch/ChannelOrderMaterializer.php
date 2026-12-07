@@ -12,6 +12,8 @@ use App\Services\Fulfillment\OrderItemOwnershipSnapshotter;
 use App\Services\Fulfillment\Support\ProviderCurrency;
 use App\Services\SalesChannels\Support\ChannelAccountCountry;
 use App\Services\Storefront\OneSellingCompanyPerOrder;
+use App\Services\Storefront\OrderStorefrontSnapshot;
+use App\Services\Storefront\StorefrontCurrency;
 use App\Utils\OrderManager;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -119,9 +121,20 @@ class ChannelOrderMaterializer
                 throw new DispatchRefused('order_mixes_selling_companies');
             }
 
-            $orderId = $this->insertOrder($locked, $recipient);
+            $marketAndMoney = $this->marketAndMoneyOf($locked);
+            $orderId = $this->insertOrder($locked, $recipient, $marketAndMoney);
             foreach ($lines as $line) {
                 $this->insertLine($orderId, $locked, $line, $provider, $products[(int) $line->product_id] ?? null);
+            }
+            // The lines' own money labels, written by the platform's own writer and from the order's SAVED record, which is why this is here
+            // and not in insertLine(): a line asked at the moment it is inserted would find the order it belongs to not yet readable.
+            //
+            // Asked only when the order above actually recorded a currency, which the array already says. The writer answers nothing for an
+            // order that recorded none -- that is its own rule and the website's checkout relies on it -- but reaching it costs three reads
+            // to be told so, on every dispatch of a platform that has storefront currencies switched off. The condition is what keeps a
+            // Saudi dispatch at the query count ChannelOrderSingleCompanyTest pins.
+            if (isset($marketAndMoney['currency_code'])) {
+                app(OrderStorefrontSnapshot::class)->stampMoneyRows(table: 'order_details', orderId: $orderId);
             }
 
             $locked->forceFill(['order_id' => $orderId, 'execution_policy' => ExecutionPolicy::Managed->value, 'provider' => $provider])->save();
@@ -139,7 +152,8 @@ class ChannelOrderMaterializer
         }, 3);
     }
 
-    private function insertOrder(ExternalOrderMapping $mapping, ChannelRecipient $recipient): int
+    /** @param array<string, string|int> $marketAndMoney the market and money columns {@see marketAndMoneyOf} answered, which may be none */
+    private function insertOrder(ExternalOrderMapping $mapping, ChannelRecipient $recipient, array $marketAndMoney): int
     {
         $orderId = (int) OrderManager::generateNewOrderID();
         $total = $this->stored($mapping->order_total);
@@ -178,13 +192,14 @@ class ChannelOrderMaterializer
             'updated_at' => $now,
         ];
 
-        DB::table('orders')->insert($this->rowFor('orders', $row + $this->marketOf($mapping)));
+        DB::table('orders')->insert($this->rowFor('orders', $row + $marketAndMoney));
 
         return $orderId;
     }
 
     /**
-     * The market a channel order was sold in, for the order row: the market of the ACCOUNT the channel order came through (M2-13).
+     * The market a channel order was sold in and the money that market trades in, for the order row: the market of the ACCOUNT the channel
+     * order came through (M2-13), and its currency beside it (D1-06).
      *
      * A channel order has no cart of ours, no storefront request and no customer, so the only thing on it that knows a market is the
      * account: a Trendyol storefront code, a noon country, an Amazon marketplace. `ChannelAccountCountry` already answers that question for
@@ -198,11 +213,11 @@ class ChannelOrderMaterializer
      * **Dormant.** `gcc.sales_channels.dispatch.stamp_market` ships off and the column is only written where `orders` has it, so a channel
      * order is created exactly as it is today -- no market on the row, nothing refused -- until an operator turns it on.
      *
-     * @return array<string, string> the one column to add to the order row, or none at all
+     * @return array<string, string|int> the market columns to add to the order row, or none at all
      *
      * @throws DispatchRefused
      */
-    private function marketOf(ExternalOrderMapping $mapping): array
+    private function marketAndMoneyOf(ExternalOrderMapping $mapping): array
     {
         if (!(bool) config('gcc.sales_channels.dispatch.stamp_market', false) || !Schema::hasColumn('orders', 'storefront_country')) {
             return [];
@@ -215,7 +230,38 @@ class ChannelOrderMaterializer
             throw new DispatchRefused('account_names_no_market');
         }
 
-        return ['storefront_country' => strtoupper($market)];
+        $market = strtoupper($market);
+
+        return ['storefront_country' => $market] + $this->moneyOf(market: $market);
+    }
+
+    /**
+     * The money the market trades in, written onto the order beside the market itself.
+     *
+     * An order that records a market and no money is an order whose own figures nobody can label: every per-order document and every money
+     * row of this platform reads `orders.currency_code` and falls back to the platform's settings when it is empty, so a channel order
+     * stamped with Kuwait and nothing else would have its dinars printed as riyals. This writes what
+     * {@see \App\Services\Storefront\OrderStorefrontSnapshot} writes for an order of our own checkout, from the same reader and in the
+     * same shape -- the code, and a rate of one, because the amounts ARE in that currency and were never converted.
+     *
+     * Empty, and the columns therefore left null, in the cases that reader also answers nothing for: the currency switch off, the money
+     * columns not migrated, and a market whose currency is not active or which is the platform's own under a converting currency model.
+     * Null is what every reader of these columns treats as "print by the platform's settings as before", so a channel order of such a
+     * market is exactly the order it is today.
+     *
+     * @return array<string, string|int>
+     */
+    private function moneyOf(string $market): array
+    {
+        $storefrontCurrency = app(StorefrontCurrency::class);
+
+        if (!$storefrontCurrency->isEnabled() || !Schema::hasColumn('orders', 'currency_code')) {
+            return [];
+        }
+
+        $currency = $storefrontCurrency->currencyOfSales(country: $market);
+
+        return $currency === null ? [] : ['currency_code' => $currency->code, 'currency_rate' => 1];
     }
 
     /**

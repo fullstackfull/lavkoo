@@ -28,6 +28,7 @@ DELETE admin/reviews/search-product | admin.reviews.search-product
 DELETE admin/reviews/search-vendor | admin.reviews.search-vendor
 DELETE admin/seo-settings/error-logs/delete-selected-error-logs | admin.seo-settings.error-logs.delete-selected-error-logs
 DELETE admin/seo-settings/error-logs/index | admin.seo-settings.error-logs.
+DELETE admin/shipping/route-rates/{id} | admin.shipping.route-rates.destroy
 DELETE admin/system-setup/language/auto-translate-all/{lang} | admin.system-setup.language.auto-translate-all
 DELETE admin/system-setup/language/auto-translate/{lang} | admin.system-setup.language.auto-translate
 DELETE admin/system-setup/theme/setup | admin.system-setup.theme.setup
@@ -35,6 +36,9 @@ DELETE admin/third-party/withdraw-method/delete/{id} | admin.third-party.withdra
 DELETE admin/vat-tax/update-vat-tax-data | admin.vat-tax.update
 DELETE admin/vendors/{id} | admin.vendors.destroy
 DELETE ai/{ai} | ai.destroy
+DELETE api/platform-admin/v1/devices/{id} | platform_admin.device.forget
+DELETE api/platform-admin/v1/sessions | platform_admin.sessions.end_others
+DELETE api/platform-admin/v1/sessions/{id} | platform_admin.session.revoke
 DELETE api/v1/cart/remove | (none)
 DELETE api/v1/cart/remove-all | (none)
 DELETE api/v1/customer/address | (none)
@@ -147,6 +151,7 @@ GET admin/app-carousel | admin.app-carousel.index
 GET admin/attribute/get-translation-data/{id} | admin.attribute.translation-data
 GET admin/attribute/update/{id} | admin.attribute.update
 GET admin/attribute/view | admin.attribute.view
+GET admin/attribute/{attribute}/option-values | admin.attribute.option-values.index
 GET admin/auction/product/auction-info-auto-fill | admin.auction.product.auction-info-auto-fill
 GET admin/auction/product/description-auto-fill | admin.auction.product.description-auto-fill
 GET admin/auction/product/general-setup-auto-fill | admin.auction.product.general-setup-auto-fill
@@ -163,6 +168,7 @@ GET admin/blog/category/get-list | admin.blog.category.get-list
 GET admin/blog/category/status | admin.blog.category.status-update
 GET admin/blog/description-auto-fill | admin.blog.description-auto-fill
 GET admin/blog/draft-edit/{id} | admin.blog.draft-edit
+GET admin/blog/draft-preview/{id} | admin.blog.draft-preview
 GET admin/blog/edit | admin.blog.edit
 GET admin/blog/priority-setup | admin.blog.priority-setup.index
 GET admin/blog/title-auto-fill | admin.blog.title-auto-fill
@@ -330,6 +336,7 @@ GET admin/monitoring/pulse | admin.monitoring.pulse
 GET admin/monitoring/{section} | admin.monitoring.section
 GET admin/most-demanded | admin.most-demanded.index
 GET admin/most-demanded/update/{id} | admin.most-demanded.edit
+GET admin/notification-accounts | admin.notification-accounts.index
 GET admin/notification/index | admin.notification.index
 GET admin/notification/update/{id} | admin.notification.update
 GET admin/operational-costs | admin.operational-costs.index
@@ -356,6 +363,7 @@ GET admin/operational-costs/returns | admin.operational-costs.returns.index
 GET admin/orders/add-delivery-man/{order_id}/{d_man_id} | admin.orders.add-delivery-man
 GET admin/orders/customers | admin.orders.customers
 GET admin/orders/details/{id} | admin.orders.details
+GET admin/orders/digital-file/{id}/{fileName?} | admin.orders.digital-file
 GET admin/orders/export-excel/{status} | admin.orders.export-excel
 GET admin/orders/generate-invoice/{id} | admin.orders.generate-invoice
 GET admin/orders/inhouse-order-filter | admin.orders.inhouse-order-filter
@@ -395,6 +403,8 @@ GET admin/products/add | admin.products.add
 GET admin/products/barcode/{id} | admin.products.barcode
 GET admin/products/bulk-import | admin.products.bulk-import
 GET admin/products/delete-image | admin.products.delete-image
+GET admin/products/digital-file/{id}/{fileName?} | admin.products.digital-file
+GET admin/products/digital-variation-file/{id}/{fileName?} | admin.products.digital-variation-file
 GET admin/products/export-excel/{type} | admin.products.export-excel
 GET admin/products/export-restock | admin.products.restock-export
 GET admin/products/get-categories | admin.products.get-categories
@@ -458,6 +468,7 @@ GET admin/sales-channels/orders/{mapping} | admin.sales-channels.orders.show
 GET admin/sales-channels/products | admin.sales-channels.products.index
 GET admin/sales-channels/products/product-search | admin.sales-channels.products.product-search
 GET admin/sales-channels/routing | admin.sales-channels.routing.index
+GET admin/sales-channels/taxonomy | admin.sales-channels.taxonomy.index
 GET admin/seo-settings/error-logs/index | admin.seo-settings.error-logs.index
 GET admin/seo-settings/health | admin.seo-settings.health
 GET admin/seo-settings/redirects | admin.seo-settings.redirects.index
@@ -482,10 +493,15 @@ GET admin/settings | admin.settings.index
 GET admin/settings/authentication | admin.settings.authentication.index
 GET admin/settings/policies | admin.settings.policies.index
 GET admin/settings/policies/{group} | admin.settings.policies.group
+GET admin/shipping/cross-border-pairs | admin.shipping.cross-border-pairs.index
+GET admin/shipping/destination-permissions | admin.shipping.destination-permissions.index
+GET admin/shipping/route-rates | admin.shipping.route-rates.index
 GET admin/stock/product-in-wishlist | admin.stock.product-in-wishlist
 GET admin/stock/product-stock | admin.stock.product-stock
 GET admin/stock/product-stock-export | admin.stock.product-stock-export
 GET admin/stock/wishlist-product-export | admin.stock.wishlist-product-export
+GET admin/storefronts | admin.storefronts.index
+GET admin/storefronts/{country}/legal-texts | admin.storefronts.legal-texts.index
 GET admin/sub-category/export | admin.sub-category.export
 GET admin/sub-category/view | admin.sub-category.view
 GET admin/sub-sub-category/export | admin.sub-sub-category.export
@@ -578,6 +594,23 @@ GET ai/{ai} | ai.show
 GET ai/{ai}/edit | ai.edit
 GET ajax-loyalty-currency-amount | ajax-loyalty-currency-amount
 GET ajax-shop-vacation-check | ajax-shop-vacation-check
+GET api/platform-admin/v1/alerts | platform_admin.alerts.view
+GET api/platform-admin/v1/audit-logs | platform_admin.audit_logs.view
+GET api/platform-admin/v1/configuration | platform_admin.configuration.view
+GET api/platform-admin/v1/devices | platform_admin.devices.list
+GET api/platform-admin/v1/exports/orders | platform_admin.exports.orders
+GET api/platform-admin/v1/health | platform_admin.health.view
+GET api/platform-admin/v1/inventory | platform_admin.inventory.view
+GET api/platform-admin/v1/logistics | platform_admin.logistics.view
+GET api/platform-admin/v1/markets | platform_admin.markets.view
+GET api/platform-admin/v1/me | platform_admin.me.view
+GET api/platform-admin/v1/orders | platform_admin.orders.view
+GET api/platform-admin/v1/overview | platform_admin.overview.view
+GET api/platform-admin/v1/products | platform_admin.products.view
+GET api/platform-admin/v1/reports | platform_admin.reports.view
+GET api/platform-admin/v1/returns | platform_admin.returns.view
+GET api/platform-admin/v1/sellers | platform_admin.sellers.view
+GET api/platform-admin/v1/sessions | platform_admin.sessions.list
 GET api/v1/address/cities | (none)
 GET api/v1/address/regions | (none)
 GET api/v1/attributes | (none)
@@ -590,6 +623,7 @@ GET api/v1/brands/page-header/{brand_id} | (none)
 GET api/v1/brands/products/{brand_id} | (none)
 GET api/v1/business-pages | (none)
 GET api/v1/cart | (none)
+GET api/v1/cart/customs-duty | (none)
 GET api/v1/cart/fulfillment-notice | (none)
 GET api/v1/cash | (none)
 GET api/v1/categories | (none)
@@ -616,7 +650,7 @@ GET api/v1/customer/loyalty/list | (none)
 GET api/v1/customer/order/deliveryman-review | (none)
 GET api/v1/customer/order/details | (none)
 GET api/v1/customer/order/digital-product-download-otp-verify | (none)
-GET api/v1/customer/order/digital-product-download/{id} | (none)
+GET api/v1/customer/order/digital-product-download/{id}/{fileName?} | customer-api.orders.digital-file
 GET api/v1/customer/order/fulfillments | (none)
 GET api/v1/customer/order/generate-invoice | (none)
 GET api/v1/customer/order/get-order-by-id | (none)
@@ -688,7 +722,9 @@ GET api/v1/shipping-method/by-seller/{id}/{seller_is} | (none)
 GET api/v1/shipping-method/check-shipping-type | (none)
 GET api/v1/shipping-method/chosen | (none)
 GET api/v1/shipping-method/detail/{id} | (none)
+GET api/v1/storefronts | api.v1.storefronts
 GET api/v1/taxmodule | api.taxmodule
+GET api/v1/theme/brand | api.v1.theme.brand
 GET api/v1/theme/home | api.v1.theme.home
 GET api/v1/theme/sections | api.v1.theme.sections
 GET api/v1/theme/version | api.v1.theme.version
@@ -718,9 +754,12 @@ GET api/v2/seller/messages/list/{type} | (none)
 GET api/v2/seller/messages/search/{type} | (none)
 GET api/v2/seller/monthly-commission-given | (none)
 GET api/v2/seller/monthly-earning | (none)
+GET api/v2/seller/orders/digital-file/{id}/{fileName?} | seller-api.v2.orders.digital-file
 GET api/v2/seller/orders/list | (none)
 GET api/v2/seller/orders/{id} | (none)
 GET api/v2/seller/products/barcode/generate | (none)
+GET api/v2/seller/products/digital-file/{id}/{fileName?} | seller-api.v2.products.digital-file
+GET api/v2/seller/products/digital-variation-file/{id}/{fileName?} | seller-api.v2.products.digital-variation-file
 GET api/v2/seller/products/edit/{id} | (none)
 GET api/v2/seller/products/list | (none)
 GET api/v2/seller/products/status-update | (none)
@@ -767,9 +806,11 @@ GET api/v3/seller/monthly-earning | (none)
 GET api/v3/seller/notification | (none)
 GET api/v3/seller/notification/view | (none)
 GET api/v3/seller/order-statistics | (none)
+GET api/v3/seller/orders/digital-file/{id}/{fileName?} | seller-api.v3.orders.digital-file
 GET api/v3/seller/orders/{id} | (none)
 GET api/v3/seller/orders/{id}/breakdown | (none)
 GET api/v3/seller/orders/{id}/invoice | (none)
+GET api/v3/seller/orders/{id}/shipment-holds | (none)
 GET api/v3/seller/payment-information/delete | payment-information.
 GET api/v3/seller/payment-information/list | payment-information.
 GET api/v3/seller/payment-information/withdrawal-method-list | payment-information.
@@ -780,11 +821,14 @@ GET api/v3/seller/pos/product-list | (none)
 GET api/v3/seller/pos/products | (none)
 GET api/v3/seller/product/generate-limit-check | v3/seller.product.
 GET api/v3/seller/products/barcode/generate | (none)
+GET api/v3/seller/products/barcode/sheet | seller-barcode-sheet
 GET api/v3/seller/products/delete-image | (none)
 GET api/v3/seller/products/delete-preview-file | (none)
 GET api/v3/seller/products/details/{id} | (none)
 GET api/v3/seller/products/digital-author-list | (none)
+GET api/v3/seller/products/digital-file/{id}/{fileName?} | seller-api.v3.products.digital-file
 GET api/v3/seller/products/digital-publishing-house-list | (none)
+GET api/v3/seller/products/digital-variation-file/{id}/{fileName?} | seller-api.v3.products.digital-variation-file
 GET api/v3/seller/products/edit/{id} | (none)
 GET api/v3/seller/products/get-product-images/{id} | (none)
 GET api/v3/seller/products/list | (none)
@@ -828,6 +872,8 @@ GET api/v3/seller/seller-center/inventory/batches | (none)
 GET api/v3/seller/seller-center/inventory/movements | (none)
 GET api/v3/seller/seller-center/inventory/overview | (none)
 GET api/v3/seller/seller-center/inventory/warehouses | (none)
+GET api/v3/seller/seller-center/market-config | (none)
+GET api/v3/seller/seller-center/markets | (none)
 GET api/v3/seller/seller-center/overview | (none)
 GET api/v3/seller/seller-center/payouts | (none)
 GET api/v3/seller/seller-center/reports/orders | (none)
@@ -842,6 +888,7 @@ GET api/v3/seller/seller-center/returns/{id} | (none)
 GET api/v3/seller/seller-center/scorecard | (none)
 GET api/v3/seller/seller-center/security/access | (none)
 GET api/v3/seller/seller-center/security/audit | (none)
+GET api/v3/seller/seller-center/security/me | (none)
 GET api/v3/seller/seller-center/security/permissions | (none)
 GET api/v3/seller/seller-center/security/roles | (none)
 GET api/v3/seller/seller-center/security/staff | (none)
@@ -906,6 +953,7 @@ GET customer/reward-points/convert | customer.reward-points.convert
 GET customer/set-payment-method/{name} | customer.set-payment-method
 GET customer/set-shipping-method | customer.set-shipping-method
 GET delete-wishlist-all | delete-wishlist-all
+GET digital-product-download-file/{id}/{fileName?} | digital-product-download-file
 GET digital-product-download-pos | digital-product-download-pos.index
 GET digital-product-download/{id} | digital-product-download
 GET discounted-products | discounted-products
@@ -920,6 +968,7 @@ GET latest-products | latest-products
 GET login/{loginUrl} | (none)
 GET loyalty | loyalty
 GET maintenance-mode | maintenance-mode
+GET marketing/unsubscribe/{token} | marketing.unsubscribe
 GET message | messages
 GET most-favorite-products | most-favorite-products
 GET oauth/authorize | passport.authorizations.authorize
@@ -1033,7 +1082,6 @@ GET vendor/business-settings/seller-verification/document/{id} | vendor.business
 GET vendor/business-settings/shipping-method/index | vendor.business-settings.shipping-method.index
 GET vendor/business-settings/shipping-method/update/{id} | vendor.business-settings.shipping-method.update
 GET vendor/business-settings/staff | vendor.business-settings.staff.index
-GET vendor/business-settings/withdraw/close/{id} | vendor.business-settings.withdraw.close
 GET vendor/business-settings/withdraw/export | vendor.business-settings.withdraw.export-withdraw-list
 GET vendor/business-settings/withdraw/index | vendor.business-settings.withdraw.index
 GET vendor/clearance-sale | vendor.clearance-sale.index
@@ -1081,6 +1129,7 @@ GET vendor/orders | seller.orders.index
 GET vendor/orders/add-delivery-man/{order_id}/{d_man_id} | vendor.orders.add-delivery-man
 GET vendor/orders/customers | vendor.orders.customers
 GET vendor/orders/details/{id} | vendor.orders.details
+GET vendor/orders/digital-file/{id}/{fileName?} | vendor.orders.digital-file
 GET vendor/orders/export-excel/{status} | vendor.orders.export-excel
 GET vendor/orders/generate-invoice/{id} | vendor.orders.generate-invoice
 GET vendor/orders/list/{status} | vendor.orders.list
@@ -1111,6 +1160,8 @@ GET vendor/products/add | vendor.products.add
 GET vendor/products/barcode/{id} | vendor.products.barcode
 GET vendor/products/bulk-import | vendor.products.bulk-import
 GET vendor/products/delete-image | vendor.products.delete-image
+GET vendor/products/digital-file/{id}/{fileName?} | vendor.products.digital-file
+GET vendor/products/digital-variation-file/{id}/{fileName?} | vendor.products.digital-variation-file
 GET vendor/products/export-excel/{type} | vendor.products.export-excel
 GET vendor/products/export-restock | vendor.products.restock-export
 GET vendor/products/get-categories | vendor.products.get-categories
@@ -1291,6 +1342,9 @@ POST admin/app-carousel/update | admin.app-carousel.update
 POST admin/attribute/delete | admin.attribute.delete
 POST admin/attribute/store | admin.attribute.store
 POST admin/attribute/update/{id} | admin.attribute.
+POST admin/attribute/{attribute}/option-values/store | admin.attribute.option-values.store
+POST admin/attribute/{attribute}/option-values/{value}/delete | admin.attribute.option-values.delete
+POST admin/attribute/{attribute}/option-values/{value}/status | admin.attribute.option-values.status
 POST admin/auction/product/analyze-image-auto-fill | admin.auction.product.analyze-image-auto-fill
 POST admin/auction/product/generate-title-suggestions | admin.auction.product.generate-title-suggestions
 POST admin/banner/add | admin.banner.store
@@ -1526,6 +1580,8 @@ POST admin/most-demanded/delete | admin.most-demanded.delete
 POST admin/most-demanded/status | admin.most-demanded.status-update
 POST admin/most-demanded/store | admin.most-demanded.store
 POST admin/most-demanded/update/{id} | admin.most-demanded.update
+POST admin/notification-accounts/mail | admin.notification-accounts.mail.save
+POST admin/notification-accounts/mail/test | admin.notification-accounts.mail.test
 POST admin/notification/delete | admin.notification.delete
 POST admin/notification/index | admin.notification.
 POST admin/notification/resend-notification | admin.notification.resend-notification
@@ -1608,6 +1664,7 @@ POST admin/products/add | admin.products.store
 POST admin/products/approve-status | admin.products.approve-status
 POST admin/products/bulk-import | admin.products.
 POST admin/products/bulk-product-status | admin.products.bulk-product-status
+POST admin/products/copy-to-country/{id} | admin.products.copy-to-country
 POST admin/products/delete-preview-file | admin.products.delete-preview-file
 POST admin/products/deny | admin.products.deny
 POST admin/products/digital-variation-combination | admin.products.digital-variation-combination
@@ -1666,6 +1723,8 @@ POST admin/sales-channels/products/{mapping}/unignore | admin.sales-channels.pro
 POST admin/sales-channels/routing/rules | admin.sales-channels.routing.rules.store
 POST admin/sales-channels/routing/rules/{rule} | admin.sales-channels.routing.rules.update
 POST admin/sales-channels/routing/rules/{rule}/toggle | admin.sales-channels.routing.rules.toggle
+POST admin/sales-channels/taxonomy | admin.sales-channels.taxonomy.store
+POST admin/sales-channels/taxonomy/{mapping}/forget | admin.sales-channels.taxonomy.forget
 POST admin/seo-settings/error-logs/index | admin.seo-settings.error-logs.
 POST admin/seo-settings/redirects/store | admin.seo-settings.redirects.store
 POST admin/seo-settings/redirects/update/{id} | admin.seo-settings.redirects.update
@@ -1678,6 +1737,23 @@ POST admin/seo-settings/translations/save | admin.seo-settings.translations.save
 POST admin/seo-settings/web-master-tool | admin.seo-settings.
 POST admin/settings/authentication | admin.settings.authentication.update
 POST admin/settings/policies/{group} | admin.settings.policies.update
+POST admin/shipping/cross-border-pairs | admin.shipping.cross-border-pairs.record
+POST admin/shipping/destination-permissions | admin.shipping.destination-permissions.record
+POST admin/shipping/route-rates | admin.shipping.route-rates.record
+POST admin/shipping/route-rates/{id}/switch | admin.shipping.route-rates.switch
+POST admin/storefronts/default/withdraw | admin.storefronts.default.withdraw
+POST admin/storefronts/legal-texts/{text}/approve | admin.storefronts.legal-texts.approve
+POST admin/storefronts/legal-texts/{text}/discard | admin.storefronts.legal-texts.discard
+POST admin/storefronts/legal-texts/{text}/edit | admin.storefronts.legal-texts.edit
+POST admin/storefronts/legal-texts/{text}/new-version | admin.storefronts.legal-texts.new-version
+POST admin/storefronts/legal-texts/{text}/publish | admin.storefronts.legal-texts.publish
+POST admin/storefronts/legal-texts/{text}/revoke | admin.storefronts.legal-texts.revoke
+POST admin/storefronts/{country}/activate | admin.storefronts.activate
+POST admin/storefronts/{country}/default | admin.storefronts.default.change
+POST admin/storefronts/{country}/legal-texts | admin.storefronts.legal-texts.draft
+POST admin/storefronts/{country}/pause | admin.storefronts.pause
+POST admin/storefronts/{country}/ready | admin.storefronts.ready
+POST admin/storefronts/{country}/resume | admin.storefronts.resume
 POST admin/sub-category/delete | admin.sub-category.delete
 POST admin/sub-category/load-more-categories | admin.sub-category.load-more-categories
 POST admin/sub-category/store | admin.sub-category.store
@@ -1704,6 +1780,7 @@ POST admin/system-setup/currency/store | admin.system-setup.currency.store
 POST admin/system-setup/currency/system-currency-update | admin.system-setup.currency.system-currency-update
 POST admin/system-setup/currency/update | admin.system-setup.currency.update
 POST admin/system-setup/db-clean | admin.system-setup.clean-db
+POST admin/system-setup/email-templates/forget-market/{type}/{tab} | admin.system-setup.email-templates.forget-market
 POST admin/system-setup/email-templates/update-status/{type}/{tab} | admin.system-setup.email-templates.update-status
 POST admin/system-setup/email-templates/update/{type}/{tab} | admin.system-setup.email-templates.update
 POST admin/system-setup/environment-setup | admin.system-setup.
@@ -1746,6 +1823,7 @@ POST admin/theme/builder/section/duplicate | admin.theme.builder.section.duplica
 POST admin/theme/builder/section/reorder | admin.theme.builder.section.reorder
 POST admin/theme/builder/section/toggle | admin.theme.builder.section.toggle
 POST admin/theme/builder/section/update | admin.theme.builder.section.update
+POST admin/theme/copy-to-market | admin.theme.copy-to-market
 POST admin/theme/delete | admin.theme.delete
 POST admin/theme/import | admin.theme.import
 POST admin/theme/import-preset | admin.theme.import-preset
@@ -1772,6 +1850,7 @@ POST admin/third-party/offline-payment-method/add | admin.third-party.offline-pa
 POST admin/third-party/offline-payment-method/delete | admin.third-party.offline-payment-method.delete
 POST admin/third-party/offline-payment-method/update-status | admin.third-party.offline-payment-method.update-status
 POST admin/third-party/offline-payment-method/update/{id} | admin.third-party.offline-payment-method.
+POST admin/third-party/payment-method/currency-refusal | admin.third-party.payment-method.currency-refusal
 POST admin/third-party/payment-method/mtn-cash/activate | admin.third-party.payment-method.mtn-cash.activate
 POST admin/third-party/payment-method/mtn-cash/generate-keys | admin.third-party.payment-method.mtn-cash.generate-keys
 POST admin/third-party/payment-method/myfatoorah/attempts/{attempt}/never-created | admin.third-party.payment-method.myfatoorah.attempts.never-created
@@ -1815,6 +1894,13 @@ POST analytics/collect | analytics.collect
 POST api/delivery-syria/orders/update-status | (none)
 POST api/fulfillment-webhooks/{provider}/{secret}/{type} | fulfillment.webhooks.receive
 POST api/myfatoorah/webhook | myfatoorah.webhook
+POST api/payments/account/{account}/webhook | payments.account.webhook
+POST api/payments/bnpl/{provider}/notification | payments.bnpl.notification
+POST api/platform-admin/v1/auth/login | platform_admin.auth.login
+POST api/platform-admin/v1/auth/logout | platform_admin.auth.logout
+POST api/platform-admin/v1/auth/mfa | platform_admin.auth.mfa
+POST api/platform-admin/v1/auth/step-up | platform_admin.auth.step_up
+POST api/platform-admin/v1/devices | platform_admin.devices.register
 POST api/sales-channel-webhooks/{account} | sales_channels.webhooks.receive
 POST api/v1/add-to-fund | (none)
 POST api/v1/analytics/events | api.v1.analytics.events
@@ -1922,6 +2008,7 @@ POST api/v3/seller/auth/firebase-auth-token-store | (none)
 POST api/v3/seller/auth/firebase-auth-verify | (none)
 POST api/v3/seller/auth/forgot-password | (none)
 POST api/v3/seller/auth/login | (none)
+POST api/v3/seller/auth/logout | (none)
 POST api/v3/seller/auth/verify-otp | (none)
 POST api/v3/seller/balance-withdraw | (none)
 POST api/v3/seller/balance-withdraw-update | (none)
@@ -2087,6 +2174,7 @@ POST review-list-product | review-list-product
 POST review-list-shop | review-list-shop
 POST shop-follow | shop-follow
 POST store-wishlist | store-wishlist
+POST storefront | storefront.choose
 POST submit-deliveryman-review | submit-deliveryman-review
 POST subscription | subscription
 POST support-ticket/{id} | support-ticket.comment
@@ -2117,6 +2205,7 @@ POST vendor/business-settings/shipping-method/update/{id} | vendor.business-sett
 POST vendor/business-settings/shipping-type/index | vendor.business-settings.shipping-type.index
 POST vendor/business-settings/staff | vendor.business-settings.staff.store
 POST vendor/business-settings/staff/roles | vendor.business-settings.staff.roles.store
+POST vendor/business-settings/withdraw/close/{id} | vendor.business-settings.withdraw.close
 POST vendor/business-settings/withdraw/index | vendor.business-settings.withdraw.
 POST vendor/business-settings/withdraw/render-withdraw-method-infos | vendor.business-settings.withdraw.render-withdraw-method-infos
 POST vendor/clearance-sale/add-clearance-product | vendor.clearance-sale.add-product
@@ -2164,7 +2253,6 @@ POST vendor/pos/change-cart | vendor.pos.change-cart
 POST vendor/pos/change-customer | vendor.pos.change-customer
 POST vendor/pos/coupon-discount | vendor.pos.coupon-discount
 POST vendor/pos/get-variant-price | vendor.pos.get-variant-price
-POST vendor/pos/order-details/{id} | vendor.pos.order-details
 POST vendor/pos/order-place | vendor.pos.order-place
 POST vendor/pos/quantity-update | vendor.pos.quantity-update
 POST vendor/pos/update-discount | vendor.pos.update-discount
