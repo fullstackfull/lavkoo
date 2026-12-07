@@ -81,8 +81,10 @@ control is behind a switch, the line says so, because the day the switch goes on
   KIND of its mention, so a listed file still fails when a real write appears in it. The per-market accounts ship OFF and
   `users.wallet_balance` stays the authority until the owner adopts them; `wallet:reconcile` proves, read-only, that every
   balance equals the ledger rows behind it, and exits 1 while any difference is unexplained.
-- **Pinned by.** `WalletBalanceWritersTest::test_the_wallet_balance_is_written_by_its_five_writers_and_nothing_else`,
-  `WalletBalanceWritersTest::test_the_loyalty_points_are_written_by_their_two_writers_and_nothing_else`,
+- **Pinned by.** `WalletBalanceWritersTest::test_the_wallet_balance_is_written_by_its_one_writer_and_nothing_else`,
+  `WalletBalanceWritersTest::test_the_loyalty_points_are_written_by_their_one_writer_and_nothing_else`,
+  `OneWalletWriterTest::test_every_former_copy_hands_the_write_over_and_keeps_none_of_it`,
+  `OnePointsWriterTest::test_every_former_copy_hands_the_write_over_and_keeps_none_of_it`,
   `WalletBalanceWritersTest::test_the_migrations_that_name_a_balance_column_change_its_shape_and_write_no_balance`,
   `WalletCurrencyConsistencyTest::test_api_wallet_order_is_placed_only_when_the_balance_covers_the_usd_debit_in_whole_cents`
 - **Gap.** `WalletLedgerCharacterizationTest` pins a KNOWN drift between the ledger and the column: it is recorded, not
