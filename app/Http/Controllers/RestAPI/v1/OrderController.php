@@ -213,11 +213,12 @@ class OrderController extends Controller
         }
         $orderId = $request['order_id'];
         // Ownership scope, mirroring track_by_order_id: authenticated customer -> own orders; guest ->
-        // orders under their guest_id. Without it any id returned another order's status timeline.
+        // orders under their guest_id. Without it any id returned another order's status timeline. The signed-in half asks through
+        // `ownedByCustomer`, which carries `is_guest = 0`: the two id spaces overlap, so a customer's own id can name a guest's order.
         $order = Order::where('id', $orderId)
             ->where(function ($query) use ($request) {
                 auth('api')->check()
-                    ? $query->where('customer_id', auth('api')->id())
+                    ? $query->ownedByCustomer(customerId: auth('api')->id())
                     : $query->where(['customer_id' => $request['guest_id'], 'is_guest' => 1]);
             })
             ->first();

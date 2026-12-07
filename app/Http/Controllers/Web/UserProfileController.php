@@ -430,8 +430,10 @@ class UserProfileController extends Controller
         $offlinePaymentStatus = getWebConfig(name: 'offline_payment');
         $cashOnDeliveryStatus = getWebConfig(name: 'cash_on_delivery');
 
-        // Ownership: scope to the customer's own order so one customer can't read another's order/seller panel.
-        $order = $this->order->with(['seller.shop'])->where('customer_id', auth('customer')->id())->find($request->id);
+        // Ownership: scope to the customer's own order so one customer can't read another's order/seller panel. Asked through the scope,
+        // because `customer_id` alone is half the question: a guest checkout files its order under an id from `guest_users`' own counter,
+        // so the same integer names a registered customer and a guest, and `is_guest = 0` is what tells the two apart.
+        $order = $this->order->with(['seller.shop'])->ownedByCustomer(customerId: auth('customer')->id())->find($request->id);
         if (!$order) {
             Toastr::warning(translate('invalid_order'));
             return redirect()->route('account-oder');
@@ -461,10 +463,11 @@ class UserProfileController extends Controller
         $offlinePaymentStatus = getWebConfig(name: 'offline_payment');
         $cashOnDeliveryStatus = getWebConfig(name: 'cash_on_delivery');
 
-        // Ownership: scope to the customer's own order so one customer can't read another's order details.
+        // Ownership: scope to the customer's own order so one customer can't read another's order details -- a guest's order included,
+        // which `customer_id` alone does not exclude.
         $order = $this->order->with(['verificationImages', 'details.product', 'deliveryMan.rating', 'deliveryManReview', 'deliveryMan' => function ($query) {
             return $query->withCount('review');
-        }])->where('customer_id', auth('customer')->id())->find($request->id);
+        }])->ownedByCustomer(customerId: auth('customer')->id())->find($request->id);
 
         if (!$order) {
             Toastr::warning(translate('invalid_order'));
@@ -835,10 +838,12 @@ class UserProfileController extends Controller
 
     public function track_last_order()
     {
-        $order_id = Order::where('customer_id', auth('customer')->id())->latest()->first()->id;
+        // The customer's own latest order, which is two things this read was missing: a GUEST order filed under the same id is not theirs
+        // to track, and nobody signed in -- this route carries no customer middleware -- matched no row at all, so reading the id off
+        // `first()` answered a public URL with a 500. The refusal below is what both cases now reach.
         $orderDetails = Order::with(['deliveryMan', 'orderStatusHistory' => function ($query) {
             return $query->latest();
-        }])->where(['id' => $order_id])->first();
+        }])->ownedByCustomer(customerId: auth('customer')->id())->latest()->first();
 
         if ($orderDetails != null) {
             return view('web-views.order.tracking', compact('orderDetails'));
