@@ -556,9 +556,30 @@ is unchanged from `4256f69b` because the one commit between them edits a file th
 ## The CI reading, job by job — run 933 on `4256f69b`
 
 Run [933](https://github.com/fullstackfull/lavkoo/actions/runs/47769151090) was **dispatched on the branch**, which is
-why it survived the pushes that had cancelled five PR runs in a row: `cancel-in-progress` applies to the
-`pull_request` event, and a `workflow_dispatch` run on the same ref is not in that group. It was verified to survive
-one: `5389ed22` was pushed while it was running and it kept running.
+why it survived the pushes that had cancelled five runs in a row. Read from the workflow rather than inferred, and the
+reason is twofold:
+
+```yaml
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+```
+
+A push to a feature branch triggers **no run at all** — `push` is limited to `main` — so what those five pushes
+cancelled was never a run of the branch: each push updated PR 220's head, which re-triggered PR 220's own run in group
+`ci-refs/pull/220/merge` and cancelled the previous one. A dispatch run sits in `ci-refs/heads/<branch>`, a different
+group, and `cancel-in-progress` is false for it anyway. Verified on this run: three pushes of this branch landed while
+933 was running and it kept running.
+
+An earlier draft of this section claimed `5389ed22` had been pushed while 933 ran and that this was the proof. That
+push had in fact gone to a stale local ref of another name and had not landed, so the claim was wrong even though its
+conclusion was right. The pushes above are the ones that did land.
 
 The five criteria that convert on this run live in five test directories, and what was read is that each directory ran
 inside a **green** job on **both** engines. The job's own `phpunit` invocation is in its log, so the path list below is
@@ -613,3 +634,65 @@ re-run is of a CHANGED SHA rather than the same one. The deployment overlay stay
 Round 916's history, for the record: run 916 (`0b05b5f7`) found three real failures and all three are fixed — two
 inline column-type divergences (`756fb77b`) and a query figure written for one engine (`2d79cad9`); its remaining
 jobs were cancelled once the head was superseded.
+
+---
+
+## Zero lost work, verified by content rather than by commit presence (2026-12-07, before merging PR 221)
+
+The owner asked for this check before the merge, and named the reason: **PR 219 was a squash merge**, so "the commits are
+there" proves nothing. Everything below compares trees and lines, not ancestry.
+
+### 1. Everything `main` holds is inside this branch's own history
+
+| fact | command | result |
+|---|---|---|
+| `main`'s tree IS the tree of a commit on this branch | `git rev-parse origin/main^{tree} 764d29fb^{tree}` | both `ca9bd6f520ea2422…` — the **same object** |
+| that commit is an ancestor of the head | `git merge-base --is-ancestor 764d29fb <head>` | yes |
+| the delta against `main` is only this branch's forward work | `sha256` of `git diff origin/main..<head>` vs `git diff 764d29fb..<head>` | both `8fbddb42c146e827…` — **byte-identical** |
+| nothing `main` has is deleted | `git diff --diff-filter=D --name-only origin/main..<head>` | **0 files** |
+
+Those four together are the squash-proof: `main`'s content exists verbatim at `764d29fb`, that commit is behind the
+head, and the whole diff PR 221 applies is what the branch added *after* matching `main`. So PRs 218 and 219, squashed
+into `main`, are carried whole.
+
+### 2. Of 488 remote branches, six are not merged into the head, and none holds lost work
+
+`git branch -r --no-merged <head>` → `origin/main`, `pull/218`, `origin/gcc/r15-on-main`,
+`origin/gcc/r14-a-top-up-credits-what-was-paid`, `origin/gcc/r2-hac-history`, `origin/gcc/r3-egbf-history`.
+
+- `origin/main` and `pull/218` — covered by §1; `pull/218` is a merged pull request's ref, and its content is in `main`.
+- `origin/gcc/r15-on-main` — the snapshot this pull request is.
+- `origin/gcc/r14-a-top-up-credits-what-was-paid` — `git cherry` marks **both** of its unique commits `-`: their patches
+  are already applied here.
+- the two `*-history` branches — every added line was tested for presence in the head, not just every file:
+  **1,797 of 1,803 substantive added lines are present verbatim**, 0 files are absent, and each of the six that differ is
+  the head being **ahead**, read one by one:
+  - `decimal('order_due_amount', 16, 2)` → `decimal(..., 40, 20)`, the widening the commission work needed;
+  - `private const NOT_CREDENTIALS` → `public const`, the identical six entries;
+  - three `sk_live_51H8wQ2eZvKYlo2C`-shaped example secrets → `'the-stored-credential'`, the deliberate leak-guard fix
+    so a test fixture is not shaped like a real key.
+
+### 3. PR 220's changes are in PR 221 by construction
+
+PR 220's head **is** this branch (`head_ref: gcc/r15-bnpl-platform-core`), so its content is this branch's content.
+PR 221 carries that tree, and the branch is refreshed to the feature head before the merge, with the two trees compared
+by object hash rather than assumed equal.
+
+### 4. The two Flutter applications
+
+Both merged this morning — [lavkooapp#33](https://github.com/fullstackfull/lavkooapp/pull/33) (`aa2cbc87`) and
+[lavkooappseller#28](https://github.com/fullstackfull/lavkooappseller/pull/28) (`142feb57`) — and each repository's
+`main` is green on its own head (six checks and five checks, all success). The same line-presence test was run on every
+branch of theirs that `main` has not merged:
+
+| branch | result |
+|---|---|
+| `lavkooapp claude/app-main-is-built` | every commit already applied |
+| `lavkooappseller gcc/r15-seller-token-source-rules` | 0 lines missing |
+| both repositories' `claude/adoring-davinci-xtmecg` | 0 commits with unapplied patches |
+| `lavkooapp gcc/r15-customer-template-country` | 2 residue lines; the logic is in `main` **better placed** — `isComment()` is a named helper there (used at three sites, including the exact assertion), and the `--output=show` formatting gate is in `main`'s own CI |
+| `lavkooapp gcc/j-14-address-default-country` | 4 residue lines, same two causes |
+| `lavkooapp gcc/j-09-storefront-payment-methods`, `lavkooappseller gcc/k-12-session-token-rules` | measured in an earlier round and recorded there: `main` implements j-09 **better** under another name (`offeredPaymentMethods` over a `StorefrontGateways` rule that also handles a server sending no key, which the branch's `??` could not). Not re-measured here |
+
+**Conclusion: no completed work of any of the three repositories is missing from `main` or from the merge PR 221 will
+make.** The only differences found anywhere are places where the current head is ahead of an older branch.
