@@ -6,7 +6,6 @@ use App\Services\Storefront\StorefrontCurrency;
 use App\Services\Analytics\Analytics;
 use App\Events\OrderEditDuePaymentEvent;
 use App\Models\OrderDetailsRewards;
-use App\Models\OrderEditHistory;
 use App\Models\OrderStatusHistory;
 use App\Models\ShippingMethod;
 use Carbon\Carbon;
@@ -24,13 +23,11 @@ use App\Models\Product;
 use App\Models\Storage;
 use App\Models\AdminWallet;
 use App\Models\OrderDetail;
-use App\Models\Transaction;
 use App\Traits\CommonTrait;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use App\Models\CartShipping;
-use App\Models\SellerWallet;
 use App\Models\ShippingType;
 use App\Traits\PdfGenerator;
 use App\Traits\CustomerTrait;
@@ -38,7 +35,6 @@ use App\Models\BusinessSetting;
 use App\Models\OfflinePayments;
 use App\Models\ShippingAddress;
 use App\Events\OrderPlacedEvent;
-use App\Models\OrderTransaction;
 use App\Models\ReferralCustomer;
 use App\Models\WalletTransaction;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -62,6 +58,7 @@ use App\Services\Storefront\LedgerAttribution;
 use App\Services\Wallet\MarketBalanceAuthority;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\CheckoutLegalAcceptance;
+use App\Services\Settlement\DeliverySettlement;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\SalesChannels\Dispatch\ChannelOrderMarker;
 use App\Enums\Address\AddressChannel;
@@ -241,266 +238,17 @@ class OrderManager
             : max(0, (int) $detail['qty']);
     }
 
+    /**
+     * What a delivered order moves in the platform's and the shop's books.
+     *
+     * The whole of it lives in {@see DeliverySettlement}, which the admin and vendor panels reach through
+     * `OrderRepository::manageWalletOnOrderStatusChange()`: the two were separate copies of the same ~260 lines, each reading a wallet,
+     * working the new total out in PHP and writing it back outside any transaction, and they had drifted apart over two records.
+     * Kept as the name the seller APIs and the delivery man's app already call.
+     */
     public static function getWalletManageOnOrderStatusChange($order, $received_by): void
     {
-        $order = Order::find($order['id']);
-        $order_summary = OrderManager::getOrderTotalAndSubTotalAmountSummary($order);
-        $order_amount = $order_summary['subtotal'] - $order_summary['total_discount_on_product'] - $order['discount_amount'];
-        $commission = $order['admin_commission'];
-        $shipping_model = $order->shipping_responsibility;
-
-        OrderManager::getCheckOrCreateAdminWallet(order: $order);
-
-        if (!SellerWallet::where('seller_id', $order['seller_id'])->first()) {
-            DB::table('seller_wallets')->insert([
-                'seller_id' => $order['seller_id'],
-                'withdrawn' => 0,
-                'commission_given' => 0,
-                'total_earning' => 0,
-                'pending_withdraw' => 0,
-                'delivery_charge_earned' => 0,
-                'collected_cash' => 0,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-        }
-
-        if ($order->coupon_code && $order->coupon_code != '0' && $order->seller_is == 'seller' && $order->discount_type == 'coupon_discount') {
-            if ($order->coupon_discount_bearer == 'inhouse') {
-                $seller_wallet = SellerWallet::where('seller_id', $order->seller_id)->first();
-                $seller_wallet->total_earning += $order->discount_amount;
-                $seller_wallet->save();
-
-                $paid_by = 'admin';
-                $payer_id = 1;
-                $payment_receiver_id = $order->seller_id;
-                $paid_to = 'seller';
-            } elseif ($order->coupon_discount_bearer == 'seller') {
-                $paid_by = 'seller';
-                $payer_id = $order->seller_id;
-                $payment_receiver_id = $order->seller_id;
-                $paid_to = 'admin';
-            }
-
-            if (isset($payer_id) && isset($payment_receiver_id) && isset($paid_by) && isset($paid_to)) {
-                $transaction = new Transaction();
-                $transaction->order_id = $order->id;
-                $transaction->payment_for = 'coupon_discount';
-                $transaction->payer_id = $payer_id;
-                $transaction->payment_receiver_id = $payment_receiver_id;
-                $transaction->paid_by = $paid_by;
-                $transaction->paid_to = $paid_to;
-                $transaction->payment_status = 'disburse';
-                $transaction->amount = $order->discount_amount;
-                $transaction->transaction_type = 'expense';
-                $transaction->save();
-            }
-        }
-
-        // free delivery over amount transaction start
-        if ($order->is_shipping_free && $order->seller_is == 'seller') {
-
-            $seller_wallet = SellerWallet::where('seller_id', $order->seller_id)->first();
-            $admin_wallet = PlatformWalletChain::ofTheOrder(order: $order)->rowOf(AdminWallet::where('admin_id', 1));
-
-            if ($order->free_delivery_bearer == 'admin' && $order->shipping_responsibility == 'sellerwise_shipping') {
-                $seller_wallet->delivery_charge_earned += $order->extra_discount;
-                $seller_wallet->total_earning += $order->extra_discount;
-
-                $admin_wallet->delivery_charge_earned -= $order->extra_discount;
-                // $admin_wallet->inhouse_earning -= $order->extra_discount;
-
-                $paid_by = 'admin';
-                $payer_id = 1;
-                $payment_receiver_id = $order->seller_id;
-                $paid_to = 'seller';
-            } elseif ($order->free_delivery_bearer == 'seller' && $order->shipping_responsibility == 'inhouse_shipping') {
-                $seller_wallet->delivery_charge_earned -= $order->extra_discount;
-                $seller_wallet->total_earning -= $order->extra_discount;
-
-                $admin_wallet->delivery_charge_earned += $order->extra_discount;
-                // $admin_wallet->inhouse_earning += $order->extra_discount;
-
-                $paid_by = 'seller';
-                $payer_id = $order->seller_id;
-                $payment_receiver_id = $order->seller_id;
-                $paid_to = 'admin';
-            } elseif ($order->free_delivery_bearer == 'seller' && $order->shipping_responsibility == 'sellerwise_shipping') {
-                $paid_by = 'seller';
-                $payer_id = $order->seller_id;
-                $payment_receiver_id = $order->seller_id;
-                $paid_to = 'seller';
-            } elseif ($order->free_delivery_bearer == 'admin' && $order->shipping_responsibility == 'inhouse_shipping') {
-                $paid_by = 'admin';
-                $payer_id = 1;
-                $payment_receiver_id = $order->seller_id;
-                $paid_to = 'admin';
-            }
-
-            $seller_wallet->save();
-            $admin_wallet->save();
-
-            $transaction = new Transaction();
-            $transaction->order_id = $order->id;
-            $transaction->payment_for = 'free_shipping_over_order_amount';
-            $transaction->payer_id = $payer_id;
-            $transaction->payment_receiver_id = $payment_receiver_id;
-            $transaction->paid_by = $paid_by;
-            $transaction->paid_to = $paid_to;
-            $transaction->payment_status = 'disburse';
-            $transaction->amount = $order->extra_discount;
-            $transaction->transaction_type = 'expense';
-            $transaction->save();
-        }
-        // free delivery over amount transaction end
-
-        if ($order['seller_is'] == 'seller' &&
-            $shipping_model == 'sellerwise_shipping'
-        ) {
-            $editHistoryAmount = OrderEditHistory::where([
-                'order_id' => $order->id,
-                'order_due_payment_status' => 'paid',
-                'order_due_payment_method' => 'cash_on_delivery',
-            ])?->sum('order_due_amount') ?? 0;
-            $wallet = SellerWallet::where('seller_id', $order['seller_id'])->first();
-            $wallet->collected_cash += $editHistoryAmount;
-            $wallet->save();
-        }
-
-        if ($order['payment_method'] == 'cash_on_delivery' || $order['payment_method'] == 'offline_payment') {
-            $shop = Shop::when($order['seller_is'] == 'admin', function ($query) {
-                return $query->where(['author_type' => 'admin']);
-            })->when($order['seller_is'] == 'seller', function ($query) use ($order) {
-                return $query->where(['author_type' => 'vendor', 'seller_id' => $order['seller_id']]);
-            })->first();
-
-            DB::table('order_transactions')->insert([
-                'transaction_id' => OrderManager::generateUniqueOrderID(),
-                'customer_id' => $order['customer_id'],
-                'seller_id' => $order['seller_id'],
-                'shop_id' => $shop['id'],
-                'seller_is' => $order['seller_is'],
-                'order_id' => $order['id'],
-                'order_amount' => $order['order_amount'],
-                'seller_amount' => $order_amount - $commission,
-                'admin_commission' => $commission,
-                'received_by' => $received_by,
-                'status' => 'disburse',
-                'delivery_charge' => $order['shipping_cost'] - ($order['is_shipping_free'] ? $order['extra_discount'] : 0),
-                'tax' => $order_summary['total_tax'],
-                'delivered_by' => $received_by,
-                'payment_method' => $order['payment_method'],
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-
-            app(OrderStorefrontSnapshot::class)->stampMoneyRows(table: 'order_transactions', orderId: $order['id']);
-
-            $wallet = PlatformWalletChain::ofTheOrder(order: $order)->rowOf(AdminWallet::where('admin_id', 1));
-            $wallet->commission_earned += $commission;
-            if ($shipping_model === 'inhouse_shipping' && !$order['is_shipping_free']) {
-                $wallet->delivery_charge_earned += $order['shipping_cost'];
-            }
-            $wallet->save();
-
-            if ($order['seller_is'] == 'admin') {
-                $wallet = PlatformWalletChain::ofTheOrder(order: $order)->rowOf(AdminWallet::where('admin_id', 1));
-                $wallet->inhouse_earning += $order_amount;
-                if ($shipping_model === 'sellerwise_shipping' && !$order['is_shipping_free']) {
-                    $wallet->delivery_charge_earned += $order['shipping_cost'];
-                }
-                $wallet->total_tax_collected += $order_summary['total_tax'];
-            } else {
-                $wallet = SellerWallet::where('seller_id', $order['seller_id'])->first();
-                $wallet->commission_given += $commission;
-                $wallet->total_tax_collected += $order_summary['total_tax'];
-
-                if ($shipping_model == 'sellerwise_shipping') {
-                    if (!$order['is_shipping_free']) {
-                        $wallet->delivery_charge_earned += $order['shipping_cost'];
-                    }
-                    $currentOrderAmount = $order['order_amount'];
-                    if ($order['payment_method'] == 'offline_payment') {
-                        $editHistoryAmount = OrderEditHistory::where([
-                            'order_id' => $order->id,
-                            'order_due_payment_status' => 'paid',
-                            'order_due_payment_method' => 'cash_on_delivery',
-                        ])?->sum('order_due_amount') ?? 0;
-                        $currentOrderAmount -= $editHistoryAmount;
-                    }
-
-                    if ($order['payment_method'] == 'cash_on_delivery') {
-                        $wallet->collected_cash += $currentOrderAmount;
-                    }
-
-                    if ($order['payment_method'] == 'offline_payment') {
-                        $wallet->total_earning += ($currentOrderAmount - $commission);
-                    }
-                } else {
-                    $wallet->total_earning += ($order_amount - $commission) + $order_summary['total_tax'];
-                }
-            }
-            $wallet->save();
-        } else {
-            $transaction = OrderTransaction::where(['order_id' => $order['id']])->first();
-            // No transaction row means no money ever entered the platform's pending
-            // pipeline — a card/wallet POS sale collected at the counter. Web digital
-            // payments always create the row at payment success, so this only skips
-            // settlements that would drive pending_amount negative.
-            if (!$transaction) {
-                return;
-            }
-            $transaction->status = 'disburse';
-            $transaction->save();
-
-            $wallet = PlatformWalletChain::ofTheOrder(order: $order)->rowOf(AdminWallet::where('admin_id', 1));
-            $wallet->commission_earned += $commission;
-
-            $currentOrderAmount = $order['order_amount'];
-            if (
-                $order?->latestEditHistory &&
-                $order?->latestEditHistory?->order_due_payment_status == 'paid' &&
-                $order?->latestEditHistory?->order_due_payment_method == 'cash_on_delivery'
-            ) {
-                $currentOrderAmount -= $order?->latestEditHistory?->order_due_amount ?? 0;
-            }
-            $wallet->pending_amount -= $currentOrderAmount;
-
-            if ($shipping_model == 'inhouse_shipping' && !$order['is_shipping_free']) {
-                $wallet->delivery_charge_earned += $order['shipping_cost'];
-            }
-            $wallet->save();
-
-            if ($order['seller_is'] == 'admin') {
-                $wallet = PlatformWalletChain::ofTheOrder(order: $order)->rowOf(AdminWallet::where('admin_id', 1));
-                $wallet->inhouse_earning += $order_amount;
-                if ($shipping_model == 'sellerwise_shipping' && !$order['is_shipping_free']) {
-                    $wallet->delivery_charge_earned += $order['shipping_cost'];
-                }
-            } else {
-                $wallet = SellerWallet::where('seller_id', $order['seller_id'])->first();
-                $wallet->commission_given += $commission;
-
-                if ($shipping_model == 'sellerwise_shipping') {
-                    if (!$order['is_shipping_free']) {
-                        $wallet->delivery_charge_earned += $order['shipping_cost'];
-                    }
-                    $currentOrderAmount = ($order_amount - $commission) + $order_summary['total_tax'] + ($order['is_shipping_free'] ? 0 : $order['shipping_cost']);
-                    $editHistoryAmount = OrderEditHistory::where([
-                        'order_id' => $order->id,
-                        'order_due_payment_status' => 'paid',
-                        'order_due_payment_method' => 'cash_on_delivery',
-                    ])?->sum('order_due_amount') ?? 0;
-                    $currentOrderAmount -= $editHistoryAmount;
-
-                    $wallet->total_earning += $currentOrderAmount;
-                } else {
-                    $wallet->total_earning += ($order_amount - $commission) + $order_summary['total_tax'];
-                }
-            }
-            $wallet->total_tax_collected += $order_summary['total_tax'];
-            $wallet->save();
-        }
+        app(DeliverySettlement::class)->settle(order: $order, receivedBy: $received_by);
     }
 
     public static function getOrderAddressId(string|null $type = 'shipping_address', int|null $id = null): int|null
