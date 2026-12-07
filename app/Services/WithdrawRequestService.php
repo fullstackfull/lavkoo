@@ -57,7 +57,7 @@ class WithdrawRequestService
             'seller_id' => $addedBy === 'vendor' ? $vendorId : '',
             'amount' => $amountInWalletCurrency,
             'transaction_note' => null,
-            'withdrawal_method_id' => $request['withdraw_method'],
+            'withdrawal_method_id' => $withdrawMethod['id'],
             'withdrawal_method_fields' => json_encode($this->getWithdrawMethodFields(request: $request, withdrawMethod: $withdrawMethod)),
             'approved' => 0,
             'request_method_type' => $request['request_method_type'] ?? 'system',

@@ -19,11 +19,11 @@ use App\Models\ReviewReply;
 use App\Models\Seller;
 use App\Models\SellerWallet;
 use App\Models\Shop;
-use App\Models\WithdrawalMethod;
 use App\Models\WithdrawRequest;
 use App\Models\User;
 use App\Repositories\OrderTransactionRepository;
 use App\Services\DashboardService;
+use App\Services\Marketplace\VendorWithdrawalMethod;
 use App\Services\WithdrawRequestService;
 use App\Traits\FileManagerTrait;
 use App\Traits\SellerOwnedRecords;
@@ -423,13 +423,13 @@ class SellerController extends Controller
 
     public function withdraw_method_list(Request $request): JsonResponse
     {
-        $methods = WithdrawalMethod::ofStatus(1)->where('vendor_status', 1)->get();
+        $methods = app(VendorWithdrawalMethod::class)->listForVendors()->get();
         return response()->json($methods, 200);
     }
 
     public function withdraw_request(Request $request): JsonResponse
     {
-        $method = WithdrawalMethod::find($request['withdraw_method_id']);
+        $method = app(VendorWithdrawalMethod::class)->offeredToVendors($request['withdraw_method_id']);
 
         if (!$method) {
             return response()->json(['message' => translate('Invalid_withdraw_request')], 403);
@@ -456,7 +456,7 @@ class SellerController extends Controller
             return response()->json(['message' => translate('kyc_verification_required')], 403);
         }
 
-        $isCreated = DB::transaction(function () use ($seller, $request, $data) {
+        $isCreated = DB::transaction(function () use ($seller, $request, $data, $method) {
             $wallet = SellerWallet::where('seller_id', $seller['id'])->lockForUpdate()->first();
             $amountInWalletCurrency = $this->withdrawRequestService->getWithdrawAmountInWalletCurrency(requestedAmount: $request['amount']);
             if (is_null($amountInWalletCurrency) || !(($wallet->total_earning) >= $amountInWalletCurrency && $request['amount'] > 0)) {
@@ -467,7 +467,7 @@ class SellerController extends Controller
                 'seller_id' => $seller['id'],
                 'amount' => $amountInWalletCurrency,
                 'transaction_note' => null,
-                'withdrawal_method_id' => $request['withdraw_method_id'],
+                'withdrawal_method_id' => $method->id,
                 'withdrawal_method_fields' => json_encode($data),
                 'approved' => 0,
                 'created_at' => now(),
@@ -487,7 +487,7 @@ class SellerController extends Controller
 
     public function withdraw_request_update(Request $request): JsonResponse
     {
-        $method = WithdrawalMethod::find($request['withdraw_method_id']);
+        $method = app(VendorWithdrawalMethod::class)->offeredToVendors($request['withdraw_method_id']);
         if (!$method) {
             return response()->json(['message' => translate('Invalid_withdraw_request')], 403);
         }
@@ -506,7 +506,7 @@ class SellerController extends Controller
 
         $withdrawRequest = WithdrawRequest::ofSeller(sellerId: $seller['id'])->find($request['withdraw_request_id']);
         if ($withdrawRequest && $withdrawRequest->approved == 0) {
-            $isUpdated = DB::transaction(function () use ($withdrawRequest, $seller, $request, $data) {
+            $isUpdated = DB::transaction(function () use ($withdrawRequest, $seller, $request, $data, $method) {
                 $wallet = SellerWallet::where('seller_id', $seller['id'])->lockForUpdate()->first();
                 $pendingRequest = WithdrawRequest::where(['id' => $withdrawRequest['id'], 'seller_id' => $seller['id'], 'approved' => 0])->lockForUpdate()->first();
                 if (!$pendingRequest) {
@@ -524,7 +524,7 @@ class SellerController extends Controller
                     'seller_id' => $seller['id'],
                     'amount' => $amountInWalletCurrency,
                     'transaction_note' => null,
-                    'withdrawal_method_id' => $request['withdraw_method_id'],
+                    'withdrawal_method_id' => $method->id,
                     'withdrawal_method_fields' => json_encode($data),
                     'approved' => 0,
                     'updated_at' => now()

@@ -4,7 +4,6 @@ namespace Tests\Feature\Wallet;
 
 use App\Models\Seller;
 use Illuminate\Database\Events\QueryExecuted;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
@@ -50,10 +49,7 @@ class SellerWithdrawScopingTest extends TestCase
         $this->insertSeller(self::OTHER_ID, self::OTHER_TOKEN);
         $this->insertWallet(self::OWNER_ID, totalEarning: 1000, pendingWithdraw: 0);
         $this->insertWallet(self::OTHER_ID, totalEarning: 500, pendingWithdraw: 200);
-        DB::table('withdrawal_methods')->insert([
-            'id' => self::METHOD_ID, 'method_name' => 'Bank', 'method_fields' => json_encode([['input_name' => 'account']]),
-            'is_active' => 1, 'vendor_status' => 1, 'created_at' => now(), 'updated_at' => now(),
-        ]);
+        $this->insertWithdrawalMethod(self::METHOD_ID, 'Bank');
     }
 
     protected function tearDown(): void
@@ -365,80 +361,9 @@ class SellerWithdrawScopingTest extends TestCase
         return $this->from('/vendor/dashboard')->post(route('vendor.business-settings.withdraw.close', ['id' => $requestId]));
     }
 
-    /** @return list<string> */
-    private function toastTypes(): array
-    {
-        return array_column(session('laravel-toaster-magic::messages', []), 'type');
-    }
-
     /** @return array{request: array<string, mixed>|null, owner: array<string, float>, other: array<string, float>} */
     private function snapshot(int $requestId): array
     {
         return ['request' => $this->request($requestId), 'owner' => $this->wallet(self::OWNER_ID), 'other' => $this->wallet(self::OTHER_ID)];
-    }
-
-    /** @return array{seller_id: int, amount: float, approved: int}|null */
-    private function request(int $id): ?array
-    {
-        $row = DB::table('withdraw_requests')->where('id', $id)->first();
-
-        return $row === null ? null : ['seller_id' => (int) $row->seller_id, 'amount' => (float) $row->amount, 'approved' => (int) $row->approved];
-    }
-
-    /** @return array{total_earning: float, pending_withdraw: float} */
-    private function wallet(int $sellerId): array
-    {
-        $row = DB::table('seller_wallets')->where('seller_id', $sellerId)->first();
-
-        return ['total_earning' => (float) $row->total_earning, 'pending_withdraw' => (float) $row->pending_withdraw];
-    }
-
-    private function setWallet(int $sellerId, float $totalEarning, float $pendingWithdraw): void
-    {
-        DB::table('seller_wallets')->where('seller_id', $sellerId)->update(['total_earning' => $totalEarning, 'pending_withdraw' => $pendingWithdraw]);
-    }
-
-    private function insertSeller(int $id, string $token): void
-    {
-        DB::table('sellers')->insert([
-            'id' => $id, 'f_name' => 'Seller ' . $id, 'email' => "seller{$id}@example.test", 'password' => 'unused', 'status' => 'approved',
-            'auth_token' => $token, 'bank_name' => 'Bank', 'account_no' => 'SA00', 'created_at' => now(), 'updated_at' => now(),
-        ]);
-    }
-
-    private function insertWallet(int $sellerId, float $totalEarning, float $pendingWithdraw): void
-    {
-        DB::table('seller_wallets')->insert([
-            'seller_id' => $sellerId, 'total_earning' => $totalEarning, 'pending_withdraw' => $pendingWithdraw, 'created_at' => now(), 'updated_at' => now(),
-        ]);
-    }
-
-    private function insertRequest(int $id, int $sellerId, float $amount, int $approved): void
-    {
-        DB::table('withdraw_requests')->insert([
-            'id' => $id, 'seller_id' => $sellerId, 'amount' => $amount, 'withdrawal_method_id' => self::METHOD_ID,
-            'withdrawal_method_fields' => json_encode(['method_name' => 'Bank']), 'approved' => $approved, 'created_at' => now(), 'updated_at' => now(),
-        ]);
-    }
-
-    private function useSingleCurrency(): void
-    {
-        $this->setBusinessSetting('currency_model', 'single_currency');
-    }
-
-    private function useMultiCurrency(float $defaultRate): void
-    {
-        DB::table('currencies')->insert([
-            ['id' => 1, 'code' => 'USD', 'exchange_rate' => 1, 'created_at' => now(), 'updated_at' => now()],
-            ['id' => 2, 'code' => 'SAR', 'exchange_rate' => $defaultRate, 'created_at' => now(), 'updated_at' => now()],
-        ]);
-        $this->setBusinessSetting('system_default_currency', '2');
-        $this->setBusinessSetting('currency_model', 'multi_currency');
-    }
-
-    private function setBusinessSetting(string $type, string $value): void
-    {
-        DB::table('business_settings')->updateOrInsert(['type' => $type], ['value' => $value, 'created_at' => now(), 'updated_at' => now()]);
-        Cache::flush();
     }
 }

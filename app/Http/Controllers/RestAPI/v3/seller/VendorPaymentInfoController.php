@@ -6,6 +6,7 @@ use App\Contracts\Repositories\VendorWithdrawMethodInfoRepositoryInterface;
 use App\Contracts\Repositories\WithdrawalMethodRepositoryInterface;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\API\v3\PaymentInfoApiRequest;
+use App\Services\Marketplace\VendorWithdrawalMethod;
 use App\Services\VendorPaymentInformationService;
 use App\Traits\SellerOwnedRecords;
 use Illuminate\Database\Eloquent\Model;
@@ -47,7 +48,7 @@ class VendorPaymentInfoController extends Controller
     public function getWithdrawalMethods(Request $request): JsonResponse
     {
         $withdrawalMethods = $this->withdrawalMethodRepo->getListWhere(
-            filters: ['is_active' => 1, 'vendor_status' => 1],
+            filters: VendorWithdrawalMethod::OFFERED_TO_VENDORS,
             dataLimit: $request['limit'] ?? 'all',
             offset: $request['offset'] ?? 1
         );
