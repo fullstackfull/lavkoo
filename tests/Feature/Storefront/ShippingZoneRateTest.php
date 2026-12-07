@@ -351,6 +351,13 @@ class ShippingZoneRateTest extends TestCase
 
     // ---- and what the app writes, which has to be the same --------------------------------------------------------------------------
 
+    /*
+     * The destination is passed to the shipping step rather than read out of the request: the id a device sends is resolved to an address
+     * the CALLER OWNS first (`ShippingMethodController::destinationOwnedByTheCaller`), and that resolved address is what rates the basket.
+     * Whose address it is belongs to `AShippingQuoteIsRatedAgainstTheCallersOwnAddressTest`, which drives the real route; what the rate
+     * then is belongs here.
+     */
+
     /**
      * H1-08's third criterion: the REST shipping step uses the same destination rate as the website.
      *
@@ -369,7 +376,7 @@ class ShippingZoneRateTest extends TestCase
         $website = $this->writtenCost();
 
         DB::table('cart_shippings')->delete();
-        ShippingMethodController::insert_into_cart_shipping($this->chooseRequest(['address_id' => $addressId]));
+        ShippingMethodController::insert_into_cart_shipping($this->chooseRequest(), $addressId);
 
         $this->assertSame($website, $this->writtenCost(), 'the app and the website charge the same shipping');
         $this->assertSame(5.0, $this->writtenCost());
@@ -384,7 +391,7 @@ class ShippingZoneRateTest extends TestCase
         $addressId = $this->anAddressIn('SA');
         session(['address_id' => $addressId]);
 
-        ShippingMethodController::insert_into_cart_shipping($this->chooseRequest(['address_id' => $addressId]));
+        ShippingMethodController::insert_into_cart_shipping($this->chooseRequest(), $addressId);
 
         $this->assertSame(self::METHOD_COST, $this->writtenCost());
     }
@@ -476,7 +483,7 @@ class ShippingZoneRateTest extends TestCase
         $this->aBasketWorth(200.0, weightGrams: 2_000);
         $addressId = $this->anAddressIn('SA');
 
-        ShippingMethodController::insert_into_cart_shipping($this->chooseRequest(['address_id' => $addressId]));
+        ShippingMethodController::insert_into_cart_shipping($this->chooseRequest(), $addressId);
 
         $this->assertSame(26.0, $this->writtenCost());
     }
@@ -535,7 +542,7 @@ class ShippingZoneRateTest extends TestCase
         $zone = $this->aZone(['name' => 'saudi', 'countries' => ['SA'], 'base_cost' => 5]);
         $this->aBasketWorth(200.0);
 
-        ShippingMethodController::insert_into_cart_shipping($this->chooseRequest(['address_id' => $this->anAddressIn('SA')]));
+        ShippingMethodController::insert_into_cart_shipping($this->chooseRequest(), $this->anAddressIn('SA'));
 
         $this->assertSame('zone:' . $zone->id, $this->writtenSource());
     }
