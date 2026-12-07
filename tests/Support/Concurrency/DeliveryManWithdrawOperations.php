@@ -16,9 +16,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
- * What a worker process does in the two races over a delivery man's withdrawal: the DECISION of one
+ * What a worker process does in the races over a delivery man's money: the DECISION of a withdrawal
  * (tests/Feature/Concurrency/DeliveryManWithdrawConcurrencyTest.php) and the FILING of one
- * (tests/Feature/Concurrency/CourierWithdrawFilingConcurrencyTest.php).
+ * (tests/Feature/Concurrency/CourierWithdrawFilingConcurrencyTest.php), and a COLLECTION of the cash they are holding
+ * (tests/Feature/Concurrency/CourierCashCollectionConcurrencyTest.php).
  *
  * Each decision worker calls one of the two screens that decide a delivery man's withdrawal, and pauses after its first read of the request --
  * the read the handler makes before any transaction. Every worker has then seen the same pending request and the same wallet before any
@@ -84,6 +85,30 @@ final class DeliveryManWithdrawOperations
         $response = app(CourierWithdrawController::class)->sendWithdrawRequest($request, app(DeliveryManWithdrawService::class));
 
         return ['status' => $response->getStatusCode(), 'body' => $response->getData(true)];
+    }
+
+    /**
+     * One shop collecting cash a delivery man is holding, holding the wallet's row lock once it has it.
+     *
+     * The same shape as `file()` above: the hold is INSIDE the transaction, after the locking read, so what is shown is that the second
+     * worker WAITS for the row and then sees the cash the first took.
+     *
+     * @param array{delivery_man_id: int, seller_id: int, amount: float|int|string, hold_microseconds?: int} $args
+     * @return array{collection: string}
+     */
+    public static function collectCash(array $args): array
+    {
+        self::pauseWhileHoldingTheWalletLock((int) ($args['hold_microseconds'] ?? 0));
+
+        $collection = app(DeliveryManWalletService::class)->collect(
+            deliveryManId: $args['delivery_man_id'],
+            collectedBy: 'seller',
+            collectorId: $args['seller_id'],
+            forSellerId: $args['seller_id'],
+            amountInBaseMoney: $args['amount'],
+        );
+
+        return ['collection' => $collection->value];
     }
 
     /**

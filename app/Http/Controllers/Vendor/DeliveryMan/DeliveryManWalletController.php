@@ -7,13 +7,12 @@ use App\Contracts\Repositories\DeliveryManTransactionRepositoryInterface;
 use App\Contracts\Repositories\OrderRepositoryInterface;
 use App\Enums\ViewPaths\Vendor\Dashboard;
 use App\Enums\ViewPaths\Vendor\DeliveryManWallet;
+use App\Enums\Wallet\CourierCashCollection;
 use App\Events\CashCollectEvent;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Vendor\DeliveryManWalletRequest;
-use App\Repositories\DeliveryManWalletRepository;
 use App\Repositories\OrderStatusHistoryRepository;
 use App\Services\DeliveryManService;
-use App\Services\DeliveryManTransactionService;
 use App\Services\DeliveryManWalletService;
 use App\Traits\CommonTrait;
 use App\Traits\PushNotificationTrait;
@@ -31,20 +30,16 @@ class DeliveryManWalletController extends BaseController
 
     /**
      * @param DeliveryManRepositoryInterface $deliveryManRepo
-     * @param DeliveryManWalletRepository $deliveryManWalletRepo
      * @param DeliveryManWalletService $deliveryManWalletService
      * @param DeliveryManTransactionRepositoryInterface $deliveryManTransactionRepo
-     * @param DeliveryManTransactionService $deliveryManTransactionService
      * @param OrderRepositoryInterface $orderRepo
      * @param OrderStatusHistoryRepository $orderStatusHistoryRepo
      * @param DeliveryManService $deliveryManService
      */
     public function __construct(
         private readonly DeliveryManRepositoryInterface $deliveryManRepo,
-        private readonly DeliveryManWalletRepository    $deliveryManWalletRepo,
         private readonly DeliveryManWalletService       $deliveryManWalletService,
         private readonly DeliveryManTransactionRepositoryInterface  $deliveryManTransactionRepo,
-        private readonly DeliveryManTransactionService  $deliveryManTransactionService,
         private readonly OrderRepositoryInterface       $orderRepo,
         private readonly OrderStatusHistoryRepository   $orderStatusHistoryRepo,
         private readonly DeliveryManService             $deliveryManService,
@@ -152,38 +147,42 @@ class DeliveryManWalletController extends BaseController
      * @return RedirectResponse
      * @function receiveCashAdd ,receiving cash from delivery man
      */
+    /**
+     * The shop takes cash one of its delivery men is holding, and records the hand-over.
+     *
+     * The ledger row used to be written before the balance it belongs to, outside any transaction and with nothing holding the wallet, so
+     * two collections at once wrote two rows against one hand-over while the balance fell once, and a failed save left a row that moved no
+     * money. {@see DeliveryManWalletService::collect()} writes the row and the balance together under the wallet's own row lock, and asks
+     * there whether the delivery man works for this shop -- otherwise a shop could collect against another shop's courier by sending that
+     * courier's id.
+     */
     public function collectCash(DeliveryManWalletRequest $request, string|int $id): RedirectResponse
     {
-        // Scope to the seller's own delivery man — otherwise a seller could debit/transact against
-        // another vendor's delivery-man wallet by supplying that delivery man's id.
-        $ownDeliveryMan = $this->deliveryManRepo->getFirstWhere(params: ['id' => $id, 'seller_id' => auth('seller')->id()]);
-        if (empty($ownDeliveryMan)) {
+        $amount = currencyConverter(amount: $request['amount'] ?? 0);
+        $collection = $this->deliveryManWalletService->collect(
+            deliveryManId: $id,
+            collectedBy: 'seller',
+            collectorId: auth('seller')->id(),
+            forSellerId: auth('seller')->id(),
+            amountInBaseMoney: $amount,
+        );
+
+        if ($collection === CourierCashCollection::NotThisSellersCourier) {
             ToastMagic::warning(translate('access_denied') . '!');
             return redirect()->back();
         }
-        $wallet = $this->deliveryManWalletRepo->getFirstWhere(params: ['delivery_man_id' => $id]);
-        if (empty($wallet) || currencyConverter($request->input('amount')) > $wallet['cash_in_hand']) {
+
+        if (!$collection->wasCollected()) {
             ToastMagic::warning(translate('receive_amount_can_not_be_more_than_cash_in_hand') . '!');
             return redirect()->back();
         }
-        $amount = currencyConverter(amount: $request['amount'] ?? 0);
-        $wallet['cash_in_hand'] -= $amount;
-        $this->deliveryManTransactionRepo->add(
-            $this->deliveryManTransactionService->getDeliveryManTransactionData(
-                amount: $amount,
-                addedBy: 'seller',
-                id: $id,
-                transactionType: 'cash_in_hand')
-        );
+
         $deliveryMan = $this->deliveryManRepo->getFirstWhere(params: ['id' => $id]);
-        if ($wallet->update()) {
-            if (!empty($deliveryMan['fcm_token'])) {
-                CashCollectEvent::dispatch('cash_collect_by_seller_message', 'delivery_man', $deliveryMan['app_language'] ?? getDefaultLanguage(), $amount, $deliveryMan['fcm_token']);
-            }
-            ToastMagic::success(translate('amount_receive_successfully') . '!');
-            return back();
+        if (!empty($deliveryMan['fcm_token'])) {
+            CashCollectEvent::dispatch('cash_collect_by_seller_message', 'delivery_man', $deliveryMan['app_language'] ?? getDefaultLanguage(), $amount, $deliveryMan['fcm_token']);
         }
-        ToastMagic::error(translate('amount_receive_failed') . '!');
+
+        ToastMagic::success(translate('amount_receive_successfully') . '!');
         return back();
     }
 }
