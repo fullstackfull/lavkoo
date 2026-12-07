@@ -624,3 +624,100 @@ background time limit without reporting**, twice costing about 50 minutes betwee
 cited anywhere. The engine claim in the taxonomy notes is CI's, which runs both engines, and the one local MariaDB
 figure that IS cited (1,193 tests / 4,874 assertions, MariaDB 10.11.14 under `DB_STRICT_TESTS=1`) was measured and
 read before that.
+
+## 13. Added 2026-12-07 ~09:05 UTC — the delivery is open as a pull request, one flake closed, two of my own claims corrected, and the MISSING list re-measured
+
+### The delivery
+
+`gcc/r15-on-main` is cut off `main` (`7df7b0f0`) and given this branch's tree with `git read-tree -u --reset`, so
+`git diff --stat` between the two is empty and no history is rewritten. One commit, `ba348486`, **225 files, 16,991
+insertions** against `main`. Draft pull request **[221](https://github.com/fullstackfull/lavkoo/pull/221)**, with
+`[saudi-baseline-change]` in the title, which is the procedure the guard itself prints. Its own run is **935**.
+
+The commits since `ba348486` on this branch are **Markdown only** (`git diff --name-only ba348486..HEAD | grep -v
+'\.md$'` is empty), which is deliberate: it keeps run 935's reading of the code valid when the branch is refreshed
+before the merge. **Do not land code on this branch until PR 221 is merged**, or that stops being true and the
+delivered tree needs a run of its own.
+
+### The flake CI 933 found, and why it is a flake rather than a defect
+
+`Fulfillment, security and customer tests, MySQL 8` was run 933's only red, on one assertion of
+`OneTimeCodesByAppModeTest::test_an_issuer_that_no_mode_decides_gives_a_random_code_whatever_mode_the_server_is_in`:
+a code that no mode decides came out `1234`. **The run itself is the proof, not an argument:**
+
+1. the identical path list on the identical commit is **green on MariaDB in the same run**
+   (`Fulfillment, security and customer tests, MariaDB 11.4.2`, 6,921 tests / 28,804 assertions). A fixed code in the
+   code would be red on both.
+2. only the `live` case of that issuer's three failed; its `demo` and `dev` cases passed beside it. The draw is
+   `random_int(1000, 9999)` with **no mode condition at all** (`EmailVerificationController::resend_otp_check_email`),
+   so a fixed code there fails all three.
+3. `array_intersect` keeps duplicates of its first argument and the diff printed **one** element, so one draw of three
+   was 1234 and the other two were other values.
+
+The assertion asked whether ANY of three codes WAS a fixed test code — the per-draw form this same class abandoned in
+round 13, whose docblock had already measured it at about 1 run in 750. `5389ed22` replaces it with the settled form,
+that the three are not ALL one. Teeth measured: a fixed `1234` is red in all three modes; a mode-conditioned
+`(config('app.mode') == 'live') ? random_int(1000, 9999) : 1234` is red in `demo` and `dev` and **green in `live`**,
+which is the claim the case's name makes; and `9999`, a constant that is not a test code, is red on the neighbouring
+assertion, so the two assertions divide the work. `app/` restored byte-identical, `cmp` verified, `git diff app/` empty.
+
+### Two of my own claims in this round's documents were wrong, and are corrected
+
+**The push target.** Four commits that this handoff and the gate document described as pushed were not on any remote:
+the branch here is `gcc/r15-bnpl-platform-core`, and `git push origin claude/adoring-davinci-xtmecg` pushed a stale
+local ref of that name sitting at the merge base. The remote branch it created pointed at `ce536e2a` and carried none
+of the work. Both branches are now at the same head (a fast-forward; `ce536e2a` is an ancestor, so no force was used
+or needed), and PR 221's tree was never affected because it was built from the local head.
+
+**Why run 933 survived the pushes.** The gate document claimed `5389ed22` had been pushed while 933 ran, as the proof.
+That was the push that had not landed. Read from the workflow instead: `push` is limited to `[main]`, so a push to a
+feature branch triggers **no run at all**; the five cancelled runs were PR 220's own, re-triggered by each push in
+group `ci-refs/pull/220/merge`, while a dispatch run sits in `ci-refs/heads/<branch>` and has `cancel-in-progress`
+false in any case. Three pushes of this branch have since landed while 933 kept running.
+
+Both corrections are in `docs/gcc/MERGE-TO-MAIN-GATE.md`; the second is also fixed in PR 221's body.
+
+### What run 933 read, and how a green job was shown to be a reading
+
+A green job is not a reading of a class inside it, because a skipped class leaves the job green too. Every job runs
+with `--display-skipped`, which NAMES each skipped test, and **none of the 21 cited classes is named in any of the
+twenty covering job logs** — so none was skipped. Each cited directory also ran inside a green job on **both** engines,
+with the job's own `phpunit` invocation quoted from the log rather than from the workflow file. The table is in
+`docs/gcc/MERGE-TO-MAIN-GATE.md`. All fourteen classes of the five citations also run green locally: **284 tests,
+2,925 assertions**.
+
+### The MISSING list re-measured: what is left is not code
+
+Of the 89 MISSING criteria, **23 name no owner decision, and 21 of those need somebody who is not a session** — a
+native Arabic reader (I 408, K 296), a device or emulator run (F 142, J 391, M 709), vendor documentation (H 481), the
+live seller-version values (K 317), production or a structure-only copy of the real Saudi schema (M 27, 488, 857, 878,
+879, 993, 995), a staging environment with its own `APP_KEY` and outbound sinks (M 330, 333), or named reviewers and
+verifiers (M 308, 538, 1012, 1086, 1298).
+
+`AFTER-THE-MERGE-WHAT-IS-ACTIONABLE.md`'s own starting list was **stale in five of its seven axes**, and the correction
+is appended there: every E item is `OWNER-RESERVED` or an owner decision (E 325 and E 412 are **built and dormant**,
+waiting only on LF-1 and on the policy), D's remainder is open financial decision 1, A 209 is `ARCHITECTURAL` and
+cannot be built dormant because the point of it is that the key changes, F's wake half is I1-05's documented-global
+branch pinned by `BeaconsThatWakeEveryMarketTest`, and `Modules/Auction` is in **no tree of this repository**.
+
+**The two a session can close are the delivery itself**, and both close on the same merge:
+
+- **M 375** — `main`'s own CI is green.
+- **M 378** — no job WAS cancelled by its own ceiling in a run of a current head. Its row records two cancelled to the
+  second on `main` @ `ce536e2a` (`Strict-mode tests, MariaDB 11.4.2` at 110.2 of 110, `Storefront tests, MySQL 8` at
+  60.3 of 60) and says what follows: the raise and the inner bound must reach `main` first. Round 15 carries both, plus
+  the two splits that gave the belt back by halving the suites rather than buying clock. Run 933 is the first reading
+  of those splits — `(channels, money and catalogue)` **55.0 minutes** and `(fulfillment, costs and the rest)` **30.1**,
+  against the restored 110 — and its `Storefront tests, MySQL 8` passed the old 60-minute ceiling still running.
+
+### What the next session does first
+
+1. **Read run 935** (PR 221, head `ba348486`) job by job the way 933 was read: green job, path list quoted from the
+   log, and no cited class named under `--display-skipped`.
+2. **Record `MEASURED_IN_RUN_935`** in `tests/Unit/Ci/CiNoJobIsCancelledByItsOwnCeilingTest`, which is the evidence
+   M 378 needs. Follow that class's own convention: a job that did **not** finish is a FLOOR and not a measurement, so
+   it goes in a `RUN_..._DID_NOT_FINISH` docblock instead of a table, and the new table must be folded into
+   `theSlowestEachJobHasBeenMeasuredAt()` or it asserts nothing.
+3. **Apply the five citations**, then refresh `gcc/r15-on-main` to the final tree, prove the delta is Markdown only,
+   and merge. `main`'s own run then closes M 375 and M 378.
+4. **Only then** resume code on a branch cut off the new `main`.
