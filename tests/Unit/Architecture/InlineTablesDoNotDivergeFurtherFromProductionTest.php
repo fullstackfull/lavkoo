@@ -59,7 +59,7 @@ class InlineTablesDoNotDivergeFurtherFromProductionTest extends TestCase
     private const FILES_WITH_A_DIVERGENCE_AT_LEAST = 100;
 
     /** The sum of the census below, asserted against it so the figures in the docblock cannot drift from the rows. */
-    private const DIVERGENCES_TODAY = 322;
+    private const DIVERGENCES_TODAY = 321;
 
     /**
      * What each file that builds a table inline diverges from production by, measured 2026-12-05, largest first.
@@ -157,7 +157,6 @@ class InlineTablesDoNotDivergeFurtherFromProductionTest extends TestCase
         'tests/Feature/Security/SellerPasswordResetTest.php'                               => 1,
         'tests/Feature/Security/SellerProductFileNamesTest.php'                            => 1,
         'tests/Feature/Security/SellerPublicSerializationTest.php'                         => 1,
-        'tests/Feature/Security/TrackOrderByCustomerPhoneTest.php'                         => 1,
         'tests/Feature/Security/UploadedFileExtensionTest.php'                             => 1,
         'tests/Feature/Security/VendorCategoryShippingCostOwnershipTest.php'               => 1,
         'tests/Feature/Security/VendorCouponChatAndPosShopOwnershipTest.php'               => 1,
