@@ -2913,4 +2913,13 @@ return [
 	'mail_configuration_check' => 'التحقق من إعدادات البريد',
 	'in_house_fulfillment' => 'تنفيذ داخلي',
 	'unknown_fulfillment_source' => 'مصدر التنفيذ غير معروف',
+	'refuse_a_payment_in_a_currency_the_gateway_cannot_take' => 'رفض الدفع بعملة لا تقبلها بوابة الدفع',
+	'with_this_on_a_payment_is_refused_instead_of_being_charged_in_a_currency_the_customer_did_not_choose' => 'عند التشغيل، يُرفض الدفع بدلًا من تحصيله بعملة لم يخترها العميل.',
+	'want_to_refuse_payments_in_a_currency_the_gateway_cannot_take' => 'هل تريد رفض الدفع بعملة لا تقبلها بوابة الدفع؟',
+	'want_to_allow_payments_to_be_charged_in_another_currency_again' => 'هل تريد السماح بتحصيل الدفع بعملة أخرى مرة أخرى؟',
+	'a_payment_whose_gateway_cannot_take_the_carts_currency_will_be_refused_before_anything_is_charged' => 'الدفع الذي لا تقبل بوابته عملة السلة سيُرفض قبل تحصيل أي مبلغ.',
+	'such_a_payment_will_be_charged_in_a_currency_the_gateway_accepts_converted_at_the_stored_rate' => 'سيُحصَّل هذا الدفع بعملة تقبلها البوابة، بالتحويل حسب السعر المخزَّن.',
+	'turn_on' => 'تشغيل',
+	'turn_off' => 'إيقاف',
+	'this_store_cannot_tell_which_currency_to_charge_this_payment_in' => 'لا يستطيع هذا المتجر تحديد العملة التي يُحصَّل بها هذا الدفع',
 ];

@@ -7812,4 +7812,5 @@ return [
 	'mail_configuration_check' => 'Mail configuration check',
 	'in_house_fulfillment' => 'Fulfilled in house',
 	'unknown_fulfillment_source' => 'Fulfillment source unknown',
+	'this_store_cannot_tell_which_currency_to_charge_this_payment_in' => 'This store cannot tell which currency to charge this payment in',
 ];

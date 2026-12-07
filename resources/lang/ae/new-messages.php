@@ -18604,4 +18604,11 @@ return [
 	'channel_taxonomy_mapping_forgotten' => 'تمت إزالة المطابقة',
 	'choose_the_channels_product_type' => 'اختر نوع المنتج عند القناة',
 	'the_channels_product_type_from_the_list_help' => 'الأنواع المسجّلة لهذه القناة في شاشة تصنيفات القنوات. ما تطلبه القناة يُستعلم عنه للنوع المختار هنا.',
+	'refuse_a_payment_in_a_currency_the_gateway_cannot_take' => 'رفض الدفع بعملة لا تقبلها بوابة الدفع',
+	'with_this_on_a_payment_is_refused_instead_of_being_charged_in_a_currency_the_customer_did_not_choose' => 'عند التشغيل، يُرفض الدفع بدلًا من تحصيله بعملة لم يخترها العميل.',
+	'want_to_refuse_payments_in_a_currency_the_gateway_cannot_take' => 'هل تريد رفض الدفع بعملة لا تقبلها بوابة الدفع؟',
+	'want_to_allow_payments_to_be_charged_in_another_currency_again' => 'هل تريد السماح بتحصيل الدفع بعملة أخرى مرة أخرى؟',
+	'a_payment_whose_gateway_cannot_take_the_carts_currency_will_be_refused_before_anything_is_charged' => 'الدفع الذي لا تقبل بوابته عملة السلة سيُرفض قبل تحصيل أي مبلغ.',
+	'such_a_payment_will_be_charged_in_a_currency_the_gateway_accepts_converted_at_the_stored_rate' => 'سيُحصَّل هذا الدفع بعملة تقبلها البوابة، بالتحويل حسب السعر المخزَّن.',
+	'this_store_cannot_tell_which_currency_to_charge_this_payment_in' => 'لا يستطيع هذا المتجر تحديد العملة التي يُحصَّل بها هذا الدفع',
 ];

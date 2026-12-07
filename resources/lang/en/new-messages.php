@@ -11888,4 +11888,13 @@ return [
 	'channel_taxonomy_mapping_forgotten' => 'The mapping was forgotten',
 	'choose_the_channels_product_type' => 'Choose the product type the channel uses',
 	'the_channels_product_type_from_the_list_help' => 'The types recorded for this channel on the channel taxonomy screen. What the channel requires is asked for the type chosen here.',
+	'refuse_a_payment_in_a_currency_the_gateway_cannot_take' => 'Refuse a payment in a currency the gateway cannot take',
+	'with_this_on_a_payment_is_refused_instead_of_being_charged_in_a_currency_the_customer_did_not_choose' => 'With this on, a payment is refused instead of being charged in a currency the customer did not choose.',
+	'want_to_refuse_payments_in_a_currency_the_gateway_cannot_take' => 'Refuse payments in a currency the gateway cannot take?',
+	'want_to_allow_payments_to_be_charged_in_another_currency_again' => 'Allow payments to be charged in another currency again?',
+	'a_payment_whose_gateway_cannot_take_the_carts_currency_will_be_refused_before_anything_is_charged' => 'A payment whose gateway cannot take the cart\'s currency will be refused before anything is charged.',
+	'such_a_payment_will_be_charged_in_a_currency_the_gateway_accepts_converted_at_the_stored_rate' => 'Such a payment will be charged in a currency the gateway accepts, converted at the stored rate.',
+	'turn_on' => 'Turn on',
+	'turn_off' => 'Turn off',
+	'this_store_cannot_tell_which_currency_to_charge_this_payment_in' => 'This store cannot tell which currency to charge this payment in',
 ];
