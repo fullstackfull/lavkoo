@@ -423,3 +423,45 @@ git diff --stat gcc/r15-on-main <this branch's head>   # must be empty
 - Run **916** is dispatched on `0b05b5f7`. Commits after it on this branch change nothing outside `docs/`, which
   `git diff --stat 0b05b5f7 HEAD -- . ':!docs'` says in one line.
 - The four failures run 910 showed on `5268788d` are the four pins above, and each is fixed in `52e72d59`.
+
+## 10. Added 2026-12-07 ~03:00 UTC — the two reds run 916 found, and a pin that was written for one engine
+
+Run **916** (`0b05b5f7`) and the PR run on `2afd03d5` between them produced two failures. Neither was a defect in the
+feature; both were pins measured on one engine and read on another. The record above, which says the commits after
+`0b05b5f7` "change nothing outside `docs/`", stopped being true at `756fb77b` — two commits now change `tests/`.
+
+### Red one: eight inline column types that were not production's
+
+`InlineTablesDoNotDivergeFurtherFromProductionTest` reported `AMarketsOwnTemplateScreenTest.php: 7 now, 0 allowed`
+and `AMarketsOwnWordingScreenTest.php: 1 now, 0 allowed`. The census of 322 divergences over 119 files is a
+**ceiling, not an allowance**: a file added today must be at zero. The eight were `text` where production has `json`
+(`pages`, `social_media`, `hide_field`), `integer` where it has `tinyInteger` (four status columns), `integer` where
+it has `boolean` (`notification_messages.status`), and two columns missing `->nullable()`. Fixed in `756fb77b` by
+giving each production's own type; re-measured afterwards at 0 in both files and 322 over 119 files tree-wide, so the
+census did not move.
+
+### Red two: a query figure that was SQLite's, read on MariaDB
+
+`OrderNotificationTodayTest::test_with_the_switches_off_a_push_about_an_order_of_another_market_is_the_one_the_platform_sends_today`
+measured **8** where it expected **9**, on `Strict-mode storefront tests, MariaDB 11.4.2` only. Nothing had left the
+push path. `MarketNotificationText::columnExists()` asks `Schema::hasColumn()` once per process, and that question
+costs a different number of statements per engine:
+
+| engine | what `hasColumn` runs | statements |
+| --- | --- | --- |
+| MySQL / MariaDB | the base `Builder::getColumns()`: one read of `information_schema.columns` | **1** |
+| SQLite | `SQLiteBuilder::getColumns()`: `pragma_table_xinfo` **and** the table's CREATE statement | **2** |
+
+`QUERIES_OF_A_CUSTOMER_PUSH = 8` was 6 plus SQLite's two, so MariaDB was always going to be one short; it had simply
+never read this file before the storefront job was given it. The repair that is **not** made is a second allowance per
+engine — that is how a pin stops pinning. The constant now holds the push's own queries alone (6, and 5 for an
+order-status send) and the schema read is **measured in the test process**, by asking the very question the push path
+asks, before the counter starts listening. So the pin still says what it was written to say: exactly one schema read
+and not one query more.
+
+Teeth, measured on this tree: with both figures raised by one, three cases fail on **both** engines, and the counts
+they report are one apart — 8 on SQLite, 7 on MariaDB — which is the engine difference itself, now visible rather
+than absorbed. Green on both at the real figures: 20 tests, 63 assertions.
+
+`MarketNotificationText::TABLE` became public so the measurement asks about the table the push path asks about
+instead of repeating its name. That is the only production-file change in the fix.

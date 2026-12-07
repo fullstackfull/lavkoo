@@ -43,7 +43,7 @@ final class MarketNotificationText implements HoldsAMarketsOwnRow
 {
     public const COLUMN = 'storefront_country';
 
-    private const TABLE = 'notification_messages';
+    public const TABLE = 'notification_messages';
 
     /** How long a "no" is remembered, so a worker started before the migration notices it without a restart. A "yes" lasts for the process. */
     private const NEGATIVE_ANSWER_SECONDS = 30;
