@@ -19,9 +19,11 @@ use App\Http\Controllers\Admin\SalesChannels\ChannelListingController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelOrderController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelProductController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelRoutingController;
+use App\Http\Controllers\Admin\SalesChannels\ChannelTaxonomyController;
 use App\Services\SalesChannels\Support\ChannelAccountCountry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * The INTEGRATION screens of slice 6 that a staff country scope covers (GCC-14c; G-08, G-09): the sales channels (the channel listings, our
@@ -132,6 +134,15 @@ final class StaffIntegrationRoutes
             'store' => ['routing_rule.posted'],
             'update' => ['routing_rule.route:rule', 'routing_rule.posted'],
             'toggle' => ['routing_rule.route:rule'],
+        ],
+        // The taxonomy map. A row names the market it is for, so it is judged by that market; one that names NONE says what every
+        // market's listings are sent as, which is not a thing one market's employee decides -- the rule a global routing rule follows.
+        // The list is not narrowed, like the routing rules list beside it: a mapping is nobody's personal data and the writes are what
+        // this scope is here for.
+        ChannelTaxonomyController::class => [
+            'index' => ['none'],
+            'store' => ['taxonomy_mapping.posted'],
+            'forget' => ['taxonomy_mapping.route:mapping'],
         ],
         // Everything that CALLS a marketplace: each one is an account's connection, so each is judged by the account's market.
         ChannelAccountOperationsController::class => [
@@ -272,6 +283,7 @@ final class StaffIntegrationRoutes
         if ($where === 'posted') {
             return match ($subject) {
                 'routing_rule' => self::marketOfARoutingRule(productId: $request->input('product_id'), country: $request->input('country')),
+                'taxonomy_mapping' => self::marketOfATaxonomyMapping(market: $request->input('market')),
                 'account' => self::marketOfADescribedAccount(request: $request),
                 default => null,
             };
@@ -307,6 +319,7 @@ final class StaffIntegrationRoutes
             'draft' => self::productOfARow(table: 'channel_listing_drafts', rowId: $id[0]),
             'fulfillment' => self::orderOfARow(table: 'provider_fulfillments', rowId: $id[0]),
             'routing_rule' => self::marketOfARoutingRuleRow(ruleId: $id[0]),
+            'taxonomy_mapping' => self::marketOfATaxonomyMappingRow(mappingId: $id[0]),
             default => null,
         };
     }
@@ -388,6 +401,32 @@ final class StaffIntegrationRoutes
      *
      * @return array{products: list<int>}|array{countries: list<string>}|null
      */
+    /**
+     * The market a taxonomy mapping is for: the market it names. A mapping that names NONE is the answer for every market, so it resolves
+     * to no claim an employee of one market can make and is refused -- the same reading `marketOfARoutingRule()` gives a rule that names
+     * neither a product nor a country.
+     *
+     * @return array{countries: list<string>}|null
+     */
+    private static function marketOfATaxonomyMapping(mixed $market): ?array
+    {
+        $code = strtoupper(trim((string) ($market ?? '')));
+
+        return $code === '' ? null : ['countries' => [$code]];
+    }
+
+    /** The market of a recorded mapping. A row that is not there, on an installation whose migration has not run, is refused. */
+    private static function marketOfATaxonomyMappingRow(int|string $mappingId): ?array
+    {
+        if (!Schema::hasTable('channel_taxonomy_mappings')) {
+            return null;
+        }
+
+        return self::marketOfATaxonomyMapping(
+            market: DB::table('channel_taxonomy_mappings')->where('id', $mappingId)->value('market'),
+        );
+    }
+
     private static function marketOfARoutingRule(mixed $productId, mixed $country): ?array
     {
         if (!StaffRouteIds::blank(value: $productId)) {

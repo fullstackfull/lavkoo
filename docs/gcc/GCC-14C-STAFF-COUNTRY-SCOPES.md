@@ -831,7 +831,14 @@ The sales channels, the fulfilment providers, the payment-gateway monitor, Odoo 
 `ScopeIntegrationsToStaffCountries` is registered by the constructors of the sales-channel, provider, gateway and cost controllers and, for
 Odoo, by its route group in `routes/admin/odoo-accounting.php` -- after the sign-in check and the module permission of the route -- and two
 registries hold the rules. `App\Services\Staff\StaffIntegrationRoutes` holds
-the rule of each of their 96 actions, and `App\Services\Staff\StaffCostRoutes` holds the rule of each of their 12 cost actions.
+the rule of each of their 99 actions, and `App\Services\Staff\StaffCostRoutes` holds the rule of each of their 12 cost actions.
+
+**The channel taxonomy map (H2-08, H2-09, H2-10).** What our categories, brands and product types are called on a channel is recorded per
+market, so a row is judged by the market it names: `store` by the posted market and `forget` by the market of the row it names, read from
+the table rather than taken from the request. A mapping that names NO market is the answer wherever a market has none of its own, which
+means it decides what every market's listings are sent as -- so it resolves to no claim one market's employee can make and is REFUSED to a
+restricted employee, the reading a routing rule that names neither a product nor a country already gets. The LIST is not narrowed, like the
+routing rules list beside it: a mapping is nobody's personal data, and the writes are what this scope is here for.
 
 **Odoo (G1-12).** The cost ledger's settled figures go to ONE Odoo instance: one connection, one chart of accounts, one posting outbox, one
 reconciliation. None of it can be told apart by market -- there is no per-market connection to narrow to -- so every one of its sixteen

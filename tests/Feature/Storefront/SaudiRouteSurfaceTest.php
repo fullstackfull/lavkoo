@@ -240,6 +240,16 @@ class SaudiRouteSurfaceTest extends TestCase
         // it refuses any market the employee's country scope does not grant. It serves the Saudi platform nothing: with storefronts off
         // the screen offers no market, so there is no market row to remove.
         'POST admin/system-setup/email-templates/forget-market/{type}/{tab} | admin.system-setup.email-templates.forget-market',
+
+        // The channel taxonomy map (H2-08, H2-09, H2-10): what our categories, brands and product types are called on a channel, per
+        // market. The table and its reader were already here and NOTHING could write a row, so it shipped empty and stayed empty. These
+        // three are the operator's screen for it, inside the existing sales-channels group, so behind the same admin, module and
+        // migrated-module gates as every other page of it. Reading is a GET and the two writes are POSTs. The Saudi platform is served
+        // nothing new: `gcc.sales_channels.taxonomy_mapping.enabled` ships off, the reader answers null, and every connector goes on
+        // looking a brand up by name exactly as it does on main.
+        'GET admin/sales-channels/taxonomy | admin.sales-channels.taxonomy.index',
+        'POST admin/sales-channels/taxonomy | admin.sales-channels.taxonomy.store',
+        'POST admin/sales-channels/taxonomy/{mapping}/forget | admin.sales-channels.taxonomy.forget',
     ];
 
     /**

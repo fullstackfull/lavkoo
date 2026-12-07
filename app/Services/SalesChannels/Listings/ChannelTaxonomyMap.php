@@ -96,10 +96,10 @@ final class ChannelTaxonomyMap
         }
 
         $rows = DB::table('channel_taxonomy_mappings')
-            ->where('channel', $this->normalisedChannel($channel))
+            ->where('channel', self::channelKey($channel))
             ->where('kind', self::PRODUCT_TYPE)
             ->when($market !== null, fn ($query) => $query->where(function ($inner) use ($market): void {
-                $inner->where('market', $this->normalisedMarket($market))->orWhere('market', self::EVERY_MARKET);
+                $inner->where('market', self::marketKey($market))->orWhere('market', self::EVERY_MARKET);
             }))
             ->orderBy('remote_id')
             ->get(['remote_id', 'remote_label']);
@@ -134,8 +134,8 @@ final class ChannelTaxonomyMap
             return null;
         }
 
-        $channel = $this->normalisedChannel($channel);
-        $market = $this->normalisedMarket($market);
+        $channel = self::channelKey($channel);
+        $market = self::marketKey($market);
         $key = $channel . '|' . ($market === self::EVERY_MARKET ? '-' : $market) . '|' . $kind . '|' . $local;
 
         if (array_key_exists($key, $this->answers)) {
@@ -164,13 +164,17 @@ final class ChannelTaxonomyMap
         return $this->answers[$key] = $remoteId === '' ? null : $remoteId;
     }
 
-    private function normalisedChannel(string $channel): string
+    /**
+     * How a channel is spelt in this table. Public and static so that {@see ChannelTaxonomyMappings}, which RECORDS the answers, writes
+     * them under the one spelling this reader looks for rather than under a second copy of the rule.
+     */
+    public static function channelKey(string $channel): string
     {
         return strtolower(trim($channel));
     }
 
-    /** The market a question is asked for: a two-letter code, or {@see EVERY_MARKET} when it names none. */
-    private function normalisedMarket(?string $market): string
+    /** The market a question is asked for: a two-letter code, or {@see EVERY_MARKET} when it names none. Public for the same reason. */
+    public static function marketKey(?string $market): string
     {
         return strtoupper(trim((string) $market));
     }

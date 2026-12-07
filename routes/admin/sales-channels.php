@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\SalesChannels\ChannelLogController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelOrderController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelProductController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelRoutingController;
+use App\Http\Controllers\Admin\SalesChannels\ChannelTaxonomyController;
 use App\Http\Controllers\Admin\SalesChannels\Support\CapabilityLadder;
 use App\Http\Controllers\Admin\SalesChannels\Support\SyncResources;
 use App\Http\Middleware\EnsureSalesChannelsMigrated;
@@ -99,6 +100,14 @@ Route::group([
     Route::post('orders/{mapping}/unlink-shipment', [ChannelOrderController::class, 'unlinkShipment'])->whereNumber('mapping')->middleware('throttle:30,1')->name('orders.unlink-shipment');
     // Tells the channel about the shipment: calls it.
     Route::post('orders/{mapping}/notify', [ChannelOrderController::class, 'notify'])->whereNumber('mapping')->middleware('throttle:6,1')->name('orders.notify');
+
+    // ---- the taxonomy map -----------------------------------------------------------------------------------------
+    // What our categories, brands and product types are called on a channel, per market. Reading is a GET; recording and forgetting are
+    // POSTs. Neither calls a channel, and neither changes anything a connector does until `gcc.sales_channels.taxonomy_mapping.enabled`
+    // is on -- which is why there is a screen for it before there is a reader answering from it.
+    Route::get('taxonomy', [ChannelTaxonomyController::class, 'index'])->name('taxonomy.index');
+    Route::post('taxonomy', [ChannelTaxonomyController::class, 'store'])->name('taxonomy.store');
+    Route::post('taxonomy/{mapping}/forget', [ChannelTaxonomyController::class, 'forget'])->whereNumber('mapping')->name('taxonomy.forget');
 
     // ---- dynamic routing ------------------------------------------------------------------------------------------
     Route::get('routing', [ChannelRoutingController::class, 'index'])->name('routing.index');
