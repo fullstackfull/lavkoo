@@ -68,7 +68,7 @@ use Tests\Support\FakesPushNotifications;
  * PushNotificationTrait::pushNotificationMessage, so the push is dropped in a storefront that sells as well as in one that may not. The test asserts that no push is sent, in every state, as a characterisation:
  * the day the key is mapped it fails, and the assertion becomes one message to the vendor. The customer gets no message of a due payment from this path: the only recipient it names is the vendor.
  *
- * Not driven: the MyFatoorah refund, the assignment of a delivery man, the expected delivery date and the delivery charge, the notification of an order edit and the reward of a referral; the
+ * Not driven: the MyFatoorah refund, the expected delivery date and the delivery charge, the notification of an order edit and the reward of a referral; the
  * approval of a refund, and its payment by a vendor; the push to a vendor when the administrator delivers its order, and the pushes to a delivery man that a cancellation by the vendor or by the delivery man raises;
  * a queued listener run by a worker (the queue is sync here); the delivery of the message by Firebase to the device (the stub answers 200).
  */
@@ -166,10 +166,12 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
         'order_refunded_message' => 'The refund of order #{orderId} was paid',
         'order_canceled' => 'The order #{orderId} was canceled',
         'order_edit_due_payment_message' => 'The due amount of order #{orderId} is to be paid in cash',
+        'delivery_man_assign_by_admin_message' => 'A courier was given order #{orderId}',
     ];
 
     private const DELIVERY_MAN_TEXTS = [
         'order_canceled' => 'The order #{orderId} was canceled: do not deliver it',
+        'new_order_assigned_message' => 'You have been given order #{orderId}',
     ];
 
     /** The request middleware that needs the installation or is not what a staff test is about: the same ones the panel tests of the address work leave out. */
@@ -213,6 +215,12 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
             $table->decimal('edit_due_amount', 18, 12)->default(0);
             $table->decimal('edit_return_amount', 18, 12)->default(0);
             $table->decimal('deliveryman_charge', 16, 2)->default(0);
+            // What `addDeliveryMan` writes when an order is given to a courier, with production's own types
+            // (2022_03_17_070200 and 2025_07_24_223430).
+            $table->string('delivery_type')->nullable();
+            $table->string('delivery_service_name')->nullable();
+            $table->string('third_party_delivery_tracking_id')->nullable();
+            $table->timestamp('deliveryman_assigned_at')->nullable();
         });
         Schema::table('referral_customers', function (Blueprint $table) {
             $table->tinyInteger('ordered_notify')->default(0);
@@ -758,6 +766,43 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
             self::OTHER_CUSTOMER_DEVICE => str_replace('{orderId}', (string) $defaultOrder, self::CUSTOMER_TEXTS['order_confirmation_message']),
         ], $this->whatEachDeviceWasTold(), 'each customer of the batch is told once, of their own order');
         $this->assertNoOrderMailWasSent();
+    }
+
+    /**
+     * Giving an earlier order to a courier, which is the other surface this class named as not driven and the only one that tells a
+     * courier something other than a cancellation.
+     *
+     * `addDeliveryMan` raises two messages, and they go to two different people: the courier is told they have been given an order
+     * (`new_order_assigned_message`), and on an order of a vendor the SHOP is told a courier was assigned to one of its orders
+     * (`delivery_man_assign_by_admin_message`). Both keys are in the lookup of `PushNotificationTrait::pushNotificationMessage`, so both
+     * can be sent -- which two other advertised vendor messages cannot, and this case is the one that says so of these two by sending
+     * them. The customer is told nothing: this path names them nowhere.
+     *
+     * Driven on an order of the vendor placed before the state, in every state that may not sell and in the controls, like every other
+     * case here: a courier given an order of a stopped market still has to be told, because the order was taken while the market sold.
+     */
+    #[DataProvider('everyStateThatMayNotSellAndItsControl')]
+    public function test_the_courier_and_the_shop_are_told_when_the_administrator_gives_an_earlier_order_of_the_vendor_to_a_courier_in_every_state_that_may_not_sell(string $country, ?string $state): void
+    {
+        $this->skipInStrictModeUntilTheCouponCountIsFixed();
+        [, $orderId] = $this->placeAnOrder(country: $country, soldByTheVendor: true);
+        $shopper = $this->stopWithANewSaleWaiting(country: $country, state: $state);
+
+        $this->asTheAdministrator()
+            ->getJson(route('admin.orders.add-delivery-man', ['order_id' => $orderId, 'd_man_id' => self::DELIVERY_MAN_ID]))
+            ->assertOk()
+            ->assertJsonPath('status', true);
+
+        $this->assertSame(
+            self::DELIVERY_MAN_ID,
+            (int) DB::table('orders')->where('id', $orderId)->value('delivery_man_id'),
+            'the order was given to the courier',
+        );
+        $this->assertTheDevicesWereToldOnce(orderId: $orderId, told: [
+            self::DELIVERY_MAN_DEVICE => $this->toTheDeliveryMan(key: 'new_order_assigned_message'),
+            self::VENDOR_DEVICE => $this->toTheVendor(key: 'delivery_man_assign_by_admin_message'),
+        ]);
+        $this->assertANewSaleFollowsTheState(shopper: $shopper, country: $country, state: $state);
     }
 
     #[DataProvider('everyStateThatMayNotSellAndItsControl')]
