@@ -325,3 +325,101 @@ one that passes none.
    family (D18, D608, D143) waits on owner decision 1, the guest-id half on PERM-05 and both app releases, the
    promotions' owner scope on GCC-17, LF-1/LF-2/RF-10 on what a point is worth, E-326 on negative points. The
    actionable MISSING work is in axis G (the audit trail), axis A (data isolation) and axis M.
+
+## 9. Added 2026-12-07 ~01:30 UTC — I1-03's screens, four re-recorded pins, and the CODED sweep that is not there
+
+### I1-03 is finished, and the screen was the half with no code at all
+
+`MarketEmailTemplate` and `MarketNotificationText` could already send one market its own words, and nothing in the
+application could create them: the columns were reachable from a database client and from nowhere else. Both screens
+exist now.
+
+- **`1c4b68da` — the push wording.** `MarketWording` + `PushNotificationSettingsController` + the two new partials.
+  A market chooser narrowed by the employee's country scope; a save writes or updates only that market's rows and
+  never the platform's; an empty English field DELETES the market's row and its translations, which is how a market
+  goes back to following the platform; the platform's words are the placeholder, so an operator can see what they are
+  overriding. 18 cases / 77 assertions, 15 mutations and 15 killed.
+- **`52e72d59` — the e-mail template.** `MarketTemplateWriter` + `EmailTemplatesController` + `forget-market`.
+  A market's template starts as a COPY of the platform's, with the platform's translations and with image files of
+  its own, copied byte for byte — two rows on one file means the market loses its artwork the day the platform
+  replaces it, because `FileManagerTrait::update()` deletes the file it replaced and `deleteUnsharedFiles()` protects
+  product files only. The status switch means "send this market its OWN template" and the screen says so, because
+  `MarketEmailTemplate` reads status 0 as NOT WRITTEN; the platform's send switch is not shown on a market's screen,
+  so a template screen cannot stop an order confirmation. 26 cases / 94 assertions, 15 mutations and 15 killed.
+
+**A defect the column would have introduced was found and closed on BOTH screens, and it is the part to review
+first.** A save naming a market the employee may not write fell through to the PLATFORM save, which reads its fields
+by row id — so a form that asked to change one market's wording would have written emptiness over the wording every
+market falls back to. Both screens refuse such a save now, and both test files assert the platform's text survives
+it. The market a screen is ASKED for is narrowed by the same rule as the market it saves, so a query string reaches
+no market the employee's scope withholds; the e-mail screen's version of that was found by a surviving mutation and
+is pinned by `test_a_market_the_employee_may_not_write_is_not_opened_by_naming_it_in_the_address`.
+
+The four questions both screens ask are ONE class (`MarketChooser` over `HoldsAMarketsOwnRow`) and the scope rule is
+`OperatorMarkets`, which `BroadcastMarkets` reads too — so a market offered on one screen cannot be refused on the
+other. A second surviving mutation said `MarketChooser` was reading the storefront switch that `OperatorMarkets`
+already reads one layer down: a rule in two places that no test could tell apart. The duplicate read is gone, and
+the two `isAvailable()` facades nothing called went with it.
+
+### Four facts other tests pin had moved, and each was re-measured rather than widened
+
+- `SaudiRouteSurfaceTest::DECLARED_ADDITIONS` gained the two addresses this round added: the gateway currency-refusal
+  switch (D2-V1) and the e-mail screen's `forget-market`.
+- `StorefrontLifecycleTest` expects the `asker_scope` key `AuditLogger` adds to every line a sensitive action
+  REQUIRES (G-14); `unrestricted` because the person in that test holds no country-scope row.
+- **The admin refund payout issues 32 statements, not 31**, and the pin was re-recorded with the measurement rather
+  than the assumption: with the one new `audit_logs` INSERT removed from the captured statements the digests are
+  again `b48dd2ce` (SQLite) and `71d7ae9f` (MariaDB), byte for byte, so the route does exactly the base's work in the
+  base's order and ONE more write, at the end, on purpose. Measured on both engines locally, MariaDB 10.11.14
+  included.
+
+### Run 900 on `main` is green, and the CODED sweep it was expected to unlock does not exist
+
+`main` is `7df7b0f0` and **dispatched run 900 (`47699267490`) is complete: 58 jobs success, 3 skipped, no failure.**
+Its two SQLite shards run the whole suite, so every test file on `main` has been read green, and large parts of it on
+MySQL 8 and MariaDB 11.4.2 as well.
+
+Section 8 said to read that run and "record it against the CODED rows whose only remaining blocker is *no CI job has
+read this head* — there are many". **Measured, and there are three, none of which the run closes.** Of the 137 CODED
+criteria, 73 cite only test classes that exist on `main`; of those, exactly three name a CI read as a blocker
+(axis E lines 46 and 413, axis M line 331) and **all three also name a blocker no CI run can close**: `writes_for`
+ships empty and listing a market needs the backfill rehearsed under the owner's separate authorisation, and the
+staging seeder has never run against the proprietary dump's schema, which is not in this repository at all. So no
+criterion moves on run 900, and **"CLOSE CODED" is not a sweep** — it is per-card work, one missing clause or one
+missing test at a time. The 52 CODED cards that cite no test at all are where that work is, and most of them are
+axis M process criteria rather than code.
+
+### I1-03's last word is an owner fact, not code
+
+The WhatsApp half of I1-03 would need a market column on `notification_template_mappings`, and **no migration of this
+repository creates that table at all.** It is read by `NotificationAutomationService`, `IntegrationTemplateController`
+and `CartMarketingController`, and created only by test harnesses: its live shape comes from the installation dump
+that `.gitignore` keeps out of the tree — the same class as `vendor_ledger_entries`, which
+`HarnessFixturesAgreeWhereProductionIsSilentTest` names in its docblock. Adding a column to a table whose production
+shape cannot be read from here would be a guess at live schema, so it is not done. The owner's answer this needs is
+whether that table exists in production and with which columns.
+
+### The clean path from this branch to `main` is now known exactly, and needs no force-push
+
+PR 219 was a SQUASH merge, so `main`'s history does not contain this branch's commits and a plain merge conflicts in
+dozens of files. But **`764d29fb` on this branch has the same tree as `origin/main` byte for byte**, which pins the
+boundary: the round-15 commits `main` lacks are exactly `764d29fb..HEAD` (47 of them). So a branch off `main`
+carrying this branch's tree is one commit with no conflict to resolve, and it matches how `main` already takes a
+round:
+
+```
+git fetch origin main
+git checkout -B gcc/r15-on-main origin/main
+git read-tree -u --reset <this branch's head>
+git commit -m "Round 15 integration: ..."   # body: the 47 commits
+git diff --stat gcc/r15-on-main <this branch's head>   # must be empty
+```
+
+### CI facts of this segment
+
+- Run **910** (`5268788d`) was CANCELLED, not failed-and-ignored: it was reading a head four fixes old and
+  `ci.yml`'s `workflow_dispatch` concurrency group is per branch with `cancel-in-progress: false`, so it was holding
+  the run that matters in the queue for an hour.
+- Run **916** is dispatched on `0b05b5f7`. Commits after it on this branch change nothing outside `docs/`, which
+  `git diff --stat 0b05b5f7 HEAD -- . ':!docs'` says in one line.
+- The four failures run 910 showed on `5268788d` are the four pins above, and each is fixed in `52e72d59`.
