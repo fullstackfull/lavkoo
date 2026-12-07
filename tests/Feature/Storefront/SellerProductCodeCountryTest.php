@@ -25,6 +25,13 @@ use Tests\TestCase;
  * Measured at the scope with the panel's guard signed in, as VendorPanelProductMarketTest measures the insert, and then through
  * the validator the controllers build -- because the rule is what a seller actually meets, and nothing but a test keeps the rule
  * and the insert reading the same column.
+ *
+ * The LEGACY seller API (v2) is deliberately left out, and a test says why: it resolves its shop from `sellers.auth_token`, so no
+ * principal and no panel guard exist for a grant to be read from, and its own insert names no market either -- check and write
+ * still agree there, on the table default. Teaching that one write to stamp a market would be the half-state
+ * Tests\Feature\Security\TheLegacySellerApiIsOutsideTheMarketGateTest pins against: every READ of that surface answers every
+ * market to the same token, so a product stamped AE is one the same token then reads, prices and edits through the ungated reads
+ * anyway. That surface is closed as a surface or not at all.
  */
 class SellerProductCodeCountryTest extends TestCase
 {
