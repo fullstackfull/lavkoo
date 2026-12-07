@@ -8,6 +8,7 @@ use App\Models\EmailTemplate;
 use Illuminate\Support\Facades\Mail;
 use App\Services\EmailTemplateService;
 use App\Services\Notification\MailAccount;
+use App\Services\Notification\MarketEmailTemplate;
 use App\Services\Notification\MessageIdentity;
 use App\Services\Notification\NotificationAttemptLog;
 use App\Services\Notification\SendsWithinABudget;
@@ -93,7 +94,15 @@ trait EmailTemplateTrait
 
     private function writeAndSendMail($sendMailTo, $userType, $templateName, $data): void
     {
-        $template = EmailTemplate::with('translationCurrentLanguage')->where(['user_type' => $userType, 'template_name' => $templateName])->first();
+        // The market's own template, where it has written one (I1-03). It answers null for the default market, for a market with no
+        // template of its own, and for every market while `gcc.notifications.market_templates` is off or its migration has not run -- and
+        // on null this reads the one platform row exactly as it always has. The market is the one IN FORCE, which for a message about an
+        // order is the market the order was sold in (OrderNotificationContext binds it around the whole send, this read included).
+        $market = app(MarketEmailTemplate::class);
+        $template = $market->of(templateName: $templateName, userType: $userType)
+            ?? EmailTemplate::with('translationCurrentLanguage')
+                ->where(array_merge(['user_type' => $userType, 'template_name' => $templateName], $market->thePlatformsOwnRow()))
+                ->first();
         if ($template) {
             if (count($template['translationCurrentLanguage'])) {
                 // Each field takes its OWN key's translation (I1-03). Two of them used to take each other's -- `footer_text` was given
@@ -182,7 +191,9 @@ trait EmailTemplateTrait
 
     public function getEmailTemplateDataForUpdate($userType): void
     {
-        $emailTemplates = EmailTemplate::where(['user_type' => $userType])->get();
+        // The PLATFORM's own rows: a market's template is not one of the installation's templates and must be neither counted as the
+        // existing row for its name nor deleted by this housekeeping (I1-03).
+        $emailTemplates = EmailTemplate::where(array_merge(['user_type' => $userType], app(MarketEmailTemplate::class)->thePlatformsOwnRow()))->get();
         $emailTemplateArray = (new EmailTemplateService)->getEmailTemplateData(userType: $userType);
         foreach ($emailTemplateArray as $value) {
             $checkKey = $emailTemplates->where('template_name', $value)->first();

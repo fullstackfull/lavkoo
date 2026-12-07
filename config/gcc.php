@@ -1308,6 +1308,13 @@ return [
         // untranslated words, then the global ones. A market with a row of its own may also switch that message OFF for itself.
         //
         // The DEFAULT market is always read as the global row, so Saudi wording cannot be moved by this even by writing an SA row.
+        //
+        // The same switch governs the E-MAIL half of the requirement, and once
+        // `2027_01_11_100000_add_storefront_to_email_templates_table` has run as well: a row of `email_templates` naming a country is that
+        // market's own template for that `(user_type, template_name)`. There the unit is the ROW and not the field
+        // ({@see App\Services\Notification\MarketEmailTemplate}), so an e-mail is never assembled out of two markets' templates, and an
+        // override whose `status` is 0 is read as not written -- the platform's template is sent, because a template screen must not be
+        // able to stop an order confirmation.
         'market_templates' => filter_var(env('GCC_NOTIFICATION_MARKET_TEMPLATES', false), FILTER_VALIDATE_BOOLEAN),
 
         // Whether a message's identity is claimed before it is sent, so a replay of one business event sends nothing twice (I1-09).
