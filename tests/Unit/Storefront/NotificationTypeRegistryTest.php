@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Storefront;
 
+use App\Enums\EmailTemplateKey;
 use App\Services\Notification\NotificationTypeRegistry;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -218,6 +219,42 @@ class NotificationTypeRegistryTest extends TestCase
         $this->assertNotContains('order_edit_due_payment_message', $answered, "the push map's literal answers to no such key, so with the switch off the send finds no message");
         $this->assertArrayHasKey('order_edit_due_payment_message', $this->scanner()->typesNamedInCode()[NotificationTypeRegistry::PUSH], 'the admin can still edit the message');
         $this->assertContains('app/Utils/OrderManager.php', $named['sendPushNotificationAfterDuePayment'], 'the push is raised; it is the message that is missing');
+    }
+
+    /**
+     * A FOURTH thing the code prepares and never sends, found by asking of the e-mail family what the push map was asked of: of the
+     * seventeen keys of `App\Enums\EmailTemplateKey`, sixteen are offered on the admin's template screen and sent by a named caller.
+     * `order-delivered` is neither. It is declared in the enum, it has a row in `EmailTemplateService`'s hidden-field map, it is
+     * classified NECESSARY here -- and it is in none of the four lists that screen reads, so no operator can edit or switch it, and no
+     * file of `app/` or `Modules/` names it, in either of the two forms the code names a key by, beyond those three places. There is no title, no body and no sender: it is a vestige of the
+     * product this platform was built from, not a message a customer is failing to receive.
+     *
+     * Pinned rather than built. Writing it would mean authoring a customer-facing e-mail in two languages and switching on a message no
+     * tracker criterion asks for, which is the owner's call; the day somebody does, this case fails and the key is already classified.
+     */
+    public function test_the_delivered_order_email_is_declared_and_offered_to_nobody(): void
+    {
+        $lists = [EmailTemplateKey::ADMIN_EMAIL_LIST, EmailTemplateKey::VENDOR_EMAIL_LIST, EmailTemplateKey::CUSTOMER_EMAIL_LIST, EmailTemplateKey::DELIVERY_MAN_EMAIL_LIST];
+
+        $this->assertNotContains(EmailTemplateKey::ORDER_DELIVERED, array_merge(...$lists), 'no user type is offered this template, so no row is ever written for it');
+        $named = $this->scanner()->filesNamingEachOf("'" . EmailTemplateKey::ORDER_DELIVERED . "'", 'EmailTemplateKey::ORDER_DELIVERED');
+        $complaint = 'something now names the delivered-order e-mail. If it SENDS it, add the key to the list the operator edits and give it a title and a body; this case is the measurement that it was sent by nothing.';
+
+        $this->assertSame(
+            ['app/Enums/EmailTemplateKey.php', 'app/Services/Notification/NotificationTypeRegistry.php'],
+            $named["'" . EmailTemplateKey::ORDER_DELIVERED . "'"],
+            $complaint,
+        );
+        $this->assertSame(
+            ['app/Services/EmailTemplateService.php'],
+            $named['EmailTemplateKey::ORDER_DELIVERED'],
+            $complaint . ' Its one reference is the hidden-field map, which says which fields the screen would hide if the screen offered it.',
+        );
+        $this->assertSame(
+            NotificationTypeRegistry::NECESSARY,
+            NotificationTypeRegistry::classificationOf(channel: NotificationTypeRegistry::EMAIL, type: EmailTemplateKey::ORDER_DELIVERED),
+            'and it is classified already, so wiring it up does not have to classify it first',
+        );
     }
 
     public function test_a_type_nobody_classified_is_refused_rather_than_guessed(): void
