@@ -495,3 +495,65 @@ merging**, and the click is the owner's or a session that holds the permission.
 
 Nothing in this file asks for the gate to be relaxed, and no state above was raised on the strength of a merge that has not
 happened.
+
+---
+
+# Round 15 into `main` — the same gate, measured again on round 15's own head (2026-12-07)
+
+`main` is now `7df7b0f0`, which carries round 14. This section is round 15's own gate, measured on
+`gcc/r15-bnpl-platform-core`, and it does not reuse a single figure from the round-14 section above.
+
+## The clean path, re-verified rather than recalled
+
+| fact | command | result |
+|---|---|---|
+| `764d29fb`'s tree IS `main`'s tree | `git rev-parse 764d29fb^{tree} origin/main^{tree}` | both `ca9bd6f5…` |
+| what `main` lacks | `git log --oneline 764d29fb..HEAD` | **50 commits** (49 of them non-merge) |
+| merge-base | `git merge-base origin/main HEAD` | `ce536e2a` — PR 219 was a SQUASH, so `main` holds none of this branch's commits |
+
+So the branch that reaches `main` is cut off `main` and given this tree with `git read-tree -u --reset`, exactly as
+round 14's section records. There is nothing to resolve and no force-push anywhere in it.
+
+## The three non-test gates
+
+| check | command | result |
+|---|---|---|
+| every PHP file we own parses | `find app routes config database tests bootstrap Modules scripts -name '*.php' \| xargs php -l` | **5,384 files, no syntax errors** |
+| no secret or personal data added | `php scripts/ci/leak-guard.php --base=origin/main` | **nothing that looks like a secret or personal data was added** |
+| Saudi baseline expectations unchanged | `BASE_SHA=$(git rev-parse origin/main) bash .github/scripts/saudi-baseline-guard.sh` | **red, on the three files round 14 already changed — and the reason is now stronger than round 14's** |
+
+### Why the Saudi guard is red, and why it is weaker evidence against this branch than it was against round 14's
+
+The guard compares `base...head`, a merge-base comparison. The merge-base is `ce536e2a`, which predates round 14's
+merge into `main`, so the guard re-reports **round 14's own change**, which `main` has already taken.
+
+Measured, as data and not as text: every golden file's blob is **byte-identical** between `main`'s tree and this
+head —
+
+```
+$ git diff origin/main..HEAD -- tests/Fixtures/SaudiGolden/
+(no output)
+$ for f in $(git ls-tree --name-only HEAD tests/Fixtures/SaudiGolden/); do
+    [ "$(git rev-parse origin/main:$f)" = "$(git rev-parse HEAD:$f)" ] && echo "same $f"; done
+same tests/Fixtures/SaudiGolden/cash_on_delivery.json
+same tests/Fixtures/SaudiGolden/offline_payment.json
+same tests/Fixtures/SaudiGolden/order_list.json
+same tests/Fixtures/SaudiGolden/wallet.json
+same tests/Fixtures/SaudiGolden/wallet_insufficient.json
+```
+
+and a key-by-key walk of the three files the guard names, parsed as JSON on both sides, reports **0 differing values
+each**. So round 15 changes the Saudi baseline expectations by *nothing at all* relative to `main`.
+
+The remedy is the documented one and it is not a weakening: `[saudi-baseline-change]` goes in the title of the pull
+request, which is the procedure the guard itself prints and the procedure
+`docs/gcc/SAUDI-GOLDEN-IS-PAUSE-REPRESENTATION.md` records the owner's approval against. The guard script is not
+touched, and nothing is added to any allowlist.
+
+## What is still outstanding before the merge
+
+One thing: a green CI run on the head that goes to `main`. Run 916 (`0b05b5f7`) found three real failures and all
+three are fixed — two inline column-type divergences (`756fb77b`) and a query figure written for one engine
+(`2d79cad9`); its remaining jobs were cancelled once the head was superseded. The deployment overlay stays red by
+design on every run (`docs/gcc/MERGE-VERSUS-DEPLOY-WHAT-THE-OVERLAY-REDS-MEAN.md`) and merging into `main` is not a
+deploy.
