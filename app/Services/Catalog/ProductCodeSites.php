@@ -75,7 +75,7 @@ final class ProductCodeSites
         ['A6', 'RestAPI v2 seller ProductController::update', self::COVERED, 'Unique inside the product\'s own country; the product itself is ignored.'],
         ['A7', 'RestAPI v3 seller ProductController::add_new', self::COVERED, 'Unique inside the table default country, where a seller product is saved.'],
         ['A8', 'RestAPI v3 seller ProductController::updateProduct', self::COVERED, 'Unique inside the product\'s own country; the product itself is ignored.'],
-        ['A9', 'ProductService::getUniqueProductSKUCode', self::COVERED, 'Free in the country the imported products take (the table default: the sheet has no country column).'],
+        ['A9', 'ProductService::getUniqueProductSKUCode', self::COVERED, 'Free in the country the import SAVES its rows in: the one the operator chose on the screen (B-08), else the table default. One call to BulkImportCountry::forRows() decides both, so the country checked is the country written.'],
         ['A10', 'M5aznProductImporter::clashesWithExistingProduct', self::COVERED, 'Parks an item only when its SKU or barcode is used in the country it is imported into (the table default, written explicitly while the switch is on).'],
         ['A11', 'Variant SKU gate and till lookup', self::COVERED, 'The variant SKU gate of the four product forms and the till lookup that finds a product by one. A variant SKU may not be repeated inside a product, nor be one another product of the same country holds; both narrow through ProductCodeScope and confirm by decoding the stored list.'],
         ['B1', 'ProductService::getImportBulkProductData ($productsTax)', self::COVERED, 'The tax ids are listed in the order of the sheet rows, not keyed by code.'],

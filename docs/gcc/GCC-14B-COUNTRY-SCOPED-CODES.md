@@ -78,7 +78,7 @@ Totals after slice 3 (a test keeps this line equal to the registry): **20 covere
 | A6 | `RestAPI v2 seller ProductController::update` | covered | Unique inside the product's own country; the product itself is ignored. |
 | A7 | `RestAPI v3 seller ProductController::add_new` | covered | Unique inside the table default country, where a seller product is saved. |
 | A8 | `RestAPI v3 seller ProductController::updateProduct` | covered | Unique inside the product's own country; the product itself is ignored. |
-| A9 | `ProductService::getUniqueProductSKUCode` | covered | Free in the country the imported products take (the table default: the sheet has no country column). |
+| A9 | `ProductService::getUniqueProductSKUCode` | covered | Free in the country the import SAVES its rows in: the one the operator chose on the screen (B-08), else the table default. One call to BulkImportCountry::forRows() decides both, so the country checked is the country written. |
 | A10 | `M5aznProductImporter::clashesWithExistingProduct` | covered | Parks an item only when its SKU or barcode is used in the country it is imported into (the table default, written explicitly while the switch is on). |
 | A11 | `Variant SKU gate and till lookup` | covered | A variant SKU names one variant inside its product's country: it may not be repeated inside a product, nor be one another product of that country holds, and the seller till finds a product by one. `ProductVariantSku` narrows through `ProductCodeScope` and confirms the SKU by decoding the stored list. See "Variant SKUs (slice 3)". |
 | B1 | `ProductService::getImportBulkProductData ($productsTax)` | covered | The tax ids are listed in the order of the sheet rows, not keyed by code. |

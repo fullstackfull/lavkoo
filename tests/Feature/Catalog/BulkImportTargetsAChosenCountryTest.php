@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Str;
 use Rap2hpoutre\FastExcel\FastExcel;
 use Tests\Support\BuildsStaffScopeWorld;
 use Tests\Support\RestoresLanguageFiles;
@@ -79,6 +80,7 @@ class BulkImportTargetsAChosenCountryTest extends TestCase
 
     protected function tearDown(): void
     {
+        Str::createRandomStringsNormally();
         array_map('unlink', array_filter($this->sheets, 'file_exists'));
         $this->restoreLanguageFiles();
 
@@ -149,6 +151,36 @@ class BulkImportTargetsAChosenCountryTest extends TestCase
         $this->assertTrue($result['status']);
         $this->assertCount(2, $result['products']);
         $this->assertSame([], array_column($result['products'], 'storefront_country'), 'no row even carries the key: the column is left alone, exactly as before');
+    }
+
+    // ---- the generated code is checked where the rows are going ---------------------------------------------------------
+
+    /**
+     * A9 again, now that a sheet can name its country. The generated SKU of a row is checked for freedom in the country the row will be
+     * SAVED in, not in the default storefront's: while it read the table default, an import into Kuwait could generate a code an existing
+     * Kuwaiti product already held, which is the one thing the country-scoped codes switch promises cannot happen.
+     */
+    public function test_a_generated_code_is_never_one_the_chosen_countrys_catalogue_already_holds(): void
+    {
+        config(['gcc.storefronts.enabled' => true, 'gcc.catalog.country_scoped_codes' => true]);
+        $this->insertStaffProduct(id: 900, country: 'KW', extra: ['code' => 'KWTAKN']);
+        $this->generateInTurn('kwtakn');
+
+        $result = $this->importedBy($this->anUnboundImport(), chosen: 'KW');
+
+        $this->assertSame(['KW', 'KW'], array_column($result['products'], 'storefront_country'));
+        $this->assertNotContains('KWTAKN', array_column($result['products'], 'code'), 'the code was checked against the Saudi catalogue, where nothing holds it');
+    }
+
+    public function test_a_code_only_the_default_country_holds_is_free_for_another_countrys_import(): void
+    {
+        config(['gcc.storefronts.enabled' => true, 'gcc.catalog.country_scoped_codes' => true]);
+        $this->insertStaffProduct(id: 900, country: 'SA', extra: ['code' => 'SATAKN']);
+        $this->generateInTurn('satakn');
+
+        $result = $this->importedBy($this->anUnboundImport(), chosen: 'KW');
+
+        $this->assertContains('SATAKN', array_column($result['products'], 'code'), 'a Saudi code is free where the rows are going');
     }
 
     // ---- a choice that cannot be honoured is refused, and says which problem it is ----------------------------------------
@@ -290,6 +322,23 @@ class BulkImportTargetsAChosenCountryTest extends TestCase
     private function anUnboundImport(?string $chosen = null): Request
     {
         return $this->anImport(chosen: $chosen);
+    }
+
+    /**
+     * The first six-letter random string the import asks for is the given one; every later one is unique.
+     *
+     * The import asks for two per row -- the generated code and the tail of the slug -- and the generator asks again for each code it
+     * rejects, so a fixed sequence cannot be lined up with the rows. A first answer plus distinct answers after it needs no such alignment:
+     * whether the first was used at all is the whole question.
+     */
+    private function generateInTurn(string $first): void
+    {
+        $asked = 0;
+        Str::createRandomStringsUsing(static function (int $length) use ($first, &$asked): string {
+            $asked++;
+
+            return $length !== 6 ? str_repeat('r', $length) : ($asked === 1 ? $first : 'zz' . str_pad((string) $asked, 4, '0', STR_PAD_LEFT));
+        });
     }
 
     private function anImport(?string $chosen): Request
