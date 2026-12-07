@@ -1138,16 +1138,14 @@ class OrderController extends Controller
             if ($order && $order->is_guest) {
                 $orderExist = $this->storefrontAddresses->orderWasPlacedWithPhone(order: $order, phone: $request['phone_number']) ? $order : null;
             } elseif ($user->phone == $request['phone_number']) {
-                $orderExist = Order::where(['id' => $request['order_id'], 'order_type' => 'default_type', 'customer_id' => auth('customer')->id()])
-                    ->whereHas('details', function ($query) {
-                        return $query;
-                    })->first();
+                $orderExist = $this->customersOwnOrder(orderId: $request['order_id'], customerId: $user->id);
             }
 
-            if ($request['from_order_details'] == 1) {
-                $orderExist = Order::where(['id' => $request['order_id'], 'order_type' => 'default_type'])->whereHas('details', function ($query) {
-                    $query->where('customer_id', auth('customer')->id());
-                })->first();
+            // Arriving from the customer's own order-details screen, where they are already signed in, so the telephone number is not asked
+            // for a second time. Only when nothing has been opened yet: a guest order the branch above opened by its telephone number is
+            // somebody's verified order and is not re-asked as this customer's.
+            if (!$orderExist && $request['from_order_details'] == 1) {
+                $orderExist = $this->customersOwnOrder(orderId: $request['order_id'], customerId: $user->id);
             }
 
         } else {
@@ -1159,9 +1157,7 @@ class OrderController extends Controller
             if ($order && $order->is_guest) {
                 $orderExist = $this->storefrontAddresses->orderWasPlacedWithPhone(order: $order, phone: $request['phone_number']) ? $order : null;
             } elseif ($user_id) {
-                $orderExist = Order::where(['customer_id' => $user_id->id, 'id' => $request['order_id'], 'order_type' => 'default_type'])->whereHas('details', function ($query) {
-                    return $query;
-                })->first();
+                $orderExist = $this->customersOwnOrder(orderId: $request['order_id'], customerId: $user_id->id);
             } else {
                 return response()->json(['message' => 'Invalid Phone Number'], 403);
             }
@@ -1191,5 +1187,26 @@ class OrderController extends Controller
         }
 
         return response()->json(['message' => 'Invalid Order Id or Phone Number'], 403);
+    }
+
+    /**
+     * The order of that number the signed-in customer may be shown, with its lines: their own order, never a guest's.
+     *
+     * A guest checkout files its order under an id from `guest_users`' own auto-increment counter, which starts at 1 exactly as the
+     * customers' does, so the same integer names a registered customer and a guest and `is_guest = 0` is the only thing telling the two
+     * apart -- which is what `Order::ownedByCustomer()` asks. These reads used to ask `whereHas('details', ...->where('customer_id'))`
+     * instead: `order_details` carries no `customer_id` column, so SQL resolved that name outwards to `orders.customer_id` and the
+     * condition became the guest-blind half of the question. The lines are still required -- an order with nothing in it is not a parcel to
+     * track -- which is all `whereHas('details')` can honestly say.
+     *
+     * The id is passed in rather than read from `auth('customer')`: this route carries no auth middleware, so an app caller holding a token
+     * is identified by `Helpers::getCustomerInformation()` and not by the session guard, which answers null for them.
+     */
+    private function customersOwnOrder(mixed $orderId, int|string|null $customerId): ?Order
+    {
+        return Order::where(['id' => $orderId, 'order_type' => 'default_type'])
+            ->ownedByCustomer(customerId: $customerId)
+            ->whereHas('details')
+            ->first();
     }
 }

@@ -780,9 +780,10 @@ class UserProfileController extends Controller
             if ($order && $order->is_guest) {
                 $orderExist = $this->storefrontAddresses->orderWasPlacedWithPhone(order: $order, phone: $request['phone_number']) ? $order : null;
             } elseif ($order && $this->storefrontAddresses->orderBelongsToCustomerWithPhone(order: $order, phone: $request['phone_number'])) {
-                $orderExist = Order::with('latestEditHistory')->where('id', $request['order_id'])->whereHas('details', function ($query) use ($order) {
-                    $query->where('customer_id', $order->customer_id);
-                })->first();
+                $orderExist = Order::with('latestEditHistory')->where('id', $request['order_id'])
+                    ->ownedByCustomer(customerId: $order->customer_id)
+                    ->whereHas('details')
+                    ->first();
             } else {
                 Toastr::error(translate('invalid_Order_Id_or_phone_Number'));
                 return redirect()->route('track-order.index', ['order_id' => $request['order_id'], 'phone_number' => $request['phone_number']]);
@@ -792,15 +793,14 @@ class UserProfileController extends Controller
             if ($order && $order->is_guest) {
                 $orderExist = $this->storefrontAddresses->orderWasPlacedWithPhone(order: $order, phone: $request['phone_number']) ? $order : null;
             } elseif ($user->phone == $request['phone_number']) {
-                $orderExist = Order::with('details', 'latestEditHistory')->where('id', $request['order_id'])->whereHas('details', function ($query) {
-                    $query->where('customer_id', auth('customer')->id());
-                })->first();
+                $orderExist = $this->customersOwnOrder(orderId: $request['order_id'], customerId: $user->id);
             }
 
-            if ($request['from_order_details'] == 1) {
-                $orderExist = Order::with('details', 'latestEditHistory')->where('id', $request['order_id'])->whereHas('details', function ($query) {
-                    $query->where('customer_id', auth('customer')->id());
-                })->first();
+            // Arriving from the customer's own order-details screen, where they are already signed in, so the telephone number is not asked
+            // for a second time. Only when nothing has been opened yet: a guest order the branch above opened by its telephone number is
+            // somebody's verified order and is not re-asked as this customer's.
+            if (!$orderExist && $request['from_order_details'] == 1) {
+                $orderExist = $this->customersOwnOrder(orderId: $request['order_id'], customerId: $user->id);
             }
         }
 
@@ -851,6 +851,25 @@ class UserProfileController extends Controller
             return redirect()->route('track-order.index')->with('Error', translate('invalid_Order_Id_or_phone_Number'));
         }
 
+    }
+
+    /**
+     * The order of that number the signed-in customer may be shown, with its lines: their own order, never a guest's.
+     *
+     * A guest checkout files its order under an id from `guest_users`' own auto-increment counter, which starts at 1 exactly as the
+     * customers' does, so the same integer names a registered customer and a guest and `is_guest = 0` is the only thing telling the two
+     * apart -- which is what `Order::ownedByCustomer()` asks. Both reads here used to ask `whereHas('details', ...->where('customer_id'))`
+     * instead: `order_details` carries no `customer_id` column, so SQL resolved that name outwards to `orders.customer_id` and the
+     * condition became the guest-blind half of the question. The lines are still required -- an order with nothing in it is not a parcel to
+     * track -- which is all `whereHas('details')` can honestly say.
+     */
+    private function customersOwnOrder(mixed $orderId, int|string|null $customerId): ?Order
+    {
+        return Order::with('details', 'latestEditHistory')
+            ->where('id', $orderId)
+            ->ownedByCustomer(customerId: $customerId)
+            ->whereHas('details')
+            ->first();
     }
 
     public function order_cancel($id)

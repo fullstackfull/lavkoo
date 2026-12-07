@@ -2,12 +2,10 @@
 
 namespace Tests\Feature\Security;
 
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\View;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\BuildsTrackOrderPage;
 
 /**
  * Looking an order up by its number and a phone (track-order/result) with nobody signed in: the phone of the customer who placed the order opens
@@ -19,57 +17,13 @@ use PHPUnit\Framework\Attributes\DataProvider;
  */
 class TrackOrderByCustomerPhoneTest extends CustomerPasswordResetTestCase
 {
+    use BuildsTrackOrderPage;
+
     protected function setUp(): void
     {
         parent::setUp();
 
-        if (!defined('VIEW_FILE_NAMES')) {
-            define('VIEW_FILE_NAMES', include resource_path('themes/default/file_names.php'));
-        }
-        View::getFinder()->prependLocation(base_path('tests/Support/views/storefront'));
-        View::addLocation(resource_path('themes/default'));
-        View::share('web_config', ['firebase_otp_verification' => null]);
-
-        Schema::table('orders', function (Blueprint $table) {
-            $table->longText('billing_address_data')->nullable();
-        });
-        Schema::table('order_details', function (Blueprint $table) {
-            $table->unsignedBigInteger('customer_id')->nullable();
-        });
-        Schema::create('guest_users', function (Blueprint $table) {
-            $table->id();
-            $table->string('ip_address')->nullable();
-            $table->string('fcm_token')->nullable();
-            $table->timestamps();
-        });
-        Schema::create('order_edit_histories', function (Blueprint $table) {
-            $table->id();
-            $table->unsignedBigInteger('order_id');
-            $table->decimal('order_due_amount', 16, 2)->default(0);
-            $table->string('order_due_payment_status')->nullable();
-            $table->decimal('order_return_amount', 16, 2)->default(0);
-            $table->string('order_return_payment_status')->nullable();
-            $table->timestamps();
-        });
-        Schema::create('offline_payment_methods', function (Blueprint $table) {
-            $table->id();
-            $table->boolean('status')->default(true);
-            $table->timestamps();
-        });
-        Schema::create('addon_settings', function (Blueprint $table) {
-            $table->uuid('id')->primary();
-            $table->string('key_name')->nullable();
-            $table->longText('live_values')->nullable();
-            $table->longText('test_values')->nullable();
-            $table->string('settings_type')->nullable();
-            $table->string('mode')->default('live');
-            $table->boolean('is_active')->default(true);
-            $table->longText('additional_data')->nullable();
-            $table->timestamps();
-        });
-        foreach (['digital_payment', 'cash_on_delivery', 'offline_payment'] as $payment) {
-            DB::table('business_settings')->insert(['type' => $payment, 'value' => json_encode(['status' => 0])]);
-        }
+        $this->buildTrackOrderPage();
     }
 
     private function orderPlacedBy(string $phone, int $orderId): int
@@ -79,7 +33,7 @@ class TrackOrderByCustomerPhoneTest extends CustomerPasswordResetTestCase
             'id' => $orderId, 'customer_id' => $customerId, 'is_guest' => 0, 'order_type' => 'default_type', 'order_status' => 'pending',
             'created_at' => now(), 'updated_at' => now(),
         ]);
-        DB::table('order_details')->insert(['order_id' => $orderId, 'customer_id' => $customerId, 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('order_details')->insert(['order_id' => $orderId, 'created_at' => now(), 'updated_at' => now()]);
 
         return $customerId;
     }
