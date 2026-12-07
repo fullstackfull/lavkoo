@@ -402,10 +402,10 @@ class AMarketsOwnWordingScreenTest extends TestCase
         Schema::dropIfExists('notification_messages');
         Schema::create('notification_messages', static function (Blueprint $table): void {
             $table->id();
-            $table->string('user_type');
-            $table->string('key');
+            $table->string('user_type')->nullable();
+            $table->string('key')->nullable();
             $table->text('message')->nullable();
-            $table->integer('status')->default(1);
+            $table->boolean('status')->default(true);
             $table->timestamps();
         });
         (require database_path('migrations/' . self::MIGRATION))->up();
