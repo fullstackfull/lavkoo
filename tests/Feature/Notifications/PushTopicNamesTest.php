@@ -32,7 +32,9 @@ use Tests\Support\FakesThePushService;
  * What the scans do not see: a message that is not built from a literal `topic` key, or that reaches the sending method by another name than
  * its own, or that is sent by another HTTP call than the two that name the FCM host (the legacy sender of app/Utils/Helpers.php addresses a
  * device token and is not read further); and the apps. The customer app, the seller app and the delivery-man app subscribe to their topics in
- * their own code; no test here (or anywhere in this repository) reads that code, so a topic renamed on that side is not seen by this test.
+ * their own code. The constants of the customer app and the seller app ARE read now, as a copy pinned on both sides
+ * ({@see self::TOPICS_THE_APPS_HOLD}), so a topic renamed here without a release of the app fails this class; what is still unseen is the
+ * delivery-man app, whose repository this programme does not hold, and the app code beyond those constants.
  */
 class PushTopicNamesTest extends ApiAddressTestCase
 {
@@ -61,6 +63,43 @@ class PushTopicNamesTest extends ApiAddressTestCase
         ['name' => 'theme_updates_user_app', 'use' => 'published to by the theme beacon on every publish; every customer app subscribes at startup', 'file' => 'app/Services/Theme/ThemeSyncBeacon.php', 'text' => 'public const TOPIC = \'theme_updates_user_app\''],
         ['name' => 'demo_reset', 'use' => 'published to before the demo database is wiped (the type of the message is its topic)', 'file' => self::TRAIT, 'text' => '\'type\' => \'demo_reset\''],
         ['name' => 'restock_{id}_product_restock_{product_id}_topic', 'use' => 'one per restock request: handed to the customer app as fcm_topic, published to when the product is restocked', 'file' => 'app/Utils/product.php', 'text' => '\'restock_\' . $restockRequest[\'id\'] . \'_product_restock_\' . $restockRequest->product_id . \'_topic\''],
+    ];
+
+    /**
+     * Every topic the two Flutter apps of this platform hold in their OWN code, read from their repositories on 2026-12-07.
+     *
+     * It is a copy, and that is its limit, stated rather than waved away: this repository cannot run Dart. What makes the copy worth
+     * having is that each value is pinned on BOTH sides -- here against {@see self::TOPICS}, and in the app's own suite against the same
+     * literal (`test/push_topic_inventory_test.dart` and `test/storefront_topics_test.dart` in `fullstackfull/lavkooapp`,
+     * `test/seller_push_topics_test.dart` in `fullstackfull/lavkooappseller`) -- so a rename on either side reddens that side, and the
+     * two cannot drift apart in one commit without a red square somewhere.
+     *
+     * The delivery-man app is not here: this platform publishes `maintenance_mode_start_deliveryman` to it, and that repository is not one
+     * of the three this programme holds, so its constants have not been read and are not claimed.
+     *
+     * @var list<array{repository: string, file: string, constant: string, value: string}>
+     */
+    private const TOPICS_THE_APPS_HOLD = [
+        ['repository' => 'lavkooapp', 'file' => 'lib/utill/app_constants.dart:360', 'constant' => 'AppConstants.topic', 'value' => 'sixvalley'],
+        ['repository' => 'lavkooapp', 'file' => 'lib/utill/app_constants.dart:361', 'constant' => 'AppConstants.demoTopic', 'value' => 'sixvalley'],
+        ['repository' => 'lavkooapp', 'file' => 'lib/utill/app_constants.dart:350', 'constant' => 'AppConstants.maintenanceModeTopic', 'value' => 'maintenance_mode_start_user_app'],
+        ['repository' => 'lavkooapp', 'file' => 'lib/utill/app_constants.dart:355', 'constant' => 'AppConstants.themeUpdatesTopic', 'value' => 'theme_updates_user_app'],
+        ['repository' => 'lavkooappseller', 'file' => 'lib/utill/app_constants.dart:418', 'constant' => 'AppConstants.topic', 'value' => 'lavkoo_seller'],
+        ['repository' => 'lavkooappseller', 'file' => 'lib/utill/app_constants.dart:419', 'constant' => 'AppConstants.maintenanceModeTopic', 'value' => 'maintenance_mode_start_vendor'],
+    ];
+
+    /**
+     * The topic an app holds that this platform publishes to from nowhere, with what decides it.
+     *
+     * Not a defect of this round and not fixed by it: a seller app sitting on a topic the server never addresses simply hears nothing on
+     * it, and deleting it from the app is a release of that app. It is already written down as the owner's Q-44
+     * ({@see \App\Services\Storefront\StorefrontPushTopics}) and {@see \App\Services\PlatformAdmin\PlatformAdminTopics} lists it as
+     * the seller app's own.
+     *
+     * @var array<string, string>
+     */
+    private const HELD_BY_AN_APP_AND_PUBLISHED_TO_BY_NOBODY = [
+        'lavkoo_seller' => 'owner question Q-44: whether the unused seller topic is deleted. No publisher in app/, Modules/, routes/ or config/ names it.',
     ];
 
     /** The pages that subscribe the browser to the list of getFCMTopicListToSubscribe(): the admin panel, the vendor panel and the website. */
@@ -479,6 +518,37 @@ class PushTopicNamesTest extends ApiAddressTestCase
         session()->put('customer_fcm_topic', ['restock_7_product_restock_9_topic']);
 
         $this->assertEqualsCanonicalizing(['restock_7_product_restock_9_topic', 'sixvalley', 'maintenance_mode_start_user_app'], getFCMTopicListToSubscribe());
+    }
+
+    /**
+     * The apps' half of this criterion, which the docblock above said no test in any of the three repositories reached.
+     *
+     * A device that is subscribed to a topic hears what is published to that topic and nothing else, so the one way an app can be silenced
+     * by this repository is a rename here. This asks the question in the direction that matters: is every topic the apps are SITTING ON
+     * still a topic this platform names? A topic renamed in {@see self::TOPICS} without the app being released fails here.
+     */
+    public function test_every_topic_the_apps_hold_is_one_this_platform_still_names(): void
+    {
+        $named = array_column(self::TOPICS, 'name');
+        $unexplained = [];
+
+        foreach (self::TOPICS_THE_APPS_HOLD as $held) {
+            if (in_array($held['value'], $named, true) || array_key_exists($held['value'], self::HELD_BY_AN_APP_AND_PUBLISHED_TO_BY_NOBODY)) {
+                continue;
+            }
+
+            $unexplained[] = "{$held['repository']} {$held['file']} {$held['constant']} = '{$held['value']}'";
+        }
+
+        $this->assertSame([], $unexplained, 'an app is subscribed to a topic this platform no longer names, so the device hears nothing on it: either this list is stale or the rename needs a release of that app');
+    }
+
+    /** The other direction of the same list: a topic declared as reaching nobody must still reach nobody, or it is no longer a declaration. */
+    public function test_the_topic_the_apps_hold_that_nothing_publishes_to_is_still_published_to_by_nothing(): void
+    {
+        foreach (self::HELD_BY_AN_APP_AND_PUBLISHED_TO_BY_NOBODY as $topic => $reason) {
+            $this->assertNotContains($topic, array_column(self::TOPICS, 'name'), "{$topic} is now named by a publisher ({$reason}), so it belongs in TOPICS and not in the list of topics nothing publishes to");
+        }
     }
 
     public function test_a_restock_request_has_its_own_topic_and_a_restock_notification_is_published_on_it(): void
