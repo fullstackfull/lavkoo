@@ -157,6 +157,62 @@ class TheLocalTestNetFindsWhatNamesAChangeTest extends TestCase
         );
     }
 
+    /**
+     * The documents of this programme are English, and the net reads them. For one pass the declaration pattern was applied to every
+     * looked-up file, not only to PHP: `docs/gcc/EXECUTION_STATE.md` says "trait set, every creation `hasTable`-guarded", which the
+     * pattern read as a declaration of a type called `set` -- a word 1,446 of this repository's test files contain somewhere -- so the
+     * net's answer to a changed document was every directory in the suite. That is worse than the empty answer it was built to stop: a
+     * session runs it, waits, and learns nothing, while believing it asked.
+     *
+     * The teeth are the shape of the needles: a file that is not PHP is looked up by its PATH, so every needle a document contributes
+     * has a `/` in it. Applying the pattern to this case's document again puts the bare word `set` in that list.
+     */
+    public function test_a_documents_prose_is_never_read_as_a_type_declaration(): void
+    {
+        $document = self::THE_TRACKER_DIRECTORY . '/axis-z-prose-that-reads-like-code.md';
+        $written = $this->repositoryRoot() . '/' . $document;
+        // Wrapped exactly as the record that caused this: the prose runs on past a line end, so the line BEGINS with the keyword, which
+        // is the only position the declaration pattern looks at. A fixture that keeps `trait` mid-line proves nothing -- the first draft
+        // of this case did, and the mutation below stayed green.
+        file_put_contents(
+            $written,
+            "- [MET] The 34 creations this migration makes are a\n  trait set, every creation `hasTable`-guarded.\n",
+        );
+
+        try {
+            $answer = $this->net($document);
+
+            $this->assertSame(0, $answer['status'], $answer['output']);
+
+            $lookedUp = '';
+
+            foreach (explode("\n", $answer['output']) as $line) {
+                if (str_starts_with($line, 'Looked up: ')) {
+                    $lookedUp = substr($line, strlen('Looked up: '));
+                }
+            }
+
+            $this->assertNotSame('', $lookedUp, "the net printed no 'Looked up' line:\n" . $answer['output']);
+
+            foreach (explode(', ', $lookedUp) as $needle) {
+                $this->assertStringContainsString(
+                    '/',
+                    $needle,
+                    "the net looked up the bare word '{$needle}', read out of a document's prose as a type name; a word like that is in "
+                        . 'hundreds of test files and the answer becomes the whole suite',
+                );
+            }
+
+            $this->assertStringContainsString(
+                $document,
+                $lookedUp,
+                "a document is looked up by its path and this one was not:\n" . $answer['output'],
+            );
+        } finally {
+            @unlink($written);
+        }
+    }
+
     public function test_a_change_of_a_kind_no_test_reads_says_so_rather_than_printing_an_empty_answer(): void
     {
         $answer = $this->net('composer.lock', 'tests/Unit/Ci/TheLocalTestNetFindsWhatNamesAChangeTest.php');

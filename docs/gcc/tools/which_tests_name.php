@@ -60,11 +60,20 @@ $needles = [];
 foreach ($changed as $path) {
     $source = (string) file_get_contents($path);
 
-    // The DECLARED name only. Constants were tried first and are deliberately not looked up: `TABLE`, `TYPE`, `COLUMN` and `SETTING` are
-    // what this codebase calls its constants, so they match hundreds of test files and the answer becomes "run everything", which is not
-    // an answer. A test that exercises a class almost always names the class or a class that names it.
-    if (preg_match('/^\s*(?:final\s+|abstract\s+|readonly\s+)*(?:class|trait|interface|enum)\s+(\w+)/m', $source, $m) === 1) {
-        $needles[$m[1]] = $path;
+    // The DECLARED name only, and only in a PHP file. Constants were tried first and are deliberately not looked up: `TABLE`, `TYPE`,
+    // `COLUMN` and `SETTING` are what this codebase calls its constants, so they match hundreds of test files and the answer becomes
+    // "run everything", which is not an answer. A test that exercises a class almost always names the class or a class that names it.
+    //
+    // The `.php` condition is not tidiness. This pattern was applied to every looked-up file for one pass, and the documents of this
+    // programme are English: `docs/gcc/EXECUTION_STATE.md` says "trait set, every creation `hasTable`-guarded", which the pattern read
+    // as a declaration of a type called `set`, which 1,446 of this repository's test files name somewhere. The net's answer to a changed
+    // document was the whole suite -- the same non-answer the constants were dropped for, from a sentence in prose.
+    $declared = str_ends_with($path, '.php')
+        ? declaredNameIn($source)
+        : null;
+
+    if ($declared !== null) {
+        $needles[$declared] = $path;
 
         continue;
     }
@@ -130,6 +139,14 @@ sort($directories);
 
 echo "\nDirectories: " . implode(' ', $directories) . "\n";
 echo "\n  ./vendor/bin/phpunit " . implode(' ', $directories) . "\n";
+
+/** @return string|null the class, trait, interface or enum this PHP source declares, if it declares one */
+function declaredNameIn(string $source): ?string
+{
+    $found = preg_match('/^\s*(?:final\s+|abstract\s+|readonly\s+)*(?:class|trait|interface|enum)\s+(\w+)/m', $source, $m) === 1;
+
+    return $found ? $m[1] : null;
+}
 
 /** @return list<string> the test files that name this needle */
 function namedIn(string $needle): array

@@ -5674,3 +5674,34 @@ One row that was waiting on this run cannot be closed by it. **m:1383**'s backen
 that this run would survive to be read; its two app halves are already green (lavkooapp run 48180600911 on `7bffd13`, lavkooappseller
 run 48180630693 on `ca20c17`). It waits for the run after the next push, which is the honest answer rather than a citation of a run that
 never executed it.
+
+## Round 19, fifteenth pass — the net read a sentence of English as a type, and answered with the whole suite (2026-12-08)
+
+The pass before this one widened the local net to the kinds of file this programme changes most: registers, workflows, documents. Asking
+it about the tracker notes just written produced an answer **1,446 test files long**, every one marked as named by a type called `set`.
+
+There is no such type. `docs/gcc/EXECUTION_STATE.md` line 417 reads
+
+    trait set, every creation `hasTable`-guarded.
+
+-- prose, wrapped by a line break so that the sentence happens to BEGIN with the word `trait`. The declaration pattern was being applied
+to every looked-up file rather than only to PHP, so it read that line as a declaration, took `set` as the name, and grepped the suite for
+it. 1,446 of this repository's test files contain the three letters somewhere.
+
+**This is the same failure the net was built to stop, wearing the opposite face.** The documented reason constants are not looked up is
+that `TABLE`, `TYPE` and `SETTING` match hundreds of files and *"the answer becomes 'run everything', which is not an answer"*. An answer
+of 78 directories is not more thorough than an empty one; it is the empty one with a cost attached, and worse, because a session runs it,
+waits, and believes it asked.
+
+The fix is one condition: a declared name is read out of a `.php` file, and a file of any other kind is looked up by its path, then by its
+directory. `declaredNameIn()` now says what it does in its name.
+
+The tooth is the SHAPE of the needles rather than a count: a file that is not PHP contributes a needle with a `/` in it, so a bare word in
+the list is the defect. `test_a_documents_prose_is_never_read_as_a_type_declaration` writes a document wrapped exactly as the record that
+caused this -- the keyword starting a line, which is the only position the pattern looks at -- and fails on any needle without a slash.
+The first draft of that case kept `trait` mid-line and the mutation stayed GREEN, which is recorded in the case itself: a fixture that
+does not reproduce the position proves nothing.
+
+Mutation confirmed red and restored: the `.php` condition removed puts `set` back in the looked-up list.
+
+6 cases / 23 assertions. `tests/Unit/Ci` with `tests/Unit/Architecture`: 778 / 9,561.
