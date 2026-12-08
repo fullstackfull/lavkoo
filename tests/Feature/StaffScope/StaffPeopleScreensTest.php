@@ -276,15 +276,15 @@ class StaffPeopleScreensTest extends TestCase
             $orders->getPreviousFirstOrderWhere(id: 102)?->id,
             $orders->getNextFirstOrderWhere(id: 102)?->id,
             $orders->getListWhereNotIn(filters: ['order_group_id' => 'G1'], whereNotIn: ['order_group_id' => ['def-order-group'], 'id' => [102]], dataLimit: 'all')->pluck('id')->all(),
-            $orders->getListWhereCount(filters: ['customer_id' => 1]),
-            $orders->getListWhereCount(filters: ['seller_id' => 5, 'order_status' => 'delivered', 'order_type' => 'default_type']),
+            $orders->getListWhereCount(filters: ['customer_id' => 1, 'is_guest' => 0]),
+            $orders->getListWhereCount(filters: ['seller_is' => 'seller', 'seller_id' => 5, 'order_status' => 'delivered', 'order_type' => 'default_type']),
         ]);
 
         $this->assertNull($previous, '101 is Saudi');
         $this->assertSame(103, $next, 'the next order the employee can open');
         $this->assertSame([103], $linked, '104 is of the same checkout and holds a Saudi line');
-        $this->assertSame(2, $customerOrders);
-        $this->assertSame(2, $delivered, 'the count the screen shows beside the vendor is the one the repository gives, which counts the orders of the scope: 2 against 6');
+        $this->assertSame(2, $customerOrders, 'the count beside the BUYER is scoped to the employee\'s countries: customer 1 placed all six orders, two of them are the employee\'s to see');
+        $this->assertSame(1, $delivered, 'the count beside the VENDOR is narrowed twice -- by the scope to the two orders of the employee\'s countries, and by the filters it is handed to the one of those that is the shop\'s own delivered website order (103). It answered 2 while the repository applied `customer_id` and dropped every other key, which is how a shop was shown a number that was simply every order in sight');
     }
 
     public function test_an_order_of_another_country_is_not_opened_through_the_vendor_screen_whatever_it_is_named_and_is_not_touched(): void
