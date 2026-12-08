@@ -5262,3 +5262,52 @@ the reason that does not need the claim: a sequence of ALTERs is not the stateme
 **What this measurement does not answer, written into the tool and the runbook rather than left to be assumed:** the table is built to the
 shape of this platform's `products`, not restored from it. The structure-only copy of the real Saudi schema is P0-C and is not available
 here, which is why `axis-m`:857 and `axis-m`:994 stay MISSING. What a measurement of this shape settles is the engine's half of the question.
+
+## Round 19, second pass — the two documents a session opens first described a world five merges out of date (2026-12-08)
+
+`CLAUDE.md` in all three repositories opens with a mandatory reading order, and its first two entries are `docs/gcc/README.md` and
+`docs/gcc/STATUS.md`. Both were read here against what the repository actually holds, and both were false in the direction nobody checks
+for: **they claimed less than the truth.**
+
+What they said, and what is so:
+
+| Where | What it said | What is so |
+|---|---|---|
+| `README.md`, status line | Updated 2026-11-18, "nothing is merged, deployed or verified in production" | Rounds 14 to 18 merged into `main` on 2026-12-06, 07, 07, 08 and 08 (pull requests 219, 221, 225, 226, 227); `main` is `93551da3` |
+| `STATUS.md`, opening | "ONE branch per repository (`gcc/development`)" and "GCC application code now exists on 134 draft pull requests" | One branch per ROUND since round 15 (`gcc/r<N>-<topic>`); **one** open pull request across the three repositories, measured 2026-12-04 |
+| `STATUS.md`, opening | 1,543 in code / 1,132 proven / 211 missing of 1,754 | 1,689 in code / 1,567 proven / 80 missing of 1,769 |
+| `STATUS.md`, `## What is true today` | "`main` is `c5c04b7b` (2026-11-12) and has none of the GCC work" | `main` carries five rounds of it |
+
+The last row is the one worth naming as a class of defect rather than a typo. A section titled **"What is true today"** is the one place
+in a programme like this where going quietly stale and lying are indistinguishable to a reader, and this one had been stale for three
+weeks. The consequence is not cosmetic: a session that believes it re-lands work that is already on `main`, which is the single failure
+this programme's owner has said must not happen.
+
+**What was done.** A new `## What is true today` carries the five merges with their pull request numbers, the counter's own figures, what
+the 80 MISSING criteria are gated on, the fact that the GCC code on `main` ships dormant behind switches that ship off, and what is NOT
+done — nothing deployed, the pilot server on `698aa1e`, G0 open, and the overlay red explained as a backlog with the job that answers for
+a single change named. The hub's status line says the same in one sentence. **Nothing was deleted:** the 2026-11-18 to 2026-11-20 reading
+was RETITLED `## What was true up to 2026-11-20, kept as history`, `c5c04b7b` and all, and the 2026-11-12 planning text stays as marked
+history, so the correction can be followed by anybody who wants to see what was believed and when.
+
+**Why it will not happen again.** `tests/Unit/Ci/TheHubAndStatusDescribeTodayTest.php` (8 tests, 194 assertions):
+
+  - the section's figures are what `count.php` prints NOW — the same mechanism, and the same one-command fix, as the assessment's guard.
+    A criterion that moves in any axis file reddens the section until somebody updates it;
+  - both documents must name the newest round `EXECUTION_STATE.md` records. **Writing this very section down is what would have reddened
+    them**, which is the earliest moment anybody could have updated them honestly;
+  - neither may say "nothing is merged". Not a comparison: a flat refusal, because a merge is not undone by a later state. The dated
+    history below the section keeps the sentence, where it is a reading taken on a date and is marked as one;
+  - a count of open pull requests may not live in prose where the 2026-12-04 measurement exists — that count is what went stale by 133;
+  - the retitled history has to still be there, `c5c04b7b` included.
+
+Five mutations, each confirmed red before the commit: a figure off by one, the round struck from the hub's opening, "nothing is merged"
+put back into the status line, the history heading deleted, a count of draft pull requests written into the section.
+
+`axis-m`:23 stays **CODED** and carries the finding. Its own test is in the tree and green locally; it goes MET when a CI run on the head
+that holds it executes it, which is the rule this axis uses for every other row.
+
+**What this does not claim.** The guard does not know whether a sentence of the section is TRUE. It knows that the figures come from the
+counter, that the round is the current one, and that the two refusals are still written. One more thing it cannot see: the Flutter
+repositories' own `CLAUDE.md` files point at the charter and at these documents, and nothing in this repository executes against those two
+trees, so their staleness is still read by hand (`axis-m`:1383).

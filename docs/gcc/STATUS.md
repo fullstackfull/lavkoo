@@ -1,6 +1,43 @@
 # Lavkoo GCC — Current Project Status & Handoff Index
 
-**Last update:** 2026-11-26. **Current phase:** autonomous implementation under the owner's charters, on ONE branch per repository (`gcc/development`) with stages merged into `main` only after a CI run on the merge-candidate SHA comes back green; nothing deployed, no production data, no market activated. The "Discovery preparation" text of 2026-11-12 further down is kept as history and is **superseded**: GCC application code now exists on 134 draft pull requests of `lavkoo` (and 20 of `lavkooapp`, 17 of `lavkooappseller`), all dormant behind switches that ship off.
+**Last update:** 2026-12-08. **Current phase:** autonomous implementation under the owner's standing delegation charter, one branch per round (`gcc/r<N>-<topic>`) with a draft pull request each, merged into `main` only after a CI run on the merge-candidate head is read job by job. **Rounds 14 to 18 are merged into `main`** and round 19 is open. Nothing is deployed, no production data, no market activated, G0 open. Read **[What is true today](#what-is-true-today)** next; everything dated below it is kept as history and is **superseded**, including the "Discovery preparation" text of 2026-11-12.
+
+## What is true today
+
+*The figures in this section are printed by `audits/2026-11-24-post-merge-assessment/count.php` and never typed, and
+`tests/Unit/Ci/TheHubAndStatusDescribeTodayTest.php` fails until this section and the hub's opening agree with the counter and with the
+newest round in [EXECUTION_STATE.md](./EXECUTION_STATE.md). A section called "what is true today" is the one place in this programme where
+going quietly stale is indistinguishable from lying, so it is checked rather than remembered.*
+
+- **Five rounds are merged into `main`, and `main` is `93551da3`.** Round 14 ([219](https://github.com/fullstackfull/lavkoo/pull/219),
+  2026-12-06), round 15 ([221](https://github.com/fullstackfull/lavkoo/pull/221)), round 16
+  ([225](https://github.com/fullstackfull/lavkoo/pull/225)), round 17 ([226](https://github.com/fullstackfull/lavkoo/pull/226)) and round 18
+  ([227](https://github.com/fullstackfull/lavkoo/pull/227), merged as a true merge commit whose tree is byte for byte the branch's). Round
+  19 is open as a draft on `gcc/r19-finish-the-remaining-code`. Each merge followed a CI run read job by job on the head that was merged,
+  never on an older one.
+- **Nothing is deployed, and the gap is a backlog rather than a defect.** The pilot server runs `698aa1e` (2026-11-06), so the
+  `Deployment overlay (artifact, deploys nothing)` job reports the whole accumulated backlog — about 37 items — on every pull request
+  alike, whatever that pull request changes. The job that answers what a given change asks of a deployment is `What this change asks of a
+  deployment`. A deployment, production data, a key change, a migration on production, a real payment or a change of a live financial or
+  legal rule needs the owner's separate approval (charter section 4), and **G0 is open**.
+- **The tracker counts 1,567 MET, 122 CODED and 80 MISSING of 1,769 criteria across 359 requirements** — in code 1,689 of 1,769 (95%),
+  proven 1,567 of 1,769 (89%). Printed by `count.php`; the axis-by-axis table is in
+  [EXECUTIVE_ASSESSMENT.md](./EXECUTIVE_ASSESSMENT.md), refreshed by one command (`tools/refresh_executive_assessment.php`).
+- **Every one of the 80 MISSING criteria is gated on something a branch cannot do**, measured row by row rather than estimated: an owner
+  decision, a legal reading, a run on a device or in a store, the structure-only Saudi schema that is not in this repository, or a module
+  that lives elsewhere. Round 19 closed the last one that was gated on nothing but a measurement (`axis-m`:993, what the storefront-flag
+  `ALTER` costs on each engine in use). So the MISSING figure no longer moves by coding alone, and **a round that reports no MISSING
+  closed is not a round that found nothing**.
+- **The GCC code on `main` ships dormant.** Every switch it adds ships off unless its default is declared on, which
+  `tests/Unit/Ci/EveryGccSwitchShipsOffUnlessItIsDeclaredOnTest.php` asserts for the whole register, so a merge changes no behaviour of
+  the Saudi shop until somebody turns something on.
+- **How many pull requests are open is a measurement, not a memory.** Read
+  [audits/2026-12-04-pull-request-landscape/README.md](audits/2026-12-04-pull-request-landscape/README.md): it was taken because this
+  document had carried a count of draft pull requests that no longer existed, and it also records that **834 of 834 files added by the 92
+  closed-unmerged pull requests are present on the integration head, zero absent** — so no work is lost and nobody should re-land those
+  branches.
+- **The file to read to resume is [EXECUTION_STATE.md](./EXECUTION_STATE.md)**, newest round last. It carries what each round found, what
+  it fixed, and what it deliberately did not.
 
 ## What happened on 2026-11-26, after the second account handover
 
@@ -150,7 +187,7 @@ Figures after this batch, from `count.php`: **968 of 1,753 criteria met (55%), 3
 | The tracker generator (it holds the evidence of every criterion) and its data, with the rules for editing it | [tools/tracker-generator/README.md](tools/tracker-generator/README.md) |
 | The latest handoff of each session | [handoffs/](handoffs/) |
 
-## What is true today
+## What was true up to 2026-11-20, kept as history (superseded by "What is true today" above)
 
 - **Nothing is merged, deployed or verified in production.** `main` is `c5c04b7b` (2026-11-12) and has none of the GCC work; the live server runs an older baseline described by the release documents. A merge, a deployment, a key change, a migration on production or a change of a live financial or legal rule needs the owner's separate approval (charter section 4).
 - **The all-in-one integration (a CI-only branch, never merged) is green.** Run 293 on `8598331b` finished success: 28 of 29 jobs on SQLite, MySQL 8.0 and MariaDB 11.4.2 and the strict-mode job, one skipped by design, read job by job ([audit](audits/2026-11-18-all-in-one-integration/README.md)). The integration has since been rebuilt (`706ac87c`: PR 87 to 104, the later GCC slices, the tax, refund and baseline pull requests) and run 324 is dispatched on it; run 319, on the head before, was cancelled before it could be read. The pull requests' own runs since 293 (302, 307, 308, 310) are in the audit with the three repairs they led to.
