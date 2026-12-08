@@ -4382,3 +4382,106 @@ two prepaid cases of `TheSettlementOfADeliveryTest`. The pair is declared with p
   so a query naming a column the fixture lacks is answered rather than refused, and the clause is silently false. Only the
   MariaDB and MySQL cells can prove a fixture carries what the code names; when a fixture declares a table a relation reads,
   declare every column that relation's own `where` names, not only the ones the test reads.
+
+---
+
+## Round 17, second half — guest identity is checked, the seller mirror is fixed, and the round is merged (2026-12-08)
+
+The first half of this round, above, repaired thirteen reads that asked a half-question. The second half closed the ways a
+fourteenth could be added, fixed the same shape on the seller side, and merged the round.
+
+**The census that holds the family.** `tests/Feature/Security/EveryReadOfAGuestBearingTableAsksBothHalvesTest` reads every
+statement in `app/` and `Modules/` rooted at one of the four tables that actually carry `is_guest` — `carts`, `orders`,
+`shipping_addresses`, `abandoned_cart_reminders` — and requires each to name `is_guest` or one of the scopes that asks both
+halves. Scoping it to those four tables is what makes it cheap and precise: 334 raw `customer_id` query sites in the
+application narrow to 8 hits and 2 exemptions. The exemptions are keyed by **the statement's opening line of code**, not by a
+line number, so neither drifts quietly: the gateway-callback recovery read in `module-helper.php`, and
+`SectionDataResolver`'s `->distinct()->count('customer_id')` marketing figure. A third case asserts the census reads more than
+200 statements, because a census that matched nothing would pass whatever the code did. Lines whose trimmed start is `//`,
+`*`, `/*` or `#` root nothing — a census that read them would report its own documentation.
+
+**Guest identity is now checked rather than assumed.** Every route that takes a caller's `guest_id` asks
+`GuestIdentifier::isIssued()` whether it is an identity this shop could have issued, and both cart writers pass the
+caller-named fallback through `idNamedByTheCaller()`, answered 0 — nobody — for anything the shop never handed out. The
+reproducer that found it stays as the record of what the COLUMN does with a non-numeric id, because the column is unchanged
+and a second writer could reach it again.
+
+**A census of the seller API, with its doors listed one by one.**
+`tests/Feature/Security/EverySellerApiRouteAsksWhoTheSellerIsTest` accepts either a route-level gate or the handler's own
+source asking who the caller is, because v2 and v3 answer that question in different places: v3 declares `seller_api_auth` on
+its groups, v2 opens each handler with `Helpers::get_seller_by_token($request)`. Fourteen routes ask nobody on purpose and are
+listed individually with their reasons, not matched by a path pattern — `api/v*/seller/auth/*` holds routes that DO need a
+token, and a pattern would exempt those the day one is added. The census is deliberately the weaker, complete statement: no
+route answers without asking at all. It does not claim that asking is the same as scoping, and it is silent about a suspended
+account, which is open owner decision D20.
+
+**The seller mirror of the same confusion.** `orders.seller_id` is a foreign key when `seller_is = 'seller'` and the ADMIN's
+id — 1 — when it is `admin`, because `CartManager` writes `($product->added_by == 'admin') ? 1 : $product->user_id`. So
+`Seller::orders()`, asking by the id alone, handed the platform's own in-house sales to whichever vendor registered first.
+The relation now asks both columns, as `product()` and `coupon()` beside it already did. The proof is taken on the real route
+the shop list uses — `GET /api/v1/seller/list/all`, where the in-house shop appears as a pseudo-seller of id 0 — and not only
+at the relation, because the count a shop card shows is the customer-visible half of the defect.
+
+**The citation checker now follows all three repositories.** `--repo-root=<repo>=<path>`, repeatable, hands it a checkout of
+a Flutter repository; without one a citation of that repository is **counted and reported unfollowed** rather than failing,
+which is what keeps a one-repository CI job green while the figure stays honest about what was checked. With both checkouts
+given: **11,719 citations followed, 0 unresolved** (lavkoo 9,263 at `7f42777`, lavkooapp 1,434 at `0df8b09`,
+lavkooappseller 1,022 at `8ea0092`). This closes a gap `axis-m`:1298 had named against itself — a fifth of the citations were
+counted and never followed. The own-repository figure is byte-identical to before, so the job that reads one repository is
+unchanged.
+
+**Three criteria moved CODED → MET on run
+[47997229481](https://github.com/fullstackfull/lavkoo/actions/runs/47997229481) (head `0330e72d`)**, each naming the job it was
+read in rather than taking a lane's word: E-03 (one writer for `wallet_balance`, one for `loyalty_point`) on
+`Fulfillment + security tests, MariaDB 11.4.2` and `Wallet tests, MariaDB 11.4.2`; E-113 (a ledger row names the order,
+payment or refund behind it) on the four `Tests, SQLite` jobs, whose two shards are complementary — one `--filter`, one
+`--exclude-filter` — and between them run the whole suite; and `axis-m`:856 (the migration register's guard) on
+`Strict-mode tests, MariaDB 11.4.2 (fulfillment, costs and the rest)`, the job `ci.yml` names `tests/Unit/Ci` in. That last
+card recorded "7 tests" and the guard is **9 tests / 671 assertions**, so the real figure is written down rather than left for
+a later reader to re-derive against a stale one. No code changed for any of the three: the citation is the whole of it.
+
+### The round is merged
+
+**[PR 226](https://github.com/fullstackfull/lavkoo/pull/226) merged into `main` as `6e6d4ea4`** — a true merge commit, not a
+squash, so all 117 commits of the round are preserved. Final head `cffeb829`, run
+[48007819168](https://github.com/fullstackfull/lavkoo/actions/runs/48007819168): **60 jobs green**, and the only two failures
+are `Deployment overlay (artifact, deploys nothing)` and `What this change asks of a deployment`, which fail by design on a
+branch and are explained in the PR's own single comment. After the merge the branch's net diff against `main` is empty and
+**lavkoo has 0 open pull requests**. Both Flutter repositories are also at 0 open pull requests with green `main`
+(`lavkooapp` at `aa2cbc87`, `lavkooappseller` at `142feb57`), which is the correction this round applied to two
+app-main evidence cards that still recorded a formatting red.
+
+**Figures after the round: 1,557 MET, 131 CODED, 81 MISSING of 1,769 criteria over 359 requirements.** In code is unchanged at
+1,688, which is what a CODED → MET flip should do to it. `EXECUTIVE_ASSESSMENT.md` is regenerated from `count.php` and dated
+2026-12-08.
+
+### What the 131 remaining CODED rows are actually waiting on, counted rather than assumed
+
+| what holds it | rows |
+|---|---:|
+| an explicit `STAYS CODED` with its reason on the card | 12 |
+| an owner decision, or a finance or legal review | 30 |
+| production or staging access | 18 |
+| a device or a native reader | 2 |
+| no test file named on the card at all | 44 |
+| other — read individually | 25 |
+
+**Of the 42 rows that name a test path which exists, 18 already cite a run and all 24 that do not carry an explicit hold.**
+So no row in this set is one CI run away; the three that were are the flips above.
+
+**The largest remaining item that is genuinely code and not a decision is `axis-a`:228** — every table having a recorded
+owner scope. `docs/gcc/table-ownership.json` classifies 161 tables with eleven named scopes and is machine-checked, but
+**119 model tables have no entry**, among them `users`, `shops`, `sellers`, `transactions` and `shipping_methods`. They are
+absent for a structural reason: the platform's original schema arrives from `installation/backup/database.sql`, which is
+gitignored and not in the repository, so a migration-source scan cannot see those tables, and the register's own guard
+`test_the_register_speaks_only_for_the_tables_this_repositorys_migrations_create` **fails if the register starts classifying
+a dump table**. Closing it therefore means changing that boundary deliberately and making about 119 per-table ownership
+judgments — judgments that drive tenant isolation, so each is a security decision and not a bookkeeping one. A further 70 of
+the 161 are `inherited`, which the register itself calls a scope NOT decided. That is the shape of the work, measured, for
+whoever takes it next.
+
+### What this merge is not
+
+It is not a deployment and not a release. The overlay is an artifact that deploys nothing; G0 remains open; no production
+database, payment, shipment or credential was touched in this round; and no seller app version changed. Production deployment
+stays a separate stage from merging to `main`, exactly as the standing authority at the head of this file requires.
