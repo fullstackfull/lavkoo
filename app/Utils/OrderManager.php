@@ -3,6 +3,7 @@
 namespace App\Utils;
 
 use App\Services\Storefront\StorefrontCurrency;
+use App\Services\Identity\GuestIdentifier;
 use App\Services\Analytics\Analytics;
 use App\Events\OrderEditDuePaymentEvent;
 use App\Models\OrderDetailsRewards;
@@ -752,7 +753,7 @@ class OrderManager
             $customer = $userCheck ?? $customer;
         }
 
-        $guestId = session('guest_id') ? session('guest_id') : ($data['is_guest'] ? $data['guest_id'] : 0);
+        $guestId = session('guest_id') ? session('guest_id') : ($data['is_guest'] ? app(GuestIdentifier::class)->idNamedByTheCaller($data['guest_id'] ?? null) : 0);
         $customerId = $customer == 'offline' ? $guestId : $customer['id'];
 
         if ($customer == 'offline' && session('newCustomerRegister') && session('newRegisterCustomerInfo')) {
@@ -3030,7 +3031,7 @@ Log::warning('Delivery Syria: parcel saved successfully', [
                     }]);
                 }])
                 ->where([
-                    'customer_id' => ($user == 'offline' ? (session('guest_id') ?? $request->guest_id) : $user['id']),
+                    'customer_id' => ($user == 'offline' ? (session('guest_id') ?? app(GuestIdentifier::class)->idNamedByTheCaller($request->guest_id)) : $user['id']),
                     'is_guest' => ($user == 'offline' ? 1 : '0'),
                     'is_checked' => 1,
                 ]);
@@ -3452,7 +3453,7 @@ Log::warning('Delivery Syria: parcel saved successfully', [
         })->with(['seller', 'allProducts' => function ($query) {
             return $query->active();
         }])->where([
-            'customer_id' => ($user == 'offline' ? (session('guest_id') ?? $request->guest_id) : $user->id),
+            'customer_id' => ($user == 'offline' ? (session('guest_id') ?? app(GuestIdentifier::class)->idNamedByTheCaller($request->guest_id)) : $user->id),
             'is_guest' => ($user == 'offline' ? 1 : '0'),
             'is_checked' => 1,
         ])->get();

@@ -29,6 +29,8 @@ class StorefrontCartEdgesTest extends ApiAddressTestCase
 
     private const GUEST_ID = 777;
 
+    private const ANOTHER_GUEST = 888;
+
     private const MISSING_PRODUCT = 99;
 
     protected function setUp(): void
@@ -437,5 +439,75 @@ class StorefrontCartEdgesTest extends ApiAddressTestCase
             $table->unsignedBigInteger('product_id')->nullable();
             $table->timestamps();
         });
+    }
+
+    /** The shop's own shipping with a cost per product: the mode in which the summary WRITES a line's shipping cost. */
+    private function useProductWiseShipping(): void
+    {
+        DB::table('business_settings')->insert(['type' => 'shipping_method', 'value' => 'inhouse_shipping']);
+        DB::table('shipping_types')->insert(['seller_id' => 0, 'shipping_type' => 'product_wise']);
+        DB::table('products')->where('id', 1)->update(['shipping_cost' => 7, 'multiply_qty' => 0]);
+        Cache::forget(CACHE_BUSINESS_SETTINGS_TABLE);
+    }
+
+    private function guestLine(int $guestId, string $group): int
+    {
+        return DB::table('carts')->insertGetId([
+            'customer_id' => $guestId, 'is_guest' => true, 'cart_group_id' => $group, 'product_id' => 1,
+            'quantity' => 1, 'price' => 100, 'seller_id' => 1, 'seller_is' => 'admin', 'is_checked' => 1,
+            'product_type' => 'physical', 'shipping_cost' => 0, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+
+    private function shippingCostOf(int $lineId): float
+    {
+        return (float) DB::table('carts')->where('id', $lineId)->value('shipping_cost');
+    }
+
+    /**
+     * The order summary refreshes the shipping cost of a GUEST's line, which it never did.
+     *
+     * `CartManager::updateOrderSummaryShippingCost()` asked `request('guest_id')` whose cart it was, and the website does not send one:
+     * a visitor's guest id lives in their session, which `get_cart_group_ids()` two methods above reads. So for every signed-out visitor
+     * the selection was `customer_id = null`, the query returned nothing, and the per-product shipping cost of their lines was never
+     * written -- while a signed-in customer's was.
+     *
+     * Called directly, and that is the point: the website's quantity route looks as though it covers this, but `update_cart_qty()` writes
+     * `shipping_cost` on the line it is editing itself, so a route test is green whatever this method does. What this method answers for
+     * is every OTHER line of the summary.
+     */
+    public function test_the_summary_writes_the_shipping_cost_of_the_guests_own_line(): void
+    {
+        $this->useProductWiseShipping();
+        $line = $this->guestLine(guestId: self::GUEST_ID, group: 'guest-group');
+
+        // The website sends no guest_id: a visitor's id is in their session, and this is the request that reaches the summary.
+        $this->instance('request', Request::create('/cart', 'GET'));
+        session(['guest_id' => self::GUEST_ID]);
+
+        CartManager::updateOrderSummaryShippingCost();
+
+        $this->assertSame(7.0, $this->shippingCostOf($line), 'the guest line is given the product\'s own shipping cost');
+    }
+
+    /**
+     * And it writes nobody else's line, because the id it acts as is the session's and not the one the caller named.
+     *
+     * The group-id path is the one a caller can aim: `Helpers::sales_commission_before_order()` and `cart_grand_total(groupId:)` pass a
+     * cart group straight through, and with a group named the owner filter is all that stands between the write and another shopper's
+     * rows. `updateProductShippingCost()` UPDATES `carts.shipping_cost` and `shipping_type` and DELETES the group's `cart_shippings`
+     * row, so this is a write and not a read.
+     */
+    public function test_the_summary_does_not_write_the_line_of_the_guest_the_caller_names(): void
+    {
+        $this->useProductWiseShipping();
+        $someoneElse = $this->guestLine(guestId: self::ANOTHER_GUEST, group: 'someone-elses-group');
+
+        $this->instance('request', Request::create('/cart', 'POST', ['guest_id' => self::ANOTHER_GUEST]));
+        session(['guest_id' => self::GUEST_ID]);
+
+        CartManager::updateOrderSummaryShippingCost('someone-elses-group');
+
+        $this->assertSame(0.0, $this->shippingCostOf($someoneElse), 'the line of the guest the caller named is left alone');
     }
 }

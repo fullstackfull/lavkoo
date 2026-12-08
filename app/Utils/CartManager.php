@@ -198,7 +198,7 @@ class CartManager
         return Cart::whereHas('product', function ($query) {
                 return $query->active();
             })->when($user == 'offline', function ($query) use ($request) {
-                return $query->where(['customer_id' => session('guest_id') ?? (request('guest_id') ?? 0), 'is_guest' => 1]);
+                return $query->where(['customer_id' => session('guest_id') ?? app(GuestIdentifier::class)->idNamedByTheCaller(request('guest_id')), 'is_guest' => 1]);
             })->when($user != 'offline', function ($query) use ($user) {
                 return $query->where(['customer_id' => $user['id'], 'is_guest' => '0']);
             })
@@ -311,7 +311,14 @@ class CartManager
                 return $query->where(['cart_group_id' => $groupId]);
             })
             ->when($user == 'offline', function ($query) {
-                return $query->where(['customer_id' => request('guest_id'), 'is_guest' => 1]);
+                // The session first, as `get_cart_group_ids()` two methods above asks it, and for the two reasons that expression
+                // exists. The website sends no `guest_id`: a visitor's id is in their session, so asking the request alone made this
+                // method select `customer_id = null` for every signed-out visitor and write nothing -- the per-product shipping cost of
+                // a guest's lines was never refreshed, while a signed-in customer's was. And this method WRITES (updateProductShippingCost
+                // updates `carts.shipping_cost` and `shipping_type` and deletes the group's `cart_shippings` row), so with a group named --
+                // `Helpers::sales_commission_before_order()` and `cart_grand_total(groupId:)` pass one straight through -- the owner filter
+                // was the only thing between the write and the rows of whichever guest the caller named.
+                return $query->where(['customer_id' => session('guest_id') ?? app(GuestIdentifier::class)->idNamedByTheCaller(request('guest_id')), 'is_guest' => 1]);
             })
             ->when($user != 'offline', function ($query) use ($user) {
                 return $query->where(['customer_id' => $user['id'], 'is_guest' => '0']);
@@ -520,7 +527,7 @@ class CartManager
         $variations = [];
 
         $user = Helpers::getCustomerInformation($request);
-        $guestId = session('guest_id') ?? ($request->guest_id ?? 0);
+        $guestId = session('guest_id') ?? app(GuestIdentifier::class)->idNamedByTheCaller($request->guest_id);
 
         if (($product['product_type'] == 'physical') && ($product['current_stock'] < $request['quantity'])) {
             return ['status' => 0, 'message' => translate('out_of_stock!')];
@@ -767,7 +774,7 @@ class CartManager
             $price = $digitalVariation['price'];
         }
         $user = Helpers::getCustomerInformation($request);
-        $guestId = session('guest_id') ?? ($request->guest_id ?? 0);
+        $guestId = session('guest_id') ?? app(GuestIdentifier::class)->idNamedByTheCaller($request->guest_id);
 
         if ($user == 'offline') {
             $customerId = $guestId;
@@ -920,7 +927,7 @@ class CartManager
         cacheRemoveByType(type: 'carts');
 
         $user = Helpers::getCustomerInformation($request);
-        $guest_id = session('guest_id') ?? ($request->guest_id ?? 0);
+        $guest_id = session('guest_id') ?? app(GuestIdentifier::class)->idNamedByTheCaller($request->guest_id);
         $status = 1;
         $qty = 0;
         // Guests and customers count their ids separately, so a number alone names no owner.

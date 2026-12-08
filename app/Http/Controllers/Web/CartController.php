@@ -13,6 +13,7 @@ use App\Models\DigitalProductVariation;
 use App\Models\RestockProductCustomer;
 use App\Models\Shop;
 use App\Models\Wishlist;
+use App\Services\Identity\GuestIdentifier;
 use App\Services\RestockProductService;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Utils\CustomerManager;
@@ -314,7 +315,7 @@ class CartController extends Controller
         // else whenever a client sends an arbitrary key, even though update_cart_qty refuses the write -- and `customer_id` alone left
         // the guest filed under that same integer inside the scope, whose price and quantity this answer is built from.
         $product = Cart::ownedBy(
-            shopperId: $user == 'offline' ? (session('guest_id') ?? $request['guest_id']) : $user['id'],
+            shopperId: $user == 'offline' ? (session('guest_id') ?? app(GuestIdentifier::class)->idNamedByTheCaller($request['guest_id'])) : $user['id'],
             byAGuest: $user == 'offline',
         )->where('id', $request['key'])->first();
 
@@ -541,7 +542,7 @@ class CartController extends Controller
             $price = $digitalVariation['price'];
         }
         $user = Helpers::getCustomerInformation($request);
-        $guestId = session('guest_id') ?? ($request->guest_id ?? 0);
+        $guestId = session('guest_id') ?? app(GuestIdentifier::class)->idNamedByTheCaller($request->guest_id);
 
         if ($user == 'offline') {
             $customerId = $guestId;

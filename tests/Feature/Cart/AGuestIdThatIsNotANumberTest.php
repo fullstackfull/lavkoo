@@ -16,10 +16,13 @@ use Tests\Feature\Address\ApiAddressTestCase;
  * is not (`tests/Feature/Security/AGuestIdIsOneTheShopIssuedTest`). What the COLUMN does with such a value is unchanged and is still
  * measured here, because the column is what made the defect reachable and a second writer could reach it again.
  *
- * `APIGuestMiddleware::handle()` lets a request through on nothing but the presence of `guest_id` -- its own docblock says so, "the mobile
- * API accepts any guest id a caller names" -- and `CartManager` takes that value as the owner of the row it writes
- * (`$guestId = session('guest_id') ?? ($request->guest_id ?? 0)`, written as `customer_id`).
- * `database/migrations/2021_10_02_185124_create_carts_table.php` declares that column `bigInteger('customer_id')->nullable()`.
+ * `APIGuestMiddleware::handle()` let a request through on nothing but the presence of `guest_id` -- its own docblock said so, "the mobile
+ * API accepts any guest id a caller names" -- and `CartManager` took that value as the owner of the row it writes
+ * (`$guestId = session('guest_id') ?? ($request->guest_id ?? 0)`, written as `customer_id`). Both halves are repaired now: the gate asks
+ * what the value IS, and the website's own reads, which take that same fallback when a request arrives with no session, pass it through
+ * `GuestIdentifier::idNamedByTheCaller()` -- answered 0, which is nobody, for anything the shop did not issue.
+ * `database/migrations/2021_10_02_185124_create_carts_table.php` declares that column `bigInteger('customer_id')->nullable()`, and THAT
+ * is unchanged: the column is what made the defect reachable, so what it holds is still measured here.
  *
  * So a non-numeric guest id is **coerced by the engine**, and two things follow:
  *
@@ -98,14 +101,26 @@ class AGuestIdThatIsNotANumberTest extends ApiAddressTestCase
         );
     }
 
-    public function test_the_cart_takes_that_value_as_the_owner_of_the_row_and_the_column_is_an_integer(): void
+    /**
+     * The two cart writers no longer take the owner of the row from the request: they ask what the value a caller named IS.
+     *
+     * `add_to_cart()` and `update_cart_qty()` are the two, and the session comes first in both -- a browser always holds the id the
+     * storefront minted for it. The fallback is what a request made WITHOUT a session takes, and there it is the caller who says whose
+     * row is written, so it goes through the one place that decides what an identifier is.
+     */
+    public function test_the_cart_asks_what_the_named_owner_is_and_the_column_is_still_an_integer(): void
     {
         $cartManager = (string) file_get_contents(base_path('app/Utils/CartManager.php'));
 
         $this->assertSame(
-            2,
+            0,
             preg_match_all("/\\\$guestId = session\\('guest_id'\\) \\?\\? \\(\\\$request->guest_id \\?\\? 0\\);/", $cartManager),
-            'both cart writers take the owner of the row from the request when there is no session, which is the API path',
+            'neither cart writer takes the owner of the row from the request as it stands any more',
+        );
+        $this->assertSame(
+            2,
+            preg_match_all("/\\\$guestId = session\\('guest_id'\\) \\?\\? app\\(GuestIdentifier::class\\)->idNamedByTheCaller\\(\\\$request->guest_id\\);/", $cartManager),
+            'both ask GuestIdentifier what the id a caller named is, and are answered 0 -- nobody -- for one the shop never issued',
         );
         $this->assertStringContainsString(
             "'customer_id' => (\$user == 'offline' ? \$guestId : \$user['id'])",

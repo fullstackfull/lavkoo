@@ -157,6 +157,35 @@ class AGuestIdIsOneTheShopIssuedTest extends TestCase
     // ---- helpers ---------------------------------------------------------------------------------------------------------------
 
     /** Runs the real gate over a request carrying this input, and answers 'passed' or the status it refused with. */
+    // ---- and the id a website read may act as, where the caller names one -------------------------------------------------------
+
+    /**
+     * The website's reads fall back to `guest_id` in the request when the session holds none, and that fallback is a caller naming a
+     * shopper: `idNamedByTheCaller()` is where those reads ask instead of taking the value. 0 is nobody -- the floor is 1.
+     */
+    public function test_the_id_a_caller_names_is_theirs_only_when_the_shop_issued_it(): void
+    {
+        $identifiers = app(GuestIdentifier::class);
+        $guest = $identifiers->create(['ip_address' => '127.0.0.1', 'created_at' => now()]);
+
+        $this->assertSame((int) $guest->id, $identifiers->idNamedByTheCaller($guest->id));
+        $this->assertSame((int) $guest->id, $identifiers->idNamedByTheCaller((string) $guest->id), 'a query string carries it as a string');
+
+        foreach (['guest-1', '', '0', '-1', '1e3', ' 1 ', null, GuestIdentifier::CEILING + 1] as $notAnIdentifier) {
+            $this->assertSame(0, $identifiers->idNamedByTheCaller($notAnIdentifier), 'read as nobody: ' . var_export($notAnIdentifier, true));
+        }
+    }
+
+    public function test_with_the_requirement_on_a_number_the_shop_never_issued_is_nobody(): void
+    {
+        config(['gcc.identity.guest_id.must_be_issued' => true]);
+        $identifiers = app(GuestIdentifier::class);
+        $guest = $identifiers->create(['ip_address' => '127.0.0.1', 'created_at' => now()]);
+
+        $this->assertSame((int) $guest->id, $identifiers->idNamedByTheCaller($guest->id));
+        $this->assertSame(0, $identifiers->idNamedByTheCaller((int) $guest->id + 1));
+    }
+
     private function gate(array $input): string|int
     {
         $request = Request::create('/api/v1/cart', 'GET', $input);
