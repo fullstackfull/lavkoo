@@ -885,5 +885,171 @@
         "withdrawal_methods": {
             "scope": "inherited"
         }
+    },
+    "named_by_the_migration_plan": {
+        "what_this_is": "The owner class of every table the migration plan names in its expand and backfill phases (M2-V3). `tables` above speaks for what a migration CREATES and `given_an_owner_by_this_programme` for what this programme gives an owner column to; neither speaks for a table the plan is GOING to touch, which is where the six-market decision is actually made. Each entry carries the class its own source states, quoted so the quote can be resolved: `inventory_matrix` is the proposed-GCC-class cell of the inventory's row for that table, `inventory_proposed_anchors` is the entity name of the inventory's PROPOSED section, and `decided_here` is a class this register decides and whose reason it carries. `scope_today` is not a claim either: `tests/Unit/Architecture/EveryTableTheMigrationPlanTouchesIsClassedTest` computes it from the two sections above and fails when this file disagrees, so the day one of these scopes is decided, this file has to say so.",
+        "plan": "docs/gcc/audits/2026-11-12-0115-discovery-01/07-migration-rollback-plan.md",
+        "inventory": "docs/gcc/audits/2026-11-12-0115-discovery-01/evidence/E03-data-model-ownership-inventory.md",
+        "scope_today_values": {
+            "created_with_a_scope": "A migration of this repository creates the table and `tables` above gives it a scope that is not a frozen bucket.",
+            "given_an_owner_column": "No migration creates it -- it arrives in the untracked dump -- but this programme adds an owner column to it, recorded in `given_an_owner_by_this_programme`.",
+            "undecided_in_the_register": "`tables` above carries it in `inherited` or `module_unscoped`: the platform created it before an owner scope was a question, and the scope is NOT decided.",
+            "nothing_yet": "Neither section speaks for it. Either the table is in the dump and this programme has not touched it, or the plan proposes it and it does not exist. The class here is the only answer on record."
+        },
+        "not_a_table": {
+            "balance_read_source": "A flag phase 1 adds per storefront (`legacy | ledger`), not a table.",
+            "decimal": "A column type, named where the plan says a `float` or `double` to `decimal` conversion is NOT part of phase 1.",
+            "double": "A column type, in the same sentence as `decimal`.",
+            "float": "A column type, in the same sentence as `decimal`.",
+            "gcc_ledger_writer_mode": "A flag phase 1 adds (`legacy | shadow | authoritative`), not a table.",
+            "gcc_store_context": "A flag phase 1 adds so a request can carry the storefront it is for, not a table.",
+            "shop_id": "A column of `products`, named where phase 2 refuses to read ownership from it."
+        },
+        "tables": {
+            "admin_wallet_histories": {
+                "class": "Legal Entity",
+                "class_from": "inventory_matrix",
+                "scope_today": "nothing_yet"
+            },
+            "admin_wallets": {
+                "class": "Legal Entity",
+                "class_from": "inventory_matrix",
+                "scope_today": "given_an_owner_column"
+            },
+            "backfill_journal": {
+                "class": "global",
+                "class_from": "decided_here",
+                "scope_today": "nothing_yet",
+                "why": "The journal phase 2 writes its own batches into -- the table, the key range, the column and the previous value, one row per batch -- so the backfill can be taken back in reverse order. It records work on every market's rows and belongs to no market: a row of it is an operation, not a customer's or a company's data. No table of this kind is in the tree, and phase 2 has not been run."
+            },
+            "countries": {
+                "class": "Country",
+                "class_from": "inventory_proposed_anchors",
+                "scope_today": "nothing_yet",
+                "why": "Nothing carries it: the markets are a constant in code and the currency and its decimals are platform-wide settings (inventory 5.1)."
+            },
+            "customer_balance_accounts": {
+                "class": "Customer Balance Account",
+                "class_from": "inventory_proposed_anchors",
+                "scope_today": "nothing_yet",
+                "why": "Shipped as two narrower tables instead, `customer_market_wallet_accounts` and `customer_market_loyalty_accounts` (`2026_12_05_120000`), each per customer and market; both are classified `customer` above. The plan's single account per (customer, storefront, currency) was not built as one table."
+            },
+            "fulfillment_accounts": {
+                "class": "Provider (Fulfillment) Account",
+                "class_from": "inventory_proposed_anchors",
+                "scope_today": "nothing_yet",
+                "why": "Carried today by `integration_settings`, a row per provider code, which is classified `provider_account` above."
+            },
+            "inventory_locations": {
+                "class": "Warehouse",
+                "class_from": "inventory_matrix",
+                "scope_today": "created_with_a_scope"
+            },
+            "invoice_sequences": {
+                "class": "legal_entity",
+                "class_from": "decided_here",
+                "scope_today": "nothing_yet",
+                "why": "One invoice numbering series for each selling company. The plan's phase 1 lists it per entity, and the inventory's PROPOSED `Legal Entity` carries invoice numbering among the facts that are that company's own, so the series belongs to the company and not to the storefront it sells through. No table of this kind is in the tree."
+            },
+            "legal_entities": {
+                "class": "Legal Entity",
+                "class_from": "inventory_proposed_anchors",
+                "scope_today": "created_with_a_scope",
+                "why": "Created since the plan was written, by `2026_11_27_100000_create_legal_entities_table.php`, one row per country."
+            },
+            "loyalty_point_transactions": {
+                "class": "Customer \u00d7 Storefront",
+                "class_from": "inventory_matrix",
+                "scope_today": "undecided_in_the_register"
+            },
+            "order_details": {
+                "class": "Storefront",
+                "class_from": "inventory_matrix",
+                "scope_today": "nothing_yet"
+            },
+            "order_item_commissions": {
+                "class": "Storefront / Legal Entity",
+                "class_from": "inventory_matrix",
+                "scope_today": "nothing_yet"
+            },
+            "order_taxes": {
+                "class": "Storefront / Legal Entity",
+                "class_from": "inventory_matrix",
+                "scope_today": "created_with_a_scope"
+            },
+            "order_transactions": {
+                "class": "Storefront / Legal Entity",
+                "class_from": "inventory_matrix",
+                "scope_today": "undecided_in_the_register"
+            },
+            "orders": {
+                "class": "Storefront + Legal Entity snapshot",
+                "class_from": "inventory_matrix",
+                "scope_today": "given_an_owner_column"
+            },
+            "payment_gateway_accounts": {
+                "class": "Payment Gateway Account",
+                "class_from": "inventory_proposed_anchors",
+                "scope_today": "created_with_a_scope",
+                "why": "Created since the plan was written, by `2026_11_28_100000_create_payment_gateway_accounts_table.php`, keyed `(storefront_country, gateway, environment)`."
+            },
+            "payment_requests": {
+                "class": "Legal Entity (gateway account)",
+                "class_from": "inventory_matrix",
+                "scope_today": "nothing_yet"
+            },
+            "products": {
+                "class": "Storefront",
+                "class_from": "inventory_matrix",
+                "scope_today": "given_an_owner_column"
+            },
+            "provider_fulfillments": {
+                "class": "Provider Account",
+                "class_from": "inventory_matrix",
+                "scope_today": "created_with_a_scope"
+            },
+            "reconciliation_runs": {
+                "class": "global",
+                "class_from": "decided_here",
+                "scope_today": "nothing_yet",
+                "why": "The outcome of each reconciliation of phases 3 to 6 against section 3.7's tolerances: what was compared, what matched, and every difference, classified. Like the backfill journal it records an operation that reads every market's rows rather than data that belongs to one. No table of this kind is in the tree."
+            },
+            "refund_transactions": {
+                "class": "Storefront / Legal Entity",
+                "class_from": "inventory_matrix",
+                "scope_today": "undecided_in_the_register"
+            },
+            "sales_channel_accounts": {
+                "class": "Sales Channel Account",
+                "class_from": "inventory_matrix",
+                "scope_today": "created_with_a_scope"
+            },
+            "seller_wallets": {
+                "class": "Seller \u00d7 Legal Entity",
+                "class_from": "inventory_matrix",
+                "scope_today": "nothing_yet"
+            },
+            "storefronts": {
+                "class": "Storefront",
+                "class_from": "inventory_proposed_anchors",
+                "scope_today": "nothing_yet",
+                "why": "Nothing carries it: the storefront key is the ISO country code on the rows themselves (A1-09), so the storefront has no row and no identity of its own yet."
+            },
+            "transactions": {
+                "class": "Storefront / Legal Entity",
+                "class_from": "inventory_matrix",
+                "scope_today": "nothing_yet"
+            },
+            "vendor_ledger_entries": {
+                "class": "Seller \u00d7 Legal Entity",
+                "class_from": "inventory_matrix",
+                "scope_today": "given_an_owner_column"
+            },
+            "wallet_transactions": {
+                "class": "Customer \u00d7 Legal Entity",
+                "class_from": "inventory_matrix",
+                "scope_today": "undecided_in_the_register"
+            }
+        }
     }
 }

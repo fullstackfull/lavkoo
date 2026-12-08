@@ -5388,3 +5388,41 @@ an R-id that resolves nowhere, a risks line deleted, B15 claimed as defined, A14
 `axis-m`:1188 goes MET on the run of the head that carries the guard. **`axis-m`:1189 stays CODED**: seven of nine, one waiting on the
 owner's approval of B15, one needing a keys axis nobody has written. Raising it would be the reclassification this programme is not
 allowed to do.
+
+## Round 19, fifth pass — the migration plan's 27 tables were classed in an annex and checked by nothing (2026-12-08)
+
+`axis-m`:976 (M2-V3) asked that every table the migration plan touches be classed global or per market, and had stayed CODED since it was
+written with four reasons. Three had quietly expired: all three documents it said were off `main` are on `main` now (rounds 14 to 18), and
+two of its reasons were about the vocabulary of the classes rather than about anything missing. The fourth was the real one, in the row's
+own words: **"The classification exists as documents and is checked by nothing."**
+
+**What `tables` in the ownership register could never answer.** It speaks for what a migration CREATES, and
+`given_an_owner_by_this_programme` for what this programme gives an owner column to. Neither speaks for a table the plan is GOING to
+touch — which is exactly where the six-market decision gets made. What `orders`, the two ledgers and `seller_wallets` are owned by is
+decided by the column phase 1 adds to them, not by the migration that created them in 2021.
+
+So `docs/gcc/table-ownership.json` gained `named_by_the_migration_plan`: **27 entries, one per table report 07's expand and backfill phases
+name**, each carrying the class its own source states, quoted so the quote can be resolved — 18 from the inventory's per-table matrix
+(E03 §2.2's proposed-class cell, verbatim), 6 from its PROPOSED anchors (§5.1, by entity name), 3 decided in the register itself with the
+reason written down. Seven names in those phases are flags, column types or a column, and are excused by name with what each is instead.
+
+**The measurement is the answer to the row's own question.** Of the 27:
+
+| How the scope stands today | How many | Which |
+|---|---|---|
+| created by a migration with a scope | 6 | `legal_entities`, `payment_gateway_accounts`, `provider_fulfillments`, `order_taxes`, `sales_channel_accounts`, `inventory_locations` |
+| given an owner column by this programme | 4 | `orders`, `admin_wallets`, `vendor_ledger_entries`, `products` |
+| in the frozen `inherited` bucket: NOT decided | 4 | `order_transactions`, `wallet_transactions`, `loyalty_point_transactions`, `refund_transactions` |
+| in no section of the register: the dump, untouched | 6 | `order_details`, `transactions`, `payment_requests`, `seller_wallets`, `admin_wallet_histories`, `order_item_commissions` |
+| in no section of the register: a proposal that does not exist | 7 | `countries`, `storefronts`, `customer_balance_accounts`, `backfill_journal`, `invoice_sequences`, `reconciliation_runs`, `fulfillment_accounts` |
+
+**Where the teeth are.** `tests/Unit/Architecture/EveryTableTheMigrationPlanTouchesIsClassedTest` (4 tests, 395 assertions) fails when the
+plan names a table with no entry, when an entry names a table the plan no longer names, when a class is not a quote from the document the
+entry names, and when `scope_today` disagrees with the register — because that field is COMPUTED and not trusted, so the day one of those
+ten undecided scopes is decided, this file has to say so. The exemption list is held the same way: an exemption the phases no longer
+mention fails, and so does one the register classifies or a migration hands to `Schema::create` or `Schema::table`. Six mutations, each
+watched red and then restored: an entry dropped, an entry for a table the plan does not name, the inventory misquoted, a `scope_today`
+that disagrees with the register, `products` hidden in the exemption list, and `transactions` — a table of the dump — hidden there.
+
+**`axis-m`:976 stays CODED**, and not for want of a check: ten of the 27 tables still have no decided scope in the schema, which is what
+"every table is classed" asks for. What changed is that the gap is a number a test keeps true instead of a sentence in an annex.
