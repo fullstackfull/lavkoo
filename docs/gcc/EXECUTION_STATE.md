@@ -4323,3 +4323,62 @@ the unguarded `Convert::usdPaymentModule` fails 6 of the 10 in the new file, the
 **Not fixed, and the wording is why.** E-V1's "a conversion credits what was paid" stays MISSING: a conversion that refuses does
 not credit what was paid. Under `multi_currency` adding funds is now unavailable rather than wrong — the safe state, not the
 answer. The answer is open financial decision 4 and it is the owner's.
+
+
+## Round 17 — one half-question, asked in thirteen places (2026-12-07)
+
+A guest checkout files its order under an id from `guest_users`' own auto-increment counter, and that counter starts at 1
+exactly as the customers' does. So the same integer names a registered customer and a guest, `orders.is_guest` is the only
+column telling them apart, and `Order::scopeOwnedByCustomer()` — which asks both halves — was already in the repository, used
+by the cancel route of the two files whose other reads did not use it.
+
+**Where the question was asked by half**, thirteen places in four commits: the website's ongoing-order check (1); five reads
+that answer a signed-in customer about ONE order — the seller panel, the delivery-man panel, "track my last order", the app's
+whole order and its status timeline (5); the ownership decision of `track_order`, on the app and on the website (2); and five
+methods that count how often a customer has used a coupon — the seller app's `check_coupon`, both tills' `getCouponDiscount`
+and the customer API's two coupon lists (5). Every one of them matched `customer_id` alone.
+
+**What the tracking read turned out to be.** `from_order_details == 1` ran OUTSIDE the if/elseif chain and overwrote the
+decision above it, so on the website — where `auth('customer')` is the caller's own guard — it opened guest N's order for
+customer N **with no telephone number asked at all**; the same line could also close a guest order the telephone check had just
+verified. On the app the id came from `auth('customer')`, which a bearer token never fills, so the app's track-order screen was
+refused — a dead read another file had already pinned as an unendorsed defect, and closing it is what made that pin a proof.
+
+**A fixture was hiding it.** `TrackOrderByCustomerPhoneTest` was the only place in the repository that declared
+`order_details.customer_id` and filled it — a column `order_details` has not got. SQL resolves an unqualified name in a
+correlated subquery outwards, so `whereHas('details', fn => where('customer_id', …))` compiles to a filter on
+`orders.customer_id`: the fixture made the wrong query look like the right one. Both new files now assert
+`Schema::hasColumn('order_details', 'customer_id')` is false, so the premise cannot be re-invented without a red test.
+
+**The coupon counts were wrong three ways, not one.** Besides the guest id: the three copies outside the customer API counted
+order ROWS, so one checkout of three vendors spent three of the customer's uses, where `countCouponUses` groups by
+`order_group_id` and spends one; and those same three filtered on `customer_type = 'customer'`, which reads like the guest
+filter and is not one — all four writers of that column write that same word for a guest order, so it excluded nothing. A fifth
+count, in the plain coupon list, counted nothing at all: it declared a `withCount` and then selected the table's columns, which
+dropped the subquery, so `order_count` never reached the answer.
+
+**And the round's last red was an engine reading its own quotes.** `Order::latestEditHistory()`'s `where` names two return
+columns of `order_edit_histories` that the settlement reads nowhere, and the shared fixture declared only the due pair. SQLite
+reads an identifier in double quotes that resolves to no column as a STRING LITERAL, so `"order_return_amount" > 0` compared
+the word with zero, was false, and the suite was green on a table missing two columns; MariaDB refused the query and failed the
+two prepaid cases of `TheSettlementOfADeliveryTest`. The pair is declared with production's own shape.
+
+**Rules this pass adds:**
+
+- **A scope that already exists is the cheapest fix and the hardest to find.** `ownedByCustomer()` was written for the cancel
+  route and left there; four reads in the same two files asked the question by hand. Before writing a condition about ownership,
+  grep for the scope that already asks it.
+- **A fixture that invents a column proves the opposite of what it claims.** Where a test declares a table itself, assert the
+  columns production does NOT have as well as the ones it does, or the fixture is free to make the defect pass.
+- **A mutation against the scanner is not a mutation against the guard** (round 13's lesson, in a new shape): restoring an old
+  query must be killed by the test that drives the ROUTE, not only by the source guard that reads the method body. Both were
+  measured here, one per site.
+- **A source guard is what holds a surface nobody drives.** The two tills' coupon route has no test — its answer renders a Blade
+  partial that wants half the settings table — so a guard reads the two method bodies instead: each asks the one rule and holds
+  none of the three faults. That is weaker than a route test and much stronger than nothing.
+- **A dead query reads as a working one.** The discarded `withCount` had been in that list for years and anybody reading the
+  method would have said the list counted uses. Measure an answer's keys before trusting its query.
+- **A green SQLite suite is not evidence the columns exist.** SQLite reads an unresolvable double-quoted identifier as a string,
+  so a query naming a column the fixture lacks is answered rather than refused, and the clause is silently false. Only the
+  MariaDB and MySQL cells can prove a fixture carries what the code names; when a fixture declares a table a relation reads,
+  declare every column that relation's own `where` names, not only the ones the test reads.
