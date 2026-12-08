@@ -1,5 +1,5 @@
 {
-    "what_this_is": "The owner scope of every table a migration of this repository creates (A1-10), the modules' own migrations included. TableOwnershipTest reads it: a migration that creates a table absent from this file fails, and an entry no migration creates fails too, so the register can neither fall behind the schema nor keep a name the schema has dropped.",
+    "what_this_is": "The owner scope of every table a migration of this repository creates (A1-10), the modules' own migrations included, and -- in `given_an_owner_by_this_programme` -- of every table it does NOT create but DOES give an owner column to. The platform's core tables arrive in `installation/backup/database.sql`, which is not in the tree, so no create scan can see them; that is why six of this programme's own market decisions and three of its company decisions sat unrecorded here while the code acted on them. TableOwnershipTest reads it: a migration that creates a table absent from this file fails, an entry no migration creates fails too, and a table this programme gives an owner column to and does not record fails as well, so the register can neither fall behind the schema nor keep a name the schema has dropped.",
     "scopes": {
         "global": "One row set serves the whole platform. There is nothing per country to carry.",
         "country": "The row belongs to one of the six markets and says so in a column of its own.",
@@ -19,7 +19,8 @@
         "Every scope other than `global` and `inherited` names in `by` the column, or the path through a parent, that carries the owner.",
         "`inherited` is frozen: the guard fails when a table is added to it.",
         "A migration that passes a variable to Schema::create cannot be read statically, so it names its tables in `declares`.",
-        "`module_unscoped` is frozen too: the guard fails when a table is added to it, so a module table cannot be filed as undecided after today."
+        "`module_unscoped` is frozen too: the guard fails when a table is added to it, so a module table cannot be filed as undecided after today.",
+        "A table this programme gives an owner column to but does not create is recorded in `given_an_owner_by_this_programme`, one entry per owner axis with the migration that adds the column. It stays out of `tables`, which speaks only for what a migration creates."
     ],
     "declares": {
         "2026_12_05_120000_create_customer_market_balance_accounts.php": [
@@ -105,6 +106,100 @@
         "blog_translations",
         "blogs"
     ],
+    "given_an_owner_by_this_programme": {
+        "admin_wallets": {
+            "owners": [
+                {
+                    "scope": "legal_entity",
+                    "by": "legal_entity_id",
+                    "added_by": "2027_01_24_100001_add_company_and_currency_to_admin_wallets_table.php",
+                    "why": "The platform's own wallet has held exactly one row -- `admin_id` 1 -- since the platform was built, so without this column the commission, inhouse earning, delivery charge, tax and pending amount of every market are added into one set of figures: riyals and dinars in one `inhouse_earning`. Indexed `(admin_id, legal_entity_id, currency_code)`, which is how `PlatformWalletChain` selects a chain's row. Nullable, and nothing writes it until `gcc.ledgers.platform_wallet_keyed_by_entity_and_currency` is on (E-17.3)."
+                }
+            ]
+        },
+        "coupons": {
+            "owners": [
+                {
+                    "scope": "storefront",
+                    "by": "storefront_country",
+                    "added_by": "2026_12_01_100000_add_storefront_country_to_coupons_table.php",
+                    "why": "`CouponCountry` is the rule and `StaffCountryScope::coversEveryCoupon()` the enforcement. `customer_id` and `seller_id` say who a coupon was issued for and by, and both were added by the single-market platform's own 2022 migration; the MARKET is this column."
+                }
+            ]
+        },
+        "orders": {
+            "owners": [
+                {
+                    "scope": "storefront",
+                    "by": "storefront_country",
+                    "added_by": "2026_11_26_100000_add_storefront_snapshot_to_orders_table.php",
+                    "why": "Stamped once at placement by `OrderStorefrontSnapshot::record()` and never rewritten, beside `currency_code` and `currency_rate`. The row also carries `seller_id` and `customer_id`, which scope it for a vendor's and for a customer's reads; the MARKET owner is this column. Nothing is stamped while the storefront switches are off, so an order of the single-market platform records no market and is read as the default storefront's."
+                },
+                {
+                    "scope": "legal_entity",
+                    "by": "legal_entity_id",
+                    "added_by": "2026_11_27_100100_add_legal_entity_to_orders_table.php",
+                    "why": "The company an order was sold by, with `entity_snapshot` freezing a copy of its identity so a later change of the company's name or tax number never rewrites what an order says (GCC-13, D1-03). Nullable and unwritten until legal entities are on; an order that exists today is read as sold by the Saudi company in the platform's own settings, as every order was before."
+                }
+            ]
+        },
+        "products": {
+            "owners": [
+                {
+                    "scope": "storefront",
+                    "by": "storefront_country",
+                    "added_by": "2026_11_25_100000_add_storefront_country_to_products.php",
+                    "why": "A1-10's one owner: a product belongs to exactly one market. `StorefrontCatalog` narrows every catalogue read to it, and cart rows derive their market from the product rather than carrying one of their own. Defaults to SA and carries no index, so Saudi behaviour is unchanged."
+                },
+                {
+                    "scope": "legal_entity",
+                    "by": "legal_entity_id",
+                    "added_by": "2026_11_27_100200_add_legal_entity_to_products_table.php",
+                    "why": "The company half of a product's selling scope: `StorefrontCatalog` compares it when an order is written (one selling company per order) and `LegalEntityRegistry` answers with it when asked who sells a product in a storefront. Nullable, which reads as a product that names no company -- the state the whole catalogue is in before anybody registers one -- and a product that names none never disagrees with one that does, so nothing is refused for lack of a company."
+                }
+            ]
+        },
+        "redirects": {
+            "owners": [
+                {
+                    "scope": "storefront",
+                    "by": "storefront_country",
+                    "added_by": "2026_12_26_100000_add_storefront_country_to_redirects_table.php",
+                    "why": "A slug change's 301 belongs to the market whose storefront served the old address (A1-V2), so one old slug can redirect to two different places in two markets."
+                }
+            ]
+        },
+        "shipping_methods": {
+            "owners": [
+                {
+                    "scope": "storefront",
+                    "by": "storefront_country",
+                    "added_by": "2026_12_22_100000_add_storefront_country_to_shipping_methods.php",
+                    "why": "`StorefrontShippingMethods` reads it and the checkout refuses a method of another market (H1-08/H1-14). This is the table A1-10's card already named as carrying an owner column while going unrecorded here, which is the gap this section closes."
+                }
+            ]
+        },
+        "themes": {
+            "owners": [
+                {
+                    "scope": "storefront",
+                    "by": "storefront_country",
+                    "added_by": "2026_12_04_100000_add_storefront_country_to_themes_table.php",
+                    "why": "A theme belongs to a market, which is what makes a theme VERSION `derived` through `theme_id`, and a version's sections and blocks derived through it in turn."
+                }
+            ]
+        },
+        "vendor_ledger_entries": {
+            "owners": [
+                {
+                    "scope": "legal_entity",
+                    "by": "legal_entity_id",
+                    "added_by": "2026_11_27_100300_add_legal_entity_to_vendor_ledger_entries_table.php",
+                    "why": "The company a seller's money was earned, charged or paid under (GCC-13, D1-03, E-17.2). `VendorLedger` writes it from the order's own frozen company for an entry that has an order, and from the entries a correction draws on for one that has not. The migration's own docblock states this section's boundary in as many words: the table has no migration anywhere in this repository, so the migration makes no claim about the shape it is adding to and does nothing at all where the table is absent."
+                }
+            ]
+        }
+    },
     "tables": {
         "abandoned_cart_reminders": {
             "scope": "derived",

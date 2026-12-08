@@ -4598,3 +4598,59 @@ count is unchanged at 1,557 on purpose.
 of a whole module was `double`; the register's scan read one directory and a whole module's migrations were elsewhere. Both held
 for a year. When a guard filters by type or by path, the test worth writing beside it is the one that proves the filter still
 matches the thing being guarded.
+
+## Round 18, third finding — the register recorded what this programme CREATES, and so missed what it DECIDES (2026-12-08)
+
+`axis-a`:228 (A1-10, "an owner scope for every table") has carried the same account of its remaining work for three rounds: the
+ownership register speaks only for the tables this repository's migrations create, the platform's core tables arrive in
+`installation/backup/database.sql` which is not in the tree, and so **107 model tables have no entry and need a per-table
+judgment**. That boundary is real, it is asserted by a test of its own, and the figure is right — counted again here with
+Laravel's own `getTable()` over every Eloquent model of `app/Models` and the four modules: 253 distinct tables, 107 unclassified.
+
+Asked a narrower question, the account turns out to have been true of 99 of them and **false of eight**.
+
+| what this repository's own source says | tables |
+|---|---|
+| no migration block anywhere in the 431 migrations of this tree; model file arrived in the first commit (2026-11-04) | 71 |
+| a block exists, and it adds no owner column | 28 |
+| **a migration of THIS programme gives it an owner column** | **8** |
+
+The eight are `products`, `orders`, `coupons`, `themes`, `shipping_methods`, `redirects`, `admin_wallets` and
+`vendor_ledger_entries` — ten decisions, because `products` and `orders` are each given two: `storefront_country` for the market
+and `legal_entity_id` for the selling company. Every one is a decision taken in this repository, by a migration named in the
+register's new section, and acted on in production code — `StorefrontCatalog`, `OrderStorefrontSnapshot`, `CouponCountry`,
+`StorefrontShippingMethods`, `LegalEntityRegistry`, `VendorLedger`, `PlatformWalletChain`. None of them was in the register.
+
+Not because the judgment was open. Because the register's boundary is *created here*, and a migration that adds a column to a
+dump table does not create the table. The card had noticed exactly one of the eight — `shipping_methods`, with the parenthetical
+"that last one carries `storefront_country` already, and is still unclassified" — and read it as an illustration of the boundary
+rather than as a set to be closed. So the machine-readable record of A1-10 was missing the programme's own most consequential
+ownership decisions while the code enforced them.
+
+**What was done.** A section of its own, `given_an_owner_by_this_programme`, with one entry per owner AXIS, each naming the
+scope, the column, the migration that adds it and a reason taken from that migration's own docblock. `tables` is untouched, so
+the create scan still speaks only for creates and the boundary test still refuses a dump table there. Three new cases make the
+SCAN the authority rather than the list: a ninth table given an owner column fails until it is recorded, an axis that names a
+column the table has not got or credits the wrong migration fails, and a recorded table fails the day a migration starts
+creating it — it belongs in `tables` then.
+
+The scan had to learn three things to be right, each after being wrong: a table named `self::CONST` (this programme's house
+style — `2026_11_26_100000` names `orders` that way); a COLUMN named by a constant, which `storefront_country` usually is, so a
+literal-only scan found none of the eight; and only methods that CREATE a column, since `->index('seller_id', 'idx_orders_...')`
+and `->dropIndex('idx_orders_customer_id_status')` otherwise read as ownership decisions and put `shops`, `reviews` and
+`withdraw_requests` on the list.
+
+Teeth, four mutations each killed by the right case and each restored: dropping `shipping_methods` names it; pointing `orders`'
+company axis at `country_code` reports what the migrations actually add; deleting `products`' company axis reports
+`legal_entity_id` as unaccounted for; filing `orders` in `tables` fails three tests at once. The guard is 11 tests and 103
+assertions, up from 8 and 67.
+
+**No criterion is flipped.** A1-10 asks for every table and 99 still have no recorded scope, so the MET count stays at 1,557.
+What changes is what the card tells the next account: the remainder is 99 tables, of which 71 this repository holds no schema for
+at all — those need the production schema, which is forbidden here, and guessing at them is the one thing the card has always
+warned against — and 28 that a reader of this tree could genuinely decide.
+
+**The rule this pass adds.** *A register that records only what it creates cannot see what it changes.* The boundary was stated
+honestly and tested, and it still hid eight decisions that were already made, already enforced, and already in this repository's
+own migrations. When a record defines its scope by how a thing came to exist, the question to ask next is what it does to the
+things it did not create.
