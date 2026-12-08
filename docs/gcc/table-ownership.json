@@ -220,11 +220,13 @@
         },
         "address_regions": {
             "scope": "country",
-            "by": "country_code"
+            "by": "country_code",
+            "why": "The one list of places the whole platform shares, and each place names the country it is in (`country_code`): a region or a city belongs to exactly one market, and couriers, warehouses and marketplaces are mapped to its id rather than keeping lists of their own. Names are never keys, so the country is what tells two places of the same name apart."
         },
         "admin_country_scopes": {
             "scope": "country",
-            "by": "country"
+            "by": "country",
+            "why": "The countries one employee works with (GCC-14c), which is the whole purpose of the table: one row per employee and country, written only by `gcc:staff-country:assign` and `gcc:staff-country:revoke` on the server, never by a route. An employee with no row is not restricted, so the market is the only thing a row says and an empty table changes nothing for anybody."
         },
         "ai_setting_logs": {
             "scope": "seller",
@@ -251,7 +253,8 @@
         },
         "attribute_option_values": {
             "scope": "storefront",
-            "by": "market, and a null market is the answer every market gets"
+            "by": "market, and a null market is the answer every market gets",
+            "why": "An option value an operator recorded for one attribute (B-18), and a size chart is not the same in every market -- a Kuwaiti size is not a Saudi one. `market` is NOT NULL and the EMPTY STRING means offered in all of them, for the reason `products.storefront_country` is not nullable: in MySQL and MariaDB a NULL never equals another NULL, so a unique key over a nullable market would not stop two identical rows."
         },
         "audit_logs": {
             "scope": "storefront",
@@ -346,7 +349,8 @@
         },
         "cross_border_shipping_rates": {
             "scope": "storefront",
-            "by": "source, the selling market the rate is quoted from"
+            "by": "source, the selling market the rate is quoted from",
+            "why": "A row is a ROUTE and not a destination (H1-07): Riyadh to Kuwait City and Kuwait City to Riyadh are two prices, from two warehouses, in two currencies, which `shipping_zones` cannot say because a zone has no source. `source` is the selling market the rate is quoted from, and the figures are that storefront's own currency at three decimals, because the dinar and the rial have three."
         },
         "customer_market_loyalty_accounts": {
             "scope": "customer",
@@ -425,7 +429,8 @@
         },
         "fulfillment_routing_rules": {
             "scope": "country",
-            "by": "country"
+            "by": "country",
+            "why": "Which location an order is routed from, and routing is a per-market decision: a rule names the `country` it applies to, so Kuwait can be served from a Kuwaiti location while Saudi Arabia keeps being served as it is today. Additive and guarded, with no foreign key to the platform's own tables."
         },
         "gateway_confirmations": {
             "scope": "derived",
@@ -472,11 +477,13 @@
         },
         "legal_entities": {
             "scope": "legal_entity",
-            "by": "id, one row per country (country unique)"
+            "by": "id, one row per country (country unique)",
+            "why": "The company that sells in a storefront (GCC-13, D1-03), and the approved rule is ONE company for each country -- which is why `country` is unique and the row's own identity is the market's. On MySQL and MariaDB it is compared byte for byte, as PHP compares it. The entities themselves are facts the owner and counsel supply."
         },
         "legal_entity_invoice_numbers": {
             "scope": "legal_entity",
-            "by": "legal_entity_id, with series_key carrying the series the number was drawn from"
+            "by": "legal_entity_id, with series_key carrying the series the number was drawn from",
+            "why": "An invoice series belongs to the company that issues it (GCC-13, D1-03), and a tax authority reads a series as that company's own, unbroken: the platform's order id is shared by six markets, so two companies' invoices interleave in one sequence. `legal_entity_id` is the owner and `series_key` the series the number was drawn from; `(series_key, number)` is unique so a number cannot be issued twice, and `order_id` is unique so an order cannot be given a second one."
         },
         "login_setups": {
             "scope": "inherited"
@@ -611,11 +618,13 @@
         },
         "payment_gateway_accounts": {
             "scope": "storefront",
-            "by": "storefront_country, with legal_entity_id beside it"
+            "by": "storefront_country, with legal_entity_id beside it",
+            "why": "A company's own account at a gateway (D2-07, D2-08, D2-09): the credentials a market's payments are taken with are that market's, and the unique key `(storefront_country, gateway, environment)` is what makes 'the live Kuwait account' name one row. While a country has no row the one platform-wide `addon_settings` row answers for it, which is how Saudi Arabia keeps working with an empty table (GCC-19)."
         },
         "payment_routing_rules": {
             "scope": "country",
-            "by": "country"
+            "by": "country",
+            "why": "Which gateway a payment is routed to, per `country`: the rule exists so a market can be routed differently without touching another. The model, the service and the admin screen were shipped against this table and no migration created it, so the table is per market because the code that reads it always was."
         },
         "phone_or_email_verifications": {
             "scope": "inherited"
@@ -785,7 +794,8 @@
         },
         "shipping_rule_drafts": {
             "scope": "storefront",
-            "by": "target_country, with source_country naming where the draft was copied from"
+            "by": "target_country, with source_country naming where the draft was copied from",
+            "why": "A shipping rule copied TOWARDS another market as an unpublished draft (H1-14, the owner's ruling of 2026-11-25). `target_country` is the market the draft is for and `source_country` names where it was copied from, because a copy is only meaningful as a pair of markets. It is a table of its own so that no storefront query can reach a draft at all."
         },
         "shipping_types": {
             "scope": "inherited"
@@ -812,15 +822,18 @@
         },
         "storefront_entity_visibility": {
             "scope": "storefront",
-            "by": "storefront_country"
+            "by": "storefront_country",
+            "why": "The mapping that says which storefront shows a catalogue entity (B-11, B-13, B-15, B-16). The central row of a category, brand, banner, coupon or campaign is never touched, so the MARKET of a shown entity lives here and nowhere else; with no rows every storefront shows exactly what it shows today."
         },
         "storefront_legal_acceptances": {
             "scope": "storefront",
-            "by": "storefront_country, with legal_entity beside it"
+            "by": "storefront_country, with legal_entity beside it",
+            "why": "The record that a customer accepted one legal text in one storefront (GCC-11). What was accepted differs by market -- each storefront publishes its own text -- so an acceptance is only provable when it names the storefront as well as the version and hash of the text."
         },
         "storefront_legal_documents": {
             "scope": "storefront",
-            "by": "country_code"
+            "by": "country_code",
+            "why": "The legal text each storefront publishes (GCC-11): one row per version of one document for one country and locale, because a market's terms, privacy policy and return policy are its own and a storefront may sell only once its required types have published, approved, non-template text."
         },
         "subscriptions": {
             "scope": "storefront",

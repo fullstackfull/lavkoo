@@ -34,6 +34,12 @@ class TableOwnershipTest extends TestCase
     /** The section that records a table this programme gives an owner column to without creating it. */
     private const GIVEN = 'given_an_owner_by_this_programme';
 
+    /** The scopes whose owner is a market: a decision about the six countries, which has to carry its reason. */
+    private const MARKET_SCOPES = ['country', 'storefront', 'legal_entity'];
+
+    /** Characters below which a `why` or a docblock is a label and not a reason. The shortest reason in the register today is 158. */
+    private const A_REASON_NOT_A_WORD = 80;
+
     /**
      * The first migration of this programme, as `Tests\Unit\Architecture\MigrationsRunTwiceTest` defines it.
      *
@@ -429,6 +435,103 @@ class TableOwnershipTest extends TestCase
         sort($unreadable);
 
         $this->assertSame($unreadable, $declared, 'Every migration whose Schema::create argument is not a literal or a self::CONST must be in `declares`, and no other.');
+    }
+
+    /**
+     * What is per market today is per market DELIBERATELY (`axis-m`:978): every table whose owner is a market, a storefront or a selling
+     * company says in the register why that is the right owner for it.
+     *
+     * The scope alone does not say that. `country` on a table is a decision somebody took, and the one thing a reader cannot recover from
+     * the schema six months later is the reason -- which is exactly what DECISIONS guardrail 3 is about, since the lazy `country_id` on
+     * everything would pass a scope check and fail this one. So the reason is a field, it is required for these three scopes, and it is
+     * long enough to be a sentence rather than a word.
+     *
+     * The reasons must also be DISTINCT. A reason copied from the table above it reads as a decision and is none, and a copy is the way
+     * this requirement would rot: thirteen of these were written in one pass, and nothing but this assertion stops the fourteenth being
+     * the thirteenth again.
+     */
+    public function test_every_table_owned_by_a_market_says_why_it_is_per_market(): void
+    {
+        $silent = [];
+        $reasons = [];
+
+        foreach ($this->register()['tables'] as $table => $entry) {
+            if (!in_array($entry['scope'] ?? null, self::MARKET_SCOPES, true)) {
+                continue;
+            }
+
+            $why = trim((string) ($entry['why'] ?? ''));
+            if (mb_strlen($why) < self::A_REASON_NOT_A_WORD) {
+                $silent[] = "{$table}: scope '{$entry['scope']}' with "
+                    . ($why === '' ? 'no `why` at all' : 'a `why` of ' . mb_strlen($why) . ' characters');
+
+                continue;
+            }
+            $reasons[$why][] = $table;
+        }
+
+        $this->assertSame([], $silent, 'a table is owned by a market and does not say why that is its owner');
+
+        $copied = array_values(array_filter($reasons, static fn (array $tables): bool => count($tables) > 1));
+        $this->assertSame([], array_map(static fn (array $tables): string => implode(' and ', $tables) . ' share one reason', $copied));
+    }
+
+    /**
+     * The other half of the same rule: a market column this programme adds to a table the dump created says why in the register AND is
+     * explained in the migration that adds it.
+     *
+     * Two places, because they answer two different readers. The register is read by somebody asking what the schema's owner scopes are;
+     * the migration is read by somebody deploying it, who sees the column being added to a live table and wants to know what it is for
+     * before they run it. A docblock is the only thing in that file that can tell them.
+     */
+    public function test_every_market_column_this_programme_adds_says_why_in_the_register_and_in_its_own_migration(): void
+    {
+        $silent = [];
+
+        foreach ($this->register()[self::GIVEN] as $table => $entry) {
+            foreach ($entry['owners'] ?? [] as $axis) {
+                if (!in_array($axis['scope'] ?? null, self::MARKET_SCOPES, true)) {
+                    continue;
+                }
+
+                $column = (string) ($axis['by'] ?? '');
+                $why = trim((string) ($axis['why'] ?? ''));
+                if (mb_strlen($why) < self::A_REASON_NOT_A_WORD) {
+                    $silent[] = "{$table}.{$column}: "
+                        . ($why === '' ? 'no `why` at all' : 'a `why` of ' . mb_strlen($why) . ' characters');
+                }
+
+                $migration = $this->migrationNamed((string) ($axis['added_by'] ?? ''));
+                if ($migration === null) {
+                    $silent[] = "{$table}.{$column}: `added_by` names {$axis['added_by']}, which is not a migration of this repository";
+
+                    continue;
+                }
+                if (mb_strlen($this->docblockOf($migration)) < self::A_REASON_NOT_A_WORD) {
+                    $silent[] = "{$table}.{$column}: " . basename($migration) . ' adds a market column and carries no docblock saying why';
+                }
+            }
+        }
+
+        $this->assertSame([], $silent, 'a market column is added and the reason is nowhere a reader would look');
+    }
+
+    /** The path of the migration with this file name, or null when no migration of this repository has it. */
+    private function migrationNamed(string $name): ?string
+    {
+        foreach ($this->migrationFiles() as $path) {
+            if (basename($path) === $name) {
+                return $path;
+            }
+        }
+
+        return null;
+    }
+
+    /** The first docblock of a file, without its delimiters; the empty string when it has none. */
+    private function docblockOf(string $path): string
+    {
+        return preg_match('#/\*\*(.*?)\*/#s', (string) file_get_contents($path), $found) === 1 ? trim($found[1]) : '';
     }
 
     /** @return array<string, string> table => the migration that creates it */
