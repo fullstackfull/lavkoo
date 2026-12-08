@@ -3,6 +3,7 @@
 namespace App\Utils;
 
 use App\Services\Analytics\Analytics;
+use App\Services\Identity\GuestIdentifier;
 use App\Services\Shipping\ChosenShippingMethod;
 use App\Services\Shipping\DestinationShippingCost;
 use App\Services\Storefront\StorefrontCatalog;
@@ -39,9 +40,20 @@ class CartManager
      * Moves the rows of a guest's cart into the cart of a customer. Guests and customers count their ids separately, so a number alone names
      * no owner: the customer's own rows are the ones that are not a guest's. It runs in every storefront, so the rows of each country join
      * the cart of that country and none stays behind because the login was served from another one.
+     *
+     * The id has to be one this shop issued (A2-07). `APIGuestMiddleware` asks `GuestIdentifier` that question of `guest_id` in front of
+     * every guest route, but NEITHER caller of this method is covered by it: `RestAPI\v1\CartController::getMergeGuestCart()` reads
+     * `cart_guest_id`, a different parameter nothing checks, and the two v1 social-auth controllers hand over `$request->guest_id` on
+     * routes in the auth group, which the gate does not sit in front of. So `cart_guest_id=guest-1` reached a `bigInteger` column: a
+     * strict server refuses it (MySQL 1366, a 500 to the caller) and a lenient one SILENTLY READS IT AS 0, which merges whatever cart
+     * sits under guest 0 into the caller's own account. The question belongs here, where every caller passes, rather than at each door.
      */
     public static function moveGuestCartToCustomer(int|string $guestId, int|string $customerId): void
     {
+        if (!app(GuestIdentifier::class)->isIssued($guestId)) {
+            return;
+        }
+
         StorefrontCatalog::inEveryStorefront(function () use ($guestId, $customerId) {
             foreach (Cart::where(['is_guest' => 1, 'customer_id' => $guestId])->get() as $cart) {
                 $databaseCart = Cart::where([

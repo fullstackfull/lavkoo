@@ -112,6 +112,99 @@ class StorefrontCartEdgesTest extends ApiAddressTestCase
         $this->assertSame(['SA'], [StorefrontContext::current()->country], 'and the storefront of the request is the one it was');
     }
 
+    // ---- the id the merge accepts (A2-07) --------------------------------------------------------------------------------------------
+
+    /**
+     * `APIGuestMiddleware` asks `GuestIdentifier` what a guest identifier is, in front of every guest route. Neither door into the merge
+     * is behind that question: this one reads `cart_guest_id`, a parameter the gate does not look at, and the two v1 social-auth
+     * controllers hand `$request->guest_id` over from the auth group, which the gate does not sit in front of.
+     *
+     * `777.0` is the proof that survives either engine: it is not a shape any guest was ever given, and both MySQL and SQLite still read
+     * it as the number 777 when they compare it with a `bigInteger` column -- so without the rule it merges the cart of guest 777.
+     */
+    public function test_a_merge_of_a_guest_id_that_is_not_an_identifier_moves_nothing(): void
+    {
+        $customer = $this->customerAndAGuestWhoShopBothCountries();
+
+        $this->asCustomer($customer)->withHeader('X-Storefront', 'AE')
+            ->postJson('/api/v1/cart/get-merge-guest-cart', ['cart_guest_id' => '777.0'])->assertOk();
+
+        $this->assertSame([
+            1 => ['customer' => self::GUEST_ID, 'guest' => 1, 'group' => $this->groupOfTheGuestsRow(1)],
+            2 => ['customer' => self::GUEST_ID, 'guest' => 1, 'group' => $this->groupOfTheGuestsRow(2)],
+        ], $this->rowsOfTheTwoProducts(), 'the rows are still the guest\'s, and nothing of the customer\'s was touched');
+    }
+
+    /**
+     * The number below the floor `GuestIdentifier` mints from, which is the value a lenient server turns a WORD into: a non-numeric
+     * `cart_guest_id` reaches a `bigInteger` column as 0 (MySQL 1366 on a strict one), so whatever sits under guest 0 was every such
+     * caller's to take.
+     */
+    public function test_a_merge_of_guest_zero_moves_nothing(): void
+    {
+        $customer = $this->makeCustomer();
+        $this->switchStorefrontsOn();
+        DB::table('carts')->insert([
+            'customer_id' => 0, 'is_guest' => true, 'cart_group_id' => 'nobodys-group', 'product_id' => 1, 'quantity' => 1,
+            'price' => 100, 'seller_id' => 1, 'seller_is' => 'admin', 'is_checked' => 1, 'product_type' => 'physical',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        $this->asCustomer($customer)->withHeader('X-Storefront', 'SA')
+            ->postJson('/api/v1/cart/get-merge-guest-cart', ['cart_guest_id' => 0])->assertOk();
+
+        $this->assertSame(
+            [1 => ['customer' => 0, 'guest' => 1, 'group' => 'nobodys-group']],
+            DB::table('carts')->where('product_id', 1)->get()->mapWithKeys(fn ($row) => [(int) $row->product_id => ['customer' => (int) $row->customer_id, 'guest' => (int) $row->is_guest, 'group' => $row->cart_group_id]])->all(),
+        );
+    }
+
+    /** With the policy on, the id has to be one the shop issued -- the question the API gate asks, now asked at this door too. */
+    public function test_a_merge_of_a_number_the_shop_never_issued_moves_nothing_once_the_policy_is_on(): void
+    {
+        $customer = $this->customerAndAGuestWhoShopBothCountries();
+        $this->createGuestUsersTable();
+        config(['gcc.identity.guest_id.must_be_issued' => true]);
+
+        $this->asCustomer($customer)->withHeader('X-Storefront', 'AE')
+            ->postJson('/api/v1/cart/get-merge-guest-cart', ['cart_guest_id' => self::GUEST_ID])->assertOk();
+
+        $this->assertSame([
+            1 => ['customer' => self::GUEST_ID, 'guest' => 1, 'group' => $this->groupOfTheGuestsRow(1)],
+            2 => ['customer' => self::GUEST_ID, 'guest' => 1, 'group' => $this->groupOfTheGuestsRow(2)],
+        ], $this->rowsOfTheTwoProducts(), 'guest 777 has no row in guest_users, so there is no guest of that number to merge');
+    }
+
+    /** The social-auth door: the v1 controllers pass the request, so the id is the caller's to name there as well. */
+    public function test_the_login_merge_that_reads_the_request_takes_only_an_identifier(): void
+    {
+        $customer = $this->customerAndAGuestWhoShopBothCountries();
+        $this->actingAs($customer, 'customer');
+        $this->serveRequestFrom('SA');
+
+        CartManager::cartListSessionToDatabase(Request::create('/social-login', 'POST', ['guest_id' => '777.0']));
+
+        $this->assertSame([
+            1 => ['customer' => self::GUEST_ID, 'guest' => 1, 'group' => $this->groupOfTheGuestsRow(1)],
+            2 => ['customer' => self::GUEST_ID, 'guest' => 1, 'group' => $this->groupOfTheGuestsRow(2)],
+        ], $this->rowsOfTheTwoProducts());
+    }
+
+    private function groupOfTheGuestsRow(int $productId): string
+    {
+        return DB::table('carts')->where(['product_id' => $productId, 'is_guest' => 1])->value('cart_group_id');
+    }
+
+    /** The real migration, so the primary key is production's. Named class, so it is declared once per process. */
+    private function createGuestUsersTable(): void
+    {
+        Schema::dropIfExists('guest_users');
+        if (!class_exists(\CreateGuestUsersTable::class, false)) {
+            require database_path('migrations/2023_08_12_215346_create_guest_users_table.php');
+        }
+        (new \CreateGuestUsersTable())->up();
+    }
+
     public function test_a_guests_row_of_a_country_the_customer_has_no_cart_in_makes_a_cart_group_of_its_own(): void
     {
         $customer = $this->makeCustomer();
