@@ -115,9 +115,16 @@ class Seller extends Authenticatable
         return $this->hasMany(Shop::class, 'seller_id');
     }
 
+    /**
+     * The orders this seller took.
+     *
+     * `seller_is` as well as the id, because the number in `orders.seller_id` is a placeholder and not a key when the flag beside it says
+     * `admin`: an in-house order is written with `seller_id` of 1, which is the ADMIN's id, so asking by the id alone handed the platform's
+     * own sales to whichever vendor registered first. `product()` and `coupon()` below ask the same question the same way.
+     */
     public function orders(): HasMany
     {
-        return $this->hasMany(Order::class, 'seller_id');
+        return $this->hasMany(Order::class, 'seller_id')->where(['seller_is' => 'seller']);
     }
 
     public function product(): HasMany
