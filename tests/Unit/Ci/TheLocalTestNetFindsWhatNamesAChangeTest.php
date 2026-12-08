@@ -16,6 +16,11 @@ use PHPUnit\Framework\TestCase;
  * test naming its path (the path contains the class name). A file that declares none -- the generators under `docs/gcc/tools/`, which are
  * scripts of plain functions -- is looked up by its path, and before that was added the net answered "no test file names any of them" for
  * a changed generator that `MigrationRegisterIsCompleteTest` holds the path of and runs.
+ *
+ * And three KINDS, because for a while it read only `.php`. The guards of this programme read data and documents as much as they read
+ * code: `.github/workflows/ci.yml` is named by seventeen test files, `docs/gcc/table-ownership.json` by five, `docs/gcc/STATUS.md` by the
+ * guard that fails when it describes a world that has moved on. A session that changed one of those and asked the net was told there was
+ * nothing to look up -- the same empty answer, from the same instrument, for the files this programme most often changes.
  */
 class TheLocalTestNetFindsWhatNamesAChangeTest extends TestCase
 {
@@ -26,6 +31,12 @@ class TheLocalTestNetFindsWhatNamesAChangeTest extends TestCase
 
     /** A generator that declares no class and that a test holds the path of. */
     private const A_SCRIPT_WITH_A_TEST = 'docs/gcc/tools/build_migration_register.php';
+
+    /** A register this programme generates, read by five guards and dropped by the net while it read only `.php`. */
+    private const A_GENERATED_REGISTER = 'docs/gcc/table-ownership.json';
+
+    /** The workflow the CI guards read, named by seventeen test files and dropped for the same reason. */
+    private const THE_WORKFLOW = '.github/workflows/ci.yml';
 
     private function repositoryRoot(): string
     {
@@ -81,15 +92,38 @@ class TheLocalTestNetFindsWhatNamesAChangeTest extends TestCase
         );
     }
 
-    public function test_a_change_with_no_php_file_outside_tests_says_so_rather_than_printing_an_empty_answer(): void
+    /**
+     * A register this programme generates and the workflow its CI guards read are looked up like anything else. Both are asserted against
+     * a named guard rather than against a count, so the case says which answer was missing before: the ownership register is read by
+     * `TableOwnershipTest` and the workflow by the job-coverage guards, and the net used to answer neither.
+     */
+    public function test_a_changed_register_and_a_changed_workflow_are_answered_with_the_guards_that_read_them(): void
     {
-        $answer = $this->net('docs/gcc/STATUS.md', 'tests/Unit/Ci/TheLocalTestNetFindsWhatNamesAChangeTest.php');
+        $answer = $this->net(self::A_GENERATED_REGISTER, self::THE_WORKFLOW);
 
         $this->assertSame(0, $answer['status'], $answer['output']);
         $this->assertStringContainsString(
-            'No changed PHP files outside tests/',
+            'TableOwnershipTest',
             $answer['output'],
-            "a documentation-only change has nothing to look up and the net has to say that:\n" . $answer['output'],
+            self::A_GENERATED_REGISTER . " is read by the ownership guard and the net answered without it:\n" . $answer['output'],
+        );
+        $this->assertStringContainsString(
+            'CiEveryTestDirectoryRunsOnARealEngineTest',
+            $answer['output'],
+            self::THE_WORKFLOW . " is read by the engine-coverage guard and the net answered without it:\n" . $answer['output'],
+        );
+        $this->assertStringNotContainsString('outside tests/ to look up', $answer['output'], 'the net dropped both files as nothing to look up');
+    }
+
+    public function test_a_change_of_a_kind_no_test_reads_says_so_rather_than_printing_an_empty_answer(): void
+    {
+        $answer = $this->net('composer.lock', 'tests/Unit/Ci/TheLocalTestNetFindsWhatNamesAChangeTest.php');
+
+        $this->assertSame(0, $answer['status'], $answer['output']);
+        $this->assertStringContainsString(
+            'outside tests/ to look up',
+            $answer['output'],
+            "a change the net reads nothing of has nothing to look up and the net has to say that:\n" . $answer['output'],
         );
     }
 }

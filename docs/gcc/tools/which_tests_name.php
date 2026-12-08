@@ -13,7 +13,10 @@
  *     php docs/gcc/tools/which_tests_name.php app/Foo.php ...  # named files instead
  *
  * It prints the test FILES that name the class, trait, interface or enum DECLARED by each changed PHP file, the directories those files
- * are in, and a phpunit command. A name counts however it is written, a path string included -- which is what would have caught that
+ * are in, and a phpunit command. A file that declares no class -- a generator script, a workflow, a register this programme generates --
+ * is looked up BY ITS PATH, because that is how a test names such a thing: `MigrationRegisterIsCompleteTest` names
+ * `docs/gcc/tools/build_migration_register.php`, and the citation guard names `docs/gcc/app-repository-citations.json`. A name counts
+ * however it is written, a path string included -- which is what would have caught that
  * push: the census names the broadcast controller as `'app/Http/Controllers/Admin/Notification/NotificationController.php'`, twice, in
  * the version of the file that was live at `67a765b0` (`git show 67a765b0:tests/Unit/Storefront/NotificationTypeRegistryTest.php | grep
  * -c NotificationController` answers 2), and that controller was one of the changed files.
@@ -33,10 +36,22 @@ if ($changed === []) {
     $changed = array_merge($changed, $untracked ?? []);
 }
 
-$changed = array_values(array_filter($changed, static fn (string $path): bool => str_ends_with($path, '.php') && !str_starts_with($path, 'tests/') && is_file($path)));
+/**
+ * The kinds of file a test in this repository can name: code, the data registers this programme generates, the documents its guards read,
+ * and the workflow the CI guards read. A `.php`-only filter had been quietly dropping the rest -- so a session that changed
+ * `table-ownership.json` or `ci.yml` was told nothing names it, by the very net that exists to answer that question.
+ */
+const LOOKED_UP = ['.php', '.json', '.md', '.yml', '.yaml'];
+
+$changed = array_values(array_filter(
+    $changed,
+    static fn (string $path): bool => !str_starts_with($path, 'tests/')
+        && is_file($path)
+        && array_filter(LOOKED_UP, static fn (string $kind): bool => str_ends_with($path, $kind)) !== [],
+));
 
 if ($changed === []) {
-    fwrite(STDERR, "No changed PHP files outside tests/ to look up.\n");
+    fwrite(STDERR, 'No changed ' . implode('/', LOOKED_UP) . " files outside tests/ to look up.\n");
     exit(0);
 }
 
