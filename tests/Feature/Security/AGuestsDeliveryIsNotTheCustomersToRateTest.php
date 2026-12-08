@@ -27,6 +27,10 @@ use Tests\Support\MethodSource;
  * Both now ask {@see \App\Services\Retention\ReviewEligibilityService::customersPaidOrder()}, which is where the PRODUCT review's own
  * eligibility already lived; that rule asks `Order::ownedByCustomer()` rather than spelling `is_guest` out a second time.
  *
+ * There is a FOURTH screen of the same family, found after the first three were closed: `POST deliveryman-reviews/submit`, which the app
+ * posts a new rating to and which lives in the v1 PRODUCT controller rather than beside the others. It held a fifth copy of the same query
+ * and now asks the same rule.
+ *
  * The other three reads of this family have no route a test can drive cheaply -- the website's two review screens render a profile page
  * that wants most of the settings table, and the app's recommendation list is a paginated catalogue query over five relations -- so the
  * last section reads their method bodies instead. That is weaker than driving them and is what holds them.
@@ -38,6 +42,9 @@ class AGuestsDeliveryIsNotTheCustomersToRateTest extends ApiAddressTestCase
     private const THE_REVIEW = '/api/v1/customer/order/deliveryman-review';
 
     private const RATE_IT = '/api/v1/customer/order/deliveryman-review/update';
+
+    /** The FOURTH screen of this family, in the v1 product controller rather than beside the three in ReviewController. */
+    private const SUBMIT_IT = '/api/v1/customer/order/deliveryman-reviews/submit';
 
     private const COURIER_ID = 4;
 
@@ -116,6 +123,58 @@ class AGuestsDeliveryIsNotTheCustomersToRateTest extends ApiAddressTestCase
 
         $this->assertSame('What the guest wrote', DB::table('reviews')->where('order_id', 805)->value('comment'));
         $this->assertSame(5, (int) DB::table('reviews')->where('order_id', 805)->value('rating'));
+    }
+
+    // ---- the fourth screen: the app's own submit endpoint, which asked the same half-question ---------------------------------------
+
+    public function test_the_customer_submits_a_rating_for_their_own_delivery(): void
+    {
+        $customer = $this->makeCustomer();
+        $this->anOrderDeliveredTo($customer->id, orderId: 811);
+
+        $this->submit(customer: $customer, orderId: 811, rating: 4)->assertOk();
+
+        $review = DB::table('reviews')->where('order_id', 811)->first();
+        $this->assertNotNull($review, 'their own delivery is theirs to rate through this endpoint too');
+        $this->assertSame(self::COURIER_ID, (int) $review->delivery_man_id);
+        $this->assertSame(4, (int) $review->rating);
+    }
+
+    public function test_the_customer_does_not_submit_a_rating_for_a_guests_delivery_filed_under_their_id(): void
+    {
+        $customer = $this->makeCustomer();
+        $this->anOrderDeliveredTo($customer->id, orderId: 812, isGuest: true);
+
+        $this->submit(customer: $customer, orderId: 812, rating: 1)
+            ->assertStatus(403)
+            ->assertJsonPath('message', 'Invalid review');
+
+        $this->assertSame(0, DB::table('reviews')->where('order_id', 812)->count(), 'and the courier keeps the stars they earned');
+    }
+
+    /**
+     * `Review::updateOrCreate()` keyed on courier, customer and order, so the guest's own row was the row this endpoint would have
+     * UPDATED -- the same overwrite the update endpoint allowed, through a different door.
+     */
+    public function test_the_submit_endpoint_does_not_overwrite_the_review_of_a_guests_delivery(): void
+    {
+        $customer = $this->makeCustomer();
+        $this->anOrderDeliveredTo($customer->id, orderId: 813, isGuest: true);
+        $this->theReviewOnRecord(orderId: 813, customerId: $customer->id, comment: 'What the guest wrote');
+
+        $this->submit(customer: $customer, orderId: 813, rating: 1)->assertStatus(403);
+
+        $this->assertSame('What the guest wrote', DB::table('reviews')->where('order_id', 813)->value('comment'));
+        $this->assertSame(5, (int) DB::table('reviews')->where('order_id', 813)->value('rating'));
+    }
+
+    public function test_an_unpaid_delivery_of_their_own_is_not_submitted_either(): void
+    {
+        $customer = $this->makeCustomer();
+        $this->anOrderDeliveredTo($customer->id, orderId: 814, paid: false);
+
+        $this->submit(customer: $customer, orderId: 814, rating: 5)->assertStatus(403);
+        $this->assertSame(0, DB::table('reviews')->where('order_id', 814)->count());
     }
 
     public function test_an_unpaid_delivery_of_their_own_is_not_rated_either(): void
@@ -224,6 +283,15 @@ class AGuestsDeliveryIsNotTheCustomersToRateTest extends ApiAddressTestCase
     private function rate(User $customer, int $orderId, int $rating): TestResponse
     {
         return $this->asCustomer($customer)->postJson(self::RATE_IT, [
+            'order_id' => $orderId,
+            'comment' => 'My own words',
+            'rating' => $rating,
+        ]);
+    }
+
+    private function submit(User $customer, int $orderId, int $rating): TestResponse
+    {
+        return $this->asCustomer($customer)->postJson(self::SUBMIT_IT, [
             'order_id' => $orderId,
             'comment' => 'My own words',
             'rating' => $rating,

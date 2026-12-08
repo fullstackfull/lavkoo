@@ -27,6 +27,7 @@ use App\Models\StockClearanceProduct;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Models\Wishlist;
 use App\Services\ProductService;
+use App\Services\Retention\ReviewEligibilityService;
 use App\Services\Storefront\StorefrontContext;
 use App\Traits\CacheManagerTrait;
 use App\Traits\FileManagerTrait;
@@ -54,6 +55,7 @@ class ProductController extends Controller
         private readonly RestockProductCustomerRepositoryInterface $restockProductCustomerRepo,
         private readonly RestockProductRepositoryInterface         $restockProductRepo,
         private readonly CategoryRepositoryInterface               $categoryRepo,
+        private readonly ReviewEligibilityService                  $reviewEligibility,
     )
     {
     }
@@ -677,11 +679,10 @@ class ProductController extends Controller
 
     public function submit_deliveryman_review(DeliveryManReviewSubmitRequest $request)
     {
-
-        $order = Order::where([
-            'id' => $request->order_id,
-            'customer_id' => $request->user()->id,
-            'payment_status' => 'paid'])->first();
+        // THEIR OWN paid order (A2-10): the fourth screen that rates a courier, asked the same way as the three in ReviewController. Read
+        // by `customer_id` alone, a GUEST's paid order of the same id answered as this customer's -- `guest_users` counts from 1 as the
+        // customers do -- so whoever held that id could rate the courier who had delivered a stranger's order, and the rating carried it.
+        $order = $this->reviewEligibility->customersPaidOrder(customerId: $request->user()->id, orderId: $request->order_id);
 
         if (!isset($order->delivery_man_id)) {
             return response()->json(['message' => translate('invalid_review')], 403);
