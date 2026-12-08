@@ -5044,3 +5044,38 @@ alone), so they are SQLite-only by design and are the same three `axis-i`:792 al
 
 **The rule this pass adds.** *A citation is proven by the job's skip list, not by its test count.* The count says the job ran; only
 the skip list says the cited class did.
+
+## Round 18, twelfth finding — the reader's gate had emptied itself a second time (2026-12-08)
+
+With the MISSING set measured row by row (below), the remaining engineering is the CODED rows whose only gap is a test. `axis-m`:309 was
+the first of them and it was not a bookkeeping job: measuring it found **120 Arabic lines on `main` that no native reader had been
+given**, 88 of them nowhere in the reader's file at all.
+
+**Why it went short, and why freezing did not stop it.** `ARABIC_TEXT_FOR_REVIEW.md` part 2 lists what UNMERGED pull requests add, so
+the day work merges its lines leave the list. Round 17 already caught this once and froze the thirteen pull requests that had merged
+(part 1) — but freezing what was dropped once does nothing about the next merge, and rounds 15, 16 and 17 then merged 120 more. Among
+them the same key carries a DIFFERENT translation on each side: PR 220 lists `refuse_a_payment_in_a_currency_the_gateway_cannot_take`
+as `وسيلة الدفع` where `main` now says `بوابة الدفع`, so even the listed text was not the shipped text.
+
+**What was done.** `list_arabic_strings.py` gains `--merged <base>..<head>`, attributing every Arabic line a range adds to the
+first-parent commit that brought it — first parents because they partition the range's effect on the branch, so the section states that
+every line is attributed (120 of 120) instead of hoping so. The 120 are now part 2, regenerated rather than frozen. And the emptying is
+stopped mechanically: `scripts/ci/arabic-review-guard.php`, in the CI job **Every Arabic line added is on the reader's list**, refuses a
+change that adds an Arabic line the file does not hold. It is deliberately WIDER than the generator, which reads `resources/lang`
+alone: every path except documents, tests and built files, each excluded with its reason, because a hard-coded Arabic string in a blade
+or a seeder is the one nobody would think to list. A list it cannot read is exit 2, not a pass.
+`tests/Unit/Ci/EveryArabicLineAddedIsOnTheReadersListTest`, 10 cases, six mutations killed.
+
+**What no code closes:** nobody has read any of the 438 lines. That is R5's named person, not a session's work.
+
+**The 81 MISSING rows, read one by one for what each waits on** — because "complete the missing code" needs to know whether any missing
+code is left. 51 wait on an owner, finance or legal decision; 5 on production or staging data (including `m-993`, whose ALTER
+measurement needs a table of production's shape — 62 columns, 15 indexes — which this repository cannot build, since `products` comes
+from the gitignored dump and the suite's own tables are built by hand); 4 on a native reader or a device; 3 on another GCC slice; 2 on
+another agent's audit reports; 2 on branch protection nobody here may set; 1 on what an external marketplace publishes. **Not one of
+the 81 is code a session may write.** Of the 127 CODED rows, 50 name no test at all and 26 of those carry a non-code hold too, which
+leaves 24 — all of them records of the programme itself rather than the application, and `axis-m`:309 was one.
+
+**The rule this pass adds.** *A record that is generated from what is still open empties itself the day the work lands.* Freeze the part
+that cannot be regenerated, regenerate the part that can, and put a check on the gate — or it will read as a gate with nothing left in
+it.
