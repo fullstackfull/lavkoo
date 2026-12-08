@@ -1,0 +1,89 @@
+<?php
+
+/**
+ * Which test files name the things a change touched -- the local net to run before a commit.
+ *
+ * Written on 2026-12-08 because the net run before `67a765b0` was narrower than the change: `tests/Feature/Notifications` and
+ * `tests/Unit/{Ci,Architecture}` were run, and `tests/Unit/Storefront` -- which holds the census that asserts the EXACT list of files
+ * naming `StorefrontMarketingStop` -- was not. CI caught it, which is CI's job, but a red push is a slower way to learn it than a grep.
+ *
+ * Usage, from the repository root:
+ *
+ *     php docs/gcc/tools/which_tests_name.php                 # the files `git diff HEAD --name-only` reports
+ *     php docs/gcc/tools/which_tests_name.php app/Foo.php ...  # named files instead
+ *
+ * It prints the test FILES that name the class, trait, interface or enum DECLARED by each changed PHP file, the directories those files
+ * are in, and a phpunit command. A name counts however it is written, a path string included -- which is what would have caught that
+ * push: the census names the broadcast controller as `'app/Http/Controllers/Admin/Notification/NotificationController.php'`, twice, in
+ * the version of the file that was live at `67a765b0` (`git show 67a765b0:tests/Unit/Storefront/NotificationTypeRegistryTest.php | grep
+ * -c NotificationController` answers 2), and that controller was one of the changed files.
+ *
+ * It is a suggestion, not a gate: a test can exercise code without naming it -- through a route, a container binding or a string the
+ * scan cannot connect to a class -- so a green net here is not proof that nothing else broke. The suite in CI is that.
+ */
+
+$root = dirname(__DIR__, 3);
+chdir($root);
+
+$changed = array_slice($argv, 1);
+
+if ($changed === []) {
+    exec('git diff HEAD --name-only', $changed);
+    exec('git ls-files --others --exclude-standard', $untracked);
+    $changed = array_merge($changed, $untracked ?? []);
+}
+
+$changed = array_values(array_filter($changed, static fn (string $path): bool => str_ends_with($path, '.php') && !str_starts_with($path, 'tests/') && is_file($path)));
+
+if ($changed === []) {
+    fwrite(STDERR, "No changed PHP files outside tests/ to look up.\n");
+    exit(0);
+}
+
+$needles = [];
+
+foreach ($changed as $path) {
+    $source = (string) file_get_contents($path);
+
+    // The DECLARED name only. Constants were tried first and are deliberately not looked up: `TABLE`, `TYPE`, `COLUMN` and `SETTING` are
+    // what this codebase calls its constants, so they match hundreds of test files and the answer becomes "run everything", which is not
+    // an answer. A test that exercises a class almost always names the class or a class that names it.
+    if (preg_match('/^\s*(?:final\s+|abstract\s+|readonly\s+)*(?:class|trait|interface|enum)\s+(\w+)/m', $source, $m) === 1) {
+        $needles[$m[1]] = $path;
+    }
+}
+
+$hits = [];
+
+foreach ($needles as $needle => $from) {
+    exec('grep -rl --include=*.php ' . escapeshellarg((string) $needle) . ' tests 2>/dev/null', $files);
+
+    foreach ($files ?? [] as $file) {
+        $hits[$file][(string) $needle] = true;
+    }
+
+    $files = [];
+}
+
+ksort($hits);
+
+echo 'Changed: ' . implode(', ', $changed) . "\n";
+echo 'Looked up: ' . implode(', ', array_keys($needles)) . "\n\n";
+
+if ($hits === []) {
+    echo "No test file names any of them. Write one, or say in the commit why none is needed.\n";
+    exit(0);
+}
+
+$directories = [];
+
+foreach ($hits as $file => $names) {
+    printf("%-78s %s\n", $file, implode(', ', array_keys($names)));
+    $directories[dirname((string) $file)] = true;
+}
+
+$directories = array_keys($directories);
+sort($directories);
+
+echo "\nDirectories: " . implode(' ', $directories) . "\n";
+echo "\n  ./vendor/bin/phpunit " . implode(' ', $directories) . "\n";
