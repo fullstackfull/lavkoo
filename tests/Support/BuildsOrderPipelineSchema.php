@@ -325,7 +325,11 @@ trait BuildsOrderPipelineSchema
         $this->createTableOnce('taxes', function (Blueprint $table) {
             $table->id();
             $table->string('name')->nullable();
-            $table->decimal('tax_rate', 8, 2)->default(0);
+            // `double(23, 8)`, which is what Modules/TaxModule's own migration gives production. This fixture had
+            // `decimal(8, 2)`: six decimals narrower, so a rate like 7.125% truncated to 7.13 here and survived whole
+            // there. The repository's two other fixtures for this column -- BuildsTaxModuleWorld and
+            // BuildsApiAddressSchema -- were already faithful; this was the odd one.
+            $table->double('tax_rate', 23, 8)->default(0);
             $table->boolean('is_active')->default(true);
             $table->boolean('is_default')->default(false);
             $table->timestamps();

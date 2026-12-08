@@ -4537,3 +4537,64 @@ test still refuses to let the register pretend otherwise.
 checks.* Four scans in one file shared a single directory list, and all four were wrong together — so the test that proves the
 list is wide enough is worth as much as the scans themselves. Where a guard enumerates sources, assert what it must find, not
 only what it must not.
+
+---
+
+## Round 18, second finding — a module's money column answered as a string, and three fixtures six decimals short (2026-12-08)
+
+Widening the ownership register's glob, above, put the modules' eleven tables in view for the first time. Reading their real
+`Schema::create` columns to classify them turned up three defects in `Modules/TaxModule` that nothing was looking for.
+
+**One money column of four was uncast, and it is reached.** `order_taxes` declares `tax_rate`, `tax_amount`,
+`before_tax_amount` and `after_tax_amount` all as `double(23, 8)`. `OrderTax::$casts` named three of them and not `tax_rate`.
+Without a cast the driver hands a floating column back as a string and Eloquent passes it through, so the seller app's VAT
+report received `"tax_rate": "15.00000000"` beside `"tax_amount": 7.5`. It is not a dead field:
+`Modules/TaxModule/app/Http/Controllers/Api/v3/VendorTaxReportController` eager-loads `orderTaxes.tax` and returns the rows, and
+`lavkooappseller:lib/features/vat_management/domain/models/vat_report_model.dart:414` parses it. That is
+`OrderMoneyColumnsAreAllCastTest`'s own defect — the one it was written for on `orders.edit_due_amount` — on a table that guard
+does not cover, because it reads `orders` and this one belongs to a module. `Tax` was already casting the same column on its own
+table, which is what made the omission visible once the columns were read side by side.
+
+**Adding the cast changes the field's JSON type, and that was checked before it was done.** The seller app reads it as
+`double.tryParse(json['tax_rate'].toString())`, which accepts a string and a number alike, so the change is safe in the
+direction it moves — and it moves the answer towards its three siblings rather than away.
+
+**Four casts named columns that no migration creates:** `tax_percentage` and `store_id` on `OrderTax`, `is_default` and
+`is_included` on `TaxAdditionalSetup` — the last two are `system_tax_setups`' columns, not its own. A cast for an attribute that
+does not exist never fires, so not one of them was doing harm, which is exactly why not one of them was noticed. They are a
+fixture that invents a column by another route: a reader who believes them looks for columns that are not there.
+`CalculateTaxService::calculateTax()` already did believe them — its `if ($storeData)` branch assigns `country_code` and
+`store_id` on a new `OrderTax` and saves, and `order_taxes` has neither, so the save would be refused with `Unknown column` and
+the sale around it would roll back. It has never happened because the one caller in this repository,
+`Modules/TaxModule/app/Http/Controllers/Api/V1/TaxController`, passes `storeData: false` explicitly, and production's rows come
+from `OrderManager::getAddOrderTaxDetails()`, which names only real columns. **The branch is pinned, not deleted**: the module is
+vendor code a later update may rewrite, and deleting a branch to make a test pass hides what the next person needs. A case states
+it instead, so the day someone passes `storeData: true` — or adds the two columns — a test says which half they have done.
+
+**And three fixtures built a money column six decimals narrower than production.** `taxes.tax_rate` is `double(23, 8)` in the
+migration. `BuildsOrderPipelineSchema`, `BuildsApiAddressSchema` and `BuildsStorefrontAddressSchema` each built it
+`decimal(8, 2)`, so a rate of 7.125% truncated to 7.13 in those fixtures and stayed whole in production, while
+`BuildsTaxModuleWorld` built it faithfully. `BuildsApiAddressSchema` is the clearest evidence of how: in that one file
+`order_taxes.tax_rate` is a faithful `double(23, 8)` and `taxes.tax_rate` is `decimal(8, 2)` — the same column name, typed from
+memory twice, two different shapes. All three are corrected to production's declaration.
+
+**Why the guard that exists for exactly this could not see them.** `HarnessMoneyColumnsMatchProductionTest` promises that every
+money column the harness builds is at least as wide as production's, and it does read the modules' migrations — it lists all
+three directories. But `MoneyColumnPrecisionScanner` is written for `decimal` and `unsignedDecimal`, and **every money column of
+`Modules/TaxModule` is a `double`**, so those columns have nothing on the production side of the comparison and their fixtures
+were never checked. Rather than rewrite 581 lines of token scanner for a second type, the new test compares the TEXT of both
+declarations for the modules' tables only — the same technique, the same no-database property, over the tables it already reads.
+
+**`tests/Unit/Architecture/EveryCastOfAModuleModelNamesAColumnThatExistsTest`**, 5 cases: every cast names a real column; every
+money column is cast; a fixture matches production's declaration; the dead branch still names two absent columns and its caller
+still passes false; and the scans read something, so their silence means something. **Teeth, two mutations:** restoring
+`tax_percentage` is caught by name with its table, and dropping the `tax_rate` cast is caught as "does not cast
+`order_taxes.tax_rate`, which a migration declares as money".
+
+**No criterion is flipped by this.** It is a defect fix and a new guard, not evidence for an acceptance criterion, and the MET
+count is unchanged at 1,557 on purpose.
+
+**The rule this pass adds.** *A guard scoped to a type is as narrow as that type.* The column guard read `decimal` and the money
+of a whole module was `double`; the register's scan read one directory and a whole module's migrations were elsewhere. Both held
+for a year. When a guard filters by type or by path, the test worth writing beside it is the one that proves the filter still
+matches the thing being guarded.

@@ -187,7 +187,9 @@ trait BuildsStorefrontAddressSchema
         Schema::create('taxes', function (Blueprint $table) {
             $table->id();
             $table->string('name')->nullable();
-            $table->decimal('tax_rate', 8, 2)->default(0);
+            // `double(23, 8)` is what Modules/TaxModule's migration gives production. This read `decimal(8, 2)`:
+            // six decimals narrower, so a rate like 7.125% truncated here and survived there.
+            $table->double('tax_rate', 23, 8)->default(0);
             $table->boolean('is_active')->default(true);
             $table->boolean('is_default')->default(false);
             $table->timestamps();

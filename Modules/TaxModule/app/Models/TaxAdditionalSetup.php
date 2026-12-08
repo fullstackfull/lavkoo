@@ -13,10 +13,9 @@ class TaxAdditionalSetup extends Model
 
     protected $guarded = ['id'];
 
+    /** `is_default` and `is_included` were cast here and belong to `system_tax_setups`, not to this table: its migration declares neither. */
     protected $casts = [
-        'is_default' => 'integer',
         'is_active' => 'integer',
-        'is_included' => 'integer',
         'system_tax_setup_id' => 'integer',
         'tax_ids' => 'array',
     ];
