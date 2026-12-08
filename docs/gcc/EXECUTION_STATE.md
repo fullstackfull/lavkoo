@@ -5079,3 +5079,23 @@ leaves 24 — all of them records of the programme itself rather than the applic
 **The rule this pass adds.** *A record that is generated from what is still open empties itself the day the work lands.* Freeze the part
 that cannot be regenerated, regenerate the part that can, and put a check on the gate — or it will read as a gate with nothing left in
 it.
+
+## Round 18, thirteenth pass — two more programme records made checkable, and one stale "no CI job" (2026-12-08)
+
+`axis-m`:24 — *CI is read from check-runs per head, never re-run, and no status comments are posted on PRs* — cited a handoff's rules
+as its only evidence, and a handoff does not survive the session that wrote it. It is now a property of the repository:
+`tests/Unit/Ci/CiIsReadPerHeadAndNeverReRunOrCommentedOnTest` scans every runnable file of `.github`, `scripts` and `docs/gcc/tools`
+(35 files) for a re-run request or a pull-request comment, finds none, and pins the positive half as well, because two negatives
+would also pass in a repository that reads nothing. Five mutations killed; the one survivor — an exclusion for the generator's
+recorded journals — was removed rather than kept, because dropping it changed nothing (those files are `.jsonl` and `.json`, which
+the scan never read). **Its limit is on the card: it holds what the repository automates, not what a person types.**
+
+`axis-m`:288 — *each stage package verifies, applies and rolls back on a scratch copy of the baseline* — said "no CI job", and half
+of that is stale: `tests/Unit/Deploy` is **253 tests / 884 assertions** of the real `build-overlay.php` and `deploy.php` through
+verify, apply and rollback on scratch trees, with a root step of its own in the workflow. What is NOT rehearsed is the six real
+stage packages — and that is not blocked: `gcc/release/security-hotfix` (`fafa1a2e`), `...-stage0` (`b83fd189`) and `...-base`
+(`698aa1e`) are all still on the remote, the plan's section 4 carries the recipe with every tip's SHA, and the apply is offline.
+**That job is the next deployment task**, written on the card so it is not rediscovered as a hold.
+
+**Where the branch stands.** 1,561 MET / 127 CODED / 81 MISSING of 1,769. Of the 81 MISSING not one is code a session may write; of
+the 127 CODED, 24 are records of the programme rather than the application and three of those have been closed or corrected today.
