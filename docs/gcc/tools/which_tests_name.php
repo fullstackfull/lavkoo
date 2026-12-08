@@ -50,7 +50,15 @@ foreach ($changed as $path) {
     // an answer. A test that exercises a class almost always names the class or a class that names it.
     if (preg_match('/^\s*(?:final\s+|abstract\s+|readonly\s+)*(?:class|trait|interface|enum)\s+(\w+)/m', $source, $m) === 1) {
         $needles[$m[1]] = $path;
+
+        continue;
     }
+
+    // A file that declares no class is looked up by its PATH, which is how a test can name it at all: the generators under
+    // `docs/gcc/tools/` are scripts of plain functions, and `MigrationRegisterIsCompleteTest` holds the path of one of them in a
+    // constant and runs it. Without this the net answered "no test file names any of them" for a changed generator, which is the one
+    // answer that reads as "nothing checks this" when something does.
+    $needles[$path] = $path;
 }
 
 $hits = [];
