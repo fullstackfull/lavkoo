@@ -4875,3 +4875,50 @@ improvements to the abandoned-cart FIGURE, not gaps in the skip rule, and are ca
 **The rule this pass adds.** *A sentinel that means two things is a defect waiting for its second reader.* An empty list meant
 "everybody" where a broadcast is targeted and "nobody" where one is published, and the two methods sat eleven lines apart. The
 requirement was not hard; agreeing on what nothing meant was the whole of it.
+
+## Round 18, eighth finding — the net that proved the change was narrower than the change (2026-12-08)
+
+**What happened, plainly.** `67a765b0` was pushed after running `tests/Feature/Notifications` (340 tests), the two toast hygiene
+guards, `tests/Unit/Ci` and `tests/Unit/Architecture` (701 tests), the changed file on SQLite and on MariaDB 10.11.14, and five
+mutations. It still went red, in a directory I had not run: `tests/Unit/Storefront`.
+
+**What was red, and why it is the right kind of red.** `NotificationTypeRegistryTest::test_only_the_marketing_senders_ask_the_stop`
+asserts the EXACT list of application files that name `StorefrontMarketingStop` — four of them — with the message "A sender that
+asks the stop is a marketing sender: classify it in NotificationTypeRegistry and list it here." Making the broadcast ask the stop
+added a fifth, so the guard fired. It is the census I had been considering writing an hour earlier, already in the tree and already
+doing its job: the list is now five, with a line saying why the question is asked in the service rather than in the controller.
+
+**The second correction was prose, and it mattered more than the list.** The same file carried
+`test_the_admin_broadcast_goes_to_one_topic_and_carries_no_storefront`, whose docblock stated as fact that the broadcast never asks
+the stop and that a customer of a market that may not sell is reached by it anyway. That was true until this commit. A test that
+passes while its docblock describes the opposite of the code is worse than no test: it is a measurement that reads as a
+verification. It is renamed for what it actually pins — the platform AS SHIPPED, switch off — and now ASSERTS that default instead
+of describing it, so the sentence cannot go stale again while the assertion passes.
+
+**Why the net was narrow, measured rather than excused.** I chose directories by what the change was ABOUT (notifications, and the
+meta-guards that read the trackers) instead of by what NAMES the files the change touched. The second question has a mechanical
+answer: `docs/gcc/tools/which_tests_name.php` prints the test files that name the class each changed file declares, the directories
+they live in, and the phpunit command. Run against the two application files of that commit it names
+`tests/Feature/Notifications tests/Feature/Storefront tests/Unit/Storefront` — the missing directory among them.
+
+**And it would have worked BEFORE the change, which is the part worth checking rather than assuming.** The guard did not name
+`BroadcastMarkets` at `67a765b0`; it was added by the fix. But it named the broadcast CONTROLLER, as a path string, twice:
+`git show 67a765b0:tests/Unit/Storefront/NotificationTypeRegistryTest.php | grep -c NotificationController` answers 2, and that
+controller was one of the changed files. So the lookup would have printed that directory from the state of the tree as it was.
+
+**What the tool deliberately does not do.** Constants were tried as needles first and removed: this codebase names its constants
+`TABLE`, `TYPE`, `COLUMN`, `SETTING`, so they match hundreds of test files and the answer degenerates into "run the whole suite",
+which is not an answer. Declared class, trait, interface and enum names only. And it is a suggestion, not a gate — a test can
+exercise code through a route or a container binding without naming it, so a green local net is not proof that nothing else broke.
+CI is that proof, and in this case CI was the backstop that worked.
+
+**The rule this pass adds.** *Choose the tests that name what you changed, not the tests about what you were thinking about.* The
+first question has a mechanical answer and the second has only a plausible one — and a plausible answer is how a red push gets
+made by somebody being careful.
+
+**One honest note about the net I then ran, because it is the same lesson twice.** After the fix I started
+`tests/Unit tests/Feature/Storefront tests/Feature/Marketing tests/Feature/Retention` in one command to be thorough. It was still
+running 23 minutes later and was stopped: too wide to be a feedback loop, and it answered nothing that was not already answered by
+the three directories run individually (`tests/Feature/Notifications` 340 / 1,200, `tests/Unit/Ci` + `tests/Unit/Architecture`
+701 / 4,244, `tests/Unit/Storefront` 693 / 981, all green) and by CI, which runs the whole suite on the head in parallel shards.
+A net chosen by the lookup is a few directories; a net chosen by anxiety is the suite, and the suite already has a runner.
