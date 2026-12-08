@@ -5208,3 +5208,57 @@ a method and calls it whole. **FOUR MUTATIONS KILLED:** the pin removed from one
 the helper, so the one-hop rule stops counting (all three named); the `setUp` freeze removed from the customer-filter test (its helper
 named); and a planted test file that groups by a week and pins nothing. A failure that arrives with the hour cannot be found by
 re-running, which is why this is a guard and not three edits.
+
+## Round 18 closed — the merge, as a merge (2026-12-08)
+
+**Pull request 227 is merged into `main`, and it is a MERGE and not a squash:** `93551da3`, parents `6e6d4ea4` (main as it was) and
+`fc039aff` (the branch head), so every one of round 18's twenty-six commits is reachable from `main` by git's own rules rather than
+flattened into one. Rounds 14, 15 and 16 were squashed and round 17 was not; this follows round 17, because "every commit of the round
+survives" is a property a reader can check and a squash is a property they have to trust.
+
+**The two trees are the same tree.** `main^{tree}` and `fc039aff^{tree}` are both `7b4543c2`, which is the one check that says the merge
+carried the branch file for file and dropped nothing `main` already had. The gate was run **48127420641** on `fc039aff`: 62 jobs green, 1
+skipped, 1 red, and the red is `Deployment overlay (artifact, deploys nothing)` (job 147694326649), which is red by design on every head
+that touches a file outside the overlay's six directories and deploys nothing. It is not a merge gate, and PR 227's standing comment of
+11:31:43Z covers it, so nothing was commented a second time.
+
+What the round added to `main`, in one line each: the admin broadcast asks the marketing stop and the narrowing that was meant to scope it
+no longer publishes to everybody; a push's money label is measured on the engine that holds the column; a module's money column is cast and
+three fixtures carry the decimals the column stores; axis D's foundation rule (a market is never a seller's) has a guard; 45 cards that said
+they had no test while citing one, nine criteria that said `none`, and three MET rows naming a class nobody could open are corrected and
+guarded by `EveryTestACriterionNamesIsInTheTreeTest`; the ownership register reads the modules' migrations and all 23 per-market tables say
+why, in distinct reasons, with the migration that added each column required to explain itself; the reader's Arabic gate cannot empty itself;
+the CI rule is a property of the repository; the six release stage packages and the all-at-once package are rehearsed in CI with the rollback
+walked backwards; and the clock defect no re-run could have found is repaired in four files and closed as a class.
+
+**Counts on `main` after the merge: 1,564 MET / 124 CODED / 81 MISSING of 1,769 criteria over 359 requirements.** Two CODED rows (m-287 and
+m-978) now wait on nothing but a run of the two cases the round added, which `main`'s own push run 48148983759 executes.
+
+## Round 19, first pass — the figure the pilot's engine had never been asked for (2026-12-08)
+
+Round 19 opens on `gcc/r19-finish-the-remaining-code`, cut from the merge commit. **The MISSING surface was re-read before choosing
+anything**, and the reading is the same as round 18's: of the 81, every one names an owner decision, a legal reading, a device run, a
+structure-only schema copy that does not exist, a module that is not in this repository, or the branch of a closed pull request -- except
+one. `axis-m`:993, M2-V4's second criterion, asks that **the ALTER time is measured on every engine in use**, and
+`STOREFRONT_FLAG_RUNBOOK.md` line 21 carried a figure for MySQL 8.0.46 taken by hand in a review while the next sentence said MariaDB
+11.4.2, *the engine the pilot server runs*, had never been run with the migration. The engine that was not measured was the one the ALTER
+will be scheduled on.
+
+So it is measured by a job: `docs/gcc/tools/measure_alter_time_on_this_engine.php` and the dispatch-gated `alter-time-measurement` job, over
+both engines the workflow starts a database on. It reads `@@version`, `@@lock_wait_timeout` and `@@alter_algorithm` -- the three the runbook
+tells an operator to read first, with a variable one engine has and the other has not reported as absent rather than raising -- builds the
+shape the MySQL figure was taken on (200,000 rows, 62 columns, 15 indexes counting the primary key, about 350 MiB, index values scattered
+per row so an index build is real work), and times three statements on three copies: the migration's own, the same with
+`ALGORITHM=INSTANT`, and the same with `ALGORITHM=COPY`. The second answers whether the engine can add the column without rewriting the
+table, where a refusal is the answer and not an error; the third is what that rewrite costs, without which a reading of a few hundredths of
+a second says "a fast disk" as readily as "nothing was rebuilt". Measured while writing it, on this container's MariaDB 10.11.14: **0.032s,
+0.020s and 5.270s** -- a 164-fold contrast, so the instant path is legible rather than asserted.
+
+**One claim of my own was corrected by measuring it.** The script said each reading needs its own copy because both engines limit how many
+instant operations a table may carry. MySQL documents such a limit; I had not checked MariaDB, which is the pilot's engine, so I ran 70
+instant column additions in a row on 10.11.14 and every one was accepted. The docblock now says exactly that, and the separation stands on
+the reason that does not need the claim: a sequence of ALTERs is not the statement an operator runs once.
+
+**What this measurement does not answer, written into the tool and the runbook rather than left to be assumed:** the table is built to the
+shape of this platform's `products`, not restored from it. The structure-only copy of the real Saudi schema is P0-C and is not available
+here, which is why `axis-m`:857 and `axis-m`:994 stay MISSING. What a measurement of this shape settles is the engine's half of the question.
