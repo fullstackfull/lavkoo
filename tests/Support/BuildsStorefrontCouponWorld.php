@@ -48,6 +48,9 @@ trait BuildsStorefrontCouponWorld
         Schema::create('orders', function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('customer_id')->nullable();
+            // Declared with production's own shape because the coupon counts READ it: the uses a customer is judged by are the uses of
+            // their OWN orders, and a guest's order filed under the same id is not one of them (A2-10).
+            $table->tinyInteger('is_guest')->default(0);
             $table->string('coupon_code')->nullable();
             $table->string('order_group_id')->nullable();
         });
