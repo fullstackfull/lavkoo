@@ -594,7 +594,7 @@ final class Deploy
     {
         $target = $app . '/' . $file['path'];
         if ($file['merge'] !== null) {
-            $this->undoLanguageMerge($target, $file['merge']);
+            $this->takeBackLanguageFile($target, $file, $backup);
         } elseif ($file['existed']) {
             if (!is_file($target) || hash_file('sha256', $target) !== $file['sha256_before']) {
                 $this->writeAtomically($target, (string) file_get_contents($backup . '/files/' . $file['path']), null);
@@ -603,6 +603,30 @@ final class Deploy
             unlink($target);
         }
         $this->removeLeftoverTemporaries(dirname($target));
+    }
+
+    /**
+     * A merged language file put back. The site rewrites these files itself, so the merge is normally taken back key by key, keeping
+     * whatever the site has written since. When the file is still exactly what this deployment wrote, nothing was written since and
+     * the saved original IS the file as it was: restoring that copy puts the bytes back as well as the keys, so the checksum
+     * comparison a runbook makes against the backup holds. The un-merge re-serialises instead, and a file the site had written with
+     * double quotes would come back with single ones -- the same messages, a different file.
+     *
+     * @param array<string, mixed> $file a journal entry whose `merge` is not null
+     */
+    private function takeBackLanguageFile(string $target, array $file, string $backup): void
+    {
+        $untouchedSinceTheDeployment = is_file($target)
+            && is_string($file['sha256_after'] ?? null)
+            && hash_file('sha256', $target) === $file['sha256_after'];
+
+        if ($untouchedSinceTheDeployment && $file['existed'] && $this->savedOriginalIsIntact($backup, $file)) {
+            $this->writeAtomically($target, (string) file_get_contents($backup . '/files/' . $file['path']), null);
+
+            return;
+        }
+
+        $this->undoLanguageMerge($target, $file['merge']);
     }
 
     /** @param array<string, mixed> $file a journal entry for a file that existed before the deployment */

@@ -5099,3 +5099,38 @@ stage packages — and that is not blocked: `gcc/release/security-hotfix` (`fafa
 
 **Where the branch stands.** 1,561 MET / 127 CODED / 81 MISSING of 1,769. Of the 81 MISSING not one is code a session may write; of
 the 127 CODED, 24 are records of the programme rather than the application and three of those have been closed or corrected today.
+
+## Round 18, fourteenth pass — the release recipe rehearsed, and the one thing a rollback cannot put back (2026-12-08)
+
+The task the pass above named as next is done. `docs/gcc/tools/rehearse_release_stages.sh` runs the release plan's *By stage* recipe
+on a copy: it clones this repository into a work directory, unpacks the baseline `698aa1e` as a scratch application, builds the six
+stage packages **with the builder of each release commit** — which is not a choice but a requirement, since the current builder
+refuses to package a release whose own `scripts/deploy/deploy.php` differs from the copy it would carry — then verifies, applies and
+finally takes all six back with the deployer each package carries, asserting the plan's own numbers at every step.
+
+It passes in 34 seconds, and every number is the plan's: stage 0 `3 CLEAN`; 1 `36 CLEAN, 7 MERGE, 7 NEW` with 3 migrations; 2
+`87 CLEAN, 7 MERGE, 3 NEW`; 3 `16 CLEAN, 3 NEW`; 4 `56 CLEAN, 3 MERGE, 14 NEW`; 5 `3 CLEAN, 1 MERGE`. No `DRIFTED` file appeared at
+any stage, each stage read `ALREADY_APPLIED` after its own apply, and all six rolled back newest first.
+
+**What writing it down could not have found.** When the six are taken back, 19 files are not the baseline again. Seventeen are the
+files that move by hand: the deployer never wrote them, so it never backed them up, and the plan now says so where the loop is
+written — with the note that 16 of those 17 are under `Modules/` and `public/`, which `build-overlay.php` carries today when
+`--outside` names them, so the release after this one can shrink that step to `.htaccess` alone. The other two were the finding: a
+language file the live site had written with **double** quotes comes back with the baseline's keys exactly and the deployer's own
+serialisation of them, because a rollback takes the release's keys out of those files rather than copying one over what the site has
+written since. Nothing was lost — but a runbook that compares a checksum with the backup would read it as a failed rollback.
+
+That is now closed in `main`'s deployer rather than only documented: `takeBackLanguageFile` restores the saved original byte for byte
+when the file is still exactly what the deployment wrote, and falls back to the key-level un-merge when the site has written since,
+or when the saved copy is damaged. Three cases in `tests/Unit/Deploy/OverlayDeploymentTest` (255 → 258 tests / 907 assertions) and
+four killed mutations: always un-merge, always restore, drop the damaged-copy guard, compare the wrong hash.
+
+**The rehearsal is a dispatch-only CI job, on purpose.** `release-stage-rehearsal` is gated on a new `rehearse_release_stages`
+dispatch input, because every input it reads is a frozen commit and every tool it runs is the copy its own release carries: the
+answer cannot differ between two heads of this repository, and a per-push job would spend minutes re-proving yesterday's fact. What
+*can* change is this repository's copy of the numbers, and that is watched on every run:
+`tests/Unit/Ci/ReleaseStageRehearsalMatchesThePlanTest` (6 tests, 56 assertions) holds the tool's table against the plan's two
+tables, the six stage tips against the commits the plan names, the states it expects from `verify` against the files each package
+holds, the tool's reach (no `ssh`, `curl`, `mysql`, `sudo`: a rehearsal runs on a copy, offline), and the CI wiring. Six mutations
+killed, three in each table. `axis-m`:288 stays CODED and goes MET on the first dispatch that carries the input — read from
+check-runs per head, which is this axis's own rule, not a local run of mine.

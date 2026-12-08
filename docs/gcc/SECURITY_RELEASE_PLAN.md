@@ -599,6 +599,38 @@ for pair in "1 779a3e5046b716474f1e889a4681260549b744e7" "2 b7842fa1f3462bac3d05
 done
 ```
 
+**This loop has been rehearsed, and the rehearsal is a tool.** `docs/gcc/tools/rehearse_release_stages.sh` runs exactly these steps
+on a copy -- it clones the repository into a work directory, unpacks the baseline as a scratch application, builds the six packages
+with the builder of each release commit (which is what the current builder requires: it refuses to package a release whose own
+`scripts/deploy/deploy.php` differs from the copy it would carry), then applies, verifies and finally takes all six back with the
+deployer each package carries. It asserts this document's own numbers as it goes and stops at the first one that disagrees, and
+`tests/Unit/Ci/ReleaseStageRehearsalMatchesThePlanTest.php` holds its table against the two tables above so neither can drift from
+the other. It needs the release branches (`git fetch origin 'gcc/release/*:refs/remotes/origin/gcc/release/*'`) and nothing else:
+no server, no database, no network. Run it before the deployment, and again if a stage tip ever moves:
+
+```bash
+bash docs/gcc/tools/rehearse_release_stages.sh /path/to/a/work/directory
+```
+
+Every number above was reproduced on 2026-12-08: stage 0 `3 CLEAN`, stage 1 `36 CLEAN, 7 MERGE, 7 NEW` with its 3 migrations,
+stage 2 `87 CLEAN, 7 MERGE, 3 NEW`, stage 3 `16 CLEAN, 3 NEW`, stage 4 `56 CLEAN, 3 MERGE, 14 NEW`, stage 5 `3 CLEAN, 1 MERGE`;
+every `apply` reported *every file can be applied*, no `DRIFTED` file appeared at any stage, and each stage verified as
+`ALREADY_APPLIED` afterwards. **Two kinds of file are not the baseline again once all six are taken back, and both are the
+procedure rather than a fault in it:**
+
+1. **The 17 files that move by hand.** The deployer never wrote them, so it never backed them up and cannot put them back. Keep the
+   `manual-*` directories and the checksum lists of section 4 for exactly this reason: a rollback of the overlays leaves those 17
+   files at the release's version, and they have to be put back from the backup archive by hand, in the reverse order. Note for a
+   *future* release, not for this one: 16 of the 17 are under `Modules/` and `public/`, and `build-overlay.php` now carries those
+   when `--outside=Modules --outside=public` names them, with the same verify, drift check, backup and rollback as every other file.
+   The packages of this release are built with the builder of their own commits, which predates that option; a release cut after it
+   should pass it and shrink this step to `.htaccess` alone.
+2. **A language file the site had written with double quotes.** A rollback takes the release's keys out of these files rather than
+   copying a file over them, because the site writes them itself and must keep what it has written since; the rehearsal proves the
+   keys come back to the baseline's exactly, but the file is then this tool's serialisation of them. So **do not compare the
+   checksum of a language file with the backup's after a rollback** -- compare the keys. (The deployer in `main` puts an untouched
+   one back byte for byte, which the release's own copy does not: `tests/Unit/Deploy/OverlayDeploymentTest.php`.)
+
 Built this way (measured, 2026-11-18): stage 0 **3 files** (nothing by hand, no migration); stage 1 **50 files, 3 migrations**; stage 2 **97 files, 4 by hand**; stage 3 **19 files, 4 by hand**; stage 4 **73 files, 5 by hand**; stage 5 **4 files, 5 by hand**. Then, for every stage in turn, stage 0 first:
 H-2 and H-3 with that stage's package (the base in `MANIFEST.json` is the previous stage's tip: the baseline for stages 0 and 1, the tip of stage 3 plus stage 0 for stage 4; the files by hand are compared with what the previous stage left, `git show <previous tip>:<path> | sha256sum`),
 H-4 with `$STAMP-security-s<n>` as the backup directory, H-5 for stage 1 only, H-6, and the smoke tests and the "before the stage" list of that stage. **Wait for the stage's smoke tests and a day of the log before the next stage**; a stage is taken back (section 5) before the next one is applied, never after.
