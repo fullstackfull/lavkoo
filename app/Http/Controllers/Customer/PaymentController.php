@@ -10,6 +10,7 @@ use App\Enums\Address\AddressChannel;
 use App\Events\OrderEditDuePaymentEvent;
 use App\Services\Address\OrderAddressService;
 use App\Services\Analytics\Analytics;
+use App\Services\Identity\GuestIdentifier;
 use App\Services\Payments\GatewayCurrencySupport;
 use App\Services\Payments\OfferedOfflinePaymentMethod;
 use App\Services\Payments\PaymentMethodsOnTheRoute;
@@ -52,8 +53,27 @@ class PaymentController extends Controller
 {
     use Payment, PaymentGatewayTrait, OrderEditManager;
 
-    public function __construct(private readonly OrderAddressService $orderAddresses)
+    public function __construct(
+        private readonly OrderAddressService $orderAddresses,
+        private readonly GuestIdentifier $identifiers,
+    ) {
+    }
+
+    /**
+     * Whether the guest this request says it is paying for is an identity the shop issued (A2-07), asked for the APP's channel only.
+     *
+     * The channel is chosen by `payment_request_from` in the BODY, and `payment()` answers two routes: `api/v1/digital-payment`, which
+     * carries `apiGuestCheck`, and `customer/web-payment-request`, which carries the storefront gates and no identity gate -- the
+     * website's shopper is its session, which a caller cannot write. So a caller could post `payment_request_from=app` to the website
+     * route and reach the branch that files the payment under whatever `guest_id` the body names, past the gate the app's own route runs.
+     *
+     * The check therefore sits beside the identity it guards rather than on one of the two routes. On the API route it repeats what the
+     * middleware already said, which costs one shape check and keeps the two doors from drifting apart; `GuestIdentifier` remains the one
+     * place that decides what an identifier is, so a policy turned on there is honoured here without this file changing.
+     */
+    private function theGuestNamedIsNotOneTheShopIssued(Request $request, mixed $user): bool
     {
+        return $user === 'offline' && !$this->identifiers->isIssued($request['guest_id']);
     }
 
     /** Why the address this payment is for cannot be ordered with (not the payer's, gone, or an old Saudi address to complete first), or null when it can. */
@@ -81,6 +101,13 @@ class PaymentController extends Controller
     public function payment(Request $request): JsonResponse|Redirector|RedirectResponse
     {
         $user = Helpers::getCustomerInformation($request);
+
+        // Before anything is read on this identity's behalf, and in the wording `APIGuestMiddleware` answers with, so the refusal a
+        // caller sees is the same one whichever of the two routes they came through.
+        if (in_array($request['payment_request_from'], ['app']) && $this->theGuestNamedIsNotOneTheShopIssued(request: $request, user: $user)) {
+            return response()->json(['message' => 'Unauthorized', 'errors' => [['code' => 'guest_id', 'message' => 'Unauthorized']]], 401);
+        }
+
         $orderAdditionalData = [];
         $validator = Validator::make($request->all(), [
             'payment_method' => 'required',

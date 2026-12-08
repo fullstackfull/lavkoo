@@ -4,6 +4,7 @@ namespace Tests\Feature\Security;
 
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\BuildsSixStorefrontCheckoutWorld;
@@ -74,6 +75,16 @@ class TheGuestAPaymentStartsForIsTheOneTheGateCheckedTest extends ApiAddressTest
         DB::table('cart_shippings')->insert(['cart_group_id' => $group, 'shipping_method_id' => 1, 'shipping_cost' => 25]);
     }
 
+    /** The real migration, so the primary key is production's. Named class, so it is declared once per process. */
+    private function createGuestUsersTable(): void
+    {
+        Schema::dropIfExists('guest_users');
+        if (!class_exists(\CreateGuestUsersTable::class, false)) {
+            require database_path('migrations/2023_08_12_215346_create_guest_users_table.php');
+        }
+        (new \CreateGuestUsersTable())->up();
+    }
+
     /** @param array<string, mixed> $body */
     private function startsAPayment(array $body, ?User $customer = null): TestResponse
     {
@@ -118,6 +129,46 @@ class TheGuestAPaymentStartsForIsTheOneTheGateCheckedTest extends ApiAddressTest
         $this->startsAPayment(['guest_id' => self::THE_CALLER, 'customer_id' => self::THE_CALLER, 'is_guest' => 1])->assertOk();
 
         $this->assertSame(['payer' => (string) self::THE_CALLER, 'customer' => (string) self::THE_CALLER], $this->thePaymentIsFor());
+    }
+
+    /**
+     * The WEBSITE's payment route reaches the same app branch, and nothing checked the guest id there.
+     *
+     * `payment()` answers two routes: `api/v1/digital-payment`, which carries `apiGuestCheck`, and `customer/web-payment-request`,
+     * which carries the storefront gates and no identity gate -- the website's shopper is its session. Which of the two branches runs is
+     * decided by `payment_request_from` in the BODY, so a caller could post `payment_request_from=app` to the website route and have the
+     * app branch file the payment under any `guest_id` they named, past the gate the app's own route runs. The check now lives beside the
+     * merge rather than on one of the two routes, so both doors ask it.
+     *
+     * The shape is refused whatever the policy says, because the value goes into `bigInteger` columns; a NUMBER the shop never issued is
+     * refused once `gcc.identity.guest_id.must_be_issued` is on, which is the same boundary the cart merge and the API gate hold.
+     */
+    public function test_the_website_route_starts_no_payment_for_a_guest_id_of_a_shape_no_column_holds(): void
+    {
+        $this->aGuestsCart(self::A_STRANGER);
+        $this->makeLegacyAddress(self::A_STRANGER, true);
+
+        $this->postJson(route('customer.web-payment-request'), [
+            'payment_method' => self::GATEWAY, 'payment_platform' => 'app', 'payment_request_from' => 'app',
+            'guest_id' => 'guest-1', 'customer_id' => self::A_STRANGER, 'is_guest' => 1,
+        ])->assertUnauthorized();
+
+        $this->assertSame(0, DB::table('payment_requests')->count(), 'a payment was started for an identifier the shop never issued');
+    }
+
+    public function test_the_website_route_starts_no_payment_for_a_number_the_shop_never_issued_once_the_policy_is_on(): void
+    {
+        $this->createGuestUsersTable();
+        config(['gcc.identity.guest_id.must_be_issued' => true]);
+        $this->aGuestsCart(self::A_STRANGER);
+        $this->makeLegacyAddress(self::A_STRANGER, true);
+
+        $this->postJson(route('customer.web-payment-request'), [
+            'payment_method' => self::GATEWAY, 'payment_platform' => 'app', 'payment_request_from' => 'app',
+            'guest_id' => self::A_STRANGER, 'customer_id' => self::A_STRANGER, 'is_guest' => 1,
+        ])->assertUnauthorized();
+
+        $this->assertSame(0, DB::table('payment_requests')->count());
     }
 
     /** And a signed-in customer is the one the token names, whatever the body says. */
