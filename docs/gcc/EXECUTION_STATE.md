@@ -5488,3 +5488,57 @@ branch removed from the loop reader. 11 cases, 818 assertions green; `tests/Unit
 
 `m-427` flips on the run of the head that carries these cases. What is still NOT claimed: no rollback has been executed against production
 data, and the register says so itself.
+
+## Round 19, eighth pass — the net said nothing names a file that something does name (2026-12-08)
+
+The seventh pass changed a generator, and `docs/gcc/tools/which_tests_name.php` — the net this branch runs before every commit — answered
+that no test file names it. `MigrationRegisterIsCompleteTest` holds that generator's path and runs it.
+
+The reader looked up the class a changed file DECLARES. A generator under `docs/gcc/tools/` declares none: it is a script of plain
+functions, so the reader found no name, looked up nothing, and printed the one answer a session wrongly acts on — *nothing covers this*.
+A file that declares no class is now looked up BY ITS PATH, which is how a test names such a thing.
+
+`tests/Unit/Ci/TheLocalTestNetFindsWhatNamesAChangeTest.php`, 3 cases / 10 assertions: a class file is answered with the tests that name
+it, a class-less script with the test that holds its path, and a change with nothing to look up says so rather than printing an empty
+answer. Two mutations confirmed red — the path fallback removed, and the class branch left to match nothing.
+
+## Round 19, ninth pass — the activation audit line was proved on the one market a wrong one would pass (2026-12-08)
+
+`axis-f`:47 named the hole of itself: every assertion about the `theme.activated` audit context used a Saudi theme, so an activation line
+that recorded a hard-coded `SA` would have passed every one of them. The card had said so and nothing had closed it.
+
+`StorefrontThemePublishTest::test_the_audit_line_of_an_activation_in_another_storefront_names_that_storefront` activates an **Emirati**
+theme with a Saudi one present and asserts the line's context is `{"storefront":"AE"}`, with the subject the theme's own id and type. The
+code was already right — `ThemeManager` records `$themes->auditContextOf(theme: $activated)` and `StorefrontThemeResolver::auditContextOf()`
+reads the theme's own column, not the request's market. Two mutations confirmed red, one of them discriminating: with a fixed `SA` in the
+activation line, only this new case and the dormant-state case fail. 11 cases / 51 assertions green.
+
+## Round 19, tenth pass — a fifth of the citations had been followed by a person and by no run (2026-12-08)
+
+`docs/gcc/tools/check_citations.php` is the instrument half a dozen criteria rest on, and its own test file said where it stops: the case
+that follows the two app repositories' citations SKIPS unless a checkout of each is beside this one, which is true in a session that cloned
+all three and in **no CI job there has ever been**. 2,457 citations — a fifth of the total, over 330 distinct paths — were counted, reported
+unfollowed, and checked by a person. That is the same shape as the sixth pass's finding one level up: a gate whose only evidence was off the
+repository.
+
+| | Before | Now |
+|---|---|---|
+| In a job holding this repository alone | 9,263 followed, 2,457 counted and unfollowed | **11,720 followed, 0 unresolved** |
+| A citation of an app file that is nowhere | counted, never followed, green | exit 1, names the citation |
+| A line past the end of an app file | counted, never followed, green | exit 1, names the recorded length |
+| The record itself | — | compared against the checkouts wherever they are at hand |
+
+`docs/gcc/app-repository-citations.json` is the reading written down: per repository the SHA its citations are pinned to, and per cited path
+the number of lines the file had at it (`lavkooapp@0df8b09`, 170 files and 1 document; `lavkooappseller@8ea0092`, 157 files and 2 documents
+— 330 paths, which is every one the documents cite). `--record` reads it in place of a checkout; `--repo-root` still wins over it, because
+the record cannot confirm itself. `--write-record` refuses from a run with faults and from a run with no checkout to read, so the record is
+only ever the result of a check that passed. Five new cases in `AuditCitationsResolveTest`: 13 cases / 399 assertions. Two mutations
+confirmed red and restored — a recorded length inflated by 40, and a recorded path deleted.
+
+**And the net that was supposed to catch this read only `.php`.** Handed `docs/gcc/table-ownership.json`, `.github/workflows/ci.yml` or
+`docs/gcc/STATUS.md`, `which_tests_name.php` answered "no changed PHP files outside tests/ to look up" — for the three kinds of file this
+programme changes most. The workflow is named by **17** test files, the ownership register by **5**, STATUS by the guard that fails when it
+describes a world that has moved on. All were being dropped at the filter. `LOOKED_UP` now holds `.php`, `.json`, `.md`, `.yml` and `.yaml`;
+`TheLocalTestNetFindsWhatNamesAChangeTest` gained a case naming a guard per kind, and the narrowing mutation goes red on it.
+
+`tests/Unit/Ci` 313 / 3,964 green; with `tests/Unit/Architecture`, 768 / 5,669.
