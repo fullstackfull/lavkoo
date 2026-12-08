@@ -5353,3 +5353,38 @@ in code 1,690 (96%), proven 1,567 (89%).
 
 **What the whole-directory run says.** `tests/Feature/StaffScope` is 850 tests / 21,344 assertions green on SQLite locally with this
 added, so the new world-building (the legal-entity world beside the staff world) does not disturb the 40 test classes already there.
+
+## Round 19, fourth pass — the security test strategy has no axis for the class about keys (2026-12-08)
+
+M3-08's third and fourth criteria (`axis-m`:1188 and `axis-m`:1189) asked two questions of the nine threat classes: does each appear in
+the Discovery risk register, and does each have a test axis. Both had been answered in this card's own line (3) — a tracker note, which is
+the one place a reader of `docs/gcc/THREAT_MODEL.md` will never look, and which no test can see.
+
+Both mappings are now IN the threat model, one line per class, and both are checked by `ThreatModelTest`:
+
+  - **the risks** each class's section names its ids with what each one says — R-004/006/020 country context, R-005/053 staff scope,
+    R-007..010 money and ledgers, R-016/050 one credential row for every market, R-011..014 currency, R-048/049 stock, R-025/026/055
+    cache and theme, R-058 notifications, R-071/116 webhooks. The guard fails when a class names none and when an id resolves to no row
+    of report 05. It deliberately does not judge whether the ids are the RIGHT ones: that mapping is editorial, written down so a reader
+    can disagree with it;
+  - **the axis** each class names the axis report 09 defines for it, and the guard asserts the axis is a real `### A<n>.` heading.
+
+**The measurement found a gap this row had never named.** Report 09 defines axes A1 to A13 and packages B1 to B13. Seven classes have an
+axis: A1 country leaks, A4 staff access (with the B8 authorization matrix), A3 money, A5 currency, A7 stock, A6 theme and cache, A10
+notifications. Two do not, for two different reasons:
+
+  - **leaked integration keys has no axis at all.** Not one of A1–A13 or B1–B13 is about a credential. The nearest is the secret scan
+    inside package B11, which is the customer app's own files. The control in this repository is the leak guard that runs on every change,
+    so the class is pinned — what is missing is an axis that asks the question of the platform. The row's old text named only the webhook
+    gap, so this one had never been written down anywhere;
+  - **mixed webhooks and historical orders is B15**, and report 09's own note (§2.2) says B14 to B17 and A14 are proposals of report 10
+    that "were not defined in this report; they are added after the owner's approval". The axis does not exist until that approval.
+
+**Where the teeth are.** The guard allows an undefined package to be named only while the class says it is undefined, and it asserts
+report 09 STILL CARRIES THAT NOTE. The day the owner approves those packages and 09 defines them, the note goes, this test goes red, and
+the threat model is brought up to date — instead of keeping a sentence that quietly stopped being true. Five mutations, each watched red:
+an R-id that resolves nowhere, a risks line deleted, B15 claimed as defined, A14 named as a class's own axis, and report 09's note removed.
+
+`axis-m`:1188 goes MET on the run of the head that carries the guard. **`axis-m`:1189 stays CODED**: seven of nine, one waiting on the
+owner's approval of B15, one needing a keys axis nobody has written. Raising it would be the reclassification this programme is not
+allowed to do.
