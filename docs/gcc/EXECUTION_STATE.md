@@ -5598,3 +5598,35 @@ both pushed, both suites gated on formatting and the analyzer as well as on the 
 
 Their heads before this were green on both repositories — `lavkooapp` run 48180600911 on `7bffd13` and `lavkooappseller` run 48180630693 on
 `ca20c17`, formatting, analyzer, whole suite, leak guard and the seller's Android build — which is also the app half of `m`:1383.
+
+## Round 19, thirteenth pass — the script every published figure comes from was checked by nothing (2026-12-08)
+
+`count.php` produces the MET / CODED / MISSING totals, the per-axis table, the launch-ready figure and the evidence classification. Every
+number this programme publishes — in `EXECUTIVE_ASSESSMENT.md`, in `STATUS.md`, in every handoff and every pull request body — comes from
+it. `ExecutiveAssessmentIsCurrentTest` has eight cases and **every one of them compares the DOCUMENT against what the script prints**, which
+leaves the script itself unchecked: a counter that stopped recognising a tag, counted a criterion twice or skipped an axis file would move
+every figure together and all eight would stay green. The owner's standing rule names the matching risk from the other side — MET numbers
+must not rise by reclassification — and a counter nobody checks is how they could rise by accident.
+
+`count.php` took a `--tracker` option (defaulting to the real tracker, so every other caller is unchanged) and `tests/Fixtures/counter/`
+holds two axis files, one requirement per shape, whose figures can be counted by eye:
+
+| Shape | Requirement |
+|---|---|
+| A block with no criteria, which is not a requirement at all | A-1 |
+| Proven and launch-ready: nothing waiting on an owner or a reviewer | A-2 |
+| Coded, and waiting on a reviewer, so not launch-ready | A-3 |
+| Partial, and waiting on a decision | A-4 |
+| Not started | A-5 |
+| The evidence edges: a dead-head run, a draft, a draft **and** a commit, and English that looks like one | B-1 |
+
+`TheCounterEveryFigureComesFromCountsWhatItSaysItDoesTest` asserts the rows cell by cell — **5 requirements, 12 criteria, 6 MET, 2 CODED,
+4 MISSING, 1 proven, 1 coded, 2 partial, 1 not started, 1 decision, 1 review, 1 launch-ready**, 63% / 75% / 67% development — the evidence
+classification (5 after the merge, 2 on a draft head, 1 naming neither, 3 distinct test files), the summary line, that the real tracker is
+still counted when no directory is named, and that a directory holding no axis file is refused rather than counted as empty.
+
+Two mutations confirmed red and restored. The proven rule loosened to ignore CODED makes A-3 read as proven. The SHA pattern's digit
+requirement removed makes the fixture's `effacade` — eight hex letters and no digit — read as a commit, which is the precise reason that
+lookahead is there.
+
+5 cases / 14 assertions. `tests/Unit/Ci` 322 / 7,851; with `tests/Unit/Architecture`, 777 / 9,556.
