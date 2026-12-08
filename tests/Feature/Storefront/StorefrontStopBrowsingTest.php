@@ -95,9 +95,6 @@ class StorefrontStopBrowsingTest extends ApiAddressTestCase
     /** What the catalogue, the details of a product and the wishlist read besides the cart: the checkout world has no table for them. */
     private function addWhatTheCatalogueAndTheWishlistAreReadFrom(): void
     {
-        Schema::table('reviews', function (Blueprint $table) {
-            $table->integer('rating')->default(0);
-        });
         Schema::table('products', function (Blueprint $table) {
             $table->text('colors')->nullable();
             $table->text('attributes')->nullable();

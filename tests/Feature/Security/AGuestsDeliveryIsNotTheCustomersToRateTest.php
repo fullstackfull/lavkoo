@@ -48,11 +48,11 @@ class AGuestsDeliveryIsNotTheCustomersToRateTest extends ApiAddressTestCase
         // `reviews` is built with the cart's catalogue tables rather than with the store tables the base class builds.
         $this->createCartTables();
         $this->addWhatTheOrderAnswersRead();
-        // What this screen writes. Declared here because only this screen writes them: `reviews` is built by the API world from what the
-        // catalogue reads, and a rating of a courier carries a comment and stars rather than a product.
+        // What this screen writes. Declared here because only this screen writes it: `reviews` is built by the API world from what the
+        // catalogue reads, and a rating of a courier carries a COMMENT rather than a product. The stars themselves are the shared
+        // fixture's `rating`, which the website's seller panel averages.
         Schema::table('reviews', function (Blueprint $table): void {
             $table->text('comment')->nullable();
-            $table->integer('rating')->default(5);
         });
 
         DB::table('delivery_men')->insert(['id' => self::COURIER_ID, 'f_name' => 'Courier', 'l_name' => 'One', 'phone' => '+966500000000']);
