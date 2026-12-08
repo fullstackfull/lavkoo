@@ -16,8 +16,11 @@
  *   ALGORITHM=COPY               what that rebuild costs on this engine and this table, so the first figure is legible. Without it
  *                                "0.01s" reads as a fast disk rather than as "no rebuild happened".
  *
- * Each of the three runs on its own copy of the table, never on a table a previous ALTER has already touched: both engines limit how many
- * instant operations a table may carry before the next one rebuilds it, so measuring three ALTERs on one table would measure that limit.
+ * Each of the three runs on its own copy of the table, never on a table a previous ALTER has already touched. The reason is that a sequence
+ * of ALTERs is not the statement an operator runs once: MySQL documents a per-table limit on instant column additions, after which the next
+ * one rebuilds the table. Whether MariaDB has one was measured rather than assumed -- 70 instant additions in a row on 10.11.14 and not one
+ * refusal -- so on that engine the separation buys clarity rather than correctness. One copy per reading costs a minute and takes the
+ * question away.
  *
  * WHAT THE TABLE IS, stated rather than implied: a table of the SHAPE the runbook's MySQL figure was taken on -- 200,000 rows, 62 columns,
  * 15 indexes counting the primary key -- with a realistic mix of integers, decimals, text and timestamps, and index values scattered so an

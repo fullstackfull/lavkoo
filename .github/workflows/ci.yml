@@ -513,8 +513,10 @@ jobs:
   # and the answer changes only when an engine version does.
   alter-time-measurement:
     name: The storefront-flag ALTER on ${{ matrix.engine }} (measurement, migrates nothing)
-    needs: decide
-    if: inputs.measure_alter_time && needs.decide.outputs.documentation_only != 'true'
+    # No `needs: decide` and no documentation-only condition, deliberately: this job runs on a dispatch and on nothing else, so there is no
+    # documentation-only pull request that could pay for it, and depending on `decide` only made it queue behind every job of the run.
+    # Declared with that reason in tests/Unit/Ci/DocumentationOnlyChangeTest, which otherwise refuses a database job without the condition.
+    if: inputs.measure_alter_time
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
