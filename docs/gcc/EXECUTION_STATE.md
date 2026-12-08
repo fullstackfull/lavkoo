@@ -5630,3 +5630,47 @@ requirement removed makes the fixture's `effacade` — eight hex letters and no 
 lookahead is there.
 
 5 cases / 14 assertions. `tests/Unit/Ci` 322 / 7,851; with `tests/Unit/Architecture`, 777 / 9,556.
+
+## Round 19, fourteenth pass — the run was read, and five of the rows waiting on it were waiting on nothing else (2026-12-08)
+
+Run **48179846798** on `05e728af` is the first round-19 run on a head that carries every guard the twelve passes before this one wrote.
+Reading it is not a formality: eleven rows of the tracker said, in as many words, that what they lacked was a run of their own, and a
+reader cannot tell which of those were true until the run exists. It did, so they were read one at a time.
+
+**Five flipped to MET**, each on a job of this run named in the row itself:
+
+| Row | What it says | The job |
+|---|---|---|
+| m-23 | The hub and STATUS describe today, not four merges ago | 147879738662 / 147879738303 (`the-rest`, 8.3 and 8.2) |
+| m-427 | A new table states why, and a changed historical relation has a compatibility and rollback plan | the same two |
+| m-1126 | The built slices have design documents | the same two |
+| m-1189 | Every class appears in the Discovery risk register | the same two |
+| b:270 | A product's catalogue fields are per market | 147879738210 (`storefront-security-channels`) |
+
+**Five were re-cited and STAY CODED**, which is the half of this pass that could have been got wrong by wanting a number to move:
+
+- **a:732, i:179 and i:182** — the marketing-consent rows. All three open with a parenthetical reading from Discovery that is now
+  years of work out of date: *'no consent check or unsubscribe link in any tree'*, *'no consent record or gate in any tree'*. The gate,
+  the record, the signed link and the withdrawal path are all on `origin/main`. The preambles are marked stale where they stand rather
+  than deleted, and the figures behind them are no longer this machine's: `Marketing consent tests` runs all of `tests/Feature/Marketing`
+  -- **187 tests / 619 assertions** -- green on MariaDB 11.4.2 (job 147879955073) and MySQL 8 (job 147879955116). What keeps all three
+  CODED is unchanged and no run can close it: there is no newsletter SENDER for a send to be skipped by, WhatsApp has no footer to carry
+  an unsubscribe link, the push channel has no per-customer recipient to ask about, and SMS has no marketing sender to gate.
+- **d:140** — the currency-at-placement row, whose first stated reason for not being MET was that *every figure here is self-measured*.
+  That reason is closed by this run and nothing else is: all ten classes it names ran green on a runner nobody here drives, the two
+  SQLite shards being complementary by construction (`--filter '/^Tests.Feature.(Storefront|Security|SalesChannels)/'` against
+  `--exclude-filter` of the same, held together by `CiTheSqliteSuiteSplitRunsEveryTestTest`), with four of the ten meeting real engines
+  in the same run as well. It stays CODED on its fourth reason, which is a product gap: the per-row decimal places are still read from
+  the platform setting at print time.
+- **m-976** — every table the migration plan touches is classed. `EveryTableTheMigrationPlanTouchesIsClassedTest` ran green in five jobs
+  on three engines (147879738662, 147879738303, 147879954949, 147879955017, 147879953860). The check is proved; the classification it
+  reports is not finished -- **ten of the 27 tables still have no decided scope** -- and those are different claims. CODED.
+
+The counter moved as those five flips say it should and no further: **1,574 MET / 116 CODED / 79 MISSING of 1,769**, in code 1,690 (96%),
+proven 89%. The evidence classification moved by one row, from a draft head to a run read after the merge, which is m-976's citation and
+not a reclassification of anything.
+
+One row that was waiting on this run cannot be closed by it. **m:1383**'s backend case lives in `f9f294e2`, which is held unpushed so
+that this run would survive to be read; its two app halves are already green (lavkooapp run 48180600911 on `7bffd13`, lavkooappseller
+run 48180630693 on `ca20c17`). It waits for the run after the next push, which is the honest answer rather than a citation of a run that
+never executed it.
