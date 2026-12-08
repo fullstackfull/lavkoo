@@ -4922,3 +4922,91 @@ running 23 minutes later and was stopped: too wide to be a feedback loop, and it
 the three directories run individually (`tests/Feature/Notifications` 340 / 1,200, `tests/Unit/Ci` + `tests/Unit/Architecture`
 701 / 4,244, `tests/Unit/Storefront` 693 / 981, all green) and by CI, which runs the whole suite on the head in parallel shards.
 A net chosen by the lookup is a few directories; a net chosen by anxiety is the suite, and the suite already has a runner.
+
+## Round 18, ninth finding — the push carried a figure of money and never said which money it was (2026-12-08)
+
+Commit `3d64af81`. `deviceData()` in `app/Traits/PushNotificationTrait.php` is the ONE whitelist every push payload is filtered
+through, and it carried exactly one amount of money — `deliveryman_charge`, what a rider is told a delivery pays — as a bare
+number. The number was already right: the senders build the payload inside `OrderNotificationContext::within()`, so it is the
+money the ORDER holds. What the payload never carried is what the number MEANS. An app serving six markets cannot tell 30 dinars
+from 30 riyals, and the `storefront` key beside it does not answer that, because a market's currency is an operator's setting and
+not a property of its ISO code.
+
+**The label is read from the SAME money that converted the number.** `currency`, `currency_symbol` and `currency_decimals` come
+from the currency in force at the moment the payload is built, not from a second resolution of it. A second reading is exactly how
+a figure and its label come to disagree about one order: the number would be the order's and the label whatever the sending
+process happened to be serving, which for a queue worker is the market of whichever order it handled before this one.
+
+**Two silences, both deliberate.** With no storefront currency in force — storefronts off, or an order trading in the platform's
+own money — the payload is byte for byte the one the platform sends today, because an app that reads no key cannot tell "no
+currency" from "a server too old to say". And a payload with no amount gets no label: a currency field beside no figure is a field
+an app has to learn to ignore.
+
+Proof: a Kuwaiti order notified from a request served as the Emirates gives 30, labelled KWD with THREE decimals while the
+platform's own `decimal_point_settings` is TWO. `ThePushPayloadIsPinnedPerKeyAndUserTypeTest` — the census of every key a push may
+carry, per user type — is green unmodified, which is the measurement that an installation with storefronts off receives the key set
+it received before. Four mutations killed; a fifth recorded as an equivalent expression rather than hidden
+(`decimalsInForce()` IS the overridden `getWebConfig('decimal_point_settings')` call).
+
+I1-06's second criterion STAYS CODED and the card says why: "cash collect" cannot be in an order's currency, because
+`CashCollectEvent` carries a rider's cash-in-hand across many orders and `delivery_men` holds `country_code`, a telephone prefix,
+not a market. Whose money that figure is is the owner's decision, not a fix. `getCurrencyCode()` is deliberately untouched:
+changing what a global helper falls back to is a platform-wide change.
+
+**The eighth finding's rule, applied and sharpened.** `docs/gcc/tools/which_tests_name.php` prints FILES and then the directories
+holding them. Run as directories its answer here is 7,206 tests and about two hours; run as the twelve files it names, plus
+`tests/Unit/Ci` for the tracker edit, it is **788 tests / 10,407 assertions in four minutes**, green. The tool names files: use the
+files. The suite already has a runner, and it is CI.
+
+## Round 18, tenth finding — the citations the trackers use most were the ones nothing checked (2026-12-08)
+
+Commits `e6a84fc9` and `7ded2873`. `docs/gcc/tools/check_citations.php` follows 11,720 citations and reports **0 unresolved**, and
+that number is true of what it follows: a citation to it is `<repo>:<path>:<line>`. But a criterion rarely cites its evidence that
+way. It names a CLASS — "ATopUpCreditsWhatWasPaidTest (10 tests / 19 assertions)" — or a METHOD — "::test_a_refund_is_its_share…".
+Neither carries a path, so neither was counted, and neither was checked. **The trackers' two commonest forms of evidence were the
+two forms nothing followed.**
+
+Measured over the 1,769 criteria of the thirteen axis files:
+
+| cited as | cited | resolve to nothing | real faults |
+|---|---:|---:|---:|
+| a test CLASS, on a criterion line | — | 5 | **3** |
+| a test METHOD, on a criterion line | 1,277 | 28 | **12** |
+
+The non-faults matter as much as the faults, because a guard that reports them is a guard people learn to ignore. Of the class
+names, two are cards naming a test they say they do NOT have (`axis-d`:308 names its own next task; `axis-a`:301 says "no
+SettlementInStorefrontTest was needed or written"). Of the method names, SIXTEEN are a long name shortened in prose — a genuine
+prefix of a real method, which a reader finds by searching for what is written. Outside criterion lines the picture is different
+again: 82 class names across the same files resolve to nothing and 77 are proposals in section `(10) Next coding task`, which is
+what that section is for. Firing on those would have buried fifteen faults in a hundred non-faults.
+
+**What the fifteen faults were, and why a stale name is worth chasing.** Three class names and seven method names were simply the
+wrong name for a test that exists, each on a `[MET]` row: a criterion marked proved by a file nobody could open. Two were worse,
+and neither would have been found any other way:
+
+- **`axis-d`:609** said an operator's integrity panel still HIDES a thirty-two character capture with no order against it — "money
+  taken from a customer who has nothing, the most expensive row on the page" — and pinned that as NOT FIXED. It was fixed four
+  rounds earlier: `PaymentsPanel::REFERENCE_WIDTH` is 100 (`PaymentsPanel.php`:108, raised in the round 14 integration merge
+  `7df7b0f0` of PR 219), and the test was renamed to assert the row IS reported. The card went on describing a defect the owner had
+  already paid to have fixed.
+- **`axis-e`:435** said a multi-currency riyal top-up is "stored as though the riyals were dollars", measured and pinned, not
+  fixed. The method it names now drives the real `add_fund_to_wallet_success` and asserts it THROWS
+  `PaymentConversionNotSettledException` and leaves `wallet_balance` at 0.00. The criterion stays MISSING — refusing a top-up is
+  not crediting what was paid — but for a narrower reason than the card gave, and the silent wrong figure is gone.
+
+In both the stale NAME was the only visible symptom of a stale CLAIM. That is the argument for the guard: not tidiness, but that
+nothing else in the machinery would have asked.
+
+**THE GUARD:** `tests/Unit/Ci/EveryTestACriterionNamesIsInTheTreeTest`. A class or method named on a `[MET]`, `[CODED]` or
+`[MISSING]` row is in the tree, is the start of a real method, or is listed with the card's own words as the reason. Nine
+exceptions, each naming where the real test is. Five mutations, each run alone and each caught: the wrong class name back, a lost
+class reason, a lost method reason, the scan narrowed to `[MET]` rows (which SURVIVED the first draft — every planted case used a
+MET row, so the guard's claim to read every criterion was unproven until a CODED and a MISSING row were planted), and the prefix
+tolerance made never to match, which reports 38 citation sites and is therefore load-bearing rather than decoration. The
+read-check counts 1,769 criteria and 16,258 declared methods, so neither half can pass by reading nothing.
+
+`check_citations.php` now says in its own docblock what it does not follow, and names the guard that covers the rest, so
+`0 unresolved` cannot be read wider than it is.
+
+**The rule this pass adds.** *A number that counts what a tool follows is not a number about what the documents claim.* Before
+trusting a green count, ask what shape of claim it cannot see — and then go and count that shape.
