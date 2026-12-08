@@ -8,6 +8,7 @@ use App\Services\Notification\MarketNotificationText;
 use App\Services\Notification\MessageIdentity;
 use App\Services\Notification\SendsWithinABudget;
 use App\Services\Storefront\OrderNotificationContext;
+use App\Services\Storefront\StorefrontCurrency;
 use App\Models\NotificationMessage;
 use App\Models\Order;
 use App\Models\ReferralCustomer;
@@ -438,7 +439,45 @@ trait PushNotificationTrait
             $deviceData['storefront'] = (string) $data['storefront'];
         }
 
-        return $deviceData;
+        return $deviceData + $this->theMoneyTheAmountInThisPayloadIsWrittenIn(deviceData: $deviceData);
+    }
+
+    /**
+     * The money the amount in this payload is written in: the currency's code, its symbol and the decimals it is written with (I1-06).
+     *
+     * The payload carries ONE amount of money -- `deliveryman_charge`, the figure a rider is told a delivery pays -- and it carries it as a
+     * bare number. The number is already the money the ORDER holds, because the senders build the payload inside
+     * {@see OrderNotificationContext::within()}; what it has never carried is what that number MEANS. An app serving six markets cannot
+     * tell 30 dinars from 30 riyals, and the market key beside it does not answer that either: a market's currency is an operator's setting,
+     * not a property of its ISO code.
+     *
+     * So the label is read from the SAME money that converted the number -- the currency in force at the moment this payload is built --
+     * rather than resolved a second time. A second reading is how a figure and its label come to disagree about one order: the number would
+     * be the order's and the label whatever the sending process happened to be serving, which for a queue worker is the market of whichever
+     * order it handled before this one.
+     *
+     * Nothing is added in two cases, and both are deliberate. While no storefront currency is in force -- storefronts off, or an order of a
+     * market that trades in the platform's own money -- the payload is byte for byte the one the platform sends today: an app that reads no
+     * key cannot tell "no currency" from "a server too old to say", and omitting it keeps those two apart. And a payload carrying NO amount
+     * gets no label, because a currency field beside no figure is a field an app has to learn to ignore.
+     *
+     * @param array<string, string> $deviceData
+     * @return array<string, string>
+     */
+    private function theMoneyTheAmountInThisPayloadIsWrittenIn(array $deviceData): array
+    {
+        $currency = app(StorefrontCurrency::class);
+        $code = $currency->currencyCodeInForce();
+
+        if ($code === null || ($deviceData['deliveryman_charge'] ?? '') === '') {
+            return [];
+        }
+
+        return [
+            'currency' => $code,
+            'currency_symbol' => (string) $currency->symbolInForce(),
+            'currency_decimals' => (string) $currency->decimalsInForce(),
+        ];
     }
 
     protected function sendPushNotificationToDevice(string $fcmToken, array $data): bool|string
