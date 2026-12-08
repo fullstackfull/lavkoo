@@ -3,6 +3,7 @@
 namespace Tests\Unit\Storefront;
 
 use App\Enums\EmailTemplateKey;
+use App\Services\Notification\BroadcastMarkets;
 use App\Services\Notification\NotificationTypeRegistry;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -163,6 +164,9 @@ class NotificationTypeRegistryTest extends TestCase
         $this->assertSame([
             'app/Http/Controllers/Admin/CartMarketingController.php',
             'app/Listeners/SendReferralRegistrationNotificationListener.php',
+            // The admin broadcast's own marketing question (push/notification), asked in the service that answers every market question
+            // a broadcast has rather than in the controller, so the send and the resend cannot disagree about it (I1-07).
+            'app/Services/Notification/BroadcastMarkets.php',
             'app/Services/Retention/AbandonedCartService.php',
             'app/Services/Storefront/StorefrontMarketingStop.php',
         ], $this->scanner()->filesNaming('StorefrontMarketingStop'), 'A sender that asks the stop is a marketing sender: classify it in NotificationTypeRegistry and list it here. No order, refund, payment or code message asks it.');
@@ -171,19 +175,23 @@ class NotificationTypeRegistryTest extends TestCase
     // ---- what the code does today, pinned so that changing it is deliberate ----------------------------------------------------
 
     /**
-     * The admin broadcast (NotificationController::add) sends one push to one FCM topic, which every app subscribed to it receives, and
-     * one push to every approved seller. It carries no storefront, so the marketing stop is never asked and a customer of a storefront
-     * that may not sell is reached by it even though the type it carries is marketing. Whether a broadcast should be addressed per
-     * storefront is the owner's to decide (I1-07): this pins what it does now.
+     * The admin broadcast (NotificationController::add) sends its customer push to FCM topics and one push to every approved seller.
+     *
+     * **This docblock said until 2026-12-08 that the stop is never asked, and that is no longer true.** The broadcast now asks it, through
+     * BroadcastMarkets::topicsToPublish(), which is the last of the four marketing types to do so (I1-07). What is pinned here is what the
+     * platform does AS SHIPPED: the switch is off, so the broadcast is published to every market it names exactly as before, and the
+     * controller still reads nothing of the storefront system itself -- every market question a broadcast has is answered in one service,
+     * which is what keeps the send and the resend from disagreeing. BroadcastMarketTest drives both sides of the switch.
      */
-    public function test_the_admin_broadcast_goes_to_one_topic_and_carries_no_storefront(): void
+    public function test_the_admin_broadcast_goes_to_one_topic_and_asks_the_stop_only_through_the_one_service(): void
     {
         $broadcast = 'app/Http/Controllers/Admin/Notification/NotificationController.php';
         $named = $this->scanner()->filesNamingEachOf('sendPushNotificationToTopic', 'Storefront');
 
         $this->assertContains($broadcast, $named['sendPushNotificationToTopic']);
-        $this->assertNotContains($broadcast, $named['Storefront'], 'nothing of the storefront system is read where the broadcast is sent');
+        $this->assertNotContains($broadcast, $named['Storefront'], 'the broadcast reads the storefront system itself instead of through BroadcastMarkets');
         $this->assertSame(NotificationTypeRegistry::MARKETING, NotificationTypeRegistry::classificationOf(channel: NotificationTypeRegistry::PUSH, type: 'notification'));
+        $this->assertFalse(app(BroadcastMarkets::class)->asksTheMarketingStop(), 'the stop is asked on an installation that never turned it on');
     }
 
     /**
