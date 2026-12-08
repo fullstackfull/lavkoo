@@ -5542,3 +5542,40 @@ describes a world that has moved on. All were being dropped at the filter. `LOOK
 `TheLocalTestNetFindsWhatNamesAChangeTest` gained a case naming a guard per kind, and the narrowing mutation goes red on it.
 
 `tests/Unit/Ci` 313 / 3,964 green; with `tests/Unit/Architecture`, 768 / 5,669.
+
+## Round 19, eleventh pass — "no work is lost" was a figure nobody could repeat (2026-12-08)
+
+The owner's first standing requirement is that no work is lost. 144 pull requests of this repository were closed without being merged —
+their work carried into a later branch instead, round by round — and the audit of 2026-12-04 measured **834 of 834** added files present on
+the integration head. It reported the figure and not the list, so nobody could repeat the measurement and nothing could notice a recovered
+file leaving the tree afterwards. That is this programme's recurring defect, applied to its most important claim.
+
+`docs/gcc/tools/collect_closed_pull_request_files.php` collects the list (it needs `gh` and network, so it runs by hand, like the ALTER
+measurement) and `docs/gcc/closed-pull-request-files.json` holds it:
+
+| | |
+|---|---|
+| Closed, unmerged pull requests | **144** |
+| Of those, ones that added a file | **125** |
+| Distinct paths they added | **1,303** — 469 more than the audit's scope |
+| Of those, absent from the tree today | **0** |
+| Of those, present but empty | **0** |
+
+`NoWorkOfAClosedPullRequestHasLeftTheTreeTest` reads it in every CI job: 3 cases / 3,869 assertions. A recorded path that goes missing or is
+emptied fails by name, with the pull requests that added it. A path deliberately removed since is not a failure to work around — it goes
+into `absent` with its reason, where the guard requires it to **stay** absent and to carry a reason of its own, so `absent` cannot become a
+place to put anything inconvenient. The floors on the path and pull-request counts are asserted too, because a record emptied of its paths
+passes the first case by having nothing to check. Two mutations confirmed red and restored: a recorded test file moved aside, and an excused
+path that is in fact in the tree.
+
+What is NOT claimed: that a file's CONTENT is what the closed pull request wrote. A file can be present and rewritten since, which is
+ordinary development. `axis-m`:45 stays CODED — it asks about stacked bases and conflict pairs, and that world no longer exists — with the
+note recording that the half of it that matters is now checked.
+
+**And the net was widened once more, carefully.** A guard over a SET of files names the set and not one of them: the criterion guards read
+`docs/gcc/tracker`, so a changed card was named by nothing under its own path while two of them would go red for it. A file looked up by
+path and found by nothing now falls back to its DIRECTORY — and only then, because a directory names every test that cites any file in it,
+which for a file something does name would bury the answer among its neighbours. The case makes its own nameless input inside the tracker
+directory and removes it again, because a card that exists is named by something, if only by the case using it as an example.
+
+`tests/Unit/Ci` 317 / 7,837 green.
