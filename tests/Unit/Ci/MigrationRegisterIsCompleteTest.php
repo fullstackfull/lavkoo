@@ -288,6 +288,84 @@ class MigrationRegisterIsCompleteTest extends TestCase
         }
     }
 
+    /**
+     * A rollback that can refuse is a different plan from one that always drops, and the register has to say which this one is.
+     *
+     * Thirty-four of these migrations guard their `down()`: a column carrying which market, which company or which payment a row was for
+     * cannot be dropped without forgetting it, so the rollback throws while any row still carries one. The register described every one of
+     * them as plainly dropping what it added -- the half a release manager leans on hardest, written as the easier half. This reads the
+     * MIGRATION, finds the refusal there, and requires the row to carry it.
+     */
+    public function test_a_rollback_that_can_refuse_says_so_in_the_register(): void
+    {
+        $register = $this->register();
+        $refusing = [];
+
+        foreach ($this->migrations() as $file => $source) {
+            $body = $this->bodyOf(method: 'down', source: $source);
+
+            if ($body === null || !str_contains($body, 'throw new')) {
+                continue;
+            }
+
+            $refusing[] = $file;
+
+            $this->assertStringContainsString(
+                'refuses while',
+                $this->rowOf(file: $file, register: $register),
+                $file . " refuses to roll back while rows still carry what it added, and its register row does not say so. Regenerate:\n  php "
+                . self::TOOL,
+            );
+        }
+
+        $this->assertGreaterThan(
+            25,
+            count($refusing),
+            'only ' . count($refusing) . ' migrations were read as refusing their rollback, which is too few to be the real set: this case'
+            . ' would then pass by being empty',
+        );
+    }
+
+    /**
+     * The table a row names is a table, and not the columns of the migration read twice.
+     *
+     * `2026_12_05_100000_add_attribution_to_wallet_and_loyalty_ledgers.php` loops `foreach (self::COLUMNS as $name => $columns)`, and the
+     * tool matched `$name` as though it bound the VALUES: its row named `source_type`, `source_id` and four more columns as the tables the
+     * migration changes, while `wallet_transactions` and `loyalty_point_transactions` appeared nowhere in it. A name in both cells of one
+     * row is that mistake, and `Schema::hasColumn($table, $column)` is the one call that would make it true, which no migration here makes
+     * with the same name twice.
+     */
+    public function test_no_row_names_one_thing_as_both_a_table_and_a_column_of_itself(): void
+    {
+        $rows = 0;
+
+        // The section whose second cell is the TABLE a migration changes and whose third is the columns it adds there. The new-table
+        // section's second cell is the tables it makes and its third the justification, which names tables on purpose.
+        foreach (explode("\n", $this->sectionOf(heading: '## Column on an existing table')) as $line) {
+            if (!str_starts_with($line, '| `20')) {
+                continue;
+            }
+
+            $cells = explode(' | ', $line);
+
+            if (count($cells) < 4) {
+                continue;
+            }
+
+            $rows++;
+            $both = array_intersect($this->backticked($cells[1]), $this->backticked($cells[2]));
+
+            $this->assertSame(
+                [],
+                array_values($both),
+                trim($cells[0], '| `') . ' names ' . implode(', ', $both) . " as both what it changes and what it adds, which is one name"
+                . " read in two places. Teach the tool to read that shape and regenerate:\n  php " . self::TOOL,
+            );
+        }
+
+        $this->assertGreaterThan(50, $rows, 'only ' . $rows . ' rows of the column section were read, which is too few to be its real set');
+    }
+
     public function test_every_table_this_programme_adds_is_named_by_at_least_one_test_file(): void
     {
         $tests = $this->testSources();
@@ -328,6 +406,41 @@ class MigrationRegisterIsCompleteTest extends TestCase
     }
 
     /** The body of a method, by matching its braces rather than by assuming how it is indented. */
+    /** One section of the register, from its heading to the next, so a case reads the columns that section actually has. */
+    private function sectionOf(string $heading): string
+    {
+        $register = $this->register();
+        $at = strpos($register, $heading);
+
+        $this->assertNotFalse($at, $heading . ' is no longer a section of the register, so this case cannot read the rows it is about');
+
+        $next = strpos($register, "\n## ", (int) $at + 1);
+
+        return substr($register, (int) $at, $next === false ? PHP_INT_MAX : $next - (int) $at);
+    }
+
+    /** The register's one row for a migration, so a case can read what the register says about that migration alone. */
+    private function rowOf(string $file, string $register): string
+    {
+        $at = strpos($register, '| `' . $file . '` |');
+
+        $this->assertNotFalse($at, $file . ' has no row in the register at all');
+
+        return substr($register, (int) $at, (int) strpos($register, "\n", (int) $at) - (int) $at);
+    }
+
+    /**
+     * The names a register cell holds, read from its backticks.
+     *
+     * @return list<string>
+     */
+    private function backticked(string $cell): array
+    {
+        preg_match_all('/`([a-z0-9_]+)`/', $cell, $names);
+
+        return array_values(array_unique($names[1]));
+    }
+
     private function bodyOf(string $method, string $source): ?string
     {
         $at = strpos($source, 'function ' . $method . '(');

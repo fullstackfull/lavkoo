@@ -5460,3 +5460,31 @@ agree with the scanner: every refusal still refuses and every quiet shape stays 
 Both rows go **MET**. What is still not true, and is the owner's: `main` is unprotected with no ruleset in either repository, so this is a
 red check and not a gate (M1-16, DR-4), and GitHub's own secret scanning and push protection cannot be read from here. The count moves to
 **1,569 MET, 121 CODED, 79 MISSING**.
+
+## Round 19, seventh pass — the rollback half of the migration plan said the easy thing about 34 migrations (2026-12-08)
+
+`m-427` asks that a new table state why it exists and that **a change to a historical relation have a compatibility and rollback plan**.
+Its evidence is `docs/gcc/MIGRATION_REGISTER.md`, which is generated from the migrations themselves, so the card rests on what the
+generator reads. Read row by row, it got its hardest column wrong.
+
+| What the register says | What it said before | What the migrations say |
+|---|---|---|
+| 86 tables added, 59 justifications, each over the 150-character floor | the same | unchanged, and guarded already |
+| 36 changes to 28 tables older than this programme, no empty cell | the same | unchanged |
+| **34 rollbacks that REFUSE while a row still carries what it added** | "drops the columns it added", for every one of them | `throw new RuntimeException("Orders carry a selling company. …")` and 33 like it |
+| the attribution migration changes `wallet_transactions` and `loyalty_point_transactions` | it named six of its own COLUMNS as the tables | `foreach (self::COLUMNS as $name => $columns)`, whose KEY is the table |
+
+The first is the half a release manager leans on hardest: a step planned as a quiet reversal that in fact throws while any row carries a
+market, a company or a payment. The rollback column now reads `refuses while <the condition its own down() throws under>, else <what it
+then does>`, the condition read out of the thrown message — concatenation joined, the class's own constants resolved, cut to its first
+sentences. The second was a reader that matched a loop's key variable as though it bound the values; it now asks which half a variable
+binds, and reads an array constant's keys where it binds the key.
+
+Two cases hold both, and neither can pass by being empty:
+`MigrationRegisterIsCompleteTest::test_a_rollback_that_can_refuse_says_so_in_the_register` reads every `down()` in the tree, finds the 34
+that throw and requires each row to carry its refusal (floor of 25), and `test_no_row_names_one_thing_as_both_a_table_and_a_column_of_itself`
+fails on a name in both cells of one row of the column section. Mutations confirmed red and restored: the refusal left unread, and the key
+branch removed from the loop reader. 11 cases, 818 assertions green; `tests/Unit/Ci` and `tests/Unit/Architecture` together 605 green.
+
+`m-427` flips on the run of the head that carries these cases. What is still NOT claimed: no rollback has been executed against production
+data, and the register says so itself.
