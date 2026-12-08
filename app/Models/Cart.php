@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Scopes\StorefrontCartScope;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -111,6 +112,21 @@ class Cart extends Model
     public function allProducts(): BelongsTo
     {
         return $this->belongsTo(Product::class, 'product_id');
+    }
+
+    /**
+     * The rows of ONE shopper's cart (A2-10).
+     *
+     * `carts.customer_id` holds a GUEST's id as readily as a customer's: a guest checkout keeps the id `guest_users`' own
+     * auto-increment counter gave it, and that counter's floor is 1 exactly as the customers' is. So the integer alone names two
+     * shoppers at once, and `is_guest` is the half of the question that tells them apart -- which is why the mobile API asks for both
+     * at every one of its cart reads (`RestAPI\v1\CartController`) and `CartManager::update_cart_qty()` builds the pair as one array.
+     *
+     * This scope is that pair, so a read of somebody's cart cannot be written with one half of it by accident.
+     */
+    public function scopeOwnedBy(Builder $query, int|string|null $shopperId, bool $byAGuest): Builder
+    {
+        return $query->where('customer_id', $shopperId)->where('is_guest', $byAGuest ? 1 : 0);
     }
 
     protected static function boot(): void

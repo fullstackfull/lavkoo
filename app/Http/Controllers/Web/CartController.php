@@ -244,11 +244,16 @@ class CartController extends Controller
     {
         $user = Helpers::getCustomerInformation();
 
-        $owner = ($user == 'offline' ? session('guest_id') : auth('customer')->id());
+        // WHOSE cart row this is, asked by both halves (A2-10). `customer_id` alone also named the GUEST filed under that same integer
+        // -- `guest_users` counts from 1 as the customers do -- so a signed-in customer could delete a stranger's cart line by sending
+        // its id, and a guest could delete the line of the customer whose id matched theirs. The mobile API asks for the pair at every
+        // one of its cart reads; the website asked for it only in `CartManager::update_cart_qty()`.
+        $byAGuest = $user == 'offline';
+        $owner = $byAGuest ? session('guest_id') : auth('customer')->id();
         // Read before the delete, because after it there is nothing left to say what was removed.
-        $removed = Cart::where(['id' => $request->key, 'customer_id' => $owner])->first(['product_id', 'quantity', 'price']);
+        $removed = Cart::ownedBy(shopperId: $owner, byAGuest: $byAGuest)->where('id', $request->key)->first(['product_id', 'quantity', 'price']);
 
-        Cart::where(['id' => $request->key, 'customer_id' => $owner])->delete();
+        Cart::ownedBy(shopperId: $owner, byAGuest: $byAGuest)->where('id', $request->key)->delete();
 
         if ($removed !== null) {
             app(Analytics::class)->cartRemoved(
@@ -266,7 +271,7 @@ class CartController extends Controller
         session()->forget('shipping_method_id');
         session()->forget('order_note');
 
-        $cart = Cart::where(['customer_id' => ($user == 'offline' ? session('guest_id') : auth('customer')->id())])->select(['id', 'variant'])->get();
+        $cart = Cart::ownedBy(shopperId: $owner, byAGuest: $byAGuest)->select(['id', 'variant'])->get();
 
         return response()->json([
             'data' => view(VIEW_FILE_NAMES['products_cart_details_partials'], compact('request'))->render(),
@@ -305,12 +310,13 @@ class CartController extends Controller
         session()->forget('coupon_discount');
         session()->forget('coupon_seller_id');
 
-        // Scoped to the requester: an unscoped find() would read a row belonging to somebody else
-        // whenever a client sends an arbitrary key, even though update_cart_qty refuses the write.
-        $product = Cart::where([
-            'id' => $request['key'],
-            'customer_id' => ($user == 'offline' ? (session('guest_id') ?? $request['guest_id']) : $user['id']),
-        ])->first();
+        // Scoped to the requester, by BOTH halves of who that is (A2-10): an unscoped find() would read a row belonging to somebody
+        // else whenever a client sends an arbitrary key, even though update_cart_qty refuses the write -- and `customer_id` alone left
+        // the guest filed under that same integer inside the scope, whose price and quantity this answer is built from.
+        $product = Cart::ownedBy(
+            shopperId: $user == 'offline' ? (session('guest_id') ?? $request['guest_id']) : $user['id'],
+            byAGuest: $user == 'offline',
+        )->where('id', $request['key'])->first();
 
         if (!$product) {
             return response()->json([

@@ -10,6 +10,7 @@ use App\Models\OrderStatusHistory;
 use App\Models\ShippingMethod;
 use Carbon\Carbon;
 use App\Models\Cart;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use App\Models\Shop;
 use App\Models\User;
@@ -2825,7 +2826,14 @@ Log::warning('Delivery Syria: parcel saved successfully', [
     }
     public static function generateOrderAgain($request): array
     {
-        $orderProducts = OrderDetail::where('order_id', $request->order_id)->get();
+        $user = Helpers::getCustomerInformation($request);
+        // THEIR OWN order, which nothing asked before: both routes read the lines of whatever `order_id` arrived and copied them into the
+        // caller's cart, so a signed-in customer could post a stranger's order number and learn what that stranger had bought -- on a
+        // pharmacy catalogue, which medicines. `Order::ownedByCustomer()` is the rule, so a guest's order of the caller's own id is not
+        // theirs to order again either (A2-10).
+        $orderProducts = OrderDetail::where('order_id', $request->order_id)
+            ->whereHas('order', static fn (Builder $order): Builder => $order->ownedByCustomer(customerId: $user == 'offline' ? null : $user->id))
+            ->get();
         $orderProductCount = $orderProducts->count();
         $addToCartCount = 0;
         $failedAddToCartCount = 0;
@@ -2872,13 +2880,16 @@ Log::warning('Delivery Syria: parcel saved successfully', [
                         }
                     }
 
-                    $user = Helpers::getCustomerInformation($request);
                     // Generate Group ID Start
-                    $cartCheck = Cart::where([
-                        'customer_id' => $user['id'],
-                        'seller_id' => ($product->added_by == 'admin') ? 1 : $product->user_id,
-                        'seller_is' => $product->added_by
-                    ])->first();
+                    // The CUSTOMER'S own cart group, asked by both halves of who owns a cart row (A2-10). Both routes that order again are
+                    // behind a signed-in customer (`customer` on the website, `auth:api` on the app), so the owner is never a guest --
+                    // but `customer_id` alone also matched the GUEST filed under that same integer, and the group id read from a guest's
+                    // row is the group these new rows would then have joined.
+                    $cartCheck = Cart::ownedBy(shopperId: $user['id'], byAGuest: false)
+                        ->where([
+                            'seller_id' => ($product->added_by == 'admin') ? 1 : $product->user_id,
+                            'seller_is' => $product->added_by
+                        ])->first();
 
                     if (isset($cartCheck)) {
                         $cartGroupId = $cartCheck['cart_group_id'];
@@ -2922,7 +2933,11 @@ Log::warning('Delivery Syria: parcel saved successfully', [
 
                     $tax = Helpers::tax_calculation(product: $product, price: $price, tax: $product['tax'], tax_type: 'percent');
                     if ($productValid && $price != 0) {
-                        $cartExist = Cart::where(['customer_id' => $user['id'], 'variations' => $orderProduct->variation, 'product_id' => $orderProduct->product_id])->first();
+                        // The same question again (A2-10), and here the answer was WRITTEN to: a guest's row of this product and variation
+                        // answered as the customer's own, so the branch below set the quantity on the GUEST's line and counted the item
+                        // as added while the customer's cart gained nothing.
+                        $cartExist = Cart::ownedBy(shopperId: $user['id'], byAGuest: false)
+                            ->where(['variations' => $orderProduct->variation, 'product_id' => $orderProduct->product_id])->first();
                         $orderProductQuantity = $orderProduct->qty < $product['minimum_order_qty'] ? $product['minimum_order_qty'] : $orderProduct->qty;
 
                         if (!$cartExist) {

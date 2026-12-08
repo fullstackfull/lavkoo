@@ -434,7 +434,7 @@ class WebController extends Controller
     public function checkout_details(Request $request)
     {
         if (
-            (!auth('customer')->check() || Cart::where(['customer_id' => auth('customer')->id()])->count() < 1)
+            (!auth('customer')->check() || Cart::ownedBy(shopperId: auth('customer')->id(), byAGuest: false)->count() < 1)
             && (!getWebConfig(name: 'guest_checkout') || !session()->has('guest_id') || !session('guest_id'))
         ) {
             Toastr::error(translate('please_login_your_account'));
@@ -497,7 +497,7 @@ class WebController extends Controller
         }
 
         if (
-            !((auth('customer')->check() && Cart::where(['customer_id' => auth('customer')->id()])->count() > 0)
+            !((auth('customer')->check() && Cart::ownedBy(shopperId: auth('customer')->id(), byAGuest: false)->count() > 0)
             || (getWebConfig(name: 'guest_checkout') && session()->has('guest_id') && session('guest_id')))
         ) {
             Toastr::warning(translate('please_login_your_account'));
@@ -1112,7 +1112,7 @@ class WebController extends Controller
     {
 
         if (
-            (auth('customer')->check() && Cart::where(['customer_id' => auth('customer')->id()])->count() > 0)
+            (auth('customer')->check() && Cart::ownedBy(shopperId: auth('customer')->id(), byAGuest: false)->count() > 0)
             || (getWebConfig(name: 'guest_checkout') && session()->has('guest_id') && session('guest_id'))
         ) {
             ProductManager::updateProductPriceInCartList(request: $request);
