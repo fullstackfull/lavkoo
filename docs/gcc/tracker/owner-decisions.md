@@ -1301,6 +1301,14 @@ marker ourselves would be asserting an approval that was not given, so it was no
    [PR 226](https://github.com/fullstackfull/lavkoo/pull/226), or say so here and we will). Saudi behaviour does not change: the
    keys are the platform's own and the server answers them today; only the RECORDING gains them. The diff is additive and already
    measured, and it makes the pack prove the shape a Saudi device is really served.
+
+   **What it costs on the customer app, measured rather than guessed.** The app's own guard found the one step the first attempt
+   missed, which is why its run was red: `test/customer_v1_answer_shapes_test.dart` keeps a `noRowOfThatKind` list of keys the app
+   reads and the backend's recorded world does not answer, and it REFUSES an excuse the server does in fact answer. The three keys
+   are on that list for the orders binding, reasoned as "the delivery-service keys are a provider's". So the app side is: the three
+   strings come off that list, its reason loses that clause, and `test/fixtures/customer_v1_expected_keys.json` gains the twelve
+   paths — three keys on each of the four order endpoints. The guard working is the evidence that the two repositories cannot drift
+   apart here unnoticed.
 2. **Leave the pack as it is.** Nothing is blocked today. The cost is in the next change, not this one: any fixture addition that
    declares a production column in the shared world adds a key to a frozen answer and reds the pack again, and the pack proves a
    shape that is a little narrower than production's.
