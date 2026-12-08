@@ -19,6 +19,11 @@ use PHPUnit\Framework\TestCase;
  * A shallow clone has no base commit and cannot do the strong check. This test SKIPS there rather than passing: a citation check that
  * silently degrades to nothing is the failure it exists to prevent, and a skip with a reason is visible in `--display-skipped`, which the
  * SQLite jobs pass.
+ *
+ * A fifth of the citations name the two Flutter repositories, which a job that has only this one cannot follow. `--repo-root` hands the
+ * tool a checkout of one, and the cases below hold both halves of that: with a checkout a fabricated citation of a Flutter file is caught,
+ * and WITHOUT one such a citation is counted and reported unfollowed rather than failing -- which is what keeps a one-repository CI job
+ * green while the figure stays honest about what was checked.
  */
 class AuditCitationsResolveTest extends TestCase
 {
@@ -87,8 +92,113 @@ class AuditCitationsResolveTest extends TestCase
         $this->assertGreaterThanOrEqual(2480, $rows['with_a_file_and_a_tag'], 'fewer findings carry a file:line and a tag than on 2026-11-25');
     }
 
-    /** @return array<string, mixed> */
-    private function checkerOn(string $directory, int $expectedExit = 0): array
+    // ---- the two Flutter repositories, which this one has to be handed ----------------------------------------------------------
+
+    /**
+     * Every citation of a Flutter repository resolves too, when a checkout of it is at hand.
+     *
+     * This is the half a job with one repository cannot run, so it skips there rather than passing. Where the checkouts ARE present -- a
+     * session that holds all three -- it is the strongest statement this tool makes: every citation under `docs/gcc`, of all three
+     * repositories, names a file and a line that can be opened.
+     */
+    public function test_every_citation_of_the_flutter_repositories_resolves_when_their_checkouts_are_given(): void
+    {
+        $report = $this->checkerOn('docs/gcc', given: $this->theFlutterCheckouts());
+
+        $this->assertSame([], $report['unresolved'], "These citations cannot be followed:\n  " . implode("\n  ", $report['unresolved']));
+        $this->assertSame(0, $report['not_resolved'], 'a checkout was given for each repository, so nothing is left unfollowed');
+        $this->assertStringStartsWith('pinned to ', $report['resolved_against']['lavkooapp']);
+        $this->assertStringStartsWith('pinned to ', $report['resolved_against']['lavkooappseller']);
+    }
+
+    public function test_a_fabricated_citation_of_a_flutter_file_is_caught_when_its_checkout_is_given(): void
+    {
+        $this->withAReportThatCites(
+            'base `lavkooapp@0df8b09`' . "\n\nA finding · `lavkooapp:lib/NoSuchThing.dart:12` · VERIFIED\n",
+            function (string $directory): void {
+                $report = $this->checkerOn($directory, expectedExit: 1, given: $this->theFlutterCheckouts());
+
+                $this->assertCount(1, $report['unresolved']);
+                $this->assertStringContainsString('NoSuchThing.dart', $report['unresolved'][0]);
+            },
+        );
+    }
+
+    /**
+     * And the same fabricated citation passes when no checkout is given, counted as unfollowed.
+     *
+     * Not a weakness but the point: a CI job that holds this repository alone must not go red for the two it has not got, and a figure that
+     * says how many citations were followed is the honest way to say so.
+     */
+    public function test_a_citation_of_a_repository_with_no_checkout_is_counted_and_not_followed(): void
+    {
+        $this->withAReportThatCites(
+            'base `lavkooapp@0df8b09`' . "\n\nA finding · `lavkooapp:lib/NoSuchThing.dart:12` · VERIFIED\n",
+            function (string $directory): void {
+                $report = $this->checkerOn($directory);
+
+                $this->assertSame([], $report['unresolved']);
+                $this->assertSame(1, $report['not_resolved']);
+                $this->assertArrayNotHasKey('lavkooapp', $report['resolved_against']);
+            },
+        );
+    }
+
+    public function test_the_tool_refuses_a_repo_root_that_names_no_repository_of_this_programme(): void
+    {
+        $root = dirname(__DIR__, 3);
+        exec(
+            'php ' . escapeshellarg($root . '/' . self::TOOL) . ' --json --repo-root=' . escapeshellarg('not-a-repo=' . $root) . ' 2>&1',
+            $output,
+            $status,
+        );
+
+        $this->assertSame(2, $status, implode("\n", $output));
+        $this->assertStringContainsString('expected <repository>=<directory>', implode("\n", $output));
+    }
+
+    // ---- helpers ---------------------------------------------------------------------------------------------------------------
+
+    /**
+     * The checkouts of the two Flutter repositories beside this one, or a skip saying there are none.
+     *
+     * @return list<string>
+     */
+    private function theFlutterCheckouts(): array
+    {
+        $beside = dirname(dirname(__DIR__, 3));
+        $given = [];
+
+        foreach (['lavkooapp', 'lavkooappseller'] as $repository) {
+            if (!is_dir($beside . '/' . $repository . '/.git')) {
+                $this->markTestSkipped('this machine holds no checkout of ' . $repository . ', so its citations cannot be followed from here');
+            }
+
+            $given[] = '--repo-root=' . $repository . '=' . $beside . '/' . $repository;
+        }
+
+        return $given;
+    }
+
+    private function withAReportThatCites(string $markdown, callable $check): void
+    {
+        $directory = sys_get_temp_dir() . '/citations-flutter-' . getmypid() . '-' . substr(md5($markdown), 0, 8);
+        @mkdir($directory);
+        file_put_contents($directory . '/report.md', $markdown);
+
+        try {
+            $check($directory);
+        } finally {
+            @unlink($directory . '/report.md');
+            @rmdir($directory);
+        }
+    }
+
+    /**
+     * @param list<string> $given extra arguments, such as the `--repo-root` of a repository beside this one
+     * @return array<string, mixed>
+     */
+    private function checkerOn(string $directory, int $expectedExit = 0, array $given = []): array
     {
         $root = dirname(__DIR__, 3);
 
@@ -96,7 +206,8 @@ class AuditCitationsResolveTest extends TestCase
             $this->markTestSkipped('this clone does not hold the SHA the reports were read at, so the citations cannot be pinned to it (a shallow checkout)');
         }
 
-        $command = 'php ' . escapeshellarg($root . '/' . self::TOOL) . ' --json --dir=' . escapeshellarg($directory) . ' 2>&1';
+        $command = 'php ' . escapeshellarg($root . '/' . self::TOOL) . ' --json --dir=' . escapeshellarg($directory)
+            . ($given === [] ? '' : ' ' . implode(' ', array_map('escapeshellarg', $given))) . ' 2>&1';
         exec($command, $output, $status);
 
         $report = json_decode(implode("\n", $output), true);
