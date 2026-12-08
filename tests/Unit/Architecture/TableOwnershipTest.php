@@ -28,8 +28,8 @@ class TableOwnershipTest extends TestCase
 {
     private const REGISTER = 'docs/gcc/table-ownership.json';
 
-    /** Every scope a table may be given. `by` is required for all but these two. */
-    private const SCOPES_WITHOUT_AN_OWNER_COLUMN = ['global', 'inherited'];
+    /** Every scope a table may be given. `by` is required for all but these three, which have no owner column to name. */
+    private const SCOPES_WITHOUT_AN_OWNER_COLUMN = ['global', 'inherited', 'module_unscoped'];
 
     public function test_every_table_a_migration_creates_is_classified(): void
     {
@@ -98,6 +98,63 @@ class TableOwnershipTest extends TestCase
             [],
             array_values(array_diff($frozen, $inherited)),
             'These tables left `inherited`. That is progress -- take them out of inherited_frozen_at so the bucket keeps shrinking.',
+        );
+    }
+
+    /**
+     * The second frozen bucket, and why there are two.
+     *
+     * `module_unscoped` says the same thing `inherited` says -- the scope is not decided -- about a different set of tables: the ones a
+     * module's own migrations create, which this file could not see until its glob was widened. They could not be filed `inherited`
+     * without breaking that bucket's promise to shrink, and they could not be called `global` without claiming there is nothing per
+     * country to carry, which is exactly the question nobody has answered for them. So they have a bucket of their own, frozen the same
+     * way: classifying one properly is progress the guard notices, and adding to it is refused.
+     */
+    public function test_nothing_new_is_filed_as_module_unscoped(): void
+    {
+        $register = $this->register();
+        $frozen = $register['module_unscoped_frozen_at'];
+
+        $undecided = [];
+        foreach ($register['tables'] as $table => $entry) {
+            if (($entry['scope'] ?? null) === 'module_unscoped') {
+                $undecided[] = $table;
+            }
+        }
+        sort($undecided);
+        sort($frozen);
+
+        $this->assertNotEmpty($frozen, 'the frozen list is empty, so this test would pass whatever the register did');
+        $this->assertSame(
+            [],
+            array_values(array_diff($undecided, $frozen)),
+            'These tables are classified `module_unscoped` and are not in the frozen list: a table classified after today must name a real owner scope.',
+        );
+        $this->assertSame(
+            [],
+            array_values(array_diff($frozen, $undecided)),
+            'These tables left `module_unscoped`. That is progress -- take them out of module_unscoped_frozen_at so the bucket keeps shrinking.',
+        );
+    }
+
+    /**
+     * The modules are really read, which is what makes the three scans above mean what they say.
+     *
+     * Without this, a glob that silently stopped matching `Modules/*` would take the guard back to the blindness it was widened out of
+     * and every other test here would still pass.
+     */
+    public function test_the_scan_reads_the_modules_own_migrations(): void
+    {
+        $created = $this->tablesCreatedByMigrations();
+
+        $this->assertSame(
+            [],
+            array_values(array_diff(['taxes', 'order_taxes', 'blogs', 'ai_settings'], array_keys($created))),
+            'the scan no longer finds tables the modules create, so its silence about them proves nothing',
+        );
+        $this->assertNotEmpty(
+            array_filter($this->migrationFiles(), static fn (string $file): bool => str_contains($file, '/Modules/')),
+            'no migration file under Modules/ was read at all',
         );
     }
 
@@ -279,9 +336,21 @@ class TableOwnershipTest extends TestCase
     }
 
     /** @return list<string> */
+    /**
+     * Every migration of this repository, the modules' own included.
+     *
+     * `Modules/` holds four self-contained mini-apps that ship their own migrations, and reading only `database/migrations` made all four
+     * of this file's scans blind to them: eleven tables that a migration of this repository creates (AI 2, Blog 4, TaxModule 5) had no
+     * recorded owner scope, and the register's promise -- "every table a migration of this repository creates" -- could not see that it
+     * was unkept. The blanket-`country_id` scan and the `declares` scan were blind in the same place, so widening the glob widens all
+     * four at once.
+     */
     private function migrationFiles(): array
     {
-        return glob($this->basePath() . '/database/migrations/*.php') ?: [];
+        return [
+            ...glob($this->basePath() . '/database/migrations/*.php') ?: [],
+            ...glob($this->basePath() . '/Modules/*/database/migrations/*.php') ?: [],
+        ];
     }
 
     /** @return array{tables: array<string, array<string, string>>, scopes: array<string, string>, declares: array<string, list<string>>, inherited_frozen_at: list<string>} */

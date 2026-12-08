@@ -4470,8 +4470,10 @@ app-main evidence cards that still recorded a formatting red.
 So no row in this set is one CI run away; the three that were are the flips above.
 
 **The largest remaining item that is genuinely code and not a decision is `axis-a`:228** — every table having a recorded
-owner scope. `docs/gcc/table-ownership.json` classifies 161 tables with eleven named scopes and is machine-checked, but
-**119 model tables have no entry**, among them `users`, `shops`, `sellers`, `transactions` and `shipping_methods`. They are
+owner scope. `docs/gcc/table-ownership.json` classifies 180 tables with twelve named scopes and is machine-checked, but
+**107 model tables have no entry**, among them `users`, `shops`, `sellers`, `transactions` and `shipping_methods`. (Those two
+figures are the corrected ones: the card this paragraph was read from still said 161 and 119, and the round-18 section below
+says why.) They are
 absent for a structural reason: the platform's original schema arrives from `installation/backup/database.sql`, which is
 gitignored and not in the repository, so a migration-source scan cannot see those tables, and the register's own guard
 `test_the_register_speaks_only_for_the_tables_this_repositorys_migrations_create` **fails if the register starts classifying
@@ -4485,3 +4487,53 @@ whoever takes it next.
 It is not a deployment and not a release. The overlay is an artifact that deploys nothing; G0 remains open; no production
 database, payment, shipment or credential was touched in this round; and no seller app version changed. Production deployment
 stays a separate stage from merging to `main`, exactly as the standing authority at the head of this file requires.
+
+---
+
+## Round 18 — the ownership register had never read the modules (2026-12-08)
+
+Round 17's record, above, named `axis-a`:228 as the largest remaining item that is code rather than a decision, and sized it as
+about 119 per-table judgments on the dump's tables. **Part of that was not the dump at all. It was a blind spot in the guard.**
+
+`TableOwnershipTest::migrationFiles()` globbed `database/migrations` only. `Modules/` holds four self-contained mini-apps that
+ship their own migrations — fourteen files — and every one of this file's four scans was blind to them. So **eleven tables that a
+migration of this repository creates had no recorded owner scope**: `ai_settings` and `ai_setting_logs` (AI); `blogs`,
+`blog_categories`, `blog_seos`, `blog_translations` (Blog); `taxes`, `system_tax_setups`, `tax_additional_setups`, `taxables`
+and `order_taxes` (TaxModule). The register's own promise — "the owner scope of every table a migration of this repository
+creates" — could not see that it was unkept, because the thing that would have noticed was reading the wrong directory. **DECISIONS
+guardrail 3 was blind in the same place**: its blanket-`country_id` scan read the same glob, so a module migration could have
+added one for a year without a red test. So could an unreadable `Schema::create` have escaped the `declares` map.
+
+**The eleven are classified from their real `Schema::create` columns, read rather than guessed.** `taxes` and
+`system_tax_setups` each carry their own indexed `country_code` and are `country` — a null row there is the platform-wide default
+the single-market platform had, which is why the column is the owner and not a key into a `countries` table that
+`ARCHITECTURE_AS_BUILT` records as NOT BUILT. `taxables`, `tax_additional_setups` and `order_taxes` are `derived` through
+`system_tax_setup_id`; for `order_taxes` that is a deliberate choice among three candidates, because it is the only one of them
+that is neither nullable nor polymorphic (`order_id`/`order_type` and `seller_id`/`seller_type` are both). `ai_settings` is
+genuinely `global` — a provider credential is not a thing a market has one of — and `ai_setting_logs` is `seller` by `seller_id`.
+
+**The Blog module's four needed a scope that did not exist, and inventing one was the honest move.** They carry no owner key of
+any kind, and nothing in `Modules/Blog` reads a storefront, market or country — the model's only global scope is `translate`. So
+`global` was unavailable: its definition claims there is nothing per country to carry, and for editorial content across six
+markets that is exactly the open question. `inherited` was unavailable too: it is frozen by name and means the dump's tables, and
+adding to it would break the one promise that bucket makes, which is to shrink. A twelfth scope, **`module_unscoped`**, says what
+is true — the module was written before the six-market question was asked of it, and the answer is open — and it is **frozen at
+those four exactly as `inherited` is**, with `test_nothing_new_is_filed_as_module_unscoped` refusing a fifth.
+`test_the_scan_reads_the_modules_own_migrations` keeps the widening from silently reverting, which would otherwise leave every
+other test here passing over the blindness it was widened out of.
+
+**Teeth, three mutations, each killed by the right test and each naming its file and line:** narrowing the glob again fails three
+tests (the classification scan, the modules-are-read scan and the boundary scan); filing a twelfth table `module_unscoped`
+without freezing it fails the frozen test; and a probe `country_id` planted in `create_taxes_table.php` is reported by guardrail 3
+at line 21 — which it would **not** have been the day before.
+
+**Figures corrected rather than restated.** The register holds **180 tables** under **twelve** named scopes, of which **74 are
+undecided** (70 `inherited` plus the 4 new `module_unscoped`), and **107 model tables** still have no entry. The card and the
+round-17 paragraph above both said 161 tables and 119 unrecorded; those were stale by a round, and both are fixed. What remains
+of `axis-a`:228 is what it always was and no more: 107 of the dump's tables need a per-table ownership judgment, and the boundary
+test still refuses to let the register pretend otherwise.
+
+**The rule this pass adds.** *A guard is only as wide as its glob, and a narrow glob fails silently in the one direction nobody
+checks.* Four scans in one file shared a single directory list, and all four were wrong together — so the test that proves the
+list is wide enough is worth as much as the scans themselves. Where a guard enumerates sources, assert what it must find, not
+only what it must not.
