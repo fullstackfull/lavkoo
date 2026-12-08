@@ -8,6 +8,7 @@ use App\Http\Controllers\RestAPI\v2\seller\OrderController as SellerApiV2OrderCo
 use App\Http\Controllers\RestAPI\v3\seller\OrderController as SellerApiV3OrderController;
 use App\Http\Controllers\Vendor\Order\OrderController as VendorOrderController;
 use App\Models\Seller;
+use App\Models\User;
 use App\Repositories\WalletTransactionRepository;
 use App\Services\DeliveryManWalletService;
 use App\Services\OrderStatusHistoryService;
@@ -435,6 +436,122 @@ class ReferralRewardCharacterizationTest extends TestCase
         $this->assertEqualsWithDelta(10.0, $this->walletBalance(self::REFERRER_ID), 0.000001);
     }
 
+    // ---- a guest's order filed under the referee's own id (A2-10) --------------------------------------------------------------------
+    //
+    // A guest checkout files its order under an id from `guest_users`' own auto-increment counter, which starts at 1 exactly as the
+    // customers' does, so the same integer names a registered customer and a guest. Each of the five writers counted the referee's
+    // delivered and paid orders by `customer_id` alone, so a stranger's guest order raised that count to two and the reward was never
+    // paid -- silently, because "not the first order" is nothing to do. The count now asks `Order::ownedByCustomer()` through
+    // `ReferralRewardService`, so the guest's order is not the referee's.
+
+    public function test_shared_writer_pays_the_referrer_though_a_guests_order_shares_the_referees_id(): void
+    {
+        $this->aGuestsOrderUnderTheReferee(id: 90);
+        $this->makeOrder(id: 100);
+
+        OrderManager::generateReferBonusForFirstOrder(orderId: 100);
+
+        $rows = $this->referralRows();
+        $this->assertCount(1, $rows, "a guest's order is nobody's, so this is still the referee's first");
+        $this->assertSame(self::REFERRER_ID, (int) $rows[0]->user_id);
+        $this->assertEqualsWithDelta(10.0, $this->walletBalance(self::REFERRER_ID), 0.000001);
+    }
+
+    public function test_vendor_panel_pays_the_referrer_though_a_guests_order_shares_the_referees_id(): void
+    {
+        $this->aGuestsOrderUnderTheReferee(id: 90);
+        $this->makeOrder(id: 100, attributes: ['order_status' => 'confirmed', 'seller_id' => self::SELLER_ID, 'seller_is' => 'seller']);
+
+        $this->deliverThroughVendorPanel(orderId: 100);
+
+        $rows = $this->referralRows(userId: null);
+        $this->assertCount(1, $rows);
+        $this->assertSame(self::REFERRER_ID, (int) $rows[0]->user_id);
+    }
+
+    public function test_delivery_man_app_pays_the_referrer_though_a_guests_order_shares_the_referees_id(): void
+    {
+        $this->aGuestsOrderUnderTheReferee(id: 90);
+        $this->makeOrder(id: 100, attributes: ['order_status' => 'out_for_delivery', 'delivery_man_id' => self::DELIVERY_MAN_ID]);
+
+        $this->deliverThroughDeliveryManApp(orderId: 100);
+
+        $rows = $this->referralRows(userId: null);
+        $this->assertCount(1, $rows);
+        $this->assertSame(self::REFERRER_ID, (int) $rows[0]->user_id);
+    }
+
+    public function test_seller_api_v3_order_detail_status_pays_the_referrer_though_a_guests_order_shares_the_referees_id(): void
+    {
+        $this->aGuestsOrderUnderTheReferee(id: 90);
+        $this->makeOrder(id: 100, attributes: $this->undeliveredVendorOrder());
+
+        $this->deliverThroughSellerApiV3OrderDetailStatus(orderId: 100);
+
+        $rows = $this->referralRows(userId: null);
+        $this->assertCount(1, $rows);
+        $this->assertSame(self::REFERRER_ID, (int) $rows[0]->user_id);
+    }
+
+    public function test_seller_api_v3_update_order_details_pays_the_referrer_though_a_guests_order_shares_the_referees_id(): void
+    {
+        $this->aGuestsOrderUnderTheReferee(id: 90);
+        $this->makeOrder(id: 100, attributes: $this->undeliveredVendorOrder());
+
+        $this->deliverThroughSellerApiV3UpdateOrderDetails(orderId: 100);
+
+        $rows = $this->referralRows(userId: null);
+        $this->assertCount(1, $rows);
+        $this->assertSame(self::REFERRER_ID, (int) $rows[0]->user_id);
+    }
+
+    /**
+     * The referee's OWN discount, which the checkout offers while they have yet to have an ordinary order delivered.
+     *
+     * The other side of the same count and the other side of the same loss: a stranger's guest order read as a delivered purchase of
+     * theirs, and the discount they were entitled to was not offered.
+     */
+    public function test_the_referees_own_discount_is_still_offered_though_a_guests_order_shares_their_id(): void
+    {
+        $this->theRefereeWasReferred();
+        $this->aGuestsOrderUnderTheReferee(id: 90);
+
+        $this->assertNotNull(
+            OrderManager::checkCustomerReferralDiscount($this->asTheReferee()),
+            "a guest's delivered order is nobody's, so the referee has still had none of their own delivered",
+        );
+    }
+
+    public function test_the_referees_own_discount_is_spent_once_an_order_of_their_own_has_been_delivered(): void
+    {
+        $this->theRefereeWasReferred();
+        $this->makeOrder(id: 100);
+
+        $this->assertNull(OrderManager::checkCustomerReferralDiscount($this->asTheReferee()));
+    }
+
+    private function theRefereeWasReferred(): void
+    {
+        DB::table('referral_customers')->insert([
+            'user_id' => self::REFEREE_ID, 'refer_by' => self::REFERRER_ID, 'is_used' => 0, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+
+    /** A request the referee signed, which is how `Helpers::getCustomerInformation()` finds the caller of the checkout. */
+    private function asTheReferee(): Request
+    {
+        $request = Request::create('/api/v1/customer/order/place', 'POST');
+        $request->setUserResolver(static fn (): ?User => User::find(self::REFEREE_ID));
+
+        return $request;
+    }
+
+    /** The referee's own id, `is_guest = 1`: delivered and paid for, so the count that misses the second half counts it. */
+    private function aGuestsOrderUnderTheReferee(int $id): void
+    {
+        $this->makeOrder(id: $id, attributes: ['is_guest' => 1]);
+    }
+
     private function undeliveredVendorOrder(): array
     {
         return ['order_status' => 'confirmed', 'payment_status' => 'unpaid', 'payment_method' => 'cash_on_delivery', 'seller_id' => self::SELLER_ID, 'seller_is' => 'seller'];
@@ -587,6 +704,7 @@ class ReferralRewardCharacterizationTest extends TestCase
             $table->string('app_language')->default('en');
             $table->timestamps();
         });
+        $this->createStoragesTable();
         Schema::create('business_settings', function (Blueprint $table) {
             $table->id();
             $table->string('type');

@@ -96,7 +96,7 @@ class OrderEditController extends Controller
             return response()->json(['message' => 'Unauthorized'], 401);
         }
 
-        $order = Order::with(['latestEditHistory'])->where(['id' => $request['order_id'], 'customer_id' => $user['id'], 'is_guest' => 0])->first();
+        $order = Order::with(['latestEditHistory'])->where('id', $request['order_id'])->ownedByCustomer(customerId: $user['id'])->first();
         if (!$order) {
             return response()->json(['message' => translate('Order_not_found')], 401);
         }

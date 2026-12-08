@@ -784,7 +784,9 @@ class ProductController extends Controller
         $offset = (int)($request['offset'] ?? 1);
 
         if ($user != 'offline') {
-            $orders = $this->order->where(['customer_id' => $user->id])->with(['details'])->get();
+            // Their OWN orders (A2-10): by `customer_id` alone this read a guest's basket of the same id, so the categories a stranger
+            // had bought from steered what this customer was recommended.
+            $orders = $this->order->ownedByCustomer(customerId: $user->id)->with(['details'])->get();
 
             if ($orders) {
                 $orders = $orders?->map(function ($order) {

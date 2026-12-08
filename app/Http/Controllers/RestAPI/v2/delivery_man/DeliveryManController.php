@@ -259,10 +259,12 @@ class DeliveryManController extends Controller
         if (!$order->is_guest && $walletStatus == 1 && $refEarningStatus == 1 && $request['status'] == 'delivered' && $order->payment_status == 'paid') {
 
             $customer = User::find($order->customer_id);
-            $isFirstOrder = Order::where(['customer_id' => $order->customer_id, 'order_status' => 'delivered', 'payment_status' => 'paid'])->count();
+            // The one first-order rule (A2-10): the referee's OWN delivered orders. Counted here by `customer_id` alone, a stranger's
+            // guest order filed under the same id made the count two and the reward was never paid, silently.
+            $isTheirFirstOrder = $this->referralRewards->isTheCustomersFirstDeliveredOrder(customerId: $order->customer_id);
             $referredByUser = User::find($customer->referred_by);
 
-            if ($isFirstOrder == 1 && isset($customer->referred_by) && isset($referredByUser)) {
+            if ($isTheirFirstOrder && isset($customer->referred_by) && isset($referredByUser)) {
                 $this->referralRewards->creditOnce(
                     refereeId: $customer->id,
                     beneficiaryId: $referredByUser->id,
@@ -540,7 +542,7 @@ class DeliveryManController extends Controller
                 }
             })->pluck('id');
 
-            $order = Order::whereIn('customer_id', $users)->where('delivery_man_id', $delivery_man->id)->get();
+            $order = Order::ownedByCustomers(customerIds: $users)->where('delivery_man_id', $delivery_man->id)->get();
 
             if (!empty(json_decode($order))) {
                 return response()->json($order, 200);

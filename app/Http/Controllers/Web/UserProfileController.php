@@ -369,7 +369,8 @@ class UserProfileController extends Controller
     public function account_order_details(Request $request): View|RedirectResponse
     {
         $availablePaymentMethod = [];
-        $order = $this->order->with(['deliveryManReview', 'customer', 'offlinePayments', 'details.productAllStatus', 'details.refundRequest'])->where(['id' => $request['id'], 'customer_id' => auth('customer')->id(), 'is_guest' => '0'])->first();
+        $order = $this->order->with(['deliveryManReview', 'customer', 'offlinePayments', 'details.productAllStatus', 'details.refundRequest'])
+            ->where('id', $request['id'])->ownedByCustomer(customerId: auth('customer')->id())->first();
 
         if ($order) {
             $offlinePaymentMethods = app(OfferedOfflinePaymentMethod::class)->listForCustomers()->get();
@@ -1044,8 +1045,10 @@ class UserProfileController extends Controller
 
     public function submit_review(Request $request, $id): View|RedirectResponse
     {
+        // Whose order the line belongs to, asked by the scope that carries `is_guest = 0` (A2-10): `customer_id` alone opened the review
+        // form for a line of a guest's paid order, which the eligibility rule then refused at submit time.
         $order_details = OrderDetail::where(['id' => $id])->whereHas('order', function ($q) {
-            $q->where(['customer_id' => auth('customer')->id(), 'payment_status' => 'paid']);
+            $q->ownedByCustomer(customerId: auth('customer')->id())->where('payment_status', 'paid');
         })->first();
 
         if (!$order_details) {

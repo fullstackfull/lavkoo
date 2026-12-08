@@ -196,6 +196,25 @@ trait BuildsReferralRewardWorld
         DB::table('delivery_men')->insert(['id' => self::DELIVERY_MAN_ID, 'f_name' => 'Courier']);
     }
 
+    /**
+     * Where a customer's picture is kept.
+     *
+     * Reading a customer reads this table: `User`'s `image_full_url` accessor is appended to every array and JSON copy of the model, so a
+     * world that holds `users` without `storages` breaks on any read that renders a customer -- which `Helpers::getCustomerInformation()`
+     * does, on the referral path these worlds drive.
+     */
+    protected function createStoragesTable(): void
+    {
+        Schema::create('storages', function (Blueprint $table) {
+            $table->id();
+            $table->string('data_type');
+            $table->string('data_id', 100)->index();
+            $table->string('key')->nullable();
+            $table->string('value')->index();
+            $table->timestamps();
+        });
+    }
+
     protected function createTables(): void
     {
         Schema::create('users', function (Blueprint $table) {
@@ -216,6 +235,7 @@ trait BuildsReferralRewardWorld
             $table->string('app_language')->default('en');
             $table->timestamps();
         });
+        $this->createStoragesTable();
         Schema::create('business_settings', function (Blueprint $table) {
             $table->id();
             $table->string('type');

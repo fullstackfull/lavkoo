@@ -926,8 +926,10 @@ class OrderManager
         $user = Helpers::getCustomerInformation($request);
         if ($user != 'offline') {
             $referralCustomer = ReferralCustomer::where('user_id', $user['id'])->where('is_used', 0)->first();
-            $isFirstOrder = Order::where(['customer_id' => $user['id'], 'order_status' => 'delivered', 'payment_status' => 'paid', 'order_type' => 'default_type'])->count();
-            return $referralCustomer && $isFirstOrder <= 0 ? $referralCustomer : null;
+            // Their OWN orders (A2-10): asked by `customer_id` alone, a stranger's guest order filed under the same id read as a delivered
+            // purchase of theirs and took the referral discount away from somebody entitled to it.
+            $hasNotOrderedYet = app(ReferralRewardService::class)->customerHasNoDeliveredOrderYet(customerId: $user['id']);
+            return $referralCustomer && $hasNotOrderedYet ? $referralCustomer : null;
         }
         return null;
     }
@@ -973,9 +975,11 @@ class OrderManager
 
         if (!$order['is_guest'] && $refEarningStatus == 1 && $order['order_status'] == 'delivered') {
             $customer = User::where(['id' => $order['customer_id']])->first();
-            $isFirstOrder = Order::where(['customer_id' => $order['customer_id'], 'order_status' => 'delivered', 'payment_status' => 'paid'])->count();
+            // The one first-order rule (A2-10): the referee's OWN delivered orders. Counted here by `customer_id` alone, a stranger's
+            // guest order filed under the same id made the count two and the reward was never paid, silently.
+            $isTheirFirstOrder = app(ReferralRewardService::class)->isTheCustomersFirstDeliveredOrder(customerId: $order['customer_id']);
             $referredByUser = User::where(['id' => $customer['referred_by']])->first();
-            if ($isFirstOrder == 1 && isset($customer->referred_by) && isset($referredByUser)) {
+            if ($isTheirFirstOrder && isset($customer->referred_by) && isset($referredByUser)) {
                 app(ReferralRewardService::class)->creditOnce(
                     refereeId: $customer['id'],
                     beneficiaryId: $referredByUser['id'],
