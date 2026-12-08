@@ -4702,3 +4702,72 @@ test at all, and those are the genuine remainder.
 **The rule this pass adds.** *A stale record and a precise one look identical from the outside.* Both say `none` next to a test
 name. The difference is only in the sentence after it, which no script can read — so the measurement had to be nine files opened
 and read, and the mechanical count was wrong in the direction that would have flattered the result.
+
+---
+
+## Round 18, fifth finding — a criterion left CODED because a reviewer sampled where a census was needed (2026-12-08)
+
+**What was measured first.** The 131 CODED criteria, asked a narrower question than round 17's: which of them name no test that
+exists? **52**, of which 33 carry no hold word. Reading those 33 individually is where the value was, and two readings corrected
+me before any code was written:
+
+- **D1-10's two CODED refund criteria are not waiting on a test.** Each states substantive reasons at length — off behind two
+  switches, 2 of 6 money paths wired, four shapes that answer null, and the refund-time rate still an input to what the buyer
+  RECEIVES — and the second raises a question only the owner can answer: *is a refund owed the money at the moment it is paid, or
+  the purchasing power of the original payment?* My hold-word scan missed all of that because the reasons are written in prose, not
+  in keywords. Nothing was written for D1-10.
+- **B-05's marketplace criterion WAS waiting, and its card said exactly what for:** "the reviewer did not re-derive the marketplace
+  half independently, and this is a draft on an unmerged base behind a switch that ships off."
+
+**Both of those reasons are now gone, and the first was closed by doing the thing it asked for.** `ChannelAccountCountry`
+(`7df7b0f0`) and `ProductCodeScope` (`fe611b96`) are both on `origin/main`, so the base is not unmerged. And the marketplace half
+is now derived rather than sampled.
+
+**The gap, stated as a number.** `ChannelAccountCountry::AMAZON_MARKETPLACES` holds 20 marketplace ids: 2 Gulf, 18 foreign.
+`ChannelProductMatcherCountryTest` exercises the Egyptian, Turkish and United States ones. **Three of eighteen is a sample.** The
+other fifteen — Canada, Mexico, Brazil, Britain, Germany, France, Italy, Spain, the Netherlands, Sweden, Poland, India, Japan,
+Singapore, Australia — sat in production code untouched by any test.
+
+**Why that mattered, in the production docblock's own words.** The list is the only thing that tells a FOREIGN marketplace from an
+UNKNOWN one, and the two have opposite consequences: a foreign one is proposed nothing, because we hold no catalogue there; an
+unknown one has no country, nothing narrows it, and every country's copy of a shared code becomes a candidate for its listing. One
+line missing or wrong moves an account from the first state to the second, which is the cross-country catalogue mixing this axis
+exists to prevent, reached through a typo in a 14-character string no test read.
+
+**What was built.** `tests/Feature/Catalog/EveryAmazonMarketplaceIsAccountedForTest.php` reads the constant out of the production
+class by reflection and generates ONE CASE PER MARKETPLACE, so it holds no second copy of the list and cannot drift from it. The
+constant stays private: a public accessor would be production code changed for a test, and the point is to measure what ships.
+Which countries the platform serves is read at runtime from `ProductCountry::options()`, so a seventh market moves the
+expectations instead of making them stale. Three outcomes held apart, because a test where everything answers "nothing" proves
+nothing: served country → SUGGESTED, that country's own product and no other; unserved → UNMAPPED, no product and no suggestion;
+an id the list does not hold → CONFLICT. **42 tests / 143 assertions green on SQLite 8.3 and on MariaDB 10.11.14 under
+`DB_STRICT_TESTS=1`** (60 tables in `information_schema`, so the real server answered), with `tests/Feature/Catalog` 557 / 1,601
+green beside it.
+
+**Teeth, and the mutation that is NOT caught.** Three mutations applied to the production constant and reverted, the file left
+byte-identical to HEAD: dropping the Australian line **fails** the count; labelling Egypt's marketplace `SA` **fails** the
+served/foreign split; **mistyping one character of the Japanese id PASSES.** That third result contradicted what I had already
+written in the file's docblock, and the docblock was corrected rather than the claim quietly kept. It cannot be caught from inside
+this repository: everything here derives from the constant, so a wrong id is a different question asked and answered consistently,
+and which 14-character string Amazon really uses is a vendor fact. A fixture asserting it would only assert a second copy of the
+same data. So the third case carries the CONSEQUENCE of that mutation instead of a guard against it — in production a mistyped
+line means the real account arrives with an id the list does not hold, which is exactly the CONFLICT that case pins.
+
+**B-05 is now COMPLETE IN CODE: 1,558 MET / 130 CODED / 81 MISSING**, from `refresh_executive_assessment.php` only. In code is
+unchanged at 1,688, which is what a CODED → MET flip should do to it. Its `(5)` and `(10)` were discovery-era readings and are
+rewritten to the measured state, with every claim in the new `(10)` checked: `ProviderStorefrontCountry` read at
+`ProviderMappingService` line 156 and in `TorodMatchingController`, `ChannelAccountCountry` read by `ProductMatcher`, and nine
+files under `test/pos_scan` on `lavkooappseller`'s own `main` by `git ls-tree -r origin/main`. A first draft of that line claimed
+two things I had not checked; both were verified before it was written, and one was narrowed to name the test I had actually read.
+
+**The rule this pass adds.** *A sample and a census look identical in a green run.* Three marketplaces passing and eighteen
+marketplaces passing are the same line of output, and the card recorded the difference for three weeks — in the one place a
+reviewer thought to write it down — while nothing in CI could tell them apart.
+
+### Main's own run on the merge commit is fully green
+
+Run [48025894187](https://github.com/fullstackfull/lavkoo/actions/runs/48025894187) on `6e6d4ea4`, read to completion:
+**conclusion `success`, 59 jobs green, 3 skipped by design, zero not-green.** The four "Tests, SQLite" shards (PHP 8.2 and 8.3 ×
+two complementary `--filter`/`--exclude-filter` halves) run the whole suite between them and are among the green, which is the
+strongest citation this programme has. That closes the outstanding half of VERIFY THE FINAL CODE for the merged tree: what remains
+open is not the state of `main` but the owner's own decisions and the production stage, which stays separate from merging.
