@@ -5010,3 +5010,37 @@ read-check counts 1,769 criteria and 16,258 declared methods, so neither half ca
 
 **The rule this pass adds.** *A number that counts what a tool follows is not a number about what the documents claim.* Before
 trusting a green count, ask what shape of claim it cannot see — and then go and count that shape.
+
+## Round 18, eleventh pass — the run this branch was waiting on, read job by job (2026-12-08)
+
+Run [48059749918](https://github.com/fullstackfull/lavkoo/actions/runs/48059749918) on `89f2fa63`: **61 of 62 jobs green**, one
+failure, and it is the `Deployment overlay (artifact, deploys nothing)` job that fails by design on every head of every branch
+(the PR carries one comment saying so; four notifications of it were acknowledged and not re-commented).
+
+Eight CODED rows were read down to their own stated condition before anything was flipped, and only **two** of them turned out to
+be waiting on nothing but a run:
+
+| row | its own last word | what was done |
+|---|---|---|
+| `axis-g`:297 | "MET waits on ONE thing and it is not more code: no CI job has read this head" | **MET** |
+| `axis-i`:792 | "STILL CODED on one thing only: no CI job has read this head" | **MET** |
+| `axis-a`:778 | CI clause **plus** the switch ships off and the owner's decision | CI clause closed, stays CODED |
+| `axis-e`:26 | CI clause **plus** `writes_for` empty and the backfill authorisation | CI clause closed, stays CODED |
+| `axis-e`:46 | the same two | CI clause closed, stays CODED |
+| `axis-i`:280 | three reasons, one of them the run | one closed, two named, stays CODED |
+| `axis-d`:377 | an owner decision (D1-01's marketplace half) | nothing owed |
+| `axis-i`:259 | an owner ruling on what "their own" means | nothing owed |
+
+**1,559 MET / 129 CODED → 1,561 MET / 127 CODED.** Two, not eight, and the six that did not move say why in their own cards.
+
+**The method, because a job total is the easiest false proof in this tracker.** A class every one of whose cases is skipped is
+counted in that job's `Tests:` figure and has proved nothing. So every citation was checked against the job's SKIP LIST, read from
+the log: the security jobs skip only `AtomicFileTest`, `EnvironmentWriterTest` and the two `PilotServer` classes; the checkout
+jobs only `MigrationsRunTwiceTest` (150), `RefundSequentialGuardCharacterizationTest` (2) and `AGuestIdThatIsNotANumberTest` (1);
+the wallet jobs only `NothingReadsTheSharingKeyTest`; the three storefront jobs only `AdminMenuNamesRulesAndLegalApartTest` (5),
+`AdminStorefrontMenuTest` (6) and `SellerRevenueDormancyPinTest` (4) — each of those three skipping for a reason the log states
+(the side bar reads whole-panel tables no real server keeps; the dormancy pin's base statement counts were measured on SQLite
+alone), so they are SQLite-only by design and are the same three `axis-i`:792 already named.
+
+**The rule this pass adds.** *A citation is proven by the job's skip list, not by its test count.* The count says the job ran; only
+the skip list says the cited class did.
