@@ -4771,3 +4771,50 @@ Run [48025894187](https://github.com/fullstackfull/lavkoo/actions/runs/480258941
 two complementary `--filter`/`--exclude-filter` halves) run the whole suite between them and are among the green, which is the
 strongest citation this programme has. That closes the outstanding half of VERIFY THE FINAL CODE for the merged tree: what remains
 open is not the state of `main` but the owner's own decisions and the production stage, which stays separate from merging.
+
+---
+
+## Round 18, sixth finding — 45 cards said they had no test while their own criteria cited one (2026-12-08)
+
+**How this was found, which matters because it corrects the previous section.** The fourth finding above read fifteen `none` rows
+that NAME a test and concluded that six of them were deliberate — the test exists, and the row records that it does not cover the
+claim. Two of those six were not deliberate at all. `axis-h`:38 said "no test for provider route support" while its own card cited
+`ProviderRouteSupportTest`, which is in the tree and is named for that exact capability; `axis-d`:254 was the same shape. I had
+checked whether the NAMED test exists and whether the row's own note affirms coverage. I had not checked the card's `(9)`, which is
+where the evidence actually lives — so my test for staleness was weaker than the record it was auditing.
+
+**The general measurement.** For each of the 359 cards: is every criterion in `(9)` marked `[MET]`, do those criteria cite a `*Test`
+that exists as a PHP file in this repository, and does `(7)` still open a row with `none`? **45 rows, across 45 cards, answered yes
+to all three.** Their own words say what they are: "No test: nothing is built", "No test of ThemePreviewToken, the preview payload
+or NoIndexThemePreview exists in any tree", "none for product shipping, export or import permission". They are the reading taken
+during discovery, when none of it was built. The programme then built it, recorded each criterion MET with its citation in `(9)`,
+and never went back to `(7)`. A section describing a tree from three weeks ago reads, to anyone scanning the card, as today's.
+
+**The cost is measured, not supposed.** The task above spent a whole pass re-deriving nine such rows by opening the files they
+name, because that is the only way to tell a stale row from a precise one. The same cost is paid by every account that reads a card.
+
+**What was built, and in which order.** The guard first, so the correction had something to answer to:
+`tests/Unit/Ci/ACardNeverSaysItHasNoTestWhileItsCriteriaCiteOneTest` reports every card of that shape, and it reported 45 before
+anything was changed. Then the 45 rows were rewritten MECHANICALLY from each card's own `(9)` — the old text quoted verbatim and
+labelled as the discovery-era reading, then the tests those criteria name. No fresh prose was invented per card, because 45
+hand-written paragraphs would be a documentation round and the point was to stop the contradiction, not to describe it 45 times.
+
+**The rule is drawn narrowly, and each weaker version was rejected for a reason** stated in the guard's own docblock: fire on a
+card with ANY met criterion and it would condemn the rows doing their job (a card of six criteria where the sixth is unproven may
+say `none` about the sixth, and that is the most useful sentence on it); skip the file-existence check and a renamed test would
+read as coverage; count Dart tests and a one-repository CI job would report cards whose evidence it cannot see, telling the truth
+in one job and not in another.
+
+**Teeth, both kinds.** Planted cards prove the scan fires on the shape it describes and on no other — a card with no `none` row,
+one with an open criterion, one citing a test that exists nowhere, one citing only a Dart test, and one with no criteria are each
+asserted CLEAN, so the guard cannot quietly widen. And a live mutation: putting `axis-h`:38 back to `none` fails the guard by file,
+line and card id, and reverting it passes.
+
+**What is left, and what this guard will not find.** 92 `none` rows before this pass, **47 after** — 43 naming no test and 4
+naming one, those four being the genuinely deliberate rows whose note records which part of the claim the test does not reach. The
+limitation is stated rather than hidden: a card with ONE open criterion can still carry a stale `none`, and this guard is blind to
+it by design, because distinguishing those two cases needs a person to read the sentence after the word.
+
+**The rule this pass adds.** *An audit is only as strong as the place it looks.* My staleness test read the row and the file it
+named; the evidence was in a different section of the same card. The measurement was careful, repeatable, and looking in the wrong
+place — which is indistinguishable from a correct measurement until somebody checks the other section.
