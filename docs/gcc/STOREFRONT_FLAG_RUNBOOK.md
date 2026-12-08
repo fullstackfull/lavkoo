@@ -18,10 +18,11 @@ seller APIs (`api/v2`, `api/v3`), queues and the console are never narrowed and 
 ## Before turning it on
 
 1. **Migrations have run**: #38, #43 and #47. The products migration adds one column, `storefront_country CHAR(2) CHARACTER SET ascii
-   COLLATE ascii_bin NOT NULL DEFAULT 'SA'`, and no index (see "The column has no index" below). Measured on MySQL 8.0.46 with 200,000
-   products (62 columns, 15 indexes): the column was added instantly. **MariaDB 11.4.2 (the pilot's engine) has not been run with this
-   migration.** The storefront tests now run on it in CI. Before scheduling the ALTER on the pilot, read `@@version`, `@@lock_wait_timeout`
-   and `@@alter_algorithm`, and rehearse it on a staging copy.
+   COLLATE ascii_bin NOT NULL DEFAULT 'SA'`, and no index (see "The column has no index" below). **Both engines are measured now, including
+   the pilot's: the column is metadata on each of them and no table is rewritten** -- see "What the ALTER costs on each engine in use"
+   below for the figures and the jobs they were read in. Before scheduling the ALTER on the pilot, read `@@version` and
+   `@@lock_wait_timeout` on the server itself, and rehearse it on a staging copy. `@@alter_algorithm` is MariaDB's and MySQL 8 has never
+   had it (measured: MySQL 8.0.46 answers that it has no such variable), so read it only where it exists.
 2. **The stack and the search fix are merged in order**: #46 first (translated-name searches and the search category filter must go through
    `Product::active()`, which is what narrows them), then #28, #37, #38, #39, #42, #43, #47, #48, #49, #50, #53. The independent fixes #54
    (cart row ownership), #55 (referral first order) and #56 (payment hook state) do not depend on the stack.
@@ -48,6 +49,49 @@ seller APIs (`api/v2`, `api/v3`), queues and the console are never narrowed and 
    legal company in the `legal_entities` table, which ships empty, and an order of a storefront is stamped with that company and a frozen copy of its
    identity. Fill it with `php artisan gcc:legal-entity:upsert` from the facts the owner supplies, check it with `php artisan gcc:legal-entity:list`, and
    read `docs/gcc/GCC-13-LEGAL-ENTITIES.md` (the invoice does not print it yet; `GCC_LEGAL_ENTITIES_REQUIRED` makes a missing company stop a storefront from selling).
+
+## What the ALTER costs on each engine in use
+
+Item 1 above carried one figure, taken by hand in a review on MySQL 8.0.46, and the sentence beside it read that MariaDB 11.4.2 -- the
+engine the pilot server runs -- had never been run with this migration. The engine that had not been measured was the one the ALTER would
+be scheduled on. Both are measured now, by a job, so each figure below cites a log anyone can open:
+`.github/workflows/ci.yml`'s `alter-time-measurement` runs `docs/gcc/tools/measure_alter_time_on_this_engine.php` on every engine this
+workflow starts a database on. Ask for it in Actions > CI > Run workflow, with "Also measure the storefront-flag ALTER" ticked.
+
+The table it measures is built to the shape item 1's reading was taken on -- **200,000 rows, 62 columns, 15 indexes** counting the primary
+key, which the engines store as 261 MiB and 332 MiB -- with the selective seller index and the three category indexes among them and index
+values scattered per row, so building an index is the work it would be on a real catalogue. The statement it times is the one the migration
+issues:
+
+```sql
+ALTER TABLE products ADD `storefront_country` CHAR(2) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'SA'
+```
+
+Three readings per engine, because none of them is legible alone: the statement **as the migration writes it**, which is what an operator
+runs; the same statement with **ALGORITHM=INSTANT**, which answers whether the engine can add the column without rewriting the table (a
+refusal there would be the answer and not an error); and with **ALGORITHM=COPY**, which is what that rewrite costs on the same table --
+without it a reading of a few hundredths of a second says "a fast disk" as readily as "nothing was rebuilt".
+
+| Engine | As the migration writes it | ALGORITHM=INSTANT | ALGORITHM=COPY | `@@lock_wait_timeout` | `@@alter_algorithm` | Read in |
+|---|---|---|---|---|---|---|
+| MySQL 8.0.46 (`mysql:8.0`) | **0.109 s** | 0.087 s | 8.129 s | 31536000 | no such variable | run 48152157354, job 147791378902 |
+| MariaDB 11.4.2 (`mariadb:11.4.2`) -- the engine the pilot server runs | **0.004 s** | 0.004 s | 11.396 s | 86400 | `DEFAULT` | run 48152157354, job 147791378931 |
+
+**What the two columns on the right of the figures mean for an operator.** Neither engine rewrote the table: the statement an operator will
+run came in at a tenth of a second on MySQL and four and a half milliseconds on MariaDB, against 8.1 and 11.4 seconds for the same table
+rebuilt on purpose -- 74 times and 2,553 times. `ALGORITHM=INSTANT` was accepted on both, which is the engine saying so itself rather than a
+timing being read as proof. The lock each engine will wait for a metadata lock differs by four orders of magnitude (a year against a day),
+which is worth knowing before scheduling anything on a busy table, and `@@alter_algorithm` exists only on MariaDB.
+
+**What this does not answer, said rather than left to be assumed.** The table is built to the shape of this platform's `products` and is not
+restored from it: the structure-only copy of the real Saudi schema is P0-C and is not available to this programme, which is why
+"migrations are rehearsed on a structure-only snapshot of the real Saudi schema" and "each step is rehearsed on a disposable copy" are still
+open criteria. What a measurement of this shape settles is the engine's half of the question -- whether adding this column rewrites 200,000
+rows or writes one line of metadata -- which is the half an operator needs before scheduling it. A figure from a runner is not a promise
+about a server whose own variables nobody has read.
+
+The index question of the next section is **not** answered here. The plans that made the first version of this migration drop its index were
+read on MySQL 8.0.46 and MariaDB was never measured for them, and that is still true: this job times the ALTER and reads no query plan.
 
 ## The column has no index
 
