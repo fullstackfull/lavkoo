@@ -351,6 +351,54 @@ class TheCharterStillSaysWhatItGrantsAndWhatItKeepsTest extends TestCase
         return preg_match($pattern, $this->charter(), $match) === 1 ? $match[1] : null;
     }
 
+    /**
+     * This repository's `CLAUDE.md` names the charter BEFORE the Discovery-only text it supersedes (`m:1383`).
+     *
+     * The criterion is that all three repositories' `CLAUDE.md` point to the charter first, and it was checked by nothing in any of the
+     * three: the order is the whole of it, because the same file still carries "Currently approved stage is DISCOVERY ONLY" further down
+     * as preserved history. A session that read that paragraph first would do no coding at all -- which is the failure this guards, not a
+     * missing link. The two Flutter repositories cannot be read from this suite (CI checks out this one), so each carries the same case
+     * over its own file: `test/claude_md_points_to_the_charter_first_test.dart`.
+     */
+    public function test_this_repositorys_claude_md_names_the_charter_before_the_discovery_only_text_it_supersedes(): void
+    {
+        $path = dirname(__DIR__, 3) . '/CLAUDE.md';
+
+        $this->assertFileExists($path, 'CLAUDE.md is what a session reads before anything else in this repository');
+
+        $rules = (string) file_get_contents($path);
+        $opening = implode("\n", array_slice(explode("\n", $rules), 0, 5));
+
+        $this->assertStringContainsString(
+            'STANDING DEVELOPMENT DELEGATION',
+            $opening,
+            'the standing delegation is no longer the first thing CLAUDE.md says, so a session reads an older instruction first',
+        );
+        $this->assertStringContainsString(
+            self::CHARTER,
+            $opening,
+            'the opening of CLAUDE.md no longer names ' . self::CHARTER . ', which is the document the delegation rests on',
+        );
+
+        $charterAt = strpos($rules, self::CHARTER);
+
+        // The superseded INSTRUCTION, not the phrase: the delegation's own pointer says "before the older DISCOVERY ONLY text below",
+        // so the first "DISCOVERY ONLY" in the file is the sentence that supersedes it and sits 79 characters ahead of the link.
+        $discoveryAt = strpos($rules, 'Currently approved stage is DISCOVERY ONLY');
+
+        $this->assertNotFalse($charterAt, 'CLAUDE.md names the charter nowhere at all');
+
+        if ($discoveryAt === false) {
+            return;
+        }
+
+        $this->assertLessThan(
+            $discoveryAt,
+            $charterAt,
+            'CLAUDE.md puts the superseded DISCOVERY ONLY text before the charter that supersedes it, and a session reads in order',
+        );
+    }
+
     private function charter(): string
     {
         $path = dirname(__DIR__, 3) . '/' . self::CHARTER;
