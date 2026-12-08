@@ -504,7 +504,7 @@ Every card gives the ten fields of the directive: (1) id and name, (2) functiona
   - `ci` StorefrontTrackOrderTest additions (tracking by full phone) (tests/Feature/Address; PR 62 f96cc6c and PR 75 47b78ab, jobs Address tests MySQL 8 and MariaDB 11.4.2)
 - **(8) Dependencies and blockers.** SECURITY_RELEASE_PLAN decisions 1 (APP_MODE and the config line), 3 (delivery-man app, lavkooapp PR 4 first) and 4 (duplicates, unlisted trunk-zero countries). The chain closes only with PR 45, 58, 60.
 - **(9) Acceptance criteria.**
-  - [MET] A password reset (app and website) names exactly one customer by equality and completes only with a code the server sent or a Firebase proof for that customer's own phone (CustomerPasswordResetApiTest and WebTest, PR 62 f96cc6c; PR 75 47b78ab; Security group MySQL 8 and MariaDB 11.4.2)
+  - [MET] A password reset (app and website) names exactly one customer by equality and completes only with a code the server sent or a Firebase proof for that customer's own phone (CustomerPasswordResetApiTest and CustomerPasswordResetWebTest, PR 62 f96cc6c; PR 75 47b78ab; Security group MySQL 8 and MariaDB 11.4.2)
   - [MET] A phone or e-mail alone neither signs in nor shows a customer's name or id on the website sign-in pages (CustomerUpdateInfoTest and CustomerVerificationPageTest, PR 59 edbb167; PR 75 47b78ab)
   - [MET] A code-table row without a token, a list or the number 0 cannot sign anybody in or verify an e-mail (CustomerCodeTableProofTest, PR 62 f96cc6c; PR 75 47b78ab)
   - [MET] Order tracking opens a registered customer's order only for that customer's full phone (StorefrontTrackOrderTest, PR 62 f96cc6c, Address tests MySQL 8 and MariaDB 11.4.2; PR 75 47b78ab)

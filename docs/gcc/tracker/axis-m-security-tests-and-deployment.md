@@ -199,7 +199,7 @@ Every card gives the ten fields of the directive: (1) id and name, (2) functiona
   - [MET] A new admin route with no permission and no listed reason fails the build (AdminRouteTableTest PR 67 822e16c)
   - [MET] A role holding any listed permission passes; one holding none is sent back (ModulePermissionMiddlewareTest PR 73 4174972)
   - [MET] The header search and its stored hits show nothing of a module the role does not hold (AdminAdvancedSearchPermissionsTest, AdvancedSearchStoredHitsTest PR 70 8cd8225)
-  - [MET] The barcode sheet is a signed expiring link and AI helpers need the catalogue permission (SellerApiBarcodeSheetTest and the three AiHelpersStaffAccessTest classes, PR 68 9a1c850)
+  - [MET] The barcode sheet is a signed expiring link and AI helpers need the catalogue permission (SellerApiBarcodeSheetTest and the three AI-helper classes -- SellerApiProductAiHelpersStaffAccessTest, SellerApiAuctionAiHelpersStaffAccessTest and VendorAuctionAiHelpersStaffAccessTest, PR 68 9a1c850)
 - **(10) Next coding task.** On a branch cut from PR 73's head add a read-only artisan command that lists, per role, the permission keys the stage-3 gates now ask for and the employees who would lose a screen (from the route walk of AdminRouteTableTest), with a test on fake roles; run it in the Fulfillment + security group on MySQL 8 and MariaDB.
 - **Open owner decisions.** 5 (roles that lose access, restock toast), 9 (about 80 routes without a permission, stored theme SVGs); admin auction helpers stay without a module key (decided).
 
