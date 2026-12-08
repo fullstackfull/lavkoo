@@ -59,9 +59,10 @@ class User extends Authenticatable
         return $this->hasMany(Wishlist::class, 'customer_id');
     }
 
+    /** THIS customer's orders, not the orders of the guest whose id matches theirs -- the rule of `App\Models\User::orders()` (A2-10). */
     public function orders()
     {
-        return $this->hasMany(Order::class, 'customer_id');
+        return $this->hasMany(Order::class, 'customer_id')->where('is_guest', 0);
     }
 
     public function customer(): BelongsTo

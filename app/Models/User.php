@@ -169,9 +169,17 @@ class User extends Authenticatable
         return $this->hasMany(Wishlist::class, 'customer_id');
     }
 
+    /**
+     * THIS customer's orders, which is not every row carrying their id (A2-10).
+     *
+     * `orders.customer_id` holds a GUEST's id as readily as a customer's: a guest checkout keeps the id `guest_users`' own
+     * auto-increment counter gave it, and that counter's floor is 1 exactly as the customers' is. So the integer alone names two buyers
+     * at once and `is_guest` is the half that tells them apart -- the rule `Order::scopeOwnedByCustomer()` states for a query, stated
+     * here for the relation, so a reader who reaches for `$customer->orders` is not handed a stranger's purchases.
+     */
     public function orders(): hasMany
     {
-        return $this->hasMany(Order::class, 'customer_id');
+        return $this->hasMany(Order::class, 'customer_id')->where('is_guest', 0);
     }
 
     public function customer(): BelongsTo
@@ -183,9 +191,13 @@ class User extends Authenticatable
     {
         return $this->belongsTo(ShippingAddress::class, 'shipping_address');
     }
+    /**
+     * THIS customer's address book. `shipping_addresses.customer_id` carries a guest's id too, with `is_guest` = 1 beside it (the column
+     * is `2023_08_12_215933_add_is_guest_column_to_shipping_addresses_table`), so the pair is the question here as it is for orders.
+     */
     public function addresses(): HasMany
     {
-        return $this->hasMany(ShippingAddress::class, 'customer_id');
+        return $this->hasMany(ShippingAddress::class, 'customer_id')->where('is_guest', 0);
     }
     public function refundOrders(): HasMany
     {
