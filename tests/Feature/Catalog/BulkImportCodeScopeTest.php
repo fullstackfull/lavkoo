@@ -63,6 +63,30 @@ class BulkImportCodeScopeTest extends TestCase
         $this->assertSame('ABC123', app(ProductService::class)->getUniqueProductSKUCode(), 'free where the import creates its products, and only a code held there is skipped');
     }
 
+    public function test_the_generated_code_is_free_in_the_country_the_import_was_told_to_save_in(): void
+    {
+        $this->scopeCodesByCountry();
+        $this->insertCodedProduct(code: 'ABC123', country: 'KW');
+        $this->insertCodedProduct(code: 'DEF456', country: 'SA');
+        Str::createRandomStringsUsingSequence(['abc123', 'def456', 'fresh1']);
+
+        $this->assertSame(
+            'DEF456',
+            app(ProductService::class)->getUniqueProductSKUCode(country: 'KW'),
+            'a code Kuwait holds is skipped and one only Saudi Arabia holds is free, because that is where the rows are NOT going',
+        );
+    }
+
+    public function test_a_caller_that_names_no_country_still_asks_the_default_one(): void
+    {
+        $this->scopeCodesByCountry();
+        $this->insertCodedProduct(code: 'ABC123', country: 'KW');
+        $this->insertCodedProduct(code: 'DEF456', country: 'SA');
+        Str::createRandomStringsUsingSequence(['def456', 'abc123']);
+
+        $this->assertSame('ABC123', app(ProductService::class)->getUniqueProductSKUCode());
+    }
+
     // ---- B1, B2: the tax rows ---------------------------------------------------------------------------------------------------
 
     public function test_the_import_gives_each_new_product_the_taxes_of_its_own_row(): void

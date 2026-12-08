@@ -2,6 +2,7 @@
 
 namespace App\Services\Catalog;
 
+use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Storefront\ProductCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
@@ -39,12 +40,23 @@ final class ProductCodeScope
     }
 
     /**
-     * The country the add path writes for a product: what the admin chose while countries are tracked, and the default of the column for
-     * everything else. It asks the same code that builds the row, so what is checked is what is stored.
+     * The country the add path writes for a product, asked of the same two builders the add paths build the row with, so what is checked is
+     * what is stored.
+     *
+     * An ADMIN product takes the country the admin chose. A SELLER product takes the market the seller's request works in, which is
+     * `SellerMarketScope::newProductAttributes()`: the seller names no country -- `$requestedCountry` is read for the admin alone -- but
+     * their GRANT names one, and the v3 seller API and the vendor panel both write it. While this answered the table default for every
+     * seller, a shop granted Dubai alone had its SKU held against the SAUDI catalogue and then written into Dubai: a code an existing
+     * Dubai product already held passed the check, which is the single thing the country-scoped codes switch promises cannot happen.
+     *
+     * The default of the column is what is left: a seller with no grant, the v2 seller API (a token, no principal, and an insert that names
+     * no market either), and every installation with the switch off, all of which keep the answer they have always had.
      */
     public function countryOfNewProduct(string $addedBy, mixed $requestedCountry = null): string
     {
-        $attributes = $addedBy === 'admin' ? ProductCountry::newProductAttributes(requestedCountry: $requestedCountry) : [];
+        $attributes = $addedBy === 'admin'
+            ? ProductCountry::newProductAttributes(requestedCountry: $requestedCountry)
+            : app(SellerMarketScope::class)->newProductAttributes();
 
         return $attributes[StorefrontCatalog::COLUMN] ?? self::TABLE_DEFAULT_COUNTRY;
     }

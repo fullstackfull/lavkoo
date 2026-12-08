@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\OrderPipelineTestCase;
+use Tests\Support\BuildsTheSettlementTables;
 
 /**
  * The platform's own wallet is kept per legal entity and currency (E-17.3).
@@ -29,6 +30,8 @@ use Tests\Feature\OrderPipelineTestCase;
  */
 class PlatformWalletChainTest extends OrderPipelineTestCase
 {
+    use BuildsTheSettlementTables;
+
     private const SWITCH = 'gcc.ledgers.platform_wallet_keyed_by_entity_and_currency';
 
     /** The two columns the migration adds, which the test world has to carry for the chain to be able to use them. */
@@ -325,11 +328,11 @@ class PlatformWalletChainTest extends OrderPipelineTestCase
         'app/Http/Controllers/RestAPI/v1/OrderEditController.php' => 'imports the model and names no row of it',
         'app/Models/AdminWallet.php' => 'the model, which declares the two key columns fillable',
         'app/Repositories/AdminWalletRepository.php' => 'the repository the chain-aware readers and writers go through',
-        'app/Repositories/OrderRepository.php' => 'the panels’ copy of the booking of the platform’s share',
         'app/Services/Marketplace/PlatformWalletChain.php' => 'the chain itself: the one place that says which row an amount belongs to',
+        'app/Services/Settlement/DeliverySettlement.php' => 'the one booking of the platform’s share of a delivered order, which both the panels and the APIs now call',
         'app/Traits/InstallationTrail.php' => 'NOT routed, and right not to be: it opens the installation’s own unlabelled row, which IS the base chain, at install time and never again',
         'app/Traits/OrderEditManager.php' => 'the pending amount of a due payment paid from the wallet',
-        'app/Utils/OrderManager.php' => 'the APIs’ copy of the booking of the platform’s share, and the opener of a chain’s row',
+        'app/Utils/OrderManager.php' => 'the opener of a chain’s row, which every other caller of the settlement reaches it through',
         'app/Utils/module-helper.php' => 'the due-payment pending amount and the auction commission',
     ];
 
@@ -437,52 +440,6 @@ class PlatformWalletChainTest extends OrderPipelineTestCase
                 (float) $row->commission_earned,
             ])
             ->all();
-    }
-
-    /** The tables the booking of the platform's share reads beside the order pipeline's own. */
-    private function createTheSettlementTables(): void
-    {
-        if (!Schema::hasTable('seller_wallets')) {
-            Schema::create('seller_wallets', function (Blueprint $table): void {
-                $table->id();
-                $table->unsignedBigInteger('seller_id');
-                $table->decimal('withdrawn', 16, 2)->default(0);
-                $table->decimal('commission_given', 16, 2)->default(0);
-                $table->decimal('total_earning', 16, 2)->default(0);
-                $table->decimal('pending_withdraw', 16, 2)->default(0);
-                $table->decimal('delivery_charge_earned', 16, 2)->default(0);
-                $table->decimal('collected_cash', 16, 2)->default(0);
-                $table->decimal('total_tax_collected', 16, 2)->default(0);
-                $table->timestamps();
-            });
-        }
-
-        if (!Schema::hasTable('transactions')) {
-            Schema::create('transactions', function (Blueprint $table): void {
-                $table->id();
-                $table->unsignedBigInteger('order_id')->nullable();
-                $table->string('payment_for')->nullable();
-                $table->unsignedBigInteger('payer_id')->nullable();
-                $table->unsignedBigInteger('payment_receiver_id')->nullable();
-                $table->string('paid_by')->nullable();
-                $table->string('paid_to')->nullable();
-                $table->string('payment_status')->nullable();
-                $table->decimal('amount', 16, 2)->default(0);
-                $table->string('transaction_type')->nullable();
-                $table->timestamps();
-            });
-        }
-
-        if (!Schema::hasTable('order_edit_histories')) {
-            Schema::create('order_edit_histories', function (Blueprint $table): void {
-                $table->id();
-                $table->unsignedBigInteger('order_id');
-                $table->decimal('order_due_amount', 16, 2)->default(0);
-                $table->string('order_due_payment_status')->nullable();
-                $table->string('order_due_payment_method')->nullable();
-                $table->timestamps();
-            });
-        }
     }
 
     /** The world carries the two columns of the migration, on the orders and on the platform's wallet, as a migrated host does. */

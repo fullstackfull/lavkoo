@@ -5,9 +5,12 @@ namespace App\Http\Controllers\RestAPI\v1;
 use App\Http\Controllers\Controller;
 use App\Models\Cart;
 use App\Models\CartShipping;
+use App\Models\ShippingAddress;
 use App\Models\ShippingMethod;
 use App\Models\ShippingType;
 use App\Utils\CartManager;
+use App\Services\Address\OrderAddressService;
+use App\Services\Shipping\ChosenShippingMethod;
 use App\Services\Shipping\DestinationShippingCost;
 use Illuminate\Support\Facades\Schema;
 use App\Utils\Helpers;
@@ -47,35 +50,81 @@ class ShippingMethodController extends Controller
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)]);
         }
 
-        if ($request['cart_group_id'] == 'all_cart_group') {
-            foreach (CartManager::get_cart_group_ids(request: $request) as $group_id) {
-                $request['cart_group_id'] = $group_id;
-                self::insert_into_cart_shipping($request);
-            }
-        } elseif (CartManager::holdsCartGroup(cartGroupId: $request['cart_group_id'], request: $request)) {
-            self::insert_into_cart_shipping($request);
-        } else {
+        // Both ids a device sent are read once, before the loop below starts rewriting the request it reads.
+        $chosenId = $request['id'];
+        $destinationId = self::destinationOwnedByTheCaller($request)?->id;
+
+        $groupIds = $request['cart_group_id'] == 'all_cart_group'
+            ? CartManager::get_cart_group_ids(request: $request)
+            : (CartManager::holdsCartGroup(cartGroupId: $request['cart_group_id'], request: $request) ? [$request['cart_group_id']] : null);
+
+        if ($groupIds === null) {
             return response()->json(['errors' => [['code' => 'cart_group_id', 'message' => translate('Unauthorized')]]], 403);
+        }
+
+        // Every group is asked for itself and nothing is written until all of them have answered, so one refused group leaves the cart
+        // exactly as it was rather than half re-rated.
+        $methods = [];
+        foreach ($groupIds as $groupId) {
+            $method = app(ChosenShippingMethod::class)->offeredFor(cartGroupId: $groupId, methodId: $chosenId);
+
+            if ($method === null) {
+                return response()->json(['errors' => [['code' => 'id', 'message' => translate('shipping_method_is_unavailable')]]], 403);
+            }
+
+            $methods[] = ['group_id' => $groupId, 'method' => $method];
+        }
+
+        foreach ($methods as $chosen) {
+            $request['cart_group_id'] = $chosen['group_id'];
+            self::insert_into_cart_shipping($request, $chosen['method'], $destinationId);
         }
 
         return response()->json(translate('successfully_added'));
     }
 
-    public static function insert_into_cart_shipping($request):void
+    /**
+     * The address this shipping step may rate against: the one the caller sent, if it is theirs, and otherwise none.
+     *
+     * The charge decided here is BANKED on the cart group's row and the order writes that stored figure without asking again
+     * (`CartManager::get_shipping_cost`), so the address that rates the basket is the address the customer is charged for. The id arrives
+     * from a device, so it is scoped the way the CART is scoped (`CartManager::get_cart_group_ids`): the token's customer, or the guest
+     * identifier that was issued. `OrderAddressService::owned()` is the platform's reader for exactly this question one step later.
+     *
+     * An id that is not the caller's rates nothing, which leaves the chosen method's own cost standing -- the same answer as a checkout
+     * that has not picked an address yet, and never a cheaper one than the destination would have given.
+     */
+    private static function destinationOwnedByTheCaller(Request $request): ?ShippingAddress
+    {
+        $caller = Helpers::getCustomerInformation($request);
+
+        return app(OrderAddressService::class)->owned(
+            addressId: $request['address_id'] ?? null,
+            customerId: $caller === 'offline' ? null : $caller->id,
+            isGuest: false,
+            guestId: $caller === 'offline' ? (session('guest_id') ?? $request['guest_id'] ?? null) : null,
+        );
+    }
+
+    /**
+     * @param ShippingMethod $method the method this cart group may be charged, as `ChosenShippingMethod::offeredFor()` resolved it
+     * @param int|string|null $destinationId the address the caller owns, as `destinationOwnedByTheCaller()` resolved it
+     */
+    public static function insert_into_cart_shipping($request, ShippingMethod $method, int|string|null $destinationId): void
     {
         $shipping = CartShipping::where(['cart_group_id' => $request['cart_group_id']])->first();
         if (isset($shipping) == false) {
             $shipping = new CartShipping();
         }
         $shipping['cart_group_id'] = $request['cart_group_id'];
-        $shipping['shipping_method_id'] = $request['id'];
-        // The same destination rate the website charges (H1-08). The app sends the address it is checking out with; while it has not
-        // chosen one the method's own cost stands, exactly as it did before this existed.
+        $shipping['shipping_method_id'] = $method->id;
+        // The same destination rate the website charges (H1-08). While no address of the caller's has been chosen the method's own cost
+        // stands, exactly as it did before this existed.
         $quote = app(DestinationShippingCost::class)->quoteFor(
             cartGroupId: $request['cart_group_id'],
-            methodCost: (float) ShippingMethod::find($request['id'])->cost,
-            addressId: $request['address_id'] ?? null,
-            methodId: $request['id'],
+            methodCost: (float) $method->cost,
+            addressId: $destinationId,
+            methodId: $method->id,
         );
         $shipping['shipping_cost'] = $quote['cost'];
         if (Schema::hasColumn('cart_shippings', 'rate_source')) {

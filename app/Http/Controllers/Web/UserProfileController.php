@@ -12,7 +12,6 @@ use App\Contracts\Repositories\RobotsMetaContentRepositoryInterface;
 use App\Enums\WebConfigKey;
 use App\Events\RefundEvent;
 use App\Http\Requests\Web\CustomerProfileUpdateRequest;
-use App\Models\OfflinePaymentMethod;
 use App\Models\OrderEditHistory;
 use App\Models\OrderStatusHistory;
 use App\Models\SupportTicketConv;
@@ -26,6 +25,7 @@ use App\Services\Storefront\OrderMarketReading;
 use App\Services\Storefront\StorefrontPaymentMethods;
 use App\Traits\PdfGenerator;
 use App\Http\Controllers\Controller;
+use App\Services\Payments\OfferedOfflinePaymentMethod;
 use App\Models\Coupon;
 use App\Models\DeliveryMan;
 use App\Models\DeliveryZipCode;
@@ -137,9 +137,7 @@ class UserProfileController extends Controller
         if (auth('customer')->id() == $id) {
             $user = User::find($id);
 
-            $ongoing = ['out_for_delivery', 'processing', 'confirmed', 'pending'];
-            $order = Order::where('customer_id', $user->id)->whereIn('order_status', $ongoing)->count();
-            if ($order > 0) {
+            if (Order::onItsWayForCustomer($user->id)->exists()) {
                 Toastr::warning(translate('you_can_not_delete_account_due_ongoing_order'));
                 return redirect()->back();
             }
@@ -342,7 +340,7 @@ class UserProfileController extends Controller
     {
         $order_by = $request->order_by ?? 'desc';
         $paymentGatewayList = payment_gateways();
-        $offlinePaymentMethods = OfflinePaymentMethod::where('status', 1)->get();
+        $offlinePaymentMethods = app(OfferedOfflinePaymentMethod::class)->listForCustomers()->get();
         $offlinePaymentStatus = getWebConfig(name: 'offline_payment');
         $cashOnDeliveryStatus = getWebConfig(name: 'cash_on_delivery');
         $pickedMarket = $request['storefront'];
@@ -371,10 +369,11 @@ class UserProfileController extends Controller
     public function account_order_details(Request $request): View|RedirectResponse
     {
         $availablePaymentMethod = [];
-        $order = $this->order->with(['deliveryManReview', 'customer', 'offlinePayments', 'details.productAllStatus', 'details.refundRequest'])->where(['id' => $request['id'], 'customer_id' => auth('customer')->id(), 'is_guest' => '0'])->first();
+        $order = $this->order->with(['deliveryManReview', 'customer', 'offlinePayments', 'details.productAllStatus', 'details.refundRequest'])
+            ->where('id', $request['id'])->ownedByCustomer(customerId: auth('customer')->id())->first();
 
         if ($order) {
-            $offlinePaymentMethods = OfflinePaymentMethod::where('status', 1)->get();
+            $offlinePaymentMethods = app(OfferedOfflinePaymentMethod::class)->listForCustomers()->get();
             $offlinePaymentStatus = getWebConfig(name: 'offline_payment');
             $paymentGatewayList = payment_gateways();
             $isPhysicalProduct = $order->details()->whereHas('product', fn($q) => $q->where('product_type', 'physical'))->exists();;
@@ -428,12 +427,14 @@ class UserProfileController extends Controller
     public function account_order_details_seller_info(Request $request)
     {
         $paymentGatewayList = payment_gateways();
-        $offlinePaymentMethods = OfflinePaymentMethod::where('status', 1)->get();
+        $offlinePaymentMethods = app(OfferedOfflinePaymentMethod::class)->listForCustomers()->get();
         $offlinePaymentStatus = getWebConfig(name: 'offline_payment');
         $cashOnDeliveryStatus = getWebConfig(name: 'cash_on_delivery');
 
-        // Ownership: scope to the customer's own order so one customer can't read another's order/seller panel.
-        $order = $this->order->with(['seller.shop'])->where('customer_id', auth('customer')->id())->find($request->id);
+        // Ownership: scope to the customer's own order so one customer can't read another's order/seller panel. Asked through the scope,
+        // because `customer_id` alone is half the question: a guest checkout files its order under an id from `guest_users`' own counter,
+        // so the same integer names a registered customer and a guest, and `is_guest = 0` is what tells the two apart.
+        $order = $this->order->with(['seller.shop'])->ownedByCustomer(customerId: auth('customer')->id())->find($request->id);
         if (!$order) {
             Toastr::warning(translate('invalid_order'));
             return redirect()->route('account-oder');
@@ -459,14 +460,15 @@ class UserProfileController extends Controller
     public function account_order_details_delivery_man_info(Request $request)
     {
         $paymentGatewayList = payment_gateways();
-        $offlinePaymentMethods = OfflinePaymentMethod::where('status', 1)->get();
+        $offlinePaymentMethods = app(OfferedOfflinePaymentMethod::class)->listForCustomers()->get();
         $offlinePaymentStatus = getWebConfig(name: 'offline_payment');
         $cashOnDeliveryStatus = getWebConfig(name: 'cash_on_delivery');
 
-        // Ownership: scope to the customer's own order so one customer can't read another's order details.
+        // Ownership: scope to the customer's own order so one customer can't read another's order details -- a guest's order included,
+        // which `customer_id` alone does not exclude.
         $order = $this->order->with(['verificationImages', 'details.product', 'deliveryMan.rating', 'deliveryManReview', 'deliveryMan' => function ($query) {
             return $query->withCount('review');
-        }])->where('customer_id', auth('customer')->id())->find($request->id);
+        }])->ownedByCustomer(customerId: auth('customer')->id())->find($request->id);
 
         if (!$order) {
             Toastr::warning(translate('invalid_order'));
@@ -490,7 +492,7 @@ class UserProfileController extends Controller
     public function getAccountOrderDetailsReviewsView(Request $request): View|RedirectResponse
     {
         $paymentGatewayList = payment_gateways();
-        $offlinePaymentMethods = OfflinePaymentMethod::where('status', 1)->get();
+        $offlinePaymentMethods = app(OfferedOfflinePaymentMethod::class)->listForCustomers()->get();
         $offlinePaymentStatus = getWebConfig(name: 'offline_payment');
         $cashOnDeliveryStatus = getWebConfig(name: 'cash_on_delivery');
 
@@ -715,13 +717,20 @@ class UserProfileController extends Controller
     {
         if (auth('customer')->check()) {
             $paymentGatewayList = payment_gateways();
-            $offlinePaymentMethods = OfflinePaymentMethod::where('status', 1)->get();
+            $offlinePaymentMethods = app(OfferedOfflinePaymentMethod::class)->listForCustomers()->get();
             $offlinePaymentStatus = getWebConfig(name: 'offline_payment');
             $cashOnDeliveryStatus = getWebConfig(name: 'cash_on_delivery');
 
-            $orderDetails = Order::with('orderDetails')->where('id', $request['order_id'])->whereHas('details', function ($query) {
-                $query->where('customer_id', (auth('customer')->id()));
-            })->first();
+            // THEIR OWN order (A2-10), asked through `Order::ownedByCustomer()` as the two reads below it already are. This one asked
+            // `whereHas('details', ...->where('customer_id'))`, and `order_details` carries no `customer_id` column, so SQL resolved
+            // that name outwards to `orders.customer_id`: the guest-blind half of the question, under which a guest's order of the same
+            // id was tracked as this customer's. The lines are still required -- an order with nothing in it is not a parcel to track --
+            // which is all `whereHas('details')` can honestly say.
+            $orderDetails = Order::with('orderDetails')
+                ->where('id', $request['order_id'])
+                ->ownedByCustomer(customerId: auth('customer')->id())
+                ->whereHas('details')
+                ->first();
 
             if (!$orderDetails) {
                 Toastr::warning(translate('invalid_order'));
@@ -757,7 +766,7 @@ class UserProfileController extends Controller
         $cashOnDeliveryStatus = getWebConfig(name: 'cash_on_delivery');
         $isPhysicalProduct = false;
         $offlinePaymentStatus = getWebConfig(name: 'offline_payment');
-        $offlinePaymentMethods = OfflinePaymentMethod::where('status', 1)->get();
+        $offlinePaymentMethods = app(OfferedOfflinePaymentMethod::class)->listForCustomers()->get();
         $paymentGatewayList = payment_gateways();
         $availablePaymentMethod = [];
         $walletStatus = getWebConfig(name: 'wallet_status');
@@ -779,9 +788,10 @@ class UserProfileController extends Controller
             if ($order && $order->is_guest) {
                 $orderExist = $this->storefrontAddresses->orderWasPlacedWithPhone(order: $order, phone: $request['phone_number']) ? $order : null;
             } elseif ($order && $this->storefrontAddresses->orderBelongsToCustomerWithPhone(order: $order, phone: $request['phone_number'])) {
-                $orderExist = Order::with('latestEditHistory')->where('id', $request['order_id'])->whereHas('details', function ($query) use ($order) {
-                    $query->where('customer_id', $order->customer_id);
-                })->first();
+                $orderExist = Order::with('latestEditHistory')->where('id', $request['order_id'])
+                    ->ownedByCustomer(customerId: $order->customer_id)
+                    ->whereHas('details')
+                    ->first();
             } else {
                 Toastr::error(translate('invalid_Order_Id_or_phone_Number'));
                 return redirect()->route('track-order.index', ['order_id' => $request['order_id'], 'phone_number' => $request['phone_number']]);
@@ -791,15 +801,14 @@ class UserProfileController extends Controller
             if ($order && $order->is_guest) {
                 $orderExist = $this->storefrontAddresses->orderWasPlacedWithPhone(order: $order, phone: $request['phone_number']) ? $order : null;
             } elseif ($user->phone == $request['phone_number']) {
-                $orderExist = Order::with('details', 'latestEditHistory')->where('id', $request['order_id'])->whereHas('details', function ($query) {
-                    $query->where('customer_id', auth('customer')->id());
-                })->first();
+                $orderExist = $this->customersOwnOrder(orderId: $request['order_id'], customerId: $user->id);
             }
 
-            if ($request['from_order_details'] == 1) {
-                $orderExist = Order::with('details', 'latestEditHistory')->where('id', $request['order_id'])->whereHas('details', function ($query) {
-                    $query->where('customer_id', auth('customer')->id());
-                })->first();
+            // Arriving from the customer's own order-details screen, where they are already signed in, so the telephone number is not asked
+            // for a second time. Only when nothing has been opened yet: a guest order the branch above opened by its telephone number is
+            // somebody's verified order and is not re-asked as this customer's.
+            if (!$orderExist && $request['from_order_details'] == 1) {
+                $orderExist = $this->customersOwnOrder(orderId: $request['order_id'], customerId: $user->id);
             }
         }
 
@@ -837,10 +846,12 @@ class UserProfileController extends Controller
 
     public function track_last_order()
     {
-        $order_id = Order::where('customer_id', auth('customer')->id())->latest()->first()->id;
+        // The customer's own latest order, which is two things this read was missing: a GUEST order filed under the same id is not theirs
+        // to track, and nobody signed in -- this route carries no customer middleware -- matched no row at all, so reading the id off
+        // `first()` answered a public URL with a 500. The refusal below is what both cases now reach.
         $orderDetails = Order::with(['deliveryMan', 'orderStatusHistory' => function ($query) {
             return $query->latest();
-        }])->where(['id' => $order_id])->first();
+        }])->ownedByCustomer(customerId: auth('customer')->id())->latest()->first();
 
         if ($orderDetails != null) {
             return view('web-views.order.tracking', compact('orderDetails'));
@@ -848,6 +859,25 @@ class UserProfileController extends Controller
             return redirect()->route('track-order.index')->with('Error', translate('invalid_Order_Id_or_phone_Number'));
         }
 
+    }
+
+    /**
+     * The order of that number the signed-in customer may be shown, with its lines: their own order, never a guest's.
+     *
+     * A guest checkout files its order under an id from `guest_users`' own auto-increment counter, which starts at 1 exactly as the
+     * customers' does, so the same integer names a registered customer and a guest and `is_guest = 0` is the only thing telling the two
+     * apart -- which is what `Order::ownedByCustomer()` asks. Both reads here used to ask `whereHas('details', ...->where('customer_id'))`
+     * instead: `order_details` carries no `customer_id` column, so SQL resolved that name outwards to `orders.customer_id` and the
+     * condition became the guest-blind half of the question. The lines are still required -- an order with nothing in it is not a parcel to
+     * track -- which is all `whereHas('details')` can honestly say.
+     */
+    private function customersOwnOrder(mixed $orderId, int|string|null $customerId): ?Order
+    {
+        return Order::with('details', 'latestEditHistory')
+            ->where('id', $orderId)
+            ->ownedByCustomer(customerId: $customerId)
+            ->whereHas('details')
+            ->first();
     }
 
     public function order_cancel($id)
@@ -1022,8 +1052,10 @@ class UserProfileController extends Controller
 
     public function submit_review(Request $request, $id): View|RedirectResponse
     {
+        // Whose order the line belongs to, asked by the scope that carries `is_guest = 0` (A2-10): `customer_id` alone opened the review
+        // form for a line of a guest's paid order, which the eligibility rule then refused at submit time.
         $order_details = OrderDetail::where(['id' => $id])->whereHas('order', function ($q) {
-            $q->where(['customer_id' => auth('customer')->id(), 'payment_status' => 'paid']);
+            $q->ownedByCustomer(customerId: auth('customer')->id())->where('payment_status', 'paid');
         })->first();
 
         if (!$order_details) {

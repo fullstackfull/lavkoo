@@ -19,6 +19,8 @@ use Tests\Support\Wallet\WalletTables;
 class StorefrontOrderCompletionTest extends StorefrontTestCase
 {
     private const WALLET_BALANCE = 500;
+    private const OFFERED_METHOD = 1;
+    private const SWITCHED_OFF_METHOD = 2;
 
     protected function setUp(): void
     {
@@ -31,6 +33,12 @@ class StorefrontOrderCompletionTest extends StorefrontTestCase
             $table->text('method_fields')->nullable();
             $table->text('method_informations')->nullable();
             $table->boolean('status')->default(true);
+            $table->timestamps();
+        });
+        Schema::create('offline_payments', function (Blueprint $table) {
+            $table->id();
+            $table->integer('order_id');
+            $table->json('payment_info')->nullable();
             $table->timestamps();
         });
         Schema::dropIfExists('taxables');
@@ -64,6 +72,32 @@ class StorefrontOrderCompletionTest extends StorefrontTestCase
         });
         $this->setBusinessSetting('guest_checkout', 1);
         $this->setAddressMode(AddressSchema::MODE_SOFT);
+    }
+
+    public function test_offline_payment_naming_a_method_the_platform_does_not_offer_places_nothing(): void
+    {
+        $shopperId = $this->aShopperWithAFullWallet();
+        $mine = $this->makeStructuredAddress($this->ids, $shopperId);
+        $this->insertOfflinePaymentMethods();
+
+        foreach (['switched off' => self::SWITCHED_OFF_METHOD, 'no such row' => 9999, 'not an id' => '1 OR 1=1'] as $what => $methodId) {
+            $this->withSession($this->sessionOf($mine->id))
+                ->post(route('offline-payment-checkout-complete'), ['payment_method' => 'offline_payment', 'method_id' => $methodId])
+                ->assertRedirect();
+
+            $this->assertNothingWasPlaced($shopperId);
+            $this->assertSame(0, DB::table('offline_payments')->count(), $what . ': a payment record was written');
+        }
+    }
+
+    private function insertOfflinePaymentMethods(): void
+    {
+        $fields = json_encode([['customer_input' => 'transaction_number', 'customer_placeholder' => 'Number', 'is_required' => 1]]);
+
+        DB::table('offline_payment_methods')->insert([
+            ['id' => self::OFFERED_METHOD, 'method_name' => 'Bank transfer', 'status' => 1, 'method_informations' => $fields],
+            ['id' => self::SWITCHED_OFF_METHOD, 'method_name' => 'Counter deposit', 'status' => 0, 'method_informations' => $fields],
+        ]);
     }
 
     private function sessionOf(int $addressId): array

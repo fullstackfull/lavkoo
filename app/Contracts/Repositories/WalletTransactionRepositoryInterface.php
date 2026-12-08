@@ -30,10 +30,4 @@ interface WalletTransactionRepositoryInterface extends AppendOnlyRepositoryInter
      * @return bool|WalletTransaction
      */
     public function addWalletTransaction(string $user_id, float $amount, string $transactionType, string $reference, array $payment_data=[], ?LedgerOrigin $origin = null): bool|WalletTransaction;
-
-    /**
-     * @param float $amount
-     * @return string|float
-     */
-    public function addFundToWalletBonus(float $amount): string|float;
 }

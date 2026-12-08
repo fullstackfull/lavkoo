@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers\RestAPI\v2\delivery_man;
 
+use App\Enums\Wallet\CourierWithdrawalFiling;
 use App\Http\Controllers\Controller;
-use App\Models\DeliverymanWallet;
 use App\Models\WithdrawRequest;
-use App\Traits\CommonTrait;
-use App\Utils\Convert;
+use App\Services\DeliveryManWithdrawService;
 use App\Utils\Helpers;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -15,31 +14,32 @@ use Illuminate\Support\Facades\Validator;
 
 class WithdrawController extends Controller
 {
-    public function sendWithdrawRequest(Request $request): JsonResponse
+    /**
+     * The amount a delivery man asks to be paid is reserved against their wallet, or nothing is written.
+     *
+     * The balance was read here, checked here and the request inserted here before `pending_withdraw` was touched, so two requests at
+     * once reserved one balance twice. {@see DeliveryManWithdrawService::file()} does the whole of it inside one transaction with the
+     * wallet row locked, and says which refusal to send; this controller only answers, and keeps both of the app's own messages.
+     */
+    public function sendWithdrawRequest(Request $request, DeliveryManWithdrawService $withdrawService): JsonResponse
     {
         $deliveryMan = $request->delivery_man;
-        $parentId = $request->delivery_man->seller_id;
 
-        $withdrawalBalance = CommonTrait::delivery_man_withdrawable_balance($deliveryMan['id']);
-        if ($withdrawalBalance < Convert::usd($request['amount'])) {
-            return response()->json(['message' => translate('withdraw_request_amount_can_not_be_more_than_withdrawable_balance')], 403);
-        }
-        $wallet = DeliverymanWallet::where('delivery_man_id', $deliveryMan['id'])->first();
-        if ($request['amount'] > 0) {
-            WithdrawRequest::insert([
-                'delivery_man_id' => $deliveryMan['id'],
-                ($parentId == 0) ? 'admin_id' : 'seller_id' => $parentId,
-                'amount' => Convert::usd($request['amount']),
-                'transaction_note' => $request['note'],
-                'created_at' => now(),
-                'updated_at' => now()
-            ]);
+        $filing = $withdrawService->file(
+            deliveryManId: $deliveryMan['id'],
+            parentId: $deliveryMan->seller_id,
+            amount: $request['amount'],
+            note: $request['note'],
+        );
 
-            $wallet->pending_withdraw += Convert::usd($request['amount']);
-            $wallet->save();
+        if ($filing->wasFiled()) {
             return response()->json(['message' => translate('Withdraw_request_sent_successfully!')], 200);
         }
-        return response()->json(['message' => translate('Invalid_withdraw_request')], 403);
+
+        return response()->json(['message' => translate(match ($filing) {
+            CourierWithdrawalFiling::BalanceDoesNotCover => 'withdraw_request_amount_can_not_be_more_than_withdrawable_balance',
+            default => 'Invalid_withdraw_request',
+        })], 403);
     }
 
     public function getWithdrawListByApproved(Request $request): JsonResponse

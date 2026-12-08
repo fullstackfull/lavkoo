@@ -359,6 +359,51 @@ class CouponBehaviourPinsTest extends ApiAddressTestCase
         $this->assertCouponRefused(message: $this->notValidForThisUser(), response: $this->applyTheCoupon(customer: $customer, code: 'EVERYWHERE'));
     }
 
+    // ---- a guest's order filed under the customer's id ------------------------------------------------------------------------------
+    //
+    // A guest checkout files its order under an id from `guest_users`' own auto-increment counter, which starts at 1 exactly as the
+    // customers' does, so the same integer names a registered customer and a guest (A2-10). Both rules above -- the first order and the
+    // limit -- are counted over the customer's orders, so an unscoped count handed a stranger's guest order to whichever customer holds
+    // that number. The coupon is applied through the real route in each case, and the customer's OWN next checkout still spends it.
+
+    public function test_a_first_order_coupon_stays_open_to_a_customer_whose_id_a_guests_order_shares(): void
+    {
+        $this->giveTheFirstOrderCoupon();
+        $stranger = $this->makeCustomer();
+        $this->fillTheCart($stranger, self::IN_HOUSE_PRODUCT);
+        $this->placeTheOrder(customer: $stranger)->assertOk();
+        [$strangersOrder] = $this->ordersOf($stranger);
+
+        $customer = $this->makeCustomer();
+        $this->aGuestsOrderUnder(customerId: $customer->id, copyOf: $strangersOrder->id);
+        $this->fillTheCart($customer, self::IN_HOUSE_PRODUCT);
+
+        $this->assertCouponApplied(discount: 5.0, response: $this->applyTheCoupon(customer: $customer, code: 'FIRST'), type: 'first_order');
+
+        $this->placeTheOrder(customer: $customer, code: 'FIRST')->assertOk();
+        $this->fillTheCart($customer, self::IN_HOUSE_PRODUCT);
+        $this->assertCouponRefused(message: $this->notValidForThisUser(), response: $this->applyTheCoupon(customer: $customer, code: 'FIRST'));
+    }
+
+    public function test_a_guests_order_carrying_the_code_does_not_count_against_the_customers_limit(): void
+    {
+        $this->giveCoupon(code: 'ONCE', country: null, attributes: ['discount' => 5, 'limit' => 1]);
+        $stranger = $this->makeCustomer();
+        $this->fillTheCart($stranger, self::IN_HOUSE_PRODUCT);
+        $this->placeTheOrder(customer: $stranger, code: 'ONCE')->assertOk();
+        [$strangersOrder] = $this->ordersOf($stranger);
+
+        $customer = $this->makeCustomer();
+        $this->aGuestsOrderUnder(customerId: $customer->id, copyOf: $strangersOrder->id, couponCode: 'ONCE');
+        $this->fillTheCart($customer, self::IN_HOUSE_PRODUCT);
+
+        $this->assertCouponApplied(discount: 5.0, response: $this->applyTheCoupon(customer: $customer, code: 'ONCE'));
+
+        $this->placeTheOrder(customer: $customer, code: 'ONCE')->assertOk();
+        $this->fillTheCart($customer, self::IN_HOUSE_PRODUCT);
+        $this->assertCouponRefused(message: $this->notValidForThisUser(), response: $this->applyTheCoupon(customer: $customer, code: 'ONCE'));
+    }
+
     // ---- the vendor's coupon and who bears it ---------------------------------------------------------------------------------------
 
     /** @param array<string, mixed> $attributes */

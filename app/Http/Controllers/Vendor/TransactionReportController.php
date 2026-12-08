@@ -594,7 +594,9 @@ class TransactionReportController extends Controller
                 });
             })
             ->when($customer_id != 'all', function ($query) use ($customer_id) {
-                $query->where('customer_id', $customer_id);
+                // The PICKED customer's own orders (A2-10): `customer_id` alone also matched the guest orders filed under that
+                // integer, so the figure a vendor or an operator read for one customer carried a stranger's money.
+                $query->ownedByCustomer(customerId: $customer_id);
             })
             ->where(['seller_is' => 'seller', 'seller_id' => auth('seller')->id()]);
 
@@ -626,7 +628,9 @@ class TransactionReportController extends Controller
                 $query->where(['status' => $status]);
             })
             ->when($customer_id != 'all', function ($query) use ($customer_id) {
-                $query->where('customer_id', $customer_id);
+                // The PICKED customer's own orders (A2-10). This query is over `order_transactions`, whose own `customer_id` holds a
+                // guest's id too and which has no `is_guest`, so the rule is asked of the ORDER each transaction belongs to.
+                $query->ofTheCustomersOwnOrders(customerId: $customer_id);
             })
             ->where(['seller_is' => 'seller', 'seller_id' => auth('seller')->id()]);
         return self::date_wise_common_filter($transaction_query, $date_type, $from, $to);
@@ -818,7 +822,9 @@ class TransactionReportController extends Controller
                 });
             })
             ->when($customer_id != 'all', function ($query) use ($customer_id) {
-                $query->where('customer_id', $customer_id);
+                // The PICKED customer's own orders (A2-10): `customer_id` alone also matched the guest orders filed under that
+                // integer, so the figure a vendor or an operator read for one customer carried a stranger's money.
+                $query->ownedByCustomer(customerId: $customer_id);
             })
             ->where(['seller_is' => 'seller', 'seller_id' => auth('seller')->id()])
             ->whereBetween('created_at', [$start_date, $end_date]);
@@ -838,7 +844,9 @@ class TransactionReportController extends Controller
             });
         })
             ->when($customer_id != 'all', function ($query) use ($customer_id) {
-                $query->where('customer_id', $customer_id);
+                // The PICKED customer's own orders (A2-10): `customer_id` alone also matched the guest orders filed under that
+                // integer, so the figure a vendor or an operator read for one customer carried a stranger's money.
+                $query->ownedByCustomer(customerId: $customer_id);
             })
             ->where(['seller_is' => 'seller', 'seller_id' => auth('seller')->id()]);
 

@@ -53,13 +53,16 @@ final class RefundClaims
     /**
      * Claims an order's move to a status by making it, so that whatever the move pays for is paid once. False when the order is already in
      * that status.
+     *
+     * @param array<string, mixed> $andSet columns the move writes along with the status, in the same statement, because a column written
+     *                                     after the claim is a column the loser of the claim writes too
      */
-    public function claimOrderStatus(int|string $orderId, string $status): bool
+    public function claimOrderStatus(int|string $orderId, string $status, array $andSet = []): bool
     {
         return DB::table('orders')
             ->where('id', $orderId)
             ->where('order_status', '!=', $status)
-            ->update(['order_status' => $status, 'updated_at' => now()]) === 1;
+            ->update($andSet + ['order_status' => $status, 'updated_at' => now()]) === 1;
     }
 
     /** Claims the reward of a delivered order line by marking it delivered. False when its points have already been credited. */

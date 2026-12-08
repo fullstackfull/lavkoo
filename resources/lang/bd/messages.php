@@ -7230,4 +7230,7 @@ return [
 	"zip" => "জিপ",
 	"zip_Code" => "জিপ কোড",
 	"zip_code" => "জিপ কোড",
+	'shipping_method_is_unavailable' => 'এই শিপিং পদ্ধতি উপলব্ধ নয়',
+	'this_order_has_no_due_payment_to_pay' => 'এই অর্ডারে পরিশোধের কোনো বাকি অর্থ নেই',
+	'offline_payment_method_not_found' => 'অফলাইন পেমেন্ট পদ্ধতি পাওয়া যায়নি',
 ];

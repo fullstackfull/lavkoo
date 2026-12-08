@@ -18626,4 +18626,6 @@ return [
 	'the_website_only' => 'الموقع فقط',
 	'the_apps_only' => 'التطبيقات فقط',
 	'address_postal_code_invalid' => 'الرمز البريدي غير صحيح للدولة المختارة',
+	'shipping_method_is_unavailable' => 'طريقة الشحن هذه غير متاحة',
+	'this_order_has_no_due_payment_to_pay' => 'لا يوجد مبلغ مستحق للدفع على هذا الطلب',
 ];

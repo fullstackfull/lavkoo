@@ -36,6 +36,11 @@ use Tests\Support\BuildsStorefrontMoneyWorld;
  * which is where a Saudi conversion of a dinar amount shows as another number. The coupon is the one the admin form stores for Kuwait -- a
  * discount of 1.505 and a minimum purchase of 10.505 -- so a conversion is visible in the figure itself: 1.505 becomes 0.401333 divided by
  * that rate, or 5.64375 multiplied by it, and neither is 1.505.
+ *
+ * The last three cases are not about money. They ask whose checkouts each list counts (A2-10): a guest order carries an id from
+ * `guest_users`' own counter, which starts at 1 as the customers' does, so a count that matched `customer_id` alone took a coupon off the
+ * list of a customer whose id a stranger's guest order shared. The same question is asked of the apply route and the checkout by
+ * {@see CouponBehaviourPinsTest}; these are the lists.
  */
 class StorefrontCouponCustomerViewTest extends ApiAddressTestCase
 {
@@ -278,6 +283,61 @@ class StorefrontCouponCustomerViewTest extends ApiAddressTestCase
         $this->giveCoupon(code: 'PRIVATE', country: 'KW', attributes: ['customer_id' => $this->makeCustomer()->id]);
 
         $this->assertSame([self::KUWAITI], $this->codesIn($this->sellerWiseListAnonymously(self::IN_HOUSE_SLUG, 'KW')));
+    }
+
+    // ---- whose checkouts the lists count --------------------------------------------------------------------------------------------
+
+    /**
+     * An order as a GUEST checkout writes it, under an id a registered customer also holds.
+     *
+     * `orders.customer_id` comes from `guest_users`' own auto-increment counter, whose floor is 1 exactly as the customers' is, so the same
+     * integer names both and `is_guest` is the only column telling them apart. `customer_type` is written as 'customer' for a guest order
+     * too, which is why it is set here: a count that read it as the guest filter excluded nothing.
+     */
+    private function aGuestsOrderCarrying(?string $code, int $customerId): void
+    {
+        DB::table('orders')->insert([
+            'customer_id' => $customerId, 'is_guest' => 1, 'customer_type' => 'customer', 'order_type' => 'default_type',
+            'order_status' => 'delivered', 'payment_status' => 'paid', 'coupon_code' => $code, 'order_group_id' => 'a-guests-checkout',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+
+    /**
+     * Which list carries a use count, and whose checkouts it counts.
+     *
+     * `list` carries NONE: it declares a `withCount` and then selects its columns, which drops the subquery, so `order_count` is not in the
+     * answer at all -- asserted on the answer's own keys, because that is the only place the difference shows. `applicable_list` selects
+     * first and keeps its count, and that count is the one a coupon's remaining uses are judged by, so a guest's order under this
+     * customer's id must not raise it.
+     */
+    public function test_only_the_applicable_list_carries_a_use_count_and_it_counts_the_customers_own_checkouts_alone(): void
+    {
+        $customer = $this->customerWithACartIn('KW');
+        $this->aGuestsOrderCarrying(code: self::KUWAITI, customerId: $customer->id);
+
+        $this->assertArrayNotHasKey('order_count', $this->theOnlyCouponIn($this->listFrom(self::LIST, 'KW', $customer)));
+        $this->assertSame(0, (int) $this->theOnlyCouponIn($this->listFrom(self::APPLICABLE, 'KW', $customer), null)['order_count']);
+    }
+
+    /** And the applicable list keeps offering it: a coupon of one use is still unused by a customer whose id a guest's order shares. */
+    public function test_the_applicable_list_keeps_a_coupon_a_guests_order_appears_to_have_spent(): void
+    {
+        DB::table('coupons')->where('code', self::KUWAITI)->update(['limit' => 1]);
+        $customer = $this->customerWithACartIn('KW');
+        $this->aGuestsOrderCarrying(code: self::KUWAITI, customerId: $customer->id);
+
+        $this->assertSame([self::KUWAITI], $this->codesIn($this->listFrom(self::APPLICABLE, 'KW', $customer), null));
+    }
+
+    /** The first-order rule asks the same question: a guest's order under the customer's id is not an order of theirs. */
+    public function test_the_applicable_list_keeps_a_first_order_coupon_for_a_customer_whose_id_a_guests_order_shares(): void
+    {
+        $this->giveCoupon(code: 'FIRSTKW', country: 'KW', attributes: ['coupon_type' => 'first_order', 'limit' => 0, 'min_purchase' => 0]);
+        $customer = $this->customerWithACartIn('KW');
+        $this->aGuestsOrderCarrying(code: null, customerId: $customer->id);
+
+        $this->assertSame([self::KUWAITI, 'FIRSTKW'], $this->codesIn($this->listFrom(self::APPLICABLE, 'KW', $customer), null));
     }
 
     private function assertStoredAsTyped(float $typed, mixed $answered, string $what): void

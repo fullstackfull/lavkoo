@@ -178,6 +178,10 @@ trait BuildsApiAddressSchema
             $table->unsignedBigInteger('seller_id')->nullable();
             $table->string('seller_is')->default('admin');
             $table->unsignedBigInteger('delivery_man_id')->nullable();
+            // The three columns of `2022_03_17_070200_add_delivery_info_to_orders_table` are NOT declared here, deliberately: the Saudi
+            // golden pack records its answers in this world, so a column added here adds a key to a frozen answer -- and whether a
+            // Saudi golden answer changes is the owner's decision, which `.github/scripts/saudi-baseline-guard.sh` is the gate for.
+            // Each test that needs one declares it for itself (`StorefrontOrderHistoryTest`, `StorefrontStopNotificationsTest`).
             $table->date('expected_delivery_date')->nullable();
             $table->string('is_pause', 20)->default(0);   // 2022_10_29_182930: a string(20) whose default is the integer 0, cast to boolean by App\Models\Order
             $table->boolean('checked')->default(false);
@@ -244,6 +248,10 @@ trait BuildsApiAddressSchema
             $table->id();
             $table->unsignedBigInteger('product_id')->nullable();
             $table->unsignedBigInteger('delivery_man_id')->nullable();
+            // The score itself, declared because it is AGGREGATED: the website's seller panel averages it over the shop's products
+            // (`UserProfileController::account_order_details_seller_info`) and `DeliveryMan::rating()` selects `avg(rating)`. SQLite reads an
+            // unknown `"rating"` as a string literal and answers null, so only MySQL and MariaDB say the column is missing.
+            $table->integer('rating')->default(5);
             $table->boolean('status')->default(true);
             $table->timestamps();
         });

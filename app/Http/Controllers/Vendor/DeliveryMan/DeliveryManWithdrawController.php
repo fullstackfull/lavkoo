@@ -117,7 +117,7 @@ class DeliveryManWithdrawController extends BaseController
         }
 
         if (!empty($withdraw->deliveryMan?->fcm_token)) {
-            WithdrawStatusUpdateEvent::dispatch('withdraw_request_status_message', 'delivery_man', $withdraw->delivery_men?->app_language ?? getDefaultLanguage(), $request['approved'], $withdraw->deliveryMan?->fcm_token);
+            WithdrawStatusUpdateEvent::dispatch('withdraw_request_status_message', 'delivery_man', $withdraw->deliveryMan?->app_language ?? getDefaultLanguage(), $request['approved'], $withdraw->deliveryMan?->fcm_token);
         }
         if ($request['approved'] == 1) {
             return response()->json(['message' => translate('Delivery_man_payment_has_been_approved_successfully')]);

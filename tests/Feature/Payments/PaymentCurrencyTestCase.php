@@ -144,7 +144,24 @@ abstract class PaymentCurrencyTestCase extends TestCase
         OrderEditHistory::create([
             'u_id' => (string) Str::uuid(), 'order_id' => $order->id, 'edit_by' => 'admin',
             'order_amount' => 300, 'order_due_amount' => $due,
+            // What a saved edit really leaves: `OrderEditManager::writeEditedOrder()` writes `unpaid` whenever the edit leaves a due
+            // amount and the empty string otherwise. This wrote neither column, so both stood NULL -- which no edit produces -- and
+            // `Order::latestEditHistory`, the relation every due-payment screen reads the row through, asks for one of the two
+            // statuses by name, so the fixture's order had no due payment to pay at all.
+            'order_due_payment_status' => $due > 0 ? 'unpaid' : '',
+            'order_return_payment_status' => '',
         ]);
+
+        // Asked of the fixture itself, so the next drift in this row fails here, naming the fixture, instead of arriving downstream as
+        // an order that refuses the payment the test is measuring. Only where the fixture claims a due amount: an edit that left
+        // neither a due nor a return amount is a row no screen reads, by the relation's own first condition, and a zero due amount is
+        // a deliberate case of its own below.
+        if ($due > 0) {
+            $this->assertNotNull(
+                $order->refresh()->latestEditHistory,
+                'the fixture wrote an edit history row that the due-payment screens cannot read'
+            );
+        }
 
         return $order;
     }

@@ -1272,3 +1272,48 @@ JSON path operator on them.
    round 13).
 
 **Nothing was changed for this item.** No migration, no production access, no fixture edited to agree by assumption.
+
+---
+
+## 2026-12-08 — The Saudi golden answers carry three keys fewer than the `orders` table production has
+
+**What was found, and how.** The Saudi baseline pack freezes four answers of a Saudi order
+(`tests/Fixtures/SaudiGolden/{cash_on_delivery,offline_payment,order_list,wallet}.json`), recorded by
+`tests/Feature/Address/SaudiGoldenResponsesTest` in the shared fixture world `Tests\Support\BuildsApiAddressSchema`. That
+fixture does not declare the three columns `2022_03_17_070200_add_delivery_info_to_orders_table` added — `delivery_type`,
+`delivery_service_name` and `third_party_delivery_tracking_id` — so the frozen answers do not carry those keys, while a real
+Saudi device IS served them, `null` on every order no third-party courier carried. The pack is therefore a true record of what
+this fixture answers and a slightly short record of what the platform answers.
+
+**It was measured, not reasoned.** The three were declared in the shared fixture and the pack re-recorded on a real engine: the
+diff is exactly **twelve added lines across the four files — the three keys, all `null`, nothing removed and no value changed**.
+The customer v1 shapes (`docs/gcc/customer-v1-shapes`) gained the same three keys on four order endpoints and nothing else. Both
+re-recordings were then **reverted**, and the three columns are no longer declared in the shared world: each test that needs one
+declares it for itself (`StorefrontOrderHistoryTest`, `StorefrontStopNotificationsTest`), so the pack is byte for byte what it was.
+
+**Why it stopped here.** `.github/scripts/saudi-baseline-guard.sh` refuses any change to those four files unless the pull
+request's title carries `[saudi-baseline-change]`, which is the owner's approval of a changed Saudi golden answer. Adding that
+marker ourselves would be asserting an approval that was not given, so it was not added and the change was taken back out.
+
+**What you are asked for**, with the recommendation first:
+
+1. **RECOMMENDED — authorise the re-recording** (put `[saudi-baseline-change]` in the title of
+   [PR 226](https://github.com/fullstackfull/lavkoo/pull/226), or say so here and we will). Saudi behaviour does not change: the
+   keys are the platform's own and the server answers them today; only the RECORDING gains them. The diff is additive and already
+   measured, and it makes the pack prove the shape a Saudi device is really served.
+
+   **What it costs on the customer app, measured rather than guessed.** The app's own guard found the one step the first attempt
+   missed, which is why its run was red: `test/customer_v1_answer_shapes_test.dart` keeps a `noRowOfThatKind` list of keys the app
+   reads and the backend's recorded world does not answer, and it REFUSES an excuse the server does in fact answer. The three keys
+   are on that list for the orders binding, reasoned as "the delivery-service keys are a provider's". So the app side is: the three
+   strings come off that list, its reason loses that clause, and `test/fixtures/customer_v1_expected_keys.json` gains the twelve
+   paths — three keys on each of the four order endpoints. The guard working is the evidence that the two repositories cannot drift
+   apart here unnoticed.
+2. **Leave the pack as it is.** Nothing is blocked today. The cost is in the next change, not this one: any fixture addition that
+   declares a production column in the shared world adds a key to a frozen answer and reds the pack again, and the pack proves a
+   shape that is a little narrower than production's.
+3. Declare production's columns in the shared world and leave the pack unchanged. **Not possible**: the pack is recorded FROM that
+   world, so the two cannot disagree.
+
+**Nothing was changed for this item.** No golden answer differs from the one the owner approved, no guard was weakened or given an
+allowlist entry, and no title marker was added.

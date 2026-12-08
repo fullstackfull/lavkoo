@@ -70,6 +70,9 @@ class SellerCustomerLookupsStayWithTheShopTest extends TestCase
         });
         $this->createSellerApiTable('orders', function (Blueprint $table): void {
             $table->unsignedBigInteger('customer_id')->nullable();
+            // The discriminator the gate reads, in production's own shape: `customer_id` holds a GUEST's id too, out of `guest_users`'
+            // own counter, so this column is the only thing that says which of the two an order belongs to.
+            $table->tinyInteger('is_guest')->default(0);
             $table->unsignedBigInteger('seller_id')->nullable();
             $table->string('seller_is')->nullable();
             $table->timestamps();
@@ -99,9 +102,14 @@ class SellerCustomerLookupsStayWithTheShopTest extends TestCase
         parent::tearDown();
     }
 
-    private function anOrderOf(int $customerId, int $sellerId, string $sellerIs): void
+    private function anOrderOf(int $customerId, int $sellerId, string $sellerIs, bool $byAGuest = false): void
     {
-        DB::table('orders')->insert(['customer_id' => $customerId, 'seller_id' => $sellerId, 'seller_is' => $sellerIs]);
+        DB::table('orders')->insert([
+            'customer_id' => $customerId,
+            'is_guest' => $byAGuest ? 1 : 0,
+            'seller_id' => $sellerId,
+            'seller_is' => $sellerIs,
+        ]);
     }
 
     private function narrowToServedCustomers(): void
@@ -160,6 +168,45 @@ class SellerCustomerLookupsStayWithTheShopTest extends TestCase
         $this->narrowToServedCustomers();
 
         $this->assertSame([], $this->tillAnswers());
+    }
+
+    /**
+     * A GUEST order of this shop, filed under an id that is also a registered customer's, is not that customer's order (A2-10).
+     *
+     * A guest checkout writes `orders.customer_id` from `guest_users`' own auto-increment counter, which starts at 1 exactly as `users`'
+     * does, so the integer 3 names both the third registered customer and the third guest. Matched by `customer_id` alone, the shop's
+     * guest sale made NOBODYS -- a customer it has never sold to -- a customer it may look up by name, telephone number and e-mail
+     * address. That is not a narrower leak than no gate at all: it is the gate handing over a stranger's row and calling it a customer.
+     */
+    public function test_a_guest_sale_of_this_shop_does_not_make_a_stranger_its_customer(): void
+    {
+        DB::table('orders')->delete();
+        $this->anOrderOf(customerId: self::NOBODYS, sellerId: self::SELLER, sellerIs: 'seller', byAGuest: true);
+        $this->narrowToServedCustomers();
+
+        $this->assertSame([], $this->tillAnswers(), 'the shop sold to a guest, and a guest is nobody it may look up');
+    }
+
+    /** The same order through the other picker, which is a second query of the same rule. */
+    public function test_the_coupon_picker_does_not_offer_a_stranger_a_guest_sale_names(): void
+    {
+        DB::table('orders')->delete();
+        $this->anOrderOf(customerId: self::NOBODYS, sellerId: self::SELLER, sellerIs: 'seller', byAGuest: true);
+        $this->narrowToServedCustomers();
+
+        $ids = array_map(static fn (array $customer): int => (int) $customer['id'], $this->couponPickerAnswers());
+
+        $this->assertSame([0], $ids, 'its own All Customer row, and no customer behind it');
+    }
+
+    /** And the customer the shop really did serve is still served, with a guest's order of their own id sitting beside it. */
+    public function test_the_shops_own_customer_is_still_answered_beside_a_guest_order_of_the_same_id(): void
+    {
+        $this->anOrderOf(customerId: self::OURS, sellerId: self::SELLER, sellerIs: 'seller', byAGuest: true);
+        $this->anOrderOf(customerId: self::NOBODYS, sellerId: self::SELLER, sellerIs: 'seller', byAGuest: true);
+        $this->narrowToServedCustomers();
+
+        $this->assertSame([self::OURS], $this->tillAnswers());
     }
 
     public function test_with_the_switch_off_the_coupon_picker_answers_with_every_customer_as_today(): void

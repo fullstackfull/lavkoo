@@ -3,6 +3,8 @@
 namespace Tests\Feature\Storefront;
 
 use App\Models\Currency;
+use App\Models\Order;
+use App\Models\OrderEditHistory;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Utils\Helpers;
 use Illuminate\Support\Facades\DB;
@@ -131,7 +133,12 @@ class StorefrontPurchaseCurrencyTest extends ApiAddressTestCase
     {
         $customer = $this->makeCustomer();
         $this->placeOnTheWebsiteFrom(country: $country, productId: $productId, customer: $customer)->assertOk();
-        $orderId = DB::table('orders')->value('id');
+        $orderId = (int) DB::table('orders')->value('id');
+        $this->anEditLeftADuePaymentOn(orderId: $orderId);
+
+        // The label the checkout already wrote is put back to the shopper's carried pick, so what is read at the end is the answer THIS
+        // endpoint gave and not the one the website gave when the order was placed.
+        DB::table('orders')->where('id', $orderId)->update(['bring_change_amount_currency' => 'SAR']);
 
         $this->asCustomer($customer)->withHeader('X-Storefront', $country)->postJson(self::API_DUE_BY_COD, [
             'order_id' => $orderId,
@@ -332,6 +339,39 @@ class StorefrontPurchaseCurrencyTest extends ApiAddressTestCase
         return $this->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
             ->withSession(self::STALE_PICK)
             ->post(self::WEB_COD . '?storefront=' . $country, ['payment_method' => 'cash_on_delivery', 'bring_change_amount' => self::CHANGE]);
+    }
+
+    /**
+     * The state a real order edit leaves behind, which is the only state the two due-payment endpoints answer: an `order_edit_histories`
+     * row with a due amount and the `order_due_payment_status` that {@see \App\Traits\OrderEditManager::writeEditedOrder()} writes --
+     * `unpaid` whenever the edit left a due amount, the empty string otherwise. `Order::latestEditHistory`, the relation both endpoints
+     * read the row through, asks for one of the two statuses by name, so without this row the endpoint refuses the call with "this order
+     * has no due payment to pay" before the currency question under test is ever asked.
+     *
+     * The order placed above is switched to the gateway method it would have had, because the same writer zeroes a COD order's due amount
+     * -- cash is collected on delivery, so a COD order never has one -- and a fixture should be a state the platform can produce. The
+     * order's own `edit_due_amount` is not written here: this harness's `orders` table does not carry it, and the relation reads it as
+     * null, which takes the same branch as production's zero default.
+     */
+    private function anEditLeftADuePaymentOn(int $orderId, float $due = 40): void
+    {
+        DB::table('orders')->where('id', $orderId)->update(['payment_method' => 'ssl_commerz', 'payment_status' => 'paid']);
+
+        OrderEditHistory::create([
+            'order_id' => $orderId,
+            'edit_by' => 'admin',
+            'order_amount' => $this->money('orders', 'order_amount'),
+            'order_due_amount' => $due,
+            'order_due_payment_status' => 'unpaid',
+            'order_return_payment_status' => '',
+        ]);
+
+        // Asked of the fixture itself, so that the next drift in this row fails here, naming the fixture, instead of arriving downstream
+        // as an order that refuses the call the test is measuring.
+        $this->assertNotNull(
+            Order::find($orderId)?->latestEditHistory,
+            'the fixture wrote an edit history row the due-payment endpoints cannot read',
+        );
     }
 
     private function labelOnTheOrder(): ?string

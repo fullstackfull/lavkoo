@@ -10,7 +10,7 @@ use Tests\Support\Wallet\WalletWriters;
 use Tests\TestCase;
 
 /**
- * One credit is one amount, whichever of the five writers of a wallet balance is asked (E-16).
+ * One credit is one amount, whichever of the five entry points of a wallet balance is asked (E-16).
  *
  * Each writer computed its credit where it stood and none of them rounded it, so a refund and a referral reward of one amount reached the
  * ledger as whatever float the path's own conversion produced -- and in Kuwait, Bahrain and Oman that can be a figure with more places
@@ -20,7 +20,7 @@ use Tests\TestCase;
  * of the two units. The ledger columns here are `decimal(40, 20)`, the shipped precision, so a stored figure is the figure the writer
  * computed and not the column's rounding of it.
  *
- * `loyalty_point` is deliberately NOT one of the types below: the five writers convert points by formulas that disagree (LF-1 and LF-2,
+ * `loyalty_point` is deliberately NOT one of the types below: the five entry points convert points by formulas that disagree (LF-1 and LF-2,
  * open financial decision 1), so what they credit for a number of points differs for a reason this switch does not touch and must not
  * appear to settle. What is asserted of that type is only that it lands ON the unit, which is this switch's whole claim.
  */
@@ -44,7 +44,7 @@ class EveryWriterCreditsTheSameAmountTest extends TestCase
     }
 
     /**
-     * The two credit types every one of the five writers credits the amount itself for: a refund and the type a referral reward is paid
+     * The two credit types every one of the five entry points credits the amount itself for: a refund and the type a referral reward is paid
      * under. `return_order_amount_by_admin` is not here because two of the five do not recognise it and credit nothing, which is a
      * disagreement of its own and older than this.
      *
@@ -115,11 +115,11 @@ class EveryWriterCreditsTheSameAmountTest extends TestCase
         $credits = DB::table('wallet_transactions')->orderBy('id')->pluck('credit')->map(fn (mixed $credit): float => (float) $credit)->all();
 
         $this->assertCount(count(WalletWriters::PATHS), $credits, 'every writer wrote its row');
-        $this->assertSame([self::AT_TWO_PLACES], array_values(array_unique($credits)), 'five writers, one figure');
+        $this->assertSame([self::AT_TWO_PLACES], array_values(array_unique($credits)), 'five entry points, one figure');
     }
 
     /**
-     * The points conversion lands on the unit without its formula being touched. The five writers answer different figures for 1000.0155
+     * The points conversion lands on the unit without its formula being touched. The five entry points answer different figures for 1000.0155
      * points -- that is LF-1 and LF-2 -- and every one of those figures has at most two places once the switch is on.
      */
     public function test_with_the_switch_on_a_points_conversion_lands_on_the_unit_whatever_the_formula_answers(): void

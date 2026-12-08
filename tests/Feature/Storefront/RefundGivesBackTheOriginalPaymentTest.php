@@ -155,6 +155,27 @@ class RefundGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
      * statements in the base's order and does ONE more write, at the end, on purpose. `pay` moves 31 -> 32 for that insert and nothing else.
      * The payout switch this test is about still adds nothing at all: the line is written whether it is open or closed.
      *
+     * The payout digests moved again on 2026-12-07, on both engines, and this time NOTHING was added or removed: `pay` stays 32 and the
+     * statements are the same statements. The wallet's four copies of one write were folded into the one locked writer
+     * ({@see \App\Services\Customer\CustomerWalletWriter}), and three things about the TEXT and the ORDER follow from that, each measured
+     * by capturing both trees' statements through this very route (SQLite 8.3 and MariaDB 10.11.14):
+     *
+     *   - the three currency reads of the conversion (`currencies` by id, then by code, three times over) now run BEFORE the lock is taken
+     *     rather than inside it, because the amount is shaped by `WalletPosting` before `CustomerWalletWriter::write()` opens the lock. The
+     *     balance is still read, judged and written wholly inside the lock -- which is what the lock is for, and what
+     *     `Tests\Feature\Wallet\WalletWriteAtomicityTest` drives against a real engine -- so the lock is held for less time and over the
+     *     same work. A currency row was never locked by it in either tree.
+     *   - the `wallet_status` read and the locking read of the customer therefore come after those three, not before them.
+     *   - the ledger INSERT carries `admin_bonus` and puts `balance` last, where the copy that served this route listed neither:
+     *     `(..., credit, debit, balance, created_at, updated_at)` becomes `(..., credit, debit, admin_bonus, created_at, updated_at, balance)`.
+     *     The row is the same row -- a refund earns no bonus and the value is 0 either way -- and writing the column explicitly is the safer
+     *     half of the difference, because `2026_01_22_165803_update_wallet_transactions_decimal_precision` changes `admin_bonus` with
+     *     `->change()` and no `->default(0)`.
+     *
+     * Measured, not argued: the previous tree reproduces the digests above it byte for byte on both engines (af2926e0/c68adeb9 on SQLite,
+     * db43a9cb/0e52cc64 on MariaDB), and the ask route's digest does not move on either engine, which is what says this is the wallet write
+     * and nothing else.
+     *
      * @var array<string, array{ask: int, ask_digest: string, pay: int, pay_digest: string}>
      */
     private const BASE = [
@@ -162,13 +183,13 @@ class RefundGivesBackTheOriginalPaymentTest extends ApiAddressTestCase
             'ask' => 21,
             'ask_digest' => 'af2926e03efb701f955f82466088c21a2d7ae079ac51bf247c483c7f921e37f6',
             'pay' => 32,
-            'pay_digest' => 'c68adeb956407d338822474411968278cb8aee6e69a78ecdf88e4ee8ce754921',
+            'pay_digest' => '2804ec7dc5c73b5341cab57eec112d874e78dc99c68d3e33bf4d02ab02a4c7c1',
         ],
         'mysql' => [
             'ask' => 21,
             'ask_digest' => 'db43a9cb1b24259716fe9fe8cbbacb5360b60b36f1f4a8e30c243cecac4ebc7d',
             'pay' => 32,
-            'pay_digest' => '0e52cc64b38feacd155d8bc567dd4f4922228c7e6f0ad4cecc5b19b93e0b47ae',
+            'pay_digest' => '4d10b41a4c16e0cbc30ed41727c72638c06d129c7a131420eac0575eae02c1aa',
         ],
     ];
 

@@ -3,6 +3,9 @@
 namespace App\Utils;
 
 use App\Services\Analytics\Analytics;
+use App\Services\Identity\GuestIdentifier;
+use App\Services\Shipping\ChosenShippingMethod;
+use App\Services\Shipping\DestinationShippingCost;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Tax\IncludedTax;
 use App\Models\DigitalProductVariation;
@@ -37,9 +40,20 @@ class CartManager
      * Moves the rows of a guest's cart into the cart of a customer. Guests and customers count their ids separately, so a number alone names
      * no owner: the customer's own rows are the ones that are not a guest's. It runs in every storefront, so the rows of each country join
      * the cart of that country and none stays behind because the login was served from another one.
+     *
+     * The id has to be one this shop issued (A2-07). `APIGuestMiddleware` asks `GuestIdentifier` that question of `guest_id` in front of
+     * every guest route, but NEITHER caller of this method is covered by it: `RestAPI\v1\CartController::getMergeGuestCart()` reads
+     * `cart_guest_id`, a different parameter nothing checks, and the two v1 social-auth controllers hand over `$request->guest_id` on
+     * routes in the auth group, which the gate does not sit in front of. So `cart_guest_id=guest-1` reached a `bigInteger` column: a
+     * strict server refuses it (MySQL 1366, a 500 to the caller) and a lenient one SILENTLY READS IT AS 0, which merges whatever cart
+     * sits under guest 0 into the caller's own account. The question belongs here, where every caller passes, rather than at each door.
      */
     public static function moveGuestCartToCustomer(int|string $guestId, int|string $customerId): void
     {
+        if (!app(GuestIdentifier::class)->isIssued($guestId)) {
+            return;
+        }
+
         StorefrontCatalog::inEveryStorefront(function () use ($guestId, $customerId) {
             foreach (Cart::where(['is_guest' => 1, 'customer_id' => $guestId])->get() as $cart) {
                 $databaseCart = Cart::where([
@@ -184,7 +198,7 @@ class CartManager
         return Cart::whereHas('product', function ($query) {
                 return $query->active();
             })->when($user == 'offline', function ($query) use ($request) {
-                return $query->where(['customer_id' => session('guest_id') ?? (request('guest_id') ?? 0), 'is_guest' => 1]);
+                return $query->where(['customer_id' => session('guest_id') ?? app(GuestIdentifier::class)->idNamedByTheCaller(request('guest_id')), 'is_guest' => 1]);
             })->when($user != 'offline', function ($query) use ($user) {
                 return $query->where(['customer_id' => $user['id'], 'is_guest' => '0']);
             })
@@ -297,7 +311,14 @@ class CartManager
                 return $query->where(['cart_group_id' => $groupId]);
             })
             ->when($user == 'offline', function ($query) {
-                return $query->where(['customer_id' => request('guest_id'), 'is_guest' => 1]);
+                // The session first, as `get_cart_group_ids()` two methods above asks it, and for the two reasons that expression
+                // exists. The website sends no `guest_id`: a visitor's id is in their session, so asking the request alone made this
+                // method select `customer_id = null` for every signed-out visitor and write nothing -- the per-product shipping cost of
+                // a guest's lines was never refreshed, while a signed-in customer's was. And this method WRITES (updateProductShippingCost
+                // updates `carts.shipping_cost` and `shipping_type` and deletes the group's `cart_shippings` row), so with a group named --
+                // `Helpers::sales_commission_before_order()` and `cart_grand_total(groupId:)` pass one straight through -- the owner filter
+                // was the only thing between the write and the rows of whichever guest the caller named.
+                return $query->where(['customer_id' => session('guest_id') ?? app(GuestIdentifier::class)->idNamedByTheCaller(request('guest_id')), 'is_guest' => 1]);
             })
             ->when($user != 'offline', function ($query) use ($user) {
                 return $query->where(['customer_id' => $user['id'], 'is_guest' => '0']);
@@ -506,7 +527,7 @@ class CartManager
         $variations = [];
 
         $user = Helpers::getCustomerInformation($request);
-        $guestId = session('guest_id') ?? ($request->guest_id ?? 0);
+        $guestId = session('guest_id') ?? app(GuestIdentifier::class)->idNamedByTheCaller($request->guest_id);
 
         if (($product['product_type'] == 'physical') && ($product['current_stock'] < $request['quantity'])) {
             return ['status' => 0, 'message' => translate('out_of_stock!')];
@@ -668,13 +689,30 @@ class CartManager
                     if (!isset($shipping)) {
                         $shipping = new CartShipping();
                     }
-                    $getShippingCost = ShippingMethod::find($request['shipping_method_id']);
-                    if (!$getShippingCost) {
+                    // The third write of a cart-shipping row, and the same question the two shipping steps ask: whether the id the
+                    // device sent names a method THIS cart group may be charged (H1-14). `$sellerShippingList` above is that list, and
+                    // this used to look the id up with `ShippingMethod::find()` beside it.
+                    $chosenMethod = app(ChosenShippingMethod::class)->offeredFor(
+                        cartGroupId: $cart['cart_group_id'],
+                        methodId: $request['shipping_method_id'],
+                    );
+                    if (!$chosenMethod) {
                         return ['status' => 0, 'message' => translate('Selected_shipping_method_not_found')];
                     }
+                    // And the same destination rate, so a charge banked here and one banked at the shipping step are one rule. No address
+                    // has been chosen at this point in most baskets, and the quote then falls back to the method's own cost, as before.
+                    $quote = app(DestinationShippingCost::class)->quoteFor(
+                        cartGroupId: $cart['cart_group_id'],
+                        methodCost: (float) $chosenMethod->cost,
+                        addressId: session('address_id'),
+                        methodId: $chosenMethod->id,
+                    );
                     $shipping['cart_group_id'] = $cart['cart_group_id'];
-                    $shipping['shipping_method_id'] = $request['shipping_method_id'];
-                    $shipping['shipping_cost'] = $getShippingCost->cost ?? 0;
+                    $shipping['shipping_method_id'] = $chosenMethod->id;
+                    $shipping['shipping_cost'] = $quote['cost'];
+                    if (Schema::hasColumn('cart_shippings', 'rate_source')) {
+                        $shipping['rate_source'] = $quote['source'];
+                    }
                     $shipping->save();
 
                     $cart['free_delivery_order_amount'] = OrderManager::getFreeDeliveryOrderAmountArray($cart['cart_group_id']);
@@ -683,7 +721,7 @@ class CartManager
                         'status' => 1,
                         'redirect_to' => 'checkout',
                         'cart' => $cart,
-                        'cart_shipping_cost' => $getShippingCost->cost ?? 0,
+                        'cart_shipping_cost' => $quote['cost'],
                         'message' => translate('successfully_added') . '!',
                     ];
                 }
@@ -736,7 +774,7 @@ class CartManager
             $price = $digitalVariation['price'];
         }
         $user = Helpers::getCustomerInformation($request);
-        $guestId = session('guest_id') ?? ($request->guest_id ?? 0);
+        $guestId = session('guest_id') ?? app(GuestIdentifier::class)->idNamedByTheCaller($request->guest_id);
 
         if ($user == 'offline') {
             $customerId = $guestId;
@@ -889,7 +927,7 @@ class CartManager
         cacheRemoveByType(type: 'carts');
 
         $user = Helpers::getCustomerInformation($request);
-        $guest_id = session('guest_id') ?? ($request->guest_id ?? 0);
+        $guest_id = session('guest_id') ?? app(GuestIdentifier::class)->idNamedByTheCaller($request->guest_id);
         $status = 1;
         $qty = 0;
         // Guests and customers count their ids separately, so a number alone names no owner.

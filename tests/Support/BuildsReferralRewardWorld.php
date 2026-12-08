@@ -9,7 +9,6 @@ use App\Http\Controllers\RestAPI\v2\seller\OrderController as SellerApiV2OrderCo
 use App\Http\Controllers\RestAPI\v3\seller\OrderController as SellerApiV3OrderController;
 use App\Http\Controllers\Vendor\Order\OrderController as VendorOrderController;
 use App\Models\Seller;
-use App\Services\DeliveryManTransactionService;
 use App\Services\DeliveryManWalletService;
 use App\Services\OrderStatusHistoryService;
 use App\Services\Refund\RefundClaims;
@@ -102,7 +101,6 @@ trait BuildsReferralRewardWorld
 
         return app(AdminOrderController::class)->updateStatus(
             $request,
-            app(DeliveryManTransactionService::class),
             app(DeliveryManWalletService::class),
             app(OrderStatusHistoryService::class),
             app(RefundClaims::class),
@@ -118,7 +116,6 @@ trait BuildsReferralRewardWorld
 
         return app(VendorOrderController::class)->updateStatus(
             $request,
-            app(DeliveryManTransactionService::class),
             app(DeliveryManWalletService::class),
             app(OrderStatusHistoryService::class),
             app(RefundClaims::class),
@@ -199,6 +196,25 @@ trait BuildsReferralRewardWorld
         DB::table('delivery_men')->insert(['id' => self::DELIVERY_MAN_ID, 'f_name' => 'Courier']);
     }
 
+    /**
+     * Where a customer's picture is kept.
+     *
+     * Reading a customer reads this table: `User`'s `image_full_url` accessor is appended to every array and JSON copy of the model, so a
+     * world that holds `users` without `storages` breaks on any read that renders a customer -- which `Helpers::getCustomerInformation()`
+     * does, on the referral path these worlds drive.
+     */
+    protected function createStoragesTable(): void
+    {
+        Schema::create('storages', function (Blueprint $table) {
+            $table->id();
+            $table->string('data_type');
+            $table->string('data_id', 100)->index();
+            $table->string('key')->nullable();
+            $table->string('value')->index();
+            $table->timestamps();
+        });
+    }
+
     protected function createTables(): void
     {
         Schema::create('users', function (Blueprint $table) {
@@ -219,6 +235,7 @@ trait BuildsReferralRewardWorld
             $table->string('app_language')->default('en');
             $table->timestamps();
         });
+        $this->createStoragesTable();
         Schema::create('business_settings', function (Blueprint $table) {
             $table->id();
             $table->string('type');
@@ -391,6 +408,17 @@ trait BuildsReferralRewardWorld
         Schema::create('delivery_men', function (Blueprint $table) {
             $table->id();
             $table->string('f_name')->nullable();
+            $table->timestamps();
+        });
+        Schema::create('delivery_man_transactions', function (Blueprint $table) {
+            $table->id();
+            $table->bigInteger('delivery_man_id');
+            $table->bigInteger('user_id');
+            $table->string('user_type', 20);
+            $table->uuid('transaction_id');
+            $table->decimal('debit', 40, 20)->default(0);
+            $table->decimal('credit', 40, 20)->default(0);
+            $table->string('transaction_type', 20);
             $table->timestamps();
         });
     }

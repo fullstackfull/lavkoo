@@ -23,16 +23,16 @@ use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
 
 /**
- * ALL FIVE writers of a customer's wallet write to the market's own account, and a sixth cannot appear without being wired.
+ * Every path that writes a customer's wallet writes to the market's own account, and a second writer cannot appear without being wired.
  *
- * This platform has five copies of one write -- that is the finding E-371 and E-16 are about, and consolidating them is not this
- * slice's job. What this slice cannot allow is some of them obeying the market switch and others not: a listed market's top-up landing
- * in its account through the seller API and only in the one column through the admin panel would put the two figures permanently out of
- * step, and the backfill's reconciliation is what would then be wrong.
+ * This platform HAD five copies of one write -- the finding E-371 and E-16 are about -- and what it could not allow was some of them
+ * obeying the market switch and others not: a listed market's top-up landing in its account through the seller API and only in the one
+ * column through the admin panel would put the two figures permanently out of step, and the backfill's reconciliation is what would then
+ * be wrong. The five are now ONE: `App\Services\Customer\CustomerWalletWriter` holds the write and the other four call it.
  *
- * So each writer is driven here through the same case, and a census refuses a sixth copy: every file that constructs a
- * `WalletTransaction` is named in the inventory below and asks `MarketBalanceAuthority`. The census is the half that survives the next
- * person who copies a writer.
+ * All five entry points are still driven here through the same case, because a delegate that stopped delegating would pass a census and
+ * fail a customer. The census is the other half, and it is now the stronger of the two: exactly one file may construct a
+ * `WalletTransaction`, so a copy of the write fails here the moment it is written rather than the day two markets disagree.
  */
 class EveryWalletWriterWritesToTheMarketsAccountTest extends TestCase
 {
@@ -48,19 +48,16 @@ class EveryWalletWriterWritesToTheMarketsAccountTest extends TestCase
     private const A_TOP_UP = 20.0;
 
     /**
-     * Every file that writes a row of `wallet_transactions`, and nothing else does.
+     * The file that writes a row of `wallet_transactions`, and nothing else does.
      *
-     * Five copies of one write: `App\Services\Customer\CustomerWalletWriter` is the consolidated one six callers come through, and the
-     * other four are the originals the panels, the repositories and the order pipeline still use.
+     * One, where there were five. `App\Utils\CustomerManager`, `App\Utils\OrderManager`, `App\Traits\CustomerTrait` and
+     * `App\Repositories\WalletTransactionRepository` kept copies of this write and now hand it over, so the market switch is asked
+     * once and cannot be asked differently by one path than by another.
      *
      * @var list<string>
      */
     private const WRITERS = [
         'app/Services/Customer/CustomerWalletWriter.php',
-        'app/Utils/CustomerManager.php',
-        'app/Utils/OrderManager.php',
-        'app/Traits/CustomerTrait.php',
-        'app/Repositories/WalletTransactionRepository.php',
     ];
 
     protected function setUp(): void
@@ -74,7 +71,7 @@ class EveryWalletWriterWritesToTheMarketsAccountTest extends TestCase
         $this->seedCustomer(self::CUSTOMER, walletBalance: self::IN_THE_USERS_ROW);
         DB::table('business_settings')->insert(['type' => 'wallet_status', 'value' => '1']);
         clearWebConfigCacheKeys();
-        // `2023_08_26_173523_add_payment_method_column_to_wallet_transactions_table`, which every one of the five writers writes.
+        // `2023_08_26_173523_add_payment_method_column_to_wallet_transactions_table`, which every one of the five entry points writes.
         Schema::table(MarketBalanceKind::Wallet->ledgerTable(), static function (Blueprint $table): void {
             $table->string('payment_method', 191)->nullable();
         });
@@ -106,8 +103,8 @@ class EveryWalletWriterWritesToTheMarketsAccountTest extends TestCase
         $this->assertSame(
             $named,
             $found,
-            'a writer of this money is missing from the inventory, or one in it no longer writes: both need reading, because every one of '
-            . 'them has to obey the market switch',
+            'a writer of this money is missing from the inventory, or one in it no longer writes: both need reading, because a second '
+            . 'copy of this write is a second answer to which balance a movement belongs to',
         );
     }
 
@@ -185,13 +182,13 @@ class EveryWalletWriterWritesToTheMarketsAccountTest extends TestCase
     // ---- no writer moves the account twice, and the row agrees with the balance it was judged against ---------------------
 
     /**
-     * The mirror of E-07 hangs off the ledger MODEL, so it follows every one of these five writers at once: each ends by saving a row
+     * The mirror of E-07 hangs off the ledger MODEL, so it follows every one of these five entry points at once: each ends by saving a row
      * inside the customer's balance lock, and `MarketShadowWriteObserver::created()` mirrors that row into the account of the market it
      * names. For a market that writes to its own account the writer has ALREADY applied the movement, so a mirror would apply it a
      * second time -- a double credit here, and a double debit on the other side of the ledger.
      *
      * `MarketShadowWrite::mirror()` returns early for such a market and one case in `MarketWritesToItsOwnAccountTest` reads that. This
-     * reads it through all five writers with the mirror ON, because the early return is one line and the writers are five, and a reading
+     * reads it through all five entry points with the mirror ON, because the early return is one line and the entry points are five, and a reading
      * of one writer does not say what the other four do.
      */
     public function test_no_writer_moves_the_account_twice_while_the_mirror_is_on(): void
@@ -261,7 +258,7 @@ class EveryWalletWriterWritesToTheMarketsAccountTest extends TestCase
     // ---- helpers ---------------------------------------------------------------------------------------------------------
 
     /**
-     * The five writers, each as the call its own callers make.
+     * The five entry points, each as the call its own callers make.
      *
      * @return array<string, callable(): mixed>
      */

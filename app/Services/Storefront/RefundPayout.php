@@ -95,7 +95,8 @@ final class RefundPayout
      * The amount to credit a customer's wallet with so that what they get back is exactly what they paid, or null when that is not this mechanism's to
      * decide.
      *
-     * A wallet credit is given in the platform's own currency (`createWalletTransaction` converts it from there into the amounts balances are kept in), so
+     * A wallet credit is given in the platform's own currency (`App\Services\Customer\WalletPosting` converts it from there into the amounts balances are
+     * kept in, before the one writer opens the balance lock), so
      * a payment taken in that same currency can be handed back whole. A payment taken in another one cannot, because a customer has a single balance in the
      * platform's money until balances are per market (GCC-15), and at what rate one currency becomes another in a refund is a decision nobody has taken.
      * That case keeps the figure the flow used before and is recorded on the refund transaction, so the amount owed is not lost.

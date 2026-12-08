@@ -2,15 +2,12 @@
 
 namespace App\Http\Controllers\Vendor\Order;
 
-use App\Models\Order;
 use App\Enums\LedgerActor;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
 use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\DeliveryCountryCodeRepositoryInterface;
 use App\Contracts\Repositories\DeliveryManRepositoryInterface;
-use App\Contracts\Repositories\DeliveryManTransactionRepositoryInterface;
-use App\Contracts\Repositories\DeliveryManWalletRepositoryInterface;
 use App\Contracts\Repositories\DeliveryZipCodeRepositoryInterface;
 use App\Contracts\Repositories\LoyaltyPointTransactionRepositoryInterface;
 use App\Contracts\Repositories\OrderDetailRepositoryInterface;
@@ -36,7 +33,6 @@ use App\Services\CustomerWalletService;
 use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Services\Wallet\WalletCreditRefused;
 use App\Services\DeliveryCountryCodeService;
-use App\Services\DeliveryManTransactionService;
 use App\Services\DeliveryManWalletService;
 use App\Services\DigitalProductFileService;
 use App\Services\OrderAddressUpdateService;
@@ -92,8 +88,6 @@ class OrderController extends BaseController
         private readonly DeliveryZipCodeRepositoryInterface         $deliveryZipCodeRepo,
         private readonly OrderDetailRepositoryInterface             $orderDetailRepo,
         private readonly WalletTransactionRepository                $walletTransactionRepo,
-        private readonly DeliveryManWalletRepositoryInterface       $deliveryManWalletRepo,
-        private readonly DeliveryManTransactionRepositoryInterface  $deliveryManTransactionRepo,
         private readonly OrderStatusHistoryRepositoryInterface      $orderStatusHistoryRepo,
         private readonly OrderTransactionRepositoryInterface        $orderTransactionRepo,
         private readonly LoyaltyPointTransactionRepositoryInterface $loyaltyPointTransactionRepo,
@@ -527,7 +521,6 @@ class OrderController extends BaseController
             'id' => [$order['id']],
         ];
         $linkedOrders = $this->orderRepo->getListWhereNotIn(filters: ['order_group_id' => $order['order_group_id']], whereNotIn: $whereNotIn, dataLimit: 'all');
-        $totalDelivered = $this->orderRepo->getListWhere(filters: ['seller_id' => $order['seller_id'], 'order_status' => 'delivered', 'order_type' => 'default_type'], dataLimit: 'all')->count();
 
         $filters = [
             'is_active' => 1,
@@ -544,7 +537,11 @@ class OrderController extends BaseController
         ], dataLimit: 10);
         $isOrderEditable = $this->orderEditService->checkIsOrderEditable(order: $order, type: 'vendor');
         Session::forget($this->orderEditService->getOrderEditSessionKey(orderId: $order['id']));
+        // The SHOP's own deliveries. `seller_id` alone is not a shop: every in-house order carries `seller_id` 1 (CartManager writes
+        // `added_by == 'admin' ? 1 : $product->user_id`), which is also the id of the first registered vendor, so the two shops counted
+        // each other's deliveries. `seller_is` is what tells a vendor's order from the store's.
         $totalDelivered = $this->orderRepo->getListWhereCount(filters: [
+            'seller_is'    => $order['seller_is'],
             'seller_id'    => $order['seller_id'],
             'order_status' => 'delivered',
             'order_type'   => 'default_type',
@@ -566,12 +563,14 @@ class OrderController extends BaseController
             ?? ['events' => [], 'sla' => null];
 
         if ($order['order_type'] == 'default_type') {
-            $orderCount = $this->orderRepo->getListWhereCount(filters: ['customer_id' => $order['customer_id']]);
+            // The buyer's OWN orders (A2-10): counted by `customer_id` alone, a guest's order filed under the same id -- a guest checkout
+            // takes its id from `guest_users`' own counter, whose floor is 1 as the customers' is -- was counted beside this buyer's name.
+            $orderCount = $this->orderRepo->getListWhereCount(filters: ['customer_id' => $order['customer_id'], 'is_guest' => $order['is_guest'] ?? 0]);
             return view('vendor-views.order.order-details', compact('order', 'linkedOrders', 'sellerEarning', 'sellerTimeline',
                 'deliveryMen', 'totalDelivered', 'physicalProduct', 'isOrderOnlyDigital',
-                'countryRestrictStatus','totalDelivered', 'zipRestrictStatus', 'countries', 'zipCodes', 'orderCount', 'previousOrder', 'nextOrder', 'allProductsList', 'isOrderEditable', 'orderProductsSession', 'editOrderSummary', 'orderEditPaymentHistory'));
+                'countryRestrictStatus', 'zipRestrictStatus', 'countries', 'zipCodes', 'orderCount', 'previousOrder', 'nextOrder', 'allProductsList', 'isOrderEditable', 'orderProductsSession', 'editOrderSummary', 'orderEditPaymentHistory'));
         } else {
-            $orderCount = $this->orderRepo->getListWhereCount(filters: ['customer_id' => $order['customer_id'], 'order_type' => 'POS']);
+            $orderCount = $this->orderRepo->getListWhereCount(filters: ['customer_id' => $order['customer_id'], 'order_type' => 'POS', 'is_guest' => $order['is_guest'] ?? 0]);
             return view('vendor-views.pos.order.order-details', compact('order', 'orderCount','totalDelivered', 'previousOrder', 'nextOrder', 'isOrderEditable', 'editOrderSummary', 'deliveryMen', 'physicalProduct'));
         }
     }
@@ -611,7 +610,6 @@ class OrderController extends BaseController
 
     public function updateStatus(
         Request                       $request,
-        DeliveryManTransactionService $deliveryManTransactionService,
         DeliveryManWalletService      $deliveryManWalletService,
         OrderStatusHistoryService     $orderStatusHistoryService,
         RefundClaims                  $claims,
@@ -701,8 +699,12 @@ class OrderController extends BaseController
         // it separately and identically and the owner's answer to E04-F10 has to land in both at once.
         $refundsThisCancel = WhenACancellationRefundsTheWallet::refunds($order, (string) $request['order_status']);
 
-        DB::transaction(function () use ($request, $order, $claims, $refundsThisCancel): void {
-            if (!$claims->claimOrderStatus(orderId: $request['id'], status: $request['order_status']) || !$refundsThisCancel) {
+        $claimedTheStatus = false;
+
+        DB::transaction(function () use ($request, $order, $claims, $refundsThisCancel, &$claimedTheStatus): void {
+            $claimedTheStatus = $claims->claimOrderStatus(orderId: $request['id'], status: $request['order_status']);
+
+            if (!$claimedTheStatus || !$refundsThisCancel) {
                 return;
             }
 
@@ -714,6 +716,12 @@ class OrderController extends BaseController
                 origin: LedgerOrigin::order(id: $order['id'], by: LedgerActor::Seller),
             );
         });
+        // The claim was already made here and its answer thrown away, so the loser of it carried on and paid the delivery again: the
+        // courier credited twice, two `deliveryman_charge` rows against one delivery, the shop settled twice (E-12, RF-04).
+        if ($request['order_status'] == 'delivered' && !$claimedTheStatus) {
+            return response()->json(['status' => 0, 'message' => translate('order_is_already_delivered')]);
+        }
+
         if ($request['order_status'] == 'delivered') {
             $this->orderRepo->update(id: $request['id'], data: ['payment_status' => 'paid', 'is_pause' => 0]);
             $this->orderDetailRepo->updateWhere(params: ['order_id' => $order['id']], data: ['delivery_status' => $request['order_status'], 'payment_status' => 'paid']);
@@ -761,17 +769,19 @@ class OrderController extends BaseController
         if (!$order['is_guest'] && $refEarningStatus == 1 && $request['order_status'] == 'delivered') {
 
             $customer = $this->customerRepo->getFirstWhere(params: ['id' => $order['customer_id']]);
-            // Counted in place, as the other three paths that pay this reward already do (OrderManager, the v3 seller API, the delivery-man
-            // API). `OrderRepository::getListWhereCount()` applies `customer_id` and SILENTLY DROPS every other filter, so this read counted
-            // every order the customer had ever placed -- cancelled and unpaid ones included -- and the reward was paid on an order that was
-            // not their first. The repository is left as it is on purpose: three badge counts pass it filters today and get none applied, and
-            // teaching it to filter would change those three screens in the same breath as a money fix.
-            $isFirstOrder = Order::where(['customer_id' => $order['customer_id'], 'order_status' => 'delivered', 'payment_status' => 'paid'])->count();
+            // Asked of the one rule, which counts the referee's OWN delivered and paid orders, as the other three paths that pay this reward
+            // now do (OrderManager, the v3 seller API, the delivery-man API). Two defects stood here: `OrderRepository::getListWhereCount()`
+            // applies `customer_id` and SILENTLY DROPS every other filter, so the count took in every order the customer had ever placed,
+            // cancelled and unpaid ones included; and counting by `customer_id` alone (A2-10) let a stranger's guest order filed under the
+            // same id make the count two, so the reward was never paid, silently. The repository is left as it is on purpose: three badge
+            // counts pass it filters today and get none applied, and teaching it to filter would change those three screens in the same
+            // breath as a money fix.
+            $isTheirFirstOrder = $this->referralRewards->isTheCustomersFirstDeliveredOrder(customerId: $order['customer_id']);
             // The REFERRER, not the referee. This looked the beneficiary up by the referee's own id, so the vendor panel paid the customer
             // who was referred instead of the one who referred them -- for the same order the other three paths pay correctly.
             $referredByUser = $this->customerRepo->getFirstWhere(params: ['id' => $customer['referred_by'] ?? null]);
 
-            if ($isFirstOrder == 1 && isset($customer->referred_by) && isset($referredByUser)) {
+            if ($isTheirFirstOrder && isset($customer->referred_by) && isset($referredByUser)) {
                 $this->referralRewards->creditOnce(
                     refereeId: $customer['id'],
                     beneficiaryId: $referredByUser['id'],
@@ -787,25 +797,13 @@ class OrderController extends BaseController
         }
 
         if ($order['delivery_man_id'] && $request['order_status'] == 'delivered') {
-            $deliverymanWallet = $this->deliveryManWalletRepo->getFirstWhere(params: ['delivery_man_id' => $order['delivery_man_id']]);
-            $cashInHand = $order['payment_method'] == 'cash_on_delivery' ? $order['order_amount'] : 0;
-
-            if (empty($deliverymanWallet)) {
-                $deliverymanWalletData = $deliveryManWalletService->getDeliveryManData(id: $order['delivery_man_id'], deliverymanCharge: $order['deliveryman_charge'], cashInHand: $cashInHand);
-                $this->deliveryManWalletRepo->add(data: $deliverymanWalletData);
-            } else {
-                $deliverymanWalletData = [
-                    'current_balance' => $deliverymanWallet['current_balance'] + $order['deliveryman_charge'] ?? 0,
-                    'cash_in_hand' => $deliverymanWallet['cash_in_hand'] + $cashInHand ?? 0,
-                ];
-
-                $this->deliveryManWalletRepo->updateWhere(params: ['delivery_man_id' => $order['delivery_man_id']], data: $deliverymanWalletData);
-            }
-
-            if ($order['deliveryman_charge'] && $request['order_status'] == 'delivered') {
-                $deliveryManTransactionData = $deliveryManTransactionService->getDeliveryManTransactionData(amount: $order['deliveryman_charge'], addedBy: 'seller', id: $order['delivery_man_id'], transactionType: 'deliveryman_charge');
-                $this->deliveryManTransactionRepo->add($deliveryManTransactionData);
-            }
+            $deliveryManWalletService->creditTheDelivery(
+                deliveryManId: $order['delivery_man_id'],
+                chargeInBaseMoney: $order['deliveryman_charge'] ?? 0,
+                cashInHandInBaseMoney: $order['payment_method'] == 'cash_on_delivery' ? $order['order_amount'] : 0,
+                creditedBy: 'seller',
+                creditorId: auth('seller')->id(),
+            );
         }
 
         $orderStatusHistoryData = $orderStatusHistoryService->getOrderHistoryData(orderId: $request['id'], userId: auth('seller')->id(), userType: 'seller', status: $request['order_status']);

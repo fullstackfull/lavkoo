@@ -53,6 +53,9 @@ class StrictModeTest extends TestCase
     /**
      * The coupon use count of a customer groups the orders by checkout. A bare `select *` with a GROUP BY is refused by a server that enforces
      * ONLY_FULL_GROUP_BY (the default of MySQL 8), so the count has to read only the column it groups by. It runs in the strict run and in the plain one.
+     *
+     * `is_guest` is declared with the shape the production column has, because the count asks for it: the orders a customer is judged by are
+     * their OWN, and a server that has the column answers 1054 for a statement naming one the table has not got.
      */
     public function test_the_coupon_use_count_is_a_valid_statement_in_strict_mode_and_counts_one_per_checkout(): void
     {
@@ -60,16 +63,22 @@ class StrictModeTest extends TestCase
         Schema::create('orders', function (Blueprint $table): void {
             $table->unsignedBigInteger('id')->primary();
             $table->unsignedBigInteger('customer_id')->nullable();
+            $table->tinyInteger('is_guest')->default(0);
             $table->string('coupon_code')->nullable();
             $table->string('order_group_id')->nullable();
         });
+        // Every row spells `is_guest` out: one insert of many rows takes its columns from the FIRST row, so a row that alone carried the
+        // discriminator would be refused for having more terms than the others.
         DB::table('orders')->insert([
-            ['id' => 1, 'customer_id' => 7, 'coupon_code' => 'SAVE', 'order_group_id' => 'G1'],
-            ['id' => 2, 'customer_id' => 7, 'coupon_code' => 'SAVE', 'order_group_id' => 'G1'],
-            ['id' => 3, 'customer_id' => 7, 'coupon_code' => 'SAVE', 'order_group_id' => 'G2'],
-            ['id' => 4, 'customer_id' => 7, 'coupon_code' => 'SAVE', 'order_group_id' => null],
-            ['id' => 5, 'customer_id' => 7, 'coupon_code' => 'OTHER', 'order_group_id' => 'G3'],
-            ['id' => 6, 'customer_id' => 8, 'coupon_code' => 'SAVE', 'order_group_id' => 'G4'],
+            ['id' => 1, 'customer_id' => 7, 'is_guest' => 0, 'coupon_code' => 'SAVE', 'order_group_id' => 'G1'],
+            ['id' => 2, 'customer_id' => 7, 'is_guest' => 0, 'coupon_code' => 'SAVE', 'order_group_id' => 'G1'],
+            ['id' => 3, 'customer_id' => 7, 'is_guest' => 0, 'coupon_code' => 'SAVE', 'order_group_id' => 'G2'],
+            ['id' => 4, 'customer_id' => 7, 'is_guest' => 0, 'coupon_code' => 'SAVE', 'order_group_id' => null],
+            ['id' => 5, 'customer_id' => 7, 'is_guest' => 0, 'coupon_code' => 'OTHER', 'order_group_id' => 'G3'],
+            ['id' => 6, 'customer_id' => 8, 'is_guest' => 0, 'coupon_code' => 'SAVE', 'order_group_id' => 'G4'],
+            // A GUEST's checkout of the same id (A2-10): a guest takes its id from `guest_users`' own counter, whose floor is 1 as the
+            // customers' is, so this row is not customer 7's and its group is not one of their uses.
+            ['id' => 7, 'customer_id' => 7, 'is_guest' => 1, 'coupon_code' => 'SAVE', 'order_group_id' => 'G5'],
         ]);
 
         try {
@@ -93,6 +102,7 @@ class StrictModeTest extends TestCase
         Schema::create('orders', function (Blueprint $table): void {
             $table->unsignedBigInteger('id')->primary();
             $table->unsignedBigInteger('customer_id')->nullable();
+            $table->tinyInteger('is_guest')->default(0);
             $table->string('coupon_code')->nullable();
             $table->string('order_group_id')->nullable();
         });

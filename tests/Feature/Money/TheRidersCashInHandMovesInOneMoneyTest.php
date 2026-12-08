@@ -50,7 +50,7 @@ class TheRidersCashInHandMovesInOneMoneyTest extends TestCase
     private const THE_WHOLE_BALANCE_IN_RIYALS = self::HELD * self::RIYALS_TO_THE_DOLLAR;
 
     /**
-     * Every surface that takes cash off a rider. The census case below reads each one's debit, so a fourth surface added without a
+     * Every surface a human takes cash off a rider from. The census cases below read each one, so a fourth surface added without a
      * conversion is caught by the file it is added to rather than by nothing.
      */
     private const SURFACES_THAT_DEBIT_A_RIDER = [
@@ -58,6 +58,18 @@ class TheRidersCashInHandMovesInOneMoneyTest extends TestCase
         'app/Http/Controllers/Admin/Deliveryman/DeliveryManCashCollectController.php',
         'app/Http/Controllers/Vendor/DeliveryMan/DeliveryManWalletController.php',
     ];
+
+    /**
+     * The one place the subtraction itself lives now.
+     *
+     * The three surfaces above each read the wallet, compared, wrote the ledger row and then wrote the balance, which was three screens
+     * doing one piece of arithmetic in three places and none of them in a transaction. They hand the converted figure to
+     * `DeliveryManWalletService::collect()` instead, and it is the only statement that takes anything off `cash_in_hand`.
+     */
+    private const THE_ONE_PLACE_THAT_SUBTRACTS = 'app/Services/DeliveryManWalletService.php';
+
+    /** How a surface hands the collection the figure it converted, which is what these cases read it by. */
+    private const HANDS_OVER_THE_CONVERTED_FIGURE = 'amountInBaseMoney:';
 
     /** The two helpers that turn a typed figure into the money the balance is kept in. They are the same operation by two names. */
     private const TURNS_A_TYPED_FIGURE_INTO_BASE_MONEY = ['currencyConverter', 'currency_to_usd'];
@@ -163,44 +175,76 @@ class TheRidersCashInHandMovesInOneMoneyTest extends TestCase
     }
 
     /**
-     * The rule the three surfaces share, read from their source: a statement that subtracts from `cash_in_hand` either names no request
-     * figure at all, or converts the one it names. Naming the request is not itself the fault -- the admin surface subtracts
-     * `currencyConverter(amount: $request['amount'])` and is right to -- the fault is subtracting a figure in the money the seller sees
-     * from a column kept in the base money.
+     * The rule, read from the source of the one place that subtracts: the statement that takes cash off a rider names no request figure.
      *
-     * The seller API now converts once into a local figure and uses it four times, which is what stops the guard, the ledger row and the
-     * debit drifting into different units again: the cause here was three statements about one sum, not one missing call.
+     * Naming the request is not itself the fault -- the admin surface converts `$request['amount']` and is right to -- the fault is
+     * subtracting a figure in the money the seller sees from a column kept in the base money. Now that one service does the subtracting,
+     * that rule has one place to hold: it is handed an amount already in base money and never reads a request at all.
      */
-    public function test_no_surface_subtracts_a_figure_it_took_straight_from_the_request(): void
+    public function test_the_one_place_that_subtracts_never_reads_the_request(): void
     {
-        foreach (self::SURFACES_THAT_DEBIT_A_RIDER as $surface) {
-            $source = (string) file_get_contents(base_path($surface));
-            $debits = $this->statementsThatTakeFromCashInHand($source);
+        $source = (string) file_get_contents(base_path(self::THE_ONE_PLACE_THAT_SUBTRACTS));
+        $debits = $this->statementsThatTakeFromCashInHand($source);
 
-            $this->assertNotSame([], $debits, $surface . ' should hold at least one statement that takes cash off a rider.');
+        $this->assertNotSame([], $debits, self::THE_ONE_PLACE_THAT_SUBTRACTS . ' should hold the statement that takes cash off a rider.');
 
-            foreach ($debits as $statement) {
-                if (!str_contains($statement, '$request')) {
-                    continue;
-                }
-
-                $this->assertTrue(
-                    $this->namesAConversion($statement),
-                    $surface . ' subtracts a figure it reads straight from the request: ' . $statement
-                        . ' -- the request carries the money the seller sees, and this column is kept in the base money.',
-                );
-            }
-
-            $this->assertTrue(
-                $this->namesAConversion($source),
-                $surface . ' takes cash off a rider and never turns the typed figure into base money.',
+        foreach ($debits as $statement) {
+            $this->assertStringNotContainsString(
+                '$request',
+                $statement,
+                self::THE_ONE_PLACE_THAT_SUBTRACTS . ' subtracts a figure it reads straight from a request: ' . $statement
+                    . ' -- the request carries the money the seller sees, and this column is kept in the base money.',
             );
         }
     }
 
     /**
-     * Each statement in which `cash_in_hand` loses value, to its semicolon. Read as statements and not as a count: a narrowing or a
-     * different figure added AFTER the opening of the statement is exactly what a count cannot see.
+     * And the rule on each surface: it converts the typed figure, and what it hands over is that converted figure.
+     *
+     * A surface that passed `$request['amount']` to the collection would put the money the seller sees back into a base-money column,
+     * which is the whole defect this file was written for, one call further down.
+     */
+    public function test_every_surface_hands_over_a_figure_it_converted(): void
+    {
+        foreach (self::SURFACES_THAT_DEBIT_A_RIDER as $surface) {
+            $source = (string) file_get_contents(base_path($surface));
+
+            $this->assertTrue(
+                $this->namesAConversion($source),
+                $surface . ' takes cash off a rider and never turns the typed figure into base money.',
+            );
+            $this->assertStringContainsString(
+                self::HANDS_OVER_THE_CONVERTED_FIGURE,
+                $source,
+                $surface . ' should hand the collection the figure it converted rather than subtract for itself.',
+            );
+
+            foreach ($this->whatEachSurfaceHandsOver($source) as $handedOver) {
+                $this->assertStringNotContainsString(
+                    '$request',
+                    $handedOver,
+                    $surface . ' hands the collection a figure it took straight from the request: ' . $handedOver,
+                );
+            }
+        }
+    }
+
+    /**
+     * What each surface passes as the amount, to the end of the argument.
+     *
+     * @return list<string>
+     */
+    private function whatEachSurfaceHandsOver(string $source): array
+    {
+        preg_match_all('/' . preg_quote(self::HANDS_OVER_THE_CONVERTED_FIGURE, '/') . '\s*([^,\)]+)/', $source, $matches);
+
+        return array_map(static fn (string $argument): string => trim($argument), $matches[1]);
+    }
+
+    /**
+     * Each statement in which `cash_in_hand` loses value, to its semicolon -- written as `-=`, as a bare `-`, or through the precise
+     * subtraction `PreciseNumber::sub()`. Read as statements and not as a count: a narrowing or a different figure added AFTER the
+     * opening of the statement is exactly what a count cannot see.
      *
      * @return list<string>
      */
@@ -213,7 +257,11 @@ class TheRidersCashInHandMovesInOneMoneyTest extends TestCase
                 continue;
             }
 
-            if (!str_contains($statement, '-=') && !preg_match('/cash_in_hand.{0,24}\]\s*-\s|\bcash_in_hand\'\]\s*-\s/', $statement)) {
+            $subtracts = str_contains($statement, '-=')
+                || str_contains($statement, 'sub(')
+                || preg_match('/cash_in_hand.{0,24}\]\s*-\s|\bcash_in_hand\'\]\s*-\s/', $statement) === 1;
+
+            if (!$subtracts) {
                 continue;
             }
 

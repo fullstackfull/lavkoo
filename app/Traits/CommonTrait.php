@@ -8,6 +8,7 @@ use App\Models\DeliverymanWallet;
 use App\Models\DeliveryZipCode;
 use App\Models\OrderExpectedDeliveryHistory;
 use App\Models\OrderStatusHistory;
+use App\Services\DeliveryManWithdrawService;
 use App\Traits\PreciseNumber;
 
 trait CommonTrait
@@ -50,22 +51,19 @@ trait CommonTrait
         }
     }
 
-   public static function delivery_man_withdrawable_balance($delivery_man_id)
-{
-    $wallet = DeliverymanWallet::where('delivery_man_id', $delivery_man_id)->first();
-
-    if (!$wallet) {
-        return '0';
+    /**
+     * What this delivery man may ask to be paid out.
+     *
+     * The arithmetic lives in `DeliveryManWithdrawService::withdrawableOf()` because the filing path computes it over the wallet row
+     * it has LOCKED, and a guard that measured the balance differently from the reservation that files against it is the defect that
+     * path exists to prevent.
+     */
+    public static function delivery_man_withdrawable_balance($delivery_man_id)
+    {
+        return app(DeliveryManWithdrawService::class)->withdrawableOf(
+            DeliverymanWallet::where('delivery_man_id', $delivery_man_id)->first(),
+        );
     }
-
-    $current = $wallet->current_balance ?? 0;
-    $cash    = $wallet->cash_in_hand ?? 0;
-    $pending = $wallet->pending_withdraw ?? 0;
-    $deduction = PreciseNumber::add($cash, $pending);
-    $withdrawalBalance = PreciseNumber::sub($current, $deduction);
-
-    return PreciseNumber::compare($withdrawalBalance, '0') > 0 ? $withdrawalBalance : '0';
-}
 
     public static function delivery_man_total_earn($delivery_man_id)
     {

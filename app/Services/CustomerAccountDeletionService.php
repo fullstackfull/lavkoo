@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\LoyaltyPointTransaction;
+use App\Models\Order;
 use App\Models\User;
 use App\Models\WalletTransaction;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +20,9 @@ use Illuminate\Support\Str;
  *
  * An account that holds nothing and has moved nothing is deleted outright, exactly as before: there is no history to keep, and a live
  * store must not start keeping rows it never kept.
+ *
+ * An ORDER is history of the same kind, and it is weighed here only when `gcc.account_deletion.keep_the_row_an_order_names` says so --
+ * off as it ships, because keeping a row for an order is a retention decision rather than an engineering one. config/gcc.php says why.
  */
 class CustomerAccountDeletionService
 {
@@ -45,7 +49,22 @@ class CustomerAccountDeletionService
         return (float) $customer->wallet_balance !== 0.0
             || (float) $customer->loyalty_point !== 0.0
             || WalletTransaction::where('user_id', $customer->id)->exists()
-            || LoyaltyPointTransaction::where('user_id', $customer->id)->exists();
+            || LoyaltyPointTransaction::where('user_id', $customer->id)->exists()
+            || $this->hasAnOrderToGoOnNaming($customer);
+    }
+
+    /**
+     * An order the customer placed, when the platform has been told to keep the row such an order names.
+     *
+     * Asked through `Order::ownedByCustomer()` rather than by `customer_id` alone, because a GUEST order keeps the guest id in that same
+     * column: a registered customer's id can match a guest's order, and closing one account would then keep a row for the other's history.
+     * The state of the order is not weighed here -- an ongoing one has already refused the deletion at both of the customer's own routes --
+     * so what this reads is the finished orders, which are the ones left behind.
+     */
+    private function hasAnOrderToGoOnNaming(User $customer): bool
+    {
+        return (bool) config('gcc.account_deletion.keep_the_row_an_order_names')
+            && Order::ownedByCustomer($customer->id)->exists();
     }
 
     /**

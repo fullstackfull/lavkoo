@@ -29,6 +29,8 @@ class StorefrontCartEdgesTest extends ApiAddressTestCase
 
     private const GUEST_ID = 777;
 
+    private const ANOTHER_GUEST = 888;
+
     private const MISSING_PRODUCT = 99;
 
     protected function setUp(): void
@@ -110,6 +112,99 @@ class StorefrontCartEdgesTest extends ApiAddressTestCase
             2 => ['customer' => $customer->id, 'guest' => 0, 'group' => 'ae-group'],
         ], $this->rowsOfTheTwoProducts());
         $this->assertSame(['SA'], [StorefrontContext::current()->country], 'and the storefront of the request is the one it was');
+    }
+
+    // ---- the id the merge accepts (A2-07) --------------------------------------------------------------------------------------------
+
+    /**
+     * `APIGuestMiddleware` asks `GuestIdentifier` what a guest identifier is, in front of every guest route. Neither door into the merge
+     * is behind that question: this one reads `cart_guest_id`, a parameter the gate does not look at, and the two v1 social-auth
+     * controllers hand `$request->guest_id` over from the auth group, which the gate does not sit in front of.
+     *
+     * `777.0` is the proof that survives either engine: it is not a shape any guest was ever given, and both MySQL and SQLite still read
+     * it as the number 777 when they compare it with a `bigInteger` column -- so without the rule it merges the cart of guest 777.
+     */
+    public function test_a_merge_of_a_guest_id_that_is_not_an_identifier_moves_nothing(): void
+    {
+        $customer = $this->customerAndAGuestWhoShopBothCountries();
+
+        $this->asCustomer($customer)->withHeader('X-Storefront', 'AE')
+            ->postJson('/api/v1/cart/get-merge-guest-cart', ['cart_guest_id' => '777.0'])->assertOk();
+
+        $this->assertSame([
+            1 => ['customer' => self::GUEST_ID, 'guest' => 1, 'group' => $this->groupOfTheGuestsRow(1)],
+            2 => ['customer' => self::GUEST_ID, 'guest' => 1, 'group' => $this->groupOfTheGuestsRow(2)],
+        ], $this->rowsOfTheTwoProducts(), 'the rows are still the guest\'s, and nothing of the customer\'s was touched');
+    }
+
+    /**
+     * The number below the floor `GuestIdentifier` mints from, which is the value a lenient server turns a WORD into: a non-numeric
+     * `cart_guest_id` reaches a `bigInteger` column as 0 (MySQL 1366 on a strict one), so whatever sits under guest 0 was every such
+     * caller's to take.
+     */
+    public function test_a_merge_of_guest_zero_moves_nothing(): void
+    {
+        $customer = $this->makeCustomer();
+        $this->switchStorefrontsOn();
+        DB::table('carts')->insert([
+            'customer_id' => 0, 'is_guest' => true, 'cart_group_id' => 'nobodys-group', 'product_id' => 1, 'quantity' => 1,
+            'price' => 100, 'seller_id' => 1, 'seller_is' => 'admin', 'is_checked' => 1, 'product_type' => 'physical',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        $this->asCustomer($customer)->withHeader('X-Storefront', 'SA')
+            ->postJson('/api/v1/cart/get-merge-guest-cart', ['cart_guest_id' => 0])->assertOk();
+
+        $this->assertSame(
+            [1 => ['customer' => 0, 'guest' => 1, 'group' => 'nobodys-group']],
+            DB::table('carts')->where('product_id', 1)->get()->mapWithKeys(fn ($row) => [(int) $row->product_id => ['customer' => (int) $row->customer_id, 'guest' => (int) $row->is_guest, 'group' => $row->cart_group_id]])->all(),
+        );
+    }
+
+    /** With the policy on, the id has to be one the shop issued -- the question the API gate asks, now asked at this door too. */
+    public function test_a_merge_of_a_number_the_shop_never_issued_moves_nothing_once_the_policy_is_on(): void
+    {
+        $customer = $this->customerAndAGuestWhoShopBothCountries();
+        $this->createGuestUsersTable();
+        config(['gcc.identity.guest_id.must_be_issued' => true]);
+
+        $this->asCustomer($customer)->withHeader('X-Storefront', 'AE')
+            ->postJson('/api/v1/cart/get-merge-guest-cart', ['cart_guest_id' => self::GUEST_ID])->assertOk();
+
+        $this->assertSame([
+            1 => ['customer' => self::GUEST_ID, 'guest' => 1, 'group' => $this->groupOfTheGuestsRow(1)],
+            2 => ['customer' => self::GUEST_ID, 'guest' => 1, 'group' => $this->groupOfTheGuestsRow(2)],
+        ], $this->rowsOfTheTwoProducts(), 'guest 777 has no row in guest_users, so there is no guest of that number to merge');
+    }
+
+    /** The social-auth door: the v1 controllers pass the request, so the id is the caller's to name there as well. */
+    public function test_the_login_merge_that_reads_the_request_takes_only_an_identifier(): void
+    {
+        $customer = $this->customerAndAGuestWhoShopBothCountries();
+        $this->actingAs($customer, 'customer');
+        $this->serveRequestFrom('SA');
+
+        CartManager::cartListSessionToDatabase(Request::create('/social-login', 'POST', ['guest_id' => '777.0']));
+
+        $this->assertSame([
+            1 => ['customer' => self::GUEST_ID, 'guest' => 1, 'group' => $this->groupOfTheGuestsRow(1)],
+            2 => ['customer' => self::GUEST_ID, 'guest' => 1, 'group' => $this->groupOfTheGuestsRow(2)],
+        ], $this->rowsOfTheTwoProducts());
+    }
+
+    private function groupOfTheGuestsRow(int $productId): string
+    {
+        return DB::table('carts')->where(['product_id' => $productId, 'is_guest' => 1])->value('cart_group_id');
+    }
+
+    /** The real migration, so the primary key is production's. Named class, so it is declared once per process. */
+    private function createGuestUsersTable(): void
+    {
+        Schema::dropIfExists('guest_users');
+        if (!class_exists(\CreateGuestUsersTable::class, false)) {
+            require database_path('migrations/2023_08_12_215346_create_guest_users_table.php');
+        }
+        (new \CreateGuestUsersTable())->up();
     }
 
     public function test_a_guests_row_of_a_country_the_customer_has_no_cart_in_makes_a_cart_group_of_its_own(): void
@@ -344,5 +439,75 @@ class StorefrontCartEdgesTest extends ApiAddressTestCase
             $table->unsignedBigInteger('product_id')->nullable();
             $table->timestamps();
         });
+    }
+
+    /** The shop's own shipping with a cost per product: the mode in which the summary WRITES a line's shipping cost. */
+    private function useProductWiseShipping(): void
+    {
+        DB::table('business_settings')->insert(['type' => 'shipping_method', 'value' => 'inhouse_shipping']);
+        DB::table('shipping_types')->insert(['seller_id' => 0, 'shipping_type' => 'product_wise']);
+        DB::table('products')->where('id', 1)->update(['shipping_cost' => 7, 'multiply_qty' => 0]);
+        Cache::forget(CACHE_BUSINESS_SETTINGS_TABLE);
+    }
+
+    private function guestLine(int $guestId, string $group): int
+    {
+        return DB::table('carts')->insertGetId([
+            'customer_id' => $guestId, 'is_guest' => true, 'cart_group_id' => $group, 'product_id' => 1,
+            'quantity' => 1, 'price' => 100, 'seller_id' => 1, 'seller_is' => 'admin', 'is_checked' => 1,
+            'product_type' => 'physical', 'shipping_cost' => 0, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+
+    private function shippingCostOf(int $lineId): float
+    {
+        return (float) DB::table('carts')->where('id', $lineId)->value('shipping_cost');
+    }
+
+    /**
+     * The order summary refreshes the shipping cost of a GUEST's line, which it never did.
+     *
+     * `CartManager::updateOrderSummaryShippingCost()` asked `request('guest_id')` whose cart it was, and the website does not send one:
+     * a visitor's guest id lives in their session, which `get_cart_group_ids()` two methods above reads. So for every signed-out visitor
+     * the selection was `customer_id = null`, the query returned nothing, and the per-product shipping cost of their lines was never
+     * written -- while a signed-in customer's was.
+     *
+     * Called directly, and that is the point: the website's quantity route looks as though it covers this, but `update_cart_qty()` writes
+     * `shipping_cost` on the line it is editing itself, so a route test is green whatever this method does. What this method answers for
+     * is every OTHER line of the summary.
+     */
+    public function test_the_summary_writes_the_shipping_cost_of_the_guests_own_line(): void
+    {
+        $this->useProductWiseShipping();
+        $line = $this->guestLine(guestId: self::GUEST_ID, group: 'guest-group');
+
+        // The website sends no guest_id: a visitor's id is in their session, and this is the request that reaches the summary.
+        $this->instance('request', Request::create('/cart', 'GET'));
+        session(['guest_id' => self::GUEST_ID]);
+
+        CartManager::updateOrderSummaryShippingCost();
+
+        $this->assertSame(7.0, $this->shippingCostOf($line), 'the guest line is given the product\'s own shipping cost');
+    }
+
+    /**
+     * And it writes nobody else's line, because the id it acts as is the session's and not the one the caller named.
+     *
+     * The group-id path is the one a caller can aim: `Helpers::sales_commission_before_order()` and `cart_grand_total(groupId:)` pass a
+     * cart group straight through, and with a group named the owner filter is all that stands between the write and another shopper's
+     * rows. `updateProductShippingCost()` UPDATES `carts.shipping_cost` and `shipping_type` and DELETES the group's `cart_shippings`
+     * row, so this is a write and not a read.
+     */
+    public function test_the_summary_does_not_write_the_line_of_the_guest_the_caller_names(): void
+    {
+        $this->useProductWiseShipping();
+        $someoneElse = $this->guestLine(guestId: self::ANOTHER_GUEST, group: 'someone-elses-group');
+
+        $this->instance('request', Request::create('/cart', 'POST', ['guest_id' => self::ANOTHER_GUEST]));
+        session(['guest_id' => self::GUEST_ID]);
+
+        CartManager::updateOrderSummaryShippingCost('someone-elses-group');
+
+        $this->assertSame(0.0, $this->shippingCostOf($someoneElse), 'the line of the guest the caller named is left alone');
     }
 }

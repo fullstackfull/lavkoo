@@ -22,8 +22,10 @@ use Tests\Support\KeepsOrderDebugLogClean;
  * GCC-05, read from the other end: what a customer's own order answers really carry of the storefront the order was sold on and the currency it
  * was sold in. The customer app reads three keys off an order, `storefront_country`, `currency_code` and `currency_rate`, and until now no test
  * drove a route to see whether the server sends them, so this drives every answer that carries an order to a customer, over HTTP, on an order a
- * real checkout of the storefront placed. Four of the five are driven signed in on the API guard a customer's token resolves to; the fifth, the
- * tracking by number and phone, refuses a caller signed in that way and is driven as the form it serves, which is pinned on its own below.
+ * real checkout of the storefront placed. All five are driven signed in on the API guard a customer's token resolves to. The fifth, the tracking
+ * by number and phone, used to refuse such a caller -- it scoped the order with auth('customer'), the website's own guard, which an API caller
+ * never fills -- so it was driven as the form it serves instead. That read asks Helpers::getCustomerInformation() for the caller now, so the
+ * three keys reach a signed-in caller of all five answers, and the form is still driven beside it below.
  *
  * Five answers carry an order: the order list, the order details, the order by its id, the tracking by id and the tracking by number and phone.
  * Each is driven on an order of Kuwait (a storefront with its own currency), on an order of the default storefront, and on an order that carries
@@ -184,7 +186,9 @@ class CustomerOrderMarketAnswerTest extends ApiAddressTestCase
     private function answerOf(string $endpoint, User $customer, int $orderId, string $country): TestResponse
     {
         if ($endpoint === self::TRACK_BY_PHONE) {
-            return $this->asTheTrackingForm(country: $country)->postJson($endpoint, ['order_id' => $orderId, 'phone_number' => $customer->phone])->assertOk();
+            return $this->asTheApp(customer: $customer, country: $country)
+                ->postJson($endpoint, ['order_id' => $orderId, 'phone_number' => $customer->phone])
+                ->assertOk();
         }
 
         return $this->asTheApp(customer: $customer, country: $country)
@@ -425,13 +429,13 @@ class CustomerOrderMarketAnswerTest extends ApiAddressTestCase
     }
 
     /**
-     * The fifth answer is the one of the five that is not driven signed in, because it refuses a signed-in caller. track_order scopes one's order
-     * with auth('customer'), the website's own guard, which an API caller never fills: the id it compares is null, the order is not found, and the
-     * caller is refused, while the same request with no caller at all is answered. That is a defect of the backend older than this feature and it
-     * is pinned here as what the route does today, not endorsed: the app's own dioClient puts a bearer token on every request, so its track-order
-     * screen is the refused caller, and while this stands the three keys never reach a signed-in caller of this answer.
+     * The fifth answer, driven both ways round, because it used to be answered only one of them. It scoped one's order with auth('customer'),
+     * the website's own guard, which an API caller never fills: the id it compared was null, no order was found, and the caller was refused --
+     * while the same request with no caller at all was answered. The app's own dioClient puts a bearer token on every request, so its
+     * track-order screen WAS that refused caller. The read asks Helpers::getCustomerInformation() for the caller now, which answers the
+     * bearer token as well as the session, and both callers carry the market of the order.
      */
-    public function test_the_tracking_by_number_and_phone_refuses_a_signed_in_caller_and_answers_the_form_without_one(): void
+    public function test_the_tracking_by_number_and_phone_answers_a_signed_in_caller_and_the_form_alike(): void
     {
         $this->skipInStrictModeUntilTheCouponCountIsFixed();
         [$customer, $orderId] = $this->placeAnOrderOn(country: 'KW');
@@ -440,7 +444,7 @@ class CustomerOrderMarketAnswerTest extends ApiAddressTestCase
         $withTheToken = $this->asTheApp(customer: $customer, country: 'KW')->postJson(self::TRACK_BY_PHONE, $form);
         $withoutIt = $this->asTheTrackingForm(country: 'KW')->postJson(self::TRACK_BY_PHONE, $form);
 
-        $withTheToken->assertStatus(403)->assertExactJson(['message' => 'Invalid Order Id or Phone Number']);
+        $this->assertSame('KW', $this->marketIn(answer: $withTheToken->assertOk(), path: '0.order')['storefront_country']);
         $this->assertSame('KW', $this->marketIn(answer: $withoutIt->assertOk(), path: '0.order')['storefront_country']);
     }
 

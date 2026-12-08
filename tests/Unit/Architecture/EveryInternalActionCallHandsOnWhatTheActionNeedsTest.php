@@ -39,7 +39,7 @@ final class EveryInternalActionCallHandsOnWhatTheActionNeedsTest extends TestCas
      */
     private const EVERY_BULK_SCREEN_AND_WHAT_IT_HANDS_ON = [
         'Admin/Customer/CustomerController.php::bulkUpdateStatus -> updateStatus' => [1, 1],
-        'Admin/Order/OrderController.php::bulkUpdateStatus -> updateStatus' => [5, 5],
+        'Admin/Order/OrderController.php::bulkUpdateStatus -> updateStatus' => [4, 4],
         'Admin/Product/ProductController.php::bulkUpdateStatus -> updateFeaturedStatus' => [1, 1],
         'Admin/Product/ProductController.php::bulkUpdateStatus -> updateStatus' => [1, 1],
         'Admin/Vendor/VendorController.php::bulkUpdateStatus -> updateStatus' => [1, 1],

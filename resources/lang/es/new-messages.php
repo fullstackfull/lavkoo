@@ -7828,4 +7828,7 @@ return [
 	'the_website_only' => 'The website only',
 	'the_apps_only' => 'The apps only',
 	'address_postal_code_invalid' => 'This postal code is not valid for the selected country',
+	'shipping_method_is_unavailable' => 'This shipping method is not available',
+	'this_order_has_no_due_payment_to_pay' => 'This order has no due payment to pay',
+	'offline_payment_method_not_found' => 'Offline payment method not found',
 ];

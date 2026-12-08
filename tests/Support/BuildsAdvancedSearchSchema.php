@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Schema;
  * and `blogs` come from the installation dump, which is not in the repository, and `delivery_men`, `subscriptions` and `refund_requests` have migrations that
  * declare a named class, which a second test of the same process could not require again. `business_pages` and `recent_searches` are created by their REAL
  * migrations. The tables hold only the columns the search touches: they prove its logic, not the live schema.
+ *
+ * `orders.order_group_id` was added here and is now declared by `buildCoreSchema()` itself, where every suite that shares that table gets it.
  */
 trait BuildsAdvancedSearchSchema
 {
@@ -22,10 +24,6 @@ trait BuildsAdvancedSearchSchema
         Schema::table('products', static function (Blueprint $table): void {
             $table->string('meta_description')->nullable();
         });
-        Schema::table('orders', static function (Blueprint $table): void {
-            $table->string('order_group_id')->nullable();
-        });
-
         Schema::create('users', static function (Blueprint $table): void {
             $table->id();
             $table->string('name')->nullable();

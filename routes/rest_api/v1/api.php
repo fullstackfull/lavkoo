@@ -466,8 +466,13 @@ Route::get('/cash', function () {
 
     Route::group(['prefix' => 'order'], function () {
         Route::controller(OrderController::class)->group(function () {
-            Route::get('track', 'track_by_order_id');
-            Route::get('track-order-details', 'track_order_details_history');
+            // The gate on the two that take a guest id, and not on the group: their guest branch is
+            // `where(['customer_id' => $request['guest_id'], 'is_guest' => 1])` against a bigInteger column, so without it whatever a
+            // caller sends is coerced to 0 by a lenient MySQL and raises 1366 on a strict one (A2-07). `track-order` is the public
+            // look-up by order number and telephone number: it has no guest id to check and must answer without one, and `cancel-order`
+            // asks for a token.
+            Route::get('track', 'track_by_order_id')->middleware('apiGuestCheck');
+            Route::get('track-order-details', 'track_order_details_history')->middleware('apiGuestCheck');
             Route::get('cancel-order', 'order_cancel')->middleware('auth:api');
             Route::post('track-order', 'track_order');
         });

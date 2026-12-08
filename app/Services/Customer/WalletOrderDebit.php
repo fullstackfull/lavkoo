@@ -22,11 +22,11 @@ namespace App\Services\Customer;
  *
  *  - the point-of-sale tills (admin, vendor, seller app) debit `currencyConverter(posted amount)` UNROUNDED and do not come through here, so
  *    one order amount is still debited differently depending on the till. Whether the tills follow the checkout's rule is half of D18;
- *  - the four writers of the one balance still apply their own conversions, and the gateway top-up's double conversion loses money at a
+ *  - the four SHAPES of the one write still apply their own conversions, and the gateway top-up's double conversion loses money at a
  *    `decimal_point_settings` of 0 (measured in `ATopUpCreditsWhatWasPaidTest`). What a stored unit is worth is open financial decision 1;
  *  - WHAT a point is worth, and what a stored unit is worth, are still two formulas and a double conversion: LF-1, LF-2 and RF-10 are
  *    pinned, not settled. The UNIT the three credits are counted in is no longer each writer's own -- {@see WalletMinorUnit::credited()}
- *    is the one helper all five writers of a wallet balance round their credit through, and `placesUnder()` below is this class's own
+ *    is the one helper the wallet's one writer rounds every credit through, and `placesUnder()` below is this class's own
  *    arithmetic, moved there so the credit side and the debit side cannot disagree about a market's smallest coin.
  *
  * Naming them here rather than leaving them implicit is the point: a class that says it is "the one unit" while three money paths do not

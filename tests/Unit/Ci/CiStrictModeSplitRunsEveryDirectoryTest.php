@@ -95,6 +95,21 @@ class CiStrictModeSplitRunsEveryDirectoryTest extends TestCase
         'tests/Unit/Localization',
     ];
 
+    /**
+     * Directories the cells have gained SINCE the split, each one a deliberate addition rather than a drift. The union is pinned against
+     * this list and the one above together, so a directory still cannot arrive in strict mode -- or leave it -- without being written down
+     * here with its reason.
+     *
+     *   - `tests/Unit/Loyalty`: the points half of the one-writer census (E-03), added 2026-12-07 beside `tests/Unit/Wallet`, which the
+     *     list above already carries. Both read source text and touch no database, so strict mode costs them nothing and their being run
+     *     at all is the point.
+     *
+     * @var list<string>
+     */
+    private const ADDED_SINCE_THE_SPLIT = [
+        'tests/Unit/Loyalty',
+    ];
+
     public function test_the_job_declares_two_cells_and_each_names_the_half_it_runs(): void
     {
         $cells = $this->cells();
@@ -122,21 +137,30 @@ class CiStrictModeSplitRunsEveryDirectoryTest extends TestCase
         );
     }
 
-    public function test_the_two_cells_together_are_the_list_the_one_cell_ran(): void
+    public function test_the_two_cells_together_are_the_list_the_one_cell_ran_and_what_has_been_added_since(): void
     {
         $together = array_merge(...array_values($this->cells()));
 
         sort($together);
-        $before = self::THE_LIST_BEFORE_THE_SPLIT;
-        sort($before);
+        $expected = [...self::THE_LIST_BEFORE_THE_SPLIT, ...self::ADDED_SINCE_THE_SPLIT];
+        sort($expected);
 
         $this->assertSame(
-            $before,
+            $expected,
             $together,
             "The split has changed WHAT runs in strict mode, not only how it is divided. Lost from the cells:\n  "
-            . implode("\n  ", array_diff($before, $together))
-            . "\nAdded to them:\n  "
-            . implode("\n  ", array_diff($together, $before)),
+            . implode("\n  ", array_diff($expected, $together))
+            . "\nAdded to them without being recorded in ADDED_SINCE_THE_SPLIT:\n  "
+            . implode("\n  ", array_diff($together, $expected)),
+        );
+    }
+
+    public function test_nothing_is_recorded_as_added_that_the_one_cell_already_ran(): void
+    {
+        $this->assertSame(
+            [],
+            array_values(array_intersect(self::ADDED_SINCE_THE_SPLIT, self::THE_LIST_BEFORE_THE_SPLIT)),
+            'a directory the single cell already ran is not an addition, and listing it as one hides whether it is still there',
         );
     }
 

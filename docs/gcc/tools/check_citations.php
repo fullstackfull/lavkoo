@@ -18,46 +18,65 @@
  * green tick: the path is then looked for in the working tree, line numbers are not checked, and the report says which mode it ran in. It
  * still fails on a path that is nowhere, which is the defect that matters -- a citation nobody can follow.
  *
+ * ## The two Flutter repositories
+ *
+ * A third of the citations name `lavkooapp` or `lavkooappseller`, which are not this repository, so for a long while they were COUNTED and
+ * never followed. `--repo-root=lavkooapp=/path/to/checkout` (repeatable) names a checkout of one, and its citations are then resolved by
+ * exactly the rule this repository's are: pinned to the first SHA the documents name for THAT repository if the checkout holds it, against
+ * its working tree if not. Without the option nothing changes -- those citations are counted and the report says they were not resolved,
+ * because a CI job that has one repository must not go red for the two it has not got.
+ *
+ * The documents name several heads per repository, the reports having been written over weeks, and this pins to the first one the directory
+ * names. That is the simplification this repository's own check has always made, and it is why the report prints which SHA it used.
+ *
  * ## It also counts the rows that carry no file at all
  *
  * A citation that resolves says nothing about a finding that cites no file. Each report's table rows are counted: how many carry both a
  * `<repo>:<path>:<line>` and a VERIFIED / INFERRED / UNKNOWN tag, and how many cite only an evidence annex (`E02 §5`). That is a measurement
  * and not a failure: the reports are historical, and the gap is recorded against the requirement that asked for it (M3-03).
  *
- * Usage: `php docs/gcc/tools/check_citations.php [--dir=docs/gcc] [--base=<sha>] [--json]`, where `--dir` may also be one .md file.
- * Exit 1 when a citation cannot be followed.
+ * Usage: `php docs/gcc/tools/check_citations.php [--dir=docs/gcc] [--base=<sha>] [--repo-root=<repo>=<path>] [--json]`, where `--dir` may
+ * also be one .md file. Exit 1 when a citation cannot be followed, 2 when an option names no repository of this programme.
  */
 
 const REPOSITORIES = ['lavkoo', 'lavkooapp', 'lavkooappseller'];
 
-/** The repository this script lives in; citations of the two Flutter repositories cannot be resolved from here. */
+/** The repository this script lives in, and the only one it can resolve without being handed a checkout of another. */
 const OWN_REPOSITORY = 'lavkoo';
 
 /**
  * A citation of a path under these is a citation of a DOCUMENT this programme itself writes, and it is resolved against the working tree
  * rather than against the base commit. A report that cites another report, or the decisions file, is citing something that did not exist at
  * the commit the CODE was read at, and pinning it there would report 148 faults that are all the same non-fault.
+ *
+ * `CLAUDE.md` and `.claude/` are on the list for the same reason, which the two Flutter repositories made visible: this programme ADDED the
+ * customer app's `CLAUDE.md` in `lavkooapp@eedbbb8`, a day after the `lavkooapp@0df8b09` the first report names, so seven citations of it
+ * read as faults at that commit while naming a file that is there to read.
  */
-const DOCUMENT_PATHS = ['docs/'];
+const DOCUMENT_PATHS = ['docs/', 'CLAUDE.md', '.claude/'];
 
-$options = getopt('', ['dir::', 'base::', 'json']) ?: [];
+$options = getopt('', ['dir::', 'base::', 'json', 'repo-root::']) ?: [];
 $root = dirname(__DIR__, 3);
 $directory = $options['dir'] ?? 'docs/gcc';
-$base = $options['base'] ?? defaultBase(str_starts_with($directory, '/') ? $directory : $root . '/' . $directory);
 
 // An absolute --dir is taken as given, so the tool can be pointed at a fixture outside the repository (its own test does that).
 $read = str_starts_with($directory, '/') ? $directory : $root . '/' . $directory;
 
+$bases = basesNamed($read);
+$bases[OWN_REPOSITORY] = $options['base'] ?? $bases[OWN_REPOSITORY] ?? null;
+
 $citations = citationsIn($read);
-$pinned = $base !== null && commitIsHere($root, $base);
-$faults = $pinned ? unresolvedAtTheCommit($root, $base, $citations) : unresolvedInTheWorkingTree($root, $citations);
+$resolvers = resolvers(roots: repositoryRoots($root, $options), bases: $bases);
+$faults = unresolved($resolvers, $citations);
 $rows = rowCoverage($read);
 
 $report = [
     'directory' => $directory,
-    'mode' => $pinned ? 'pinned to ' . $base : 'against the working tree (the base commit is not in this clone)',
+    'mode' => $resolvers[OWN_REPOSITORY]['how'],
     'repositories' => countByRepository($citations),
+    'resolved_against' => array_map(static fn (array $resolver): string => $resolver['how'], $resolvers),
     'citations' => count($citations),
+    'not_resolved' => notResolved($resolvers, $citations),
     'paths' => count(array_unique(array_map(static fn (array $citation): string => $citation['repository'] . ':' . $citation['path'], $citations))),
     'unresolved' => $faults,
     'rows' => $rows,
@@ -68,9 +87,9 @@ if (isset($options['json'])) {
 } else {
     echo "citations in {$directory}: {$report['citations']} over {$report['paths']} distinct paths, {$report['mode']}\n";
     foreach ($report['repositories'] as $repository => $total) {
-        echo "  {$repository}: {$total}\n";
+        echo "  {$repository}: {$total} -- " . ($report['resolved_against'][$repository] ?? 'not resolved (no checkout given: --repo-root=' . $repository . '=<path>)') . "\n";
     }
-    echo 'unresolved: ' . count($faults) . "\n";
+    echo 'unresolved: ' . count($faults) . ' of ' . (count($citations) - $report['not_resolved']) . " followed\n";
     foreach (array_slice($faults, 0, 20) as $fault) {
         echo "  {$fault}\n";
     }
@@ -79,16 +98,81 @@ if (isset($options['json'])) {
 
 exit($faults === [] ? 0 : 1);
 
-/** The SHA the documents say they were read at, from the first `<repo>@<sha>` of the directory's own README or reports. */
-function defaultBase(string $read): ?string
+/**
+ * The SHA the documents say each repository was read at: the first `<repo>@<sha>` the directory names, in file order.
+ *
+ * @return array<string, string> repository => SHA, missing the repositories the documents name no commit for
+ */
+function basesNamed(string $read): array
 {
+    $bases = [];
+
     foreach (markdownFiles($read) as $file) {
-        if (preg_match('/' . OWN_REPOSITORY . '@([0-9a-f]{7,40})/', (string) file_get_contents($file), $match) === 1) {
-            return $match[1];
+        $text = (string) file_get_contents($file);
+
+        foreach (REPOSITORIES as $repository) {
+            if (!isset($bases[$repository]) && preg_match('/' . $repository . '@([0-9a-f]{7,40})/', $text, $match) === 1) {
+                $bases[$repository] = $match[1];
+            }
+        }
+
+        if (count($bases) === count(REPOSITORIES)) {
+            break;
         }
     }
 
-    return null;
+    return $bases;
+}
+
+/**
+ * Where each repository's files are to be found: this one, and any handed over with `--repo-root`.
+ *
+ * @param array<string, mixed> $options
+ * @return array<string, string> repository => the root of a checkout of it
+ */
+function repositoryRoots(string $root, array $options): array
+{
+    $roots = [OWN_REPOSITORY => $root];
+
+    foreach ((array) ($options['repo-root'] ?? []) as $given) {
+        [$repository, $path] = array_pad(explode('=', (string) $given, 2), 2, '');
+
+        if (!in_array($repository, REPOSITORIES, true) || $path === '' || !is_dir($path)) {
+            fwrite(STDERR, "--repo-root={$given}: expected <repository>=<directory>, one of " . implode(', ', REPOSITORIES) . "\n");
+            exit(2);
+        }
+
+        $roots[$repository] = rtrim($path, '/');
+    }
+
+    return $roots;
+}
+
+/**
+ * How each repository's citations will be followed: pinned to the commit the documents name, or against its working tree.
+ *
+ * @param array<string, string> $roots
+ * @param array<string, string|null> $bases
+ * @return array<string, array{root: string, sha: string|null, how: string}>
+ */
+function resolvers(array $roots, array $bases): array
+{
+    $resolvers = [];
+
+    foreach ($roots as $repository => $path) {
+        $sha = $bases[$repository] ?? null;
+        $pinned = $sha !== null && commitIsHere($path, $sha);
+
+        $resolvers[$repository] = [
+            'root' => $path,
+            'sha' => $pinned ? $sha : null,
+            'how' => $pinned
+                ? 'pinned to ' . $sha
+                : 'against the working tree (' . ($sha === null ? 'the documents name no commit for it' : 'the base commit is not in this clone') . ')',
+        ];
+    }
+
+    return $resolvers;
 }
 
 function commitIsHere(string $root, string $sha): bool
@@ -121,32 +205,50 @@ function citationsIn(string $directory): array
 }
 
 /**
+ * Every citation that cannot be followed, over the repositories a checkout was given for.
+ *
+ * A citation of a repository with no checkout is not a fault: it is counted and said to be unfollowed, which `notResolved()` reports. A
+ * citation of a path under `docs/` is a document this programme wrote, often after the commit the CODE was read at, so it is looked for in
+ * the working tree whichever mode the repository is in.
+ *
+ * @param array<string, array{root: string, sha: string|null, how: string}> $resolvers
  * @param list<array<string, mixed>> $citations
  * @return list<string>
  */
-function unresolvedAtTheCommit(string $root, string $sha, array $citations): array
+function unresolved(array $resolvers, array $citations): array
 {
-    exec('git -C ' . escapeshellarg($root) . ' ls-tree -r --name-only ' . escapeshellarg($sha), $tree);
-    $tree = array_fill_keys($tree, true);
-
-    $lines = [];
     $faults = [];
+    $trees = [];
+    $lines = [];
+
     foreach ($citations as $citation) {
-        if ($citation['repository'] !== OWN_REPOSITORY) {
-            continue;
-        }
-        if (citesADocument($citation['path'])) {
-            array_push($faults, ...unresolvedInTheWorkingTree($root, [$citation]));
-            continue;
-        }
-        if (!isset($tree[$citation['path']])) {
-            $faults[] = "{$citation['document']}: {$citation['repository']}:{$citation['path']} is not in the tree of {$sha}";
+        $resolver = $resolvers[$citation['repository']] ?? null;
+
+        if ($resolver === null) {
             continue;
         }
 
-        $lines[$citation['path']] ??= linesAt($root, $sha, $citation['path']);
-        if ($citation['to'] > $lines[$citation['path']]) {
-            $faults[] = "{$citation['document']}: {$citation['repository']}:{$citation['path']}:{$citation['from']}-{$citation['to']} is past the end of the file at {$sha} ({$lines[$citation['path']]} lines)";
+        if ($resolver['sha'] === null || citesADocument($citation['path'])) {
+            if (!file_exists($resolver['root'] . '/' . $citation['path'])) {
+                $faults[] = "{$citation['document']}: {$citation['repository']}:{$citation['path']} is in the working tree neither";
+            }
+
+            continue;
+        }
+
+        $trees[$citation['repository']] ??= treeAt($resolver['root'], $resolver['sha']);
+
+        if (!isset($trees[$citation['repository']][$citation['path']])) {
+            $faults[] = "{$citation['document']}: {$citation['repository']}:{$citation['path']} is not in the tree of {$resolver['sha']}";
+
+            continue;
+        }
+
+        $file = $citation['repository'] . ':' . $citation['path'];
+        $lines[$file] ??= linesAt($resolver['root'], $resolver['sha'], $citation['path']);
+
+        if ($citation['to'] > $lines[$file]) {
+            $faults[] = "{$citation['document']}: {$file}:{$citation['from']}-{$citation['to']} is past the end of the file at {$resolver['sha']} ({$lines[$file]} lines)";
         }
     }
 
@@ -154,22 +256,28 @@ function unresolvedAtTheCommit(string $root, string $sha, array $citations): arr
 }
 
 /**
+ * How many citations were counted and not followed, because no checkout of their repository was given.
+ *
+ * @param array<string, array<string, mixed>> $resolvers
  * @param list<array<string, mixed>> $citations
- * @return list<string>
  */
-function unresolvedInTheWorkingTree(string $root, array $citations): array
+function notResolved(array $resolvers, array $citations): int
 {
-    $faults = [];
+    $unfollowed = 0;
+
     foreach ($citations as $citation) {
-        if ($citation['repository'] !== OWN_REPOSITORY) {
-            continue;
-        }
-        if (!file_exists($root . '/' . $citation['path'])) {
-            $faults[] = "{$citation['document']}: {$citation['repository']}:{$citation['path']} is in the working tree neither";
-        }
+        $unfollowed += isset($resolvers[$citation['repository']]) ? 0 : 1;
     }
 
-    return $faults;
+    return $unfollowed;
+}
+
+/** @return array<string, true> every path in the tree of this commit */
+function treeAt(string $root, string $sha): array
+{
+    exec('git -C ' . escapeshellarg($root) . ' ls-tree -r --name-only ' . escapeshellarg($sha), $tree);
+
+    return array_fill_keys($tree, true);
 }
 
 function citesADocument(string $path): bool

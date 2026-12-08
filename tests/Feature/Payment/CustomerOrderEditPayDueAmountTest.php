@@ -44,6 +44,8 @@ class CustomerOrderEditPayDueAmountTest extends TestCase
     private const LOCALE_WITHOUT_LANGUAGE_FILES = 'no-language-files';
     private const ORDER_ID = 100001;
     private const OFFLINE_METHOD_ID = 7;
+    private const SWITCHED_OFF_METHOD_ID = 8;
+    private const NAMES_NO_ROW = 9999;
     private const DUE_AMOUNT = 40.0;
     private const OWNER_WALLET = 500.0;
     private const OTHER_WALLET = 300.0;
@@ -306,6 +308,126 @@ class CustomerOrderEditPayDueAmountTest extends TestCase
         $response->assertOk()->assertJsonStructure(['errors' => [['code', 'message']]]);
         $this->assertWalletBalance(customer: $this->owner, expected: self::OWNER_WALLET);
         $this->assertDuePaymentUntouched();
+    }
+
+    public function test_a_method_the_admin_switched_off_is_refused_and_the_due_payment_is_left_alone(): void
+    {
+        $this->makeEditedOrder(customerId: $this->owner->id);
+        $this->insertSwitchedOffMethod();
+
+        $this->actingAs($this->owner, 'customer');
+
+        $this->payDue(fields: ['method_id' => self::SWITCHED_OFF_METHOD_ID] + $this->offlinePaymentFields())->assertRedirect();
+
+        $this->assertDuePaymentUntouched('a method that is not offered records nothing');
+    }
+
+    public function test_a_method_id_that_names_no_row_is_refused(): void
+    {
+        $this->makeEditedOrder(customerId: $this->owner->id);
+
+        $this->actingAs($this->owner, 'customer');
+
+        $this->payDue(fields: ['method_id' => self::NAMES_NO_ROW] + $this->offlinePaymentFields())->assertRedirect();
+
+        $this->assertDuePaymentUntouched('an id that names no row records nothing');
+    }
+
+    public function test_a_method_id_that_is_not_a_plain_number_is_refused(): void
+    {
+        $this->makeEditedOrder(customerId: $this->owner->id);
+
+        $this->actingAs($this->owner, 'customer');
+
+        // `' 7'` is deliberately not in this list: the global `TrimStrings` middleware has already made it `'7'` by the time a web
+        // request reaches the controller, so a padded id names the method it spells rather than nothing.
+        foreach (['7 OR 1=1', '07', '7.0', '0'] as $spelling) {
+            $this->payDue(fields: ['method_id' => $spelling] + $this->offlinePaymentFields())->assertRedirect();
+
+            $this->assertDuePaymentUntouched('the id [' . $spelling . '] is not an id');
+        }
+    }
+
+    public function test_the_app_is_refused_in_its_own_shape_rather_than_told_the_payment_succeeded(): void
+    {
+        $this->makeEditedOrder(customerId: $this->owner->id);
+        $this->insertSwitchedOffMethod();
+
+        $this->actingAs($this->owner, 'customer');
+
+        $response = $this->payDue(fields: [
+            'payment_request_from' => 'app', 'method_id' => self::SWITCHED_OFF_METHOD_ID,
+        ] + $this->offlinePaymentFields());
+
+        $response->assertStatus(403)->assertJsonStructure(['errors' => [['code', 'message']]]);
+        $this->assertDuePaymentUntouched('the app is told no');
+    }
+
+    public function test_an_order_with_no_edit_that_left_a_due_amount_is_refused_rather_than_failing(): void
+    {
+        $this->makeOrderNobodyEdited(customerId: $this->owner->id);
+        $this->actingAs($this->owner, 'customer');
+
+        foreach (['offline_payment' => $this->offlinePaymentFields(), 'cash_on_delivery' => ['payment_method' => 'cash_on_delivery', 'bring_change_amount_input' => '200']] as $method => $fields) {
+            $this->payDue(fields: $fields)->assertRedirect();
+
+            $this->assertSame(0, DB::table('order_edit_histories')->count(), 'nothing was recorded for ' . $method);
+            $this->assertNull(DB::table('orders')->where('id', self::ORDER_ID)->value('bring_change_amount'), 'nothing was written for ' . $method);
+            Event::assertNotDispatched(OrderEditDuePaymentEvent::class);
+        }
+    }
+
+    public function test_the_due_payment_lands_on_the_row_the_order_screens_read(): void
+    {
+        $this->makeEditedOrder(customerId: $this->owner->id);
+        $newerEditThatLeftNothingDue = DB::table('order_edit_histories')->insertGetId([
+            'order_id' => self::ORDER_ID, 'edit_by' => 'admin', 'order_amount' => 140, 'order_due_amount' => 0,
+            'order_return_amount' => 0, 'created_at' => now()->addMinute(), 'updated_at' => now()->addMinute(),
+        ]);
+
+        $this->actingAs($this->owner, 'customer');
+
+        $this->payDue(fields: $this->offlinePaymentFields())->assertRedirect();
+
+        $dueRow = DB::table('order_edit_histories')->where('order_id', self::ORDER_ID)->where('order_due_amount', '>', 0)->first();
+        $this->assertSame('offline_payment', $dueRow->order_due_payment_method, 'the row that carries the due amount is the row that carries the payment');
+        $this->assertSame('TRX-OWNER-1', json_decode($dueRow->order_due_payment_info, true)['transaction_reference']);
+        $this->assertNull(
+            DB::table('order_edit_histories')->where('id', $newerEditThatLeftNothingDue)->value('order_due_payment_method'),
+            'the newest edit of any kind is not where a due payment belongs: the order screens read latestEditHistory',
+        );
+    }
+
+    public function test_only_the_fields_the_admin_asked_for_are_recorded(): void
+    {
+        $this->makeEditedOrder(customerId: $this->owner->id);
+
+        $this->actingAs($this->owner, 'customer');
+
+        $this->payDue(fields: ['order_due_amount' => 1, 'is_admin' => 1] + $this->offlinePaymentFields())->assertRedirect();
+
+        $recorded = json_decode(DB::table('order_edit_histories')->where('order_id', self::ORDER_ID)->value('order_due_payment_info'), true);
+        $this->assertSame(['method_id', 'method_name', 'payment_note', 'transaction_reference'], array_keys($recorded));
+        $this->assertSame(self::OFFLINE_METHOD_ID, $recorded['method_id']);
+        $this->assertSame('Bank transfer', $recorded['method_name']);
+    }
+
+    private function insertSwitchedOffMethod(): void
+    {
+        DB::table('offline_payment_methods')->insert([
+            'id' => self::SWITCHED_OFF_METHOD_ID, 'method_name' => 'Counter deposit', 'status' => 0,
+            'method_informations' => json_encode([['customer_input' => 'transaction_reference', 'customer_placeholder' => 'Reference', 'is_required' => 1]]),
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+
+    private function makeOrderNobodyEdited(int $customerId): void
+    {
+        DB::table('orders')->insert([
+            'id' => self::ORDER_ID, 'customer_id' => $customerId, 'is_guest' => false, 'payment_status' => 'unpaid', 'payment_method' => 'cash_on_delivery',
+            'order_amount' => 100, 'edit_due_amount' => 0, 'edit_return_amount' => 0, 'edited_status' => 0,
+            'seller_is' => 'seller', 'seller_id' => 1, 'created_at' => now(), 'updated_at' => now(),
+        ]);
     }
 
     private function withTrackingVerifiedFor(int $orderId): static

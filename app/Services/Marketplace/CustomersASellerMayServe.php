@@ -17,7 +17,8 @@ use Illuminate\Support\Facades\Auth;
  * `CustomerRepository::getCustomerNameList()` carries no seller condition, and the two seller API lookups query `User` with none either.
  *
  * SERVED means an order: a shop has served a customer when an order of that customer names this shop (`orders.seller_id`, with
- * `seller_is = 'seller'`, which is the pair every order writer and the till itself set). That rule is the shop's OWN rows and needs no new
+ * `seller_is = 'seller'`, which is the pair every order writer and the till itself set) and that order was placed by the CUSTOMER rather
+ * than by a guest who happened to be given the same id (`is_guest = 0`). That rule is the shop's OWN rows and needs no new
  * table, no new column and no migration -- which is why this can be narrow and exact where narrowing the admin panel's customer list by
  * market cannot: a customer belongs to no market, but an ORDER belongs to one shop.
  *
@@ -51,6 +52,12 @@ final class CustomersASellerMayServe
             $orders->selectRaw('1')
                 ->from('orders')
                 ->whereColumn('orders.customer_id', 'users.id')
+                // A GUEST order of this shop is not a customer it has served. `guest_users` counts from 1 as `users` does and a guest
+                // checkout files its order under that counter's value in this same column, so an id matched by `customer_id` alone names
+                // a registered customer AND a guest -- and the match would hand the shop the name, telephone number and e-mail address
+                // of somebody it never sold to, which is the one thing this gate exists to refuse. `is_guest = 0` is the other half of
+                // the question, which `Order::ownedByCustomer()` asks of a value where this asks it of a column.
+                ->where('orders.is_guest', 0)
                 ->where('orders.seller_is', 'seller')
                 ->where('orders.seller_id', $sellerId);
         });

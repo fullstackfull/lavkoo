@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Utils\Helpers;
 use App\Http\Controllers\Controller;
 use App\Models\ShippingMethod;
+use App\Services\Shipping\ChosenShippingMethod;
 use App\Services\Shipping\DestinationShippingCost;
 use Illuminate\Support\Facades\Schema;
 use App\Models\CartShipping;
@@ -37,32 +38,50 @@ class SystemController extends Controller
 
     public function setShippingMethod(Request $request): JsonResponse
     {
-        if ($request['cart_group_id'] == 'all_cart_group') {
-            foreach (CartManager::get_cart_group_ids() as $groupId) {
-                $request['cart_group_id'] = $groupId;
-                self::insertIntoCartShipping($request);
-            }
-        } elseif (CartManager::holdsCartGroup(cartGroupId: $request['cart_group_id'])) {
-            self::insertIntoCartShipping($request);
-        } else {
+        $chosenId = $request['id'];
+        $groupIds = $request['cart_group_id'] == 'all_cart_group'
+            ? CartManager::get_cart_group_ids()
+            : (CartManager::holdsCartGroup(cartGroupId: $request['cart_group_id']) ? [$request['cart_group_id']] : null);
+
+        if ($groupIds === null) {
             return response()->json(['status' => 0]);
         }
+
+        // Every group is asked for itself and nothing is written until all of them have answered, so one refused group leaves the cart
+        // exactly as it was rather than half re-rated.
+        $methods = [];
+        foreach ($groupIds as $groupId) {
+            $method = app(ChosenShippingMethod::class)->offeredFor(cartGroupId: $groupId, methodId: $chosenId);
+
+            if ($method === null) {
+                return response()->json(['status' => 0, 'message' => translate('shipping_method_is_unavailable')]);
+            }
+
+            $methods[] = ['group_id' => $groupId, 'method' => $method];
+        }
+
+        foreach ($methods as $chosen) {
+            $request['cart_group_id'] = $chosen['group_id'];
+            self::insertIntoCartShipping($request, $chosen['method']);
+        }
+
         return response()->json(['status' => 1]);
     }
 
-    public static function insertIntoCartShipping($request): void
+    /** @param ShippingMethod $method the method this cart group may be charged, as `ChosenShippingMethod::offeredFor()` resolved it */
+    public static function insertIntoCartShipping($request, ShippingMethod $method): void
     {
         $shipping = CartShipping::where(['cart_group_id' => $request['cart_group_id']])->first();
         if (isset($shipping) == false) {
             $shipping = new CartShipping();
         }
         $shipping['cart_group_id'] = $request['cart_group_id'];
-        $shipping['shipping_method_id'] = $request['id'];
+        $shipping['shipping_method_id'] = $method->id;
         $quote = app(DestinationShippingCost::class)->quoteFor(
             cartGroupId: $request['cart_group_id'],
-            methodCost: (float) ShippingMethod::find($request['id'])->cost,
+            methodCost: (float) $method->cost,
             addressId: session('address_id'),
-            methodId: $request['id'],
+            methodId: $method->id,
         );
         $shipping['shipping_cost'] = $quote['cost'];
         // Which rule produced the charge (H1-08), so the order can carry it and the figure can be explained afterwards.

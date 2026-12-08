@@ -16,6 +16,7 @@ use App\Http\Requests\Vendor\WithdrawRequest;
 use App\Repositories\BrandRepository;
 use App\Repositories\OrderTransactionRepository;
 use App\Services\DashboardService;
+use App\Services\Marketplace\VendorWithdrawalMethod;
 use App\Services\VendorWalletService;
 use App\Services\WithdrawRequestService;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -117,7 +118,7 @@ class DashboardController extends BaseController
         if (getCheckAddonPublishedStatus(moduleName: 'Auction')) {
             $dashboardData = array_merge($dashboardData, app(AuctionVendorWalletStatsService::class)->getStats($vendorId));
         }
-        $withdrawalMethods = $this->withdrawalMethodRepo->getListWhere(filters: ['is_active' => 1], dataLimit: 'all');
+        $withdrawalMethods = $this->withdrawalMethodRepo->getListWhere(filters: VendorWithdrawalMethod::OFFERED_TO_VENDORS, dataLimit: 'all');
 
         $vendorId = auth('seller')->id();
         $vendorWallet = $this->vendorWalletRepo->getFirstWhere(params: ['seller_id' => $vendorId]);
@@ -128,7 +129,7 @@ class DashboardController extends BaseController
             dataLimit: getWebConfig('pagination_limit')
         );
 
-        $withdrawalMethods = $this->withdrawalMethodRepo->getListWhere(filters: ['is_active' => 1], dataLimit: 'all');
+        $withdrawalMethods = $this->withdrawalMethodRepo->getListWhere(filters: VendorWithdrawalMethod::OFFERED_TO_VENDORS, dataLimit: 'all');
         $vendorWithdrawMethods = $this->vendorWithdrawMethodInfoRepo->getListWhere(
             orderBy: ['method_name' => 'asc'],
             filters: ['user_id' => $vendorId, 'is_active' => 1],
@@ -224,7 +225,11 @@ class DashboardController extends BaseController
             return redirect()->back();
         }
 
-        $withdrawMethod = $this->withdrawalMethodRepo->getFirstWhere(params: ['id' => $request['withdraw_method']]);
+        $withdrawMethod = app(VendorWithdrawalMethod::class)->offeredToVendors($request['withdraw_method']);
+        if (!$withdrawMethod) {
+            ToastMagic::error(translate('invalid_request') . '!');
+            return redirect()->back();
+        }
         $wallet = $this->vendorWalletRepo->getFirstWhere(params: ['seller_id' => auth('seller')->id()]);
         $amountInWalletCurrency = $this->withdrawRequestService->getWithdrawAmountInWalletCurrency(requestedAmount: $request['amount']);
         if (!is_null($amountInWalletCurrency) && ($wallet['total_earning'] ?? 0) >= $amountInWalletCurrency && $request['amount'] > 0) {
@@ -256,7 +261,11 @@ class DashboardController extends BaseController
     public function updateWithdrawRequest(WithdrawRequest $request): RedirectResponse
     {
         $vendorId = auth('seller')->id();
-        $withdrawMethod = $this->withdrawalMethodRepo->getFirstWhere(params: ['id' => $request['withdraw_method']]);
+        $withdrawMethod = app(VendorWithdrawalMethod::class)->offeredToVendors($request['withdraw_method']);
+        if (!$withdrawMethod) {
+            ToastMagic::error(translate('invalid_request') . '!');
+            return redirect()->back();
+        }
         $withdrawRequest = $this->withdrawRequestRepo->getFirstWhere(params: [
             'id' => $request['withdraw_request_id'], 'seller_id' => $vendorId, 'delivery_man_id' => null, 'approved' => 0,
         ]);
@@ -391,7 +400,7 @@ class DashboardController extends BaseController
      */
     public function getMethodList(Request $request): JsonResponse
     {
-        $method = $this->withdrawalMethodRepo->getFirstWhere(params: ['id' => $request['method_id'], 'is_active' => 1]);
+        $method = app(VendorWithdrawalMethod::class)->offeredToVendors($request['method_id']);
         return response()->json(['content' => $method]);
     }
 

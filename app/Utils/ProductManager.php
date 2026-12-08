@@ -28,6 +28,7 @@ use App\Models\ShippingType;
 use App\Models\StockClearanceProduct;
 use App\Models\Translation;
 use App\Models\Wishlist;
+use App\Services\Identity\GuestIdentifier;
 use App\Services\Storefront\ProductCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use Carbon\Carbon;
@@ -2574,14 +2575,17 @@ class ProductManager
     {
         $user = Helpers::getCustomerInformation($request);
 
-        $cacheKey = storefrontCacheKey(key: 'cache_cart_list_for_' . ($user == 'offline' ? 'guest_' . session('guest_id') ?? ($request->guest_id ?? 0) : 'customer_' . $user->id));
+        // The parentheses are the fix of a precedence bug as well as of the fallback: `.` binds tighter than `??`, so this read
+        // `('guest_' . session('guest_id')) ?? ...` -- never null, so the fallback was dead and a caller with no session got the key
+        // `cache_cart_list_for_guest_`, which every such caller shares and therefore reads one another's cart list out of.
+        $cacheKey = storefrontCacheKey(key: 'cache_cart_list_for_' . ($user == 'offline' ? 'guest_' . (session('guest_id') ?? app(GuestIdentifier::class)->idNamedByTheCaller($request->guest_id)) : 'customer_' . $user->id));
         self::cacheCartListAllUserKeys(cacheKey: $cacheKey);
 
         $cartItemsList = Cache::remember($cacheKey, CACHE_FOR_3_HOURS, function () use ($request, $user) {
             return Cart::with(['product.digitalVariation'])->whereHas('product', function ($query) {
                 return $query->active();
             })->when($user == 'offline', function ($query) use ($request) {
-                return $query->where(['customer_id' => session('guest_id') ?? ($request->guest_id ?? 0), 'is_guest' => 1]);
+                return $query->where(['customer_id' => session('guest_id') ?? app(GuestIdentifier::class)->idNamedByTheCaller($request->guest_id), 'is_guest' => 1]);
             })->when($user != 'offline', function ($query) use ($user) {
                 return $query->where(['customer_id' => $user->id, 'is_guest' => '0']);
             })->get();

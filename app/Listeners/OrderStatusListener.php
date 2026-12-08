@@ -18,9 +18,10 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  * **Measured before the change** by `Tests\Feature\Notifications\OrderStatusNotificationWaitsOnTheQueueTest`, which keeps all of these as
  * assertions so they are re-measured rather than remembered:
  *
- *  - `OrderStatusEvent` is fired from **38 places in 6 controllers**: the admin panel (11), the vendor panel (7), the seller API v3 (9),
- *    the seller API v2 (5, plus 2 in its refund controller) and the delivery-man API v2 (4). The Discovery-01 dossier counted the same 38
- *    in the same 6 files independently.
+ *  - `OrderStatusEvent` is fired from **37 places in 6 controllers**: the admin panel (11), the vendor panel (7), the seller API v3 (9),
+ *    the seller API v2 (5, plus 2 in its refund controller) and the delivery-man API v2 (3). It was 38 when this was measured, and the
+ *    Discovery-01 dossier counted the same 38 in the same 6 files independently; the courier's endpoint lost a branch rather than a
+ *    notification ({@see \App\Services\Notification\WhichCourierStatusesTellTheBuyer}).
  *  - **One notification cost 2 outbound HTTPS calls** the first time in any 3300 seconds -- `PushNotificationTrait::getAccessToken()`
  *    minting an FCM OAuth token at oauth2.googleapis.com, then the FCM call itself -- and 1 call for every send after that, plus 5
  *    queries, one of which is a re-read of the order the caller is already holding.

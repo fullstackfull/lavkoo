@@ -3,38 +3,59 @@
 namespace Tests\Unit\Wallet;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\MethodSource;
 use Tests\TestCase;
 
 /**
- * The writers of a customer's wallet are a known, closed set, and every one of them holds the same two guards.
+ * A customer's wallet has ONE writer, and the four files that used to hold copies of that write now hand it over.
  *
- * Near-identical copies of this write drifted apart over time and every one of them lost a concurrent credit. The fix has two
- * halves. The first is that each writer now reads the balance under the customer's row lock and refuses a debit that would take
- * the wallet below nothing. The second, the half that lasts, is that the NEXT copy fails a test instead of reaching production.
+ * Near-identical copies of this write drifted apart over time and every one of them lost a concurrent credit. The fix had two halves.
+ * The first was that each copy read the balance under the customer's row lock and refused a debit that would take the wallet below
+ * nothing. The second, the half that lasts, is that there is no longer anywhere for the next copy to drift from:
+ * `App\Services\Customer\CustomerWalletWriter` reads and writes the balance, `App\Services\Customer\WalletPosting` shapes the amount,
+ * and `App\Traits\CustomerTrait`, `App\Utils\CustomerManager`, `App\Utils\OrderManager` and
+ * `App\Repositories\WalletTransactionRepository` keep their names and call it.
  *
- * This test was written for an end state in which CustomerWalletWriter is the only writer. That consolidation has NOT been made:
- * CustomerWalletWriter exists and three callers use it, while CustomerTrait, CustomerManager and WalletTransactionRepository are
- * still the writers for every other path. Asserting the end state would have made this test a standing failure that says nothing
- * about drift, so it asserts what is true -- the set is closed, and each member is guarded -- and the consolidation is named
- * below as the work that remains. Moving a caller onto CustomerWalletWriter is safe for this test; adding a fifth writer is not.
+ * Earlier this test asserted what was true rather than what was wanted -- five writers, each guarded -- and named the consolidation as
+ * the work that remained. The consolidation is made, so the assertions are the end state's: the guards are asked of the one writer, and
+ * each former copy is asked to hold NONE of them, which is a stronger thing to say about a delegate than that it is guarded.
  *
  * The broad scan of every form a money write can take lives in tests/Support/PlatformWriteScanner and is not repeated here.
  */
 class OneWalletWriterTest extends TestCase
 {
+    /** The one file that may read and write a customer's wallet balance. */
+    private const THE_WRITER = 'app/Services/Customer/CustomerWalletWriter.php';
+
     /**
-     * Every file that may read and write a customer's wallet balance, with the writer it is called by.
+     * The four files that held a copy of this write, and the method in each that now hands it over.
      *
-     * CustomerWalletWriter is the one the others are to be folded into (see the class docblock). Until that is done and proven,
-     * all four are writers and all four are held to the same two guards by
-     * test_every_writer_locks_the_balance_and_refuses_an_overdraft.
+     * The method is named because the file is not the unit: `CustomerManager` writes the LOYALTY balance in the same class and takes
+     * the row lock to do it, so a rule read over the whole file would be answered by the wrong method. Each of these bodies is read on
+     * its own.
+     *
+     * @var array<string, string> file => the method that used to write the balance itself
      */
-    private const WRITERS = [
-        'app/Services/Customer/CustomerWalletWriter.php' => 'write',
+    private const THE_FORMER_COPIES = [
         'app/Traits/CustomerTrait.php' => 'createWalletTransaction',
         'app/Utils/CustomerManager.php' => 'create_wallet_transaction',
         'app/Utils/OrderManager.php' => 'createWalletTransaction',
         'app/Repositories/WalletTransactionRepository.php' => 'addWalletTransaction',
+    ];
+
+    /**
+     * What a delegate may not contain. Each is a piece of the write itself, and a delegate that has grown one again has stopped being
+     * a delegate -- which is the only way this consolidation can be undone quietly.
+     *
+     * @var array<string, string> the form => why it may not be here
+     */
+    private const NO_DELEGATE_MAY_HOLD = [
+        'wallet_balance' => 'names the balance column, which only the one writer may read or write',
+        'CustomerBalanceLock::apply(' => 'takes the row lock itself, so there are two places that decide what is locked',
+        'WalletOverdraft::refuses(' => 'judges an overdraft itself, against a balance the one writer did not hand it',
+        'new WalletTransaction(' => 'builds a ledger row itself, which is a row no lock stands behind',
+        'DB::beginTransaction(' => 'opens its own transaction instead of going through the lock service',
+        'DB::transaction(' => 'opens its own transaction instead of going through the lock service',
     ];
 
     /**
@@ -45,96 +66,114 @@ class OneWalletWriterTest extends TestCase
     private const KNOWN_EXCEPTION = 'app/Repositories/WalletTransactionRepository.php';
 
     /**
-     * Where each writer's CREDIT arithmetic lives, for the writers that do not keep it in their own file.
+     * Where the one writer's CREDIT arithmetic lives.
      *
-     * Four of the five work the credit out inline. CustomerWalletWriter keeps its shaping in WalletPosting on purpose -- the lost update
-     * and the row that disagreed with the balance were both in the writing, and holding the arithmetic apart is what lets one locked
-     * writer serve every caller -- so that is where its credit is rounded.
+     * It keeps its shaping in WalletPosting on purpose -- the lost update and the row that disagreed with the balance were both in the
+     * writing, and holding the arithmetic apart is what lets one locked writer serve every caller, each with the formula it has always
+     * used -- so that is where its credit is rounded.
      */
-    private const CREDIT_ARITHMETIC = [
-        'app/Services/Customer/CustomerWalletWriter.php' => 'app/Services/Customer/WalletPosting.php',
-    ];
+    private const CREDIT_ARITHMETIC = 'app/Services/Customer/WalletPosting.php';
 
-    /** Where a wallet balance is read and written: a file not listed above has no business doing either. */
+    /** Where a wallet balance is read and written: a file other than the one writer has no business doing either. */
     private const BALANCE_ARITHMETIC = 'wallet_balance[^\n]*(\+|-)[^\n]*(credit|debit|bonus|amount)|(credit|debit|bonus)[^\n]*wallet_balance\s*=';
 
-    /** @return array<string, array{0: string}> */
-    public static function theWriters(): array
+    /** @return array<string, array{0: string, 1: string}> */
+    public static function theFormerCopies(): array
     {
         $cases = [];
-        foreach (array_keys(self::WRITERS) as $file) {
-            $cases[$file] = [$file];
+        foreach (self::THE_FORMER_COPIES as $file => $method) {
+            $cases[$file] = [$file, $method];
         }
 
         return $cases;
     }
 
     /**
-     * The two guards, in every writer. The lock is what makes a second writer wait and then read what the first committed; the
-     * overdraft refusal is what keeps a debit from taking a wallet below nothing. A writer with the lock and without the refusal
-     * is the hole CustomerWalletWriter shipped with, so neither half is optional.
+     * The two guards, in the one writer. The lock is what makes a second writer wait and then read what the first committed; the
+     * overdraft refusal is what keeps a debit from taking a wallet below nothing. A writer with the lock and without the refusal is
+     * the hole this writer shipped with, so neither half is optional.
      */
-    #[DataProvider('theWriters')]
-    public function test_every_writer_locks_the_balance_and_refuses_an_overdraft(string $file): void
+    public function test_the_one_writer_locks_the_balance_and_refuses_an_overdraft(): void
     {
-        $source = (string) file_get_contents(base_path($file));
+        $source = (string) file_get_contents(base_path(self::THE_WRITER));
 
-        $this->assertStringContainsString('CustomerBalanceLock::apply(', $source, "{$file} writes a wallet balance without taking the customer's row lock.");
-        $this->assertStringContainsString('WalletOverdraft::refuses(', $source, "{$file} writes a wallet balance without refusing an overdraft.");
-        $this->assertStringNotContainsString('DB::beginTransaction(', $source, "{$file} opens its own transaction instead of going through the lock service.");
+        $this->assertStringContainsString('CustomerBalanceLock::apply(', $source, self::THE_WRITER . " writes a wallet balance without taking the customer's row lock.");
+        $this->assertStringContainsString('WalletOverdraft::refuses(', $source, self::THE_WRITER . ' writes a wallet balance without refusing an overdraft.');
+        $this->assertStringNotContainsString('DB::beginTransaction(', $source, self::THE_WRITER . ' opens its own transaction instead of going through the lock service.');
     }
 
     /**
-     * One unit for the credit, in every writer (E-16).
+     * One unit for the credit (E-16).
      *
-     * Each of the five computed its credit where it stood and none rounded it, so one reward reached the ledger as whatever float the
-     * path's own conversion produced. `WalletMinorUnit::credited()` is the one helper they round through, and it hands the amount straight
-     * back while `gcc.wallet.credits_in_the_markets_minor_unit` is off, which is how it ships -- so this asserts the SEAM is there, and
-     * `Tests\Feature\Wallet\EveryWriterCreditsTheSameAmountTest` asserts what comes through it in both positions of the switch.
-     *
-     * A sixth writer, or a fifth that works its credit out again downstream of the helper, fails here rather than in a quarterly
-     * reconciliation.
+     * Each of the five copies computed its credit where it stood and none rounded it, so one reward reached the ledger as whatever
+     * float the path's own conversion produced. `WalletMinorUnit::credited()` is the one helper the shaping rounds through, and it
+     * hands the amount straight back while `gcc.wallet.credits_in_the_markets_minor_unit` is off, which is how it ships -- so this
+     * asserts the SEAM is there, and `Tests\Feature\Wallet\EveryWriterCreditsTheSameAmountTest` asserts what comes through it in both
+     * positions of the switch.
      */
-    #[DataProvider('theWriters')]
-    public function test_every_writer_rounds_its_credit_through_the_one_helper(string $file): void
+    public function test_the_credit_is_rounded_through_the_one_helper(): void
     {
-        $arithmetic = self::CREDIT_ARITHMETIC[$file] ?? $file;
-        $source = self::codeWithoutComments((string) file_get_contents(base_path($arithmetic)));
+        $source = self::codeWithoutComments((string) file_get_contents(base_path(self::CREDIT_ARITHMETIC)));
 
         $this->assertStringContainsString(
             'WalletMinorUnit::credited(',
             $source,
-            "{$file} works out a wallet credit without the one helper that says what unit a market counts money in.",
+            self::CREDIT_ARITHMETIC . ' works out a wallet credit without the one helper that says what unit a market counts money in.',
         );
     }
 
-    /** A ledger row built outside these files is a balance nobody locked. */
-    public function test_a_wallet_transaction_is_built_only_by_a_known_writer(): void
+    /**
+     * Each former copy hands the write over and keeps none of it.
+     *
+     * Asked of the METHOD and not the file, and of its code with the comments taken out: every one of these methods describes in its
+     * docblock the write it used to make, and a rule that read the prose would be answered by the description of the defect. The
+     * string literals are KEPT here, unlike in the file-wide scans below, because one of the forms a copy of this write takes is
+     * `update(['wallet_balance' => ...])` -- the form the repository's copy used -- and that is a string.
+     */
+    #[DataProvider('theFormerCopies')]
+    public function test_every_former_copy_hands_the_write_over_and_keeps_none_of_it(string $file, string $method): void
     {
-        $allowed = array_merge(array_keys(self::WRITERS), [self::KNOWN_EXCEPTION]);
+        $body = MethodSource::withoutComments(MethodSource::bodyOf($file, $method));
+
+        $this->assertNotSame('', trim($body), "{$file} has no {$method}() to read: the delegate has been renamed or removed.");
+
+        $this->assertStringContainsString(
+            'CustomerWalletWriter::write(',
+            $body,
+            "{$file}::{$method}() no longer hands the wallet write to the one writer.",
+        );
+
+        foreach (self::NO_DELEGATE_MAY_HOLD as $form => $why) {
+            $this->assertStringNotContainsString($form, $body, "{$file}::{$method}() {$why}.");
+        }
+    }
+
+    /** A ledger row built outside the one writer is a balance nobody locked. */
+    public function test_a_wallet_transaction_is_built_only_by_the_one_writer(): void
+    {
+        $allowed = [self::THE_WRITER, self::KNOWN_EXCEPTION];
 
         $found = array_values(array_filter(
             $this->filesMatching('new WalletTransaction\(|WalletTransaction::create\(|walletTransaction->create\('),
             static fn (string $file): bool => !in_array($file, $allowed, true),
         ));
 
-        $this->assertSame([], $found, 'a ledger row is being built outside the known wallet writers: ' . implode(', ', $found));
+        $this->assertSame([], $found, 'a ledger row is being built outside the one wallet writer: ' . implode(', ', $found));
     }
 
     /** The same for the arithmetic itself, which is what has to happen under the lock. */
-    public function test_a_new_wallet_balance_is_worked_out_only_by_a_known_writer(): void
+    public function test_a_new_wallet_balance_is_worked_out_only_by_the_one_writer(): void
     {
         $found = array_values(array_filter(
             $this->filesMatching(self::BALANCE_ARITHMETIC),
-            static fn (string $file): bool => !array_key_exists($file, self::WRITERS),
+            static fn (string $file): bool => $file !== self::THE_WRITER,
         ));
 
-        $this->assertSame([], $found, 'a wallet balance is being worked out outside the known wallet writers: ' . implode(', ', $found));
+        $this->assertSame([], $found, 'a wallet balance is being worked out outside the one wallet writer: ' . implode(', ', $found));
     }
 
     /**
-     * The count itself, so that folding one writer into another is a passing change and adding a fifth is not. A consolidation
-     * lowers this number; nothing should raise it.
+     * The count itself, so that a second writer is a failing change. There is nothing left to fold in: this number may not rise.
      */
     public function test_no_further_writer_has_arrived(): void
     {
@@ -142,14 +181,10 @@ class OneWalletWriterTest extends TestCase
             $this->filesMatching(self::BALANCE_ARITHMETIC),
             $this->filesMatching('new WalletTransaction\(|WalletTransaction::create\(|walletTransaction->create\('),
         )));
-        $unexpected = array_values(array_diff($writers, array_keys(self::WRITERS), [self::KNOWN_EXCEPTION]));
+        $unexpected = array_values(array_diff($writers, [self::THE_WRITER, self::KNOWN_EXCEPTION]));
 
         $this->assertSame([], $unexpected, 'a wallet writer this test does not know about: ' . implode(', ', $unexpected));
-        $this->assertLessThanOrEqual(
-            count(self::WRITERS),
-            count(array_intersect($writers, array_keys(self::WRITERS))),
-            'the set of wallet writers has grown',
-        );
+        $this->assertContains(self::THE_WRITER, $writers, 'the one wallet writer no longer writes a wallet balance');
     }
 
     /**

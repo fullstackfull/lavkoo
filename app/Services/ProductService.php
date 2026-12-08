@@ -818,11 +818,21 @@ class ProductService
         return PlainFileName::of($parts[1] ?? $parts[0] ?? null) ?? 'def.png';
     }
 
-    public function getUniqueProductSKUCode(): string
+    /**
+     * A generated SKU for an imported row, free in the country that row will be saved in.
+     *
+     * The country is the caller's because only the caller knows it: B-08 gave the import screen a country CHOICE, so the rows of a sheet no
+     * longer all land in the default storefront's catalogue. While this read the table default, a sheet imported into Kuwait had its codes
+     * checked against the SAUDI catalogue -- so a generated code could be one an existing Kuwaiti product already held, which is the single
+     * thing the country-scoped codes switch promises cannot happen, and a code a Saudi product held was re-rolled for no reason.
+     *
+     * Null is the table default, which is every caller that chooses nothing and every installation with the switch off.
+     */
+    public function getUniqueProductSKUCode(?string $country = null): string
     {
         $code = strtoupper(Str::random('6'));
-        if (!app(ProductCodeScope::class)->generatedCodeIsFree(code: $code, country: ProductCodeScope::TABLE_DEFAULT_COUNTRY)) {
-            return self::getUniqueProductSKUCode();
+        if (!app(ProductCodeScope::class)->generatedCodeIsFree(code: $code, country: $country ?? ProductCodeScope::TABLE_DEFAULT_COUNTRY)) {
+            return self::getUniqueProductSKUCode(country: $country);
         }
         return $code;
     }
@@ -833,6 +843,7 @@ class ProductService
         // Nothing chosen falls straight through to the readings this import has always taken.
         $importCountryChoice = $request[BulkImportCountry::FIELD] ?? null;
         $bulkImportCountry = app(BulkImportCountry::class);
+        $importCountry = $bulkImportCountry->forRows(chosen: $importCountryChoice);
         $refusal = $bulkImportCountry->refusal(chosen: $importCountryChoice);
         if ($refusal !== null) {
             return [
@@ -902,7 +913,7 @@ class ProductService
             }
             $thumbnail = self::importedFileName(cell: $collection['thumbnail']);
 
-            $productCode = self::getUniqueProductSKUCode();
+            $productCode = self::getUniqueProductSKUCode(country: $importCountry);
 
             $productsTax[] = $collection['tax_ids'];
 
@@ -948,8 +959,6 @@ class ProductService
                 'created_at' => now(),
             ];
         }
-
-        $importCountry = $bulkImportCountry->forRows(chosen: $importCountryChoice);
 
         return [
             'status' => true,

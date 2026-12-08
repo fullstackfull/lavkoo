@@ -99,7 +99,11 @@ class SellerSurfacesCountryTest extends TestCase
 
     // ---- why a seller's list holds one country -----------------------------------------------------------------------------------
 
-    public function test_a_product_a_seller_adds_is_saved_in_the_table_default_country_whatever_country_the_request_names(): void
+    /**
+     * The REQUEST never names it, which is what this measures: no grant is in force here, and the answer is the table default.
+     * What a seller's grant does name is measured where the grant lives, in Tests\Feature\Storefront\SellerProductCodeCountryTest.
+     */
+    public function test_a_product_a_seller_adds_never_takes_the_country_the_request_names(): void
     {
         $this->assertSame('SA', ProductCodeScope::TABLE_DEFAULT_COUNTRY);
         $scope = app(ProductCodeScope::class);

@@ -9535,4 +9535,6 @@ return [
 	"notify_finance_integrity" => "أرباح مفقودة",
 	"issue_updated" => "تم تحديث المشكلة",
 	"issue_not_found" => "المشكلة غير موجودة",
+	'shipping_method_is_unavailable' => 'طريقة الشحن هذه غير متاحة',
+	'this_order_has_no_due_payment_to_pay' => 'لا يوجد مبلغ مستحق للدفع على هذا الطلب',
 ];

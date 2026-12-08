@@ -10,7 +10,9 @@ use App\Enums\Address\AddressChannel;
 use App\Events\OrderEditDuePaymentEvent;
 use App\Services\Address\OrderAddressService;
 use App\Services\Analytics\Analytics;
+use App\Services\Identity\GuestIdentifier;
 use App\Services\Payments\GatewayCurrencySupport;
+use App\Services\Payments\OfferedOfflinePaymentMethod;
 use App\Services\Payments\PaymentMethodsOnTheRoute;
 use App\Services\Payments\PaymentStartRefused;
 use App\Services\Payments\WhatAPaymentIsWorth;
@@ -18,9 +20,7 @@ use App\Services\Storefront\StorefrontPaymentMethods;
 use App\Models\AdminWallet;
 use App\Models\Cart;
 use App\Models\CustomerWallet;
-use App\Models\OfflinePaymentMethod;
 use App\Models\Order;
-use App\Models\OrderEditHistory;
 use App\Models\Seller;
 use App\Models\User;
 use App\Library\Payer;
@@ -53,8 +53,27 @@ class PaymentController extends Controller
 {
     use Payment, PaymentGatewayTrait, OrderEditManager;
 
-    public function __construct(private readonly OrderAddressService $orderAddresses)
+    public function __construct(
+        private readonly OrderAddressService $orderAddresses,
+        private readonly GuestIdentifier $identifiers,
+    ) {
+    }
+
+    /**
+     * Whether the guest this request says it is paying for is an identity the shop issued (A2-07), asked for the APP's channel only.
+     *
+     * The channel is chosen by `payment_request_from` in the BODY, and `payment()` answers two routes: `api/v1/digital-payment`, which
+     * carries `apiGuestCheck`, and `customer/web-payment-request`, which carries the storefront gates and no identity gate -- the
+     * website's shopper is its session, which a caller cannot write. So a caller could post `payment_request_from=app` to the website
+     * route and reach the branch that files the payment under whatever `guest_id` the body names, past the gate the app's own route runs.
+     *
+     * The check therefore sits beside the identity it guards rather than on one of the two routes. On the API route it repeats what the
+     * middleware already said, which costs one shape check and keeps the two doors from drifting apart; `GuestIdentifier` remains the one
+     * place that decides what an identifier is, so a policy turned on there is honoured here without this file changing.
+     */
+    private function theGuestNamedIsNotOneTheShopIssued(Request $request, mixed $user): bool
     {
+        return $user === 'offline' && !$this->identifiers->isIssued($request['guest_id']);
     }
 
     /** Why the address this payment is for cannot be ordered with (not the payer's, gone, or an old Saudi address to complete first), or null when it can. */
@@ -82,6 +101,13 @@ class PaymentController extends Controller
     public function payment(Request $request): JsonResponse|Redirector|RedirectResponse
     {
         $user = Helpers::getCustomerInformation($request);
+
+        // Before anything is read on this identity's behalf, and in the wording `APIGuestMiddleware` answers with, so the refusal a
+        // caller sees is the same one whichever of the two routes they came through.
+        if (in_array($request['payment_request_from'], ['app']) && $this->theGuestNamedIsNotOneTheShopIssued(request: $request, user: $user)) {
+            return response()->json(['message' => 'Unauthorized', 'errors' => [['code' => 'guest_id', 'message' => 'Unauthorized']]], 401);
+        }
+
         $orderAdditionalData = [];
         $validator = Validator::make($request->all(), [
             'payment_method' => 'required',
@@ -756,7 +782,15 @@ class PaymentController extends Controller
             return back();
         }
 
-        $orderEditHistory = OrderEditHistory::where('order_id', $validated['order_id'])->latest('created_at')->first();
+        // The row a due payment belongs to is the one the admin and vendor order screens READ it from -- `latestEditHistory`, which is an
+        // edit that left a due or a return amount -- and the one the app's own due-payment route writes. This read the newest edit of any
+        // kind instead, so a payment could be recorded on a row no screen shows; and when an order had no such edit at all, `update()` on
+        // null was a 500 on this route for cash and for offline payment alike.
+        $orderEditHistory = $order->latestEditHistory;
+
+        if ($orderEditHistory === null) {
+            return $this->refuseTheDuePayment(request: $request, message: translate('this_order_has_no_due_payment_to_pay'));
+        }
 
         if ($validated['payment_method'] === 'wallet') {
             if (getWebConfig('wallet_status') != 1 && $request['payment_method'] == 'wallet') {
@@ -775,25 +809,23 @@ class PaymentController extends Controller
         }
 
         if ($validated['payment_method'] === 'offline_payment') {
-            $offlinePaymentInfo = [];
-            $method = OfflinePaymentMethod::where(['id' => $validated['method_id'], 'status' => 1])->first();
+            // The record IS the payment here: nobody can check a transfer against the bank without the method and the reference the admin
+            // asked for. This used to build the record only `if (isset($method))` and record `offline_payment` with an EMPTY block when the
+            // id named no offered method -- then push the seller and tell the customer `payment_successful`.
+            $offeredMethods = app(OfferedOfflinePaymentMethod::class);
+            $method = $offeredMethods->offered($validated['method_id']);
 
-            if (isset($method)) {
-                $fields = array_column($method->method_informations, 'customer_input');
-                $values = $request->all();
-
-                $offlinePaymentInfo['method_id'] = $request['method_id'];
-                $offlinePaymentInfo['method_name'] = $method->method_name;
-                $offlinePaymentInfo['payment_note'] = $validated['payment_note'] ?? '';
-                foreach ($fields as $field) {
-                    if (key_exists($field, $values)) {
-                        $offlinePaymentInfo[$field] = $values[$field];
-                    }
-                }
+            if ($method === null) {
+                return $this->refuseTheDuePayment(request: $request, message: translate('offline_payment_method_not_found'));
             }
+
             $orderEditHistory->update([
                 'order_due_payment_method' => 'offline_payment',
-                'order_due_payment_info' => $offlinePaymentInfo,
+                'order_due_payment_info' => $offeredMethods->detailsFor(
+                    method: $method,
+                    values: $request->all(),
+                    alsoRecord: ['payment_note' => $validated['payment_note'] ?? ''],
+                ),
             ]);
             OrderManager::sendPushNotificationAfterDuePayment(order: $order);
             Toastr::success(translate('payment_successful'));
@@ -829,6 +861,23 @@ class PaymentController extends Controller
         if ($response['redirect_link']) {
             return $request->payment_request_from === 'app' ? response()->json(['redirect_link' => $response['redirect_link']]) : redirect($response['redirect_link']);
         }
+        return back();
+    }
+
+    /**
+     * How this route says no, to whichever of its two callers asked: the app reads `errors`, the website reads the toast it is sent back to.
+     *
+     * One place, because every refusal here must also do the thing a refusal is FOR -- leave the order's record untouched, send no push and
+     * never show `payment_successful`.
+     */
+    private function refuseTheDuePayment(Request $request, string $message): JsonResponse|RedirectResponse
+    {
+        if ($request->payment_request_from === 'app') {
+            return response()->json(['errors' => [['code' => 'payment_method', 'message' => $message]]], 403);
+        }
+
+        Toastr::error($message);
+
         return back();
     }
 

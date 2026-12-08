@@ -326,7 +326,7 @@ class StorefrontCatalogTest extends TestCase
 
     /**
      * And the copy tool the card says does not exist: a sync between markets has to read a price and name the market column, so the
-     * files that do both are the only place one could live. There are eight, and each writes or reads a product of ONE market. The
+     * files that do both are the only place one could live. There are nine, and each writes or reads a product of ONE market. The
      * channel dispatch's materializer stamps the order with the market of the marketplace ACCOUNT the order came from and writes each
      * line's price from that marketplace's own order line, so it reads no other market's price and converts nothing.
      *
@@ -336,6 +336,14 @@ class StorefrontCatalogTest extends TestCase
      * the dangerous feature this register exists to catch. No rate is read, no source price is carried, and
      * `ProductCopyToCountryTest::test_the_copy_carries_no_stock_and_no_price` is the measurement of that. It joined this list in round 12
      * when the copy stopped carrying the selling company, which added the market column's own constant to the file.
+     *
+     * `M5aznProductImporter` is the ninth, added in round 17 when the importer stopped creating a Kuwaiti warehouse's item as a SAUDI
+     * product (C-01). It names both columns for two unrelated reasons and neither is a sync: the price it writes is M5AZN's OWN retail
+     * price, read off the provider's payload and put into the platform's stored units by `ProviderCurrency::toStored()`, and the market it
+     * writes is the one the CONNECTION serves, read by `ProviderStorefrontCountry`. So it reads no product of ours in any market and
+     * carries no price from one market to another. `toStored()` does apply a rate under `multi_currency`, and it is the only rate here: the
+     * supplier's currency into the platform's stored one, which an import has to do whatever markets exist. `M5aznImporterCodeScopeTest`
+     * measures both halves, including that the country the clash check asked is the country the row is written with.
      */
     public function test_the_files_that_name_both_a_product_price_and_the_market_column_are_the_ones_on_record(): void
     {
@@ -345,6 +353,7 @@ class StorefrontCatalogTest extends TestCase
             'app/Http/Requests/ProductAddRequest.php',
             'app/Models/Product.php',
             'app/Services/Catalog/ProductCopyToCountry.php',
+            'app/Services/Fulfillment/Providers/M5azn/M5aznProductImporter.php',
             'app/Services/ProductService.php',
             'app/Services/SalesChannels/Dispatch/ChannelOrderMaterializer.php',
             'app/Utils/OrderManager.php',

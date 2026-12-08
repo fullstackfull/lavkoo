@@ -43,7 +43,7 @@ class WalletReconcileCommandTest extends FulfillmentTestCase
         parent::tearDown();
     }
 
-    /** The core test schema holds orders; a restored copy also carries the users, the two ledgers and the group an order belongs to. */
+    /** The core test schema holds orders, the group an order belongs to included; a restored copy also carries the users and the two ledgers. */
     private function restoreTheTablesOfABalance(): void
     {
         Schema::create('users', static function (Blueprint $table): void {
@@ -82,9 +82,6 @@ class WalletReconcileCommandTest extends FulfillmentTestCase
             $table->timestamps();
         });
 
-        Schema::table('orders', static function (Blueprint $table): void {
-            $table->string('order_group_id')->nullable();
-        });
     }
 
     private function user(int $id, string|int|null $wallet = 0, string|int|null $loyalty = 0): int
@@ -133,6 +130,12 @@ class WalletReconcileCommandTest extends FulfillmentTestCase
         ]);
     }
 
+    /**
+     * An order the command may match a wallet debit to.
+     *
+     * A checkout of several orders shares a group, and an order placed without one carries the column's own default -- the word
+     * `orders.order_group_id` is declared with, never a null, which the column does not take.
+     */
     private function walletOrder(int $id, int $customer, string $amount, string $at = self::MORNING, ?string $group = null, string $method = 'pay_by_wallet'): void
     {
         DB::table('orders')->insert([
@@ -140,7 +143,7 @@ class WalletReconcileCommandTest extends FulfillmentTestCase
             'customer_id' => $customer,
             'payment_method' => $method,
             'order_amount' => $amount,
-            'order_group_id' => $group,
+            'order_group_id' => $group ?? 'def-order-group',
             'created_at' => $at,
             'updated_at' => $at,
         ]);

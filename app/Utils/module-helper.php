@@ -568,9 +568,14 @@ if (!function_exists('auction_cod_commission_success')) {
 
         DB::transaction(function () use ($userId, $auctionProductId, $auctionProduct, $payment_data) {
             OrderManager::getCheckOrCreateAdminWallet();
-            $adminWallet = PlatformWalletChain::theBaseChain()->rowOf(AdminWallet::where('admin_id', 1));
-            $adminWallet->commission_earned += (float)$auctionProduct['admin_commission'];
-            $adminWallet->save();
+            // Added to the row by the database, not worked out in PHP from the read above it: two commission payments confirmed at the
+            // same instant each read the same `commission_earned` and the second wrote its own total back, so one of the two credits was
+            // lost with nothing to show it. The repeated-callback half of this is NOT closed -- the two records below are
+            // `updateOrCreate` and dedupe, while this credit does not -- and it needs the Auction add-on's own schema, which is not in
+            // this checkout. It is recorded as E-12's open auction row.
+            PlatformWalletChain::theBaseChain()
+                ->rowOf(AdminWallet::where('admin_id', 1))
+                ->increment('commission_earned', (float) $auctionProduct['admin_commission']);
 
             \Modules\Auction\app\Models\AuctionTransaction::updateOrCreate(
                 [

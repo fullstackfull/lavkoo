@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\BuildsSixStorefrontCheckoutWorld;
 use Tests\Support\BuildsStorefrontCart;
@@ -58,6 +59,7 @@ class StorefrontOrderHistoryTest extends ApiAddressTestCase
         $this->buildSixStorefrontCheckoutWorld();
         $this->addWhatTheOrderAnswersRead();
         $this->addTheCompanyColumns();
+        $this->declareTheCourierDeliveryCount();
         $this->setSetting('company_name', self::PLATFORM_COMPANY);
         $this->rememberOrderDebugLog();
     }
@@ -73,6 +75,26 @@ class StorefrontOrderHistoryTest extends ApiAddressTestCase
     private function addTheCompanyColumns(): void
     {
         (require database_path('migrations/2026_11_27_100100_add_legal_entity_to_orders_table.php'))->up();
+    }
+
+    /**
+     * `orders.delivery_type` (2022_03_17_070200), which the delivery-man panel of a customer's own order COUNTS on:
+     * `UserProfileController::account_order_details_delivery_man_info` asks how many orders this courier has delivered
+     * `self_delivery`. SQLite reads an unknown `"delivery_type"` as the string 'delivery_type' and answers 0 quietly; MySQL and MariaDB
+     * raise 1054, which is how two storefront jobs found it missing.
+     *
+     * Declared HERE rather than in `Tests\Support\BuildsApiAddressSchema`, because the Saudi golden pack records its frozen answers in
+     * that shared world and a column there adds a key to them -- the owner's decision, not a fixture's.
+     */
+    private function declareTheCourierDeliveryCount(): void
+    {
+        if (Schema::hasColumn('orders', 'delivery_type')) {
+            return;
+        }
+
+        Schema::table('orders', static function (Blueprint $table): void {
+            $table->string('delivery_type')->nullable();
+        });
     }
 
     /** @return array{0: User, 1: array<string, int>} the customer and the id of the order each market placed for them */
@@ -283,17 +305,180 @@ class StorefrontOrderHistoryTest extends ApiAddressTestCase
     }
 
     /**
+     * The same collision, through the FOUR reads the list's own guard does not cover (A2-10).
+     *
+     * `test_a_guest_order_carrying_the_same_id_never_appears_in_a_registered_history` proves the LIST keeps a guest's order out. Four more
+     * reads answer a signed-in customer about one order, and each asked ownership by `customer_id` alone -- which is half the question, the
+     * other half being `is_guest = 0`, because a guest checkout files its order under an id out of `guest_users`' own counter. Two of them
+     * carry a comment saying they exist so that "one customer can't read another's order", so what was missing was the guest, not the intent.
+     *
+     * `Order::ownedByCustomer()` is what the cancel route in the same controller already asks through, so these four now ask the same way.
+     *
+     * @return array<string, array{string}> the reads, by the route each one is
+     */
+    public static function theReadsOfOneOrder(): array
+    {
+        return [
+            'the website\'s seller panel' => ['account-order-details-vendor-info'],
+            'the website\'s delivery-man panel' => ['account-order-details-delivery-man-info'],
+        ];
+    }
+
+    #[DataProvider('theReadsOfOneOrder')]
+    public function test_a_guest_order_of_the_same_id_is_not_readable_through_a_website_order_panel(string $route): void
+    {
+        [$customer, $orders] = $this->placeOrdersIn('SA');
+        $guestOrderId = $this->aGuestOrderUnder((int) $customer->id, (int) $orders['SA']);
+
+        $this->renderTheWebsiteWithTheStandInShell();
+        $customer->forceFill(['is_active' => 1])->save();
+
+        $this->actingAs($customer, 'customer')
+            ->get(route($route, ['id' => $guestOrderId]))
+            ->assertRedirect(route('account-oder'));
+    }
+
+    #[DataProvider('theReadsOfOneOrder')]
+    public function test_the_customers_own_order_is_still_readable_through_the_same_panel(string $route): void
+    {
+        [$customer, $orders] = $this->placeOrdersIn('SA');
+
+        $this->renderTheWebsiteWithTheStandInShell();
+        $customer->forceFill(['is_active' => 1])->save();
+
+        $this->actingAs($customer, 'customer')
+            ->get(route($route, ['id' => $orders['SA']]))
+            ->assertOk();
+    }
+
+    public function test_the_last_order_tracking_page_does_not_track_a_guests_order_of_the_same_id(): void
+    {
+        $customer = $this->makeCustomer();
+        $this->fillTheCartFrom(customer: $customer, country: 'SA', productId: self::PRODUCT_OF['SA']);
+        $ownOrderId = (int) $this->asTheApp(customer: $customer, country: 'SA')->getJson(self::PLACE_ORDER)->assertOk()->json('order_ids.0');
+        $guestOrderId = $this->aGuestOrderUnder((int) $customer->id, $ownOrderId, placedAt: now()->addMinute()->toDateTimeString());
+
+        $this->renderTheWebsiteWithTheStandInShell();
+        $customer->forceFill(['is_active' => 1])->save();
+
+        $page = $this->actingAs($customer, 'customer')->get(route('track-order.last'))->assertOk();
+
+        $this->assertGreaterThan($ownOrderId, $guestOrderId, 'the guest copy is the NEWER row, so a read that ignores is_guest picks it');
+        $this->assertSame(
+            $ownOrderId,
+            (int) $page->viewData('orderDetails')->id,
+            'the page tracks the order it was given, read off the view rather than off the rendered page: the number of an order the '
+            . 'template happens not to print would make an assertion about the HTML pass whichever order was picked',
+        );
+    }
+
+    /**
+     * The order-wise tracking page, which the customer reaches from their own order list: their own parcel, never a guest's (A2-10).
+     *
+     * This read asked `whereHas('details', ...->where('customer_id'))`, and `order_details` has no `customer_id` column, so SQL resolved
+     * the name outwards to `orders.customer_id` -- the guest-blind half of the question. The guest order here is given its own LINES, so
+     * the `whereHas` is satisfied and what decides the answer is the ownership condition and nothing else.
+     */
+    public function test_the_order_wise_tracking_page_does_not_track_a_guests_order_of_the_same_id(): void
+    {
+        [$customer, $orders] = $this->placeOrdersIn('SA');
+        $guestOrderId = $this->aGuestOrderUnder((int) $customer->id, (int) $orders['SA'], withItsOwnLines: true);
+
+        $this->renderTheWebsiteWithTheStandInShell();
+        $customer->forceFill(['is_active' => 1])->save();
+
+        $this->actingAs($customer, 'customer')
+            ->get(route('track-order.order-wise-result-view', ['order_id' => $guestOrderId]))
+            ->assertRedirect(route('account-oder'));
+    }
+
+    public function test_the_order_wise_tracking_page_tracks_the_customers_own_order(): void
+    {
+        [$customer, $orders] = $this->placeOrdersIn('SA');
+
+        $this->renderTheWebsiteWithTheStandInShell();
+        $customer->forceFill(['is_active' => 1])->save();
+
+        $page = $this->actingAs($customer, 'customer')
+            ->get(route('track-order.order-wise-result-view', ['order_id' => $orders['SA']]))
+            ->assertOk();
+
+        $this->assertSame((int) $orders['SA'], (int) $page->viewData('orderDetails')->id);
+    }
+
+    /**
+     * The same page with nobody signed in. `auth('customer')->id()` is null there -- the route carries no customer middleware -- and a
+     * query for a null `customer_id` matches no row, so reading the id off `first()` was a 500 on a public URL.
+     *
+     * `guest_users` is built here and nowhere else in this file: the website's guest middleware mints a row on a request nobody is signed
+     * in for, and without the table the page would answer 500 for a reason that is the fixture's rather than the platform's.
+     */
+    public function test_the_last_order_tracking_page_answers_a_visitor_who_has_no_order(): void
+    {
+        Schema::create('guest_users', function (Blueprint $table): void {
+            $table->id();
+            $table->string('ip_address')->nullable();
+            $table->string('fcm_token')->nullable();
+            $table->timestamps();
+        });
+        $this->renderTheWebsiteWithTheStandInShell();
+
+        $this->get(route('track-order.last'))->assertRedirect(route('track-order.index'));
+    }
+
+    /**
+     * The app's two tracking endpoints, which answer a signed-in customer about one order by id. `track` returns the whole order --
+     * name, address, telephone number and items -- and `track-order-details` its status timeline.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function theTrackingEndpoints(): array
+    {
+        return [
+            'the whole order' => ['/api/v1/order/track?order_id='],
+            'the status timeline' => ['/api/v1/order/track-order-details?order_id='],
+        ];
+    }
+
+    #[DataProvider('theTrackingEndpoints')]
+    public function test_a_guests_order_of_the_same_id_is_not_tracked_for_a_signed_in_customer(string $endpoint): void
+    {
+        [$customer, $orders] = $this->placeOrdersIn('SA');
+        $guestOrderId = $this->aGuestOrderUnder((int) $customer->id, (int) $orders['SA']);
+
+        $this->asTheApp(customer: $customer, country: 'SA')->getJson($endpoint . $guestOrderId)->assertNotFound();
+        $this->asTheApp(customer: $customer, country: 'SA')->getJson($endpoint . $orders['SA'])->assertOk();
+    }
+
+    /**
      * A guest's order filed under `$customerId`: a copy of a real order, with a new id and `is_guest` set.
      *
      * A copy rather than a hand-built row, so every column the list and the page read is filled the way a real checkout fills it --
      * an order the page cannot render would be absent for the wrong reason and the test would pass while proving nothing.
      */
-    private function aGuestOrderUnder(int $customerId, int $copyOf): int
+    private function aGuestOrderUnder(int $customerId, int $copyOf, ?string $placedAt = null, bool $withItsOwnLines = false): int
     {
         $order = (array) DB::table('orders')->where('id', $copyOf)->first();
         unset($order['id']);
 
-        return (int) DB::table('orders')->insertGetId(['customer_id' => $customerId, 'is_guest' => 1] + $order);
+        // `$placedAt` is for the reads that take the LATEST order: a copy carries the original's `created_at`, so `latest()` has two rows
+        // of one timestamp to choose between and the engine may answer either. A guest order placed a minute later makes the wrong answer
+        // the only answer a read that ignores `is_guest` can give.
+        $row = ['customer_id' => $customerId, 'is_guest' => 1] + ($placedAt === null ? [] : ['created_at' => $placedAt]) + $order;
+
+        $guestOrderId = (int) DB::table('orders')->insertGetId($row);
+
+        // The reads that also require LINES -- `whereHas('details')` -- answer nothing for a bare copy, so for those the guest order has
+        // to be a whole order. Without this the test would pass against the defect for the wrong reason: no lines, no row, no leak.
+        if ($withItsOwnLines) {
+            foreach (DB::table('order_details')->where('order_id', $copyOf)->get() as $line) {
+                $copy = (array) $line;
+                unset($copy['id']);
+                DB::table('order_details')->insert(['order_id' => $guestOrderId] + $copy);
+            }
+        }
+
+        return $guestOrderId;
     }
 
     public function test_the_single_order_answer_names_what_it_was_sold_in(): void

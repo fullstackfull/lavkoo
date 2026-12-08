@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Web;
 
-use App\Contracts\Repositories\OrderRepositoryInterface;
 use App\Contracts\Repositories\ReviewRepositoryInterface;
 use App\Http\Controllers\Controller;
 use App\Models\Review;
+use App\Services\Retention\ReviewEligibilityService;
 use App\Traits\FileManagerTrait;
 use App\Utils\ImageManager;
 use Brian2694\Toastr\Facades\Toastr;
@@ -20,7 +20,7 @@ class ReviewController extends Controller
 
     public function __construct(
         private readonly ReviewRepositoryInterface $reviewRepo,
-        private readonly OrderRepositoryInterface  $orderRepo,
+        private readonly ReviewEligibilityService  $reviewEligibility,
     )
     {
     }
@@ -113,7 +113,8 @@ class ReviewController extends Controller
 
     public function addDeliveryManReview(Request $request): RedirectResponse
     {
-        $order = $this->orderRepo->getFirstWhere(params: ['id' => $request['order_id'], 'customer_id' => auth('customer')->id(), 'payment_status' => 'paid']);
+        // THEIR OWN paid order (A2-10); the same read as the app's, which answered a guest's paid order of the same id as the customer's.
+        $order = $this->reviewEligibility->customersPaidOrder(customerId: auth('customer')->id(), orderId: $request['order_id']);
         if (!isset($order->delivery_man_id)) {
             Toastr::error(translate('Invalid_review'));
             return redirect('/');

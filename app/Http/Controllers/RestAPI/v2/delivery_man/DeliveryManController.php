@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers\RestAPI\v2\delivery_man;
 
+use App\Services\DeliveryManWalletService;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
+use App\Services\Notification\WhichCourierStatusesTellTheBuyer;
 use App\Services\Referral\ReferralRewardService;
+use App\Services\Refund\RefundClaims;
 use App\Events\OrderStatusEvent;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\API\v2\DeliveryMan\DeliveryManOrderDeliveryVerificationRequest;
@@ -45,6 +48,7 @@ class DeliveryManController extends Controller
     public function __construct(
         private Order $order,
         private readonly ReferralRewardService $referralRewards,
+        private readonly WhichCourierStatusesTellTheBuyer $statusesThatTellTheBuyer,
     )
     {
 
@@ -164,6 +168,10 @@ class DeliveryManController extends Controller
 
         $order = Order::with(['customer', 'deliveryMan', 'latestEditHistory'])->where(['delivery_man_id' => $deliveryMan['id'], 'id' => $request['order_id']])->first();
 
+        if (!$order) {
+            return response()->json(['errors' => [['code' => 'order', 'message' => translate('order_not_found')]]], 403);
+        }
+
         if ($order->order_status == 'delivered') {
             return response()->json(['success' => 0, 'message' => 'order is already delivered.'], 200);
         }
@@ -172,10 +180,19 @@ class DeliveryManController extends Controller
             return response()->json(['success' => 0, 'message' => $blockedReason], 200);
         }
 
-        Order::where(['id' => $request['order_id'], 'delivery_man_id' => $deliveryMan['id']])->update([
-            'order_status' => $request['status'],
-            'cause' => $cause
-        ]);
+        // The move to delivered IS the claim on what that move pays the courier (E-12, RF-04): the check above is a READ, and a courier
+        // whose first tap was slow to answer taps again, so both passed it and both credited the wallet. Every other status is written as
+        // it always was, because repeating one of those pays nothing.
+        if ($request['status'] == 'delivered') {
+            if (!app(RefundClaims::class)->claimOrderStatus(orderId: $order->id, status: 'delivered', andSet: ['cause' => $cause])) {
+                return response()->json(['success' => 0, 'message' => 'order is already delivered.'], 200);
+            }
+        } else {
+            Order::where(['id' => $request['order_id'], 'delivery_man_id' => $deliveryMan['id']])->update([
+                'order_status' => $request['status'],
+                'cause' => $cause
+            ]);
+        }
 
         if (isset($deliveryMan['id']) && $request['status'] == 'delivered') {
             Order::where(['id' => $request['order_id']])->update([
@@ -192,7 +209,6 @@ class DeliveryManController extends Controller
 
             $order = Order::with(['customer', 'deliveryMan', 'latestEditHistory'])
                 ->where(['delivery_man_id' => $deliveryMan['id'], 'id' => $request['order_id']])->first();
-            $deliveryManWallet = DeliverymanWallet::where('delivery_man_id', $deliveryMan['id'])->first();
 
             $cashInHand = 0;
             if ($order->payment_method == 'cash_on_delivery') {
@@ -207,25 +223,22 @@ class DeliveryManController extends Controller
                 }
             }
 
-            if (empty($deliveryManWallet)) {
-                DeliverymanWallet::create([
-                    'delivery_man_id' => $deliveryMan['id'],
-                    'current_balance' => $order?->deliveryman_charge ?? 0,
-                    'cash_in_hand' => $cashInHand,
-                    'pending_withdraw' => 0,
-                    'total_withdraw' => 0,
-                ]);
-            } else {
-                $deliveryManWallet->cash_in_hand += $cashInHand;
-                $deliveryManWallet->current_balance += $order->deliveryman_charge ?? 0;
-                $deliveryManWallet->save();
-            }
+            // One write, under the wallet's own row lock, with the ledger row the courier's earnings are read from in the same
+            // transaction: this surface moved the balance and filed nothing, so a delivery the courier completed themselves left the
+            // books with a credit no row accounted for.
+            app(DeliveryManWalletService::class)->creditTheDelivery(
+                deliveryManId: $deliveryMan['id'],
+                chargeInBaseMoney: $order->deliveryman_charge ?? 0,
+                cashInHandInBaseMoney: $cashInHand,
+                creditedBy: 'delivery_man',
+                creditorId: $deliveryMan['id'],
+            );
         }
-        if ($request['status'] == 'out_for_delivery') {
-            event(new OrderStatusEvent(key: 'out_for_delivery', type: 'customer', order: $order));
-        } elseif ($request['status'] == 'delivered') {
-            event(new OrderStatusEvent(key: 'delivered', type: 'customer', order: $order));
-        } elseif ($request['status'] == 'canceled') {
+        if ($this->statusesThatTellTheBuyer->tellsTheBuyer((string) $request['status'])) {
+            event(new OrderStatusEvent(key: $request['status'], type: 'customer', order: $order));
+        }
+
+        if ($request['status'] == 'canceled') {
             event(new OrderStatusEvent(key: 'canceled', type: 'delivery_man', order: $order));
         }
 
@@ -246,10 +259,12 @@ class DeliveryManController extends Controller
         if (!$order->is_guest && $walletStatus == 1 && $refEarningStatus == 1 && $request['status'] == 'delivered' && $order->payment_status == 'paid') {
 
             $customer = User::find($order->customer_id);
-            $isFirstOrder = Order::where(['customer_id' => $order->customer_id, 'order_status' => 'delivered', 'payment_status' => 'paid'])->count();
+            // The one first-order rule (A2-10): the referee's OWN delivered orders. Counted here by `customer_id` alone, a stranger's
+            // guest order filed under the same id made the count two and the reward was never paid, silently.
+            $isTheirFirstOrder = $this->referralRewards->isTheCustomersFirstDeliveredOrder(customerId: $order->customer_id);
             $referredByUser = User::find($customer->referred_by);
 
-            if ($isFirstOrder == 1 && isset($customer->referred_by) && isset($referredByUser)) {
+            if ($isTheirFirstOrder && isset($customer->referred_by) && isset($referredByUser)) {
                 $this->referralRewards->creditOnce(
                     refereeId: $customer->id,
                     beneficiaryId: $referredByUser->id,
@@ -527,7 +542,7 @@ class DeliveryManController extends Controller
                 }
             })->pluck('id');
 
-            $order = Order::whereIn('customer_id', $users)->where('delivery_man_id', $delivery_man->id)->get();
+            $order = Order::ownedByCustomers(customerIds: $users)->where('delivery_man_id', $delivery_man->id)->get();
 
             if (!empty(json_decode($order))) {
                 return response()->json($order, 200);

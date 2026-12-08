@@ -13,6 +13,7 @@ use App\Services\DigitalFileAddressService;
 use App\Services\DigitalProductFileService;
 use App\Services\Customer\WalletOrderDebit;
 use App\Services\Fulfillment\CheckoutCodGuard;
+use App\Services\Payments\OfferedOfflinePaymentMethod;
 use App\Services\Payments\PaymentMethodsOnTheRoute;
 use App\Services\Fulfillment\CustomerFulfillmentPresenter;
 use App\Services\Storefront\StorefrontCurrency;
@@ -20,7 +21,6 @@ use App\Http\Requests\API\v1\RefundStoreRequest;
 use App\Models\Cart;
 use App\Models\Currency;
 use App\Models\DigitalProductOtpVerification;
-use App\Models\OfflinePaymentMethod;
 use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\OrderDetailsRewards;
@@ -213,11 +213,12 @@ class OrderController extends Controller
         }
         $orderId = $request['order_id'];
         // Ownership scope, mirroring track_by_order_id: authenticated customer -> own orders; guest ->
-        // orders under their guest_id. Without it any id returned another order's status timeline.
+        // orders under their guest_id. Without it any id returned another order's status timeline. The signed-in half asks through
+        // `ownedByCustomer`, which carries `is_guest = 0`: the two id spaces overlap, so a customer's own id can name a guest's order.
         $order = Order::where('id', $orderId)
             ->where(function ($query) use ($request) {
                 auth('api')->check()
-                    ? $query->where('customer_id', auth('api')->id())
+                    ? $query->ownedByCustomer(customerId: auth('api')->id())
                     : $query->where(['customer_id' => $request['guest_id'], 'is_guest' => 1]);
             })
             ->first();
@@ -472,19 +473,21 @@ class OrderController extends Controller
             }
         }
 
+        // An offline payment is a CLAIM the admin has to be able to check, so an id that names no OFFERED method is refused rather
+        // than recorded as nothing: this used to place the order with an empty offline block. A request that names NO method at all
+        // is left exactly as it was -- the Saudi baseline places one and is accepted (tests/Fixtures/SaudiGolden/offline_payment.json),
+        // and requiring one there is the owner's call.
         $offlinePaymentInfo = [];
-        $method = OfflinePaymentMethod::where(['id' => $request['method_id'], 'status' => 1])->first();
 
-        if (isset($method)) {
-            $fields = array_column($method->method_informations, 'customer_input');
-            $values = (array)json_decode(base64_decode($request['method_informations']));
-            $offlinePaymentInfo['method_id'] = $request['method_id'];
-            $offlinePaymentInfo['method_name'] = $method->method_name;
-            foreach ($fields as $field) {
-                if (key_exists($field, $values)) {
-                    $offlinePaymentInfo[$field] = $values[$field];
-                }
+        if ($request->filled('method_id')) {
+            $offeredMethods = app(OfferedOfflinePaymentMethod::class);
+            $method = $offeredMethods->offered($request['method_id']);
+
+            if ($method === null) {
+                return response()->json(['errors' => [['code' => 'method_id', 'message' => translate('offline_payment_method_not_found')]]], 403);
             }
+
+            $offlinePaymentInfo = $offeredMethods->detailsFor(method: $method, values: (array) json_decode(base64_decode((string) $request['method_informations']), associative: true));
         }
 
         $orderIds = OrderManager::generateOrder(data: [
@@ -1118,7 +1121,7 @@ class OrderController extends Controller
 
     public function offline_payment_method_list(Request $request): JsonResponse
     {
-        $data = OfflinePaymentMethod::where('status', 1)->get();
+        $data = app(OfferedOfflinePaymentMethod::class)->listForCustomers()->get();
         return response()->json(['offline_methods' => $data], 200);
     }
 
@@ -1135,16 +1138,14 @@ class OrderController extends Controller
             if ($order && $order->is_guest) {
                 $orderExist = $this->storefrontAddresses->orderWasPlacedWithPhone(order: $order, phone: $request['phone_number']) ? $order : null;
             } elseif ($user->phone == $request['phone_number']) {
-                $orderExist = Order::where(['id' => $request['order_id'], 'order_type' => 'default_type', 'customer_id' => auth('customer')->id()])
-                    ->whereHas('details', function ($query) {
-                        return $query;
-                    })->first();
+                $orderExist = $this->customersOwnOrder(orderId: $request['order_id'], customerId: $user->id);
             }
 
-            if ($request['from_order_details'] == 1) {
-                $orderExist = Order::where(['id' => $request['order_id'], 'order_type' => 'default_type'])->whereHas('details', function ($query) {
-                    $query->where('customer_id', auth('customer')->id());
-                })->first();
+            // Arriving from the customer's own order-details screen, where they are already signed in, so the telephone number is not asked
+            // for a second time. Only when nothing has been opened yet: a guest order the branch above opened by its telephone number is
+            // somebody's verified order and is not re-asked as this customer's.
+            if (!$orderExist && $request['from_order_details'] == 1) {
+                $orderExist = $this->customersOwnOrder(orderId: $request['order_id'], customerId: $user->id);
             }
 
         } else {
@@ -1156,9 +1157,7 @@ class OrderController extends Controller
             if ($order && $order->is_guest) {
                 $orderExist = $this->storefrontAddresses->orderWasPlacedWithPhone(order: $order, phone: $request['phone_number']) ? $order : null;
             } elseif ($user_id) {
-                $orderExist = Order::where(['customer_id' => $user_id->id, 'id' => $request['order_id'], 'order_type' => 'default_type'])->whereHas('details', function ($query) {
-                    return $query;
-                })->first();
+                $orderExist = $this->customersOwnOrder(orderId: $request['order_id'], customerId: $user_id->id);
             } else {
                 return response()->json(['message' => 'Invalid Phone Number'], 403);
             }
@@ -1188,5 +1187,26 @@ class OrderController extends Controller
         }
 
         return response()->json(['message' => 'Invalid Order Id or Phone Number'], 403);
+    }
+
+    /**
+     * The order of that number the signed-in customer may be shown, with its lines: their own order, never a guest's.
+     *
+     * A guest checkout files its order under an id from `guest_users`' own auto-increment counter, which starts at 1 exactly as the
+     * customers' does, so the same integer names a registered customer and a guest and `is_guest = 0` is the only thing telling the two
+     * apart -- which is what `Order::ownedByCustomer()` asks. These reads used to ask `whereHas('details', ...->where('customer_id'))`
+     * instead: `order_details` carries no `customer_id` column, so SQL resolved that name outwards to `orders.customer_id` and the
+     * condition became the guest-blind half of the question. The lines are still required -- an order with nothing in it is not a parcel to
+     * track -- which is all `whereHas('details')` can honestly say.
+     *
+     * The id is passed in rather than read from `auth('customer')`: this route carries no auth middleware, so an app caller holding a token
+     * is identified by `Helpers::getCustomerInformation()` and not by the session guard, which answers null for them.
+     */
+    private function customersOwnOrder(mixed $orderId, int|string|null $customerId): ?Order
+    {
+        return Order::where(['id' => $orderId, 'order_type' => 'default_type'])
+            ->ownedByCustomer(customerId: $customerId)
+            ->whereHas('details')
+            ->first();
     }
 }

@@ -8,19 +8,10 @@ use App\Contracts\Repositories\OrderDetailRepositoryInterface;
 use App\Contracts\Repositories\PhoneOrEmailVerificationRepositoryInterface;
 use Carbon\CarbonInterval;
 use Illuminate\Support\Carbon;
-use App\Utils\Helpers;
-use App\Utils\Convert;
-use App\Services\Customer\CustomerBalanceLock;
-use App\Services\Customer\WalletMinorUnit;
-use App\Services\Loyalty\WhatAPointIsWorth;
-use App\Services\Wallet\WalletOverdraft;
-use App\Enums\Wallet\MarketBalanceKind;
-use App\Services\Storefront\LedgerAttribution;
-use App\Services\Wallet\MarketBalanceAuthority;
 use App\Services\Storefront\LedgerOrigin;
-use App\Models\BusinessSetting;
 use App\Models\WalletTransaction;
-use App\Models\User;
+use App\Services\Customer\WalletPosting;
+use App\Services\Customer\CustomerWalletWriter;
 
 trait CustomerTrait
 {
@@ -45,101 +36,30 @@ trait CustomerTrait
         return $loyaltyPoint;
     }
 
+    /**
+     * Moves money into or out of a customer's wallet and records it, through the one locked writer.
+     *
+     * The copy of that write this trait held is gone: {@see CustomerWalletWriter} reads and writes the balance with the customer's row
+     * locked, and {@see WalletPosting} shapes the amount. The one thing this copy did differently is kept and named: the WEBSITE's
+     * reading of what a point is worth, which is the formula every screen this trait serves has always converted at.
+     *
+     * @param array<string, mixed> $payment_data
+     * @return bool|WalletTransaction the row for the types {@see CustomerWalletWriter::RETURNS_THE_ROW} names, `true` for the rest, and
+     *                                false when the wallet is switched off, the customer does not exist, the balance would go below
+     *                                nothing, or the write failed and was rolled back.
+     */
     protected function createWalletTransaction($user_id, float $amount, $transaction_type, $reference, $payment_data = [], ?LedgerOrigin $origin = null): bool|WalletTransaction
     {
-        if (BusinessSetting::where('type', 'wallet_status')->first()->value != 1) return false;
-
-        return CustomerBalanceLock::apply($user_id, function (User $user) use ($amount, $transaction_type, $reference, $payment_data, $origin) {
-            $currentBalance = $user->wallet_balance;
-
-            $walletTransaction = new WalletTransaction();
-            $walletTransaction->user_id = $user->id;
-            $walletTransaction->transaction_id = \Str::uuid();
-            $walletTransaction->reference = $reference;
-            $walletTransaction->transaction_type = $transaction_type;
-            $walletTransaction->payment_method = $payment_data['payment_method'] ?? null;
-
-            $debit = 0.0;
-            $credit = 0.0;
-            $addFundToWalletBonus = 0;
-
-            if (in_array($transaction_type, ['add_fund_by_admin', 'add_fund', 'order_refund', 'loyalty_point'])) {
-                $credit = $amount;
-                if ($transaction_type == 'add_fund') {
-                    $walletTransaction->admin_bonus = Helpers::add_fund_to_wallet_bonus(Convert::usd($amount ?? 0));
-                    $addFundToWalletBonus = Helpers::add_fund_to_wallet_bonus(Convert::usd($amount ?? 0));
-                } else if ($transaction_type == 'loyalty_point') {
-                    // The one place that answers what a point is worth (E-14, LF-1), which this writer did not ask: the
-                    // seam was reachable only from `WalletPosting`, and nothing calls that, so the setting moved no
-                    // money. This is the class's WEB reading, which is this expression to the digit.
-                    $credit = WhatAPointIsWorth::creditFor((float) $amount, WhatAPointIsWorth::WEB);
-                }
-            } else if ($transaction_type == 'order_place') {
-                $debit = $amount;
-            }
-
-            // One unit for the credit, whichever writer is asked (E-16). Off as it ships: the amount is handed straight back.
-            $creditAmount = WalletMinorUnit::credited(currencyConverter($credit));
-            $debitAmount = currencyConverter($debit);
-            // Read BEFORE the overdraft guard, because it is what says which market this movement belongs to: a market switched over for
-            // writes (E-01, GCC-15 slice 4) is judged against ITS OWN account -- the balance the movement is about to be made from --
-            // and not against this column, which for such a market is no longer its balance. The market is read off the ROW and not off
-            // the request, the way the four other writers of this money read it.
-            $walletTransaction->fill(app(LedgerAttribution::class)->of(table: $walletTransaction->getTable(), origin: $origin));
-            $market = (string) ($walletTransaction->{MarketBalanceKind::MARKET_COLUMN} ?? '');
-            $authority = app(MarketBalanceAuthority::class);
-            $balanceBefore = $authority->balanceToJudge(
-                kind: MarketBalanceKind::Wallet,
-                customerId: $user->id,
-                market: $market,
-                otherwise: static fn (): float => (float) $currentBalance,
-            );
-
-            if (WalletOverdraft::refuses($balanceBefore, $debitAmount)) {
-                return false;
-            }
-            // The row carries the balance the account ENDS with, bonus included (E-16). All four copies of this write set the
-            // account to `previous + bonus + credit - debit` and wrote `previous + credit - debit` on the row, so an `add_fund`
-            // row that earned a bonus understated the account by exactly the bonus it was printing in the next column -- on the
-            // admin wallet report, which prints both on one line, and in the add-fund email, which prints the row's balance as
-            // the customer's new balance. One figure, used twice, is why the two cannot disagree again
-            // (App\Services\Customer\CustomerWalletWriter already writes it this way). Rows written before this are NOT
-            // rewritten and keep the understated figure; they stay reconcilable, because `admin_bonus` is on the row in both
-            // eras.
-            $balanceAfter = $currentBalance + $addFundToWalletBonus + $creditAmount - $debitAmount;
-            $walletTransaction->credit = $creditAmount;
-            $walletTransaction->debit = $debitAmount;
-            $walletTransaction->balance = $balanceAfter;
-            $walletTransaction->created_at = now();
-            $walletTransaction->updated_at = now();
-
-            if ($authority->appliesTo($market)) {
-                $held = $authority->apply(
-                    kind: MarketBalanceKind::Wallet,
-                    customerId: $user->id,
-                    market: $market,
-                    delta: $addFundToWalletBonus + $creditAmount - $debitAmount,
-                );
-
-                // No account is open in that market, so nothing is written: not the account, not the column, not the ledger row.
-                if ($held === null) {
-                    return false;
-                }
-
-                // The row carries the balance of the market the movement was in, because a statement of that market is read against it.
-                $walletTransaction->balance = $held;
-            }
-
-            // And the one column goes on recording every movement exactly as it does today, so no reader of it goes stale and turning
-            // `writes_for` off leaves nothing in it that was ever wrong.
-            $user->wallet_balance = $balanceAfter;
-
-            $user->save();
-            $walletTransaction->save();
-
-            if (in_array($transaction_type, ['loyalty_point', 'order_place', 'add_fund_by_admin'])) return $walletTransaction;
-            return true;
-        });
+        return CustomerWalletWriter::write(
+            customerId: $user_id,
+            posting: $transaction_type === 'loyalty_point'
+                // The website's reading of what a point is worth (E-14, LF-1): the points over the rate in the currency in force,
+                // taken back to the unit the balance is stored in. The apps read the same setting the other way, which is why the
+                // reading is named and not assumed.
+                ? WalletPosting::loyaltyPointsConvertedOnTheWeb(points: $amount, reference: $reference, paymentData: $payment_data)
+                : WalletPosting::of(transactionType: $transaction_type, amount: $amount, reference: $reference, paymentData: $payment_data),
+            origin: $origin,
+        );
     }
     public function checkCustomerOTPBlockTimeOrInvalid(object|array|null $verificationData, string|null $identity): array
     {

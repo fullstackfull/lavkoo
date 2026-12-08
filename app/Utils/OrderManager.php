@@ -3,14 +3,15 @@
 namespace App\Utils;
 
 use App\Services\Storefront\StorefrontCurrency;
+use App\Services\Identity\GuestIdentifier;
 use App\Services\Analytics\Analytics;
 use App\Events\OrderEditDuePaymentEvent;
 use App\Models\OrderDetailsRewards;
-use App\Models\OrderEditHistory;
 use App\Models\OrderStatusHistory;
 use App\Models\ShippingMethod;
 use Carbon\Carbon;
 use App\Models\Cart;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use App\Models\Shop;
 use App\Models\User;
@@ -24,21 +25,17 @@ use App\Models\Product;
 use App\Models\Storage;
 use App\Models\AdminWallet;
 use App\Models\OrderDetail;
-use App\Models\Transaction;
 use App\Traits\CommonTrait;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use App\Models\CartShipping;
-use App\Models\SellerWallet;
 use App\Models\ShippingType;
 use App\Traits\PdfGenerator;
 use App\Traits\CustomerTrait;
-use App\Models\BusinessSetting;
 use App\Models\OfflinePayments;
 use App\Models\ShippingAddress;
 use App\Events\OrderPlacedEvent;
-use App\Models\OrderTransaction;
 use App\Models\ReferralCustomer;
 use App\Models\WalletTransaction;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -47,8 +44,6 @@ use Illuminate\Support\Facades\Log;
 use App\Models\DigitalProductVariation;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
 use App\Services\DeliverySyria\DeliverySyriaClient;
-use App\Services\Customer\CustomerBalanceLock;
-use App\Services\Wallet\WalletOverdraft;
 use App\Services\Wallet\WalletPaymentRefused;
 use App\Services\DeliverySyria\DeliverySyriaRateCalculator;
 use App\Models\DeliverySyriaGovernorateRate;
@@ -57,11 +52,9 @@ use App\Services\Fulfillment\FulfillmentHooks;
 use App\Services\Fulfillment\OrderItemOwnershipSnapshotter;
 use App\Services\Marketplace\PlatformWalletChain;
 use App\Services\Marketplace\RestockBudget;
-use App\Enums\Wallet\MarketBalanceKind;
-use App\Services\Storefront\LedgerAttribution;
-use App\Services\Wallet\MarketBalanceAuthority;
 use App\Services\Storefront\LedgerOrigin;
 use App\Services\Storefront\CheckoutLegalAcceptance;
+use App\Services\Settlement\DeliverySettlement;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\SalesChannels\Dispatch\ChannelOrderMarker;
 use App\Enums\Address\AddressChannel;
@@ -73,7 +66,7 @@ use App\Services\Storefront\OneSellingCompanyPerOrder;
 use App\Services\DeliverySyria\DeliverySyriaConfigService;
 use App\Services\Storefront\StorefrontShippingMethods;
 use App\Services\Customer\CustomerWalletWriter;
-use App\Services\Customer\WalletMinorUnit;
+use App\Services\Customer\WalletPosting;
 use App\Services\Shipping\OrderCustomsQuote;
 use App\Services\Shipping\OrderShippingDecision;
 use App\Services\Shipping\ShippingEligibility;
@@ -241,266 +234,17 @@ class OrderManager
             : max(0, (int) $detail['qty']);
     }
 
+    /**
+     * What a delivered order moves in the platform's and the shop's books.
+     *
+     * The whole of it lives in {@see DeliverySettlement}, which the admin and vendor panels reach through
+     * `OrderRepository::manageWalletOnOrderStatusChange()`: the two were separate copies of the same ~260 lines, each reading a wallet,
+     * working the new total out in PHP and writing it back outside any transaction, and they had drifted apart over two records.
+     * Kept as the name the seller APIs and the delivery man's app already call.
+     */
     public static function getWalletManageOnOrderStatusChange($order, $received_by): void
     {
-        $order = Order::find($order['id']);
-        $order_summary = OrderManager::getOrderTotalAndSubTotalAmountSummary($order);
-        $order_amount = $order_summary['subtotal'] - $order_summary['total_discount_on_product'] - $order['discount_amount'];
-        $commission = $order['admin_commission'];
-        $shipping_model = $order->shipping_responsibility;
-
-        OrderManager::getCheckOrCreateAdminWallet(order: $order);
-
-        if (!SellerWallet::where('seller_id', $order['seller_id'])->first()) {
-            DB::table('seller_wallets')->insert([
-                'seller_id' => $order['seller_id'],
-                'withdrawn' => 0,
-                'commission_given' => 0,
-                'total_earning' => 0,
-                'pending_withdraw' => 0,
-                'delivery_charge_earned' => 0,
-                'collected_cash' => 0,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-        }
-
-        if ($order->coupon_code && $order->coupon_code != '0' && $order->seller_is == 'seller' && $order->discount_type == 'coupon_discount') {
-            if ($order->coupon_discount_bearer == 'inhouse') {
-                $seller_wallet = SellerWallet::where('seller_id', $order->seller_id)->first();
-                $seller_wallet->total_earning += $order->discount_amount;
-                $seller_wallet->save();
-
-                $paid_by = 'admin';
-                $payer_id = 1;
-                $payment_receiver_id = $order->seller_id;
-                $paid_to = 'seller';
-            } elseif ($order->coupon_discount_bearer == 'seller') {
-                $paid_by = 'seller';
-                $payer_id = $order->seller_id;
-                $payment_receiver_id = $order->seller_id;
-                $paid_to = 'admin';
-            }
-
-            if (isset($payer_id) && isset($payment_receiver_id) && isset($paid_by) && isset($paid_to)) {
-                $transaction = new Transaction();
-                $transaction->order_id = $order->id;
-                $transaction->payment_for = 'coupon_discount';
-                $transaction->payer_id = $payer_id;
-                $transaction->payment_receiver_id = $payment_receiver_id;
-                $transaction->paid_by = $paid_by;
-                $transaction->paid_to = $paid_to;
-                $transaction->payment_status = 'disburse';
-                $transaction->amount = $order->discount_amount;
-                $transaction->transaction_type = 'expense';
-                $transaction->save();
-            }
-        }
-
-        // free delivery over amount transaction start
-        if ($order->is_shipping_free && $order->seller_is == 'seller') {
-
-            $seller_wallet = SellerWallet::where('seller_id', $order->seller_id)->first();
-            $admin_wallet = PlatformWalletChain::ofTheOrder(order: $order)->rowOf(AdminWallet::where('admin_id', 1));
-
-            if ($order->free_delivery_bearer == 'admin' && $order->shipping_responsibility == 'sellerwise_shipping') {
-                $seller_wallet->delivery_charge_earned += $order->extra_discount;
-                $seller_wallet->total_earning += $order->extra_discount;
-
-                $admin_wallet->delivery_charge_earned -= $order->extra_discount;
-                // $admin_wallet->inhouse_earning -= $order->extra_discount;
-
-                $paid_by = 'admin';
-                $payer_id = 1;
-                $payment_receiver_id = $order->seller_id;
-                $paid_to = 'seller';
-            } elseif ($order->free_delivery_bearer == 'seller' && $order->shipping_responsibility == 'inhouse_shipping') {
-                $seller_wallet->delivery_charge_earned -= $order->extra_discount;
-                $seller_wallet->total_earning -= $order->extra_discount;
-
-                $admin_wallet->delivery_charge_earned += $order->extra_discount;
-                // $admin_wallet->inhouse_earning += $order->extra_discount;
-
-                $paid_by = 'seller';
-                $payer_id = $order->seller_id;
-                $payment_receiver_id = $order->seller_id;
-                $paid_to = 'admin';
-            } elseif ($order->free_delivery_bearer == 'seller' && $order->shipping_responsibility == 'sellerwise_shipping') {
-                $paid_by = 'seller';
-                $payer_id = $order->seller_id;
-                $payment_receiver_id = $order->seller_id;
-                $paid_to = 'seller';
-            } elseif ($order->free_delivery_bearer == 'admin' && $order->shipping_responsibility == 'inhouse_shipping') {
-                $paid_by = 'admin';
-                $payer_id = 1;
-                $payment_receiver_id = $order->seller_id;
-                $paid_to = 'admin';
-            }
-
-            $seller_wallet->save();
-            $admin_wallet->save();
-
-            $transaction = new Transaction();
-            $transaction->order_id = $order->id;
-            $transaction->payment_for = 'free_shipping_over_order_amount';
-            $transaction->payer_id = $payer_id;
-            $transaction->payment_receiver_id = $payment_receiver_id;
-            $transaction->paid_by = $paid_by;
-            $transaction->paid_to = $paid_to;
-            $transaction->payment_status = 'disburse';
-            $transaction->amount = $order->extra_discount;
-            $transaction->transaction_type = 'expense';
-            $transaction->save();
-        }
-        // free delivery over amount transaction end
-
-        if ($order['seller_is'] == 'seller' &&
-            $shipping_model == 'sellerwise_shipping'
-        ) {
-            $editHistoryAmount = OrderEditHistory::where([
-                'order_id' => $order->id,
-                'order_due_payment_status' => 'paid',
-                'order_due_payment_method' => 'cash_on_delivery',
-            ])?->sum('order_due_amount') ?? 0;
-            $wallet = SellerWallet::where('seller_id', $order['seller_id'])->first();
-            $wallet->collected_cash += $editHistoryAmount;
-            $wallet->save();
-        }
-
-        if ($order['payment_method'] == 'cash_on_delivery' || $order['payment_method'] == 'offline_payment') {
-            $shop = Shop::when($order['seller_is'] == 'admin', function ($query) {
-                return $query->where(['author_type' => 'admin']);
-            })->when($order['seller_is'] == 'seller', function ($query) use ($order) {
-                return $query->where(['author_type' => 'vendor', 'seller_id' => $order['seller_id']]);
-            })->first();
-
-            DB::table('order_transactions')->insert([
-                'transaction_id' => OrderManager::generateUniqueOrderID(),
-                'customer_id' => $order['customer_id'],
-                'seller_id' => $order['seller_id'],
-                'shop_id' => $shop['id'],
-                'seller_is' => $order['seller_is'],
-                'order_id' => $order['id'],
-                'order_amount' => $order['order_amount'],
-                'seller_amount' => $order_amount - $commission,
-                'admin_commission' => $commission,
-                'received_by' => $received_by,
-                'status' => 'disburse',
-                'delivery_charge' => $order['shipping_cost'] - ($order['is_shipping_free'] ? $order['extra_discount'] : 0),
-                'tax' => $order_summary['total_tax'],
-                'delivered_by' => $received_by,
-                'payment_method' => $order['payment_method'],
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-
-            app(OrderStorefrontSnapshot::class)->stampMoneyRows(table: 'order_transactions', orderId: $order['id']);
-
-            $wallet = PlatformWalletChain::ofTheOrder(order: $order)->rowOf(AdminWallet::where('admin_id', 1));
-            $wallet->commission_earned += $commission;
-            if ($shipping_model === 'inhouse_shipping' && !$order['is_shipping_free']) {
-                $wallet->delivery_charge_earned += $order['shipping_cost'];
-            }
-            $wallet->save();
-
-            if ($order['seller_is'] == 'admin') {
-                $wallet = PlatformWalletChain::ofTheOrder(order: $order)->rowOf(AdminWallet::where('admin_id', 1));
-                $wallet->inhouse_earning += $order_amount;
-                if ($shipping_model === 'sellerwise_shipping' && !$order['is_shipping_free']) {
-                    $wallet->delivery_charge_earned += $order['shipping_cost'];
-                }
-                $wallet->total_tax_collected += $order_summary['total_tax'];
-            } else {
-                $wallet = SellerWallet::where('seller_id', $order['seller_id'])->first();
-                $wallet->commission_given += $commission;
-                $wallet->total_tax_collected += $order_summary['total_tax'];
-
-                if ($shipping_model == 'sellerwise_shipping') {
-                    if (!$order['is_shipping_free']) {
-                        $wallet->delivery_charge_earned += $order['shipping_cost'];
-                    }
-                    $currentOrderAmount = $order['order_amount'];
-                    if ($order['payment_method'] == 'offline_payment') {
-                        $editHistoryAmount = OrderEditHistory::where([
-                            'order_id' => $order->id,
-                            'order_due_payment_status' => 'paid',
-                            'order_due_payment_method' => 'cash_on_delivery',
-                        ])?->sum('order_due_amount') ?? 0;
-                        $currentOrderAmount -= $editHistoryAmount;
-                    }
-
-                    if ($order['payment_method'] == 'cash_on_delivery') {
-                        $wallet->collected_cash += $currentOrderAmount;
-                    }
-
-                    if ($order['payment_method'] == 'offline_payment') {
-                        $wallet->total_earning += ($currentOrderAmount - $commission);
-                    }
-                } else {
-                    $wallet->total_earning += ($order_amount - $commission) + $order_summary['total_tax'];
-                }
-            }
-            $wallet->save();
-        } else {
-            $transaction = OrderTransaction::where(['order_id' => $order['id']])->first();
-            // No transaction row means no money ever entered the platform's pending
-            // pipeline — a card/wallet POS sale collected at the counter. Web digital
-            // payments always create the row at payment success, so this only skips
-            // settlements that would drive pending_amount negative.
-            if (!$transaction) {
-                return;
-            }
-            $transaction->status = 'disburse';
-            $transaction->save();
-
-            $wallet = PlatformWalletChain::ofTheOrder(order: $order)->rowOf(AdminWallet::where('admin_id', 1));
-            $wallet->commission_earned += $commission;
-
-            $currentOrderAmount = $order['order_amount'];
-            if (
-                $order?->latestEditHistory &&
-                $order?->latestEditHistory?->order_due_payment_status == 'paid' &&
-                $order?->latestEditHistory?->order_due_payment_method == 'cash_on_delivery'
-            ) {
-                $currentOrderAmount -= $order?->latestEditHistory?->order_due_amount ?? 0;
-            }
-            $wallet->pending_amount -= $currentOrderAmount;
-
-            if ($shipping_model == 'inhouse_shipping' && !$order['is_shipping_free']) {
-                $wallet->delivery_charge_earned += $order['shipping_cost'];
-            }
-            $wallet->save();
-
-            if ($order['seller_is'] == 'admin') {
-                $wallet = PlatformWalletChain::ofTheOrder(order: $order)->rowOf(AdminWallet::where('admin_id', 1));
-                $wallet->inhouse_earning += $order_amount;
-                if ($shipping_model == 'sellerwise_shipping' && !$order['is_shipping_free']) {
-                    $wallet->delivery_charge_earned += $order['shipping_cost'];
-                }
-            } else {
-                $wallet = SellerWallet::where('seller_id', $order['seller_id'])->first();
-                $wallet->commission_given += $commission;
-
-                if ($shipping_model == 'sellerwise_shipping') {
-                    if (!$order['is_shipping_free']) {
-                        $wallet->delivery_charge_earned += $order['shipping_cost'];
-                    }
-                    $currentOrderAmount = ($order_amount - $commission) + $order_summary['total_tax'] + ($order['is_shipping_free'] ? 0 : $order['shipping_cost']);
-                    $editHistoryAmount = OrderEditHistory::where([
-                        'order_id' => $order->id,
-                        'order_due_payment_status' => 'paid',
-                        'order_due_payment_method' => 'cash_on_delivery',
-                    ])?->sum('order_due_amount') ?? 0;
-                    $currentOrderAmount -= $editHistoryAmount;
-
-                    $wallet->total_earning += $currentOrderAmount;
-                } else {
-                    $wallet->total_earning += ($order_amount - $commission) + $order_summary['total_tax'];
-                }
-            }
-            $wallet->total_tax_collected += $order_summary['total_tax'];
-            $wallet->save();
-        }
+        app(DeliverySettlement::class)->settle(order: $order, receivedBy: $received_by);
     }
 
     public static function getOrderAddressId(string|null $type = 'shipping_address', int|null $id = null): int|null
@@ -589,7 +333,6 @@ class OrderManager
         );
     }
 
-    /** How many checkouts of the customer used the coupon: the orders of one checkout share a group and count once. */
     /**
      * How many times this customer has redeemed this code.
      *
@@ -609,7 +352,8 @@ class OrderManager
             return $recorded;
         }
 
-        return Order::where(['customer_id' => $customerId, 'coupon_code' => $couponCode])
+        return Order::ownedByCustomer(customerId: $customerId)
+            ->where('coupon_code', $couponCode)
             ->select('order_group_id')
             ->groupBy('order_group_id')
             ->get()
@@ -622,10 +366,17 @@ class OrderManager
      * Counted within one market when the counting is per store (Q-04) and over every order otherwise, which is what it has always been.
      * The market is the order's own record and not the request's: a customer's first order in Kuwait is a first order there whichever
      * storefront they are looking at now.
+     *
+     * THEIR OWN orders: a guest checkout files its order under an id from `guest_users`' own auto-increment counter, which starts at 1
+     * exactly as the customers' does, so matching on `customer_id` alone counted a stranger's guest order as this customer's and took a
+     * first-order coupon away from somebody entitled to it. `Order::ownedByCustomer()` is the one place that knows the difference.
+     *
+     * Public because the customer app's applicable-coupon list asked the same question with a second copy of the query
+     * ({@see \App\Http\Controllers\RestAPI\v1\CouponController::applicable_list}); one rule, asked once.
      */
-    private static function customerHasOrderedBefore(int|string $customerId): bool
+    public static function customerHasOrderedBefore(int|string $customerId): bool
     {
-        $orders = Order::where(['customer_id' => $customerId]);
+        $orders = Order::ownedByCustomer(customerId: $customerId);
         $market = CouponAllowance::marketOfTheCount();
 
         if ($market !== null && Schema::hasColumn('orders', 'storefront_country')) {
@@ -1002,7 +753,7 @@ class OrderManager
             $customer = $userCheck ?? $customer;
         }
 
-        $guestId = session('guest_id') ? session('guest_id') : ($data['is_guest'] ? $data['guest_id'] : 0);
+        $guestId = session('guest_id') ? session('guest_id') : ($data['is_guest'] ? app(GuestIdentifier::class)->idNamedByTheCaller($data['guest_id'] ?? null) : 0);
         $customerId = $customer == 'offline' ? $guestId : $customer['id'];
 
         if ($customer == 'offline' && session('newCustomerRegister') && session('newRegisterCustomerInfo')) {
@@ -1177,8 +928,10 @@ class OrderManager
         $user = Helpers::getCustomerInformation($request);
         if ($user != 'offline') {
             $referralCustomer = ReferralCustomer::where('user_id', $user['id'])->where('is_used', 0)->first();
-            $isFirstOrder = Order::where(['customer_id' => $user['id'], 'order_status' => 'delivered', 'payment_status' => 'paid', 'order_type' => 'default_type'])->count();
-            return $referralCustomer && $isFirstOrder <= 0 ? $referralCustomer : null;
+            // Their OWN orders (A2-10): asked by `customer_id` alone, a stranger's guest order filed under the same id read as a delivered
+            // purchase of theirs and took the referral discount away from somebody entitled to it.
+            $hasNotOrderedYet = app(ReferralRewardService::class)->customerHasNoDeliveredOrderYet(customerId: $user['id']);
+            return $referralCustomer && $hasNotOrderedYet ? $referralCustomer : null;
         }
         return null;
     }
@@ -1224,9 +977,11 @@ class OrderManager
 
         if (!$order['is_guest'] && $refEarningStatus == 1 && $order['order_status'] == 'delivered') {
             $customer = User::where(['id' => $order['customer_id']])->first();
-            $isFirstOrder = Order::where(['customer_id' => $order['customer_id'], 'order_status' => 'delivered', 'payment_status' => 'paid'])->count();
+            // The one first-order rule (A2-10): the referee's OWN delivered orders. Counted here by `customer_id` alone, a stranger's
+            // guest order filed under the same id made the count two and the reward was never paid, silently.
+            $isTheirFirstOrder = app(ReferralRewardService::class)->isTheCustomersFirstDeliveredOrder(customerId: $order['customer_id']);
             $referredByUser = User::where(['id' => $customer['referred_by']])->first();
-            if ($isFirstOrder == 1 && isset($customer->referred_by) && isset($referredByUser)) {
+            if ($isTheirFirstOrder && isset($customer->referred_by) && isset($referredByUser)) {
                 app(ReferralRewardService::class)->creditOnce(
                     refereeId: $customer['id'],
                     beneficiaryId: $referredByUser['id'],
@@ -3046,102 +2801,40 @@ Log::warning('Delivery Syria: parcel saved successfully', [
     }
 
 
+    /**
+     * Moves money into or out of a customer's wallet and records it, through the one locked writer.
+     *
+     * The copy of that write this held is gone: {@see CustomerWalletWriter} reads and writes the balance with the customer's row
+     * locked, and {@see WalletPosting} shapes the amount. One live caller reaches it -- the referral credit below -- and the copy's
+     * own loyalty arithmetic was the APPS' reading of what a point is worth, so that is the reading named here. It now comes from
+     * {@see \App\Services\Loyalty\WhatAPointIsWorth}, which reads the rate through `getWebConfig`, so a market with its own
+     * exchange rate converts at ITS rate (E-02) where this copy read the platform's; no live path converts points here.
+     *
+     * @param array<string, mixed> $payment_data
+     * @return bool|WalletTransaction the row for the types {@see CustomerWalletWriter::RETURNS_THE_ROW} names, `true` for the rest, and
+     *                                false when the wallet is switched off, the customer does not exist, the balance would go below
+     *                                nothing, or the write failed and was rolled back.
+     */
     public static function createWalletTransaction($user_id, float $amount, $transaction_type, $reference, $payment_data = [], ?LedgerOrigin $origin = null): bool|WalletTransaction
     {
-        if (BusinessSetting::where('type', 'wallet_status')->first()->value != 1) return false;
-
-        return CustomerBalanceLock::apply($user_id, function (User $user) use ($amount, $transaction_type, $reference, $payment_data, $origin) {
-            $currentBalance = $user->wallet_balance;
-
-            $walletTransaction = new WalletTransaction();
-            $walletTransaction->user_id = $user->id;
-            $walletTransaction->transaction_id = \Str::uuid();
-            $walletTransaction->reference = $reference;
-            $walletTransaction->transaction_type = $transaction_type;
-            $walletTransaction->payment_method = isset($payment_data['payment_method']) ? $payment_data['payment_method'] : null;
-
-            $debit = 0.0;
-            $credit = 0.0;
-            $addFundToWalletBonus = 0;
-
-            if (in_array($transaction_type, ['add_fund_by_admin', 'add_fund', 'order_refund', 'loyalty_point'])) {
-                $credit = $amount;
-                if ($transaction_type == 'add_fund') {
-                    $walletTransaction->admin_bonus = Helpers::add_fund_to_wallet_bonus(Convert::usd($amount ?? 0));
-                    $addFundToWalletBonus = Helpers::add_fund_to_wallet_bonus(Convert::usd($amount ?? 0));
-                } else if ($transaction_type == 'loyalty_point') {
-                    $credit = (($amount / BusinessSetting::where('type', 'loyalty_point_exchange_rate')->first()->value) * Convert::default(1));
-                }
-            } else if ($transaction_type == 'order_place') {
-                $debit = $amount;
-            }
-
-            // One unit for the credit, whichever writer is asked (E-16). Off as it ships: the amount is handed straight back.
-            $creditAmount = WalletMinorUnit::credited(currencyConverter($credit));
-            $debitAmount = currencyConverter($debit);
-            // Read BEFORE the overdraft guard, because it is what says which market this movement belongs to: a market switched over for
-            // writes (E-01, GCC-15 slice 4) is judged against ITS OWN account -- the balance the movement is about to be made from --
-            // and not against this column, which for such a market is no longer its balance. The market is read off the ROW and not off
-            // the request, the way the four other writers of this money read it.
-            $walletTransaction->fill(app(LedgerAttribution::class)->of(table: $walletTransaction->getTable(), origin: $origin));
-            $market = (string) ($walletTransaction->{MarketBalanceKind::MARKET_COLUMN} ?? '');
-            $authority = app(MarketBalanceAuthority::class);
-            $balanceBefore = $authority->balanceToJudge(
-                kind: MarketBalanceKind::Wallet,
-                customerId: $user->id,
-                market: $market,
-                otherwise: static fn (): float => (float) $currentBalance,
-            );
-
-            if (WalletOverdraft::refuses($balanceBefore, $debitAmount)) {
-                return false;
-            }
-            // The row carries the balance the account ENDS with, bonus included (E-16). All four copies of this write set the
-            // account to `previous + bonus + credit - debit` and wrote `previous + credit - debit` on the row, so an `add_fund`
-            // row that earned a bonus understated the account by exactly the bonus it was printing in the next column -- on the
-            // admin wallet report, which prints both on one line, and in the add-fund email, which prints the row's balance as
-            // the customer's new balance. One figure, used twice, is why the two cannot disagree again
-            // (App\Services\Customer\CustomerWalletWriter already writes it this way). Rows written before this are NOT
-            // rewritten and keep the understated figure; they stay reconcilable, because `admin_bonus` is on the row in both
-            // eras.
-            $balanceAfter = $currentBalance + $addFundToWalletBonus + $creditAmount - $debitAmount;
-            $walletTransaction->credit = $creditAmount;
-            $walletTransaction->debit = $debitAmount;
-            $walletTransaction->balance = $balanceAfter;
-            $walletTransaction->created_at = now();
-            $walletTransaction->updated_at = now();
-
-            if ($authority->appliesTo($market)) {
-                $held = $authority->apply(
-                    kind: MarketBalanceKind::Wallet,
-                    customerId: $user->id,
-                    market: $market,
-                    delta: $addFundToWalletBonus + $creditAmount - $debitAmount,
-                );
-
-                // No account is open in that market, so nothing is written: not the account, not the column, not the ledger row.
-                if ($held === null) {
-                    return false;
-                }
-
-                // The row carries the balance of the market the movement was in, because a statement of that market is read against it.
-                $walletTransaction->balance = $held;
-            }
-
-            // And the one column goes on recording every movement exactly as it does today, so no reader of it goes stale and turning
-            // `writes_for` off leaves nothing in it that was ever wrong.
-            $user->wallet_balance = $balanceAfter;
-
-            $user->save();
-            $walletTransaction->save();
-
-            if (in_array($transaction_type, ['loyalty_point', 'order_place', 'add_fund_by_admin'])) return $walletTransaction;
-            return true;
-        });
+        return CustomerWalletWriter::write(
+            customerId: $user_id,
+            posting: $transaction_type === 'loyalty_point'
+                ? WalletPosting::loyaltyPointsConvertedInTheApi(points: $amount, reference: $reference, paymentData: $payment_data)
+                : WalletPosting::of(transactionType: $transaction_type, amount: $amount, reference: $reference, paymentData: $payment_data),
+            origin: $origin,
+        );
     }
     public static function generateOrderAgain($request): array
     {
-        $orderProducts = OrderDetail::where('order_id', $request->order_id)->get();
+        $user = Helpers::getCustomerInformation($request);
+        // THEIR OWN order, which nothing asked before: both routes read the lines of whatever `order_id` arrived and copied them into the
+        // caller's cart, so a signed-in customer could post a stranger's order number and learn what that stranger had bought -- on a
+        // pharmacy catalogue, which medicines. `Order::ownedByCustomer()` is the rule, so a guest's order of the caller's own id is not
+        // theirs to order again either (A2-10).
+        $orderProducts = OrderDetail::where('order_id', $request->order_id)
+            ->whereHas('order', static fn (Builder $order): Builder => $order->ownedByCustomer(customerId: $user == 'offline' ? null : $user->id))
+            ->get();
         $orderProductCount = $orderProducts->count();
         $addToCartCount = 0;
         $failedAddToCartCount = 0;
@@ -3188,13 +2881,16 @@ Log::warning('Delivery Syria: parcel saved successfully', [
                         }
                     }
 
-                    $user = Helpers::getCustomerInformation($request);
                     // Generate Group ID Start
-                    $cartCheck = Cart::where([
-                        'customer_id' => $user['id'],
-                        'seller_id' => ($product->added_by == 'admin') ? 1 : $product->user_id,
-                        'seller_is' => $product->added_by
-                    ])->first();
+                    // The CUSTOMER'S own cart group, asked by both halves of who owns a cart row (A2-10). Both routes that order again are
+                    // behind a signed-in customer (`customer` on the website, `auth:api` on the app), so the owner is never a guest --
+                    // but `customer_id` alone also matched the GUEST filed under that same integer, and the group id read from a guest's
+                    // row is the group these new rows would then have joined.
+                    $cartCheck = Cart::ownedBy(shopperId: $user['id'], byAGuest: false)
+                        ->where([
+                            'seller_id' => ($product->added_by == 'admin') ? 1 : $product->user_id,
+                            'seller_is' => $product->added_by
+                        ])->first();
 
                     if (isset($cartCheck)) {
                         $cartGroupId = $cartCheck['cart_group_id'];
@@ -3238,7 +2934,11 @@ Log::warning('Delivery Syria: parcel saved successfully', [
 
                     $tax = Helpers::tax_calculation(product: $product, price: $price, tax: $product['tax'], tax_type: 'percent');
                     if ($productValid && $price != 0) {
-                        $cartExist = Cart::where(['customer_id' => $user['id'], 'variations' => $orderProduct->variation, 'product_id' => $orderProduct->product_id])->first();
+                        // The same question again (A2-10), and here the answer was WRITTEN to: a guest's row of this product and variation
+                        // answered as the customer's own, so the branch below set the quantity on the GUEST's line and counted the item
+                        // as added while the customer's cart gained nothing.
+                        $cartExist = Cart::ownedBy(shopperId: $user['id'], byAGuest: false)
+                            ->where(['variations' => $orderProduct->variation, 'product_id' => $orderProduct->product_id])->first();
                         $orderProductQuantity = $orderProduct->qty < $product['minimum_order_qty'] ? $product['minimum_order_qty'] : $orderProduct->qty;
 
                         if (!$cartExist) {
@@ -3331,7 +3031,7 @@ Log::warning('Delivery Syria: parcel saved successfully', [
                     }]);
                 }])
                 ->where([
-                    'customer_id' => ($user == 'offline' ? (session('guest_id') ?? $request->guest_id) : $user['id']),
+                    'customer_id' => ($user == 'offline' ? (session('guest_id') ?? app(GuestIdentifier::class)->idNamedByTheCaller($request->guest_id)) : $user['id']),
                     'is_guest' => ($user == 'offline' ? 1 : '0'),
                     'is_checked' => 1,
                 ]);
@@ -3753,7 +3453,7 @@ Log::warning('Delivery Syria: parcel saved successfully', [
         })->with(['seller', 'allProducts' => function ($query) {
             return $query->active();
         }])->where([
-            'customer_id' => ($user == 'offline' ? (session('guest_id') ?? $request->guest_id) : $user->id),
+            'customer_id' => ($user == 'offline' ? (session('guest_id') ?? app(GuestIdentifier::class)->idNamedByTheCaller($request->guest_id)) : $user->id),
             'is_guest' => ($user == 'offline' ? 1 : '0'),
             'is_checked' => 1,
         ])->get();

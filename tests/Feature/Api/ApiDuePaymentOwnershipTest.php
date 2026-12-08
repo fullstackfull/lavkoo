@@ -142,6 +142,48 @@ class ApiDuePaymentOwnershipTest extends ApiAddressTestCase
      * The wallet endpoint refuses a caller with no signed-in identity before it looks at any order (the identity check of the security set), so
      * it answers Unauthorized to a guest; every other refusal says the order was not found.
      */
+    public function test_an_offline_method_the_admin_switched_off_is_refused_and_records_nothing(): void
+    {
+        DB::table('offline_payment_methods')->insert([
+            'id' => 2, 'method_name' => 'Counter deposit', 'status' => 0,
+            'method_informations' => json_encode([['customer_input' => 'transaction_number', 'customer_placeholder' => 'Number', 'is_required' => 1]]),
+        ]);
+
+        $response = $this->asCustomer($this->owner)->postJson(self::OFFLINE, $this->offlineRequest(self::CUSTOMER_ORDER, ['method_id' => 2]));
+
+        $this->assertSame(403, $response->status(), 'a method that is not offered is refused: ' . $response->getContent());
+        $this->assertSame('method_id', $response->json('errors.0.code'));
+        $this->assertOrderUntouched(self::CUSTOMER_ORDER, 'a switched-off method');
+    }
+
+    public function test_an_offline_method_id_that_names_no_offered_row_is_refused(): void
+    {
+        foreach ([9999, '1 OR 1=1', '01', '0'] as $methodId) {
+            $response = $this->asCustomer($this->owner)->postJson(self::OFFLINE, $this->offlineRequest(self::CUSTOMER_ORDER, ['method_id' => $methodId]));
+
+            $this->assertSame(403, $response->status(), 'the id [' . $methodId . '] names no offered method: ' . $response->getContent());
+            $this->assertOrderUntouched(self::CUSTOMER_ORDER, 'the id [' . $methodId . ']');
+        }
+    }
+
+    public function test_an_order_with_no_edit_that_left_a_due_amount_is_refused_rather_than_answered(): void
+    {
+        $this->insertOrder(300, [
+            'customer_id' => $this->owner->id, 'is_guest' => false, 'order_amount' => 200, 'edit_due_amount' => 0, 'edited_status' => 0,
+            'payment_method' => 'cash_on_delivery', 'shipping_address_data' => json_encode(['contact_person_name' => 'Owner', 'phone' => '0550000000']),
+        ]);
+
+        foreach ([self::COD => $this->codRequest(300), self::OFFLINE => $this->offlineRequest(300)] as $uri => $fields) {
+            $response = $this->asCustomer($this->owner)->postJson($uri, $fields);
+
+            $this->assertSame(403, $response->status(), $uri . ' answered as though it had recorded something: ' . $response->getContent());
+            $this->assertSame('order_id', $response->json('errors.0.code'), $uri);
+        }
+
+        $this->assertSame(0, DB::table('order_edit_histories')->where('order_id', 300)->count(), 'nothing was recorded for an order with no due amount');
+        $this->assertNull(DB::table('orders')->where('id', 300)->value('bring_change_amount'), 'no change amount was written');
+    }
+
     private function assertRefused(TestResponse $response, string $label, bool $hasNoIdentity = false): void
     {
         $expectedMessage = $hasNoIdentity ? 'Unauthorized' : translate('Order_not_found');

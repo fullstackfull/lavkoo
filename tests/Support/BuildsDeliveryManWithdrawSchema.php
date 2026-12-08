@@ -7,16 +7,18 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * The tables a delivery man's withdrawal is decided against, on top of the seller withdraw schema: `withdraw_requests` already carries
- * `delivery_man_id`, so what this adds is the delivery man and the wallet the decision moves.
+ * The tables a delivery man's money moves in, on top of the seller withdraw schema: `withdraw_requests` already carries
+ * `delivery_man_id`, so what this adds is the delivery man, the wallet a decision or a collection moves, and the ledger a cash
+ * hand-over is recorded in.
  *
- * Shared by the SQLite feature test of the decision and the MySQL test of two decisions at once, so both are measured against one shape.
+ * Shared by the SQLite feature tests of the decision and of the filing, and by the MySQL tests that race each of them, so all four are
+ * measured against one shape.
  */
 trait BuildsDeliveryManWithdrawSchema
 {
     use BuildsSellerWithdrawSchema;
 
-    private const DELIVERY_MAN_WITHDRAW_TABLES = ['delivery_men', 'deliveryman_wallets'];
+    private const DELIVERY_MAN_WITHDRAW_TABLES = ['delivery_men', 'deliveryman_wallets', 'delivery_man_transactions'];
 
     protected function buildDeliveryManWithdrawSchema(): void
     {
@@ -31,6 +33,7 @@ trait BuildsDeliveryManWithdrawSchema
             $table->string('email')->nullable();
             $table->string('phone')->nullable();
             $table->string('password')->nullable();
+            $table->string('auth_token')->nullable();
             $table->string('fcm_token')->nullable();
             $table->string('app_language')->nullable();
             $table->boolean('is_active')->default(true);
@@ -45,6 +48,18 @@ trait BuildsDeliveryManWithdrawSchema
             $table->decimal('cash_in_hand', 40, 20)->default(0);
             $table->decimal('pending_withdraw', 40, 20)->default(0);
             $table->decimal('total_withdraw', 40, 20)->default(0);
+            $table->timestamps();
+        });
+
+        Schema::create('delivery_man_transactions', static function (Blueprint $table): void {
+            $table->id();
+            $table->bigInteger('delivery_man_id');
+            $table->bigInteger('user_id');
+            $table->string('user_type', 20);
+            $table->uuid('transaction_id');
+            $table->decimal('debit', 40, 20)->default(0);
+            $table->decimal('credit', 40, 20)->default(0);
+            $table->string('transaction_type', 20);
             $table->timestamps();
         });
     }

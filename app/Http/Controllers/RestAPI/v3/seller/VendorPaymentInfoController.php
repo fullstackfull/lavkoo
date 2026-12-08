@@ -6,6 +6,7 @@ use App\Contracts\Repositories\VendorWithdrawMethodInfoRepositoryInterface;
 use App\Contracts\Repositories\WithdrawalMethodRepositoryInterface;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\API\v3\PaymentInfoApiRequest;
+use App\Services\Marketplace\VendorWithdrawalMethod;
 use App\Services\VendorPaymentInformationService;
 use App\Traits\SellerOwnedRecords;
 use Illuminate\Database\Eloquent\Model;
@@ -47,7 +48,7 @@ class VendorPaymentInfoController extends Controller
     public function getWithdrawalMethods(Request $request): JsonResponse
     {
         $withdrawalMethods = $this->withdrawalMethodRepo->getListWhere(
-            filters: ['is_active' => 1, 'vendor_status' => 1],
+            filters: VendorWithdrawalMethod::OFFERED_TO_VENDORS,
             dataLimit: $request['limit'] ?? 'all',
             offset: $request['offset'] ?? 1
         );
@@ -63,8 +64,11 @@ class VendorPaymentInfoController extends Controller
 
     public function add(PaymentInfoApiRequest $request): JsonResponse
     {
-        $fields = $this->withdrawalMethodRepo->getFirstWhere(params: ['id' => $request['withdraw_method_id']]);
-        $data = $this->vendorPaymentInformationService->getApiAddData(sellerID: $request['seller']?->id, request: $request, fields: $fields['method_fields']);
+        $method = app(VendorWithdrawalMethod::class)->offeredToVendors($request['withdraw_method_id']);
+        if (!$method) {
+            return $this->recordNotFound(code: 'withdraw_method_id', message: 'payment_method_not_found');
+        }
+        $data = $this->vendorPaymentInformationService->getApiAddData(sellerID: $request['seller']?->id, request: $request, method: $method);
         $this->vendorWithdrawMethodInfoRepo->add(data: $data);
         return response()->json(['status' => true], 200);
     }
@@ -75,8 +79,11 @@ class VendorPaymentInfoController extends Controller
             return $this->recordNotFound(code: 'payment_method', message: 'payment_method_not_found');
         }
 
-        $fields = $this->withdrawalMethodRepo->getFirstWhere(params: ['id' => $request['withdraw_method_id']]);
-        $data = $this->vendorPaymentInformationService->getApiAddData(sellerID: $request['seller']?->id, request: $request, fields: $fields['method_fields']);
+        $method = app(VendorWithdrawalMethod::class)->offeredToVendors($request['withdraw_method_id']);
+        if (!$method) {
+            return $this->recordNotFound(code: 'withdraw_method_id', message: 'payment_method_not_found');
+        }
+        $data = $this->vendorPaymentInformationService->getApiAddData(sellerID: $request['seller']?->id, request: $request, method: $method);
         $this->vendorWithdrawMethodInfoRepo->updateOrInsert(params: ['id' => $request['id'], 'user_id' => $request['seller']['id']], data: $data);
         return response()->json(['status' => true], 200);
     }

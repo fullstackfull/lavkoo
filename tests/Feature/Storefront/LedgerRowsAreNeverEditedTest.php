@@ -34,8 +34,14 @@ class LedgerRowsAreNeverEditedTest extends TestCase
 
     private const REPOSITORIES = ['WalletTransactionRepository', 'WalletTransactionRepositoryInterface', 'LoyaltyPointTransactionRepository', 'LoyaltyPointTransactionRepositoryInterface'];
 
-    /** @var list<string> the five files that hold the six writers of ledger rows: four of the wallet ledger, two of the loyalty ledger, one file writing both */
+    /**
+     * @var list<string> the two files that write ledger rows, and the five that used to hold a copy of one of those writes and now hand it
+     *                   over. The delegates stay on this list because the scan has to go on reading them: a delegate is where an edit would
+     *                   be put back, and each still names the ledger it is about.
+     */
     private const WRITERS = [
+        'app/Services/Customer/CustomerWalletWriter.php',
+        'app/Services/Customer/CustomerPointsWriter.php',
         'app/Repositories/WalletTransactionRepository.php',
         'app/Repositories/LoyaltyPointTransactionRepository.php',
         'app/Traits/CustomerTrait.php',

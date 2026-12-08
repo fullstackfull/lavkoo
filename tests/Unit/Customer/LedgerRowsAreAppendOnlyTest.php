@@ -23,7 +23,7 @@ use Tests\TestCase;
  *
  * Checked in the source, the way PlatformTablesStayThePlatformsTest checks that the modules keep off the platform's tables, by the scanner
  * in `tests/Support/PlatformWriteScanner.php` -- here through `rowsEditedIn()`, which counts only what CHANGES or REMOVES a row that is
- * already there, so the six writers that append a movement are not in its way. Every PHP file of app/, Modules/, routes/, config/,
+ * already there, so the writers that append a movement are not in its way. Every PHP file of app/, Modules/, routes/, config/,
  * database/ and resources/ is read, and a file whose table name the scan cannot read is reported too, because a name built at run time is
  * the way past every rule that reads a name.
  *
@@ -92,9 +92,9 @@ class LedgerRowsAreAppendOnlyTest extends TestCase
      * @var array<class-string, list<string>>
      */
     private const EVERY_PUBLIC_METHOD = [
-        WalletTransactionRepository::class => ['__construct', 'add', 'addFundToWalletBonus', 'addWalletTransaction', 'getFirstWhere', 'getList', 'getListWhere', 'getListWhereSelect'],
+        WalletTransactionRepository::class => ['__construct', 'add', 'addWalletTransaction', 'getFirstWhere', 'getList', 'getListWhere', 'getListWhereSelect'],
         LoyaltyPointTransactionRepository::class => ['__construct', 'add', 'addLoyaltyPointTransaction', 'getFirstWhere', 'getList', 'getListWhere', 'getListWhereSelect'],
-        WalletTransactionRepositoryInterface::class => ['add', 'addFundToWalletBonus', 'addWalletTransaction', 'getFirstWhere', 'getList', 'getListWhere', 'getListWhereSelect'],
+        WalletTransactionRepositoryInterface::class => ['add', 'addWalletTransaction', 'getFirstWhere', 'getList', 'getListWhere', 'getListWhereSelect'],
         LoyaltyPointTransactionRepositoryInterface::class => ['add', 'addLoyaltyPointTransaction', 'getFirstWhere', 'getList', 'getListWhere', 'getListWhereSelect'],
     ];
 

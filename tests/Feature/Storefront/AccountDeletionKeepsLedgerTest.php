@@ -194,14 +194,20 @@ class AccountDeletionKeepsLedgerTest extends TestCase
     }
 
     /**
-     * A refund that lands while a deletion is already on its way: the credit is written when the route counts the customer's orders, which both routes do
-     * after they have hydrated the customer and before they ask the money guard anything.
+     * A refund that lands while a deletion is already on its way: the credit is written when the route asks whether the customer has an order on its way,
+     * which both routes do after they have hydrated the customer and before they ask the money guard anything.
+     *
+     * The question is recognised by the TABLE it reads and by its being an aggregate, not by one spelling of it: `count(*)` and `exists(` are the same
+     * question asked two ways, and keying this window on the first alone made the window close silently when the routes moved to the second.
      */
     private function creditTheWalletWhileTheOrdersAreCounted(User $customer, float $amount): void
     {
         $credited = false;
         DB::listen(function ($query) use ($customer, $amount, &$credited): void {
-            if ($credited || !str_contains($query->sql, 'count(*)') || !str_contains($query->sql, 'orders')) {
+            $asksAboutOrders = str_contains($query->sql, 'orders')
+                && (str_contains($query->sql, 'count(*)') || str_contains($query->sql, 'exists('));
+
+            if ($credited || !$asksAboutOrders) {
                 return;
             }
 

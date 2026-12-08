@@ -1015,6 +1015,17 @@ return [
         // conversion minimum cannot be converted, and the only admin wallet action adds funds. So a refusal stands until somebody can zero the holding,
         // which is why the administrator's own deletion route is left unguarded, and why anonymising rather than refusing is the question for the owner.
         'refuse_while_balance_remains' => filter_var(env('GCC_REFUSE_ACCOUNT_DELETE_WITH_BALANCE', false), FILTER_VALIDATE_BOOLEAN),
+
+        // Whether an ORDER is history a closed account has to go on naming (E-08, the clause the criterion is still short of). Off by default, and
+        // off means the platform of today: an account that has never moved wallet money or loyalty points is REMOVED when it is closed, and a
+        // finished order it placed is left naming a row that is gone -- `orders.customer_id` carries no foreign key and nothing re-parents an
+        // order, so the order survives with a customer id nobody can resolve, and the oldest ones are the orders a store is most likely to be
+        // asked about. An ongoing order already refuses the deletion outright at both customer routes, so what this decides is only the finished
+        // ones. When it is on, an order counts the way a ledger movement counts: the account is ANONYMISED instead of removed, so the order still
+        // names a real row and nothing of the person is left on it. Turning it on makes a live store begin KEEPING rows it has never kept -- how
+        // long a closed customer's row may be held is a retention question for the owner and their legal advice, not an engineering one -- so it
+        // ships off and nothing changes until somebody decides.
+        'keep_the_row_an_order_names' => filter_var(env('GCC_KEEP_THE_ROW_AN_ORDER_NAMES', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
     'shipping' => [
@@ -1348,6 +1359,22 @@ return [
         // why this is the owner's switch and not a default: docs/gcc/OWNER_DECISION_REGISTER.md, item 18. Nothing else about either path
         // changes with it: the events, the listeners, the recipients and the payload are the ones already in service.
         'vendor_due_payment_and_refund_request' => filter_var(env('GCC_NOTIFICATION_VENDOR_DUE_PAYMENT_AND_REFUND_REQUEST', false), FILTER_VALIDATE_BOOLEAN),
+
+        // Whether the courier's own app tells the BUYER that their parcel was cancelled or returned (I 159).
+        //
+        // The four other writers of an order's status -- the admin panel, the vendor panel and both seller APIs -- raise a `customer`
+        // event keyed on whatever the status became, so a buyer whose order is cancelled from a panel is told. The courier's endpoint
+        // tells the buyer about `out_for_delivery` and `delivered`, tells the COURIER about `canceled` -- the person who just pressed the
+        // button -- and tells nobody about `returned`. So the one surface where somebody is holding the parcel is the one where the buyer
+        // is not told it is not coming.
+        //
+        // OFF, which is the platform of today, status for status: {@see App\Services\Notification\WhichCourierStatusesTellTheBuyer}.
+        //
+        // On, the buyer is sent the message the panels already send them for the same status -- `order_canceled` and
+        // `order_returned_message`, both already in `PushNotificationTrait::pushNotificationMessage()`'s map with a row of their own per
+        // user type. No new message, no new wording and no change to the courier's own notification. It is a switch rather than a default
+        // because it starts sending a real customer a notification they do not receive today, and who is told what is the owner's (D18).
+        'courier_status_tells_the_buyer' => filter_var(env('GCC_NOTIFICATION_COURIER_STATUS_TELLS_THE_BUYER', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
     'loyalty' => [

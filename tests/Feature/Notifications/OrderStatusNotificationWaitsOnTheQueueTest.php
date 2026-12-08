@@ -31,9 +31,12 @@ use Tests\Feature\Storefront\OrderNotificationTestCase;
  * **What the first two tests below MEASURE, rather than assert.** They are the evidence the owner's decision asked for, and they stay in
  * the suite because the cost of one send is what makes the queueing worth its complication:
  *
- *  - the fan-out: 38 fire sites in 6 controllers, counted by scanning the application (`test_the_count_of_places...`). It is the same 38
- *    in the same 6 files the Discovery-01 dossier counted independently with `rg`, in its section on the triggers and the queue
- *    (`docs/gcc/audits/2026-11-12-0115-discovery-01/evidence/E06-communications-compliance-activation.md`);
+ *  - the fan-out: 37 fire sites in 6 controllers, counted by scanning the application (`test_the_count_of_places...`). It was 38 in the
+ *    same 6 files when this was written, and the same 38 the Discovery-01 dossier counted independently with `rg`, in its section on the
+ *    triggers and the queue (`docs/gcc/audits/2026-11-12-0115-discovery-01/evidence/E06-communications-compliance-activation.md`). The
+ *    one that went is in the courier's own endpoint, where three branches each raised the buyer's event for one status and now one does
+ *    it for every status the buyer is told about ({@see \App\Services\Notification\WhichCourierStatusesTellTheBuyer}) -- a branch
+ *    fewer, not a notification fewer: with that switch off the same statuses reach the same recipients;
  *  - the unit cost: what ONE notification spends, run rather than reasoned about (`test_what_one_notification_costs_when_it_is_sent...`),
  *    by calling the listener the way the request used to call it and counting what left the server and what the database was asked.
  *
@@ -90,7 +93,7 @@ class OrderStatusNotificationWaitsOnTheQueueTest extends OrderNotificationTestCa
      * removed is read by a person. `app/Http/Controllers/Admin/Order/OrderEditController.php` and its vendor twin IMPORT the event and
      * fire it nowhere, so they are deliberately not in this list: an unused import is not a surface.
      *
-     * The worst single request is not one of these 38. `Admin\Order\OrderController::bulkUpdateStatus` calls `updateStatus` once per id
+     * The worst single request is not one of these. `Admin\Order\OrderController::bulkUpdateStatus` calls `updateStatus` once per id
      * with a limit of 100 (`BULK_LIMIT`), and `updateStatus` fires up to three of them per order — the customer always, the delivery man
      * on a cancellation, the shop on a cancellation or a delivery — so one administrator pressing one button fires up to 300.
      */
@@ -98,14 +101,14 @@ class OrderStatusNotificationWaitsOnTheQueueTest extends OrderNotificationTestCa
     {
         $this->assertSame([
             'app/Http/Controllers/Admin/Order/OrderController.php' => 11,
-            'app/Http/Controllers/RestAPI/v2/delivery_man/DeliveryManController.php' => 4,
+            'app/Http/Controllers/RestAPI/v2/delivery_man/DeliveryManController.php' => 3,
             'app/Http/Controllers/RestAPI/v2/seller/OrderController.php' => 5,
             'app/Http/Controllers/RestAPI/v2/seller/RefundController.php' => 2,
             'app/Http/Controllers/RestAPI/v3/seller/OrderController.php' => 9,
             'app/Http/Controllers/Vendor/Order/OrderController.php' => 7,
         ], $this->everyPlaceThatFiresAnOrderStatusEvent(), 'the fan-out of the order status notification changed: re-measure what it costs');
 
-        $this->assertSame(38, array_sum($this->everyPlaceThatFiresAnOrderStatusEvent()));
+        $this->assertSame(37, array_sum($this->everyPlaceThatFiresAnOrderStatusEvent()));
     }
 
     /**
@@ -442,7 +445,7 @@ class OrderStatusNotificationWaitsOnTheQueueTest extends OrderNotificationTestCa
         ]);
     }
 
-    /** The listener called the way the 38 fire sites called it before it was queued: in the request, with nothing between. */
+    /** The listener called the way the fire sites called it before it was queued: in the request, with nothing between. */
     private function sendItTheWayTheRequestUsedTo(Order $order, string $key, string $type): void
     {
         (new OrderStatusListener())->handle(new OrderStatusEvent(key: $key, type: $type, order: $order));

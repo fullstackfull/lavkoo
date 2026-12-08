@@ -2,29 +2,17 @@
 
 namespace App\Repositories;
 
-use App\Services\Loyalty\LoyaltyEarning;
-use App\Services\Loyalty\WhenARefundWouldTakePointsBelowZero;
 use App\Contracts\Repositories\LoyaltyPointTransactionRepositoryInterface;
-use App\Models\BusinessSetting;
+use App\Services\Customer\CustomerPointsWriter;
 use App\Models\LoyaltyPointTransaction;
-use App\Models\User;
-use App\Enums\Wallet\MarketBalanceKind;
-use App\Services\Storefront\LedgerAttribution;
-use App\Services\Wallet\MarketBalanceAuthority;
 use App\Services\Storefront\LedgerOrigin;
-use App\Services\Customer\CustomerBalanceLock;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Str;
 
 class LoyaltyPointTransactionRepository implements LoyaltyPointTransactionRepositoryInterface
 {
-    public function __construct(
-        private readonly LoyaltyPointTransaction $loyaltyPointTransaction,
-        private readonly BusinessSetting         $businessSetting,
-        private readonly User                    $user,
-    )
+    public function __construct(private readonly LoyaltyPointTransaction $loyaltyPointTransaction)
     {
     }
 
@@ -107,94 +95,23 @@ class LoyaltyPointTransactionRepository implements LoyaltyPointTransactionReposi
         return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit)->appends(['searchValue' => $searchValue]);
     }
 
+    /**
+     * Moves points into or out of a customer's balance and records it.
+     *
+     * The write itself lives in {@see CustomerPointsWriter}, which is the one place a customer's points are read and written: this
+     * method and `App\Utils\CustomerManager::create_loyalty_point_transaction()` each held a copy of it, and two writers of one
+     * customer's points are two answers to every question asked about them. What each copy did differently, and which answer the one
+     * writer keeps, is named in that class.
+     */
     public function addLoyaltyPointTransaction(string|int $userId, string $reference, string|int|float $amount, string $transactionType, ?LedgerOrigin $origin = null): bool
     {
-        // Read for the MARKET THE ORDER WAS SOLD IN, not off the business_settings row (E-02, J-V2). This writer is reached from the admin
-        // and the vendor order pages, where the request serves no storefront, so it read the platform's rate for every order of every
-        // market -- and the sibling writer in CustomerManager read the rate of the request's market, which for those pages is the same
-        // platform rate. Neither asked the order. A market whose programme is switched off earned points anyway.
-        $earning = app(LoyaltyEarning::class);
-
-        if (!$earning->programmeIsOn(origin: $origin)) {
-            return true;
-        }
-
-        $credit = 0;
-        $debit = 0;
-        if ($transactionType == 'order_place') {
-            $credit = $earning->pointsForAnOrder(amount: $amount, origin: $origin);
-        } else if ($transactionType == 'point_to_wallet' || $transactionType == 'refund_order') {
-            $debit = $amount;
-        }
-
-        if ($credit == 0 && $debit == 0) {
-            return false;
-        }
-
-        return CustomerBalanceLock::apply($userId, function (User $user) use ($reference, $transactionType, $credit, $debit, $origin) {
-            // What stands behind the row (E-05), read BEFORE the two point guards because it is what says which market's points these
-            // are: a market switched over for writes (E-01, GCC-15 slice 4) is judged against ITS OWN account -- the balance the
-            // movement is about to be made from -- and not against the one column. The market is read off the ROW and not off the
-            // request: this writer is reached from the admin and vendor order pages, where the request serves no storefront.
-            $attribution = app(LedgerAttribution::class)->of(table: $this->loyaltyPointTransaction->getTable(), origin: $origin);
-            $market = (string) ($attribution[MarketBalanceKind::MARKET_COLUMN] ?? '');
-            $authority = app(MarketBalanceAuthority::class);
-            $pointsHeld = $authority->balanceToJudge(
-                kind: MarketBalanceKind::Loyalty,
-                customerId: $user['id'],
-                market: $market,
-                otherwise: static fn (): float => (float) $user['loyalty_point'],
-            );
-
-            // A refund takes back more points than the customer still holds and the balance goes NEGATIVE: the conversion
-            // debit below has always been checked against the balance and the refund debit never was (E-14). What should
-            // happen instead -- refuse, clamp, or allow and report -- is the owner's, so the rule is a setting that ships
-            // as today's behaviour and this call returns $debit unchanged while it does.
-            if ($transactionType == 'refund_order') {
-                $allowed = WhenARefundWouldTakePointsBelowZero::debitFor(held: $pointsHeld, debit: (float) $debit);
-                if ($allowed === null) {
-                    return false;
-                }
-                $debit = $allowed;
-            }
-
-            $movement = $credit - $debit;
-
-            if ($transactionType == 'point_to_wallet' && $pointsHeld + $movement < 0) {
-                return false;
-            }
-
-            $currentBalance = $user['loyalty_point'] + $movement;
-            $rowBalance = $currentBalance;
-
-            if ($authority->appliesTo($market)) {
-                $held = $authority->apply(kind: MarketBalanceKind::Loyalty, customerId: $user['id'], market: $market, delta: $movement);
-
-                // No account is open in that market, so nothing is written: not the account, not the column, not the ledger row.
-                if ($held === null) {
-                    return false;
-                }
-
-                // The row carries the points of the market the movement was in, because a statement of that market is read against it.
-                $rowBalance = $held;
-            }
-
-            // And the one column goes on recording every movement exactly as it does today, so no reader of it goes stale.
-            $user->loyalty_point = $currentBalance;
-            $user->save();
-            $this->loyaltyPointTransaction->create([
-                'user_id' => $user['id'],
-                'transaction_id' => Str::uuid(),
-                'transaction_type' => $transactionType,
-                'reference' => $reference,
-                'balance' => $rowBalance,
-                'credit' => $credit,
-                'debit' => $debit,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ] + $attribution);
-
-            return true;
-        });
+        return CustomerPointsWriter::write(
+            customerId: $userId,
+            reference: $reference,
+            amount: $amount,
+            transactionType: $transactionType,
+            origin: $origin,
+        );
     }
+
 }

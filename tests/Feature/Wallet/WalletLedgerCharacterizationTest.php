@@ -204,7 +204,10 @@ class WalletLedgerCharacterizationTest extends TestCase
         );
 
         $ledger = WalletTransaction::query()->latest('id')->first();
-        $this->assertTrue($result);
+        // The row, not `true`: the one writer hands back the row it wrote for every type that names one, and `add_fund` is one of them
+        // because the top-up register needs the row to record which payment it credited. Three of the five copies answered `true` here
+        // and the two that served the top-up answered the row; the consolidation keeps the answer the live callers need.
+        $this->assertSame($ledger->id, $result->id, 'the writer hands back the row it wrote');
         $this->assertSame(220.0, $this->walletOf(self::CUSTOMER_ID));
         $this->assertSame(20.0, (float) $ledger->admin_bonus);
         $this->assertSame(220.0, (float) $ledger->balance, 'the row says what the account holds');

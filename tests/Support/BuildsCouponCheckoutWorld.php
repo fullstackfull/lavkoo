@@ -111,6 +111,28 @@ trait BuildsCouponCheckoutWorld
         return DB::table('orders')->where('customer_id', $customer->id)->orderBy('id')->get()->all();
     }
 
+    /**
+     * A guest's order filed under this customer's id, as a guest checkout files one: `orders.customer_id` comes from `guest_users`' own
+     * auto-increment counter, whose floor is 1 exactly as the customers' is, so the same integer names a registered customer and a guest
+     * and `is_guest` is the only column telling them apart.
+     *
+     * Copied from an order the real checkout wrote, so every column holds what the checkout puts there -- `customer_type` included, which
+     * is `'customer'` for a guest order too, and is why a count that filters on it excludes nothing. Its own `order_group_id` keeps it a
+     * separate checkout from whatever else the case places.
+     */
+    protected function aGuestsOrderUnder(int $customerId, int $copyOf, ?string $couponCode = null): int
+    {
+        $order = (array) DB::table('orders')->where('id', $copyOf)->first();
+        unset($order['id']);
+
+        return (int) DB::table('orders')->insertGetId([
+            'customer_id' => $customerId,
+            'is_guest' => 1,
+            'order_group_id' => 'guest-' . $customerId,
+            'coupon_code' => $couponCode ?? '0',
+        ] + $order);
+    }
+
     protected function assertCouponApplied(float $discount, TestResponse $response, string $type = 'discount_on_purchase'): void
     {
         $response->assertOk();

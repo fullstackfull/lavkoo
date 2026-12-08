@@ -73,6 +73,23 @@ final class GuestIdentifier
         return !$this->mustBeIssued() || GuestUser::query()->whereKey((int) $guestId)->exists();
     }
 
+    /**
+     * The guest a caller may be read and written as, where they name one themselves: the id when the shop issued it, nobody otherwise.
+     *
+     * The website's shopper is its SESSION, which a caller cannot write, and a dozen of its cart, checkout and order-edit reads fall back
+     * to `guest_id` in the request when the session holds none -- `session('guest_id') ?? ($request->guest_id ?? 0)`. That fallback is
+     * never taken by a browser, which always has the session the storefront minted; it is taken by a request made without one, and then it
+     * is the caller who says whose rows are read and, in `update_cart_qty()` and the summary's shipping writer, whose rows are written.
+     *
+     * So those reads ask here instead of taking the value. 0 is what they already fall back to and no guest is ever issued it (the floor is
+     * 1), so a value the shop did not issue scopes the read to nobody rather than to whoever was named. What the shape check alone cannot
+     * refuse is a NUMBER belonging to another guest; `must_be_issued` is what closes that, and it is one setting away in both directions.
+     */
+    public function idNamedByTheCaller(mixed $named): int
+    {
+        return $this->isIssued($named) ? (int) $named : 0;
+    }
+
     /** Whether the value is a whole number in the range this class mints in, written the one way such a number is written. */
     private function isAnIdentifierShape(mixed $guestId): bool
     {

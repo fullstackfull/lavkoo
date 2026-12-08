@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Vendor;
 
 use App\Models\VendorWithdrawMethodInfo;
+use App\Services\Marketplace\VendorWithdrawalMethod;
 use App\Services\VendorPaymentInformationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,7 +27,7 @@ class VendorPaymentInfoController extends Controller
 
     public function index(Request $request): View
     {
-        $withdrawalMethods = $this->withdrawalMethodRepo->getListWhere(filters: ['is_active' => 1], dataLimit: 10);
+        $withdrawalMethods = $this->withdrawalMethodRepo->getListWhere(filters: VendorWithdrawalMethod::OFFERED_TO_VENDORS, dataLimit: 10);
         $vendorWithdrawMethods = $this->vendorWithdrawMethodInfoRepo->getListWhere(
             orderBy: ['created_at' => 'desc'],
             searchValue: requestString('search') ?: null,
@@ -42,8 +43,11 @@ class VendorPaymentInfoController extends Controller
 
     public function add(PaymentInfoRequest $request): JsonResponse
     {
-        $fields = $this->withdrawalMethodRepo->getFirstWhere(params: ['id' => $request['withdraw_method_id']]);
-        $data = $this->vendorPaymentInformationService->getAddData(request: $request, fields: $fields['method_fields']);
+        $method = app(VendorWithdrawalMethod::class)->offeredToVendors($request['withdraw_method_id']);
+        if (!$method) {
+            return response()->json(['status' => false, 'message' => translate('payment_method_not_found')], 403);
+        }
+        $data = $this->vendorPaymentInformationService->getAddData(request: $request, method: $method);
         $this->vendorWithdrawMethodInfoRepo->add(data: $data);
         if ($this->vendorWithdrawMethodInfoRepo->getListWhere(
                 filters: ['user_id' => auth('seller')->id()],
@@ -67,8 +71,11 @@ class VendorPaymentInfoController extends Controller
         if (!$owned) {
             return response()->json(['status' => false, 'message' => translate('payment_method_not_found')], 403);
         }
-        $fields = $this->withdrawalMethodRepo->getFirstWhere(params: ['id' => $request['withdraw_method_id']]);
-        $data = $this->vendorPaymentInformationService->getAddData(request: $request, fields: $fields['method_fields']);
+        $method = app(VendorWithdrawalMethod::class)->offeredToVendors($request['withdraw_method_id']);
+        if (!$method) {
+            return response()->json(['status' => false, 'message' => translate('payment_method_not_found')], 403);
+        }
+        $data = $this->vendorPaymentInformationService->getAddData(request: $request, method: $method);
         $this->vendorWithdrawMethodInfoRepo->updateOrInsert(params: ['id' => $request['id'], 'user_id' => auth('seller')->id()], data: $data);
         updateSetupGuideCacheKey(key: 'payment_information', panel: 'vendor');
         return response()->json([
@@ -83,7 +90,7 @@ class VendorPaymentInfoController extends Controller
         $data = [];
 
         if (!empty($id)) {
-            $method = $this->withdrawalMethodRepo->getFirstWhere(params: ['is_active' => 1, 'id' => $id]);
+            $method = app(VendorWithdrawalMethod::class)->offeredToVendors($id);
             if ($method) {
                 $data = $method['method_fields'];
                 return response()->json([

@@ -9,6 +9,7 @@ use App\Library\Payer;
 use App\Library\Payment as PaymentInfo;
 use App\Library\Receiver;
 use App\Models\AdminWallet;
+use App\Services\Identity\GuestIdentifier;
 use App\Services\Marketplace\PlatformWalletChain;
 use App\Models\Cart;
 use App\Models\CartShipping;
@@ -933,7 +934,7 @@ trait OrderEditManager
 
     public function payEditOrderDueByDigitalPayment(object|array $request, object|array $order, object|array|string $customer): array
     {
-        $guestId = session('guest_id') ?? ($request->guest_id ?? 0);
+        $guestId = session('guest_id') ?? app(GuestIdentifier::class)->idNamedByTheCaller($request->guest_id);
         $customerId = $customer == 'offline' ? $guestId : $customer['id'];
         $isGuest = $customer == 'offline' ? 1 : 0;
         $payerId = $customerId;

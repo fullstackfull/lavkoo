@@ -5,7 +5,7 @@ namespace App\Http\Controllers\RestAPI\v3\seller;
 use App\Http\Controllers\Controller;
 use App\Models\DeliveryMan;
 use App\Models\DeliveryManTransaction;
-use App\Models\DeliverymanWallet;
+use App\Services\DeliveryManWalletService;
 use App\Utils\BackEndHelper;
 use App\Utils\Helpers;
 use Illuminate\Http\JsonResponse;
@@ -38,7 +38,20 @@ class DeliveryManCashCollectController extends Controller
         return response()->json($data, 200);
     }
 
-    public function cash_receive(Request $request): JsonResponse
+    /**
+     * The shop takes cash one of its delivery men is holding, through the seller app.
+     *
+     * The ledger row used to be written before the balance it belongs to, outside any transaction and with nothing holding the wallet, so
+     * two collections at once wrote two rows against one hand-over while the balance fell once -- and when the save failed, this endpoint
+     * answered `amount_receive_failed` with the row standing. {@see DeliveryManWalletService::collect()} writes the row and the balance
+     * together under the wallet's own row lock, asks there whether the delivery man works for this shop, and the courier is told only once
+     * the cash has moved.
+     *
+     * The seller types the figure in the money they see; `cash_in_hand` is kept in the base money, which is what every credit of it adds
+     * (the order's stored `order_amount`). Converted once here so that the guard, the ledger row and the debit cannot drift into different
+     * units, which is how the debit came to move the typed figure against a base-money balance.
+     */
+    public function cash_receive(Request $request, DeliveryManWalletService $walletService): JsonResponse
     {
         $validator = Validator::make($request->all(), [
             'amount' => 'required|numeric|gt:0',
@@ -48,52 +61,32 @@ class DeliveryManCashCollectController extends Controller
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
         }
 
-        $id = $request->deliveryman_id;
-        $seller = $request->seller;
-        $lang = Helpers::default_lang();
-
-        // The seller types the figure in the money they see; `cash_in_hand` is kept in the base money, which is what every credit of it
-        // adds (the order's stored `order_amount`). Converted once here so that the guard, the ledger row and the debit cannot drift into
-        // different units, which is how the debit came to move the typed figure against a base-money balance.
+        $deliveryManId = $request->deliveryman_id;
         $received = BackEndHelper::currency_to_usd($request->input('amount'));
 
-        $wallet = DeliverymanWallet::where('delivery_man_id', $id)
-            ->whereHas('deliveryMan', function ($query) use ($seller) {
-                $query->where('seller_id', $seller->id);
-            })->first();
-
-        if (empty($wallet) || $received > $wallet->cash_in_hand) {
+        if (!$walletService->collect(
+            deliveryManId: $deliveryManId,
+            collectedBy: 'seller',
+            collectorId: $request->seller->id,
+            forSellerId: $request->seller->id,
+            amountInBaseMoney: $received,
+        )->wasCollected()) {
             return response()->json(['message' => translate('receive_amount_can_not_be_more_than_cash_in_hand!')], 403);
         }
 
-        $delivery_man = DeliveryMan::find($id);
-        $delivery_man_fcm_token = $delivery_man?->fcm_token;
-        if (!empty($delivery_man_fcm_token)) {
-            $lang = $delivery_man?->app_language ?? $lang;
-            $value_delivery_man = Helpers::push_notificatoin_message('cash_collect_by_seller_message', 'delivery_man', $lang);
-            if ($value_delivery_man != null) {
-                $data = [
+        $deliveryMan = DeliveryMan::query()->find($deliveryManId);
+        if (!empty($deliveryMan?->fcm_token)) {
+            $message = Helpers::push_notificatoin_message('cash_collect_by_seller_message', 'delivery_man', $deliveryMan->app_language ?? Helpers::default_lang());
+            if ($message != null) {
+                Helpers::send_push_notif_to_device($deliveryMan->fcm_token, [
                     'title' => BackEndHelper::set_symbol($received) . ' ' . translate('_cash_deposit'),
-                    'description' => $value_delivery_man,
+                    'description' => $message,
                     'image' => '',
-                    'type' => 'notification'
-                ];
-                Helpers::send_push_notif_to_device($delivery_man_fcm_token, $data);
+                    'type' => 'notification',
+                ]);
             }
         }
 
-        $wallet->cash_in_hand -= $received;
-        DeliveryManTransaction::create([
-            'delivery_man_id' => $id,
-            'user_id' => $seller->id,
-            'user_type' => 'seller',
-            'credit' => $received,
-            'transaction_type' => 'cash_in_hand'
-        ]);
-
-        if ($wallet->save()) {
-            return response()->json(['message' => translate('amount_receive_successfully!')], 200);
-        }
-        return response()->json(['message' => translate('amount_receive_failed')], 403);
+        return response()->json(['message' => translate('amount_receive_successfully!')], 200);
     }
 }

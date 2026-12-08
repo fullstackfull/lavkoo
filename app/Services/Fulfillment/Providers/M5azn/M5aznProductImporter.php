@@ -26,6 +26,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use App\Services\Catalog\ProductCodeScope;
+use App\Services\Fulfillment\ProviderStorefrontCountry;
 use App\Services\Storefront\StorefrontCatalog;
 
 /**
@@ -61,6 +62,7 @@ class M5aznProductImporter
         private readonly ProductProviderAssignmentService $assignments,
         private readonly RemoteImageFetcher $images,
         private readonly ProductCodeScope $codeScope,
+        private readonly ProviderStorefrontCountry $providerCountry,
     ) {
     }
 
@@ -145,7 +147,11 @@ class M5aznProductImporter
         $retail = $multi ? null : ($this->variantNumber($map, $single, 'retail_price') ?? (float) $item->retail_price ?: null);
         $cost = $multi ? null : ($this->variantNumber($map, $single, 'cost') ?? (float) $item->cost ?: null);
 
-        $country = ProductCodeScope::TABLE_DEFAULT_COUNTRY;
+        if ($this->providerCountry->servesNoCatalogueOfOurs(ProviderCode::M5azn->value)) {
+            return ImportResult::needsReview('connection_serves_no_storefront_of_ours');
+        }
+
+        $country = $this->countryThisConnectionImportsInto();
         if (!$force && $this->clashesWithExistingProduct($sku, $barcode, $country)) {
             return ImportResult::needsReview('sku_or_barcode_already_used_by_another_product');
         }
@@ -490,6 +496,24 @@ class M5aznProductImporter
         }
 
         return false;
+    }
+
+    /**
+     * The country a new product is created in: the one this connection works against.
+     *
+     * A warehouse holds the boxes of one country, and `ProviderStorefrontCountry` is already what decides which country that is -- it is what
+     * narrows the SUGGESTIONS a staged item is offered, and it reads the connection's own `storefront_country`, then M5AZN's own `country_code`,
+     * then the default storefront's. Until this line the two halves disagreed: the matching half asked the connection's country and the create
+     * half wrote the default storefront's, so a Kuwaiti warehouse's item was created as a SAUDI product -- and then never matched its own
+     * connection again, because the suggestions for it look in Kuwait. The same item would be imported once per country, and the clash check
+     * that is supposed to stop that asked the wrong catalogue.
+     *
+     * `of()` answers null while the scope does not apply, which is every installation with the switch off: the row then takes the default of the
+     * column, exactly as it always did.
+     */
+    private function countryThisConnectionImportsInto(): string
+    {
+        return $this->providerCountry->of(ProviderCode::M5azn->value) ?? ProductCodeScope::TABLE_DEFAULT_COUNTRY;
     }
 
     /** Whether a product of the country the item would be imported into already uses its SKU or barcode: with the country-scoped codes off that is a product of any country. */
