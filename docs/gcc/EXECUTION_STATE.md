@@ -5579,3 +5579,22 @@ which for a file something does name would bury the answer among its neighbours.
 directory and removes it again, because a card that exists is named by something, if only by the case using it as an example.
 
 `tests/Unit/Ci` 317 / 7,837 green.
+
+## Round 19, twelfth pass — the same record on the other two repositories (2026-12-08)
+
+The requirement is the three repositories', and only each suite can read its own tree, so the eleventh pass is finished by carrying the
+record and the guard to both app repositories. `collect_closed_pull_request_files.php` took `--repository` and `--tree`, and was run once per
+repository from the checkout beside this one.
+
+| Repository | Closed, unmerged | Of those, added a file | Paths | Absent | Empty |
+|---|---|---|---|---|---|
+| `lavkoo` | 144 | 125 | 1,303 | **0** | **0** |
+| `lavkooapp` | 28 | 20 | 78 | **0** | **0** |
+| `lavkooappseller` | 11 | 8 | 84 | **0** | **0** |
+
+**1,465 recovered paths across the three repositories, and not one of them is gone.** The two Dart guards are the same three cases as the
+backend's, written in the style `dart format` produces, each with its own two floors; `lavkooapp` `a2e7e5b` and `lavkooappseller` `1d017c5`,
+both pushed, both suites gated on formatting and the analyzer as well as on the cases.
+
+Their heads before this were green on both repositories — `lavkooapp` run 48180600911 on `7bffd13` and `lavkooappseller` run 48180630693 on
+`ca20c17`, formatting, analyzer, whole suite, leak guard and the seller's Android build — which is also the app half of `m`:1383.
