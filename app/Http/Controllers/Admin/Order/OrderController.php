@@ -592,7 +592,11 @@ class OrderController extends BaseController
             dataLimit: 'all'
         );
 
+        // The SHOP's own deliveries. `seller_id` alone is not a shop: every in-house order carries `seller_id` 1 (CartManager writes
+        // `added_by == 'admin' ? 1 : $product->user_id`), which is also the id of the first registered vendor, so the two shops counted
+        // each other's deliveries. `seller_is` is what tells a vendor's order from the store's.
         $totalDelivered = $this->orderRepo->getListWhereCount(filters: [
+            'seller_is' => $order['seller_is'],
             'seller_id' => $order['seller_id'],
             'order_status' => 'delivered',
             'order_type' => 'default_type',
@@ -627,9 +631,12 @@ class OrderController extends BaseController
             filters: ['order_id' => $order['id']],
             dataLimit: 'all'
         );
+        // The buyer's OWN orders (A2-10): counted by `customer_id` alone, a guest's order filed under the same id -- a guest checkout takes
+        // its id from `guest_users`' own counter, whose floor is 1 as the customers' is -- was counted beside this buyer's name.
+        $buyer = ['customer_id' => $order['customer_id'], 'is_guest' => $order['is_guest'] ?? 0];
         $orderCount = $order['order_type'] === 'default_type'
-            ? $this->orderRepo->getListWhereCount(filters: ['customer_id' => $order['customer_id']])
-            : $this->orderRepo->getListWhereCount(filters: ['customer_id' => $order['customer_id'], 'order_type' => 'POS']);
+            ? $this->orderRepo->getListWhereCount(filters: $buyer)
+            : $this->orderRepo->getListWhereCount(filters: $buyer + ['order_type' => 'POS']);
 
         $view = $order['order_type'] === 'default_type' ? 'admin-views.order.order-details' : 'admin-views.pos.order.order-details';
 

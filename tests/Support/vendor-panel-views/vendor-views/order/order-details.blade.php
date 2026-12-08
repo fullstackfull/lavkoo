@@ -2,3 +2,5 @@
 order-page:{{ $order['id'] }}
 drivers:{{ collect($deliveryMen)->pluck('f_name')->implode(',') }}
 total:{{ $editOrderSummary['order_amount'] }}
+served:{{ $totalDelivered }}
+buyer-orders:{{ $orderCount }}

@@ -16,6 +16,7 @@ use App\Services\Settlement\DeliverySettlement;
 use App\Services\Storefront\OrderStorefront;
 use Carbon\Carbon;
 use Exception;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -91,34 +92,9 @@ class OrderRepository implements OrderRepositoryInterface
 
     public function getListWhere(array $orderBy = [], ?string $searchValue = null, array $filters = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
     {
-        $query = $this->order->with($relations)
-            ->when(isset($filters['seller_is']) && $filters['seller_is'] != 'all', function ($query) use ($filters) {
-                return $query->where('seller_is', $filters['seller_is']);
-            })
-            ->when(isset($filters['seller_id']) && $filters['seller_id'] != 'all', function ($query) use ($filters) {
-                return $query->where('seller_id', $filters['seller_id']);
-            })
-            ->when(isset($filters['order_type']) && $filters['order_type'] != 'all', function ($query) use ($filters) {
-                return $query->where('order_type', $filters['order_type']);
-            })
-            ->when(isset($filters['order_status']) && $filters['order_status'] != 'all', function ($query) use ($filters) {
-                return $query->where('order_status', $filters['order_status']);
-            })
-            ->when(isset($filters['customer_id']) && $filters['customer_id'] != 'all', function ($query) use ($filters) {
-                return $query->where('customer_id', $filters['customer_id']);
-            })
-            ->when(isset($filters['is_guest']), function ($query) use ($filters) {
-                return $query->where('is_guest', $filters['is_guest']);
-            })
-            ->when(isset($filters['customer_type']), function ($query) use ($filters) {
-                return $query->where('is_guest', $filters['customer_type']);
-            })
-            ->when(isset($filters['coupon_code']), function ($query) use ($filters) {
-                return $query->where('coupon_code', $filters['coupon_code']);
-            })
-            ->when(isset($filters['checked']), function ($query) use ($filters) {
-                return $query->where('checked', $filters['checked']);
-            })
+        $query = $this->order->with($relations);
+        $this->applyColumnFilters(query: $query, filters: $filters);
+        $query
             ->when(isset($filters['filter']), function ($query) use ($filters) {
                 $query->when($filters['filter'] == 'all', function ($query) {
                     return $query;
@@ -491,10 +467,56 @@ class OrderRepository implements OrderRepositoryInterface
 
     public function getListWhereCount(?string $searchValue = null, array $filters = [], array $relations = []): int
     {
-        return $this->order->with($relations)
-            ->when(isset($filters['customer_id']), function ($query) use ($filters) {
-                return $query->where(['customer_id' => $filters['customer_id']]);
-            })->count();
+        $query = $this->order->with($relations);
+        $this->applyColumnFilters(query: $query, filters: $filters);
+
+        return $query->count();
+    }
+
+    /**
+     * The column filters an order list and its count are narrowed by, in ONE place so that the two cannot answer different questions.
+     *
+     * They did: this count applied `customer_id` and dropped every other key it was handed, while the list beside it read all of them.
+     * The three order pages that show "N orders served" beside a SHOP's name hand it `seller_id`, `order_status` and `order_type` and no
+     * `customer_id` at all, so not one clause was applied and the badge counted every order on the platform -- a vendor was shown the
+     * marketplace's whole volume as their shop's. The three till pages hand it `order_type = POS` and were counting the buyer's website
+     * orders into their till count.
+     *
+     * `customer_type` narrows `is_guest`, which is what the order list has always meant by it.
+     *
+     * @param Builder<Order> $query
+     * @param array<string, mixed> $filters
+     */
+    private function applyColumnFilters(Builder $query, array $filters): Builder
+    {
+        return $query
+            ->when(isset($filters['seller_is']) && $filters['seller_is'] != 'all', function ($query) use ($filters) {
+                return $query->where('seller_is', $filters['seller_is']);
+            })
+            ->when(isset($filters['seller_id']) && $filters['seller_id'] != 'all', function ($query) use ($filters) {
+                return $query->where('seller_id', $filters['seller_id']);
+            })
+            ->when(isset($filters['order_type']) && $filters['order_type'] != 'all', function ($query) use ($filters) {
+                return $query->where('order_type', $filters['order_type']);
+            })
+            ->when(isset($filters['order_status']) && $filters['order_status'] != 'all', function ($query) use ($filters) {
+                return $query->where('order_status', $filters['order_status']);
+            })
+            ->when(isset($filters['customer_id']) && $filters['customer_id'] != 'all', function ($query) use ($filters) {
+                return $query->where('customer_id', $filters['customer_id']);
+            })
+            ->when(isset($filters['is_guest']), function ($query) use ($filters) {
+                return $query->where('is_guest', $filters['is_guest']);
+            })
+            ->when(isset($filters['customer_type']), function ($query) use ($filters) {
+                return $query->where('is_guest', $filters['customer_type']);
+            })
+            ->when(isset($filters['coupon_code']), function ($query) use ($filters) {
+                return $query->where('coupon_code', $filters['coupon_code']);
+            })
+            ->when(isset($filters['checked']), function ($query) use ($filters) {
+                return $query->where('checked', $filters['checked']);
+            });
     }
 
     public function getDeliveryManOrderListWhere(string $addedBy, ?string $searchValue = null, array $filters = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
