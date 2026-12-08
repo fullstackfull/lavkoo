@@ -138,3 +138,12 @@ stated limit of this audit.
 | [166](https://github.com/fullstackfull/lavkoo/pull/166) | closed, not merged | 3 | 3 | 3 | 0 | D:545 | `gcc/p1-platform-address-stops-confirming-company-payments` |
 | [167](https://github.com/fullstackfull/lavkoo/pull/167) | closed, not merged | 5 | 5 | 5 | 0 | D:801 | `gcc/p1-payment-refuses-a-currency-it-cannot-take` |
 | [168](https://github.com/fullstackfull/lavkoo/pull/168) | closed, not merged | 3 | 3 | 3 | 0 | E:255 | `gcc/p1-till-charges-the-server-total` |
+
+## 2026-12-08 — the list, so the measurement can be repeated
+
+This report measured **834 of 834** files added by the closed-unmerged pull requests as present on the integration head, and recorded the
+figure without the list. `docs/gcc/tools/collect_closed_pull_request_files.php` now collects it and
+`docs/gcc/closed-pull-request-files.json` holds it: **144 closed-unmerged pull requests, 125 of which added a file, 1,303 distinct paths,
+every one in the tree and not empty** on `245102a3`. `tests/Unit/Ci/NoWorkOfAClosedPullRequestHasLeftTheTreeTest` reads it in every CI job,
+so a recovered file that leaves the tree is a red run rather than a thing nobody looks at again. A path deliberately removed since goes in
+`absent` with its reason, where the guard requires it to stay absent.
