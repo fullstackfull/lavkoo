@@ -5134,3 +5134,11 @@ tables, the six stage tips against the commits the plan names, the states it exp
 holds, the tool's reach (no `ssh`, `curl`, `mysql`, `sudo`: a rehearsal runs on a copy, offline), and the CI wiring. Six mutations
 killed, three in each table. `axis-m`:288 stays CODED and goes MET on the first dispatch that carries the input — read from
 check-runs per head, which is this axis's own rule, not a local run of mine.
+
+The same tool then took two more rows with it. `axis-m`:283 said the file list of each stage package matches the branch diff but that
+"the CI job cannot build the all-at-once package": the rehearsal builds all seven from git and asserts every count, the 211-file
+package of section 1B included (3 migrations, `177 CLEAN, 7 MERGE, 27 NEW`, all 211 `ALREADY_APPLIED` afterwards, rolled back clean).
+`axis-m`:287 said "no test walks five stages backwards": the rehearsal walks six, newest first, each `rollback` reporting the count
+its own `apply` wrote, and ends on the tree comparison. Both keep only the part that is genuinely irreversible or genuinely by hand,
+and both go MET on the first dispatch that carries `rehearse_release_stages`. Nine mutations killed across the two tables and the
+all-at-once constants.

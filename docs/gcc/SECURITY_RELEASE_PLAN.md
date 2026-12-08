@@ -612,6 +612,11 @@ no server, no database, no network. Run it before the deployment, and again if a
 bash docs/gcc/tools/rehearse_release_stages.sh /path/to/a/work/directory
 ```
 
+It rehearses the all-at-once package of section 1B as well, on its own copy of the baseline: **211 files, 3 migrations,
+`177 CLEAN, 7 MERGE, 27 NEW`**, every one of the 211 reading `ALREADY_APPLIED` after the apply, and the rollback leaving nothing but
+the language files of point 2 below. That package carries nothing by hand, because the package branch's tree already holds those 17
+files at their baseline versions -- in this path too they come from `manual.tar.gz`, by hand, as section 4 says.
+
 Every number above was reproduced on 2026-12-08: stage 0 `3 CLEAN`, stage 1 `36 CLEAN, 7 MERGE, 7 NEW` with its 3 migrations,
 stage 2 `87 CLEAN, 7 MERGE, 3 NEW`, stage 3 `16 CLEAN, 3 NEW`, stage 4 `56 CLEAN, 3 MERGE, 14 NEW`, stage 5 `3 CLEAN, 1 MERGE`;
 every `apply` reported *every file can be applied*, no `DRIFTED` file appeared at any stage, and each stage verified as

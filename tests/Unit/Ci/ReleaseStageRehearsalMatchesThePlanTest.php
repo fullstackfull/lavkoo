@@ -106,6 +106,35 @@ class ReleaseStageRehearsalMatchesThePlanTest extends TestCase
         );
     }
 
+    public function test_the_all_at_once_package_the_rehearsal_builds_is_the_one_the_plan_states(): void
+    {
+        $plan = (string) file_get_contents($this->root . '/' . self::PLAN);
+        $this->assertSame(
+            1,
+            preg_match('/`(\d+) files, base ([0-9a-f]{40}), head ([0-9a-f]{40}), migrations (\d+)`/', $plan, $expected),
+            "the plan states what the all-at-once package holds",
+        );
+
+        $tool = $this->tool();
+        foreach (['ALL_AT_ONCE=' . $expected[3], 'ALL_AT_ONCE_FILES=' . $expected[1], 'ALL_AT_ONCE_MIGRATIONS=' . $expected[4]] as $line) {
+            $this->assertStringContainsString($line, $tool, "the rehearsal does not build the all-at-once package the plan states ({$line})");
+        }
+        $this->assertStringContainsString('BASELINE=' . $expected[2], $tool, 'the all-at-once package is built from a different baseline than the plan states');
+
+        $this->assertSame(1, preg_match('/^ALL_AT_ONCE_VERIFY="([A-Z= \d]+)"$/m', $tool, $states), 'the rehearsal states what verify reports for that package');
+        $this->assertSame(
+            (int) $expected[1],
+            array_sum(array_map(static fn (string $state): int => (int) explode('=', $state)[1], explode(' ', $states[1]))),
+            'the states the rehearsal expects do not add up to the files the all-at-once package holds',
+        );
+        $readable = implode(', ', array_map(static function (string $state): string {
+            [$name, $count] = explode('=', $state);
+
+            return "{$count} {$name}";
+        }, explode(' ', $states[1])));
+        $this->assertStringContainsString($readable, $plan, 'the plan does not record the states the rehearsal expects from that package');
+    }
+
     public function test_the_workflow_runs_the_rehearsal_only_when_a_dispatch_asks_for_it(): void
     {
         $workflow = (string) file_get_contents($this->root . '/.github/workflows/ci.yml');

@@ -17,6 +17,12 @@ W=${1:-/tmp/rehearse-release-stages}
 REPO=${2:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}
 BASELINE=698aa1e74afb43eedc37fe2a683c6aae6002b8bc
 S0=b83fd1895a885af8b618ce3ff8a3869c8186b731
+# The all-at-once package of section 1B: the whole release in one, built from the package branch whose tree is the hotfix tip with the
+# files an overlay cannot carry put back to their baseline versions. Its expected shape, from the plan: files, migrations, verify.
+ALL_AT_ONCE=0969c157305e76bf56ba1353914f59c10d2b4f6d
+ALL_AT_ONCE_FILES=211
+ALL_AT_ONCE_MIGRATIONS=3
+ALL_AT_ONCE_VERIFY="CLEAN=177 MERGE=7 NEW=27"
 
 # stage:tip:files:by-hand:migrations:verify, from the two tables of SECURITY_RELEASE_PLAN.md. The tips are the stage tips the plan
 # prints; tests/Unit/Ci/ReleaseStageRehearsalMatchesThePlanTest.php holds this table against the plan's own, so the two cannot drift.
@@ -30,7 +36,7 @@ STAGES=(
 )
 
 fail() { echo "rehearse: $*" >&2; exit 1; }
-for revision in "$BASELINE" "$S0" $(printf '%s\n' "${STAGES[@]}" | cut -d: -f2); do
+for revision in "$BASELINE" "$S0" "$ALL_AT_ONCE" $(printf '%s\n' "${STAGES[@]}" | cut -d: -f2); do
   git -C "$REPO" cat-file -e "${revision}^{commit}" 2>/dev/null \
     || fail "$REPO has no commit $revision. Fetch the release branches first: git fetch origin 'gcc/release/*:refs/remotes/origin/gcc/release/*'"
 done
@@ -122,4 +128,34 @@ for file in $languageFiles; do
 done
 
 echo "$(printf '%s' "$left" | grep -c .) file(s) differ from the baseline: $(printf '%s' "$byHandPaths" | grep -c .) that moved by hand and have no backup, $(printf '%s' "$languageFiles" | grep -c .) language file(s) whose messages are the baseline's again but whose formatting is the deployer's."
-echo "rehearsal complete: the six packages build, verify, apply and roll back as the plan says."
+
+# Shipping all five stages at once is the same procedure with the one package of section 1B, and it is rehearsed the same way, on its
+# own copy of the baseline. It carries nothing by hand: the package branch's tree already has those 17 files at their baseline
+# versions, so this path leaves them to the manual archive exactly as the staged path does.
+ALL="$W/all"
+mkdir -p "$ALL/app"
+git -C "$REPO" archive "$BASELINE" | tar -x -C "$ALL/app"
+git checkout --quiet --detach "$ALL_AT_ONCE"
+php scripts/deploy/build-overlay.php --repo=. --base="$BASELINE" --head="$ALL_AT_ONCE" --out="$ALL/package" --archive >/dev/null 2>&1 \
+  || fail "the all-at-once package did not build"
+held=$(php -r '$m=json_decode(file_get_contents($argv[1]."/MANIFEST.json"),true);echo count($m["files"]);' "$ALL/package")
+[ "$held" = "$ALL_AT_ONCE_FILES" ] || fail "all at once: the plan says the package holds $ALL_AT_ONCE_FILES file(s), it holds $held"
+carried=$(php -r '$m=json_decode(file_get_contents($argv[1]."/MANIFEST.json"),true);echo count($m["migrations"] ?? []);' "$ALL/package")
+[ "$carried" = "$ALL_AT_ONCE_MIGRATIONS" ] || fail "all at once: the plan says $ALL_AT_ONCE_MIGRATIONS migration(s), the package carries $carried"
+
+states=$(php "$ALL/package/deploy.php" verify --app="$ALL/app" --package="$ALL/package" --json \
+  | php -r '$r=json_decode(stream_get_contents(STDIN),true);$c=$r["counts"]??[];ksort($c);$out=[];foreach($c as $k=>$v)$out[]="$k=$v";echo ($r["ok"]??false)?implode(" ",$out):"NOT OK";')
+[ "$states" = "$ALL_AT_ONCE_VERIFY" ] || fail "all at once: the plan says verify reports '$ALL_AT_ONCE_VERIFY', it reports '$states'"
+php "$ALL/package/deploy.php" apply --app="$ALL/app" --package="$ALL/package" --yes --backup-dir="$ALL/backup" >/dev/null \
+  || fail "all at once: apply failed"
+applied=$(php "$ALL/package/deploy.php" verify --app="$ALL/app" --package="$ALL/package" --json \
+  | php -r '$r=json_decode(stream_get_contents(STDIN),true);$c=$r["counts"]??[];echo (int) ($c["ALREADY_APPLIED"] ?? 0);')
+[ "$applied" = "$ALL_AT_ONCE_FILES" ] || fail "all at once: after applying, $applied of $ALL_AT_ONCE_FILES file(s) read as already applied"
+php "$ALL/package/deploy.php" rollback --backup-dir="$ALL/backup" --app="$ALL/app" >/dev/null || fail "all at once: rollback failed"
+leftAll=$(diff -rq "$W/baseline" "$ALL/app" 2>/dev/null | sed 's#^Files '"$W"'/baseline/##;s# and .* differ$##' | sort -u)
+notLanguage=$(printf '%s\n' "$leftAll" | grep -vE '^resources/lang/[a-z_]+/new-messages\.php$' || true)
+[ -z "$(printf '%s' "$notLanguage" | grep -c . | grep -v '^0$')" ] \
+  || fail "all at once: these differ from the baseline after the rollback and are not language files: $(echo $notLanguage)"
+echo "all at once: $ALL_AT_ONCE_FILES file(s) packaged, $ALL_AT_ONCE_MIGRATIONS migration(s), verify $ALL_AT_ONCE_VERIFY, applied, all $applied already applied, rolled back"
+
+echo "rehearsal complete: the six stage packages and the one all-at-once package build, verify, apply and roll back as the plan says."
