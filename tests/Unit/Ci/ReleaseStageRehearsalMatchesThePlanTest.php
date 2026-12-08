@@ -147,6 +147,47 @@ class ReleaseStageRehearsalMatchesThePlanTest extends TestCase
     }
 
     /**
+     * The one clause of the rollback criterion (`axis-m`:287) that no apply can prove. A rollback puts files back; what the document
+     * has to carry is what it CANNOT put back, and where that step goes in the window. The rehearsal walks the six packages
+     * backwards and the deployer's own tests prove the by-hand files come back from their saved copies -- this holds the rest: that
+     * section 5 still names the irreversible steps, and that the order it prescribes takes the backups first and leaves those steps
+     * last. Without it the paragraph could be lost while every test stayed green, and the runbook would read as if a rollback undid
+     * everything.
+     */
+    public function test_the_plan_names_what_a_rollback_cannot_undo_and_keeps_it_last_in_the_window(): void
+    {
+        $plan = (string) file_get_contents($this->root . '/' . self::PLAN);
+
+        $this->assertSame(
+            1,
+            preg_match('/### What cannot be undone.*?(?=\n## )/s', $plan, $section),
+            'the rollback section no longer says what cannot be undone',
+        );
+
+        foreach (['2026_11_26_100000', '100100', '100200', '--remove-public'] as $irreversible) {
+            $this->assertStringContainsString($irreversible, $section[0], "the plan does not name {$irreversible} among the steps a rollback cannot undo");
+        }
+
+        $this->assertSame(
+            1,
+            preg_match('/\*\*The safe reversible order.*/s', $section[0], $order),
+            'the plan no longer prescribes an order that keeps the irreversible steps last',
+        );
+
+        $backupsFirst = strpos($order[0], 'take the backups');
+        $thenTheFiles = strpos($order[0], 'deploy the files');
+        $andOnlyThenWhatCannotBeUndone = strpos($order[0], 'not reversible');
+
+        $this->assertNotFalse($backupsFirst, 'the order does not start with the backups');
+        $this->assertNotFalse($thenTheFiles, 'the order does not deploy the files before anything irreversible');
+        $this->assertNotFalse($andOnlyThenWhatCannotBeUndone, 'the order does not mark the step that cannot be reversed');
+        $this->assertTrue(
+            $backupsFirst < $thenTheFiles && $thenTheFiles < $andOnlyThenWhatCannotBeUndone,
+            'the order the plan prescribes no longer takes the backups first and leaves what cannot be undone last',
+        );
+    }
+
+    /**
      * The plan's own table: `| 1 | 50 | 7 / 43 | 7 | **3** | 0 |` -- stage, files, added / modified, language files merged,
      * migrations, files by hand.
      *

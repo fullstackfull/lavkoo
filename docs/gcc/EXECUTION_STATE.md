@@ -5129,7 +5129,7 @@ four killed mutations: always un-merge, always restore, drop the damaged-copy gu
 dispatch input, because every input it reads is a frozen commit and every tool it runs is the copy its own release carries: the
 answer cannot differ between two heads of this repository, and a per-push job would spend minutes re-proving yesterday's fact. What
 *can* change is this repository's copy of the numbers, and that is watched on every run:
-`tests/Unit/Ci/ReleaseStageRehearsalMatchesThePlanTest` (6 tests, 56 assertions) holds the tool's table against the plan's two
+`tests/Unit/Ci/ReleaseStageRehearsalMatchesThePlanTest` (7 tests, 65 assertions as the dispatch ran them, 8 in the tree now) holds the tool's table against the plan's two
 tables, the six stage tips against the commits the plan names, the states it expects from `verify` against the files each package
 holds, the tool's reach (no `ssh`, `curl`, `mysql`, `sudo`: a rehearsal runs on a copy, offline), and the CI wiring. Six mutations
 killed, three in each table. `axis-m`:288 stays CODED and goes MET on the first dispatch that carries the input — read from
@@ -5142,3 +5142,32 @@ package of section 1B included (3 migrations, `177 CLEAN, 7 MERGE, 27 NEW`, all 
 its own `apply` wrote, and ends on the tree comparison. Both keep only the part that is genuinely irreversible or genuinely by hand,
 and both go MET on the first dispatch that carries `rehearse_release_stages`. Nine mutations killed across the two tables and the
 all-at-once constants.
+
+## Round 18, fifteenth pass — the dispatch answered, and the three rows it closed (2026-12-08)
+
+Run **48089442224** on head `90d4e112` was dispatched with `rehearse_release_stages=true`, which is the input the pass above wrote.
+It answered: **The six release stage packages build, apply and roll back on a copy of the baseline** (job 147558759156) built all
+seven packages on a GitHub runner in **38 seconds** and reproduced every number the plan states — `3 / 50 / 97 / 19 / 73 / 4` files
+with `0 / 0 / 4 / 4 / 5 / 5` by hand, stage 1's three migrations, then the all-at-once package's **211 files, 3 migrations,
+`177 CLEAN, 7 MERGE, 27 NEW`, all 211 `ALREADY_APPLIED`** — and ended *rehearsal complete: the six stage packages and the one
+all-at-once package build, verify, apply and roll back as the plan says.* So the rehearsal is a CI fact and not a machine of mine:
+`axis-m`:283 and `axis-m`:288 are **MET**, which is what both cards said they were waiting for and nothing else.
+
+`axis-m`:24 is **MET** on the same run, and it is the one row that could only ever close this way. Its rule is that CI is READ from
+check-runs per head, never re-run, and never restated in a comment; its test scans this repository's own automation for the two
+shapes that would break it. Both *the-rest* SQLite shards were green — jobs 147558758782 (PHP 8.3) and 147558758819 (PHP 8.2),
+**13344 tests / 890666 assertions** each — and the head was read from check-runs, nothing was re-run, and no comment was posted to
+get there. The counts move to **1,564 MET / 124 CODED / 81 MISSING** of 1,769.
+
+**Two rows that a greener number was available for, and did not get it.** `axis-m`:309 — every Arabic line a change adds is on the
+native reader's list — had its guard run in CI on this head (job 147558759018: *every Arabic line this change adds is on the reader's
+list*), so the code half is now proven on every head. It stays **CODED**, because what the row is for is that somebody reads the 438
+lines, and nobody has; flipping it on the guard alone would turn a reviewer's gate into a file check. `axis-m`:287 — the rollback
+criterion — has its first two clauses as CI facts now (the reverse walk in job 147558759156, the checksum-proof restore of the
+by-hand files in `tests/Unit/Deploy` as root, **256 tests / 899 assertions** in job 147558758782). Its third clause, *names what
+cannot be undone and keeps it last*, is a property of the document and now has a guard of its own:
+`test_the_plan_names_what_a_rollback_cannot_undo_and_keeps_it_last_in_the_window` holds section 5 — the three migration ids and
+`--remove-public` named among the steps a rollback cannot undo, and the prescribed order taking the backups first and leaving those
+steps last. **Five mutations killed:** the heading renamed, `--remove-public` renamed, a migration id changed, the order paragraph
+deleted, and the irreversible step moved ahead of the file deployment. It was written after the head the dispatch read, so it has not
+run in CI, and the row waits for the run of the head that carries it rather than taking credit for a test nobody has executed there.
