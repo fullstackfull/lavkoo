@@ -331,7 +331,6 @@ class OrderManager
         );
     }
 
-    /** How many checkouts of the customer used the coupon: the orders of one checkout share a group and count once. */
     /**
      * How many times this customer has redeemed this code.
      *
@@ -351,7 +350,8 @@ class OrderManager
             return $recorded;
         }
 
-        return Order::where(['customer_id' => $customerId, 'coupon_code' => $couponCode])
+        return Order::ownedByCustomer(customerId: $customerId)
+            ->where('coupon_code', $couponCode)
             ->select('order_group_id')
             ->groupBy('order_group_id')
             ->get()
@@ -364,10 +364,17 @@ class OrderManager
      * Counted within one market when the counting is per store (Q-04) and over every order otherwise, which is what it has always been.
      * The market is the order's own record and not the request's: a customer's first order in Kuwait is a first order there whichever
      * storefront they are looking at now.
+     *
+     * THEIR OWN orders: a guest checkout files its order under an id from `guest_users`' own auto-increment counter, which starts at 1
+     * exactly as the customers' does, so matching on `customer_id` alone counted a stranger's guest order as this customer's and took a
+     * first-order coupon away from somebody entitled to it. `Order::ownedByCustomer()` is the one place that knows the difference.
+     *
+     * Public because the customer app's applicable-coupon list asked the same question with a second copy of the query
+     * ({@see \App\Http\Controllers\RestAPI\v1\CouponController::applicable_list}); one rule, asked once.
      */
-    private static function customerHasOrderedBefore(int|string $customerId): bool
+    public static function customerHasOrderedBefore(int|string $customerId): bool
     {
-        $orders = Order::where(['customer_id' => $customerId]);
+        $orders = Order::ownedByCustomer(customerId: $customerId);
         $market = CouponAllowance::marketOfTheCount();
 
         if ($market !== null && Schema::hasColumn('orders', 'storefront_country')) {

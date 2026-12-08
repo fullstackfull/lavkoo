@@ -68,7 +68,12 @@ final class CouponRedemption
             ['coupon_id' => $coupon->id, 'order_group_id' => $groupId],
             [
                 'coupon_code' => (string) $order->coupon_code,
-                'customer_id' => $order->customer_id ?? null,
+                // No customer for a GUEST checkout, which is what this column's own migration says of it: a guest order keeps an id from
+                // `guest_users`' own auto-increment counter in `orders.customer_id`, and that counter starts at 1 exactly as the
+                // customers' does, so writing it here would spend the allowance of the registered customer who happens to hold the same
+                // number. `usesByCustomer()` already answers null for a null customer, so a guest redemption is counted against the
+                // coupon's total and its budget and against nobody's personal limit.
+                'customer_id' => ($order->is_guest ?? 0) ? null : ($order->customer_id ?? null),
                 'storefront_country' => self::marketOf($order),
                 'discount' => self::discountOfTheGroup($groupId, (string) $order->coupon_code),
                 'currency_code' => self::currencyOf($order),
@@ -170,7 +175,9 @@ final class CouponRedemption
     {
         $columns = ['id', 'order_group_id', 'coupon_code', 'customer_id'];
 
-        foreach (['storefront_country', 'currency_code'] as $optional) {
+        // `is_guest` is what tells a guest order from a customer's, and it is read here so that a guest redemption is recorded against
+        // nobody; `PlatformSchemaCheck` counts the column as optional, and a tree without it has no guest orders to tell apart.
+        foreach (['is_guest', 'storefront_country', 'currency_code'] as $optional) {
             if (Schema::hasColumn('orders', $optional)) {
                 $columns[] = $optional;
             }

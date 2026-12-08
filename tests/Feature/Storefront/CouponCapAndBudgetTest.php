@@ -119,6 +119,35 @@ class CouponCapAndBudgetTest extends ApiAddressTestCase
         $this->assertEqualsWithDelta(5.0, (float) CouponRedemption::spent($couponId), 0.000001);
     }
 
+    /**
+     * A GUEST's redemption is the coupon's and nobody's: the ledger's `customer_id` is the column the per-customer limit is counted on, and
+     * a guest order's `orders.customer_id` is an id from `guest_users`' own counter, whose floor is 1 exactly as the customers' is. Writing
+     * it here would spend the allowance of whichever registered customer happens to hold the same number.
+     *
+     * The record is taken as the order's own transaction takes it, on an order the real checkout wrote and a guest copy of it, because
+     * there is no guest route in this world; what the guest checkout decides is `is_guest`, and that is the column being read.
+     */
+    public function test_a_guests_redemption_records_no_customer_and_leaves_the_allowance_of_the_customer_whose_id_it_shares(): void
+    {
+        $this->switchTheLimitsOn();
+        $couponId = $this->giveCoupon(code: 'FIVE', country: null, attributes: ['discount' => 5, 'limit' => 1]);
+        $stranger = $this->makeCustomer();
+        $this->redeemItOnce($stranger, 'FIVE');
+        $customer = $this->makeCustomer();
+
+        $guestOrderId = $this->aGuestsOrderUnder(customerId: $customer->id, copyOf: (int) DB::table('orders')->value('id'), couponCode: 'FIVE');
+        CouponRedemption::record($guestOrderId);
+
+        $guestGroup = DB::table('orders')->where('id', $guestOrderId)->value('order_group_id');
+        $this->assertNull(DB::table('coupon_redemptions')->where('order_group_id', $guestGroup)->value('customer_id'), 'a guest checkout has no customer, so the redemption records none');
+        $this->assertSame(0, CouponRedemption::usesByCustomer(customerId: $customer->id, couponCode: 'FIVE'), 'and it counts against the personal limit of nobody');
+        $this->assertSame(2, CouponRedemption::totalUses($couponId), 'while the coupon itself is two redemptions nearer whatever cap it is given');
+        $this->assertEqualsWithDelta(10.0, (float) CouponRedemption::spent($couponId), 0.000001, 'and its discount is money the coupon has given away');
+
+        $this->fillTheCart($customer, self::IN_HOUSE_PRODUCT);
+        $this->applyTheCoupon(customer: $customer, code: 'FIVE')->assertOk();
+    }
+
     /** One order GROUP is one redemption, so a checkout of two vendors writes one row -- and its discount is the group's, not one order's. */
     public function test_a_checkout_of_two_vendors_is_one_redemption_carrying_the_whole_groups_discount(): void
     {

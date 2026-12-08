@@ -5,11 +5,11 @@ namespace App\Http\Controllers\RestAPI\v3\seller;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Seller\PosCustomerResource;
 use App\Models\Coupon;
-use App\Models\Order;
 use App\Models\User;
 use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Utils\Convert;
 use App\Utils\Helpers;
+use App\Utils\OrderManager;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -180,9 +180,13 @@ class CouponController extends Controller
         $seller = $request->seller;
         $user_id = $request->user_id;
         if ($user_id != 0) {
-            $couponLimit = Order::where('customer_id', $user_id)
-                ->where('customer_type', 'customer')
-                ->where('coupon_code', $request['code'])->count();
+            // The one usage count (I1-14): this customer's OWN orders, one use per checkout rather than one per order row, and the
+            // redemption ledger's own figure where that is in use. The query it replaces counted by `customer_id` alone -- a guest id
+            // comes from `guest_users`' own counter and starts at 1 as the customers' does, so a stranger's guest order spent this
+            // customer's allowance -- and counted order ROWS, so one multi-vendor checkout spent three of them. Its
+            // `customer_type = 'customer'` looked like the guest filter and was not one: every writer of that column
+            // (OrderManager, OrderService, ChannelOrderMaterializer, the seller's own POS) writes that same word for a guest order too.
+            $couponLimit = OrderManager::countCouponUses(customerId: $user_id, couponCode: $request['code']);
 
             $coupon = Coupon::where(['code' => $request['code'], 'coupon_bearer' => 'seller'])
                 ->where('limit', '>', $couponLimit)

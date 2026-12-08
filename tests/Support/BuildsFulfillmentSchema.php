@@ -164,6 +164,9 @@ trait BuildsFulfillmentSchema
             $t->unsignedBigInteger('id')->primary();
             $t->unsignedBigInteger('customer_id')->nullable();
             $t->boolean('is_guest')->default(false);
+            // Written as 'customer' for a GUEST order too, by every writer of it, which is why a filter on it tells a guest order from
+            // nobody's; `is_guest` above is the column that does. Declared so a query that reads it is answered rather than refused.
+            $t->string('customer_type')->nullable();
             $t->string('order_status')->default('pending');
             $t->string('payment_status')->default('unpaid');
             $t->string('payment_method')->nullable();
@@ -179,6 +182,9 @@ trait BuildsFulfillmentSchema
             // The coupon quick view of the vendor panel counts the orders a coupon was used on, by `orders.coupon_code` against `coupons.code`
             // (2021_09_20_020716_add_coupon_code_to_orders_table). Without the column that read is a 500 instead of the answer under test.
             $t->string('coupon_code')->nullable();
+            // The checkout a coupon use is counted by: the orders of one checkout share a group, so a count of uses groups on this column
+            // (2021_10_04_153201_add_col_to_order_table, string with that default). Without it the count is a SQL error, not an answer.
+            $t->string('order_group_id')->default('def-order-group');
             $t->timestamps();
         });
 

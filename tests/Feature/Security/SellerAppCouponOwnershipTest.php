@@ -24,6 +24,9 @@ use Tests\TestCase;
  * OWNHOUSE, is where they differ and always did: the panel edits it, the app refuses it.
  * delete: unchanged by the fixes and pinned here, REPOINTED included: that vendor-added coupon, addressed to every vendor by the admin, is still
  * deletable by any vendor. Tightening that is a decision for the owner, not an accident of a later change.
+ * check-coupon: how often the customer has used the code, which is the one thing this route reads about the customer. It counted by `customer_id`
+ * alone and counted order ROWS, so a stranger's guest order spent the customer's allowance and one checkout of several vendors spent several uses;
+ * both are the one rule's business now (A2-10, I1-14), and the two cases at the end are what hold it.
  *
  * A staff member or an API key reaches these routes with the same shop id; only the owner's token is built here.
  */
@@ -268,5 +271,60 @@ class SellerAppCouponOwnershipTest extends TestCase
         $this->assertCouponNotFound($this->switchCoupon(code: 'MINE', status: 0, token: self::OTHER_VENDOR_TOKEN));
 
         $this->assertSame(expected: $before, actual: $this->storedCoupons());
+    }
+
+    // ---- the usage count behind check-coupon ----------------------------------------------------------------------------------------
+    //
+    // `orders.customer_id` holds an id from `guest_users`' own auto-increment counter for a guest checkout, and that counter starts at 1
+    // exactly as the customers' does, so the same integer names a registered customer and a guest. `is_guest` is the only column telling
+    // them apart, and `customer_type` -- which this route used to filter on -- is written 'customer' for both.
+
+    private function checkCoupon(string $code, int $customerId, float $orderAmount = 100.0): TestResponse
+    {
+        return $this->asVendor()->postJson('/api/v3/seller/coupon/check-coupon', ['code' => $code, 'user_id' => $customerId, 'order_amount' => $orderAmount]);
+    }
+
+    private function assertCouponInvalid(TestResponse $response): void
+    {
+        $response->assertStatus(202)->assertExactJson(['message' => translate('coupon_invalid')]);
+    }
+
+    /** An order as a checkout writes it: `customer_type` is 'customer' whether or not the buyer was one, and the orders of one checkout share a group. */
+    private function anOrderCarrying(string $code, int $customerId, string $group, bool $isGuest = false): void
+    {
+        DB::table('orders')->insert([
+            'id' => (int) DB::table('orders')->max('id') + 1, 'customer_id' => $customerId, 'is_guest' => $isGuest, 'customer_type' => 'customer',
+            'coupon_code' => $code, 'order_group_id' => $group, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+
+    /** The world's coupons carry a limit of 100; a case about the limit needs one it can reach. */
+    private function allowTheCoupon(string $code, int $uses): void
+    {
+        DB::table('coupons')->where('code', $code)->update(['limit' => $uses]);
+    }
+
+    public function test_a_guests_order_filed_under_the_customers_id_does_not_spend_the_customers_use_of_the_coupon(): void
+    {
+        $this->allowTheCoupon(code: 'MINE', uses: 1);
+        $this->anOrderCarrying(code: 'MINE', customerId: 1, group: 'a-guests-checkout', isGuest: true);
+
+        $this->checkCoupon(code: 'MINE', customerId: 1)->assertOk()->assertExactJson(['coupon_discount_amount' => 10]);
+
+        // And the count still has its teeth: the customer's OWN order spends the one use.
+        $this->anOrderCarrying(code: 'MINE', customerId: 1, group: 'the-customers-checkout');
+        $this->assertCouponInvalid($this->checkCoupon(code: 'MINE', customerId: 1));
+    }
+
+    public function test_one_checkout_of_two_vendors_spends_one_of_the_customers_uses_and_not_two(): void
+    {
+        $this->allowTheCoupon(code: 'MINE', uses: 2);
+        $this->anOrderCarrying(code: 'MINE', customerId: 1, group: 'one-checkout');
+        $this->anOrderCarrying(code: 'MINE', customerId: 1, group: 'one-checkout');
+
+        $this->checkCoupon(code: 'MINE', customerId: 1)->assertOk()->assertExactJson(['coupon_discount_amount' => 10]);
+
+        $this->anOrderCarrying(code: 'MINE', customerId: 1, group: 'another-checkout');
+        $this->assertCouponInvalid($this->checkCoupon(code: 'MINE', customerId: 1));
     }
 }

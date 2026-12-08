@@ -20,6 +20,7 @@ use App\Services\ProductService;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Traits\CalculatorTrait;
 use App\Traits\CommonTrait;
+use App\Utils\OrderManager;
 use App\Utils\ProductManager;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -247,7 +248,9 @@ class POSController extends BaseController
         $cartId = session(SessionKey::CURRENT_USER);
         $userId = $this->cartService->getUserId();
         if ($userId != 0) {
-            $usedCoupon = $this->orderRepo->getListWhere(filters: ['customer_type' => 'customer', 'coupon_code' => $request['coupon_code'], 'customer_id' => $userId])->count();
+            // The one usage count (I1-14); see OrderManager::countCouponUses. The filters it replaces counted a stranger's guest order
+            // as this customer's, counted order ROWS rather than checkouts, and read `customer_type` as a guest filter, which it is not.
+            $usedCoupon = OrderManager::countCouponUses(customerId: $userId, couponCode: $request['coupon_code']);
             $coupon = $this->couponRepo->getFirstWhereFilters(
                 filters: [
                     'code' => $request['coupon_code'],

@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Services\Analytics\Analytics;
 use App\Models\Cart;
 use App\Models\Coupon;
-use App\Models\Order;
 use App\Models\Product;
 use App\Models\Shop;
 use App\Utils\CartManager;
@@ -24,9 +23,10 @@ class CouponController extends Controller
 
         $coupons = Coupon::with('seller.shop')
             ->forStorefront()
-            ->withCount(['order' => function ($query) use ($customer_id) {
-                $query->where(['customer_id' => $customer_id]);
-            }])
+            // This list counts nothing. It used to declare `withCount(['order' => ...])` here, and the `select()` below -- which comes
+            // after it -- replaced the column list and dropped the subquery, so `order_count` never reached the answer; measured on the
+            // answer's own keys by StorefrontCouponCustomerViewTest. Adding it back is adding a key to a published answer, so it is a
+            // deliberate change with its shape pinned, not a line restored. Where the count IS read is applicable_list() below.
             ->where(['status' => 1])
             ->whereIn('customer_id', [$customer_id, '0'])
             ->whereDate('start_date', '<=', now())
@@ -57,7 +57,7 @@ class CouponController extends Controller
                 ->with('seller.shop')
                 ->select('coupons.*', DB::raw('DATE(expire_date) as plain_expire_date'))
                 ->withCount(['order' => function ($query) use ($customer_id) {
-                    $query->where('customer_id', $customer_id);
+                    $query->ownedByCustomer(customerId: $customer_id);
                 }])
                 ->whereIn('customer_id', [$customer_id, '0'])
                 ->whereDate('start_date', '<=', now())
@@ -90,8 +90,10 @@ class CouponController extends Controller
                 return (($data->order_count < $data->limit) || empty($data->limit)) && ($data->start_date <= now() && $data->expire_date >= now());
             });
 
-            $customer_order_count = Order::where('customer_id', $customer_id)->count();
-            if ($customer_order_count > 0) {
+            // The one first-order rule, which carries the per-market clause (Q-04) and asks only this customer's own orders: counting by
+            // `customer_id` alone counted a stranger's GUEST order as theirs, because a guest id comes from `guest_users`' own counter and
+            // starts at 1 as the customers' does, and took the coupon off the list of somebody entitled to it.
+            if (OrderManager::customerHasOrderedBefore(customerId: $customer_id)) {
                 $coupons = $coupons->filter(function ($data) {
                     return $data->coupon_type != 'first_order';
                 });
