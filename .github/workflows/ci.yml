@@ -7,6 +7,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      rehearse_release_stages:
+        description: 'Also rehearse the six release stage packages (needs the gcc/release/* branches; a few minutes)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -448,6 +453,48 @@ jobs:
           coverage: none
       - name: Scan the lines this change adds
         run: php scripts/ci/leak-guard.php --base="${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}"
+
+  # Refuses a change that adds Arabic text no native reader has been given. The reader's list is generated from what UNMERGED work
+  # adds, so the day work merges its lines leave the list and the gate empties itself: 120 lines of rounds 15 to 17 were on no list
+  # at all when this was added (2026-12-08). This reads every path except documents, tests and built files -- a hard-coded Arabic
+  # string in a blade or a seeder is the one nobody would think to list -- and prints the text, which is for reading and not a secret.
+  arabic-review-guard:
+    name: Every Arabic line added is on the reader's list
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - name: Check the Arabic lines this change adds against docs/gcc/ARABIC_TEXT_FOR_REVIEW.md
+        run: php scripts/ci/arabic-review-guard.php --base="${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}"
+
+  # The six stage packages of the release plan, built, applied and taken back on a scratch copy of the baseline. Off unless a dispatch
+  # asks for it, deliberately: every input is a frozen commit and every tool it runs is the copy its own release carries, so the answer
+  # cannot differ between two heads of this repository, and running it per push would re-prove the same fact for several minutes each
+  # time. tests/Unit/Ci/ReleaseStageRehearsalMatchesThePlanTest holds the numbers it asserts against the plan's own tables on every run,
+  # which is the part that CAN change. It needs the release branches, and reaches no server, no database and no production.
+  release-stage-rehearsal:
+    name: The six release stage packages build, apply and roll back on a copy of the baseline
+    if: inputs.rehearse_release_stages
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - name: Fetch the release branches the stage packages are built from
+        run: git fetch --quiet origin 'refs/heads/gcc/release/*:refs/remotes/origin/gcc/release/*'
+      - name: Rehearse the plan's By stage recipe and assert its own numbers
+        run: bash docs/gcc/tools/rehearse_release_stages.sh "${{ runner.temp }}/rehearsal"
 
   # Builds exactly what would be deployed to the server (the added and modified files of this pull request, with the checksum of
   # each file's baseline version) so it can be downloaded, read and checked before anyone deploys anything. This job deploys nothing.

@@ -29,6 +29,14 @@
  * The documents name several heads per repository, the reports having been written over weeks, and this pins to the first one the directory
  * names. That is the simplification this repository's own check has always made, and it is why the report prints which SHA it used.
  *
+ * ## What it does NOT follow, so that its own count is not read wider than it is
+ *
+ * A citation here is `<repo>:<path>:<line>`. A tracker criterion that names its evidence as a CLASS -- `ATopUpCreditsWhatWasPaidTest
+ * (10 tests / 19 assertions)` -- carries no path, so this script counts no citation for it and reports no fault about it. That is the
+ * trackers' most common form of evidence, and it is checked instead by `tests/Unit/Ci/EveryTestACriterionNamesIsInTheTreeTest.php`,
+ * which fails when a criterion names a class that is no file under `tests/`. Read the two together: `0 unresolved` here means every
+ * path-and-line citation can be followed, not that every named test exists.
+ *
  * ## It also counts the rows that carry no file at all
  *
  * A citation that resolves says nothing about a finding that cites no file. Each report's table rows are counted: how many carry both a

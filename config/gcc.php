@@ -1298,6 +1298,26 @@ return [
     'notifications' => [
         'profiles' => filter_var(env('GCC_NOTIFICATION_PROFILES', false), FILTER_VALIDATE_BOOLEAN),
 
+        // Whether an admin PUSH BROADCAST asks the marketing stop before it is published (I1-07). OFF, which is the platform of today: a
+        // broadcast is published to the topic of every market it names, whatever state those markets are in.
+        //
+        // On, a market that may not sell -- paused in any mode, a draft, ready but not active, or without what it needs to sell -- is not
+        // published to, because a broadcast is classified `push`/`notification` = MARKETING and a marketing message to a market that cannot
+        // take an order invites a purchase nobody can make. The broadcast is still STORED for every market it names, so it stays in those
+        // customers' in-app list and is theirs to read once the market sells again; only the push is withheld. An operator whose chosen
+        // markets are all stopped is told the send failed, rather than reading "sent successfully" about a message that reached nobody.
+        //
+        // It is a switch of its own, and off, for a reason that is not caution for its own sake: the existing behaviour is what five tests
+        // of `BroadcastMarketTest` pin through the real admin route, and on an installation whose storefront LIFECYCLE table has not been
+        // migrated every non-default market reads as a DRAFT -- so switching this on before that migration would withhold every
+        // market-targeted broadcast. Turning it on is the operator's decision, taken once their markets carry real lifecycle records.
+        //
+        // An UNMARKED broadcast is never narrowed by this, whatever the switch says. It goes to the one platform-wide topic it has always
+        // gone to, which is also what a customer app older than the market topics subscribes to, so there is no per-market topic to drop;
+        // filtering it could only mean suppressing the broadcast for everybody because one market is paused, which would change the
+        // behaviour of a Saudi installation, where every broadcast is unmarked.
+        'broadcast_asks_the_marketing_stop' => filter_var(env('GCC_NOTIFICATION_BROADCAST_ASKS_THE_MARKETING_STOP', false), FILTER_VALIDATE_BOOLEAN),
+
         // How many attempts ONE message gets (I1-09). It ships at 1 -- one attempt, no retry, which is exactly what this platform does
         // today: `PushNotificationTrait::sendNotificationToHttp()` catches and returns false, and `EmailTemplateTrait`'s catch block is
         // EMPTY, so a transient failure (an SMTP connection reset, an FCM 503, a token minted a second before it expired) simply lost the

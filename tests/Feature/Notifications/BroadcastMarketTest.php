@@ -184,6 +184,126 @@ class BroadcastMarketTest extends ApiAddressTestCase
         $this->assertSame(0, DB::table('notifications')->count(), 'the broadcast was stored although it was refused');
     }
 
+    /**
+     * I1-07: a market that may not sell is not told about offers.
+     *
+     * A broadcast is classified `push`/`notification` = MARKETING by {@see \App\Services\Notification\NotificationTypeRegistry}, and
+     * three of the four marketing types already asked {@see \App\Services\Storefront\StorefrontMarketingStop} before they went out. The
+     * fourth was this one -- the widest-reaching message the platform sends was the one that did not ask, so a customer of a market that
+     * cannot take an order was invited to place one.
+     *
+     * **Every case ABOVE this point is the switch-off control and is deliberately left alone.** The behaviour is behind
+     * `gcc.notifications.broadcast_asks_the_marketing_stop`, off as it ships, so a Saudi installation broadcasts exactly as it does today;
+     * `test_a_broadcast_for_kuwait_is_published_to_kuwaits_topic_only` is the paired measurement of that, on the same market the first case
+     * below withholds.
+     *
+     * The three-way discriminator these cases turn on is one this fixture already had, measured rather than arranged: Saudi Arabia is the
+     * default market and may sell; Kuwait and the Emirates are `active` in configuration but no lifecycle row exists in this light world, so
+     * they read as DRAFT and may not sell; Oman is not served at all. So a filter that dropped every market would fail the Saudi case, and
+     * one that dropped none would fail the Kuwaiti case -- which is what makes a green run here mean something.
+     */
+    public function test_a_broadcast_does_not_ask_the_marketing_stop_on_an_installation_that_never_turned_it_on(): void
+    {
+        $this->assertFalse(app(BroadcastMarkets::class)->asksTheMarketingStop(), 'the stop is asked where nothing switched it on');
+    }
+
+    /** The market that may not sell: nothing is published, the operator is told, and the broadcast is still THEIRS to read once it sells. */
+    public function test_with_the_stop_on_a_market_that_may_not_sell_is_not_published_to(): void
+    {
+        $this->askTheMarketingStop();
+
+        $this->broadcast(title: 'Kuwaiti weekend sale', markets: ['KW']);
+
+        $this->assertSame([], $this->topicsPublished(), 'a market that may not sell was told about offers');
+        // Only the push is withheld. The row is stored for the market it names, so the message is not lost and the operator is not left to
+        // read "sent successfully" about a push that reached nobody.
+        $this->assertSame('["KW"]', DB::table('notifications')->value(BroadcastMarkets::COLUMN));
+        $this->assertContains('warning:' . translate('push_notification_failed'), $this->toastsQueued());
+        $this->assertContains('Kuwaiti weekend sale', $this->inboxTitlesOf(market: 'KW'), 'the broadcast was withheld from the inbox too');
+    }
+
+    /** And the market that may sell is still published to, which is what stops this from being a filter that drops everything. */
+    public function test_with_the_stop_on_the_market_that_may_sell_is_still_published_to(): void
+    {
+        $this->askTheMarketingStop();
+
+        $this->broadcast(title: 'Saudi weekend sale', markets: ['SA']);
+
+        $this->assertSame(['sixvalley_SA'], $this->topicsPublished(), 'the market that may sell was not published to');
+        $this->assertNotContains('warning:' . translate('push_notification_failed'), $this->toastsQueued());
+    }
+
+    public function test_with_the_stop_on_a_broadcast_of_two_markets_reaches_only_the_one_that_may_sell(): void
+    {
+        $this->askTheMarketingStop();
+
+        $this->broadcast(title: 'Gulf weekend sale', markets: ['SA', 'KW']);
+
+        $this->assertSame(['sixvalley_SA'], $this->topicsPublished());
+        // The STORED markets are every market the operator chose, unnarrowed: what a broadcast is for does not change because one of its
+        // markets is paused for an afternoon, and the Kuwaiti customer still finds it in their inbox.
+        $this->assertSame('["SA","KW"]', DB::table('notifications')->value(BroadcastMarkets::COLUMN));
+    }
+
+    /** The stop's second reason, which is not the same as the first: Oman is configured but the platform does not serve it. */
+    public function test_with_the_stop_on_a_market_the_platform_does_not_serve_is_not_published_to(): void
+    {
+        $this->askTheMarketingStop();
+
+        $this->broadcast(title: 'Omani weekend sale', markets: ['OM']);
+
+        $this->assertSame([], $this->topicsPublished(), 'a market the platform does not serve was told about offers');
+    }
+
+    /**
+     * An UNMARKED broadcast is deliberately not narrowed, and this is the case that pins it.
+     *
+     * It goes to the one platform-wide topic it has always gone to, which is also what a customer app older than the market topics
+     * subscribes to -- so there is no per-market topic to drop, and filtering it could only mean suppressing the broadcast for EVERY market
+     * because one is paused. On a Saudi installation every broadcast is unmarked, so narrowing this would be a change to the behaviour of
+     * the platform that runs today, which this criterion is not a licence to make.
+     */
+    public function test_with_the_stop_on_an_unmarked_broadcast_still_goes_to_the_platform_wide_topic(): void
+    {
+        $this->askTheMarketingStop();
+
+        $this->broadcast(title: 'Platform news', markets: []);
+
+        $this->assertSame([self::PLATFORM_WIDE_TOPIC], $this->topicsPublished());
+    }
+
+    /**
+     * A resend asks the question afresh: a market that was selling when the broadcast first went out may be paused now.
+     *
+     * And nothing is counted as a resend, because the count is what a reader uses to tell how many times this message actually went out.
+     */
+    public function test_with_the_stop_on_a_resend_to_a_stopped_market_publishes_nothing_and_counts_nothing(): void
+    {
+        $this->storeBroadcast(title: 'Kuwaiti sale', markets: ['KW']);
+        $this->askTheMarketingStop();
+        $id = DB::table('notifications')->value('id');
+
+        $response = app(NotificationController::class)->resendNotification(Request::create(uri: '/admin/notification/resend-notification', method: 'POST', parameters: ['id' => $id]));
+
+        $this->assertFalse($response->getData(true)['success'], 'the resend reported a send that reached nobody');
+        $this->assertSame([], $this->topicsPublished());
+        $this->assertSame(0, (int) DB::table('notifications')->where('id', $id)->value('notification_count'), 'a resend that published nothing was counted');
+    }
+
+    private function askTheMarketingStop(): void
+    {
+        config(['gcc.notifications.broadcast_asks_the_marketing_stop' => true]);
+    }
+
+    /** The toasts the admin screen queued, as `type:message`, so a send that reached nobody can be told from one that did. */
+    private function toastsQueued(): array
+    {
+        return array_map(
+            static fn (array $toast): string => $toast['type'] . ':' . $toast['message'],
+            session('laravel-toaster-magic::messages', []),
+        );
+    }
+
     /** @param list<string> $markets */
     private function broadcast(string $title, array $markets): void
     {
@@ -234,8 +354,10 @@ class BroadcastMarketTest extends ApiAddressTestCase
         Schema::dropIfExists('notifications');
         Schema::create('notifications', static function (Blueprint $table): void {
             $table->id();
-            $table->string('sent_by')->nullable();
-            $table->string('sent_to')->nullable();
+            // The defaults of the real migration, not nullable columns: a row the admin screen writes carries no `sent_to` of its own, and
+            // production gives it `customer`, which is what puts an admin broadcast in the customer inbox at all.
+            $table->string('sent_by')->default('system');
+            $table->string('sent_to')->default('customer');
             $table->string('title')->nullable();
             $table->text('description')->nullable();
             $table->unsignedInteger('notification_count')->default(0);

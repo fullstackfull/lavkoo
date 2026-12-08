@@ -121,6 +121,9 @@ class VendorTransactionReportFiguresPerDateFilterTest extends TestCase
     /** The week filter of the ORDER chart, whose seven groups are seven weekdays, keyed by name on both sides. */
     public function test_the_order_chart_reports_each_sale_against_its_weekday(): void
     {
+        // Across a week's last midnight the write and the report query are in two different weeks, and the sale is outside the range.
+        $this->freezeTime();
+
         $midweek = now()->startOfWeek()->addDays(2);
 
         $this->aVendorSale(on: $midweek, amount: 100);
@@ -156,6 +159,9 @@ class VendorTransactionReportFiguresPerDateFilterTest extends TestCase
     /** The week filter of the EXPENSE chart. */
     public function test_the_expense_chart_reports_each_discount_against_its_weekday(): void
     {
+        // Across a week's last midnight the write and the report query are in two different weeks, and the sale is outside the range.
+        $this->freezeTime();
+
         $midweek = now()->startOfWeek()->addDays(2);
 
         $this->aSellerBorneDiscount(on: $midweek, discount: 10);
@@ -195,6 +201,8 @@ class VendorTransactionReportFiguresPerDateFilterTest extends TestCase
      */
     private function twoDaysOfThisMonthSharingAWeekday(): array
     {
+        $this->freezeTime();
+
         $first = now()->startOfMonth()->setTime(9, 0);
         $later = $first->copy()->addDays(7);
 

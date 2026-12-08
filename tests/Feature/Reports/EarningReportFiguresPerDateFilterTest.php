@@ -167,6 +167,9 @@ class EarningReportFiguresPerDateFilterTest extends TestCase
     /** The week filter, whose seven groups are seven distinct weekdays, so the ordinal and the name agree one for one here too. */
     public function test_the_week_filter_reports_each_days_figures_against_that_weekday(): void
     {
+        // Across a week's last midnight the write and the report query are in two different weeks, and the sale is outside the range.
+        $this->freezeTime();
+
         $midweek = now()->startOfWeek()->addDays(2);
 
         $this->anAdminSale(on: $midweek, amount: 100, tax: 10);
@@ -290,6 +293,8 @@ class EarningReportFiguresPerDateFilterTest extends TestCase
      */
     private function twoDaysOfThisMonthSharingAWeekday(): array
     {
+        $this->freezeTime();
+
         $first = now()->startOfMonth()->setTime(9, 0);
         $later = $first->copy()->addDays(7);
 

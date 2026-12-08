@@ -1,5 +1,5 @@
 {
-    "what_this_is": "The owner scope of every table a migration of this repository creates (A1-10). TableOwnershipTest reads it: a migration that creates a table absent from this file fails, and an entry no migration creates fails too, so the register can neither fall behind the schema nor keep a name the schema has dropped.",
+    "what_this_is": "The owner scope of every table a migration of this repository creates (A1-10), the modules' own migrations included, and -- in `given_an_owner_by_this_programme` -- of every table it does NOT create but DOES give an owner column to. The platform's core tables arrive in `installation/backup/database.sql`, which is not in the tree, so no create scan can see them; that is why six of this programme's own market decisions and three of its company decisions sat unrecorded here while the code acted on them. TableOwnershipTest reads it: a migration that creates a table absent from this file fails, an entry no migration creates fails too, and a table this programme gives an owner column to and does not record fails as well, so the register can neither fall behind the schema nor keep a name the schema has dropped.",
     "scopes": {
         "global": "One row set serves the whole platform. There is nothing per country to carry.",
         "country": "The row belongs to one of the six markets and says so in a column of its own.",
@@ -11,13 +11,16 @@
         "provider_account": "The row belongs to one carrier or fulfillment provider account.",
         "channel_account": "The row belongs to one marketplace account.",
         "derived": "The row carries no owner column: it reads one through the parent `by` names. Discovery 03 counts about 150 tables of this kind, and giving each a country_id instead is what DECISIONS guardrail 3 forbids.",
-        "inherited": "Created by the single-market platform, before an owner scope was a question anyone asked of a table. Its scope is NOT decided, and deciding it is A1-10's remaining work. No NEW table may be classified this way: the guard pins this set, so it can only shrink."
+        "inherited": "Created by the single-market platform, before an owner scope was a question anyone asked of a table. Its scope is NOT decided, and deciding it is A1-10's remaining work. No NEW table may be classified this way: the guard pins this set, so it can only shrink.",
+        "module_unscoped": "Created by a module's own migrations, carries no owner key, and no read asks one of it today. Its scope is NOT decided: unlike `global`, the claim is not that there is nothing per country to carry -- it is that the module was written before the six-market question was asked of it, and the answer is open. Frozen by name like `inherited`, so the bucket can only shrink."
     },
     "rules": [
         "Every table any migration creates has an entry here.",
         "Every scope other than `global` and `inherited` names in `by` the column, or the path through a parent, that carries the owner.",
         "`inherited` is frozen: the guard fails when a table is added to it.",
-        "A migration that passes a variable to Schema::create cannot be read statically, so it names its tables in `declares`."
+        "A migration that passes a variable to Schema::create cannot be read statically, so it names its tables in `declares`.",
+        "`module_unscoped` is frozen too: the guard fails when a table is added to it, so a module table cannot be filed as undecided after today.",
+        "A table this programme gives an owner column to but does not create is recorded in `given_an_owner_by_this_programme`, one entry per owner axis with the migration that adds the column. It stays out of `tables`, which speaks only for what a migration creates."
     ],
     "declares": {
         "2026_12_05_120000_create_customer_market_balance_accounts.php": [
@@ -97,6 +100,106 @@
         "wallet_transactions",
         "withdrawal_methods"
     ],
+    "module_unscoped_frozen_at": [
+        "blog_categories",
+        "blog_seos",
+        "blog_translations",
+        "blogs"
+    ],
+    "given_an_owner_by_this_programme": {
+        "admin_wallets": {
+            "owners": [
+                {
+                    "scope": "legal_entity",
+                    "by": "legal_entity_id",
+                    "added_by": "2027_01_24_100001_add_company_and_currency_to_admin_wallets_table.php",
+                    "why": "The platform's own wallet has held exactly one row -- `admin_id` 1 -- since the platform was built, so without this column the commission, inhouse earning, delivery charge, tax and pending amount of every market are added into one set of figures: riyals and dinars in one `inhouse_earning`. Indexed `(admin_id, legal_entity_id, currency_code)`, which is how `PlatformWalletChain` selects a chain's row. Nullable, and nothing writes it until `gcc.ledgers.platform_wallet_keyed_by_entity_and_currency` is on (E-17.3)."
+                }
+            ]
+        },
+        "coupons": {
+            "owners": [
+                {
+                    "scope": "storefront",
+                    "by": "storefront_country",
+                    "added_by": "2026_12_01_100000_add_storefront_country_to_coupons_table.php",
+                    "why": "`CouponCountry` is the rule and `StaffCountryScope::coversEveryCoupon()` the enforcement. `customer_id` and `seller_id` say who a coupon was issued for and by, and both were added by the single-market platform's own 2022 migration; the MARKET is this column."
+                }
+            ]
+        },
+        "orders": {
+            "owners": [
+                {
+                    "scope": "storefront",
+                    "by": "storefront_country",
+                    "added_by": "2026_11_26_100000_add_storefront_snapshot_to_orders_table.php",
+                    "why": "Stamped once at placement by `OrderStorefrontSnapshot::record()` and never rewritten, beside `currency_code` and `currency_rate`. The row also carries `seller_id` and `customer_id`, which scope it for a vendor's and for a customer's reads; the MARKET owner is this column. Nothing is stamped while the storefront switches are off, so an order of the single-market platform records no market and is read as the default storefront's."
+                },
+                {
+                    "scope": "legal_entity",
+                    "by": "legal_entity_id",
+                    "added_by": "2026_11_27_100100_add_legal_entity_to_orders_table.php",
+                    "why": "The company an order was sold by, with `entity_snapshot` freezing a copy of its identity so a later change of the company's name or tax number never rewrites what an order says (GCC-13, D1-03). Nullable and unwritten until legal entities are on; an order that exists today is read as sold by the Saudi company in the platform's own settings, as every order was before."
+                }
+            ]
+        },
+        "products": {
+            "owners": [
+                {
+                    "scope": "storefront",
+                    "by": "storefront_country",
+                    "added_by": "2026_11_25_100000_add_storefront_country_to_products.php",
+                    "why": "A1-10's one owner: a product belongs to exactly one market. `StorefrontCatalog` narrows every catalogue read to it, and cart rows derive their market from the product rather than carrying one of their own. Defaults to SA and carries no index, so Saudi behaviour is unchanged."
+                },
+                {
+                    "scope": "legal_entity",
+                    "by": "legal_entity_id",
+                    "added_by": "2026_11_27_100200_add_legal_entity_to_products_table.php",
+                    "why": "The company half of a product's selling scope: `StorefrontCatalog` compares it when an order is written (one selling company per order) and `LegalEntityRegistry` answers with it when asked who sells a product in a storefront. Nullable, which reads as a product that names no company -- the state the whole catalogue is in before anybody registers one -- and a product that names none never disagrees with one that does, so nothing is refused for lack of a company."
+                }
+            ]
+        },
+        "redirects": {
+            "owners": [
+                {
+                    "scope": "storefront",
+                    "by": "storefront_country",
+                    "added_by": "2026_12_26_100000_add_storefront_country_to_redirects_table.php",
+                    "why": "A slug change's 301 belongs to the market whose storefront served the old address (A1-V2), so one old slug can redirect to two different places in two markets."
+                }
+            ]
+        },
+        "shipping_methods": {
+            "owners": [
+                {
+                    "scope": "storefront",
+                    "by": "storefront_country",
+                    "added_by": "2026_12_22_100000_add_storefront_country_to_shipping_methods.php",
+                    "why": "`StorefrontShippingMethods` reads it and the checkout refuses a method of another market (H1-08/H1-14). This is the table A1-10's card already named as carrying an owner column while going unrecorded here, which is the gap this section closes."
+                }
+            ]
+        },
+        "themes": {
+            "owners": [
+                {
+                    "scope": "storefront",
+                    "by": "storefront_country",
+                    "added_by": "2026_12_04_100000_add_storefront_country_to_themes_table.php",
+                    "why": "A theme belongs to a market, which is what makes a theme VERSION `derived` through `theme_id`, and a version's sections and blocks derived through it in turn."
+                }
+            ]
+        },
+        "vendor_ledger_entries": {
+            "owners": [
+                {
+                    "scope": "legal_entity",
+                    "by": "legal_entity_id",
+                    "added_by": "2026_11_27_100300_add_legal_entity_to_vendor_ledger_entries_table.php",
+                    "why": "The company a seller's money was earned, charged or paid under (GCC-13, D1-03, E-17.2). `VendorLedger` writes it from the order's own frozen company for an entry that has an order, and from the entries a correction draws on for one that has not. The migration's own docblock states this section's boundary in as many words: the table has no migration anywhere in this repository, so the migration makes no claim about the shape it is adding to and does nothing at all where the table is absent."
+                }
+            ]
+        }
+    },
     "tables": {
         "abandoned_cart_reminders": {
             "scope": "derived",
@@ -117,11 +220,22 @@
         },
         "address_regions": {
             "scope": "country",
-            "by": "country_code"
+            "by": "country_code",
+            "why": "The one list of places the whole platform shares, and each place names the country it is in (`country_code`): a region or a city belongs to exactly one market, and couriers, warehouses and marketplaces are mapped to its id rather than keeping lists of their own. Names are never keys, so the country is what tells two places of the same name apart."
         },
         "admin_country_scopes": {
             "scope": "country",
-            "by": "country"
+            "by": "country",
+            "why": "The countries one employee works with (GCC-14c), which is the whole purpose of the table: one row per employee and country, written only by `gcc:staff-country:assign` and `gcc:staff-country:revoke` on the server, never by a route. An employee with no row is not restricted, so the market is the only thing a row says and an empty table changes nothing for anybody."
+        },
+        "ai_setting_logs": {
+            "scope": "seller",
+            "by": "seller_id",
+            "why": "The row counts how much one seller has generated against the provider's limit: `seller_id` is indexed and is the only owner in the table. The market the seller sells in is the seller's, not this row's."
+        },
+        "ai_settings": {
+            "scope": "global",
+            "why": "One row per AI provider -- `ai_name`, `base_url`, `api_key`, `organization_id`, the two generation limits and `settings` -- and a provider credential is not a thing a market has one of. `AIProviderManager` picks the active provider from these rows for the whole platform, so there is genuinely nothing per country to carry."
         },
         "amazon_feed_submissions": {
             "scope": "derived",
@@ -139,7 +253,8 @@
         },
         "attribute_option_values": {
             "scope": "storefront",
-            "by": "market, and a null market is the answer every market gets"
+            "by": "market, and a null market is the answer every market gets",
+            "why": "An option value an operator recorded for one attribute (B-18), and a size chart is not the same in every market -- a Kuwaiti size is not a Saudi one. `market` is NOT NULL and the EMPTY STRING means offered in all of them, for the reason `products.storefront_country` is not nullable: in MySQL and MariaDB a NULL never equals another NULL, so a unique key over a nullable market would not stop two identical rows."
         },
         "audit_logs": {
             "scope": "storefront",
@@ -151,6 +266,22 @@
         },
         "billing_addresses": {
             "scope": "inherited"
+        },
+        "blog_categories": {
+            "scope": "module_unscoped",
+            "why": "name, slug, status and a click count. As `blogs` above: no owner key, no market-aware read, and the decision open."
+        },
+        "blog_seos": {
+            "scope": "module_unscoped",
+            "why": "The post's SEO fields, hanging off `blog_id`. It is NOT `derived`: a derived entry promises that the parent answers the ownership question, and `blogs` has no owner key to answer it with, so a path to it would name nothing."
+        },
+        "blog_translations": {
+            "scope": "module_unscoped",
+            "why": "Locale rows for whatever `translation_type`/`translation_id` names -- today the module's own posts and categories. The platform's other translation table, `translations`, is in the frozen `inherited` bucket for the same reason: a locale is not an owner, and the rows it translates have no owner to inherit."
+        },
+        "blogs": {
+            "scope": "module_unscoped",
+            "why": "The post carries slug, readable_id, category, writer, title, description, publish and draft state, and no owner key of any kind. Nothing in `Modules/Blog` reads a storefront, market or country -- the model's only global scope is `translate` -- so one set of posts serves all six markets today. Whether editorial content should be per market is an open question and not something this register may answer by calling it `global`."
         },
         "bnpl_attempt_operations": {
             "scope": "derived",
@@ -218,7 +349,8 @@
         },
         "cross_border_shipping_rates": {
             "scope": "storefront",
-            "by": "source, the selling market the rate is quoted from"
+            "by": "source, the selling market the rate is quoted from",
+            "why": "A row is a ROUTE and not a destination (H1-07): Riyadh to Kuwait City and Kuwait City to Riyadh are two prices, from two warehouses, in two currencies, which `shipping_zones` cannot say because a zone has no source. `source` is the selling market the rate is quoted from, and the figures are that storefront's own currency at three decimals, because the dinar and the rial have three."
         },
         "customer_market_loyalty_accounts": {
             "scope": "customer",
@@ -297,7 +429,8 @@
         },
         "fulfillment_routing_rules": {
             "scope": "country",
-            "by": "country"
+            "by": "country",
+            "why": "Which location an order is routed from, and routing is a per-market decision: a rule names the `country` it applies to, so Kuwait can be served from a Kuwaiti location while Saudi Arabia keeps being served as it is today. Additive and guarded, with no foreign key to the platform's own tables."
         },
         "gateway_confirmations": {
             "scope": "derived",
@@ -344,11 +477,13 @@
         },
         "legal_entities": {
             "scope": "legal_entity",
-            "by": "id, one row per country (country unique)"
+            "by": "id, one row per country (country unique)",
+            "why": "The company that sells in a storefront (GCC-13, D1-03), and the approved rule is ONE company for each country -- which is why `country` is unique and the row's own identity is the market's. On MySQL and MariaDB it is compared byte for byte, as PHP compares it. The entities themselves are facts the owner and counsel supply."
         },
         "legal_entity_invoice_numbers": {
             "scope": "legal_entity",
-            "by": "legal_entity_id, with series_key carrying the series the number was drawn from"
+            "by": "legal_entity_id, with series_key carrying the series the number was drawn from",
+            "why": "An invoice series belongs to the company that issues it (GCC-13, D1-03), and a tax authority reads a series as that company's own, unbroken: the platform's order id is shared by six markets, so two companies' invoices interleave in one sequence. `legal_entity_id` is the owner and `series_key` the series the number was drawn from; `(series_key, number)` is unique so a number cannot be issued twice, and `order_id` is unique so an order cannot be given a second one."
         },
         "login_setups": {
             "scope": "inherited"
@@ -473,16 +608,23 @@
         "order_status_histories": {
             "scope": "inherited"
         },
+        "order_taxes": {
+            "scope": "derived",
+            "by": "system_tax_setup_id -> system_tax_setups.country_code",
+            "why": "The tax actually charged on an order line, copied at the time of the charge. It also holds `order_id`/`order_type` and `seller_id`/`seller_type`, but both order columns are nullable and both are polymorphic, so the owner is read through the one column that is neither: `system_tax_setup_id`. What the row records about the money -- name, rate, amount, before and after -- is an immutable copy and is not read for ownership."
+        },
         "order_transactions": {
             "scope": "inherited"
         },
         "payment_gateway_accounts": {
             "scope": "storefront",
-            "by": "storefront_country, with legal_entity_id beside it"
+            "by": "storefront_country, with legal_entity_id beside it",
+            "why": "A company's own account at a gateway (D2-07, D2-08, D2-09): the credentials a market's payments are taken with are that market's, and the unique key `(storefront_country, gateway, environment)` is what makes 'the live Kuwait account' name one row. While a country has no row the one platform-wide `addon_settings` row answers for it, which is how Saudi Arabia keeps working with an empty table (GCC-19)."
         },
         "payment_routing_rules": {
             "scope": "country",
-            "by": "country"
+            "by": "country",
+            "why": "Which gateway a payment is routed to, per `country`: the rule exists so a market can be routed differently without touching another. The model, the service and the admin screen were shipped against this table and no migration created it, so the table is per market because the code that reads it always was."
         },
         "phone_or_email_verifications": {
             "scope": "inherited"
@@ -652,7 +794,8 @@
         },
         "shipping_rule_drafts": {
             "scope": "storefront",
-            "by": "target_country, with source_country naming where the draft was copied from"
+            "by": "target_country, with source_country naming where the draft was copied from",
+            "why": "A shipping rule copied TOWARDS another market as an unpublished draft (H1-14, the owner's ruling of 2026-11-25). `target_country` is the market the draft is for and `source_country` names where it was copied from, because a copy is only meaningful as a pair of markets. It is a table of its own so that no storefront query can reach a draft at all."
         },
         "shipping_types": {
             "scope": "inherited"
@@ -679,23 +822,46 @@
         },
         "storefront_entity_visibility": {
             "scope": "storefront",
-            "by": "storefront_country"
+            "by": "storefront_country",
+            "why": "The mapping that says which storefront shows a catalogue entity (B-11, B-13, B-15, B-16). The central row of a category, brand, banner, coupon or campaign is never touched, so the MARKET of a shown entity lives here and nowhere else; with no rows every storefront shows exactly what it shows today."
         },
         "storefront_legal_acceptances": {
             "scope": "storefront",
-            "by": "storefront_country, with legal_entity beside it"
+            "by": "storefront_country, with legal_entity beside it",
+            "why": "The record that a customer accepted one legal text in one storefront (GCC-11). What was accepted differs by market -- each storefront publishes its own text -- so an acceptance is only provable when it names the storefront as well as the version and hash of the text."
         },
         "storefront_legal_documents": {
             "scope": "storefront",
-            "by": "country_code"
+            "by": "country_code",
+            "why": "The legal text each storefront publishes (GCC-11): one row per version of one document for one country and locale, because a market's terms, privacy policy and return policy are its own and a storefront may sell only once its required types have published, approved, non-template text."
         },
         "subscriptions": {
             "scope": "storefront",
             "by": "storefront_country, NULL being the default storefront's",
             "why": "The newsletter list, one table for every market (I1-04). A signup records the market the visitor was on since 2026_12_31_100000; a row written before that names none, and NULL is read as the DEFAULT storefront's -- an unmarked subscriber signed up on the only storefront there has ever been. That is the OPPOSITE of the notifications.storefront_countries convention, where an unmarked row means every market, and the difference is the difference between a setting and a message: an unmarked broadcast was SENT to everybody and still is. Scope storefront rather than country on the A1-09 reading settled for notification_channel_profiles: a marketing list belongs to the SHOP a visitor subscribed to, as a sending account does, and not to the country as a jurisdiction. It leaves inherited because it now names a real owner, which is the only direction that bucket moves."
         },
+        "system_tax_setups": {
+            "scope": "country",
+            "by": "country_code",
+            "why": "The setup that decides tax_type, tax_payer and whether tax is included carries its own `country_code`, indexed, for the same reason as `taxes` above: six markets tax differently and the setup is per market."
+        },
         "tags": {
             "scope": "inherited"
+        },
+        "tax_additional_setups": {
+            "scope": "derived",
+            "by": "system_tax_setup_id -> system_tax_setups.country_code",
+            "why": "An additional setup names no market of its own and holds a `system_tax_setup_id`: it reads the market through the setup it belongs to, which is where that answer lives."
+        },
+        "taxables": {
+            "scope": "derived",
+            "by": "system_tax_setup_id -> system_tax_setups.country_code",
+            "why": "The pivot between a tax and whatever is taxed (`taxable_type`/`taxable_id`, polymorphic). Its market is the setup's: `system_tax_setup_id` is NOT nullable here, so the path always resolves, where the polymorphic half would resolve differently for each type it names."
+        },
+        "taxes": {
+            "scope": "country",
+            "by": "country_code",
+            "why": "A tax rate belongs to one market and says so in a column of its own. `country_code` is nullable, and a null row is the platform-wide default the single-market platform had -- which is why the column is the owner and not a foreign key to a countries table that does not exist (ARCHITECTURE_AS_BUILT names `countries` as NOT BUILT)."
         },
         "translations": {
             "scope": "inherited"

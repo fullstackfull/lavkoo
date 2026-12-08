@@ -28,8 +28,60 @@ class TableOwnershipTest extends TestCase
 {
     private const REGISTER = 'docs/gcc/table-ownership.json';
 
-    /** Every scope a table may be given. `by` is required for all but these two. */
-    private const SCOPES_WITHOUT_AN_OWNER_COLUMN = ['global', 'inherited'];
+    /** Every scope a table may be given. `by` is required for all but these three, which have no owner column to name. */
+    private const SCOPES_WITHOUT_AN_OWNER_COLUMN = ['global', 'inherited', 'module_unscoped'];
+
+    /** The section that records a table this programme gives an owner column to without creating it. */
+    private const GIVEN = 'given_an_owner_by_this_programme';
+
+    /** The scopes whose owner is a market: a decision about the six countries, which has to carry its reason. */
+    private const MARKET_SCOPES = ['country', 'storefront', 'legal_entity'];
+
+    /** Characters below which a `why` or a docblock is a label and not a reason. The shortest reason in the register today is 158. */
+    private const A_REASON_NOT_A_WORD = 80;
+
+    /**
+     * The first migration of this programme, as `Tests\Unit\Architecture\MigrationsRunTwiceTest` defines it.
+     *
+     * `database/migrations` holds 431 files going back to 2016: the single-market platform's whole migration history is in the tree, and
+     * it adds `seller_id` and `customer_id` to plenty of the dump's tables. Those are the dump's own ownership decisions, not this
+     * programme's, and classifying them would reopen the boundary the card deliberately drew. So the scan below reads only the
+     * migrations written on or after this prefix.
+     */
+    private const FIRST_OF_THIS_PROGRAMME = '2026_11_05_100000';
+
+    /**
+     * The columns the register's own `by` values use as a DIRECT owner key, as opposed to a path through a parent. A migration that adds
+     * one of these to a table it does not create is making an ownership decision, and this file is where it has to be written down.
+     */
+    private const OWNER_COLUMNS = [
+        'account_id',
+        'channel',
+        'country',
+        'country_code',
+        'customer_id',
+        'customer_scope',
+        'identity',
+        'inventory_location_id',
+        'legal_entity_id',
+        'location_id',
+        'market',
+        'provider',
+        'seller_id',
+        'source',
+        'storefront_country',
+    ];
+
+    /**
+     * The Blueprint methods that CREATE a column, so that an index over one, a `default()` for one or a `dropIndex` naming one is not
+     * read as a column being added. Without this list the scan reported `orders`, `shops`, `reviews` and `withdraw_requests` on the
+     * strength of `->index('seller_id', 'idx_orders_seller_id_payment_status')` and `->dropIndex('idx_orders_customer_id_status')`.
+     */
+    private const COLUMN_METHODS = [
+        'bigInteger', 'binary', 'boolean', 'char', 'date', 'dateTime', 'decimal', 'double', 'enum', 'float', 'foreignId', 'integer',
+        'json', 'longText', 'mediumInteger', 'mediumText', 'smallInteger', 'string', 'text', 'timestamp', 'tinyInteger', 'ulid',
+        'unsignedBigInteger', 'unsignedDecimal', 'unsignedInteger', 'unsignedSmallInteger', 'unsignedTinyInteger', 'uuid',
+    ];
 
     public function test_every_table_a_migration_creates_is_classified(): void
     {
@@ -72,6 +124,139 @@ class TableOwnershipTest extends TestCase
     }
 
     /**
+     * Every table this programme gives an owner column to is recorded, whether or not a migration of this repository created it.
+     *
+     * ## The gap this closes
+     *
+     * The register's promise was "every table a migration of this repository CREATES". The platform's core tables are not created by any
+     * migration -- they arrive in `installation/backup/database.sql`, which is not in the tree -- so the register said nothing about them,
+     * and A1-10's card recorded that as the remaining work: a per-table ownership judgment on 107 model tables that this repository holds
+     * no schema for.
+     *
+     * Measured table by table, that was true of 101 of them and NOT true of six. `products`, `orders`, `coupons`, `themes`,
+     * `shipping_methods` and `redirects` are given `storefront_country` by a migration of THIS programme. Their ownership is not an open
+     * judgment at all: it is decided, it is in this repository's own migrations, and `StorefrontCatalog`, `OrderStorefrontSnapshot`,
+     * `CouponCountry`, `StorefrontShippingMethods` and the theme and redirect readers act on it. The only reason they were unrecorded is
+     * that the register's boundary is "created here", and the card had noticed exactly one of the six (`shipping_methods`) as an example
+     * of the problem rather than as a set to be closed.
+     *
+     * So the six most consequential market-ownership decisions the programme has taken were absent from the machine-readable record of
+     * A1-10. They are recorded now, in a section of their own, because they still must not enter `tables`: that list is checked against
+     * the creates, and an entry there would fail -- correctly.
+     *
+     * ## Why this cannot drift
+     *
+     * The scan is the authority, not the list. A seventh table given an owner column by this programme fails here until it is recorded,
+     * and a recorded table whose column is taken away fails too. Neither direction is a judgment call, so neither can be answered by
+     * editing this file.
+     */
+    public function test_every_table_this_programme_gives_an_owner_column_is_recorded(): void
+    {
+        $scanned = $this->ownerColumnsGivenToTablesNoMigrationCreates();
+        $recorded = $this->register()[self::GIVEN];
+
+        $this->assertNotEmpty($scanned, 'the scan read nothing, so this guard would pass by proving nothing');
+
+        $scannedNames = array_keys($scanned);
+        $recordedNames = array_keys($recorded);
+        sort($scannedNames);
+        sort($recordedNames);
+
+        $this->assertSame(
+            [],
+            array_values(array_diff($scannedNames, $recordedNames)),
+            'A migration of this programme gives these tables an owner column and ' . self::REGISTER . ' does not record them under `'
+            . self::GIVEN . "`. Name the scope, the column and the migration:\n  " . implode("\n  ", array_map(
+                static fn (string $table): string => $table . ' -> ' . implode(', ', array_keys($scanned[$table])),
+                array_values(array_diff($scannedNames, $recordedNames)),
+            )),
+        );
+        $this->assertSame(
+            [],
+            array_values(array_diff($recordedNames, $scannedNames)),
+            'These tables are recorded as having been given an owner column by this programme and no migration of it adds one. Remove '
+            . 'the entry, or name the migration that does.',
+        );
+    }
+
+    /**
+     * Each recorded axis names a column a migration of this programme really adds to that table, names the migration that adds it, and
+     * carries a declared scope -- and every column the scan finds is accounted for by an axis.
+     *
+     * The list above only has to hold the right table NAMES; this is what stops an entry from naming a column the table has not got,
+     * crediting the wrong migration, or recording the market and quietly dropping the company. `orders` and `products` are given TWO
+     * owner columns by this programme -- the market and the selling company -- which is why an entry here is a list of axes rather than
+     * one scope: a row can be owned on two.
+     */
+    public function test_every_recorded_axis_names_the_column_the_scope_and_the_migration(): void
+    {
+        $register = $this->register();
+        $scopes = array_keys($register['scopes']);
+        $scanned = $this->ownerColumnsGivenToTablesNoMigrationCreates();
+
+        $wrong = [];
+        foreach ($register[self::GIVEN] as $table => $entry) {
+            $columns = $scanned[$table] ?? [];
+            $accounted = [];
+
+            foreach ($entry['owners'] ?? [] as $axis) {
+                $column = trim((string) ($axis['by'] ?? ''));
+                $scope = $axis['scope'] ?? null;
+                $migration = trim((string) ($axis['added_by'] ?? ''));
+
+                if (!in_array($scope, $scopes, true)) {
+                    $wrong[] = "{$table}: scope '{$scope}' is not one of " . implode(', ', $scopes);
+                    continue;
+                }
+                if (in_array($scope, self::SCOPES_WITHOUT_AN_OWNER_COLUMN, true)) {
+                    $wrong[] = "{$table}: scope '{$scope}' names no owner column, so it cannot describe a column this programme adds";
+                    continue;
+                }
+                if (!array_key_exists($column, $columns)) {
+                    $wrong[] = "{$table}: `by` names `{$column}`, which no migration of this programme adds to it; it adds "
+                        . (count($columns) === 0 ? 'nothing' : implode(', ', array_keys($columns)));
+                    continue;
+                }
+                if ($migration !== $columns[$column]) {
+                    $wrong[] = "{$table}: `added_by` names {$migration}; the migration that adds `{$column}` is {$columns[$column]}";
+                    continue;
+                }
+                $accounted[] = $column;
+            }
+
+            foreach (array_diff(array_keys($columns), $accounted) as $unaccounted) {
+                $wrong[] = "{$table}: a migration of this programme adds `{$unaccounted}` and no axis records it";
+            }
+        }
+
+        $this->assertSame([], $wrong);
+    }
+
+    /**
+     * A recorded table is one no migration creates -- otherwise it belongs in `tables`, where the create scan can check it.
+     *
+     * Two registers for one table would be two places to read and one to forget, and the day a migration starts creating one of these
+     * six, this says so instead of leaving the entry in a section that no longer describes it.
+     */
+    public function test_a_recorded_table_is_one_no_migration_creates(): void
+    {
+        $register = $this->register();
+        $created = array_keys($this->tablesCreatedByMigrations());
+        $recorded = array_keys($register[self::GIVEN]);
+
+        $this->assertSame(
+            [],
+            array_values(array_intersect($recorded, $created)),
+            'A migration now CREATES these tables, so they belong in `tables` where the create scan checks them, not in `' . self::GIVEN . '`.',
+        );
+        $this->assertSame(
+            [],
+            array_values(array_intersect($recorded, array_keys($register['tables']))),
+            'These tables are in both sections. One table, one entry.',
+        );
+    }
+
+    /**
      * The single-market platform's tables are frozen by name. A table classified `inherited` that is not on that list is a NEW table
      * being filed as old, which is how an unclassified table would otherwise slip through: `inherited` says nothing about ownership.
      */
@@ -98,6 +283,63 @@ class TableOwnershipTest extends TestCase
             [],
             array_values(array_diff($frozen, $inherited)),
             'These tables left `inherited`. That is progress -- take them out of inherited_frozen_at so the bucket keeps shrinking.',
+        );
+    }
+
+    /**
+     * The second frozen bucket, and why there are two.
+     *
+     * `module_unscoped` says the same thing `inherited` says -- the scope is not decided -- about a different set of tables: the ones a
+     * module's own migrations create, which this file could not see until its glob was widened. They could not be filed `inherited`
+     * without breaking that bucket's promise to shrink, and they could not be called `global` without claiming there is nothing per
+     * country to carry, which is exactly the question nobody has answered for them. So they have a bucket of their own, frozen the same
+     * way: classifying one properly is progress the guard notices, and adding to it is refused.
+     */
+    public function test_nothing_new_is_filed_as_module_unscoped(): void
+    {
+        $register = $this->register();
+        $frozen = $register['module_unscoped_frozen_at'];
+
+        $undecided = [];
+        foreach ($register['tables'] as $table => $entry) {
+            if (($entry['scope'] ?? null) === 'module_unscoped') {
+                $undecided[] = $table;
+            }
+        }
+        sort($undecided);
+        sort($frozen);
+
+        $this->assertNotEmpty($frozen, 'the frozen list is empty, so this test would pass whatever the register did');
+        $this->assertSame(
+            [],
+            array_values(array_diff($undecided, $frozen)),
+            'These tables are classified `module_unscoped` and are not in the frozen list: a table classified after today must name a real owner scope.',
+        );
+        $this->assertSame(
+            [],
+            array_values(array_diff($frozen, $undecided)),
+            'These tables left `module_unscoped`. That is progress -- take them out of module_unscoped_frozen_at so the bucket keeps shrinking.',
+        );
+    }
+
+    /**
+     * The modules are really read, which is what makes the three scans above mean what they say.
+     *
+     * Without this, a glob that silently stopped matching `Modules/*` would take the guard back to the blindness it was widened out of
+     * and every other test here would still pass.
+     */
+    public function test_the_scan_reads_the_modules_own_migrations(): void
+    {
+        $created = $this->tablesCreatedByMigrations();
+
+        $this->assertSame(
+            [],
+            array_values(array_diff(['taxes', 'order_taxes', 'blogs', 'ai_settings'], array_keys($created))),
+            'the scan no longer finds tables the modules create, so its silence about them proves nothing',
+        );
+        $this->assertNotEmpty(
+            array_filter($this->migrationFiles(), static fn (string $file): bool => str_contains($file, '/Modules/')),
+            'no migration file under Modules/ was read at all',
         );
     }
 
@@ -195,6 +437,103 @@ class TableOwnershipTest extends TestCase
         $this->assertSame($unreadable, $declared, 'Every migration whose Schema::create argument is not a literal or a self::CONST must be in `declares`, and no other.');
     }
 
+    /**
+     * What is per market today is per market DELIBERATELY (`axis-m`:978): every table whose owner is a market, a storefront or a selling
+     * company says in the register why that is the right owner for it.
+     *
+     * The scope alone does not say that. `country` on a table is a decision somebody took, and the one thing a reader cannot recover from
+     * the schema six months later is the reason -- which is exactly what DECISIONS guardrail 3 is about, since the lazy `country_id` on
+     * everything would pass a scope check and fail this one. So the reason is a field, it is required for these three scopes, and it is
+     * long enough to be a sentence rather than a word.
+     *
+     * The reasons must also be DISTINCT. A reason copied from the table above it reads as a decision and is none, and a copy is the way
+     * this requirement would rot: thirteen of these were written in one pass, and nothing but this assertion stops the fourteenth being
+     * the thirteenth again.
+     */
+    public function test_every_table_owned_by_a_market_says_why_it_is_per_market(): void
+    {
+        $silent = [];
+        $reasons = [];
+
+        foreach ($this->register()['tables'] as $table => $entry) {
+            if (!in_array($entry['scope'] ?? null, self::MARKET_SCOPES, true)) {
+                continue;
+            }
+
+            $why = trim((string) ($entry['why'] ?? ''));
+            if (mb_strlen($why) < self::A_REASON_NOT_A_WORD) {
+                $silent[] = "{$table}: scope '{$entry['scope']}' with "
+                    . ($why === '' ? 'no `why` at all' : 'a `why` of ' . mb_strlen($why) . ' characters');
+
+                continue;
+            }
+            $reasons[$why][] = $table;
+        }
+
+        $this->assertSame([], $silent, 'a table is owned by a market and does not say why that is its owner');
+
+        $copied = array_values(array_filter($reasons, static fn (array $tables): bool => count($tables) > 1));
+        $this->assertSame([], array_map(static fn (array $tables): string => implode(' and ', $tables) . ' share one reason', $copied));
+    }
+
+    /**
+     * The other half of the same rule: a market column this programme adds to a table the dump created says why in the register AND is
+     * explained in the migration that adds it.
+     *
+     * Two places, because they answer two different readers. The register is read by somebody asking what the schema's owner scopes are;
+     * the migration is read by somebody deploying it, who sees the column being added to a live table and wants to know what it is for
+     * before they run it. A docblock is the only thing in that file that can tell them.
+     */
+    public function test_every_market_column_this_programme_adds_says_why_in_the_register_and_in_its_own_migration(): void
+    {
+        $silent = [];
+
+        foreach ($this->register()[self::GIVEN] as $table => $entry) {
+            foreach ($entry['owners'] ?? [] as $axis) {
+                if (!in_array($axis['scope'] ?? null, self::MARKET_SCOPES, true)) {
+                    continue;
+                }
+
+                $column = (string) ($axis['by'] ?? '');
+                $why = trim((string) ($axis['why'] ?? ''));
+                if (mb_strlen($why) < self::A_REASON_NOT_A_WORD) {
+                    $silent[] = "{$table}.{$column}: "
+                        . ($why === '' ? 'no `why` at all' : 'a `why` of ' . mb_strlen($why) . ' characters');
+                }
+
+                $migration = $this->migrationNamed((string) ($axis['added_by'] ?? ''));
+                if ($migration === null) {
+                    $silent[] = "{$table}.{$column}: `added_by` names {$axis['added_by']}, which is not a migration of this repository";
+
+                    continue;
+                }
+                if (mb_strlen($this->docblockOf($migration)) < self::A_REASON_NOT_A_WORD) {
+                    $silent[] = "{$table}.{$column}: " . basename($migration) . ' adds a market column and carries no docblock saying why';
+                }
+            }
+        }
+
+        $this->assertSame([], $silent, 'a market column is added and the reason is nowhere a reader would look');
+    }
+
+    /** The path of the migration with this file name, or null when no migration of this repository has it. */
+    private function migrationNamed(string $name): ?string
+    {
+        foreach ($this->migrationFiles() as $path) {
+            if (basename($path) === $name) {
+                return $path;
+            }
+        }
+
+        return null;
+    }
+
+    /** The first docblock of a file, without its delimiters; the empty string when it has none. */
+    private function docblockOf(string $path): string
+    {
+        return preg_match('#/\*\*(.*?)\*/#s', (string) file_get_contents($path), $found) === 1 ? trim($found[1]) : '';
+    }
+
     /** @return array<string, string> table => the migration that creates it */
     private function tablesCreatedByMigrations(): array
     {
@@ -217,6 +556,70 @@ class TableOwnershipTest extends TestCase
         }
 
         return $tables;
+    }
+
+    /**
+     * Every owner column a migration of THIS programme adds to a table no migration of this repository creates.
+     *
+     * Reads the source, like every other scan here, so the answer comes from the file that makes the decision. Three things it has to get
+     * right, each learned from getting it wrong first:
+     *
+     *   - the table name may be a `self::CONST`, which is this programme's house style (`2026_11_26_100000` names `orders` that way), so
+     *     an unresolved name is skipped rather than guessed at;
+     *   - the COLUMN name may be a constant too, and `storefront_country` usually is, so the same resolution runs on it -- a literal-only
+     *     scan found none of the six;
+     *   - only a method that CREATES a column counts (see COLUMN_METHODS), or an index over `seller_id` reads as an ownership decision.
+     *
+     * @return array<string, array<string, string>> table => column => the migration that adds it
+     */
+    private function ownerColumnsGivenToTablesNoMigrationCreates(): array
+    {
+        $created = $this->tablesCreatedByMigrations();
+        $methods = implode('|', self::COLUMN_METHODS);
+        $given = [];
+
+        foreach ($this->migrationFiles() as $file) {
+            $base = basename($file);
+            if (strcmp(substr($base, 0, 17), self::FIRST_OF_THIS_PROGRAMME) < 0) {
+                continue;
+            }
+
+            $source = (string) file_get_contents($file);
+            preg_match_all('/(?:Schema::(?:create|table)|createTableOnce)\(\s*(?:table:\s*)?([^,]+),(.*?)(?=Schema::|$)/s', $source, $blocks, PREG_SET_ORDER);
+
+            foreach ($blocks as $block) {
+                $table = $this->nameInSource(trim($block[1]), $source);
+                if ($table === null || array_key_exists($table, $created)) {
+                    continue;
+                }
+
+                preg_match_all('/->(?:' . $methods . ')\(\s*(?:column:\s*)?([^,)]+)[,)]/', $block[2], $columns);
+                foreach ($columns[1] as $written) {
+                    $column = $this->nameInSource(trim($written), $source);
+                    if ($column !== null && in_array($column, self::OWNER_COLUMNS, true)) {
+                        $given[$table][$column] ??= $base;
+                    }
+                }
+            }
+        }
+
+        ksort($given);
+
+        return $given;
+    }
+
+    /** A quoted name, or a `self::CONST` this file assigns one to; null when the source does not say. */
+    private function nameInSource(string $written, string $source): ?string
+    {
+        if (preg_match("/^'([a-z0-9_]+)'$/", $written, $literal) === 1) {
+            return $literal[1];
+        }
+        if (preg_match('/^(?:self|static)::([A-Z_0-9]+)$/', $written, $constant) === 1
+            && preg_match("/const\s+{$constant[1]}\s*=\s*'([a-z0-9_]+)'/", $source, $value) === 1) {
+            return $value[1];
+        }
+
+        return null;
     }
 
     /** @return list<string> */
@@ -279,9 +682,21 @@ class TableOwnershipTest extends TestCase
     }
 
     /** @return list<string> */
+    /**
+     * Every migration of this repository, the modules' own included.
+     *
+     * `Modules/` holds four self-contained mini-apps that ship their own migrations, and reading only `database/migrations` made all four
+     * of this file's scans blind to them: eleven tables that a migration of this repository creates (AI 2, Blog 4, TaxModule 5) had no
+     * recorded owner scope, and the register's promise -- "every table a migration of this repository creates" -- could not see that it
+     * was unkept. The blanket-`country_id` scan and the `declares` scan were blind in the same place, so widening the glob widens all
+     * four at once.
+     */
     private function migrationFiles(): array
     {
-        return glob($this->basePath() . '/database/migrations/*.php') ?: [];
+        return [
+            ...glob($this->basePath() . '/database/migrations/*.php') ?: [],
+            ...glob($this->basePath() . '/Modules/*/database/migrations/*.php') ?: [],
+        ];
     }
 
     /** @return array{tables: array<string, array<string, string>>, scopes: array<string, string>, declares: array<string, list<string>>, inherited_frozen_at: list<string>} */

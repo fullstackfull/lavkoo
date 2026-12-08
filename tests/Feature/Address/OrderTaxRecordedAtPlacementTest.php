@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Utils\OrderManager;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Modules\TaxModule\app\Models\OrderTax;
 use Modules\TaxModule\app\Models\SystemTaxSetup;
 use Tests\Support\BuildsTaxModuleWorld;
 
@@ -267,5 +268,43 @@ class OrderTaxRecordedAtPlacementTest extends ApiAddressTestCase
         $this->assertSame(['type' => 'order_wise', 'model' => 'exclude', 'tax' => 0.0, 'amount' => 100.0], $this->taxOfOrder($orderId));
         $this->assertSame([], $this->orderTaxRows());
         $this->assertSame(1, SystemTaxSetup::query()->where('is_default', 1)->where('is_active', 0)->count(), 'a read of the tax setup of a store that has none writes one');
+    }
+
+    /**
+     * The rate and the three amounts of a row answer as NUMBERS, which is what both Flutter apps parse.
+     *
+     * Every other case in this file casts `(float)` before it compares (see `orderTaxRows()`), so all of them pin the VALUE and none of
+     * them can see the REPRESENTATION. That is the blind spot `OrderMoneyColumnsAreAllCastTest` was written for on `orders`, where
+     * `edit_due_amount` sat uncast beside eleven cast siblings and one row of the seller order list answered
+     * `"order_amount": 201.0` next to `"edit_due_amount": "0.000000000000"`. `order_taxes` had the same shape: `tax_rate` was the one
+     * money column of the row with no cast, while `tax_amount`, `before_tax_amount` and `after_tax_amount` were all `float`.
+     *
+     * It is invisible on SQLite, which hands back a number whatever the column says, so this case can pass locally while the cast is
+     * missing. The engines that judge it are CI's: Laravel's MySQL connector leaves `PDO::ATTR_EMULATE_PREPARES` at PDO's default, so
+     * MySQL and MariaDB answer every column as a string and only the cast turns it back into a number. The `Address` directory runs on
+     * MySQL 8 and MariaDB 11.4.2, which is where this one earns its keep.
+     *
+     * Read through the model, with no cast in the test: casting here would erase the very thing being asserted.
+     */
+    public function test_the_rate_and_the_amounts_of_a_row_answer_as_numbers_and_not_as_strings(): void
+    {
+        $this->openTheTaxSetup();
+
+        $this->placeTheOrder();
+
+        $rows = OrderTax::query()->orderBy('id')->get();
+
+        $this->assertCount(2, $rows, 'no row was written, so the types below would be asserted of nothing');
+
+        foreach ($rows as $row) {
+            foreach (['tax_rate', 'tax_amount', 'before_tax_amount', 'after_tax_amount'] as $column) {
+                $this->assertIsFloat(
+                    $row->{$column},
+                    "order_taxes.{$column} answers as " . get_debug_type($row->{$column}) . ", so the API hands the apps a string where its "
+                    . 'siblings are numbers. Cast it on the model: the column is a double and the driver returns it as a string on MySQL and MariaDB.',
+                );
+            }
+            $this->assertIsInt($row->system_tax_setup_id, 'the setup id carries the owner of the row, so it must not answer as a string either');
+        }
     }
 }

@@ -51,6 +51,30 @@ class OrderNotificationTodayTest extends OrderNotificationTestCase
         );
     }
 
+    /**
+     * And it carries no currency label at all (I1-06): with the switches off the payload is the one the platform sends today, key for key.
+     *
+     * An app that reads no currency key cannot tell "this server does not say" from "this amount has no currency", and sending an empty
+     * string for both would make those two answers look the same. The label appears only where a market's own money is in force, which is
+     * asserted next door in OrderNotificationStorefrontTest.
+     */
+    public function test_with_the_switches_off_a_push_carries_no_currency_code_symbol_or_decimals(): void
+    {
+        $order = $this->sellOrderIn(country: 'KW', orderId: self::KW_ORDER, orderColumns: [
+            'customer_id' => $this->customerWhoReadsArabic()->id,
+            'delivery_man_id' => $this->deliveryMan(id: 1, token: 'kw-rider', language: null)->id,
+            'deliveryman_charge' => self::CHARGE_STORED,
+        ]);
+
+        event(new OrderStatusEvent(key: 'new_order_assigned_message', type: 'delivery_man', order: $order));
+
+        $data = $this->theOnePushSent()['message']['data'];
+        $this->assertSame(self::CHARGE_CONVERTED_TO_THE_PLATFORM_CURRENCY, $data['deliveryman_charge'], 'the figure itself moved');
+        $this->assertArrayNotHasKey('currency', $data);
+        $this->assertArrayNotHasKey('currency_symbol', $data);
+        $this->assertArrayNotHasKey('currency_decimals', $data);
+    }
+
     public function test_with_the_switches_off_the_delivery_charge_in_a_push_is_the_platform_conversion_it_has_always_been(): void
     {
         $order = $this->sellOrderIn(country: 'KW', orderId: self::KW_ORDER, orderColumns: [

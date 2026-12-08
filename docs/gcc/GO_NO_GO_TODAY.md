@@ -66,8 +66,9 @@ authorise and not an engineer's to produce.
 `REVIEW_GATES.md` names the gates and records that **no review in it has been requested or done, and nobody is named for
 the security role.** Reviews that the work has already earned: the security review of GCC-20 (the platform-admin API,
 which is read-only and ships off), a finance review of the wallet and loyalty ledger attribution, and a native-Arabic
-reading of the strings in `ARABIC_TEXT_FOR_REVIEW.md` — which covers `resources/lang` of this repository only, and not
-the two apps' own translation files.
+reading of the strings in `ARABIC_TEXT_FOR_REVIEW.md` — which, since 2026-12-08, covers this repository's `resources/lang`, the lines that merged after the
+first thirteen pull requests were frozen, and the two apps' own translation files: four parts, kept complete by
+`scripts/ci/arabic-review-guard.php` rather than by regenerating it in time.
 
 ### Q6. Which branches go first?
 

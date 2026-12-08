@@ -111,6 +111,53 @@ class OrderNotificationStorefrontTest extends OrderNotificationTestCase
         $this->assertSame('KWD', DB::table('orders')->where('id', self::KW_ORDER)->value('currency_code'), 'which is the currency the order records');
     }
 
+    /**
+     * I1-06: the figure a rider is told is LABELLED with the money it is written in, and the label is read from the SAME money that
+     * converted the figure rather than resolved a second time.
+     *
+     * The request is served from the Emirates while the order is Kuwaiti, which is what makes the claim worth asserting: a label resolved
+     * from the sending process would read AED over a figure in dinars, and an app showing "30 AED" for a 30-dinar delivery is wrong by the
+     * rate between them.
+     */
+    public function test_the_delivery_charge_in_a_push_is_labelled_with_the_money_the_order_holds(): void
+    {
+        $this->switchStorefrontsOn();
+        $this->serveRequestFrom('AE');
+        $order = $this->sellOrderIn(country: 'KW', orderId: self::KW_ORDER, orderColumns: [
+            'customer_id' => $this->customerWhoReadsArabic()->id,
+            'delivery_man_id' => $this->deliveryMan(id: 1, token: 'kw-rider', language: 'sa')->id,
+            'deliveryman_charge' => self::CHARGE_STORED,
+        ]);
+
+        event(new OrderStatusEvent(key: 'new_order_assigned_message', type: 'delivery_man', order: $order));
+
+        $data = $this->theOnePushSent()['message']['data'];
+        $this->assertSame(self::CHARGE_AS_THE_ORDER_HOLDS_IT, $data['deliveryman_charge'], 'the figure is the money the order holds');
+        $this->assertSame('KWD', $data['currency'], 'the label is the money of the order, not of the request');
+        // THREE decimals, while the platform's own `decimal_point_settings` is TWO: the figure and the label are both answered by the
+        // market's money in force, so an app is told to print 30.000 and not 30.00.
+        $this->assertSame('3', $data['currency_decimals'], 'the dinar is written with three decimals');
+        $this->assertSame('KWD', $data['currency_symbol'], 'the symbol is the one the currency row carries');
+        $this->assertSame('KW', $data['storefront'], 'the market and the money of one order are one answer');
+    }
+
+    /** A payload carrying no amount carries no currency either: a label beside no figure is a field an app has to learn to ignore. */
+    public function test_a_push_that_carries_no_amount_carries_no_currency_label(): void
+    {
+        $this->switchStorefrontsOn();
+        $order = $this->sellOrderIn(country: 'KW', orderId: self::KW_ORDER, orderColumns: [
+            'customer_id' => $this->customerWhoReadsArabic()->id,
+        ]);
+
+        event(new OrderStatusEvent(key: 'pending', type: 'customer', order: $order));
+
+        $data = $this->theOnePushSent()['message']['data'];
+        $this->assertSame('', $data['deliveryman_charge'], 'this push carries no amount of money');
+        $this->assertArrayNotHasKey('currency', $data);
+        $this->assertArrayNotHasKey('currency_symbol', $data);
+        $this->assertArrayNotHasKey('currency_decimals', $data);
+    }
+
     public function test_the_refund_the_edit_and_the_return_payment_listeners_each_build_their_push_in_the_language_of_the_orders_recipient(): void
     {
         $this->switchStorefrontsOn();

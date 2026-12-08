@@ -106,6 +106,9 @@ class AdminChartFiguresPerDateFilterTest extends TestCase
     /** The week filter, whose seven groups are seven weekdays, keyed by name on both sides. */
     public function test_the_order_chart_reports_each_sale_against_its_weekday(): void
     {
+        // Across a week's last midnight the write and the report query are in two different weeks, and the sale is outside the range.
+        $this->freezeTime();
+
         $midweek = now()->startOfWeek()->addDays(2);
 
         $this->aDeliveredSale(on: $midweek, amount: 100);
@@ -131,6 +134,9 @@ class AdminChartFiguresPerDateFilterTest extends TestCase
      */
     public function test_two_sales_of_one_day_are_one_figure_and_not_the_last_of_them(): void
     {
+        // Across a month's last midnight the fixture day and the month the report asks for are two different months.
+        $this->freezeTime();
+
         $day = now()->startOfMonth()->setTime(9, 0);
 
         $this->aDeliveredSale(on: $day, amount: 100);
@@ -185,6 +191,8 @@ class AdminChartFiguresPerDateFilterTest extends TestCase
     /** The product chart's week and today branches, keyed by weekday name on both sides. */
     public function test_the_product_chart_reports_each_day_against_its_weekday(): void
     {
+        $this->pinTodayToTheFridayOfThisWeek();
+
         $midweek = now()->startOfWeek()->addDays(2);
 
         $this->aProductAddedOn($midweek);
@@ -217,6 +225,8 @@ class AdminChartFiguresPerDateFilterTest extends TestCase
     /** The transaction chart's week and today branches. */
     public function test_the_transaction_chart_reports_each_payment_against_its_weekday(): void
     {
+        $this->pinTodayToTheFridayOfThisWeek();
+
         $midweek = now()->startOfWeek()->addDays(2);
 
         $this->aPaidSale(on: $midweek, amount: 100);
@@ -250,6 +260,8 @@ class AdminChartFiguresPerDateFilterTest extends TestCase
     /** The vendor sale chart's week and today branches. */
     public function test_the_vendor_sale_chart_reports_each_sale_against_its_weekday(): void
     {
+        $this->pinTodayToTheFridayOfThisWeek();
+
         $midweek = now()->startOfWeek()->addDays(2);
 
         $this->aVendorDeliveredSale(on: $midweek, amount: 100);
@@ -266,12 +278,34 @@ class AdminChartFiguresPerDateFilterTest extends TestCase
     }
 
     /**
+     * Pin the clock to the Friday of the week it is already in, so that TODAY is never the midweek day the cases above file a
+     * fixture on.
+     *
+     * Three of those cases report a midweek fixture through the week filter and a `now()` fixture through the day filter, and then
+     * check that the two land in different groups. That holds on six days of the week and collapses on the seventh: when today IS
+     * the midweek day, the two fixtures are one group and the day filter counts both. It collapsed in CI on 2026-12-08 (run
+     * 48115559158, job 147652499494) and all three failed by exactly one fixture -- `'Wednesday' => 2.0` for 1.0, `100.0` for an
+     * empty day, `150.0` for 50.0. The engine was incidental: `config('app.timezone')` is Asia/Dhaka, so the job crossed into
+     * Wednesday six hours before UTC did, and the jobs that had finished before 18:00 UTC were all green on the same commit.
+     *
+     * Friday because it is in the same week as the midweek day, behind nothing the week filter asks for, and two days clear of it.
+     * Pinning rather than choosing a different fixture day: a fixture chosen from the clock would make the case mean something
+     * different on Wednesdays, which is how this hid for a fortnight.
+     */
+    private function pinTodayToTheFridayOfThisWeek(): void
+    {
+        $this->travelTo(now()->startOfWeek()->addDays(4)->setTime(9, 0));
+    }
+
+    /**
      * Two days of the current month that fall on the same weekday, chosen so both exist in every month: the 1st and the 8th.
      *
      * @return array{0: \Illuminate\Support\Carbon, 1: \Illuminate\Support\Carbon}
      */
     private function twoDaysOfThisMonthSharingAWeekday(): array
     {
+        $this->freezeTime();
+
         $first = now()->startOfMonth()->setTime(9, 0);
         $later = $first->copy()->addDays(7);
 

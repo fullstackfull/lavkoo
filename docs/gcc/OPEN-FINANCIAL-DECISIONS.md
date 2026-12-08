@@ -411,7 +411,7 @@ customer's balance is a **liability of**, so one company's name on six markets' 
 own company; a market the registry does NOT name records **nothing**, rather than another company's name, because an absent answer is better
 than a guessed one and the account still has to open (refusing a customer's credit over a missing company record would move a bookkeeping gap
 onto their money). While the registry is off or not migrated — today's platform — the one platform-wide value is still recorded, so no Saudi
-account changes. Proved in `tests/Feature/Wallet/AMarketAccountCarriesItsOwnCompanyTest` (9 tests), teeth at 5, 2 and 1 of 9.
+account changes. Proved in `tests/Feature/Wallet/`tests/Feature/Wallet/MarketAccountCompanyTest.php`` (9 tests), teeth at 5, 2 and 1 of 9.
 
 ### The decision
 

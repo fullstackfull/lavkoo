@@ -1123,6 +1123,65 @@ return ['live' => true, 'and then someone edited it' => true];
         $this->assertSame('Written after the deployment', $after['written_after_the_deployment'], 'what the site wrote since is not erased');
     }
 
+    public function test_a_rollback_puts_a_language_file_nothing_was_written_to_since_back_byte_for_byte(): void
+    {
+        $this->release();
+        // The live site writes these files itself, and not every locale of this application is written the same way: some quote
+        // with " where this tool quotes with '. A rollback that re-serialised an untouched file would leave the same messages in
+        // a different file, and the checksum a runbook compares against the backup would not match.
+        $asTheSiteWroteIt = "<?php\n\nreturn [\n\t\"old_key\" => \"Old text\",\n\t\"edited_key\" => \"Edited key\",\n\t\"placeholder_key\" => \"Placeholder key\",\n];\n";
+        $this->put($this->live . '/resources/lang/en/new-messages.php', $asTheSiteWroteIt);
+
+        $this->deploy('apply', ['--yes', '--backup-dir=' . $this->backups]);
+        $merged = (string) file_get_contents($this->live . '/resources/lang/en/new-messages.php');
+        $rollback = $this->deploy('rollback', ['--backup-dir=' . $this->backups], withApp: false);
+
+        $this->assertSame(0, $rollback->getExitCode(), $rollback->getOutput());
+        $this->assertStringContainsString('A brand new key', $merged, 'the deployment did merge its own keys in');
+        $this->assertSame($asTheSiteWroteIt, file_get_contents($this->live . '/resources/lang/en/new-messages.php'));
+    }
+
+    public function test_a_merged_language_file_whose_saved_original_is_damaged_still_comes_back_by_its_keys(): void
+    {
+        $this->release();
+        $this->put($this->live . '/resources/lang/en/new-messages.php', "<?php\n\nreturn [\n\t\"old_key\" => \"Old text\",\n\t\"edited_key\" => \"Edited key\",\n\t\"placeholder_key\" => \"Placeholder key\",\n];\n");
+        $this->deploy('apply', ['--yes', '--backup-dir=' . $this->backups]);
+        $this->put($this->backups . '/files/resources/lang/en/new-messages.php', "<?php\n// the copy in the backup was damaged\n");
+
+        $rollback = $this->deploy('rollback', ['--backup-dir=' . $this->backups], withApp: false);
+        $after = include $this->live . '/resources/lang/en/new-messages.php';
+
+        $this->assertSame(0, $rollback->getExitCode(), $rollback->getOutput());
+        $this->assertIsArray($after, 'the damaged copy was not written over the live file');
+        $this->assertArrayNotHasKey('new_key', $after, "the release's own key is gone");
+        $this->assertSame('Edited key', $after['edited_key'], 'the value the site had is back');
+    }
+
+    public function test_a_language_file_the_site_wrote_to_since_the_deployment_comes_back_by_its_keys_not_by_its_bytes(): void
+    {
+        $this->release();
+        $asTheSiteWroteIt = "<?php\n\nreturn [\n\t\"old_key\" => \"Old text\",\n\t\"edited_key\" => \"Edited key\",\n\t\"placeholder_key\" => \"Placeholder key\",\n];\n";
+        $this->put($this->live . '/resources/lang/en/new-messages.php', $asTheSiteWroteIt);
+        $this->deploy('apply', ['--yes', '--backup-dir=' . $this->backups]);
+        $this->put(
+            $this->live . '/resources/lang/en/new-messages.php',
+            str_replace('];', "\t\"written_since\" => \"Written since\",\n];", (string) file_get_contents($this->live . '/resources/lang/en/new-messages.php')),
+        );
+
+        $rollback = $this->deploy('rollback', ['--backup-dir=' . $this->backups], withApp: false);
+        $after = include $this->live . '/resources/lang/en/new-messages.php';
+
+        $this->assertSame(0, $rollback->getExitCode(), $rollback->getOutput());
+        $this->assertArrayNotHasKey('new_key', $after, "the release's own key is gone");
+        $this->assertSame('Edited key', $after['edited_key'], 'the value the site had is back');
+        $this->assertSame('Written since', $after['written_since'], 'what the site wrote since is kept');
+        $this->assertNotSame(
+            $asTheSiteWroteIt,
+            file_get_contents($this->live . '/resources/lang/en/new-messages.php'),
+            'a file the site wrote to since the deployment is rebuilt from its keys, so its formatting is this tool\'s and a checksum against the backup is not the way to check it',
+        );
+    }
+
     public function test_a_rollback_refuses_to_destroy_a_file_that_was_changed_after_the_deployment(): void
     {
         $this->release();

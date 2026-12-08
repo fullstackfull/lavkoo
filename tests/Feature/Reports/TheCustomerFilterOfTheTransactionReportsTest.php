@@ -42,6 +42,10 @@ class TheCustomerFilterOfTheTransactionReportsTest extends TestCase
     {
         parent::setUp();
 
+        // The fixtures are written here and the reports are asked for a calendar YEAR below; across one midnight of the year those are
+        // two different years and the chart query reads none of these sales.
+        $this->freezeTime();
+
         Schema::dropIfExists('orders');
         Schema::create('orders', function (Blueprint $table): void {
             $table->id();
