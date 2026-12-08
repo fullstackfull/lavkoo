@@ -352,6 +352,40 @@ class StorefrontOrderHistoryTest extends ApiAddressTestCase
     }
 
     /**
+     * The order-wise tracking page, which the customer reaches from their own order list: their own parcel, never a guest's (A2-10).
+     *
+     * This read asked `whereHas('details', ...->where('customer_id'))`, and `order_details` has no `customer_id` column, so SQL resolved
+     * the name outwards to `orders.customer_id` -- the guest-blind half of the question. The guest order here is given its own LINES, so
+     * the `whereHas` is satisfied and what decides the answer is the ownership condition and nothing else.
+     */
+    public function test_the_order_wise_tracking_page_does_not_track_a_guests_order_of_the_same_id(): void
+    {
+        [$customer, $orders] = $this->placeOrdersIn('SA');
+        $guestOrderId = $this->aGuestOrderUnder((int) $customer->id, (int) $orders['SA'], withItsOwnLines: true);
+
+        $this->renderTheWebsiteWithTheStandInShell();
+        $customer->forceFill(['is_active' => 1])->save();
+
+        $this->actingAs($customer, 'customer')
+            ->get(route('track-order.order-wise-result-view', ['order_id' => $guestOrderId]))
+            ->assertRedirect(route('account-oder'));
+    }
+
+    public function test_the_order_wise_tracking_page_tracks_the_customers_own_order(): void
+    {
+        [$customer, $orders] = $this->placeOrdersIn('SA');
+
+        $this->renderTheWebsiteWithTheStandInShell();
+        $customer->forceFill(['is_active' => 1])->save();
+
+        $page = $this->actingAs($customer, 'customer')
+            ->get(route('track-order.order-wise-result-view', ['order_id' => $orders['SA']]))
+            ->assertOk();
+
+        $this->assertSame((int) $orders['SA'], (int) $page->viewData('orderDetails')->id);
+    }
+
+    /**
      * The same page with nobody signed in. `auth('customer')->id()` is null there -- the route carries no customer middleware -- and a
      * query for a null `customer_id` matches no row, so reading the id off `first()` was a 500 on a public URL.
      *
@@ -401,7 +435,7 @@ class StorefrontOrderHistoryTest extends ApiAddressTestCase
      * A copy rather than a hand-built row, so every column the list and the page read is filled the way a real checkout fills it --
      * an order the page cannot render would be absent for the wrong reason and the test would pass while proving nothing.
      */
-    private function aGuestOrderUnder(int $customerId, int $copyOf, ?string $placedAt = null): int
+    private function aGuestOrderUnder(int $customerId, int $copyOf, ?string $placedAt = null, bool $withItsOwnLines = false): int
     {
         $order = (array) DB::table('orders')->where('id', $copyOf)->first();
         unset($order['id']);
@@ -411,7 +445,19 @@ class StorefrontOrderHistoryTest extends ApiAddressTestCase
         // the only answer a read that ignores `is_guest` can give.
         $row = ['customer_id' => $customerId, 'is_guest' => 1] + ($placedAt === null ? [] : ['created_at' => $placedAt]) + $order;
 
-        return (int) DB::table('orders')->insertGetId($row);
+        $guestOrderId = (int) DB::table('orders')->insertGetId($row);
+
+        // The reads that also require LINES -- `whereHas('details')` -- answer nothing for a bare copy, so for those the guest order has
+        // to be a whole order. Without this the test would pass against the defect for the wrong reason: no lines, no row, no leak.
+        if ($withItsOwnLines) {
+            foreach (DB::table('order_details')->where('order_id', $copyOf)->get() as $line) {
+                $copy = (array) $line;
+                unset($copy['id']);
+                DB::table('order_details')->insert(['order_id' => $guestOrderId] + $copy);
+            }
+        }
+
+        return $guestOrderId;
     }
 
     public function test_the_single_order_answer_names_what_it_was_sold_in(): void

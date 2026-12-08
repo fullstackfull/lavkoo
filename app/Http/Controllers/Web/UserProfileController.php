@@ -721,9 +721,16 @@ class UserProfileController extends Controller
             $offlinePaymentStatus = getWebConfig(name: 'offline_payment');
             $cashOnDeliveryStatus = getWebConfig(name: 'cash_on_delivery');
 
-            $orderDetails = Order::with('orderDetails')->where('id', $request['order_id'])->whereHas('details', function ($query) {
-                $query->where('customer_id', (auth('customer')->id()));
-            })->first();
+            // THEIR OWN order (A2-10), asked through `Order::ownedByCustomer()` as the two reads below it already are. This one asked
+            // `whereHas('details', ...->where('customer_id'))`, and `order_details` carries no `customer_id` column, so SQL resolved
+            // that name outwards to `orders.customer_id`: the guest-blind half of the question, under which a guest's order of the same
+            // id was tracked as this customer's. The lines are still required -- an order with nothing in it is not a parcel to track --
+            // which is all `whereHas('details')` can honestly say.
+            $orderDetails = Order::with('orderDetails')
+                ->where('id', $request['order_id'])
+                ->ownedByCustomer(customerId: auth('customer')->id())
+                ->whereHas('details')
+                ->first();
 
             if (!$orderDetails) {
                 Toastr::warning(translate('invalid_order'));
