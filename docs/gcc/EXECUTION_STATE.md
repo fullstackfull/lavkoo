@@ -5171,3 +5171,40 @@ cannot be undone and keeps it last*, is a property of the document and now has a
 steps last. **Five mutations killed:** the heading renamed, `--remove-public` renamed, a migration id changed, the order paragraph
 deleted, and the irreversible step moved ahead of the file deployment. It was written after the head the dispatch read, so it has not
 run in CI, and the row waits for the run of the head that carries it rather than taking credit for a test nobody has executed there.
+
+## Round 18, sixteenth pass — a red that arrived with the hour, and the guard that makes it the last one (2026-12-08)
+
+`Strict-mode tests, MariaDB 11.4.2 (channels, money and catalogue)` failed on `4c3333f6` (run 48115559158, job 147652499494) with
+three failures in `AdminChartFiguresPerDateFilterTest`, each off by exactly one fixture: `'Wednesday' => 2.0` where 1.0 was asserted,
+`100.0` where the day filter was asserted empty, `150.0` where 50.0 was. **The engine was incidental and so was the commit.** Those
+three cases file a fixture on the midweek day of the current week, report it through the week filter, then file one on `now()` and
+report that through the day filter -- and check that the two land in different groups. That holds on six days of the week. On the
+seventh, when today IS the midweek day, the two fixtures are one group and the day filter counts both. `config('app.timezone')` is
+Asia/Dhaka, so the job crossed into Wednesday at 18:00 UTC, six hours before UTC did; every job of the same commit that finished
+before 18:00 was green, which is why the SQLite shards and the whole of run 48089442224 were green on the same code.
+
+**Reproduced before repaired**, which is the only way to know it is this and not the engine: travelling the clock to the midweek day
+and running the four weekday cases gives the three failures with the same expected and actual figures as CI, to the decimal. The
+repair pins the clock: `pinTodayToTheFridayOfThisWeek()` travels to the Friday of the week the clock is already in, so the midweek day
+is behind today, inside the same week, two days clear of it. Pinning rather than choosing another fixture day, because a fixture day
+chosen from the clock makes the case mean something different on Wednesdays, which is how this hid. **Proven on every weekday:** the
+five cases were run with the clock pre-travelled to each of Mon to Sun at 23:30 Dhaka -- including the Sunday half-hour that is the
+week's last -- and all seven runs are green.
+
+**Then the same class, swept.** A census of the suite found eight more methods that name a calendar period from the clock without
+pinning it: the week cases of `EarningReportFiguresPerDateFilterTest` and `VendorTransactionReportFiguresPerDateFilterTest`, the three
+copies of `twoDaysOfThisMonthSharingAWeekday`, `AdminChartFiguresPerDateFilterTest`'s two-sales-of-one-day case, and
+`TheCustomerFilterOfTheTransactionReportsTest`, whose fixtures are written in `setUp` and whose reports are asked for a calendar
+year. None of them collides the way the three did, and all of them carry the other half of the same hazard: a write and a report
+query on two sides of a period's last midnight name two different periods. Each is frozen now, at the top of the case or of `setUp`.
+
+**The guard, so the class cannot come back:** `tests/Unit/Architecture/EveryTestThatGroupsByACalendarPeriodPinsItsClockTest` reads
+every `*Test.php` of the suite, finds each method that calls `startOfWeek`, `startOfMonth`, `startOfYear` or `startOfQuarter`, and
+fails unless that method pins the clock -- itself, through its class's `setUp`, or through a helper of its own class that it calls. It
+asks for a pin and not a particular pin: `freezeTime()` holds the instant the case started and `travelTo()` moves it where the case
+needs, and both answer the question *is this case reading one clock or two*. The methods are read with a brace-counting scan rather
+than a regular expression, because a method body holds braces of its own and a pattern that stops at the first `}` reads a quarter of
+a method and calls it whole. **FOUR MUTATIONS KILLED:** the pin removed from one repaired case (named, alone); the travel removed from
+the helper, so the one-hop rule stops counting (all three named); the `setUp` freeze removed from the customer-filter test (its helper
+named); and a planted test file that groups by a week and pins nothing. A failure that arrives with the hour cannot be found by
+re-running, which is why this is a guard and not three edits.
