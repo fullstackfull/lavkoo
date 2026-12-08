@@ -74,18 +74,38 @@ foreach ($changed as $path) {
     // constant and runs it. Without this the net answered "no test file names any of them" for a changed generator, which is the one
     // answer that reads as "nothing checks this" when something does.
     $needles[$path] = $path;
+
+    $byPath[$path] = true;
 }
 
 $hits = [];
 
 foreach ($needles as $needle => $from) {
-    exec('grep -rl --include=*.php ' . escapeshellarg((string) $needle) . ' tests 2>/dev/null', $files);
-
-    foreach ($files ?? [] as $file) {
+    foreach (namedIn((string) $needle) as $file) {
         $hits[$file][(string) $needle] = true;
     }
+}
 
-    $files = [];
+// A guard over a SET of files names the set and not one of them: the tracker guards read `docs/gcc/tracker`, so a changed card is named by
+// nothing under its own path while two of them would go red for it. So a file looked up by path and found by nothing falls back to its
+// DIRECTORY -- and only then, because a directory names every test that cites any file in it, which for a file something does name would
+// bury the answer in tests that merely mention a neighbour.
+foreach (array_keys($byPath ?? []) as $path) {
+    if (isset($hits[$path]) || hasAHit($hits, (string) $path)) {
+        continue;
+    }
+
+    $directory = dirname((string) $path);
+
+    if ($directory === '.' || $directory === '') {
+        continue;
+    }
+
+    $needles[$directory] = $path;
+
+    foreach (namedIn($directory) as $file) {
+        $hits[$file][$directory] = true;
+    }
 }
 
 ksort($hits);
@@ -110,3 +130,27 @@ sort($directories);
 
 echo "\nDirectories: " . implode(' ', $directories) . "\n";
 echo "\n  ./vendor/bin/phpunit " . implode(' ', $directories) . "\n";
+
+/** @return list<string> the test files that name this needle */
+function namedIn(string $needle): array
+{
+    exec('grep -rl --include=*.php ' . escapeshellarg($needle) . ' tests 2>/dev/null', $files);
+
+    return $files;
+}
+
+/**
+ * Did anything name this path already?
+ *
+ * @param array<string, array<string, true>> $hits
+ */
+function hasAHit(array $hits, string $path): bool
+{
+    foreach ($hits as $names) {
+        if (isset($names[$path])) {
+            return true;
+        }
+    }
+
+    return false;
+}

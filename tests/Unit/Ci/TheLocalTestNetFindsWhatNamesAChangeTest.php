@@ -38,6 +38,9 @@ class TheLocalTestNetFindsWhatNamesAChangeTest extends TestCase
     /** The workflow the CI guards read, named by seventeen test files and dropped for the same reason. */
     private const THE_WORKFLOW = '.github/workflows/ci.yml';
 
+    /** The directory the criterion guards read, which is how a changed card is named at all. */
+    private const THE_TRACKER_DIRECTORY = 'docs/gcc/tracker';
+
     private function repositoryRoot(): string
     {
         return dirname(__DIR__, 3);
@@ -113,6 +116,45 @@ class TheLocalTestNetFindsWhatNamesAChangeTest extends TestCase
             self::THE_WORKFLOW . " is read by the engine-coverage guard and the net answered without it:\n" . $answer['output'],
         );
         $this->assertStringNotContainsString('outside tests/ to look up', $answer['output'], 'the net dropped both files as nothing to look up');
+    }
+
+    /**
+     * A guard over a SET of files names the set and not one of them, so a file nothing names falls back to its directory -- and only then.
+     * A tracker card is named by no test under its own path while the criterion guards read `docs/gcc/tracker` and would go red for it.
+     */
+    public function test_a_file_nothing_names_falls_back_to_its_directory(): void
+    {
+        // A card that exists is named by SOMETHING -- if only by the case that uses it as an example -- so the input is made here and
+        // removed again: a file in the tracker directory that nothing in the tree can be naming.
+        $card = self::THE_TRACKER_DIRECTORY . '/axis-z-a-card-no-test-names.md';
+        $written = $this->repositoryRoot() . '/' . $card;
+        file_put_contents($written, "- **(9) Acceptance criteria.**\n  - [MISSING] Nothing names this file.\n");
+
+        try {
+            $answer = $this->net($card);
+
+            $this->assertSame(0, $answer['status'], $answer['output']);
+            $this->assertStringContainsString(
+                self::THE_TRACKER_DIRECTORY . "\n",
+                $answer['output'],
+                "the net looked a nameless file up by its path alone and never fell back to its directory:\n" . $answer['output'],
+            );
+            $this->assertStringContainsString(
+                'EveryTestACriterionNamesIsInTheTreeTest',
+                $answer['output'],
+                "the criterion guard reads the tracker directory and the net answered without it:\n" . $answer['output'],
+            );
+        } finally {
+            @unlink($written);
+        }
+
+        $named = $this->net(self::A_SCRIPT_WITH_A_TEST);
+
+        $this->assertStringNotContainsString(
+            'docs/gcc/tools' . "\n",
+            $named['output'],
+            'a file something DOES name must not be widened to its directory, which would bury the answer in its neighbours',
+        );
     }
 
     public function test_a_change_of_a_kind_no_test_reads_says_so_rather_than_printing_an_empty_answer(): void
