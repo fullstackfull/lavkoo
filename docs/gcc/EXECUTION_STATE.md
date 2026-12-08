@@ -5311,3 +5311,45 @@ that holds it executes it, which is the rule this axis uses for every other row.
 counter, that the round is the current one, and that the two refusals are still written. One more thing it cannot see: the Flutter
 repositories' own `CLAUDE.md` files point at the charter and at these documents, and nothing in this repository executes against those two
 trees, so their staleness is still read by hand (`axis-m`:1383).
+
+## Round 19, third pass — a blocker that was an argument, executed (2026-12-08)
+
+`axis-m`:538 is an AND of nine families (M2-20: every part of the admin panel follows the staff country scope, and legal-entity scopes
+exist). Eight were closed in earlier rounds. The ninth read, in the row's own words:
+
+> LEGAL-ENTITY scopes do not exist at all -- `legal_entities` is built and `admin_country_scopes` has no entity column, so an employee
+> cannot be restricted by company. [...] `legal_entities.country` is UNIQUE, so an entity is a country today and a scope by entity would
+> be a scope by country under another name.
+
+Both halves of that cannot be true at once. If a country scope IS a company scope, then an employee CAN be restricted by company, and the
+row's blocker is its own second sentence refuting its own first. The argument is correct; it had never been executed. This programme has
+been wrong about correct-sounding sentences before — a guard that failed open, a census that sampled, a pin that was green on the base
+application code — so the argument is now a test.
+
+`tests/Feature/StaffScope/ACountryScopeIsACompanyScopeTest.php`, 6 tests, one per step of the argument:
+
+  - **one company for each country**: the ENGINE refuses a second company in a country. Not the application remembering not to write one;
+  - **one country for each company**: `legal_entities.country` is `NOT NULL`, so no company exists that no country names;
+  - **therefore the companies a restricted employee reaches are exactly the companies of their countries**, read off the orders the real
+    narrowing leaves them (`StaffCountryScope::narrowRawOrders` → `StaffOrderVisibility::constrainOrders`, the same path the panel's own
+    lists and sums go through). An employee of SA and KW reads those two companies' rows and no third; the Emirati company's order is
+    refused by id as well, and a list holding one of theirs and one of another company is refused WHOLE rather than filtered down; a
+    grant that resolves to nothing reaches no company; and an employee with no grant row reaches every one of them, which is the dormancy
+    this slice ships with.
+
+**The equivalence carries its own expiry, and that is the part worth keeping.** The test asserts `$table->unique('country')` is still in
+the migration, and its failure message says what the next engineer has to do: the day a country may hold two companies, "the employee's
+countries" stops being "the employee's companies", `admin_country_scopes` needs an entity column, and this row goes back to MISSING. A
+decision not to build something is only safe while the condition it rests on is checked.
+
+Teeth, each watched red before the commit: the narrowing made a no-op (3 failures), the unique key dropped from the migration (2), the
+country column made nullable (1).
+
+**The row moves MISSING → CODED, not MET, and the distinction is the point.** What is proven is that the restriction a reader would call a
+company scope is in force. What is NOT proven is that a scope KEYED BY ENTITY exists, because none does. Whether this criterion's words
+are satisfied by a proven equivalence is the owner's reading of its words, not mine; if they are not, an entity column is the work, and the
+test above is what tells anybody doing it which assumption they are replacing. Figures: **1,567 MET / 123 CODED / 79 MISSING of 1,769** —
+in code 1,690 (96%), proven 1,567 (89%).
+
+**What the whole-directory run says.** `tests/Feature/StaffScope` is 850 tests / 21,344 assertions green on SQLite locally with this
+added, so the new world-building (the legal-entity world beside the staff world) does not disturb the 40 test classes already there.
