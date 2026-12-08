@@ -230,8 +230,12 @@ class StorefrontStopNotificationsTest extends ApiAddressTestCase
             $table->decimal('edit_due_amount', 18, 12)->default(0);
             $table->decimal('edit_return_amount', 18, 12)->default(0);
             $table->decimal('deliveryman_charge', 16, 2)->default(0);
-            // What `addDeliveryMan` writes when an order is given to a courier, with production's own type
-            // (2025_07_24_223430). The three columns of 2022_03_17_070200 are the shared fixture's.
+            // What `addDeliveryMan` writes when an order is given to a courier, with production's own types
+            // (2022_03_17_070200 and 2025_07_24_223430). Declared here rather than in `Tests\Support\BuildsApiAddressSchema`, because
+            // the Saudi golden pack records its frozen answers in that shared world and a column there adds a key to them.
+            $table->string('delivery_type')->nullable();
+            $table->string('delivery_service_name')->nullable();
+            $table->string('third_party_delivery_tracking_id')->nullable();
             $table->timestamp('deliveryman_assigned_at')->nullable();
         });
         Schema::table('referral_customers', function (Blueprint $table) {

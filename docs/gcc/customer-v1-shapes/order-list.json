@@ -23,8 +23,6 @@
                 "delivery_man": "null",
                 "delivery_man_id": "null",
                 "delivery_man_review": "null",
-                "delivery_service_name": "null",
-                "delivery_type": "null",
                 "details": {
                     "[]": {
                         "created_at": "string",
@@ -166,7 +164,6 @@
                 "storefront_country": "string",
                 "tax_model": "string",
                 "tax_type": "string",
-                "third_party_delivery_tracking_id": "null",
                 "total_tax_amount": "int",
                 "transaction_ref": "string",
                 "updated_at": "string",

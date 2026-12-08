@@ -59,6 +59,7 @@ class StorefrontOrderHistoryTest extends ApiAddressTestCase
         $this->buildSixStorefrontCheckoutWorld();
         $this->addWhatTheOrderAnswersRead();
         $this->addTheCompanyColumns();
+        $this->declareTheCourierDeliveryCount();
         $this->setSetting('company_name', self::PLATFORM_COMPANY);
         $this->rememberOrderDebugLog();
     }
@@ -74,6 +75,26 @@ class StorefrontOrderHistoryTest extends ApiAddressTestCase
     private function addTheCompanyColumns(): void
     {
         (require database_path('migrations/2026_11_27_100100_add_legal_entity_to_orders_table.php'))->up();
+    }
+
+    /**
+     * `orders.delivery_type` (2022_03_17_070200), which the delivery-man panel of a customer's own order COUNTS on:
+     * `UserProfileController::account_order_details_delivery_man_info` asks how many orders this courier has delivered
+     * `self_delivery`. SQLite reads an unknown `"delivery_type"` as the string 'delivery_type' and answers 0 quietly; MySQL and MariaDB
+     * raise 1054, which is how two storefront jobs found it missing.
+     *
+     * Declared HERE rather than in `Tests\Support\BuildsApiAddressSchema`, because the Saudi golden pack records its frozen answers in
+     * that shared world and a column there adds a key to them -- the owner's decision, not a fixture's.
+     */
+    private function declareTheCourierDeliveryCount(): void
+    {
+        if (Schema::hasColumn('orders', 'delivery_type')) {
+            return;
+        }
+
+        Schema::table('orders', static function (Blueprint $table): void {
+            $table->string('delivery_type')->nullable();
+        });
     }
 
     /** @return array{0: User, 1: array<string, int>} the customer and the id of the order each market placed for them */

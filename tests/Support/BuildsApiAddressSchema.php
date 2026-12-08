@@ -178,16 +178,10 @@ trait BuildsApiAddressSchema
             $table->unsignedBigInteger('seller_id')->nullable();
             $table->string('seller_is')->default('admin');
             $table->unsignedBigInteger('delivery_man_id')->nullable();
-            // The three columns `2022_03_17_070200_add_delivery_info_to_orders_table` adds, declared together because production has
-            // them together and an answer this fixture records as a golden is only Saudi's answer if it carries the same keys.
-            // `delivery_type` is also COUNTED on by the website's delivery-man panel
-            // (`UserProfileController::account_order_details_delivery_man_info` asks how many orders this courier has delivered
-            // `self_delivery`): SQLite reads an unknown `"delivery_type"` as the string 'delivery_type', so the count silently answered
-            // 0 there while MySQL raised 1054. The other two are written by the Delivery Syria dispatch (`OrderManager`) and the
-            // tracking id is what its webhook finds an order by.
-            $table->string('delivery_type')->nullable();
-            $table->string('delivery_service_name')->nullable();
-            $table->string('third_party_delivery_tracking_id')->nullable();
+            // The three columns of `2022_03_17_070200_add_delivery_info_to_orders_table` are NOT declared here, deliberately: the Saudi
+            // golden pack records its answers in this world, so a column added here adds a key to a frozen answer -- and whether a
+            // Saudi golden answer changes is the owner's decision, which `.github/scripts/saudi-baseline-guard.sh` is the gate for.
+            // Each test that needs one declares it for itself (`StorefrontOrderHistoryTest`, `StorefrontStopNotificationsTest`).
             $table->date('expected_delivery_date')->nullable();
             $table->string('is_pause', 20)->default(0);   // 2022_10_29_182930: a string(20) whose default is the integer 0, cast to boolean by App\Models\Order
             $table->boolean('checked')->default(false);
