@@ -5426,3 +5426,37 @@ that disagrees with the register, `products` hidden in the exemption list, and `
 
 **`axis-m`:976 stays CODED**, and not for want of a check: ten of the 27 tables still have no decided scope in the schema, which is what
 "every table is classed" asks for. What changed is that the gap is a number a test keeps true instead of a sentence in an annex.
+
+## Round 19, sixth pass — the app repositories' scan is shown refusing, in CI (2026-12-08)
+
+`axis-m`:465 and `axis-m`:466 (M1-V2) asked that the seller and customer app repositories refuse a pull request that adds a secret or
+personal data. Both had been CODED for rounds, and by 2026-12-08 only one reason was left in either row, written in the customer row's
+own words: **"nothing in CI has shown the scan REFUSING anything (by design — planting a secret-shaped string on a remote is
+forbidden)."** Everything else had been closed: the scanner and the `leak-guard` job are on both repositories' `main`, both answer every
+pull request with no base filter, and both are green.
+
+That reason is a real one and the prohibition behind it is right: a secret-shaped string pushed to earn one red run is in the history for
+good. But it left the gate's only evidence off the repository — proved by hand, on somebody's machine.
+
+**So the refusals are planted at run time.** `.github/scripts/leak-guard-selftest.php`, byte-identical in both repositories as the
+scanner it drives is, creates a git repository in a temporary directory, commits planted lines into it, drives the **real** scanner over
+the range as a process — not a copy of its rules — and deletes it. Every secret-shaped string is assembled from pieces, so no line of
+the selftest is a line the scanner itself would refuse.
+
+| | How many | What |
+|---|---|---|
+| must be refused | 13 | a private-key header, a cloud access key, a signed token, a password inside a URL, `android/key.properties`, a keystore, an environment file, a customer's e-mail address, each of the six markets' mobile shapes, and a secret added and taken out again inside one range |
+| must stay quiet | 7 | a Flutter version string, an SDK version, an eight-digit total, a dialling code with no number after it, an invented person in a `test/` fixture, an address at a domain kept for examples, and the `.env.example` a repository is meant to carry |
+
+**Teeth, both ways**, each watched locally and then restored: disabling the `gcc-mobile-number` rule fails five of the refusals, and
+removing the `test/` fixture exemption fails a case that must stay quiet. The best evidence in this pass is an accident: the first draft
+wrote a password-bearing URL whole, and the scan refused the selftest file itself.
+
+**The runs.** Seller: [PR 29](https://github.com/fullstackfull/lavkooappseller/pull/29) on `a23d27bd`, run 48173893084, job
+147858684148 success, step 5 'The scan refuses what it must, proved on throwaway repositories' success, log line *"All 20 planted cases
+agree with the scanner: every refusal still refuses and every quiet shape stays quiet."* Customer:
+[PR 35](https://github.com/fullstackfull/lavkooapp/pull/35) on `b6d823a1`, run 48174066345, job 147859290526 success, step 5 success.
+
+Both rows go **MET**. What is still not true, and is the owner's: `main` is unprotected with no ruleset in either repository, so this is a
+red check and not a gate (M1-16, DR-4), and GitHub's own secret scanning and push protection cannot be read from here. The count moves to
+**1,569 MET, 121 CODED, 79 MISSING**.
