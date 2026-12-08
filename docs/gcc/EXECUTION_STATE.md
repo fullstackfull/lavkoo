@@ -5476,8 +5476,8 @@ generator reads. Read row by row, it got its hardest column wrong.
 
 The first is the half a release manager leans on hardest: a step planned as a quiet reversal that in fact throws while any row carries a
 market, a company or a payment. The rollback column now reads `refuses while <the condition its own down() throws under>, else <what it
-then does>`, the condition read out of the thrown message — concatenation joined, the class's own constants resolved, cut to its first
-sentences. The second was a reader that matched a loop's key variable as though it bound the values; it now asks which half a variable
+then does>`, the condition read out of the thrown message — concatenation joined, the class's own constants resolved, cut to the one
+sentence that states the condition. The second was a reader that matched a loop's key variable as though it bound the values; it now asks which half a variable
 binds, and reads an array constant's keys where it binds the key.
 
 Two cases hold both, and neither can pass by being empty:

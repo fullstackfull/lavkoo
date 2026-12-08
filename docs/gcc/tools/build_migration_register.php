@@ -576,8 +576,13 @@ function refusal(string $body, string $source): string
 
     $argument = parenthesised($body, $found[0][1] + strlen($found[0][0]) - 1);
 
-    // `firstSentences` keeps whole sentences, caps the length and escapes the table pipe, so the condition cannot break its own row.
-    return firstSentences(concatenatedText($argument, $source), 160);
+    // The CONDITION, which is the first sentence: the rest of these messages is the same explanation every time ("Rolling this
+    // migration back would forget it"), and in a rollback cell that reads as the plan rather than as the guard. `firstSentences` is
+    // then what caps the length and escapes the table pipe, so the condition cannot break its own row.
+    $message = concatenatedText($argument, $source);
+    $sentences = preg_split('/(?<=[.!?])\s+(?=[A-Z`*#(\-])/', trim((string) preg_replace('/\s+/', ' ', $message))) ?: [$message];
+
+    return firstSentences($sentences[0], 160);
 }
 
 /** What the rollback does, read from `down()` itself: the shape, whether it can refuse, and for a deliberately empty one its own reason. */
