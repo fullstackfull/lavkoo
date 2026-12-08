@@ -4654,3 +4654,51 @@ warned against — and 28 that a reader of this tree could genuinely decide.
 honestly and tested, and it still hid eight decisions that were already made, already enforced, and already in this repository's
 own migrations. When a record defines its scope by how a thing came to exist, the question to ask next is what it does to the
 things it did not create.
+
+---
+
+## Round 18, fourth finding — nine criteria were already covered and the trackers still said `none` (2026-12-08)
+
+**What was measured.** Every `(7) Tests` row across the thirteen axis trackers that reads `none`, checked against the three
+repositories as they stand. The starting count was **101**. Fifteen of them named a test by name, which is only possible if
+somebody had the test in mind, so each of the fifteen was read with the file it names.
+
+**My first reading of that was wrong, and the correction is the finding.** I took "names a test that exists" to mean "the row is
+stale", which over-counted by more than half. About half of the fifteen name an existing test *precisely in order to record that
+it does not cover the claim* — `axis-d`:254 says the `callbacks` route "is not asserted at route level"; `axis-d`:369 says the two
+Dart tests "neither build the cart or checkout screen"; `axis-f`:40 says `StorefrontCacheScopeTest` "calls
+`StorefrontThemeRenderer::flush(['home'])` directly", which is not the scheduled path the criterion asks for; `axis-h`:356 says the
+accounts test "offers Amazon and Trendyol only"; `axis-i`:444 says the readiness test "never reads `published_at`". Those rows are
+doing their job. Deleting them would have destroyed the most useful thing a `none` row can say: *which* part is uncovered.
+
+**What was corrected.** The nine whose own verifier note affirms coverage, each with a count taken from the file rather than from
+memory, and each citing main's four green SQLite shards of run `48025894187` on `6e6d4ea4`:
+
+| row | what it now cites |
+|---|---|
+| `axis-b`:160 | `ProductGalleryCountryTest` 8 tests / 17 assertions |
+| `axis-d`:20 | `OrderStorefrontSnapshotTest` 19/26 + `StorefrontCheckoutSnapshotTest` 10/73 |
+| `axis-d`:113 | `StorefrontCurrencyTest` 34/66 + the same snapshot test |
+| `axis-d`:137 | `OrderStorefrontSnapshotTest` |
+| `axis-d`:164 | `OrderTaxRecordedAtPlacementTest`, twelve cases — and the one dimension they all missed, closed below |
+| `axis-i`:539 | `StorefrontLegalAcceptanceTest` 13/29 — the row had said 8 |
+| `axis-m`:371 | `CiSalesChannelSplitCoversEveryTestTest` 2/8 |
+| `axis-m`:1120 | `ProductCodeDocTest` 8/67 + `StaffScopeDocTest` 16/337 + `StaffScopeDocsTest` 4/37 = 28/441 |
+| `axis-j`:362, `axis-f`:328 | corrected as **PARTLY** stale, which is the honest answer: `release_version_test.dart` covers `UpdateGate.isRequired` and `AppConstants.appVersion` but not `UpdateScreen`; `AdminHandlerAllowlistsTest` covers the builder's media-upload permission but not the screens |
+
+**The real gap this found.** `axis-d`:164 said no test creates a tax setup. Twelve cases already did. But all twelve read the row
+through `orderTaxRows()`, which casts `(float)`, so every one of them pins the tax **value** and not one can see its
+**representation**. Laravel's MySQL connector leaves `PDO::ATTR_EMULATE_PREPARES` at PDO's default, so MySQL and MariaDB answer a
+`double(23,8)` column as a *string* while SQLite answers a number — a defect of exactly the kind that cannot be reproduced on the
+engine the suite runs on by default. A thirteenth case asserts `tax_rate`, `tax_amount`, `before_tax_amount` and
+`after_tax_amount` are floats and `system_tax_setup_id` an int, with no cast in its path, and asserts the two rows exist first so
+the types are never asserted of nothing. It is green locally on SQLite; the judges are CI's MySQL 8 and MariaDB 11.4.2 Address
+jobs, and the docblock says so rather than claiming the local pass settles it.
+
+**Count after this pass: 92 `none` rows, 6 naming an existing test, and all six deliberate.** Every row in the trackers that names
+a test now either cites it as coverage or states in its own words which part of the claim the test does not reach. 86 name no
+test at all, and those are the genuine remainder.
+
+**The rule this pass adds.** *A stale record and a precise one look identical from the outside.* Both say `none` next to a test
+name. The difference is only in the sentence after it, which no script can read — so the measurement had to be nine files opened
+and read, and the mechanical count was wrong in the direction that would have flattered the result.
