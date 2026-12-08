@@ -97,6 +97,33 @@ class ApiCustomerOrderOwnershipTest extends ApiAddressTestCase
         $this->getJson('/api/v1/customer/order/get-order-by-id?' . http_build_query($guestQuery))->assertOk()->assertJsonPath('id', self::GUEST_ORDER);
     }
 
+    /**
+     * The two tracking routes ask whether the shop issued the id the caller sent, which they did not (A2-07).
+     *
+     * `api/v1/order/track` and `api/v1/order/track-order-details` sat in a route group with NO middleware, and their guest branch is
+     * `where(['customer_id' => $request['guest_id'], 'is_guest' => 1])` -- so whatever a caller sent went into a query against a
+     * `bigInteger` column. `guest-1` is coerced to 0 by a lenient MySQL, which answers with whatever legacy rows are filed under 0, and
+     * raises 1366 on a strict one, which is an HTTP 500. They now carry `apiGuestCheck`, the gate the other nine guest groups carry, so
+     * an id of a shape no `customer_id` column holds is `Unauthorized` before the handler reads anything.
+     *
+     * The third route of that group, `POST track-order`, deliberately does NOT carry it: that one is the public look-up by order number
+     * and telephone number, which has no guest id to check and must stay open.
+     */
+    public function test_a_guest_id_of_a_shape_no_customer_id_column_holds_is_refused_by_the_two_tracking_routes(): void
+    {
+        foreach (['/api/v1/order/track', '/api/v1/order/track-order-details'] as $route) {
+            $this->getJson($route . '?' . http_build_query(['order_id' => self::GUEST_ORDER, 'guest_id' => 'guest-1']))
+                ->assertUnauthorized();
+        }
+    }
+
+    /** And the route that needs no guest id keeps answering without one: the public look-up by order number and telephone number. */
+    public function test_the_public_look_up_by_telephone_number_still_needs_no_guest_id(): void
+    {
+        $this->postJson('/api/v1/order/track-order', ['order_id' => self::GUEST_ORDER, 'phone_number' => '+966500000000'])
+            ->assertStatus(403);
+    }
+
     private function callAsCustomer(string $method, string $uri, array $parameters): TestResponse
     {
         $client = $this->asCustomer($this->customer);
