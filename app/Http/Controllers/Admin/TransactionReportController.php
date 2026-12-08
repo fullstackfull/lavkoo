@@ -353,7 +353,9 @@ class TransactionReportController extends Controller
             });
         })
             ->when($customer_id != 'all', function ($query) use ($customer_id) {
-                $query->where('customer_id', $customer_id);
+                // The PICKED customer's own orders (A2-10): `customer_id` alone also matched the guest orders filed under that
+                // integer, so the figure a vendor or an operator read for one customer carried a stranger's money.
+                $query->ownedByCustomer(customerId: $customer_id);
             })
             ->when($seller_id != 'all', function ($query) use ($seller_id) {
                 $query->when($seller_id == 'inhouse', function ($q) {
@@ -382,7 +384,9 @@ class TransactionReportController extends Controller
                 });
             })
             ->when($customer_id != 'all', function ($query) use ($customer_id) {
-                $query->where('customer_id', $customer_id);
+                // The PICKED customer's own orders (A2-10): `customer_id` alone also matched the guest orders filed under that
+                // integer, so the figure a vendor or an operator read for one customer carried a stranger's money.
+                $query->ownedByCustomer(customerId: $customer_id);
             })
             ->when($seller_id != 'all', function ($query) use ($seller_id) {
                 $query->when($seller_id == 'inhouse', function ($q) {
@@ -569,7 +573,9 @@ class TransactionReportController extends Controller
                 });
             })
             ->when($customer_id != 'all', function ($query) use ($customer_id) {
-                $query->where('customer_id', $customer_id);
+                // The PICKED customer's own orders (A2-10): `customer_id` alone also matched the guest orders filed under that
+                // integer, so the figure a vendor or an operator read for one customer carried a stranger's money.
+                $query->ownedByCustomer(customerId: $customer_id);
             })
             ->when($seller_id != 'all', function ($query) use ($seller_id) {
                 $query->when($seller_id == 'inhouse', function ($q) {
@@ -610,7 +616,9 @@ class TransactionReportController extends Controller
                 $query->where(['status' => $status]);
             })
             ->when($customer_id != 'all', function ($query) use ($customer_id) {
-                $query->where('customer_id', $customer_id);
+                // The PICKED customer's own orders (A2-10). This query is over `order_transactions`, whose own `customer_id` holds a
+                // guest's id too and which has no `is_guest`, so the rule is asked of the ORDER each transaction belongs to.
+                $query->ofTheCustomersOwnOrders(customerId: $customer_id);
             })
             ->when($seller_id != 'all', function ($query) use ($seller_id) {
                 $query->when($seller_id == 'inhouse', function ($q) {
