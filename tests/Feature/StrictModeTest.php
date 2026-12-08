@@ -67,13 +67,15 @@ class StrictModeTest extends TestCase
             $table->string('coupon_code')->nullable();
             $table->string('order_group_id')->nullable();
         });
+        // Every row spells `is_guest` out: one insert of many rows takes its columns from the FIRST row, so a row that alone carried the
+        // discriminator would be refused for having more terms than the others.
         DB::table('orders')->insert([
-            ['id' => 1, 'customer_id' => 7, 'coupon_code' => 'SAVE', 'order_group_id' => 'G1'],
-            ['id' => 2, 'customer_id' => 7, 'coupon_code' => 'SAVE', 'order_group_id' => 'G1'],
-            ['id' => 3, 'customer_id' => 7, 'coupon_code' => 'SAVE', 'order_group_id' => 'G2'],
-            ['id' => 4, 'customer_id' => 7, 'coupon_code' => 'SAVE', 'order_group_id' => null],
-            ['id' => 5, 'customer_id' => 7, 'coupon_code' => 'OTHER', 'order_group_id' => 'G3'],
-            ['id' => 6, 'customer_id' => 8, 'coupon_code' => 'SAVE', 'order_group_id' => 'G4'],
+            ['id' => 1, 'customer_id' => 7, 'is_guest' => 0, 'coupon_code' => 'SAVE', 'order_group_id' => 'G1'],
+            ['id' => 2, 'customer_id' => 7, 'is_guest' => 0, 'coupon_code' => 'SAVE', 'order_group_id' => 'G1'],
+            ['id' => 3, 'customer_id' => 7, 'is_guest' => 0, 'coupon_code' => 'SAVE', 'order_group_id' => 'G2'],
+            ['id' => 4, 'customer_id' => 7, 'is_guest' => 0, 'coupon_code' => 'SAVE', 'order_group_id' => null],
+            ['id' => 5, 'customer_id' => 7, 'is_guest' => 0, 'coupon_code' => 'OTHER', 'order_group_id' => 'G3'],
+            ['id' => 6, 'customer_id' => 8, 'is_guest' => 0, 'coupon_code' => 'SAVE', 'order_group_id' => 'G4'],
             // A GUEST's checkout of the same id (A2-10): a guest takes its id from `guest_users`' own counter, whose floor is 1 as the
             // customers' is, so this row is not customer 7's and its group is not one of their uses.
             ['id' => 7, 'customer_id' => 7, 'is_guest' => 1, 'coupon_code' => 'SAVE', 'order_group_id' => 'G5'],
