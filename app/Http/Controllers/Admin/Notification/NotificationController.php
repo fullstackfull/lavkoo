@@ -83,7 +83,17 @@ class NotificationController extends BaseController
         $notification = $this->notificationRepo->add(data: $this->notificationService->getNotificationAddData(request: $request, markets: $markets));
         try {
             $notification['type'] = 'notification';
-            foreach ($this->markets->topicsFor(markets: $markets) as $topic) {
+            // Publishable, not merely aimed at: a market that may not sell is not told about offers (I1-07). The broadcast is still STORED
+            // for every market it names, so it stays in those customers' in-app list and is theirs to read once the market sells again --
+            // only the push is withheld. An operator whose markets are all stopped is told the send failed rather than left to read
+            // "sent successfully" about a message that reached nobody.
+            $topics = $this->markets->topicsToPublish(markets: $markets);
+
+            if ($topics === []) {
+                ToastMagic::warning(translate('push_notification_failed'));
+            }
+
+            foreach ($topics as $topic) {
                 $this->sendPushNotificationToTopic(data: $notification, topic: $topic);
             }
         } catch (\Exception $e) {
@@ -183,8 +193,20 @@ class NotificationController extends BaseController
             $notification = $this->notificationRepo->getFirstWhere(params: ['id' => $request['id']])->toArray();
             $notification['type'] = 'notification';
             // The markets the broadcast was SENT with, not the ones the person resending it happens to be able to choose: a resend repeats
-            // a message, it does not re-target it.
-            foreach ($this->markets->topicsFor(markets: $this->markets->of(stored: $notification[BroadcastMarkets::COLUMN] ?? null)) as $topic) {
+            // a message, it does not re-target it. Publishability is asked afresh, because a market that was selling when the broadcast
+            // first went out may be paused now (I1-07).
+            $topics = $this->markets->topicsToPublish(markets: $this->markets->of(stored: $notification[BroadcastMarkets::COLUMN] ?? null));
+
+            if ($topics === []) {
+                // Nothing was published, so nothing is counted as a resend: the count is what a reader uses to tell how many times this
+                // message actually went out.
+                $data['success'] = false;
+                $data['message'] = translate("push_notification_failed");
+
+                return response()->json($data);
+            }
+
+            foreach ($topics as $topic) {
                 $this->sendPushNotificationToTopic(data: $notification, topic: $topic);
             }
             $count = $notification['notification_count'] += 1;

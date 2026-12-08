@@ -3,6 +3,7 @@
 namespace App\Services\Notification;
 
 use App\Services\Storefront\StorefrontContext;
+use App\Services\Storefront\StorefrontMarketingStop;
 use App\Services\Storefront\StorefrontPushTopics;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Contracts\Database\Query\Builder;
@@ -22,6 +23,13 @@ use JsonException;
  * **The topic a market's broadcast is published to is the market's own**, built by {@see StorefrontPushTopics} so that the server and the
  * app build one name in one place; the platform-wide topic is still what an unmarked broadcast goes to, so a device of an app build older
  * than the market topics is not cut off.
+ *
+ * **A market that may not sell is not published to** (I1-07). A broadcast is classified `push`/`notification` = MARKETING by
+ * {@see NotificationTypeRegistry}, and a marketing message to a market that cannot take an order invites a purchase nobody can make --
+ * which is the whole reason {@see StorefrontMarketingStop} exists. That makes FIVE questions, not four, and the fifth is deliberately a
+ * separate method: {@see topicsFor()} answers who a broadcast is AIMED at and {@see topicsToPublish()} answers where it may be published
+ * TODAY. They are not the same question -- a broadcast's audience does not change because a market is paused for an afternoon -- and the
+ * stop is asked in the second, which both controller call sites use, so it cannot be applied on one send path and not the other.
  */
 #[Singleton]
 final class BroadcastMarkets
@@ -30,7 +38,19 @@ final class BroadcastMarkets
 
     public const TABLE = 'notifications';
 
+    /** What the registry classifies an admin broadcast as, and therefore what the marketing stop is asked about. */
+    private const CHANNEL = NotificationTypeRegistry::PUSH;
+
+    private const TYPE = 'notification';
+
+    /** The switch that decides whether a broadcast asks the stop. Off as shipped; `config/gcc.php` says at length why it is its own. */
+    private const SETTING = 'gcc.notifications.broadcast_asks_the_marketing_stop';
+
     private ?bool $columnReady = null;
+
+    public function __construct(private readonly StorefrontMarketingStop $marketingStop)
+    {
+    }
 
     /** Whether a broadcast can name markets at all: storefronts are on and the migration has run. */
     public function applies(): bool
@@ -132,12 +152,16 @@ final class BroadcastMarkets
     }
 
     /**
-     * The push topics one broadcast is published to: one per market it names, else the platform-wide topic it has always gone to.
+     * The push topics one broadcast is AIMED at: one per market it names, else the platform-wide topic it has always gone to.
+     *
+     * This is the targeting answer and it does not ask whether a market may sell today, because who a broadcast is for does not change when
+     * a market is paused for an afternoon. It is PRIVATE for that reason: {@see topicsToPublish()} is the one way out of this class to a
+     * list of topics, so no future caller can reach the aim and send to it without the stop having been asked.
      *
      * @param list<string> $markets
      * @return list<string>
      */
-    public function topicsFor(array $markets): array
+    private function topicsFor(array $markets): array
     {
         if ($markets === []) {
             return [StorefrontPushTopics::CUSTOMER_MARKETING];
@@ -147,6 +171,49 @@ final class BroadcastMarkets
             static fn (string $market): ?string => StorefrontPushTopics::customerMarketing(country: $market),
             $markets,
         )));
+    }
+
+    /**
+     * The topics a broadcast may be published to NOW: the ones it is aimed at, less the markets that may not sell (I1-07).
+     *
+     * Both the send and the resend call this, so the rule is asked once and a broadcast cannot be stopped on one path and published on the
+     * other. It is a filter over {@see topicsFor()} rather than a second rule: aim and publishability are two different questions, and the
+     * one place that answers each is here.
+     *
+     * A broadcast naming only stopped markets is publishable to NOTHING, and the caller is expected to say so rather than report a send --
+     * which is why this returns the list and does not send: an empty list is a fact the operator needs, not a quiet success.
+     *
+     * An UNMARKED broadcast is deliberately NOT narrowed. It goes to the one platform-wide topic it has always gone to, which is also what a
+     * customer app older than the market topics subscribes to, so there is no per-market topic to drop; filtering it could only mean
+     * suppressing the broadcast for EVERYBODY because one market is paused. That is a change to the behaviour of a Saudi installation, where
+     * every broadcast is unmarked, and this criterion is not a licence to make one. The stop reaches an unmarked broadcast the day its
+     * audience is per market, and not before.
+     *
+     * @param list<string> $markets
+     * @return list<string>
+     */
+    public function topicsToPublish(array $markets): array
+    {
+        if ($markets === [] || !$this->asksTheMarketingStop()) {
+            return $this->topicsFor(markets: $markets);
+        }
+
+        $publishable = array_values(array_filter(
+            $markets,
+            fn (string $market): bool => !$this->marketingStop->skips(channel: self::CHANNEL, type: self::TYPE, country: $market),
+        ));
+
+        // EVERY market this broadcast names is stopped, so there is nothing to publish to -- and that is emphatically not what
+        // `topicsFor([])` answers. An empty list means "every market" THERE, because a broadcast that names no market has always gone to
+        // every device; here it means "no market of the ones named may be published to". Handing the filtered list straight back would turn
+        // a broadcast aimed at a single paused market into the one message that reaches the whole platform.
+        return $publishable === [] ? [] : $this->topicsFor(markets: $publishable);
+    }
+
+    /** Whether a broadcast asks the marketing stop at all. Off as shipped, which is the platform of today; see the setting for why. */
+    public function asksTheMarketingStop(): bool
+    {
+        return (bool) config(self::SETTING, false);
     }
 
     /**

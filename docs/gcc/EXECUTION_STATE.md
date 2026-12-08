@@ -4818,3 +4818,60 @@ it by design, because distinguishing those two cases needs a person to read the 
 **The rule this pass adds.** *An audit is only as strong as the place it looks.* My staleness test read the row and the file it
 named; the evidence was in a different section of the same card. The measurement was careful, repeatable, and looking in the wrong
 place — which is indistinguishable from a correct measurement until somebody checks the other section.
+
+## Round 18, seventh finding — the admin broadcast was the one marketing send that asked nothing, and narrowing it published it to everybody (2026-12-08)
+
+**What the card said, and what was true.** I1-07's third criterion had been CODED since 2026-11-19 with a precise reason: "only
+two of the four marketing types ask the stop", naming the referral push and the admin push broadcast, and adding that scoping the
+broadcast "needs a topic per country and matching subscriptions in both Flutter apps, i.e. a release". Round 16 closed the referral
+half. The broadcast half was measured rather than taken on trust, and the release claim is true only of the half that is not this
+criterion's: `StorefrontPushTopics` already builds a topic per market and the server already publishes to it (I1-04), so the
+server-side narrowing needed no release at all. What waits on a release is whether a customer DEVICE hears a market topic, which is
+`lavkooapp`'s half, is recorded in that service's own docblock, and is not restated as closed here.
+
+**So the widest-reaching message the platform sends was the one that did not ask.** Three of the four marketing types consulted
+`StorefrontMarketingStop` before going out; the admin broadcast — one push to every customer of every market it names — did not, so
+a customer of a market that cannot take an order was invited to place one.
+
+**Two questions, one place each.** The first implementation put the stop inside `BroadcastMarkets::topicsFor()` and five existing
+cases went red. The cause was not the test world being wrong: who a broadcast is AIMED at does not change because a market is
+paused for an afternoon, and `topicsFor()` answers that question for the admin screen as well as for the send. So the publishability
+answer became its own method, `topicsToPublish()`, a filter over the targeting answer rather than a second copy of it, and both
+send paths of the admin controller — `add()` and `resendNotification()` — call it, so the rule cannot hold on one path and not the
+other.
+
+**The defect the new cases found, which is the part worth keeping.** With the stop asked, a broadcast naming only Kuwait narrowed
+to an empty list of markets — and `topicsFor([])` answers the PLATFORM-WIDE topic, because a broadcast that names no market has
+always gone to every device. Handing the filtered list straight back therefore turned a broadcast aimed at one paused market into
+the single message that reached every customer on the platform: the exact opposite of the requirement, produced by narrowing it.
+The first run of the new cases failed on precisely that, with `sixvalley` where `[]` was expected. One empty list meant "every
+market" in one method and "no market may be published to" in the other, and nothing in the type said so.
+
+**The switch, and why it is a measurement rather than a habit.** The behaviour is behind
+`gcc.notifications.broadcast_asks_the_marketing_stop`, off as it ships. That is not caution for its own sake: five cases written
+before this work drive the real admin route and pin today's behaviour, and in this light test world a market that is `active` in
+configuration has no lifecycle row, so every non-default market reads as DRAFT and may not sell. Turning the switch on fails those
+five — which is the proof that the default leaves a Saudi installation broadcasting exactly as it does today, instead of an
+assertion that it does.
+
+**Teeth, and the three-way discriminator they rest on.** The fixture already distinguished three states without any new scaffolding:
+Saudi Arabia is the default market and may sell, Kuwait and the Emirates read as DRAFT, Oman is not served at all. So a filter that
+dropped every market fails the Saudi case and a filter that dropped none fails the Kuwaiti case. Five mutations were run and killed
+— the stop never asked, every market dropped, the switch shipped on, a resend counted anyway, the operator not warned — and the
+file is green on SQLite PHP 8.3 and on MariaDB 10.11.14 under `DB_STRICT_TESTS=1`.
+
+**One fixture was made truthful rather than worked around.** The inbox assertion failed because the test's hand-built `notifications`
+table declared `sent_by` and `sent_to` nullable, while the real migration defaults them to `system` and `customer` — and it is that
+default that puts an admin broadcast in the customer inbox at all. The fixture now carries production's defaults, so the claim
+"only the push is withheld, the broadcast is still theirs to read" is measured on the path the admin screen actually takes.
+
+**What is deliberately left, named rather than dropped.** An unmarked broadcast is not narrowed: it goes to the one platform-wide
+topic an app build older than the market topics subscribes to, so narrowing it could only mean suppressing a broadcast for every
+market because one is paused — on a Saudi installation, where every broadcast is unmarked, that is a change to the platform that
+runs today. The seller half of the send is untouched, because a seller is not being invited to buy and that query reads no market
+column. And the two improvements the card lists as undone — one message per storefront, storefront decimals on the figure — are
+improvements to the abandoned-cart FIGURE, not gaps in the skip rule, and are carried in the card rather than counted as met.
+
+**The rule this pass adds.** *A sentinel that means two things is a defect waiting for its second reader.* An empty list meant
+"everybody" where a broadcast is targeted and "nobody" where one is published, and the two methods sat eleven lines apart. The
+requirement was not hard; agreeing on what nothing meant was the whole of it.
