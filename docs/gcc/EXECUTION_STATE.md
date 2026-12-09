@@ -6577,3 +6577,83 @@ green: a foreground test run and a chunked background run were both writing `res
 `gcc.tests.language_file_writes_are_failures`, and the foreground runs had it switched off to get past the refusal. Switching the guard off
 to run two suites at once buys three false failures; the cost is small and the lesson is the guard's own: give each run its own worktree, or
 run them one after another.
+
+## Round 19, thirty-eighth pass -- a clearance discount nothing judged, and the negative selling price it gave
+
+`StockClearanceProductService` has the two methods that stand between a posted clearance discount and the price a shopper is charged:
+`checkConditions()` for the edit path and `checkAddConditions()` for the add path. Both wrapped **every** rule they have in
+`if ($config->discount_type != 'flat')`. With the shop's clearance setup on `flat`, neither judged anything at all.
+
+The price does not care about the setup. `getProductPriceByType(type: 'discounted_unit_price')` is `unit_price - discount_amount`, read from
+the per-product `stock_clearance_products` row, and there is no clamp in `app/Utils/currency.php` or in `Helpers::getProductDiscount()`
+(`app/Utils/Helpers.php`:389). So under a flat setup a posted amount above the product's price gave the product a **negative selling
+price**, a posted percentage above 100 did the same, and an amount above the cheapest variation's price did it to that variation -- with
+nothing between the POST and the shelf.
+
+The setup's type says where the discount COMES from: one figure for the whole clearance, or one per product. That is a reason to REQUIRE an
+amount per product; it is not a reason to accept any amount that is sent. The gating now says exactly that. The "an amount is required"
+rule still belongs to a `product_wise` setup, and every rule about the SIZE of an amount applies whenever an amount was sent. The inner
+predicates are the ones that were already written, unchanged. For a `product_wise` setup nothing changes.
+
+One rule did change, on the add path: it read `$request->discount_amount[$product->id] < 0` while its own message said
+`Discount_amount_can_not_be_less_than_or_equal_to_zero`. A posted zero passed, and stored a clearance row that discounts nothing. It now
+refuses what it always said it refused.
+
+EVIDENCE: `tests/Feature/Catalog/AClearanceDiscountIsJudgedWhateverTheSetupTypeTest.php`, 11 tests / 20 assertions, green on SQLite 8.3.
+TEETH: with the gating put back, 5 failures -- the flat setup accepting an amount above the price, a percentage above a hundred and an
+amount above the lowest variation price, on both paths, and the add path's zero answering `Discount_amount_can_not_be_empty` where it should
+answer that zero is refused. The file also drives a `product_wise` setup throughout, so none of this is a blanket refusal: a legitimate
+amount is still accepted on both paths, and the empty-amount refusal a `product_wise` setup owes is still given.
+
+**No criterion is raised by this pass.** This was a defect found by reading the code the duplicate net pointed at, not a stated requirement.
+
+## Round 19, thirty-ninth pass -- the duplicate net's two biggest findings: one catalogue written twice, and three tills that answer a 500 after the money is taken
+
+`docs/gcc/tools/which_figures_are_worked_out_twice.php` reported, over 3184 methods that mention money, two pairs far above the rest. Both
+have now been read and both held something.
+
+**The first: 2005 shared runs, and 231 of 240 normalised lines identical.** `RestAPI/v3/seller/ProductController::getVendorAllProducts` and
+`::editOrderVendorAllProducts` were two copies of the seller API's list of a shop's own catalogue. The nine lines that differ are the only
+thing the order-edit list needs: the quantities already on the order being edited are added back to each product's available stock, because
+a seller re-picking an order's lines may pick what that order already holds. Everything else was written twice -- the ownership check that
+stops a seller reading a competitor's catalogue, the market narrowing of A1-06 and K-09, the tax and clearance filters, the publisher and
+author indexes, the paging, the whole response shape -- and would have had to be corrected twice.
+
+They are now one private method, `theShopsOwnCatalogue(seller_id:, request:, orderBeingEdited:)`, which the two public actions call. The
+equivalence is mechanical, not a judgement: the shared body is line-for-line the old `editOrderVendorAllProducts` body with the order lookup
+moved to its caller and `$order` renamed, and the add-back stays inside `if ($orderBeingEdited)` so the plain catalogue is untouched.
+EVIDENCE: `tests/Feature/Security/SellerMarketRowBoundTest.php`, whose provider drives both routes by name
+(`'the whole catalogue' => ['all-products']`, `'the catalogue an order edit picks from' => ['edit-order-all-products']`), with
+`SellerApiOrderEditProductsTest` and `SellerApiOrderOwnershipTest`: 135 tests / 561 assertions, green on SQLite 8.3. The net no longer lists
+the pair.
+
+**The second: 1434 shared runs between the two panels' `POS/POSOrderController::placeOrder`, 332 lines each, six differing hunks.** Five are
+a role or a position: `LedgerActor::Admin` against `::Seller`, the vendor's `getListWithScope(filters: ['added_by' => 'seller', 'seller_id'
+=> auth('seller')->id()], ...)`, `addedBy: 'admin'` against `'seller'`, a blank line, and the digital-walking-customer refusal sitting at a
+different point in the method (before the sale total in the admin panel, after it in the vendor's -- both before anything is written). The
+sixth was a defect, and reading it found the same defect in a third till:
+
+> The download e-mail is sent past the commit, where the source's own comment reads "everything from here has a side effect the database
+> cannot undo". All three tills reached for the customer's address through the order's relation and never asked whether there was one. The
+> two panels read `$order->customer['email']`, an ErrorException on null. The seller app's till (`RestAPI/v3/seller/POSController`) read
+> `$order->customer->f_name` a line earlier, the same exception. And `DigitalProductDownloadEvent::__construct()` types its `$email`
+> `string`, so an address of null is a TypeError even when the relation IS there.
+
+Either way the cashier was answered **HTTP 500 for a sale that went through**: the order written, the stock taken, the wallet debited, and
+neither panel's place-order `$.post` defines an `error:` callback, so the till showed a stopped spinner over a receipt the books already
+hold -- and the sale would be rung up again. The admin panel's `$order?->customer?->f_name ?? ""` was cosmetic: it deferred the crash by one
+line.
+
+A customer with no e-mail address is not an edge case anyone has to arrange. `users.email` is nullable in production --
+`2024_08_25_130313_modify_email_column_as_nullable_in_users_table` made it so -- which is what a customer registered by telephone has. The
+row can also be gone by the time the line runs, the account having been closed between the ring-up and the commit.
+
+All three tills now read the address once and send the download e-mail when there is somewhere to send it; the sale is reported either way.
+EVIDENCE: `tests/Feature/Pos/ADigitalTillSaleIsReportedWithoutAnAddressTest.php`, 15 tests / 21 assertions, green on SQLite 8.3, driving all
+three tills through their own routes -- the two panels' `pos/order-place` and the seller app's `api/v3/seller/pos/place-order` with a real
+token. TEETH: with the three guards taken out, 6 failures, each one `Failed asserting that 500 is identical to 200` for a sale the same test
+then finds written. The last case of each pair is what stops this from being a blanket silence: a customer who DOES have an address still
+gets the download e-mail, at that address. `tests/Feature/Pos` is green entire, 174 tests / 631 assertions.
+
+The two panel `placeOrder` methods now differ in four role values, a position and a blank line. **No criterion is raised by either half of
+this pass.**
