@@ -243,6 +243,32 @@ class OrderController extends Controller
             return response()->json(['success' => 0, 'message' => translate("Customer account has been deleted. you can't update status!")], 202);
         }
 
+        /*
+         * The four money conditions the admin panel, the vendor panel and v3 all ask before they move an order's status, and this route
+         * asked none of them: it reads neither `edit_due_amount` nor `edit_return_amount` anywhere. Its own rule below is stricter about
+         * the ORIGINAL payment and says nothing about either -- an order paid and THEN edited keeps `payment_status = 'paid'` while the
+         * newly owed money waits in `edit_due_amount` for `orderDueAmountMarkAsPaid`, so such an order passed the rule below, was marked
+         * delivered, and the delivery settled the shop and the platform's commission with the edited amount never collected. That rule
+         * also only ever looks at a move to `delivered`, which is why the offline-payment condition has to be asked here too.
+         *
+         * Same order, same conditions and same words as the three surfaces that already ask them; nothing here is stricter than they are.
+         */
+        if ($order['payment_method'] == 'offline_payment' && $order['payment_status'] == 'unpaid') {
+            return response()->json(['success' => 0, 'message' => translate('Please confirm the offline payment information before changing the order status.')], 200);
+        }
+
+        if ($order['payment_method'] !== 'cash_on_delivery' && $order['edit_due_amount'] > 0 && $order?->latestEditHistory?->order_due_payment_method !== 'cash_on_delivery' && $order?->latestEditHistory?->order_due_payment_status == 'unpaid') {
+            return response()->json(['success' => 0, 'message' => translate('After admin confirm the due amount payment as paid then you can change this status.')], 200);
+        }
+
+        if ($order['payment_method'] !== 'cash_on_delivery' && $order['edit_return_amount'] > 0 && $order?->latestEditHistory?->order_due_payment_method !== 'cash_on_delivery' && $order?->latestEditHistory?->order_return_payment_status == 'pending') {
+            return response()->json(['success' => 0, 'message' => translate('After admin confirm the return amount payment as returned then you can change this status.')], 200);
+        }
+
+        if ($order['edit_due_amount'] > 0 && $order?->latestEditHistory?->order_due_payment_method == 'cash_on_delivery' && $order?->latestEditHistory?->order_due_payment_status == 'unpaid' && $order['shipping_responsibility'] == 'inhouse_shipping' && $request['order_status'] == 'delivered') {
+            return response()->json(['success' => 0, 'message' => translate('Please mark as paid before delivered this order.')], 200);
+        }
+
         $wallet_status = getWebConfig(name: 'wallet_status');
         $loyalty_point_status = getWebConfig(name: 'loyalty_point_status');
 
