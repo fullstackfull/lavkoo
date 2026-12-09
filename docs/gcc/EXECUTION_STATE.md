@@ -5857,3 +5857,49 @@ Three mutations confirmed red and restored: the word that marks a plan supersede
 tree; a finished card's State changed so the scan reads fewer. The second of those exposed a hole in the GUARD rather than the tracker --
 every corrected line cites the guard's own class, so until it stopped counting itself the case could never fail. That is recorded beside
 the line that fixes it.
+
+## Round 19, twentieth pass — four market decisions this programme took, recorded as undecided (2026-12-09)
+
+A1-10's own next task says what to do with the `inherited` bucket of `docs/gcc/table-ownership.json`: 70 tables the single-market platform
+created before an owner scope was a question, take them in families, start with the ones whose parent already carries a market. Before
+spending judgment on any of them, the scan was run the other way round: which of these tables has a migration of THIS programme already
+given an owner column to?
+
+**Four.** `category_shipping_costs` (`2026_12_22_100100`, H1-14, read by `StorefrontCategoryShippingCosts`), `email_templates`
+(`2027_01_11_100000`, I1-03, `MarketEmailTemplate`), `notification_messages` (`2027_01_10_100000`, I1-03, `MarketNotificationText`) and
+`robots_meta_contents` (`2027_02_09_100000`, A1-V2, `StorefrontMarketRows`). Each carries `storefront_country`. Each migration says in its
+own docblock why that is the row's owner. And each table's entry in the register said `inherited`, which the register itself defines as
+"its scope is NOT decided, and deciding it is A1-10's remaining work".
+
+Nothing could fail on that, because BOTH of the guard's owner-column scans skip the case. `ownerColumnsGivenToTablesNoMigrationCreates()`
+exists for the dump's tables and throws away every table a migration creates in its second line; the scope check reads the register and
+never reads a migration at all. Round 18 closed the same shape of hole one level over -- the modules' migrations were invisible to the
+globs -- and this is its mirror image: a table visible to the create scan, and its later ownership decision visible to neither.
+
+The card had noticed it without seeing it. A1-10's fifth criterion already said, in prose, that the per-category shipping costs carry a
+market. So the card and the machine-readable register disagreed, and the register was the one the guard read.
+
+A second population came out of the same scan, which the register had nowhere to put: **five market or company columns this programme adds
+to tables it creates**, where a created table gets ONE scope and one `by` while the dump's tables have carried several axes each since round
+18. `inventory_pools` (the market is part of the pool's unique key, and `''` not NULL because two NULLs do not collide and that one row's
+`FOR UPDATE` is the whole single-writer guarantee), `odoo_posting_queue` (whose books a queued entry is in, frozen when it is queued),
+`sales_channel_accounts` (the market AND the company -- the market was a SETTING, and a setting cannot be part of a unique key, so one
+Trendyol seller id was one account for the whole platform), `storefront_legal_acceptances` (which company an acceptance was given to, where
+a TEXT column had held one platform-wide value for all six storefronts) and `payment_routing_rules` (which SHOP a rule governs, beside the
+destination it already named). `also_owned_by` records them, in the same shape and under the same demands as the dump's section: scope,
+column, the migration that adds it, and a reason. Every primary scope is left where it was, because the row is still identified by its
+location, its source, its account or its destination.
+
+Two cases hold the rule: `test_no_table_whose_owner_is_undecided_is_given_an_owner_column_by_this_programme` and
+`test_every_market_column_added_to_a_table_this_repository_creates_is_named_or_recorded`, the second checked in both directions. `storefront`
+joins `OWNER_COLUMNS`, which it had never been in -- no dump table is given one, so the existing scan is unchanged by it.
+
+TEETH, five mutations each killed by the right case: refiling `category_shipping_costs` as `inherited` fails both new cases; dropping
+`inventory_pools`' axis names it; crediting the create migration for `sales_channel_accounts.legal_entity_id` prints the one that adds it;
+an axis written for a column no migration adds fails the reverse direction; and narrowing the scan from `Schema::table` to `Schema::create`
+reddens it on a different population, which is how the two scans are kept distinct.
+
+Register after this pass: 180 tables, twelve scopes, **70 undecided (66 `inherited` plus 4 `module_unscoped`) rather than 74**, and five
+owner axes recorded that were in the schema, in the code, and in no record. The 107 model tables with no entry at all are unchanged: all nine
+of these tables had entries already, and what was wrong was what the entries said. Guard now 15 tests, 190 assertions;
+`tests/Unit/Ci tests/Unit/Architecture` 795 tests, 75,059 assertions, green.
