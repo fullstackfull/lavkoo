@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\AddFundBonusCategories;
 use App\Traits\ResponseHandler;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
@@ -45,7 +46,9 @@ class BonusSetupRequest extends FormRequest
             'bonus_type' => 'required',
             'bonus_amount' => 'required|numeric|min:.01',
             'min_add_money_amount' => 'required|numeric|min:.01',
-            'max_bonus_amount' => 'required_if:bonus_type,percentage',
+            // Whether the cap has to BE there is this screen's own rule and is unchanged; what it may HOLD is
+            // AddFundBonusCategories::BONUS_CAP_RULES, which the two figures above it have asked from the first commit and this one never did.
+            'max_bonus_amount' => ['required_if:bonus_type,percentage', ...AddFundBonusCategories::BONUS_CAP_RULES],
             'start_date_time' => 'required',
             'end_date_time' => 'required',
         ];

@@ -7412,3 +7412,79 @@ with the reason, so that nobody re-opens them:
   and then never read by the handler, which calls `CalculateTaxService` with `storeData: false` and passes neither;
 - and the rest are the name alone -- `limit` as a page size, `discount_type`, `refund_status`, `refund_reason`,
   `tax_identification_number`, `vacation_duration_type`, `tax_ids`.
+
+
+## Round 19, fifty-third pass -- the cap on a wallet bonus, and the one rule set that never asked what it was
+
+`add_fund_bonus_categories.max_bonus_amount` is the ceiling on what a percentage band pays a customer who tops up
+their wallet. Two admin screens write it -- `Admin\Customer\CustomerWalletController::addBonusSetup()` and
+`::update()` -- and both write under one rule set, `App\Http\Requests\Admin\BonusSetupRequest`, where the rule was
+`required_if:bonus_type,percentage` and nothing else.
+
+The two figures beside it in that same rule set each ask `required|numeric|min:.01`:
+
+| figure | what the rule set asked |
+| --- | --- |
+| `bonus_amount` | `required|numeric|min:.01` |
+| `min_add_money_amount` | `required|numeric|min:.01` |
+| `max_bonus_amount` | `required_if:bonus_type,percentage` |
+
+The one of the three nobody checked is the one that can turn a credit into a debit. `Helpers::add_fund_to_wallet_bonus()`
+works out `(amount * bonus_amount) / 100` for a percentage band and then, finding that figure greater than the cap,
+replaces it WITH the cap -- so a cap below zero IS the bonus. `WalletPosting::movementOf()` hands it to the
+`add_fund` posting, and `CustomerWalletWriter` moves the balance by `bonus + credit - debit`.
+
+**DRIVEN, END TO END, THROUGH THE REAL TOP-UP HOOK.** A 10 per cent band from 50 up, capped at **-20**; a customer
+pays **100**; `add_fund_to_wallet_success()` is called the way every gateway callback calls it. The balance is
+**80**, and the ledger row says so: `wallet_transactions.admin_bonus` is **-20**. The customer paid a hundred and
+was credited eighty. The same band with the cap an operator would really type (5000) credits 110, which is the
+bonus working.
+
+A word was worse and louder: `currencyConverter(float|null $amount = 0, ...)` is typed, so both screens answered a
+500 rather than a message. Neither has a `catch`, and a `catch (Exception)` would not have helped -- a TypeError is
+an `Error`.
+
+**THE MEASUREMENT, before the fix.** 9 cases, **2 red**: a cap of -20 refused nothing, and the word `none` refused
+nothing. The other 7 were green before and after, which is the point of them -- they are what the fix must not
+break, and the consequence above, which is green because it is the defect being driven rather than the fix being
+asserted.
+
+**THE FIX.** `AddFundBonusCategories::BONUS_CAP_RULES = ['nullable', 'numeric', 'min:0']`, and the rule set spreads
+it beside the `required_if` it already had. Three deliberate choices in that one line:
+
+- **`min:0` and not the siblings' `min:.01`.** The edit form renders this field whatever the bonus type and prints
+  `usdToDefaultCurrency(...) ?? 0`, so editing a FIXED bonus posts a cap of 0; `min:.01` would refuse every such
+  edit. A percentage band capped at nothing is useless rather than dangerous, and switching a band off is what
+  `is_active` is for. There is a test for exactly that post.
+- **`nullable`,** because a bonus type that needs no cap posts an empty field, which `ConvertEmptyStringsToNull`
+  makes null, and the figure rules would otherwise refuse the null.
+- **`required_if` is untouched.** Whether the field has to BE there was already answered by this screen and is a
+  different question from what it may hold.
+
+**THE SCREENS ARE ASKED, NOT ONLY THE RULE SET.** A rule set is worth measuring only if it is the one the screens
+write under, so one case reflects on both controller methods and asserts the first parameter is still
+`BonusSetupRequest`. Swap either screen onto another rule set and that case fails, which is the failure a reader
+needs rather than a silently unguarded screen.
+
+**NO MESSAGE IS ADDED, and the reason is a measurement.** The two sibling figures do have `messages()` entries
+(`The_bonus_amount_must_be_a_numeric_value.` and so on), so leaving the cap without one looks like an
+inconsistency. It is not one that matters: **no language file defines those sibling keys** -- `grep` over
+`resources/lang/` finds none of them -- so `translate()` returns the humanised key and every reader, in all seven
+locales, is shown English already. This is the gap commit `67b92c5c` measured and filed as the native reader's
+work. Adding three keys here would add three more English strings dressed as translations.
+
+**WHAT IS NOT TOUCHED.** The cap's arithmetic is unchanged: a cap still REPLACES the applied bonus rather than
+being compared to it, which is right for a ceiling. No maximum on the cap, and no `max:100` on `bonus_amount`: a
+band paying more than the amount added is unusual, not nonsensical, and it is what the cap exists for. The reader
+is not clamped -- a clamp there would silently pay a bonus nobody set, where a refusal at the form says what is
+wrong.
+
+**TEETH, one half at a time.** With `min:0` taken out of `AddFundBonusCategories::BONUS_CAP_RULES` one case fails
+(the cap below zero). With `numeric` taken out instead two fail: the word, and the cap below zero as well -- `min:0`
+on a non-numeric string is a check on its LENGTH, so `-20` passes a length check and `min:0` alone is no bound on a
+figure at all. Both halves are load-bearing and each is proved separately.
+
+**VERIFIED.** `tests/Feature/Wallet/ABonusCapIsANumberNotBelowZeroTest` is 9 tests, 13 assertions, green; 2 of the 9
+were red on the tree before the fix. The directory it joins is already declared everywhere a directory has to be, so
+nothing in CI or in the chunked gate changes. The whole of `tests/Feature/Wallet`, with `tests/Unit/Ci` and
+`tests/Unit/Architecture` beside it, is 1,531 tests, 78,018 assertions, green, 3m26s.
