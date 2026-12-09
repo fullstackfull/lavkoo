@@ -8319,13 +8319,17 @@ not changes nothing, because in the `discounted_amount` branch it only chooses a
 customer's, but a key is `saved-customer-<id>` or `walk-in-customer-<rand>` and `customerOfTheCart` reads the id back out of it, so one key
 holds one customer.
 
-**Filed, not changed (`#184`).** `POSService::checkConditions` compares the cash tendered with the POSTED amount, not the derived one: a
-cart worth 200.00 placed with `amount: 1.00, paid_amount: 1.00` is accepted, and the order records 200.00 owed against 1.00 taken. The
-comparison is deliberate and its reason is written above the call -- the panel's summary adds its lines in binary floats, and measuring the
-cash against the server's figure would refuse a cashier who tendered exactly what the screen showed -- but that reason covers a minor unit
-of drift, not a factor of two hundred. The question is a BOUND, not a swap, so it is filed with its measurement rather than decided inside
-a commit about discounts, and the new test pins the present behaviour while saying in as many words that `paid_amount` is not pinned as
-correct.
+**A fourth candidate, filed as `#184` and then CLOSED as a measured negative -- recorded here with the mistake, because the mistake was
+mine.** `POSService::checkConditions` measures the cash tendered against the POSTED amount, not the derived one, so a cart worth 200.00
+placed with `amount: 1.00, paid_amount: 1.00` is accepted and the order records 200.00 owed against 1.00 taken. I filed that as a gap and
+designed a bound for it -- refuse when the cash is more than one minor unit below the derived total -- before reading
+`PosTillServerTotalTest::test_a_sale_posting_less_than_it_costs_is_not_charged_the_lower_figure`, which pins exactly this case ON PURPOSE,
+in its own words: "what the cashier says was taken is recorded as said, and the shortfall is now visible". Before that earlier fix BOTH
+figures read the posted one and the 299.00 went unrecorded; the order now carries the debt against the cash, which is a shortfall an
+auditor can see rather than one that vanished. The bound I had designed would have reversed a decision made with its reasons written down
+and stopped a cashier recording a part payment at all. So `#184` is closed with its citation, not implemented, and the new test's docblock
+was corrected from "the gap filed beside this test" to what the evidence actually says. Three candidates killed by reading, one by reading
+too late.
 
 **Gates at `9e5f949f`:** leak-guard clean, arabic-review-guard clean, `resources/lang` untouched, documentation-only `false`. The migration
 register moved by one test-file count and was regenerated. `Feature/Pos` + `Feature/Storefront` green at **6,210 tests (36,408

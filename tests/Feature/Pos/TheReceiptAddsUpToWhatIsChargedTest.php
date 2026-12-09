@@ -94,14 +94,17 @@ final class TheReceiptAddsUpToWhatIsChargedTest extends PosTillTestCase
     }
 
     /**
-     * The figure the order row is charged stays the server's own, whatever the browser posted.
+     * The figure the order row is charged stays the server's own, whatever the browser posted -- and the cash is recorded as the cashier
+     * stated it.
      *
      * Pinned here because this test's subject is agreement between what is quoted and what is written, and the total is the half of it
-     * that was already right. `paid_amount` is NOT pinned as correct: posting 1.00 for a sale of 200.00 records 200.00 owed and 1.00
-     * taken, because `POSService::checkConditions` compares the tendered cash with the POSTED figure rather than the derived one. That
-     * comparison is deliberate -- the panel's own summary adds its lines in floats and measuring the cash against the server's figure
-     * would refuse a cashier who tendered exactly what the screen showed -- but the documented reason covers a minor unit of drift, not
-     * an arbitrary figure. Filed rather than changed here.
+     * that was already right. The two figures differing is not a defect: `POSService::checkConditions` measures the tendered cash
+     * against the POSTED amount rather than the derived one, and `PosTillServerTotalTest::
+     * test_a_sale_posting_less_than_it_costs_is_not_charged_the_lower_figure` pins that on purpose, in its own words -- "what the
+     * cashier says was taken is recorded as said, and the shortfall is now visible". Before that earlier fix BOTH figures read the
+     * posted one and the difference went unrecorded; now the order carries 200.00 owed against 1.00 taken, which is a shortfall an
+     * auditor can see rather than one that vanished. Refusing such a sale instead would stop a cashier recording a part payment at all,
+     * so it is a question about how a till is operated, not a figure to correct here.
      */
     #[DataProvider('theTwoTills')]
     public function test_the_order_is_charged_the_servers_figure_and_not_the_posted_one(string $controller, string $till, int $productId): void
@@ -113,7 +116,7 @@ final class TheReceiptAddsUpToWhatIsChargedTest extends PosTillTestCase
 
         $order = DB::table('orders')->orderByDesc('id')->first();
         $this->assertSame(200.0, (float) $order->order_amount, 'the sale is charged what the cart costs');
-        $this->assertSame(1.0, (float) $order->paid_amount, 'and records as taken only what was posted, which is the gap filed beside this test');
+        $this->assertSame(1.0, (float) $order->paid_amount, 'and records as taken exactly what the cashier stated, so the shortfall against it is visible');
     }
 
     /**
