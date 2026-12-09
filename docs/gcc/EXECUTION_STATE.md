@@ -7951,3 +7951,77 @@ need something this checkout has not got (`installation/backup/database.sql`, th
 a `customer_market_wallet_accounts` table); **1** is strict-mode-only; **1** cannot run as root. 65 distinct
 reasons, no bare `markTestSkipped()` among them. Not one skip in this run is new, and not one is a test that
 used to run.
+
+## Round 19, sixty-second pass -- re-reading the two registers' own excuses against source
+
+The two censuses were green, and a green register is the one place a defect can still hide: the tool reports
+a field, a reason says why that is acceptable, and nobody checks the reason again. So the reasons were read
+against source rather than trusted. Eight were checked. Five held exactly. Three named real work, and all
+three are closed here.
+
+**The reason that was right, and whose honest answer was deletion.** `AnalyticsRequest`'s entry said "the
+rule never runs: nothing in the three repositories references it". Correct, and checked again: `grep` over
+all three finds the class declaration and nothing else. The screen it was named for exists and is already
+right -- `analytics-update` goes to `BusinessSettingsController::updateAnalytics(Request)`, which opens with
+an `in_array` over its eight script types and refuses with `Update_failed` before writing. The two were not
+even the same shape: `rules()` asked for `type` and `value`; the live screen posts `type`, `script_id` and
+`is_active`. Giving the dead rule set a vocabulary would have been a bound that cannot refuse anything --
+the same emptiness as the positional rule of `cce45149`, reached from the other end. Deleted (`71d278bd`),
+and the census entry with it.
+
+**The reason that described the smaller of two defects.** `LoginSetupRequest => type` was excused with "the
+handler is the bound ... so an unknown word writes nothing. It also says nothing, which is a wart and not a
+data defect." Both sentences are true. What neither says is that the handler's fall-through is a bare
+`return back()`: no success toast, no failure toast, the same page returned unchanged, so the admin cannot
+tell whether the login URL moved. `type` now asks for the two keys the screen's own hidden fields send, and
+the handler's re-asking `if` is gone with its vocabulary.
+
+Reading that handler also turned up a lockout the register was never looking at. `url` was `required` and
+nothing more, while the route serving the page is `Route::get('{loginUrl}')` under the `login` prefix -- ONE
+segment. `admin/panel` stored happily and then matched no route at all: `login/admin/panel` is a 404,
+`LoginController::index()` is never reached, and the admin login page could not be opened from the
+application again. The rule now asks for a segment with no slash, backslash or whitespace, and the test
+measures the route rather than asserting the claim. Said plainly in the commit and in the data provider: the
+two whitespace cases DID work through percent-encoding and are refused deliberately, because a trailing
+space is invisible on the screen that shows the value back. That is a narrowing, not only a fix (`e5e0b4be`).
+
+**The reason that was half a check.** `Customer/PaymentController => amount` was excused with "refused
+unless it is between the minimum_add_fund_amount and maximum_add_fund_amount settings". The range half is
+true, and it is exactly why the hole was invisible. The rule was `required` with no `numeric`, and nothing
+below the validator asks again: `Convert::usdPaymentModule` -> `WhatAPaymentIsWorth::storedUnitsFor` ends in
+`floatval()`, which READS rather than refuses. Measured: `"1,000"` is `1.0`. A customer who writes a
+thousand the way people write it had a top-up started for one, and the range check could not see it, because
+1 is inside any sane range. In a shop whose customer-settings screen has never been saved both settings are
+absent, `?? 0` makes the range `0..0`, and `0 >= 0 && 0 <= 0` let a word -- read as 0.0 -- start a top-up for
+nothing. `required|numeric|min:0.01` now, which is how `SellerPayoutController` and
+`DeliveryManCashCollectController` ask (`fdc436ce`). The conversion is deliberately unchanged: it converts by
+design, and the validator is where a figure a customer typed belongs. Teeth checked by reverting the rule --
+9 of the 19 tests fail or error without it, four of them because the old code walked on into the gateway path
+with the mis-read figure.
+
+**The five reasons that held, so a later pass does not re-read them.** `SellerAutomationRuleService => action`
+(the registry IS the bound: `$this->registry->action(...)` then `if (!$trigger || !$action) throw
+ValidationException`). `Web/UserProfileController => amount` (posted, required, read by nothing: the stored
+figure is `getRefundDetailsForSingleOrderDetails(...)['total_refundable_amount']`, so a customer cannot name
+their own refund). `Admin/Order/OrderController => order_due_amount` and its vendor twin (compared with
+`$order['edit_due_amount']`, refused when unequal, written nowhere). And the RANGE half of the top-up, which
+is what sent the reading half to the top of this pass.
+
+**Two threads pulled and closed as no defect, written down because a thread that ends in nothing is worth
+the same as one that ends in a fix.** The duplicate-figure net's top pair,
+`Admin/POS/POSOrderController::calculateCartItemsData` and `Admin/POS/CartController::calculateCartItemsData`
+at 279 shared runs, is an exact twin: diffed body against body, 67 lines each, and the only difference is the
+ORDER of five keys in the returned array. So there is no figure computed two ways -- it is duplicated money
+code, a maintenance hazard and not a defect today, and collapsing two POS controllers is a refactor that
+closes no named gap. And the asymmetry net's `Order/OrderController::orderReturnAmountToCustomer` and
+`::orderDueAmountSwitchToCOD`, reported as `right only: Order_not_found`, are a ROLE difference and not the
+family of `#160`: both admin handlers validate `exists:orders,id`, which queries the table, and the two global
+scopes on `Order` are both inert for an admin POST write (`SellerMarketOrderScope` acts only for a bound
+vendor-panel request; `StaffCountryOrderScope` narrows only the subjects `StaffPromotionRoutes::subjectsOf()`
+returns, which is a `list:orders` rule, and a write action is not a list). The vendor twin needs its
+`if (!$order)` because ITS lookup adds `seller_id` and `seller_is`, which can miss for an id that exists.
+
+**Noted, not done, and why.** Only `resources/lang/en/validation.php` exists, so Laravel's default `in`,
+`numeric`, `min` and `regex` text is English for readers of the other six locales -- the pass's three new
+rules take those defaults deliberately, to read like their siblings and to add no new word, and the gap is
+the codebase-wide one of `#155` rather than these screens' to close.
