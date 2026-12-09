@@ -5789,3 +5789,41 @@ acknowledgement words stripped from a line citing a failed run.
 One genuine CI red was fixed rather than re-run. Job 147879955064 of run 48179846798 measured four seconds of a five-second block in
 `tests/Feature/Security/OneTimeCodeResendBlockTest`: the row was written in one second and read in the next. The clock is now frozen with
 `travelTo(now()->startOfSecond())` and released in a `finally`, which is the second flake of that family in that file, recorded there.
+
+## Round 19, eighteenth pass — a file that had moved was called pristine, and the next test was failed for it (2026-12-09)
+
+The seventeenth pass's work was committed, and the local net named ten directories to run. Running them turned up a failure in a place
+nothing had changed: `tests/Feature/Security`, 4,853 tests, ONE failure, in `SocialLoginConfirmationTest`, which writes no language key,
+renders no undefined message and passes alone.
+
+What failed was the digest guard that test arms: `resources/lang/en/new-messages.php` had one digest when the guard was armed and another
+when it was compared. The test had not written it. The restore had.
+
+`Tests\Support\LanguageFiles` holds a copy of every tracked `new-messages.php` and puts it back after EVERY test -- 196 test classes
+depend on it, `Tests\TestCase` calls it unconditionally, and reading 3.8MB after each of twenty-two thousand tests is not affordable. So
+it asks a file's SIZE and MODIFICATION TIME first and reads the bytes only for a file one of those says has moved. Its own comment said
+why that was safe: "translate() rewrites the whole file through AtomicFile, which replaces it, **so a write always moves both**."
+
+That sentence is false, and the two ways it is false compound:
+
+- a write that leaves the byte count alone moves only the time -- `var_export` normalising a file it added no key to;
+- `filemtime()` has one-second resolution, so a write that lands in the SAME WHOLE SECOND as the mark moves neither number.
+
+A file in that state counted as pristine while it held something else. The restore skipped it, it stayed wrong across test after test, and
+the first test to arm a digest guard was failed for a difference made before it started. One failure in 4,853 is what that looks like:
+not a defect in the test that reports it, and not reproducible by running that test.
+
+The fix is one fact instead of two guesses: a pristine file is STAMPED with a modification time no write can produce (`PRISTINE_AT`,
+1980-01-01), because `rename()` and `file_put_contents()` both set the time to now. A file still carrying the stamp, at the size it had
+then, has not been written since. The stamp is remembered as it was ASKED for rather than as it reads back, so in a tree where the time
+could not be set no file ever matches and every file's bytes are read: the answer is slow instead of wrong.
+
+`tests/Unit/Ci/ALanguageFileThatMovedIsNeverCalledPristineTest` -- 4 cases / 5 assertions -- asks a CHILD PHP PROCESS each time, because
+the class takes its copy once per process and a case inside this suite would be answered about the real working tree. The first case
+reproduces the mechanism exactly: remember, then write a file of the SAME SIZE in the SAME SECOND, and require that it be reported as
+moved. The mutation that matters is the original code -- the stamp removed and the read-back time trusted again -- and it reddens two of
+the four cases.
+
+A first attempt at the fix carried a flag for whether the stamp took, and the mutation that removed the flag stayed GREEN: the touch was
+doing all the work and the flag was untested complexity. It is gone, which is recorded here because a mutation that passes is as much a
+finding as one that fails.
