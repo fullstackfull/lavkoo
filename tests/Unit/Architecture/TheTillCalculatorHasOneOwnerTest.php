@@ -50,6 +50,19 @@ final class TheTillCalculatorHasOneOwnerTest extends TestCase
     ];
 
     /**
+     * The counter's customer read, which only the four screens that print a header declare.
+     *
+     * Kept apart from DELEGATES because `POSOrderController` does not declare it at all -- the admin one held a copy no screen called,
+     * and that copy is deleted. Its two crashes are measured by `AFreshTillSessionShowsAWalkInCustomerTest`.
+     */
+    private const HEADER_READERS = [
+        'app/Http/Controllers/Admin/POS/CartController.php',
+        'app/Http/Controllers/Admin/POS/POSController.php',
+        'app/Http/Controllers/Vendor/POS/CartController.php',
+        'app/Http/Controllers/Vendor/POS/POSController.php',
+    ];
+
+    /**
      * The calculation's own instruments. A till method that names one of these is working the figures out itself, whatever it then returns.
      *
      * `getTotalCalculation` is left out on purpose: `Services\Pos\PosSaleTotal` names it legitimately, and this list is read against method
@@ -169,6 +182,58 @@ final class TheTillCalculatorHasOneOwnerTest extends TestCase
         foreach (['filterSessionCartList', 'getCartTotalDiscountPrice', 'getCartSubtotalCalculation', 'getTotalCalculation'] as $instrument) {
             $this->assertStringContainsString($instrument, $body, "the service's calculator no longer uses {$instrument}, so the figures it answers are not the ones measured");
         }
+    }
+
+    /**
+     * The header read is declared only where a screen prints it, and only as a request to the service.
+     *
+     * Two variants of it crashed where the other was safe: the cart screens guarded the unset cart key and then read `f_name` off a null
+     * row, the till screens did the reverse. A copy that reads the session key apart is how that came about, so a till method that names
+     * `SessionKey::CURRENT_USER` or takes `explode(` to it is refused here whatever else it does.
+     */
+    public function test_the_counters_customer_is_read_once_and_asked_for_by_the_four_screens_that_show_it(): void
+    {
+        $wrong = [];
+
+        foreach (self::TILLS as $till) {
+            $body = $this->bodyOf($till, 'getCustomerDataFromSessionForPOS');
+
+            if (!in_array($till, self::HEADER_READERS, true)) {
+                if ($body !== null) {
+                    $wrong[] = $till . ' declares the header read, which no screen of it calls';
+                }
+
+                continue;
+            }
+
+            if ($body === null) {
+                $wrong[] = $till . ' no longer declares the header read its screens call';
+                continue;
+            }
+
+            if (!str_contains($body, '$this->cartService->customerAtTheCounter(')) {
+                $wrong[] = $till . ' does not ask the service for the counter customer';
+            }
+
+            foreach (['CURRENT_USER', 'explode(', 'Walk-In Customer'] as $ownReading) {
+                if (str_contains($body, $ownReading)) {
+                    $wrong[] = $till . ' reads the cart key itself (' . $ownReading . '), which is how the two variants drifted apart';
+                }
+            }
+        }
+
+        $this->assertSame([], $wrong, "the counter customer is read in more than one place again:\n" . implode("\n", $wrong));
+    }
+
+    /** And the service's own reader keeps both guards the two variants had one each of. */
+    public function test_the_services_header_reader_guards_the_unset_key_and_the_missing_row(): void
+    {
+        $body = (string) $this->bodyOf(self::OWNER, 'customerAtTheCounter');
+
+        $this->assertStringContainsString('$cartKey ?', $body, 'the unset cart key is what raised "Undefined array key 2" on a fresh session');
+        $this->assertStringContainsString('?? null', $body, 'and a key with no id in it is a walk-in, not an explode past the end');
+        $this->assertStringContainsString('$currentCustomerData', $body);
+        $this->assertStringContainsString('getCustomerInfo', $body, 'the missing-row reading, which is also what asks for a new cart id');
     }
 
     /** The body of one method, brace-matched from its signature, or null when the file does not declare it. */

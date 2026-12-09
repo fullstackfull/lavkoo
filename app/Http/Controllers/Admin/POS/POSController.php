@@ -29,7 +29,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 use Throwable;
 
 class POSController extends BaseController
@@ -380,22 +379,14 @@ class POSController extends BaseController
     }
 
     /**
-     * @return array
+     * The one reader, in `CartService`. Four copies in two variants, each crashing where the other was safe; see
+     * `CartService::customerAtTheCounter`.
      */
     protected function getCustomerDataFromSessionForPOS(): array
     {
-        if (Str::contains(session(SessionKey::CURRENT_USER), 'walk-in-customer')) {
-            $currentCustomerInfo = ['customerName' => 'Walk-In Customer'];
-            $currentCustomerData = $this->customerRepo->getFirstWhere(params: ['id' => '0']);
-        } else {
-            $userId = explode('-', session(SessionKey::CURRENT_USER))[2];
-            $currentCustomerData = $this->customerRepo->getFirstWhere(params: ['id' => $userId]);
-            $currentCustomerInfo = $this->cartService->getCustomerInfo(currentCustomerData: $currentCustomerData, customerId: $userId);
-        }
-        return [
-            'currentCustomer' => $currentCustomerInfo['customerName'],
-            'currentCustomerData' => $currentCustomerData
-        ];
+        return $this->cartService->customerAtTheCounter(
+            customerById: fn (string $customerId): mixed => $this->customerRepo->getFirstWhere(params: ['id' => $customerId]),
+        );
     }
 
     protected function getCustomerCartData(string $cartName): array

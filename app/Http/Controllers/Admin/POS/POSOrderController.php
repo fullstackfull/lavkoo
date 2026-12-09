@@ -39,7 +39,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
 use Throwable;
@@ -501,24 +500,6 @@ class POSOrderController extends BaseController
         );
     }
 
-    /**
-     * @return array
-     */
-    protected function getCustomerDataFromSessionForPOS(): array
-    {
-        if (Str::contains(session(SessionKey::CURRENT_USER), 'walk-in-customer')) {
-            $currentCustomer = 'Walk-In Customer';
-            $currentCustomerData = $this->customerRepo->getFirstWhere(params: ['id' => '0']);
-        } else {
-            $userId = explode('-', session(SessionKey::CURRENT_USER))[2];
-            $currentCustomerData = $this->customerRepo->getFirstWhere(params: ['id' => $userId]);
-            $currentCustomer = $currentCustomerData['f_name'] . ' ' . $currentCustomerData['l_name'] . ' (' . $currentCustomerData['phone'] . ')';
-        }
-        return [
-            'currentCustomer' => $currentCustomer,
-            'currentCustomerData' => $currentCustomerData
-        ];
-    }
 
 
     /**

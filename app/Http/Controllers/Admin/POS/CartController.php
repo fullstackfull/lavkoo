@@ -18,7 +18,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Str;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Throwable;
@@ -363,29 +362,14 @@ class CartController extends BaseController
     }
 
     /**
-     * @return array
+     * The one reader, in `CartService`. Four copies in two variants, each crashing where the other was safe; see
+     * `CartService::customerAtTheCounter`.
      */
     protected function getCustomerDataFromSessionForPOS(): array
     {
-        // Before the first POS cart exists this key is unset. Str::contains(null, ...) is false, so
-        // the old code fell into the saved-customer branch and blew up on explode(null)[2] with
-        // "Undefined array key 2" — the POS cart panel could not load on a fresh admin session.
-        // No current cart means a walk-in customer, which is what the panel shows by default.
-        $currentUserKey = session(SessionKey::CURRENT_USER);
-        $savedCustomerId = $currentUserKey ? (explode('-', $currentUserKey)[2] ?? null) : null;
-
-        if (!$currentUserKey || Str::contains($currentUserKey, 'walk-in-customer') || $savedCustomerId === null) {
-            $currentCustomer = 'Walk-In Customer';
-            $currentCustomerData = $this->customerRepo->getFirstWhere(params: ['id' => '0']);
-        } else {
-            $userId = $savedCustomerId;
-            $currentCustomerData = $this->customerRepo->getFirstWhere(params: ['id' => $userId]);
-            $currentCustomer = $currentCustomerData['f_name'] . ' ' . $currentCustomerData['l_name'] . ' (' . $currentCustomerData['phone'] . ')';
-        }
-        return [
-            'currentCustomer' => $currentCustomer,
-            'currentCustomerData' => $currentCustomerData
-        ];
+        return $this->cartService->customerAtTheCounter(
+            customerById: fn (string $customerId): mixed => $this->customerRepo->getFirstWhere(params: ['id' => $customerId]),
+        );
     }
 
     protected function getCustomerCartData(string $cartName): array

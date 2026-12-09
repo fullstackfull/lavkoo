@@ -640,6 +640,45 @@ class CartService
         ]];
     }
 
+    /**
+     * Who the panel says is at the counter: the header every point-of-sale screen of both panels prints.
+     *
+     * Held FOUR times, in two variants that each crashed where the other was safe, and a fifth declaration no screen called.
+     * `Admin|Vendor\POS\CartController` guarded the unset cart key -- `SessionKey::CURRENT_USER` does not exist until the panel has made
+     * its first cart, and `Str::contains(null, ...)` is false, so an unguarded reading fell into the saved-customer branch and raised
+     * "Undefined array key 2" out of `explode(null)[2]` -- but then named the customer by reading `f_name` straight off the row, which is
+     * "Trying to access array offset on null" for a cart whose customer has since been deleted. `Admin|Vendor\POS\POSController` was the
+     * other way round: no guard on the key, but it asked `getCustomerInfo`, which handles the missing row. Measured, both ways, by
+     * `AFreshTillSessionShowsAWalkInCustomerTest`.
+     *
+     * This has both guards. It also keeps what `getCustomerInfo` DOES on a missing row -- it asks for a new cart id, which is the only
+     * thing that unsticks a till left pointing at a customer who can no longer be served -- so the recovery is not lost with the variant
+     * that had it.
+     *
+     * @param callable(string): mixed $customerById the panel's own customer read; both panels read every customer, so unlike the till
+     *        calculator this takes no scope rule, and the callback is here only to keep the repository out of the service
+     * @return array{currentCustomer: string, currentCustomerData: mixed}
+     */
+    public function customerAtTheCounter(callable $customerById): array
+    {
+        $cartKey = session(SessionKey::CURRENT_USER);
+        $savedCustomerId = $cartKey ? (explode('-', (string) $cartKey)[2] ?? null) : null;
+
+        if (!$cartKey || Str::contains((string) $cartKey, 'walk-in-customer') || $savedCustomerId === null) {
+            return ['currentCustomer' => 'Walk-In Customer', 'currentCustomerData' => $customerById('0')];
+        }
+
+        $currentCustomerData = $customerById($savedCustomerId);
+        $currentCustomerInfo = $this->getCustomerInfo(currentCustomerData: $currentCustomerData, customerId: (int) $savedCustomerId);
+
+        return [
+            'currentCustomer' => $currentCustomerData
+                ? $currentCustomerInfo['customerName'] . ' (' . $currentCustomerInfo['customerPhone'] . ')'
+                : 'Walk-In Customer',
+            'currentCustomerData' => $currentCustomerData,
+        ];
+    }
+
     public function filterSessionCartList($cart): Collection
     {
         $cartListVariations = [];
