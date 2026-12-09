@@ -6470,3 +6470,59 @@ not wasted: before this, a key they translated could be sitting in the files whi
 
 The criterion is `axis-i`:409, rewritten rather than added to, because it is one sentence -- a key that IS translated is asked for in the
 spelling the translators wrote it in -- and it now has both clauses and both measurements behind it.
+
+## Round 19, thirty-sixth pass -- the asymmetry net's own claim was wrong: 15 of 34 differences were a missing check, not a wording
+
+The row that introduced the asymmetry net said, of its first run over `app/Http/Controllers/Admin` against `app/Http/Controllers/Vendor`:
+"35 differing actions, of which 2 were the round's findings and the rest are roles or wording". **Nothing had been read when that was
+written.** The net's own last line asks the reader to classify each difference, and the row answered the question instead of doing it. All
+35 have now been read one by one. 2 were the round's findings; **15 more were a check the admin panel never got**; the remaining 18 are a
+role or a wording. The net was right to report them; the row was wrong to dismiss them.
+
+**Why the admin side and not the vendor side.** Every one of these refusals was given to the VENDOR panel by an earlier round of this
+programme, as a security fix: a seller who posts another vendor's id must be refused, so each vendor action learned to look the row up and
+refuse when it is not theirs. The admin panel needs no ownership check -- an administrator may touch any order and any product -- so the
+question was left out of the admin twin **altogether**, including the half that is not about ownership at all: whether the row exists. What
+the admin actions did with an id that matches nothing was measured, not reasoned:
+
+- **Three TypeErrors, answered to the operator as HTTP 500.** `ProductService::getUpdateProductData`, `getProcessedUpdateAdditionalImages`
+  and `deletePreviewFile` each declare `object $product`; the admin product controller handed all three the `null` its own lookup returned.
+  Measured: `TypeError: ...getUpdateProductData(): Argument #2 ($product) must be of type object, null given`.
+- **Two views rendered with `null`, which is the same 500 one frame later.** `partials/_update-stock.blade.php` reads `$product['added_by']`
+  on its first line; `barcode.blade.php` reads `$product->scan_code` outside the only `isset()` it has. Measured:
+  `Illuminate\View\ViewException: Trying to access array offset on null`.
+- **Four successes reported for work that did not happen.** `deleteRestock` deleted by id with no lookup and said
+  `product_restock_removed_successfully` whatever the id was; `deleteClearanceProduct` said the same; `updateProductStatus` reported a status
+  change after updating no row; `addClearanceProduct` added the ids it found and said nothing about the ones it did not. A success for
+  nothing is worse than a 500, because nobody goes looking.
+- **An order panel that answered a success and a cause that was not the cause.** `updatePaymentStatus` read `null`, fell through both of its
+  guards -- in PHP 8 `null == '0'` is false, which is the whole reason the fall-through was invisible -- updated no row and answered
+  `status: 1, status_change_successfully`. `updateStatus` answered `account_has_been_deleted_you_can_not_change_the_status`: the account was
+  not deleted, the order was never there. `updateDeliverInfo` had no lookup at all and wrote the third-party delivery fields against the
+  posted id.
+- **A paid file stored against nothing.** `uploadDigitalFileAfterSell` called `DigitalProductFileService::replace(oldName: null, file: ...)`
+  BEFORE it knew the line existed, so the upload landed on the disk attached to no row, and the operator was then told the upload failed.
+  This is the one with a cost that outlives the request.
+- **An operator shown the library's own words.** `getRequestRestockListView` wrapped `Carbon::createFromFormat` in a `try` and passed
+  `$exception->getMessage()` to the toast, so a range with no ` - ` in it answered "Undefined array key 1". The vendor twin checks the shape
+  of the range and names it; both sides do now, and the catch no longer quotes the library.
+
+All fifteen are closed, each with its refusal taken from the key the vendor panel already uses -- `Order_not_found`, `product_not_found`,
+`product_restock_removed_failed`, `Invalid_date_range_format`, all four of which the language files hold -- so this adds no new word to
+translate. EVIDENCE: `tests/Feature/Fulfillment/AnAdminOrderActionAnswersAnOrderThatIsNotThereTest.php`, 7 tests / 18 assertions, and
+`tests/Feature/Catalog/AnAdminProductActionAnswersAProductThatIsNotThereTest.php`, 13 tests / 26 assertions, both green on SQLite 8.3.
+TEETH: with the guards taken out, 2 errors and 2 failures in the first, 8 errors and 3 failures in the second. Each file also drives the row
+that IS there, so that none of this is a blanket refusal: a payment status still changes, a delivery info update still writes, a digital
+file still stores, a restock row still deletes, a clearance row still deletes.
+
+**The 18 that are not gaps, named so that the next reader does not re-open them.** A ROLE: the vendor's ownership refusals in the shipping
+and profile screens (an administrator owns every shipping method), the admin's own `stock_is_set_by_the_warehouse_sync` rule, the vendor's
+paid-to-unpaid rule, the two login pages' different sentences, the platform-wide activity feed. A WORDING: `access_Denied` against
+`you_can_not_change_others_profile`, `product_not_found` against `invalid_product`, `logged out successfully` against
+`logged_out_successfully`, the export's own `guest_customer`/`not_found` name fallbacks, the till that tells the operator the cart was
+already empty, and the two order actions -- `orderReturnAmountToCustomer` and `orderDueAmountSwitchToCOD` -- which do refuse a missing
+order, through `exists:orders,id`, and so answer with the validator's sentence where the vendor answers `Order_not_found`.
+
+After the fixes the net reports 24 differing actions rather than 35. **No criterion is raised by this pass.** These were defects the net
+found, not a stated requirement, and inventing a criterion to hold a defect fix would be counting the same work twice. What IS corrected is
+`axis-m`:429's own text, which now carries the measured classification in place of the claim it made before reading anything.

@@ -366,6 +366,11 @@ class ProductController extends BaseController
             return response()->json([], 200);
         }
         $product = $this->productRepo->getFirstWhereWithoutGlobalScope(params: ['id' => $id], relations: ['digitalVariation', 'seoInfo']);
+        if (!$product) {
+            ToastMagic::error(translate('product_not_found') . '!');
+            return redirect()->back();
+        }
+
         $dataArray = $service->getUpdateProductData(request: $request, product: $product, updateBy: 'admin');
         $submitted = $dataArray;
         $dataArray = app(ProviderStockOwnership::class)->keepProviderStock(update: $dataArray, product: $product);
@@ -419,6 +424,11 @@ class ProductController extends BaseController
     public function updateProductImages(ProductEditImageRequest $request, ProductService $productService, int|string $id): RedirectResponse
     {
         $product = $this->productRepo->getFirstWhereWithoutGlobalScope(params: ['id' => $id], relations: ['translations', 'seoInfo']);
+        if (!$product) {
+            ToastMagic::error(translate('product_not_found') . '!');
+            return redirect()->back();
+        }
+
         $storage = config('filesystems.disks.default') ?? 'public';
         $processedImages = $productService->getProcessedUpdateAdditionalImages(request: $request, product: $product);
         $updateData = [
@@ -836,6 +846,11 @@ class ProductController extends BaseController
             return back();
         }
         $product = $this->productRepo->getFirstWhere(params: ['id' => $id]);
+        if (!$product) {
+            ToastMagic::error(translate('product_not_found') . '!');
+            return redirect()->back();
+        }
+
         $rangeData = range(1, $request->limit ?? 4);
         $barcodes = array_chunk($rangeData, 21);
         return view('admin-views.product.barcode', compact('product', 'barcodes'));
@@ -901,6 +916,11 @@ class ProductController extends BaseController
 
     public function deleteRestock(string|int $id): RedirectResponse
     {
+        if (!$this->restockProductRepo->getFirstWhere(params: ['id' => $id])) {
+            ToastMagic::error(translate('product_restock_removed_failed'));
+            return back();
+        }
+
         $this->restockProductRepo->delete(params: ['id' => $id]);
         $this->restockProductCustomerRepo->delete(params: ['restock_product_id' => $id]);
         ToastMagic::success(translate('product_restock_removed_successfully'));
@@ -910,6 +930,10 @@ class ProductController extends BaseController
     public function getVariations(Request $request): JsonResponse
     {
         $product = $this->productRepo->getFirstWhere(params: ['id' => $request['id']]);
+        if (!$product) {
+            return response()->json(['status' => 0, 'message' => translate('product_not_found')], 404);
+        }
+
         $restockId = $request['restock_id'];
         $restockVariants = $this->restockProductRepo->getListWhereBetween(filters: ['product_id' => $request['id']])?->pluck('variant')->toArray() ?? [];
 
@@ -1275,6 +1299,10 @@ class ProductController extends BaseController
     public function deletePreviewFile(Request $request): JsonResponse
     {
         $product = $this->productRepo->getFirstWhereWithoutGlobalScope(params: ['id' => $request['product_id']]);
+        if (!$product) {
+            return response()->json(['status' => 0, 'message' => translate('product_not_found')], 404);
+        }
+
         $this->productService->deletePreviewFile(product: $product);
         $this->productRepo->update(id: $request['product_id'], data: ['preview_file' => null]);
         return response()->json([
@@ -1300,11 +1328,15 @@ class ProductController extends BaseController
         try {
             if (!empty($restockDate)) {
                 $dates = explode(' - ', $restockDate);
+                if (count($dates) !== 2 || !checkDateFormatInMDY($dates[0]) || !checkDateFormatInMDY($dates[1])) {
+                    ToastMagic::error(translate('Invalid_date_range_format'));
+                    return redirect()->back();
+                }
                 $startDate = Carbon::createFromFormat('d M Y', $dates[0])->startOfDay();
                 $endDate = Carbon::createFromFormat('d M Y', $dates[1])->endOfDay();
             }
         } catch (\Exception $exception) {
-            ToastMagic::error($exception->getMessage());
+            ToastMagic::error(translate('Invalid_date_range_format'));
             return redirect()->back();
         }
 

@@ -681,6 +681,9 @@ class OrderController extends BaseController
     ): JsonResponse
     {
         $order = $this->orderRepo->getFirstWhere(params: ['id' => $request['id']], relations: ['customer', 'seller.shop', 'deliveryMan', 'latestEditHistory']);
+        if (!$order) {
+            return response()->json(['status' => 0, 'message' => translate('Order_not_found')], 404);
+        }
 
         if (!$order['is_guest'] && !isset($order['customer'])) {
             return response()->json([
@@ -979,6 +982,12 @@ class OrderController extends BaseController
 
     public function updateDeliverInfo(Request $request): RedirectResponse
     {
+        $order = $this->orderRepo->getFirstWhere(params: ['id' => $request['order_id']]);
+        if (!$order) {
+            ToastMagic::error(translate('Order_not_found'));
+            return back();
+        }
+
         $updateData = [
             'delivery_type' => 'third_party_delivery',
             'delivery_service_name' => $request['delivery_service_name'],
@@ -1059,6 +1068,9 @@ class OrderController extends BaseController
     public function updatePaymentStatus(Request $request): JsonResponse
     {
         $order = $this->orderRepo->getFirstWhere(params: ['id' => $request['id']]);
+        if (!$order) {
+            return response()->json(['status' => 0, 'message' => translate('Order_not_found')], 404);
+        }
 
         if ($order['is_guest'] == '0' && !isset($order['customer'])) {
             return response()->json([
@@ -1092,6 +1104,11 @@ class OrderController extends BaseController
     public function uploadDigitalFileAfterSell(UploadDigitalFileAfterSellRequest $request): RedirectResponse
     {
         $orderDetails = $this->orderDetailRepo->getFirstWhere(['id' => $request['order_id']]);
+        if (!$orderDetails) {
+            ToastMagic::error(translate('Order_not_found'));
+            return back();
+        }
+
         $digitalFileAfterSell = $this->digitalFiles->replace(oldName: $orderDetails['digital_file_after_sell'], file: $request->file('digital_file_after_sell'));
 
         if ($this->orderDetailRepo->update(id: $orderDetails['id'], data: ['digital_file_after_sell' => $digitalFileAfterSell])) {

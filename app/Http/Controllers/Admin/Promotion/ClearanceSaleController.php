@@ -158,6 +158,10 @@ class ClearanceSaleController extends BaseController
             ],
             dataLimit: 'all'
         );
+        if ($clearanceProductLists->count() < count(array_unique((array) $request['productIds']))) {
+            return response()->json(['status' => false, 'message' => translate('product_not_found')], 404);
+        }
+
         $clearanceConfig = $this->stockClearanceSetupRepo->getFirstWhere(params: ['setup_by' => 'admin']);
         foreach ($clearanceProductLists as $clearanceProductList) {
             $stockClearanceProduct = $this->stockClearanceProductRepo->getFirstWhere(params: ['product_id' => $clearanceProductList->id]);
@@ -215,6 +219,10 @@ class ClearanceSaleController extends BaseController
 
         $clearanceConfig = $this->stockClearanceSetupRepo->getFirstWhere(params: ['setup_by' => 'admin']);
         $product = $this->productRepo->getFirstWhere(params: ['id' => $request->get('product_id')]);
+        if (!$product) {
+            return response()->json(['status' => 0, 'message' => translate('product_not_found')], 404);
+        }
+
         $condition = $this->stockClearanceProductService->checkConditions(request: $request, product: $product, config: $clearanceConfig);
 
         if ($condition['status']) {
@@ -234,6 +242,10 @@ class ClearanceSaleController extends BaseController
     public function updateProductStatus(Request $request): JsonResponse
     {
         $stockClearanceProduct = $this->stockClearanceProductRepo->getFirstWhere(params: ['product_id' => $request['product_id']], relations: ['setup']);
+        if (!$stockClearanceProduct) {
+            return response()->json(['status' => 0, 'message' => translate('product_not_found')], 404);
+        }
+
         if ($request['status'] == 1 && !$this->productService->validateStockClearanceProductDiscount(stockClearanceProduct: $stockClearanceProduct)) {
             return response()->json([
                 'status' => 0,
@@ -254,6 +266,11 @@ class ClearanceSaleController extends BaseController
 
     public function deleteClearanceProduct(string|int $productId): RedirectResponse
     {
+        if (!$this->stockClearanceProductRepo->getFirstWhere(params: ['product_id' => $productId])) {
+            ToastMagic::error(translate('product_not_found') . '!');
+            return back();
+        }
+
         $this->stockClearanceProductRepo->delete(params: ['product_id' => $productId]);
         ToastMagic::success(translate('stock_clearance_product_removed_successfully'));
         return back();
