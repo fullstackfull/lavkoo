@@ -7721,3 +7721,47 @@ A reason must be longer than sixty characters here, twice the figures register's
 and a reason has to say something about both sides of it.
 
 **VERIFIED.** `tests/Unit/Ci` is 365 tests, 73,569 assertions, green.
+
+## Round 19, fifty-eighth pass -- a stock adjustment's reason is one of the seven
+
+`Admin\Marketplace\InventoryAdjustmentController::adjust()` asked `'reason' => 'required|string|max:60'` and wrote the answer
+straight into `stock_movements.reason`. Its own screen cannot send a wrong word: `index()` hands the blade
+`StockMovement::REASONS` and the form is a closed `<select name="reason">` over exactly those seven. A plain POST wrote `banana`,
+`Damage`, `damage ` with a trailing space, `damage_in_transit`, or a movement TYPE such as `adjustment`.
+
+The seller app's twin over the same column -- `RestAPI/v3/seller/SellerInventoryController::adjustStock()` -- has asked `in:` over
+`StockMovement::REASONS` since it was written. One writer bounded, one open: the third of the three hits
+`which_words_one_side_bounds_alone.php` reported, and the asymmetry it is built to find.
+
+**What it cost, measured and not more.** Not a crash and not money. The column is free text in the database, and this screen's own
+filter is over the movement TYPE, not the reason, so an unknown word is hidden from nobody. What it cost is that
+`stock_movements.reason` stopped being a vocabulary -- the seven words the reports group by, and the seven the seller app may send
+-- and became whatever a caller typed. That is the column's whole value. (An earlier draft of this pass claimed the word would be
+hidden from a filter. Reading the blade showed there is no reason filter on that screen; the claim was wrong and is not made.)
+
+**The fix**, one line, in the place the twin refuses:
+
+```php
+'reason' => 'required|string|in:' . implode(',', StockMovement::REASONS),
+```
+
+Spelled as the twin spells it -- the string form, not `Rule::in` -- so the two writers of one column read alike, and derived from
+the same const the screen's own select is built from, so the bound and the form cannot drift apart.
+
+**Teeth.** `tests/Feature/Inventory/AStockAdjustmentsReasonIsOneOfTheSevenTest`, 9 tests / 39 assertions. Six were red before the
+one-line change: the five words of `wordsThatAreNotAReason()` each went through and were written, and the "both writers read
+alike" assertion failed. Three stay green either way -- the seven words are still accepted, a legitimate `damage` adjustment still
+moves the stock, and the const still holds exactly the seven.
+
+**The register fails both ways, again.** The census reported 14 open hits before this pass and 13 after, so
+`EveryUnboundedWordIsAccountedForTest` went red: an entry filed under `STILL_A_DEFECT` that the net no longer reports must have
+its entry removed, or the register is a record of a defect that is closed. It is retired with a comment naming what closed it --
+the same shape as the figures register going stale after the refund-status pass. Two entries remain in `STILL_A_DEFECT`: the
+clearance setup type, and the gateway list that bounds a field named by its position.
+
+**VERIFIED.** `tests/Feature/Inventory` + `tests/Unit/Ci/EveryUnboundedWordIsAccountedForTest` is 69 tests / 408 assertions green.
+The stock-movement neighbourhood -- every directory in the tree that names `stock_movements` or `StockMovement` -- is green in two
+shards: `Inventory Marketplace Pos SellerV3 StaffScope Unit/SalesChannels Unit/OperationalCosts OperationalCosts` at 2,288 tests /
+775,431 assertions, and `Fulfillment Security Concurrency Unit/Fulfillment Unit/Ci` at 7,595 tests / 102,742 assertions. 9,883
+tests, no failures. The four non-test gates pass; `documentation-only-change` prints `false`, which is correct for a code change.
+Commit `42a6ea64`.
