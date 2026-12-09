@@ -6995,3 +6995,37 @@ instruments (`EveryArabicLineAddedIsOnTheReadersListTest`, `AppArabicStringsAreO
 
 **No criterion is raised.** M1-13 asks for a native reader's review, which is a person's act and not a file's; this pass only ensures the
 list a reader would be handed holds every line this branch adds, which is what the gate checks.
+
+## Round 19, forty-seventh pass -- every non-test gate run by hand, and a claim of mine that was wrong
+
+The Arabic gate going red was found by accident, which is a bad way to find a red gate. So all six non-test gates CI runs were run here,
+by hand, against `origin/main`:
+
+| gate | answer |
+|---|---|
+| `scripts/ci/language-files-unchanged.php` | 0 |
+| `scripts/ci/leak-guard.php --base=origin/main` | 0 -- nothing that looks like a secret or personal data was added |
+| `scripts/ci/arabic-review-guard.php --base=origin/main` | 0, after the pass above |
+| `.github/scripts/saudi-baseline-guard.sh` (with `BASE_SHA`) | 0 -- no existing golden file is modified or deleted |
+| `scripts/ci/documentation-only-change.php` | 0 |
+| `scripts/deploy/build-overlay.php --check-only` | **1**, and the reason is below |
+
+**The correction.** This programme's running notes had come to describe both overlay squares as red "by design on every run and every
+base". That is true of `Deployment overlay (artifact, deploys nothing)`, which reports how far the server is behind and is red for every
+pull request alike. It is **false** of `What this change asks of a deployment`, and the difference is measurable: run with an empty
+change, `--check-only --base=origin/main --head=origin/main` answers *"Nothing in this change is beyond what an overlay can deploy"* and
+exits 0. That square is red for this branch because of twelve specific things and nine more, not as a standing condition.
+
+Writing a per-change signal off as standing noise is the exact failure
+`docs/gcc/MERGE-VERSUS-DEPLOY-WHAT-THE-OVERLAY-REDS-MEAN.md` §2 describes about the OTHER job -- a stray `files.txt` sat in ten branches'
+packages reading as one more standing item. I had been doing it to this one.
+
+**What it actually says**, measured by hand against the diff and written into that document as its section 8: 12 deleted files, all 12
+deleted by `61490dee` when Laravel 11's `bootstrap/app.php` left the old bootstrap behind, and nothing in `app/`, `bootstrap/`, `config/`,
+`routes/`, `public/` or `Modules/` reaches any of them -- the only two grep hits are comments explaining that `app/Exceptions/Handler.php`
+stopped being the handler. And 9 files under `Modules/`, 51 changed lines between them, every one a word or a market boundary: the VAT
+report's market bound, the Blog and AI punctuation corrections, and one refusal in the reader's language. `composer.json` and
+`composer.lock` are untouched, so this release needs no `composer install`.
+
+None of it blocks a merge, all of it is a deployment step, and the deployment runbook for this round is now recorded beside round 16's and
+CI 875's rather than being re-derived by whoever reads the red square next. **Production remains a separate phase, not approved here.**
