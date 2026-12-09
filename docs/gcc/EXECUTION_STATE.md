@@ -7173,6 +7173,12 @@ is stated where it is asked: the two `delivery-charge-date-update` endpoints and
 it is `['required', ...Order::DELIVERY_CHARGE_RULES]` (a request that omitted the field wrote null into a NOT NULL column), while the seller
 app's order-edit screen writes it only when it is posted and asks the rule the same way, beside the `order_status` rule already there.
 
+**`required` on those four is not a new refusal; it is the refusal that was already there, named.** The column is NOT NULL, so a
+request that omitted the field had the null refused by the engine itself -- 1048 inside the endpoint's own `try`, reported to the
+caller as `Update fail!`. The caller was already refused and told nothing about why. Now they are told which field, before anything is
+written. On SQLite, which does not enforce NOT NULL the same way, the null was written instead, which is the worse of the two and the
+reason the rule is stated in the code rather than left to the engine.
+
 The credit became the backstop, in the one place that moves the balance: the charge is taken only when it is above zero, which is the
 discipline `collect()` in the same service has always followed. A figure already in the table reaches the credit whatever the writers do
 now, so the credit has to refuse it itself. A charge of exactly **zero** behaves as it always did -- the balance does not move, no row is
@@ -7193,3 +7199,86 @@ column beside the charge on the same screen and set by the same writers. Both `a
 on this fixture they threw inside their own `try` and answered `Update fail!` -- which is why the first run of the reproducer showed those
 two endpoints writing nothing at all, in either direction. The column is now declared (nullable, as the 2022 migration has it), and the two
 endpoints write through the fixture as they do in production.
+
+## Round 19, fifty-first pass -- four figures on a coupon form, and the six screens that asked nothing about any of them
+
+A coupon carries four typed figures. Three are money -- `min_purchase`, `discount`, `max_discount`, all
+`DECIMAL(40,20) NOT NULL` -- and the fourth, `limit`, is a whole number counting how many times ONE customer may
+use the coupon. Six screens write them, and not one of the six asked what the posted figure was.
+
+| screen | the rule set | the converter |
+| --- | --- | --- |
+| admin panel, add | `App\Http\Requests\Admin\CouponAddRequest` | `CouponService::getAddData()` -> `currencyConverter()` |
+| admin panel, update | `App\Http\Requests\Admin\CouponUpdateRequest` | `CouponService::getUpdateData()` -> `currencyConverter()` |
+| vendor panel, add | `App\Http\Requests\Vendor\CouponRequest` | `CouponService::getCouponData()` -> `currencyConverter()` |
+| vendor panel, update | `App\Http\Requests\Vendor\CouponUpdateRequest` | `CouponService::getCouponData()` -> `currencyConverter()` |
+| seller app, store | inline in `RestAPI/v3/seller/CouponController::store()` | `Convert::usd()` |
+| seller app, update | inline in `RestAPI/v3/seller/CouponController::update()` | `Convert::usd()` |
+
+**TWO DIFFERENT THINGS HAPPENED, because the two halves convert with different helpers.** `currencyConverter(float|null
+$amount = 0, string $to = USD)` is typed, and PHP 8 answers a non-numeric string with a TypeError -- which is an
+`Error` and not an `Exception`, so the admin screen's own `catch (Exception $e)` never saw it and the operator met a
+500 rather than the message that `catch` exists to give them; the vendor screen has no `catch` at all.
+`Convert::usd()` is untyped and is `floatval()`, so on the seller app's two screens the same word was stored,
+silently, as 0: a coupon with no minimum purchase, or none of the discount the seller meant to give, and the
+answer was `coupon_added_successfully`.
+
+A figure below zero was stored as typed on all six. The coupon it makes is listed as live on the panel and refused
+at every cart, and which sentence the customer gets depends on which figure went negative. A discount of zero or
+less falls past `if ($discount > 0)` in `OrderManager::getTotalCouponAmount()` to `coupon_not_valid`. A negative
+`limit` is never greater than a use count that starts at zero, so `sorry_this_coupon_is_not_valid_for_this_user`.
+Neither sentence names anything the customer can act on, because there is nothing they can do: the coupon is not
+valid for anybody.
+
+**THE MEASUREMENT, before the fix.** The new file's 126 cases, run against the tree as it stood, were **60 red and 66
+green** -- and the 60 are exactly the defect: six writers x five figure-and-coupon-type pairs x (a figure below zero, a word). The four
+screens driven through their real routes refused nothing and stored `-5` as typed for every one of the four figures; the two admin rule
+sets, bound to a real route and run the way the framework runs them, refused nothing either. The 66 green were the cases that say the fix
+must not overreach -- a figure an operator may legitimately type, and a figure of zero, taken at all six -- plus the two that say why it
+mattered.
+
+**THE FIX.** The value rule lives once, on the model that owns the columns:
+`Coupon::MONEY_FIGURE_RULES = ['nullable', 'numeric', 'min:0']` for the three money figures and
+`Coupon::USES_PER_CUSTOMER_RULES = ['nullable', 'integer', 'min:0']` for the limit -- the same shape as
+`Order::DELIVERY_CHARGE_RULES` one pass ago. `nullable` is part of the rule and not a loosening of it: these forms post an empty field for
+a figure the coupon type does not use, `ConvertEmptyStringsToNull` makes that null, and without it the figure rules would run on the null
+and refuse a `free_delivery` coupon nobody had typed a discount on. Whether a field has to BE there stays each writer's own rule, stated
+where it is asked -- `required` for the minimum purchase, `required_if:coupon_type,...` for the discount and the limit, and the
+percentage-coupon cap's conditional `required` exactly as each of the four panel screens already had it.
+
+**After**: `tests/Feature/Coupon` is **171 tests / 487 assertions, all green**, the new file's 126 among them.
+`tests/Unit/{Ci,Architecture,Localization}` is 834 tests / 75,449 assertions green beside it. leak-guard, arabic-review-guard and
+language-files-unchanged all clean; `MIGRATION_REGISTER.md` regenerated and unchanged, because the new test file touches no table a
+migration in it alters.
+
+**THE TEETH.** Measured, not asserted. With the three money rules taken back off the seller app's
+`store` route ALONE, the run answers **exactly 9 failures**, every one of them naming `seller app store`, and only for the three money
+figures -- `limit`, whose rule was left in place, stayed green. So each writer is read separately and a figure is read separately from its
+neighbours: a regression at one screen cannot hide behind the other five.
+
+**NOT TOUCHED, deliberately.** `min_purchase > eligible total`, the eligibility rule the coupon notes in CLAUDE.md
+name, and the admin rule it warns against confusing with it -- `CouponService::checkConditions()`, which refuses a
+flat discount above the minimum purchase and is pinned where it lives, in `AdminCouponMinimumMessageTest`. The
+percentage reading in `CouponDiscount`. And no figure's upper bound: a percentage above 100 is refused by
+`checkConditions()` on the vendor panel and capped by `max_discount` everywhere, and raising it here would be
+deciding something nobody asked.
+
+**NO LANGUAGE KEY IS ADDED, and that is a decision and not an omission.** The new rules answer from
+`resources/lang/<locale>/validation.php`, which only `en` holds -- exactly like the 1,355 `required` rules already on
+these same forms. Commit `67b92c5c` measured that gap (66 Laravel strings x 6 locales) and recorded it as the native
+reader's wording and not a branch's to invent. Adding Arabic for `numeric` and `min` here would be inventing six
+locales of it for four fields and leaving the other 1,355 as they are.
+
+**HOW EACH WRITER IS MEASURED, because it is not the same for all six.** The vendor panel's two screens and the
+seller app's two are driven through their REAL ROUTES. The admin panel's two sit behind the admin guard, the
+marketing module switch, `money.market:coupon` and `ScopeCouponsToStaffCountries`, none of which this harness
+builds, so they are measured through their real FormRequest's own `rules()` and `messages()`, bound to a real
+`Illuminate\Routing\Route` -- which is what the framework does with them -- and the consequence of letting a word
+through is measured on the real converter. That asymmetry is in the test's own docblock, so a failure is read
+correctly.
+
+**The whole-suite gate this pass waited on.** `scripts/ci/gate-in-chunks.sh` on `ea202ece`+`60fa795a` finished all ten chunks:
+**26,698 tests, 1,042,774 assertions, 0 failures, 0 errors, 455 skipped, 2h08m**. That is the verification of the forty-ninth and fiftieth
+passes and of the chunk-list repair itself -- the first time this round the repository's own whole-suite runner has been able to complete,
+and it completed green. `money-ledgers` collected 1,361 tests and ran 1,361, which is how the two new money files are known to have been
+executed rather than skipped. Nothing was written to `app/` or `tests/` while it ran, which is why this pass's code waited for it.

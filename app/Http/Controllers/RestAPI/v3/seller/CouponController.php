@@ -50,10 +50,13 @@ class CouponController extends Controller
         $validator = Validator::make($request->all(), [
             'coupon_type' => 'required',
             'customer_id' => 'required_if:coupon_type,discount_on_purchase,free_delivery',
-            'limit' => 'required_if:coupon_type,discount_on_purchase,free_delivery',
+            'limit' => ['required_if:coupon_type,discount_on_purchase,free_delivery', ...Coupon::USES_PER_CUSTOMER_RULES],
             'discount_type' => 'required_if:coupon_type,discount_on_purchase',
-            'discount' => 'required_if:coupon_type,discount_on_purchase',
-            'min_purchase' => 'required',
+            // This screen converts with Convert::usd(), which is floatval(), so a word was stored as 0 rather than answering a 500 --
+            // the same defect as the panels' and quieter. Coupon::MONEY_FIGURE_RULES.
+            'discount' => ['required_if:coupon_type,discount_on_purchase', ...Coupon::MONEY_FIGURE_RULES],
+            'min_purchase' => ['required', ...Coupon::MONEY_FIGURE_RULES],
+            'max_discount' => Coupon::MONEY_FIGURE_RULES,
             'code' => 'required|unique:coupons',
             'title' => 'required',
             'start_date' => 'required',
@@ -103,10 +106,12 @@ class CouponController extends Controller
         $request->validate([
             'coupon_type' => 'required',
             'customer_id' => 'required_if:coupon_type,discount_on_purchase,free_delivery',
-            'limit' => 'required_if:coupon_type,discount_on_purchase,free_delivery',
+            'limit' => ['required_if:coupon_type,discount_on_purchase,free_delivery', ...Coupon::USES_PER_CUSTOMER_RULES],
             'discount_type' => 'required_if:coupon_type,discount_on_purchase',
-            'discount' => 'required_if:coupon_type,discount_on_purchase',
-            'min_purchase' => 'required',
+            // The sixth writer, and the same figures: see the store route above.
+            'discount' => ['required_if:coupon_type,discount_on_purchase', ...Coupon::MONEY_FIGURE_RULES],
+            'min_purchase' => ['required', ...Coupon::MONEY_FIGURE_RULES],
+            'max_discount' => Coupon::MONEY_FIGURE_RULES,
             'code' => 'required|unique:coupons,code,' . $id,
             'title' => 'required',
             'start_date' => 'required',

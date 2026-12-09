@@ -38,6 +38,35 @@ class Coupon extends Model
 
     public const STOREFRONT_ENTITY_TYPE = StorefrontVisibility::COUPON;
 
+    /**
+     * What `min_purchase`, `discount` and `max_discount` may be set to. Each is a figure an operator types on a coupon form: a number,
+     * and never below zero. Zero is legitimate on all three -- a coupon with no minimum purchase, a `free_delivery` coupon whose
+     * discount is 0, and an amount coupon whose cap the vendor panel stores as 0.
+     *
+     * `nullable` is part of the rule and not a loosening of it. The forms post an empty field for a figure the coupon type does not use,
+     * and `ConvertEmptyStringsToNull` makes that null; without `nullable` the figure rules would run on the null and refuse a
+     * `free_delivery` coupon nobody had typed a discount on. Whether a field has to BE there is each writer's own rule and is stated
+     * where it is asked: `required` for the minimum purchase, `required_if:coupon_type,...` for the discount.
+     *
+     * Six screens set these columns and none of them asked. A word reached `currencyConverter(float|null $amount = 0, ...)` on the four
+     * panel screens -- a TypeError, which is an `Error` and not an `Exception`, so the admin screen's own `catch (Exception)` never saw
+     * it and the operator met a 500. The seller app's two screens convert with `Convert::usd()`, which is `floatval()`, so the same word
+     * was stored silently as 0. A figure below zero was stored as typed on all six, and the coupon it makes is listed as live and
+     * refused at every cart: {@see \App\Utils\OrderManager::getTotalCouponAmount()} answers `coupon_not_valid` for a discount of zero
+     * or less.
+     */
+    public const MONEY_FIGURE_RULES = ['nullable', 'numeric', 'min:0'];
+
+    /**
+     * What `limit` may be set to: how many times ONE customer may use the coupon, so a whole number and never below zero. Zero and null
+     * both already mean something here, and neither is touched.
+     *
+     * The eligibility read is `$coupon['limit'] > $usesSoFar` ({@see \App\Utils\OrderManager::getTotalCouponAmount()}), so a negative
+     * limit is never greater than a count that starts at zero and the coupon is refused to every customer with
+     * `sorry_this_coupon_is_not_valid_for_this_user` -- a coupon the panel lists as live and nobody can spend.
+     */
+    public const USES_PER_CUSTOMER_RULES = ['nullable', 'integer', 'min:0'];
+
     protected $fillable = [
         'added_by',
         'coupon_type',

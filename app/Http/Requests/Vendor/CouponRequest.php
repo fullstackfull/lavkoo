@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Vendor;
 
+use App\Models\Coupon;
 use Illuminate\Foundation\Http\FormRequest;
 
 class CouponRequest extends FormRequest
@@ -26,17 +27,19 @@ class CouponRequest extends FormRequest
         $data = [
             'coupon_type' => 'required',
             'customer_id' => 'required_if:coupon_type,discount_on_purchase,free_delivery',
-            'limit' => 'required_if:coupon_type,discount_on_purchase,free_delivery',
+            'limit' => ['required_if:coupon_type,discount_on_purchase,free_delivery', ...Coupon::USES_PER_CUSTOMER_RULES],
             'discount_type' => 'required_if:coupon_type,discount_on_purchase',
-            'discount' => 'required_if:coupon_type,discount_on_purchase',
-            'min_purchase' => 'required_if:coupon_type,discount_on_purchase',
+            // Whether the field is asked for is this screen's own rule and is unchanged; what it may HOLD is Coupon::MONEY_FIGURE_RULES.
+            'discount' => ['required_if:coupon_type,discount_on_purchase', ...Coupon::MONEY_FIGURE_RULES],
+            'min_purchase' => ['required_if:coupon_type,discount_on_purchase', ...Coupon::MONEY_FIGURE_RULES],
+            'max_discount' => Coupon::MONEY_FIGURE_RULES,
             'code' => 'required|unique:coupons',
             'title' => 'required',
             'start_date' => 'required',
             'expire_date' => 'required',
         ];
         if (isset($this['discount_type']) && $this['discount_type'] == 'percentage' && empty($this['max_discount'])) {
-            $data['max_discount'] = 'required';
+            $data['max_discount'] = ['required', ...Coupon::MONEY_FIGURE_RULES];
         }
         return $data;
     }
