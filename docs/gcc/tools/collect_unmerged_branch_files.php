@@ -177,7 +177,9 @@ $record = [
     'paths_added_and_absent_from_the_tree' => $absent,
     'branches' => $branches,
     'files' => $files,
-    'removed_deliberately' => $removed,
+    // Cast to an object so an empty set is `{}` and never `[]`: a reader of this record types the
+    // field once, and a Dart guard casting `[]` to a map is a crash rather than a measurement.
+    'removed_deliberately' => (object) $removed,
 ];
 
 echo json_encode($record, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), "\n";
