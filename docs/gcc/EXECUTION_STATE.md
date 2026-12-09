@@ -7029,3 +7029,70 @@ report's market bound, the Blog and AI punctuation corrections, and one refusal 
 
 None of it blocks a merge, all of it is a deployment step, and the deployment runbook for this round is now recorded beside round 16's and
 CI 875's rather than being re-derived by whoever reads the red square next. **Production remains a separate phase, not approved here.**
+
+## Round 19, forty-eighth pass -- the sixth caller, and a citation for a criterion nothing checked
+
+**The defect.** `App\Traits\ProductTrait::updateRestockRequestListAndNotify(object|array $product, object|array $updatedProduct)` is called
+from six places. Five of them ask first whether the product is there:
+
+| caller | what it does with a product that is not there |
+|---|---|
+| admin `ProductController::update` | two `if (!$product)` returns, `product_not_found` |
+| vendor `ProductController::updateQuantity` | `product_not_found` and `back()` |
+| seller API v3 `updateProductQuantity` | `if ($product)`, else 403 `update_fail` |
+| seller API v3 `updateRestockQuantity` | `if ($product)`, else 403 `update_fail` |
+| `BulkStockOperation` | starts from a model it already found |
+| **admin `ProductController::updateQuantity`** | **nothing** |
+
+The admin stock screen read the row, ran an UPDATE by the posted id over no rows, read the row again, and handed the two nulls to a
+helper whose parameters are not nullable. Measured before the fix, not reasoned:
+
+```
+TypeError: ...::updateRestockRequestListAndNotify(): Argument #1 ($product) must be of type object|array, null given,
+called in app/Http/Controllers/Admin/Product/ProductController.php on line 973
+```
+
+An HTTP 500 to the operator, after a write that touched nothing. Nothing refused earlier: the route has no validator, and the warehouse
+guard in front of it (`ProviderStockOwnership::controllingProvider((int) null)`) answers null for an id that matches no mapping, which is
+"no warehouse owns this stock" and not "no such product".
+
+**The fix is the caller's, in the place its own twin refuses, with the key its own twin uses** -- `product_not_found` and `back()`, inside
+the `$stockCount >= 0` branch, right after the lookup. The helper's signature is NOT widened: a product that is not there is a mistake of
+whoever called, the type is what caught it, and widening it would have put all six callers back to running the helper over nothing,
+silently. `AnAdminProductActionAnswersAProductThatIsNotThereTest` now holds 17 tests (37 assertions) -- the four new ones are the refusal
+with the stock of every row unmoved, a real product's stock still written, the negative-stock answer the screen gives before any lookup,
+and a reflection case that fails if either parameter is ever made nullable. Teeth: 1 of the 4 (the refusal) errors with the TypeError
+above when the check is taken out; the other three are guards that hold either way, which is what they are for.
+
+This is the same family as `8cb4c881` ("Answer an order or a product that is not there, in the fifteen admin actions that did not"), which
+read 35 asymmetries and closed 15 -- and did not reach this one, because the asymmetry net compares the words two panels use and the admin
+stock screen's missing refusal was only visible as `product_not_found` on the vendor side. It is gone from the net's output now; what is
+left of that row is `stock_is_set_by_the_warehouse_sync`, which the admin has and the vendor does not, and which the forty-third pass
+already derived as correct.
+
+**And the citation for m:1383.** The criterion "All three CLAUDE.md files point to the charter first" cited the three files themselves and
+no check. It is now checked in all three repositories -- `TheCharterStillSaysWhatItGrantsAndWhatItKeepsTest::test_this_repositorys_claude_md_names_the_charter_before_the_discovery_only_text_it_supersedes`
+here (`f9f294e2`), `test/claude_md_points_to_the_charter_first_test.dart` in `lavkooapp` (`7bffd13`) and `lavkooappseller` (`ca20c17`) --
+and stays **CODED**, because none of the three has run on `origin/main`: the two Dart cases have had no CI run at all while GitHub refuses
+this account, and there is no Dart toolchain in this container. The figure that moved is the one that should have: the assessment's
+**334 distinct test files cited becomes 335**, the new file being the Dart case. No MET or CODED count moved, which is the whole point --
+a citation is not a classification.
+
+**What the net found, which is the point of running it.** The mechanical net for this change named 19 directories and 18,816 tests. It
+answered **18,816 tests, 238,214 assertions, 1 failure, 413 skipped** -- and the failure was not in anything this pass touched:
+
+```
+Tests\Unit\Ci\MigrationRegisterIsCompleteTest::test_the_register_is_what_its_tool_produces
+the committed register is not what the generator produces, so it has drifted from the migrations it is made of.
+```
+
+`docs/gcc/MIGRATION_REGISTER.md` records, per migration, how many test files touch the tables it changes. Six test files have been added
+since the register was last built (at `8cb4c881`), and two of them name `orders` --
+`AnOrderPaymentStatusIsOneOfTheTwoTest` (round 19's payment-status pass) and `AnOrdersStatusIsOneOfTheEightTest` (the forty-fifth) -- so
+the `orders` row's count had to move from 636 to 638 and neither commit regenerated it. Rebuilt with
+`php docs/gcc/tools/build_migration_register.php`: one line changes, exactly that count, and the eleven cases of
+`MigrationRegisterIsCompleteTest` are green (823 assertions).
+
+This is the second time this round that the register went stale behind new test files (the first was task 95), and both times a run found
+it rather than a reading. It is also the answer to whether the net was worth three hours of wall clock on a four-line fix: the fix's own
+file was green within a minute, and the only red in the tree was two commits old and in a document.
