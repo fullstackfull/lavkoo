@@ -5827,3 +5827,33 @@ the four cases.
 A first attempt at the fix carried a flag for whether the stamp took, and the mutation that removed the flag stayed GREEN: the touch was
 doing all the work and the flag was untested complexity. It is gone, which is recorded here because a mutation that passes is as much a
 finding as one that fails.
+
+## Round 19, nineteenth pass — fifteen finished cards were still asking for tests nobody wrote (2026-12-09)
+
+`EveryTestACriterionNamesIsInTheTreeTest` reads acceptance criteria only, and its docblock says why: of the 82 test names the trackers
+use that resolve to no file, 77 are proposals in a card's `(10) Next coding task`, where naming a test that does not exist is the point.
+Firing on all of them would bury the real faults in eighty non-faults. That is right, and it left a population nobody had separated.
+
+A proposal on a card with work left is a proposal. A proposal on a FINISHED card is an instruction. **15 cards whose own State line says
+MERGED, INTEGRATED AND TESTED, COMPLETE IN CODE or CODED -- and every one of whose acceptance criteria is MET -- still open their
+`(10) Next coding task` with "add tests/.../<Something>Test" for a class that is in no file**: A1-01, A1-07, A2-03, A2-11, C-06, C-07,
+C-09, C-18, D1-08, F-01, F-14, G-01, G-04, H1-12 and I1-07.
+
+This matters because this programme's sessions read `(10)` to choose what to do next. Each of those fifteen entries names a branch in the
+same sentence -- `gcc/p1-storefront-context` (#8), "the PR 83 chain", "stacked on #76" -- and most of those branches were merged or
+abandoned rounds ago. A session that obeyed one would write a test the programme had already decided it did not need, against a tree that
+no longer exists.
+
+Every one of the fifteen was in fact done under other names, by tests the card itself lists in its section (7): A2-11's address book by
+`ApiAddressCrudTest`, `OrderAddressServiceTest`, `OrderSnapshotTest` and `StorefrontAccountAddressTest`; C-07's pool twins by
+`PoolFiguresTest`, `PoolNetTest`, `StockAllocationTest`, `StockAllocatorTest` and `StockConcurrencyTest`; and so on down the list. Each
+entry now carries that answer, after the plan rather than instead of it, because the plan is the record of what a round intended.
+
+`tests/Unit/Ci/AFinishedCardNeverAsksForATestNobodyWroteTest` -- 3 cases -- holds the rule for the future: a finished card's next task
+names no test that is in no file, unless the line says SUPERSEDED and names one a reader can open; and the scan reads at least the 49
+finished cards with a next task that were there when it was written, so a renamed State line cannot empty it in silence.
+
+Three mutations confirmed red and restored: the word that marks a plan superseded removed; a superseding note that names nothing in the
+tree; a finished card's State changed so the scan reads fewer. The second of those exposed a hole in the GUARD rather than the tracker --
+every corrected line cites the guard's own class, so until it stopped counting itself the case could never fail. That is recorded beside
+the line that fixes it.
