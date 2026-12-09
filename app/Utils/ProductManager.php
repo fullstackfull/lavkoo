@@ -2595,7 +2595,7 @@ class ProductManager
             $cartItemProduct = $cartItem?->product;
 
             if (empty($cartItem->variant)) {
-                $productTax = Helpers::tax_calculation(product: $cartItemProduct, price: $cartItemProduct->unit_price, tax: $cartItemProduct['tax'], tax_type: 'percent');
+                $productTax = Helpers::tax_calculation(product: $cartItemProduct, price: $cartItemProduct->unit_price, tax: $cartItemProduct['tax'], tax_type: $cartItemProduct['tax_type']);
                 if ($cartItem->tax != $productTax) {
                     Cart::where(['id' => $cartItem['id']])->update(['tax' => $productTax]);
                 }
@@ -2604,7 +2604,7 @@ class ProductManager
                 if (!empty($productVariation)) {
                     foreach ($productVariation as $variation) {
                         if (isset($variation['price'])) {
-                            $productTax = Helpers::tax_calculation(product: $cartItemProduct, price: $variation['price'], tax: $cartItemProduct['tax'], tax_type: 'percent');
+                            $productTax = Helpers::tax_calculation(product: $cartItemProduct, price: $variation['price'], tax: $cartItemProduct['tax'], tax_type: $cartItemProduct['tax_type']);
                             if (isset($variation['type']) && $variation['type'] == $cartItem->variant && $productTax != $cartItem['tax']) {
                                 Cart::where(['id' => $cartItem['id']])->update(['tax' => $productTax]);
                             }
@@ -2614,7 +2614,7 @@ class ProductManager
             } else if ($cartItem->product_type == 'digital') {
                 if (!empty($cartItem->variant) && $cartItemProduct?->digitalVariation && !empty($cartItemProduct?->digitalVariation)) {
                     foreach ($cartItemProduct->digitalVariation as $variation) {
-                        $productTax = Helpers::tax_calculation(product: $cartItemProduct, price: $cartItemProduct->unit_price, tax: $cartItemProduct['tax'], tax_type: 'percent');
+                        $productTax = Helpers::tax_calculation(product: $cartItemProduct, price: $cartItemProduct->unit_price, tax: $cartItemProduct['tax'], tax_type: $cartItemProduct['tax_type']);
                         if ($cartItem->variant == $variation['variant_key'] && $variation['tax'] != $cartItem['tax']) {
                             Cart::where(['id' => $cartItem['id']])->update(['tax' => $productTax]);
                         }

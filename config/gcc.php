@@ -1695,6 +1695,25 @@ return [
         // Whether a tax-included order must store its tax, and under which country's rules, is the owner's and the finance review's. The
         // mechanism is here so that answering it is a setting rather than a change to the checkout.
         'record_included_amount' => filter_var(env('GCC_TAX_RECORD_INCLUDED_AMOUNT', false), FILTER_VALIDATE_BOOLEAN),
+
+        // Whether a product whose own `tax_type` says `flat` is charged that tax as an AMOUNT rather than as a percentage of the price.
+        // Off by default, and off is the platform of today, which has been this way since the first commit: `Helpers::tax_calculation()`
+        // ends in `($price / 100) * $tax` and reads neither the `$tax_type` it is handed nor the product it is handed, and all four of its
+        // callers hand it the literal `'percent'`. So a product carrying `tax_type` `flat` and `tax` 15 is charged 15 PER CENT: 30 on a
+        // price of 200, 150 on a price of 1,000. Its sibling in the same file, `Helpers::getProductDiscount()`, does ask -- `percent` or
+        // `flat` -- which is what makes the omission visible rather than arguable.
+        //
+        // The column is reachable: `ProductService` writes `tax_type` from the admin and vendor forms and converts a flat tax into the
+        // platform's money as it saves, and `RestAPI/v2/seller/ProductController` assigns `$product->tax_type = $request->tax_type` with
+        // no validation at all, so the legacy seller app can set it to `flat` on any product. What the live Saudi shop's rows actually
+        // hold is not knowable from here, which is exactly why this ships off: turning it on changes the tax charged on a cart line, and
+        // on a shop whose rows are all `percent` it changes nothing at all.
+        //
+        // Where it is felt: `ProductManager::updateProductPriceInCartList()` refreshes `carts.tax` from the product on every cart read
+        // (website cart page, API cart list, `CartManager::cart_list`), and the order copies the cart line. The tax module's own
+        // percentages (`system_tax_setups`) are a different and later mechanism and are untouched by this: this is the per-product `tax`
+        // column the platform shipped with.
+        'a_flat_product_tax_is_an_amount' => filter_var(env('GCC_FLAT_PRODUCT_TAX_IS_AN_AMOUNT', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
     'identity' => [

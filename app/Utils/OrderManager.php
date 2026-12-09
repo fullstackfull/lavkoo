@@ -2932,7 +2932,7 @@ Log::warning('Delivery Syria: parcel saved successfully', [
                         }
                     }
 
-                    $tax = Helpers::tax_calculation(product: $product, price: $price, tax: $product['tax'], tax_type: 'percent');
+                    $tax = Helpers::tax_calculation(product: $product, price: $price, tax: $product['tax'], tax_type: $product['tax_type']);
                     if ($productValid && $price != 0) {
                         // The same question again (A2-10), and here the answer was WRITTEN to: a guest's row of this product and variation
                         // answered as the customer's own, so the branch below set the quantity on the GUEST's line and counted the item

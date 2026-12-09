@@ -6178,3 +6178,46 @@ still works, which needs the per-guest secret and both app releases.
 neither finds what the other does: a row citing nothing is invisible to a scan of test files, and a test nobody cites
 is invisible to a scan of rows. The programme had been running only the first. Both are cheap -- one grep each -- and
 from now on a round that closes defects should take the second before it reports, or its own proof stays unfindable.
+
+## Round 19, twenty-eighth pass -- a flat product tax charged as a percentage, since the first commit
+
+The sweep: for every method under `app/Repositories`, `app/Services` and `app/Utils`, is each declared parameter named
+anywhere in its body? A parameter a method accepts and never reads is the shape of the defect round 18 found in
+`OrderRepository::getListWhereCount()`, which applied `customer_id` and dropped every other key it was handed. The raw
+answer is noisy -- 525 after constructors are excluded, most of them interface signatures and callbacks -- so it is a
+list to read, not a figure to report. Four entries were worth opening, and one is money:
+
+**`Helpers::tax_calculation($product, $price, $tax, $tax_type)` ignores both `$product` and `$tax_type`.** Its whole
+body, at `34dce658` (the initial commit) and on `main` today, is `return ($price / 100) * $tax;`. `products` carries the
+tax the platform shipped with as two columns -- `tax` and `tax_type`, the word `percent` or `flat` -- so a product
+carrying `flat` and 15 is charged 15 PER CENT: 30 on a price of 200, 150 on a price of 1,000. All four callers hand it
+the literal `'percent'`, so even a function that asked would have been told the wrong thing. Its sibling fifteen lines
+below, `Helpers::getProductDiscount()`, asks exactly this question of `discount_type` and answers it.
+
+It is money and it is live: `ProductManager::updateProductPriceInCartList()` refreshes `carts.tax` from the product on
+every cart read (`WebController`, `RestAPI/v1/CartController`, `CartManager::cart_list()`), and the order copies the
+cart line. And the column is reachable: `ProductService` writes `tax_type` from the admin and vendor forms and converts
+a flat tax into the platform's money as it saves, while `RestAPI/v2/seller/ProductController` assigns
+`$product->tax_type = $request->tax_type` with no validation at all -- and, unlike the `discount` three lines below it,
+without converting the amount either. So the legacy seller app can put `flat` on any product.
+
+**What was done, and what deliberately was not.** The amount reading is behind
+`gcc.tax.a_flat_product_tax_is_an_amount` (`GCC_FLAT_PRODUCT_TAX_IS_AN_AMOUNT`), off as it ships, and the four callers
+now pass `$product['tax_type']` instead of the literal, which is what makes the switch reach them. Nothing about what
+the live Saudi rows hold is knowable from a branch: if they all say `percent`, turning it on changes nothing whatever,
+and if one says `flat` it changes what that line is charged -- which is an operator's decision with the numbers in
+front of them, not a deployment's. `tests/Feature/Money/AFlatProductTaxIsAnAmountTest.php`, 9 cases, is the
+characterisation of today figure by figure and of the corrected reading beside it, including the NULL `tax_type` a
+legacy row holds (the column is nullable since `2025_08_23_235027`) and a census that no caller hands the function a
+literal type again. Teeth: the old body fails the three switch-on cases; one hard-coded `'percent'` fails the
+cart-line case and the census. The new criterion is `axis-d`:174 under D1-07, CODED rather than MET because no CI run
+of this head can be cited.
+
+**The other three entries of the sweep, and why they are not changes.** `getCurrencySymbol(string $currencyCode = USD)`
+ignores its code and answers the symbol in force; all 121 call sites pass the code in force or nothing, except eight
+admin labels that ask for the default currency's symbol and get the right answer today because the storefront-currency
+switch is off. `OrderManager::getOrderAddData` ignores a `$totalTax` it is handed, and the order's tax is written from
+the cart lines beside it. `CartManager::getCartListTaxAmount` ignores a `$cartGroupId`, and its caller passes the group
+whose rows it was already given. Each is a misleading signature rather than a wrong figure, and each is recorded here
+instead of being tidied, because touching a money helper to improve a parameter list is how a tidy-up becomes an
+incident.
