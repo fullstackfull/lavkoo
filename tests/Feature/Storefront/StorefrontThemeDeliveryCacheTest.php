@@ -8,7 +8,10 @@ use App\Models\ThemeVersion;
 use App\Services\Theme\LocalisedSettings;
 use App\Services\Theme\StorefrontThemeRenderer;
 use App\Services\Theme\ThemeManager;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsThemeWorld;
@@ -55,12 +58,29 @@ class StorefrontThemeDeliveryCacheTest extends TestCase
         parent::tearDown();
     }
 
+    /**
+     * The two languages the site offers, written where production keeps them: a `business_settings` row, with the whole-table cache
+     * forgotten. This used to be `Cache::put('language', [...])`, which reached `getWebConfig('language')` only through a branch that
+     * preferred a bare setting name held in the cache -- an entry nothing in the application ever wrote, so the branch served this suite
+     * alone. Round 19 removed it; without this change the Arabic locale was never registered and the Arabic assertions read English.
+     */
     private function offerEnglishAndArabic(): void
     {
-        Cache::put('language', [
+        if (!Schema::hasTable('business_settings')) {
+            Schema::create('business_settings', function (Blueprint $table): void {
+                $table->id();
+                $table->string('type')->nullable();
+                $table->longText('value')->nullable();
+                $table->timestamps();
+            });
+        }
+
+        DB::table('business_settings')->where('type', 'language')->delete();
+        DB::table('business_settings')->insert(['type' => 'language', 'value' => json_encode([
             ['id' => 1, 'name' => 'English', 'code' => 'en', 'status' => 1, 'default' => true],
             ['id' => 2, 'name' => 'Arabic', 'code' => 'ar', 'status' => 1, 'default' => false],
-        ]);
+        ])]);
+        Cache::forget(CACHE_BUSINESS_SETTINGS_TABLE);
         LocalisedSettings::forget();
     }
 

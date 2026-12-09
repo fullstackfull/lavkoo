@@ -11,6 +11,7 @@ use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
@@ -51,6 +52,24 @@ class FileManagerUploadTest extends TestCase
 
     /** @var list<UploadedFile> */
     private array $uploads = [];
+
+
+    /**
+     * The storage the shop keeps its files on, written the way production stores it: a `business_settings` row, with the whole-table cache
+     * forgotten so the next `getWebConfig()` reads it.
+     *
+     * These tests used to set it with `Cache::put('storage_connection_type', 's3')`, which reached `getWebConfig()` only through a branch
+     * that preferred a bare setting name held in the cache. Nothing in the application ever wrote such an entry -- `setWebConfigCache()`,
+     * despite its name, only shaped a value and returned it -- so that branch fired for this suite and for nothing else, and these tests
+     * were proving the bucket behaviour of a path no installation takes. Round 19 removed the branch, which took the only setup these 20
+     * tests had with it. They now set the setting where production keeps it.
+     */
+    private function theShopKeepsItsFilesOn(string $storage): void
+    {
+        DB::table('business_settings')->where('type', 'storage_connection_type')->delete();
+        DB::table('business_settings')->insert(['type' => 'storage_connection_type', 'value' => $storage]);
+        Cache::forget(CACHE_BUSINESS_SETTINGS_TABLE);
+    }
 
     protected function setUp(): void
     {
@@ -151,7 +170,7 @@ class FileManagerUploadTest extends TestCase
     private function bucketRequest(array $files): Request
     {
         Storage::fake('s3');
-        Cache::put('storage_connection_type', 's3');
+        $this->theShopKeepsItsFilesOn('s3');
 
         return Request::create('/', 'POST', ['storage' => 's3', 'path' => self::FOLDER], [], $files);
     }
@@ -188,7 +207,7 @@ class FileManagerUploadTest extends TestCase
             }
         };
         Storage::set('s3', new FilesystemAdapter(new Filesystem($adapter), $adapter, ['throw' => $throws]));
-        Cache::put('storage_connection_type', 's3');
+        $this->theShopKeepsItsFilesOn('s3');
 
         return Request::create('/', 'POST', ['storage' => 's3', 'path' => self::FOLDER], [], $files);
     }
@@ -996,7 +1015,7 @@ class FileManagerUploadTest extends TestCase
         $bucket = storage_path('framework/testing/probe-bucket-' . uniqid());
         $this->directoriesToRemove[] = $bucket;
         config(['filesystems.disks.s3' => ['driver' => 'local', 'root' => $bucket]]);
-        Cache::put('storage_connection_type', 'local');
+        $this->theShopKeepsItsFilesOn('local');
 
         $this->service()->uploadFileAndImages(Request::create('/', 'POST', ['storage' => 's3', 'path' => self::FOLDER], [], ['images' => [$this->imageUpload('photo.jpg')]]));
 
@@ -1007,7 +1026,7 @@ class FileManagerUploadTest extends TestCase
     public function test_on_s3_an_image_keeps_its_name_but_gets_an_extension_of_a_data_type(): void
     {
         Storage::fake('s3');
-        Cache::put('storage_connection_type', 's3');
+        $this->theShopKeepsItsFilesOn('s3');
 
         $this->service()->uploadFileAndImages(Request::create('/', 'POST', ['storage' => 's3', 'path' => self::FOLDER], [], ['images' => [$this->imageUpload('photo.php'), $this->imageUpload('holiday.html'), $this->imageUpload('fine.png')]]));
 

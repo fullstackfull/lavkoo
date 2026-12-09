@@ -5,6 +5,7 @@ namespace Tests\Feature\Security;
 use App\Http\Controllers\Admin\Settings\FileManagerController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -26,6 +27,24 @@ class FileManagerAccessTest extends TestCase
 
     /** @var list<string> */
     private array $created = [];
+
+
+    /**
+     * The storage the shop keeps its files on, written the way production stores it: a `business_settings` row, with the whole-table cache
+     * forgotten so the next `getWebConfig()` reads it.
+     *
+     * These tests used to set it with `Cache::put('storage_connection_type', 's3')`, which reached `getWebConfig()` only through a branch
+     * that preferred a bare setting name held in the cache. Nothing in the application ever wrote such an entry -- `setWebConfigCache()`,
+     * despite its name, only shaped a value and returned it -- so that branch fired for this suite and for nothing else, and these tests
+     * were proving the bucket behaviour of a path no installation takes. Round 19 removed the branch, which took the only setup these 20
+     * tests had with it. They now set the setting where production keeps it.
+     */
+    private function theShopKeepsItsFilesOn(string $storage): void
+    {
+        DB::table('business_settings')->where('type', 'storage_connection_type')->delete();
+        DB::table('business_settings')->insert(['type' => 'storage_connection_type', 'value' => $storage]);
+        Cache::forget(CACHE_BUSINESS_SETTINGS_TABLE);
+    }
 
     protected function setUp(): void
     {
@@ -180,7 +199,7 @@ class FileManagerAccessTest extends TestCase
         file_put_contents($bucket . '/' . $path, $content);
         $this->created[] = $bucket;
         config(['filesystems.disks.s3' => ['driver' => 'local', 'root' => $bucket]]);
-        Cache::put('storage_connection_type', $shopStorage);
+        $this->theShopKeepsItsFilesOn($shopStorage);
     }
 
     public function test_the_bucket_is_not_read_when_the_shop_keeps_its_files_locally(): void

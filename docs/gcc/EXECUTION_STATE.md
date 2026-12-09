@@ -6526,3 +6526,54 @@ order, through `exists:orders,id`, and so answer with the validator's sentence w
 After the fixes the net reports 24 differing actions rather than 35. **No criterion is raised by this pass.** These were defects the net
 found, not a stated requirement, and inventing a criterion to hold a defect fix would be counting the same work twice. What IS corrected is
 `axis-m`:429's own text, which now carries the measured classification in place of the claim it made before reading anything.
+
+## Round 19, thirty-seventh pass -- 21 tests this branch broke itself, found by running a directory it had not run
+
+`61490dee` removed a branch from `getWebConfig()` that preferred `Cache::get($name)` for sixteen named settings, with this reasoning in
+the comment that replaced it: "it never fired: nothing in this application has ever written a cache entry under a bare setting name --
+`setWebConfigCache()`, despite its name, only shaped a value and returned it". **The audit of the application was right and the conclusion
+was wrong**, because the application is not the only caller: the SUITE writes such entries, and 21 tests in three files were set up through
+no other path.
+
+- `tests/Feature/Security/FileManagerUploadTest` and `FileManagerAccessTest` set the shop's storage with
+  `Cache::put('storage_connection_type', 's3')`. Without the branch, `galleryDisk()` read the setting from `business_settings`, found
+  nothing, and answered `public`; every upload went to the local disk and every assertion about the bucket found it empty. 2 errors and 18
+  failures, measured.
+- `tests/Feature/Storefront/StorefrontThemeDeliveryCacheTest` offered the site English and Arabic with `Cache::put('language', [...])`.
+  Without the branch the Arabic locale was never registered, and the test that asserts a page cached for one language is never served for
+  another read `Hello from Riyadh` where it expected `Marhaba from Riyadh`.
+
+**Why no run caught it.** GitHub has been account-suspended for this session, so no CI run has executed since `05e728af`; and the local
+chunking that stands in for CI had not reached `tests/Feature/Security` -- the chunk that holds it was the last of four and was still
+running when `61490dee` was written. The 20 file-manager reds were first seen at 94% of that chunk, hours after the commit.
+
+**A measurement that nearly sent this the wrong way.** The first check of whether this branch caused them ran the two files in a worktree
+checked out at `origin/main`, and reported the same 2 errors and 18 failures -- which reads as "pre-existing on main, not mine". It was an
+artefact: the worktree's `vendor` was a symlink to the main checkout's, and Composer's autoloader there maps `App\` to
+`/home/user/lavkoo/app`, so the run used MAIN's tests against THIS BRANCH's application code. A worktree that shares a `vendor` symlink
+does not isolate the code under test. The hypothesis was then tested the direct way instead -- restoring the branch in place turned all 177
+tests green -- which is the measurement that settled it.
+
+**What was changed, and what was not.** The production simplification stands: nothing in the application writes a bare setting name into
+the cache, so the branch was dead weight on every one of the hundred-odd `getWebConfig()` calls a page makes, and it left `language` and
+`company_name` as cache keys any other feature could have claimed. What changed is the three test files, which now write the setting where
+production keeps it -- a `business_settings` row and `Cache::forget(CACHE_BUSINESS_SETTINGS_TABLE)` -- so that they exercise the path a real
+installation takes. That is strictly better coverage than they had: for as long as the branch existed, these 20 file-manager tests proved
+the bucket behaviour of a code path no installation could reach. EVIDENCE: `FileManagerUploadTest` and `FileManagerAccessTest` 177 tests /
+387 assertions green, `StorefrontThemeDeliveryCacheTest` 18 tests / 129 assertions green, on SQLite 8.3.
+
+**A sweep for the rest of the family, because two of three were found by accident.** All sixteen settings the removed list named were
+searched for across `tests/` and `Modules/` as `Cache::put('<name>'`. Three files held one; all three are fixed. No other test sets a
+setting that way.
+
+**One other red, unrelated and also closed.** `InlineTablesDoNotDivergeFurtherFromProductionTest` reported
+`tests/Feature/Fulfillment/ADigitalLineWithNoFileIsNotDeliveredTest` declaring `translations.value` as `text` where
+`2025_07_20_162748_modify_value_column_in_translations_table` makes it `longText` -- a fixture narrower than production, which is the
+guard's first rule. The column is now `longText`. The file is from the thirty-first pass; the guard was not run when it was written.
+
+**And three failures that were not real.** `RestockThroughTheRealRoutesTest` reported three language-file digests changing. Run alone it is
+green: a foreground test run and a chunked background run were both writing `resources/lang`, which is exactly the contention
+`Tests\TestCase::refuseToNameAnOffendingTestWhileAnotherRunSharesTheTree()` refuses -- but the refusal is conditional on
+`gcc.tests.language_file_writes_are_failures`, and the foreground runs had it switched off to get past the refusal. Switching the guard off
+to run two suites at once buys three false failures; the cost is small and the lesson is the guard's own: give each run its own worktree, or
+run them one after another.
