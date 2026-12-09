@@ -170,7 +170,7 @@ trait BuildsReferralRewardWorld
             $table->string('status');
             $table->tinyInteger('approved_count')->default(0);
             $table->tinyInteger('denied_count')->default(0);
-            $table->decimal('amount', 21, 12)->default(0);
+            $table->decimal('amount', 40, 20)->default(0);
             $table->unsignedBigInteger('product_id');
             $table->unsignedBigInteger('order_id');
             $table->longText('refund_reason');
