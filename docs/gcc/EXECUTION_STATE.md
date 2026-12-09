@@ -6771,3 +6771,48 @@ number moved. Nothing was machine-translated and nothing was copied from `en`.
 
 This is why the whole-suite run matters and why it is run on the tree rather than on a directory: 58d16830 is among the commits GitHub's
 suspension has kept out of CI, so no run has ever executed this test on it.
+
+## Round 19, forty-second pass -- the seller app's VAT report answered every market's tax to a token granted one market
+
+Fourteen seller surfaces refuse a market the token was not granted, with a `market_scope` refusal and nothing but `errors` in the body. The
+fifteenth was a money report, and it answered. `GET api/v3/seller/get-vat-tax-report-list` lives in `Modules/TaxModule`, which has its own
+route file, and that file's one group carried `seller_api_auth` and `api_lang` and not `seller_market`; its handler, `vendorWiseTaxes`,
+narrowed its `OrderTransaction` builder by `shop_id` and by nothing else. `shop_id` says WHOSE orders these are and says nothing about WHERE
+they were sold, so a token granted Saudi Arabia alone was answered the tax of the shop's Emirati delivered orders too -- the same orders the
+seller's own order list refuses with 404 and the refund family refuses with 404, reported here as the shop's own figures, with
+`X-Storefront: QA` answered 200 where all fourteen other surfaces refuse it 403.
+
+This was found on 2026-11-30 by the census `tests/Feature/Security/SellerMarketGateCoversTheWholeSellerApiTest`, written up in
+[`docs/gcc/ATTENTION-SELLER-VAT-REPORT-IS-NOT-MARKET-SCOPED.md`](ATTENTION-SELLER-VAT-REPORT-IS-NOT-MARKET-SCOPED.md), and deliberately left
+unfixed then, because narrowing a figure a seller is shown today reads as the owner's decision. The standing development delegation of
+2026-11-12 settles that: a reversible branch fix, with the merge still a reviewed step. It is fixed here.
+
+**It needed two parts and they only work together.** `seller_market` on the module's route group makes the request REFUSE a market outside
+the grant -- 403, `errors.0.code === 'market_scope'`, in both directions, the header and the `storefront` request field. That alone changes
+no figure: a token granted Saudi Arabia asking for Saudi Arabia still got every market's tax, because the gate decides WHETHER to answer and
+the query decides WHAT. So the builder is bounded by the ORDER's market through `SellerMarketScope::narrowByOrder()` -- the helper the seller
+order list already uses -- because an `order_transactions` row carries no market column of its own.
+
+**It is dormant, and that is asserted by a figure rather than claimed.** `narrowByOrder()` returns the builder untouched when there is no
+grant, and there is no grant while the market switch is off, so a platform that has not turned markets on gets the query it always got. The
+new case `test_with_the_market_switch_off_the_report_answers_what_it_always_answered` drives the shop's two markets with the switch off and
+asserts BOTH tax figures are present and that `total_tax` is their sum -- the pre-fix behaviour, pinned, so a later pass cannot tighten this
+report for every platform by accident.
+
+EVIDENCE: `tests/Feature/Security/SellerMarketGateCoversTheWholeSellerApiTest`, 9 tests / 19 assertions, green on MariaDB 10.11.14 with
+nothing skipped; 8 of 9 green on SQLite with 2 skips, down from 4, because a middleware refusal never reaches the `SET sql_mode` statement
+this report's constructor issues. TEETH measured in both directions, separately, which is the only way to show both parts are load-bearing:
+with the gate taken off the route, 5 cases fail and the census prints the route it exists to catch, `+ 1 => 'GET|HEAD
+api/v3/seller/get-vat-tax-report-list'`; with the gate on but `narrowByOrder()` removed, exactly 1 fails -- the figure case -- with the
+Emirati tax it should not have been shown printed in the reason. The route is now out of the census's `OUTSIDE_THE_GATE` list, which stands
+at 20: one deliberate (signing out, and the route file says so) and nineteen `Modules/AI` writing helpers that take text and images from the
+request and read no market's rows.
+
+**No criterion is raised by this pass.** `grep -rn "K-09.2" docs/gcc/` returns the ATTENTION note and one handoff and no tracker criterion,
+so there is no row to flip. Axis-k's `[CODED]` market card keeps its rating: its own words are that it stays CODED "until the unguarded
+money read is decided", and a branch fix is not the merge that decides it. The card's text is updated to say the read is now guarded on this
+branch, with the two parts and where the evidence is.
+
+**The merge stays a reviewed step** and is not taken under the standing delegation, because this narrows a reported tax figure: a seller who
+sells in two markets and holds a grant for one will, after merge, see a smaller number than they saw the day before. That is correct, it is
+the number the rest of the seller API already answers, and it is still a change to money a person is shown.
