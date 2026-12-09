@@ -7096,3 +7096,50 @@ the `orders` row's count had to move from 636 to 638 and neither commit regenera
 This is the second time this round that the register went stale behind new test files (the first was task 95), and both times a run found
 it rather than a reading. It is also the answer to whether the net was worth three hours of wall clock on a four-line fix: the fix's own
 file was green within a minute, and the only red in the tree was two commits old and in a document.
+
+## Round 19, forty-ninth pass -- the one unlocked writer of six, measured racing itself
+
+**The defect.** Six surfaces move a seller's wallet when a withdrawal is filed or decided. Five read the wallet row under its own lock,
+inside the transaction that then writes it. One did not:
+
+| surface | how it read the balance it judged by |
+|---|---|
+| seller app `SellerController::withdraw_request` | `getFirstWhereForUpdate` inside `DB::transaction` |
+| seller app `SellerController::withdraw_request_update` | `getFirstWhereForUpdate` inside `DB::transaction` |
+| seller app `SellerController::close_withdraw_request` | `getFirstWhereForUpdate` inside `DB::transaction` |
+| panel `Vendor\DashboardController::updateWithdrawRequest` | `getFirstWhereForUpdate` inside `DB::transaction` |
+| admin `WithdrawController::closeWithdrawRequest` | `getFirstWhereForUpdate` inside `DB::transaction` |
+| **panel `Vendor\DashboardController::getWithdrawRequest`** | **a plain read, no transaction, no lock** |
+
+The panel's create read `seller_wallets`, compared `total_earning` with the requested amount, filed the request, and then wrote the wallet
+back from the figures it had read before filing. Two posts at one instant both read the same balance, both passed the same check, and both
+filed.
+
+**Measured on the real engine before the fix** (MariaDB 10.11.14, two forked processes each held inside the transaction by
+`pauseAfterTheFirstReadOf('seller_wallets', ...)`, a balance of 100, each asking 60 -- so each fits alone and the pair does not):
+
+- panel against panel: **both posts were told yes**. `withdraw_requests` held 2 rows for the seller, 120 asked of a balance of 100, and
+  the wallet ended `total_earning 40 / pending_withdraw 60` -- the last writer's arithmetic, as though one request existed.
+- panel against the seller app's own create: the app answered **200** and the panel **also** said yes. Same 2 rows, same wallet. The two
+  surfaces were not merely each unsafe; they did not see each other at all.
+
+**The fix** (`app/Http/Controllers/Vendor/DashboardController.php`) is the shape the other five already use: one `DB::transaction` that
+takes `getFirstWhereForUpdate` on the seller's wallet row, judges the amount against that locked row, files and debits inside it, and
+returns whether it filed. The toast is chosen outside from that boolean, so the success and refusal wording the screen gave is unchanged
+(`withdraw_request_has_been_sent` / `invalid_request`), and a request that fits is still filed exactly as before.
+
+**The teeth.** Two cases were added to `tests/Feature/Concurrency/SellerWithdrawConcurrencyTest`, with the worker operation
+`seller_withdraw.create_from_the_panel` (`tests/Support/Concurrency/SellerWithdrawOperations::createFromThePanel`) and its registration.
+The first races the panel against itself. The second races the panel against the seller app's create, because a panel that locked *some
+other* row would pass the first case and still lose the second: the two surfaces must take the same row's lock. Both assert exactly one
+request filed, the wallet at `total_earning 40 / pending_withdraw 60`, and `ConcurrentRunner::ranAtTheSameTime` -- a race that did not
+overlap proves nothing.
+
+**Verification.** On the real engine all nine races in that file are green (81 assertions). The four SQLite withdrawal files are green
+(86 tests, 352 assertions). The mechanical net for this change (`tests/Feature/Marketplace tests/Feature/Storefront tests/Support
+tests/Support/Concurrency`) answers **6,275 tests, 36,596 assertions, 4 skipped, exit 0** in 30:55 -- the four skips are the concurrency
+cases, which want an engine the default `phpunit.xml` does not give them. The five non-test gates were re-run green before the commit and
+`MIGRATION_REGISTER.md` confirmed unchanged: the new test files name no table the register tracks.
+
+This closes the single-writer family for seller withdrawals. It began with the courier's wallet (tasks 66-72) and the loyalty writers
+(task 75); the seller's own create was the last surface in the programme still judging a balance by a read nobody held.
