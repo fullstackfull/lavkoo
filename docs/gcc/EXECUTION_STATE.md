@@ -8142,3 +8142,42 @@ scratchpad rather than filed as a task.
 **Gates at `363ca7ba`:** leak-guard clean, arabic-review-guard clean, `resources/lang` untouched, documentation-only `false`.
 Suites green: `Feature/Refund` + `Feature/Marketplace` 365, `Feature/Inventory` 63, `Feature/Storefront` 6,010 (after the register
 fix), `Unit/Ci` 372. The migration register was regenerated and did not move.
+
+## Round 19, sixty-fifth pass -- the one fidelity dimension nothing was reading
+
+`d7eb7c8e`. The pass before this one filed a task from three one-off fixture fixes in three commits: fourteen files declare
+`order_details_rewards` four different ways, so build a census. The task was wrong about what already exists, I acted on it before
+checking, and the correction is the useful half of this pass.
+
+**The mistake, in full.** I started by widening every narrow fixture decimal to `(40,20)` -- 294 declarations across 74 files -- and
+only then looked for an existing guard. There are FOUR: `HarnessMoneyColumnsMatchProductionTest` (decimals under `tests/Support`),
+`HarnessColumnTypesMatchProductionTest` (other types there), `InlineTablesDoNotDivergeFurtherFromProductionTest` (a per-file ratchet
+over the whole tree, 321 divergences) and `HarnessFixturesAgreeWhereProductionIsSilentTest`, all sharing
+`Tests\Support\ColumnTypeFidelity` and `Tests\Support\MoneyColumnPrecisionScanner`. The money guard carries a rule my census did not
+have -- a NARROWER fixture is allowed when it is exactly a documented earlier state of the column, marked `pre-sweep` -- so my sweep
+overrode deliberate choices, including that guard's own negative fixtures. Reverted with `git checkout -- tests/`; nothing was
+committed, and the duplicate scanner I had begun was deleted. The project's rule caught it: check for an existing helper before
+writing one. The census the task asked for mostly existed; what did not exist was one dimension of it.
+
+**What this commit adds instead.** Nullability -- the dimension none of the four reads, and the one
+`order_details_rewards.order_details_id` exposed: a fixture let it be null, production never does, and a test could therefore pass on
+a row the live database would refuse to store. `MoneyColumnPrecisionScanner` now carries `nullable` on each declaration it already
+reads, by walking the method chain after each column call (`->nullable()` nullable, `->nullable(false)` not, nested argument lists
+skipped) and by reading `NOT NULL` out of the raw `ALTER TABLE` literals in `2026_05_07_000001`. `ColumnTypeFidelity` gains
+`nullabilityDivergencesIn()` beside `divergencesIn()`, sorting each divergence `laxer` (harness accepts a null production refuses) or
+`stricter`. `FixturesKeepProductionsNullabilityTest` is the ratchet, in its siblings' style: 956 divergences today, 708 laxer and 248
+stricter, pinned per file across a 201-row census, with floors on how much the scan must still read -- 8,000 readable declarations
+(8,367 today), 4,700 comparable (4,936), 1,800 production columns (1,914) -- so a parser that stops reading fails instead of
+reporting a clean tree. Both directions are pinned as ceilings and the two add up to the total, so a file cannot trade one for the
+other.
+
+**Not a sweep.** No fixture is widened or narrowed in this commit: it is the measurement and the guard. Closing the 956 is its own
+increment, file by file, each with that file's own tests re-run on a real engine, exactly as the shared half was closed group by
+group.
+
+**Teeth.** Reintroducing the single laxity the sixty-third pass removed -- `order_details_rewards.order_details_id` nullable again --
+turns 2 of the 6 red with `tests/Support/BuildsReferralRewardWorld.php: 13 now, 12 allowed`.
+
+**Gates at `d7eb7c8e`:** leak-guard clean, arabic-review-guard clean, `resources/lang` untouched, documentation-only `false`.
+`tests/Unit` whole tree green: 3,354 tests, 829,404 assertions, 151 skipped, of which `tests/Unit/Architecture` 468. The migration
+register was regenerated and did not move.
