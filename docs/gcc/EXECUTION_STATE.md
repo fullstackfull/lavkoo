@@ -6657,3 +6657,49 @@ gets the download e-mail, at that address. `tests/Feature/Pos` is green entire, 
 
 The two panel `placeOrder` methods now differ in four role values, a position and a blank line. **No criterion is raised by either half of
 this pass.**
+
+## Round 19, fortieth pass -- the app saved a payout method the shop could not be paid into
+
+The asymmetry net was run over a pairing it had not been run over: `app/Http/Controllers/Vendor` against
+`app/Http/Controllers/RestAPI/v3/seller` -- the vendor PANEL against the seller APP, the same role on two surfaces. Only three files share
+a path between those trees, so the run is small, and the two actions it named were `VendorPaymentInfoController::add` and `::update`.
+
+**The net's own report was a false positive, and it is worth recording why.** It reported `payment_method_not_found` as a refusal the panel
+makes alone. The seller API makes it too -- through `$this->recordNotFound(code: ..., message: 'payment_method_not_found')`, which the net
+cannot see, because it reads `translate()` keys and that helper translates inside itself. The net reads refusals the way this codebase
+usually writes them; a surface with its own response helper is invisible to it. Reading the pair is what the net is for.
+
+Reading both files found two differences the net did not report:
+
+**1. A first payout method the app saved could not be paid into.** Both surfaces store `is_active` as the request sends it, and the panel
+THEN marked the row default and active when it was the shop's only one. The app's form sends no `is_active` at all, so a shop that saved
+its first payout details in the app ended with one method that was neither default nor active -- and the vendor withdraw screen lists only
+`is_active = 1`, so that shop was shown no way to be paid and nothing said why. The rule is now
+`VendorPaymentInformationService::markTheOnlyMethodAsTheDefault()`, asked by both surfaces, in one place instead of one place and nowhere.
+
+**2. A shop was refused a label another vendor had used.** `PaymentInfoApiRequest` asked `Rule::unique('vendor_withdraw_method_infos',
+'method_name')` of the WHOLE table, where the panel's `PaymentInfoRequest::after()` asks it of `user_id`. So a shop could not call its
+method "Bank" if any other vendor had, and the answer -- "The method name has already been taken" -- is a fact about somebody else's
+account told to a stranger. Now asked of the shop's own rows. One shop still cannot use one label twice.
+
+**A third difference was read and deliberately left alone, with the reason in the code.** The same request asks
+`exists:vendor_withdraw_method_infos,id` of the whole table, so another shop's id passes validation and is refused one step later by the
+controller's ownership check, while an id belonging to nobody is refused in the request: two answers, which tells a caller whether an id
+exists. Scoping the rule was WRITTEN AND REVERTED, because it moved the refusal for another shop's id out of the controller's
+`payment_method_not_found` (404) into the request class, which answers 200 with an `errors` body -- and the seller app is built against
+that 404. `SellerApiPayoutOwnershipTest::test_a_payout_method_of_another_seller_cannot_be_overwritten` went red on exactly that, which is
+the guard working: an answer an app reads is not changed to narrow a rule that refuses nothing extra. No write was ever possible either way.
+
+**A fourth is named and not claimed closed.** The panel's add also ticks the vendor setup guide; the app's does not, so a shop that
+completes its payment information in the app is still shown that step as outstanding. `updateSetupGuideCacheKey(panel: 'vendor')` reads
+`auth('seller')` and the panel's session, and the seller API carries a token and no seller session, so calling the same helper from the app
+does nothing at all. Giving it a seller to work from is a change to the session-based setup guide, not to this pair.
+
+EVIDENCE: `tests/Feature/Wallet/ASellersFirstPayoutMethodIsUsableOnEitherSurfaceTest.php`, 9 tests / 20 assertions, green on SQLite 8.3,
+driving BOTH surfaces by data provider -- the app's `payment-information/add` with its token and the panel's
+`/vendor/shop/payment-information/add` signed in as the shop. TEETH: without the service call on the app's side, the three data sets of the
+seller app go red and the panel's stay green; with the label asked of the whole table again, the cross-shop label case goes red. Green
+beside it: `tests/Feature/Wallet` entire (734 with the two payout files, 2,689 assertions),
+`tests/Feature/Security/PayoutDetailsNameAMethodVendorsAreOfferedTest` and `SellerApiPayoutOwnershipTest`.
+
+**No criterion is raised by this pass.** Both halves are defects a net pointed at, not a stated requirement.

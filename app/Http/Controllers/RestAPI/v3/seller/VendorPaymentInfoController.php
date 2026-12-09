@@ -70,6 +70,8 @@ class VendorPaymentInfoController extends Controller
         }
         $data = $this->vendorPaymentInformationService->getApiAddData(sellerID: $request['seller']?->id, request: $request, method: $method);
         $this->vendorWithdrawMethodInfoRepo->add(data: $data);
+        $this->vendorPaymentInformationService->markTheOnlyMethodAsTheDefault(sellerId: (int) $request['seller']?->id);
+
         return response()->json(['status' => true], 200);
     }
 
