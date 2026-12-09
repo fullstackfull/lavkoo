@@ -70,10 +70,6 @@ class EveryUnboundedWordIsAccountedForTest extends TestCase
             'type' => 'the handler is the bound: if ($request[\'type\'] == \'admin_login_url\' || ... \'employee_login_url\') wraps the only '
                 . 'write, so an unknown word writes nothing. It also says nothing, which is a wart and not a data defect',
         ],
-        'app/Http/Requests/Admin/AnalyticsRequest.php' => [
-            'type' => 'the rule never runs: nothing in the three repositories references AnalyticsRequest -- grep finds only its own class '
-                . 'declaration. Dead code, and a candidate for deletion rather than for a bound',
-        ],
         'app/Http/Requests/API/v1/SupportTicketRequest.php' => [
             'type' => 'a ticket\'s own category word from the customer app, branched on nowhere; the admin view shows it as '
                 . 'translate(str_replace(\'_\', \' \', $ticket[\'type\'])). The bounded twins are a login channel and an image slot',
