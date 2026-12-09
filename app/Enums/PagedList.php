@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Enums;
+
+/**
+ * What a caller may ask for when it asks for one page of a list.
+ *
+ * Nine rule sets in the REST API asked `'limit' => 'required'` and `'offset' => 'required'` and nothing else -- the field must BE there,
+ * and nothing at all about what it may hold -- and handed both straight to `->paginate($request['limit'], ['*'], 'page', $request['offset'])`.
+ * In this application `offset` is the fourth argument, so it is the page NUMBER and not a row count.
+ *
+ * Measured end to end on `/api/v1/customer/wallet/list`, as a signed-in customer, before these rules existed:
+ *
+ * | what the caller sent | what the customer's app was answered |
+ * | --- | --- |
+ * | `limit=banana` | `TypeError: Unsupported operand types: string * int` -- a 500 |
+ * | `limit=-5` | `QueryException: near "offset": syntax error` -- a 500 |
+ * | `offset=banana` | `TypeError: Unsupported operand types: string - int` -- a 500 |
+ * | `limit=0` | 200, and the answer says `"limit":0` while the query pages by the model's own default |
+ * | `offset=-3` | 200, and the answer says `"offset":-3` while the query answers page 1 |
+ *
+ * The two 500s are a TypeError and a QueryException raised inside the paginator: `LengthAwarePaginator` works out
+ * `($page - 1) * $perPage`, which PHP 8 refuses for a non-numeric string, and `Builder::limit()` drops a negative value instead of
+ * applying it, which leaves `select * from ... offset 0` -- a statement neither MySQL nor SQLite will parse. A TypeError is an `Error`
+ * and not an `Exception`, so no `catch (Exception)` in the controller sees it.
+ *
+ * `integer` and `min:1` and no maximum, which is what this application already asks for the same two fields where it asks anything at all:
+ * {@see \App\Http\Controllers\Address\AddressCatalogController} asks `['nullable', 'integer', 'min:1']` and the tax module's V1 controller
+ * asks `'nullable|numeric'`. A ceiling on a page is a product decision about how much of a list a device may pull at once, and it is not
+ * one of these: both Flutter apps send 1 to 100, so a bound they already respect refuses nothing they send, and a bound invented here
+ * would.
+ *
+ * `required` stays because it is the question these nine routes already answered: a list asked for with no paging at all is refused today
+ * and goes on being refused.
+ */
+enum PagedList
+{
+    /** How many rows one page holds: a whole number of rows, and at least one. A zero is the answer that says `"limit":0` and pages by 15. */
+    const SIZE_RULES = ['required', 'integer', 'min:1'];
+
+    /** Which page is wanted, counted from one, as both apps count it. Page zero reaches the paginator as the offset `-1 * limit`. */
+    const PAGE_RULES = ['required', 'integer', 'min:1'];
+}

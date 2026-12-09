@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\RestAPI\v2\delivery_man;
 
 use App\Services\DeliveryManWalletService;
+use App\Enums\PagedList;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
 use App\Services\Notification\WhichCourierStatusesTellTheBuyer;
 use App\Services\Referral\ReferralRewardService;
@@ -496,8 +497,10 @@ class DeliveryManController extends Controller
     public function delivery_wise_earned(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'offset' => 'required',
-            'limit' => 'required',
+            // How many rows and which page: PagedList::SIZE_RULES and PagedList::PAGE_RULES. Asked for alone, both reach
+            // ->paginate() unchecked, where a word is a TypeError and a page size below zero is a bare OFFSET no engine parses.
+            'offset' => PagedList::PAGE_RULES,
+            'limit' => PagedList::SIZE_RULES,
         ]);
         if ($validator->fails()) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
@@ -641,8 +644,10 @@ class DeliveryManController extends Controller
     public function collected_cash_history(Request $request):JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'offset' => 'required',
-            'limit' => 'required',
+            // How many rows and which page: PagedList::SIZE_RULES and PagedList::PAGE_RULES. Asked for alone, both reach
+            // ->paginate() unchecked, where a word is a TypeError and a page size below zero is a bare OFFSET no engine parses.
+            'offset' => PagedList::PAGE_RULES,
+            'limit' => PagedList::SIZE_RULES,
         ]);
         if ($validator->fails()) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);

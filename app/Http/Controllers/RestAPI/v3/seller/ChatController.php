@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\RestAPI\v3\seller;
 
 use App\Enums\GlobalConstant;
+use App\Enums\PagedList;
 use App\Events\ChattingEvent;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\API\v3\SellerSendMessageRequest;
@@ -136,8 +137,10 @@ class ChatController extends Controller
 
         $seller = $request->seller;
         $validator = Validator::make($request->all(), [
-            'offset' => 'required',
-            'limit' => 'required',
+            // How many rows and which page: PagedList::SIZE_RULES and PagedList::PAGE_RULES. Asked for alone, both reach
+            // ->paginate() unchecked, where a word is a TypeError and a page size below zero is a bare OFFSET no engine parses.
+            'offset' => PagedList::PAGE_RULES,
+            'limit' => PagedList::SIZE_RULES,
         ]);
         if ($validator->fails()) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
