@@ -8338,3 +8338,52 @@ assertions)**, up by exactly the seven the new test adds; `Feature/Fulfillment` 
 leaning on the stale discount. `priceTheCounterWith` moved from `TheSixTillsPriceOneCartAlikeTest` into
 `PosTillTestCase` for the second test that needs a panel's own answer, and the six-tills characterization re-ran unchanged at 19 / 154 on
 the inherited driver.
+
+## Round 19, sixty-ninth pass -- one reader for the counter's customer, with both guards instead of one each
+
+`getCustomerDataFromSessionForPOS` answers the one line every point-of-sale screen prints before anything else: who is standing at the
+counter, and the row behind that name. It was declared **five** times across the two panels, in **two** variants -- and the finding is not
+the one I had filed. **Each variant crashed where the other was safe.** Measured by driving all four live copies over the four states a
+till session can be in:
+
+| session state | `CartController` x2 | `POSController` x2 |
+|---|---|---|
+| no cart key yet | walk-in, correct | **Undefined array key 2** |
+| a walk-in cart | correct | correct |
+| a saved customer | names them | names them |
+| that customer deleted | **offset on null** | correct |
+
+`SessionKey::CURRENT_USER` does not exist until the panel has made its first cart, and `Str::contains(null, ...)` is false, so an unguarded
+read falls into the saved-customer branch and dies in `explode(null)[2]` -- **the till screen could not load at all on a fresh session**.
+The cart screens carry a fix for exactly that, with its reason written in the code; but they then name the customer by reading `f_name`
+straight off the row, which is "Trying to access array offset on null" for a cart whose saved customer has since been deleted. The till
+screens have no key guard but ask `getCustomerInfo`, which handles the missing row. So the first fix was made once and never carried
+across, and the second hardening existed only as a side effect of the other variant's choice of how to name a customer.
+
+**I had filed this as "the crash fix landed in one of three copies". That was half the truth, and the measurement corrected it before any
+code was written** -- the second half of the record of my own mistakes that the sixty-eighth pass started.
+
+The fifth declaration, in `Admin\POS\POSOrderController`, was reached by no route and called by no method: dead code reading as though it
+served a screen, the same shape as the picker copy an earlier pass deleted. It is deleted.
+
+`CartService::customerAtTheCounter()` is now the one reader and has **both** guards. It also keeps what `getCustomerInfo` DOES on a missing
+row -- it asks for a new cart id, the only thing that unsticks a till left pointing at a customer who can no longer be served -- so that
+recovery does not go with the variant that had it. The four screens delegate in four lines each; the five `use Illuminate\Support\Str`
+imports the collapse orphaned are gone.
+
+**One display change, deliberate and named.** The two till screens' header now reads `Noura Al Qasim (0551234591)` where it read
+`Noura Al Qasim`. That is the cart screens' form, already shown by two of the four copies, and the telephone number is how a cashier
+confirms they have the right saved customer. Making four copies agree cannot leave all four unchanged; this is the direction that loses
+nothing.
+
+**Teeth both ways, and complementary rather than redundant.** Dropping the unset-key guard from the one reader turns **4 of the 17**
+behaviour statements red while the source census stays **green** -- a census cannot see a behaviour regression. Pasting
+`explode(session(SessionKey::CURRENT_USER))[2]` back into one till turns the extended `TheTillCalculatorHasOneOwnerTest` red, naming the
+file and both markers, while the behaviour stays green because the delegation still runs. Neither instrument catches the other's
+regression, which is why this pass adds both: `AFreshTillSessionShowsAWalkInCustomerTest` (17 / 25, four live copies x four session states)
+and two more statements on the architecture census (now 7 / 15), one of which pins the declaration census at exactly the four screens that
+read it.
+
+**Gates at `c6a7ed56`:** leak-guard clean, arabic-review-guard clean, `resources/lang` untouched, documentation-only `false`. The
+migration register is unchanged. `Feature/Pos` + `Feature/Storefront` **6,227 tests (36,433 assertions)**, up by exactly the seventeen the new test adds; `Feature/Fulfillment` + `Feature/Money`
+**1,946 (52,844)**, identical to the figure before this pass; the whole of `tests/Unit` **3,361 (829,419)**, up by exactly the two statements added to the census.
