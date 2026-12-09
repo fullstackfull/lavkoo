@@ -6011,3 +6011,39 @@ TEETH: putting `jobs` back as a bare name in the bucket reddens the new case, wh
 
 `inherited_frozen_at` is **13**, from 70 this morning and 71 when the bucket was made. `tests/Unit/Architecture` and `tests/Unit/Ci`
 together: 797 tests, 75,166 assertions, green. Guard now 17 tests, 297 assertions.
+
+## Round 19, twenty-fourth pass — the thirteenth was not a classification, and the feature behind it was dead (2026-12-09)
+
+`error_logs` was the one name in the undecided bucket recorded as a GAP: since `redirects` took a market, a 404 on `/offers` is a different
+fact per storefront and the table could not say which. Closing it meant reading the path, and the path turned out not to run at all.
+
+**The market gap, which is real.** `ServeStorefrontPathPrefix` runs before routing and REBUILDS the request at the path behind the market's
+segment, so `/kw/offers` reaches the exception handler as `/offers` -- byte for byte what a Saudi visitor's 404 produces. One row therefore
+served six markets: the hit count an operator decides by was the sum of six shops, and a redirect written for one market was applied to all
+of them, with a 301. That is the harm `2026_12_26_100000` gave the `redirects` table a market to prevent, happening through the platform's
+OTHER redirect path. `2027_02_11_100000` gives the column (nullable, ascii_bin, refusing rollback) and three reads learned the market
+together: the lookup, the increment -- which was an `increment()` on a WHERE naming only the address, so it moved every market's count -- and
+the stamp on a new row. Each was mutated and each turned a case red; the counting case had to ask the DEFAULT market first, because asked the
+other way round the Kuwaiti row is the only row there is and an increment by address gives the right answer for the wrong reason.
+
+**The larger finding: the whole feature was dead.** SEO settings / Error Logs has shipped since 2024 -- `ErrorLogsController` lists the rows,
+saves a redirect on one and deletes them, `ErrorLogsRepository` reads and writes them, the table has the columns -- and NOTHING EVER WROTE A
+ROW. The only writer was `App\Exceptions\Handler::render`, and that class stopped being the application's exception handler the day this
+project replaced `app/Http/Kernel.php` with a `bootstrap/app.php`: Laravel builds `Illuminate\Foundation\Exceptions\Handler` and never reads
+`app/Exceptions/Handler.php`. The screen is empty on every installation, the redirect field cannot fire, and the file that looked like the
+live path was a trap -- one this session walked into, which is how it was found. `bootstrap/app.php` already carried the fact in a comment
+beside `dontFlash`.
+
+**What was done with that.** The logic is now `App\Services\Seo\AddressNotFound`, wired in a `render` callback for `NotFoundHttpException` --
+after `prepareException`, so an `abort(404)` and a missing model are included -- and the dead class and its trait are deleted, so there is one
+place and not two. It is asked of the request rather than a bound storefront, because nothing has resolved one when a 404 is rendered, and
+`test_the_market_is_read_on_a_path_that_matches_no_route` is what keeps that from going inert. It checks for the table, so an installation
+that turns it on before migrating gets its ordinary 404 page and not a 500.
+
+**And it ships OFF** (`gcc.not_found.recorded`), which is a judgment and is written down as one: turning it on starts one row per address that
+is asked for and not found -- a scanner sweeping a site writes many -- and makes the redirect field real. That is an operator's change to a
+live shop, with a screen to delete rows from, and not a change a deployment makes for them. Saudi behaviour is byte for byte what it is today
+until somebody switches it on.
+
+Eleven cases, over HTTP through the real kernel, including the two that pin the finding itself: the handler in use is Laravel's, and neither
+dead file exists. `inherited_frozen_at` is **12**.

@@ -75,7 +75,6 @@
         "business_pages",
         "delivery_country_codes",
         "delivery_zip_codes",
-        "error_logs",
         "guest_users",
         "login_setups",
         "notification_seens",
@@ -421,8 +420,9 @@
             "why": "The contacts of one courier, written by `Vendor\\DeliveryMan\\EmergencyContactController` for the courier whose id the route names, so the row belongs to the shop that engaged him. `country_code` on this table is the dialling code of the telephone number and is NOT a market: classifying it `country` by that column would be exactly the mistake DECISIONS guardrail 3 is about."
         },
         "error_logs": {
-            "scope": "inherited",
-            "why": "A URL that was asked for and not found, with the redirect it was given. Since `redirects` was given a market by `2026_12_26_100000`, the same URL can be a different page in each storefront -- so a 404 on `/offers` is a different fact per market and this table cannot say which. That is a gap rather than a classification, and it is named here so the next reader sees it."
+            "scope": "storefront",
+            "by": "storefront_country, NULL being the default storefront's",
+            "why": "An address that was asked for and not found belongs to the market it was asked in (A1-V2). `ServeStorefrontPathPrefix` rebuilds the request at the path behind the market's segment before routing, so `/kw/offers` reaches the handler as `/offers` and the address alone cannot say which shop was being browsed: one row read by six markets counted every shop's broken link together and applied one market's redirect to all of them, with a 301 -- the harm `redirects` was given a market to prevent, through the platform's OTHER redirect path. `2027_02_11_100000` gives the column and `StorefrontMarketRows` is the rule, the same one the coupons, themes, shipping methods, SEO redirects and page meta follow. The log is written by `App\\Services\\Seo\\AddressNotFound` and ships off (`gcc.not_found.recorded`); before this round nothing wrote a row at all, because its only writer was the dead `app/Exceptions/Handler.php`, which has not been the application's exception handler since the project moved to `bootstrap/app.php`."
         },
         "external_order_lines": {
             "scope": "derived",

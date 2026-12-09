@@ -1962,6 +1962,28 @@ return [
         'publish_per_channel' => filter_var(env('GCC_THEME_PUBLISH_PER_CHANNEL', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | The broken-link log, and the redirect an operator writes on a line of it
+    |--------------------------------------------------------------------------
+    |
+    | SEO settings / Error Logs is a screen this platform has shipped since 2024: every address that was asked for and not found, how often
+    | it was asked for, and a field to send it somewhere. Nothing ever wrote a row -- its only writer was `app/Exceptions/Handler.php`,
+    | which stopped being the exception handler when the project moved to `bootstrap/app.php` -- so the screen is empty on every
+    | installation and the redirect field cannot fire. `App\Services\Seo\AddressNotFound` is that path, wired where the handler is.
+    |
+    | SHIPS OFF, and the switch is the point: turning it on starts one row per address that is asked for and not found, which a scanner
+    | sweeping a site writes many of, and it makes the redirect field real. That is a change to a live shop -- an operator's to make, with
+    | a screen to delete rows from -- and not one a deployment makes for them. With it off nothing is written and nothing is redirected.
+    |
+    | A row belongs to the market the address was asked in (`error_logs.storefront_country`), so one shop's broken link is not counted
+    | against another's and a redirect written for one market is never applied to another.
+    |
+    */
+    'not_found' => [
+        'recorded' => filter_var(env('GCC_RECORD_NOT_FOUND', false), FILTER_VALIDATE_BOOLEAN),
+    ],
+
     'invoice' => [
         'series' => [
             'enabled' => filter_var(env('GCC_INVOICE_SERIES_ENABLED', false), FILTER_VALIDATE_BOOLEAN),

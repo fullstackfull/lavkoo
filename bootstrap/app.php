@@ -14,6 +14,7 @@ use App\Http\Middleware\MaintenanceModeMiddleware;
 use App\Http\Middleware\ModulePermissionMiddleware;
 use App\Http\Middleware\SellerApiAuthMiddleware;
 use App\Http\Middleware\SellerMiddleware;
+use App\Services\Seo\AddressNotFound;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -22,7 +23,10 @@ use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
 use Illuminate\Foundation\Http\Middleware\TrimStrings;
 use Illuminate\Foundation\Http\Middleware\ValidatePostSize;
 use Illuminate\Http\Middleware\TrustProxies;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /*
 | Asset-path mode for CLI / queue context.
@@ -183,7 +187,17 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withSchedule(fn (\Illuminate\Console\Scheduling\Schedule $schedule) => \App\Console\ScheduleDefinition::define($schedule))
     ->withExceptions(function (Exceptions $exceptions) {
         // Provider credentials posted by the Integration Center and the sales-channel account form (its `secrets[...]` inputs). A failed
-        // validation flashes the submitted input to the session store; these must never be part of it. (App\Exceptions\Handler is not the handler in use.)
+        // validation flashes the submitted input to the session store; these must never be part of it. (The `app/Exceptions/Handler.php` that
+        // used to carry such a list was never the handler in use, and round 19 deleted it.)
         $exceptions->dontFlash(['fulfillment_username', 'fulfillment_password', 'lastmile_email', 'lastmile_password', 'secrets']);
+
+        // The broken-link log an operator reads, and the redirect they write on a line of it. The platform has had the screen, the
+        // controller, the repository and the table since 2024 and NOTHING EVER WROTE A ROW: the only writer was
+        // `App\Exceptions\Handler::render`, which stopped being the handler the day this file replaced `app/Http/Kernel.php`. Wired here,
+        // where the handler actually is, and asked of `NotFoundHttpException` because `prepareException` has already turned an
+        // `abort(404)` and a missing model into one by the time a render callback is reached. Answers null -- the platform's own 404 page --
+        // unless an operator has both switched `gcc.not_found.recorded` on and written a redirect for that address IN THAT MARKET.
+        $exceptions->render(static fn (NotFoundHttpException $e, Request $request): ?RedirectResponse => app(AddressNotFound::class)
+            ->answer(request: $request, statusCode: $e->getStatusCode()));
     })
     ->create();
