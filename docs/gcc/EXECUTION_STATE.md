@@ -8329,6 +8329,8 @@ correct.
 
 **Gates at `9e5f949f`:** leak-guard clean, arabic-review-guard clean, `resources/lang` untouched, documentation-only `false`. The migration
 register moved by one test-file count and was regenerated. `Feature/Pos` + `Feature/Storefront` green at **6,210 tests (36,408
-assertions)**, up by exactly the seven the new test adds. `priceTheCounterWith` moved from `TheSixTillsPriceOneCartAlikeTest` into
+assertions)**, up by exactly the seven the new test adds; `Feature/Fulfillment` + `Feature/Money` **1,946 (52,844)** and the whole of
+`tests/Unit` **3,359 (829,414)**, both identical to their figures before the fix -- so nothing in earnings, refunds or the ledger was
+leaning on the stale discount. `priceTheCounterWith` moved from `TheSixTillsPriceOneCartAlikeTest` into
 `PosTillTestCase` for the second test that needs a panel's own answer, and the six-tills characterization re-ran unchanged at 19 / 154 on
 the inherited driver.
