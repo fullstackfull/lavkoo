@@ -8025,3 +8025,67 @@ returns, which is a `list:orders` rule, and a write action is not a list). The v
 `numeric`, `min` and `regex` text is English for readers of the other six locales -- the pass's three new
 rules take those defaults deliberately, to read like their siblings and to add no new word, and the gap is
 the codebase-wide one of `#155` rather than these screens' to close.
+
+## Round 19, sixty-third pass -- the `refunded` word settles the line, and gives the points back
+
+`a1353364`. `#169` bounded the two seller-API refund routes to the four words both panels have always asked
+for. This pass closes what each word then DOES, on the two surfaces where two of the four did nothing -- the
+pair the earlier pass wrote down as "one decision of their own and not a bound", and named in
+`ARefundRequestsStatusIsOneOfTheFourTest`'s docblock as deliberately left open. That docblock now points at
+this commit instead.
+
+**Re-measured before anything was written, because the earlier pass named both from a reading.** Both held.
+Driving all four surfaces against one fixture: a seller marking a line `refunded` through
+`RestAPI/v2/seller/RefundController` or `RestAPI/v3/seller/RefundController` left `order_details.refund_request`
+at `2`, which is *approved* -- so the request said one thing and the line the customer app reads said another,
+permanently, because `change_by` is then `seller` and every surface refuses to change a decision a seller made.
+And no `loyalty_point_transactions` row was written, so points the shop credited on an order it has now
+refunded stayed spent against the customer. Both panels have `'refunded' => 4` in `$statusMapping` and both
+debit the points on that same word.
+
+**A third thing the thread did not name, which reading the four surfaces side by side found.** Both routes
+JUDGED the seller's request against a figure RECOMPUTED from today's `loyalty_point_item_purchase_point` --
+`CustomerManager::countLoyaltyPointForAmount($refund->amount)` -- where both panels read the grant ON RECORD
+in `order_details_rewards`. The two agree only while that setting has never moved; after it moves, the refusal
+fires on the wrong number, and a debit built on it would take back a number the shop never credited. This is
+the substantive half of the pass: the first two are a missing branch, this one is the wrong figure.
+
+**What the code does now.** `TheOrdersLoyaltyReward` already owns that table, so the read went there rather
+than into two controllers: `rowForOrderLine()`, because a refund works per LINE (`refund_requests.order_details_id`)
+while the existing `rowFor()` asks by `order_id`, which is the grain a DELIVERY credit works at -- reusing
+`rowFor()` would have answered the first line's grant for every line of a multi-line order, which is worse
+than the defect. Both routes now read the recorded grant, refuse on `refunded` as well as `approved` when the
+customer no longer holds the points, write `refund_request = 4` on that word, and post the debit through the
+one locked writer with `LedgerActor::Seller`, exactly as `Vendor\RefundController` does.
+
+**Teeth, measured.** Reverting only the two controllers and keeping the new test turns 15 of its 18 red.
+`tests/Feature/Refund/TheRefundedWordSettlesTheLineAndItsPointsTest` -- 18 tests, 65 assertions.
+
+**Two fixture-fidelity gaps fixed on the way, the same family as `d311c3db` and `#174`.**
+`order_details_rewards` in `BuildsReferralRewardWorld` was missing production's NOT NULL `order_details_id`
+and its `reward_details` column, and had `reward_amount` nullable where `2026_05_07_000001` leaves it NOT NULL
+DEFAULT 0; `order_details` was missing `price`, `tax` and `discount`. Tightening the line id to production's
+NOT NULL turned four inserts in `ADeliveryEarnsUnderOneRuleTest` red -- they had relied on the laxity, and now
+write the line id `OrderManager::getAddOrderRewardDetails()` always writes.
+
+**The family that red exposed, now a task of its own (`#178`) rather than a fix buried here.** Fourteen files
+under `tests/` run `Schema::create('order_details_rewards', ...)`, and they declare production's one table FOUR
+different ways: `reward_amount` as `decimal(40,20)`, `decimal(18,12)`, `decimal(16,2)` and `decimal(24,6)`,
+against production's `decimal(40,20)` NOT NULL DEFAULT 0; `order_details_id` NOT NULL in production, nullable
+in six of them and absent altogether from `ReferralRewardCharacterizationTest`'s. Both directions cost
+something and they are measured, not supposed: a fixture LAXER than production proves a path on data the live
+database would refuse, and a fixture NARROWER than production silently rounds money a test then asserts on.
+Three one-off fixes in three commits is the signal for a census, so the task asks for one -- compare every
+test `Schema::create` against the create migration plus every later ALTER -- not a fourth one-off.
+
+**The other thread this pass opened and did not close, deliberately** (`#177`):
+`RestAPI/v2/seller/RefundController::refundRequestStatusUpdate` never calls `openForApprovedRefund()`, which
+the admin panel, the vendor panel and the v3 route all call -- an earlier pass closed exactly that on the other
+three. So approving a refund through the live legacy route opens no return and the units never come back into
+stock. It is a stock write on a live route and it wants its own driven proof, not a line added to a commit
+about points.
+
+**Gates at `a1353364`:** leak-guard clean, arabic-review-guard clean, `resources/lang` untouched,
+documentation-only `false`. Suites re-run green after the fixture change: `Feature/Refund` + `Feature/Money`
+175, `Feature/Fulfillment` 1,803, `Feature/Loyalty` + `Feature/Referral` 191, `Feature/Wallet` +
+`Feature/Concurrency` 891, `Unit/Ci` 372. The migration register was regenerated and did not move.
