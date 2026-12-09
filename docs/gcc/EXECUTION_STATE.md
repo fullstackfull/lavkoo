@@ -7619,3 +7619,56 @@ rewritten to stand on their own.
 `MigrationRegisterIsCompleteTest`: the register's last column counts the test files that exercise each migration,
 so a new test file moves a count (639 to 640 for `widen_orders_transaction_ref`). Rebuilt with
 `php docs/gcc/tools/build_migration_register.php`, which is the same correction task #95 made.
+
+## Round 19, fifty-sixth pass -- a refund request's status is one of four words
+
+`refund_requests.status` holds one of four words. Both panels have asked for exactly those four since the approval
+counts were added in 2024 -- `Admin\RefundStatusRequest` and `Vendor\RefundStatusRequest` each spelled
+`in:pending,approved,rejected,refunded` -- and the vendor panel then indexes a four-key `$statusMapping` with the
+word, so a fifth word would be an undefined array key there. The two routes the seller app calls,
+`RestAPI/v2/seller/RefundController::refund_status_update` and its v3 twin, asked `'refund_status' => 'required'`
+and nothing else.
+
+**MEASURED** by driving the v3 route as a seller whose order the refund belongs to, with `refund_status=banana`:
+
+    http 200  {"message":"refund status updated successfully!"}
+      refund_requests.status        = 'banana'
+      refund_requests.change_by     = 'seller'
+      order_details.refund_request  = 1
+      refund_statuses               = 1 row, status 'banana'
+
+Four things in that reading, not one. The request's own status becomes a word nothing in the shop understands. The
+LINE it is about keeps the number it had -- none of the handler's three `== 'pending'|'approved'|'rejected'`
+branches matched -- so the request says one thing and the line says another, and the customer app reads the line.
+A trail row is written carrying the same word. And `change_by` becomes `seller`, which is what both panels and both
+routes read to decide whether the decision may still be changed, so the refund is pinned there.
+
+There is a fifth cost in the panel. `resources/views/admin-views/refund/list.blade.php:21` builds its tabs from
+`['pending', 'approved', 'refunded', 'rejected']` and the route is `list/{status}`, so a refund holding a fifth word
+appears under no tab and no operator can reach it again.
+
+**THE FIX.** `RefundRequest::STATUSES` names the four on the model that owns the column, and all four writers ask
+it: the two API routes now bound the word, and the two panels' FormRequests ask the list rather than repeat it. No
+vocabulary changed anywhere -- the same four words are accepted and refused as before, by four places instead of two.
+
+**TEETH.** `tests/Feature/Fulfillment/ARefundRequestsStatusIsOneOfTheFourTest` is 16 tests, 91 assertions, green.
+On the tree before the fix **13 of the 16 were red**: 11 failures where the word was accepted, and 2 errors because
+`RefundRequest::STATUSES` did not exist. Taking the bound off the two API routes again, with the panels left alone,
+gives 10 failures. One test reads the admin list's tab array out of the blade and fails unless it is exactly the
+four, in either direction -- so the screen's tabs and the column's vocabulary cannot drift apart.
+
+**TWO GAPS FOUND AND DELIBERATELY NOT CLOSED HERE.** Neither API route has the `'refunded' => 4` branch both panels
+have (`Vendor\RefundController` maps `['pending' => 1, 'approved' => 2, 'rejected' => 3, 'refunded' => 4]`), so a
+seller marking a line refunded through the app leaves `order_details.refund_request` where it was. And neither route
+returns the loyalty points the vendor panel returns on that same word. These are one decision -- what a seller
+marking a line refunded must do -- and the second half of it is a money write. Bounding the word does not depend on
+settling them, and settling them in the same pass would mix a validation change with a ledger change. They are
+named here so the next pass can take them whole.
+
+**VERIFIED.** Every directory that uses the fixture this pass changed, or decides a refund, was run together after
+the change: `tests/Feature/Fulfillment tests/Feature/Referral tests/Feature/Money tests/Feature/Concurrency
+tests/Feature/Loyalty tests/Feature/Wallet tests/Feature/Refund tests/Support` is **3,023 tests, 56,190 assertions,
+green** (8 PHPUnit deprecations, 210 skipped), 8m57s. The two refund tables and the `order_details.refund_request`
+column are opt-in, so the eleven other tests that use `BuildsReferralRewardWorld` pay nothing for them and none of
+them moved. `tests/Feature/Fulfillment` is long declared in the chunk list, the real-engine matrix group and the
+strict-mode cell, so nothing in CI changes. The migration register needed no rebuild: its counts did not move.
