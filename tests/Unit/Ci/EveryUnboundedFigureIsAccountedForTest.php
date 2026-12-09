@@ -110,9 +110,10 @@ class EveryUnboundedFigureIsAccountedForTest extends TestCase
         'app/Http/Controllers/RestAPI/v3/seller/ProductController.php' => [
             'quantity' => 'the barcode sheet, as the v2 route above: isAllowedQuantity() is the harder bound',
         ],
-        'app/Http/Controllers/Customer/PaymentController.php' => [
-            'amount' => 'the wallet top-up, refused unless it is between the minimum_add_fund_amount and maximum_add_fund_amount settings',
-        ],
+        // `Customer/PaymentController => amount` was here, excused as "refused unless it is between the minimum_add_fund_amount and
+        // maximum_add_fund_amount settings". The range half was true; the reading half was never checked. With no `numeric`, the figure
+        // reached floatval() as text, so "1,000" became 1.0 -- inside any sane range, and therefore invisible to the very check the
+        // reason cited. It asks `required|numeric|min:0.01` now, so the net no longer reports it.
         'app/Http/Requests/Admin/ClearanceSaleSetupRequest.php' => [
             'clearance_sale_duration' => 'not a figure but a date RANGE string, which this request\'s own withValidator closure explodes and checks',
             // `discount_type` was here, excused as "the words `amount` and `percentage`, not a figure". That reason was WRONG
