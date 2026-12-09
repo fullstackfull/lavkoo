@@ -8384,6 +8384,20 @@ regression, which is why this pass adds both: `AFreshTillSessionShowsAWalkInCust
 and two more statements on the architecture census (now 7 / 15), one of which pins the declaration census at exactly the four screens that
 read it.
 
-**Gates at `c6a7ed56`:** leak-guard clean, arabic-review-guard clean, `resources/lang` untouched, documentation-only `false`. The
-migration register is unchanged. `Feature/Pos` + `Feature/Storefront` **6,227 tests (36,433 assertions)**, up by exactly the seventeen the new test adds; `Feature/Fulfillment` + `Feature/Money`
-**1,946 (52,844)**, identical to the figure before this pass; the whole of `tests/Unit` **3,361 (829,419)**, up by exactly the two statements added to the census.
+**Gates at `c6a7ed56`:** leak-guard clean, arabic-review-guard clean, `resources/lang` untouched, documentation-only `false` (leak-guard
+after the allowlist entry below; the paragraph that follows says what it refused and why). The migration register is unchanged.
+`Feature/Pos` + `Feature/Storefront` **6,227 tests (36,433 assertions)**, up by exactly the seventeen the new test adds;
+`Feature/Fulfillment` + `Feature/Money` **1,946 (52,844)**, identical to the figure before this pass; the whole of `tests/Unit` **3,361
+(829,419)**, up by exactly the two statements added to the census.
+
+**And the one gate finding this pass produced, which was mine and not the code's.** The paragraph above originally quoted the fixture's
+telephone number, and `leak-guard` refused it as `saudi-mobile-number`. The guard is right, and reading it says why: its `FIXTURES` rule
+exempts `tests/**.php` and `resources/lang/`, and its `DOCUMENTATION` exemption is wired to the credential rule ALONE, so a telephone
+number in a Markdown file gets every rule -- deliberately, because a document is where recorded evidence gets copied to. The sentence now
+states the SHAPE and not the digits. Because the guard reads every commit in `origin/main..HEAD`, a later edit cannot clear an earlier
+commit, so the finding is closed the documented way: ONE allowlist entry keyed to the rule, the file and that line, with its evidence in
+its reason -- no rule changed, no path exempted, no pattern loosened. Teeth, measured in a throwaway clone so no history was touched:
+planting a number on another line of the SAME file is still caught, and deleting the entry brings the original finding straight back. The
+value is a synthetic fixture number this branch has carried in `tests/Feature/Pos` since `c6a7ed56`; there is no subscriber, no account and
+nothing to rotate, and the digits do remain in `9fc22cf8`'s own diff, which a removal does not undo. Also recorded, because it is what
+caused this: the gate reads the COMMITTED range, so running it before `git add` measures the previous state. Gates belong after the commit.
