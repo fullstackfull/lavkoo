@@ -249,6 +249,22 @@ class Order extends Model
     public const ORDER_STATUSES = ['pending', 'confirmed', 'processing', 'out_for_delivery', 'delivered', 'canceled', 'returned', 'failed'];
 
     /**
+     * What `deliveryman_charge` may be set to. It is money the platform OWES a courier for a delivery, so it is a number and it is never
+     * below zero; the column is `DECIMAL NOT NULL DEFAULT 0`, and zero -- a delivery that earns the courier nothing -- is a figure an
+     * operator may legitimately record.
+     *
+     * Five screens write it from a posted figure and none of them asked. A negative charge is not a refusal downstream either:
+     * {@see \App\Services\DeliveryManWalletService::creditTheDelivery()} ADDS it to the balance and only then returns early on a charge of
+     * zero or less, so the early return skipped the ledger ROW and not the money -- a courier lost what a delivery said it owed them, with
+     * nothing in the books naming the delivery.
+     *
+     * Whether the field has to BE there is each writer's own rule and is stated where it is asked: the two `delivery-charge-date-update`
+     * endpoints and both panels' amount-and-date screen assign this column unconditionally, so for them it is `['required', ...]`, while the
+     * seller app's order-edit screen writes it only when it is posted.
+     */
+    public const DELIVERY_CHARGE_RULES = ['numeric', 'min:0'];
+
+    /**
      * The customer's own orders that have not finished, which is the question both account-deletion routes ask before closing an account.
      *
      * One place, because the two routes asked it twice and differently: the website counted by `customer_id` alone, so a GUEST whose id

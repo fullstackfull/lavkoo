@@ -281,6 +281,8 @@ trait BuildsReferralRewardWorld
             $table->decimal('edit_due_amount', 40, 20)->default(0);
             $table->decimal('edit_return_amount', 40, 20)->default(0);
             $table->decimal('deliveryman_charge', 40, 20)->default(0);
+            // 2022_10_18_084245: the date beside the charge on the same screen, and the same writers set both.
+            $table->date('expected_delivery_date')->nullable();
             $table->decimal('admin_commission', 40, 20)->default(0);
             $table->decimal('discount_amount', 40, 20)->default(0);
             $table->decimal('total_tax_amount', 40, 20)->default(0);

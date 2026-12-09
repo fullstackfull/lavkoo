@@ -7143,3 +7143,53 @@ cases, which want an engine the default `phpunit.xml` does not give them. The fi
 
 This closes the single-writer family for seller withdrawals. It began with the courier's wallet (tasks 66-72) and the loyalty writers
 (task 75); the seller's own create was the last surface in the programme still judging a balance by a read nobody held.
+
+## Round 19, fiftieth pass -- a courier's incentive, bounded at five screens and backstopped at the one that pays it
+
+**The defect.** `orders.deliveryman_charge` is money the platform owes a courier for a delivery. Five screens write it from a posted
+figure, and not one asked what the figure was:
+
+| writer | route |
+|---|---|
+| `OrderRepository::updateAmountDate` (admin panel) | `admin.orders.amount-date-update` |
+| `OrderRepository::updateAmountDate` (vendor panel) | `vendor.orders.amount-date-update` |
+| `RestAPI/v3/seller/OrderController::amount_date_update` | `PUT /api/v3/seller/orders/delivery-charge-date-update` |
+| `RestAPI/v3/seller/OrderController::updateOrderDetails` | `POST /api/v3/seller/orders/order-detail-info-update` |
+| `RestAPI/v2/seller/OrderController::amount_date_update` | `PUT /api/v2/seller/orders/delivery-charge-date-update` |
+
+A negative charge is not a refusal downstream either, and this is the part that costs a courier money.
+`DeliveryManWalletService::creditTheDelivery()` works the new balances out FIRST --
+`'current_balance' => self::add($wallet->current_balance, $charge)` -- and only then returns early on a charge of zero or less. So the early
+return skipped the `delivery_man_transactions` ROW and not the money: a delivery carrying -50 took 50 off what the courier had earned and
+filed nothing saying why. The courier's own history is built from those rows, so it shows a balance that fell for no delivery it can name.
+
+**Measured before the fix**, driving each writer with -50 against an order that already owed 20, and the credit with a charge of -50
+against a balance of 500: **all five wrote -50**; **all five wrote 0 for the string `twenty`** (silently, into a `DECIMAL NOT NULL`
+column); and the credit left the balance at **550**, with no ledger row. Eleven of the new file's 21 cases were red.
+
+**The fix.** The value rule lives once, as `Order::DELIVERY_CHARGE_RULES = ['numeric', 'min:0']`, on the model that owns the column --
+the same shape as `Order::ORDER_STATUSES` and `Order::PAYMENT_STATUSES`. Whether the field has to BE present is each writer's own rule and
+is stated where it is asked: the two `delivery-charge-date-update` endpoints and both panels assign the column unconditionally, so for them
+it is `['required', ...Order::DELIVERY_CHARGE_RULES]` (a request that omitted the field wrote null into a NOT NULL column), while the seller
+app's order-edit screen writes it only when it is posted and asks the rule the same way, beside the `order_status` rule already there.
+
+The credit became the backstop, in the one place that moves the balance: the charge is taken only when it is above zero, which is the
+discipline `collect()` in the same service has always followed. A figure already in the table reaches the credit whatever the writers do
+now, so the credit has to refuse it itself. A charge of exactly **zero** behaves as it always did -- the balance does not move, no row is
+filed -- and the cash taken at the door is judged on its own and is untouched.
+
+One answer was corrected with it: the admin panel's `updateAmountDate` ignored the repository's refusal, fired
+`OrderStatusEvent('delivery_man_charge')` and answered `deliveryman_charge_added_successfully` with a 403. It now returns on the refusal,
+as the seller's own twin always did.
+
+**The teeth, measured.** `tests/Feature/Money/ACourierChargeIsNeverNegativeTest` drives all five writers with a negative figure, a
+positive one, zero, and a word; plus the credit directly. 11 of its 21 cases fail without the fix.
+`tests/Feature/Wallet/ADeliveryPaysTheCourierOnceTest` gained the same question asked of every screen that SPENDS the charge -- a delivery
+carrying -50 through each of the six delivery surfaces -- and all six of those fail with the backstop removed and the rest of the fix in
+place, which is the measurement that says the backstop is doing work the writers' guards do not.
+
+**A fixture gap the reproducer found.** `tests/Support/BuildsReferralRewardWorld`'s `orders` table had no `expected_delivery_date`, the
+column beside the charge on the same screen and set by the same writers. Both `amount_date_update` endpoints assign it unconditionally, so
+on this fixture they threw inside their own `try` and answered `Update fail!` -- which is why the first run of the reproducer showed those
+two endpoints writing nothing at all, in either direction. The column is now declared (nullable, as the 2022 migration has it), and the two
+endpoints write through the fixture as they do in production.

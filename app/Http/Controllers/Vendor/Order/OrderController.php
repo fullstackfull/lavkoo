@@ -58,6 +58,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\View as PdfView;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Facades\Excel;
 use Rap2hpoutre\FastExcel\FastExcel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -974,6 +975,16 @@ class OrderController extends BaseController
 
     public function updateAmountDate(Request $request): JsonResponse
     {
+        // The figure an operator types is money the platform will owe the courier: a number, never below zero. This screen asked nothing,
+        // so `field_val=-50` was recorded and the delivery then DEBITED the courier by fifty with no ledger row naming it, because
+        // `DeliveryManWalletService::creditTheDelivery()` adds the charge before it returns early on a charge of zero or less. A missing
+        // `field_val` wrote null into a NOT NULL column.
+        if ($request['field_name'] === 'deliveryman_charge' && Validator::make($request->all(), [
+            'field_val' => ['required', ...Order::DELIVERY_CHARGE_RULES],
+        ])->fails()) {
+            return response()->json(['status' => 0, 'message' => translate('delivery_charge_cannot_be_less_than_zero')], 422);
+        }
+
         $userId = auth('seller')->id();
         $status = $this->orderRepo->updateAmountDate(request: $request, userId: $userId, userType: 'seller');
         if (!$status) {

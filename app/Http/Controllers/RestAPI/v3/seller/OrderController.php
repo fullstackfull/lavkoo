@@ -404,6 +404,16 @@ class OrderController extends Controller
 
     public function amount_date_update(Request $request): JsonResponse
     {
+        // The charge is money the platform will owe the courier: a number, never below zero, and this endpoint assigns the column whether or
+        // not the field was posted, so it is required too. Nothing asked: `deliveryman_charge=-50` was recorded and the delivery then
+        // DEBITED the courier by fifty with no ledger row naming it, and a request without the field wrote null into a NOT NULL column.
+        $validator = Validator::make($request->all(), [
+            'deliveryman_charge' => ['required', ...Order::DELIVERY_CHARGE_RULES],
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         $seller = $request->seller;
 
         $deliveryManCharge = $request->deliveryman_charge;
@@ -738,11 +748,15 @@ class OrderController extends Controller
         // empty `order_status` means "leave the status alone" -- so the rule is asked only when a word is actually posted. Asked here and
         // not further down, where the method decides to write it, because by then the delivery details have already been changed.
         $theStatusIsPosted = $request->has('order_status') && !empty($request['order_status']);
+        $theChargeIsPosted = $request->has('deliveryman_charge') && !is_null($request['deliveryman_charge']);
 
         $validator = Validator::make($request->all(), [
             'order_id' => 'required',
             'payment_status' => ['required', Rule::in(Order::PAYMENT_STATUSES)],
-        ] + ($theStatusIsPosted ? ['order_status' => [Rule::in(Order::ORDER_STATUSES)]] : []));
+        ] + ($theStatusIsPosted ? ['order_status' => [Rule::in(Order::ORDER_STATUSES)]] : [])
+            // This screen writes the charge only when it is posted and different, so the rule is asked the same way -- but the figure it
+            // writes is the same money, and it was written unchecked: a negative one debited the courier with no ledger row to name it.
+            + ($theChargeIsPosted ? ['deliveryman_charge' => Order::DELIVERY_CHARGE_RULES] : []));
 
         if ($validator->fails()) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);

@@ -132,6 +132,14 @@ class OrderController extends Controller
 
     public function amount_date_update(Request $request):JsonResponse
     {
+        // Same rule as the v3 twin: see it for what an unchecked figure did to a courier's wallet.
+        $validator = Validator::make($request->all(), [
+            'deliveryman_charge' => ['required', ...Order::DELIVERY_CHARGE_RULES],
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         $data = Helpers::get_seller_by_token($request);
         if ($data['success'] == 1) {
             $seller = $data['data'];

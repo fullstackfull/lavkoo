@@ -11916,4 +11916,5 @@ return [
 	'this_order_has_no_due_payment_to_pay' => 'This order has no due payment to pay',
 	'payment_status_must_be_paid_or_unpaid' => 'The payment status must be either paid or unpaid',
 	'unsupported_order_status' => 'The order status must be one of pending, confirmed, processing, out for delivery, delivered, canceled, returned or failed',
+	'delivery_charge_cannot_be_less_than_zero' => 'Delivery charge cannot be less than zero',
 ];

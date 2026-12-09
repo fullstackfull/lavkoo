@@ -18630,4 +18630,5 @@ return [
 	'this_order_has_no_due_payment_to_pay' => 'لا يوجد مبلغ مستحق للدفع على هذا الطلب',
 	'payment_status_must_be_paid_or_unpaid' => 'حالة الدفع يجب أن تكون مدفوعة أو غير مدفوعة',
 	'unsupported_order_status' => 'حالة الطلب يجب أن تكون إحدى الحالات: قيد الانتظار، مؤكد، قيد التجهيز، قيد التوصيل، تم التوصيل، ملغي، مرتجع أو فاشل',
+	'delivery_charge_cannot_be_less_than_zero' => 'رسوم التوصيل لا يمكن أن تكون أقل من صفر',
 ];
