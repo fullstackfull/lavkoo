@@ -1288,6 +1288,16 @@ enum GlobalConstant
     ];
 
     /**
+     * The two `business_settings` rows the login-URL screen may write: the path segment that serves the admin login page and the one
+     * that serves the employee login page.
+     *
+     * The screen's own form posts one of these two in a hidden field (`login-url-setup.blade.php`), `LoginController::index()` matches
+     * the visited segment against exactly these two settings, and the installer seeds both. Named here because the request that bounds
+     * the word and the handler that writes the other of the pair must read one list.
+     */
+    const ADMIN_PANEL_LOGIN_URL_KEYS = ['admin_login_url', 'employee_login_url'];
+
+    /**
      * Every key the payment-method screen may write a `payment_config` row for.
      *
      * Derived from `GATEWAYS_PAYMENT_METHODS`, the list the screen itself reads, so a gateway added there is configurable without a

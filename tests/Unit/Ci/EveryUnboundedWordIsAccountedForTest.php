@@ -66,10 +66,6 @@ class EveryUnboundedWordIsAccountedForTest extends TestCase
             'sales_channel' => 'the channel a posting rule applies to, kept for the remote ledger. Its sibling in the same rule set, '
                 . 'fact_kind, IS bounded over two OdooAccountMapping constants, which is what a closed vocabulary looks like here',
         ],
-        'app/Http/Requests/Admin/LoginSetupRequest.php' => [
-            'type' => 'the handler is the bound: if ($request[\'type\'] == \'admin_login_url\' || ... \'employee_login_url\') wraps the only '
-                . 'write, so an unknown word writes nothing. It also says nothing, which is a wart and not a data defect',
-        ],
         'app/Http/Requests/API/v1/SupportTicketRequest.php' => [
             'type' => 'a ticket\'s own category word from the customer app, branched on nowhere; the admin view shows it as '
                 . 'translate(str_replace(\'_\', \' \', $ticket[\'type\'])). The bounded twins are a login channel and an image slot',
