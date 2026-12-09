@@ -6268,3 +6268,32 @@ makes the case about the defect.
 one of them later corrected. The first net this programme ran asks which criteria have no test; the second asks which
 tests no document names; this is a third -- which figures are worked out twice -- and it has now found a defect each
 time it has been asked.
+
+## Round 19, thirtieth pass -- a paid-for download delivered to nobody, because the refusal only answered the panel's own JavaScript
+
+A fourth net, and the cheapest of the four: which refusals in this codebase fire only when the caller asks for JSON.
+`$request->ajax()` is a question about a header -- `X-Requested-With` -- which a panel's own fetch sends and a plain
+form post does not. A refusal that depends on it is a refusal that one kind of authenticated caller can walk past, so
+the net is: find a `return response()->json(['status' => 0, ...])` whose only route is through an `ajax()` test, with
+no branch for anybody else. Five candidates came back and four were false: each had a `Toastr::error` and a
+`return back()` just past the lookahead, which is the same refusal in the other idiom. The fifth was real.
+
+In the vendor panel's `updateStatus`, the gate before a move to `delivered` walks the order's lines and refuses one
+whose `product_details` says `digital` and `ready_after_sell` while `order_details.digital_file_after_sell` is still
+null -- the customer has paid for a download that has not been uploaded. The refusal sat inside `if ($request->ajax())`,
+and the loop had no else: a request without the header found the offending line, built no answer, fell out of the
+`foreach` and carried on. The order then went to `delivered` with everything that follows it -- the shelf written down,
+the books settled by `DeliverySettlement`, the delivery notification sent -- for a line with nothing to download. The
+ADMIN panel's copy of the same gate has always refused whatever the caller asked for, so the two panels disagreed
+about a rule neither of them owns. Whether a request carries that header is a presentation detail of one panel's
+JavaScript; a vendor is authenticated either way. The fix is the removal of the wrapper.
+
+This is the same shape as A2-07's posted-address bypass of the website's checkout gates: a check that is real on one
+path and absent on another. `tests/Feature/Fulfillment/ADigitalLineWithNoFileIsNotDeliveredTest.php` holds five cases
+-- the plain POST, the JSON request, the admin panel's answer to the same order, the order going through once the file
+is there, and a source census asserting that neither panel's `updateStatus` mentions `ajax()` at all, read with its
+comments stripped so that the comment NAMING the bypass can neither satisfy the census nor break it. Teeth: putting
+the wrapper back turns 2 of the 5 red -- the plain POST answers `status` 1 and the order reads `delivered` -- while
+the JSON case stays green, which is what makes the pair a measurement of the bypass rather than of the gate. The
+criterion is `axis-d`:265 under D1-11, CODED, and it is the half that card's own last criterion recorded as not
+claimed: "the staff side of a status change through its own route".

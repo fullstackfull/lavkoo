@@ -676,12 +676,15 @@ class OrderController extends BaseController
                     (isset($productDetails['digital_product_type']) && $productDetails['digital_product_type'] == 'ready_after_sell') &&
                     is_null($orderDetail['digital_file_after_sell'])
                 ) {
-                    if ($request->ajax()) {
-                        return response()->json([
-                            'status' => 0,
-                            'message' => translate('Please_upload_the_digital_product_files_first'),
-                        ]);
-                    }
+                    // The refusal was inside `if ($request->ajax())`, so a plain POST walked through the gate and the order went to
+                    // delivered with the file the customer paid for never uploaded -- the stock written down, the books settled and the
+                    // "your download is ready" e-mail sent for a line that has nothing to download. The admin panel's identical gate
+                    // (`Admin\Order\OrderController::updateStatus`) has always refused whatever the caller asked for, and whether a
+                    // request carries `X-Requested-With` is a presentation detail and not a rule.
+                    return response()->json([
+                        'status' => 0,
+                        'message' => translate('Please_upload_the_digital_product_files_first'),
+                    ]);
                 }
             }
         }
