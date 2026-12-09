@@ -6332,3 +6332,27 @@ added without answering the question. Teeth: removing the one rule's clause turn
 **What the net has now returned.** Four nets, four findings: criteria with no test; tests no document names; figures worked out twice; and
 refusals one panel makes and its sibling does not. The fourth was run once and found two things -- a gate that only answered the panel's
 own JavaScript, and this.
+
+## Round 19, thirty-second pass -- the two nets are in the repository, with a calibration that cannot rot
+
+Four findings of this round came from two instruments that lived in a scratch directory. A net nobody can run again is a net that found
+its last defect, so both are now tools beside `which_tests_name.php`:
+
+- `docs/gcc/tools/which_figures_are_worked_out_twice.php` indexes every run of 25 normalised tokens in every method that mentions money
+  and lists the pairs sharing most of them. Normalised means comments and whitespace dropped and every variable read as `$`, so renaming
+  a copy's variables does not hide it.
+- `docs/gcc/tools/which_refusals_one_side_makes_alone.php` reads the `translate()` keys of each method of two sibling controller trees
+  and lists the actions where one side can answer something the other cannot.
+
+**The calibration is planted and not live, deliberately.** The obvious guard -- assert the net still finds the pair it found -- cannot
+work, because the point of a finding is that it gets fixed: the referral pair is one method now. So
+`tests/Unit/Ci/TheDuplicateAndAsymmetryNetsStillAnswerTest` writes a duplicate and an asymmetry into a temporary directory and asserts
+each net reports them, asserts the negative case for each (a method that hands the figure to one writer is not reported; two sides that
+agree produce "0 actions whose words differ"), and then runs each over the real tree asserting only that it still reads the application
+and exits 0. That last one is the hazard `TheLocalTestNetFindsWhatNamesAChangeTest` was written for: a silently broken net answers "there
+is nothing here", which is the answer a session acts on. With either tool taken away 3 of the 6 go red.
+
+The criterion is `axis-m`:429 under M1-18, whose subject is exactly this -- extend rather than duplicate -- and which for eighteen rounds
+had nothing that measured it. What the nets do NOT do is gate: both exit 0 whatever they find, because a pair can be right to share a
+run, and the three wallet writers, the two byte-identical report formatters and the two POS coupon readers that the first run put near
+the top were each read by hand and were each clean.
