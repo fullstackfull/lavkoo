@@ -21,6 +21,7 @@ use App\Http\Requests\Admin\RefundStatusRequest;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Services\AuditLogger;
 use App\Services\Marketplace\PlatformWalletChain;
+use App\Services\Marketplace\ReturnLogisticsService;
 use App\Services\Refund\RefundClaims;
 use App\Services\RefundStatusService;
 use App\Services\RefundTransactionService;
@@ -56,6 +57,7 @@ class RefundController extends BaseController
         private readonly OrderDetailsRewardsRepositoryInterface     $orderDetailsRewardsRepo,
         private readonly SensitiveAdminAction                       $sensitive,
         private readonly AuditLogger                                $audit,
+        private readonly ReturnLogisticsService                     $returnLogistics,
     ) {
         $this->middleware(ScopeOrdersToStaffCountries::class);
     }
@@ -181,6 +183,19 @@ class RefundController extends BaseController
 
         if (!$paid) {
             return response()->json(['error' => translate('refunded_status_can_not_be_changed') . '.']);
+        }
+
+        // The same goods, the same decision: approving a refund on a physical product means units are coming back, and this panel opened
+        // no return for them either. After `$paid`, because a decision that lost its claim to another request must open nothing, and
+        // `byType: 'admin'` because the trail should say who authorised it. The seller is the ORDER's own, which for an in-house order is
+        // the in-house account by the convention every writer of an order here follows.
+        if ($request['refund_status'] == 'approved') {
+            $this->returnLogistics->openForApprovedRefund(
+                refund: $refund,
+                orderDetails: $orderDetails,
+                sellerId: $order['seller_id'],
+                byType: 'admin',
+            );
         }
 
         event(new RefundEvent(status: $request['refund_status'], order: $order, refund: $refund, orderDetails: $orderDetails));

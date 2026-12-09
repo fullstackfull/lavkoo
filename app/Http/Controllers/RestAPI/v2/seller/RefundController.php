@@ -13,6 +13,7 @@ use App\Models\RefundRequest;
 use App\Models\RefundStatus;
 use App\Models\User;
 use App\Services\Loyalty\TheOrdersLoyaltyReward;
+use App\Services\Marketplace\ReturnLogisticsService;
 use App\Services\Storefront\LedgerOrigin;
 use App\Traits\SellerOwnedRecords;
 use App\Utils\Helpers;
@@ -221,6 +222,18 @@ class RefundController extends Controller
             $refund->change_by = 'seller';
             $refund->save();
             $refund_status->save();
+
+            // Approving a refund on a physical product means goods are coming back. `ReturnLogisticsService` was written to open that
+            // return "from whichever surface approved it" and this route was not one of them, so a refund approved from the older seller
+            // app gave the money back and quietly lost the units: nothing recorded the return, so nothing ever restocked them -- and
+            // `change_by` is now `seller`, which means no surface will reopen the decision afterwards.
+            if ($request->refund_status == 'approved') {
+                app(ReturnLogisticsService::class)->openForApprovedRefund(
+                    refund: $refund,
+                    orderDetails: $order_details,
+                    sellerId: $data['data']['id'],
+                );
+            }
 
             $order = Order::find($refund->order_id);
             if ($request->refund_status == 'refunded') {
