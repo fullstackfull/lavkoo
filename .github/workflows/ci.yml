@@ -300,7 +300,13 @@ jobs:
             # tests/Feature/Currency measures which row an unordered query returns first, which is the one thing SQLite and MySQL are free to answer differently.
             # tests/Unit/Loyalty is the points half of the one-writer census, and sits beside tests/Unit/Wallet for the same reason that one does:
             # both read source text and touch no database, so what the engine adds is that they are run at all rather than only on SQLite.
-            paths: tests/Feature/Api tests/Feature/Auth tests/Feature/Blog tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Currency tests/Feature/Inventory tests/Feature/Marketplace tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Payments tests/Feature/Permissions tests/Feature/Pos tests/Feature/Referral tests/Feature/Refund tests/Feature/Web tests/Unit/Architecture tests/Unit/Customer tests/Unit/Http tests/Unit/Loyalty tests/Unit/Marketplace tests/Unit/PlatformAdmin tests/Unit/Security tests/Unit/Utils tests/Unit/Wallet
+            # tests/Feature/Shipping is what a customer pays for delivery, written by ten screens: it belongs beside tests/Feature/Cart and
+            # tests/Feature/Checkout because the figure it bounds is a cart line's charge, and it belongs on a real engine because what it
+            # writes and reads back are DECIMAL(40,20) columns -- `category_shipping_costs.cost` and `shipping_methods.cost` -- which SQLite
+            # answers as a number and MySQL answers as a string, and because it INSERTs a `shipping_types` row, where a NOT NULL column with
+            # no default is refused by a real engine and accepted by SQLite. MEASURED 2026-12-09 on MariaDB 10.11.14 with DB_STRICT_TESTS=1:
+            # 35 tests, 51 assertions, green, 4.2s.
+            paths: tests/Feature/Api tests/Feature/Auth tests/Feature/Blog tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Currency tests/Feature/Inventory tests/Feature/Marketplace tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Payments tests/Feature/Permissions tests/Feature/Pos tests/Feature/Referral tests/Feature/Refund tests/Feature/Shipping tests/Feature/Web tests/Unit/Architecture tests/Unit/Customer tests/Unit/Http tests/Unit/Loyalty tests/Unit/Marketplace tests/Unit/PlatformAdmin tests/Unit/Security tests/Unit/Utils tests/Unit/Wallet
           # The named gate of the Saudi store (master tracker M2-01): the golden answers of the checkout, recorded from main, on both real engines. The pack is also in the
           # Address group; this job is the one a branch protection rule can require by name.
           - group: Saudi baseline pack
@@ -836,7 +842,7 @@ jobs:
               tests/Feature/SalesChannels tests/Unit/SalesChannels tests/Feature/Money tests/Feature/Marketing tests/Feature/Auth tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Marketplace tests/Unit/Marketplace tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Pos tests/Feature/Refund tests/Unit/Http tests/Unit/Loyalty tests/Unit/PlatformAdmin tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Feature/Theme tests/Feature/Queue tests/Feature/Reports tests/Feature/CustomerApi
           - group: fulfillment, costs and the rest
             paths: >-
-              tests/Feature/StrictModeTest.php tests/Feature/Fulfillment tests/Unit/Fulfillment tests/Feature/OperationalCosts tests/Unit/OperationalCosts tests/Feature/Payments tests/Unit/Payments tests/Feature/Accounting tests/Unit/Accounting tests/Feature/SellerV3 tests/Feature/Customer tests/Unit/Customer tests/Feature/Loyalty tests/Feature/Api tests/Feature/Blog tests/Feature/Inventory tests/Feature/Permissions tests/Feature/Referral tests/Feature/Web tests/Unit/Architecture tests/Unit/Security tests/Feature/Catalogue tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront tests/Feature/Seeders tests/Feature/Currency tests/Unit/Localization
+              tests/Feature/StrictModeTest.php tests/Feature/Fulfillment tests/Unit/Fulfillment tests/Feature/OperationalCosts tests/Unit/OperationalCosts tests/Feature/Payments tests/Unit/Payments tests/Feature/Accounting tests/Unit/Accounting tests/Feature/SellerV3 tests/Feature/Shipping tests/Feature/Customer tests/Unit/Customer tests/Feature/Loyalty tests/Feature/Api tests/Feature/Blog tests/Feature/Inventory tests/Feature/Permissions tests/Feature/Referral tests/Feature/Web tests/Unit/Architecture tests/Unit/Security tests/Feature/Catalogue tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront tests/Feature/Seeders tests/Feature/Currency tests/Unit/Localization
     services:
       mysql:
         image: mariadb:11.4.2

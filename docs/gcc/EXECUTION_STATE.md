@@ -7282,3 +7282,133 @@ correctly.
 passes and of the chunk-list repair itself -- the first time this round the repository's own whole-suite runner has been able to complete,
 and it completed green. `money-ledgers` collected 1,361 tests and ran 1,361, which is how the two new money files are known to have been
 executed rather than skipped. Nothing was written to `app/` or `tests/` while it ran, which is why this pass's code waited for it.
+
+
+## Round 19, fifty-second pass -- what a customer pays for delivery, written unbounded by ten screens
+
+Delivery is money the customer pays. Two columns carry the figures an operator types for it, and between them they
+have ten writers. Not one of the ten asked that the figure be a number that is not below zero.
+
+| column | writer | what it asked |
+| --- | --- | --- |
+| `category_shipping_costs.cost` | admin panel, `Admin\CategoryShippingCostController::add()` | nothing at all: no validator on the route |
+| | vendor panel, `Vendor\Shipping\CategoryShippingCostController::update()` | nothing at all: no validator on the route |
+| | seller app v2, `RestAPI/v2/seller/shippingController::set_category_cost()` | `'cost' => 'required'` |
+| | seller app v3, `RestAPI/v3/seller/shippingController::set_category_cost()` | `'cost' => 'required'` |
+| `shipping_methods.cost` | admin panel, `App\Http\Requests\Admin\ShippingMethodRequest` | `'cost' => 'numeric'` |
+| | vendor panel, `App\Http\Requests\Vendor\ShippingMethodRequest` | `'cost' => 'numeric'` |
+| | seller app v2, `ShippingMethodController::store()` and `::update()` | `'cost' => 'numeric'` |
+| | seller app v3, `ShippingMethodController::store()` and `::update()` | `'cost' => 'numeric'` |
+
+**THE SAME TWO HELPERS AS THE COUPON PASS, AND THE SAME TWO OUTCOMES.** The two panels convert the per-category
+figure with `currencyConverter(float|null $amount = 0, ...)`, so a word is a TypeError -- an `Error` and not an
+`Exception`, which no controller's `catch (Exception)` would have seen even if one had been there (neither of these
+two has one), and the operator met a 500. The seller app's two routes convert with `Convert::usd()`, which is
+`floatval()`, so the same word was stored as free delivery and answered `successfully_updated`. On the order-wise
+column all six writers already asked `numeric`, so a word was refused there; what none of them asked was for a
+bound.
+
+**A FIGURE BELOW ZERO IS MONEY OFF THE BILL, and that is the whole of why this pass exists.** Nothing clamps either
+column downstream. `CartManager::get_shipping_cost_for_product_category_wise()` answers `cost * quantity` while the
+row's `multiply_qty` switch is on and that figure is written on the cart line; `CartManager::get_shipping_cost()`
+SUMs those lines and adds the cart's own `cart_shippings` row; `OrderManager` banks the total. Driven, in the new
+file's last test: a category row of **-50** on a line of **two** answers **-100**, which is 100 taken off what the
+customer pays. This is not a crash and not a refusal -- it is a discount nobody authorised, available to anyone who
+can post to one of these ten screens.
+
+**THE FORMS ALREADY SAID SO, AND THE PANELS ALREADY HAD A VOICE.** Both category-cost inputs carry
+`type="number" min="0"` (`resources/views/admin-views/shipping-method/index.blade.php:449`,
+`resources/views/vendor-views/shipping-method/index.blade.php:276`): the browser refused what the server took. And
+both panel layouts already turn every validation error into a toast
+(`resources/views/layouts/{admin,vendor}/partials/_script-partials.blade.php`), so these two screens were not silent
+for want of somewhere to speak -- they simply never produced a refusal to show.
+
+**A RULE SET NO ROUTE COULD REACH.** `app/Http/Requests/Vendor/CategoryShippingCostRequest.php` held
+`'cost' => 'required'` and was referenced by nothing in the repository but its own declaration. It could not be
+used: the vendor screen's route target is `index`, whose signature `App\Contracts\ControllerInterface` fixes as a
+plain `Request`, and PHP does not allow an implementation to narrow a parameter type. The file is removed in this
+pass and what the figure may hold now lives on the model, where all four writers of the column share it.
+
+**THE MEASUREMENT, before the fix.** The new file's 35 cases, run against the tree as it stood, were **18 red and 17
+green**. The 18 are exactly the defect: four category writers took -50; four took the word `free` (two as a
+TypeError, two silently as 0); four changed or inserted the row they should have refused; four seller app order-wise
+routes took -50; and both panel order-wise rule sets took -50. The 17 green are the cases that say the fix must not
+overreach -- a figure an operator may legitimately type and a figure of zero, taken at all ten -- plus the two that
+record what each converter does with a word, plus the consequence above.
+
+**THE FIX.** The value rules live once, on the models that own the columns:
+
+- `CategoryShippingCost::COST_RULES = ['required', 'numeric', 'min:0']`, with
+  `MULTIPLY_QUANTITY_RULES = ['required', 'boolean']` for the switch the seller app's two routes wrote straight from
+  the POST (the panels post the ids whose switch is on and answer 1 or 0 by membership, which was already bounded).
+- `ShippingMethod::COST_RULES = ['numeric', 'min:0']`.
+
+All ten writers now name the constant of the column they write. The two panel category screens validate in place
+with `$request->validate()` -- 147 other handlers in this application already do, and a FormRequest is not available
+to them for the interface reason above.
+
+**`array` IS PART OF THE CHECK AND NOT DECORATION.** These forms post parallel lists (`ids[]`, `cost[]`), and the
+element rule `cost.*` matches nothing at all when `cost` arrives as a scalar. Without `'cost' => ['required',
+'array']` a posted `cost=50` would still reach `$request['cost'][$key]`, which reads a string by offset and answers
+`5` -- a tenth of the figure, written silently. The admin screen's `foreach ($request->ids ...)` was likewise a 500
+on a scalar `ids`.
+
+**WHAT IS NOT TOUCHED.** No maximum: a large delivery figure is legitimate in a weak currency, and inventing a
+ceiling would be deciding something nobody asked. No `required` added to the order-wise charge: its six writers
+already settled that question and a method posted with no cost stays the free method it has always been. Neither
+converter is changed -- `currencyConverter`'s type is what caught the word, and widening it would hide the next
+caller that does this. The readers are not clamped either: a clamp at the reader would silently price a basket from
+a figure the operator never typed, where a refusal at the form tells them what is wrong.
+
+**NO LANGUAGE KEY IS ADDED**, for the reason commit `67b92c5c` measured and the fifty-first pass restates: these
+rules answer from `resources/lang/<locale>/validation.php`, which only `en` holds, exactly like every `required`
+already on these same forms.
+
+**THE TEETH, measured one bound at a time.** Removing `min:0` from `CategoryShippingCost::COST_RULES` fails exactly
+**8** cases, all four category writers across the two methods that ask about a figure below zero, and nothing else.
+Removing it from `ShippingMethod::COST_RULES` fails exactly **6**, which is all six order-wise writers. Each bound
+is therefore reached by every writer that was supposed to get it, and neither test passes for a reason other than
+the rule it names.
+
+**HOW EACH WRITER IS MEASURED, because it is not the same for all ten.** The four panel writers and the four seller
+app routes are driven at their own handler with a built request -- the way `StaffShippingRoutesTest` already drives
+the admin one -- because a real post would need the admin guard, the module permission and the staff country scope,
+and none of those is what is under test. The two panel order-wise writers ARE a FormRequest, so their rule set is
+the thing to ask, and it is asked through a real `Validator`. That asymmetry is in the test's own docblock.
+
+`tests/Feature/Shipping` is a new directory, so `scripts/ci/gate-chunks.txt` gains it (in `checkout-and-the-rest`);
+the runner's own coverage check answers `0 not covered, 0 covered more than once`, and
+`tests/Unit/Ci/TheChunkedGateCoversEveryTestDirectoryTest` is what would have caught it in CI.
+
+Two more guards went red on the same fact and were right to: a new directory runs on SQLite alone until the workflow
+says otherwise. `CiEveryTestDirectoryRunsOnARealEngineTest` and `CiStrictModeCoverageIsDeclaredTest` both named
+`tests/Feature/Shipping`. It is declared rather than excused, in both jobs, because the reason is real: the two
+columns it writes and reads back are `DECIMAL(40,20)` -- SQLite answers a decimal as a number and MySQL answers it
+as a string -- and it INSERTs a `shipping_types` row, where a real engine in strict mode refuses an INSERT that
+leaves a NOT NULL column with no default and SQLite accepts it. So it joins the real-engine group beside
+`tests/Feature/Cart` and `tests/Feature/Checkout`, and the strict-mode cell beside `tests/Feature/SellerV3`, with
+`ADDED_SINCE_THE_SPLIT` recording the addition so the union stays pinned. MEASURED before declaring, not after:
+on MariaDB 10.11.14 with `DB_STRICT_TESTS=1`, `phpunit -c phpunit.mysql.xml tests/Feature/Shipping` is **35 tests,
+51 assertions, green, 4.2s**.
+
+**THE CENSUS THAT FOUND THIS, AND EVERY ONE OF ITS NEGATIVES.** The three passes of this family -- the coupon's four
+figures, these two delivery figures, and the wallet bonus cap that follows -- came from one mechanical sweep over
+every single-line validator rule in `app/` and `Modules/`: a field whose name is money- or count-shaped and whose
+rules name no bound and no rule object. It answered **51 hits**. The ones that are not defects are recorded here
+with the reason, so that nobody re-opens them:
+
+- a cart line's `quantity` is bounded inside `CartManager::update_cart_qty` (whose own comment records the earlier
+  measurement: two items totalling 6,100 became -276,950 once one line was set to -50);
+- `order_due_amount` is only ever compared with `$order['edit_due_amount']` and is never stored;
+- the customer wallet top-up `amount` is bounded by the `minimum_add_fund_amount` and `maximum_add_fund_amount`
+  settings;
+- the seller app's barcode `quantity` is `required` alone, but `ProductBarcodeSheetService::isAllowedQuantity()` is
+  `filter_var(..., FILTER_VALIDATE_INT, ['min_range' => 1, 'max_range' => MOST_LABELS])`, which is a harder bound
+  than a rule would be;
+- `clearance_sale_duration` is not a figure at all but a date RANGE string, and `ClearanceSaleSetupRequest`'s own
+  `withValidator` closure explodes it and refuses an invalid range;
+- the three shipping-method `duration` rules are free text ("3 days"), not figures;
+- the tax module's `quantity` and `addonQuantity` are declared in `Api/V1/TaxController::getCalculateTax`'s rules
+  and then never read by the handler, which calls `CalculateTaxService` with `storeData: false` and passes neither;
+- and the rest are the name alone -- `limit` as a page size, `discount_type`, `refund_status`, `refund_reason`,
+  `tax_identification_number`, `vacation_duration_type`, `tax_ids`.
