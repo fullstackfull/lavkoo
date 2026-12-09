@@ -7883,3 +7883,71 @@ the background, and three of its tests read this file. That run's result was the
 `tests/Unit/Ci` was re-run from a quiet tree afterwards: the 372/73,576 above is that clean run. The rule -- write nothing a
 running test reads -- exists because a green run over a tree that changed underneath it proves nothing, and noting the slip is
 cheaper than letting the number stand unqualified.
+
+## Round 19, sixty-first pass -- the whole-suite gate, and the one red it found in my own fixture
+
+The sixty passes above are the code. This pass is the testing the standing instruction asks for once they are
+done: `scripts/ci/gate-in-chunks.sh` over the whole suite on head `cce45149`, the ten chunks of
+`scripts/ci/gate-chunks.txt`, SQLite as `phpunit.xml` pins it, 3600s a chunk, 1h53m end to end.
+
+| chunk | verdict | tests | assertions | failures | errors | skipped | s |
+|---|---|---|---|---|---|---|---|
+| `unit` | **FAIL** | 3,348 | 829,391 | 1 | 0 | 151 | 267 |
+| `storefront` | PASS | 6,010 | 35,607 | 0 | 0 | 4 | 1,933 |
+| `security` | PASS | 4,854 | 19,369 | 0 | 0 | 17 | 1,013 |
+| `sales-channels` | PASS | 2,198 | 25,657 | 0 | 0 | 4 | 1,268 |
+| `fulfillment-platform-admin` | PASS | 2,949 | 37,595 | 0 | 0 | 66 | 574 |
+| `address-staff-scope` | PASS | 2,197 | 27,372 | 0 | 0 | 13 | 696 |
+| `catalogue-and-costs` | PASS | 1,119 | 4,881 | 0 | 0 | 5 | 235 |
+| `money-ledgers` | PASS | 1,370 | 48,630 | 0 | 0 | 158 | 196 |
+| `payments-and-marketplace` | PASS | 1,291 | 6,795 | 0 | 0 | 0 | 175 |
+| `checkout-and-the-rest` | PASS | 1,628 | 8,258 | 0 | 0 | 37 | 426 |
+| **total** | | **26,964** | **1,043,555** | **1** | **0** | **455** | **6,783** |
+
+**The one failure was not in the application and not in the sixty passes' work. It was in a FIXTURE I wrote:**
+
+```
+Tests\Unit\Architecture\HarnessMoneyColumnsMatchProductionTest
+ - tests/Support/BuildsReferralRewardWorld.php:173 declares refund_requests.amount decimal(21,12);
+   production has decimal(40,20) at 2026_05_07_000001_update_all_decimal_columns_to_40_20.php:78
+```
+
+`createRefundTables()` is mine, added in the fifty-sixth pass, and I copied the width from
+`2026_01_22_164519_update_refund_requests_amount_column.php:15` -- the column as it stood BEFORE the decimal
+sweep. The other forty decimals in that file were already `40, 20`; this was the only narrow one. Widened in
+`d311c3db`. The guard offers two ways out and only one of them is honest here: declaring an earlier state
+deliberately, in a comment, would have been a claim about these suites that is not true -- nothing in them is
+about the pre-sweep schema. The figure was a mistake, not a choice.
+
+**Why the guard reads the fixtures' text instead of trusting a green run.** Under `phpunit.xml` the width made
+no difference whatsoever: `SQLiteGrammar::typeDecimal()` (vendor, line 849) returns `numeric` for every
+precision, so `decimal(21,12)` and `decimal(40,20)` are the same column on SQLite and every row behaved alike.
+It is `phpunit.mysql.xml`, and CI's MySQL and MariaDB jobs, where a 21,12 column refuses figures production
+accepts -- so a test of that column would have been measuring a column that does not exist, and no amount of
+green SQLite would ever have said so. That is the entire argument for the guard, demonstrated on its author.
+
+**Edited while the gate was still running, and that was checked rather than assumed.** The rule this round has
+kept -- write nothing a running test reads -- was not broken, and the reason is measurable, not hopeful: every
+reader of a fixture's SOURCE TEXT lives in `tests/Unit/Architecture`, which is inside the chunk that had
+already finished; the nine chunks still to come match `tests/Support` only in
+`View::getFinder()->prependLocation()` paths, which is a view directory and not a fixture read; and the runtime
+effect on SQLite is nil. So no chunk had its tree changed underneath it. Even so, the commit could honestly
+speak for one chunk only, and `unit` was re-run alone on `d311c3db` afterwards: **PASS, 3,348 tests, 829,391
+assertions, 0 failures, 0 errors, 151 skipped, 229s.** So the suite is green on `d311c3db` in all ten chunks: nine
+from the gate itself and `unit` from a tree nothing was changing underneath it.
+
+**The lone `PHPUnit Deprecations: 1` is repo-wide and predates this round.** `--display-deprecations` does not
+itemize it; `--display-phpunit-deprecations` does: *"Your XML configuration validates against a deprecated
+schema. Migrate your XML configuration using --migrate-configuration!"* -- one notice about `phpunit.xml`
+itself, not a test. Deliberately not migrated here: that rewrites harness configuration for all 26,964 tests
+at once, which is its own change with its own gate, not a footnote to a verification run.
+
+**What the 455 skips are, since a skip can hide a hole.** Every one carries a reason, and all 455 were read
+and bucketed rather than counted: **327** need a real MySQL or MariaDB (`SQLite in memory is private to one
+process`, no `information_schema`, no row locks, no `YEAR()`/`MONTH()`, no declared column length, no
+executable comments -- the engines' own jobs run these); **120** are the migration up/down pairs that
+`changed nothing on a database built from the migrations alone, so running it twice proves nothing`; **6**
+need something this checkout has not got (`installation/backup/database.sql`, the generated-column engines,
+a `customer_market_wallet_accounts` table); **1** is strict-mode-only; **1** cannot run as root. 65 distinct
+reasons, no bare `markTestSkipped()` among them. Not one skip in this run is new, and not one is a test that
+used to run.
