@@ -891,9 +891,12 @@ class OrderController extends BaseController
         }
 
         if ($order['payment_status'] == 'paid') {
+            // The key the locales actually hold, which the two seller APIs ask for and this panel did not: its own spelling is in no
+            // language file, so `translate()` answered the humanised English and WROTE that English into the reader's own file (see
+            // `getOrPutTranslateMessageValueByKey`). One sentence, one key, Arabic in `sa`.
             return response()->json([
                 'status' => 0,
-                'message' => translate('when_payment_status_paid_then_you_can_not_change_payment_status_paid_to_unpaid.'),
+                'message' => translate('when_payment_status_paid_then_you_can`t_change_payment_status_paid_to_unpaid') . '.',
             ]);
         }
 

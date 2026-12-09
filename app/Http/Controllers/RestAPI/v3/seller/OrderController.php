@@ -776,7 +776,10 @@ class OrderController extends Controller
 
         if (isset($order)) {
             if ($order['payment_status'] == 'paid' && $request['payment_status'] != 'paid') {
-                return response()->json(['success' => 0, 'message' => translate('when_payment_status_paid_then_you_can_not_change_payment_status_paid_to_unpaid.')], 403);
+                // The key the locales hold, which this file's own `update_payment_status` already asks for and this line did not: its
+                // spelling is in no language file, so `translate()` answered the humanised English and WROTE that English into the
+                // reader's own file (`getOrPutTranslateMessageValueByKey`). One sentence, one key, Arabic in `sa`.
+                return response()->json(['success' => 0, 'message' => translate('when_payment_status_paid_then_you_can`t_change_payment_status_paid_to_unpaid') . '.'], 403);
             }
 
             if ($order['payment_method'] == 'offline_payment' && $order['payment_status'] == 'unpaid') {

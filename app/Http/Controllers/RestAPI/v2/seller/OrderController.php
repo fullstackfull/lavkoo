@@ -408,6 +408,22 @@ class OrderController extends Controller
                 return response()->json(['success' => 0, 'message' => translate("Customer account has been deleted. you can't update status!")], 202);
             }
 
+            /*
+             * Recording a payment is what this route is for; UN-recording one is not, and the seller's two other surfaces refuse it --
+             * `Vendor\Order\OrderController::updatePaymentStatus` by its own sentence and `RestAPI\v3\seller\OrderController` by this
+             * exact condition. Only the ADMIN may put a paid order back to unpaid, which is a deliberate role difference
+             * (`AnOrderPaymentStatusIsOneOfTheTwoTest`). Here it took money the shop had received out of the record, and two readers of
+             * that column act on it: the customer's digital download is refused unless the order is paid (`RestAPI\v1\OrderController`,
+             * `Payment_must_be_confirmed_first`), and a third-party courier is dispatched to collect the whole order amount in cash on
+             * an order already paid by card (`OrderManager`, `$cashCollection`), so the buyer is asked to pay a second time at the door.
+             */
+            if ($order->payment_status == 'paid' && $request['payment_status'] != 'paid') {
+                return response()->json([
+                    'success' => 0,
+                    'message' => translate('when_payment_status_paid_then_you_can`t_change_payment_status_paid_to_unpaid') . '.',
+                ], 403);
+            }
+
             $order->payment_status = $request['payment_status'];
             $order->save();
             return response()->json(['message' => translate('Payment status updated')], 200);
