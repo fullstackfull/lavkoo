@@ -15,7 +15,7 @@ use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
 
 /**
- * Ten actions of the admin catalogue were handed a row id and never asked whether a row of that id exists.
+ * Eleven actions of the admin catalogue were handed a row id and never asked whether a row of that id exists.
  *
  * The vendor panel asks in each of them, because there the question is also whose product it is. The admin panel may touch any product, so
  * the question was left out altogether -- and what the actions did instead was one of two things, both measured before this was written:
@@ -28,7 +28,7 @@ use Tests\TestCase;
  *    was, `deleteClearanceProduct` reported a removal the same way, `updateProductStatus` reported a status change after updating no row,
  *    and `addClearanceProduct` added the ids it found and said nothing about the ones it did not.
  *
- * `getRequestRestockListView` is the eleventh and a different shape: it wrapped `Carbon::createFromFormat` in a `try` and showed the
+ * `getRequestRestockListView` is the twelfth and a different shape: it wrapped `Carbon::createFromFormat` in a `try` and showed the
  * operator `$exception->getMessage()`, so a range with no ` - ` in it answered with the library's own words ("Undefined array key 1"). The
  * vendor panel checks the shape of the range and names it. That check is now on both sides, and the catch no longer quotes the library.
  *
@@ -225,5 +225,56 @@ class AnAdminProductActionAnswersAProductThatIsNotThereTest extends TestCase
 
         $this->assertSame([['type' => 'success', 'message' => translate('stock_clearance_product_removed_successfully')]], $this->toasts());
         $this->assertSame(0, DB::table('stock_clearance_products')->count());
+    }
+
+    public function test_a_stock_change_for_a_product_that_is_not_there_is_refused_not_crashed(): void
+    {
+        $before = DB::table('products')->orderBy('id')->pluck('current_stock', 'id')->all();
+
+        $response = $this->admin()->updateQuantity(
+            Request::create('/admin/products/update-quantity', 'POST', ['product_id' => self::NO_SUCH_ID, 'current_stock' => 99]),
+        );
+
+        $this->assertTrue($response->isRedirect());
+        $this->assertSame([['type' => 'error', 'message' => $this->refusal()]], $this->toasts());
+        $this->assertSame($before, DB::table('products')->orderBy('id')->pluck('current_stock', 'id')->all(), 'no row was named, so no stock may move');
+    }
+
+    public function test_a_stock_change_for_a_product_that_is_there_is_still_written(): void
+    {
+        $response = $this->admin()->updateQuantity(
+            Request::create('/admin/products/update-quantity', 'POST', ['product_id' => self::CLEARED_PRODUCT, 'current_stock' => 99]),
+        );
+
+        $this->assertTrue($response->isRedirect());
+        $this->assertSame([['type' => 'success', 'message' => translate('product_quantity_updated_successfully')]], $this->toasts());
+        $this->assertSame(99, (int) DB::table('products')->where('id', self::CLEARED_PRODUCT)->value('current_stock'));
+    }
+
+    public function test_a_negative_stock_is_still_the_answer_the_screen_gives_before_any_lookup(): void
+    {
+        $response = $this->admin()->updateQuantity(
+            Request::create('/admin/products/update-quantity', 'POST', ['product_id' => self::NO_SUCH_ID, 'current_stock' => -1]),
+        );
+
+        $this->assertTrue($response->isRedirect());
+        $this->assertSame([['type' => 'warning', 'message' => translate('product_quantity_can_not_be_less_than_0_')]], $this->toasts());
+    }
+
+    /**
+     * The fix is the caller's, not the helper's: a product that is not there is a mistake of whoever called, and the type is what caught it.
+     *
+     * Were these two parameters widened to `object|array|null` instead, every one of the six callers would go back to running the helper
+     * over nothing -- silently this time, which is how the stock screen's own bug would have been hidden rather than found.
+     */
+    public function test_the_restock_helper_still_refuses_a_product_that_is_not_there_by_its_type(): void
+    {
+        $parameters = (new \ReflectionMethod(\App\Traits\ProductTrait::class, 'updateRestockRequestListAndNotify'))->getParameters();
+
+        $this->assertSame(['product', 'updatedProduct'], array_map(static fn (\ReflectionParameter $parameter): string => $parameter->getName(), $parameters));
+
+        foreach ($parameters as $parameter) {
+            $this->assertFalse($parameter->getType()->allowsNull(), $parameter->getName() . ' must not accept null: the caller checks, not the helper');
+        }
     }
 }

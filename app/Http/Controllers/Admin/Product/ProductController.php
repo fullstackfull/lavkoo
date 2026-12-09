@@ -968,6 +968,13 @@ class ProductController extends BaseController
 
         if ($stockCount >= 0) {
             $product = $this->productRepo->getFirstWhere(params: ['id' => $request['product_id']]);
+            // The posted id names a product. Without this, an id matching no row ran an UPDATE over nothing and then handed the two nulls
+            // its own lookups returned to `updateRestockRequestListAndNotify(object|array, object|array)`, whose parameters are not
+            // nullable: a TypeError, answered to the operator as HTTP 500. The vendor twin refuses here, in this place, with this key.
+            if (!$product) {
+                ToastMagic::error(translate('product_not_found') . '!');
+                return back();
+            }
             $this->productRepo->updateByParams(params: ['id' => $request['product_id']], data: $dataArray);
             $updatedProduct = $this->productRepo->getFirstWhere(params: ['id' => $request['product_id']]);
             $this->updateRestockRequestListAndNotify(product: $product, updatedProduct: $updatedProduct);
