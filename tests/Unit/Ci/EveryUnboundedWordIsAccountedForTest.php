@@ -95,11 +95,8 @@ class EveryUnboundedWordIsAccountedForTest extends TestCase
                 . 'validateStockClearanceProductDiscount asks == \'product_wise\' and SKIPS the guard that refuses a flat per-product '
                 . 'discount above the lowest variation price -- the negative selling price closed from the size side in 70f2c0f0',
         ],
-        'app/Http/Controllers/Admin/Marketplace/InventoryAdjustmentController.php' => [
-            'reason' => 'index() hands the blade StockMovement::REASONS and the form is a CLOSED select over exactly those seven, while '
-                . 'adjust() validates required|string|max:60 and writes stock_movements.reason. The seller app\'s twin over the same column '
-                . 'asks in: over the same list',
-        ],
+        // The admin stock-adjustment `reason` was here. Closed: `adjust()` now asks the same
+        // `in:` over `StockMovement::REASONS` that the seller app's twin has always asked, so the net no longer reports it.
     ];
 
     private string $sandbox;
