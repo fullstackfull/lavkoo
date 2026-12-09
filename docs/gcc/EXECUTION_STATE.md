@@ -7672,3 +7672,52 @@ green** (8 PHPUnit deprecations, 210 skipped), 8m57s. The two refund tables and 
 column are opt-in, so the eleven other tests that use `BuildsReferralRewardWorld` pay nothing for them and none of
 them moved. `tests/Feature/Fulfillment` is long declared in the chunk list, the real-engine matrix group and the
 strict-mode cell, so nothing in CI changes. The migration register needed no rebuild: its counts did not move.
+
+## Round 19, fifty-seventh pass -- a word one side bounds alone, netted
+
+The sibling net to the fifty-fifth pass's. A figure is unbounded when nothing says what it may hold; a WORD is
+unbounded when one place in the tree spells out the vocabulary and another place writing the same column does not.
+That asymmetry is the evidence: the application itself already says what the column may hold.
+
+`docs/gcc/tools/which_words_one_side_bounds_alone.php` pairs rule lines by field name and reports a field asked for
+with `in:`, `Rule::in` or `Rule::enum` in one place and with no more than `required`/`nullable`/`sometimes` (plus
+`string`, `min:`, `max:`) in another. It answers **9 fields, 14 open hits**, every one read.
+
+It found the refund-status defect of the pass before this one on its own, as a check that the net sees what reading
+saw. And it has already shown the opposite: with `refund_status` bounded, the net stopped reporting it, which is why
+`tests/Unit/Ci/EveryUnboundedFigureIsAccountedForTest` went red on this same head -- its register still carried the
+two entries. Two entries retired. A register that fails when a defect is FIXED is the half that makes it a test
+rather than a document.
+
+**ONE REFINEMENT, AND IT IS LOAD-BEARING.** A FormRequest often asks `required` in `rules()` and the vocabulary in
+its `after()` validator: `Admin\SMSModuleUpdateRequest` does exactly that for `gateway`. A file that bounds a field
+anywhere is therefore not reported as open on it. Measured: without that rule the net reports 10 fields instead of 9,
+and the guard fails twice -- on the real tree and on the sandbox pair that plants the shape.
+
+**TWO REGISTERS, NOT ONE.** `ACCOUNTED_FOR` holds the 11 where the open side is right. `STILL_A_DEFECT` holds the 3
+where it is wrong, each naming what is wrong. Their union must be exactly the net's answer, and no field may be in
+both -- a field that is both excused and a defect says nothing. The split exists so that filing a hit cannot retire
+it: the three in `STILL_A_DEFECT` are the next three passes, and each entry comes out only when its defect is closed.
+
+The 11 read as right: the automation rule's `action` (the plugin registry refuses an unknown one three lines later,
+as a validation error); the Odoo reconciliation `channel` and mapping `sales_channel` and outbox `reason` (a filter
+over postings already written, a code kept for the remote ledger, and a 500-character note); both halves of the
+seller verification screen's `document_type` (an `<input list>` datalist, not a select, because the documents a
+market requires differ per market); DeliverySyria's `platform` (the courier's own identifier, beside three more of
+its kind); the return's own `reason` on `return_authorizations`, which is not `stock_movements.reason`; the login
+setup's `type` (the handler's own `if` is the bound, so an unknown word writes nothing); `AnalyticsRequest`'s `type`
+(the rule never runs -- nothing in the three repositories references that class, so it is dead code and a candidate
+for deletion rather than a bound); and the support ticket's `type` (a category word branched on nowhere).
+
+The 3 read as wrong, and each is now a task of its own: the payment-method form's `gateway`, where the 36-name
+`Rule::in` is a bare array element bounding an attribute named `0`; the clearance setup's `discount_type`, where an
+unknown word makes two readers of the column disagree and skips the guard that stops a negative selling price; and
+the admin stock-adjustment `reason`, whose own form is a closed select over the seven the writer does not ask for.
+
+**TEETH.** `tests/Unit/Ci/EveryUnboundedWordIsAccountedForTest` is 6 tests, 22 assertions, green. Two are
+calibration: one plants a bounded rule set and an open one for the same field in a sandbox tree and fails unless the
+net reports exactly the open one; the other plants the two-step FormRequest shape and fails if the net reports it.
+A reason must be longer than sixty characters here, twice the figures register's floor, because a word hit is a PAIR
+and a reason has to say something about both sides of it.
+
+**VERIFIED.** `tests/Unit/Ci` is 365 tests, 73,569 assertions, green.

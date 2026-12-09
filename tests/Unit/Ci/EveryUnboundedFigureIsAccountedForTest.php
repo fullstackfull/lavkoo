@@ -41,13 +41,14 @@ class EveryUnboundedFigureIsAccountedForTest extends TestCase
         'Modules/TaxModule/app/Http/Requests/SystemTaxSetupUpdateRequest.php' => [
             'tax_ids' => 'a list of tax row ids, not an amount of tax',
         ],
+        // `refund_status` was here as a word the handler compared against its own list. It is gone because cfaef273 gave it
+        // RefundRequest::STATUSES, so the net no longer reports it -- which is this register failing in the direction it was
+        // built for, and the reason it is a test rather than a document.
         'app/Http/Controllers/RestAPI/v2/seller/RefundController.php' => [
-            'refund_request_id' => 'an id; `refund` is the word that matched',
-            'refund_status' => 'a status word the handler compares against its own list',
+            'refund_request_id' => 'an id, not a figure; the word `refund` in its name is what the net matched on',
         ],
         'app/Http/Controllers/RestAPI/v3/seller/RefundController.php' => [
-            'refund_request_id' => 'an id; `refund` is the word that matched',
-            'refund_status' => 'a status word the handler compares against its own list',
+            'refund_request_id' => 'an id, not a figure; the word `refund` in its name is what the net matched on',
         ],
         'app/Http/Controllers/Web/UserProfileController.php' => [
             'refund_reason' => 'free text the customer types, matched only by the name ending in a word this net watches for',
