@@ -7488,3 +7488,78 @@ figure at all. Both halves are load-bearing and each is proved separately.
 were red on the tree before the fix. The directory it joins is already declared everywhere a directory has to be, so
 nothing in CI or in the chunked gate changes. The whole of `tests/Feature/Wallet`, with `tests/Unit/Ci` and
 `tests/Unit/Architecture` beside it, is 1,531 tests, 78,018 assertions, green, 3m26s.
+
+## Round 19, fifty-fourth pass -- one page of a list, asked for in nothing at all
+
+Nine rule sets in the REST API asked `'limit' => 'required'` and `'offset' => 'required'` and nothing else, and
+handed both figures straight to `->paginate($request['limit'], ['*'], 'page', $request['offset'])`. In this
+application `offset` is the paginator's FOURTH argument, so it is the page NUMBER and not a row count; the two
+Flutter apps count pages from 1.
+
+| where | what it pages |
+| --- | --- |
+| `RestAPI/v1/UserWalletController::list()` | a customer's wallet ledger |
+| `RestAPI/v1/UserLoyaltyController::list()` | a customer's points ledger |
+| `RestAPI/v1/ChatController::get_message()` | a customer's messages in one conversation |
+| `RestAPI/v2/seller/ChatController::get_message()` | a seller's messages |
+| `RestAPI/v3/seller/ChatController::get_message()` | the same, v3 |
+| `RestAPI/v2/delivery_man/ChatController::get_message()` | a courier's messages |
+| `RestAPI/v2/delivery_man/DeliveryManController::collected_cash_history()` | the cash a courier has handed in |
+| `RestAPI/v2/delivery_man/DeliveryManController::delivery_wise_earned()` | what a courier earned per delivery |
+| `RestAPI/v2/delivery_man/WithdrawController::getWithdrawListByApproved()` | a courier's withdrawals |
+
+**MEASURED, before anything was changed, on `/api/v1/customer/wallet/list` as a signed-in customer through the real
+`api` guard:**
+
+| what the caller sent | what the device was answered |
+| --- | --- |
+| `limit=banana` | `TypeError: Unsupported operand types: string * int` -- a 500 |
+| `limit=-5` | `QueryException: near "offset": syntax error` -- a 500 |
+| `offset=banana` | `TypeError: Unsupported operand types: string - int` -- a 500 |
+| `limit=0` | 200, and the answer says `"limit":0` while the query pages by the model's own default of 15 |
+| `offset=-3` | 200, and the answer says `"offset":-3` while the query answers page 1 |
+
+The two kinds of 500 are both raised inside the paginator and neither is catchable where the controller catches.
+`LengthAwarePaginator` works out `($page - 1) * $perPage`, which PHP 8 refuses for a non-numeric string -- and a
+`TypeError` is an `Error`, not an `Exception`, so a `catch (Exception)` never sees it. `Builder::limit()` DROPS a
+negative value instead of applying it, which leaves `select * from "wallet_transactions" offset 0`: a statement
+neither MySQL nor SQLite will parse. The remaining two are not crashes but answers that describe paging the query
+did not do.
+
+**THE FIX IS THE QUESTION THIS APPLICATION ALREADY ASKS ELSEWHERE.** `App\Enums\PagedList::SIZE_RULES` and
+`::PAGE_RULES` are `['required', 'integer', 'min:1']`, and all nine rule sets ask them. That is not invented here:
+`Address\AddressCatalogController` asks `['nullable', 'integer', 'min:1']` for the same field, and the tax module's
+V1 controller asks `'nullable|numeric'` for both. The nine were the asymmetry, not the fix.
+
+**NO CEILING, and that is a decision with a reason.** A `max:` on a page size is a product decision about how much
+of a list a device may pull in one request, and it would be a new refusal rather than the closing of a crash. Both
+apps were read before choosing: every `limit` literal in the customer app's `lib/` is 10, 20, 24, 30 or 100 and
+every one in the seller app's is 1, 10, 20, 25, 30 or 50; every `offset` literal in either app, all 258 of them, is
+`1`. Three figures that looked smaller were read and are not requests: two debug `print`/`log` strings
+(`"===limit=1234=>"`, `"===limit=45678=>"`) and a `const double limit = 0.5` in an onboarding animation. `integer|min:1` refuses nothing either app sends today -- `min:1` on the
+page is exactly where both apps start -- and a ceiling of, say, 100 would refuse a screen that is shipped. There is
+a test asserting no rule in either set starts with `max:`, so adding one is a deliberate act and not a drift.
+
+`required` is untouched: a list asked for with no paging at all was refused before and still is, and there is a
+test for that too.
+
+**WHAT IS DRIVEN AND WHAT IS ASKED.** The two customer v1 lists are driven as real requests through the `api`
+guard, for each of the five inputs above and for the four paging pairs the apps really send, and the answer's own
+`limit` and `offset` keys are read back. The other seven rule sets are the same two fields asked through the same
+two constants; they are covered the way their routes can be without seven guards' worth of fixture: the constants
+are put to a real `Validator`, and all nine call sites are read to confirm each names the constant and no longer
+holds the old sentence. A tenth test sweeps `app/` and `Modules/` for `'limit' => 'required'` and
+`'offset' => 'required'` and must find none -- excluding the one file that records the old sentence in its own
+documentation, `app/Enums/PagedList.php`, because reading a tool's documentation as a call site would make the
+sweep report the fix.
+
+**TEETH.** `tests/Feature/Api/APageOfAListIsAskedForInNumbersTest` is 19 tests, 109 assertions, green. On the tree
+before the fix (the nine rule sets as they were) **12 of the 19 were red**. Taking `integer` out of both constants
+gives 12 failures; taking `min:1` out instead gives 8. Both halves are load-bearing and each was measured on its
+own.
+
+**VERIFIED.** Every directory this pass touches or could touch was run together after the change:
+`tests/Feature/Api tests/Feature/CustomerApi tests/Feature/Security tests/Feature/Fulfillment tests/Unit/Ci
+tests/Unit/Architecture` is **7,525 tests, 103,898 assertions, green** (8 PHPUnit deprecations, 219 skipped), with no
+failures and no errors. `tests/Feature/Api` is already named in `scripts/ci/gate-chunks.txt`, in the real-engine
+matrix group and in the strict-mode cell, so nothing in CI or in the chunked gate changes for it.
