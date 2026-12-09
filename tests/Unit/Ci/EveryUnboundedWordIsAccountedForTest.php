@@ -84,11 +84,10 @@ class EveryUnboundedWordIsAccountedForTest extends TestCase
      * @var array<string, array<string, string>> path => field => what is wrong, and where it is being closed
      */
     private const STILL_A_DEFECT = [
-        'app/Http/Requests/Admin/PaymentMethodUpdateRequest.php' => [
-            'gateway' => 'the 36-name Rule::in beside it is a bare ARRAY ELEMENT, so it bounds an attribute named 0 that no request '
-                . 'carries: measured, the validator holds rules for ["gateway", 0, "mode"] and gateway=banana is accepted. The list has '
-                . 'never refused anything. Not a straight attach: DEFAULT_PAYMENT_GATEWAYS holds mtn_cash, which that literal omits',
-        ],
+        // The payment-method `gateway` was here, the last of the three. Closed: the list is attached to its own field and
+        // derived from GlobalConstant::configurablePaymentGateways(), so a word the screen does not configure is refused --
+        // and the dead read that answered a 500 from inside rules() before any rule could is gone. See
+        // Tests\Unit\Ci\NoRuleBoundsAFieldByItsPositionTest, the census for the shape itself.
         // The clearance setup's `discount_type` was here. Closed: all three writers of the column -- both panels'
         // ClearanceSaleSetupRequest and the seller API route that validated nothing -- now ask Rule::in over
         // StockClearanceSetup::DISCOUNT_TYPES, and the activation guard asks `!= 'flat'` the way its own write side asks.

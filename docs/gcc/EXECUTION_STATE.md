@@ -7816,3 +7816,70 @@ is how a register stops being evidence.
 
 **VERIFIED.** `tests/Feature/Catalog tests/Feature/Marketplace tests/Feature/SellerV3` is 984 tests / 3,025 assertions green;
 `tests/Unit/Ci` is 365 tests / 73,566 assertions green. The four non-test gates pass.
+
+## Round 19, sixtieth pass -- a rule that bounds a field named by its position
+
+`PaymentMethodUpdateRequest::rules()` listed 36 payment-gateway names in a `Rule::in(...)` written on a line of its own, directly
+under `'gateway' => 'required'`:
+
+```php
+$validationRules = [
+    'gateway' => 'required',
+    Rule::in(['ssl_commerz', 'sixcash', ... 'momo']),   // no `=>` of its own
+    'mode' => 'required|in:live,test',
+];
+```
+
+With no key of its own that entry takes the array's next integer key, so the list became the rule set of an attribute named `0`
+-- and no request carries a field called `0`. Measured: the array's keys were `['gateway', 0, 'mode']`. The list refused nothing
+for the life of the file, while reading as if it bounded the field above it. Nothing complains: the array is valid, the rule set
+is valid, and the attribute never arrives. That is why this family is **netted rather than looked for**.
+
+**The literal could not have been attached as it stood.** It was typed out rather than read, and had fallen four gateways behind
+the list the screen reads: `mtn_cash` -- which has its own validation branch in this very file, its own controller, its own
+`mtn_cash_transactions`/`mtn_cash_terminals` tables and its own card on the screen -- plus `cashfree`, `instamojo` and
+`phonepe`. Attaching it verbatim would have made each of them unconfigurable, which is a worse defect than the dead rule.
+`GlobalConstant::configurablePaymentGateways()` therefore DERIVES the vocabulary from `GATEWAYS_PAYMENT_METHODS`, the list the
+screen itself reads, plus `PAYMENT_CONFIG_KEYS_THAT_ARE_NOT_GATEWAYS` -- the two keys the literal carried beyond any gateway
+list, `cash_after_service` and `digital_payment`, each of which has a branch in this file. Nothing in the repository reads a
+`payment_config` row under either name, so they are kept rather than quietly dropped: the point of the bound is to refuse a word
+nothing handles, not to withdraw one that is handled.
+
+**The second half is what makes the bound reachable, and it was not in the original plan for this pass.**
+`getAdditionalDataRules()` opened by reading the gateway's stored row and indexing it unconditionally, to compute
+`$gatewayImgPath` and `$isFileExist` -- two locals that nothing afterwards reads. With no row for the posted gateway that index
+is a warning, which Laravel raises as an ErrorException, so a save naming an unknown gateway answered a **500 from inside
+`rules()`, before any rule could refuse it**. This was found by the test erroring rather than failing, and it corrects what this
+pass was going to claim: the screen was not an open door that wrote a row under any word, it was a 500. The dead block is gone;
+with it goes the only reader of that row, and so the injected `SettingRepositoryInterface`, its property and its constructor
+override. The refusal now reaches the admin instead of an error page.
+
+**The third census.** `docs/gcc/tools/which_rules_bound_a_field_by_its_position.php` reads `app/` and `Modules/`, tracking
+bracket depth with quoted strings removed so that the elements of a per-field rule list -- the commonest shape in the tree -- are
+never reported. Over the whole tree it now reports ONE file: `PasswordPolicy`, where positional keys are the point, since its
+`rules()` returns a rule LIST for one field (`@return array<int, string>`, spread by callers as `'password' => ...->rules()`).
+`tests/Unit/Ci/NoRuleBoundsAFieldByItsPositionTest` is the register that reads it, failing in both directions, with
+`STILL_A_DEFECT` empty -- the claim that every instance in the tree is now either fixed or excused. Its two calibrations plant a
+detached `Rule::in` (must be reported) and a per-field list spread over lines (must not).
+
+**Teeth.** Of the 20 cases across `tests/Feature/Payments/APaymentGatewayIsOneTheScreenConfiguresTest` and the register, **14
+were red before this change** -- 11 as errors, which is the 500 inside `rules()`, and 3 as failures, which is the dead rule and
+the census.
+
+**Left alone and named rather than mixed in.** `rules()` WRITES for one gateway: the `paymob_accept` branch calls
+`Setting::updateOrCreate` when neither a supported country nor a secret key was posted. A validator that writes a row is its own
+question, and the test declares `addon_settings` so that asking the rule set about that gateway does not fall over.
+
+**This closes the third and last hit of the word census's `STILL_A_DEFECT`.** The register that opened at three open defects in
+the fifty-seventh pass is now empty of them.
+
+**VERIFIED.** `tests/Feature/Payments tests/Feature/Payment tests/Feature/MyFatoorah tests/Feature/Marketplace
+tests/Feature/Marketing` is 1,291 tests / 6,795 assertions green; `tests/Unit/Ci` is 372 tests / 73,576 assertions green. The
+four non-test gates pass. `docs/gcc/MIGRATION_REGISTER.md` was rebuilt, because its last column counts the test files
+exercising each migration and the two new test files moved one count -- the same correction task #95 made.
+
+**One process note, against myself.** This pass's EXECUTION_STATE text was appended while `tests/Unit/Ci` was still running in
+the background, and three of its tests read this file. That run's result was therefore not evidence for this file's state, and
+`tests/Unit/Ci` was re-run from a quiet tree afterwards: the 372/73,576 above is that clean run. The rule -- write nothing a
+running test reads -- exists because a green run over a tree that changed underneath it proves nothing, and noting the slip is
+cheaper than letting the number stand unqualified.
