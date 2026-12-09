@@ -103,7 +103,7 @@ class DeliveryManController extends Controller
             'password' => bcrypt($request->password),
         ]);
 
-        return response()->json(['message' => translate('Delivery-man_added_successfully!')], 200);
+        return response()->json(['message' => translate('delivery_man_added_successfully')], 200);
 
     }
 
@@ -171,7 +171,7 @@ class DeliveryManController extends Controller
         $delivery_man->password = strlen($request->password) > 1 ? bcrypt($request->password) : $delivery_man['password'];
         $delivery_man->save();
 
-        return response()->json(['message' => translate('Delivery_man_updated_successfully!')], 200);
+        return response()->json(['message' => translate('delivery_man_updated_successfully')], 200);
     }
 
     public function details(Request $request, $id): JsonResponse

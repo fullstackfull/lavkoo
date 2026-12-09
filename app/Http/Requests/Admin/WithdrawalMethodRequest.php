@@ -35,7 +35,7 @@ class WithdrawalMethodRequest extends Request
     public function messages(): array
     {
         return [
-            'method_name.required' => translate('The method name field is required.'),
+            'method_name.required' => translate('The_method_name_field_is_required'),
             'field_type.required' => translate('The field type field is required.'),
             'field_type.array' => translate('The field type must be an array.'),
             'field_name.required' => translate('The field name field is required.'),

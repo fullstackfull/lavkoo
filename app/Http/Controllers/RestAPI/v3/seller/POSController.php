@@ -172,7 +172,7 @@ class POSController extends Controller
             'message' => translate('thank_you_for_joining') . ' ' . getWebConfig(name: 'company_name') . '.' . translate('if_you_want_to_become_a_registered_customer_then_reset_your_password_below_by_using_this_phone') . ' ' . ($request['phone']) . '.' . translate('then_you’ll_be_able_to_explore_the_website_and_app_as_a_registered_customer') . '.',
         ];
         event(new CustomerRegistrationEvent(email: $request['email'], data: $data));
-        return response()->json(['message' => translate('customer added successfully!')], 200);
+        return response()->json(['message' => translate('customer_added_successfully')], 200);
     }
 
     public function customers(Request $request):JsonResponse

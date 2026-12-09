@@ -32,11 +32,11 @@ class ProductUploadImageRequest extends Request
     public function messages(): array
     {
         return [
-            'image.required' => translate('Image is required!'),
-            'image.max'      => translate('Image size must not exceed') . ' ' . getFileUploadMaxSize(). ' ' .'MB!',
-            'image.mimes' => translate('The image must be a file of type: ') . getFileUploadFormats(skip: ['.svg'], asMessage: true),
-            'type.required'  => translate('Type is required!'),
-            'type.in'        => translate('Invalid type provided!'),
+            'image.required' => translate('image_is_required'),
+            'image.max'      => translate('Image_size_must_not_exceed') . ' ' . getFileUploadMaxSize(). ' ' .'MB!',
+            'image.mimes' => translate('The_image_must_be_a_file_of_type:') . getFileUploadFormats(skip: ['.svg'], asMessage: true),
+            'type.required'  => translate('Type_is_required!'),
+            'type.in'        => translate('Invalid_type_provided!'),
         ];
     }
 

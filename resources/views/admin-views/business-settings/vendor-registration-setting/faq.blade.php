@@ -92,7 +92,7 @@
                                     <div class="form-group">
                                         <label class="form-label" for="">{{ translate('Answer') }}
                                             <span class="text-danger">*</span>
-                                            <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Provide a clear and helpful answer to the question. Keep it concise but detailed enough to fully address the vendor’s concern.') }}" data-bs-title="{{ translate('Provide a clear and helpful answer to the question. Keep it concise but detailed enough to fully address the vendor’s concern.') }}">
+                                            <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Provide_a_clear_and_helpful_answer_to_the_question._Keep_it_concise_but_detailed_enough_to_fully_address_the_vendor’s_concern.') }}" data-bs-title="{{ translate('Provide_a_clear_and_helpful_answer_to_the_question._Keep_it_concise_but_detailed_enough_to_fully_address_the_vendor’s_concern.') }}">
                                                 <i class="fi fi-sr-info"></i>
                                             </span>
                                         </label>

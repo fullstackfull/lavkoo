@@ -284,7 +284,7 @@ class CartController extends BaseController
         session()->forget(SessionKey::CART_NAME);
         session()->forget(session(SessionKey::CURRENT_USER));
         session()->forget(SessionKey::CURRENT_USER);
-        ToastMagic::success(translate('Cart has been cleared'));
+        ToastMagic::success(translate('Cart_has_been_cleared'));
         return redirect()->route('admin.pos.index');
     }
 

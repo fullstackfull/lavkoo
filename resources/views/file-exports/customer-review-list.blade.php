@@ -42,7 +42,7 @@
                 <tr >
                     <td > {{++$key}}	</td>
                     <td> {{$item?->product?->name ?? translate('product_not_found')}}	</td>
-                    <td>{{ucwords(($item->customer?->f_name ?? translate('customer_not_found')).' '.$item->customer?->l_name)}}</td>
+                    <td>{{ucwords(($item->customer?->f_name ?? translate('Customer_not_found!')).' '.$item->customer?->l_name)}}</td>
                     @if(isset($data['data-from']) && $data['data-from'] == 'admin')
                     <td> {{ucwords($item?->product?->seller?->shop->name ?? translate('store_not_found'))}}	</td>
                     @endif

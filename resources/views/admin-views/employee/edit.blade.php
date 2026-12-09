@@ -139,7 +139,7 @@
                                                         {{ translate('Employee_Identity_Image') }}
                                                     </label>
                                                     <p class="fs-12 mb-0">
-                                                        {{ translate('Upload the documents that help verify and identify the employee.') }}
+                                                        {{ translate('Upload_the_documents_that_help_verify_and_identify_the_employee.') }}
                                                     </p>
                                                 </div>
                                                 <div class="d-flex flex-column">

@@ -458,7 +458,7 @@ trait OrderEditManager
             }
 
             if ($currentStock <= 0) {
-                return $this->getRefusedEditOrderSummary(order: $order, message: translate('Out of stock'));
+                return $this->getRefusedEditOrderSummary(order: $order, message: translate('out_of_stock'));
             }
         }
 
@@ -554,7 +554,7 @@ trait OrderEditManager
 
         return [
             'status' => 'success',
-            'message' => translate('Order Amount Calculation Success'),
+            'message' => translate('Order_Amount_Calculation_Success'),
             'order_data' => $orderArray,
             'order_amount' => $orderAmount,
             'edit_due_amount' => $orderDueAmount,

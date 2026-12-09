@@ -34,10 +34,10 @@
                                             {{ translate('Download the format file to get the required column structure.') }}
                                         </li>
                                         <li class="text-dark fs-12">
-                                            {{ translate('Check the example file for accurate data input guidance.') }}
+                                            {{ translate('Check_the_example_file_for_accurate_data_input_guidance.') }}
                                         </li>
                                         <li class="text-dark fs-12">
-                                            {{ translate('Please upload the xlsx or excel file') }}
+                                            {{ translate('Please_upload_the_xlsx_or_excel_file') }}
                                         </li>
                                     </ul>
                                 </div>
@@ -60,13 +60,13 @@
                                     </div>
                                     <ul class="d-flex flex-column gap-10 ps-3 list-group">
                                         <li class="text-dark fs-12">
-                                            {{ translate('Ensure all required columns in your Excel file are complete and match the downloaded format.') }}
+                                            {{ translate('Ensure_all_required_columns_in_your_Excel_file_are_complete_and_match_the_downloaded_format.') }}
                                         </li>
                                         <li class="text-dark fs-12">
-                                            {{ translate('Check your data before uploading to avoid errors.') }}
+                                            {{ translate('Check_your_data_before_uploading_to_avoid_errors.') }}
                                         </li>
                                         <li class="text-dark fs-12">
-                                            {{ translate('The system will automatically align columns during the final import') }}
+                                            {{ translate('The_system_will_automatically_align_columns_during_the_final_import') }}
                                         </li>
                                     </ul>
                                 </div>
@@ -89,13 +89,13 @@
                                     </div>
                                     <ul class="d-flex flex-column gap-10 ps-3 list-group">
                                         <li class="text-dark fs-12">
-                                            {{ translate('Upload your completed Excel or xlsx file using the upload tool.') }}
+                                            {{ translate('Upload_your_completed_Excel_or_xlsx_file_using_the_upload_tool.') }}
                                         </li>
                                         <li class="text-dark fs-12">
-                                            {{ translate('Review the validation report for any errors.') }}
+                                            {{ translate('Review_the_validation_report_for_any_errors.') }}
                                         </li>
                                         <li class="text-dark fs-12">
-                                            {{ translate('After resolving errors, click "Import" to finalise adding products to your store') }}
+                                            {{ translate('After_resolving_errors,_click_Import_to_finalise_adding_products_to_your_store') }}
                                         </li>
                                     </ul>
                                 </div>
@@ -120,7 +120,7 @@
             <div class="card rest-part">
                 <div class="card-body">
                     <div class="text-center mb-20">
-                        <h3 class="mb-0 fs16">{{translate("Import items file")}} ?</h3>
+                        <h3 class="mb-0 fs16">{{translate("Import_items_file")}} ?</h3>
                     </div>
                     @include('admin-views.product.partials._bulk-import-country')
                     <div class="form-group mb-20">

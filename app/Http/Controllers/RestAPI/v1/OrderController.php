@@ -298,7 +298,7 @@ class OrderController extends Controller
             $shippingAddress = ShippingAddress::where(['customer_id' => $request['guest_id'], 'is_guest' => 1, 'id' => $request->input('address_id')])->first();
             if ($request['is_check_create_account'] && $shippingAddress) {
                 if (User::where(['email' => $shippingAddress['email']])->orWhere(['phone' => $shippingAddress['phone']])->first()) {
-                    return response()->json(['message' => translate('Already_registered ')], 403);
+                    return response()->json(['message' => translate('Already_registered')], 403);
                 } else {
                     $newCustomerRegister = self::addNewCustomer(request: $request, address: $shippingAddress);
                 }
@@ -321,7 +321,7 @@ class OrderController extends Controller
                     $billingAddress = ShippingAddress::where(['customer_id' => $request['guest_id'], 'is_guest' => 1, 'id' => $request->input('billing_address_id')])->first();
                     if ($request['is_check_create_account'] && $billingAddress && $request['address_id'] == null) {
                         if (User::where(['email' => $billingAddress['email']])->orWhere(['phone' => $billingAddress['phone']])->first()) {
-                            return response()->json(['message' => translate('Already_registered ')], 403);
+                            return response()->json(['message' => translate('Already_registered')], 403);
                         } else {
                             $newCustomerRegister = self::addNewCustomer(request: $request, address: $billingAddress);
                         }
@@ -430,7 +430,7 @@ class OrderController extends Controller
             $shippingAddress = ShippingAddress::where(['customer_id' => $request['guest_id'], 'is_guest' => 1, 'id' => $request->input('address_id')])->first();
             if ($request['is_check_create_account'] && $shippingAddress) {
                 if (User::where(['email' => $shippingAddress['email']])->orWhere(['phone' => $shippingAddress['phone']])->first()) {
-                    return response()->json(['message' => translate('Already_registered ')], 403);
+                    return response()->json(['message' => translate('Already_registered')], 403);
                 } else {
                     $newCustomerRegister = self::addNewCustomer(request: $request, address: $shippingAddress);
                 }
@@ -453,7 +453,7 @@ class OrderController extends Controller
                     $billingAddress = ShippingAddress::where(['customer_id' => $request['guest_id'], 'is_guest' => 1, 'id' => $request->input('billing_address_id')])->first();
                     if ($request['is_check_create_account'] && $billingAddress && $request['address_id'] == null) {
                         if (User::where(['email' => $billingAddress['email']])->orWhere(['phone' => $billingAddress['phone']])->first()) {
-                            return response()->json(['message' => translate('Already_registered ')], 403);
+                            return response()->json(['message' => translate('Already_registered')], 403);
                         } else {
                             $newCustomerRegister = self::addNewCustomer(request: $request, address: $billingAddress);
                         }

@@ -470,7 +470,7 @@ class DeliveryManController extends Controller
         }
         return response()->json([
             'errors' => [
-                ['code' => 'order', 'message' => translate('not found!')]
+                ['code' => 'order', 'message' => translate('not_found')]
             ]
         ], 404);
     }
@@ -617,7 +617,7 @@ class DeliveryManController extends Controller
         }
 
         if ($delivery_man->save()) {
-            return response()->json(['message' => translate('Profile updated successfully')], 200);
+            return response()->json(['message' => translate('profile_updated_successfully')], 200);
         } else {
             return response()->json(['message' => translate('Profile update failed!'), 403]);
         }
@@ -731,7 +731,7 @@ class DeliveryManController extends Controller
         } else {
             $dm->is_online = $request->is_online;
             $dm->save();
-            return response()->json(["message" => translate("update successfully!")], 200);
+            return response()->json(["message" => translate("update_successfully")], 200);
         }
     }
 
@@ -780,19 +780,19 @@ class DeliveryManController extends Controller
             return response()->json([
                 'errors' => [[
                     'code' => 'review',
-                    'message' => translate('not_found!')]
+                    'message' => translate('not_found')]
                 ]], 404);
         }
         $get_review->is_saved = $request->is_saved;
 
         if ($get_review->save()) {
-            return response()->json(['message' => translate('update_successfully!')], 200);
+            return response()->json(['message' => translate('update_successfully')], 200);
 
         }
         return response()->json([
             'errors' => [[
                 'code' => 'update',
-                'message' => translate('failed!')]
+                'message' => translate('failed')]
             ]], 403);
 
     }

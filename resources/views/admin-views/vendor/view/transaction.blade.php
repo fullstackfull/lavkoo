@@ -183,7 +183,7 @@
                             @endif
                         </td>
                         <td>
-                            {{ $transaction->order->is_guest ? translate('guest_customer'):($transaction->order->customer ? $transaction->order->customer->f_name.' '.$transaction->order->customer->l_name : translate('customer_not_found')) }}
+                            {{ $transaction->order->is_guest ? translate('guest_customer'):($transaction->order->customer ? $transaction->order->customer->f_name.' '.$transaction->order->customer->l_name : translate('Customer_not_found!')) }}
                         </td>
                         <td><span class="k-num">{{$transaction['order_id']}}</span></td>
                         <td><span class="k-num">{{$transaction['transaction_id']}}</span></td>

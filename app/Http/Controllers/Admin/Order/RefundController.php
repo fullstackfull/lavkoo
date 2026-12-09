@@ -87,7 +87,7 @@ class RefundController extends BaseController
     {
         $refund = $this->refundRequestRepo->getFirstWhere(params: ['id' => $id], relations: ['order.details']);
         if (!$refund || !$refund?->orderDetails) {
-            ToastMagic::error(translate('Refund Details not found'));
+            ToastMagic::error(translate('Refund_Details_not_found'));
             return back();
         }
         $order = $refund->order;

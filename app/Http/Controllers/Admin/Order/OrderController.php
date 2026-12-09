@@ -279,7 +279,7 @@ class OrderController extends BaseController
              * sum that moves below is `$returnAmount`, the stored text.
              */
             if (!DecimalAmount::same($validated['amount'], $returnAmount)) {
-                ToastMagic::error(translate('Return amount must be equal to return amount'));
+                ToastMagic::error(translate('Return_amount_must_be_equal_to_return_amount'));
                 return redirect()->back();
             }
             DB::beginTransaction();
@@ -290,7 +290,7 @@ class OrderController extends BaseController
             // amount back and the operator can try again.
             if (!$claims->claimReturnAmount(orderId: $validated['order_id'], amount: $returnAmount)) {
                 DB::rollBack();
-                ToastMagic::error(translate('Return amount must be equal to return amount'));
+                ToastMagic::error(translate('Return_amount_must_be_equal_to_return_amount'));
                 return redirect()->back();
             }
 

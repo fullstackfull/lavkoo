@@ -43,7 +43,7 @@
                         <label for="" class="form-label">
                             {{ translate('Start_Date') }}
                             <span class="tooltip-icon" data-bs-toggle="tooltip"
-                                  data-bs-title="{{ translate('Choose the date to start showing orders from') }}">
+                                  data-bs-title="{{ translate('Choose_the_date_to_start_showing_orders_from') }}">
                                 <i class="fi fi-sr-info"></i>
                             </span>
                         </label>
@@ -54,7 +54,7 @@
                         <label for="" class="form-label">
                             {{ translate('End_Date') }}
                             <span class="tooltip-icon" data-bs-toggle="tooltip"
-                                  data-bs-title="{{ translate('Choose the date to show orders up to') }}">
+                                  data-bs-title="{{ translate('Choose_the_date_to_show_orders_up_to') }}">
                                 <i class="fi fi-sr-info"></i>
                             </span>
                         </label>

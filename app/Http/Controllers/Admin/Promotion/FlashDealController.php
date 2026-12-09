@@ -117,7 +117,7 @@ class FlashDealController extends BaseController
     {
         $this->flashDealRepo->updateWhere(params: ['status' => 1, 'deal_type' => 'flash_deal'], data: ['status' => 0]);
         $this->flashDealRepo->update(id: $request['id'], data: ['status' => $request->get('status', 0)]);
-        ToastMagic::success(translate('Flash_deal_status_updated'));
+        ToastMagic::success(translate('Flash_deal_status_updated!'));
         return redirect()->route('admin.deal.flash');
     }
 

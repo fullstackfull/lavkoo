@@ -27,7 +27,7 @@ class AnalyticsRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'type.required' => translate('type_is_required'),
+            'type.required' => translate('Type_is_required!'),
             'value.required' => translate('id_is_required'),
         ];
     }

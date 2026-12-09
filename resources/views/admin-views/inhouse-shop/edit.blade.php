@@ -45,7 +45,7 @@
                             <div class="mb-3 mb-sm-20">
                                 <h3>{{ translate('Shop_Name') }}</h3>
                                 <p class="fs-12 mb-0">
-                                    {{ translate('Here you can set your brand logo for website and app.') }}
+                                    {{ translate('here_you_can_set_your_brand_logo_for_website_and_app.') }}
                                 </p>
                             </div>
 

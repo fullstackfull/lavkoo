@@ -22,9 +22,9 @@
             <div class="card-body">
                 <div class="row g-2 align-items-center">
                     <div class="col-md-8 col-xl-9">
-                        <h2>{{ translate('Show Clearance Offer in Home Page') }}</h2>
+                        <h2>{{ translate('Show_Clearance_Offer_in_Home_Page') }}</h2>
                         <p class="m-0">
-                            {{ translate('You_can_highlight_all clearance offer products in home page to increase customer reach') }}
+                            {{ translate('You_can_highlight_all_clearance_offer_products_in_home_page_to_increase_customer_reach') }}
                         </p>
                     </div>
                     <div class="col-md-4 col-xl-3">
@@ -62,9 +62,9 @@
         <div class="card mb-3">
             <div class="card-body">
                 <div class="border-bottom pb-3">
-                    <h3>{{ translate('Add Vendor') }}</h3>
+                    <h3>{{ translate('Add_Vendor') }}</h3>
                     <p>
-                        {{ translate('Alongside with your in-house product , you can highlight vendor’s product who has activate their clearance offer.') }}
+                        {{ translate('Alongside_with_your_in-house_product_,_you_can_highlight_vendor’s_product_who_has_activate_their_clearance_offer.') }}
                     </p>
                 </div>
                 <div class="mt-3">

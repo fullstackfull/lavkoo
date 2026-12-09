@@ -82,7 +82,7 @@
                                 <th>{{ translate('product Name') }}</th>
                                 <th>{{ translate('Shop') }}</th>
                                 <th class="text-center">{{ translate('product Type') }}</th>
-                                <th>{{ translate('Unit Price') }}</th>
+                                <th>{{ translate('unit_price') }}</th>
                                 <th class="text-center">{{ translate('Stock') }}</th>
                                 <th class="text-center">{{ translate('Action') }}</th>
                             </tr>

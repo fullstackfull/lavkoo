@@ -54,7 +54,7 @@ class BonusSetupRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'title.required' => translate('The_title_field_is_required.'),
+            'title.required' => translate('the_title_field_is_required'),
             'bonus_type.required' => translate('The_bonus_type_field_is_required.'),
             'bonus_amount.required' => translate('The_bonus_amount_field_is_required.'),
             'bonus_amount.numeric' => translate('The_bonus_amount_must_be_a_numeric_value.'),

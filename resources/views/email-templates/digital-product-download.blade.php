@@ -215,8 +215,8 @@ $direction = Session::get('direction');
             <h3 class="mb-1" id="mail-body">{{ translate('hi').' '.$data['order']->customer['f_name'].',' }}</h3>
             <div
                 class="mb-1">{{translate('thank_you_for_choosing_').$companyName.'! '.translate('your_digital_product_is_ready_for_download').'.'.translate('to_download_your_product').','.translate('_use_your_email_')}}
-                <span style="color: #0a53be;">{{$data['order']->customer['email']}}</span>{{translate('_and')}}
-                <strong>{{translate('_order').'# '.$data['order']->id. translate('_below')}}</strong></div>
+                <span style="color: #0a53be;">{{$data['order']->customer['email']}}</span>{{translate('and')}}
+                <strong>{{translate('order').'# '.$data['order']->id. translate('_below')}}</strong></div>
             <br>
             <table class="order-body-table" style="width: 100%;background: #E9F6FF">
                 <tr>
@@ -275,7 +275,7 @@ $direction = Session::get('direction');
             <hr>
             <div class="mb-2" id="mail-footer">
                 {{ translate('please_')}}
-                <a href="{{route('contacts')}}" target="_blank">{{ translate('_contact_us')}}</a>
+                <a href="{{route('contacts')}}" target="_blank">{{ translate('contact_Us')}}</a>
                 {{ translate('_for_any_queries').','.translate('_we_are_always_happy_to_help').'.' }}
             </div>
             <div>

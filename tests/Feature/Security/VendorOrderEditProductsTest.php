@@ -678,7 +678,7 @@ class VendorOrderEditProductsTest extends VendorPanelTestCase
 
         $saved = $this->saveTheEditAsAnAdmin();
 
-        $saved->assertOk()->assertJson(['status' => 'error', 'message' => translate('Order can only be edited when the order status is Pending or Confirmed.')]);
+        $saved->assertOk()->assertJson(['status' => 'error', 'message' => translate('Order_can_only_be_edited_when_the_order_status_is_Pending_or_Confirmed.')]);
         $this->assertSame(0, DB::table('order_edit_histories')->count(), 'an edit was recorded');
         $this->assertSame(0, (int) DB::table('orders')->where('id', self::ORDER)->value('edited_status'));
     }

@@ -53,7 +53,7 @@ class shippingController extends Controller
         }
 
         return response()->json([
-            'message' => translate('successfully updated')
+            'message' => translate('successfully_updated')
         ]);
     }
 

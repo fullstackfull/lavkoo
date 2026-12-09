@@ -30,9 +30,9 @@ class SellerUpdateRequest extends FormRequest
     public function messages(): array
     {
        return [
-           'image.required' => translate('Profile image is required.'),
-           'image.mimes' => translate('The profile image must be a file of type: ') . getFileUploadFormats(skip: ['.svg', '.gif'], asMessage: true),
-           'image.max' => translate('The profile image may not be greater than ') . getFileUploadMaxSize() . ' MB.',
+           'image.required' => translate('profile_image_is_required'),
+           'image.mimes' => translate('The_profile_image_must_be_a_file_of_type:_') . getFileUploadFormats(skip: ['.svg', '.gif'], asMessage: true),
+           'image.max' => translate('The_profile_image_may_not_be_greater_than_') . getFileUploadMaxSize() . ' MB.',
 
        ];
     }

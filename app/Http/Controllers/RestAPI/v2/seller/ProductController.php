@@ -166,8 +166,8 @@ class ProductController extends Controller
             'name.required'                     => translate('Product name is required!'),
             'unit.required_if'                  => translate('Unit is required!'),
             'category_id.required'              => translate('category is required!'),
-            'digital_file_ready.required_if'    => translate('Ready product upload is required!'),
-            'digital_product_type.required_if'  => translate('Digital product type is required!'),
+            'digital_file_ready.required_if'    => translate('Ready_product_upload_is_required!'),
+            'digital_product_type.required_if'  => translate('digital_product_type_is_required!'),
             'shipping_cost.required_if'         => translate('Shipping Cost is required!'),
             'images.required'                   => translate('Product images is required!'),
             'image.required'                    => translate('Product thumbnail is required!'),
@@ -657,7 +657,7 @@ class ProductController extends Controller
         $product->save();
 
         return response()->json([
-            'success' => translate('updated successfully'),
+            'success' => translate('updated_successfully'),
         ], 200);
     }
 
@@ -683,7 +683,7 @@ class ProductController extends Controller
         $product->delete();
         FlashDealProduct::where(['product_id' => $id])->delete();
         DealOfTheDay::where(['product_id' => $id])->delete();
-        return response()->json(['message' => translate('successfully product deleted!')], 200);
+        return response()->json(['message' => translate('successfully_product_deleted!')], 200);
     }
 
     public function barcode_generate(Request $request, ProductBarcodeSheetService $barcodeSheetService): JsonResponse

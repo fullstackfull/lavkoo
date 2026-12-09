@@ -99,7 +99,7 @@
                 @elseif($withdrawRequest->approved == 1)
                     <button type="button" class="btn btn--primary w-100 disabled">
                         <i class="fi fi-sr-progress-complete d-flex"></i>
-                        {{ translate('Already Approved') }}
+                        {{ translate('Already_Approved') }}
                     </button>
                 @elseif($withdrawRequest->approved == 2)
                     <button type="button" class="btn btn-danger w-100 disabled">

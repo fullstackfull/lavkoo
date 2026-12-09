@@ -54,7 +54,7 @@ class DownloadAppUpdateSectionRequest extends FormRequest
             'sub_title.string' => translate('download_app_subtitle_must_be_a_string'),
             'sub_title.max' => translate('download_app_subtitle_max_character_is_160'),
 
-            'image.mimes' => translate('image_type_must_be'). ' ' . getFileUploadFormats(skip: '.svg'),
+            'image.mimes' => translate('Image_type_must_be_:_'). ' ' . getFileUploadFormats(skip: '.svg'),
             'image.max' => translate('image_max_size_is'). ' ' . getFileUploadMaxSize() . ' MB',
 
             'download_google_app.required' => translate('google_play_link_is_required'),

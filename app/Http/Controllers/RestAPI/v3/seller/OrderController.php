@@ -436,7 +436,7 @@ class OrderController extends Controller
             OrderStatusEvent::dispatch('expected_delivery_date', 'delivery_man', $order);
         }
 
-        return response()->json(['success' => 0, 'message' => translate('Updated successfully!')], 200);
+        return response()->json(['success' => 0, 'message' => translate('updated_successfully')], 200);
     }
 
     /**
@@ -525,7 +525,7 @@ class OrderController extends Controller
         $loyaltyPointStatus = getWebConfig(name: 'loyalty_point_status');
 
         if ($order->order_status == 'delivered') {
-            return response()->json(['success' => 0, 'message' => translate('order is already delivered')], 200);
+            return response()->json(['success' => 0, 'message' => translate('order_is_already_delivered')], 200);
         }
 
         if ($blockedReason = app(FulfillmentOrderGuard::class)->statusChangeBlockedReason(orderId: (int) $order->id, newStatus: (string) $request['order_status'])) {
@@ -535,7 +535,7 @@ class OrderController extends Controller
         // The move to delivered IS the claim on everything that move pays -- the shop's earnings, the courier's charge, the buyer's points
         // (E-12, RF-04). The check above is a READ, which two taps on one order both pass before either writes, so both paid.
         if ($request['order_status'] == 'delivered' && !app(RefundClaims::class)->claimOrderStatus(orderId: $order->id, status: 'delivered')) {
-            return response()->json(['success' => 0, 'message' => translate('order is already delivered')], 200);
+            return response()->json(['success' => 0, 'message' => translate('order_is_already_delivered')], 200);
         }
 
         event(new OrderStatusEvent(key: $request['order_status'], type: 'customer', order: $order));
@@ -666,7 +666,7 @@ class OrderController extends Controller
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
         }
         if ($request->payment_status != 'paid') {
-            return response()->json(['success' => 0, 'message' => translate('When payment status paid then you can`t change payment status paid to unpaid') . '.'], 200);
+            return response()->json(['success' => 0, 'message' => translate('when_payment_status_paid_then_you_can`t_change_payment_status_paid_to_unpaid') . '.'], 200);
         }
         // Scope to the authenticated seller: an unscoped find let one seller mark any vendor's order paid.
         // And to the markets the token was granted (K-09): marking an order of a market this account does not work in as paid
@@ -692,7 +692,7 @@ class OrderController extends Controller
         }
         return response()->json([
             'errors' => [
-                ['code' => 'order', 'message' => translate('not found!')]
+                ['code' => 'order', 'message' => translate('not_found')]
             ]
         ], 404);
     }
@@ -948,7 +948,7 @@ class OrderController extends Controller
 
         return response()->json([
             'errors' => [
-                ['code' => 'order', 'message' => translate('not found!')]
+                ['code' => 'order', 'message' => translate('not_found')]
             ]
         ], 404);
     }

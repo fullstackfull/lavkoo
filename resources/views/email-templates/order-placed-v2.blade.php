@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
-    <title>{{ translate('Order Placed') }}</title>
+    <title>{{ translate('order_placed') }}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <style>

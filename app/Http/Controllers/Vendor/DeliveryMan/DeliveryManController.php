@@ -166,7 +166,7 @@ class DeliveryManController extends BaseController
         // Ownership guard: the delete below keyed off the raw $id, so a seller could delete another
         // seller's delivery man. Fail closed and scope the delete to this seller.
         if (!$deliveryMan) {
-            ToastMagic::error(translate('delivery-man_not_found') . '!');
+            ToastMagic::error(translate('delivery_man_not_found') . '!');
             return redirect()->back();
         }
         $this->deliveryManService->deleteImages(deliveryMan: $deliveryMan);

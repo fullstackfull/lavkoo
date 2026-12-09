@@ -194,7 +194,7 @@
     <div class="d-flex flex-column gap-20 bg-section p-12 p-sm-20 rounded">
         <div>
             <label for="mail-logo" class="form-label fw-semibold mb-1">
-                {{translate('Banner image')}}
+                {{translate('banner_image')}}
             </label>
             <p class="fs-12 mb-0">{{ translate('upload_your_forgot_password_logo.') }}</p>
         </div>
@@ -406,7 +406,7 @@
                     <div class="bg-info bg-opacity-10 fs-12 px-12 py-10 text-dark rounded d-flex gap-2 align-items-center">
                         <i class="fi fi-sr-lightbulb-on text-info"></i>
                         <span>
-                            {{ translate('If you want change go to') }}
+                            {{ translate('If_you_want_change_go_to') }}
                             <a href="{{ route('admin.pages-and-media.list') }}" class="text-decoration-underline fw-semibold">
                                 {{ translate('business pages') }}
                             </a>
@@ -429,8 +429,8 @@
                 <div class="bg-info bg-opacity-10 fs-12 px-12 py-10 text-dark rounded d-flex gap-2 align-items-center">
                     <i class="fi fi-sr-lightbulb-on text-info"></i>
                     <span>
-                        {{ translate('If you want change go to') }} <a href="{{ route('admin.pages-and-media.social-media') }}" class="text-decoration-underline fw-semibold">
-                            {{ translate('Social Media Link') }}
+                        {{ translate('If_you_want_change_go_to') }} <a href="{{ route('admin.pages-and-media.social-media') }}" class="text-decoration-underline fw-semibold">
+                            {{ translate('social_media_link') }}
                         </a>
                     </span>
                 </div>

@@ -251,9 +251,9 @@ use Illuminate\Support\Facades\Session;
                         <thead>
                         <tr>
                             <th>{{translate('SL')}}</th>
-                            <th>{{translate('Order ID')}}</th>
-                            <th>{{translate('Order Date')}}</th>
-                            <th>{{translate('Customer info')}}</th>
+                            <th>{{translate('order_id')}}</th>
+                            <th>{{translate('order_Date')}}</th>
+                            <th>{{translate('customer_info')}}</th>
                             <th class="k-table__num">{{translate('Total_Amount')}}</th>
                             <th>{{ translate('order_Status') }}</th>
                             <th></th>

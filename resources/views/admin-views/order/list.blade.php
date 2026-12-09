@@ -228,7 +228,7 @@
             </span>
         </span>
     @else
-        <x-k.badge tone="danger">{{ translate('customer_not_found') }}</x-k.badge>
+        <x-k.badge tone="danger">{{ translate('Customer_not_found!') }}</x-k.badge>
     @endif
 </td>
 <td style="color: #000000;">

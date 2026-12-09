@@ -55,7 +55,7 @@
                                                 </label>
                                                 <input type="text" name="title[]" class="form-control" id="title"
                                                        data-required-msg="{{ translate('title_is_required') }}"
-                                                       placeholder="{{ translate('ex').' '.':'.' '.translate('Daily Spotlight Deal') }}"
+                                                       placeholder="{{ translate('ex').' '.':'.' '.translate('Daily_Spotlight_Deal') }}"
                                                     {{ $lang == $defaultLanguage? 'required':'' }}>
                                             </div>
                                         </div>

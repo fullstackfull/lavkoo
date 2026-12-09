@@ -68,7 +68,7 @@ class EmailTemplateService
             'title' => $title,
             'body' => $body,
             'hide_field' => $hideField,
-            'copyright_text' => translate('copyright_') . '{currentYear} {companyName}. ' . translate('all_right_reserved') . '.',
+            'copyright_text' => translate('Copyright') . '{currentYear} {companyName}. ' . translate('all_right_reserved') . '.',
             'footer_text' => translate('please_contact_us_for_any_queries') . ',' . translate('_we_are_always_happy_to_help') . '.',
         ];
     }

@@ -15,7 +15,7 @@
         @php($reviewFilterActive = request('product_id') || request('customer_id') || request('status') || request('from') || request('to'))
         <x-k.data-view :title="translate('Customer_Reviews_List')" :count="$reviews->total()"
                        searchName="searchValue" :searchValue="requestString('searchValue')"
-                       :searchPlaceholder="translate('search_by_Id, Product, Reviewer, Review')">
+                       :searchPlaceholder="translate('search_by_Id,_Product,_Reviewer,_Review')">
 
             <x-slot:actions>
                 <a class="k-btn k-btn--secondary"

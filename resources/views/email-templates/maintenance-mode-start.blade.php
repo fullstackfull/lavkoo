@@ -56,7 +56,7 @@ $companyLogo = getWebConfig(name: 'company_web_logo');
     </div>
     <div class="content">
         <p>{{ translate('hi') }} {{ $data['user_name'] }},</p>
-        <p>{{ translate('we_are_currently_undergoing_maintenance.') }} {{ translate('please_check_back_later.')}}</p>
+        <p>{{ translate('we_are_currently_undergoing_maintenance') }} {{ translate('please_check_back_later.')}}</p>
         <p>{{translate('please_contact_us_for_any_queries,_we_are_always_happy_to_help')}}. </p>
     </div>
     <div class="footer">

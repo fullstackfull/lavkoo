@@ -589,7 +589,7 @@ class CartController extends Controller
             Cart::where(['id' => $cart['id']])->update($cartArray);
             return [
                 'status' => 1,
-                'message' => translate('successfully_update!'),
+                'message' => translate('Successfully_Update'),
                 'price' => webCurrencyConverter($price),
                 'discount' => webCurrencyConverter($getProductDiscount),
                 'data' => view(VIEW_FILE_NAMES['products_cart_details_partials'], compact('request'))->render()

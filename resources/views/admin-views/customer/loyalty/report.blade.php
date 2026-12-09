@@ -114,14 +114,14 @@
                         <h2 class="fs-26 fw-bold mb-2">
                            {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $debit ?? 0)) }}
                         </h2>
-                        <div class="text-dark">{{ translate('Debit ') }}</div>
+                        <div class="text-dark">{{ translate('debit') }}</div>
                     </div>
                 </div>
             </div>
         </div>
         <x-k.data-view :title="translate('transactions')" :count="$transactions->total()"
                        searchName="searchValue" :searchValue="requestString('searchValue')"
-                       :searchPlaceholder="translate('search_By_Transaction_Id,Customer Name')">
+                       :searchPlaceholder="translate('search_By_Transaction_Id,Customer_Name')">
 
             <x-slot:actions>
                 <a class="k-btn k-btn--secondary"

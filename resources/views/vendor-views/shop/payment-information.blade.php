@@ -26,7 +26,7 @@
                     {{ translate('here_you_can_setup_you_shop_decoration_and_basic_information.') }}
                     {{ translate('to_create_new_product_got_to_product_add') }}
                     <a href="{{ route('vendor.products.add') }}" class="text-underline font-weight-bold">
-                        {{ translate('New Product') }}
+                        {{ translate('new_Product') }}
                     </a>
                 </p>
             </div>

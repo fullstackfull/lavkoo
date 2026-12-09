@@ -249,7 +249,7 @@ class OrderController extends BaseController
              * sum that moves below is `$returnAmount`, the stored text.
              */
             if (!DecimalAmount::same($validated['amount'], $returnAmount)) {
-                ToastMagic::error(translate('Return amount must be equal to return amount'));
+                ToastMagic::error(translate('Return_amount_must_be_equal_to_return_amount'));
                 return redirect()->back();
             }
             DB::beginTransaction();
@@ -257,7 +257,7 @@ class OrderController extends BaseController
             // RF-03, the vendor panel's half: the amount is claimed by zeroing it before the money moves. See the admin handler.
             if (!$claims->claimReturnAmount(orderId: $validated['order_id'], amount: $returnAmount)) {
                 DB::rollBack();
-                ToastMagic::error(translate('Return amount must be equal to return amount'));
+                ToastMagic::error(translate('Return_amount_must_be_equal_to_return_amount'));
                 return redirect()->back();
             }
 
@@ -670,7 +670,7 @@ class OrderController extends BaseController
         }
 
         if ($order['order_status'] == 'delivered') {
-            return response()->json(['status' => 0, 'message' => translate('order_is_already_delivered.')], 200);
+            return response()->json(['status' => 0, 'message' => translate('order_is_already_delivered')], 200);
         }
 
         if ($request['order_status'] == 'delivered') {

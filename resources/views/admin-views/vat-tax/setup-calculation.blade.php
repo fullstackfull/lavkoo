@@ -88,7 +88,7 @@
                                 <div class="bg-danger bg-opacity-10 fs-12 px-12 py-10 text-dark rounded d-flex gap-2 align-items-center">
                                     <i class="fi fi-sr-triangle-warning text-danger"></i>
                                     <span>
-                                       {{ translate(' when_you_change') }}
+                                       {{ translate('when_you_change') }}
                                         <span class="fw-semibold">{{ translate('VAT_Type') }}</span>
                                         {{ translate('to_product_wise.') }}
                                         {{ translate('vendors_will_have_control_to_setup_the_taxes_of_their_products.') }}

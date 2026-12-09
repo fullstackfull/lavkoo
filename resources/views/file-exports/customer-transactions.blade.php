@@ -48,7 +48,7 @@
                 <tr>
                     <td> {{++$key}}	</td>
                     <td>{{$item->transaction_id}}</td>
-                    <td>{{ucwords(($item->user?->f_name ?? translate('customer_not_found')).' '.$item->user?->l_name)}}</td>
+                    <td>{{ucwords(($item->user?->f_name ?? translate('Customer_not_found!')).' '.$item->user?->l_name)}}</td>
                     @if ($data['type'] == 'wallet')
                         <td>{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $item->credit ?? 0))}}</td>
                         <td>{{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $item->debit ?? 0))}}</td>

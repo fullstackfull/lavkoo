@@ -48,10 +48,10 @@ class MailUpdateRequest extends Request
             'host.required' => translate('the_host_field_is_required!'),
             'driver.required' => translate('the_driver_field_is_required!'),
             'port.required' => translate('the_port_field_is_required!'),
-            'username.required' => translate('the_username_field_is_required!'),
-            'email.required' => translate('the_email_field_is_required!'),
+            'username.required' => translate('The_username_field_is_required.'),
+            'email.required' => translate('The_email_field_is_required'),
             'encryption.required' => translate('the_encryption_field_is_required!'),
-            'password.required' => translate('the_password_field_is_required!'),
+            'password.required' => translate('The_password_field_is_required'),
         ];
     }
 }

@@ -479,10 +479,10 @@
                                             name="delivery_man_id"
                                             id="addDeliveryMan"
                                             data-order-id="{{$order['id']}}"
-                                            data-placeholder="{{ translate('Select Deliveryman') }}"
+                                            data-placeholder="{{ translate('Select_Deliveryman') }}"
                                         {{ $order->order_status == 'delivered' ? 'disabled' : '' }}
                                     >
-                                        <option value="" readonly>--{{ translate('Select Deliveryman') }}--</option>
+                                        <option value="" readonly>--{{ translate('Select_Deliveryman') }}--</option>
                                         @foreach(($deliveryMen ?? []) as $deliveryMan)
                                             <option
                                                 value="{{$deliveryMan['id']}}" {{$order['delivery_man_id']==$deliveryMan['id']?'selected':''}}>

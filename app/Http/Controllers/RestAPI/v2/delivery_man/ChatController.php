@@ -33,7 +33,7 @@ class ChatController extends Controller
             $with_param = 'admin';
             $id_param = 'admin_id';
         } else {
-            return response()->json(['message' => translate('Invalid Chatting Type!')], 403);
+            return response()->json(['message' => translate('Invalid_Chatting_Type')], 403);
         }
 
         $total_size = Chatting::where(['delivery_man_id' => $delivery_man['id']])
@@ -102,7 +102,7 @@ class ChatController extends Controller
                 }
             })->pluck('id')->toArray();
         } else {
-            return response()->json(['message' => translate('Invalid Chatting Type!')], 403);
+            return response()->json(['message' => translate('Invalid_Chatting_Type')], 403);
         }
 
         $unique_chat_ids = Chatting::where(['delivery_man_id' => $delivery_man['id']])
@@ -154,7 +154,7 @@ class ChatController extends Controller
             $with = 'admin';
 
         } else {
-            return response()->json(['message' => translate('Invalid Chatting Type!')], 403);
+            return response()->json(['message' => translate('Invalid_Chatting_Type')], 403);
         }
 
         $query = Chatting::with($with)->where(['delivery_man_id' => $delivery_man['id'], $id_param => $id])->latest();

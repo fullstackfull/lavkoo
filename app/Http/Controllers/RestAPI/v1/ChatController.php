@@ -126,7 +126,7 @@ class ChatController extends Controller
                 }
             })->pluck('id')->toArray();
         } else {
-            return response()->json(['message' => translate('Invalid Chatting Type!')], 403);
+            return response()->json(['message' => translate('Invalid_Chatting_Type')], 403);
         }
         $unique_chat_ids = Chatting::where(['user_id' => $request->user()->id])
             ->whereIn($id_param, $users)
@@ -175,7 +175,7 @@ class ChatController extends Controller
             $with = 'sellerInfo.shops';
 
         } else {
-            return response()->json(['message' => translate('Invalid Chatting Type!')], 403);
+            return response()->json(['message' => translate('Invalid_Chatting_Type')], 403);
         }
 
         $query = Chatting::with($with)->where(['user_id' => $request->user()->id, $id_param => $id])->latest();

@@ -38,7 +38,7 @@ class ChatController extends Controller
             $with_param = 'deliveryMan';
             $id_param = 'delivery_man_id';
         } else {
-            return response()->json(['message' => translate('Invalid Chatting Type!')], 403);
+            return response()->json(['message' => translate('Invalid_Chatting_Type')], 403);
         }
 
         $total_size = Chatting::where(['seller_id' => $seller['id']])
@@ -112,7 +112,7 @@ class ChatController extends Controller
                     }
                 })->pluck('id')->toArray();
         } else {
-            return response()->json(['message' => translate('Invalid Chatting Type!')], 403);
+            return response()->json(['message' => translate('Invalid_Chatting_Type')], 403);
         }
 
         $unique_chat_ids = Chatting::where(['seller_id' => $seller['id']])
@@ -166,7 +166,7 @@ class ChatController extends Controller
             $with = 'deliveryMan';
 
         } else {
-            return response()->json(['message' => translate('Invalid Chatting Type!')], 403);
+            return response()->json(['message' => translate('Invalid_Chatting_Type')], 403);
         }
 
         $query = Chatting::with($with)->where(['seller_id' => $seller['id'], $id_param => $id])->latest();
@@ -196,7 +196,7 @@ class ChatController extends Controller
             'id' => 'required',
             'message' => 'required',
         ], [
-            'message.required' => translate('type something!')
+            'message.required' => translate('type_something')
         ]);
 
         if ($validator->fails()) {

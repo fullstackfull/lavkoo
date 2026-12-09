@@ -28,7 +28,7 @@
         <td> {{translate('SL')}}</td>
         <td> {{translate('product_Name')}}    </td>
         <td> {{translate('product_Unit_Price')}}    </td>
-        <td> {{translate('total_Amount Sold')}}</td>
+        <td> {{translate('total_Amount_Sold')}}</td>
         <td> {{translate('total_Quantity_Sold')}}</td>
         <td> {{translate('average_Product_Value')}}</td>
         <td> {{translate('current_Stock_Amount')}}</td>

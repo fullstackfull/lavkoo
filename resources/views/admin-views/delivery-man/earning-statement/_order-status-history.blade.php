@@ -1,6 +1,6 @@
 <div class="modal-header d-flex justify-content-between align-items-center gap-2">
     <h4 class="modal-title dd-flex align-items-center gap-1" id="exampleModalLongTitle">
-        {{ translate('history_of_Order_No:') }} {{ $histories[0]->order_id?? '##' }}
+        {{ translate('history_of_Order_No') }} {{ $histories[0]->order_id?? '##' }}
         <span class="badge text-dark bg-body-secondary fw-semibold rounded-50">{{ $histories->count() }}</span>
     </h4>
     <button type="button" class="btn-close border-0 btn-circle bg-section2 shadow-none"

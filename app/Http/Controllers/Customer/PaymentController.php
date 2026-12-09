@@ -231,7 +231,7 @@ class PaymentController extends Controller
             if (($user == 'offline' && $request['is_check_create_account'])) {
                 $getAPIProcess = self::getRegisterNewCustomerAPIProcess($request);
                 if ($getAPIProcess['status'] == 0) {
-                    return response()->json(['message' => translate('Already_registered ')], 403);
+                    return response()->json(['message' => translate('Already_registered')], 403);
                 }
                 $orderAdditionalData += [
                     'new_customer_info' => $getAPIProcess['data'],

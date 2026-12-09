@@ -45,11 +45,11 @@ class SupportTicketRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'subject.required' => translate('Subject is required.'),
-            'type.required' => translate('Type is required.'),
-            'description.required' => translate('Description is required.'),
-            'image.*.mimes' => translate('Invalid image format_image_type must be : ') . getFileUploadFormats(skip: ['.svg'], asMessage: true),
-            'image.*.max' => translate('Image size exceeds_maximum_size'). ' ' . getFileUploadMaxSize() . 'MB',
+            'subject.required' => translate('Subject_is_required.'),
+            'type.required' => translate('Type_is_required!'),
+            'description.required' => translate('Description_is_required'),
+            'image.*.mimes' => translate('Invalid_image_format_image_type_must_be_:_') . getFileUploadFormats(skip: ['.svg'], asMessage: true),
+            'image.*.max' => translate('Image_size_exceeds_maximum_size'). ' ' . getFileUploadMaxSize() . 'MB',
         ];
     }
 

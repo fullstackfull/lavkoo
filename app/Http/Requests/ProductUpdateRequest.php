@@ -91,13 +91,13 @@ class ProductUpdateRequest extends FormRequest
         return [
             'name.required' => translate('Product name is required!'),
             'category_id.required' => translate('category  is required!'),
-            'unit.required_if' => translate('Unit  is required!'),
+            'unit.required_if' => translate('unit_is_required!'),
             'code.max' => translate('please_ensure_your_code_does_not_exceed_20_characters'),
             'code.min' => translate('code_with_a_minimum_length_requirement_of_6_characters'),
-            'minimum_order_qty.required' => translate('Minimum order quantity is required!'),
-            'minimum_order_qty.min' => translate('Minimum order quantity must be positive!'),
+            'minimum_order_qty.required' => translate('minimum_order_quantity_is_required!'),
+            'minimum_order_qty.min' => translate('minimum_order_quantity_must_be_positive!'),
             // 'digital_file_ready.mimes' => 'Ready product upload must be a file of type: pdf, zip, jpg, jpeg, png, gif.',
-            'digital_product_type.required_if' => translate('Digital product type is required!'),
+            'digital_product_type.required_if' => translate('digital_product_type_is_required!'),
             'shipping_cost.required_if' => translate('Shipping Cost is required!'),
             'video_url.url' => translate('please_provide_a_valid_video_url'),
         ];

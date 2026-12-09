@@ -10,7 +10,7 @@
                 <div class="d-flex flex-column align-items-center text-center mb-30">
                     <img src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/delete.png') }}" width="80" class="mb-20" id="" alt="">
                     <h2 class="modal-title mb-3" id="">{{ translate('Are_you_sure_to_delete_this_brand') }}?</h2>
-                    <div class="text-center" id="">{{ translate('If once you delete this Brand, you will lost this Brand data permanently.') }} </div>
+                    <div class="text-center" id="">{{ translate('If_once_you_delete_this_Brand,_you_will_lost_this_Brand_data_permanently.') }} </div>
                 </div>
                 <div class="d-flex justify-content-center gap-3">
                     <button type="button" class="btn btn-secondary max-w-120 flex-grow-1" data-bs-dismiss="modal">
@@ -21,7 +21,7 @@
                             data-product-count = "{{ count($brand?->brandAllProducts) }}"
                             data-text="{{ translate('there_were_') . count($brand?->brandAllProducts) . translate('_products_under_this_brand') . '.' . translate('please_update_their_brand_from_the_below_list_before_deleting_this_one') . '.' }}"
                             id="{{ $brand['id'] }}">
-                        {{ translate('Yes, Delete') }}
+                        {{ translate('yes_delete') }}
                     </button>
                 </div>
             </div>

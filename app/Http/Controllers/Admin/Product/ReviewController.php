@@ -204,7 +204,7 @@ class ReviewController extends BaseController
                 'message' => translate('review_status_updated.')
             ]);
         }
-        ToastMagic::success(translate('review_status_updated'));
+        ToastMagic::success(translate('review_status_updated.'));
         return back();
     }
 

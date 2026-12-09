@@ -6384,7 +6384,7 @@ liability, not a translation. The English a reader sees is unchanged for 111 of 
 punctuation that the humanising strips -- `No_zip_to_deliver` rendered "No zip to deliver" and now reads "No postal code to deliver
 to"; `vat/tax_calculation.` rendered "Vattax calculation", the slash and stop removed, and now reads "VAT/TAX calculation.".
 
-**The guard is a census, and its first run reported three keys that were not defects.** `tests/Unit/Localization/NoWordIsAskedForInACaseNoTranslatorWroteTest`
+**The guard is a census, and its first run reported three keys that were not defects.** `tests/Unit/Localization/NoWordIsAskedForInASpellingNoTranslatorWroteTest`
 asserts the invariant over `app`, `resources/views`, `Modules` and `tests`, rather than listing 117 keys, which would be a document
 that rots. Run as a text search it reported the comment in its own docblock that EXPLAINS the mistake, and the string
 `"translate('the_minimum_purchase_amount_must_be_greater_than_discount_amount')"` that `Tests\Feature\Coupon\AdminCouponMinimumMessageTest`
@@ -6435,3 +6435,38 @@ the top of the trace -- and 3 more fail. 104 tests of the product-form family (`
 
 Neither of these closes a stated criterion: no card in the tracker says a panel form must answer a malformed post with its own refusal, and
 inventing a row to hold a defect fix would be counting work twice. They are recorded here, which is what this document is for.
+
+## Round 19, thirty-fifth pass -- the same mistake in punctuation: 266 more sentences a translator had written and nobody asked for
+
+The case sweep of the pass above answered one question and raised a bigger one. If a key can miss its translation by a capital letter, it
+can miss it by a full stop, and `translate()` cannot tell the difference: `array_key_exists` is an EXACT match. So the next measurement was
+not "which keys are in the wrong case" but "which keys are in no language file at all", which is the state that manufactures English.
+
+**1,485 of the 13,306 keys asked for in code are in NO language file.** Of those, **266 differ from a key the files DO hold only by
+punctuation or spacing, and that key's English says the same words** -- and **205 of the 266 have Arabic**. The pattern is one habit: a
+sentence written out with spaces in the code against the same sentence with underscores in the files. `Out of stock` against
+`out_of_stock`. `order_is_already_delivered.` against `order_is_already_delivered` -- the admin panel's own key for the same refusal the
+vendor panel makes, which is how this one surfaced: the asymmetry net reported it as a check one side never got, and reading it showed the
+check was there under a different spelling. `Already_registered ` with a trailing space, used three times in the customer API's order
+controller, against `Already_registered`. 409 calls in 175 files now ask for the spelling that is translated.
+
+**A first draft of the rewrite broke two keys, and the diff caught it.** `translate('cost_component_' . $value)` builds its key at runtime
+from a prefix; a pattern that rewrote any literal after `translate(` turned the prefix into `cost_component`, which builds
+`cost_componentshipping` -- a key nothing holds, so the screen would have shown humanised nonsense instead of a cost's name. The whole
+change was reverted, the rule "only a literal that is the WHOLE argument" was written into the instrument, and the second run left all 13
+prefixes on this tree alone and named them. The guard now carries that rule too, and a test of its own asserting a prefix is not read as a
+key: a census that reports the 13 prefixes forever is a census nobody reads.
+
+**21 keys were read one by one and deliberately not touched**, which is the other half of being honest about a mechanical fix.
+`address_not_found!` has a sibling whose English is a DIFFERENT, longer sentence ("The selected address was not found. Choose one of your
+saved addresses."), so pointing at it would change what a customer is told, which is a wording decision. `Digital_Product_variations_are_required`
+has a sibling that ends in the `!` the code appends itself, which would read "...!!". Those are on the record in the criterion.
+
+**What remains, measured and not fixed: 1,198 keys are in no language file in ANY spelling.** Every request that reaches one is served the
+humanised English key AND writes that key into the locale's `new-messages.php`, which is why this suite needs a language-file guard at all.
+They cannot be closed by a branch: they need WORDING, and wording no native speaker has read is a liability rather than a translation. That
+is the MISSING criterion below I1-17's, the native reader's, and this pass does not touch it. What it does is make sure the reader's work is
+not wasted: before this, a key they translated could be sitting in the files while the code asked for it with a full stop.
+
+The criterion is `axis-i`:409, rewritten rather than added to, because it is one sentence -- a key that IS translated is asked for in the
+spelling the translators wrote it in -- and it now has both clauses and both measurements behind it.

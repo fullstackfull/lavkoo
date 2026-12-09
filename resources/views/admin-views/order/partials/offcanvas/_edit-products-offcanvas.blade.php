@@ -77,11 +77,11 @@
         <div class="offcanvas-footer shadow-popup">
             <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap bg-white px-4 py-3">
                 <div class="text-dark">
-                    {{ translate('Total Amount') }} :
+                    {{ translate('total_amount') }} :
                     <span class="fw-bold edit-order-total-amount">
                         {{ orderMoney(order: $order, amount: $editOrderSummary['order_amount']) }}
                     </span>
-                    ({{ translate('Vat/Tax & Others') }})
+                    ({{ translate('Vat/Tax_&_Others') }})
                 </div>
                 <div class="d-flex justify-content-end align-items-center gap-3 bg-white">
                     <button type="reset" class="btn btn-secondary min-w-120" data-bs-dismiss="offcanvas">{{ translate('Cancel') }}</button>

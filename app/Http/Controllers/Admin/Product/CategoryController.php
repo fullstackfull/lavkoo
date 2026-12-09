@@ -225,7 +225,7 @@ class CategoryController extends BaseController
         updateSetupGuideCacheKey(key: 'category_setup', panel: 'admin');
         return response()->json([
             'success' => 1,
-            'message' => $statusType == 'home_status' ? translate('Status_updated_successfully!') :  translate('Auction home status updated successfully!')
+            'message' => $statusType == 'home_status' ? translate('Status_updated_successfully!') :  translate('Auction_home_status_updated_successfully!')
         ], 200);
     }
 

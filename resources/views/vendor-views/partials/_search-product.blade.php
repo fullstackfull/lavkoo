@@ -2,7 +2,7 @@
     <div
         class="select-product-item media gap-3 border-bottom py-3 cursor-pointer action-select-product align-items-center">
         <div class="media-body d-flex flex-column gap-1 text-start">
-            <h5 class="text-capitalize mb-1 product-name">{{ translate('All Products') }}</h5>
+            <h5 class="text-capitalize mb-1 product-name">{{ translate('all_Products') }}</h5>
         </div>
     </div>
     @foreach($products as $product)

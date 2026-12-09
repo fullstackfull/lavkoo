@@ -118,7 +118,7 @@
             <div class="offcanvas-footer offcanvas-footer-sticky shadow-popup">
                 <div class="d-flex justify-content-center gap-3 bg-white px-3 py-2">
                     <a href="{{ route('vendor.reviews.index') }}" class="btn btn-secondary w-100">
-                        {{ translate('Clear Filter') }}
+                        {{ translate('clear_filter') }}
                     </a>
 
                     <button type="submit" class="btn btn--primary w-100">

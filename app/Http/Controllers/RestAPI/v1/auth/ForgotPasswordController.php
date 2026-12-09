@@ -132,7 +132,7 @@ if ($zender && $zender->enabled) {
             }
         }
         return response()->json(['errors' => [
-            ['code' => 'not-found', 'message' => translate('user not found').'!']
+            ['code' => 'not-found', 'message' => translate('user_not_found').'!']
         ]], 403);
     }
 

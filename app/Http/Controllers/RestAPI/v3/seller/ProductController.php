@@ -1891,7 +1891,7 @@ class ProductController extends Controller
         FlashDealProduct::where(['product_id' => $id])->delete();
         DealOfTheDay::where(['product_id' => $id])->delete();
         cacheRemoveByType(type: 'products');
-        return response()->json(['message' => translate('successfully product deleted!')], 200);
+        return response()->json(['message' => translate('successfully_product_deleted!')], 200);
     }
 
     public function barcode_generate(Request $request, ProductBarcodeSheetService $barcodeSheetService): JsonResponse

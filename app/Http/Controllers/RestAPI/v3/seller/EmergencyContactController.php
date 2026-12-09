@@ -43,7 +43,7 @@ class EmergencyContactController extends Controller
             'phone' => $request['phone'],
             'status' => 1
         ]);
-        return response()->json(['message' => translate('emergency_contact_added_successfully!')], 200);
+        return response()->json(['message' => translate('emergency_contact_added_successfully')], 200);
     }
 
     public function update(Request $request): JsonResponse

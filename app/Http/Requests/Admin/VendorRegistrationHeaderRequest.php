@@ -25,7 +25,7 @@ class VendorRegistrationHeaderRequest extends FormRequest
             'title.max' => translate('title_may_not_be_greater_than_51_characters'),
             'sub_title.required' => translate('sub_title_is_required'),
             'sub_title.max' => translate('sub_title_may_not_be_greater_than_161_characters'),
-            'image.image' => translate('image_type_must_be').' jpg, jpeg, png',
+            'image.image' => translate('Image_type_must_be_:_').' jpg, jpeg, png',
             'image.max' => translate('image_max_size_is_2_MB'),
         ];
     }

@@ -220,7 +220,7 @@ class SystemController extends Controller
                 ], 403);
             } elseif ($zipRestrictStatus && !self::delivery_zipcode_exist_check($shipping['zip'] ?? null)) {
                 return response()->json([
-                    'errors' => translate('Delivery_unavailable_in_this_zip_code_area')
+                    'errors' => translate('Delivery_unavailable_in_this_zip_code_area!')
                 ], 403);
             }
         }
@@ -237,7 +237,7 @@ class SystemController extends Controller
                 ], 403);
             } elseif ($zipRestrictStatus && !self::delivery_zipcode_exist_check($billing['billing_zip'] ?? null)) {
                 return response()->json([
-                    'errors' => translate('Delivery_unavailable_in_this_zip_code_area')
+                    'errors' => translate('Delivery_unavailable_in_this_zip_code_area!')
                 ], 403);
             }
         } elseif ($request['billing_addresss_same_shipping'] == 'false' && !isset($billing['billing_method_id']) && $physicalProduct != 'yes') {

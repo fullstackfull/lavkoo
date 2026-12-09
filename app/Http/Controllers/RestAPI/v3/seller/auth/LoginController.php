@@ -116,7 +116,7 @@ class LoginController extends Controller
             return response()->json(['token' => $token], 200);
         }elseif(isset($seller) && $seller['status'] == 'pending'){
             $errors = [];
-            $errors[] = ['code' => 'auth-001', 'message' => translate('your_account_is_in_review_process').'. '.translate('please_wait_for_admin_approval')];
+            $errors[] = ['code' => 'auth-001', 'message' => translate('your_account_is_in_review_process').'. '.translate('please-wait_for_admin_approval')];
             return response()->json([
                 'errors' => $errors,
                 'loginStatus' => 'pending'
