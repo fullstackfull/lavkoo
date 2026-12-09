@@ -230,9 +230,19 @@ class DashboardController extends BaseController
             ToastMagic::error(translate('invalid_request') . '!');
             return redirect()->back();
         }
-        $wallet = $this->vendorWalletRepo->getFirstWhere(params: ['seller_id' => auth('seller')->id()]);
-        $amountInWalletCurrency = $this->withdrawRequestService->getWithdrawAmountInWalletCurrency(requestedAmount: $request['amount']);
-        if (!is_null($amountInWalletCurrency) && ($wallet['total_earning'] ?? 0) >= $amountInWalletCurrency && $request['amount'] > 0) {
+        // The balance this request is judged by and the balance it writes are one row, read under its own lock inside one transaction.
+        // Unlocked, two posts at the same instant both saw the same balance, both passed the check and both filed: the seller held two
+        // requests whose sum was over the balance, and the wallet kept only the last writer's figures. Every other surface that moves a
+        // seller's wallet already reads it this way -- this screen's own `updateWithdrawRequest` below, the panel's
+        // `WithdrawController::closeWithdrawRequest`, and all three of the seller app's (`SellerController::withdraw_request`,
+        // `withdraw_request_update`, `close_withdraw_request`) -- which left the panel's create the one unlocked writer of six.
+        $isFiled = DB::transaction(function () use ($request, $withdrawMethod, $vendorId): bool {
+            $wallet = $this->vendorWalletRepo->getFirstWhereForUpdate(params: ['seller_id' => $vendorId]);
+            $amountInWalletCurrency = $this->withdrawRequestService->getWithdrawAmountInWalletCurrency(requestedAmount: $request['amount']);
+            if ($wallet === null || is_null($amountInWalletCurrency) || !($wallet['total_earning'] >= $amountInWalletCurrency && $request['amount'] > 0)) {
+                return false;
+            }
+
             $this->withdrawRequestRepo->add($this->withdrawRequestService->getWithdrawRequestData(
                 withdrawMethod: $withdrawMethod,
                 request: $request,
@@ -240,12 +250,18 @@ class DashboardController extends BaseController
                 vendorId: $vendorId,
                 amountInWalletCurrency: $amountInWalletCurrency
             ));
-            $totalEarning = $wallet['total_earning'] - $amountInWalletCurrency;
-            $pendingWithdraw = $wallet['pending_withdraw'] + $amountInWalletCurrency;
             $this->vendorWalletRepo->update(
                 id: $wallet['id'],
-                data: $this->vendorWalletService->getVendorWalletData(totalEarning: $totalEarning, pendingWithdraw: $pendingWithdraw)
+                data: $this->vendorWalletService->getVendorWalletData(
+                    totalEarning: $wallet['total_earning'] - $amountInWalletCurrency,
+                    pendingWithdraw: $wallet['pending_withdraw'] + $amountInWalletCurrency,
+                )
             );
+
+            return true;
+        });
+
+        if ($isFiled) {
             ToastMagic::success(translate('withdraw_request_has_been_sent'));
         } else {
             ToastMagic::error(translate('invalid_request') . '!');

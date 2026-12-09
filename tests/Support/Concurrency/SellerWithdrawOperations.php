@@ -3,9 +3,12 @@
 namespace Tests\Support\Concurrency;
 
 use App\Http\Controllers\Admin\Vendor\VendorController;
+use App\Http\Controllers\Vendor\DashboardController;
+use App\Http\Requests\Vendor\WithdrawRequest;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -44,6 +47,30 @@ final class SellerWithdrawOperations
         return self::handle($args, Request::create('/api/v3/seller/balance-withdraw', 'POST', [
             'withdraw_method_id' => $args['method_id'], 'amount' => $args['amount'], 'account' => 'SA00',
         ]));
+    }
+
+    /**
+     * The vendor PANEL's create, which is a surface of its own: a seller session instead of a bearer token, a form request instead of
+     * JSON, a redirect and a toast instead of a status, and -- until this round -- a wallet read taken with no lock outside any
+     * transaction. It is raced against itself and against the app's create, which has to be the same row's lock or neither waits.
+     *
+     * @param array{seller_id: int, method_id: int, amount: float, hold_microseconds?: int} $args
+     * @return array{status: int, flash: array<string, mixed>}
+     */
+    public static function createFromThePanel(array $args): array
+    {
+        self::pauseAfterTheFirstReadOf('seller_wallets', (int) ($args['hold_microseconds'] ?? 0), outsideATransactionOnly: false);
+
+        $request = WithdrawRequest::createFrom(Request::create('/vendor/dashboard/withdraw-request', 'POST', [
+            'withdraw_method' => $args['method_id'], 'amount' => $args['amount'], 'method_info' => ['account' => 'SA00'],
+        ]), new WithdrawRequest());
+        $request->setContainer(app());
+        app()->instance('request', $request);
+        Auth::guard('seller')->loginUsingId($args['seller_id']);
+
+        $response = app(DashboardController::class)->getWithdrawRequest($request);
+
+        return ['status' => $response->getStatusCode(), 'flash' => session()->all()];
     }
 
     /**
