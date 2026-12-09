@@ -3,8 +3,8 @@
 namespace App\Services;
 
 use App\Enums\SessionKey;
-use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Pos\PosSaleTotal;
+use App\Services\Storefront\StorefrontCatalog;
 use App\Traits\CalculatorTrait;
 use App\Utils\CartManager;
 use Carbon\Carbon;
