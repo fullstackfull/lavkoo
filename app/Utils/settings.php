@@ -45,16 +45,16 @@ if (!function_exists('getWebConfig')) {
             }
         }
 
-        $config = null;
-        if (in_array($name, getWebConfigCacheKeys()) && Cache::has($name)) {
-            $config = Cache::get($name);
-        } else {
-            $settings = Cache::remember(CACHE_BUSINESS_SETTINGS_TABLE, CACHE_FOR_3_HOURS, function () {
-                return BusinessSetting::all();
-            });
-            $data = $settings?->firstWhere('type', $name);
-            $config = isset($data) ? setWebConfigCache($name, $data) : $config;
-        }
+        // One read, through the whole-table cache. There used to be a branch above this one that preferred `Cache::get($name)` for
+        // sixteen named settings, and it never fired: nothing in this application has ever written a cache entry under a bare setting
+        // name -- `setWebConfigCache()`, despite its name, only shaped a value and returned it. The branch cost an `in_array` and a
+        // `Cache::has` on every one of the hundred-odd calls a page makes, and it left `language` and `company_name` as cache keys any
+        // other feature could have taken for its own. Round 19 removed it, with the list it read.
+        $settings = Cache::remember(CACHE_BUSINESS_SETTINGS_TABLE, CACHE_FOR_3_HOURS, function () {
+            return BusinessSetting::all();
+        });
+        $data = $settings?->firstWhere('type', $name);
+        $config = isset($data) ? shapeWebConfigValue($name, $data) : null;
 
         return in_array($name, StorefrontPaymentMethods::METHODS, true)
             ? app(StorefrontPaymentMethods::class)->settingInStorefront(method: $name, platformSetting: $config)
@@ -88,7 +88,12 @@ if (!function_exists('clearWebConfigCacheKeys')) {
         return true;
     }
 
-    function setWebConfigCache($name, $data)
+    /**
+     * The display shape of one stored setting: an image name becomes a storage link, a JSON value becomes an array, and anything else
+     * is returned as it was stored. It writes to no cache -- it was called `setWebConfigCache` until round 19, which is what kept a
+     * dead branch of `getWebConfig()` looking live.
+     */
+    function shapeWebConfigValue($name, $data)
     {
         $arrayOfCompaniesValue = ['company_web_logo', 'company_web_logo_png', 'company_mobile_logo', 'company_footer_logo', 'company_fav_icon', 'loader_gif', 'blog_feature_download_app_icon', 'blog_feature_download_app_background', 'auction_home_bg_image'];
         $arrayOfBanner = ['shop_banner', 'offer_banner', 'bottom_banner'];
@@ -125,18 +130,6 @@ if (!function_exists('clearWebConfigCacheKeys')) {
             $config = $data['value'];
         }
         return $config;
-    }
-}
-
-if (!function_exists('getWebConfigCacheKeys')) {
-    function getWebConfigCacheKeys(): string|object|array|null
-    {
-        return [
-            'currency_model', 'currency_symbol_position', 'system_default_currency', 'language',
-            'company_name', 'decimal_point_settings', 'product_brand', 'company_email',
-            'business_mode', 'storage_connection_type', 'company_web_logo', 'digital_product', 'storage_connection_type', 'recaptcha',
-            'language', 'pagination_limit', 'company_phone', 'stock_limit',
-        ];
     }
 }
 
@@ -519,7 +512,14 @@ if (!function_exists('cacheRemoveByType')) {
 
             cacheForgetInEveryStorefront(key: CACHE_BANNER_TABLE);
         } else if ($type == 'currencies') {
+            // Both readers, because the currency list is cached twice and the two keys answer different clients:
+            // CACHE_FOR_CURRENCY_TABLE is the `currency_list` the apps are handed by ConfigController, and
+            // 'active_currency_list' is the picker in the website header. An exchange rate is money, so neither may
+            // outlive the write by the three hours and the hour their TTLs allow. Every currency writer clears both
+            // through here -- the model's own saved/deleted hooks for a save, CurrencyRepository for the admin
+            // panel's mass updates, which raise no model event at all.
             Cache::forget(CACHE_FOR_CURRENCY_TABLE);
+            Cache::forget('active_currency_list');
         } else if ($type == 'categories') {
             cacheForgetInEveryStorefront(key: CACHE_MAIN_CATEGORIES_LIST);
             Cache::forget(FIND_WHAT_YOU_NEED_CATEGORIES_LIST);

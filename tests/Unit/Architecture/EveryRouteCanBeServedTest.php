@@ -108,6 +108,83 @@ final class EveryRouteCanBeServedTest extends TestCase
     }
 
     /**
+     * Every file under `routes/` is loaded by something (round 19).
+     *
+     * This application does not use Laravel's `withRouting()` conventions: `RouteServiceProvider` and five feature providers each name
+     * the files they load, one at a time, so a route file is loaded only because somebody wrote its path down. A file nobody names
+     * registers nothing -- which reads, to anyone who opens it, exactly like a file that does.
+     *
+     * Three such files were in the tree, and the second was a loaded gun. `routes/shared.php` held nothing but a header comment.
+     * `routes/test.php` held three live routes: a `GET aws-data` that returns the string `bdsb`, a `GET order-email` that renders the
+     * order-placed e-mail of the hardcoded order 100207 to whoever asks, and a `POST aws-upload`, named and therefore linkable, that
+     * takes an uploaded image and puts it in the platform's S3 bucket -- behind no authentication, no market and no rate limit, because
+     * the file was never inside any middleware group. None of it was reachable, because nothing loaded the file. Both are deleted: a
+     * file that is one `->group()` away from an open upload endpoint should not be sitting in `routes/`.
+     *
+     * The third was found by this test on the head that added it, which is the reason it exists: `routes/console.php`, the file a Laravel
+     * developer opens to add a closure command. It held `<?php` and nothing else, and nothing loaded it either -- `bootstrap/app.php`
+     * never calls `withRouting()`, so the `commands:` argument that would load it is never given. Measured rather than reasoned: an
+     * `Artisan::command('r19:probe', ...)` written into it does not appear in `php artisan list --raw`, which prints the same 308 commands
+     * either way. Deleted, because a file that silently swallows a command is worse than no file: a console command here is a class under
+     * `app/Console/Commands`, which discovery does find.
+     *
+     * Teeth: confirmed red with an empty `routes/nobody.php` in the tree, and red on `routes/console.php` itself before it went.
+     */
+    public function test_every_route_file_in_the_tree_is_loaded_by_something(): void
+    {
+        $unloaded = [];
+        foreach ($this->everyRouteFile() as $relative) {
+            if (!$this->anySourceNames('routes/' . $relative)) {
+                $unloaded[] = 'routes/' . $relative;
+            }
+        }
+
+        $this->assertSame(
+            [],
+            $unloaded,
+            'a file under routes/ is named by no provider, so nothing it declares is ever registered: ' . implode(', ', $unloaded)
+                . '. Load it, or delete it -- an unloaded route file is one line away from serving whatever it holds.',
+        );
+    }
+
+    /** @return list<string> */
+    private function everyRouteFile(): array
+    {
+        $root = base_path('routes');
+        $files = [];
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS)) as $file) {
+            if ($file->getExtension() === 'php') {
+                $files[] = str_replace($root . '/', '', $file->getPathname());
+            }
+        }
+        sort($files);
+
+        $this->assertNotEmpty($files, 'routes/ is empty, which would make this pass for the wrong reason');
+
+        return $files;
+    }
+
+    private function anySourceNames(string $path): bool
+    {
+        foreach (['app', 'bootstrap', 'Modules', 'config'] as $directory) {
+            $where = base_path($directory);
+            if (!is_dir($where)) {
+                continue;
+            }
+            foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($where, \FilesystemIterator::SKIP_DOTS)) as $file) {
+                if ($file->getExtension() !== 'php') {
+                    continue;
+                }
+                if (str_contains((string) file_get_contents($file->getPathname()), $path)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Every route whose action is a controller method, by `METHOD uri`. A route served by a closure has no signature to read and is left
      * out; the router has already resolved an invokable controller to its `__invoke`.
      *

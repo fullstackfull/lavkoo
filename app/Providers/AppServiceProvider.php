@@ -172,9 +172,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Authentication events, registered here because App\Providers\EventServiceProvider is not
-        // in bootstrap/providers.php — the application relies on listener auto-discovery, and
-        // discovery only finds `handle` and `__invoke`, never a subscriber's own method names.
+        // Authentication events, registered here because the application has no listener map at all:
+        // it relies on Laravel's listener auto-discovery, and discovery only finds `handle` and
+        // `__invoke`, never a subscriber's own method names.
         Event::subscribe(RecordAuthenticationEvents::class);
 
         if (!in_array(request()->ip(), ['127.0.0.1', '::1']) && env('FORCE_HTTPS')) {

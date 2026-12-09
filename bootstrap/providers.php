@@ -4,7 +4,6 @@ return [
     App\Providers\AppServiceProvider::class,
     App\Providers\AuthServiceProvider::class,
     // App\Providers\BroadcastServiceProvider::class, // enable if you use broadcasting
-    // App\Providers\EventServiceProvider::class,
     App\Providers\FirebaseServiceProvider::class,
     App\Providers\RouteServiceProvider::class,
     App\Providers\MailConfigServiceProvider::class,

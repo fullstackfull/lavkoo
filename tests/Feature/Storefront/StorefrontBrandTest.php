@@ -28,7 +28,7 @@ use Tests\TestCase;
  * company (F-14) from `invoice_settings` and `company_web_logo_png`, neither of which a market may override.
  *
  * **An override answers with the SAME SHAPE the global setting has.** `getWebConfig()` runs a logo or the favicon through
- * `setWebConfigCache()`, which turns a stored file name into a storage link with a `path` key, and the website's head reads
+ * `shapeWebConfigValue()`, which turns a stored file name into a storage link with a `path` key, and the website's head reads
  * `$web_config['fav_icon']['path']`. A market's record therefore stores what the global row would store and is shaped by the same function;
  * an override that answered a bare file name would take the favicon off every page of that market.
  */
