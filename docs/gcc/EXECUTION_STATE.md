@@ -5705,3 +5705,49 @@ does not reproduce the position proves nothing.
 Mutation confirmed red and restored: the `.php` condition removed puts `set` back in the looked-up list.
 
 6 cases / 23 assertions. `tests/Unit/Ci` with `tests/Unit/Architecture`: 778 / 9,561.
+
+## Round 19, sixteenth pass — the closed pull requests were a third of "no work is lost" (2026-12-09)
+
+The eleventh pass recorded every file a CLOSED, unmerged pull request added, and the twelfth did the same for the two app repositories.
+That answered the owner's first standing requirement for the population a reader naturally thinks of. It is not the population.
+
+**82 branches are still ahead of `main` in this repository, and most of them never had a pull request at all.** A round's work was
+organised as lanes feeding an integration branch, and the integration branch is what was merged; the lanes were simply left where they
+were. Of the 1,023 distinct paths those 82 branches added since their own merge bases, **680 are in no closed pull request's record** --
+so the measurement everyone had been reading covered a third of the question and was being quoted as the whole of it.
+
+Commit identity cannot answer this and was never going to. A squash merge gives a lane's work a new commit id, so `rev-list --count` says
+`origin/claude/adoring-davinci-xtmecg` is **1,266 commits ahead** of `main` while every change it made is in `main` twice over. What
+distinguishes that from work thrown away is FILE PRESENCE.
+
+The answer: **1,023 of 1,023 added paths are in the tree, zero absent.** In the two app repositories, 6 of 6 and 5 of 5.
+
+The second half is the 32 paths these branches hold that the tree does not, and every one of them is accounted for by the NON-MERGE commit
+that removed it and by that commit's own words -- the round squashes were useless here, since one of them removed two dozen files and its
+subject names none:
+
+| Commit | What it said | Paths |
+|---|---|---:|
+| `ca5a7c83` | fourteen controllers nothing could reach, and the census that found them | 19 |
+| `4cfcb7ee` | nine addresses this platform served and could not reach | 3 |
+| `aa2813ea` | No middleware is left where nothing can reach it | 2 |
+| `b02bb354` | Census every log call for a secret | 2 |
+| `7a7a03a4` | Delete the unrouted duplicate Paystack controller | 1 |
+| `5c124065` | Taking cash off a courier is one write | 1 |
+
+`docs/gcc/tools/collect_unmerged_branch_files.php` collects all of it, with `--tree` for the two app repositories so the question is asked
+once in one place rather than reimplemented in Dart. It needs every remote ref, which a CI checkout has not got, so the measurement is
+recorded in `docs/gcc/unmerged-branch-files.json` (284 KB; a path's branch list is comma-joined, which took the file down from 1.1 MB) and
+the guard reads the record and the working tree.
+
+`tests/Unit/Ci/NoWorkOfAnUnmergedBranchHasLeftTheTreeTest` -- 3 cases / 64,471 assertions -- holds the added paths present and non-empty,
+the record's own figures (82 branches, 1,023 paths, 40-character shas, every branch index a path names resolvable), and the 32 removals
+ABSENT, each with a commit and that commit's words, so a silent re-introduction of a controller this programme deliberately deleted is a
+red test rather than a surprise.
+
+Four mutations confirmed red and restored: a recorded path the tree lacks; a path dropped from the record; `Auth/LoginController.php` put
+back; a removal whose commit said nothing. The two app repositories carry the same three cases in Dart, pushed as `dca4203` (customer) and
+`0b98815` (seller).
+
+**2,145 distinct paths are now measured present across the three repositories** -- the 1,465 of the closed-pull-request records plus these
+680. None of them is gone.
