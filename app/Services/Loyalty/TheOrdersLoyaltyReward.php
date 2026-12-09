@@ -33,6 +33,30 @@ final class TheOrdersLoyaltyReward
         return DB::table(self::TABLE)->where('order_id', $orderId)->where('reward_type', self::TYPE)->first();
     }
 
+    /**
+     * The reward row of ONE ORDER LINE, which is the grain a refund works at.
+     *
+     * `rowFor()` asks by `order_id`, which is the grain a DELIVERY credit works at: an order earns its points once. A refund is per line
+     * -- `refund_requests.order_details_id` -- and `order_details_rewards` is written once per line by
+     * `OrderManager::addOrderDetailsRewardData()`, so asking by order would answer the first line's grant for every line of a
+     * multi-line order. Both refund panels ask by `order_details_id` through `OrderDetailsRewardRepository`; this is that read for the
+     * two seller-API routes, which have no repository to hand.
+     */
+    public function rowForOrderLine(int|string $orderDetailsId): ?object
+    {
+        if (!Schema::hasTable(self::TABLE)) {
+            return null;
+        }
+
+        return DB::table(self::TABLE)->where('order_details_id', $orderDetailsId)->where('reward_type', self::TYPE)->first();
+    }
+
+    /** What an order line's points are worth, as they were GRANTED: 0 where nothing was recorded. */
+    public function pointsOfTheLine(?object $row): float
+    {
+        return (float) ($row->reward_amount ?? 0);
+    }
+
     /** The three conditions the panels have always read as one: a row exists, its points are not paid, and there are points to pay. */
     public function isClaimable(?object $row): bool
     {

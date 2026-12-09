@@ -35,11 +35,11 @@ use Tests\TestCase;
  * The vocabulary is not invented here. It is what both panels' FormRequests have always asked for, what the vendor panel's
  * `$statusMapping` maps, and what `RefundStatusService::getRefundStatusProcessData()` branches on.
  *
- * Two gaps this test deliberately does NOT close, because they are one decision of their own and not a bound:
- * neither API route has the `'refunded' => 4` branch both panels have, so a seller marking a line refunded through the app leaves
- * `order_details.refund_request` at 2; and neither returns the loyalty points the vendor panel returns on that same word. Both are
- * recorded in EXECUTION_STATE's fifty-fifth pass rather than changed here: giving points back is a money write, and it wants its own
- * proof.
+ * Two gaps this test left to a commit of their own, because each is a decision and not a bound, and both are now closed by
+ * `Tests\Feature\Refund\TheRefundedWordSettlesTheLineAndItsPointsTest`: neither API route had the `'refunded' => 4` branch both
+ * panels have, so a seller marking a line refunded through the app left `order_details.refund_request` at 2; and neither returned the
+ * loyalty points the vendor panel returns on that same word. This test still owns the vocabulary -- that the word must be one of the
+ * four -- and that one owns what each of the four words then does.
  */
 class ARefundRequestsStatusIsOneOfTheFourTest extends TestCase
 {

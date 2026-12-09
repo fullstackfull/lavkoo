@@ -359,6 +359,11 @@ trait BuildsReferralRewardWorld
             $table->string('payment_status')->nullable();
             $table->boolean('is_stock_decreased')->default(1);
             $table->integer('qty')->default(1);
+            // The line's own money, at the width the 2026_05_07 sweep left and NOT NULL as production has them. Absent here, anything
+            // that works a figure out from the line read 0 and said so quietly.
+            $table->decimal('price', 40, 20)->default(0);
+            $table->decimal('tax', 40, 20)->default(0);
+            $table->decimal('discount', 40, 20)->default(0);
             $table->integer('refund_request')->default(0);
             $table->timestamp('refund_started_at')->nullable();
             $table->timestamps();
@@ -374,12 +379,17 @@ trait BuildsReferralRewardWorld
             $table->decimal('order_return_amount', 40, 20)->default(0);
             $table->timestamps();
         });
+        // As production declares it: 2025_07_24_104352_create_order_details_rewards_table.php, with `reward_amount` at the width the
+        // 2026_05_07 sweep left. `order_details_id` is NOT NULL there and the grain every refund reads by, and `reward_details` is a
+        // real column -- a fixture missing either passes on SQLite and misleads anything that asks this table by line.
         Schema::create('order_details_rewards', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('order_id');
+            $table->unsignedBigInteger('order_details_id');
             $table->string('reward_type')->nullable();
+            $table->json('reward_details')->nullable();
             $table->decimal('reward_amount', 40, 20)->default(0);
-            $table->boolean('reward_delivered')->default(0);
+            $table->tinyInteger('reward_delivered')->default(0);
             $table->timestamps();
         });
         Schema::create('order_status_histories', function (Blueprint $table) {
