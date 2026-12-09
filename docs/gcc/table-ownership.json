@@ -21,13 +21,52 @@
         "A migration that passes a variable to Schema::create cannot be read statically, so it names its tables in `declares`.",
         "`module_unscoped` is frozen too: the guard fails when a table is added to it, so a module table cannot be filed as undecided after today.",
         "A table this programme gives an owner column to but does not create is recorded in `given_an_owner_by_this_programme`, one entry per owner axis with the migration that adds the column. It stays out of `tables`, which speaks only for what a migration creates.",
-        "A market or selling-company column this programme adds to a table it DOES create is named in that table's `by`, or recorded in `also_owned_by` as an owner axis of its own with the migration that adds it. Neither scan above could see that case: one skips the tables a migration creates, the other reads only the scope."
+        "A market or selling-company column this programme adds to a table it DOES create is named in that table's `by`, or recorded in `also_owned_by` as an owner axis of its own with the migration that adds it. Neither scan above could see that case: one skips the tables a migration creates, the other reads only the scope.",
+        "A migration that passes a variable to `Schema::table` cannot be read statically either, so a migration that adds an owner column that way names what it adds in `adds_owner_columns_through_a_variable`. Four do, and without them the two scans above are blind to eight owner columns on four tables."
     ],
     "declares": {
         "2026_12_05_120000_create_customer_market_balance_accounts.php": [
             "customer_market_loyalty_accounts",
             "customer_market_wallet_accounts"
         ]
+    },
+    "adds_owner_columns_through_a_variable": {
+        "2026_12_03_100000_add_order_money_to_refund_tables.php": {
+            "refund_requests": [
+                "storefront_country",
+                "legal_entity_id"
+            ],
+            "refund_transactions": [
+                "storefront_country",
+                "legal_entity_id"
+            ]
+        },
+        "2026_12_05_100000_add_attribution_to_wallet_and_loyalty_ledgers.php": {
+            "loyalty_point_transactions": [
+                "storefront_country",
+                "legal_entity_id"
+            ],
+            "wallet_transactions": [
+                "storefront_country",
+                "legal_entity_id"
+            ]
+        },
+        "2026_12_05_120000_create_customer_market_balance_accounts.php": {
+            "loyalty_point_transactions": [
+                "storefront_country"
+            ],
+            "wallet_transactions": [
+                "storefront_country"
+            ]
+        },
+        "2026_12_23_100000_add_country_to_provider_credentials_and_cities.php": {
+            "integration_settings": [
+                "country"
+            ],
+            "provider_cities": [
+                "country"
+            ]
+        }
     },
     "inherited_frozen_at": [
         "add_fund_bonus_categories",
@@ -54,7 +93,6 @@
         "guest_users",
         "jobs",
         "login_setups",
-        "loyalty_point_transactions",
         "most_demandeds",
         "notification_seens",
         "oauth_access_tokens",
@@ -77,9 +115,7 @@
         "publishing_houses",
         "recent_searches",
         "referral_customers",
-        "refund_requests",
         "refund_statuses",
-        "refund_transactions",
         "restock_product_customers",
         "restock_products",
         "review_replies",
@@ -94,7 +130,6 @@
         "v2_sidebar_pins",
         "vendor_registration_reasons",
         "vendor_withdraw_method_infos",
-        "wallet_transactions",
         "withdrawal_methods"
     ],
     "module_unscoped_frozen_at": [
@@ -498,7 +533,17 @@
             "scope": "inherited"
         },
         "loyalty_point_transactions": {
-            "scope": "inherited"
+            "scope": "storefront",
+            "by": "storefront_country, NULL being a row written before the order carried a market",
+            "why": "The market a point movement was made in (E-05), from the same migration and for the same reason as the wallet ledger, with one difference the migration states: a loyalty point has no currency, so this ledger gets no `currency_code`. A point earned in Kuwait and a point earned in Riyadh are not interchangeable once a market sets its own earn rule, and the column is what keeps them apart.",
+            "also_owned_by": [
+                {
+                    "scope": "legal_entity",
+                    "by": "legal_entity_id",
+                    "added_by": "2026_12_05_100000_add_attribution_to_wallet_and_loyalty_ledgers.php",
+                    "why": "The selling company a point movement was made under. Points are a liability of the company that promised them, so a market whose company changes must not carry the old company's promises forward silently."
+                }
+            ]
         },
         "most_demandeds": {
             "scope": "inherited"
@@ -772,13 +817,33 @@
             "by": "beneficiary_id"
         },
         "refund_requests": {
-            "scope": "inherited"
+            "scope": "storefront",
+            "by": "storefront_country, NULL being a row written before the order carried a market",
+            "why": "What a refund gives back was sold in one market (D1-10). The row carries the storefront of the order, its currency and the rate that turns a stored amount into that currency, copied from the order's own record when the request is made, so that a refund read later names the money of the sale whatever the rates are by then. Given the column by `2026_12_03_100000`, nullable, and a request that exists today keeps it empty.",
+            "also_owned_by": [
+                {
+                    "scope": "legal_entity",
+                    "by": "legal_entity_id",
+                    "added_by": "2026_12_03_100000_add_order_money_to_refund_tables.php",
+                    "why": "The selling company of the sale the refund gives money back for, copied from the order when the refund row is made. A refund read a year later must name the company that took the money, not the company the settings name by then. A refund REQUEST is the customer's side of it: what was asked for, against which order line."
+                }
+            ]
         },
         "refund_statuses": {
             "scope": "inherited"
         },
         "refund_transactions": {
-            "scope": "inherited"
+            "scope": "storefront",
+            "by": "storefront_country, NULL being a row written before the order carried a market",
+            "why": "The market a refund's money moved in (D1-10): the same four columns as the request, on the row that records the movement rather than the asking. It is a money row, so the market it names is what a reconciliation of one country's refunds is counted from; `2026_12_03_100000` gives it the column and nothing writes it until the order itself carries the record.",
+            "also_owned_by": [
+                {
+                    "scope": "legal_entity",
+                    "by": "legal_entity_id",
+                    "added_by": "2026_12_03_100000_add_order_money_to_refund_tables.php",
+                    "why": "The selling company of the sale the refund gives money back for, copied from the order when the refund row is made. A refund read a year later must name the company that took the money, not the company the settings name by then. A refund TRANSACTION is the money's side of it: paid by whom, to whom, through which method."
+                }
+            ]
         },
         "restock_product_customers": {
             "scope": "inherited"
@@ -931,7 +996,17 @@
             "by": "customer_id"
         },
         "wallet_transactions": {
-            "scope": "inherited"
+            "scope": "storefront",
+            "by": "storefront_country, NULL being a row written before the order carried a market",
+            "why": "The market a wallet movement was made in (E-05). `2026_12_05_100000` gives the ledger the storefront, the currency and the selling company of the market it was made in, beside what stands behind the row -- the order, group, refund or payment and the staff member -- copied from the order when the row is written, so a row read later still says what it was for and for whom. Without it, riyals and dinars add into one balance: `MarketBalanceReader` and `StaffCountryLedgerScope` read this column.",
+            "also_owned_by": [
+                {
+                    "scope": "legal_entity",
+                    "by": "legal_entity_id",
+                    "added_by": "2026_12_05_100000_add_attribution_to_wallet_and_loyalty_ledgers.php",
+                    "why": "The selling company whose books a wallet movement belongs in, copied with the market when the row is written. One market is one company on this platform today, so the two travel together and are still two columns, because the day a market has two companies the ledger must not have to guess."
+                }
+            ]
         },
         "withdrawal_methods": {
             "scope": "inherited"
@@ -1011,7 +1086,7 @@
             "loyalty_point_transactions": {
                 "class": "Customer × Storefront",
                 "class_from": "inventory_matrix",
-                "scope_today": "undecided_in_the_register"
+                "scope_today": "created_with_a_scope"
             },
             "order_details": {
                 "class": "Storefront",
@@ -1068,7 +1143,7 @@
             "refund_transactions": {
                 "class": "Storefront / Legal Entity",
                 "class_from": "inventory_matrix",
-                "scope_today": "undecided_in_the_register"
+                "scope_today": "created_with_a_scope"
             },
             "sales_channel_accounts": {
                 "class": "Sales Channel Account",
@@ -1099,7 +1174,7 @@
             "wallet_transactions": {
                 "class": "Customer × Legal Entity",
                 "class_from": "inventory_matrix",
-                "scope_today": "undecided_in_the_register"
+                "scope_today": "created_with_a_scope"
             }
         }
     }

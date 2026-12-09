@@ -34,6 +34,9 @@ class TableOwnershipTest extends TestCase
     /** The section that records a table this programme gives an owner column to without creating it. */
     private const GIVEN = 'given_an_owner_by_this_programme';
 
+    /** The register's section for the owner columns a migration adds through a variable table name, which no scan can read. */
+    private const VARIABLE_ADDS = 'adds_owner_columns_through_a_variable';
+
     /** The scopes whose owner is a market: a decision about the six countries, which has to carry its reason. */
     private const MARKET_SCOPES = ['country', 'storefront', 'legal_entity'];
 
@@ -648,6 +651,100 @@ class TableOwnershipTest extends TestCase
     }
 
     /**
+     * A migration that adds an owner column through a VARIABLE table name says which columns it adds, and to which tables.
+     *
+     * ## The gap this closes
+     *
+     * `declares` exists because `Schema::create($name, ...)` cannot be read statically. The same is true of `Schema::table($name, ...)`, and
+     * nothing said so: the scan below reads a block whose table it cannot name, finds nothing, and moves on. So the scans that are supposed
+     * to catch an ownership decision taken without a record were blind to every decision taken in a LOOP over a list of tables -- which is
+     * how this programme writes a migration that treats two tables alike.
+     *
+     * Measured 2026-12-09, four migrations do exactly that, and between them they add EIGHT owner columns to six tables:
+     * `2026_12_03_100000` gives `refund_requests` and `refund_transactions` both `storefront_country` and `legal_entity_id`;
+     * `2026_12_05_100000` and `2026_12_05_120000` each give `wallet_transactions` and `loyalty_point_transactions` `storefront_country`;
+     * `2026_12_23_100000` gives `integration_settings` and `provider_cities` `country`. The first four tables were all filed `inherited` --
+     * owner not decided -- and A1-10's fifth criterion said in prose that the register filed the two ledgers as `storefront`. It did not.
+     *
+     * ## Why this cannot drift
+     *
+     * The declaration is not an exemption. A migration that adds an owner column through a variable and does not declare it fails here; a
+     * declaration kept for a migration that no longer adds one fails too, exactly as `declares` does for creates; and the declared columns
+     * are fed to the two cases above, so a declared table whose scope says its owner is undecided fails there.
+     */
+    public function test_a_migration_that_adds_an_owner_column_through_a_variable_declares_what_it_adds(): void
+    {
+        $scanned = $this->migrationsThatAddAnOwnerColumnThroughAVariable();
+        $declared = array_keys($this->register()[self::VARIABLE_ADDS]);
+        sort($scanned);
+        sort($declared);
+
+        $this->assertSame(
+            $scanned,
+            $declared,
+            'Every migration that adds an owner column through a variable table name must be in `' . self::VARIABLE_ADDS . '`, and no '
+            . 'other. A missing one leaves an ownership decision invisible to both scans; a stale one claims a decision nobody takes.',
+        );
+
+        $wrong = [];
+        $tables = $this->register()['tables'];
+        foreach ($this->register()[self::VARIABLE_ADDS] as $migration => $columnsByTable) {
+            foreach ($columnsByTable as $table => $columns) {
+                if (!array_key_exists($table, $tables)) {
+                    $wrong[] = "{$migration}: declares `{$table}`, which this register does not classify";
+                }
+                foreach ($columns as $column) {
+                    if (!in_array($column, self::OWNER_COLUMNS, true)) {
+                        $wrong[] = "{$migration}: declares `{$table}.{$column}`, which is not an owner column";
+                    }
+                }
+            }
+        }
+
+        $this->assertSame([], $wrong, implode("\n", $wrong));
+    }
+
+    /**
+     * The migrations of this programme whose `Schema::table` names its table with something this file cannot read, and which write an owner
+     * column inside that block.
+     *
+     * @return list<string>
+     */
+    private function migrationsThatAddAnOwnerColumnThroughAVariable(): array
+    {
+        $methods = implode('|', self::COLUMN_METHODS);
+        $found = [];
+
+        foreach ($this->migrationFiles() as $file) {
+            $base = basename($file);
+            if (strcmp(substr($base, 0, 17), self::FIRST_OF_THIS_PROGRAMME) < 0) {
+                continue;
+            }
+
+            $source = (string) file_get_contents($file);
+            preg_match_all('/Schema::table\(\s*(?:table:\s*)?([^,]+),(.*?)(?=Schema::|$)/s', $source, $blocks, PREG_SET_ORDER);
+
+            foreach ($blocks as $block) {
+                if ($this->nameInSource(trim($block[1]), $source) !== null) {
+                    continue;
+                }
+
+                preg_match_all('/->(?:' . $methods . ')\(\s*(?:column:\s*)?([^,)]+)[,)]/', $block[2], $columns);
+                foreach ($columns[1] as $written) {
+                    $column = $this->nameInSource(trim($written), $source);
+                    if ($column !== null && in_array($column, self::OWNER_COLUMNS, true)) {
+                        $found[$base] = true;
+
+                        break;
+                    }
+                }
+            }
+        }
+
+        return array_keys($found);
+    }
+
+    /**
      * The owner columns a migration of this programme adds to a table this repository's own migrations CREATE.
      *
      * The sibling scan reads the other side of the same question -- the tables no migration creates -- and this one is deliberately
@@ -683,6 +780,19 @@ class TableOwnershipTest extends TestCase
                     if ($column !== null && in_array($column, self::OWNER_COLUMNS, true)) {
                         $given[$table][$column] ??= $base;
                     }
+                }
+            }
+        }
+
+        // What a variable table name hid: the migration declares it, and from here on it is read exactly like a column the scan could see.
+        foreach ($this->register()[self::VARIABLE_ADDS] as $migration => $columnsByTable) {
+            foreach ($columnsByTable as $table => $columns) {
+                if (!array_key_exists($table, $created)) {
+                    continue;
+                }
+
+                foreach ($columns as $column) {
+                    $given[$table][$column] ??= $migration;
                 }
             }
         }
@@ -883,7 +993,7 @@ class TableOwnershipTest extends TestCase
 
         $register = json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
 
-        foreach (['tables', 'scopes', 'declares', 'inherited_frozen_at'] as $key) {
+        foreach (['tables', 'scopes', 'declares', self::VARIABLE_ADDS, 'inherited_frozen_at'] as $key) {
             $this->assertArrayHasKey($key, $register, self::REGISTER . " must hold a '{$key}' key");
         }
 

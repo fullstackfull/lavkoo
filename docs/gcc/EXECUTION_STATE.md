@@ -5903,3 +5903,40 @@ Register after this pass: 180 tables, twelve scopes, **70 undecided (66 `inherit
 owner axes recorded that were in the schema, in the code, and in no record. The 107 model tables with no entry at all are unchanged: all nine
 of these tables had entries already, and what was wrong was what the entries said. Guard now 15 tests, 190 assertions;
 `tests/Unit/Ci tests/Unit/Architecture` 795 tests, 75,059 assertions, green.
+
+## Round 19, twenty-first pass — a variable table name hid eight more owner columns (2026-12-09)
+
+The twentieth pass's scan found four tables whose owner this programme had decided while the register called the question open. It found
+four and there were eight, and the four it missed were missed for a reason worth writing down.
+
+`declares` exists in the register because `Schema::create($name, ...)` cannot be read statically. Exactly the same is true of
+`Schema::table($name, ...)`, and nothing said so: the scan reads a block whose table it cannot name, finds nothing, and moves on. So every
+ownership decision taken in a LOOP over a list of tables was invisible to all three scans -- and a loop is how this programme writes a
+migration that treats two tables alike.
+
+Four migrations do it, and between them they add EIGHT owner columns to six tables:
+
+- `2026_12_03_100000` gives `refund_requests` and `refund_transactions` both `storefront_country` and `legal_entity_id` (D1-10: what a
+  refund gives back was sold in one market and by one company, copied from the order when the row is made);
+- `2026_12_05_100000` gives `wallet_transactions` and `loyalty_point_transactions` the same two (E-05, read by `MarketBalanceReader` and
+  `StaffCountryLedgerScope`), and `2026_12_05_120000` adds the market again behind a `hasColumn` guard;
+- `2026_12_23_100000` gives `integration_settings` and `provider_cities` `country`, which those two entries already named in their `by`.
+
+All four of the first group were filed `inherited`. **And A1-10's own fifth criterion said, in prose, "the register now files them as
+`storefront` rather than `inherited`" about the two ledgers.** It did not. That is the second false claim about the register found in one
+criterion in two passes, both of them written by somebody who had done the work in the code and then described the record rather than
+reading it.
+
+The four are now `storefront` by `storefront_country`, each with the selling company recorded beside it as a second axis, and each with the
+reason its own migration's docblock gives -- distinct reasons, because a copied reason reads as a decision and is none, and the guard
+refuses two market-owned tables that share one. `adds_owner_columns_through_a_variable` declares what each of the four migrations adds;
+`test_a_migration_that_adds_an_owner_column_through_a_variable_declares_what_it_adds` checks it in both directions, refuses a declared table
+the register does not classify and a declared column that is not an owner column, and the declarations are fed to the two cases of the
+twentieth pass, so a declared table whose scope says undecided fails there rather than here.
+
+TEETH, three mutations: dropping the refund migration's declaration fails the new case naming it; declaring `currency_code` as an owner
+column fails; declaring a table the register does not hold fails. Guard now 16 tests, 290 assertions.
+
+`inherited_frozen_at` is **62**, down from 70 at the start of the day, and not one of the eight was a judgment: every one of them was
+already decided, in this repository's own migrations, by this programme. What is left in the 62 is the real classification work, and the
+card now says so.
