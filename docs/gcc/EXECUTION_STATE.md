@@ -5751,3 +5751,41 @@ back; a removal whose commit said nothing. The two app repositories carry the sa
 
 **2,145 distinct paths are now measured present across the three repositories** -- the 1,465 of the closed-pull-request records plus these
 680. None of them is gone.
+
+## Round 19, seventeenth pass — a citation of CI was, until now, unfalsifiable (2026-12-09)
+
+Every one of the 1,184 pieces of evidence in the tracker that says a criterion is MET rests on a run id or a job id. Nothing could check
+one. A reader had no way to tell a job that passed from a job that failed, from a job that never existed -- and the writer of the line had
+no way either, which is the part that matters, because a wrong citation then survives every later pass that quotes it.
+
+`docs/gcc/tools/collect_cited_ci_ids.php` extracts every nine-to-twelve digit id from the tracker and asks GitHub, in all three
+repositories, what each one is. `docs/gcc/cited-ci-ids.json` is the answer for **307 ids** -- 134 runs and 167 jobs -- and **`not_found`
+is empty**: every id this programme has ever cited exists, with the conclusion GitHub records for it, and for each non-green one the names
+of the jobs that failed.
+
+`tests/Unit/Ci/EveryCiIdTheTrackerCitesIsRealAndGreenTest` -- 5 cases / 942 assertions -- then holds four rules:
+
+- every cited id is in the record and known to GitHub;
+- a number that is not a CI id is excused BY NAME in the tool, with a reason of at least sixty characters;
+- **a cited run or job that did not pass says so on the line that cites it**;
+- an unfinished run is cited only beside a finished green job of its own.
+
+The third rule is the one that found things. **91 of the 307 ids are not green** -- overwhelmingly the `Deployment overlay` job, which is
+red by design, and the runs that carry it -- and 15 lines cited one of them while reading as proof. All 15 now name the conclusion. The
+fourth rule caught a line of this very pass: d:805 cited run 48179846798 while it was still in progress, and now cites the two finished
+jobs that actually ran the Torod test.
+
+Two mutations exposed holes in the INSTRUMENT rather than in the tracker, which is the reason to mutate an instrument at all:
+
+- A planted `49999999999.` at the end of a sentence passed. The extractor's right-hand boundary rejected a following dot, so an id ending
+  a sentence was never read. Fixed, and the pattern is written with `[.]` rather than `\.` so the text the guard reads out of the tool
+  means what the PHP string means. 305 ids became 307.
+- The acknowledgement word list accepted a bare `red`, which matches `recorded`, `required` and `credited`. With the loose word in, three
+  unacknowledged lines were visible; with it out, fifteen. The exclusion and its reason are written down in the guard.
+
+Four further mutations confirmed red and restored: the planted id; an excuse with no reason; the tool's `const ID` renamed; and the
+acknowledgement words stripped from a line citing a failed run.
+
+One genuine CI red was fixed rather than re-run. Job 147879955064 of run 48179846798 measured four seconds of a five-second block in
+`tests/Feature/Security/OneTimeCodeResendBlockTest`: the row was written in one second and read in the next. The clock is now frozen with
+`travelTo(now()->startOfSecond())` and released in a `finally`, which is the second flake of that family in that file, recorded there.

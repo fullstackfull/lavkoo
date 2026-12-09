@@ -1,0 +1,248 @@
+<?php
+
+namespace Tests\Unit\Ci;
+
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Every run and job id the tracker cites is one GitHub has, and a red one is never cited as if it had passed.
+ *
+ * 1,574 criteria are marked MET and most rest on a sentence of the form "MET on run N, job M". Nothing checked those ids. A transposed
+ * digit, a job of a run that was cancelled before it started, a job that went red -- each reads exactly like proof. The owner's standing
+ * instruction is that results are never invented, and until this the instruction had no instrument: an id is cheap to write and was
+ * impossible to refute without opening a browser.
+ *
+ * `docs/gcc/tools/collect_cited_ci_ids.php` asks GitHub what each one is and records the answer in `docs/gcc/cited-ci-ids.json`. It needs
+ * the network, so it runs by hand; these cases read the record and the tracker.
+ *
+ * The first reading found: **307 ids cited, runs and jobs over the three repositories, none of them unknown to GitHub** -- and
+ * **15 lines citing a run that had concluded `failure` or `cancelled` without saying so**. Fourteen were job-accurate (the cited jobs had
+ * passed inside a run that failed elsewhere, usually on the red-by-design deployment overlay) and are now corrected to name the run's own
+ * conclusion. The fifteenth was the seller app's version gate, cited as "green on main's run 43229610276" where the job that runs those
+ * tests had failed; its log shows all seven cases passing and a different case of the same subject failing, which is what the row now
+ * says.
+ *
+ * Four numbers of the shape of an id were not ids at all -- three were digit runs inside commit shas (`6d5a9bd3afea669619490b08...`) and
+ * one an order group id a test asserts. They are why the collector's pattern excludes letters, dots, hyphens and underscores on both
+ * sides rather than only digits. The one that survives that rule is excused BY NAME in the tool, with a reason, because a number GitHub
+ * does not know is otherwise indistinguishable from an invented one.
+ */
+class EveryCiIdTheTrackerCitesIsRealAndGreenTest extends TestCase
+{
+    private const RECORD = 'docs/gcc/cited-ci-ids.json';
+
+    private const TOOL = 'docs/gcc/tools/collect_cited_ci_ids.php';
+
+    private const TRACKER = 'docs/gcc/tracker';
+
+    private const IDS_COLLECTED = 307;
+
+    private const REPOSITORIES = ['fullstackfull/lavkoo', 'fullstackfull/lavkooapp', 'fullstackfull/lavkooappseller'];
+
+    /**
+     * How this tracker says a run or a job did not pass. A citation of a red id has to carry one of these on its own line, so that a
+     * reader of the line learns it from the line. `red` alone is not on the list and must not be: it is inside `recorded`, `required`,
+     * `credited` and `considered`, and with it the rule passed 14 lines that said nothing.
+     */
+    private const SAYS_IT_DID_NOT_PASS = [
+        'fail', 'cancel', 'timed out', 'timeout', 'red by design', 'red-by-design', 'went red', 'was red', 'is red', 'not green',
+        'overlay', 'turned red', 'the red', 'queued',
+    ];
+
+    private function repositoryRoot(): string
+    {
+        return dirname(__DIR__, 3);
+    }
+
+    /** @return array<string, mixed> */
+    private function record(): array
+    {
+        $path = $this->repositoryRoot() . '/' . self::RECORD;
+
+        $this->assertFileExists($path, self::RECORD . ' is what GitHub answered about every cited id');
+
+        $record = json_decode((string) file_get_contents($path), true);
+
+        $this->assertIsArray($record, self::RECORD . ' does not parse as JSON');
+
+        return $record;
+    }
+
+    /**
+     * The collector's own id pattern, read out of the collector, so this guard cannot drift from the tool that fills the record. A copy
+     * of the regular expression here would be a second thing to keep true, and the first time they disagreed the answer would be silence.
+     */
+    private function idPattern(): string
+    {
+        $tool = (string) file_get_contents($this->repositoryRoot() . '/' . self::TOOL);
+        $found = preg_match("/^const ID = '(.+)';$/m", $tool, $matches) === 1;
+
+        $this->assertTrue($found, self::TOOL . " no longer declares `const ID = '...'`, which this guard reads its pattern from");
+
+        return $matches[1];
+    }
+
+    /** @return array<string, list<array{file: string, line: int, text: string}>> id => every tracker line citing it */
+    private function citations(): array
+    {
+        $pattern = $this->idPattern();
+        $cited = [];
+
+        foreach (glob($this->repositoryRoot() . '/' . self::TRACKER . '/*.md') ?: [] as $file) {
+            foreach (file($file) ?: [] as $index => $text) {
+                if (preg_match_all($pattern, $text, $found) < 1) {
+                    continue;
+                }
+
+                foreach ($found[0] as $id) {
+                    $cited[$id][] = ['file' => basename((string) $file), 'line' => $index + 1, 'text' => (string) $text];
+                }
+            }
+        }
+
+        return $cited;
+    }
+
+    public function test_every_id_the_tracker_cites_is_in_the_record_and_github_has_it(): void
+    {
+        $record = $this->record();
+        $excused = (array) $record['not_a_ci_id'];
+        $missing = [];
+
+        foreach ($this->citations() as $id => $where) {
+            if (isset($record['ids'][$id]) || isset($excused[$id])) {
+                continue;
+            }
+
+            $missing[] = $id . ' (' . $where[0]['file'] . ':' . $where[0]['line'] . ')';
+        }
+
+        $this->assertSame(
+            [],
+            $missing,
+            'the tracker cites CI ids the record does not hold, so nothing says whether they exist: re-collect with '
+                . self::TOOL . ' --since=' . self::RECORD . ' -- ' . implode(', ', $missing),
+        );
+
+        $this->assertSame(
+            [],
+            (array) $record['not_found'],
+            'ids are cited that GitHub does not have, as a run or a job, in any of the three repositories: '
+                . implode(', ', (array) $record['not_found']),
+        );
+    }
+
+    public function test_a_number_that_is_not_a_ci_id_is_excused_by_name_with_a_reason(): void
+    {
+        $record = $this->record();
+        $cited = $this->citations();
+
+        foreach ((array) $record['not_a_ci_id'] as $id => $excuse) {
+            $this->assertArrayHasKey(
+                (string) $id,
+                $cited,
+                "{$id} is excused as not a CI id and the tracker no longer cites it: take the excuse out of " . self::TOOL,
+            );
+            $this->assertGreaterThan(
+                60,
+                strlen((string) $excuse['reason']),
+                "{$id} is excused without a reason long enough to be one; a number GitHub does not know is otherwise "
+                    . 'indistinguishable from an invented id',
+            );
+        }
+    }
+
+    public function test_a_cited_run_or_job_that_did_not_pass_says_so_on_the_line_that_cites_it(): void
+    {
+        $record = $this->record();
+        $citations = $this->citations();
+        $silent = [];
+
+        foreach ((array) $record['not_green'] as $id => $what) {
+            foreach ($citations[(string) $id] ?? [] as $where) {
+                $line = strtolower($where['text']);
+                $says = array_filter(
+                    self::SAYS_IT_DID_NOT_PASS,
+                    static fn (string $word): bool => str_contains($line, $word),
+                );
+
+                if ($says === []) {
+                    $silent[] = $where['file'] . ':' . $where['line'] . ' cites ' . $id . ' (' . $what['conclusion'] . ')';
+                }
+            }
+        }
+
+        $this->assertSame(
+            [],
+            $silent,
+            "a criterion cites a run or job that did not pass, on a line that does not say so, which reads as proof:\n  "
+                . implode("\n  ", $silent),
+        );
+    }
+
+    public function test_the_record_still_holds_what_was_collected(): void
+    {
+        $record = $this->record();
+
+        $this->assertSame(self::IDS_COLLECTED, $record['ids_cited'], 'the number of cited ids moved; re-collect the record');
+        $this->assertCount(self::IDS_COLLECTED, (array) $record['ids'], 'the record holds fewer ids than its own count says');
+
+        foreach ((array) $record['ids'] as $id => $answer) {
+            $this->assertContains(
+                $answer['kind'],
+                ['run', 'job'],
+                "{$id} is recorded as neither a run nor a job, and there is no third thing a citation can be",
+            );
+            $this->assertContains(
+                $answer['repository'],
+                self::REPOSITORIES,
+                "{$id} is recorded against {$answer['repository']}, which is not one of this programme's three repositories",
+            );
+            $this->assertNotSame('', $answer['name'], "{$id} is recorded without the name of the run or job it is");
+        }
+    }
+
+    /**
+     * A job cited as evidence has to have finished. A RUN may still be running -- that is the ordinary case of a round reading its own
+     * run while the slowest engine jobs are still going -- but then it is evidence only THROUGH its finished jobs, so the line that cites
+     * it has to cite one of them too. Without that rule a card could cite a run that was two minutes old and call it proof.
+     */
+    public function test_an_unfinished_run_is_cited_only_beside_a_finished_green_job_of_its_own(): void
+    {
+        $record = $this->record();
+        $citations = $this->citations();
+        $jobsOfRun = [];
+
+        foreach ((array) $record['ids'] as $id => $answer) {
+            if ($answer['kind'] === 'job' && ($answer['conclusion'] ?? '') === 'success') {
+                $jobsOfRun[(string) ($answer['run'] ?? '')][(string) $id] = true;
+            }
+        }
+
+        foreach ((array) $record['ids'] as $id => $answer) {
+            if ($answer['status'] === 'completed') {
+                continue;
+            }
+
+            $this->assertSame(
+                'run',
+                $answer['kind'],
+                "{$id} is a JOB that had not finished when it was cited, which is not evidence of anything",
+            );
+
+            foreach ($citations[(string) $id] ?? [] as $where) {
+                $green = array_filter(
+                    array_keys($jobsOfRun[(string) $id] ?? []),
+                    static fn (string $job): bool => str_contains($where['text'], $job),
+                );
+
+                $this->assertNotSame(
+                    [],
+                    $green,
+                    "{$where['file']}:{$where['line']} cites run {$id}, which has not finished, and names no finished green job of it: "
+                        . 'an unfinished run is evidence only through the jobs of it that passed',
+                );
+            }
+        }
+    }
+}
