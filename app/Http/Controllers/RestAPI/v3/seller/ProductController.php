@@ -156,6 +156,25 @@ class ProductController extends Controller
 
     public function getVendorAllProducts($seller_id, Request $request): JsonResponse
     {
+        return $this->theShopsOwnCatalogue(seller_id: $seller_id, request: $request, orderBeingEdited: null);
+    }
+
+    /**
+     * The shop's own catalogue, as both of the seller API's two lists of it answer.
+     *
+     * `getVendorAllProducts` and `editOrderVendorAllProducts` were two copies of this, 231 of 240 normalised lines identical -- the largest
+     * duplicate in the application by the measure of `docs/gcc/tools/which_figures_are_worked_out_twice.php`, which reported 2005 shared
+     * runs of 25 tokens between them. The nine lines that differed are the only thing the order-edit list needs: the quantities already on
+     * the order being edited are added back to each product's available stock, because a seller re-picking an order's lines may pick what
+     * that order already holds. Everything else -- the ownership check that stops a seller reading a competitor's catalogue, the market
+     * narrowing of A1-06 and K-09, the tax and clearance filters, the publisher and author indexes, the whole response shape -- had to be
+     * written twice and would have had to be corrected twice, which is the hazard the duplicate net was built to find.
+     *
+     * @param int|string $seller_id the shop whose catalogue is asked for; it must be the caller's own
+     * @param Order|null $orderBeingEdited the order whose lines a seller is re-picking, or nothing for the plain catalogue
+     */
+    private function theShopsOwnCatalogue($seller_id, Request $request, ?Order $orderBeingEdited): JsonResponse
+    {
         // Ownership check: seller_api_auth proves WHO is calling, not WHICH shop they may read.
         // Without this an authenticated seller could still iterate {seller_id} and read a
         // competitor's full catalogue (IDOR).
@@ -375,9 +394,19 @@ class ProductController extends Controller
             ->latest()
             ->paginate($request['limit'], ['*'], 'page', $request['offset']);
 
-        $products->map(function ($product) {
+        $products->map(function ($product) use ($orderBeingEdited) {
             $product->digital_product_authors_names = $this->productService->getProductAuthorsInfo(product: $product)['names'];
             $product->digital_product_publishing_house_names = $this->productService->getProductPublishingHouseInfo(product: $product)['names'];
+
+            if ($orderBeingEdited) {
+                $currentStock = max(0, $product->current_stock);
+                $checkDetailsQty = collect($orderBeingEdited?->details)?->where('product_id', $product['id'])?->sum('qty') ?? 0;
+                if ($checkDetailsQty > 0) {
+                    $currentStock += $checkDetailsQty;
+                }
+                $product->current_stock = $currentStock;
+            }
+
             return $product;
         });
 
@@ -408,268 +437,13 @@ class ProductController extends Controller
         ], 200);
     }
 
-
     public function editOrderVendorAllProducts($seller_id, Request $request): JsonResponse
     {
-        // Ownership check: seller_api_auth proves WHO is calling, not WHICH shop they may read.
-        // Without this an authenticated seller could still iterate {seller_id} and read a
-        // competitor's full catalogue (IDOR).
-        $authSellerId = $request['seller']->id ?? null;
-        if ($authSellerId === null || (string) $authSellerId !== (string) $seller_id) {
-            return response()->json(['message' => translate('unauthorized')], 403);
-        }
-
-        $brandIds = json_decode($request['brand_ids'] ?? '', true);
-        $categoryIds = json_decode($request['category_ids'] ?? '', true);
-        $publishingHouseIds = json_decode($request['publishing_house_ids'] ?? '', true);
-        $authorIds = json_decode($request['author_ids'] ?? '', true);
-
-        $filterCategoryIds = json_decode($request['filter_category_ids'] ?? '', true);
-        $filterSubCategoryIds = json_decode($request['filter_sub_category_ids'] ?? '', true);
-        $filterSubSubCategoryIds = json_decode($request['filter_sub_sub_category_ids'] ?? '', true);
-        $filterProductTypes = json_decode($request['product_types'] ?? '', true);
-        $filterProductStatus = json_decode($request['product_status'] ?? '', true);
-
-        $request->merge(['filter_category_ids' => $filterCategoryIds]);
-        $request->merge(['filter_sub_category_ids' => $filterSubCategoryIds]);
-        $request->merge(['filter_sub_sub_category_ids' => $filterSubSubCategoryIds]);
-
-        $publishingHouseList = PublishingHouse::with(['publishingHouseProducts'])
-            ->whereHas('publishingHouseProducts.product', function ($query) {
-                return $query->active();
-            })
-            ->withCount(['publishingHouseProducts' => function ($query) {
-                return $query->whereHas('product', function ($query) {
-                    return $query->active();
-                });
-            }])->get();
-
-        $productIdsForPublisher = [];
-
-        foreach ($publishingHouseList as $publishingHouseGroup) {
-            if (!empty($publishingHouseGroup?->publishingHouseProducts)) {
-                foreach ($publishingHouseGroup->publishingHouseProducts as $publishingHouse) {
-                    $productIdsForPublisher[] = $publishingHouse->product_id;
-                }
-            }
-        }
-
-        $productIdsForUnknownPublisher = Product::active()->where(['product_type' => 'digital'])->whereNotIn('id', $productIdsForPublisher)->pluck('id')->toArray();
-
-        $authorList = Author::withCount(['digitalProductAuthor' => function ($query) {
-            return $query->whereHas('product', function ($query) {
-                return $query->active();
-            });
-        }])->get();
-
-        $productIdsForAuthor = [];
-
-        foreach ($authorList as $authorGroup) {
-            if (!empty($authorGroup?->digitalProductAuthor)) {
-                foreach ($authorGroup->digitalProductAuthor as $authorItem) {
-                    $productIdsForAuthor[] = $authorItem->product_id;
-                }
-            }
-        }
-
-        $productIdsForUnknownAuthor = Product::active()->where(['product_type' => 'digital'])->whereNotIn('id', $productIdsForAuthor)->pluck('id')->toArray();
-
-        // Held to the market the app is working in, inside the markets the token was granted, as the product list is (A1-06,
-        // K-09). Two more lists of the shop's own catalogue, reached by naming the shop's own id.
-        $products = $this->sellerMarkets->narrowToTheWorkingMarket(Product::when($request['offer_type'] == 'clearance_sale', function ($query) {
-            return $query->active();
-        }))->with(['brand', 'category', 'rating', 'tags', 'reviews', 'seoInfo', 'digitalVariation', 'digitalProductAuthors' => function ($query) {
-            return $query->with(['author']);
-        }, 'digitalProductPublishingHouse' => function ($query) {
-            return $query->with(['publishingHouse']);
-        }, 'clearanceSale' => function ($query) {
-            return $query->active();
-        }, 'taxVats' => function ($query) {
-            return $query->with(['tax'])->wherehas('tax', function ($query) {
-                return $query->where('is_active', 1);
-            });
-        }])
-            ->withCount('reviews')
-            ->where(['user_id' => $seller_id, 'added_by' => 'seller'])
-            ->when($request['search'], function ($query) use ($request) {
-                $key = searchTerms($request['search']);
-                foreach ($key as $value) {
-                    $query->where('name', 'like', "%{$value}%");
-                }
-            })->when($request['search'] && $request['offer_type'] == 'clearance_sale', function ($query) {
-                $clearanceSaleProductIds = StockClearanceProduct::pluck('product_id')->toArray();
-                return $query->whereNotIn('id', $clearanceSaleProductIds);
-            })
-            ->when(in_array($request['product_type'], ['physical', 'digital']), function ($query) use ($request) {
-                return $query->where(['product_type' => $request['product_type']]);
-            })
-            ->when(isset($request['product_types']) && is_array($filterProductTypes), function ($query) use ($request, $filterProductTypes) {
-                return $query->whereIn('product_type', $filterProductTypes);
-            })
-            ->when($request->has('brand_ids') && json_decode($request['brand_ids'] ?? '', true), function ($query) use ($request) {
-                $query->whereIn('brand_id', json_decode($request['brand_ids'] ?? '', true));
-            })
-            ->when($request->has('category_ids') && $categoryIds, function ($query) use ($categoryIds) {
-                $query->where(function ($query) use ($categoryIds) {
-                    return $query->whereIn('category_id', $categoryIds)
-                        ->orWhereIn('sub_category_id', $categoryIds)
-                        ->orWhereIn('sub_sub_category_id', $categoryIds);
-                });
-            })
-            ->when($request->has('filter_category_ids') && !empty($filterCategoryIds) && is_array($filterCategoryIds) && count($filterCategoryIds) > 0,
-                function ($query) use ($request) {
-                    return \App\Utils\ProductManager::filterQueryForCategoryWithSubCategories(
-                        request: $request,
-                        query: $query,
-                        productAddedBy: isset($request['added_by']) && $this->isAddedByInHouse(addedBy: $request['added_by']) ? 'admin' : 'seller',
-                        productUserID: isset($request['added_by']) && !$this->isAddedByInHouse(addedBy: $request['added_by']) && isset($request['seller_id']) ? $request['seller_id'] : 0
-                    );
-                }
-            )
-            ->when(isset($request['status']), function ($query) use ($request) {
-                return $query->where('status', $request['status']);
-            })
-            ->when(isset($request['product_status']) && is_array($filterProductStatus), function ($query) use ($request, $filterProductStatus) {
-                return $query->whereIn('status', $filterProductStatus);
-            })
-            ->when(isset($request['request_status']), function ($query) use ($request) {
-                return $query->where('request_status', $request['request_status']);
-            })
-            ->when(isset($request['filter_sort_by']) && $request['filter_sort_by'] == 'latest', function ($query) use ($request) {
-                return $query->orderBy('id', 'desc');
-            })
-            ->when(isset($request['filter_sort_by']) && $request['filter_sort_by'] == 'oldest', function ($query) use ($request) {
-                return $query->orderBy('id', 'asc');
-            })
-            ->when(isset($request['filter_sort_by']) && $request['filter_sort_by'] == 'best-selling', function ($query) use ($request) {
-                return $query->withCount([
-                    'orderDetails' => function ($query) {
-                        return $query->where('delivery_status', 'delivered')->whereDoesntHave('refundStatus', function ($query) {
-                            return $query->where(['status' => 'approved']);
-                        });
-                    },
-                    'orderDetails as totalSoldAmount' => function ($query) {
-                        return $query->select(DB::raw('SUM(qty * price)'))
-                            ->where('delivery_status', 'delivered')
-                            ->whereDoesntHave('refundStatus', function ($query) {
-                                return $query->where(['status' => 'approved']);
-                            });
-                    }
-                ])->orderBy('order_details_count', 'desc');
-            })
-            ->when(isset($request['filter_sort_by']) && $request['filter_sort_by'] == 'most-favorite', function ($query) use ($request) {
-                return $query->with('reviews', function ($query) {
-                    return $query->whereHas('product', function ($query) {
-                        $query->active();
-                    });
-                })
-                    ->withCount(['reviews' => function ($query) {
-                        return $query->whereNull('delivery_man_id');
-                    }])
-                    ->withAvg('rating as ratings_average', 'rating')
-                    ->orderByDesc('reviews_count');
-            })
-            ->when(($request['min_price'] != null && $request['min_price'] > 0), function ($query) use ($request) {
-                $minPrice = Convert::usdPaymentModule($request['min_price'] ?? 0, \request('currency_code'));
-                return $query->where('unit_price', '>=', $minPrice);
-            })
-            ->when(($request['max_price'] != null), function ($query) use ($request) {
-                $maxPrice = Convert::usdPaymentModule($request['max_price'] ?? 0, \request('currency_code'));
-                return $query->where('unit_price', '<=', $maxPrice);
-            })
-            ->when(isset($request['start_date']) && checkDateFormatInMDYAndTime(dateTime: $request['start_date']), function ($query) use ($request) {
-                return $query->whereDate('created_at', '>=', Carbon::createFromFormat('m/d/Y h:i:s A', $request['start_date']));
-            })
-            ->when(isset($request['end_date']) && checkDateFormatInMDYAndTime(dateTime: $request['end_date']), function ($query) use ($request) {
-                return $query->whereDate('created_at', '<=', Carbon::createFromFormat('m/d/Y h:i:s A', $request['end_date']));
-            })
-            ->when($request->has('publishing_house_ids') && !empty($publishingHouseIds), function ($query) use ($request, $productIdsForUnknownPublisher, $publishingHouseIds) {
-                $publishingHouseList = PublishingHouse::whereIn('id', $publishingHouseIds)->with(['publishingHouseProducts'])->withCount(['publishingHouseProducts' => function ($query) {
-                    return $query->whereHas('product', function ($query) {
-                        return $query->active();
-                    });
-                }])->get();
-
-                $publishingHouseProductIds = [];
-
-                foreach ($publishingHouseList as $publishingHouseGroup) {
-                    if (!empty($publishingHouseGroup?->publishingHouseProducts)) {
-                        foreach ($publishingHouseGroup->publishingHouseProducts as $publishingHouse) {
-                            $publishingHouseProductIds[] = $publishingHouse->product_id;
-                        }
-                    }
-                }
-
-                if (in_array(0, $publishingHouseIds)) {
-                    $publishingHouseProductIds = array_merge($publishingHouseProductIds, $productIdsForUnknownPublisher);
-                }
-
-                return $query->where(['product_type' => 'digital'])->whereIn('id', $publishingHouseProductIds);
-            })
-            ->when($request->has('author_ids') && !empty($authorIds) && is_array($authorIds), function ($query) use ($request, $productIdsForUnknownAuthor, $authorIds) {
-                $authorList = Author::whereIn('id', $authorIds)->withCount(['digitalProductAuthor' => function ($query) {
-                    return $query->whereHas('product', function ($query) {
-                        return $query->active();
-                    });
-                }])->get();
-
-
-                $authorProductIds = [];
-                foreach ($authorList as $authorGroup) {
-                    if (!empty($authorGroup?->digitalProductAuthor)) {
-                        foreach ($authorGroup->digitalProductAuthor as $authorItem) {
-                            $authorProductIds[] = $authorItem->product_id;
-                        }
-                    }
-                }
-                if (in_array(0, $authorIds)) {
-                    $authorProductIds = array_merge($authorProductIds, $productIdsForUnknownAuthor);
-                }
-                return $query->where(['product_type' => 'digital'])->whereIn('id', $authorProductIds);
-            })
-            ->latest()
-            ->paginate($request['limit'], ['*'], 'page', $request['offset']);
-
-        $order = Order::where('id', $request['order_id'])->first();
-        $products->map(function ($product) use ($order) {
-            $product->digital_product_authors_names = $this->productService->getProductAuthorsInfo(product: $product)['names'];
-            $product->digital_product_publishing_house_names = $this->productService->getProductPublishingHouseInfo(product: $product)['names'];
-            if ($order) {
-                $currentStock = max(0, $product->current_stock);
-                $checkDetailsQty = collect($order?->details)?->where('product_id', $product['id'])?->sum('qty') ?? 0;
-                if ($checkDetailsQty > 0) {
-                    $currentStock += $checkDetailsQty;
-                }
-                $product->current_stock = $currentStock;
-            }
-            return $product;
-        });
-
-        $productsFinal = Helpers::product_data_formatting($products->items(), true);
-
-        return response()->json([
-            'total_size' => $products->total(),
-            'limit' => (int)$request['limit'],
-            'offset' => (int)$request['offset'],
-            'products' => $productsFinal,
-            'brand_ids' => $request->has('brand_ids') ? $brandIds : null,
-            'category_ids' => $request->has('category_ids') ? $categoryIds : null,
-            'product_type' => $request['product_type'] ?? null,
-            'search' => $request['search'] ?? null,
-            'max_price' => $request['max_price'] ?? null,
-            'min_price' => $request['min_price'] ?? null,
-            'start_date' => $request['start_date'] ?? null,
-            'end_date' => $request['end_date'] ?? null,
-            'offer_type' => $request['offer_type'] ?? null,
-            'publishing_house_ids' => $request->has('publishing_house_ids') ? $publishingHouseIds : null,
-            'author_ids' => $request->has('author_ids') ? $authorIds : null,
-            'filter_category_ids' => $request->has('filter_category_ids') ? $filterCategoryIds : null,
-            'filter_sub_category_ids' => $request->has('filter_sub_category_ids') ? $filterSubCategoryIds : null,
-            'filter_sub_sub_category_ids' => $request->has('filter_sub_sub_category_ids') ? $filterSubSubCategoryIds : null,
-            'status' => $request['status'] ?? null,
-            'request_status' => $request['request_status'] ?? null,
-            'filter_sort_by' => $request['filter_sort_by'] ?? null,
-        ], 200);
+        return $this->theShopsOwnCatalogue(
+            seller_id: $seller_id,
+            request: $request,
+            orderBeingEdited: Order::where('id', $request['order_id'])->first(),
+        );
     }
 
     public function details(Request $request, $id): JsonResponse
