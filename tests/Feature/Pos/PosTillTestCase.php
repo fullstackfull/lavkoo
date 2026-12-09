@@ -104,8 +104,8 @@ abstract class PosTillTestCase extends TestCase
         return $till === self::ADMIN_TILL ? '/admin/pos/order-place' : '/vendor/pos/order-place';
     }
 
-    /** A physical product on the shelf, owned by whichever panel's till will sell it. */
-    protected function shelfProduct(int $id, int $stock, string $till = self::ADMIN_TILL, float $price = 100.0, ?string $variation = null): void
+    /** A product on the shelf, physical unless another type is named, owned by whichever panel's till will sell it. */
+    protected function shelfProduct(int $id, int $stock, string $till = self::ADMIN_TILL, float $price = 100.0, ?string $variation = null, string $productType = 'physical'): void
     {
         DB::table('products')->insert([
             'id' => $id,
@@ -116,7 +116,7 @@ abstract class PosTillTestCase extends TestCase
             'user_id' => $till === self::ADMIN_TILL ? 0 : self::SELLER_ID,
             'seller_id' => $till === self::ADMIN_TILL ? 1 : 2,
             'seller_is' => $till === self::ADMIN_TILL ? 'admin' : 'seller',
-            'product_type' => 'physical',
+            'product_type' => $productType,
             'current_stock' => $stock,
             'unit_price' => $price,
             'variation' => $variation ?? json_encode([]),
@@ -149,6 +149,9 @@ abstract class PosTillTestCase extends TestCase
      *
      * A walk-in customer unless a customer id is given, in which case the cart is the one the till keeps for a saved
      * customer, under the key `CartService::getUserId()` reads the id back out of.
+     *
+     * A line may name its own `productType`, because `CartService::checkProductTypeDigital()` reads the cart rather than the
+     * product row, and the digital branch of the sale is reached by what the cart says.
      */
     protected function givenCartAtTill(string $till, array $lines, int $customerId = 0): string
     {
@@ -165,7 +168,7 @@ abstract class PosTillTestCase extends TestCase
                 'tax' => 0,
                 'variant' => is_array($line) ? ($line['variant'] ?? null) : null,
                 'variations' => is_array($line) ? ($line['variations'] ?? []) : [],
-                'productType' => 'physical',
+                'productType' => is_array($line) ? ($line['productType'] ?? 'physical') : 'physical',
                 'customerId' => $customerId,
                 'customerOnHold' => false,
                 'image' => null,

@@ -411,16 +411,27 @@ class POSOrderController extends BaseController
             // Past the commit: everything from here has a side effect the database cannot undo.
             if ($checkProductTypeDigital) {
                 $order = $this->orderRepo->getFirstWhere(params: ['id' => $orderId], relations: ['details.productAllStatus']);
-                $data = [
-                    'userName' => $order?->customer?->f_name ?? "",
-                    'userType' => 'customer',
-                    'templateName' => 'digital-product-download',
-                    'order' => $order,
-                    'subject' => translate('download_Digital_Product'),
-                    'title' => translate('congratulations') . '!',
-                    'emailId' => $order->customer['email'],
-                ];
-                event(new DigitalProductDownloadEvent(email: $order->customer['email'], data: $data));
+                $customerEmail = $order?->customer?->email;
+
+                // The sale is committed by now, so a customer with no e-mail address may not raise: `$order->customer['email']` on null
+                // is an ErrorException and DigitalProductDownloadEvent's $email is typed `string`, so either state was a 500 answered
+                // for a sale that went through -- and the place-order $.post defines no `error:` callback, so the cashier saw a stopped
+                // spinner over a receipt the books already hold, and rang the sale up again. `users.email` is nullable in production
+                // (2024_08_25_130313_modify_email_column_as_nullable_in_users_table), which is what a customer registered by telephone
+                // has; the row can also be gone, the account having been closed between the ring-up and this line. The download e-mail
+                // is sent when there is an address to send it to, and the sale is reported either way.
+                if ($customerEmail) {
+                    $data = [
+                        'userName' => $order?->customer?->f_name ?? '',
+                        'userType' => 'customer',
+                        'templateName' => 'digital-product-download',
+                        'order' => $order,
+                        'subject' => translate('download_Digital_Product'),
+                        'title' => translate('congratulations') . '!',
+                        'emailId' => $customerEmail,
+                    ];
+                    event(new DigitalProductDownloadEvent(email: $customerEmail, data: $data));
+                }
             }
             session()->forget($cartId);
             session(['last_order' => $orderId]);

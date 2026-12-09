@@ -545,16 +545,26 @@ class POSController extends Controller
 
         if ($isDigitalProduct) {
             $order = Order::with(['details.productAllStatus', 'customer'])->find($generateOrderID);
-            $data = [
-                'userName' => $order->customer->f_name,
-                'userType' => 'customer',
-                'templateName' => 'digital-product-download',
-                'order' => $order,
-                'subject' => translate('download_Digital_Product'),
-                'title' => translate('congratulations') . '!',
-                'emailId' => $order->customer['email'],
-            ];
-            event(new DigitalProductDownloadEvent(email: $order->customer['email'], data: $data));
+            $customerEmail = $order?->customer?->email;
+
+            // The sale is committed by now, so a customer who has no e-mail address may not raise: `$order->customer->f_name` on null
+            // is an ErrorException and DigitalProductDownloadEvent's $email is typed `string`, so a customer row without an address
+            // was a 500 answered for a sale that went through -- the app showing the seller a failure for a receipt the books hold.
+            // users.email is nullable in production (2024_08_25_130313_modify_email_column_as_nullable_in_users_table), which is what a
+            // customer registered by telephone has. The download e-mail is sent when there is an address to send it to, and the sale is
+            // reported either way.
+            if ($customerEmail) {
+                $data = [
+                    'userName' => $order?->customer?->f_name ?? '',
+                    'userType' => 'customer',
+                    'templateName' => 'digital-product-download',
+                    'order' => $order,
+                    'subject' => translate('download_Digital_Product'),
+                    'title' => translate('congratulations') . '!',
+                    'emailId' => $customerEmail,
+                ];
+                event(new DigitalProductDownloadEvent(email: $customerEmail, data: $data));
+            }
         }
         return response()->json(['order_id' => $generateOrderID], 200);
     }
