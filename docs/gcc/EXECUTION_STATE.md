@@ -6295,5 +6295,40 @@ is there, and a source census asserting that neither panel's `updateStatus` ment
 comments stripped so that the comment NAMING the bypass can neither satisfy the census nor break it. Teeth: putting
 the wrapper back turns 2 of the 5 red -- the plain POST answers `status` 1 and the order reads `delivered` -- while
 the JSON case stays green, which is what makes the pair a measurement of the bypass rather than of the gate. The
-criterion is `axis-d`:265 under D1-11, CODED, and it is the half that card's own last criterion recorded as not
+criterion is `axis-d`:266 under D1-11, CODED, and it is the half that card's own last criterion recorded as not
 claimed: "the staff side of a status change through its own route".
+
+## Round 19, thirty-first pass -- three channels book a delivery as paid for money the gateway never took
+
+The pass before this one drove the staff side of a status change for the first time, and the net it came from -- which panel refuses what
+its sibling does not -- had four more candidates in the same method. One of them is about money.
+
+Marking an order delivered is not only a status. All five channels that write it also write `orders.payment_status = 'paid'` and the same
+on every line, settle the shop and the platform's commission through `DeliverySettlement`, and credit the courier. So a delivery written
+against a PREPAID order the gateway never captured books money nobody received -- and removes the only record that it is owed, because
+after it nothing says the order is unpaid. Driven against one card-paid order left `unpaid`, the five answer three different ways: the
+admin panel, the LIVE seller app (`order_detail_status` of the v3 API) and the courier's app each leave it **delivered and paid**; the
+vendor panel refuses it and leaves it confirmed and unpaid; seller API v2 refuses every unpaid order, cash on delivery included, which is
+its own "record the cash first" workflow -- its message says so, and the same app has `update-payment-status` to record the cash with.
+
+So the rule exists in this codebase, in two of five places, with two different conditions, and the three that have none are the three an
+operator and a courier actually use. The work is the same shape as E-14's and E-13's: the question is now asked ONCE, by all five, through
+`App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst`, whose docblock carries the measured table. `one_rule` adds the vendor panel's
+condition to each channel's own and is never more permissive than a channel is today; cash on delivery, which is unpaid until it is
+delivered, is untouched on every channel, and that is asserted rather than asserted-about -- the COD column is identical under both
+readings.
+
+**Why it ships on the old behaviour.** The one rule takes away something an operator can do today: an admin holding the money must record
+it first, and a courier cannot record a payment at all, so a prepaid order the office left unpaid would stick in the field until the office
+cleared it. That is the same reason E-08's deletion refusal and the market accounts ship off. The third option -- every office channel but
+not the courier -- is written up with the other two as section 10 of `OPEN-FINANCIAL-DECISIONS.md`, so the answer is one value of one key.
+
+`tests/Feature/Fulfillment/ADeliveryNeedsItsMoneyFirstTest.php`, 11 cases, drives all five channels under both readings and reads the ORDER
+back rather than the rule's arithmetic, and a `git grep` case asserts that exactly five files ask the reader, so a sixth channel cannot be
+added without answering the question. Teeth: removing the one rule's clause turns 2 red, removing the admin panel's call turns 2 red. The
+1,967 tests of the five channels' own suites stay green, which is the measurement that the default changed nothing. The criterion is
+`axis-d`:265 under D1-11, CODED and financial.
+
+**What the net has now returned.** Four nets, four findings: criteria with no test; tests no document names; figures worked out twice; and
+refusals one panel makes and its sibling does not. The fourth was run once and found two things -- a gate that only answered the panel's
+own JavaScript, and this.

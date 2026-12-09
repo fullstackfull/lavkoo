@@ -26,6 +26,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use App\Services\Payments\DeliveryMoneyFacts;
+use App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst;
 
 
 class OrderController extends Controller
@@ -227,8 +229,15 @@ class OrderController extends Controller
         $wallet_status = getWebConfig(name: 'wallet_status');
         $loyalty_point_status = getWebConfig(name: 'loyalty_point_status');
 
-        if ($request->order_status == 'delivered' && $order->payment_status != 'paid') {
-            return response()->json(['success' => 0, 'message' => translate('Before delivered you need to make payment status paid!')], 200);
+        // The one question every channel that writes `delivered` asks about the order's money, because the move also writes
+        // `payment_status` paid and settles the books (D1-11). This channel asks for every payment to be recorded first, cash on delivery
+        // included, and that is its own answer in the reader: nothing here loosens it.
+        if ($moneyFirst = WhenADeliveryNeedsItsMoneyFirst::refusalKey(channel: WhenADeliveryNeedsItsMoneyFirst::SELLER_API_V2, facts: new DeliveryMoneyFacts(
+            statusIsDelivered: $request->order_status == 'delivered',
+            paymentMethod: (string) $order->payment_method,
+            paymentIsPaid: $order->payment_status == 'paid',
+        ))) {
+            return response()->json(['success' => 0, 'message' => translate($moneyFirst)], 200);
         }
 
         if ($order->order_status == 'delivered') {

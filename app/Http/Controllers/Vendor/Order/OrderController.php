@@ -72,6 +72,8 @@ use App\Services\Loyalty\WhenADeliveryEarnsPoints;
 use App\Services\Money\DecimalAmount;
 use App\Services\Refund\RefundClaims;
 use App\Services\Storefront\LedgerOrigin;
+use App\Services\Payments\DeliveryMoneyFacts;
+use App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst;
 
 class OrderController extends BaseController
 {
@@ -650,11 +652,14 @@ class OrderController extends BaseController
             ]);
         }
 
-        if ($order['payment_method'] != 'cash_on_delivery' && $request['order_status'] == 'delivered' && $order['payment_status'] != 'paid') {
-            return response()->json([
-                'status' => 0,
-                'message' => translate('Please_update_the_payment_status_first'),
-            ]);
+        // The one question every channel that writes `delivered` asks about the order's money, because the move also writes
+        // `payment_status` paid and settles the books (D1-11). This channel's own answer is the rule's default, to the condition.
+        if ($moneyFirst = WhenADeliveryNeedsItsMoneyFirst::refusalKey(channel: WhenADeliveryNeedsItsMoneyFirst::VENDOR_PANEL, facts: new DeliveryMoneyFacts(
+            statusIsDelivered: $request['order_status'] == 'delivered',
+            paymentMethod: (string) $order['payment_method'],
+            paymentIsPaid: $order['payment_status'] == 'paid',
+        ))) {
+            return response()->json(['status' => 0, 'message' => translate($moneyFirst)]);
         }
 
         if ($order['edit_due_amount'] > 0 && $order?->latestEditHistory?->order_due_payment_method == 'cash_on_delivery' && $order?->latestEditHistory?->order_due_payment_status == 'unpaid' && $order['shipping_responsibility'] == 'inhouse_shipping' && $request['order_status'] == 'delivered') {

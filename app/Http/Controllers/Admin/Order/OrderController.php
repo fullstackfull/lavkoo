@@ -78,6 +78,8 @@ use App\Services\Storefront\StorefrontCurrency;
 use App\Utils\CustomerManager;
 use App\Services\Customer\CustomerWalletWriter;
 use App\Services\Refund\WhenACancellationRefundsTheWallet;
+use App\Services\Payments\DeliveryMoneyFacts;
+use App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst;
 
 class OrderController extends BaseController
 {
@@ -712,6 +714,17 @@ class OrderController extends BaseController
                 'status' => 0,
                 'message' => translate('Please mark as paid before delivered this order.'),
             ]);
+        }
+
+        // The same question the other four channels ask about the order's own money (D1-11). The gate above refuses a delivery while the
+        // money an ORDER EDIT owes is unpaid; this one is that rule one step earlier, for the order itself, and the reader answers it for
+        // every channel. Under the default reading this channel answers what it always answered -- nothing.
+        if ($moneyFirst = WhenADeliveryNeedsItsMoneyFirst::refusalKey(channel: WhenADeliveryNeedsItsMoneyFirst::ADMIN_PANEL, facts: new DeliveryMoneyFacts(
+            statusIsDelivered: $request['order_status'] == 'delivered',
+            paymentMethod: (string) $order['payment_method'],
+            paymentIsPaid: $order['payment_status'] == 'paid',
+        ))) {
+            return response()->json(['status' => 0, 'message' => translate($moneyFirst)]);
         }
 
         if ($request['order_status'] == 'delivered') {

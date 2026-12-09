@@ -49,6 +49,8 @@ use App\Services\Loyalty\WhenADeliveryEarnsPoints;
 use App\Services\DeliveryManWalletService;
 use App\Services\Refund\RefundClaims;
 use App\Services\Storefront\LedgerOrigin;
+use App\Services\Payments\DeliveryMoneyFacts;
+use App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst;
 
 
 class OrderController extends Controller
@@ -507,6 +509,16 @@ class OrderController extends Controller
 
         if ($order['edit_due_amount'] > 0 && $order?->latestEditHistory?->order_due_payment_method == 'cash_on_delivery' && $order?->latestEditHistory?->order_due_payment_status == 'unpaid' && $order['shipping_responsibility'] == 'inhouse_shipping' && $request['order_status'] == 'delivered') {
             return response()->json(['status' => 0, 'message' => translate('Please mark as paid before delivered this order.')], 202);
+        }
+
+        // The same question about the ORDER's own money, which this channel asked about an order edit's and not about the order (D1-11).
+        // Under the default reading it answers what it always answered -- nothing -- and the reader is where that answer now lives.
+        if ($moneyFirst = WhenADeliveryNeedsItsMoneyFirst::refusalKey(channel: WhenADeliveryNeedsItsMoneyFirst::SELLER_API_V3, facts: new DeliveryMoneyFacts(
+            statusIsDelivered: $request['order_status'] == 'delivered',
+            paymentMethod: (string) $order['payment_method'],
+            paymentIsPaid: $order['payment_status'] == 'paid',
+        ))) {
+            return response()->json(['status' => 0, 'message' => translate($moneyFirst)], 202);
         }
 
         $walletStatus = getWebConfig(name: 'wallet_status');

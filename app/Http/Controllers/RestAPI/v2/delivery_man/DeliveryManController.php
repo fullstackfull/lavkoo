@@ -38,6 +38,8 @@ use Illuminate\Support\Fluent;
 use App\Services\Customer\CustomerWalletWriter;
 use App\Utils\CustomerManager;
 use App\Services\Storefront\LedgerOrigin;
+use App\Services\Payments\DeliveryMoneyFacts;
+use App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst;
 
 class DeliveryManController extends Controller
 {
@@ -174,6 +176,18 @@ class DeliveryManController extends Controller
 
         if ($order->order_status == 'delivered') {
             return response()->json(['success' => 0, 'message' => 'order is already delivered.'], 200);
+        }
+
+        // The same question the panels and the seller apps ask about the order's money (D1-11): this move writes `payment_status` paid
+        // and credits this courier. Under the default reading this channel answers what it always answered -- nothing. A courier cannot
+        // record a payment, so what `one_rule` costs HERE is a prepaid order the office left unpaid sticking until the office clears it,
+        // which is the half of that decision the owner is asked to weigh.
+        if ($moneyFirst = WhenADeliveryNeedsItsMoneyFirst::refusalKey(channel: WhenADeliveryNeedsItsMoneyFirst::DELIVERY_MAN_APP, facts: new DeliveryMoneyFacts(
+            statusIsDelivered: $request['status'] == 'delivered',
+            paymentMethod: (string) $order->payment_method,
+            paymentIsPaid: $order->payment_status == 'paid',
+        ))) {
+            return response()->json(['success' => 0, 'message' => translate($moneyFirst)], 200);
         }
 
         if ($blockedReason = app(FulfillmentOrderGuard::class)->statusChangeBlockedReason(orderId: (int) $order->id, newStatus: (string) $request['status'])) {

@@ -602,7 +602,59 @@ reach. `tests/Feature/Payments/AnOperatorSwitchesTheCurrencyRefusalOnTest` drive
 measurement is that the payment changes BECAUSE the screen was used: 11,000 BDT before, refused after, 11,000 BDT again when the operator
 switches it back.
 
+## 10. Whether an order may be marked delivered while its money is not in (D1-11)
+
+### What the platform does today
+
+Marking an order delivered is not only a status. Every one of the five channels that writes it also writes `orders.payment_status = 'paid'`
+and the same on every line, settles the shop and the platform's commission (`OrderRepository::manageWalletOnOrderStatusChange` ->
+`DeliverySettlement`) and credits the courier. So a delivery written against a PREPAID order the gateway never captured books money nobody
+received **and removes the only record that it is owed**: nothing afterwards says the order is unpaid, because the delivery said it was paid.
+
+Three of the five channels do exactly that. Measured by `tests/Feature/Fulfillment/ADeliveryNeedsItsMoneyFirstTest`, which drives all five
+against one order of 100 paid by card and left `unpaid`, and reads the order back afterwards:
+
+| Channel | A prepaid order the gateway never captured | Cash on delivery, unpaid |
+|---|---|---|
+| admin panel (`Admin\Order\OrderController::updateStatus`) | **delivered and paid** | delivered and paid |
+| vendor panel (`Vendor\Order\OrderController::updateStatus`) | refused, stays confirmed and unpaid | delivered and paid |
+| seller API v2 (`RestAPI\v2\seller\OrderController::order_detail_status`) | refused | **refused** |
+| seller API v3, the live seller app (`RestAPI\v3\seller\...::order_detail_status`) | **delivered and paid** | delivered and paid |
+| courier's app (`RestAPI\v2\delivery_man\DeliveryManController::update_order_status`) | **delivered and paid** | delivered and paid |
+
+Cash on delivery is unpaid until it is delivered, by definition, so the channel that refuses every unpaid order refuses every COD delivery:
+that is seller API v2, and its message says what it wants -- "Before delivered you need to make payment status paid!" -- and the same app has
+`update-payment-status` to record the cash with. It is a workflow, not an oversight, and nothing proposed here loosens it.
+
+### The options
+
+**10A. One rule: a prepaid order whose payment is not paid may not be marked delivered, on every channel.** This is the vendor panel's own
+condition, applied to the other four. It is never more permissive than a channel is today, and it costs cash on delivery nothing on any
+channel (measured: the COD column above is identical under both readings). What it costs is an operator's shortcut: an admin who has the
+money in hand must record it first (`update-payment-status`, which the panel and the seller app both have), and **a courier cannot record a
+payment at all**, so a prepaid order the office left unpaid sticks until somebody in the office clears it.
+
+**10B. As each channel does today.** The three cells above stay as they are. The platform keeps booking a delivery of an uncaptured prepaid
+order as paid, and the money is found, if it is found at all, by reconciling the gateway against the orders.
+
+**10C. 10A everywhere except the courier's app.** The office channels refuse; the courier, who cannot fix a payment and is holding the
+parcel, writes the delivery as today. This is the narrowest answer that stops an operator booking uncollected money while leaving no parcel
+stuck in the field -- and it leaves the hole open on exactly one channel.
+
+### What is blocked until it is answered
+
+Nothing is blocked. The switch is one setting, `gcc.payments.when_a_delivery_needs_its_money_first`
+(`GCC_WHEN_A_DELIVERY_NEEDS_ITS_MONEY_FIRST`), and the platform ships on **10B**, which is what it does today, because 10A takes away
+something an operator can do now. D1-11's criterion for this records the default and names the answer as the owner's.
+
+### Done already, needing no decision
+
+The question is now asked in ONE place by all five channels -- `App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst`, with the table
+above measured in its docblock -- so the five cannot drift apart again, and 10A is one value of one key. `ADeliveryNeedsItsMoneyFirstTest`
+(11 cases) pins each channel's answer under both readings, pins that the one rule loosens nothing and costs COD nothing, and asserts by
+`git grep` that exactly those five files ask the reader, so a sixth channel cannot be added without answering the question.
+
 ## How to answer
 
-One line each is enough, e.g. *"1A with no back-credit"*, *"2B"*, *"3A"*, *"4B, new payments only"*, *"5C"*, *"7B"*, *"8A"*. Each answer is written
+One line each is enough, e.g. *"1A with no back-credit"*, *"2B"*, *"3A"*, *"4B, new payments only"*, *"5C"*, *"7B"*, *"8A"*, *"10C"*. Each answer is written
 into `docs/gcc/DECISIONS.md` with the date, and the work it unblocks is listed above it.

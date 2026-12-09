@@ -1457,6 +1457,26 @@ return [
     ],
 
     'payments' => [
+        // Whether an order may be marked delivered while its money is not in (D1-11). Five channels write that status and three of them
+        // -- the admin panel, the live seller app (v3) and the courier's app -- write it for a PREPAID order the gateway never captured.
+        // All five then write `payment_status = 'paid'`, settle the shop and the platform's commission and credit the courier, so the
+        // delivery books money nobody received and removes the only record that it is owed. The table, channel by channel and condition by
+        // condition, is in `App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst`.
+        //
+        //   'as_each_channel_does_today'  the default: each channel's own answer, unchanged, to the condition
+        //   'one_rule'                    each channel's own refusal AND the vendor panel's: a prepaid order whose payment is not paid
+        //                                 may not be marked delivered. Never more permissive than a channel is today; cash on delivery,
+        //                                 which is unpaid until it is delivered, is untouched on every channel.
+        //
+        // It ships on the default because the one rule TAKES AWAY something an operator can do today: an admin with the money in hand must
+        // record it first (`update-payment-status`, which the panel and the seller app both have), and a courier cannot record a payment at
+        // all, so a prepaid order the office left unpaid sticks until the office clears it. Which refusal an operator should meet is the
+        // owner's: docs/gcc/OPEN-FINANCIAL-DECISIONS.md. An unrecognised value is read as the default.
+        'when_a_delivery_needs_its_money_first' => env(
+            'GCC_WHEN_A_DELIVERY_NEEDS_ITS_MONEY_FIRST',
+            App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst::AS_EACH_CHANNEL_DOES_TODAY,
+        ),
+
         // What a payment a gateway took is worth in the unit this platform STORES money in (E-V1). `Convert::usdPaymentModule`
         // converts a payment into the store's DEFAULT currency and stops, so on a store whose default is not the dollar its answer
         // is `default_rate` times the stored figure. Under `multi_currency` on a Saudi store a customer who pays 100 riyals into
