@@ -6398,3 +6398,40 @@ and plant the translated spelling and assert it does not. A third asserts the ce
 pass by reading nothing -- the same hazard `TheLocalTestNetFindsWhatNamesAChangeTest` exists for. The criterion is `axis-i`:409 under
 I1-17, beside the criterion this one completes: that one says every key EXISTS with Arabic text, which the files can satisfy while the
 call asks for a case the files do not hold.
+
+## Round 19, thirty-fourth pass -- the same net's third finding: a product form that answers a 500, and a nameless product it let through
+
+The duplicate net put `ProductAddRequest::after()` against `ProductUpdateRequest::after()` at 1,176 shared normalised runs. The
+case-mismatched key of the pass above was the first thing that fell out of reading them side by side. Reading the rest of the two methods
+as a diff rather than as two files found two more, and neither needed a hypothesis: they are what the two sides do differently.
+
+**A refusal that names a limit the installation does not have.** The add form checked a digital ready file against
+`getFileUploadMaxSize(type: 'file')` -- `min(the server's own upload limit, 50)` megabytes, which is 2 MB where this suite runs because
+`upload_max_filesize` is `2M` -- and then checked the SAME file against the SAME variable again, with a second sentence that said flatly
+"File size exceeds the maximum limit of 10MB". A seller uploading a 3 MB manual was given two refusals naming two different limits in one
+response, and the one a reader would believe, because it has a number in it, was the false one. The edit form of the same product had one
+check and one sentence. The duplicate was in the add form alone, which is how a net that compares two methods finds it and a reader of
+either file does not. The second block is gone, and `tests/Feature/Catalog/AnOversizedReadyFileIsRefusedByOneLimitTest` (4 tests) drives
+the real `after()` closures with a real `UploadedFile` one kilobyte over this installation's limit and asserts ONE refusal, naming the
+limit `getFileUploadMaxSize()` answers, with no refusal naming a fixed 10 MB; a file within the limit is not refused for its size, and a
+`.php` ready file still is.
+
+**A 500 from the check that exists to say the name is missing, and a product with no name at all.** Both forms read the English name as
+`is_null($this['name'][array_search('EN', $this['lang'])])`. Nothing in either `rules()` requires `lang`, and `after()` callbacks run
+whatever the rules decided, so a post without it handed `array_search()` a null haystack -- a TypeError in PHP 8, which is an HTTP 500 for
+the seller rather than the refusal the line is there to give. And `is_null()` accepts a name that was SENT and left blank: `'name' =>
+'required'` passes as long as the array is not empty, so `name[0]=''` saved a product with no name, shown as a blank line on every screen
+that lists it. The question now lives in one place, `App\Http\Requests\Concerns\ChecksTheEnglishProductName`, beside the brand gate that
+already shares a concern between these forms, and both ask it.
+
+**What was deliberately NOT changed, because it is behaviour and not a defect:** `array_search()` returning false where the panel sends no
+English column was already read as position 0, since `$array[false]` is `$array[0]`. A form that posts its languages in another order, or
+without an English column, is answered exactly as it is today -- `tests/Feature/Catalog/AProductWithNoEnglishNameIsRefusedNotCrashedTest`
+has a case for that, and a case asserting the English name is read from its own position and not the first.
+
+7 tests / 11 assertions, and the teeth were measured by restoring the old line: 2 of the 7 ERROR with the TypeError -- the 500 itself, at
+the top of the trace -- and 3 more fail. 104 tests of the product-form family (`ProductFormGatesTest`, `SixCountryFormGatesTest`,
+`PanelProductFileNamesTest`, `StaffNewProductCountryTest`, `AdminProductCountryTest` and the two new classes) are green on this tree.
+
+Neither of these closes a stated criterion: no card in the tracker says a panel form must answer a malformed post with its own refusal, and
+inventing a row to hold a defect fix would be counting work twice. They are recorded here, which is what this document is for.

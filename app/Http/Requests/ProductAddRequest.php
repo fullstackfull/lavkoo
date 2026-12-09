@@ -12,11 +12,13 @@ use Illuminate\Validation\Validator;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
 
 use App\Http\Requests\Concerns\ChecksBrandEntitlement;
+use App\Http\Requests\Concerns\ChecksTheEnglishProductName;
 use App\Rules\StoredFileNames;
 
 class ProductAddRequest extends Request
 {
     use ChecksBrandEntitlement;
+    use ChecksTheEnglishProductName;
 
     use CalculatorTrait, ResponseHandler;
     use VatTaxManagement;
@@ -164,11 +166,7 @@ class ProductAddRequest extends Request
                     );
                 }
 
-                if (is_null($this['name'][array_search('EN', $this['lang'])])) {
-                    $validator->errors()->add(
-                        'name', translate('name_field_is_required') . '!'
-                    );
-                }
+                $this->refuseAProductWithNoEnglishName($validator);
 
                 $productImagesCount = 0;
                 if ($this->has('colors_active') && $this->has('colors') && count($this['colors']) > 0) {
@@ -344,20 +342,13 @@ class ProductAddRequest extends Request
 
                     $maxFileSize = getFileUploadMaxSize(type:'file', unit: 'kb');
                     $file = $this->file('digital_file_ready');
+                    $extension = strtolower($file->getClientOriginalExtension());
                     $fileSize = $file->getSize() / 1024;
+
                     if ($fileSize > $maxFileSize) {
                         $validator->errors()->add(
                             'digital_file_ready',
                             translate('File_size_exceeds_the_maximum_limit_of_').getFileUploadMaxSize(type:'file') . '!'
-                        );
-                    }
-                    $extension = strtolower($file->getClientOriginalExtension());
-
-
-                    if ($fileSize > $maxFileSize) {
-                        $validator->errors()->add(
-                            'digital_file_ready',
-                            translate('File_size_exceeds_the_maximum_limit_of_10MB') . '!'
                         );
                     }
 

@@ -12,12 +12,14 @@ use Illuminate\Validation\Validator;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
 
 use App\Http\Requests\Concerns\ChecksBrandEntitlement;
+use App\Http\Requests\Concerns\ChecksTheEnglishProductName;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Catalog\ProductVariantSku;
 
 class ProductUpdateRequest extends FormRequest
 {
     use ChecksBrandEntitlement;
+    use ChecksTheEnglishProductName;
 
     use CalculatorTrait, ResponseHandler;
     use VatTaxManagement;
@@ -177,11 +179,7 @@ class ProductUpdateRequest extends FormRequest
                     );
                 }
 
-                if (is_null($this['name'][array_search('EN', $this['lang'])])) {
-                    $validator->errors()->add(
-                        'name', translate('name_field_is_required') . '!'
-                    );
-                }
+                $this->refuseAProductWithNoEnglishName($validator);
 
                 if ($this->has('colors_active') && $this->has('colors') && count($this['colors']) > 0) {
                     $databaseColorImages = $product['color_image'] ? json_decode($product['color_image'], true) : [];
