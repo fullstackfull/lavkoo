@@ -17,7 +17,6 @@ use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Services\CartService;
 use App\Services\POSService;
 use App\Services\ProductService;
-use App\Services\Storefront\StorefrontCatalog;
 use App\Traits\CalculatorTrait;
 use App\Traits\CommonTrait;
 use App\Utils\OrderManager;
@@ -399,99 +398,29 @@ class POSController extends BaseController
         ];
     }
 
-    /**
-     * @param string $cartName
-     * @return array
-     */
     protected function getCustomerCartData(string $cartName): array
     {
-        $customerCartData = [];
-        if (Str::contains($cartName, 'walk-in-customer')) {
-            $currentCustomerInfo = [
-                'customerName' => 'Walk-In Customer',
-                'customerPhone' => "",
-            ];
-            $customerId = 0;
-        } else {
-            $customerId = explode('-', $cartName)[2];
-            $currentCustomerData = $this->customerRepo->getFirstWhere(params: ['id' => $customerId]);
-            $currentCustomerInfo = $this->cartService->getCustomerInfo(currentCustomerData: $currentCustomerData, customerId: $customerId);
-        }
-        $customerCartData[$cartName] = [
-            'customerName' => $currentCustomerInfo['customerName'],
-            'customerPhone' => $currentCustomerInfo['customerPhone'],
-            'customerId' => $customerId,
-        ];
-        return $customerCartData;
+        return $this->cartService->customerOfTheCart(
+            cartName: $cartName,
+            customerById: fn (mixed $customerId): mixed => $this->customerRepo->getFirstWhere(params: ['id' => $customerId]),
+        );
     }
 
+    /**
+     * The one calculator, in `CartService`. All six point-of-sale controllers held their own copy of these 67 lines; the only thing that
+     * ever differed between them is the fetch below, which is the role, so the role is all that is left here.
+     */
     protected function calculateCartItemsData(string $cartName, array $customerCartData): array
     {
-        $cartItemValue = [];
-        $cartProductsOnScreen = [];
-        $subTotalCalculation = [
-            'countItem' => 0,
-            'totalQuantity' => 0,
-            'subtotal' => 0,
-            'discountOnProduct' => 0,
-            'productSubtotal' => 0,
-            'totalTax' => 0,
-        ];
-
-        $cartListSession = $this->cartService->filterSessionCartList(cart: session($cartName));
-
-        if (count($cartListSession) > 0) {
-            $products = $this->productRepo->getListWithScope(whereIn: ['id' => $cartListSession->pluck('id')->toArray()], relations: ['clearanceSale' => function ($query) {
-                return $query->active();
-            }], dataLimit: 'all');
-            $totalDiscountedPrice = $this->cartService->getCartTotalDiscountPrice(session($cartName), $products, $customerCartData[$cartName]['customerId']);
-
-            foreach ($cartListSession as $cartItem) {
-                if (is_array($cartItem)) {
-                    $product = $products->firstWhere('id', $cartItem['id']);
-                    if ($product) {
-                        $cartSubTotalCalculation = $this->cartService->getCartSubtotalCalculation(
-                            product: $product,
-                            cartItem: $cartItem,
-                            totalDiscountedPrice: $totalDiscountedPrice,
-                            cartName: $cartName,
-                        );
-                        if ($cartItem['customerId'] == $customerCartData[$cartName]['customerId']) {
-                            $cartItem['productSubtotal'] = $cartSubTotalCalculation['productSubtotal'];
-                            $cartItemValue[] = $cartItem;
-                            $cartProductsOnScreen[] = $product;
-                            $subTotalCalculation['customerOnHold'] = $cartItem['customerOnHold'];
-
-                            $subTotalCalculation['countItem'] += $cartSubTotalCalculation['countItem'];
-                            $subTotalCalculation['totalQuantity'] += $cartSubTotalCalculation['totalQuantity'];
-                            $subTotalCalculation['productSubtotal'] += $cartSubTotalCalculation['productSubtotal'];
-                            $subTotalCalculation['subtotal'] += $cartSubTotalCalculation['subtotal'];
-                            $subTotalCalculation['discountOnProduct'] += $cartSubTotalCalculation['discountOnProduct'];
-                            $subTotalCalculation['totalTax'] += $cartSubTotalCalculation['appliedTaxAmount'];
-                        }
-                    }
-                }
-            }
-        }
-        $totalCalculation = $this->cartService->getTotalCalculation(
-            subTotalCalculation: $subTotalCalculation,
-            cartName: $cartName
+        return $this->cartService->calculateCartItemsData(
+            cartName: $cartName,
+            customerCartData: $customerCartData,
+            productsOfTheseIds: fn (array $ids): mixed => $this->productRepo->getListWithScope(
+                whereIn: ['id' => $ids],
+                relations: ['clearanceSale' => fn ($query) => $query->active()],
+                dataLimit: 'all',
+            ),
         );
-        return [
-            'countItem' => $subTotalCalculation['countItem'],
-            'total' => $totalCalculation['total'],
-            'subtotal' => $subTotalCalculation['subtotal'],
-            'discountOnProduct' => $subTotalCalculation['discountOnProduct'],
-            'totalTax' => $subTotalCalculation['totalTax'],
-            'productSubtotal' => $subTotalCalculation['productSubtotal'],
-            'cartItemValue' => $cartItemValue,
-            // The one market the goods on the counter belong to, so the screen prices the sale in the money it will be
-            // written and invoiced in. Read off the lines actually shown, which are this customer's alone.
-            StorefrontCatalog::COLUMN => StorefrontCatalog::soleMarketOf(products: $cartProductsOnScreen),
-            'customerOnHold' => $subTotalCalculation['customerOnHold'] ?? false,
-            'couponDiscount' => $totalCalculation['couponDiscount'],
-            'extraDiscount' => $totalCalculation['extraDiscount'],
-        ];
     }
 
     protected function getCartData(string $cartName): array

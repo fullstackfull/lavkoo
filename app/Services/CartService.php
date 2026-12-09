@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\SessionKey;
+use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Pos\PosSaleTotal;
 use App\Traits\CalculatorTrait;
 use App\Utils\CartManager;
@@ -533,6 +534,110 @@ class CartService
             'customerName' => $customerName,
             'customerPhone' => $customerPhone
         ];
+    }
+
+    /**
+     * What is on the till counter, priced: the figures every point-of-sale screen of both panels reads.
+     *
+     * This was 67 lines held SIX times -- `Admin\POS\CartController`, `Admin\POS\POSController`, `Admin\POS\POSOrderController` and
+     * the same three under `Vendor\POS` -- and the six were identical but for one line: the admin copies fetched the cart's products
+     * unscoped, the vendor copies scoped the fetch to the signed-in seller. That one line is the ROLE, so it is the one thing this method
+     * asks its caller for; everything else happens once. The duplication had a measured cost -- every point-of-sale defect of rounds 18
+     * and 19 had to be fixed in three or more copies.
+     *
+     * @param callable(array<int, mixed>): iterable<object> $productsOfTheseIds the caller's own fetch for the cart's product ids, which
+     *        is where an admin till and a vendor till differ and the only place they do
+     * @return array<string, mixed>
+     */
+    public function calculateCartItemsData(string $cartName, array $customerCartData, callable $productsOfTheseIds): array
+    {
+        $cartItemValue = [];
+        $cartProductsOnScreen = [];
+        $subTotalCalculation = [
+            'countItem' => 0,
+            'totalQuantity' => 0,
+            'totalTax' => 0,
+            'subtotal' => 0,
+            'discountOnProduct' => 0,
+            'productSubtotal' => 0,
+        ];
+
+        $cartListSession = $this->filterSessionCartList(cart: session($cartName));
+
+        if (count($cartListSession) > 0) {
+            $products = $productsOfTheseIds($cartListSession->pluck('id')->toArray());
+            $totalDiscountedPrice = $this->getCartTotalDiscountPrice(session($cartName), $products, $customerCartData[$cartName]['customerId']);
+
+            foreach ($cartListSession as $cartItem) {
+                if (is_array($cartItem)) {
+                    $product = $products->firstWhere('id', $cartItem['id']);
+                    if ($product) {
+                        $cartSubTotalCalculation = $this->getCartSubtotalCalculation(
+                            product: $product,
+                            cartItem: $cartItem,
+                            totalDiscountedPrice: $totalDiscountedPrice,
+                            cartName: $cartName,
+                        );
+                        if ($cartItem['customerId'] == $customerCartData[$cartName]['customerId']) {
+                            $cartItem['productSubtotal'] = $cartSubTotalCalculation['productSubtotal'];
+                            $subTotalCalculation['customerOnHold'] = $cartItem['customerOnHold'];
+                            $cartItemValue[] = $cartItem;
+                            $cartProductsOnScreen[] = $product;
+
+                            $subTotalCalculation['countItem'] += $cartSubTotalCalculation['countItem'];
+                            $subTotalCalculation['totalQuantity'] += $cartSubTotalCalculation['totalQuantity'];
+                            $subTotalCalculation['totalTax'] += $cartSubTotalCalculation['appliedTaxAmount'];
+                            $subTotalCalculation['productSubtotal'] += $cartSubTotalCalculation['productSubtotal'];
+                            $subTotalCalculation['subtotal'] += $cartSubTotalCalculation['subtotal'];
+                            $subTotalCalculation['discountOnProduct'] += $cartSubTotalCalculation['discountOnProduct'];
+                        }
+                    }
+                }
+            }
+        }
+
+        $totalCalculation = $this->getTotalCalculation(subTotalCalculation: $subTotalCalculation, cartName: $cartName);
+
+        return [
+            'countItem' => $subTotalCalculation['countItem'],
+            'total' => $totalCalculation['total'],
+            'subtotal' => $subTotalCalculation['subtotal'],
+            'totalTax' => $subTotalCalculation['totalTax'],
+            'discountOnProduct' => $subTotalCalculation['discountOnProduct'],
+            'productSubtotal' => $subTotalCalculation['productSubtotal'],
+            'cartItemValue' => $cartItemValue,
+            // The one market the goods on the counter belong to, so the screen prices the sale in the money it will be
+            // written and invoiced in. Read off the lines actually shown, which are this customer's alone.
+            StorefrontCatalog::COLUMN => StorefrontCatalog::soleMarketOf(products: $cartProductsOnScreen),
+            'couponDiscount' => $totalCalculation['couponDiscount'],
+            'extraDiscount' => $totalCalculation['extraDiscount'],
+            'customerOnHold' => $subTotalCalculation['customerOnHold'] ?? false,
+        ];
+    }
+
+    /**
+     * Who the cart on the counter belongs to: a walk-in customer, or the saved customer whose id the cart name carries.
+     *
+     * Held six times, identically, by the same six controllers as the calculator above -- with no role difference at all between an
+     * admin till and a vendor one.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function customerOfTheCart(string $cartName, callable $customerById): array
+    {
+        if (Str::contains($cartName, 'walk-in-customer')) {
+            $currentCustomerInfo = ['customerName' => 'Walk-In Customer', 'customerPhone' => ""];
+            $customerId = 0;
+        } else {
+            $customerId = explode('-', $cartName)[2];
+            $currentCustomerInfo = $this->getCustomerInfo(currentCustomerData: $customerById($customerId), customerId: $customerId);
+        }
+
+        return [$cartName => [
+            'customerName' => $currentCustomerInfo['customerName'],
+            'customerPhone' => $currentCustomerInfo['customerPhone'],
+            'customerId' => $customerId,
+        ]];
     }
 
     public function filterSessionCartList($cart): Collection

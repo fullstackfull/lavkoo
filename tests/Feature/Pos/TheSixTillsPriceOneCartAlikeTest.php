@@ -1,0 +1,204 @@
+<?php
+
+namespace Tests\Feature\Pos;
+
+use App\Enums\SessionKey;
+use App\Http\Controllers\Admin\POS\CartController as AdminCartController;
+use App\Http\Controllers\Admin\POS\POSController as AdminPosController;
+use App\Http\Controllers\Admin\POS\POSOrderController as AdminPosOrderController;
+use App\Http\Controllers\Vendor\POS\CartController as VendorCartController;
+use App\Http\Controllers\Vendor\POS\POSController as VendorPosController;
+use App\Http\Controllers\Vendor\POS\POSOrderController as VendorPosOrderController;
+use Closure;
+use PHPUnit\Framework\Attributes\DataProvider;
+
+/**
+ * Six controllers hold the method that prices what is on the till counter, and they must answer one cart identically.
+ *
+ * `calculateCartItemsData` is 67 lines and exists in `Admin\POS\CartController`, `Admin\POS\POSController`,
+ * `Admin\POS\POSOrderController` and the same three under `Vendor\POS` -- around 400 lines of one calculation. Extracted and compared
+ * in sequence (a sorted compare would hide an ordering change that moves a figure), every difference between the six is one of three
+ * kinds: the ORDER of keys in the returned array literal; the position of `$subTotalCalculation['totalTax'] += ...` inside a block of
+ * `+=` on distinct keys that nothing in the loop reads; and ONE real line -- the admin copies fetch the cart's products unscoped where
+ * the vendor copies add `filters: ['added_by' => 'seller', 'seller_id' => auth('seller')->id()]`. That last is the role, and it is the
+ * only axis of variation among the six.
+ *
+ * This test is the characterization that lets those 400 lines become one. It pins the figures each of the six answers for the same
+ * cart, and it pins the role: a vendor till prices its own shop's goods and does not price the in-house shop's, an admin till prices
+ * either. Written BEFORE the collapse and unchanged by it, so it is evidence that no figure moved rather than a description of
+ * whatever the new code does.
+ *
+ * Why the method and not the route: each of the six is reached from several screens whose responses are rendered partials, so a
+ * route-level assertion would compare HTML rather than money. The screens are covered by the till suites beside this file
+ * (`PosTillServerTotalTest`, `PosTillStockTest`, `TheTillsReceiptAndHeldCartsPrintTheirOwnMoneyTest`), which are the other half of the
+ * proof and are run with it.
+ */
+class TheSixTillsPriceOneCartAlikeTest extends PosTillTestCase
+{
+    private const ADMIN_PRODUCT = 801;
+
+    private const VENDOR_PRODUCT = 802;
+
+    /** @return array<string, array{0: class-string, 1: string}> */
+    public static function theSixCopies(): array
+    {
+        return [
+            'the admin cart screen' => [AdminCartController::class, self::ADMIN_TILL],
+            'the admin till screen' => [AdminPosController::class, self::ADMIN_TILL],
+            'the admin sale screen' => [AdminPosOrderController::class, self::ADMIN_TILL],
+            'the vendor cart screen' => [VendorCartController::class, self::VENDOR_TILL],
+            'the vendor till screen' => [VendorPosController::class, self::VENDOR_TILL],
+            'the vendor sale screen' => [VendorPosOrderController::class, self::VENDOR_TILL],
+        ];
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->shelfProduct(id: self::ADMIN_PRODUCT, stock: 50, till: self::ADMIN_TILL, price: 100.0);
+        $this->shelfProduct(id: self::VENDOR_PRODUCT, stock: 50, till: self::VENDOR_TILL, price: 40.0);
+    }
+
+    /** The cart the till's own page keeps in the session, written as `CartService::addCartDataOnSession()` writes it. */
+    private function cartOnTheCounter(array $lines): string
+    {
+        $cartId = 'walk-in-customer-1';
+        $cart = [];
+
+        foreach ($lines as $productId => $quantity) {
+            $cart[] = [
+                'id' => $productId,
+                'name' => 'Product ' . $productId,
+                'quantity' => $quantity,
+                'price' => $productId === self::ADMIN_PRODUCT ? 100.0 : 40.0,
+                'discount' => 0,
+                'tax' => 0,
+                'variant' => null,
+                'variations' => [],
+                'productType' => 'physical',
+                'customerId' => 0,
+                'customerOnHold' => false,
+                'image' => null,
+                'maximum_order_quantity' => 1000,
+            ];
+        }
+
+        session([
+            SessionKey::CURRENT_USER => $cartId,
+            SessionKey::CART_NAME => [$cartId],
+            $cartId => $cart + ['add_to_cart_time' => now()],
+        ]);
+
+        return $cartId;
+    }
+
+    /**
+     * What one of the six answers for the cart on the counter.
+     *
+     * The method is `protected`, which is how all six declare it, so it is called the way its own class calls it rather than through a
+     * visibility change in production code.
+     */
+    private function priceTheCounterWith(string $controller, string $till, string $cartName): array
+    {
+        $this->actingAtTill($till);
+        $instance = app($controller);
+
+        $customerCartData = Closure::bind(
+            fn (string $name): array => $this->getCustomerCartData(cartName: $name),
+            $instance,
+            $controller,
+        )($cartName);
+
+        return Closure::bind(
+            fn (string $name, array $data): array => $this->calculateCartItemsData(cartName: $name, customerCartData: $data),
+            $instance,
+            $controller,
+        )($cartName, $customerCartData);
+    }
+
+    #[DataProvider('theSixCopies')]
+    public function test_each_copy_prices_the_goods_of_the_shop_whose_till_it_is(string $controller, string $till): void
+    {
+        $cartName = $this->cartOnTheCounter([
+            self::ADMIN_PRODUCT => 2,
+            self::VENDOR_PRODUCT => 3,
+        ]);
+
+        $priced = $this->priceTheCounterWith($controller, $till, $cartName);
+
+        // The admin till sells the whole platform's goods: both lines, 2 x 100 + 3 x 40. The vendor till sells its own shop's: the
+        // 3 x 40 line alone, because its fetch is scoped to the signed-in seller and the in-house product is simply not found.
+        $expected = $till === self::ADMIN_TILL
+            ? ['countItem' => 2, 'totalQuantity' => 5, 'subtotal' => 320.0]
+            : ['countItem' => 1, 'totalQuantity' => 3, 'subtotal' => 120.0];
+
+        $this->assertSame($expected['countItem'], $priced['countItem']);
+        $this->assertSame($expected['subtotal'], (float) $priced['subtotal']);
+        $this->assertCount($expected['countItem'], $priced['cartItemValue']);
+    }
+
+    #[DataProvider('theSixCopies')]
+    public function test_each_copy_answers_the_whole_shape_the_screens_read(string $controller, string $till): void
+    {
+        $cartName = $this->cartOnTheCounter([self::VENDOR_PRODUCT => 3]);
+
+        $priced = $this->priceTheCounterWith($controller, $till, $cartName);
+
+        foreach ([
+            'countItem', 'total', 'subtotal', 'totalTax', 'discountOnProduct', 'productSubtotal', 'cartItemValue',
+            'couponDiscount', 'extraDiscount', 'customerOnHold',
+        ] as $key) {
+            $this->assertArrayHasKey($key, $priced, 'a screen reads ' . $key . ' off this answer');
+        }
+
+        $this->assertSame(1, $priced['countItem']);
+        $this->assertSame(120.0, (float) $priced['subtotal']);
+        $this->assertSame(120.0, (float) $priced['productSubtotal']);
+        $this->assertSame(0.0, (float) $priced['totalTax']);
+        $this->assertSame(0.0, (float) $priced['discountOnProduct']);
+        $this->assertSame(120.0, (float) $priced['total']);
+        $this->assertFalse($priced['customerOnHold']);
+    }
+
+    /** The three copies of one panel answer the same cart identically, which is what makes them one calculation and not three. */
+    public function test_the_three_copies_of_each_panel_agree_to_the_last_figure(): void
+    {
+        foreach ([self::ADMIN_TILL, self::VENDOR_TILL] as $till) {
+            $answers = [];
+
+            foreach (self::theSixCopies() as $name => [$controller, $copysTill]) {
+                if ($copysTill !== $till) {
+                    continue;
+                }
+
+                $cartName = $this->cartOnTheCounter([self::ADMIN_PRODUCT => 2, self::VENDOR_PRODUCT => 3]);
+                $priced = $this->priceTheCounterWith($controller, $till, $cartName);
+                unset($priced['cartItemValue']);
+                $answers[$name] = $priced;
+            }
+
+            $this->assertCount(3, $answers);
+            $this->assertSame(
+                [reset($answers)],
+                array_values(array_unique($answers, SORT_REGULAR)),
+                'the three copies of the ' . $till . ' till priced one cart differently',
+            );
+        }
+    }
+
+    /** An empty counter is priced too, and every figure is zero rather than absent: the screens divide and format these. */
+    #[DataProvider('theSixCopies')]
+    public function test_an_empty_counter_is_priced_as_nothing_and_not_as_absent(string $controller, string $till): void
+    {
+        $cartName = $this->cartOnTheCounter([]);
+
+        $priced = $this->priceTheCounterWith($controller, $till, $cartName);
+
+        $this->assertSame(0, $priced['countItem']);
+        $this->assertSame(0.0, (float) $priced['subtotal']);
+        $this->assertSame(0.0, (float) $priced['total']);
+        $this->assertSame([], $priced['cartItemValue']);
+        $this->assertFalse($priced['customerOnHold']);
+    }
+}
