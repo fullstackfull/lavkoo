@@ -8279,3 +8279,56 @@ and both the guard and the commit say so in as many words.
 register did not move. Suites green: `Feature/Pos` + `Feature/Storefront` **6,203 tests (36,392 assertions)**,
 `Feature/Fulfillment` + `Feature/Money` **1,946 (52,844)**, the whole of `tests/Unit` **3,359 (829,414)**, and
 `TheTillCalculatorHasOneOwnerTest` 5/10. `237a4c92` sorts the one import the collapse put out of order.
+
+## Round 19, sixty-eighth pass -- the receipt did not add up to the sale it was a receipt for
+
+A till's order row is charged the server's own figure: `App\Services\Pos\PosSaleTotal`, added up in whole minor units from the cart the
+server holds and the prices in the database. Its LINES were not. `order_details.discount` was written as `$item['discount'] *
+$item['quantity']` -- the discount the CART froze when the cashier added the line -- while the total that line is part of re-derives the
+discount from the product row at the moment of the sale. Two sources for one figure, separated in time; and the same frozen figure was the
+base of every tax row the sale wrote (`before_tax_amount` = `($item['price'] - $item['discount']) * $item['quantity']`).
+
+**Measured before a line was changed**, on both tills. A product at 100.00 with a flat discount of 10.00, two units on the counter, the
+shop correcting the discount to 25.00 while the line sat there:
+
+| | figure |
+|---|---|
+| cart stored | price 100.00, discount 10.00 (frozen at add time) |
+| screen quoted | subtotal 150.00, discount on the goods 50.00, total 150.00 |
+| `orders.order_amount` | 150.00 -- the derived figure, correct |
+| `order_details` | qty 2, price 100.00, discount **20.00** |
+
+The line says `2 x 100.00 - 20.00 = 180.00` while the order says 150.00. **Thirty of discount missing from the lines of a sale whose own
+total has it.** Five reds on the new test, both tills, on exactly those figures; the two statements that had to stay green -- the order
+being charged the derived total rather than the posted one -- were green throughout.
+
+Not cosmetic: `order_details.discount` is what a vendor's earnings, a per-line refund and the VAT report are worked out from, so a line
+claiming a smaller discount than was given overstates its own net everywhere it is read again, and an auditor adding the lines up does not
+reach the order.
+
+**The fix is which of two already-computed figures the line is written with.** `OrderDetailsService::getPOSOrderDetailsData` now takes the
+line's whole discount as a parameter instead of deriving one from the cart, and both tills hand it
+`$cartSubTotalCalculation['discountOnProduct']` -- the same instrument `getPosSaleTotal` builds the order's total from, so the line and the
+sale cannot disagree. The tax base becomes `$cartSubTotalCalculation['productSubtotal']`, which is that same net. No price, no rounding
+rule and no scope rule changed.
+
+**Three candidate divergences were killed by reading rather than assumed into findings.** The posted `amount` is not what is charged
+(`$saleAmount` comes from `PosSaleTotal`; an earlier round closed that). The `from: 'panel'` argument the quote passes and add-to-cart does
+not changes nothing, because in the `discounted_amount` branch it only chooses a formatter and both callers pass `result: 'value'`
+(`app/Utils/currency.php:596-614`). And the sale's loop prices every line in the cart key while the screen counts only the served
+customer's, but a key is `saved-customer-<id>` or `walk-in-customer-<rand>` and `customerOfTheCart` reads the id back out of it, so one key
+holds one customer.
+
+**Filed, not changed (`#184`).** `POSService::checkConditions` compares the cash tendered with the POSTED amount, not the derived one: a
+cart worth 200.00 placed with `amount: 1.00, paid_amount: 1.00` is accepted, and the order records 200.00 owed against 1.00 taken. The
+comparison is deliberate and its reason is written above the call -- the panel's summary adds its lines in binary floats, and measuring the
+cash against the server's figure would refuse a cashier who tendered exactly what the screen showed -- but that reason covers a minor unit
+of drift, not a factor of two hundred. The question is a BOUND, not a swap, so it is filed with its measurement rather than decided inside
+a commit about discounts, and the new test pins the present behaviour while saying in as many words that `paid_amount` is not pinned as
+correct.
+
+**Gates at `9e5f949f`:** leak-guard clean, arabic-review-guard clean, `resources/lang` untouched, documentation-only `false`. The migration
+register moved by one test-file count and was regenerated. `Feature/Pos` + `Feature/Storefront` green at **6,210 tests (36,408
+assertions)**, up by exactly the seven the new test adds. `priceTheCounterWith` moved from `TheSixTillsPriceOneCartAlikeTest` into
+`PosTillTestCase` for the second test that needs a panel's own answer, and the six-tills characterization re-ran unchanged at 19 / 154 on
+the inherited driver.
