@@ -303,6 +303,37 @@ class TableOwnershipTest extends TestCase
     }
 
     /**
+     * A table left in `inherited` says which question is open about it.
+     *
+     * The bucket started as 71 bare names, which is a record of nothing: a reader choosing the next table to classify could not tell the
+     * ones that are hard from the ones nobody had looked at, and in fact eight of them were not undecided at all -- this programme had
+     * already given them an owner column, which the two cases above now catch.
+     *
+     * What is left after round 19 is thirteen, and each is hard for a reason that can be written in a sentence: a bonus amount with no
+     * currency, a list whose rows name countries that are DESTINATIONS and not markets, a row with two plausible parents, a settings table
+     * whose per-market answer is an operator's decision nobody has taken. So the reason is required, at the same length as a market scope's,
+     * and a name added back to this bucket cannot be a name alone.
+     */
+    public function test_a_table_left_undecided_says_which_question_is_open(): void
+    {
+        $silent = [];
+
+        foreach ($this->register()['tables'] as $table => $entry) {
+            if (($entry['scope'] ?? null) !== 'inherited') {
+                continue;
+            }
+
+            $why = trim((string) ($entry['why'] ?? ''));
+            if (mb_strlen($why) < self::A_REASON_NOT_A_WORD) {
+                $silent[] = "{$table}: " . ($why === '' ? 'no `why` at all' : 'a `why` of ' . mb_strlen($why) . ' characters');
+            }
+        }
+
+        $this->assertSame([], $silent, "A table is recorded as having no owner scope decided and does not say what makes it hard:\n  "
+            . implode("\n  ", $silent));
+    }
+
+    /**
      * The second frozen bucket, and why there are two.
      *
      * `module_unscoped` says the same thing `inherited` says -- the scope is not decided -- about a different set of tables: the ones a

@@ -5975,3 +5975,39 @@ Register after this pass: 180 tables, twelve scopes, **35 undecided (31 `inherit
 What is left is the harder half, and the card now names it: rows with two plausible parents, the platform's own settings tables, the
 framework's own, and the polymorphic SEO and tag tables. Several are genuinely `global`, and saying so needs the code that writes them read,
 not the column list glanced at. `tests/Unit/Architecture` 458 tests, 1,879 assertions green.
+
+## Round 19, twenty-third pass — the last eighteen read from the code, and the thirteen that stay say why (2026-12-09)
+
+The families pass took the tables whose parent was obvious from a column name. Eighteen more went by reading the code that writes each one.
+
+- **The five polymorphic tables** take their owner from the row they describe, and the register now names the real parent types rather than
+  saying "polymorphic": `translations` from `Product` (`ProductManager` queries it by that type), `FlashDeal`, `DealOfTheDay` and
+  `EmailTemplate` (`MarketTemplateWriter` copies a template's translations when it makes a market its own -- so one parent already carries a
+  market); `storages` from the fifteen writers that set `data_type` from `get_class($model)`; `seo_meta_info` from `Category`, `Brand`,
+  `FlashDeal` and `StockClearanceSetup`; `attachments` from the single `morphOne` in the tree; `review_replies` through
+  `reviews.product_id`.
+- **Passport's five**: `config/auth.php` has exactly one guard whose driver is `passport` and its provider is `users`, so a token of this
+  installation is issued to a CUSTOMER and never to an admin or a seller, who sign in through session guards. Access tokens and auth codes
+  are the customer's, refresh tokens derive through the token they refresh, personal-access clients through the client, and `oauth_clients`
+  is `global`: a client is the application, and six storefronts are served by one application.
+- **Four vocabularies are `global`** with the reason written down -- `jobs` (the framework's queue; what a job is ABOUT may belong to a
+  market and the payload carries that), `authors`, `publishing_houses` and `tags`.
+- **Two were worth the reading on their own.** `vendor_withdraw_method_infos.user_id` holds a SELLER id -- every read and write in
+  `Vendor\VendorPaymentInfoController` filters on `auth('seller')->id()` -- which the column's name says otherwise and a reader who assumed
+  the customer table would have scoped a payout row to the wrong person. And `emergency_contacts` belongs to a COURIER, written by
+  `Vendor\DeliveryMan\EmergencyContactController`, so it derives through `delivery_men.seller_id`; its `country_code` is the dialling code of
+  a telephone number and NOT a market, so filing it `country` by that column would have been DECISIONS guardrail 3's own mistake made inside
+  the register meant to prevent it.
+
+**Thirteen stay, and each now says which question is open about it**, which `test_a_table_left_undecided_says_which_question_is_open`
+requires of anything in that bucket from now on, at the same length a market scope's reason must reach. The bucket began the day as 71 bare
+names, which is a record of nothing: a reader could not tell the hard ones from the ones nobody had looked at, and eight were not undecided
+at all. The thirteen are a bonus amount with no currency; two lists whose rows name DESTINATIONS rather than markets; a row with two
+plausible parents; two identities that are not identities yet; six settings tables whose per-market answer is an operator's decision; and
+one that is a GAP rather than a classification -- `error_logs`, where a 404 on `/offers` became a different fact per storefront the day
+`redirects` took a market, and this table cannot say which.
+
+TEETH: putting `jobs` back as a bare name in the bucket reddens the new case, which names it.
+
+`inherited_frozen_at` is **13**, from 70 this morning and 71 when the bucket was made. `tests/Unit/Architecture` and `tests/Unit/Ci`
+together: 797 tests, 75,166 assertions, green. Guard now 17 tests, 297 assertions.

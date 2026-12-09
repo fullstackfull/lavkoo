@@ -22,7 +22,8 @@
         "`module_unscoped` is frozen too: the guard fails when a table is added to it, so a module table cannot be filed as undecided after today.",
         "A table this programme gives an owner column to but does not create is recorded in `given_an_owner_by_this_programme`, one entry per owner axis with the migration that adds the column. It stays out of `tables`, which speaks only for what a migration creates.",
         "A market or selling-company column this programme adds to a table it DOES create is named in that table's `by`, or recorded in `also_owned_by` as an owner axis of its own with the migration that adds it. Neither scan above could see that case: one skips the tables a migration creates, the other reads only the scope.",
-        "A migration that passes a variable to `Schema::table` cannot be read statically either, so a migration that adds an owner column that way names what it adds in `adds_owner_columns_through_a_variable`. Four do, and without them the two scans above are blind to eight owner columns on four tables."
+        "A migration that passes a variable to `Schema::table` cannot be read statically either, so a migration that adds an owner column that way names what it adds in `adds_owner_columns_through_a_variable`. Four do, and without them the two scans above are blind to eight owner columns on four tables.",
+        "A table left in `inherited` says in `why` which question is open about it. The bucket is a record of undecided ownership, and a bare name is not a record: a reader choosing the next table to classify needs to know what makes it hard."
     ],
     "declares": {
         "2026_12_05_120000_create_customer_market_balance_accounts.php": [
@@ -71,34 +72,16 @@
     "inherited_frozen_at": [
         "add_fund_bonus_categories",
         "analytic_scripts",
-        "attachments",
-        "authors",
         "business_pages",
         "delivery_country_codes",
         "delivery_zip_codes",
-        "emergency_contacts",
         "error_logs",
         "guest_users",
-        "jobs",
         "login_setups",
         "notification_seens",
-        "oauth_access_tokens",
-        "oauth_auth_codes",
-        "oauth_clients",
-        "oauth_personal_access_clients",
-        "oauth_refresh_tokens",
         "offline_payment_methods",
         "phone_or_email_verifications",
-        "publishing_houses",
-        "recent_searches",
-        "review_replies",
-        "seo_meta_info",
-        "storages",
-        "tags",
-        "translations",
-        "v2_sidebar_pins",
         "vendor_registration_reasons",
-        "vendor_withdraw_method_infos",
         "withdrawal_methods"
     ],
     "module_unscoped_frozen_at": [
@@ -208,7 +191,8 @@
             "why": "The ledger holds no market and no country column of its own: the reminder reads the cart group's market through the products its rows name, which is the one place that answer lives (the recovery link carries it so the website does not open the cart in the default storefront). The customer is `customer_id` for an account and `email` with `is_guest` for a guest, so neither column alone owns the row. The derivation has a known end: the `carts` rows are deleted when the order is placed, and after that moment -- the moment a recovery is written against this row -- the market can no longer be derived from the parent. Nothing reads it then, and a row that had to answer for its market after the order would need a column of its own."
         },
         "add_fund_bonus_categories": {
-            "scope": "inherited"
+            "scope": "inherited",
+            "why": "A top-up bonus is an AMOUNT -- `bonus_amount`, `min_add_money_amount`, `max_bonus_amount` -- and an amount has a currency. One platform-wide row therefore promises 10 of something in six markets, which is the open question: either a bonus belongs to one market or the figures are read in each market's currency. Neither is decided, and guessing it would move money."
         },
         "address_cities": {
             "scope": "derived",
@@ -247,10 +231,13 @@
             "by": "account_id"
         },
         "analytic_scripts": {
-            "scope": "inherited"
+            "scope": "inherited",
+            "why": "The scripts a page carries, platform-wide today. Whether a market has its own analytics property is a real question with a real answer either way, and nothing in the code or the decisions says which. Filing it `global` would claim there is nothing per country to carry, which nobody has established."
         },
         "attachments": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "attachable_type with attachable_id -> the row the file belongs to",
+            "why": "The one `morphOne` in the tree is `BusinessPage::banner()`, so every attachment today belongs to a business page, whose own scope is not decided. The pair is kept polymorphic because that is what the column says; when a second parent type appears, this reason is what tells the next reader the set was one."
         },
         "attribute_option_values": {
             "scope": "storefront",
@@ -263,7 +250,8 @@
             "why": "The panel audit trail, one table for every market. G1-08: each line names the market it concerns since 2026_12_29_100000; a line written before that names none, which is the honest record rather than a guessed Saudi Arabia."
         },
         "authors": {
-            "scope": "inherited"
+            "scope": "global",
+            "why": "The names of the authors a digital product may be by, linked to products through `digital_product_authors`. A person's name is the same name in six markets; what is sold where is the PRODUCT's question and the product carries a market."
         },
         "billing_addresses": {
             "scope": "customer",
@@ -296,7 +284,8 @@
             "why": "A buy-now-pay-later authorisation of one order in one market (D2). It carries the market itself rather than deriving it through payment_request_id because the attempt is created BEFORE the order exists -- an authorisation is what the order is placed on -- so at the moment the row is written there is no order to read a storefront from. Nullable for the same reason the gateway tables' is: a platform with storefronts off writes none, and a NULL here is 'the single market this installation has always had', never a seventh market."
         },
         "business_pages": {
-            "scope": "inherited"
+            "scope": "inherited",
+            "why": "Title, slug and description of a content page. A1-V2 settled that a page's robots and meta row belongs to one storefront, and `robots_meta_contents` took a column for it; whether the PAGES themselves are per market is the same question one level up and is not answered here."
         },
         "cart_shippings": {
             "scope": "derived",
@@ -377,7 +366,8 @@
             "why": "'email:<address>' or 'phone:<number>', one row per identity across every market as GCC-13 requires. The row is written BEFORE the account exists -- user_id is filled by whichever concurrent payment confirmation wins -- so the owner is the identity rather than a user id (D1-328)."
         },
         "delivery_country_codes": {
-            "scope": "inherited"
+            "scope": "inherited",
+            "why": "One row per country code the platform delivers to. The rows name countries, which is why it is tempting to call this `country` -- and it would be wrong: a destination is not a market, as `2026_12_31_100000` records for `payment_routing_rules`. What is open is whether the LIST is the platform's or each storefront's."
         },
         "delivery_histories": {
             "scope": "derived",
@@ -393,7 +383,8 @@
             "why": "A courier is engaged by one shop and `seller_id` says which. The markets the shop serves are the shop's, so a courier gets no market column of his own."
         },
         "delivery_zip_codes": {
-            "scope": "inherited"
+            "scope": "inherited",
+            "why": "The sibling list of postal codes, open for the same reason, and H1-05 is where the per-market postal rule lives: a market that has its own rule may want its own list."
         },
         "deliveryman_notifications": {
             "scope": "derived",
@@ -425,10 +416,13 @@
             "why": "A market's own e-mail template (I1-03). The table holds one row per `(user_type, template_name)` for the whole installation -- subject, body, button, footer, copyright -- so an e-mail about a Kuwaiti order was written from the platform's template and signed with the platform's footer. A locale is not a market: the delivery promise, the returns window and the legal footer of a Gulf company differ by country, not by language. `2027_01_11_100000` gives the column and `MarketEmailTemplate` reads the lowest id for a market, there being deliberately no unique key."
         },
         "emergency_contacts": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "user_id -> delivery_men.seller_id (the column holds a DELIVERY MAN id)",
+            "why": "The contacts of one courier, written by `Vendor\\DeliveryMan\\EmergencyContactController` for the courier whose id the route names, so the row belongs to the shop that engaged him. `country_code` on this table is the dialling code of the telephone number and is NOT a market: classifying it `country` by that column would be exactly the mistake DECISIONS guardrail 3 is about."
         },
         "error_logs": {
-            "scope": "inherited"
+            "scope": "inherited",
+            "why": "A URL that was asked for and not found, with the redirect it was given. Since `redirects` was given a market by `2026_12_26_100000`, the same URL can be a different page in each storefront -- so a 404 on `/offers` is a different fact per market and this table cannot say which. That is a gap rather than a classification, and it is named here so the next reader sees it."
         },
         "external_order_lines": {
             "scope": "derived",
@@ -456,7 +450,8 @@
             "by": "payment_request_id"
         },
         "guest_users": {
-            "scope": "inherited"
+            "scope": "inherited",
+            "why": "An IP address and a push token, written before anybody is anybody. It is not a customer identity, which is what the `customer` scope means, and it is not the platform's, so the honest answer needs the question A2-07 asks about guest identity settled first."
         },
         "integration_settings": {
             "scope": "provider_account",
@@ -500,7 +495,8 @@
             "by": "product_id -> products.storefront_country"
         },
         "jobs": {
-            "scope": "inherited"
+            "scope": "global",
+            "why": "The framework's queue. One queue serves the installation; what a job is ABOUT may belong to a market, and the payload carries that, but the row is infrastructure and a market column on it would be a second answer to a question the payload already answers."
         },
         "legal_entities": {
             "scope": "legal_entity",
@@ -513,7 +509,8 @@
             "why": "An invoice series belongs to the company that issues it (GCC-13, D1-03), and a tax authority reads a series as that company's own, unbroken: the platform's order id is shared by six markets, so two companies' invoices interleave in one sequence. `legal_entity_id` is the owner and `series_key` the series the number was drawn from; `(series_key, number)` is unique so a number cannot be issued twice, and `order_id` is unique so an order cannot be given a second one."
         },
         "login_setups": {
-            "scope": "inherited"
+            "scope": "inherited",
+            "why": "Key and value: which sign-in methods are offered and how. Whether a market offers its own set -- one country with the one-time code, another with a social provider -- is an operator decision nobody has taken."
         },
         "loyalty_point_transactions": {
             "scope": "storefront",
@@ -556,7 +553,8 @@
             "why": "A market's own wording for one notification (I1-03), the push half of the same requirement as the e-mail templates. One row per `(user_type, key)` served every market, and the words a Kuwaiti customer is told an order is on its way in are not a translation question: the brand, the delivery promise and the legal phrasing differ per country. `2027_01_10_100000` gives the column; `MarketNotificationText` reads the lowest id for a market, since an installed dump may already hold two rows for one key."
         },
         "notification_seens": {
-            "scope": "inherited"
+            "scope": "inherited",
+            "why": "Three ids and no owner: `seller_id`, `user_id` and `notification_id`. The row says somebody saw something, and which of the three is its owner depends on what `notifications` itself belongs to, which is a dump table with no entry. Two plausible parents is exactly the case this bucket exists to hold open."
         },
         "notification_send_attempts": {
             "scope": "storefront",
@@ -564,19 +562,27 @@
             "why": "Every attempt to send one notification (I1-09): the channel, the market, the template key, the recipient's KIND, the status, which attempt it was and the provider's error. It holds no message and no address -- `recipient_digest` is a SHA-256 of the address so one recipient's attempts can be counted together without the table becoming a second copy of the customer list, and `provider_error` has addresses and long digit runs removed, because an SMTP or FCM error quotes the address it failed on. Scope storefront rather than country on the same A1-09 reading settled for notification_channel_profiles: an attempt belongs to the SHOP whose message it was, as the sending account it left through does, and not to the country as a jurisdiction. NULL means the message belonged to no market -- the platform of today, with storefronts off -- and NOT every market: an undelivered message was addressed to one recipient of one shop."
         },
         "oauth_access_tokens": {
-            "scope": "inherited"
+            "scope": "customer",
+            "by": "user_id",
+            "why": "Passport's access tokens. The `api` guard is the only one whose driver is `passport` and its provider is `users`, so the identity a token belongs to is a customer's; the admin and seller guards are session guards and issue none."
         },
         "oauth_auth_codes": {
-            "scope": "inherited"
+            "scope": "customer",
+            "by": "user_id",
+            "why": "The authorisation codes of the same guard, with the same owner: the customer the code was issued for."
         },
         "oauth_clients": {
-            "scope": "inherited"
+            "scope": "global",
+            "why": "The client registrations of the installation, made by `passport:install` and not per market: a client is the application, and the six storefronts are served by one application."
         },
         "oauth_personal_access_clients": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "client_id -> oauth_clients"
         },
         "oauth_refresh_tokens": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "access_token_id -> oauth_access_tokens.user_id",
+            "why": "A refresh token carries no identity of its own: it names the access token it refreshes, which names the customer."
         },
         "odoo_account_mappings": {
             "scope": "seller",
@@ -600,7 +606,8 @@
             "by": "seller_id"
         },
         "offline_payment_methods": {
-            "scope": "inherited"
+            "scope": "inherited",
+            "why": "The methods a customer may pay by outside a gateway, with the fields each asks for. A market has its own banks and its own transfer rules, so a per-market list is likely right -- and D2-08 and G1-13, which decide whose the payment configuration is, are open."
         },
         "offline_payments": {
             "scope": "derived",
@@ -691,7 +698,8 @@
             ]
         },
         "phone_or_email_verifications": {
-            "scope": "inherited"
+            "scope": "inherited",
+            "why": "A telephone number or an address and a token, written before an account exists. Like `guest_users`, its owner is an identity that is not yet one, and A2-06 is where that question lives."
         },
         "platform_admin_audit_checkpoints": {
             "scope": "global",
@@ -800,10 +808,12 @@
             "by": "provider"
         },
         "publishing_houses": {
-            "scope": "inherited"
+            "scope": "global",
+            "why": "The publishing houses a digital product may come from, the sibling vocabulary of `authors` and platform-wide for the same reason."
         },
         "recent_searches": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "user_type with user_id -> whoever searched"
         },
         "referral_customers": {
             "scope": "customer",
@@ -853,7 +863,9 @@
             "by": "product_id -> products.storefront_country"
         },
         "review_replies": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "review_id -> reviews.product_id -> products.storefront_country",
+            "why": "A shop's reply to one review. `Review` carries `product_id` and `order_id` (read from the model, since the table itself arrives in the dump), so the market of a reply is the market of the product reviewed. `added_by_id` with `added_by` says WHO replied -- a seller or an admin -- which is not the same question as whose row it is."
         },
         "robots_meta_contents": {
             "scope": "storefront",
@@ -899,7 +911,9 @@
             "by": "seller_id with market"
         },
         "seo_meta_info": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "seoable_type with seoable_id -> the row it describes",
+            "why": "Title, description and indexing directives for whatever row it names. Its parents `morphOne` it: `Category`, `Brand`, `FlashDeal` and `StockClearanceSetup`, and `SeoMetaResolver` reads it by the pair. The sibling table `robots_meta_contents` took a market column of its own in `2027_02_09_100000` because a PAGE is a different page per market; this table describes an ENTITY, so its market is that entity's and a column here would be a second answer that could disagree with it."
         },
         "shipping_rule_drafts": {
             "scope": "storefront",
@@ -924,7 +938,9 @@
             "by": "shop_id"
         },
         "storages": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "data_type with data_id -> the row whose file it is",
+            "why": "Which disk a row's file was written to, for any row that has a file. Fifteen writers set `data_type` from `get_class($model)`, read from the code: Admin, Banner, Blog, DeliveryMan, DigitalProductVariation, EmailTemplate, FlashDeal, MostDemanded, Notification, OrderDeliveryVerification, OrderDetail, ProductSeo, RobotsMetaContent, Seller and User. A disk name is not an ownership fact, so the row takes its owner from the row it belongs to and never from the file."
         },
         "storefront_backfill_journal": {
             "scope": "global"
@@ -968,7 +984,8 @@
             "why": "The setup that decides tax_type, tax_payer and whether tax is included carries its own `country_code`, indexed, for the same reason as `taxes` above: six markets tax differently and the setup is per market."
         },
         "tags": {
-            "scope": "inherited"
+            "scope": "global",
+            "why": "One row per tag word, linked to products through `product_tag`. The vocabulary is the platform's; which market a tagged product belongs to is the product's own column."
         },
         "tax_additional_setups": {
             "scope": "derived",
@@ -986,16 +1003,22 @@
             "why": "A tax rate belongs to one market and says so in a column of its own. `country_code` is nullable, and a null row is the platform-wide default the single-market platform had -- which is why the column is the owner and not a foreign key to a countries table that does not exist (ARCHITECTURE_AS_BUILT names `countries` as NOT BUILT)."
         },
         "translations": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "translationable_type with translationable_id -> the row it translates",
+            "why": "One row per locale per field of whatever row it names. Its parents, read from the code: `Product` (`ProductManager` queries this table by that type), `FlashDeal` and `DealOfTheDay` (both `morphMany` it) and `EmailTemplate` (`MarketTemplateWriter` copies a template's translations when it makes a market its own). So the market of a translation is whatever its parent's is -- and since `email_templates` now belongs to a storefront, one of those parents already carries one. A translation gets no market of its own: a locale is not a market, which is the whole point of I1-03."
         },
         "v2_sidebar_pins": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "user_type with user_id -> the admin or seller whose sidebar it is"
         },
         "vendor_registration_reasons": {
-            "scope": "inherited"
+            "scope": "inherited",
+            "why": "The reasons a vendor application may be refused, as a list an operator maintains. Whether each market keeps its own wording is I1-03's question, which is answered for notifications and e-mail templates and not for this."
         },
         "vendor_withdraw_method_infos": {
-            "scope": "inherited"
+            "scope": "seller",
+            "by": "user_id, which holds a SELLER id and not a customer id",
+            "why": "A vendor's saved payout details. Every read and write in `Vendor\\VendorPaymentInfoController` filters on `auth('seller')->id()`, so the column named `user_id` holds the seller's id -- worth writing down, because the name says otherwise and a reader who assumed the customer table would scope this row to the wrong person."
         },
         "wallet_top_ups": {
             "scope": "customer",
@@ -1015,7 +1038,8 @@
             ]
         },
         "withdrawal_methods": {
-            "scope": "inherited"
+            "scope": "inherited",
+            "why": "The payout methods the platform offers vendors, which E-05 and G-14 already made withdrawal requests and payout details name. Whether a market offers its own set is the same open decision as the offline payment methods, and the two should be answered together."
         }
     },
     "named_by_the_migration_plan": {
