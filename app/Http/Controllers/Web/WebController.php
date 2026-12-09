@@ -720,12 +720,12 @@ class WebController extends Controller
             if ($request->ajax()) {
                 return response()->json([
                     'status' => 0,
-                    'message' => translate('check_minimum_order_amount_requirement'),
+                    'message' => translate('Check_minimum_order_amount_requirement'),
                     'redirect' => route('shop-cart'),
                 ]);
             }
 
-            Toastr::info(translate('check_minimum_order_amount_requirement'));
+            Toastr::info(translate('Check_minimum_order_amount_requirement'));
             return redirect()->route('shop-cart');
         }
 
@@ -880,7 +880,7 @@ class WebController extends Controller
 
         $verifyStatus = OrderManager::verifyCartListMinimumOrderAmount($request);
         if ($verifyStatus['status'] == 0) {
-            Toastr::info(translate('check_minimum_order_amount_requirement'));
+            Toastr::info(translate('Check_minimum_order_amount_requirement'));
             return redirect()->route('shop-cart');
         }
 
@@ -1037,7 +1037,7 @@ class WebController extends Controller
 
             $verifyStatus = OrderManager::verifyCartListMinimumOrderAmount($request);
             if ($verifyStatus['status'] == 0) {
-                Toastr::info(translate('check_minimum_order_amount_requirement'));
+                Toastr::info(translate('Check_minimum_order_amount_requirement'));
                 return redirect()->route('shop-cart');
             }
 
@@ -1533,7 +1533,7 @@ class WebController extends Controller
         } else {
             return response()->json([
                 'status' => 0,
-                'message' => translate('order_Not_Found') . ' !',
+                'message' => translate('Order_not_found') . ' !',
             ]);
         }
     }
@@ -1583,7 +1583,7 @@ class WebController extends Controller
         } else {
             return response()->json([
                 'status' => 0,
-                'message' => translate('the_OTP_is_incorrect') . ' !',
+                'message' => translate('The_OTP_is_incorrect') . ' !',
             ]);
         }
     }
@@ -1598,7 +1598,7 @@ class WebController extends Controller
             return response()->json([
                 'status' => 0,
                 'time_count' => CarbonInterval::seconds($timeCount)->cascade()->forHumans(),
-                'message' => translate('Please_try_again_after') . ' ' . CarbonInterval::seconds($timeCount)->cascade()->forHumans()
+                'message' => translate('please_try_again_after') . ' ' . CarbonInterval::seconds($timeCount)->cascade()->forHumans()
             ]);
         } else {
             $guestEmail = '';
@@ -1648,8 +1648,8 @@ class WebController extends Controller
                         'userName' => $guestName,
                         'userType' => 'customer',
                         'templateName' => 'digital-product-otp',
-                        'subject' => translate('verification_Code'),
-                        'title' => translate('verification_Code') . '!',
+                        'subject' => translate('verification_code'),
+                        'title' => translate('verification_code') . '!',
                         'verificationCode' => $token,
                     ];
                     event(new DigitalProductOtpVerificationEvent(email: $guestEmail, data: $data));
@@ -1736,8 +1736,8 @@ class WebController extends Controller
                             'userName' => $customer['f_name'] ?? $emailFirstPart[0],
                             'userType' => 'customer',
                             'templateName' => 'digital-product-otp',
-                            'subject' => translate('verification_Code'),
-                            'title' => translate('verification_Code') . '!',
+                            'subject' => translate('verification_code'),
+                            'title' => translate('verification_code') . '!',
                             'verificationCode' => $token,
                         ];
                         event(new DigitalProductOtpVerificationEvent(email: $customer['email'], data: $data));

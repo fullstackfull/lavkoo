@@ -172,7 +172,7 @@ class CouponController extends Controller
         }
         $coupon->delete();
 
-        return response()->json(['message' => translate('coupon_deleted_successfully')], 200);
+        return response()->json(['message' => translate('Coupon_deleted_successfully')], 200);
     }
 
     public function check_coupon(Request $request): JsonResponse

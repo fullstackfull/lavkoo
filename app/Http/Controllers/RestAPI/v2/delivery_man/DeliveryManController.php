@@ -805,7 +805,7 @@ class DeliveryManController extends Controller
         if ($order->verification_code == $request['verification_code']) {
             $order->verification_status = 1;
             $order->save();
-            return response()->json(['message' => translate('otp_verified_successfully')], 200);
+            return response()->json(['message' => translate('OTP_verified_successfully')], 200);
         } else {
             return response()->json(["message" => translate("invalid_otp")], 403);
         }

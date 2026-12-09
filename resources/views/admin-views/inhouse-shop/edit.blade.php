@@ -54,7 +54,7 @@
                                     <div class="col-lg-4">
                                         <div>
                                             <label for="" class="form-label mb-2">
-                                                {{ translate('Shop name') }} <span class="text-danger">*</span>
+                                                {{ translate('Shop Name') }} <span class="text-danger">*</span>
                                             </label>
                                             <input type="text" value="{{getInHouseShopConfig('name')}}" class="form-control" name="name" placeholder="{{ translate('Enter_shop_name') }}" required data-required-msg="{{ translate('shop_name_field_is_required')}}">
                                         </div>

@@ -906,7 +906,7 @@ trait OrderEditManager
                     return ['status' => false, 'message' => translate('No_due_amount_to_pay')];
                 }
                 if (($customer['wallet_balance'] ?? 0) < $dueAmount) {
-                    return ['status' => false, 'message' => translate('Insufficient_Wallet_Balance')];
+                    return ['status' => false, 'message' => translate('Insufficient_wallet_balance')];
                 }
 
                 $debit = CustomerManager::create_wallet_transaction($customer['id'], $dueAmount, 'due_payment_for_order', 'reduce_wallet_amount', ['payment_method' => 'wallet'], origin: LedgerOrigin::order(id: $lockedOrder['id']));
@@ -928,7 +928,7 @@ trait OrderEditManager
                 return ['status' => true, 'message' => translate('Payment_Successful')];
             });
         } catch (WalletDebitRefusedException) {
-            return ['status' => false, 'message' => translate('Insufficient_Wallet_Balance')];
+            return ['status' => false, 'message' => translate('Insufficient_wallet_balance')];
         }
     }
 

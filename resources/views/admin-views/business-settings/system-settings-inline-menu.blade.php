@@ -5,11 +5,11 @@
         </li>
 
         <li class="{{ Request::is('admin/system-setup/web-config/app-settings') ?'active':'' }}">
-            <a href="{{route('admin.system-setup.app-settings') }}">{{ translate('app_Settings') }}</a>
+            <a href="{{route('admin.system-setup.app-settings') }}">{{ translate('App_Settings') }}</a>
         </li>
 
         <li class="{{ Request::is('admin/system-settings/software-update') ?'active':'' }}">
-            <a href="{{route('admin.system-setup.software-update') }}">{{ translate('software_Update') }}</a>
+            <a href="{{route('admin.system-setup.software-update') }}">{{ translate('Software_Update') }}</a>
         </li>
         <li class="{{ Request::is('admin/business-settings/language') ?'active':'' }}">
             <a href="{{route('admin.system-setup.language.index') }}">{{ translate('language') }}</a>

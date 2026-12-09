@@ -104,7 +104,7 @@ class ContactController extends BaseController
                 ToastMagic::info(translate('please_go_to_3rd_Party') . ' > ' . translate('Mail_Config') . ',' . translate('and_check_if_you_have_enabled_and_saved_your_settings_properly'));
             }
         } else {
-            ToastMagic::error(translate('Configure_your_mail_setup_first'));
+            ToastMagic::error(translate('configure_your_mail_setup_first'));
         }
         return back();
     }

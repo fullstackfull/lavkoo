@@ -201,7 +201,7 @@
                                     <div class="k-num">
                                         + {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $transaction['admin_bonus'])) }}
                                     </div>
-                                    <div>{{ translate('Admin_Bonus') }}</div>
+                                    <div>{{ translate('admin_bonus') }}</div>
                                 </div>
                             @endif
                         </td>

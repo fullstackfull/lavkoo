@@ -143,7 +143,7 @@ class ClearanceSaleVendorOfferController extends BaseController
     public function deleteVendorOffer(Request $request): RedirectResponse
     {
         $this->stockClearanceSetupRepo->update(id: $request['id'], data: ['show_in_homepage_once' => 0]);
-        ToastMagic::success(translate('vendor_deleted_successfully'));
+        ToastMagic::success(translate('Vendor_deleted_successfully'));
         return back();
     }
 

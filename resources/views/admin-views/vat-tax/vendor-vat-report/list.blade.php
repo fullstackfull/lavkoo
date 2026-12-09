@@ -89,7 +89,7 @@
             <div class="card-body d-flex flex-column gap-20">
                 <div class="d-flex justify-content-between align-items-center gap-20 flex-wrap">
                     <h3 class="mb-0">
-                        {{ translate('all_vendor_vat_list') }}
+                        {{ translate('All_Vendor_Vat_List') }}
                         <span class="badge text-dark bg-body-secondary fw-semibold rounded-50">23</span>
                     </h3>
                     <div class="d-flex flex-wrap gap-3 align-items-center justify-content-sm-end flex-grow-1">

@@ -6356,3 +6356,45 @@ The criterion is `axis-m`:429 under M1-18, whose subject is exactly this -- exte
 had nothing that measured it. What the nets do NOT do is gate: both exit 0 whatever they find, because a pair can be right to share a
 run, and the three wallet writers, the two byte-identical report formatters and the two POS coupon readers that the first run put near
 the top were each read by hand and were each clean.
+
+## Round 19, thirty-third pass -- 95 translated sentences shown to Arabic readers as English, because the call asked for one letter in the wrong case
+
+The net from the pass above earned its keep on its second finding. It put `ProductAddRequest::after()` against
+`ProductUpdateRequest::after()` at 1,176 shared runs, and diffing the two methods' `translate()` keys showed the whole difference:
+the update form asks for `Color_images_is_required`, the add form for `color_images_is_required`. One letter. The update form shows an
+Arabic seller the Arabic sentence; the add form shows them the English words. For the same rule, on two screens of the same product.
+
+`translate()` (`app/Utils/language.php`) looks a key up with `array_key_exists`, which is case-SENSITIVE, in only the ACTIVE locale's
+`messages.php` and `new-messages.php`. There is no fallback to another locale and no second, case-insensitive look. A key it does not
+find it WRITES into that locale's `new-messages.php`, with `ucfirst(str_replace('_', ' ', removeSpecialCharacters($key)))` of the key
+itself as the text, and returns that. So the key in the wrong case does not fail loudly: it quietly manufactures English, files it in
+the Arabic language file as though a translator had written it, and serves it.
+
+**The sweep, because one instance of this is never one instance.** 13,306 distinct keys asked for in code; 19,233 keys in the language
+files; **117 asked for in a case no file holds while another case of the same key is held by one**. For **95 of the 117 the sibling
+carries real Arabic** -- a value with Arabic letters -- so those 95 were rendering English to every Arabic reader while the translated
+sentence sat in the same file under a different capitalisation. They are not obscure corners: `Hi` and `sir`/`mam`, used by five
+e-mail templates; `Congratulations`, used by the three POS controllers; `order_Not_Found`, `otp_sent_successfully`,
+`the_OTP_is_incorrect`, `verification_Code`, `Insufficient_Wallet_Balance`, `Contact_Us`, `page_not_found`.
+
+**The fix asks for the spelling that is translated, and adds no wording.** 161 calls in 95 files under `app`, `resources/views` and
+`Modules`, plus 5 calls in 3 test files that assert a response message by its key. No new Arabic was invented, for the reason I1-17
+already established when the Emirati locale took Saudi's Arabic rather than fresh wording: a sentence no native speaker has read is a
+liability, not a translation. The English a reader sees is unchanged for 111 of the 117 and improved for 6, where the curated row has
+punctuation that the humanising strips -- `No_zip_to_deliver` rendered "No zip to deliver" and now reads "No postal code to deliver
+to"; `vat/tax_calculation.` rendered "Vattax calculation", the slash and stop removed, and now reads "VAT/TAX calculation.".
+
+**The guard is a census, and its first run reported three keys that were not defects.** `tests/Unit/Localization/NoWordIsAskedForInACaseNoTranslatorWroteTest`
+asserts the invariant over `app`, `resources/views`, `Modules` and `tests`, rather than listing 117 keys, which would be a document
+that rots. Run as a text search it reported the comment in its own docblock that EXPLAINS the mistake, and the string
+`"translate('the_minimum_purchase_amount_must_be_greater_than_discount_amount')"` that `Tests\Feature\Coupon\AdminCouponMinimumMessageTest`
+searches a controller for -- a key quoted inside a census of someone else's source. Both are now excluded by construction and not by a
+list of exceptions: ordinary PHP is read with the TOKENISER, which sees a call and not the words around it, and only Blade -- whose
+`{{ ... }}` the tokeniser hands back as inline HTML -- is read by pattern, with its own `{{-- --}}` comments taken out first. The third
+report was real: a test fixture asking for `translate('x')`, now `'X'`.
+
+Two of the four tests are the teeth: they plant a key in the wrong case against the real language files and assert the census names it,
+and plant the translated spelling and assert it does not. A third asserts the census still reads more than 10,000 keys, so it cannot
+pass by reading nothing -- the same hazard `TheLocalTestNetFindsWhatNamesAChangeTest` exists for. The criterion is `axis-i`:409 under
+I1-17, beside the criterion this one completes: that one says every key EXISTS with Arabic text, which the files can satisfy while the
+call asks for a case the files do not hold.

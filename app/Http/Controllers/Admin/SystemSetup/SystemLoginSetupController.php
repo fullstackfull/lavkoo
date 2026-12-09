@@ -160,7 +160,7 @@ class SystemLoginSetupController extends BaseController
         $this->businessSettingRepo->updateOrInsert(type: 'maximum_login_hit', value: $request['maximum_login_hit']);
         $this->businessSettingRepo->updateOrInsert(type: 'temporary_login_block_time', value: $request['temporary_login_block_time']);
         clearWebConfigCacheKeys();
-        ToastMagic::success(translate('Settings_updated'));
+        ToastMagic::success(translate('settings_updated'));
         return back();
     }
 

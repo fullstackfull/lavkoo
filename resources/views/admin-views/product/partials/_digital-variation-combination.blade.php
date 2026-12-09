@@ -4,9 +4,9 @@
             <thead>
             <tr>
                 <th class="text-start">{{ translate('SL') }}</th>
-                <th class="text-start">{{ translate('Attribute_Variation') }}</th>
+                <th class="text-start">{{ translate('attribute_Variation') }}</th>
                 <th class="text-start">
-                    {{ translate('Variation_Wise_Price') }}
+                    {{ translate('variation_Wise_Price') }}
                     ({{ getCurrencySymbol(currencyCode: getCurrencyCode()) }})
                 </th>
                 <th class="text-start">{{ translate('SKU') }}</th>

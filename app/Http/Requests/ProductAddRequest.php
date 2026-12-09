@@ -100,7 +100,7 @@ class ProductAddRequest extends Request
             'code.min' => translate('code_with_a_minimum_length_requirement_of_6_characters'),
             'minimum_order_qty' . '.' . 'required' => translate('minimum_order_quantity_is_required!'),
             'minimum_order_qty' . '.' . 'min' => translate('minimum_order_quantity_must_be_positive!'),
-            // 'digital_file_ready' . '.' . 'required_if' => translate('ready_product_upload_is_required!'),
+            // 'digital_file_ready' . '.' . 'required_if' => translate('Ready_product_upload_is_required!'),
             // 'digital_file_ready' . '.' . 'mimes' => translate('ready_product_upload_must_be_a_file_of_type') . ':' . 'pdf, zip, jpg, jpeg, png, gif.',
             'digital_product_type' . '.' . 'required_if' => translate('digital_product_type_is_required!'),
             'shipping_cost' . '.' . 'required_if' => translate('shipping_cost_is_required!'),
@@ -184,7 +184,7 @@ class ProductAddRequest extends Request
                     }
                     if ($productImagesCount != count($this['colors'])) {
                         $validator->errors()->add(
-                            'images', translate('color_images_is_required') . '!'
+                            'images', translate('Color_images_is_required') . '!'
                         );
                     }
                 }

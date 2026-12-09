@@ -247,8 +247,8 @@
                 <div class="bg-warning bg-opacity-10 fs-12 px-12 py-10 text-dark rounded d-flex gap-2 align-items-center">
                     <i class="fi fi-sr-info text-warning"></i>
                     <span>
-                        {{ translate('recheck_your_changes_&_make_sure_before_update._when_you_change_it_will_effect_on_all_related') }}
-                        <span class="fw-semibold">{{ translate('vat/tax_calculation.') }}</span>
+                        {{ translate('Recheck_your_changes_&_make_sure_before_update._When_you_change_it_will_effect_on_all_related') }}
+                        <span class="fw-semibold">{{ translate('VAT/TAX_calculation.') }}</span>
                     </span>
                 </div>
             </div>

@@ -850,7 +850,7 @@ class OrderController extends Controller
                 }
             }
         } else {
-            return response()->json(['message' => translate('order_Not_Found')], 403);
+            return response()->json(['message' => translate('Order_not_found')], 403);
         }
     }
 
@@ -915,8 +915,8 @@ class OrderController extends Controller
                             'userName' => $customer['f_name'],
                             'userType' => 'customer',
                             'templateName' => 'digital-product-otp',
-                            'subject' => translate('verification_Code'),
-                            'title' => translate('verification_Code') . '!',
+                            'subject' => translate('verification_code'),
+                            'title' => translate('verification_code') . '!',
                             'verificationCode' => $token,
                         ];
                         event(new DigitalProductOtpVerificationEvent(email: $customer['email'], data: $data));
@@ -1065,8 +1065,8 @@ class OrderController extends Controller
                         'userName' => $guest_name,
                         'userType' => 'customer',
                         'templateName' => 'digital-product-otp',
-                        'subject' => translate('verification_Code'),
-                        'title' => translate('verification_Code') . '!',
+                        'subject' => translate('verification_code'),
+                        'title' => translate('verification_code') . '!',
                         'verificationCode' => $token,
                     ];
                     event(new DigitalProductOtpVerificationEvent(email: $guest_email, data: $data));

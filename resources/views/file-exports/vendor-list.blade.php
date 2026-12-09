@@ -25,7 +25,7 @@
                 <td> {{translate('SL')}}</td>
                 <td> {{translate('store_Logo')}}</td>
                 <td> {{translate('store_Name')}}</td>
-                <td> {{translate('vendor_Name')}}</td>
+                <td> {{translate('vendor_name')}}</td>
                 <td> {{translate('phone')}}	</td>
                 <td> {{translate('email')}}	</td>
                 <td> {{translate('joined_At')}}	</td>

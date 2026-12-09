@@ -6,7 +6,7 @@
             @include('admin-views.telemetry.developer._endpoint-row', ['endpoint' => $endpoint + ['health' => ['measured' => false]]])
             <div class="dev-deprecation__detail">
                 @if ($endpoint['replaced_by'])
-                    <p>{{ translate('use') }} <code>{{ $endpoint['replaced_by'] }}</code> {{ translate('instead') }}.</p>
+                    <p>{{ translate('Use') }} <code>{{ $endpoint['replaced_by'] }}</code> {{ translate('instead') }}.</p>
                 @else
                     <p class="dev-warn">{{ translate('no_replacement_is_named_a_deprecation_without_one_tells_a_developer_to_stop_but_not_what_to_do') }}</p>
                 @endif

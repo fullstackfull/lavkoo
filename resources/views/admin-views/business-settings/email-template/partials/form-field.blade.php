@@ -180,8 +180,8 @@
     @if(!in_array('product_information',$template['hide_field']))
     <div class="d-flex align-items-center justify-content-between gap-2 border rounded-10 p-12 p-sm-20 user-select-none">
         <div>
-            <h3 class="mb-0">{{translate('product_information')}}</h3>
-            <p class="fs-12 mb-0">{{translate('product_information_will_be_automatically_bind_from_database').' '.translate('If_you_do_not_want_to_see_the_information_in_the_mail').' '.translate('just_turn_the_switch_button_off').'.'}}</p>
+            <h3 class="mb-0">{{translate('product_Information')}}</h3>
+            <p class="fs-12 mb-0">{{translate('product_information_will_be_automatically_bind_from_database').' '.translate('if_you_do_not_want_to_see_the_information_in_the_mail').' '.translate('just_turn_the_switch_button_off').'.'}}</p>
         </div>
 
         <label class="switcher">
@@ -408,7 +408,7 @@
                         <span>
                             {{ translate('If you want change go to') }}
                             <a href="{{ route('admin.pages-and-media.list') }}" class="text-decoration-underline fw-semibold">
-                                {{ translate('Business Pages') }}
+                                {{ translate('business pages') }}
                             </a>
                         </span>
                     </div>

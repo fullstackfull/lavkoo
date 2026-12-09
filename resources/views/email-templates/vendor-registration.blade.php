@@ -186,7 +186,7 @@ $direction = Session::get('direction');
                  src='{{ dynamicAsset(path: 'public/assets/back-end/img/'.($data['status'] == 'denied' ? 'registration-denied' : 'registration-success').'.png') }}'
                  id="logoViewer" alt="">
             <h2 id="mail-title" class="mt-2 text-center">{{  $data['title'] }}</h2>
-            <h3 class="mb-1" id="mail-body">{{ translate('Hi').' '.$data['name'].',' }}</h3>
+            <h3 class="mb-1" id="mail-body">{{ translate('hi').' '.$data['name'].',' }}</h3>
             <div class="mb-1">{{$data['message']}}</div>
             @if($data['status'] == 'pending')
                 <div class="mb-1">{{translate('meanwhile_click_here_to_visit_').$companyName.translate('_website')}}.
@@ -218,7 +218,7 @@ $direction = Session::get('direction');
             <span class="privacy">
                     <a href="{{ route('business-page.view', ['slug' => 'privacy-policy']) }}" target="_blank"
                        id="privacy-check">{{ translate('Privacy_Policy') }}</a>
-                    <a href="{{route('contacts') }}" target="_blank" id="contact-check"><span class="dot"></span>{{ translate('Contact_Us') }}</a>
+                    <a href="{{route('contacts') }}" target="_blank" id="contact-check"><span class="dot"></span>{{ translate('contact_Us') }}</a>
                 </span>
             <span class="social" style="text-align:center">
                     @php($social_media = SocialMedia::where('active_status', 1)->get())

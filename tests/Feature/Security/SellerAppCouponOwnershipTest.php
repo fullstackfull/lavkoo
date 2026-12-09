@@ -249,7 +249,7 @@ class SellerAppCouponOwnershipTest extends TestCase
     {
         $before = $this->storedCoupons();
 
-        $this->deleteCoupon(code: 'MINE')->assertOk()->assertExactJson(['message' => translate('coupon_deleted_successfully')]);
+        $this->deleteCoupon(code: 'MINE')->assertOk()->assertExactJson(['message' => translate('Coupon_deleted_successfully')]);
 
         $this->assertSame(expected: $this->withoutCode(coupons: $before, code: 'MINE'), actual: $this->storedCoupons());
     }
@@ -258,7 +258,7 @@ class SellerAppCouponOwnershipTest extends TestCase
     {
         $before = $this->storedCoupons();
 
-        $this->deleteCoupon(code: 'REPOINTED')->assertOk()->assertExactJson(['message' => translate('coupon_deleted_successfully')]);
+        $this->deleteCoupon(code: 'REPOINTED')->assertOk()->assertExactJson(['message' => translate('Coupon_deleted_successfully')]);
 
         $this->assertSame(expected: $this->withoutCode(coupons: $before, code: 'REPOINTED'), actual: $this->storedCoupons());
     }

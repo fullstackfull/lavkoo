@@ -81,7 +81,7 @@
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap flex-sm-nowrap mb-3">
                         <div class="">
-                            <h3>{{translate('Information_Required_From_Customer')}}</h3>
+                            <h3>{{translate('information_required_from_customer')}}</h3>
                             <p class="fs-12">{{translate('add_relevant_input_fields_for_customers_to_fill-up_after_completing_the_offline_payment').' . '. translate('you_can_add_multiple_input_fields_&_place_holders_and_define_them_as_‘Is_Required’,_so_customers_cannot_complete_offline_payment_without_adding_that_information').'.'}}</p>
                         </div>
 
@@ -167,7 +167,7 @@
                                                 {{translate('step').' '.'1'.' :'.translate('add').' ‘'.translate('Payment_Information').'’'}}
                                             </li>
                                             <li>{{translate('step').' '.'2'.' :'.translate('click').' ‘ +'.translate('Add_New_Field').'’'.translate('for_more_information').'['.translate('according_to_your_payment_method').']'}}</li>
-                                            <li>{{translate('step').' '.'3'.' :'.translate('add').' ‘'.translate('Required_Information_from_Customer').'’ '.'['.translate('that_you_need_to_verify_according_to_your_payment_method').']'}}</li>
+                                            <li>{{translate('step').' '.'3'.' :'.translate('add').' ‘'.translate('required_information_from_Customer').'’ '.'['.translate('that_you_need_to_verify_according_to_your_payment_method').']'}}</li>
                                             <li>{{translate('step').' '.'4'.' :'.translate('click').' ‘ +'.translate('Add_New_Field').'’'.translate('for_more_information').'['.translate('according_to_your_payment_method').']'}}</li>
                                             <li>{{translate('step').' '.'5'.' :'.translate('mark_the_check_box_if_the_field_is_required')}}</li>
                                             <li>{{translate('step').' '.'6'.' :'.translate('click').' ‘'.translate('submit').'’ '.translate('to_save_the_changes')}}</li>

@@ -17,7 +17,7 @@
                     <br>
                         {{translate('product').' '.'-'.' '.ucwords($data['product_name'] == 'all_products' ? translate('all_Products') : $data['product_name'])}}
                     <br>
-                        {{translate('customer').' '.'-'.' '.ucwords($data['customer_name'] == 'all_customers' ? translate('all_Customers') : $data['customer_name']['f_name'].' '.$data['customer_name']['l_name'])}}
+                        {{translate('customer').' '.'-'.' '.ucwords($data['customer_name'] == 'all_customers' ? translate('All_Customers') : $data['customer_name']['f_name'].' '.$data['customer_name']['l_name'])}}
                     <br>
                          {{translate('status').' '.'-'.' '.translate(!is_null($data['status']) ? ($data['status'] == 1 ? 'active' : 'inactive') : 'all_status')}}
                     <br>

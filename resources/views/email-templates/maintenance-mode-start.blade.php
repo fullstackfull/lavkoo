@@ -11,7 +11,7 @@ $companyLogo = getWebConfig(name: 'company_web_logo');
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ translate('Maintenance_mode_start') }}</title>
+    <title>{{ translate('Maintenance_Mode_start') }}</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -55,7 +55,7 @@ $companyLogo = getWebConfig(name: 'company_web_logo');
         <h1>{{ translate('Our_maintenance_mode_is_start') }}</h1>
     </div>
     <div class="content">
-        <p>{{ translate('Hi') }} {{ $data['user_name'] }},</p>
+        <p>{{ translate('hi') }} {{ $data['user_name'] }},</p>
         <p>{{ translate('we_are_currently_undergoing_maintenance.') }} {{ translate('please_check_back_later.')}}</p>
         <p>{{translate('please_contact_us_for_any_queries,_we_are_always_happy_to_help')}}. </p>
     </div>

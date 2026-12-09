@@ -125,7 +125,7 @@ if ($zender && $zender->enabled) {
     );
 }
                     return response()->json([
-                        'message' => translate('otp_sent_successfully'),
+                        'message' => translate('OTP_sent_successfully'),
                         'resend_time'=> $otp_resend_time,
                     ], 200);
                 }

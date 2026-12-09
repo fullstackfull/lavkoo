@@ -63,6 +63,6 @@ class CustomerRestockRequestController extends Controller
                 $this->restockProductRepo->delete(params: ['id' => $restockProduct['id']]);
             }
         });
-        return response()->json(['message' => translate('Deleted_successfully')], 200);
+        return response()->json(['message' => translate('deleted_successfully')], 200);
     }
 }

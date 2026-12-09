@@ -340,7 +340,7 @@
                 </tr>
                 <tr>
                     <td>6</td>
-                    <td>{{translate('total_Tax')}}</td>
+                    <td>{{translate('total_tax')}}</td>
                     <td class="text-right">{{ \App\Utils\BackEndHelper::set_symbol(\App\Utils\BackEndHelper::usd_to_currency($earning_data['total_tax'])) }}</td>
                 </tr>
                 <tr>

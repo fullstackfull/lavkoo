@@ -150,7 +150,7 @@
                                         @if($order['order_status'] == 'pending')
                                             <x-k.badge tone="info">{{translate(str_replace('_',' ',$order['order_status']))}}</x-k.badge>
                                         @elseif($order['order_status']=='failed')
-                                            <x-k.badge tone="danger">{{translate('Failed to Deliver')}}</x-k.badge>
+                                            <x-k.badge tone="danger">{{translate('failed To Deliver')}}</x-k.badge>
                                         @elseif($order['order_status']=='processing' || $order['order_status']=='out_for_delivery')
                                             <x-k.badge tone="warning">{{translate(str_replace('_',' ',$order['order_status'] == 'processing' ? 'Packaging' : $order['order_status']))}}</x-k.badge>
                                         @elseif($order['order_status']=='delivered' || $order['order_status']=='confirmed')
@@ -463,14 +463,14 @@
                                         @if ($order->order_type == 'pos' || $order->order_type == 'POS')
                                             <tr>
                                                 <td class="text-start text-dark text-capitalize">
-                                                    <span>{{ translate('paid_Amount') }}</span></td>
+                                                    <span>{{ translate('Paid_Amount') }}</span></td>
                                                 <td class="text-end text-dark">
                                                     <span>{{ orderMoney(order: $order, amount: $orderTotalPriceSummary['paidAmount']) }}</span>
                                                 </td>
                                             </tr>
                                             <tr>
                                                 <td class="text-start text-dark text-capitalize">
-                                                    <span>{{ translate('change_Amount') }}</span></td>
+                                                    <span>{{ translate('Change_Amount') }}</span></td>
                                                 <td class="text-end text-dark">
                                                     <span>{{ orderMoney(order: $order, amount: $orderTotalPriceSummary['changeAmount']) }}</span>
                                                 </td>
@@ -1516,7 +1516,7 @@
                                                     <option
                                                         value="{{ $country['name'] }}" {{ $country['name'] == $savedCountry || ($unifiedAddress && AddressCountry::isSaudi($country['name']) && AddressCountry::isSaudi($savedCountry)) ? 'selected'  : ''}}>{{ $country['name'] }}</option>
                                                 @empty
-                                                    <option value="">{{ translate('No_country_to_deliver') }}</option>
+                                                    <option value="">{{ translate('no_country_to_deliver') }}</option>
                                                 @endforelse
                                             </select>
 
@@ -1541,7 +1541,7 @@
                                                         <option
                                                             value="{{ $code->zipcode }}"{{ isset($shippingAddress) && $code->zipcode == ($shippingAddress->zip ?? null) ? 'selected'  : ''}}>{{ $code->zipcode }}</option>
                                                     @empty
-                                                        <option value="">{{ translate('No_zip_to_deliver') }}</option>
+                                                        <option value="">{{ translate('no_zip_to_deliver') }}</option>
                                                     @endforelse
                                                 </select>
                                             @else
@@ -1649,7 +1649,7 @@
                                                             value="{{ $country['name'] }}" {{ $country['name'] == $savedBillingCountry || ($unifiedAddress && AddressCountry::isSaudi($country['name']) && AddressCountry::isSaudi($savedBillingCountry)) ? 'selected'  : ''}}>{{ $country['name'] }}</option>
                                                     @empty
                                                         <option
-                                                            value="">{{ translate('No_country_to_deliver') }}</option>
+                                                            value="">{{ translate('no_country_to_deliver') }}</option>
                                                     @endforelse
                                                 </select>
                                             </div>

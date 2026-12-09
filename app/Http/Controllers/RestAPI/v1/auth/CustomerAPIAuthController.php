@@ -474,7 +474,7 @@ class CustomerAPIAuthController extends Controller
             }
 
             $token = $user->createToken('LaravelAuthApp')->accessToken;
-            return response()->json(['message' => translate('OTP_verified'), 'token' => $token, 'status' => true], 200);
+            return response()->json(['message' => translate('otp_verified'), 'token' => $token, 'status' => true], 200);
         }
 
         return response()->json(['errors' => [

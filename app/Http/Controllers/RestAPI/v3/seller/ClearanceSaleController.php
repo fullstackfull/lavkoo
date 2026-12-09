@@ -211,7 +211,7 @@ class ClearanceSaleController extends Controller
         }
         return response()->json([
             'status' => 0,
-            'message' => translate('Please_setup_the_configuration_first'),
+            'message' => translate('please_setup_the_configuration_first'),
         ]);
     }
 

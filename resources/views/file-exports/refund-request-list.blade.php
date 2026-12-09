@@ -19,7 +19,7 @@
             {{ucwords(translate('total'.' '.$data['status'].' '.'refund_Requests'))}} - {{count($data['refundList'])}}
             @if(isset($data['data-from']) && $data['data-from'] == 'admin')
                 <br>
-                {{translate('filter_By').' '.'-'.' '.ucwords(translate($data['filter_By']))}}
+                {{translate('Filter_By').' '.'-'.' '.ucwords(translate($data['filter_By']))}}
             @endif
             <br>
             @if(isset($data['from']) && $data['from'] && isset($data['to']) && $data['to'])

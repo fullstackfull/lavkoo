@@ -417,7 +417,7 @@ class POSOrderController extends BaseController
                     'templateName' => 'digital-product-download',
                     'order' => $order,
                     'subject' => translate('download_Digital_Product'),
-                    'title' => translate('Congratulations') . '!',
+                    'title' => translate('congratulations') . '!',
                     'emailId' => $order->customer['email'],
                 ];
                 event(new DigitalProductDownloadEvent(email: $order->customer['email'], data: $data));

@@ -26,8 +26,8 @@ class ContactRequest extends FormRequest
     {
         return [
             'mobile_number.required' => translate('mobile_number_is_required'),
-            'subject.required' => translate('subject_is_empty'),
-            'message.required' => translate('message_is_empty'),
+            'subject.required' => translate('Subject_is_Empty'),
+            'message.required' => translate('Message_is_Empty'),
         ];
     }
 

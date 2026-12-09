@@ -78,7 +78,7 @@ class AddonService
             }
         } else {
             $status = 'error';
-            $message = translate('file_upload_fail!');
+            $message = translate('File_upload_fail!');
         }
 
         if (File::exists(base_path('Modules/__MACOSX'))) {
