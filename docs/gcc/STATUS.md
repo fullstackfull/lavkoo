@@ -20,14 +20,17 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   alike, whatever that pull request changes. The job that answers what a given change asks of a deployment is `What this change asks of a
   deployment`. A deployment, production data, a key change, a migration on production, a real payment or a change of a live financial or
   legal rule needs the owner's separate approval (charter section 4), and **G0 is open**.
-- **The tracker counts 1,574 MET, 116 CODED and 79 MISSING of 1,769 criteria across 359 requirements** — in code 1,690 of 1,769 (96%),
+- **The tracker counts 1,574 MET, 117 CODED and 78 MISSING of 1,769 criteria across 359 requirements** — in code 1,691 of 1,769 (96%),
   proven 1,574 of 1,769 (89%). Printed by `count.php`; the axis-by-axis table is in
   [EXECUTIVE_ASSESSMENT.md](./EXECUTIVE_ASSESSMENT.md), refreshed by one command (`tools/refresh_executive_assessment.php`).
-- **Every one of the 79 MISSING criteria is gated on something a branch cannot do**, measured row by row rather than estimated: an owner
+- **Every one of the 78 MISSING criteria is gated on something a branch cannot do**, measured row by row rather than estimated: an owner
   decision, a legal reading, a run on a device or in a store, the structure-only Saudi schema that is not in this repository, or a module
-  that lives elsewhere. Round 19 closed the two that were not: `axis-m`:993, which was gated on nothing but a measurement (what the
-  storefront-flag `ALTER` costs on each engine in use), and `axis-m`:538, whose last family was gated on an ARGUMENT in prose — one
-  company is one country, so a country scope is a company scope — which is now executed as a test. So the MISSING figure no longer moves
+  that lives elsewhere. Round 19 closed the three that were not. `axis-m`:993 was gated on nothing but a measurement (what the
+  storefront-flag `ALTER` costs on each engine in use). `axis-m`:538's last family was gated on an ARGUMENT in prose — one
+  company is one country, so a country scope is a company scope — which is now executed as a test. And `axis-a`:777 was gated on
+  nothing at all: its remainder, whether an ORDER is history a closed account goes on naming, was BUILT in round 18 behind
+  `GCC_KEEP_THE_ROW_AN_ORDER_NAMES` with 13 tests, and the row still read MISSING because nothing cited the test — a reminder that
+  "gated" is a measurement of the code, not of the card, and has to be taken again each round. So the MISSING figure no longer moves
   by coding alone, and **a round that reports no MISSING closed is not a round that found nothing**.
 - **The GCC code on `main` ships dormant.** Every switch it adds ships off unless its default is declared on, which
   `tests/Unit/Ci/EveryGccSwitchShipsOffUnlessItIsDeclaredOnTest.php` asserts for the whole register, so a merge changes no behaviour of

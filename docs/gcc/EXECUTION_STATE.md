@@ -6047,3 +6047,99 @@ until somebody switches it on.
 
 Eleven cases, over HTTP through the real kernel, including the two that pin the finding itself: the handler in use is Laravel's, and neither
 dead file exists. `inherited_frozen_at` is **12**.
+
+## Round 19, twenty-fifth pass -- the same search again, and six more files that look alive
+
+The previous pass found a dead exception handler by walking into it. That is a method, not an accident, so it was run again over the other
+kinds of file whose being wired cannot be read off the file itself: observers, listeners, the console kernel, route files. It found six, and
+one commented-out line that was worse than any of them. The discovery audit had already seen most of this -- `R-098` in
+`docs/gcc/audits/2026-11-12-0115-discovery-01/05-gap-risk-register.md`, with `E01-F13` and `E02-F15` behind it, VERIFIED, mitigation
+"document now; clean up later with approval". The standing delegation is that approval. This pass closes it, and leaves a guard behind each
+item so the class cannot come back.
+
+**Five observers.** `OrderObserver`, `ProductObserver`, `BusinessSettingsObserver`, `CurrencyObserver`, `TranslationObserver`: not named by
+`ObserverServiceProvider`, and all five calling `$model->flushCache()`, a method defined on no model, no trait and no class the framework
+puts behind one. So the gap could not even be closed the obvious way: registering any of them would have thrown `BadMethodCallException` on
+the first save of a settings row, a currency or a translation. Two had their bodies commented out already, by somebody who met that wall.
+Nothing is lost by deleting them, and the reason is measured rather than assumed: `BusinessSetting::boot()` and `Currency::boot()` each
+register `saved` and `deleted` hooks that call `cacheRemoveByType()`, and translations are cached under no key at all.
+
+**A currency defect behind them.** Measuring that claim found the real one. `cacheCurrencyTable()` is the `currency_list` both apps are
+handed by `ConfigController`, cached for three hours, and its only invalidation was those model hooks -- while every write the admin panel
+makes goes through `CurrencyRepository`, which edits and deletes with `where(...)->update(...)` and `where(...)->delete()`. Builder mass
+operations raise no model event. So an exchange rate corrected in the panel reached the apps when the three hours ran out and not before,
+a currency switched off or deleted the same, and only `add()` -- the one path that uses `create()` -- worked. The two currency cache keys are
+now forgotten together in `cacheRemoveByType(type: 'currencies')`, and the repository goes through it. Two of the four new cases in
+`TheDefaultCurrencyIsTheOperatorsTest` were confirmed red before the fix, holding the stale rate and the deleted currency.
+
+**The event map that was a loaded gun.** `app/Providers/EventServiceProvider.php` declared 23 event-to-listener mappings and was commented
+out of `bootstrap/providers.php`. Nothing was missing: this application relies on Laravel's listener auto-discovery, which registers 24
+events from `app/Listeners` -- all 23 the file declared, plus `OrderReceivedNotifySellerEvent`, which somebody added later and never put in
+the map. The file was redundant AND a step behind. The harm was the line above it: a reader who noticed a provider missing from the list and
+uncommented it would have registered all 23 a second time, and every order e-mail, every refund notice and every push would have gone out
+twice. Both are deleted; `AppServiceProvider`'s comment about why the authentication events are subscribed by hand no longer points at a
+file that is gone.
+
+**`app/Console/Kernel.php`.** Not bound by anything since the move to `bootstrap/app.php`, so neither its `$commands`, its `schedule()` nor
+its `commands()` ran. Harmless -- 308 commands are still discovered and `schedule:list` is unchanged, both measured after deleting it --
+but it is the file somebody would add a scheduled task to.
+
+**`routes/test.php` and `routes/shared.php`.** This application does not use `withRouting()`: `RouteServiceProvider` and five feature
+providers name each route file they load, one at a time, so a route file is loaded only because somebody wrote its path down. These two were
+named nowhere. `shared.php` held a header comment. `test.php` held three live routes -- a `GET aws-data` returning the string `bdsb`, a
+`GET order-email` that renders the order-placed e-mail of the hardcoded order 100207 to whoever asks, and a named `POST aws-upload` that
+puts an uploaded image in the platform's S3 bucket behind no authentication, no market and no rate limit, because the file was never inside
+any middleware group. Not reachable, because nothing loaded it. A file that is one `->group()` away from an open upload endpoint does not
+belong in `routes/`.
+
+**The dead branch of `getWebConfig()`.** `E02-F15`'s remaining item. For sixteen named settings it preferred `Cache::get($name)`, and that
+branch never fired: nothing in this application has ever written a cache entry under a bare setting name -- `setWebConfigCache()`, despite
+its name, only shaped a value and returned it. It cost an `in_array` and a `Cache::has` on every one of the hundred-odd calls a page makes,
+and it left `language` and `company_name` as cache keys any other feature could have taken. The branch and `getWebConfigCacheKeys()` are
+gone, and the shaper is now `shapeWebConfigValue()`, which is what it does.
+
+**The guards.** `EveryObserverAndListenerIsReallyWiredTest` carries four rules -- every observer file is registered; every public method of
+an observer is named for a real Eloquent event; every listener has a `handle` or `__invoke` with a typed first parameter, which is the only
+thing discovery can find; and no provider carries a listener map of its own. `EveryRouteCanBeServedTest` gains a fifth: every file under
+`routes/` is named by something that loads it. Each was confirmed red with the defect put back.
+
+**What was NOT deleted, and why.** `SendEmailJob` is already declared unreachable and guarded by
+`EveryQueuedClassDeclaresItsMarketTest`, which fails if a caller appears. `routes/channels.php` stays: `BroadcastServiceProvider` requires it
+by name. **`routes/console.php` was in that sentence too, and the sentence was wrong about it -- the new guard failed on this very head and
+caught it.** Nothing names that file: `bootstrap/app.php` never calls `withRouting()`, so the `commands:` argument that would load it is never
+given, and the file held `<?php` and nothing else. Measured rather than reasoned: a closure command written into it
+(`Artisan::command('r19:probe', ...)`) does NOT appear in `php artisan list --raw`, which prints the same 308 commands with the file empty and
+with the command in it. So it is not merely empty, it is the file a Laravel developer reaches for to add a closure command, and the command
+would silently never exist. Deleted. A console command in this application is a class under `app/Console/Commands`, which discovery does find. The dead controllers and the two `newcontroller` files of `R-098` went in an earlier round, with
+`EveryControllerIsReachableTest` left behind them. `R-098` is now closed in full.
+
+## Round 19, twenty-sixth pass -- the 23 MET rows that cited nothing a reader could follow
+
+Measured on this head, AFTER the citations below were added: of 1,574 MET criteria, 124 name no test path and no `*Test` class, and 102 name none of those and no `test_*` method either. Most of the 124 do carry a proof class -- a CI run, a pull request and SHA, a document -- which is weak but followable. An earlier pass through this set found **23 rows resting on nothing followable at all**: a paragraph describing what was built, with no test, no run, no document and no commit. A reader could not check those and neither could `EveryTestACriterionNamesIsInTheTreeTest`, which verifies every `test_*` method and every `*Test` class a row names and therefore sees nothing in a row that names none. (The earlier pass also reported a figure of 72 for the whole set. It is not reproducible with either definition above and is not repeated here; the 23 were listed individually, which is what this pass worked from.)
+
+21 now name their test, and the tests were read before they were cited rather than guessed at from the subject. The cases named are the ones that bear the claim:
+
+| row | test |
+| --- | --- |
+| a:599 guest id is a secret | `GuestIdentifierIsASecretTest` (7 cases) |
+| b:381 JSON-LD offers | `StorefrontMoneyAndSeoTest`, including the named multi-currency gap, held as a passing case |
+| f:250 theme copy to a market | `ThemeCopyToMarketTest` (16 cases) |
+| h:235 one carrier, two countries | `TwoCountriesOneCarrierTest` (16 cases) |
+| h:312 staff shipping scope | `StaffShippingRoutesTest`, including the per-category cost half |
+| h:317 shipping-rule drafts | `ShippingRuleDraftTest` |
+| h:405, 545, 548, 550, 574 Odoo books per company | `OdooBooksPerCompanyTest` (26 cases), the reconciliation half of 574 among them |
+| h:454, 457 channel account market and company | `ChannelAccountMarketAndCompanyTest` (24 cases) |
+| h:460 restricted employee's accounts, listings and orders | `StaffSliceSixScreensTest`, all three halves and the action census |
+| i:211 retry budget and the final failure | `NotificationAttemptsAreStoredAndRetriedTest` |
+| k:247 push topics per market | `MarketPushTopicCaseMismatchTest` |
+| k:250 the market in the payload | `PushMarketTest` |
+| k:431 the staged hotfix line | `SellerApiBarcodeSheetTest` for the 403 it pins |
+| l:203 sync health per market | `HealthTest`, including the two that keep the answer safe to show |
+| m:176 due payments and request identity | `CustomerOrderEditPayDueAmountTest`, `TheGuestAPaymentStartsForIsTheOneTheGateCheckedTest` |
+| m:177 seller token, withdraw close, withdraw update | `SellerStatusAccessTest`, `VendorWithdrawOwnershipTest`, `SellerWithdrawConcurrencyTest` |
+
+The two that name no test still, with the reason rather than a citation invented to fill the column:
+
+- **m:80** was a false positive of the measurement, which read the row and not its children. The row is a header; each of the five resolutions under it already names its test.
+- **k:502**, switching the seller gate off without a release, is proved by code and not by a test, and the record now cites the code. Reading it also found the record WRONG: it said the status comes from `/api/v3/seller/config`, and there is no such endpoint -- nothing under `routes/rest_api/v3/seller.php` publishes the gate. The seller app reads `GET api/v1/config`, which serves the `seller_app_version_control` row of `business_settings`. The conclusion stands; the endpoint a reader would have gone looking at did not exist.
+- **k:431**'s own claim -- that three staged lines are one change -- is a measurement of three pull requests' file lists. It cannot be pinned by a test, and the row now says so instead of leaving a reader to wonder.
