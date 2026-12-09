@@ -7563,3 +7563,59 @@ own.
 tests/Unit/Architecture` is **7,525 tests, 103,898 assertions, green** (8 PHPUnit deprecations, 219 skipped), with no
 failures and no errors. `tests/Feature/Api` is already named in `scripts/ci/gate-chunks.txt`, in the real-engine
 matrix group and in the strict-mode cell, so nothing in CI or in the chunked gate changes for it.
+
+## Round 19, fifty-fifth pass -- the unbounded-figure family, netted and accounted for
+
+Four passes in a row have been one shape: a figure a customer or a seller posts, written into a money or quantity
+column with nothing asked of it. The coupon's four figures, the courier's delivery charge, the ten delivery-cost
+screens, the wallet bonus cap. Each was found by reading, and reading does not scale to the next one.
+
+`docs/gcc/tools/which_figures_are_asked_for_without_a_bound.php` is the net. It walks `app/` and `Modules/`, reads
+every validation rule line, and reports a field whose NAME says it holds a figure -- amount, cost, price, qty,
+quantity, charge, discount, commission, duration, rate, limit, fee, tax -- and whose rule asks none of `numeric`,
+`integer`, `min:`, `max:`, `between:` or a named rule set. **32 hits**, and the point of this pass is that all 32
+are now read, not counted.
+
+**THREE THINGS THE FIRST VERSION GOT WRONG**, each found by reading its own output rather than trusting it:
+
+ 1. A container field was reported while its own members were bounded. `'cost' => 'required|array'` with
+    `'cost.*' => CategoryShippingCost::COST_RULES` beneath it is bounded; the net now skips a field when `field.*`
+    is bounded in the same file.
+ 2. A rule line whose value is a named rule set was not recognised as a rule line at all -- no `required`, no
+    quoted string, no array -- so `'cost.*' => CategoryShippingCost::COST_RULES` was invisible and `cost` and
+    `multiply_qty` were both reported as unbounded. A line matching `/^[A-Za-z_\\]+::[A-Z0-9_]*RULES$/` is now a
+    bound.
+ 3. One field asked for twice in a file was two hits. Collapsed to one per file and field.
+
+**THE REGISTER.** `tests/Unit/Ci/EveryUnboundedFigureIsAccountedForTest` holds all 32 as `path => field => reason`
+and fails when the tool's answer and the register disagree in either direction -- a new unbounded figure, or a
+register entry whose file has gone. The 32 fall into three groups:
+
+ - **22 the name matched and the value is not a figure.** `discount_type` and `refund_status` are words.
+   `refund_request_id` is an id. `tax_ids` is a list of ids and `tax_identification_number` is a registration
+   number. `duration` on a shipping method is free text -- the admin form's input is `type="text"` and the value is
+   shown back verbatim -- and `vacation_duration_type` is a radio word.
+ - **7 real figures, bounded where the tool cannot look.** `CartManager::update_cart_qty` checks the figure in the
+   handler. `ProductBarcodeSheetService::isAllowedQuantity()` is
+   `filter_var(FILTER_VALIDATE_INT, min_range 1, max_range MOST_LABELS)`, a harder bound than a rule.
+   The top-up amount is held between `minimum_add_fund_amount` and `maximum_add_fund_amount` by the settings check.
+   `ClearanceSaleSetupRequest` bounds its date range in its own `withValidator`. The tax module declares two fields
+   its handler never reads.
+ - **3 asked for and never stored.** Both order panels' `order_due_amount` is only ever compared with the order's
+   own `edit_due_amount` and refused when they differ; nothing is written from it. The website's refund `amount` is
+   the same: the figure stored is `OrderManager::getRefundDetailsForSingleOrderDetails(...)['total_refundable_amount']`.
+
+**TEETH.** The guard is 5 tests, 39 assertions, green. Two of them are calibration, not assertion: one plants
+`'commission_amount' => 'required'` in a sandbox tree and fails unless the net finds it; the other plants a file
+whose figures are bounded three ways -- its own rules, a bounded `cost.*`, and `PagedList::SIZE_RULES` -- and fails
+if the net reports any of them. So the net is shown to catch a real one and to leave a bounded one alone, on this
+run, rather than asserted to.
+
+A reason must be longer than thirty characters, which is not a style rule: three entries said only "as above" and
+one said "free text the customer types", and a register of shorthand is a register nobody can check. All four were
+rewritten to stand on their own.
+
+**VERIFIED.** `tests/Unit/Ci` is 359 tests, 73,549 assertions, green. The one failure on the way was
+`MigrationRegisterIsCompleteTest`: the register's last column counts the test files that exercise each migration,
+so a new test file moves a count (639 to 640 for `widen_orders_transaction_ref`). Rebuilt with
+`php docs/gcc/tools/build_migration_register.php`, which is the same correction task #95 made.
