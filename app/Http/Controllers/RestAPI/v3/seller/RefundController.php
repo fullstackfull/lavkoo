@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use App\Services\Marketplace\ReturnLogisticsService;
 use App\Services\Marketplace\SellerMarketScope;
 
@@ -141,7 +142,9 @@ class RefundController extends Controller
     {
         $seller = $request->seller;
         $validator = Validator::make($request->all(), [
-            'refund_status' => 'required',
+            // The word goes straight into refund_requests.status below: RefundRequest::STATUSES, which both panels have asked
+            // for since the first commit and this route never did.
+            'refund_status' => ['required', Rule::in(RefundRequest::STATUSES)],
             'refund_request_id' => 'required',
             'note' => 'required_if:refund_status,rejected',
         ]);

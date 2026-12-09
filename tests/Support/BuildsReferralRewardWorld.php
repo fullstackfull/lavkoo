@@ -154,6 +154,63 @@ trait BuildsReferralRewardWorld
         ]);
     }
 
+    /**
+     * The refund request and its status trail, for the tests that drive a refund decision.
+     *
+     * Opt-in rather than part of `createTables()`, as `migrateReferralRewardGrants()` is: most of this trait's tests never touch a
+     * refund. The four ids, `status`, `amount` and `refund_reason` are NOT NULL in production, so they are NOT NULL here -- a fixture
+     * that leaves a production NOT NULL column nullable passes on SQLite and fails on the real engine under DB_STRICT_TESTS.
+     */
+    protected function createRefundTables(): void
+    {
+        Schema::create('refund_requests', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('order_details_id');
+            $table->unsignedBigInteger('customer_id');
+            $table->string('status');
+            $table->tinyInteger('approved_count')->default(0);
+            $table->tinyInteger('denied_count')->default(0);
+            $table->decimal('amount', 21, 12)->default(0);
+            $table->unsignedBigInteger('product_id');
+            $table->unsignedBigInteger('order_id');
+            $table->longText('refund_reason');
+            $table->text('images')->nullable();
+            $table->longText('approved_note')->nullable();
+            $table->longText('rejected_note')->nullable();
+            $table->longText('payment_info')->nullable();
+            $table->string('change_by')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('refund_statuses', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('refund_request_id')->nullable();
+            $table->string('change_by')->nullable();
+            $table->unsignedBigInteger('change_by_id')->nullable();
+            $table->string('status')->nullable();
+            $table->longText('message')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * A customer's refund request on one line of an order, with the line it is about.
+     */
+    protected function makeRefundRequest(int $id, int $orderId, array $attributes = []): void
+    {
+        DB::table('order_details')->insert([
+            'id' => $id, 'order_id' => $orderId, 'product_id' => 1, 'seller_id' => self::SELLER_ID,
+            'delivery_status' => 'delivered', 'payment_status' => 'paid', 'qty' => 1, 'refund_request' => 1,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        DB::table('refund_requests')->insert($attributes + [
+            'id' => $id, 'order_id' => $orderId, 'order_details_id' => $id, 'customer_id' => self::REFEREE_ID,
+            'product_id' => 1, 'status' => 'pending', 'amount' => 25, 'refund_reason' => 'it arrived broken',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+
     protected function setSetting(string $type, string $value): void
     {
         DB::table('business_settings')->updateOrInsert(['type' => $type], ['value' => $value, 'created_at' => now(), 'updated_at' => now()]);
@@ -302,6 +359,7 @@ trait BuildsReferralRewardWorld
             $table->string('payment_status')->nullable();
             $table->boolean('is_stock_decreased')->default(1);
             $table->integer('qty')->default(1);
+            $table->integer('refund_request')->default(0);
             $table->timestamp('refund_started_at')->nullable();
             $table->timestamps();
         });
