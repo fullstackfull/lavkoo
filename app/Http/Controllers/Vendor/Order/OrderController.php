@@ -618,6 +618,11 @@ class OrderController extends BaseController
         RefundClaims                  $claims,
     ): JsonResponse
     {
+        // The posted status is one of the eight the column may hold; see the admin twin for what it was before.
+        if (!in_array($request['order_status'], Order::ORDER_STATUSES, true)) {
+            return response()->json(['status' => 0, 'message' => translate('unsupported_order_status')], 422);
+        }
+
         // Scope to the signed-in seller's own order — an unscoped lookup let a seller force another
         // vendor's order to any status (triggering that vendor's stock decrement, wallet and loyalty).
         $order = $this->orderRepo->getFirstWhere(params: ['id' => $request['id'], 'seller_id' => auth('seller')->id(), 'seller_is' => 'seller'], relations: ['customer', 'seller.shop', 'deliveryMan', 'latestEditHistory']);

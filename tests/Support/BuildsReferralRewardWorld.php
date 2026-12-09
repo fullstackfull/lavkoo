@@ -72,32 +72,32 @@ trait BuildsReferralRewardWorld
     /**
      * The seller_api_auth middleware puts the authenticated seller on the request as `seller`; these helpers seed the same key.
      */
-    protected function deliverThroughSellerApiV3OrderDetailStatus(int $orderId)
+    protected function deliverThroughSellerApiV3OrderDetailStatus(int $orderId, string $status = 'delivered')
     {
-        $request = Request::create('/api/v3/seller/orders/order-detail-status/' . $orderId, 'PUT', ['id' => $orderId, 'order_status' => 'delivered']);
+        $request = Request::create('/api/v3/seller/orders/order-detail-status/' . $orderId, 'PUT', ['id' => $orderId, 'order_status' => $status]);
         $request['seller'] = Seller::find(self::SELLER_ID);
 
         return app(SellerApiV3OrderController::class)->order_detail_status($request);
     }
 
-    protected function deliverThroughSellerApiV3UpdateOrderDetails(int $orderId)
+    protected function deliverThroughSellerApiV3UpdateOrderDetails(int $orderId, string $status = 'delivered')
     {
-        $request = Request::create('/api/v3/seller/orders/order-detail-info-update', 'POST', ['order_id' => $orderId, 'payment_status' => 'paid', 'order_status' => 'delivered']);
+        $request = Request::create('/api/v3/seller/orders/order-detail-info-update', 'POST', ['order_id' => $orderId, 'payment_status' => 'paid', 'order_status' => $status]);
         $request['seller'] = Seller::find(self::SELLER_ID);
 
         return app(SellerApiV3OrderController::class)->updateOrderDetails($request);
     }
 
-    protected function deliverThroughSellerApiV2(int $orderId)
+    protected function deliverThroughSellerApiV2(int $orderId, string $status = 'delivered')
     {
-        $request = Request::create('/api/v2/seller/orders/order-detail-status/' . $orderId, 'PUT', ['id' => $orderId, 'order_status' => 'delivered'], server: ['HTTP_AUTHORIZATION' => 'Bearer ' . self::SELLER_V2_AUTH_TOKEN]);
+        $request = Request::create('/api/v2/seller/orders/order-detail-status/' . $orderId, 'PUT', ['id' => $orderId, 'order_status' => $status], server: ['HTTP_AUTHORIZATION' => 'Bearer ' . self::SELLER_V2_AUTH_TOKEN]);
 
         return app(SellerApiV2OrderController::class)->order_detail_status($request);
     }
 
-    protected function deliverThroughAdminPanel(int $orderId)
+    protected function deliverThroughAdminPanel(int $orderId, string $status = 'delivered')
     {
-        $request = Request::create('/admin/orders/status', 'POST', ['id' => $orderId, 'order_status' => 'delivered']);
+        $request = Request::create('/admin/orders/status', 'POST', ['id' => $orderId, 'order_status' => $status]);
 
         return app(AdminOrderController::class)->updateStatus(
             $request,
@@ -107,12 +107,12 @@ trait BuildsReferralRewardWorld
         );
     }
 
-    protected function deliverThroughVendorPanel(int $orderId)
+    protected function deliverThroughVendorPanel(int $orderId, string $status = 'delivered')
     {
         $this->actingAs((new Seller())->forceFill(['id' => self::SELLER_ID, 'f_name' => 'Vendor']), 'seller');
         DB::table('order_transactions')->insert(['order_id' => $orderId, 'status' => 'disburse']);
 
-        $request = Request::create('/vendor/orders/status', 'POST', ['id' => $orderId, 'order_status' => 'delivered']);
+        $request = Request::create('/vendor/orders/status', 'POST', ['id' => $orderId, 'order_status' => $status]);
 
         return app(VendorOrderController::class)->updateStatus(
             $request,
@@ -122,9 +122,9 @@ trait BuildsReferralRewardWorld
         );
     }
 
-    protected function deliverThroughDeliveryManApp(int $orderId)
+    protected function deliverThroughDeliveryManApp(int $orderId, string $status = 'delivered')
     {
-        $request = Request::create('/api/v2/delivery-man/update-order-status', 'PUT', ['order_id' => $orderId, 'status' => 'delivered']);
+        $request = Request::create('/api/v2/delivery-man/update-order-status', 'PUT', ['order_id' => $orderId, 'status' => $status]);
         $request->merge(['delivery_man' => ['id' => self::DELIVERY_MAN_ID]]);
 
         return app(DeliveryManController::class)->update_order_status($request);

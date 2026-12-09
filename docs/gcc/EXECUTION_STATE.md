@@ -6899,3 +6899,71 @@ test, so a long run restores the tree to how it looked when that run began. That
 is edited while any run is live in the tree.** The run was also voided for a second reason -- this pass edited `app/` while it was
 reading it -- so it was stopped rather than finished, and the authoritative verification is the two complementary shards described in the
 next pass.
+
+## Round 19, forty-fifth pass -- five of the seven surfaces that write an order's status never asked what the word was
+
+`payment_status` in the pass above had two words and five writers, three of which checked. `order_status` has eight words and seven
+writers, and **five of them checked nothing at all**:
+
+| surface | what it asked about `order_status` |
+|---|---|
+| `Admin\Order\OrderController::updateStatus` | nothing |
+| `Vendor\Order\OrderController::updateStatus` | nothing |
+| `RestAPI\v3\seller\OrderController::order_detail_status` | nothing -- no validator in the method |
+| `RestAPI\v2\seller\OrderController::order_detail_status` | nothing -- no validator in the method |
+| `RestAPI\v3\seller\OrderController::updateOrderDetails` | `order_id` and `payment_status`, then wrote the status unchecked |
+| `Admin\Order\OrderController::bulkUpdateStatus` | `BULK_STATUSES`, five words (added in round 16) |
+| `RestAPI\v2\delivery_man\DeliveryManController::update_order_status` | `in:delivered,canceled,returned,out_for_delivery` |
+
+The two that asked are the two whose lists are **narrower by role**, not by vocabulary: a batch may not set the statuses that need
+per-order input, and a delivery person may not put a parcel back into the shop. Both are left exactly as they are, and both are now
+asserted, so this change cannot be read as having widened either.
+
+**What the unchecked word costs.** Not a bad string in a column:
+
+* `getStockUpdateOnOrderStatusChange()` and the repository's copy of it both decide by `in_array($status, ['returned','failed','canceled'])`
+  and nothing else, so an unknown word is "not a restore" and the line's units are **deducted a second time**, as though the parcel had
+  gone back out to a customer;
+* the same word is written into `order_details.delivery_status` for every line of the order;
+* `OrderStatusEvent` fires with it as its key, *before* the write, so the buyer is sent a message in a word nobody translated;
+* the order then leaves every list the two panels and both apps build, because all of them are built out of the same eight; and
+* the person who typed it is answered `status_change_successfully`.
+
+**The vocabulary was not invented here.** Four independent places already agreed on the same eight, and were read rather than assumed:
+both panels' own dropdowns in `order-details.blade.php` (admin and vendor, identical eight), the seller app's own
+`lib/features/order_details/domain/repositories/order_details_repository.dart` (the same eight), and
+`OrderIntegrityPanel::ORDER_STATUSES`, whose comment already called them "the order status vocabulary the shop writes". The list now lives
+once, on the model that owns the column, as `Order::ORDER_STATUSES`.
+
+`CompatibilitySpec::ORDER_STATUSES` holds a ninth, `refunded`, and is deliberately **not** touched: that constant declares what
+production DATA may be found holding, which is a different question from what a request may write, and `refunded` is a refund-request
+status -- the only place it appears as a value is `<input name="refund_status" value="refunded">`. Same reasoning as the pass above left
+the two monitoring constants alone.
+
+**Where each refusal sits.** Four surfaces require a status, so they refuse before they look anything up. `updateOrderDetails` is the
+exception and needed thought: it is the seller app's *combined* edit, which also changes the delivery man, the charge and the expected
+date, and an absent or empty `order_status` there means "leave the status alone". A `required` rule would have started refusing the empty
+field every client sends. The rule is therefore added to the validator **conditionally**, on the method's own
+`has('order_status') && !empty(...)`, which keeps that behaviour and still refuses before the first write -- a first attempt put the check
+further down, where the method decides to write the status, and that would have left the delivery details already changed behind a 403.
+
+**Teeth, measured one guard at a time** on `tests/Feature/Fulfillment/AnOrdersStatusIsOneOfTheEightTest.php` (33 tests, 131 assertions):
+
+| guard removed | result |
+|---|---|
+| the admin panel's | 7 failures |
+| the vendor panel's | 7 failures |
+| v3 `order_detail_status`'s validator | 6 failures |
+| `updateOrderDetails`'s conditional rule | 5 failures |
+| v2 `order_detail_status`'s validator | 7 failures |
+
+The test also drives all eight words through the admin panel and a real word through each of the four other surfaces, so the guards cannot
+be satisfied by refusing everything; asserts that `BULK_STATUSES` is a strict subset of the eight and that a batch still refuses `pending`;
+asserts the courier still refuses `processing`; and asserts in source that none of the four controllers holds a second copy of the list.
+
+`tests/Support/BuildsReferralRewardWorld` already drove all six channels, each hard-coded to `delivered`. Its six helpers now take a
+`string $status = 'delivered'`, which every existing caller keeps unchanged -- extended rather than duplicated.
+
+**No criterion is raised.** This is a defect found by reading, not a stated requirement. The word `unsupported_order_status` reached
+`translate()` in round 16 with no text in any language file, which this pass also fixes: it is added in `en`, `ae` and `sa`, the
+live-locale convention, and the language files were edited on a quiet tree, per the rule the pass above had to learn.

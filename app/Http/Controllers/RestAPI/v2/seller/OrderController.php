@@ -209,6 +209,14 @@ class OrderController extends Controller
 
     public function order_detail_status(Request $request):JsonResponse
     {
+        // One of the eight the column may hold; see the v3 twin for what it was before.
+        $validator = Validator::make($request->all(), [
+            'order_status' => ['required', Rule::in(Order::ORDER_STATUSES)],
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         $data = Helpers::get_seller_by_token($request);
 
         if ($data['success'] == 1) {

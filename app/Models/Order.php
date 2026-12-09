@@ -236,6 +236,19 @@ class Order extends Model
     public const PAYMENT_STATUSES = ['paid', 'unpaid'];
 
     /**
+     * The eight values `orders.order_status` may hold, on the model that owns the column.
+     *
+     * Five surfaces write this column straight from a request and none of them asked what the word was: both order panels, both seller
+     * APIs' `order_detail_status`, and the seller app's combined order edit. Two surfaces did ask -- the admin's bulk action and the
+     * courier's app -- each with a narrower list of its own, which is a role rule and stays.
+     *
+     * One definition, because a word outside this list is not an error anywhere: the stock writers read it as "not returned, failed or
+     * canceled" and DEDUCT the line's units, the status reaches `order_details.delivery_status` as well, the order leaves every list the
+     * panels and the apps build out of these eight, and the person who typed it is answered `status_change_successfully`.
+     */
+    public const ORDER_STATUSES = ['pending', 'confirmed', 'processing', 'out_for_delivery', 'delivered', 'canceled', 'returned', 'failed'];
+
+    /**
      * The customer's own orders that have not finished, which is the question both account-deletion routes ask before closing an account.
      *
      * One place, because the two routes asked it twice and differently: the website counted by `customer_id` alone, so a GUEST whose id

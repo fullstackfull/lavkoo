@@ -11915,4 +11915,5 @@ return [
 	'shipping_method_is_unavailable' => 'This shipping method is not available',
 	'this_order_has_no_due_payment_to_pay' => 'This order has no due payment to pay',
 	'payment_status_must_be_paid_or_unpaid' => 'The payment status must be either paid or unpaid',
+	'unsupported_order_status' => 'The order status must be one of pending, confirmed, processing, out for delivery, delivered, canceled, returned or failed',
 ];

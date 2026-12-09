@@ -681,6 +681,13 @@ class OrderController extends BaseController
         RefundClaims                  $claims,
     ): JsonResponse
     {
+        // The posted status is one of the eight the column may hold. This screen asked nothing, so `order_status=banana` was stored, the
+        // lines were written `banana` too, their units were deducted a second time as if the parcel had gone back out, and the operator
+        // was answered `status_change_successfully`. The bulk action below has always asked, against a narrower list of its own.
+        if (!in_array($request['order_status'], Order::ORDER_STATUSES, true)) {
+            return response()->json(['status' => 0, 'message' => translate('unsupported_order_status')], 422);
+        }
+
         $order = $this->orderRepo->getFirstWhere(params: ['id' => $request['id']], relations: ['customer', 'seller.shop', 'deliveryMan', 'latestEditHistory']);
         if (!$order) {
             return response()->json(['status' => 0, 'message' => translate('Order_not_found')], 404);

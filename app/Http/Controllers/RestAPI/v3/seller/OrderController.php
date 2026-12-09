@@ -480,6 +480,15 @@ class OrderController extends Controller
     }
     public function order_detail_status(Request $request): JsonResponse
     {
+        // The posted status is one of the eight the column may hold. This endpoint asked nothing, so a word of a caller's own was stored
+        // on the order and on its lines, and the lines' units were deducted again as if the parcel had gone back out.
+        $validator = Validator::make($request->all(), [
+            'order_status' => ['required', Rule::in(Order::ORDER_STATUSES)],
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         $seller = $request->seller;
         // Scope to the seller: this mutates order/payment status with wallet/stock/settlement side-effects,
         // so an unscoped find let one seller force-deliver or cancel any vendor's order.
@@ -725,10 +734,15 @@ class OrderController extends Controller
 
     public function updateOrderDetails(Request $request): JsonResponse
     {
+        // The status is optional on THIS endpoint -- it also changes the delivery man, the charge and the expected date, and an absent or
+        // empty `order_status` means "leave the status alone" -- so the rule is asked only when a word is actually posted. Asked here and
+        // not further down, where the method decides to write it, because by then the delivery details have already been changed.
+        $theStatusIsPosted = $request->has('order_status') && !empty($request['order_status']);
+
         $validator = Validator::make($request->all(), [
             'order_id' => 'required',
             'payment_status' => ['required', Rule::in(Order::PAYMENT_STATUSES)],
-        ]);
+        ] + ($theStatusIsPosted ? ['order_status' => [Rule::in(Order::ORDER_STATUSES)]] : []));
 
         if ($validator->fails()) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);

@@ -6572,4 +6572,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'shipping_method_is_unavailable' => 'طريقة الشحن هذه غير متاحة',
 	'this_order_has_no_due_payment_to_pay' => 'لا يوجد مبلغ مستحق للدفع على هذا الطلب',
 	'payment_status_must_be_paid_or_unpaid' => 'حالة الدفع يجب أن تكون مدفوعة أو غير مدفوعة',
+	'unsupported_order_status' => 'حالة الطلب يجب أن تكون إحدى الحالات: قيد الانتظار، مؤكد، قيد التجهيز، قيد التوصيل، تم التوصيل، ملغي، مرتجع أو فاشل',
 ];
