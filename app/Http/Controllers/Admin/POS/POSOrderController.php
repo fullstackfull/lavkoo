@@ -302,6 +302,9 @@ class POSOrderController extends BaseController
                             $orderDetail = $this->orderDetailsService->getPOSOrderDetailsData(
                                 orderId: $orderId, item: $item,
                                 product: $product, price: $price, tax: $cartSubTotalCalculation['appliedTaxAmount'],
+                                // The derived discount, not the one the cart froze when the line was added. It is the same
+                                // instrument the order's own total is built from, so the line and the sale cannot disagree.
+                                discount: $cartSubTotalCalculation['discountOnProduct'],
                                 fulfillment: $fulfillment, paymentType: $request['type']
                             );
 
@@ -325,7 +328,7 @@ class POSOrderController extends BaseController
                             );
 
                             $appliedTaxRate = collect($appliedTaxIds)->sum('tax_rate');
-                            $finalAmount = ($item['price'] - $item['discount']) * $item['quantity'];
+                            $finalAmount = $cartSubTotalCalculation['productSubtotal'];
 
                             foreach ($appliedTaxIds as $taxItem) {
                                 OrderManager::getAddOrderTaxDetails(

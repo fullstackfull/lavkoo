@@ -186,6 +186,33 @@ abstract class PosTillTestCase extends TestCase
         return $cartId;
     }
 
+    /**
+     * The figures a till's own screen is printed from, taken through the controller the screen is served by.
+     *
+     * The two methods are `protected` on the controller, which is what a screen reaches them as, so they are called bound to the
+     * instance rather than made public for a test's convenience. Both now delegate to `CartService`; calling them here rather than the
+     * service is deliberate -- it is the panel's own answer that is measured, scope rule included.
+     *
+     * @return array<string, mixed>
+     */
+    protected function priceTheCounterWith(string $controller, string $till, string $cartName): array
+    {
+        $this->actingAtTill($till);
+        $instance = app($controller);
+
+        $customerCartData = \Closure::bind(
+            fn (string $name): array => $this->getCustomerCartData(cartName: $name),
+            $instance,
+            $controller,
+        )($cartName);
+
+        return \Closure::bind(
+            fn (string $name, array $data): array => $this->calculateCartItemsData(cartName: $name, customerCartData: $data),
+            $instance,
+            $controller,
+        )($cartName, $customerCartData);
+    }
+
     /** Posts the sale through the till's own place-order route. */
     protected function placeSaleAtTill(string $till, float $amount, array $extra = []): TestResponse
     {

@@ -1,0 +1,147 @@
+<?php
+
+namespace Tests\Feature\Pos;
+
+use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
+
+/**
+ * A till's receipt lines add up to the sale the order row was charged for.
+ *
+ * The order's own total is the server's figure, worked out in whole minor units by `App\Services\Pos\PosSaleTotal` from the cart the
+ * server holds and the prices in the database. Its LINES were not: `order_details.discount` was written as
+ * `$item['discount'] * $item['quantity']`, the discount the CART froze when the line was added, while the total the order is charged --
+ * and the figure the screen quotes -- re-derives the discount from the product row at the moment of the sale. Two sources for one figure,
+ * separated in time.
+ *
+ * MEASURED, before anything was changed. A product at 100.00 with a flat discount of 10.00, two units on the counter, the discount then
+ * raised to 25.00 before the cashier pressed the button:
+ *
+ *   cart stored         price 100.00, discount 10.00   (frozen at add time)
+ *   screen quoted       subtotal 150.00, discount on the goods 50.00, total 150.00
+ *   orders.order_amount 150.00                         (the derived figure: correct)
+ *   order_details       qty 2, price 100.00, discount 20.00
+ *
+ * The line says 2 x 100.00 - 20.00 = 180.00 while the order says 150.00. THIRTY of discount is missing from the line of a sale whose own
+ * total has it. That is not cosmetic: `order_details.discount` is what a vendor's earnings, a per-line refund and the VAT report are
+ * worked out from, so a line claiming a smaller discount than was given overstates its own net everywhere it is read again.
+ *
+ * The same frozen figure was the tax rows' base: `before_tax_amount` was `($item['price'] - $item['discount']) * $item['quantity']`,
+ * which is `productSubtotal` computed from the stale discount.
+ *
+ * Both now take the derived figures the order's total is built from -- `discountOnProduct` and `productSubtotal` out of
+ * `getCartSubtotalCalculation`, the one instrument the quote, the total and now the lines all share. No rounding rule and no price
+ * changed; what changed is WHICH of two already-computed discounts the line is written with.
+ */
+final class TheReceiptAddsUpToWhatIsChargedTest extends PosTillTestCase
+{
+    private const ADMIN_PRODUCT = 851;
+
+    private const VENDOR_PRODUCT = 852;
+
+    /** @return array<string, array{0: string, 1: string, 2: int}> */
+    public static function theTwoTills(): array
+    {
+        return [
+            'the admin till' => ['App\Http\Controllers\Admin\POS\CartController', self::ADMIN_TILL, self::ADMIN_PRODUCT],
+            'the vendor till' => ['App\Http\Controllers\Vendor\POS\CartController', self::VENDOR_TILL, self::VENDOR_PRODUCT],
+        ];
+    }
+
+    private function goodsOnTheCounter(string $till, int $productId, float $discountAtAddTime, float $discountAtSaleTime): void
+    {
+        $this->shelfProduct(id: $productId, stock: 50, till: $till, price: 100.0);
+        DB::table('products')->where('id', $productId)->update(['discount' => $discountAtAddTime, 'discount_type' => 'flat']);
+
+        $this->addToCartAtTill($till, ['id' => $productId, 'quantity' => 2]);
+
+        // The shop corrects the discount while the line sits on the counter. Everything after this point is one sale.
+        DB::table('products')->where('id', $productId)->update(['discount' => $discountAtSaleTime]);
+    }
+
+    #[DataProvider('theTwoTills')]
+    public function test_a_lines_discount_is_the_one_the_screen_quoted(string $controller, string $till, int $productId): void
+    {
+        $this->goodsOnTheCounter($till, $productId, discountAtAddTime: 10.0, discountAtSaleTime: 25.0);
+
+        $quoted = $this->priceTheCounterWith($controller, $till, 'walk-in-customer-1');
+        $this->assertSame(50.0, (float) $quoted['discountOnProduct'], 'the screen quotes the derived discount: 25.00 off each of two units');
+
+        $this->placeSaleAtTill($till, (float) $quoted['total']);
+
+        $line = DB::table('order_details')->first();
+        $this->assertNotNull($line, 'the sale wrote a line');
+        $this->assertSame(50.0, (float) $line->discount, 'the line was written with the discount the cashier read out, not the one the cart froze');
+    }
+
+    #[DataProvider('theTwoTills')]
+    public function test_the_lines_add_up_to_the_order_they_belong_to(string $controller, string $till, int $productId): void
+    {
+        $this->goodsOnTheCounter($till, $productId, discountAtAddTime: 10.0, discountAtSaleTime: 25.0);
+
+        $quoted = $this->priceTheCounterWith($controller, $till, 'walk-in-customer-1');
+        $this->placeSaleAtTill($till, (float) $quoted['total']);
+
+        $order = DB::table('orders')->orderByDesc('id')->first();
+        $lines = DB::table('order_details')->get();
+
+        $net = 0.0;
+        foreach ($lines as $line) {
+            $net += ((float) $line->price * (int) $line->qty) - (float) $line->discount + (float) $line->tax;
+        }
+
+        $this->assertSame((float) $order->order_amount, $net, 'the lines of this sale do not add up to the figure its order row was charged');
+    }
+
+    /**
+     * The figure the order row is charged stays the server's own, whatever the browser posted.
+     *
+     * Pinned here because this test's subject is agreement between what is quoted and what is written, and the total is the half of it
+     * that was already right. `paid_amount` is NOT pinned as correct: posting 1.00 for a sale of 200.00 records 200.00 owed and 1.00
+     * taken, because `POSService::checkConditions` compares the tendered cash with the POSTED figure rather than the derived one. That
+     * comparison is deliberate -- the panel's own summary adds its lines in floats and measuring the cash against the server's figure
+     * would refuse a cashier who tendered exactly what the screen showed -- but the documented reason covers a minor unit of drift, not
+     * an arbitrary figure. Filed rather than changed here.
+     */
+    #[DataProvider('theTwoTills')]
+    public function test_the_order_is_charged_the_servers_figure_and_not_the_posted_one(string $controller, string $till, int $productId): void
+    {
+        $this->shelfProduct(id: $productId, stock: 50, till: $till, price: 100.0);
+        $this->addToCartAtTill($till, ['id' => $productId, 'quantity' => 2]);
+
+        $this->placeSaleAtTill($till, 1.0);
+
+        $order = DB::table('orders')->orderByDesc('id')->first();
+        $this->assertSame(200.0, (float) $order->order_amount, 'the sale is charged what the cart costs');
+        $this->assertSame(1.0, (float) $order->paid_amount, 'and records as taken only what was posted, which is the gap filed beside this test');
+    }
+
+    /**
+     * The tax rows' base is the derived net too.
+     *
+     * Read as source rather than driven, and said plainly: reaching the `order_taxes` rows needs a tax setup this harness does not build,
+     * and `BuildsTaxModuleWorld` creates `order_taxes` itself, which the point-of-sale harness already creates from the real migrations.
+     * The substitution is the same one the two statements above drive, in the same loop of the same two methods, so what is checked here
+     * is that neither controller still computes a tax base from the cart's frozen discount.
+     */
+    public function test_neither_till_bases_a_tax_row_on_the_discount_the_cart_froze(): void
+    {
+        foreach ([
+            'app/Http/Controllers/Admin/POS/POSOrderController.php',
+            'app/Http/Controllers/Vendor/POS/POSOrderController.php',
+        ] as $controller) {
+            $source = (string) file_get_contents(base_path($controller));
+
+            $this->assertStringNotContainsString(
+                "(\$item['price'] - \$item['discount']) * \$item['quantity']",
+                $source,
+                $controller . ' still works a tax base out from the discount the cart froze when the line was added',
+            );
+            $this->assertStringContainsString(
+                "\$finalAmount = \$cartSubTotalCalculation['productSubtotal'];",
+                $source,
+                $controller . ' should take the tax base from the same instrument the order total is built from',
+            );
+        }
+    }
+}

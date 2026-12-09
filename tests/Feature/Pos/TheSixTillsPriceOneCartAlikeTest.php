@@ -9,7 +9,6 @@ use App\Http\Controllers\Admin\POS\POSOrderController as AdminPosOrderController
 use App\Http\Controllers\Vendor\POS\CartController as VendorCartController;
 use App\Http\Controllers\Vendor\POS\POSController as VendorPosController;
 use App\Http\Controllers\Vendor\POS\POSOrderController as VendorPosOrderController;
-use Closure;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
@@ -99,24 +98,6 @@ class TheSixTillsPriceOneCartAlikeTest extends PosTillTestCase
      * The method is `protected`, which is how all six declare it, so it is called the way its own class calls it rather than through a
      * visibility change in production code.
      */
-    private function priceTheCounterWith(string $controller, string $till, string $cartName): array
-    {
-        $this->actingAtTill($till);
-        $instance = app($controller);
-
-        $customerCartData = Closure::bind(
-            fn (string $name): array => $this->getCustomerCartData(cartName: $name),
-            $instance,
-            $controller,
-        )($cartName);
-
-        return Closure::bind(
-            fn (string $name, array $data): array => $this->calculateCartItemsData(cartName: $name, customerCartData: $data),
-            $instance,
-            $controller,
-        )($cartName, $customerCartData);
-    }
-
     #[DataProvider('theSixCopies')]
     public function test_each_copy_prices_the_goods_of_the_shop_whose_till_it_is(string $controller, string $till): void
     {
