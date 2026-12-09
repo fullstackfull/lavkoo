@@ -8276,5 +8276,6 @@ refactor would stop the refactor being one, so the guard's instrument list is re
 and both the guard and the commit say so in as many words.
 
 **Gates at `d617f6e4`:** leak-guard clean, arabic-review-guard clean, `resources/lang` untouched, documentation-only `false`. The migration
-register did not move. Suites green: `Feature/Pos` + `Feature/Storefront` **6,203 tests (36,392 assertions)**, and
+register did not move. Suites green: `Feature/Pos` + `Feature/Storefront` **6,203 tests (36,392 assertions)**,
+`Feature/Fulfillment` + `Feature/Money` **1,946 (52,844)**, the whole of `tests/Unit` **3,359 (829,414)**, and
 `TheTillCalculatorHasOneOwnerTest` 5/10. `237a4c92` sorts the one import the collapse put out of order.
