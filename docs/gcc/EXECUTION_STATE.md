@@ -6967,3 +6967,31 @@ asserts the courier still refuses `processing`; and asserts in source that none 
 **No criterion is raised.** This is a defect found by reading, not a stated requirement. The word `unsupported_order_status` reached
 `translate()` in round 16 with no text in any language file, which this pass also fixes: it is added in `en`, `ae` and `sa`, the
 live-locale convention, and the language files were edited on a quiet tree, per the rule the pass above had to learn.
+
+## Round 19, forty-sixth pass -- the Arabic gate was red, and the instrument that fills it cannot see unpushed work
+
+`php scripts/ci/arabic-review-guard.php --base=origin/main` **exits 1 on this branch**, and has since the forty-first pass: 26 Arabic
+lines are added to `resources/lang` that `docs/gcc/ARABIC_TEXT_FOR_REVIEW.md` does not hold -- 22 of them the Arabic half of the 62
+refusals of pass 41, 2 from pass 44 and 2 from pass 45. The job `Every Arabic line added is on the reader's list` runs this exact command
+in CI, so the next run of this branch would have been red on it.
+
+It had not shown up yet for a plain reason: the newest head CI has ever seen is `05e728af`, which is four commits back and predates every
+one of the 26 lines. The gate was added on 2026-12-08 and has not yet run against work that fails it.
+
+**Why the generator could not close it.** `docs/gcc/tools/list_arabic_strings.py` builds part 2 of the list from the remote's **pull
+request refs** -- which is right, and is what makes the list complete without a survey done by hand -- but it means a line is on the list
+only once its head is pushed. GitHub has refused this account since this branch's 61st commit, so these 26 lines are in no pull request
+ref anywhere, and regenerating part 2 produces a list without them however many times it is run. The guard reads the local diff instead,
+which is why it is the only instrument that can see them, and why it was the one that went red.
+
+Three things could have been done with that: loosen the gate, call the red an instrument fault, or list the lines. The owner's standing
+instruction forbids the first two in as many words (`لا تُضعف الحارس`), and the red is not a false positive -- the text really has been
+read by nobody. So the 26 lines are listed, from the guard's own output, under a section that states exactly what it is: this branch's
+unpushed work, read from the working tree at `d632fa31`, with the reason part 2 cannot carry it and the note that part 2 will carry it
+under its pull request number once the branch pushes, at which point the section can go.
+
+The guard now answers `every Arabic line this change adds is on the reader's list`, and the two tests that hold the list to its own
+instruments (`EveryArabicLineAddedIsOnTheReadersListTest`, `AppArabicStringsAreOnTheReaderListTest`) are green: 18 tests, 132 assertions.
+
+**No criterion is raised.** M1-13 asks for a native reader's review, which is a person's act and not a file's; this pass only ensures the
+list a reader would be handed holds every line this branch adds, which is what the gate checks.
