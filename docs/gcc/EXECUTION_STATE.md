@@ -8089,3 +8089,56 @@ about points.
 documentation-only `false`. Suites re-run green after the fixture change: `Feature/Refund` + `Feature/Money`
 175, `Feature/Fulfillment` 1,803, `Feature/Loyalty` + `Feature/Referral` 191, `Feature/Wallet` +
 `Feature/Concurrency` 891, `Unit/Ci` 372. The migration register was regenerated and did not move.
+
+## Round 19, sixty-fourth pass -- the return an approved refund implies, on four surfaces instead of two
+
+`0b7120a0`, `363ca7ba`. The pass before this one left a thread deliberately open and filed it as a task: the v2 seller route never
+called `ReturnLogisticsService::openForApprovedRefund()`. Re-measuring it before writing anything found the task's own description
+wrong on one point and the defect wider than it said, so both are recorded here rather than quietly widened.
+
+**The correction.** The task said the admin panel, the vendor panel and the v3 route all open the return. They do not. `grep` over
+the whole tree finds exactly two callers, `Vendor/RefundController::updateStatus` and `RestAPI/v3/seller/RefundController`, and the
+ADMIN panel has the same gap as v2. That is the worse half of the finding, because the service's own docblock says it was written to
+be called "from whichever surface approved it" and describes the desk case in as many words -- "it was in one of them and not the
+other, which meant a refund approved at a desk lost the goods and the same refund approved on a phone did not". A helper whose whole
+purpose is that four surfaces agree is worse than useless when two call it: a reader of the service believes the loop is closed.
+
+**What it cost, measured before either call was added.** Approving through the admin panel or the v2 route wrote
+`refund_requests.status = 'approved'`, moved the line to `refund_request = 2`, and left `return_shipments` EMPTY. With no return
+there is nothing for the receipt screen to receive and nothing for `ReturnLogisticsService::receive()` to restock, so the units are
+gone from the books: the customer has the money and the stock figure still says the goods were sold. Nothing reopens it either,
+because `change_by` is set by then and every surface refuses to re-decide a refund another actor decided.
+
+**Where the two calls went.** Each beside its own twin: the vendor panel's sits right after the status write, so the admin's sits
+after `$paid` -- a decision that loses its claim to a concurrent request must open nothing. The admin's passes `byType: 'admin'`,
+because `return_shipments.created_by_type` should say who authorised it, and the ORDER's own `seller_id`, which for an in-house order
+is the in-house account by the convention every writer of an order in that file follows. Nothing in the service changed.
+
+**The proof.** `AnApprovedRefundOpensItsReturnTest` -- 27 tests, 84 assertions -- drives all four surfaces through their real
+controllers and asserts the CONSEQUENCE rather than the call: one return for the refund, naming its order, line, product and whole
+quantity, open, marked to restock, carrying the customer's reason. It pins the three things the service already decides and all four
+now share (a digital line opens none, approving twice opens one, `rejected` opens none) and that the two new callers never fail the
+refund they follow, driven with `return_shipments` absent. Reverting only the two controllers turns 9 of the 27 red.
+
+**A red of my own making, found and fixed in its own commit (`0b7120a0`).** `LedgerWritersAskForAttributionTest` pins which file
+passes a ledger origin and of which kind. `a1353364` made the two seller-API refund routes ledger callers, and I committed it
+without re-running `Feature/Storefront`, so that register went red on its own terms. Both entries are `refund`, the kind the two
+panels and `RefundStatusService` already pass. The register was extended, not relaxed: the assertion still compares the whole map
+exactly. Worth writing down as a process fact and not only a fix -- a new ledger caller moves a register two directories away from
+the code that changed, and the chunk that holds it was not in the set I ran.
+
+**A probe run and discarded, read-only, with no commit.** The two passes before this one were both "the same decision, different
+consequences on different surfaces", so I asked whether that family is mechanical: for each service method one of the four parallel
+controller families calls, how many of the four call it? 76 methods came back called by two or three, and the answer is that it is
+NOT a usable guard yet, for two measured reasons. Most are structural -- POS, the cart session and the order-edit session exist only
+on admin and vendor, and a census that cannot tell "this surface has no such screen" from "this surface forgot the call" reports the
+first as the second fifty times over. And its most promising hit was its own blindness: `PayoutService->isInCoolingPeriod` came back
+`v2,v3`, which reads like a vendor panel ignoring a cooling period the API enforces, and is not -- the vendor panel calls it twice
+through `$this->payouts->`, which the probe's holder test does not match, and `PayoutService::request()` refuses at line 58 on its
+own, so the cooling period holds for every surface whatever any controller asks. What would make the family mechanical is a list of
+which surfaces offer which screen, which is a bigger piece of work than the two defects it has found; the notes are in the
+scratchpad rather than filed as a task.
+
+**Gates at `363ca7ba`:** leak-guard clean, arabic-review-guard clean, `resources/lang` untouched, documentation-only `false`.
+Suites green: `Feature/Refund` + `Feature/Marketplace` 365, `Feature/Inventory` 63, `Feature/Storefront` 6,010 (after the register
+fix), `Unit/Ci` 372. The migration register was regenerated and did not move.
