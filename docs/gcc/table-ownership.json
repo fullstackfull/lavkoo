@@ -73,27 +73,14 @@
         "analytic_scripts",
         "attachments",
         "authors",
-        "billing_addresses",
         "business_pages",
-        "cart_shippings",
-        "carts",
         "delivery_country_codes",
-        "delivery_histories",
-        "delivery_man_transactions",
-        "delivery_men",
         "delivery_zip_codes",
-        "deliveryman_notifications",
-        "deliveryman_wallets",
-        "digital_product_authors",
-        "digital_product_otp_verifications",
-        "digital_product_publishing_houses",
-        "digital_product_variations",
         "emergency_contacts",
         "error_logs",
         "guest_users",
         "jobs",
         "login_setups",
-        "most_demandeds",
         "notification_seens",
         "oauth_access_tokens",
         "oauth_auth_codes",
@@ -101,29 +88,11 @@
         "oauth_personal_access_clients",
         "oauth_refresh_tokens",
         "offline_payment_methods",
-        "offline_payments",
-        "order_delivery_verifications",
-        "order_details_rewards",
-        "order_edit_histories",
-        "order_expected_delivery_histories",
-        "order_status_histories",
-        "order_transactions",
         "phone_or_email_verifications",
-        "product_compares",
-        "product_seos",
-        "product_tag",
         "publishing_houses",
         "recent_searches",
-        "referral_customers",
-        "refund_statuses",
-        "restock_product_customers",
-        "restock_products",
         "review_replies",
         "seo_meta_info",
-        "shipping_types",
-        "shop_followers",
-        "stock_clearance_products",
-        "stock_clearance_setups",
         "storages",
         "tags",
         "translations",
@@ -297,7 +266,8 @@
             "scope": "inherited"
         },
         "billing_addresses": {
-            "scope": "inherited"
+            "scope": "customer",
+            "by": "customer_id"
         },
         "blog_categories": {
             "scope": "module_unscoped",
@@ -329,10 +299,13 @@
             "scope": "inherited"
         },
         "cart_shippings": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "cart_group_id -> carts.product_id -> products.storefront_country"
         },
         "carts": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "product_id -> products.storefront_country",
+            "why": "A cart row's market is the market of the PRODUCT it holds, which is what `StorefrontCartIsolationTest` proves of the storefront a row shows in, and what the register already states for `abandoned_cart_reminders`. Neither customer column can own the row: a guest's row carries no `customer_id`, and `seller_id` is the shop that sells the product rather than the owner of the basket."
         },
         "category_shipping_costs": {
             "scope": "storefront",
@@ -407,34 +380,44 @@
             "scope": "inherited"
         },
         "delivery_histories": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "order_id -> orders.storefront_country, with legal_entity_id beside it"
         },
         "delivery_man_transactions": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "delivery_man_id -> delivery_men.seller_id"
         },
         "delivery_men": {
-            "scope": "inherited"
+            "scope": "seller",
+            "by": "seller_id",
+            "why": "A courier is engaged by one shop and `seller_id` says which. The markets the shop serves are the shop's, so a courier gets no market column of his own."
         },
         "delivery_zip_codes": {
             "scope": "inherited"
         },
         "deliveryman_notifications": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "delivery_man_id -> delivery_men.seller_id"
         },
         "deliveryman_wallets": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "delivery_man_id -> delivery_men.seller_id"
         },
         "digital_product_authors": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "product_id -> products.storefront_country"
         },
         "digital_product_otp_verifications": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "order_details_id -> order_details.order_id -> orders.storefront_country, with legal_entity_id beside it"
         },
         "digital_product_publishing_houses": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "product_id -> products.storefront_country"
         },
         "digital_product_variations": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "product_id -> products.storefront_country"
         },
         "email_templates": {
             "scope": "storefront",
@@ -546,7 +529,8 @@
             ]
         },
         "most_demandeds": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "product_id -> products.storefront_country"
         },
         "myfatoorah_payment_attempts": {
             "scope": "derived",
@@ -619,7 +603,8 @@
             "scope": "inherited"
         },
         "offline_payments": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "order_id -> orders.storefront_country, with legal_entity_id beside it"
         },
         "operational_cost_allocations": {
             "scope": "derived",
@@ -658,19 +643,24 @@
             "by": "seller_id"
         },
         "order_delivery_verifications": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "order_id -> orders.storefront_country, with legal_entity_id beside it"
         },
         "order_details_rewards": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "order_id -> orders.storefront_country, with legal_entity_id beside it"
         },
         "order_edit_histories": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "order_id -> orders.storefront_country, with legal_entity_id beside it"
         },
         "order_expected_delivery_histories": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "order_id -> orders.storefront_country, with legal_entity_id beside it"
         },
         "order_status_histories": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "order_id -> orders.storefront_country, with legal_entity_id beside it"
         },
         "order_taxes": {
             "scope": "derived",
@@ -678,7 +668,9 @@
             "why": "The tax actually charged on an order line, copied at the time of the charge. It also holds `order_id`/`order_type` and `seller_id`/`seller_type`, but both order columns are nullable and both are polymorphic, so the owner is read through the one column that is neither: `system_tax_setup_id`. What the row records about the money -- name, rate, amount, before and after -- is an immutable copy and is not read for ownership."
         },
         "order_transactions": {
-            "scope": "inherited"
+            "scope": "seller",
+            "by": "seller_id",
+            "why": "One row per seller per order: what the order came to, what the seller is owed, what the platform took. The seller is a column of its own and the market is the order's, so the payout of a Kuwaiti order is read through `order_id` and not from the seller, who sells in more than one market."
         },
         "payment_gateway_accounts": {
             "scope": "storefront",
@@ -738,7 +730,9 @@
             "by": "seller_id"
         },
         "product_compares": {
-            "scope": "inherited"
+            "scope": "customer",
+            "by": "user_id",
+            "why": "A comparison list is the customer's: it is theirs to add to and empty, and the products in it may be of more than one market, so the row cannot take a market from them."
         },
         "product_destination_permissions": {
             "scope": "derived",
@@ -749,10 +743,12 @@
             "by": "product_id -> products.storefront_country"
         },
         "product_seos": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "product_id -> products.storefront_country"
         },
         "product_tag": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "product_id -> products.storefront_country"
         },
         "provider_api_logs": {
             "scope": "provider_account",
@@ -810,7 +806,8 @@
             "scope": "inherited"
         },
         "referral_customers": {
-            "scope": "inherited"
+            "scope": "customer",
+            "by": "user_id"
         },
         "referral_reward_grants": {
             "scope": "customer",
@@ -830,7 +827,8 @@
             ]
         },
         "refund_statuses": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "refund_request_id -> refund_requests.storefront_country"
         },
         "refund_transactions": {
             "scope": "storefront",
@@ -846,10 +844,13 @@
             ]
         },
         "restock_product_customers": {
-            "scope": "inherited"
+            "scope": "customer",
+            "by": "customer_id",
+            "why": "The request to be told when something is back in stock is the customer's. The product it names carries the market, through `restock_products`."
         },
         "restock_products": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "product_id -> products.storefront_country"
         },
         "review_replies": {
             "scope": "inherited"
@@ -906,16 +907,21 @@
             "why": "A shipping rule copied TOWARDS another market as an unpublished draft (H1-14, the owner's ruling of 2026-11-25). `target_country` is the market the draft is for and `source_country` names where it was copied from, because a copy is only meaningful as a pair of markets. It is a table of its own so that no storefront query can reach a draft at all."
         },
         "shipping_types": {
-            "scope": "inherited"
+            "scope": "seller",
+            "by": "seller_id"
         },
         "shop_followers": {
-            "scope": "inherited"
+            "scope": "seller",
+            "by": "shop_id",
+            "why": "The follow belongs to the shop followed; the customer who follows is the other half of its identity and carries no market of their own, since GCC-13 keeps one customer identity across the six markets."
         },
         "stock_clearance_products": {
-            "scope": "inherited"
+            "scope": "seller",
+            "by": "shop_id"
         },
         "stock_clearance_setups": {
-            "scope": "inherited"
+            "scope": "seller",
+            "by": "shop_id"
         },
         "storages": {
             "scope": "inherited"
@@ -1106,7 +1112,7 @@
             "order_transactions": {
                 "class": "Storefront / Legal Entity",
                 "class_from": "inventory_matrix",
-                "scope_today": "undecided_in_the_register"
+                "scope_today": "created_with_a_scope"
             },
             "orders": {
                 "class": "Storefront + Legal Entity snapshot",

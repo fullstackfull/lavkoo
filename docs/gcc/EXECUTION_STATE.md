@@ -5940,3 +5940,38 @@ column fails; declaring a table the register does not hold fails. Guard now 16 t
 `inherited_frozen_at` is **62**, down from 70 at the start of the day, and not one of the eight was a judgment: every one of them was
 already decided, in this repository's own migrations, by this programme. What is left in the 62 is the real classification work, and the
 card now says so.
+
+## Round 19, twenty-second pass — thirty-one inherited tables classified in families (2026-12-09)
+
+With the eight already-decided tables out of the way, A1-10's own next task is what remains: take the `inherited` bucket in families, and
+start with the tables whose parent already carries a market. Thirty-one went, every `by` read from the table's own `Schema::create` block
+and every first column it names checked to exist in a migration of this tree.
+
+- **Ten through `orders`**, which this programme's migrations gave `storefront_country` and `legal_entity_id`:
+  `order_delivery_verifications`, `order_details_rewards`, `order_edit_histories`, `order_expected_delivery_histories`,
+  `order_status_histories`, `offline_payments`, `delivery_histories`, `refund_statuses` (through the request), and
+  `digital_product_otp_verifications` (through `order_details`).
+- **Seven through `products`**: `product_seos`, `product_tag`, the two digital-product pivots, `digital_product_variations`,
+  `restock_products` and `most_demandeds`.
+- **The cart pair through the PRODUCT a row holds**, which is what `StorefrontCartIsolationTest` proves of the storefront a row shows in and
+  what the register already stated for `abandoned_cart_reminders`. Neither customer column can own a cart row: a guest's row carries no
+  `customer_id`, and `seller_id` is the shop that sells the product rather than the owner of the basket.
+- **Three courier tables through `delivery_men.seller_id`**, and `delivery_men` itself by `seller_id`: a courier is engaged by one shop, and
+  the markets the shop serves are the shop's.
+- **Eleven with an owner column of their own**: `shipping_types`, `stock_clearance_setups`, `stock_clearance_products`, `shop_followers` and
+  `order_transactions` by the seller or the shop; `billing_addresses`, `referral_customers`, `product_compares` and
+  `restock_product_customers` by the customer.
+
+`order_transactions` is the one worth reading twice: it carries `seller_id` AND `order_id`, and the scope is the seller while the market
+comes through the order, because a seller sells in more than one market and the payout of a Kuwaiti order is the Kuwaiti order's.
+
+A guard case was considered and NOT written: every `by` column of a table this repository creates could be checked against the migrations
+that create or add it. Measured first, as a script, it reported nine entries and FIVE were false -- `audit_logs`, `notification_channel_profiles`,
+`operational_cost_rules`, `provider_fulfillment_items` and `wallet_top_ups` all define the named column inside a private helper method rather
+than inside the `Schema::` block, which a static scan of blocks cannot follow. A check that is wrong five times in nine is not a guard, so
+the nine were verified by hand instead and the decision is recorded here rather than in a test that would have to be muzzled.
+
+Register after this pass: 180 tables, twelve scopes, **35 undecided (31 `inherited` plus 4 `module_unscoped`)**, down from 74 this morning.
+What is left is the harder half, and the card now names it: rows with two plausible parents, the platform's own settings tables, the
+framework's own, and the polymorphic SEO and tag tables. Several are genuinely `global`, and saying so needs the code that writes them read,
+not the column list glanced at. `tests/Unit/Architecture` 458 tests, 1,879 assertions green.
