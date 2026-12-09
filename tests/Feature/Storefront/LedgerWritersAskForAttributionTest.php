@@ -75,6 +75,10 @@ class LedgerWritersAskForAttributionTest extends TestCase
         'app/Http/Controllers/Admin/POS/POSOrderController.php' => ['by', 'order'],
         'app/Http/Controllers/Vendor/Order/OrderController.php' => ['order', 'order', 'order', 'order'],
         'app/Http/Controllers/Vendor/RefundController.php' => ['refund'],
+        // The two seller-API routes, added when `refunded` was given the branch and the points both panels have: the kind is `refund`,
+        // the same kind the two panels and `RefundStatusService` pass, because what stands behind the movement is the refund request.
+        'app/Http/Controllers/RestAPI/v2/seller/RefundController.php' => ['refund'],
+        'app/Http/Controllers/RestAPI/v3/seller/RefundController.php' => ['refund'],
         'app/Http/Controllers/Vendor/POS/POSOrderController.php' => ['by', 'order'],
         'app/Http/Controllers/RestAPI/v2/delivery_man/DeliveryManController.php' => ['order'],
         'app/Http/Controllers/RestAPI/v2/seller/OrderController.php' => ['order'],
