@@ -8181,3 +8181,57 @@ turns 2 of the 6 red with `tests/Support/BuildsReferralRewardWorld.php: 13 now, 
 **Gates at `d7eb7c8e`:** leak-guard clean, arabic-review-guard clean, `resources/lang` untouched, documentation-only `false`.
 `tests/Unit` whole tree green: 3,354 tests, 829,404 assertions, 151 skipped, of which `tests/Unit/Architecture` 468. The migration
 register was regenerated and did not move.
+
+## Round 19, sixty-sixth pass -- the money the older seller app never asked about
+
+`ef912f50`, `da99234e`. Two findings on one route, both from the asymmetry net run over a pair of trees it had not been pointed at
+before -- `LEFT=app/Http/Controllers/RestAPI/v2/seller RIGHT=app/Http/Controllers/RestAPI/v3/seller`. Both are the same shape as the two
+passes before them: the live LEGACY seller route missing a check its own twins apply. Four surfaces decide these things and v2 is the
+one that asked nothing.
+
+**The first: a seller could un-pay their own order (`ef912f50`).** `update_payment_status` validated the word, scoped the lookup to the
+seller, and then wrote whichever of the two was posted. The vendor panel refuses it with its own sentence and v3 refuses it with
+`payment_status == 'paid' && request != 'paid'`; only the ADMIN may, which is a deliberate role difference the forty-fourth pass
+already asserted. What it cost was measured by reading the consumers rather than guessed. The customer's digital download is refused
+outright unless the order is paid (`RestAPI\v1\OrderController`, `Payment_must_be_confirmed_first`), so the write took away a product
+the buyer had paid for and received; and a parcel dispatched to a third-party courier carries
+`payment_status === 'paid' ? 0 : order_amount` as the cash to collect, so the same write sends somebody to the door to collect, in
+cash, money the buyer paid by card. v3's condition is the one adopted, because it asks about the DIRECTION: an app that re-posts `paid`
+is answered as it always was.
+
+**A measured NEGATIVE in the same method, which matters as much as the fix.** v2 also lets a seller mark a cash-on-delivery order paid
+BEFORE delivery, which v3 refuses, and that reads like the identical defect. It is not.
+`WhenADeliveryNeedsItsMoneyFirst`'s own docblock says v2 is the one channel that refuses to deliver ANY unpaid order, cash included,
+"and the same app has `update-payment-status` to record the cash with". Copying v3's refusal there would DEADLOCK every COD delivery on
+the legacy app. Pinned by a test so nobody closes it by symmetry.
+
+**The second: none of the four money gates an edited order implies (`da99234e`).** Editing an order writes the difference to
+`orders.edit_due_amount` or `edit_return_amount`; the admin panel, the vendor panel and v3 all refuse to move such an order's status
+until the office has settled it, on four conditions. `order_detail_status` on v2 reads neither column anywhere. Its own stricter rule
+does NOT cover them, which is the whole finding: that rule reads `payment_status`, and an order paid and THEN edited keeps
+`payment_status = 'paid'` while the newly owed money waits in `edit_due_amount` for `orderDueAmountMarkAsPaid`. So a paid-then-edited
+order passed it, was marked delivered, and the delivery settled the shop and the platform's commission with the edited amount never
+collected. The rule also only ever looks at a move to `delivered`, so an offline payment the office had not confirmed could still be
+moved to `out_for_delivery` or cancelled on v2.
+
+**Measured before a line was written**, which is what kept the fix the right size: driving all four surfaces through their real
+controllers gave five reds, every one of them v2, with the other three green on all four conditions. The four gates added are the same
+conditions in the same order with the same words, and the response keeps v2's own `success` shape.
+
+**A fixture lesson that first made the defect look wider than it is.** `Order::latestEditHistory()` matches only a history row whose
+own `order_due_amount` or `order_return_amount` is above zero, so a history row left at the column defaults is no history at all. With
+the figures missing, all four surfaces moved the status and three of them read as broken. The helper now carries the order's figures
+onto the history row and says why -- the same class of unfaithful fixture the sixty-fifth pass built a guard for, caught this time by
+a measurement whose answer was too convenient.
+
+**Two unlocalised sentences fixed, and four more filed.** The paid-to-unpaid refusal existed under two spellings: the vendor panel's
+and one of v3's asked for a key NO language file holds, which makes `translate()` answer the humanised English and WRITE that English
+into the reader's own file. Both now ask for the spelling all seven locales carry, with real Arabic in `sa`. The four money sentences
+of the second finding are in the same state and are worse -- they are whole English sentences used as keys -- but they are that way on
+all four surfaces, so they are `#181` rather than a line in a commit about money.
+
+**Gates at both heads:** leak-guard clean, arabic-review-guard clean, `resources/lang` untouched, documentation-only `false`.
+`APaidOrderIsNotPutBackToUnpaidTest` 16/31 and `AnEditedOrdersMoneyIsSettledBeforeItMovesTest` 25/27. Suites green:
+`Feature/Fulfillment` + `Feature/Money` 1,946 (52,844 assertions), `Unit/Ci` + `Feature/Storefront` 6,382 (109,180). TEETH: reverting
+v2's un-pay refusal turns 3 of 16 red and either key turns the sentence test red; the four gates' teeth are the five-red measurement
+that preceded them. The migration register moved twice, both times by one test-file count on `orders`, and was regenerated.
