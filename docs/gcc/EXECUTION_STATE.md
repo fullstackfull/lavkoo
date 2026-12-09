@@ -8371,9 +8371,9 @@ row -- it asks for a new cart id, the only thing that unsticks a till left point
 recovery does not go with the variant that had it. The four screens delegate in four lines each; the five `use Illuminate\Support\Str`
 imports the collapse orphaned are gone.
 
-**One display change, deliberate and named.** The two till screens' header now reads `Noura Al Qasim (0551234591)` where it read
-`Noura Al Qasim`. That is the cart screens' form, already shown by two of the four copies, and the telephone number is how a cashier
-confirms they have the right saved customer. Making four copies agree cannot leave all four unchanged; this is the direction that loses
+**One display change, deliberate and named.** The two till screens' header now reads the saved customer's name followed by their
+telephone number in brackets, where it read the name alone. That is the cart screens' form, already shown by two of the four
+copies, and the number is how a cashier confirms they have the right saved customer. Making four copies agree cannot leave all four unchanged; this is the direction that loses
 nothing.
 
 **Teeth both ways, and complementary rather than redundant.** Dropping the unset-key guard from the one reader turns **4 of the 17**
