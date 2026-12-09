@@ -37,8 +37,8 @@ class PassportAuthController extends Controller
             'phone' => 'required|unique:users',
             'password' => app(PasswordPolicy::class)->ruleString(),
         ], [
-            'f_name.required' => 'The first name field is required.',
-            'l_name.required' => 'The last name field is required.',
+            'f_name.required' => translate('The first name field is required.'),
+            'l_name.required' => translate('The last name field is required.'),
         ]);
 
         if ($validator->fails()) {

@@ -1072,14 +1072,14 @@ class ProductController extends Controller
             'digital_file_ready' => [new StoredFileNames()],
             'meta_image' => [new StoredFileNames()],
         ], [
-            'name.required' => 'Product name is required!',
-            'category_id.required' => 'category  is required!',
-            'unit.required_if' => 'Unit is required!',
-            'code.min' => 'The code must be positive!',
-            'code.digits_between' => 'The code must be minimum 6 digits!',
-            'code.required' => 'Product code sku is required!',
-            'minimum_order_qty.required' => 'The minimum order quantity is required!',
-            'minimum_order_qty.min' => 'The minimum order quantity must be positive!',
+            'name.required' => translate('Product name is required!'),
+            'category_id.required' => translate('category is required!'),
+            'unit.required_if' => translate('Unit is required!'),
+            'code.min' => translate('The code must be positive!'),
+            'code.digits_between' => translate('The code must be minimum 6 digits!'),
+            'code.required' => translate('Product code sku is required!'),
+            'minimum_order_qty.required' => translate('The minimum order quantity is required!'),
+            'minimum_order_qty.min' => translate('The minimum order quantity must be positive!'),
         ]);
 
         app(ProductVariantSku::class)->guard(validator: $validator, request: $request, country: $codeScope->countryOfProduct($product), ignoreProductId: (int) $product->id);
@@ -1674,8 +1674,8 @@ class ProductController extends Controller
             'id' => 'required',
             'quantity' => 'required',
         ], [
-            'id.required' => 'Product ID is required',
-            'quantity.required' => 'Barcode quantity is required',
+            'id.required' => translate('Product_ID_is_required!'),
+            'quantity.required' => translate('Barcode quantity is required'),
         ]);
 
         if ($request['limit'] > 270 || !$barcodeSheetService->isAllowedQuantity(quantity: $request['quantity'])) {

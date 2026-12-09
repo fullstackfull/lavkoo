@@ -6703,3 +6703,71 @@ beside it: `tests/Feature/Wallet` entire (734 with the two payout files, 2,689 a
 `tests/Feature/Security/PayoutDetailsNameAMethodVendorsAreOfferedTest` and `SellerApiPayoutOwnershipTest`.
 
 **No criterion is raised by this pass.** Both halves are defects a net pointed at, not a stated requirement.
+
+## Round 19, forty-first pass -- 62 refusals written in English, and the two the instrument beside it had to correct
+
+A census over the message arrays of every `Validator::make()`, `validate()` and FormRequest `messages()` in `app` and `Modules` found 72
+refusals written as plain English literals. A literal is not a key: it never reaches `translate()`, no language file is consulted, and the
+sentence is handed to every reader exactly as typed. The instrument already in the tree beside this one,
+`NoWordIsAskedForInASpellingNoTranslatorWroteTest`, asks whether a key GIVEN to `translate()` is spelled the way the translators wrote it;
+it cannot see a sentence that is never given to `translate()` at all. That is the gap this pass closes.
+
+**The worst of it was on the two screens a seller earns from.** The seller app's product EDIT path answered eight refusals in English while
+its product ADD path answered the same eight through `translate()` -- so an Arabic seller met one screen in their language and the next, for
+the same rule, in English. The seller app's coupon screens answered twelve, its till and courier screens two each, the customer app's
+contact form five and its registration two, the website's two product searches one each, and the admin payment-options screen three.
+
+**62 are now asked for in the reader's language.** Three spellings were corrected by hand while doing it, because a mechanical wrap would
+have asked for a key nobody wrote: `'category  is required!'` on two surfaces carried a DOUBLE space, which is a key of its own and not the
+`category_is_required` that `add_new` and `ProductUpdateRequest` already ask for; `' Subject is Empty!'` carried a leading space; and the
+neighbour of one of them was `trans('The digital file is required')`, which returns its argument unchanged when it holds no dot, so it was
+English too.
+
+**Then the instrument beside this one corrected 14 of the 62, which is the whole point of having it.** Wrapping the sentence was not enough:
+`translate('Coupon bearer is required')` asks for `Coupon_bearer_is_required`, and what the language files HOLD -- with real Arabic -- is
+`coupon_bearer_is_required`. Asking for the sentence would have returned the humanised English to every reader and filed it in the Arabic
+locale as though a translator had written it. All 14 now ask for the held spelling: `customer_is_required`, `discount_type_is_required`,
+`first_name_is_required`, `Product_ID_is_required!`, `Subject_is_Empty` and nine more. This was found by RUNNING the sibling guard, not by
+reading the diff.
+
+**10 are deliberately left in English, with the reason measured rather than assumed.** `UpdatePurchaseCodeRequest` serves
+`InstallController::updatePurchaseCode`, which runs BEFORE the database is populated. `translate()` resolves the locale through
+`getDefaultLanguage()` -> `getWebConfig()` -> `BusinessSetting::all()`, and `translate()`'s own try/catch wraps the language-FILE read, not
+the locale read -- so the refusal would fatal the installer instead of printing it. The screen also has no reader language to print in: the
+locale is chosen after installation. Its second caller, `UpdateController::updateSoftware`, runs in a booted application and would be fine;
+the class is shared, so both stay English. The guard names this file with that reason and FAILS if the file ever stops holding an English
+refusal, so the exemption cannot outlive its need.
+
+**A larger gap is measured here and deliberately not closed, because it needs wording and not code.** 1,355 `required` rules across 321
+files carry no custom message at all, so they are answered from `resources/lang/<locale>/validation.php`. Only `en` has that file, and
+`fallback_locale` is `en`, so every one of those refusals is English in `sa`, `ae`, `bd`, `es`, `in` and `ks` -- 66 top-level Laravel strings
+in six locales. Inventing that Arabic is the native reader's MISSING criterion and not a branch's to write, which is the same line this
+programme has held since the thirty-first pass.
+
+EVIDENCE: `tests/Unit/Localization/NoRefusalIsWrittenInEnglishForEveryReaderTest.php`, 4 tests / 9 assertions, green on SQLite 8.3. TEETH,
+all three measured: un-wrapping one of the three admin payment-option messages reports it by file and line; wrapping the installer's ten
+fails the exemption's own case with the reason printed; and making the scan read whole files instead of message regions fails both the
+census and the region case, reporting the 12 health-figure descriptions it exists to exclude. Green beside it: the sibling
+`NoWordIsAskedForInASpellingNoTranslatorWroteTest` (16 tests, 41 assertions, red until the 14 spellings were corrected), and
+`tests/Unit/Ci` with `tests/Unit/Architecture` entire (811 tests, 75,233 assertions). No language file was written during any run.
+
+**No criterion is raised by this pass.** It is a defect a census pointed at, not a stated requirement; the six-locale `validation.php` gap
+above belongs to the native reader's wording list.
+
+**A guard was already red before this pass began, and the whole-suite run is what found it.**
+`TranslateDoesNotRewriteALanguageFileTest::test_the_number_of_keys_an_arabic_locale_answers_in_latin_script_has_not_grown` failed at 2,079
+against a baseline of 2,039 -- and failed identically with this pass's changes stashed, so it is not this pass's doing. Its cause is
+commit 58d16830, seven commits back: that pass rewrote 266 `translate('A sentence with spaces')` calls into the key spelling the language
+files hold, and this guard's scan matches only `translate('key_shaped_literal')`. 40 of the keys it made VISIBLE are answered in English by
+`ae`. Nothing a reader sees changed -- `translate('Add Vendor')` always rendered `ae/new-messages.php['Add_Vendor'] = 'Add Vendor'`, because
+`translate()` turns the sentence into that key itself -- so the rise is entirely in what the instrument can count.
+
+22 of the 40 were given the Arabic `sa` already held for the same key, which is the identical move the baseline's own docblock records for
+the 6,085 it corrected in November: 2,079 -> 2,057, with the file's key count unchanged at 18,627 (22 values replaced, none added, none
+removed). The remaining 18 -- `Add_Vendor`, `Top_Featured_Deals`, `Please_upload_the_xlsx_or_excel_file`, `Max_50_characters` and fourteen
+more, every one an admin or vendor screen -- have Arabic in NO locale of this repository, so they are the native reader's wording. The
+baseline is raised to 2,057 with that whole mechanism in its docblock, naming the commit, so the next reader is not left to work out why a
+number moved. Nothing was machine-translated and nothing was copied from `en`.
+
+This is why the whole-suite run matters and why it is run on the tree rather than on a directory: 58d16830 is among the commits GitHub's
+suspension has kept out of CI, so no run has ever executed this test on it.

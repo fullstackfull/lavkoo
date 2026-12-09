@@ -53,14 +53,14 @@ class ProductUpdateRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Product name is required!',
-            'category_id.required' => 'category is required!',
-            'unit.required_if' => 'Unit is required!',
-            'code.min' => 'The code must be positive!',
-            'code.digits_between' => 'The code must be minimum 6 digits!',
-            'code.required' => 'Product code sku is required!',
-            'minimum_order_qty.required' => 'The minimum order quantity is required!',
-            'minimum_order_qty.min' => 'The minimum order quantity must be positive!',
+            'name.required' => translate('Product name is required!'),
+            'category_id.required' => translate('category is required!'),
+            'unit.required_if' => translate('Unit is required!'),
+            'code.min' => translate('The code must be positive!'),
+            'code.digits_between' => translate('The code must be minimum 6 digits!'),
+            'code.required' => translate('Product code sku is required!'),
+            'minimum_order_qty.required' => translate('The minimum order quantity is required!'),
+            'minimum_order_qty.min' => translate('The minimum order quantity must be positive!'),
         ];
     }
 

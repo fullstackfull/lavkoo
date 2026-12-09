@@ -59,13 +59,13 @@ class CouponController extends Controller
             'start_date' => 'required',
             'expire_date' => 'required',
         ], [
-            'coupon_bearer.required_if' => 'Coupon bearer is required',
-            'seller_id.required_if' => 'Seller is required',
-            'customer_id.required_if' => 'Customer is required',
-            'limit.required_if' => 'Limit for same user is required',
-            'discount_type.required_if' => 'Discount type is required',
-            'discount.required_if' => 'Discount amount is required',
-            'min_purchase.required' => 'Minimum purchase is required',
+            'coupon_bearer.required_if' => translate('coupon_bearer_is_required'),
+            'seller_id.required_if' => translate('Seller is required'),
+            'customer_id.required_if' => translate('customer_is_required'),
+            'limit.required_if' => translate('limit_for_same_user_is_required'),
+            'discount_type.required_if' => translate('discount_type_is_required'),
+            'discount.required_if' => translate('discount_amount_is_required'),
+            'min_purchase.required' => translate('minimum_purchase_is_required'),
         ]);
 
         if ($validator->fails()) {
@@ -112,11 +112,11 @@ class CouponController extends Controller
             'start_date' => 'required',
             'expire_date' => 'required',
         ], [
-            'customer_id.required_if' => 'Customer is required',
-            'limit.required_if' => 'Limit for same user is required',
-            'discount_type.required_if' => 'Discount type is required',
-            'discount.required_if' => 'Discount amount is required',
-            'min_purchase.required' => 'Minimum purchase is required',
+            'customer_id.required_if' => translate('customer_is_required'),
+            'limit.required_if' => translate('limit_for_same_user_is_required'),
+            'discount_type.required_if' => translate('discount_type_is_required'),
+            'discount.required_if' => translate('discount_amount_is_required'),
+            'min_purchase.required' => translate('minimum_purchase_is_required'),
 
         ]);
 

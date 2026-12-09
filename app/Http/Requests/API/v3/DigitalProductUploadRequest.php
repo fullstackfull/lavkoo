@@ -47,8 +47,8 @@ class DigitalProductUploadRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'digital_file_ready.required' => trans('The digital file is required'),
-            'digital_file_ready.mimes' => 'The digital file format is not supported. Allowed formats: jpg, jpeg, png, gif, zip, pdf.',
+            'digital_file_ready.required' => translate('The_digital_file_is_required'),
+            'digital_file_ready.mimes' => translate('The_digital_file_format_is_not_supported._Allowed_formats:_jpg,_jpeg,_png,_gif,_zip,_pdf.'),
         ];
     }
 

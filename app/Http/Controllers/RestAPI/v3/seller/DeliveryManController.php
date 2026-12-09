@@ -118,8 +118,8 @@ class DeliveryManController extends Controller
             'phone' => 'required',
             'country_code' => 'required',
         ], [
-            'f_name.required' => 'First name is required!',
-            'l_name.required' => 'Last name is required!'
+            'f_name.required' => translate('first_name_is_required'),
+            'l_name.required' => translate('last_name_is_required')
         ]);
 
         if ($request->password) {

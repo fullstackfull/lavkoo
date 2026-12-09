@@ -359,7 +359,7 @@ class WebController extends Controller
         $request->validate([
             'name' => 'required',
         ], [
-            'name.required' => 'Product name is required!',
+            'name.required' => translate('Product name is required!'),
         ]);
 
         // Prefer the normalized (Arabic-aware) search index so the typeahead resolves the same variants
@@ -417,7 +417,7 @@ class WebController extends Controller
         $request->validate([
             'name' => 'required',
         ], [
-            'name.required' => 'Product name is required!',
+            'name.required' => translate('Product name is required!'),
         ]);
         $compare_id = $request['compare_id'];
         $result = ProductManager::getSearchProductsForWeb($request['name']);
