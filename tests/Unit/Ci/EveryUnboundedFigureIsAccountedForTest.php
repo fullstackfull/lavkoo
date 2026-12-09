@@ -115,7 +115,9 @@ class EveryUnboundedFigureIsAccountedForTest extends TestCase
         ],
         'app/Http/Requests/Admin/ClearanceSaleSetupRequest.php' => [
             'clearance_sale_duration' => 'not a figure but a date RANGE string, which this request\'s own withValidator closure explodes and checks',
-            'discount_type' => 'the words `amount` and `percentage`, not a figure',
+            // `discount_type` was here, excused as "the words `amount` and `percentage`, not a figure". That reason was WRONG
+            // as well as stale: this column holds `flat` and `product_wise`, and the coupon requests are where `amount` and
+            // `percentage` live. It is bounded now, by StockClearanceSetup::DISCOUNT_TYPES, so the net no longer reports it.
         ],
         'Modules/TaxModule/app/Http/Controllers/Api/V1/TaxController.php' => [
             'quantity' => 'declared in getCalculateTax\'s rules and never read: the handler calls CalculateTaxService with storeData: false and passes neither',

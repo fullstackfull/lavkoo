@@ -41,6 +41,20 @@ class StockClearanceSetup extends Model
 
     public const STOREFRONT_ENTITY_TYPE = StorefrontVisibility::CLEARANCE_SALE;
 
+    /**
+     * Where a clearance discount comes from, and the only two words `discount_type` may hold.
+     *
+     * `flat` is one percentage for the whole sale, taken from this row's own `discount_amount` and capped at 100; `product_wise` is a
+     * discount named per product on `stock_clearance_products`. Both panels offer exactly these two, as a pair of radios, and the
+     * seller app sends exactly these two. The column decides which branch every reader of a clearance row takes:
+     * `StockClearanceProductService` asks `!= 'flat'` for "an amount is required per product", the add path asks `== 'flat'` to
+     * decide whether a per-product row is written verbatim or overwritten with the setup's own percentage, and
+     * `ProductService::validateStockClearanceProductDiscount` asks for the product-wise side before it refuses a stored flat amount
+     * that is now above the product's price. A third word would answer those three questions inconsistently, which is the hole this
+     * list closes.
+     */
+    public const DISCOUNT_TYPES = ['flat', 'product_wise'];
+
     protected $fillable = [
         'setup_by',
         'user_id',

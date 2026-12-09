@@ -1271,7 +1271,11 @@ class ProductService
 
     public function validateStockClearanceProductDiscount($stockClearanceProduct): bool
     {
-        if ($stockClearanceProduct && $stockClearanceProduct['discount_type'] == 'flat' && $stockClearanceProduct->setup && $stockClearanceProduct->setup->discount_type == 'product_wise') {
+        // `!= 'flat'` is how StockClearanceProductService asks the same question on the write side. Asking `== 'product_wise'` here
+        // meant a setup holding any third word skipped this guard while the write side treated it as product-wise and stored a flat
+        // per-product amount -- so an amount that later rose above the product's price could be activated, which is the negative
+        // selling price the write-side fix closed. The two now agree by construction, whatever the column holds.
+        if ($stockClearanceProduct && $stockClearanceProduct['discount_type'] == 'flat' && $stockClearanceProduct->setup && $stockClearanceProduct->setup->discount_type != 'flat') {
             $minimumPrice = $stockClearanceProduct->product?->unit_price;
             foreach ((json_decode($stockClearanceProduct->product?->variation, true) ?? []) as $variation) {
                 if ($variation['price'] < $minimumPrice) {

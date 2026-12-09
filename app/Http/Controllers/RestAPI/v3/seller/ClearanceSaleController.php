@@ -6,6 +6,7 @@ use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\StockClearanceProductRepositoryInterface;
 use App\Contracts\Repositories\StockClearanceSetupRepositoryInterface;
 use App\Http\Controllers\Controller;
+use App\Models\StockClearanceSetup;
 use App\Services\ClearanceSaleService;
 use App\Services\ProductService;
 use App\Services\StockClearanceProductService;
@@ -14,6 +15,7 @@ use App\Utils\Helpers;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ClearanceSaleController extends Controller
 {
@@ -217,6 +219,11 @@ class ClearanceSaleController extends Controller
 
     public function updateConfigData(Request $request): JsonResponse
     {
+        // The third writer of stock_clearance_setups.discount_type, and the only one that asked for nothing. The seller app sends
+        // exactly the two words of StockClearanceSetup::DISCOUNT_TYPES from its own radio pair, so this bound costs the app nothing
+        // and is what both panels' ClearanceSaleSetupRequest has always asked. The rest of this route's shape is still unchecked.
+        $request->validate(['discount_type' => ['required', Rule::in(StockClearanceSetup::DISCOUNT_TYPES)]]);
+
         $seller = $request->seller;
         $data = $this->clearanceSaleService->getConfigData(request: $request, setupBy: 'vendor', vendorId: $seller->id, shopId: $seller?->shop?->id);
         $config = $this->stockClearanceSetupRepo->updateOrCreate(params: ['setup_by' => 'vendor', 'user_id' => $seller->id], value: $data);

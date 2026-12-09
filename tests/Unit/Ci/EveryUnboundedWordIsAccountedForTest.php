@@ -89,12 +89,9 @@ class EveryUnboundedWordIsAccountedForTest extends TestCase
                 . 'carries: measured, the validator holds rules for ["gateway", 0, "mode"] and gateway=banana is accepted. The list has '
                 . 'never refused anything. Not a straight attach: DEFAULT_PAYMENT_GATEWAYS holds mtn_cash, which that literal omits',
         ],
-        'app/Http/Requests/Admin/ClearanceSaleSetupRequest.php' => [
-            'discount_type' => 'the setup form offers two radios, flat and product_wise. An unknown word makes the two readers disagree: '
-                . 'StockClearanceProductService asks != \'flat\' and treats it as product-wise, while ProductService\'s '
-                . 'validateStockClearanceProductDiscount asks == \'product_wise\' and SKIPS the guard that refuses a flat per-product '
-                . 'discount above the lowest variation price -- the negative selling price closed from the size side in 70f2c0f0',
-        ],
+        // The clearance setup's `discount_type` was here. Closed: all three writers of the column -- both panels'
+        // ClearanceSaleSetupRequest and the seller API route that validated nothing -- now ask Rule::in over
+        // StockClearanceSetup::DISCOUNT_TYPES, and the activation guard asks `!= 'flat'` the way its own write side asks.
         // The admin stock-adjustment `reason` was here. Closed: `adjust()` now asks the same
         // `in:` over `StockMovement::REASONS` that the seller app's twin has always asked, so the net no longer reports it.
     ];

@@ -7765,3 +7765,54 @@ shards: `Inventory Marketplace Pos SellerV3 StaffScope Unit/SalesChannels Unit/O
 775,431 assertions, and `Fulfillment Security Concurrency Unit/Fulfillment Unit/Ci` at 7,595 tests / 102,742 assertions. 9,883
 tests, no failures. The four non-test gates pass; `documentation-only-change` prints `false`, which is correct for a code change.
 Commit `42a6ea64`.
+
+## Round 19, fifty-ninth pass -- a clearance setup's type is one of two words
+
+`stock_clearance_setups.discount_type` decides which branch every reader of a clearance row takes, and the three readers asked
+three different questions of it:
+
+| reader | question | what a third word means to it |
+| --- | --- | --- |
+| `StockClearanceProductService::checkConditions/checkAddConditions` | `$config->discount_type != 'flat'` | product-wise: an amount is required per product |
+| `Admin/Vendor ClearanceSaleController::store` (the add path) | `$clearanceConfig->discount_type == 'flat'` | product-wise: the posted per-product type and amount are stored verbatim |
+| `ProductService::validateStockClearanceProductDiscount` | `$...->setup->discount_type == 'product_wise'` | flat: **the guard is skipped** |
+
+Both panels' own form is a closed pair of radios over `flat` and `product_wise`, and the seller app sends those same two words
+from its own radio pair. But `ClearanceSaleSetupRequest` asked `'discount_type' => 'required'` and nothing more, and the seller
+API's `updateConfigData(Request $request)` validated **nothing at all** -- no validator, no FormRequest. So a plain POST wrote a
+third word.
+
+**What that costs.** The add path stores the posted per-product type and amount verbatim, and `checkAddConditions` accepts an
+amount up to the product's price. Later the product's price falls below the stored amount. Activation calls the guard, the guard
+asks `== 'product_wise'`, gets false, and lets the row through. `getProductPriceByType(type: 'discounted_unit_price')` is
+`unit_price - discount_amount` with no clamp anywhere, so the product has a negative selling price -- the hole `ecd2a04b` closed
+on the write side, reachable again through the read side. The activation guard exists precisely because a price can move after
+the row was written; naming one word rather than asking the question its own write side asks is what made it skippable.
+
+**The fix.** `StockClearanceSetup::DISCOUNT_TYPES` is the vocabulary, and it is asked at all three writers -- including the
+seller API route, which had asked for nothing. The guard now asks `!= 'flat'`, the same way `StockClearanceProductService` asks
+it, so the two agree by construction whatever the column holds and a third word can never again mean two things at once.
+
+**Read, and NOT a defect, so not changed.** An unknown PER-PRODUCT `discount_type` is not a second negative price:
+`getProductPriceByType`'s `discounted_amount` branch initialises `$discountAmount = 0` and sets it only for `percentage` or
+`flat`, so a third word there discounts nothing. This was checked before being claimed.
+
+**Still open, named rather than mixed in.** The seller API's `updateConfigData` validates nothing besides the word this pass
+bounds -- not the amount, the duration or the active time -- and `ClearanceSaleService::getConfigData()` reads
+`$request['discount_amount']` with no `??`, so a call omitting it writes null into the setup. That is a wider gap than this pass,
+and bounding one word is not a licence to claim the route is checked.
+
+**Teeth.** `tests/Feature/Catalog/AClearanceSetupTypeIsOneOfTheTwoTest`, 19 cases, **14 red before the change**: the five words
+each panel's form accepted, the same five at the seller API, both activation-guard cases under a third word, and the two source
+assertions that the two readers now ask alike. The five green either way are the two real words, `required` itself, an amount
+within the price, and a flat setup whose per-product rows carry a percentage.
+
+**Both registers moved, and one of them was wrong.** The word census fell from 13 open hits to 12, so this file's entry came out
+of `EveryUnboundedWordIsAccountedForTest`'s `STILL_A_DEFECT` -- one left there, the gateway list. The FIGURES register went red
+too, and its entry for the same field read "the words `amount` and `percentage`, not a figure". That reason was not merely stale,
+it was **wrong**: this column holds `flat` and `product_wise`; `amount` and `percentage` are the coupon requests' vocabulary. The
+entry is retired with that correction written down rather than quietly deleted, because an excuse that describes the wrong column
+is how a register stops being evidence.
+
+**VERIFIED.** `tests/Feature/Catalog tests/Feature/Marketplace tests/Feature/SellerV3` is 984 tests / 3,025 assertions green;
+`tests/Unit/Ci` is 365 tests / 73,566 assertions green. The four non-test gates pass.
