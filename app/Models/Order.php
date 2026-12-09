@@ -226,6 +226,16 @@ class Order extends Model
     public const ON_ITS_WAY = ['pending', 'confirmed', 'processing', 'out_for_delivery'];
 
     /**
+     * The only two values `orders.payment_status` may hold, on the model that owns the column.
+     *
+     * Every surface that lets a person change it asked for this list in its own words: three API controllers spelled `in:paid,unpaid`
+     * and the two panels asked for nothing at all, which is how `payment_status` could be written as any string a POST carried. One
+     * definition, because the whole platform reads this column by `== 'paid'`: a value that is neither leaves an order permanently
+     * un-payable, un-earnable and invisible to every report, with no error anywhere.
+     */
+    public const PAYMENT_STATUSES = ['paid', 'unpaid'];
+
+    /**
      * The customer's own orders that have not finished, which is the question both account-deletion routes ask before closing an account.
      *
      * One place, because the two routes asked it twice and differently: the website counted by `customer_id` alone, so a GUEST whose id

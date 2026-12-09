@@ -25,6 +25,7 @@ use App\Events\OrderStatusEvent;
 use App\Exports\OrderExport;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\UploadDigitalFileAfterSellRequest;
+use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\OrderEditHistory;
 use App\Models\ReferralCustomer;
@@ -868,6 +869,14 @@ class OrderController extends BaseController
 
     public function updatePaymentStatus(Request $request): JsonResponse
     {
+        // The posted status is one of the two the column may hold; see the admin twin for what it was before.
+        if (!in_array($request['payment_status'], Order::PAYMENT_STATUSES, true)) {
+            return response()->json([
+                'status' => 0,
+                'message' => translate('payment_status_must_be_paid_or_unpaid'),
+            ], 422);
+        }
+
         // Scope to the signed-in seller's own order — an unscoped lookup let a seller flip another
         // vendor's order payment status.
         $order = $this->orderRepo->getFirstWhere(params: ['id' => $request['id'], 'seller_id' => auth('seller')->id(), 'seller_is' => 'seller']);

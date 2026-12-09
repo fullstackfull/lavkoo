@@ -16,6 +16,7 @@ use App\Events\OrderEditReturnPaymentEvent;
 use App\Events\RefundEvent;
 use App\Http\Requests\Admin\RefundStatusRequest;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
+use App\Models\Order;
 use App\Models\OrderEditHistory;
 use App\Services\CustomerWalletService;
 use App\Services\DigitalProductFileService;
@@ -1067,6 +1068,17 @@ class OrderController extends BaseController
 
     public function updatePaymentStatus(Request $request): JsonResponse
     {
+        // The posted status is one of the two the column may hold. It was written straight through: `payment_status=banana` was stored
+        // and answered `status_change_successfully`, and a request carrying no `payment_status` at all reached the UPDATE with null and
+        // was a 500 on a column that is NOT NULL. The three API routes that change this status have asked `in:paid,unpaid` all along;
+        // both panels asked nothing.
+        if (!in_array($request['payment_status'], Order::PAYMENT_STATUSES, true)) {
+            return response()->json([
+                'status' => 0,
+                'message' => translate('payment_status_must_be_paid_or_unpaid'),
+            ], 422);
+        }
+
         $order = $this->orderRepo->getFirstWhere(params: ['id' => $request['id']]);
         if (!$order) {
             return response()->json(['status' => 0, 'message' => translate('Order_not_found')], 404);

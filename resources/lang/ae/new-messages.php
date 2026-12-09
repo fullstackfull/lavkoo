@@ -18628,4 +18628,5 @@ return [
 	'address_postal_code_invalid' => 'الرمز البريدي غير صحيح للدولة المختارة',
 	'shipping_method_is_unavailable' => 'طريقة الشحن هذه غير متاحة',
 	'this_order_has_no_due_payment_to_pay' => 'لا يوجد مبلغ مستحق للدفع على هذا الطلب',
+	'payment_status_must_be_paid_or_unpaid' => 'حالة الدفع يجب أن تكون مدفوعة أو غير مدفوعة',
 ];

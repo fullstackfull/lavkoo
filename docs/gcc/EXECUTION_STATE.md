@@ -6851,3 +6851,51 @@ candidate, printed as `+ 1 => 2`.
 **No runtime line changed and no criterion is raised.** `axis-m`:429's own text is corrected to say that one of its 18 "not a gap" verdicts
 has been re-derived and pinned, and -- the part worth carrying forward -- that **the other 17 were written the same way**: a reading, not a
 measurement. That is where the next reader of that net should start.
+
+## Round 19, forty-fourth pass -- both order panels wrote any string a POST carried into `payment_status`
+
+`orders.payment_status` holds one of two words. The two screens that let a person change it checked neither, and they are the same five
+lines on both sides: `update(data: ['payment_status' => $request['payment_status']])`, after the lookup, with no validation anywhere.
+Driven on this tree before the fix, through the real handler:
+
+- `payment_status=banana` was **stored as `banana`** and answered `status: 1, status_change_successfully`;
+- a request carrying **no `payment_status` at all** reached the UPDATE with `null` and was a **500** -- `NOT NULL constraint failed:
+  orders.payment_status` -- after the order had already been found, so the operator saw a crash and not a refusal.
+
+**The three API routes that change this status have validated it all along**: seller v2 and seller v3 ask `in:paid,unpaid`, and the
+courier's asks for `paid` alone. The panels were the only writers of the column that asked nothing. This is also why the asymmetry net
+never reported it: that instrument compares an admin screen with its vendor twin, and here the two are **equally** unchecked -- a whole
+class of defect it is blind to by construction, which is worth knowing about the net itself.
+
+**What it costs is not an odd word in a column.** The platform reads this column by `== 'paid'`: vendor earnings, the due-payment flows,
+refund eligibility, every transaction report. An order whose status is neither word is permanently un-payable, un-earnable and invisible to
+all of them, and nothing anywhere says so. It fails silently, which is the worse of the two directions.
+
+**The list now lives once, on the model that owns the column.** `Order::PAYMENT_STATUSES` beside `Order::ON_ITS_WAY`, which is the
+convention this model already set, and the three API rule strings read it through `Rule::in()` instead of spelling `in:paid,unpaid` a
+third, fourth and fifth time. Five call sites, one definition. The two `PAYMENT_STATUSES` constants in
+`Fulfillment/Readiness/Compatibility/CompatibilitySpec` and `Monitoring/Panels/OrderIntegrityPanel` are deliberately left alone: those
+declare what production DATA is expected to hold, and a probe that reads its expectation from the code it is checking cannot report a
+drift between them.
+
+**The admin's right to put a paid order back to unpaid is untouched**, and that is asserted rather than assumed: the vendor panel still
+refuses it with its own sentence while the admin still writes both words. That refusal is the one real role difference between these two
+screens, and a change that tightened them both could easily have taken it away by accident.
+
+EVIDENCE: `tests/Feature/Fulfillment/AnOrderPaymentStatusIsOneOfTheTwoTest`, 13 tests / 43 assertions green on SQLite 8.3. Five posted
+values are driven against each panel -- a word of its own, the right word mis-cased, an empty string, no field at all, and an array -- and
+each asserts the 422, the `status: 0` body and that the stored status did not move. TEETH measured in all three places: with the admin's
+guard removed, 4 failures and 1 error; with the vendor's removed, 4 and 1; and with one API rule string put back as its own copy of the
+list, the single-definition case fails and names the file.
+
+**No criterion is raised.** This is a defect found by reading a net's output rather than a stated requirement, and the word
+`payment_status_must_be_paid_or_unpaid` is added in `en`, `ae` and `sa`, which is the live-locale convention this programme has followed
+since round 16.
+
+**A note on method, because it cost a measurement.** The language-file keys were added once while a 5,765-test run was still live in this
+working tree, and they were silently wiped: `tests/Support/LanguageFiles` copies the files ONCE PER PROCESS and restores them after every
+test, so a long run restores the tree to how it looked when that run began. That is the same mechanism recorded in
+`docs/gcc/OPEN-A-TEST-SOMEWHERE-WRITES-A-LANGUAGE-KEY.md` seen from the other side, and the rule it implies is simple: **no language file
+is edited while any run is live in the tree.** The run was also voided for a second reason -- this pass edited `app/` while it was
+reading it -- so it was stopped rather than finished, and the authoritative verification is the two complementary shards described in the
+next pass.
