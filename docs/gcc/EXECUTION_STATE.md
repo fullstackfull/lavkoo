@@ -6143,3 +6143,38 @@ The two that name no test still, with the reason rather than a citation invented
 - **m:80** was a false positive of the measurement, which read the row and not its children. The row is a header; each of the five resolutions under it already names its test.
 - **k:502**, switching the seller gate off without a release, is proved by code and not by a test, and the record now cites the code. Reading it also found the record WRONG: it said the status comes from `/api/v3/seller/config`, and there is no such endpoint -- nothing under `routes/rest_api/v3/seller.php` publishes the gate. The seller app reads `GET api/v1/config`, which serves the `seller_app_version_control` row of `business_settings`. The conclusion stands; the endpoint a reader would have gone looking at did not exist.
 - **k:431**'s own claim -- that three staged lines are one change -- is a measurement of three pull requests' file lists. It cannot be pinned by a test, and the row now says so instead of leaving a reader to wonder.
+
+## Round 19, twenty-seventh pass -- the same question from the other side: proof in the tree that no record names
+
+The twenty-sixth pass asked which MET rows cite nothing a reader can follow. This one asks the opposite, because the
+two are not the same measurement: which TESTS exist in the tree and are named in no document at all. The net is one
+line -- for every `*Test.php` under `tests/`, is its class name anywhere under `docs/`? -- and it answers **156 of
+them**. Most of that 156 is the platform's own earlier work (`Address`, `OperationalCosts`, `Odoo`, `SalesChannels`
+files dated 2026-11-07 to 2026-11-11, written before this programme and bearing on no criterion of it), which is why
+the figure alone is not a finding. What is a finding is the ten whose first commit is dated **2026-12-07 or 2026-12-08**:
+tests THIS programme wrote, in rounds 18 and 19, whose criteria cite other tests or none.
+
+They are not minor. Between them they are the A2-10 family's last reads, and each was a real defect:
+
+| Test | Cases | Cited in | The defect it holds |
+|---|---|---|---|
+| `AGuestsCartIsNotTheCustomersTest` | 11 | `axis-a`:625 | The website's cart reads asked by `customer_id` alone, and `generateOrderAgain()` copied the lines of any `order_id` posted to it into the caller's cart |
+| `SignedInCustomerTracksOnlyTheirOwnOrderTest` | 8 | `axis-m`:174 | The track-order page matched on `order_details.customer_id`, a column that table has not got, so SQL resolved the name outwards and dropped the `is_guest` half |
+| `AGuestsDeliveryIsNotTheCustomersToRateTest` | 12 | `axis-m`:174 | Four courier-review screens let customer N rate guest N's delivery, and a courier's rating is an average over those rows |
+| `TheCustomerRelationsAreTheirOwnRowsTest` | 5 | `axis-m`:174 | `User::orders()` and `User::addresses()` were plain `hasMany` on the id, on both user models |
+| `AGuestsOrderIsNotThisCustomersOngoingOrderTest` | 7 | `axis-m`:174 | The website refused a customer their own account closure on a stranger's unfinished guest order, while the app let the same person through |
+| `ASellersOrderCountIsNotTheInHouseShopsTest` | 4 | `axis-d`:95 | `Seller::orders()` asked by `seller_id` alone, and an in-house order carries `seller_id` 1, which is the ADMIN's id |
+| `ThePanelBadgesCountTheirOwnOrdersTest` | 8 | `axis-d`:95 | `getListWhereCount()` applied `customer_id` and dropped every other key, so the vendor badge counted the whole platform's orders |
+| `OneCouponUseCountTest` | 3 | `axis-i`:328 | Four copies of "how often has this customer used it", each wrong in the same way and in ways of its own; a fifth counted nothing at all |
+| `SellerProductCodeCountryTest` | 7 | `axis-b`:95 | A seller's new code was held against the Saudi catalogue and then written into the market the grant names |
+| `EveryRouteThatTakesAGuestIdChecksItTest` | 3 | `axis-d`:354 | The census that every route reading a caller's `guest_id` carries the middleware that asks whether the shop issued it |
+
+Each citation was written from the test, not from the task that produced it, and each went into the row whose own
+claim the defect broke rather than into a row that merely mentions the subject. `axis-d`:354 does **not** move: its
+remainder is the word KNOWING, and the census proves only that an id the shop never issued is refused -- a LEAKED id
+still works, which needs the per-guest secret and both app releases.
+
+**What this pass says about the method.** Two measurements were needed to see this, taken from opposite ends, and
+neither finds what the other does: a row citing nothing is invisible to a scan of test files, and a test nobody cites
+is invisible to a scan of rows. The programme had been running only the first. Both are cheap -- one grep each -- and
+from now on a round that closes defects should take the second before it reports, or its own proof stays unfindable.
