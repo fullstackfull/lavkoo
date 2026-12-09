@@ -41,7 +41,6 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
-use App\Services\Customer\CustomerWalletWriter;
 use App\Services\Storefront\OrderStorefrontSnapshot;
 
 class POSOrderController extends BaseController
