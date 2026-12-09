@@ -1713,6 +1713,15 @@ return [
         // (website cart page, API cart list, `CartManager::cart_list`), and the order copies the cart line. The tax module's own
         // percentages (`system_tax_setups`) are a different and later mechanism and are untouched by this: this is the per-product `tax`
         // column the platform shipped with.
+        //
+        // BEFORE AN OPERATOR TURNS THIS ON, the figures of the existing `flat` rows have to be looked at, because the two write paths do
+        // not agree about what the figure means. `ProductService` -- the admin and vendor forms -- converts a flat tax into the platform's
+        // base currency as it saves (`'tax' => $request['tax_type'] == 'flat' ? currencyConverter(...) : $request['tax']`), so a row
+        // written there holds an amount in the base currency. `RestAPI/v2/seller/ProductController` assigns `$product->tax = $request->tax`
+        // with no conversion at all, unlike the `discount` line directly below it, so a row written by the legacy seller app holds the
+        // figure as the seller typed it. While this switch is off the difference costs nothing, because the figure is read as a percentage
+        // either way; the moment it is on, the same stored 15 means two different amounts depending on which screen wrote it. Correcting
+        // the write is not something a branch can do blind either: converting it would change the percentage that is charged today.
         'a_flat_product_tax_is_an_amount' => filter_var(env('GCC_FLAT_PRODUCT_TAX_IS_AN_AMOUNT', false), FILTER_VALIDATE_BOOLEAN),
     ],
 

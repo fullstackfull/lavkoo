@@ -6221,3 +6221,50 @@ the cart lines beside it. `CartManager::getCartListTaxAmount` ignores a `$cartGr
 whose rows it was already given. Each is a misleading signature rather than a wrong figure, and each is recorded here
 instead of being tidied, because touching a money helper to improve a parameter list is how a tidy-up becomes an
 incident.
+
+## Round 19, twenty-ninth pass -- one half of a money rule corrected eleven days ago, the other half left quoting the old figure
+
+The sweep that found the flat tax had three more entries, and the one worth opening was `getCurrencySymbol`'s neighbour in
+kind: a method whose two readers had drifted apart. Asked the other way round -- not "which parameter is unread" but
+"which figure is worked out in two places" -- the referral welcome discount answers.
+
+`CustomerManager::getReferralDiscountAmount()` answers the customer app's cart screen; it has exactly one caller,
+`RestAPI/v1/CartController::getReferralDiscountRedeem`, the endpoint `GET api/v1/cart/referral-discount-redeem`.
+`OrderManager::redeemReferralDiscount()` answers the order writer, once per cart group. Both held the same validity
+rule and the same two branches, copied -- and `dd1ea036`, this programme's own GCC-05 slice 5 on 18 November, corrected
+ONE of them. A flat referral discount is a figure typed in the platform's money and applied pro rata to the cart, so
+that commit made it zero while a storefront's own currency is in force, and its diff touched `app/Models/ShippingType.php`,
+`app/Services/Storefront/StorefrontCurrency.php`, `app/Traits/CacheManagerTrait.php` and `app/Utils/OrderManager.php`.
+Not `CustomerManager`. So with `gcc.storefronts.currency.enabled` on, the app quoted a Kuwaiti customer 25 off and the
+order took nothing off -- the figure the customer was shown ceasing to be the figure they were charged, which is the
+defect `App\Services\Coupon\CouponDiscount`'s own docblock names as the reason it does not round.
+
+**The word the column holds, measured rather than assumed.** `referral_customers.customer_discount_amount_type` is
+written in exactly two places: the admin's customer-settings form, whose select offers `percentage` and `flat` and
+which `CustomerUpdateSettingsRequest` validates `in:percentage,flat`, and `ReferByEarnCustomerService::addReferralCustomerData()`,
+which falls back to `percentage`. `amount` belongs to `coupons.discount_type` and is written here by nothing -- yet the
+flat case of `StorefrontShippingTypeTest`, written with that commit, used it, and passed only because the order
+writer's half read everything that was not `percentage` as an amount. That case now uses the word the platform writes,
+with the vocabulary set out beside it. Three columns, three vocabularies: `products.discount_type` says `percent` and
+`flat`, `coupons.discount_type` says `percentage` and `amount`, and this one says `percentage` and `flat`.
+
+**What was built.** `App\Services\Referral\ReferralDiscount::of()` is the one reader, and both names are delegates to
+it. The arithmetic of both branches is the arithmetic that was already here, so a cart of one group -- every cart with
+one seller in it -- answers the identical figure to the identical input, and a Saudi riyal cart is where it was. Two
+smaller corrections came with it rather than being slipped in: the two halves had disagreed about a type that is
+neither word, and the app's reading is the one kept, which is also the writer's own fallback, so a row somebody
+corrupts is charged what the customer was shown; and a cart whose total is zero -- a cart a coupon has covered in full
+-- answers 0 instead of dividing by it, where the copied line had no guard and reached `DivisionByZeroError` inside
+`generateOrder`.
+
+`tests/Feature/Referral/OneReferralDiscountReaderTest.php`, 12 cases, is the pin, and the criterion is `axis-d`:122
+under D1-05, CODED, financial, wanting review before it merges. Its teeth are worth stating because one of them nearly
+was not there: a cart row is visible only to the storefront its PRODUCT belongs to (`StorefrontCartScope`), so the
+first version of the Kuwaiti quote case passed with 0 because the cart read empty, not because the guard fired. With
+the product given `storefront_country`, removing the guard fails that case with 25 -- and that is the measurement that
+makes the case about the defect.
+
+**The sweep's own lesson.** Both of this round's money findings were in the same shape: a rule written in two places,
+one of them later corrected. The first net this programme ran asks which criteria have no test; the second asks which
+tests no document names; this is a third -- which figures are worked out twice -- and it has now found a defect each
+time it has been asked.

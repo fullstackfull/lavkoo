@@ -59,6 +59,7 @@ use App\Services\Storefront\OrderStorefrontSnapshot;
 use App\Services\SalesChannels\Dispatch\ChannelOrderMarker;
 use App\Enums\Address\AddressChannel;
 use App\Services\Address\OrderAddressService;
+use App\Services\Referral\ReferralDiscount;
 use App\Services\Referral\ReferralRewardService;
 use App\Services\Storefront\OneSellingCompanyPerOrder;
 
@@ -936,37 +937,12 @@ class OrderManager
         return null;
     }
 
+    /**
+     * The figure charged off this cart group, which is the figure the cart screen quoted: {@see ReferralDiscount::of()} answers both.
+     */
     public static function redeemReferralDiscount($referralCustomer, $totalAmount, $groupAmount): float|int
     {
-        if ($referralCustomer) {
-            $discountAmount = $referralCustomer->customer_discount_amount;
-            $validity = $referralCustomer->customer_discount_validity;
-            $type = $referralCustomer->customer_discount_validity_type;
-
-            $expirationDate = Carbon::parse($referralCustomer->created_at);
-            if ($type == 'day') {
-                $expirationDate->addDays($validity);
-            } else if ($type == 'week') {
-                $expirationDate->addWeeks($validity);
-            } else if ($type == 'month') {
-                $expirationDate->addMonths($validity);
-            } else {
-                return 0;
-            }
-
-            if (Carbon::now()->greaterThan($expirationDate)) {
-                return 0;
-            }
-
-            if ($referralCustomer->customer_discount_amount_type === 'percentage') {
-                return ($groupAmount * $discountAmount) / 100;
-            }
-            if (app(StorefrontCurrency::class)->currencyCodeInForce() !== null) {
-                return 0;
-            }
-            return ($discountAmount * $groupAmount) / $totalAmount;
-        }
-        return 0;
+        return ReferralDiscount::of(referralCustomer: $referralCustomer, totalAmount: $totalAmount, groupAmount: $groupAmount);
     }
 
     public static function generateReferBonusForFirstOrder(int|string $orderId): void

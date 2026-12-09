@@ -2,7 +2,6 @@
 
 namespace App\Utils;
 
-use Carbon\Carbon;
 use App\Models\Wishlist;
 use App\Models\OrderDetail;
 use App\Models\SupportTicket;
@@ -13,6 +12,7 @@ use App\Models\WalletTransaction;
 use App\Services\Customer\WalletPosting;
 use App\Services\Customer\CustomerWalletWriter;
 use App\Services\Customer\CustomerPointsWriter;
+use App\Services\Referral\ReferralDiscount;
 use App\Services\Storefront\LedgerOrigin;
 
 class CustomerManager
@@ -185,31 +185,9 @@ class CustomerManager
             }
 
             $referralCustomerCheck = ReferralCustomer::where('user_id', $user['id'])->where('is_used', 0)->first();
-            if (!empty($referralCustomerCheck)) {
-                $type = $referralCustomerCheck->customer_discount_amount_type;
-                $amount = $referralCustomerCheck->customer_discount_amount;
-                $validity = $referralCustomerCheck->customer_discount_validity;
-                $validityType = $referralCustomerCheck->customer_discount_validity_type;
 
-                $expirationDate = Carbon::parse($referralCustomerCheck->created_at);
-                if ($validityType == 'day') {
-                    $expirationDate->addDays($validity);
-                } else if ($validityType == 'week') {
-                    $expirationDate->addWeeks($validity);
-                } else if ($validityType == 'month') {
-                    $expirationDate->addMonths($validity);
-                } else {
-                    return 0;
-                }
-
-                if (Carbon::now()->greaterThan($expirationDate)) {
-                    return 0;
-                }
-                if ($type == 'flat') {
-                    return $amount;
-                }
-                return ($totalAmount * $amount) / 100;
-            }
+            // The whole cart is one group here, so the figure quoted is the figure the order writer charges: the same reader answers both.
+            return ReferralDiscount::of(referralCustomer: $referralCustomerCheck, totalAmount: $totalAmount, groupAmount: $totalAmount);
         }
         return 0;
     }

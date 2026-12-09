@@ -20,8 +20,8 @@ going quietly stale is indistinguishable from lying, so it is checked rather tha
   alike, whatever that pull request changes. The job that answers what a given change asks of a deployment is `What this change asks of a
   deployment`. A deployment, production data, a key change, a migration on production, a real payment or a change of a live financial or
   legal rule needs the owner's separate approval (charter section 4), and **G0 is open**.
-- **The tracker counts 1,574 MET, 118 CODED and 78 MISSING of 1,770 criteria across 359 requirements** — in code 1,692 of 1,770 (96%),
-  proven 1,574 of 1,770 (89%). Printed by `count.php`; the axis-by-axis table is in
+- **The tracker counts 1,574 MET, 119 CODED and 78 MISSING of 1,771 criteria across 359 requirements** — in code 1,693 of 1,771 (96%),
+  proven 1,574 of 1,771 (89%). Printed by `count.php`; the axis-by-axis table is in
   [EXECUTIVE_ASSESSMENT.md](./EXECUTIVE_ASSESSMENT.md), refreshed by one command (`tools/refresh_executive_assessment.php`).
 - **Every one of the 78 MISSING criteria is gated on something a branch cannot do**, measured row by row rather than estimated: an owner
   decision, a legal reading, a run on a device or in a store, the structure-only Saudi schema that is not in this repository, or a module
