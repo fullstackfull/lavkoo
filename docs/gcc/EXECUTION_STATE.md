@@ -6816,3 +6816,38 @@ branch, with the two parts and where the evidence is.
 **The merge stays a reviewed step** and is not taken under the standing delegation, because this narrows a reported tax figure: a seller who
 sells in two markets and holds a grant for one will, after merge, see a smaller number than they saw the day before. That is correct, it is
 the number the rest of the seller API already answers, and it is still a change to money a person is shown.
+
+## Round 19, forty-third pass -- a verdict of "not a gap" that rested on an invariant nothing tested
+
+The asymmetry net reports, every time it is run, that `Admin/Product/ProductController::update` and `::updateQuantity` refuse a typed stock
+figure with `stock_is_set_by_the_warehouse_sync` and that the vendor twins do not. The thirty-sixth pass filed it among the 18 differences
+that are "a ROLE" and not a gap. **That verdict was right and it was resting on nothing a test could see**, which this pass found by
+re-deriving it from the source rather than taking the classification on trust.
+
+The chain, as measured: `ProviderStockOwnership::controllingProvider()` answers a provider only while an APPROVED
+`provider_product_mappings` row exists with `stock_source = provider_sync` and a fresh `provider_stock_synced_at`. The only writer of an
+approved TorodPoint mapping is `ProviderMappingService::approve()`, reached from one screen,
+`Admin/Fulfillment/TorodMatchingController`. And `approve()` refuses, inside its own transaction and under the product's
+`lockForUpdate()`, any product that is not admin-owned and physical. So a seller's product can never be warehouse-controlled, and the FIVE
+seller-side writers of `current_stock` -- the vendor panel's `update` and `updateQuantity`, the seller API v3's `updateProduct` and its
+quantity update, and the seller API v2's `update` -- have nothing to protect. The asymmetry is a role.
+
+**The finding is that the invariant holding all five of them safe was enforced in exactly one line and tested nowhere.**
+`grep -rn "Only an admin-owned physical product" tests/` answered nothing. Relax that clause -- which reads like a tidiness check, not
+like a safety one -- and the five unguarded writers become an oversell: a seller types a figure over the warehouse's, the storefront sells
+what the warehouse does not hold, and nothing in the suite says a word.
+
+Three cases now hold it, in the file that owns the subject rather than a new one: a seller-owned product is refused by `approve()` with its
+exact message, nothing is written before the refusal, `controllingProvider()` answers null for it and a typed figure is kept -- which is
+precisely what the five writers do; a DIGITAL product is refused whoever owns it, because the clause has two halves and one test would have
+left the other free; and the matching screen does not even OFFER a seller's twin of an admin product with the same SKU and barcode, so
+nobody can approve it by mistake.
+
+EVIDENCE: `tests/Feature/Fulfillment/TorodStockOwnershipTest`, 89 tests / 355 assertions green on SQLite 8.3 (86 before this pass). TEETH
+measured in both places the clause appears, separately: drop `added_by` from `approve()`'s guard and 2 of the 3 fail, one reporting that a
+seller-owned product was mapped to the warehouse; drop it from `suggestionsFor()`'s candidate query and the seller twin is offered as a
+candidate, printed as `+ 1 => 2`.
+
+**No runtime line changed and no criterion is raised.** `axis-m`:429's own text is corrected to say that one of its 18 "not a gap" verdicts
+has been re-derived and pinned, and -- the part worth carrying forward -- that **the other 17 were written the same way**: a reading, not a
+measurement. That is where the next reader of that net should start.
