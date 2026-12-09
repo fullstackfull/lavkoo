@@ -18,11 +18,11 @@ use Tests\TestCase;
  * thing that genuinely differed -- and `getCustomerCartData()` to `CartService::customerOfTheCart()`. These statements are what stops the
  * seventh copy arriving: a till whose own method does the arithmetic again rather than asking for it.
  *
- * What this does NOT claim: `placeOrder()` on both `POSOrderController`s works the line figures out a second time when it writes the sale,
- * calling `filterSessionCartList`, `getCartTotalDiscountPrice` and `getCartSubtotalCalculation` directly (admin lines 229-295, vendor
- * 237-302). That is a separate pair of copies -- the quote and the sale -- and it is filed rather than folded into this collapse, because a
- * refactor that also moves what a sale writes is no longer a refactor. The tokens are therefore looked for inside the six methods' own
- * bodies, not across their files.
+ * The sale itself was the other pair of copies -- the quote and the sale -- and it is now collapsed too: both `placeOrder()` bodies moved
+ * into `App\Services\Pos\TillSaleWriter`, which takes the panel as a `LedgerActor` and is the only thing besides the service that may
+ * touch the arithmetic. The tokens are still looked for inside the six methods' own bodies, because that is where a seventh copy would be
+ * pasted; `test_no_till_file_holds_the_arithmetic_at_all()` is the wider statement that the collapse made possible, and the two together
+ * say a till may neither calculate inside a delegation nor keep a calculation anywhere else in its file.
  */
 final class TheTillCalculatorHasOneOwnerTest extends TestCase
 {
@@ -118,6 +118,31 @@ final class TheTillCalculatorHasOneOwnerTest extends TestCase
         }
 
         $this->assertSame([], $calculating, "these till methods are a second copy of the calculation, not a request for it:\n" . implode("\n", $calculating));
+    }
+
+    /**
+     * And no till file holds the arithmetic at all, which only became true when the sale moved.
+     *
+     * Until `placeOrder()` was collapsed into {@see \App\Services\Pos\TillSaleWriter}, both `POSOrderController`s called
+     * `filterSessionCartList`, `getCartTotalDiscountPrice` and `getCartSubtotalCalculation` directly to write a sale, which is why the
+     * statement above reads method bodies rather than whole files. Nothing in the six does now, so the stronger statement can be made:
+     * an instrument named here may appear in the service, in the one sale writer, and in no till.
+     */
+    public function test_no_till_file_holds_the_arithmetic_at_all(): void
+    {
+        $calculating = [];
+
+        foreach (self::TILLS as $till) {
+            $source = (string) file_get_contents(base_path($till));
+
+            foreach (self::ARITHMETIC as $instrument) {
+                if (str_contains($source, $instrument)) {
+                    $calculating[] = $till . ' mentions ' . $instrument;
+                }
+            }
+        }
+
+        $this->assertSame([], $calculating, "a till is working the figures out somewhere in its own file:\n" . implode("\n", $calculating));
     }
 
     /**

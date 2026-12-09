@@ -122,29 +122,33 @@ final class TheReceiptAddsUpToWhatIsChargedTest extends PosTillTestCase
     /**
      * The tax rows' base is the derived net too.
      *
-     * Read as source rather than driven, and said plainly: reaching the `order_taxes` rows needs a tax setup this harness does not build,
-     * and `BuildsTaxModuleWorld` creates `order_taxes` itself, which the point-of-sale harness already creates from the real migrations.
-     * The substitution is the same one the two statements above drive, in the same loop of the same two methods, so what is checked here
-     * is that neither controller still computes a tax base from the cart's frozen discount.
+     * Read as source rather than driven, and said plainly: reaching the `order_taxes` rows needs a tax setup this harness does not
+     * build, and `BuildsTaxModuleWorld` creates `order_taxes` itself, which the point-of-sale harness already creates from the real
+     * migrations. The substitution is the same one the two statements above drive, in the same loop of the same sale, so what is checked
+     * here is that no till computes a tax base from the cart's frozen discount any more.
+     *
+     * The sale itself now lives in ONE place -- the two `placeOrder` bodies were collapsed into `App\Services\Pos\TillSaleWriter`
+     * because a correction like this one had to be written twice -- so the positive half reads the writer, and the negative half is a
+     * census over the whole of `app/`: a copy of the frozen-discount arithmetic must not come back ANYWHERE, not merely stay out of the
+     * two files it used to live in.
      */
-    public function test_neither_till_bases_a_tax_row_on_the_discount_the_cart_froze(): void
+    public function test_no_till_bases_a_tax_row_on_the_discount_the_cart_froze(): void
     {
-        foreach ([
-            'app/Http/Controllers/Admin/POS/POSOrderController.php',
-            'app/Http/Controllers/Vendor/POS/POSOrderController.php',
-        ] as $controller) {
-            $source = (string) file_get_contents(base_path($controller));
+        $frozen = "(\$item['price'] - \$item['discount']) * \$item['quantity']";
+        $copies = [];
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(base_path('app')));
 
-            $this->assertStringNotContainsString(
-                "(\$item['price'] - \$item['discount']) * \$item['quantity']",
-                $source,
-                $controller . ' still works a tax base out from the discount the cart froze when the line was added',
-            );
-            $this->assertStringContainsString(
-                "\$finalAmount = \$cartSubTotalCalculation['productSubtotal'];",
-                $source,
-                $controller . ' should take the tax base from the same instrument the order total is built from',
-            );
+        foreach ($files as $file) {
+            if ($file->isFile() && $file->getExtension() === 'php' && str_contains((string) file_get_contents($file->getPathname()), $frozen)) {
+                $copies[] = str_replace(base_path() . '/', '', $file->getPathname());
+            }
         }
+
+        $this->assertSame([], $copies, 'a tax base is worked out from the discount the cart froze when the line was added');
+        $this->assertStringContainsString(
+            "\$finalAmount = \$cartSubTotalCalculation['productSubtotal'];",
+            (string) file_get_contents(base_path('app/Services/Pos/TillSaleWriter.php')),
+            'the one till sale should take the tax base from the same instrument the order total is built from',
+        );
     }
 }

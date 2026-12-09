@@ -106,4 +106,38 @@ class ASaleRecordsThePanelThatRangItUpTest extends PosTillTestCase
         $this->assertSame([], $this->toastTypes(), 'the till reached the empty-sale refusal first');
         $this->assertSame(0, DB::table('orders')->count(), 'a refused sale wrote an order');
     }
+
+    /**
+     * And the scope of the read the sale is PRICED from, which nothing covered.
+     *
+     * Measured while proving the teeth of this collapse: dropping the vendor filter from the sale's pricing read leaves
+     * `Security\VendorPosOwnershipTest` entirely green at 20 / 20. That test drives the cart routes and the read INSIDE the
+     * transaction -- the one the lines are written from -- so the line for another seller's product is skipped either way and the test
+     * is satisfied. The pricing read is a different read, made before the transaction, and `PosSaleTotal` is built from it: with it
+     * unscoped, the sale's TOTAL counts goods the sale then writes no line for, which is an order charged for something it does not
+     * contain.
+     *
+     * So this statement is about the figure, not about the line: a vendor till holding another seller's product charges for its own
+     * goods only. It is green with the scope rule and red without it, which is the gap the ownership test could not see.
+     */
+    public function test_a_vendor_till_prices_only_its_own_goods(): void
+    {
+        $this->shelfProduct(id: 1, stock: 10, till: self::VENDOR_TILL, price: 100.0);
+        DB::table('sellers')->insert(['id' => 8, 'f_name' => 'Another vendor', 'status' => 'approved']);
+        DB::table('products')->insert([
+            'id' => 2, 'name' => 'Another sellers product', 'slug' => 'another-sellers-product', 'code' => 'CODE2',
+            'added_by' => 'seller', 'user_id' => 8, 'seller_id' => 8, 'seller_is' => 'seller', 'product_type' => 'physical',
+            'current_stock' => 10, 'unit_price' => 500.0, 'variation' => json_encode([]), 'choice_options' => json_encode([]),
+            'colors' => json_encode([]), 'images' => json_encode([]), 'status' => 1, 'request_status' => 1,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $this->givenCartAtTill(till: self::VENDOR_TILL, lines: [1 => 1, 2 => ['quantity' => 1, 'price' => 500.0]]);
+
+        $this->placeSaleAtTill(till: self::VENDOR_TILL, amount: 600.0);
+
+        $this->assertSame(['success'], $this->toastTypes(), 'the sale was refused');
+        $this->assertSame(100.0, (float) DB::table('orders')->sole()->order_amount, 'the sale was priced with another sellers goods in it');
+        $this->assertSame(1, DB::table('order_details')->count(), 'the sale wrote a line for another sellers product');
+        $this->assertSame(10, (int) DB::table('products')->where('id', 2)->value('current_stock'), 'the sale took another sellers stock');
+    }
 }
