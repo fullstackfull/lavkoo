@@ -8235,3 +8235,46 @@ all four surfaces, so they are `#181` rather than a line in a commit about money
 `Feature/Fulfillment` + `Feature/Money` 1,946 (52,844 assertions), `Unit/Ci` + `Feature/Storefront` 6,382 (109,180). TEETH: reverting
 v2's un-pay refusal turns 3 of 16 red and either key turns the sentence test red; the four gates' teeth are the five-red measurement
 that preceded them. The migration register moved twice, both times by one test-file count on `orders`, and was regenerated.
+
+## Round 19, sixty-seventh pass -- one till calculator, where there were six
+
+`calculateCartItemsData()` is what every point-of-sale screen of both panels prints its figures from: the item count, the quantity, the
+subtotal, the tax, the discount on the goods, the total a cashier reads out. The repository held **six copies of it** --
+`Admin\POS\CartController`, `Admin\POS\POSController`, `Admin\POS\POSOrderController` and the same three under `Vendor\POS` -- and the six
+were identical for 67 lines but for ONE: the admin copies fetched the cart's products unscoped, the vendor copies scoped the fetch to the
+signed-in seller. `getCustomerCartData()` was the same story in miniature: six copies of one session read, with no role difference at all.
+
+**Why it was worth a pass.** The duplication had a measured cost in this very round: every point-of-sale defect of rounds 18 and 19 -- the
+digital-sale 500 of `#153`, the clearance type of `#172`, the till money labels of `#43` -- had to be corrected in three or more copies, and
+the only thing stopping the fourth being missed was somebody noticing. Six copies of one calculation is five places a rounding rule can
+stay wrong with nothing to say so.
+
+**Measured first, collapsed second.** `tests/Feature/Pos/TheSixTillsPriceOneCartAlikeTest.php` drives all six through their own protected
+methods and pins what each answers to the last figure: the admin tills 320.00 over 2 lines and 5 units, the vendor tills 120.00 over 1 line
+and 3 units, an empty counter priced as zeros rather than as absent, and the whole key shape the screens read. It ran **19 tests / 154
+assertions green BEFORE a line of the collapse was written**, and the same 19 / 154 after. That pair of runs is the whole claim the commit
+makes: no figure moved.
+
+**Where the calculation lives now.** `CartService`, which already owned every instrument it uses -- `filterSessionCartList`,
+`getCartTotalDiscountPrice`, `getCartSubtotalCalculation`, `getTotalCalculation`. It takes the one thing that genuinely differed as a
+callback, `productsOfTheseIds`, so the scope rule stays with the panel whose rule it is and the arithmetic happens once;
+`customerOfTheCart()` is its companion for the session read. The six methods are now four-line delegations, and the imports the collapse
+orphaned are gone (`StorefrontCatalog` in all six, `Str` in the vendor sale controller).
+
+**TEETH, both directions.** Adding `+ 1` to the subtotal the service answers turns **18 of the 19** characterization tests red -- every one
+of the six copies at once, which is the point of having one. The 19th, the test that asserts the three copies of a panel agree, stays green:
+with a single calculator they can no longer disagree, which is exactly why the figures are pinned BY VALUE and not only against each other.
+In the other direction, pasting a single `filterSessionCartList` call back into the admin cart till turns
+`tests/Unit/Architecture/TheTillCalculatorHasOneOwnerTest.php` red, naming the file and the instrument. That guard reads each of the six
+methods' own bodies, requires the delegating call, refuses any of the calculation's instruments, caps a delegation at 30 lines so a copy
+pasted in BELOW one is caught, and pins the service's calculator as the long one so the collapse cannot be undone by emptying it.
+
+**Filed, not folded in (`#183`).** `placeOrder()` on both `POSOrderController`s works the line figures out a SECOND time when it writes the
+sale (admin 229-295, vendor 237-302). That is a different pair of copies -- the quote and the receipt -- and it matters more than the six did,
+because the six could only disagree with each other while these two can disagree with what the customer was shown. Folding it into a
+refactor would stop the refactor being one, so the guard's instrument list is read against the six methods' bodies rather than their files,
+and both the guard and the commit say so in as many words.
+
+**Gates at `d617f6e4`:** leak-guard clean, arabic-review-guard clean, `resources/lang` untouched, documentation-only `false`. The migration
+register did not move. Suites green: `Feature/Pos` + `Feature/Storefront` **6,203 tests (36,392 assertions)**, and
+`TheTillCalculatorHasOneOwnerTest` 5/10. `237a4c92` sorts the one import the collapse put out of order.
