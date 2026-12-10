@@ -2,15 +2,12 @@
 
 namespace App\Http\Controllers\Admin\POS;
 
-use App\Contracts\Repositories\OrderRepositoryInterface;
-use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Enums\LedgerActor;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Services\POSService;
 use App\Services\Pos\TillCounter;
 use App\Services\Pos\TillSaleWriter;
-use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Exception;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -24,8 +21,6 @@ class POSOrderController extends BaseController
 {
 
     public function __construct(
-        private readonly OrderRepositoryInterface                   $orderRepo,
-        private readonly VendorRepositoryInterface                  $vendorRepo,
         private readonly POSService                                 $POSService,
         private readonly TillSaleWriter                             $tillSaleWriter,
         private readonly TillCounter                                $tillCounter,
@@ -35,6 +30,24 @@ class POSOrderController extends BaseController
     }
 
     /**
+     * The receipt screen of one counter sale, which this panel already has, in one place.
+     *
+     * `admin-views.pos.order.order-details` has exactly one owner that can fill it:
+     * {@see \App\Http\Controllers\Admin\Order\OrderController::getView}, at `admin/orders/details/{id}`, which composes the
+     * twenty variables the screen reads -- `previousOrder`, `nextOrder` and `totalDelivered` among them -- and refuses an order
+     * that is not there with `Order_not_found`. This method held a second, half-filled copy: it passed `order` and nothing else,
+     * so the view raised `Undefined variable $previousOrder` the moment it was reached.
+     *
+     * It was never reached. The body was the vendor's copied whole, gate and all: it read `auth('seller')->id()`, looked a VENDOR
+     * up by it and refused when `$vendor['pos_status'] == 0`. On the admin panel that id is null, no vendor row matches, and
+     * `null == 0` holds -- so every reader was warned `access_denied!!` and redirected, measured as a 302 to `/`. The admin till
+     * asks no such question anywhere else ({@see POSController::index} has no seller gate), and nothing in the views or the
+     * panel's JavaScript posts to this route.
+     *
+     * So the route forwards to the screen's owner instead of keeping a copy that cannot be drawn. A reader whose employee role
+     * carries `pos` but not `orders` is refused there by `module:orders`, which is the panel's own permission system answering
+     * and not this method's question; `generate-invoice` is the route that chose to widen its own module list for the till.
+     *
      * @param Request|null $request
      * @param string|null $type
      * @return View|Collection|LengthAwarePaginator|callable|RedirectResponse|null
@@ -42,15 +55,7 @@ class POSOrderController extends BaseController
      */
     public function index(?Request $request, ?string $type = null): View|Collection|LengthAwarePaginator|null|callable|RedirectResponse
     {
-        $vendorId = auth('seller')->id();
-        $vendor = $this->vendorRepo->getFirstWhere(params: ['id' => $vendorId]);
-        $getPOSStatus = getWebConfig('seller_pos');
-        if ($vendor['pos_status'] == 0 || $getPOSStatus == 0) {
-            ToastMagic::warning(translate('access_denied!!'));
-            return redirect()->back();
-        }
-        $order = $this->orderRepo->getFirstWhere(params: ['id' => $type], relations: ['details', 'shipping', 'seller']);
-        return view('admin-views.pos.order.order-details', compact('order'));
+        return redirect()->route('admin.orders.details', [$type]);
     }
 
     /**

@@ -2,15 +2,12 @@
 
 namespace App\Http\Controllers\Vendor\POS;
 
-use App\Contracts\Repositories\OrderRepositoryInterface;
-use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Enums\LedgerActor;
 use App\Enums\ViewPaths\Vendor\POSOrder;
 use App\Http\Controllers\BaseController;
 use App\Services\POSService;
 use App\Services\Pos\TillCounter;
 use App\Services\Pos\TillSaleWriter;
-use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Exception;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -24,8 +21,6 @@ class POSOrderController extends BaseController
 
 
     public function __construct(
-        private readonly OrderRepositoryInterface                   $orderRepo,
-        private readonly VendorRepositoryInterface                  $vendorRepo,
         private readonly POSService                                 $POSService,
         private readonly TillSaleWriter                             $tillSaleWriter,
         private readonly TillCounter                                $tillCounter,
@@ -34,6 +29,22 @@ class POSOrderController extends BaseController
     }
 
     /**
+     * The receipt screen of one counter sale, which this panel already has, in one place.
+     *
+     * `vendor-views.pos.order.order-details` has one owner that can fill it:
+     * {@see \App\Http\Controllers\Vendor\Order\OrderController::getView}, at `vendor/orders/details/{id}`, which asks whose
+     * order it is (`['id' => $id, 'seller_id' => $vendorId, 'seller_is' => 'seller']`), refuses what is not this seller's with
+     * `Order_not_found`, and composes the nine variables the screen reads.
+     *
+     * What stood here was a `getOrderDetails()` that no route and no caller reached -- the vendor POS group registers
+     * `placeOrder`, `cancelOrder` and `view-hold-orders` and no fourth action -- and that could not have drawn the screen if it
+     * had been reached: it named `POSOrder::ORDER_DETAILS[VIEW]`, and {@see POSOrder} declares `ORDER_PLACE`, `CANCEL_ORDER` and
+     * `HOLD_ORDERS` only, so the line was an undefined constant. It also read the order by id ALONE, where the live screen asks
+     * whose it is, which is the one thing a vendor screen must not get wrong.
+     *
+     * `index()` is declared because {@see \App\Contracts\ControllerInterface} requires it of every controller, and it forwards
+     * to the screen's owner rather than keeping a copy.
+     *
      * @param Request|null $request
      * @param string|null $type
      * @return View|Collection|LengthAwarePaginator|callable|RedirectResponse|null
@@ -41,25 +52,7 @@ class POSOrderController extends BaseController
      */
     public function index(?Request $request, ?string $type = null): View|Collection|LengthAwarePaginator|null|callable|RedirectResponse
     {
-        return $this->getOrderDetails(id: $type);
-    }
-
-    /**
-     * @param string $id
-     * @return View|RedirectResponse
-     * @throws Exception
-     */
-    public function getOrderDetails(string $id): View|RedirectResponse
-    {
-        $vendorId = auth('seller')->id();
-        $vendor = $this->vendorRepo->getFirstWhere(params: ['id' => $vendorId]);
-        $getPOSStatus = getWebConfig('seller_pos');
-        if ($vendor['pos_status'] == 0 || $getPOSStatus == 0) {
-            ToastMagic::warning(translate('access_denied!!'));
-            return redirect()->back();
-        }
-        $order = $this->orderRepo->getFirstWhere(params: ['id' => $id], relations: ['details', 'shipping', 'seller']);
-        return view(POSOrder::ORDER_DETAILS[VIEW], compact('order'));
+        return redirect()->route('vendor.orders.details', [$type]);
     }
 
     /**

@@ -9131,3 +9131,55 @@ scope at all, where the panel's live screen (`Vendor\Order\OrderController::getV
 panel, finds no vendor row, and `null == 0` holds, so `POST admin/pos/order-details/{id}` -- which is routed, and which
 `StaffOrderRoutes` already gives the rule `order.route:id` -- always warns `access_denied!!` and redirects. Nothing in the
 views or the admin JavaScript links it, and the admin till itself asks no such question. One increment, next.
+
+## Round 19, eightieth pass -- a receipt screen that could not be drawn, in two copies
+
+**What was wrong.** `POST admin/pos/order-details/{id}`, the route a cashier would follow to read a past counter sale, answered
+every reader with a redirect and nothing else. `Admin\POS\POSOrderController::index` was the vendor's method copied whole, gate
+and all: it read `auth('seller')->id()`, looked a VENDOR up by that id, and refused when `$vendor['pos_status'] == 0`. On the
+admin panel the id is null, no vendor row matches, and `null == 0` holds -- so the body always warned `access_denied!!` and
+redirected. Measured: **302 to `/`**, for an order that exists, at a panel whose till asks no such question anywhere else
+(`Admin\POS\POSController::index` has no seller gate).
+
+And with the gate removed it still could not draw the screen. The body passed `order` and nothing else, where
+`admin-views.pos.order.order-details` reads three more variables; measured in order, each one at a time:
+`Undefined variable $previousOrder`, then `$nextOrder`, then `$totalDelivered`. A 500 instead of a 302.
+
+**The screen already has an owner that fills it.** `Admin\Order\OrderController::getView`, at `admin/orders/details/{id}`,
+chooses that same view for a POS order (`$order['order_type'] === 'default_type' ? 'admin-views.order.order-details' :
+'admin-views.pos.order.order-details'`), composes the twenty variables it reads, and refuses an order that is not there with
+`Order_not_found`. So the till's route forwards there rather than keeping a second, half-filled copy:
+`redirect()->route('admin.orders.details', [$type])`, measured as a **302 to `/admin/orders/details/{id}`**. `index()` stays
+because {@see App\Contracts\ControllerInterface} requires it of every controller. A reader whose employee role carries `pos` but
+not `orders` is refused at the forward's destination by `module:orders`, which is the panel's own permission system answering and
+not this method's question -- `generate-invoice` is the route that chose to widen its own module list for the till, and it was
+left as it is.
+
+**The vendor's copy was worse, and reached by nothing at all.** `Vendor\POS\POSOrderController::getOrderDetails()` was routed by
+no route and called by nothing but its own unrouted `index()` -- the vendor POS group registers `placeOrder`, `cancelOrder` and
+`view-hold-orders` and no fourth action. It named `POSOrder::ORDER_DETAILS[VIEW]`, and `App\Enums\ViewPaths\Vendor\POSOrder`
+declares `ORDER_PLACE`, `CANCEL_ORDER` and `HOLD_ORDERS` only, so the view line was an undefined constant: the method could not
+have rendered anything whatever reached it. It also read the order by **id alone**, where the panel's live screen
+(`Vendor\Order\OrderController::getView`) asks `['id' => $id, 'seller_id' => $vendorId, 'seller_is' => 'seller']` and refuses
+what is not that seller's. It is deleted, and `index()` forwards to `vendor.orders.details` the same way.
+
+**What came off the two controllers.** `OrderRepositoryInterface` and `VendorRepositoryInterface` are injected by neither POS
+order controller any more, and `ToastMagic` is imported by neither: the one refusal either of them made was the copied gate's.
+
+`Pos\TheTillsReceiptScreenHasOneOwnerTest` is 5 statements and 10 assertions: the admin route forwards to the owner for a real
+sale's id, no reader is refused with the vendor guard's warning any more (the toast bag is read, not only the status), the
+vendor's `index` forwards to its own SCOPED screen, the deleted copy is gone and the constant it named is still undeclared, and
+neither till file renders either receipt view itself -- which is how a second half-filled copy arrives.
+
+`Support\StaffOrderInventory`'s reason for this controller said it "reads a POS order by id"; it now says it forwards a reader
+to the orders screen, which the `order.route:id` rule of `StaffOrderRoutes` narrows before the forward. That rule is unchanged,
+and `StaffScope\StaffOrderRoutesTest` with `StaffOrderRouteInventoryTest` is **45 passed, 2,704 assertions** on it.
+
+**The runs, and the one red the inventory change caused.** The first pair found it: `StaffScope\StaffScopeDocTest`'s
+`test_every_controller_of_the_order_survey_is_in_the_doc_with_its_counts` goes red when a reason in the inventory and the row in
+`GCC-14C-STAFF-COUNTRY-SCOPES.md` stop matching, which is what it is for. The sentence lives in TWO inventories --
+`StaffOrderInventory` and `StaffProductInventory`, the second with a longer tail about the delegation hop -- and in two rows of the
+doc. All four say the same thing now, and the targeted run (`StaffScopeDocTest`, `StaffProductRouteInventoryTest`,
+`StaffOrderRouteInventoryTest`) is **50 passed, 1,441 assertions**. Run A, `tests/Feature/Pos` with the architecture guards:
+**632 passed, 150 skipped, 3,017 assertions**. Run B, the vendor-ownership security file with the whole of
+`tests/Feature/StaffScope`: **863 passed, 12 skipped, 21,479 assertions**. No reds in either, on the tree this pass commits.

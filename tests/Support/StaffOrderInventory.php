@@ -93,7 +93,7 @@ final class StaffOrderInventory
         ],
         POSOrderController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 2',
-            'reason' => 'Places a POS order only when every product of the cart is the employee\'s, and reads a POS order by id. Every action has a rule in StaffOrderRoutes.',
+            'reason' => 'Places a POS order only when every product of the cart is the employee\'s, and forwards a reader of one POS order to the orders screen, which the order.route:id rule narrows before the forward. Every action has a rule in StaffOrderRoutes.',
         ],
         CustomerController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 3',
