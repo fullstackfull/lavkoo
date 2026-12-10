@@ -54,7 +54,10 @@ class ProductAddRequest extends Request
             'unit_price' => 'required' . '|' . 'numeric' . '|' . 'gt' . ':0',
             'discount' => 'required' . '|' . 'gt' . ':-1',
             'shipping_cost' => 'required_if' . ':' . 'product_type' . ',==,' . 'physical' . '|' . 'gt' . ':-1',
-            'code' => ['required', 'regex:/^[a-zA-Z0-9]+$/', $codeScope->uniqueRuleForCode(country: $country)],
+            // Six to twenty characters, the bound this form's own two messages name and both add screens carry as
+            // `minlength`: the browser's is ignored by a plain POST, and a code outside it can be saved again by no
+            // screen -- the panel's edit form refuses one over twenty, seller API v3 refuses both ends.
+            'code' => ['required', 'min:6', 'max:20', 'regex:/^[a-zA-Z0-9]+$/', $codeScope->uniqueRuleForCode(country: $country)],
             // The barcode comes off a box, not from us: optional, and unique inside the country the product is
             // saved in, so two products of one country can never answer the same scan.
             'barcode' => ['nullable', 'regex:/^[a-zA-Z0-9\-]+$/', 'max:64', $codeScope->uniqueRuleForBarcode(country: $country)],

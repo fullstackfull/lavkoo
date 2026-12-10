@@ -9385,3 +9385,56 @@ caught by a second guard in another directory, and only a full shard run reads b
 attempt was 663 passed with the nine reds above, on the tree before the census was corrected). Run B, the vendor-ownership security
 file with the whole of `tests/Feature/StaffScope`: **863 passed, 12 skipped, 21,479 assertions**. No reds in either, on the tree this
 pass commits.
+
+## Round 19, eighty-fifth pass -- the add form carried two refusals' words and made neither, and a wider run found 22 reds
+
+**The bound that was only ever a message.** `ProductAddRequest::rules()` validated the product code as `['required',
+'regex:/^[a-zA-Z0-9]+$/', uniqueRuleForCode]` -- no minimum, no maximum -- while its own `messages()` has carried BOTH
+`code.max` ("please_ensure_your_code_does_not_exceed_20_characters") and `code.min`
+("code_with_a_minimum_length_requirement_of_6_characters") from the first commit. Two refusals the form had the words for and
+never made. Both add screens carry `minlength="6"` on the input
+(`admin-views/product/add/_general-setup.blade.php:192`, `vendor-views/product/add/_general-setup.blade.php:177`), which is the
+browser's rule and which a plain POST ignores.
+
+The other live write paths bound it, which is what makes the gap a defect rather than a choice:
+
+```
+panel add       ProductAddRequest:57              required  regex  --      --      unique(country)
+panel update    ProductUpdateRequest              required  regex  --      max:20  unique(country)
+seller API v3   v3/seller/ProductController:610   required  regex  min:6   max:20  unique(country)   add
+seller API v3   v3/seller/ProductController:1068  required  regex  min:6   max:20  unique(country)   update
+```
+
+So a product the panel created with a forty-character code can be saved again from nowhere: the panel's own edit form refuses
+it on `max:20`, and seller API v3 refuses it at both ends. `min:6|max:20` is on the add form now, and the comment beside it
+says where the bound comes from.
+
+**The edit form deliberately gains no minimum.** A bound on the add form governs rows not yet written; a bound added to the
+edit form would strand a row written before it existed, and the panel is the last editor a short-coded product has.
+`test_the_edit_form_refuses_a_code_past_twenty_and_still_carries_a_short_one` is that decision written down, so a later change
+has to argue with it rather than discover it.
+
+`Catalog\ProductFormGatesTest` is where this belongs -- its `addErrors()`/`updateErrors()` harness and its
+`test_the_other_rules_of_the_code_are_unchanged` already pin the regex on both forms -- and it grew six statements: three
+measured RED before the rule (five characters, one character, twenty-one characters), two that hold both ends of the bound
+inside it (six and twenty exactly), and the edit form's. **21 passed, 38 assertions**, from 18 passed and 3 failed.
+
+**Not touched, and already decided:** the two `Requests/API/v3/Product{Add,Update}Request` classes repeat the rule with a
+GLOBAL `unique:products`, and they are imported by `RestAPI/v3/seller/ProductController` and never type-hinted.
+`docs/gcc/GCC-14B-COUNTRY-SCOPED-CODES.md:395` item 12 and `docs/gcc/audits/2026-11-16-sku-barcode-lookup-map.md:31` both
+record them as dead and deliberately left alone, and `Catalog\ProductCodeLookupGuardTest` holds them in its register. Seller
+API v2's two code rules are the other asymmetry in the family -- its add applies no regex at all and its update demands
+`numeric` where every other path accepts letters -- and it is legacy; neither is this pass's.
+
+**And the run that proved it found 22 reds that are nobody's pass.** `tests/Feature/Catalog` with `tests/Feature/Storefront`:
+**6,607 passed, 6 skipped, 37,390 assertions, 22 failed**. Catalog is clean; all 22 are in `Storefront`, in four files, and
+all of them are one cause: `Storefront\PosOrderRecordsItsMarketTest`, `TheTillPricesItsCartInItsOwnMarketTest`,
+`TheTillsReceiptAndHeldCartsPrintTheirOwnMoneyTest`, `PosSingleCompanyTest` and `OrderMoneyRowCurrencyTest` drive the ADMIN
+panel till over products their world inserts as `added_by => 'seller'` (`tests/Support/BuildsPosSaleWorld.php:43`, written for
+the seller app's till), and the admin till has refused a seller's goods since `TillProductScope` landed -- the sale is refused
+by design, so the order is never written and every assertion about it fails. Each file's VENDOR data set passes. Measured with
+this pass's change stashed, so it is not this pass's: `PosOrderRecordsItsMarketTest` is 3 failed and 3 passed either way.
+
+Worth saying plainly rather than burying: the two standing shards (`Feature/Pos` with the architecture guards, and the
+vendor-ownership file with `Feature/StaffScope`) do not read `Feature/Storefront`, so this family has been red on the branch
+for several passes while every pass reported its own shards green. The next pass closes the 22 and widens what a pass runs.
