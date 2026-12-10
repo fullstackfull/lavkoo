@@ -29,9 +29,12 @@ use Tests\TestCase;
  * number. The panels ask the same service now, through `labelsAsked()`, which adds the one thing a screen has that a route has not: the page
  * of four it has printed since the first commit when nobody said how many. So the rule is declared once for all four screens.
  *
- * The refusal is worded for what it refuses. `you_can_not_generate_more_than_270_barcode` was true of 500 and a lie about 0, and the two API
- * routes answered a hard-coded English sentence that no locale could translate; all four now say `please_enter_from_1_to_270`, which is the
- * seller app's OWN key for this refusal, with the Arabic that app already carries.
+ * The panels' refusal is worded for what it refuses now. `you_can_not_generate_more_than_270_barcode` was true of 500 and a lie about 0, and
+ * it was in no language file in any spelling; the two screens say `please_enter_from_1_to_270`, which is the seller app's OWN key for this
+ * refusal, with the Arabic that app already carries.
+ *
+ * The two API routes are deliberately left exactly as they were, body and all: `Tests\Feature\Security\SellerApiBarcodeSheetTest` pins
+ * both, and the statement at the foot of this class says why and will go red if either is changed without that test being changed first.
  */
 class ABarcodeSheetPrintsTheLabelsAskedForTest extends TestCase
 {
@@ -43,6 +46,16 @@ class ABarcodeSheetPrintsTheLabelsAskedForTest extends TestCase
     private const SELLER = 9;
 
     private const SELLERS_PRODUCT = 5;
+
+    private const PANELS = [
+        'app/Http/Controllers/Admin/Product/ProductController.php',
+        'app/Http/Controllers/Vendor/Product/ProductController.php',
+    ];
+
+    private const ROUTES_THAT_KEEP_THE_OLD_LIMIT_RULE = [
+        'app/Http/Controllers/RestAPI/v2/seller/ProductController.php',
+        'app/Http/Controllers/RestAPI/v3/seller/ProductController.php',
+    ];
 
     /** Every figure measured above, and what a sheet may print for it. Null is a refusal. */
     private const FIGURES = [
@@ -215,27 +228,45 @@ class ABarcodeSheetPrintsTheLabelsAskedForTest extends TestCase
         }
     }
 
-    public function test_no_barcode_screen_spells_the_ceiling_for_itself(): void
+    public function test_every_barcode_screen_asks_the_service_how_many_labels_it_may_print(): void
     {
-        $readers = [
-            'app/Http/Controllers/Admin/Product/ProductController.php',
-            'app/Http/Controllers/Vendor/Product/ProductController.php',
-            'app/Http/Controllers/RestAPI/v2/seller/ProductController.php',
-            'app/Http/Controllers/RestAPI/v3/seller/ProductController.php',
-        ];
-
-        foreach ($readers as $reader) {
-            $source = file_get_contents(base_path($reader));
-
-            $this->assertStringNotContainsString(
-                '270',
-                str_replace('please_enter_from_1_to_270', '', $source),
-                "{$reader} spells the number of labels a sheet may print, which is ProductBarcodeSheetService's to say",
-            );
+        foreach (array_merge(self::PANELS, self::ROUTES_THAT_KEEP_THE_OLD_LIMIT_RULE) as $reader) {
             $this->assertMatchesRegularExpression(
                 '/(isAllowedQuantity|labelsAsked)\(/',
-                $source,
+                file_get_contents(base_path($reader)),
                 "{$reader} hands out a barcode sheet without asking ProductBarcodeSheetService how many labels it may print",
+            );
+        }
+    }
+
+    public function test_a_panel_screen_does_not_spell_the_ceiling_for_itself(): void
+    {
+        foreach (self::PANELS as $panel) {
+            $this->assertStringNotContainsString(
+                '270',
+                str_replace('please_enter_from_1_to_270', '', file_get_contents(base_path($panel))),
+                "{$panel} spells the number of labels a sheet may print, which is ProductBarcodeSheetService's to say",
+            );
+        }
+    }
+
+    /**
+     * The two seller API routes DO still spell 270, and on purpose: `Tests\Feature\Security\SellerApiBarcodeSheetTest` pins the older
+     * `$request->limit > 270` clause and the exact body of its 403, because the app's error handler shows the message of a 403 while the 200
+     * that clause used to answer with ends in a type error on the app's Download path. The clause reads a field the apps never send, so it
+     * refuses nothing they ask -- but what an app that DID send one gets is characterised behaviour, not this pass's to change. This
+     * statement is here so that the exception is a named one rather than a hole in the statement above it.
+     */
+    public function test_the_two_seller_api_routes_keep_the_old_limit_rule_that_their_own_test_pins(): void
+    {
+        foreach (self::ROUTES_THAT_KEEP_THE_OLD_LIMIT_RULE as $route) {
+            $source = file_get_contents(base_path($route));
+
+            $this->assertStringContainsString('limit', $source, "{$route} no longer reads the `limit` its own characterization test pins");
+            $this->assertStringContainsString(
+                'You can not generate more than 270 barcode',
+                $source,
+                "{$route} no longer answers the 403 body SellerApiBarcodeSheetTest pins; change that test first, with the apps in hand",
             );
         }
     }
