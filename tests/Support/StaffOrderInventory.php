@@ -4,7 +4,9 @@ namespace Tests\Support;
 
 use App\Http\Controllers\Admin\Customer\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\Deliveryman\DeliveryManCashCollectController;
 use App\Http\Controllers\Admin\Deliveryman\DeliveryManController;
+use App\Http\Controllers\Admin\Deliveryman\DeliverymanWithdrawController;
 use App\Http\Controllers\Admin\ExpenseTransactionReportController;
 use App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController;
 use App\Http\Controllers\Admin\Marketplace\FulfillmentController;
@@ -162,6 +164,14 @@ final class StaffOrderInventory
         PurchaseOrderController::class => [
             'class' => self::NOT_NEEDED, 'slice' => null,
             'reason' => 'Purchase orders to suppliers are not customer orders: they have no order, no order line and no country of their own.',
+        ],
+        DeliveryManCashCollectController::class => [
+            'class' => self::OUT, 'slice' => 'owner',
+            'reason' => 'The platform takes the cash a courier is holding, and the figure it acts on is the courier\'s wallet balance: the cash of every market\'s orders they delivered, in one column, with no market of its own. A courier belongs to no market in this schema either, so there is nothing to narrow the screen BY, and narrowing it by the orders behind the balance would show a restricted employee a share of a total the balance cannot be split into. StaffOrderRoutes names this family in its own note on the money switch; what a restricted employee may see or collect of a courier\'s cash is the owner\'s to say, and until then no scope middleware runs on this screen.',
+        ],
+        DeliverymanWithdrawController::class => [
+            'class' => self::OUT, 'slice' => 'owner',
+            'reason' => 'Deciding a courier\'s withdrawal request moves the same wallet balance, and is out for the same reason: StaffOrderRoutes\' note on the money switch already names this controller as outside that regime, with no scope middleware on it at all, because a courier belongs to no market.',
         ],
         InhouseShopController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 4', 'by' => 'the promotion screens',

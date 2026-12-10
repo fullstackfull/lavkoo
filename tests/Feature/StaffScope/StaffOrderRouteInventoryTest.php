@@ -2,7 +2,10 @@
 
 namespace Tests\Feature\StaffScope;
 
+use App\Http\Controllers\Admin\Deliveryman\DeliveryManCashCollectController;
+use App\Http\Controllers\Admin\OperationalCosts\ReportController;
 use App\Http\Controllers\Admin\Report\RefundTransactionController;
+use App\Http\Controllers\Admin\Settings\ThemeBuilderController;
 use App\Http\Controllers\Admin\TransactionController;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Staff\StaffCostRoutes;
@@ -260,6 +263,30 @@ class StaffOrderRouteInventoryTest extends TestCase
         Route::get('admin/zz-new-order-report', [NewOrderReaderController::class, 'index'])->middleware(['web', 'admin']);
 
         $this->assertContains(NewOrderReaderController::class, $this->unclassified());
+    }
+
+    /**
+     * The scan follows the markers that name a CALL one delegation hop out. This route needs it: `DeliveryManCashCollectController::getCashReceive`
+     * moves the courier's wallet through `App\Services\DeliveryManWalletService`, so its own body names no money record of an order at all.
+     */
+    public function test_a_route_whose_service_reads_the_money_of_the_orders_is_found_though_its_own_body_reads_none(): void
+    {
+        $this->assertSame(['POST admin/delivery-man/cash-receive/{id}'], $this->scanner->controllers()[DeliveryManCashCollectController::class]['orderRoutes']);
+    }
+
+    /**
+     * And the half that is deliberately NOT followed, which is why the hop is named per marker. `relation` is two halves in one: `->orders` names
+     * a call, and `['"]orders['"]\s*(?:=>|,|\))` matches the bare word. One hop out that word is a column heading, an option name or a view key,
+     * so this survey keeps `relation` to an action's own source. Measured on the three routes it would otherwise take: the cost reports' export
+     * (`translate('orders')` in `ReportExports::profit`), the theme builder (`'orders'` in `SectionRegistry`'s option list) and the Torod matching
+     * queue (`'orders' => $shipments->count()` in `ProviderCityReview::overview`).
+     */
+    public function test_a_marker_this_survey_keeps_to_an_actions_own_source_is_not_followed_into_a_service(): void
+    {
+        $found = $this->scanner->controllers();
+
+        $this->assertArrayNotHasKey(ReportController::class, $found);
+        $this->assertArrayNotHasKey(ThemeBuilderController::class, $found);
     }
 
     public function test_a_route_that_names_an_order_only_in_its_path_or_parameter_is_found(): void

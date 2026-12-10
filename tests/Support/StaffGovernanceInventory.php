@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\OperationalCosts\ContractController;
 use App\Http\Controllers\Admin\OperationalCosts\CostEntryController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\Settings\InhouseShopController;
+use App\Http\Controllers\Admin\Storefront\StorefrontLegalTextController;
 use App\Http\Controllers\Admin\ThirdParty\PaymentMethodController;
 use App\Http\Controllers\Admin\ThirdParty\SMSModuleController;
 use App\Http\Controllers\Admin\Vendor\VendorController;
@@ -67,6 +68,10 @@ final class StaffGovernanceInventory
         InhouseShopController::class => [
             'class' => self::NOT_NEEDED, 'slice' => null,
             'reason' => 'Reads admin 1 to build the in-house shop object (its created_at). It reaches no employee\'s row as an employee. The page itself is scoped in slice 4 (StaffPromotionRoutes).',
+        ],
+        StorefrontLegalTextController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'Reads the admins table for the NAMES of the employees who wrote and approved each legal text, so that the board can say who did (StorefrontLegalTextBoard). It reaches no employee\'s row as an employee: no role, no country, no switching off. The screen itself is one market\'s by its own path -- `{country}`, refused with a 404 unless it is a configured country -- and what an employee may write or approve on it is decided by StorefrontPermissionService, not by a scope.',
         ],
         ContractController::class => [
             'class' => self::NOT_NEEDED, 'slice' => null,

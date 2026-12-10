@@ -8669,3 +8669,84 @@ print" -- so the rule cannot quietly acquire a third copy.
 
 **Gates at `ca526aea` and at `7381f998`:** leak-guard clean, arabic-review-guard clean, `resources/lang` untouched, documentation-only
 `false`. The migration register has no drift: the new test file builds no table of its own.
+
+## Round 19, seventy-third pass -- a marker that names a call still names it one service out, and one that matches a string does not
+
+**What was wrong.** Every one of these route surveys read the source of an action's OWN body and stopped there. An action whose whole body is
+`return $this->someService->doIt($request);` therefore read as touching nothing at all, however much the service touches -- and this
+programme has spent four passes moving work out of controllers and into services, so the blind spot was growing by its own hand. The
+hand table each guard keeps for what the scan cannot see was the place that growth showed: the seventy-first pass put
+`POS\POSOrderController` into it with the note that "what is lost is the scan's sight of them".
+
+**The design, and why it is named per MARKER and not per survey.** The first attempt was one switch per survey, measured on all four
+surveys that have markers. It produced false positives in three of them, and reading every one showed the same mistake in two shapes:
+
+  - **governance, 21 false positives.** Its `audit trail` marker is narrowed ON PURPOSE to `AuditLog::` and `audit_logs`, excluding the
+    `AuditLogger` that forty controllers WRITE through, because recording a line is G1-08's business and not a screen that shows one. One
+    hop out the scan reads `AuditLogger::record`'s own source and defeats that exclusion exactly. That survey's own statement --
+    `test_the_scan_reads_the_writers_of_the_trail_as_no_part_of_this_survey` -- went red, which is the measurement working.
+  - **export, 1 false positive.** Its `file response` pattern ends in `\$`, so one hop out it matched `$request->file($imageKey)` inside
+    `FeaturesSectionService::getReliabilityUpdateData`: an upload being READ, not a file handed over. A settings screen,
+    `POST admin/pages-and-media/company-reliability`, entered a survey of the files that leave the panel. Its `fast excel` marker names a
+    library that reads a sheet as readily as it writes one, and put `POST admin/products/bulk-import` -- an IMPORT -- there too.
+  - **order, 3 false positives.** Its `relation` pattern is two halves in one. `->orders` names a call; `['"]orders['"]\s*(?:=>|,|\))`
+    matched `translate('orders')` as a spreadsheet column heading (`ReportExports::profit`), `'orders'` in a theme block's option list
+    (`SectionRegistry::blockTypes`) and `'orders' => $shipments->count()` in view data (`ProviderCityReview::overview`).
+  - **product, 1 false positive.** `product id in the request` matched `'product_ids' => ['type' => 'resource', 'label' => 'choose_products']`
+    in the theme builder's field SCHEMA, so `GET admin/theme/builder` read as a route that names a product.
+
+So the rule is not "this survey may hop" but "this MARKER may hop", and it divides on one line. A marker that names a CALL means the same
+thing whichever file performs it: a route whose service calls `Order::`, `productRepo`, `table('products')` or `Excel::download` reads
+orders, reads products, exports. A marker that matches a bare STRING does not, because one hop out the strings are field schemas, column
+headings, option lists and view keys that no route reads. `markersThroughOneDelegationHop()` returns the names a survey stands behind, the
+default is none, a marker left out is still read in the action's own source exactly as before, and a name in that list which the survey
+does not define raises a `LogicException` so that a typo cannot silently switch the hop off.
+
+**What the surveys see now.** Every gained route was read in its own source, and in the source of the method it delegates to, before it
+was accepted:
+
+  product    157 -> 161 routes, 49 -> 50 controllers
+  order      114 -> 117 routes, 32 -> 34 controllers
+  governance  28 ->  29 routes, 10 -> 11 controllers
+  export      64 ->  64 routes, 39 -> 39 controllers (inert on this tree, as its own docblock predicted: the name and path reading already
+                                                      finds today's exports, and the markers are there for the one called something else)
+
+  `POST admin/pos/order-place`                                             TillSaleWriter::place              productRepo
+  `POST admin/marketplace/purchase-orders/{id}/receive`                    PurchaseOrderService::receiveItem  a locked read and update of products
+  `POST admin/marketplace/returns/{id}/receive`                            ReturnLogisticsService::receive    the same, and a locked read of order_details
+  `POST admin/fulfillment-providers/torod-point/matching/{mapping}/retire` ProviderMappingService::retire     reads products.fulfillment_provider
+  `POST admin/delivery-man/cash-receive/{id}`                              DeliveryManWalletService::collect  DeliverymanWallet
+  `POST admin/delivery-man/withdraw-update-status/{id}`                    the same wallet
+  `GET admin/storefronts/{country}/legal-texts`                            StorefrontLegalTextBoard::of       Admin::query(), for the names of who wrote and approved each text
+
+**The finding inside the bookkeeping, which is what a survey is for.** The two courier routes are money actions on a courier's wallet
+that NO scope middleware runs on: their group carries `module:people` and nothing else. `StaffOrderRoutes`' own note on the money switch
+already said so for `DeliverymanWithdrawController`, and gave the reason -- a delivery man belongs to no market in this schema -- but it
+counted TWO screens outside that regime where there are three, and the cash collection was the one it did not name. That note is
+corrected. Both screens are filed `out of slice 6 (owner)`, which is where this survey has always kept a figure that cannot be told apart
+by country: not `not needed`, which would be a reclassification standing in for work, and not `scoped`, which would claim a narrowing no
+middleware performs. The legal-text screen is `not needed` on the precedent of the two screens that already read the admins table for a
+name (`VendorController`, `InhouseShopController`): it reaches no employee's row AS an employee, and it is one market's screen by its own
+path, `{country}`, refused with a 404 unless it is a configured country.
+
+**Two teeth, and what each proved.** Adding `product id in the request` to the product survey's hop list turned
+`test_a_marker_that_matches_a_bare_string_is_not_followed_into_a_service` red -- "Failed asserting that an array does not contain
+'GET admin/theme/builder'". Taking `wallet` off the order survey's list turned the other probe into an error, "Undefined array key
+...DeliveryManCashCollectController", and failed `test_every_classified_controller_still_reads_orders_or_names_one` with it. Both files
+were restored byte for byte, checked with `diff`.
+
+The probes themselves were first written as a fixture controller and a fixture service under `tests/Support/StaffProbe`, and the hop
+refused to follow them -- correctly, because it follows a method only where it is declared under `app/` or `Modules/`, which is how it
+refuses to walk into the framework. So they pin the real code instead, which is the better probe: the till's sale and the courier's cash
+for the half that is followed, the theme builder and the cost reports for the half that is not.
+
+**One thing measured and found clean.** The export survey's `file response` pattern goes wrong one hop out, so the question was whether it
+also goes wrong in its own reading. It does not: the three admin routes it matches there are `FileManagerController::download`,
+`SiteMapController::getDownload` and `LiveVerificationController::download`, each a real `->download($path)`. The marker needs no
+narrowing; it needs to stay out of the hop, which is where it is recorded.
+
+**The run.** `tests/Feature/StaffScope` is the only suite that reads these surveys, and it is green: 850 tests / 21,342 assertions before,
+854 / 21,369 after. The four tests are the four probes, and they carry six of the twenty-seven new assertions; the other twenty-one are the
+guards that loop over whatever each survey found, which now find four controllers and eight routes more. The migration register moved by
+one row and one number -- the `orders` table's reachability count, 644 test files to 645 -- because
+`tests/Support/StaffRouteScanner.php`'s new note names the word.

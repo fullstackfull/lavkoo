@@ -36,6 +36,18 @@ final class StaffProductRouteScanner extends StaffRouteScanner
         return self::SOURCE_MARKERS;
     }
 
+    /**
+     * The four that name a CALL go one hop out: a route that hands its work to `TillSaleWriter` or `ProviderMappingService` reads products exactly as much as one that
+     * calls the repository itself. `product id in the request` does not, because one hop out that string is a field name: it put `GET admin/theme/builder` into the
+     * survey on the `'product_ids' => ['type' => 'resource', 'label' => 'choose_products']` of the theme builder's own field schema, which reads no product.
+     *
+     * @return list<string>
+     */
+    protected function markersThroughOneDelegationHop(): array
+    {
+        return ['repository', 'model', 'manager', 'table'];
+    }
+
     protected function nameReasons(RoutingRoute $route): array
     {
         $reasons = [];
