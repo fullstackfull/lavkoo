@@ -9046,9 +9046,21 @@ evidence, and each wants its own increment:
     to the in-house shop: `OrderService::getPOSOrderData()` writes `orders.seller_is = 'admin'`, and
     `OrderManager::getAddOrderTransactionsOnGenerateOrder()` reads that to pick the shop the `order_transactions` row pays.
     But `TillProductScope::whereOf(Admin)` is EMPTY, so the four single-product reads accept a SELLER's product: the stock
-    comes off the seller's product, `order_details.seller_id` names the seller, and the in-house shop is paid. The green
-    statement `test_the_admin_till_quick_views_a_sellers_product_because_its_shelf_is_the_whole_catalogue` is that
-    behaviour measured, and the next pass flips it with the reproducer first.
+    comes off the seller's product and `order_details.seller_id` names the seller while the order says `seller_is =
+    'admin'`. The green statement
+    `test_the_admin_till_quick_views_a_sellers_product_because_its_shelf_is_the_whole_catalogue` is that behaviour
+    measured, and the next pass flips it with the reproducer first.
+
+    **Correction, written the moment it was checked:** the sentence above said at first that the in-house shop is PAID for
+    such a sale, through the `order_transactions` row. That is wrong, and the pass that follows this one is what caught it.
+    `OrderManager::getAddOrderTransactionsOnGenerateOrder()` is called from ONE place, `OrderManager::generateOrder()` --
+    the web and API checkout -- and the till does not go through it: `TillSaleWriter` writes its order row from
+    `OrderService::getPOSOrderData()` directly and writes NO transaction row, which is why `order_transactions` is not in
+    `BuildsPosSchema` at all and no till test has ever missed it. So the shop that is paid is not the question here; what
+    is measurable is that one sale is recorded as the in-house shop's by `orders.seller_is` and as the seller's by
+    `order_details.seller_id`, that the stock leaves a product the admin till's own catalogue never offered, and that
+    `SellerOrderBreakdownService` reads a transaction row the till never wrote. The claim is narrower than it was and it
+    is still a defect.
   - **the admin's POS order details.** `Admin\POS\POSOrderController::index` is the vendor's method copied whole, gate
     and all: it reads `auth('seller')->id()`, looks a VENDOR up by it, and refuses when `$vendor['pos_status'] == 0`. On
     the admin panel that id is null, no row matches, and `null == 0` is true -- so the screen always warns
