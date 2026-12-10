@@ -23,9 +23,14 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * only axis of variation among the six.
  *
  * This test is the characterization that lets those 400 lines become one. It pins the figures each of the six answers for the same
- * cart, and it pins the role: a vendor till prices its own shop's goods and does not price the in-house shop's, an admin till prices
- * either. Written BEFORE the collapse and unchanged by it, so it is evidence that no figure moved rather than a description of
- * whatever the new code does.
+ * cart, and it pins the role: each till prices the goods of the shop whose till it is, and does not price the other's. Written BEFORE
+ * the collapse and unchanged by it, so it is evidence that no figure moved rather than a description of whatever the new code does.
+ *
+ * The admin half of that sentence read "an admin till prices either" until the pass that closed
+ * `Pos\TheAdminTillSellsOnlyTheInHouseShopsGoodsTest`: the admin copies' fetch was UNSCOPED, which is why they priced a seller's line
+ * too, while the admin till's own catalogue and search had always filtered `added_by => 'in_house'`. The figures below moved with that
+ * fix and with nothing else -- the admin till now answers its own line alone, exactly as the vendor till always did -- and the reason
+ * is recorded here rather than the old expectation being quietly edited.
  *
  * Why the method and not the route: each of the six is reached from several screens whose responses are rendered partials, so a
  * route-level assertion would compare HTML rather than money. The screens are covered by the till suites beside this file
@@ -108,10 +113,10 @@ class TheSixTillsPriceOneCartAlikeTest extends PosTillTestCase
 
         $priced = $this->priceTheCounterWith($controller, $till, $cartName);
 
-        // The admin till sells the whole platform's goods: both lines, 2 x 100 + 3 x 40. The vendor till sells its own shop's: the
-        // 3 x 40 line alone, because its fetch is scoped to the signed-in seller and the in-house product is simply not found.
+        // Each till prices its own shop's line and not the other's, because each fetch is scoped: the admin till the 2 x 100
+        // in-house line, the vendor till the 3 x 40 seller line. The other product is simply not found by that panel.
         $expected = $till === self::ADMIN_TILL
-            ? ['countItem' => 2, 'totalQuantity' => 5, 'subtotal' => 320.0]
+            ? ['countItem' => 1, 'totalQuantity' => 2, 'subtotal' => 200.0]
             : ['countItem' => 1, 'totalQuantity' => 3, 'subtotal' => 120.0];
 
         $this->assertSame($expected['countItem'], $priced['countItem']);
@@ -122,7 +127,11 @@ class TheSixTillsPriceOneCartAlikeTest extends PosTillTestCase
     #[DataProvider('theSixCopies')]
     public function test_each_copy_answers_the_whole_shape_the_screens_read(string $controller, string $till): void
     {
-        $cartName = $this->cartOnTheCounter([self::VENDOR_PRODUCT => 3]);
+        // One line this panel may actually sell, so the shape is read off a priced answer rather than an empty one: three
+        // units at 40 at the vendor till, two at 100 at the admin's.
+        $onTheCounter = $till === self::ADMIN_TILL ? [self::ADMIN_PRODUCT => 2] : [self::VENDOR_PRODUCT => 3];
+        $money = $till === self::ADMIN_TILL ? 200.0 : 120.0;
+        $cartName = $this->cartOnTheCounter($onTheCounter);
 
         $priced = $this->priceTheCounterWith($controller, $till, $cartName);
 
@@ -134,11 +143,11 @@ class TheSixTillsPriceOneCartAlikeTest extends PosTillTestCase
         }
 
         $this->assertSame(1, $priced['countItem']);
-        $this->assertSame(120.0, (float) $priced['subtotal']);
-        $this->assertSame(120.0, (float) $priced['productSubtotal']);
+        $this->assertSame($money, (float) $priced['subtotal']);
+        $this->assertSame($money, (float) $priced['productSubtotal']);
         $this->assertSame(0.0, (float) $priced['totalTax']);
         $this->assertSame(0.0, (float) $priced['discountOnProduct']);
-        $this->assertSame(120.0, (float) $priced['total']);
+        $this->assertSame($money, (float) $priced['total']);
         $this->assertFalse($priced['customerOnHold']);
     }
 

@@ -9066,3 +9066,68 @@ evidence, and each wants its own increment:
     the admin panel that id is null, no row matches, and `null == 0` is true -- so the screen always warns
     `access_denied!!` and redirects, and `admin-views.pos.order.order-details` is never rendered by it. The admin till
     itself asks no such question. Nothing in the views or the admin JavaScript links the route.
+
+## Round 19, seventy-ninth pass -- the admin till sold a seller's product, and one sale had two owners
+
+**What was wrong.** `TillProductScope::of()` and `::whereOf()` answered an EMPTY filter for the admin panel, so the four
+till reads that accept ONE named product -- the add-to-cart, the quantity change, the variant price and the quick view --
+accepted ANY product in the catalogue, including a seller's. The admin till's own screens never offered one:
+`Admin\POS\POSController::index` forces `$filter['added_by'] = 'in_house'` and `getSearchedProductsView` filters the same,
+which `ProductRepository::getListWithScope()` turns into `where added_by = 'admin'` through
+`ProductTrait::isAddedByInHouse`. The empty scope was never a decision either -- the class's own comment said it was
+derived from what the admin copies happened to pass, which was no filter at all.
+
+**What that recorded.** Measured with a throwaway probe before the fix, driving a seller's product (`user_id` 7, ten units)
+on to the admin counter and selling two of it:
+
+```
+orders.seller_is='admin'  orders.seller_id=1  |  order_details.seller_id=7  |  stock_left=8  |  transactions_table=absent
+```
+
+One sale, two owners: the order says the in-house shop's, the line says the seller's, and the units came off the seller's
+product. `SellerOrderBreakdownService` reads a transaction row for such a sale and the till writes none, so nothing
+reconciles it either. What this is NOT is a payout defect: a till sale writes no `order_transactions` row at all
+(`OrderManager::getAddOrderTransactionsOnGenerateOrder()` has one caller, `generateOrder()`, the web and API checkout), so
+no money moved to the wrong shop -- the record did.
+
+**The fix.** Two words, in the one place that decides whose goods a till may sell: `of(Admin)` is
+`['added_by' => 'in_house']`, the spelling `getListWithScope()` understands, and `whereOf(Admin)` is
+`['added_by' => 'admin']`, the column's own value, for the reads that hand `params` to `where()` untouched. Five callers
+already go through it -- `TillCounter::cart()`, `TillCart` twice, `TillSaleWriter` twice -- and
+`Unit\Architecture\TheTillCalculatorHasOneOwnerTest` holds them there, so there is still no second place with an opinion.
+
+`Pos\TheAdminTillSellsOnlyTheInHouseShopsGoodsTest` is 7 statements and 10 assertions, written red first (5 red of 7) and
+green after: the in-house product still goes on the counter; a seller's is 404 at the add-to-cart, the quick view, the
+variant price and the quantity change; a sale writes no line for it and leaves its ten units alone; and a lawful sale
+records `orders.seller_is = 'admin'` with `order_details.seller_id = 0`, one owner on both rows.
+
+**Ten other statements went red, and every one was a fixture that had given a till goods it may not sell.** None was
+weakened to pass:
+
+  - `Pos\PosStockDecrementOrderTest` -- its three products are the shared world's, which builds them `added_by = 'seller'`,
+    so the admin data set took no stock at all. A `giveTheThreeProductsTo()` helper now hands them to the panel under test.
+    What that file is about, the ORDER the three rows are locked in, is the same either way.
+  - `Pos\TheSixTillsPriceOneCartAlikeTest` -- six red. Its admin expectation (`countItem` 2, `totalQuantity` 5,
+    `subtotal` 320.0) was the whole two-line cart, half of it a seller's; it is the in-house line alone now (1, 2, 200.0),
+    and the shape statement puts the panel's own product on the counter. The docblock's "an admin till prices either" is
+    replaced by "each till prices the goods of the shop whose till it is", with the reason beside it.
+  - `Pos\TheTillScreenSurvivesAnUnpublishedTaxModuleTest` -- three red, both its data sets sessioning a line for product 1,
+    which the shared world builds as the seller's. A `giveProductOneTo()` helper gives it to the panel under test, by the
+    same reasoning: what is under test there is the tax row.
+  - `Pos\TheTwoTillsQuickViewALineAlikeTest` -- the one statement of pass 78 that characterized the old behaviour,
+    `..._because_its_shelf_is_the_whole_catalogue`, asserting a 200. Flipped to a 404 with its old name and its reason
+    recorded in a docblock rather than deleted, which is how a characterization statement is meant to change.
+
+**The runs.** Run A, `tests/Feature/Pos` with the architecture guards: **627 passed, 150 skipped, 3,007 assertions**. Run B,
+the vendor-ownership security file with the whole of `tests/Feature/StaffScope`: **863 passed, 12 skipped, 21,479
+assertions**. No reds in either, on the tree this pass commits.
+
+**Two findings carried forward, re-measured by this pass's reading and not folded into it.** `Vendor\POS\POSOrderController`
+has an `index` and a `getOrderDetails` that NOTHING routes -- the vendor POS route group registers `placeOrder`,
+`cancelOrder` and `getAllHoldOrdersView` and no fourth action -- and `getOrderDetails` reads an order by id with no owner
+scope at all, where the panel's live screen (`Vendor\Order\OrderController::getView`) asks
+`['id' => $id, 'seller_id' => $vendorId, 'seller_is' => 'seller']` and refuses with `Order_not_found`. The admin's
+`POS\POSOrderController::index` is that same method copied, gate and all: it reads `auth('seller')->id()` on the ADMIN
+panel, finds no vendor row, and `null == 0` holds, so `POST admin/pos/order-details/{id}` -- which is routed, and which
+`StaffOrderRoutes` already gives the rule `order.route:id` -- always warns `access_denied!!` and redirects. Nothing in the
+views or the admin JavaScript links it, and the admin till itself asks no such question. One increment, next.

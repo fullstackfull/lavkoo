@@ -82,14 +82,21 @@ class TheTwoTillsQuickViewALineAlikeTest extends PosTillTestCase
         $this->actingAtTill($till)->getJson($this->quickViewUrl($till, ''))->assertNotFound();
     }
 
-    public function test_the_admin_till_quick_views_a_sellers_product_because_its_shelf_is_the_whole_catalogue(): void
+    /**
+     * This statement used to read `..._because_its_shelf_is_the_whole_catalogue`, and it asserted a 200: when it was
+     * written the admin panel's product scope was empty, so the admin till quick-viewed a seller's product. The pass
+     * after this one measured what such a sale then recorded -- `orders.seller_is` `'admin'` against the line's
+     * `seller_id` 7, with the seller's stock taken -- and gave the admin till its own catalogue's scope, which its
+     * screens had always used. So the answer is a 404 now, and this is where the change is visible.
+     * `Pos\TheAdminTillSellsOnlyTheInHouseShopsGoodsTest` is the whole of that measurement.
+     */
+    public function test_the_admin_till_does_not_quick_view_a_sellers_product_either(): void
     {
         $this->shelfProduct(id: self::PRODUCT, stock: 10, till: self::VENDOR_TILL, price: 100.0);
 
-        $response = $this->actingAtTill(self::ADMIN_TILL)->getJson($this->quickViewUrl(self::ADMIN_TILL, self::PRODUCT));
-
-        $response->assertOk();
-        $this->assertSame(1, (int) $response->json('success'));
+        $this->actingAtTill(self::ADMIN_TILL)
+            ->getJson($this->quickViewUrl(self::ADMIN_TILL, self::PRODUCT))
+            ->assertNotFound();
     }
 
     public function test_the_vendor_till_does_not_quick_view_the_in_house_shops_product(): void
