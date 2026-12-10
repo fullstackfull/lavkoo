@@ -5,10 +5,8 @@ namespace Tests\Feature\Pos;
 use App\Enums\SessionKey;
 use App\Http\Controllers\Admin\POS\CartController as AdminCartController;
 use App\Http\Controllers\Admin\POS\POSController as AdminPosController;
-use App\Http\Controllers\Admin\POS\POSOrderController as AdminPosOrderController;
 use App\Http\Controllers\Vendor\POS\CartController as VendorCartController;
 use App\Http\Controllers\Vendor\POS\POSController as VendorPosController;
-use App\Http\Controllers\Vendor\POS\POSOrderController as VendorPosOrderController;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
@@ -32,6 +30,13 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * fix and with nothing else -- the admin till now answers its own line alone, exactly as the vendor till always did -- and the reason
  * is recorded here rather than the old expectation being quietly edited.
  *
+ * TWO of the six no longer declare it at all, and the name is kept because it names what was measured. `Admin\POS\POSOrderController`
+ * and its vendor twin were SALE controllers: they priced a cart only as one of the carts a cashier had put aside, through
+ * `getHoldOrderCalculationData()`. Both of their hold-carts actions are `Services\Pos\TillCart`'s now -- one owner for the figures and
+ * one for the partial -- so neither controller holds a counter read to drive, and the provider below is the four SCREEN controllers.
+ * What those two panels answer is measured through their own routes by `TheTwoTillsHoldCartsAlikeTest`, which was written green before
+ * that collapse and ran green after it.
+ *
  * Why the method and not the route: each of the six is reached from several screens whose responses are rendered partials, so a
  * route-level assertion would compare HTML rather than money. The screens are covered by the till suites beside this file
  * (`PosTillServerTotalTest`, `PosTillStockTest`, `TheTillsReceiptAndHeldCartsPrintTheirOwnMoneyTest`), which are the other half of the
@@ -43,16 +48,21 @@ class TheSixTillsPriceOneCartAlikeTest extends PosTillTestCase
 
     private const VENDOR_PRODUCT = 802;
 
-    /** @return array<string, array{0: class-string, 1: string}> */
-    public static function theSixCopies(): array
+    /**
+     * The copies of the counter read that are still reachable as a method: the four screen controllers.
+     *
+     * The two sale controllers of the original six are absent for the reason recorded in this class's docblock -- they declare no
+     * counter read any more -- and not because their figures stopped being checked.
+     *
+     * @return array<string, array{0: class-string, 1: string}>
+     */
+    public static function theScreenCopies(): array
     {
         return [
             'the admin cart screen' => [AdminCartController::class, self::ADMIN_TILL],
             'the admin till screen' => [AdminPosController::class, self::ADMIN_TILL],
-            'the admin sale screen' => [AdminPosOrderController::class, self::ADMIN_TILL],
             'the vendor cart screen' => [VendorCartController::class, self::VENDOR_TILL],
             'the vendor till screen' => [VendorPosController::class, self::VENDOR_TILL],
-            'the vendor sale screen' => [VendorPosOrderController::class, self::VENDOR_TILL],
         ];
     }
 
@@ -103,7 +113,7 @@ class TheSixTillsPriceOneCartAlikeTest extends PosTillTestCase
      * The method is `protected`, which is how all six declare it, so it is called the way its own class calls it rather than through a
      * visibility change in production code.
      */
-    #[DataProvider('theSixCopies')]
+    #[DataProvider('theScreenCopies')]
     public function test_each_copy_prices_the_goods_of_the_shop_whose_till_it_is(string $controller, string $till): void
     {
         $cartName = $this->cartOnTheCounter([
@@ -124,7 +134,7 @@ class TheSixTillsPriceOneCartAlikeTest extends PosTillTestCase
         $this->assertCount($expected['countItem'], $priced['cartItemValue']);
     }
 
-    #[DataProvider('theSixCopies')]
+    #[DataProvider('theScreenCopies')]
     public function test_each_copy_answers_the_whole_shape_the_screens_read(string $controller, string $till): void
     {
         // One line this panel may actually sell, so the shape is read off a priced answer rather than an empty one: three
@@ -151,13 +161,13 @@ class TheSixTillsPriceOneCartAlikeTest extends PosTillTestCase
         $this->assertFalse($priced['customerOnHold']);
     }
 
-    /** The three copies of one panel answer the same cart identically, which is what makes them one calculation and not three. */
-    public function test_the_three_copies_of_each_panel_agree_to_the_last_figure(): void
+    /** The copies of one panel answer the same cart identically, which is what makes them one calculation and not several. */
+    public function test_the_copies_of_each_panel_agree_to_the_last_figure(): void
     {
         foreach ([self::ADMIN_TILL, self::VENDOR_TILL] as $till) {
             $answers = [];
 
-            foreach (self::theSixCopies() as $name => [$controller, $copysTill]) {
+            foreach (self::theScreenCopies() as $name => [$controller, $copysTill]) {
                 if ($copysTill !== $till) {
                     continue;
                 }
@@ -168,17 +178,17 @@ class TheSixTillsPriceOneCartAlikeTest extends PosTillTestCase
                 $answers[$name] = $priced;
             }
 
-            $this->assertCount(3, $answers);
+            $this->assertCount(2, $answers);
             $this->assertSame(
                 [reset($answers)],
                 array_values(array_unique($answers, SORT_REGULAR)),
-                'the three copies of the ' . $till . ' till priced one cart differently',
+                'the copies of the ' . $till . ' till priced one cart differently',
             );
         }
     }
 
     /** An empty counter is priced too, and every figure is zero rather than absent: the screens divide and format these. */
-    #[DataProvider('theSixCopies')]
+    #[DataProvider('theScreenCopies')]
     public function test_an_empty_counter_is_priced_as_nothing_and_not_as_absent(string $controller, string $till): void
     {
         $cartName = $this->cartOnTheCounter([]);

@@ -9183,3 +9183,52 @@ doc. All four say the same thing now, and the targeted run (`StaffScopeDocTest`,
 `StaffOrderRouteInventoryTest`) is **50 passed, 1,441 assertions**. Run A, `tests/Feature/Pos` with the architecture guards:
 **632 passed, 150 skipped, 3,017 assertions**. Run B, the vendor-ownership security file with the whole of
 `tests/Feature/StaffScope`: **863 passed, 12 skipped, 21,479 assertions**. No reds in either, on the tree this pass commits.
+
+## Round 19, eighty-first pass -- one panel of held carts and one cancel, not two of each
+
+**What was duplicated.** The two POS order controllers each carried `cancelOrder` and `getAllHoldOrdersView`, the pair of
+actions behind the till's "hold orders" drawer, and each carried the protected `getHoldOrderCalculationData` the two read the
+figures through. Extracted and compared line by line, the two copies of each action differ in exactly two things: the ORDER of
+three statements that read nothing of each other's (the admin counts the held carts before it lists the cart names, the vendor
+after), and the partial's namespace -- the admin names the string `'admin-views.pos.partials._view-hold-orders'`, the vendor
+`POSOrder::HOLD_ORDERS[VIEW]` and `POSOrder::CANCEL_ORDER[VIEW]`, and `App\Enums\ViewPaths\Vendor\POSOrder` declares both of
+those as the one file `vendor-views.pos.partials._view-hold-orders`. Nothing else: the same session removal, the same
+case-insensitive `str_contains` over each held cart's customer name, the same three JSON keys.
+
+**Measured first, collapsed second.** `Pos\TheTwoTillsHoldCartsAlikeTest` is 8 statements and 32 assertions, written and run
+green BEFORE the collapse and unchanged by it. Three carts in the session -- a walk-in at the counter, Dana's held with three
+units, Omar's held with two -- and it pins, for each panel and through the panel's own route: that the drawer comes back with
+both held carts, their customers' names and their figures, and `totalHoldOrders` 2, while the cart at the counter is not drawn
+(the partial draws only what is marked `customerOnHold`); that each panel draws its OWN partial, by the marker only that Blade
+tree has (`bg-warning`/`bg-danger` at the admin's, `btn-soft-warning`/`btn-soft-danger` at the vendor's); that the cashier's
+search box keeps Dana and drops Omar; and that cancelling one held cart takes that cart out of the session and leaves the other
+held cart and the counter's cart where they were.
+
+**One owner.** `Services\Pos\TillCart` now answers both: `heldCartsPanel(Request, LedgerActor)` and
+`cancelHeldCart(Request, LedgerActor)`, with three private helpers under them -- the counter read through
+`TillCounter::heldCarts()`, the cashier's search, and the partial, whose Blade tree `TillViews::of()` chooses from the ledger
+actor exactly as the rest of this service already does. Each controller's action is one line of delegation naming its own panel,
+`getHoldOrderCalculationData` is deleted from both, and with it the last reason either of them had to inject `POSService` or
+`TillCounter`: both constructors are now `(TillSaleWriter, TillCart)`. The redundant `!== false` on a
+`str_contains` went with the move.
+
+**Two readers of the deleted method, both in the test tree.** `PosTillTestCase::priceTheCounterWith()` reached a till's own
+counter read through `getCartData()` where a till declared one and `getHoldOrderCalculationData()` where it did not; that second
+branch is dead now, and is gone. `Pos\TheSixTillsPriceOneCartAlikeTest` drove all six copies of the old calculation through that
+helper; the two SALE controllers hold no counter read to drive any more, so its provider is the four SCREEN controllers and its
+per-panel agreement statement compares two copies instead of three. The class keeps its name because the name says what was
+measured -- six copies of one calculation, collapsed -- and the docblock records where the other two panels' figures are
+measured now, which is the new test above, through their routes.
+
+**The architecture guard was reshaped, not relaxed.** `Architecture\TheTillCalculatorHasOneOwnerTest` held one delegation per
+controller file; a file can now declare several, so `DELEGATES` maps each file to a LIST of (method, call) pairs and the four
+statements that walk it walk the list. `getHoldOrderCalculationData` joins `getCustomerCartData` and `calculateCartItemsData` in
+`TAKEN_OVER`, the names no controller may declare again. **11 passed, 32 assertions.**
+
+**The suite caught my own slip, which is the point of it.** The script that trimmed the vendor controller's docblocks walked back
+one docblock too far and took `placeOrder` with it; `tests/Feature/Pos` answered with about a dozen
+`BadMethodCallException: Method App\Http\Controllers\Vendor\POS\POSOrderController::placeOrder does not exist`. Restored verbatim
+from `git show HEAD:`, and re-measured.
+
+**The runs.** Run A, `tests/Feature/Pos` with the architecture guards: **634 passed, 150 skipped, 3,001 assertions**. Run B, the vendor-ownership security file with
+the whole of `tests/Feature/StaffScope`: **863 passed, 12 skipped, 21,479 assertions**. No reds in either, on the tree this pass commits.

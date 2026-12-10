@@ -5,8 +5,7 @@ namespace App\Http\Controllers\Vendor\POS;
 use App\Enums\LedgerActor;
 use App\Enums\ViewPaths\Vendor\POSOrder;
 use App\Http\Controllers\BaseController;
-use App\Services\POSService;
-use App\Services\Pos\TillCounter;
+use App\Services\Pos\TillCart;
 use App\Services\Pos\TillSaleWriter;
 use Exception;
 use Illuminate\Contracts\View\View;
@@ -15,15 +14,15 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Throwable;
 
 class POSOrderController extends BaseController
 {
 
 
     public function __construct(
-        private readonly POSService                                 $POSService,
         private readonly TillSaleWriter                             $tillSaleWriter,
-        private readonly TillCounter                                $tillCounter,
+        private readonly TillCart                                   $tillCart,
     )
     {
     }
@@ -65,47 +64,25 @@ class POSOrderController extends BaseController
         return $this->tillSaleWriter->place(request: $request, panel: LedgerActor::Seller);
     }
 
+    /**
+     * One cart put aside, dropped. Written once for both panels by {@see TillCart::cancelHeldCart()}: this panel's role is
+     * the ledger actor, which chooses the Blade tree the carts that are left are drawn from.
+     *
+     * @throws Throwable
+     */
     public function cancelOrder(Request $request): JsonResponse
     {
-        session()->remove($request['cart_id']);
-        $totalHoldOrders = $this->POSService->getTotalHoldOrders();
-        $cartNames = $this->POSService->getCartNames();
-        $cartItems = $this->getHoldOrderCalculationData(cartNames: $cartNames);
-        return response()->json([
-            'message' => $request['cart_id'] . ' ' . translate('order_is_cancel'),
-            'status' => 'success',
-            'view' => view(POSOrder::CANCEL_ORDER[VIEW], compact('cartItems', 'totalHoldOrders'))->render(),
-        ]);
+        return $this->tillCart->cancelHeldCart(request: $request, panel: LedgerActor::Seller);
     }
 
     /**
-     * @param Request $request
-     * @return JsonResponse
-     * @throws \Throwable
+     * The carts a cashier has put aside, with the cashier's own search over them. Written once for both panels by
+     * {@see TillCart::heldCartsPanel()}.
+     *
+     * @throws Throwable
      */
     public function getAllHoldOrdersView(Request $request): JsonResponse
     {
-        $cartNames = $this->POSService->getCartNames();
-        $cartItems = $this->getHoldOrderCalculationData(cartNames: $cartNames);
-        $totalHoldOrders = $this->POSService->getTotalHoldOrders();
-        if (!empty($request['customer'])) {
-            $searchValue = strtolower($request['customer']);
-            $filteredItems = collect($cartItems)->filter(function ($item) use ($searchValue) {
-                return str_contains(strtolower($item['customerName']), $searchValue) !== false;
-            });
-            $cartItems = $filteredItems->all();
-        }
-        return response()->json([
-            'flag' => 'inactive',
-            'totalHoldOrders' => $totalHoldOrders,
-            'view' => view(POSOrder::HOLD_ORDERS[VIEW], compact('totalHoldOrders', 'cartItems'))->render(),
-        ]);
+        return $this->tillCart->heldCartsPanel(request: $request, panel: LedgerActor::Seller);
     }
-
-    /** The carts this till has put aside, each priced by the one counter reader. */
-    protected function getHoldOrderCalculationData(array $cartNames): array
-    {
-        return $this->tillCounter->heldCarts(cartNames: $cartNames, panel: LedgerActor::Seller);
-    }
-
 }

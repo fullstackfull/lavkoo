@@ -195,11 +195,15 @@ abstract class PosTillTestCase extends TestCase
     /**
      * The figures a till's own screen is printed from, taken through the controller the screen is served by.
      *
-     * Each till declares ONE method for this, and it is `protected`, which is what a screen reaches it as, so it is called bound to the
-     * instance rather than made public for a test's convenience. The four screen controllers answer a single cart with `getCartData()`;
-     * the two sale controllers price a cart only as one of the carts a cashier has put aside, so theirs is
-     * `getHoldOrderCalculationData()` asked for the one. Both run through `Services\Pos\TillCounter`, and calling the panel rather than
-     * the service is deliberate -- it is the panel's own answer that is measured, scope rule included.
+     * The four screen controllers declare ONE method for this, `getCartData()`, and it is `protected`, which is what a screen reaches it
+     * as, so it is called bound to the instance rather than made public for a test's convenience. It runs through
+     * `Services\Pos\TillCounter`, and calling the panel rather than the service is deliberate -- it is the panel's own answer that is
+     * measured, scope rule included.
+     *
+     * The two SALE controllers are not among them any more. They used to declare `getHoldOrderCalculationData()` for the same purpose,
+     * and this helper called it where `getCartData()` was absent; both of their hold-carts actions are
+     * `Services\Pos\TillCart`'s now, so they declare no counter read at all and there is nothing here to bind to. What those two panels
+     * answer is measured through their own routes instead, by `TheTwoTillsHoldCartsAlikeTest`.
      *
      * What comes back is the whole counter: the customer's three details merged with the figures, which is the array the screens have
      * always read and which `getCartData()` has always returned. It is a strict superset of the item half this helper used to return --
@@ -214,9 +218,7 @@ abstract class PosTillTestCase extends TestCase
         $instance = app($controller);
 
         $theCounterAsThisTillReadsIt = \Closure::bind(
-            fn (string $name): array => method_exists($this, 'getCartData')
-                ? $this->getCartData(cartName: $name)
-                : $this->getHoldOrderCalculationData(cartNames: [$name])[$name],
+            fn (string $name): array => $this->getCartData(cartName: $name),
             $instance,
             $controller,
         );

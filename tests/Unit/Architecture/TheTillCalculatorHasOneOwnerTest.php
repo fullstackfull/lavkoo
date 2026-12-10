@@ -23,7 +23,9 @@ use Tests\TestCase;
  *
  * The sale itself was the other pair of copies -- the quote and the sale -- and it is now collapsed too: both `placeOrder()` bodies moved
  * into `App\Services\Pos\TillSaleWriter`, which takes the same `LedgerActor` and is the only thing besides the service that may touch
- * the arithmetic. The tokens are still looked for inside each till's own method body, because that is where a seventh copy would be
+ * the arithmetic. The two sale controllers' last pair of twins went the same way: `getAllHoldOrdersView()` and `cancelOrder()` are
+ * `Services\Pos\TillCart`'s now, so those controllers declare no counter read of their own at all -- `getHoldOrderCalculationData()`
+ * is in {@see TAKEN_OVER} with the other glue, and what is checked of them here is that their two actions are the delegations. The tokens are still looked for inside each till's own method body, because that is where a seventh copy would be
  * pasted; `test_no_till_file_holds_the_arithmetic_at_all()` is the wider statement that the collapse made possible, and the two together
  * say a till may neither calculate inside a delegation nor keep a calculation anywhere else in its file.
  */
@@ -52,26 +54,35 @@ final class TheTillCalculatorHasOneOwnerTest extends TestCase
     ];
 
     /**
-     * The one method each till declares now, and the call its body has to be.
+     * What each till declares now, and the call each of those bodies has to be.
      *
-     * The four screen controllers answer a single cart; the two sale controllers price a cart only as one of the carts a cashier has put
-     * aside, so they ask for the held ones. Nothing else of the nineteen is left: a till that declares `getCustomerCartData()` or its own
-     * `calculateCartItemsData()` again is refused by
+     * The four screen controllers answer a single cart, so each declares `getCartData()` over the counter reader. The two sale
+     * controllers used to declare `getHoldOrderCalculationData()` for the same purpose -- they price a cart only as one of the
+     * carts a cashier has put aside -- and they declare NO counter read at all now: their two hold-carts actions were the last
+     * pure twins of the pair, and both moved into `Services\Pos\TillCart`, so what is left to check of them is that those
+     * actions are the delegations. Nothing else of the nineteen is left: a till that declares `getCustomerCartData()`, its own
+     * `calculateCartItemsData()` or `getHoldOrderCalculationData()` again is refused by
      * {@see test_a_till_declares_nothing_of_the_glue_the_counter_reader_took_over()}.
      *
-     * @var array<string, array{0: string, 1: string}>
+     * @var array<string, array<int, array{0: string, 1: string}>>
      */
     private const DELEGATES = [
-        'app/Http/Controllers/Admin/POS/CartController.php' => ['getCartData', '$this->tillCounter->cart('],
-        'app/Http/Controllers/Admin/POS/POSController.php' => ['getCartData', '$this->tillCounter->cart('],
-        'app/Http/Controllers/Admin/POS/POSOrderController.php' => ['getHoldOrderCalculationData', '$this->tillCounter->heldCarts('],
-        'app/Http/Controllers/Vendor/POS/CartController.php' => ['getCartData', '$this->tillCounter->cart('],
-        'app/Http/Controllers/Vendor/POS/POSController.php' => ['getCartData', '$this->tillCounter->cart('],
-        'app/Http/Controllers/Vendor/POS/POSOrderController.php' => ['getHoldOrderCalculationData', '$this->tillCounter->heldCarts('],
+        'app/Http/Controllers/Admin/POS/CartController.php' => [['getCartData', '$this->tillCounter->cart(']],
+        'app/Http/Controllers/Admin/POS/POSController.php' => [['getCartData', '$this->tillCounter->cart(']],
+        'app/Http/Controllers/Admin/POS/POSOrderController.php' => [
+            ['getAllHoldOrdersView', '$this->tillCart->heldCartsPanel('],
+            ['cancelOrder', '$this->tillCart->cancelHeldCart('],
+        ],
+        'app/Http/Controllers/Vendor/POS/CartController.php' => [['getCartData', '$this->tillCounter->cart(']],
+        'app/Http/Controllers/Vendor/POS/POSController.php' => [['getCartData', '$this->tillCounter->cart(']],
+        'app/Http/Controllers/Vendor/POS/POSOrderController.php' => [
+            ['getAllHoldOrdersView', '$this->tillCart->heldCartsPanel('],
+            ['cancelOrder', '$this->tillCart->cancelHeldCart('],
+        ],
     ];
 
     /** The glue the counter reader took over, which no till may declare again. */
-    private const TAKEN_OVER = ['getCustomerCartData', 'calculateCartItemsData'];
+    private const TAKEN_OVER = ['getCustomerCartData', 'calculateCartItemsData', 'getHoldOrderCalculationData'];
 
     /**
      * The counter's customer read, which only the four screens that print a header declare.
@@ -111,10 +122,10 @@ final class TheTillCalculatorHasOneOwnerTest extends TestCase
                 continue;
             }
 
-            [$method] = self::DELEGATES[$till];
-
-            if ($this->bodyOf($till, $method) === null) {
-                $missing[] = $till . '::' . $method;
+            foreach (self::DELEGATES[$till] as [$method]) {
+                if ($this->bodyOf($till, $method) === null) {
+                    $missing[] = $till . '::' . $method;
+                }
             }
         }
 
@@ -125,16 +136,18 @@ final class TheTillCalculatorHasOneOwnerTest extends TestCase
     {
         $calculating = [];
 
-        foreach (self::DELEGATES as $till => [$method, $call]) {
-            $body = (string) $this->bodyOf($till, $method);
+        foreach (self::DELEGATES as $till => $delegations) {
+            foreach ($delegations as [$method, $call]) {
+                $body = (string) $this->bodyOf($till, $method);
 
-            if (!str_contains($body, $call)) {
-                $calculating[] = $till . '::' . $method . ' does not call ' . $call . ')';
-            }
+                if (!str_contains($body, $call)) {
+                    $calculating[] = $till . '::' . $method . ' does not call ' . $call . ')';
+                }
 
-            foreach (self::ARITHMETIC as $instrument) {
-                if (str_contains($body, $instrument)) {
-                    $calculating[] = $till . '::' . $method . ' works the figures out itself (' . $instrument . ')';
+                foreach (self::ARITHMETIC as $instrument) {
+                    if (str_contains($body, $instrument)) {
+                        $calculating[] = $till . '::' . $method . ' works the figures out itself (' . $instrument . ')';
+                    }
                 }
             }
         }
@@ -213,10 +226,12 @@ final class TheTillCalculatorHasOneOwnerTest extends TestCase
             $this->assertStringNotContainsString($literal, $source, $asker . ' spells the scope rule out again instead of asking for it');
         }
 
-        foreach (self::TILLS as $till) {
-            $body = (string) $this->bodyOf($till, self::DELEGATES[$till][0]);
+        foreach (self::DELEGATES as $till => $delegations) {
+            foreach ($delegations as [$method]) {
+                $body = (string) $this->bodyOf($till, $method);
 
-            $this->assertStringNotContainsString($literal, $body, $till . ' scopes the cart fetch itself again');
+                $this->assertStringNotContainsString($literal, $body, $till . '::' . $method . ' scopes the cart fetch itself again');
+            }
         }
     }
 
@@ -257,11 +272,13 @@ final class TheTillCalculatorHasOneOwnerTest extends TestCase
     {
         $long = [];
 
-        foreach (self::DELEGATES as $till => [$method, $call]) {
-            $lines = count(explode("\n", (string) $this->bodyOf($till, $method)));
+        foreach (self::DELEGATES as $till => $delegations) {
+            foreach ($delegations as [$method]) {
+                $lines = count(explode("\n", (string) $this->bodyOf($till, $method)));
 
-            if ($lines > 5) {
-                $long[] = sprintf('%s::%s is %d lines', $till, $method, $lines);
+                if ($lines > 5) {
+                    $long[] = sprintf('%s::%s is %d lines', $till, $method, $lines);
+                }
             }
         }
 

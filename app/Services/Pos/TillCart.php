@@ -539,6 +539,95 @@ final class TillCart
         );
     }
 
+    /**
+     * The carts a cashier has put aside, as the panel's own screen draws them.
+     *
+     * Written twice before this, differing in nothing but the order of three statements and the partial's namespace -- the
+     * admin copy named `'admin-views.pos.partials._view-hold-orders'` and the vendor copy `POSOrder::HOLD_ORDERS[VIEW]`,
+     * which is the same file under `vendor-views`. The filter is the cashier's own search box: a case-insensitive
+     * `str_contains` over each held cart's customer name. The partial draws only the carts marked
+     * `customerOnHold`, so the cart at the counter is never among them.
+     *
+     * @throws Throwable
+     */
+    public function heldCartsPanel(Request $request, LedgerActor $panel): JsonResponse
+    {
+        $cartItems = $this->heldCarts(panel: $panel);
+        $totalHoldOrders = $this->POSService->getTotalHoldOrders();
+
+        if (!empty($request['customer'])) {
+            $cartItems = $this->onlyTheCartsOf(name: $request['customer'], cartItems: $cartItems);
+        }
+
+        return response()->json([
+            'flag' => 'inactive',
+            'totalHoldOrders' => $totalHoldOrders,
+            'view' => $this->heldCartsPartial(panel: $panel, cartItems: $cartItems, totalHoldOrders: $totalHoldOrders),
+        ]);
+    }
+
+    /**
+     * One cart put aside, dropped, with the carts that are left drawn again.
+     *
+     * The other twin of the pair: `session()->remove($request['cart_id'])` and the same partial, written out once for each
+     * panel. Only the named cart leaves the session -- the counter's own cart and the other held ones stay.
+     *
+     * @throws Throwable
+     */
+    public function cancelHeldCart(Request $request, LedgerActor $panel): JsonResponse
+    {
+        session()->remove($request['cart_id']);
+
+        return response()->json([
+            'message' => $request['cart_id'] . ' ' . translate('order_is_cancel'),
+            'status' => 'success',
+            'view' => $this->heldCartsPartial(
+                panel: $panel,
+                cartItems: $this->heldCarts(panel: $panel),
+                totalHoldOrders: $this->POSService->getTotalHoldOrders(),
+            ),
+        ]);
+    }
+
+    /**
+     * Every cart the session is holding, priced by the one counter reader.
+     *
+     * @return array<string, mixed>
+     */
+    private function heldCarts(LedgerActor $panel): array
+    {
+        return $this->tillCounter->heldCarts(cartNames: $this->POSService->getCartNames(), panel: $panel);
+    }
+
+    /**
+     * The held carts whose customer is the one the cashier searched for.
+     *
+     * @param array<string, mixed> $cartItems
+     * @return array<string, mixed>
+     */
+    private function onlyTheCartsOf(string $name, array $cartItems): array
+    {
+        $searchValue = strtolower($name);
+
+        return collect($cartItems)
+            ->filter(fn (array $cart): bool => str_contains(strtolower($cart['customerName']), $searchValue))
+            ->all();
+    }
+
+    /**
+     * The panel's own hold-carts partial, rendered.
+     *
+     * @param array<string, mixed> $cartItems
+     * @throws Throwable
+     */
+    private function heldCartsPartial(LedgerActor $panel, array $cartItems, int $totalHoldOrders): string
+    {
+        return view(TillViews::of(panel: $panel, view: 'pos.partials._view-hold-orders'), [
+            'cartItems' => $cartItems,
+            'totalHoldOrders' => $totalHoldOrders,
+        ])->render();
+    }
+
     /** What a till answers for a product it may not sell, or that is not there: the vendor copies' refusal, now both panels'. */
     private function productNotFound(): JsonResponse
     {
