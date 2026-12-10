@@ -95,8 +95,11 @@ class StaffScopeDocTest extends TestCase
         $this->assertStringContainsString(sprintf('**%d controllers: %d scoped in slice 1, %d scoped in slice 2, %d scoped in slice 3, %d scoped in slice 4, %d scoped in slice 5, %d scoped in slice 6, %d not needed, %d out of slice 6.**', array_sum($counts), $counts['slice 1'], $counts['slice 2'], $counts['slice 3'], $counts['slice 4'], $counts['slice 5'], $counts['slice 6'], $counts['not_needed'], $counts['out']), $this->doc);
         $this->assertStringContainsString(sprintf('**%d routes read or name a product: %d scoped in slice 1, %d scoped in slice 2, %d scoped in slice 3, %d scoped in slice 4, %d scoped in slice 5, %d scoped in slice 6, %d not needed, %d out of slice 6.**', array_sum($routes), $routes['slice 1'], $routes['slice 2'], $routes['slice 3'], $routes['slice 4'], $routes['slice 5'], $routes['slice 6'], $routes['not_needed'], $routes['out']), $this->doc);
         // Slice 1 is three: the product screens, the moderation screen and the shipping destination permissions (H1-03, H1-04), whose
-        // two actions take a product id in the request and so are judged by it. Slice 2 is the five order and POS controllers.
-        $this->assertSame([3, 5], [$counts['slice 1'], $counts['slice 2']], 'the product screens and the five order and POS controllers the scan finds');
+        // two actions take a product id in the request and so are judged by it. Slice 2 is FOUR order and POS controllers here, where it
+        // was five: `POS\POSOrderController` reads products only through `Services\Pos\TillSaleWriter` and `Services\Pos\TillCounter`
+        // now, so the scan no longer sees a product read in it and it is listed among the controllers found by hand instead. Its routes
+        // are scoped exactly as they were; the order survey below still counts all four of them.
+        $this->assertSame([3, 4], [$counts['slice 1'], $counts['slice 2']], 'the product screens and the order and POS controllers the scan finds');
     }
 
     public function test_every_route_that_reads_products_or_names_one_is_in_the_doc(): void

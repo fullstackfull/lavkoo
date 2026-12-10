@@ -20,7 +20,6 @@ use App\Http\Controllers\Admin\Order\OrderController;
 use App\Http\Controllers\Admin\Order\OrderEditController;
 use App\Http\Controllers\Admin\POS\CartController as PosCartController;
 use App\Http\Controllers\Admin\POS\POSController;
-use App\Http\Controllers\Admin\POS\POSOrderController;
 use App\Http\Controllers\Admin\Product\BrandController;
 use App\Http\Controllers\Admin\Product\CategoryController;
 use App\Http\Controllers\Admin\Product\ProductController;
@@ -172,11 +171,6 @@ final class StaffProductInventory
             'class' => self::SCOPED, 'slice' => 'slice 2',
             'reason' => 'The POS cart takes, prices and counts a product by id: a product of another country is refused. Every action has a rule in StaffOrderRoutes.',
         ],
-        POSOrderController::class => [
-            'class' => self::SCOPED, 'slice' => 'slice 2',
-            'reason' => 'Places a POS order only when every product of the cart is the employee\'s, and reads a POS order by id. Every action has a rule in StaffOrderRoutes.'
-                . 'Its product read moved into `App\Services\Pos\TillSaleWriter` when both panels\' sale was collapsed into one writer, so the per-route scan -- which reads the source of an action and not of what it delegates to -- no longer counts `POST admin/pos/order-place` among the routes that read a product. The route reads every product on the counter exactly as before and is scoped exactly as before; what is lost is the scan\'s sight of it, which is the scanner blind spot `READ_THROUGH_SERVICES` exists for and which eight other admin routes already sit in.',
-        ],
         DashboardController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 3',
             'reason' => 'The counters of products, stock and restock requests, and the top lists of products, narrowed to the employee\'s countries (the request is bound). Every action has a rule in StaffOrderRoutes.',
@@ -293,6 +287,7 @@ final class StaffProductInventory
         'App\Http\Controllers\Admin\AdvancedSearchController' => ['class' => self::SCOPED, 'slice' => 'slice 3', 'by' => 'the search', 'reason' => 'The header search of the classic layout finds a product only when it is one of the employee\'s countries\' (StaffSearchHits), with no middleware: it fills a cache every employee shares.'],
         'App\Http\Controllers\Admin\V2AdvancedSearchController' => ['class' => self::SCOPED, 'slice' => 'slice 3', 'by' => 'the search', 'reason' => 'The header search of the new layout is the same search (StaffSearchHits).'],
         'App\Http\Controllers\Admin\Commerce\CollectionController' => ['class' => self::SCOPED, 'slice' => 'slice 4', 'reason' => 'The preview of a collection resolves its products through CollectionResolver, which reads them with the model, so the product scope narrows the preview as soon as the request is bound. Scoped in slice 4; a collection itself has no market.'],
+        'App\Http\Controllers\Admin\POS\POSOrderController' => ['class' => self::SCOPED, 'slice' => 'slice 2', 'reason' => 'Places a POS order only when every product of the cart is the employee\'s, and reads a POS order by id. Every action has a rule in StaffOrderRoutes. Both of its product reads are through services now -- the sale\'s through `App\Services\Pos\TillSaleWriter`, the held carts\' through `App\Services\Pos\TillCounter` -- so the per-route scan, which reads the source of an action and not of what it delegates to, sees no product read in this controller at all. The routes read every product on the counter exactly as before and are scoped exactly as before; what is lost is the scan\'s sight of them, which is the blind spot this list exists for.'],
         'App\Http\Controllers\Admin\Order\RefundController' => ['class' => self::SCOPED, 'slice' => 'slice 2', 'reason' => 'A refund request follows the country of the product of the order line it is about. The refund lists, their exports, the details and the decision on a request go through the scope of the refund requests and the rules of StaffOrderRoutes.'],
         'App\Http\Controllers\Admin\Telemetry\AnalyticsController' => ['class' => self::SCOPED, 'slice' => 'slice 3', 'reason' => 'The analytics export by product counts the products of every country, so it is unavailable to a restricted employee (StaffOrderRoutes).'],
     ];

@@ -14,13 +14,16 @@ use Tests\TestCase;
  * discount order can be corrected in five, and `TheSixTillsPriceOneCartAlikeTest` is what measured them equal before they were collapsed:
  * admin 320.00 over 2 lines and 5 units, vendor 120.00 over 1 line and 3 units.
  *
- * They now delegate to `CartService::calculateCartItemsData()`, which takes the scope rule as the `productsOfTheseIds` callback -- the one
- * thing that genuinely differed -- and `getCustomerCartData()` to `CartService::customerOfTheCart()`. These statements are what stops the
- * seventh copy arriving: a till whose own method does the arithmetic again rather than asking for it.
+ * The calculation moved to `CartService::calculateCartItemsData()`, which takes the scope rule as the `productsOfTheseIds` callback -- the
+ * one thing that genuinely differed -- and the customer read to `CartService::customerOfTheCart()`. What stayed behind was the GLUE: each
+ * till kept its own `getCustomerCartData()`, its own `calculateCartItemsData()` delegation and its own composition of the two, nineteen
+ * declarations in all. That glue is `App\Services\Pos\TillCounter` now, which takes the panel as a `LedgerActor`, so each till declares
+ * ONE method and its body is one line. These statements are what stops the seventh copy arriving: a till whose own method does the
+ * arithmetic again, or builds the composition again, rather than asking for it.
  *
  * The sale itself was the other pair of copies -- the quote and the sale -- and it is now collapsed too: both `placeOrder()` bodies moved
- * into `App\Services\Pos\TillSaleWriter`, which takes the panel as a `LedgerActor` and is the only thing besides the service that may
- * touch the arithmetic. The tokens are still looked for inside the six methods' own bodies, because that is where a seventh copy would be
+ * into `App\Services\Pos\TillSaleWriter`, which takes the same `LedgerActor` and is the only thing besides the service that may touch
+ * the arithmetic. The tokens are still looked for inside each till's own method body, because that is where a seventh copy would be
  * pasted; `test_no_till_file_holds_the_arithmetic_at_all()` is the wider statement that the collapse made possible, and the two together
  * say a till may neither calculate inside a delegation nor keep a calculation anywhere else in its file.
  */
@@ -28,6 +31,15 @@ final class TheTillCalculatorHasOneOwnerTest extends TestCase
 {
     /** The one owner of both calculations. */
     private const OWNER = 'app/Services/CartService.php';
+
+    /** The one reader of a till counter: the composition the six tills each used to declare for themselves. */
+    private const COUNTER = 'app/Services/Pos/TillCounter.php';
+
+    /** The one place that says whose products a till may sell. */
+    private const SCOPE = 'app/Services/Pos/TillProductScope.php';
+
+    /** The one writer of a counter sale, which asks the same scope rule the counter reader asks. */
+    private const SALE_WRITER = 'app/Services/Pos/TillSaleWriter.php';
 
     /** The six till screens, as the files that hold them. */
     private const TILLS = [
@@ -40,14 +52,26 @@ final class TheTillCalculatorHasOneOwnerTest extends TestCase
     ];
 
     /**
-     * The method each till declares, and the call its body has to be.
+     * The one method each till declares now, and the call its body has to be.
      *
-     * @var array<string, string>
+     * The four screen controllers answer a single cart; the two sale controllers price a cart only as one of the carts a cashier has put
+     * aside, so they ask for the held ones. Nothing else of the nineteen is left: a till that declares `getCustomerCartData()` or its own
+     * `calculateCartItemsData()` again is refused by
+     * {@see test_a_till_declares_nothing_of_the_glue_the_counter_reader_took_over()}.
+     *
+     * @var array<string, array{0: string, 1: string}>
      */
     private const DELEGATES = [
-        'calculateCartItemsData' => '$this->cartService->calculateCartItemsData(',
-        'getCustomerCartData' => '$this->cartService->customerOfTheCart(',
+        'app/Http/Controllers/Admin/POS/CartController.php' => ['getCartData', '$this->tillCounter->cart('],
+        'app/Http/Controllers/Admin/POS/POSController.php' => ['getCartData', '$this->tillCounter->cart('],
+        'app/Http/Controllers/Admin/POS/POSOrderController.php' => ['getHoldOrderCalculationData', '$this->tillCounter->heldCarts('],
+        'app/Http/Controllers/Vendor/POS/CartController.php' => ['getCartData', '$this->tillCounter->cart('],
+        'app/Http/Controllers/Vendor/POS/POSController.php' => ['getCartData', '$this->tillCounter->cart('],
+        'app/Http/Controllers/Vendor/POS/POSOrderController.php' => ['getHoldOrderCalculationData', '$this->tillCounter->heldCarts('],
     ];
+
+    /** The glue the counter reader took over, which no till may declare again. */
+    private const TAKEN_OVER = ['getCustomerCartData', 'calculateCartItemsData'];
 
     /**
      * The counter's customer read, which only the four screens that print a header declare.
@@ -77,7 +101,7 @@ final class TheTillCalculatorHasOneOwnerTest extends TestCase
         'convertPrice',
     ];
 
-    public function test_the_six_tills_are_all_present_and_all_declare_both_methods(): void
+    public function test_the_six_tills_are_all_present_and_each_declares_the_one_method_it_is_read_for(): void
     {
         $missing = [];
 
@@ -87,10 +111,10 @@ final class TheTillCalculatorHasOneOwnerTest extends TestCase
                 continue;
             }
 
-            foreach (array_keys(self::DELEGATES) as $method) {
-                if ($this->bodyOf($till, $method) === null) {
-                    $missing[] = $till . '::' . $method;
-                }
+            [$method] = self::DELEGATES[$till];
+
+            if ($this->bodyOf($till, $method) === null) {
+                $missing[] = $till . '::' . $method;
             }
         }
 
@@ -101,23 +125,99 @@ final class TheTillCalculatorHasOneOwnerTest extends TestCase
     {
         $calculating = [];
 
-        foreach (self::TILLS as $till) {
-            foreach (self::DELEGATES as $method => $call) {
-                $body = (string) $this->bodyOf($till, $method);
+        foreach (self::DELEGATES as $till => [$method, $call]) {
+            $body = (string) $this->bodyOf($till, $method);
 
-                if (!str_contains($body, $call)) {
-                    $calculating[] = $till . '::' . $method . ' does not call ' . $call . ')';
-                }
+            if (!str_contains($body, $call)) {
+                $calculating[] = $till . '::' . $method . ' does not call ' . $call . ')';
+            }
 
-                foreach (self::ARITHMETIC as $instrument) {
-                    if (str_contains($body, $instrument)) {
-                        $calculating[] = $till . '::' . $method . ' works the figures out itself (' . $instrument . ')';
-                    }
+            foreach (self::ARITHMETIC as $instrument) {
+                if (str_contains($body, $instrument)) {
+                    $calculating[] = $till . '::' . $method . ' works the figures out itself (' . $instrument . ')';
                 }
             }
         }
 
         $this->assertSame([], $calculating, "these till methods are a second copy of the calculation, not a request for it:\n" . implode("\n", $calculating));
+    }
+
+    /**
+     * And a till declares none of the glue the counter reader took over.
+     *
+     * The nineteen declarations were the glue, not the arithmetic: six `getCustomerCartData()`, six `calculateCartItemsData()`
+     * delegations and seven compositions of the two, one of which no screen even called. A till that declares either name again is
+     * building the composition for itself a second time, which is how nineteen came about.
+     */
+    public function test_a_till_declares_nothing_of_the_glue_the_counter_reader_took_over(): void
+    {
+        $declared = [];
+
+        foreach (self::TILLS as $till) {
+            foreach (self::TAKEN_OVER as $method) {
+                if ($this->bodyOf($till, $method) !== null) {
+                    $declared[] = $till . '::' . $method;
+                }
+            }
+        }
+
+        $this->assertSame([], $declared, "a till is declaring the glue again:\n" . implode("\n", $declared));
+    }
+
+    /**
+     * The counter reader is the only caller of either half, which is the statement that keeps the composition in one place.
+     *
+     * Stronger than counting declarations: a second composition would not have to declare anything the scan above looks for, it would
+     * only have to CALL the service's two halves and merge them. There is one call of each in the whole of `app` and `Modules`, and it
+     * is in the counter reader.
+     */
+    public function test_the_two_halves_are_asked_for_in_one_place_only(): void
+    {
+        $callers = ['calculateCartItemsData' => [], 'customerOfTheCart' => []];
+
+        foreach ($this->phpFilesIn(['app', 'Modules']) as $file) {
+            $relative = str_replace(base_path() . DIRECTORY_SEPARATOR, '', $file);
+            $source = (string) file_get_contents($file);
+
+            foreach (array_keys($callers) as $method) {
+                if (str_contains($source, '->' . $method . '(')) {
+                    $callers[$method][] = $relative;
+                }
+            }
+        }
+
+        sort($callers['calculateCartItemsData']);
+        sort($callers['customerOfTheCart']);
+
+        $this->assertSame([self::COUNTER], $callers['calculateCartItemsData'], 'the till calculation is asked for somewhere besides the one counter reader');
+        $this->assertSame([self::COUNTER], $callers['customerOfTheCart'], "the service's customer read is asked for somewhere besides the one counter reader");
+    }
+
+    /**
+     * Whose products a till may sell is said once, and both the reader and the writer ask it.
+     *
+     * The rule -- `added_by` and `seller_id` for the vendor panel, no filter at all for the admin panel -- was written out four times:
+     * once in the sale writer and once in each vendor till's own product fetch. It is `TillProductScope` now, and the two files that
+     * price and write a counter sale must ASK it rather than spell it out, or a vendor till prices another seller's goods again.
+     */
+    public function test_the_panels_product_scope_is_declared_once_and_asked_for_by_both(): void
+    {
+        $literal = "'added_by' => 'seller', 'seller_id'";
+
+        $this->assertStringContainsString($literal, (string) file_get_contents(base_path(self::SCOPE)), 'the scope rule is no longer in the file that is supposed to hold it');
+
+        foreach ([self::COUNTER, self::SALE_WRITER] as $asker) {
+            $source = (string) file_get_contents(base_path($asker));
+
+            $this->assertStringContainsString('TillProductScope::of(', $source, $asker . ' does not ask for the panel product scope');
+            $this->assertStringNotContainsString($literal, $source, $asker . ' spells the scope rule out again instead of asking for it');
+        }
+
+        foreach (self::TILLS as $till) {
+            $body = (string) $this->bodyOf($till, self::DELEGATES[$till][0]);
+
+            $this->assertStringNotContainsString($literal, $body, $till . ' scopes the cart fetch itself again');
+        }
     }
 
     /**
@@ -146,22 +246,22 @@ final class TheTillCalculatorHasOneOwnerTest extends TestCase
     }
 
     /**
-     * A delegation is short.
+     * A delegation is one line.
      *
-     * The longest of the six is the vendor fetch, which hands over four named arguments and a filter; 30 lines leaves room for that and
-     * none for a calculation. This is the statement that catches a copy pasted back in BELOW a delegation that is left in place.
+     * The bound was 30 while the longest of the six was the vendor product fetch, which handed over four named arguments and a filter.
+     * Each till now passes a cart name and its own panel and nothing else, so the body is a brace, a `return` and a brace: 5 leaves room
+     * for a line wrapped at the margin and none for anything else. This is the statement that catches a copy pasted back in BELOW a
+     * delegation that is left in place.
      */
     public function test_no_till_method_is_long_enough_to_hold_a_calculation(): void
     {
         $long = [];
 
-        foreach (self::TILLS as $till) {
-            foreach (array_keys(self::DELEGATES) as $method) {
-                $lines = count(explode("\n", (string) $this->bodyOf($till, $method)));
+        foreach (self::DELEGATES as $till => [$method, $call]) {
+            $lines = count(explode("\n", (string) $this->bodyOf($till, $method)));
 
-                if ($lines > 30) {
-                    $long[] = sprintf('%s::%s is %d lines', $till, $method, $lines);
-                }
+            if ($lines > 5) {
+                $long[] = sprintf('%s::%s is %d lines', $till, $method, $lines);
             }
         }
 
@@ -169,10 +269,11 @@ final class TheTillCalculatorHasOneOwnerTest extends TestCase
     }
 
     /**
-     * Nothing outside the service declares the calculation itself.
+     * Nothing anywhere declares either half a second time.
      *
-     * `customerOfTheCart` is the service's own name for the customer read, so a second declaration of it anywhere is a second copy. The
-     * calculator keeps the name the six tills call it by, so its own declaration is counted and required to be the service's.
+     * Both names are the service's own, so a second declaration of either, wherever it is, is a second copy. The six tills were allowed
+     * their own `calculateCartItemsData()` while they each held a delegation of that name; they declare neither now, so the list is
+     * required to be the service alone and no exception is carved out for them.
      */
     public function test_the_calculation_is_declared_once_and_in_the_service(): void
     {
@@ -189,11 +290,10 @@ final class TheTillCalculatorHasOneOwnerTest extends TestCase
             }
         }
 
+        sort($declaredBy['calculateCartItemsData']);
         sort($declaredBy['customerOfTheCart']);
-        $calculators = array_values(array_diff($declaredBy['calculateCartItemsData'], self::TILLS));
-        sort($calculators);
 
-        $this->assertSame([self::OWNER], $calculators, 'the till calculation is declared outside the service and outside the six tills that delegate to it');
+        $this->assertSame([self::OWNER], $declaredBy['calculateCartItemsData'], 'the till calculation is declared outside the service');
         $this->assertSame([self::OWNER], $declaredBy['customerOfTheCart'], "the service's customer read has a second declaration");
     }
 

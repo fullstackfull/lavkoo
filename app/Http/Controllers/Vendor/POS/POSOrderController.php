@@ -2,15 +2,13 @@
 
 namespace App\Http\Controllers\Vendor\POS;
 
-use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\OrderRepositoryInterface;
-use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Enums\LedgerActor;
 use App\Enums\ViewPaths\Vendor\POSOrder;
 use App\Http\Controllers\BaseController;
-use App\Services\CartService;
 use App\Services\POSService;
+use App\Services\Pos\TillCounter;
 use App\Services\Pos\TillSaleWriter;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Exception;
@@ -26,13 +24,11 @@ class POSOrderController extends BaseController
 
 
     public function __construct(
-        private readonly ProductRepositoryInterface                 $productRepo,
-        private readonly CustomerRepositoryInterface                $customerRepo,
         private readonly OrderRepositoryInterface                   $orderRepo,
         private readonly VendorRepositoryInterface                  $vendorRepo,
         private readonly POSService                                 $POSService,
         private readonly TillSaleWriter                             $tillSaleWriter,
-        private readonly CartService                                $cartService,
+        private readonly TillCounter                                $tillCounter,
     )
     {
     }
@@ -113,45 +109,10 @@ class POSOrderController extends BaseController
         ]);
     }
 
-    /**
-     * @param array $cartNames
-     * @return array
-     */
+    /** The carts this till has put aside, each priced by the one counter reader. */
     protected function getHoldOrderCalculationData(array $cartNames): array
     {
-        $CustomerCartData = [];
-        foreach ($cartNames as $cartId) {
-            $CustomerData = $this->getCustomerCartData(cartName: $cartId);
-            $CartItemData = $this->calculateCartItemsData(cartName: $cartId, customerCartData: $CustomerData);
-            $CustomerCartData[$cartId] = array_merge($CustomerData[$cartId], $CartItemData);
-        }
-        return $CustomerCartData;
-    }
-
-    protected function getCustomerCartData(string $cartName): array
-    {
-        return $this->cartService->customerOfTheCart(
-            cartName: $cartName,
-            customerById: fn (mixed $customerId): mixed => $this->customerRepo->getFirstWhere(params: ['id' => $customerId]),
-        );
-    }
-
-    /**
-     * The one calculator, in `CartService`. All six point-of-sale controllers held their own copy of these 67 lines; the only thing that
-     * ever differed between them is the fetch below, which is the role, so the role is all that is left here.
-     */
-    protected function calculateCartItemsData(string $cartName, array $customerCartData): array
-    {
-        return $this->cartService->calculateCartItemsData(
-            cartName: $cartName,
-            customerCartData: $customerCartData,
-            productsOfTheseIds: fn (array $ids): mixed => $this->productRepo->getListWithScope(
-                filters: ['added_by' => 'seller', 'seller_id' => auth('seller')->id()],
-                whereIn: ['id' => $ids],
-                relations: ['clearanceSale' => fn ($query) => $query->active()],
-                dataLimit: 'all',
-            ),
-        );
+        return $this->tillCounter->heldCarts(cartNames: $cartNames, panel: LedgerActor::Seller);
     }
 
 }

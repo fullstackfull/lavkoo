@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Vendor\POS;
 
+use App\Contracts\Repositories\AuthorRepositoryInterface;
 use App\Contracts\Repositories\BrandRepositoryInterface;
 use App\Contracts\Repositories\CategoryRepositoryInterface;
 use App\Contracts\Repositories\CouponRepositoryInterface;
@@ -12,12 +13,14 @@ use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\PublishingHouseRepositoryInterface;
 use App\Contracts\Repositories\ShopRepositoryInterface;
 use App\Contracts\Repositories\VendorRepositoryInterface;
-use App\Contracts\Repositories\AuthorRepositoryInterface;
+use App\Enums\LedgerActor;
 use App\Enums\SessionKey;
 use App\Enums\ViewPaths\Vendor\POS;
 use App\Http\Controllers\BaseController;
 use App\Services\CartService;
 use App\Services\POSService;
+use App\Services\Pos\TillCounter;
+use App\Services\ProductService;
 use App\Traits\CalculatorTrait;
 use App\Traits\CommonTrait;
 use App\Traits\CustomerTrait;
@@ -31,29 +34,12 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
-use App\Services\ProductService;
 use Throwable;
 
 class POSController extends BaseController
 {
     use CalculatorTrait, CommonTrait, CustomerTrait;
 
-    /**
-     * @param AuthorRepositoryInterface $authorRepo
-     * @param VendorRepositoryInterface $vendorRepo
-     * @param BrandRepositoryInterface $brandRepo
-     * @param CategoryRepositoryInterface $categoryRepo
-     * @param ProductRepositoryInterface $productRepo
-     * @param CustomerRepositoryInterface $customerRepo
-     * @param ShopRepositoryInterface $shopRepo
-     * @param CouponRepositoryInterface $couponRepo
-     * @param OrderRepositoryInterface $orderRepo
-     * @param CartService $cartService
-     * @param POSService $POSService
-     * @param DeliveryZipCodeRepositoryInterface $deliveryZipCodeRepo
-     * @param ProductService $productService
-     * @param PublishingHouseRepositoryInterface $publishingHouseRepo
-     */
     public function __construct(
         private readonly AuthorRepositoryInterface          $authorRepo,
         private readonly VendorRepositoryInterface          $vendorRepo,
@@ -69,6 +55,7 @@ class POSController extends BaseController
         private readonly DeliveryZipCodeRepositoryInterface $deliveryZipCodeRepo,
         private readonly ProductService                     $productService,
         private readonly PublishingHouseRepositoryInterface $publishingHouseRepo,
+        private readonly TillCounter                        $tillCounter,
     )
     {
     }
@@ -391,37 +378,10 @@ class POSController extends BaseController
         );
     }
 
-    protected function getCustomerCartData(string $cartName): array
-    {
-        return $this->cartService->customerOfTheCart(
-            cartName: $cartName,
-            customerById: fn (mixed $customerId): mixed => $this->customerRepo->getFirstWhere(params: ['id' => $customerId]),
-        );
-    }
-
-    /**
-     * The one calculator, in `CartService`. All six point-of-sale controllers held their own copy of these 67 lines; the only thing that
-     * ever differed between them is the fetch below, which is the role, so the role is all that is left here.
-     */
-    protected function calculateCartItemsData(string $cartName, array $customerCartData): array
-    {
-        return $this->cartService->calculateCartItemsData(
-            cartName: $cartName,
-            customerCartData: $customerCartData,
-            productsOfTheseIds: fn (array $ids): mixed => $this->productRepo->getListWithScope(
-                filters: ['added_by' => 'seller', 'seller_id' => auth('seller')->id()],
-                whereIn: ['id' => $ids],
-                relations: ['clearanceSale' => fn ($query) => $query->active()],
-                dataLimit: 'all',
-            ),
-        );
-    }
-
+    /** Everything a screen of this till reads, from the one counter reader: whose cart it is, and what the goods on it come to. */
     protected function getCartData(string $cartName): array
     {
-        $customerCartData = $this->getCustomerCartData(cartName: $cartName);
-        $cartItemData = $this->calculateCartItemsData(cartName: $cartName, customerCartData: $customerCartData);
-        return array_merge($customerCartData[$cartName], $cartItemData);
+        return $this->tillCounter->cart(cartName: $cartName, panel: LedgerActor::Seller);
     }
 
     public function getSearchedProductsView(Request $request): JsonResponse

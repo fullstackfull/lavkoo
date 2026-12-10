@@ -231,7 +231,7 @@ final class TillSaleWriter
                     }
                 }
 
-                $products = $this->productRepo->getListWithScope(filters: $this->productFilters(panel: $panel), whereIn: ['id' => $cartListSession->pluck('id')->toArray()], relations: ['clearanceSale' => function ($query) {
+                $products = $this->productRepo->getListWithScope(filters: TillProductScope::of(panel: $panel), whereIn: ['id' => $cartListSession->pluck('id')->toArray()], relations: ['clearanceSale' => function ($query) {
                     return $query->active();
                 }], dataLimit: 'all');
                 $totalDiscountedPrice = $this->cartService->getCartTotalDiscountPrice(session($cartId), $products, $userId);
@@ -418,34 +418,19 @@ final class TillSaleWriter
     /**
      * The products of the cart, priced before the sale's transaction opens, in the panel's own scope.
      *
-     * {@see productFilters()} is the scope rule, and it is the whole of the difference between the two panels here: a vendor's cart can
+     * {@see TillProductScope} is the scope rule, and it is the whole of the difference between the two panels here: a vendor's cart can
      * hold a line for a product that is not theirs, and the sale must neither price it nor take its stock.
      */
     private function cartProductsForPricing(string $cartId, LedgerActor $panel): Collection|LengthAwarePaginator
     {
         return $this->productRepo->getListWithScope(
-            filters: $this->productFilters(panel: $panel),
+            filters: TillProductScope::of(panel: $panel),
             whereIn: ['id' => $this->cartService->filterSessionCartList(cart: session($cartId))->pluck('id')->toArray()],
             relations: ['clearanceSale' => function ($query) {
                 return $query->active();
             }],
             dataLimit: 'all',
         );
-    }
-
-    /**
-     * Whose products this till may sell: the signed-in seller's own at the vendor panel, and the whole catalogue at the admin panel,
-     * which is what the admin copy of this read asked for by passing no filter at all (`filters` defaults to `[]`).
-     *
-     * `Security\VendorPosOwnershipTest` drives the vendor side of this, at the cart routes and at the sale.
-     *
-     * @return array<string, mixed>
-     */
-    private function productFilters(LedgerActor $panel): array
-    {
-        return $panel === LedgerActor::Seller
-            ? ['added_by' => 'seller', 'seller_id' => auth('seller')->id()]
-            : [];
     }
 
     /**
