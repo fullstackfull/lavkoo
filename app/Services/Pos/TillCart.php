@@ -9,6 +9,7 @@ use App\Enums\LedgerActor;
 use App\Enums\SessionKey;
 use App\Services\CartService;
 use App\Services\POSService;
+use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Throwable;
@@ -172,6 +173,74 @@ final class TillCart
         return response()->json([
             'data' => $sessionData,
             'productCounts' => $this->cartService->getProductCounts(),
+            'view' => $this->cartPartial(panel: $panel, data: compact('cartId', 'cartItems')),
+        ]);
+    }
+
+    /**
+     * The extra discount a cashier takes off the whole counter, in percent or in money.
+     *
+     * The dead read this had in both panels is gone: it fetched each line's product row inside the summing loop, with its
+     * clearance relation, and then used none of it -- the loop adds up what the cart itself already says. One query a line, for
+     * nothing.
+     *
+     * @throws Throwable
+     */
+    public function applyExtraDiscount(Request $request, LedgerActor $panel): JsonResponse
+    {
+        $cartId = session(SessionKey::CURRENT_USER);
+        if ($request['type'] == 'percent' && ($request['discount'] < 0 || $request['discount'] > 100)) {
+            $cartItems = $this->counter(cartId: $cartId, panel: $panel);
+            $text = $request['discount'] > 0 ? 'Extra_discount_can_not_be_less_than_0_percent' :
+                'Extra_discount_can_not_be_more_than_100_percent';
+            ToastMagic::error(translate($text));
+            return response()->json([
+                'extraDiscount' => "amount_low",
+                'view' => $this->cartPartial(panel: $panel, data: compact('cartId', 'cartItems')),
+            ]);
+        }
+        $cart = session($cartId, collect());
+        if ($cart) {
+            $totalProductPrice = 0;
+            $productDiscount = 0;
+            $couponDiscount = $cart['coupon_discount'] ?? 0;
+
+            foreach ($cart as $item) {
+                if (is_array($item)) {
+                    $totalProductPrice += $item['price'] * $item['quantity'];
+                    $productDiscount += $item['discount'] * $item['quantity'];
+                }
+            }
+            if ($request['type'] == 'percent') {
+                $extraDiscount = (($totalProductPrice - $productDiscount - $couponDiscount) / 100) * $request['discount'];
+            } else {
+                $extraDiscount = currencyConverter(amount: $request['discount']);
+            }
+
+            $total = $totalProductPrice - $productDiscount - $couponDiscount - $extraDiscount;
+            if ($total < 0) {
+                $cartItems = $this->counter(cartId: $cartId, panel: $panel);
+                return response()->json([
+                    'extraDiscount' => "amount_low",
+                    'view' => $this->cartPartial(panel: $panel, data: compact('cartId', 'cartItems')),
+                ]);
+            }
+
+            $cart['ext_discount'] = $request['type'] == 'percent' ? $request['discount'] : currencyConverter(amount: $request['discount']);
+            $cart['ext_discount_type'] = $request['type'];
+            session()->put($cartId, $cart);
+            $cartItems = $this->counter(cartId: $cartId, panel: $panel);
+            return response()->json([
+                'extraDiscountAmount' => $extraDiscount ?? 0,
+                'extraDiscount' => "success",
+                'view' => $this->cartPartial(panel: $panel, data: compact('cartId', 'cartItems')),
+            ]);
+        }
+
+        $cartItems = $this->counter(cartId: $cartId, panel: $panel);
+        return response()->json([
+            'extraDiscount' => "empty",
+            'cart' => "empty",
             'view' => $this->cartPartial(panel: $panel, data: compact('cartId', 'cartItems')),
         ]);
     }

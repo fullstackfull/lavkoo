@@ -17,6 +17,7 @@ use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Services\CartService;
 use App\Services\POSService;
+use App\Services\Pos\TillCart;
 use App\Services\Pos\TillCounter;
 use App\Services\ProductService;
 use App\Traits\CalculatorTrait;
@@ -50,6 +51,7 @@ class POSController extends BaseController
         private readonly DeliveryZipCodeRepositoryInterface $deliveryZipCodeRepo,
         private readonly PublishingHouseRepositoryInterface $publishingHouseRepo,
         private readonly TillCounter                        $tillCounter,
+        private readonly TillCart                    $tillCart,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -162,66 +164,14 @@ class POSController extends BaseController
      * @return JsonResponse
      * @throws Throwable
      */
+    /**
+     * The extra discount off the whole counter, by the one writer both tills share.
+     *
+     * @throws Throwable
+     */
     public function updateDiscount(Request $request): JsonResponse
     {
-        $cartId = session(SessionKey::CURRENT_USER);
-        if ($request['type'] == 'percent' && ($request['discount'] < 0 || $request['discount'] > 100)) {
-            $cartItems = $this->getCartData(cartName: $cartId);
-            $text = $request['discount'] > 0 ? 'Extra_discount_can_not_be_less_than_0_percent' :
-                'Extra_discount_can_not_be_more_than_100_percent';
-            ToastMagic::error(translate($text));
-            return response()->json([
-                'extraDiscount' => "amount_low",
-                'view' => view('admin-views.pos.partials._cart', compact('cartId', 'cartItems'))->render()
-            ]);
-        }
-        $cart = session($cartId, collect());
-        if ($cart) {
-            $totalProductPrice = 0;
-            $productDiscount = 0;
-            $couponDiscount = $cart['coupon_discount'] ?? 0;
-
-            foreach ($cart as $item) {
-                if (is_array($item)) {
-                    $product = $this->productRepo->getFirstWhere(params: ['id' => $item['id']], relations: ['clearanceSale' => function ($query) {
-                        return $query->active();
-                    }]);
-                    $totalProductPrice += $item['price'] * $item['quantity'];
-                    $productDiscount += $item['discount'] * $item['quantity'];
-                }
-            }
-            if ($request['type'] == 'percent') {
-                $extraDiscount = (($totalProductPrice - $productDiscount - $couponDiscount) / 100) * $request['discount'];
-            } else {
-                $extraDiscount = currencyConverter(amount: $request['discount']);
-            }
-
-            $total = $totalProductPrice - $productDiscount - $couponDiscount - $extraDiscount;
-            if ($total < 0) {
-                $cartItems = $this->getCartData(cartName: $cartId);
-                return response()->json([
-                    'extraDiscount' => "amount_low",
-                    'view' => view('admin-views.pos.partials._cart', compact('cartId', 'cartItems'))->render()
-                ]);
-            } else {
-                $cart['ext_discount'] = $request['type'] == 'percent' ? $request['discount'] : currencyConverter(amount: $request['discount']);
-                $cart['ext_discount_type'] = $request['type'];
-                session()->put($cartId, $cart);
-                $cartItems = $this->getCartData(cartName: $cartId);
-                return response()->json([
-                    'extraDiscountAmount' => $extraDiscount ?? 0,
-                    'extraDiscount' => "success",
-                    'view' => view('admin-views.pos.partials._cart', compact('cartId', 'cartItems'))->render()
-                ]);
-            }
-        } else {
-            $cartItems = $this->getCartData(cartName: $cartId);
-            return response()->json([
-                'extraDiscount' => "empty",
-                'cart' => "empty",
-                'view' => view('admin-views.pos.partials._cart', compact('cartId', 'cartItems'))->render()
-            ]);
-        }
+        return $this->tillCart->applyExtraDiscount(request: $request, panel: LedgerActor::Admin);
     }
 
     /**
