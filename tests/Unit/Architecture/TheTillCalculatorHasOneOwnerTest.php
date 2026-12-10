@@ -71,6 +71,7 @@ final class TheTillCalculatorHasOneOwnerTest extends TestCase
         'app/Http/Controllers/Admin/POS/POSController.php' => [
             ['getCartData', '$this->tillCounter->cart('],
             ['getSearchedProductsView', '$this->tillCart->searchTheShelf('],
+            ['changeCustomer', '$this->tillCart->changeTheCounterCustomer('],
         ],
         'app/Http/Controllers/Admin/POS/POSOrderController.php' => [
             ['getAllHoldOrdersView', '$this->tillCart->heldCartsPanel('],
@@ -80,6 +81,7 @@ final class TheTillCalculatorHasOneOwnerTest extends TestCase
         'app/Http/Controllers/Vendor/POS/POSController.php' => [
             ['getCartData', '$this->tillCounter->cart('],
             ['getSearchedProductsView', '$this->tillCart->searchTheShelf('],
+            ['changeCustomer', '$this->tillCart->changeTheCounterCustomer('],
         ],
         'app/Http/Controllers/Vendor/POS/POSOrderController.php' => [
             ['getAllHoldOrdersView', '$this->tillCart->heldCartsPanel('],

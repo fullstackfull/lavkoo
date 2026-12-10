@@ -136,17 +136,14 @@ class POSController extends BaseController
      * @return JsonResponse
      * @throws Throwable
      */
+    /**
+     * The customer at the counter, by the one writer both tills share: this panel's header and this panel's cart panel.
+     *
+     * @throws Throwable
+     */
     public function changeCustomer(Request $request): JsonResponse
     {
-        $cartId = ($request['user_id'] != 0 ? 'saved-customer-' . $request['user_id'] : 'walk-in-customer-' . rand(10, 1000));
-        $this->POSService->UpdateSessionWhenCustomerChange(cartId: $cartId);
-        $getCurrentCustomerData = $this->getCustomerDataFromSessionForPOS();
-        $summaryData = array_merge($this->POSService->getSummaryData(), $getCurrentCustomerData);
-        $cartItems = $this->getCartData(cartName: $cartId);
-        return response()->json([
-            'view' => view('admin-views.pos.partials._admin-pos-customer-info', compact('summaryData', 'cartItems'))->render(),
-            'cart_view' => view('admin-views.pos.partials._cart', compact('cartId', 'cartItems'))->render()
-        ]);
+        return $this->tillCart->changeTheCounterCustomer(request: $request, panel: LedgerActor::Admin);
     }
 
     /**

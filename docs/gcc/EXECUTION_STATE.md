@@ -9273,3 +9273,47 @@ view) and the admin's `ToastMagic`, which that file had already stopped using be
 **The runs.** Run A, `tests/Feature/Pos` with the architecture guards: **646 passed, 150 skipped, 3,056 assertions**. Run B, the
 vendor-ownership security file with the whole of `tests/Feature/StaffScope`: **863 passed, 12 skipped, 21,479 assertions**. No reds in
 either, on the tree this pass commits.
+
+## Round 19, eighty-third pass -- the vendor till's cart panel came back as the admin's, and a cashier could not then ring the sale up
+
+**What was wrong.** `Vendor\POS\POSController::changeCustomer` rendered its `cart_view` from
+`view('admin-views.pos.partials._cart', ...)` -- the ADMIN panel's cart partial, the same string the admin copy names. Every other
+vendor till action renders `vendor-views.pos.partials._cart` (`removeCart` does, `POS::CART[VIEW]` names it, and
+`vendor-views.pos.partials._cart-summary` includes it), so one action of the pair disagreed with the rest of its own till.
+
+It is not cosmetic. `public/assets/back-end/js/vendor/pos-script.js:146` does `$("#cart-summary").empty().html(data?.cart_view)`,
+and `#cart-summary` is the div the vendor's own cart partial lives in. So after a vendor cashier picked a customer, the cart panel on
+the screen was the admin's: its form is `action="{{ route('admin.pos.place-order') }}"`, a route in the group
+`['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', 'actch:admin_panel']]` that a signed-in seller is not admitted
+to, so **Place Order posted the sale at the admin panel** and the cashier could not complete it until the page was reloaded. The same
+markup carries Bootstrap 5 collapse attributes (`data-bs-toggle`/`data-bs-target`) into a Bootstrap 4 page, so the item list could
+not be collapsed either -- which is exactly what `.claude/rules/auction-ui.md` forbids: the two themes are separate and markup is
+never copied across.
+
+**Measured, before anything was changed**, through each panel's own route with a line on the counter and customer 55 picked:
+
+```
+admin   cart_view   action=/admin/pos/order-place   data-bs-toggle   18,154 bytes
+vendor  cart_view   action=/admin/pos/order-place   data-bs-toggle   18,154 bytes
+```
+
+The same bytes to the character. `Pos\TheTwoTillsChangeTheCounterCustomerAlikeTest` is 12 statements and 34 assertions, and two of
+them -- the vendor's `cart_view` form action and its collapse attribute -- were RED on the tree that measured this and are green on
+this one. The other ten pin what already held: the header carries the chosen customer's name and telephone, each panel's header is
+its own partial (the admin's name line has `class="text-dark fw-semibold"`, the vendor's `class="fw-semibold"`), the counter moves to
+`saved-customer-55`, and a customer id of 0 opens a walk-in counter rather than being read as customer zero.
+
+**One owner, and the fix is the collapse.** `TillCart::changeTheCounterCustomer()` is that method once; each panel's header and each
+panel's cart partial are chosen from the ledger actor, and each controller's action is one line naming its own panel. The header's
+FILE name carries the panel's name as well as its tree (`_admin-pos-customer-info` against `_vendor-pos-customer-info`), so
+`TillViews::customerHeaderOf()` spells that once beside `TillViews::of()` rather than at the call site.
+`Architecture\TheTillCalculatorHasOneOwnerTest`'s register carries the new pair for both panels: **11 passed, 36 assertions.**
+
+**Found while reading, not acted on:** both `POS\CartController`s still declare `getCustomerDataFromSessionForPOS()` and nothing in
+either file calls it any more -- the four screen controllers' own header read, which `TheTillCalculatorHasOneOwnerTest::HEADER_READERS`
+requires of all four. It belongs to the pass that collapses the CartControllers' own remaining twins (`removeCart`, `changeCart`,
+`addNewCartId`, `clearSessionCartIds`), which is where that list has to move with it.
+
+**The runs.** Run A, `tests/Feature/Pos` with the architecture guards: **658 passed, 150 skipped, 3,092 assertions**. Run B, the
+vendor-ownership security file with the whole of `tests/Feature/StaffScope`: **863 passed, 12 skipped, 21,479 assertions**. No reds in
+either, on the tree this pass commits.

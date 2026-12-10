@@ -509,6 +509,41 @@ final class TillCart
     }
 
     /**
+     * The customer at the counter, changed: the cart is renamed after whoever was picked, and both panels of the screen are drawn
+     * again.
+     *
+     * The two copies of this differed in the customer header's partial, which is per panel and stays so -- and in NOTHING else,
+     * because the vendor copy named `admin-views.pos.partials._cart` for the cart panel, exactly as the admin copy did. That was
+     * the defect: the vendor till's own JavaScript drops this `cart_view` into `#cart-summary`, so a vendor cashier who picked a
+     * customer was handed the ADMIN panel's cart -- a form posting the sale to `admin.pos.place-order`, a route a seller is not
+     * admitted to, and Bootstrap 5 collapse attributes in a Bootstrap 4 page. `Pos\TheTwoTillsChangeTheCounterCustomerAlikeTest`
+     * measured it (both answers were the same 18,154 bytes) and is red on the tree that measured it.
+     *
+     * A customer id of 0 is a walk-in, and gets a counter of its own rather than being read as customer zero.
+     *
+     * @throws Throwable
+     */
+    public function changeTheCounterCustomer(Request $request, LedgerActor $panel): JsonResponse
+    {
+        $cartId = $request['user_id'] != 0
+            ? 'saved-customer-' . $request['user_id']
+            : 'walk-in-customer-' . rand(10, 1000);
+
+        $this->POSService->UpdateSessionWhenCustomerChange(cartId: $cartId);
+
+        $cartItems = $this->counter(cartId: $cartId, panel: $panel);
+        $summaryData = array_merge($this->POSService->getSummaryData(), $this->whoseCounterThisIs());
+
+        return response()->json([
+            'view' => view(TillViews::customerHeaderOf(panel: $panel), [
+                'summaryData' => $summaryData,
+                'cartItems' => $cartItems,
+            ])->render(),
+            'cart_view' => $this->cartPartial(panel: $panel, data: ['cartId' => $cartId, 'cartItems' => $cartItems]),
+        ]);
+    }
+
+    /**
      * What a cashier's search box finds: the goods of the shop whose till it is, drawn in that panel's own list.
      *
      * The last product read the two panels held a copy of each. Three differences, and the third was not one:

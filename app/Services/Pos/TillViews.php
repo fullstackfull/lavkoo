@@ -22,4 +22,17 @@ final class TillViews
     {
         return ($panel === LedgerActor::Seller ? 'vendor-views' : 'admin-views') . '.' . $view;
     }
+
+    /**
+     * The panel's customer header at the counter, whose FILE name carries the panel's name as well as its tree:
+     * `admin-views.pos.partials._admin-pos-customer-info` and `vendor-views.pos.partials._vendor-pos-customer-info`.
+     *
+     * Named here rather than built at the one call site, so the panel's name is spelled in this class alone.
+     */
+    public static function customerHeaderOf(LedgerActor $panel): string
+    {
+        $thePanelsOwnName = $panel === LedgerActor::Seller ? 'vendor' : 'admin';
+
+        return self::of(panel: $panel, view: 'pos.partials._' . $thePanelsOwnName . '-pos-customer-info');
+    }
 }
