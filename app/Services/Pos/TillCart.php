@@ -27,6 +27,11 @@ use Throwable;
  * `Pos\TheTwoTillsAddALineAlikeTest` is the characterization of what the two answered, written before the collapse and against
  * each panel's own route; `Security\VendorPosOwnershipTest` is what drives the scope at this route. The sale these lines are
  * sold by is {@see TillSaleWriter}, and what the counter comes to is {@see TillCounter}.
+ *
+ * The pairs that have come here since are the cashier's extra discount, the coupon, and emptying the counter and re-reading its
+ * tabs. Each arrived the same way: diffed in sequence first, characterized from both panels' own routes before anything moved,
+ * and each kept the answer of whichever panel was right where the two differed. What stays in the controllers is one line per
+ * action naming its own panel.
  */
 final class TillCart
 {
@@ -348,6 +353,47 @@ final class TillCart
         $cartItems = $this->counter(cartId: $cartId, panel: $panel);
         return response()->json([
             'coupon' => 'coupon_invalid',
+            'view' => $this->cartPartial(panel: $panel, data: compact('cartId', 'cartItems')),
+        ]);
+    }
+
+    /**
+     * Empties the counter, and answers with the cart alone.
+     *
+     * With the CART and not the cart SUMMARY, which is where the two copies differed: `_cart-summary` is not the cart but the
+     * wrapper the till's page is built from -- the customer block, then `<div id="cart-summary">` with `_cart` inside it, then a
+     * `@push` the panel's own layout consumes. And `#cart-summary` is the element both panels' scripts replace with this answer
+     * (`$("#cart-summary").empty().html(data.view)`), so the admin copy put a second customer block and a second element of the
+     * same id inside the one it was replacing, every time a cashier emptied the counter. The vendor copy answered with `_cart`,
+     * which is what that element holds; it is what both answer now, and `Pos\TheTwoTillsClearACounterAlikeTest` measured the
+     * duplication before the collapse.
+     *
+     * @throws Throwable
+     */
+    public function emptyCounter(LedgerActor $panel): JsonResponse
+    {
+        $cartId = session(SessionKey::CURRENT_USER);
+        session()->forget($cartId);
+        $this->cartService->getNewCartSession(cartId: $cartId);
+        $cartItems = $this->counter(cartId: $cartId, panel: $panel);
+
+        return response()->json([
+            'view' => $this->cartPartial(panel: $panel, data: compact('cartId', 'cartItems')),
+        ]);
+    }
+
+    /**
+     * The cart tabs re-read: the same answer, after the session's cart list has been ensured and tidied.
+     *
+     * @throws Throwable
+     */
+    public function counterTabs(LedgerActor $panel): JsonResponse
+    {
+        $cartId = $this->cartService->ensureCartSession();
+        $this->cartService->getCartKeeper();
+        $cartItems = $this->counter(cartId: $cartId, panel: $panel);
+
+        return response()->json([
             'view' => $this->cartPartial(panel: $panel, data: compact('cartId', 'cartItems')),
         ]);
     }

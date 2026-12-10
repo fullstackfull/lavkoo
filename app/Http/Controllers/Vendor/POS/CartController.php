@@ -10,7 +10,6 @@ use App\Enums\SessionKey;
 use App\Enums\ViewPaths\Vendor\POS;
 use App\Http\Controllers\BaseController;
 use App\Services\CartService;
-use App\Services\POSService;
 use App\Services\Pos\TillCart;
 use App\Services\Pos\TillCounter;
 use App\Traits\CalculatorTrait;
@@ -37,7 +36,6 @@ class CartController extends BaseController
         private readonly ColorRepositoryInterface    $colorRepo,
         private readonly CustomerRepositoryInterface $customerRepo,
         private readonly CartService                 $cartService,
-        private readonly POSService                  $POSService,
         private readonly TillCounter                 $tillCounter,
         private readonly TillCart                    $tillCart,
     )
@@ -163,33 +161,16 @@ class CartController extends BaseController
         return redirect()->route(POS::INDEX[ROUTE]);
     }
 
-    /**
-     * @return JsonResponse
-     */
+    /** @throws Throwable */
     public function getCartIds(): JsonResponse
     {
-        $cartName = $this->cartService->ensureCartSession();
-        $this->cartService->getCartKeeper();
-        $getCurrentCustomerData = $this->getCustomerDataFromSessionForPOS();
-        $summaryData = array_merge($this->POSService->getSummaryData(), $getCurrentCustomerData);
-        $cartItems = $this->getCartData(cartName: $cartName);
-        return response()->json([
-            'view' => view('vendor-views.pos.partials._cart', compact('summaryData', 'cartItems'))->render(),
-        ]);
+        return $this->tillCart->counterTabs(panel: LedgerActor::Seller);
     }
 
-
+    /** @throws Throwable */
     public function emptyCart(): JsonResponse
     {
-        $cartId = session(SessionKey::CURRENT_USER);
-        session()->forget($cartId);
-        $this->cartService->getNewCartSession(cartId: $cartId);
-        $getCurrentCustomerData = $this->getCustomerDataFromSessionForPOS();
-        $summaryData = array_merge($this->POSService->getSummaryData(), $getCurrentCustomerData);
-        $cartItems = $this->getCartData(cartName: $cartId);
-        return response()->json([
-            'view' => view('vendor-views.pos.partials._cart', compact('summaryData', 'cartItems'))->render(),
-        ]);
+        return $this->tillCart->emptyCounter(panel: LedgerActor::Seller);
     }
 
     /**
