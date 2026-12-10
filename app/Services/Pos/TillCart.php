@@ -509,6 +509,42 @@ final class TillCart
     }
 
     /**
+     * What a cashier's search box finds: the goods of the shop whose till it is, drawn in that panel's own list.
+     *
+     * The last product read the two panels held a copy of each. Three differences, and the third was not one:
+     *
+     *   1. the filter -- `['added_by' => 'in_house']` at the admin's, `['added_by' => 'seller', 'seller_id' => ...]` at the
+     *      vendor's, which is {@see TillProductScope::of()} exactly;
+     *   2. the partial, which is per panel and stays so: the two are different markup, not one file in two places;
+     *   3. the vendor copy also filtered `'status' => 1`, which `Product::scopeActive()` already does -- both copies passed
+     *      `scope: 'active'`, so that filter narrowed nothing. `Pos\TheTwoTillsSearchTheirOwnShelfAlikeTest` measures an
+     *      unpublished product missing from BOTH panels' results, which is the redundancy rather than a claim about it.
+     *
+     * The vendor copy eager-loaded `clearanceSale` with its `active()` scope as well. Neither panel's `_search-product`
+     * prints a price, a discount or a clearance sale, so that relation answered nothing and is not carried here; the quick
+     * view's own clearance load IS read by its partial and stays.
+     *
+     * @throws Throwable
+     */
+    public function searchTheShelf(Request $request, LedgerActor $panel): JsonResponse
+    {
+        $products = $this->productRepo->getListWithScope(
+            scope: 'active',
+            filters: TillProductScope::of(panel: $panel) + ['keywords' => $request['name'], 'search_from' => 'pos'],
+            dataLimit: 'all',
+        );
+
+        $found = [
+            'count' => $products->count(),
+            'result' => view(TillViews::of(panel: $panel, view: 'pos.partials._search-product'), ['products' => $products])->render(),
+        ];
+
+        return response()->json(
+            $products->count() > 0 ? $found + ['id' => $products[0]->id] : $found,
+        );
+    }
+
+    /**
      * What a line's product is read with: its digital variants and whatever clearance sale is running on it.
      *
      * @return array<int|string, mixed>

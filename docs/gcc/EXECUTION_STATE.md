@@ -9232,3 +9232,44 @@ from `git show HEAD:`, and re-measured.
 
 **The runs.** Run A, `tests/Feature/Pos` with the architecture guards: **634 passed, 150 skipped, 3,001 assertions**. Run B, the vendor-ownership security file with
 the whole of `tests/Feature/StaffScope`: **863 passed, 12 skipped, 21,479 assertions**. No reds in either, on the tree this pass commits.
+
+## Round 19, eighty-second pass -- one product search for the till, not two
+
+**What was duplicated.** `POSController::getSearchedProductsView`, the cashier's search box, was twenty-one lines in each panel --
+the last product read of the pair, after the two cart reads of pass 77 and the quick view of pass 78. Diffed in sequence, three
+differences:
+
+  1. whose goods: `['added_by' => 'in_house']` at the admin's, `['added_by' => 'seller', 'seller_id' => auth('seller')->id()]` at
+     the vendor's, which is `Services\Pos\TillProductScope::of()` exactly -- the admin half of that rule being what pass 79
+     settled and measured;
+  2. the partial: `admin-views.pos.partials._search-product` against `POS::SEARCH[VIEW]`, the same file under `vendor-views`. The
+     two are genuinely different markup -- the vendor wraps the rows in `<ul class="list-group list-unstyled gap-3">` and prints a
+     `Brand Name` label, the admin prints an `SKU :` line and the product's country tag -- and `.claude/rules/auction-ui.md`
+     forbids copying markup between the two trees, so both stay and `TillViews::of()` chooses;
+  3. the vendor also filtered `'status' => 1` and eager-loaded `['clearanceSale' => fn ($q) => $q->active()]`. **Neither of those
+     did anything.** Both copies pass `scope: 'active'`, and `Product::scopeActive()` already does `->where(['status' => 1])`
+     (`app/Models/Product.php:264`), so the filter narrowed nothing; and neither `_search-product` prints a price, a discount or a
+     clearance sale (29 and 30 lines, diffed), so the relation was a query and not a figure. The filter is not carried, the
+     relation is not carried, and the QUICK VIEW's own clearance load -- which its partial does read -- is untouched.
+
+**Measured first.** `Pos\TheTwoTillsSearchTheirOwnShelfAlikeTest` is 12 statements and 53 assertions, green BEFORE the collapse and
+unchanged by it, driving each panel's own route: a till finds its own shop's product (count, the `id` the screen pre-selects, the
+row's `data-id`), does not find the other shop's, does not find its own product once it is unpublished (which is the `status` filter's
+redundancy measured rather than asserted in prose), finds its own by code and by barcode, answers `No Product Found` for a word that
+matches nothing and pre-selects nothing, and draws the result in its own panel's list.
+
+**That file registers one database function, and says why.** The search's ordering clause is
+`orderByRaw("CASE WHEN name LIKE ? THEN 1 ELSE 2 END, LOCATE(?, name), name")`. `LOCATE` is MySQL's and MariaDB's; the harness engine
+has none, so every search answers **500** here whatever the controller does -- measured:
+`SQLSTATE[HY000]: General error: 1 no such function: LOCATE`. The test gives SQLite the same function by its definition (the 1-based
+position of the needle, or 0) and leaves the clause exactly as production sends it. Nothing else is shimmed, and this is a harness
+limit rather than a defect: the two engines CI runs this suite on both have `LOCATE`.
+
+**One owner.** `TillCart::searchTheShelf()` is that method once, beside `quickView()`, and each controller's action is one line naming
+its own panel. Two imports went dead with the move and are gone: the vendor's `ViewPaths\Vendor\POS` (its only use was the search's
+view) and the admin's `ToastMagic`, which that file had already stopped using before this pass.
+`Architecture\TheTillCalculatorHasOneOwnerTest`'s register carries the new pair for both panels: **11 passed, 34 assertions.**
+
+**The runs.** Run A, `tests/Feature/Pos` with the architecture guards: **646 passed, 150 skipped, 3,056 assertions**. Run B, the
+vendor-ownership security file with the whole of `tests/Feature/StaffScope`: **863 passed, 12 skipped, 21,479 assertions**. No reds in
+either, on the tree this pass commits.

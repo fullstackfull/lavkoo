@@ -68,13 +68,19 @@ final class TheTillCalculatorHasOneOwnerTest extends TestCase
      */
     private const DELEGATES = [
         'app/Http/Controllers/Admin/POS/CartController.php' => [['getCartData', '$this->tillCounter->cart(']],
-        'app/Http/Controllers/Admin/POS/POSController.php' => [['getCartData', '$this->tillCounter->cart(']],
+        'app/Http/Controllers/Admin/POS/POSController.php' => [
+            ['getCartData', '$this->tillCounter->cart('],
+            ['getSearchedProductsView', '$this->tillCart->searchTheShelf('],
+        ],
         'app/Http/Controllers/Admin/POS/POSOrderController.php' => [
             ['getAllHoldOrdersView', '$this->tillCart->heldCartsPanel('],
             ['cancelOrder', '$this->tillCart->cancelHeldCart('],
         ],
         'app/Http/Controllers/Vendor/POS/CartController.php' => [['getCartData', '$this->tillCounter->cart(']],
-        'app/Http/Controllers/Vendor/POS/POSController.php' => [['getCartData', '$this->tillCounter->cart(']],
+        'app/Http/Controllers/Vendor/POS/POSController.php' => [
+            ['getCartData', '$this->tillCounter->cart('],
+            ['getSearchedProductsView', '$this->tillCart->searchTheShelf('],
+        ],
         'app/Http/Controllers/Vendor/POS/POSOrderController.php' => [
             ['getAllHoldOrdersView', '$this->tillCart->heldCartsPanel('],
             ['cancelOrder', '$this->tillCart->cancelHeldCart('],

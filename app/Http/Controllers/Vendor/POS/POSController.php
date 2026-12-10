@@ -12,7 +12,6 @@ use App\Contracts\Repositories\ShopRepositoryInterface;
 use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Enums\LedgerActor;
 use App\Enums\SessionKey;
-use App\Enums\ViewPaths\Vendor\POS;
 use App\Http\Controllers\BaseController;
 use App\Services\CartService;
 use App\Services\POSService;
@@ -212,32 +211,13 @@ class POSController extends BaseController
         return $this->tillCounter->cart(cartName: $cartName, panel: LedgerActor::Seller);
     }
 
+    /**
+     * The goods a cashier's search box finds, by the one reader both tills share: this panel's shelf, in this panel's own list.
+     *
+     * @throws Throwable
+     */
     public function getSearchedProductsView(Request $request): JsonResponse
     {
-
-        $products = $this->productRepo->getListWithScope(
-            scope: 'active',
-            filters: [
-                'added_by' => 'seller',
-                'seller_id' => auth('seller')->id(),
-                'keywords' => $request['name'],
-                'search_from' => 'pos',
-                'status' => 1
-            ],
-            relations: ['clearanceSale' => function ($query) {
-                return $query->active();
-            }],
-            dataLimit: 'all'
-        );
-
-        $data = [
-            'count' => $products->count(),
-            'result' => view(POS::SEARCH[VIEW], compact('products'))->render()
-        ];
-        if ($products->count() > 0) {
-            $data += ['id' => $products[0]->id];
-        }
-
-        return response()->json($data);
+        return $this->tillCart->searchTheShelf(request: $request, panel: LedgerActor::Seller);
     }
 }

@@ -19,7 +19,6 @@ use App\Services\Pos\TillCounter;
 use App\Traits\CalculatorTrait;
 use App\Traits\CommonTrait;
 use App\Utils\ProductManager;
-use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
@@ -203,25 +202,13 @@ class POSController extends BaseController
         return $this->tillCounter->cart(cartName: $cartName, panel: LedgerActor::Admin);
     }
 
+    /**
+     * The goods a cashier's search box finds, by the one reader both tills share: this panel's shelf, in this panel's own list.
+     *
+     * @throws Throwable
+     */
     public function getSearchedProductsView(Request $request): JsonResponse
     {
-        $products = $this->productRepo->getListWithScope(
-            scope: 'active',
-            filters: [
-                'added_by' => 'in_house',
-                'keywords' => $request['name'],
-                'search_from' => 'pos'
-            ],
-            dataLimit: 'all'
-        );
-        $data = [
-            'count' => $products->count(),
-            'result' => view('admin-views.pos.partials._search-product', compact('products'))->render()
-        ];
-        if ($products->count() > 0) {
-            $data += ['id' => $products[0]->id];
-        }
-
-        return response()->json($data);
+        return $this->tillCart->searchTheShelf(request: $request, panel: LedgerActor::Admin);
     }
 }
