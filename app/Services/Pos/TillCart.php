@@ -2,14 +2,17 @@
 
 namespace App\Services\Pos;
 
+use App\Contracts\Repositories\AuthorRepositoryInterface;
 use App\Contracts\Repositories\ColorRepositoryInterface;
 use App\Contracts\Repositories\CouponRepositoryInterface;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\ProductRepositoryInterface;
+use App\Contracts\Repositories\PublishingHouseRepositoryInterface;
 use App\Enums\LedgerActor;
 use App\Enums\SessionKey;
 use App\Services\CartService;
 use App\Services\POSService;
+use App\Services\ProductService;
 use App\Utils\OrderManager;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\JsonResponse;
@@ -40,8 +43,11 @@ final class TillCart
         private readonly ColorRepositoryInterface    $colorRepo,
         private readonly CustomerRepositoryInterface $customerRepo,
         private readonly CouponRepositoryInterface   $couponRepo,
+        private readonly AuthorRepositoryInterface   $authorRepo,
+        private readonly PublishingHouseRepositoryInterface $publishingHouseRepo,
         private readonly CartService                 $cartService,
         private readonly POSService                  $POSService,
+        private readonly ProductService              $productService,
         private readonly TillCounter                 $tillCounter,
     ) {
     }
@@ -458,6 +464,48 @@ final class TillCart
         $data['productSubtotal'] = cartMoney(cart: $cartItems, amount: $cartItems['productSubtotal'] ?? 0);
 
         return response()->json($data);
+    }
+
+    /**
+     * The quick view of one product on the shelf: what the cashier opens before picking a variant.
+     *
+     * The same two differences as the two re-pricings above, and one of them was the refusal again. The vendor copy had
+     * `abort_if(!$product, 404)`; the admin copy had nothing, and handed the null to
+     * `ProductService::getProductAuthorsInfo(object|array $product)`, which is not nullable, so an id matching no row was a
+     * TypeError at the admin till. Both answer the vendor's 404 now, as everything else on this counter does.
+     *
+     * The relations are the UNION of the two lists: the vendor named `digitalProductAuthors.author` and the admin reached the
+     * same rows lazily through `$product?->digitalProductAuthors`, so eager-loading them changes the number of queries and
+     * not the answer.
+     *
+     * Neither panel's partial reads a `productSubtotal` (and neither has an `@include`), so the priced counter both copies
+     * read for it was work nothing printed. What is kept is `ensureCartSession()`, which is not a read at all: it writes the
+     * cart id when the session has none.
+     *
+     * @throws Throwable
+     */
+    public function quickView(Request $request, LedgerActor $panel): JsonResponse
+    {
+        $this->cartService->ensureCartSession();
+        $product = $this->productRepo->getFirstWhereWithCount(
+            params: ['id' => $request['product_id']] + TillProductScope::whereOf(panel: $panel),
+            withCount: ['reviews'],
+            relations: ['brand', 'category', 'rating', 'tags', 'digitalVariation', 'digitalProductAuthors.author'] + $this->theClearanceRelation(),
+        );
+        if (!$product) {
+            return $this->productNotFound();
+        }
+
+        return response()->json([
+            'success' => 1,
+            'view' => view(TillViews::of(panel: $panel, view: 'pos.partials._quick-view'), [
+                'product' => $product,
+                'digitalProductAuthors' => $this->authorRepo->getListWhere(dataLimit: 'all'),
+                'productAuthorIds' => $this->productService->getProductAuthorsInfo(product: $product)['ids'],
+                'productPublishingHouseIds' => $this->productService->getProductPublishingHouseInfo(product: $product)['ids'],
+                'publishingHouseRepo' => $this->publishingHouseRepo->getListWhere(dataLimit: 'all'),
+            ])->render(),
+        ]);
     }
 
     /**

@@ -2,14 +2,12 @@
 
 namespace App\Http\Controllers\Admin\POS;
 
-use App\Contracts\Repositories\AuthorRepositoryInterface;
 use App\Contracts\Repositories\BrandRepositoryInterface;
 use App\Contracts\Repositories\CategoryRepositoryInterface;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\DeliveryZipCodeRepositoryInterface;
 use App\Contracts\Repositories\OrderRepositoryInterface;
 use App\Contracts\Repositories\ProductRepositoryInterface;
-use App\Contracts\Repositories\PublishingHouseRepositoryInterface;
 use App\Enums\LedgerActor;
 use App\Enums\SessionKey;
 use App\Http\Controllers\BaseController;
@@ -18,7 +16,6 @@ use App\Services\CartService;
 use App\Services\POSService;
 use App\Services\Pos\TillCart;
 use App\Services\Pos\TillCounter;
-use App\Services\ProductService;
 use App\Traits\CalculatorTrait;
 use App\Traits\CommonTrait;
 use App\Utils\ProductManager;
@@ -36,7 +33,6 @@ class POSController extends BaseController
     use CalculatorTrait, CommonTrait;
 
     public function __construct(
-        private readonly AuthorRepositoryInterface          $authorRepo,
         private readonly BrandRepositoryInterface           $brandRepo,
         private readonly CategoryRepositoryInterface        $categoryRepo,
         private readonly ProductRepositoryInterface         $productRepo,
@@ -44,9 +40,7 @@ class POSController extends BaseController
         private readonly OrderRepositoryInterface           $orderRepo,
         private readonly CartService                        $cartService,
         private readonly POSService                         $POSService,
-        private readonly ProductService                     $productService,
         private readonly DeliveryZipCodeRepositoryInterface $deliveryZipCodeRepo,
-        private readonly PublishingHouseRepositoryInterface $publishingHouseRepo,
         private readonly TillCounter                        $tillCounter,
         private readonly TillCart                    $tillCart,
     )
@@ -186,26 +180,10 @@ class POSController extends BaseController
      * @return JsonResponse
      * @throws Throwable
      */
+    /** @throws Throwable */
     public function getQuickView(Request $request): JsonResponse
     {
-        $cartId = $this->cartService->ensureCartSession();
-        $cartItems = $this->getCartData(cartName: $cartId);
-        $productSubtotal = $cartItems['productSubtotal'] ?? 0;
-        $product = $this->productRepo->getFirstWhereWithCount(
-            params: ['id' => $request['product_id']],
-            withCount: ['reviews'],
-            relations: ['brand', 'category', 'rating', 'tags', 'digitalVariation', 'clearanceSale' => function ($query) {
-                return $query->active();
-            }],
-        );
-        $productAuthorIds = $this->productService->getProductAuthorsInfo(product: $product)['ids'];
-        $digitalProductAuthors = $this->authorRepo->getListWhere(dataLimit: 'all');
-        $productPublishingHouseIds = $this->productService->getProductPublishingHouseInfo(product: $product)['ids'];
-        $publishingHouseRepo = $this->publishingHouseRepo->getListWhere(dataLimit: 'all');
-        return response()->json([
-            'success' => 1,
-            'view' => view('admin-views.pos.partials._quick-view', compact('product', 'digitalProductAuthors', 'productAuthorIds', 'productPublishingHouseIds', 'publishingHouseRepo','productSubtotal'))->render(),
-        ]);
+        return $this->tillCart->quickView(request: $request, panel: LedgerActor::Admin);
     }
 
     /**
