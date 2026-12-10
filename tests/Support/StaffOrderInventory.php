@@ -27,6 +27,8 @@ use App\Http\Controllers\Admin\ProductReportController;
 use App\Http\Controllers\Admin\Report\RefundTransactionController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelOrderController;
+use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
+use App\Http\Controllers\Admin\Settings\AbandonedCartSettingsController;
 use App\Http\Controllers\Admin\Settings\BusinessSettingsController;
 use App\Http\Controllers\Admin\Settings\InhouseShopController;
 use App\Http\Controllers\Admin\Settings\OrderSettingsController;
@@ -152,6 +154,14 @@ final class StaffOrderInventory
         ProductController::class => [
             'class' => self::NOT_NEEDED, 'slice' => null,
             'reason' => 'Counts the order lines of a product the employee works with: the lines of their own products, narrowed by the product scope of slice 1. It lists no order.',
+        ],
+        TorodMatchingController::class => [
+            'class' => self::SCOPED, 'slice' => 'slice 6', 'by' => 'the integration screens',
+            'reason' => 'The Torod matching reads orders twice through the helpers of its own services: the city review reads the shipping-address snapshots of the HELD shipments whose city is unmapped (ProviderCityReview), and approving a match counts the orders still depending on the provider the product has now (ProductProviderAssignmentService::activeOperations). Both belong to the default storefront, like the catalogue they are about: every one of its thirteen actions is `default_market` in StaffIntegrationRoutes.',
+        ],
+        AbandonedCartSettingsController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'The abandoned-cart reminder is one setting of the installation -- one idle window, one maximum age, one minimum cart value -- and the two figures the page shows are the platform\'s counts: the reminders sent, clicked and recovered, and how many carts are pending now. The pending count asks each candidate\'s orders whether they have already bought (AbandonedCartService), which is the order read the scan finds; it lists no order and names none, and the settings family of the admin panel is outside the six slices, as the refund setup and the order settings pages beside it are.',
         ],
         BusinessSettingsController::class => [
             'class' => self::NOT_NEEDED, 'slice' => null,

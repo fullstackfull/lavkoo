@@ -8893,3 +8893,94 @@ calls it.
 `Security\VendorPosOwnershipTest` with `tests/Feature/StaffScope` is 874 / 21,439, 12 skipped. No guard needed re-pointing this
 time, and the staff-country survey is unchanged at 159 product routes: the scan resolves the delegated method, so an action that
 asks `TillCart` for a cart does not inherit the product read of `TillCart::addLine`.
+
+
+## Round 19, seventy-seventh pass -- a 500 for a product that is not there, in the other two till reads
+
+**What was wrong.** `CartController::updateQuantity` and `CartController::getVariantPrice`, the last two product-reading pairs
+of the cart screen. Diffed in sequence, the differences were the panel's scope, the panel's partial, and two things that are
+not style:
+
+  - **a product that is not there.** The admin copies read the product with no scope and handed it straight on.
+    `CartService::getQuantityAndUpdateTime()` and `getVariantData()` both take a NON-nullable `object $product`, so an id that
+    matches no row was a TypeError: `App\Services\CartService::getQuantityAndUpdateTime(): Argument #2 ($product) must be of
+    type object, null given`, a 500. The vendor copies asked their own `sellerProduct()` and refused with `product_not_found`
+    and a 404. Both measured before the collapse; the 404 is what both answer now, as at the add-to-cart since `4067d62c`.
+  - **the cart's subtotal.** The admin copies answered with `productSubtotal` beside the rest; the vendor copies did not. Only
+    `admin/pos-script.js` reads `data.productSubtotal` -- `updateProductCounts()` writes it into the quick view's chosen-price
+    figure -- and `vendor/pos-script.js` does not read the key at all, so the vendor's cashier saw nothing different for the
+    lack of it. Both send it now: additive, and the two servers answer alike.
+
+**A fixture that could not be priced.** The first measurement of the variant price was a 500 on BOTH tills, and it was mine:
+`getProductPriceByType(): Return value must be of type string|int|float, null returned`. `PosTillTestCase::shelfProduct()` left
+`products.discount_type` null, and the quick view's variant price is the first till read that asks for it as a string. Every
+storefront fixture in `tests/Support` declares `'discount' => 0, 'discount_type' => 'flat'` on a product row; the till's shelf
+does now too, which is a fidelity fix and not a production change -- with no discount the type changes no figure, and the whole
+`tests/Feature/Pos` suite is the proof.
+
+**What came off the controllers.** `Admin\POS\CartController` is 186 lines and `Vendor\POS\CartController` 183, from 377 and
+385 when this campaign started. The vendor's `sellerProduct()` and `productNotFound()` are gone with their last callers -- the
+scoped read is `TillCart::productOnTheShelf()` and the refusal `TillCart::productNotFound()`, each written once -- and with
+them `ProductRepositoryInterface` and `ColorRepositoryInterface` are injected by neither controller.
+
+**The runs.** Run A, `tests/Feature/Pos` with the architecture
+guards: **608 passed, 150 skipped, 2,979 assertions**. Run B, the vendor-ownership security file with the whole of
+`tests/Feature/StaffScope`: **863 passed, 12 skipped, 21,479 assertions**. The new file on its own is 12 statements and 40
+assertions; `VendorPosOwnershipTest` is 20 and 70.
+
+**What the collapse made visible, and the gap it found.** Extracting `TillCart::productOnTheShelf()` put the admin till's
+product read two hops out, and `StaffProductRouteInventoryTest` went red: "Listed, but no longer an admin controller that reads
+products". The right answer was not to take the controller off the list but to teach the survey the thing it had been blind to:
+a hop's own `$this->helper()` is the SAME class in the same file, not a second hop, and `StaffRouteScanner::sourceOfOwnHelpers()`
+now reads those bodies, one level only. That is the same family as `9d9ed4d4`, which taught it to follow one delegation hop.
+
+With the blind spot closed the surveys moved, and every move was a true finding:
+
+  - **a route that reads products through a service's own helper.** `POST admin/sales-channels/listings/drafts/{draft}/identify`
+    asks the channel's catalogue what our product is; `ListingCatalogLookup::identify()` reads the barcode and code through its
+    own `identifiersOf()`, which is `DB::table('products')`. Already scoped (`draft.route:draft`), now counted and listed.
+  - **two more order routes of the gateway monitor, and two of the Torod matching.** `reverify` and `rerun-hook` reach an order
+    through the monitor's own helpers; the Torod matching reads orders twice -- the city review reads the shipping-address
+    snapshots of the HELD shipments whose city is unmapped, and approving a match counts the orders still depending on the
+    provider the product has now. All four were already covered by slice 6's rules; the Torod matching needed its order-survey
+    row and its place in the exact set of controllers narrowed by another registry.
+  - **the abandoned-cart settings page**, whose pending count asks each candidate's orders whether they have already bought.
+    Classified `not_needed` with that read named: it lists no order, and the settings family is outside the six slices.
+  - **A REAL GAP: `Admin\Fulfillment\IntegrationCenterController`, the provider hub, was in no staff route map and registered no
+    scope middleware at all**, while the four screens that hang off it -- M5azn's catalogue, the Torod matching, the provider
+    shipments and the live verification -- each register it in their own constructors. So an employee restricted to one market
+    reached the hub's readiness report (which counts the platform's products assigned to the provider, in every market), the
+    platform's provider API logs, the settings form, the WEBHOOK-SECRET ROTATION, the three syncs and the field maps. Only the
+    two invoice-round-trip actions checked `isMasterAdmin()`. Measured, not reasoned: with the middleware commented out, a
+    Kuwait employee gets 200 on `GET admin/fulfillment-providers`; with it, 404. Closed the way slice 6 closed Odoo, whose own
+    comment records the identical history: every one of the ten actions is `['unavailable']` in `StaffIntegrationRoutes`, a
+    REFUSAL and not a narrowing, because there is one connection per provider for the whole installation and nothing in it can
+    be told apart by market. An unrestricted employee reaches every screen exactly as before -- the middleware returns before it
+    reads a rule when nothing narrows the request -- and the new
+    `StaffSliceSixScreensTest::test_the_provider_hub_itself_is_refused_to_a_restricted_employee` drives both halves.
+
+The two surveys of `docs/gcc/GCC-14C-STAFF-COUNTRY-SCOPES.md` now read 51 controllers / 161 product routes (slice 6: 10 and 28)
+and 36 controllers / 122 order routes (slice 6: 5 and 15), and the slice-6 registry holds 109 actions.
+
+**A cart id of the panel's own shape.** `VendorPosOwnershipTest` posted to the till with `wf-test-cart` as the session's cart id.
+The collapsed variant price reads the counter (that is where `productSubtotal` comes from), and the counter asks who the cart is
+for: `CartService::customerOfTheCart()` takes `explode('-', $cartName)[2]` and hands it to `getCustomerInfo(int $customerId)`, so
+a third segment that is not a number is a TypeError. Not a defect to fix in production code -- a cart id is written only by
+`CartService::getNewCartId()` (`walk-in-customer-<n>`) and by the change-customer action, never by a request -- so the fixture now
+uses the shape the panel itself makes, which is what the rest of the file already used.
+
+**And the third survey moved too.** The governance scan -- who may change who may see what -- found two more controllers once it
+could read a hop's own helpers, and both are the `not_needed` of its own vocabulary, each with the read named:
+
+  - `SalesChannels\ChannelAccountController`, which reads the admins table for the NAMES of the employees who approved each rung
+    of an account's capability ladder and each extra scope, to print them beside the approvals
+    (`CapabilityLadder::adminNames()`). It reaches no employee's row as an employee, and the account screens are scoped in
+    slice 6 by the market the account sells in. The same answer `StorefrontLegalTextController` and `ContractController` already
+    have.
+  - `Shipping\ProductDestinationPermissionController`, which reads an employee's ROLE to answer one question: may this employee
+    record a regulatory clearance (`RegulatedShippingGate::mayRecordClearance()`). It asks it of the signed-in employee, to
+    decide whether to offer the control, and of the `recorded_by` of a stored clearance, to decide whether that clearance still
+    counts -- narrowing either by the reader's countries would change whether a parcel may cross a border, not hide anything.
+    Its two actions are scoped in slice 1 by the product they name.
+
+The governance survey now reads 13 controllers: 2 master-only, 1 scoped, 8 not needed, 2 out.

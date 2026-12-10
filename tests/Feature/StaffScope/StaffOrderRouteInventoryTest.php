@@ -176,6 +176,7 @@ class StaffOrderRouteInventoryTest extends TestCase
         $this->assertSame([
             'App\Http\Controllers\Admin\AdvancedSearchController' => 'the search',
             'App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController' => 'the integration screens',
+            'App\Http\Controllers\Admin\Fulfillment\TorodMatchingController' => 'the integration screens',
             'App\Http\Controllers\Admin\Marketplace\FulfillmentController' => 'the marketplace screens',
             'App\Http\Controllers\Admin\Marketplace\ReturnLogisticsController' => 'the marketplace screens',
             'App\Http\Controllers\Admin\Marketplace\SellerScorecardController' => 'the marketplace screens',

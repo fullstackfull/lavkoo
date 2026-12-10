@@ -183,11 +183,35 @@ abstract class StaffRouteScanner
             $seen[$holder . '::' . $called] = true;
             $type = $onThis === '' ? $this->typeOfParameter(class: $class, method: $method, parameter: $holder) : $this->typeOfProperty(class: $class, property: $holder);
             if ($type !== null) {
-                $hop .= $this->sourceOfMethod(class: $type, method: $called);
+                $delegated = $this->sourceOfMethod(class: $type, method: $called);
+                $hop .= $delegated . $this->sourceOfOwnHelpers(class: $type, body: $delegated);
             }
         }
 
         return $hop;
+    }
+
+    /**
+     * The bodies of the hop's OWN methods that the hop calls on `$this`, which are not a second hop: they are the same class in the same
+     * file, and the scan already reads a controller's whole file for exactly this reason.
+     *
+     * A service that extracts the read it shares between two of its actions into a private helper would otherwise take the read out of the
+     * survey's sight -- which is what happened when `Services\Pos\TillCart` gave its four cart actions one `productOnTheShelf()`, and the
+     * admin till's cart controller stopped reading products as far as this scan could tell. One level only: a helper's own
+     * `$this->property->method()` is a further hop and is still not followed.
+     */
+    private function sourceOfOwnHelpers(string $class, string $body): string
+    {
+        if (preg_match_all('/\$this->(\w+)\(/', $body, $calls) === 0) {
+            return '';
+        }
+
+        $source = '';
+        foreach (array_unique($calls[1]) as $called) {
+            $source .= $this->sourceOfMethod(class: $class, method: $called);
+        }
+
+        return $source;
     }
 
     /** The class a property of the controller holds, or null when it has no class type: a union, a built-in and an untyped property are all not followed. */

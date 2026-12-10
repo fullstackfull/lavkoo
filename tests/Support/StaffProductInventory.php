@@ -2,6 +2,7 @@
 
 namespace Tests\Support;
 
+use App\Http\Controllers\Admin\Fulfillment\IntegrationCenterController;
 use App\Http\Controllers\Admin\Fulfillment\M5aznProductsController;
 use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
 use App\Http\Controllers\Admin\InhouseProductSaleController;
@@ -243,6 +244,10 @@ final class StaffProductInventory
         WarehouseController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 5',
             'reason' => 'Places and transfers the stock of a product by id. Narrowed in slice 5: both writes are judged by the product id, and the per-shelf breakdown is narrowed through the product of each balance (StaffCountryProductRowScope on WarehouseStock). The WAREHOUSE itself carries no market -- inventory_locations gained one and the marketplace\'s own warehouses table did not -- so a restricted employee still sees every shelf on the list, which the survey says rather than implies.',
+        ],
+        IntegrationCenterController::class => [
+            'class' => self::SCOPED, 'slice' => 'slice 6',
+            'reason' => 'The provider hub reads products only in its READINESS REPORT, which counts how many of the platform\'s products are assigned to the provider and how many of those are mapped (GoLiveReadiness) -- a figure of every market at once, beside one connection, one webhook secret and one set of syncs. Refused rather than narrowed in slice 6: every action is `unavailable` in StaffIntegrationRoutes, the answer the payment monitor and the Odoo connection already get.',
         ],
         M5aznProductsController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 6',
