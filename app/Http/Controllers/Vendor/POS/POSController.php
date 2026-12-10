@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Vendor\POS;
 use App\Contracts\Repositories\AuthorRepositoryInterface;
 use App\Contracts\Repositories\BrandRepositoryInterface;
 use App\Contracts\Repositories\CategoryRepositoryInterface;
-use App\Contracts\Repositories\CouponRepositoryInterface;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\DeliveryZipCodeRepositoryInterface;
 use App\Contracts\Repositories\OrderRepositoryInterface;
@@ -25,7 +24,6 @@ use App\Services\ProductService;
 use App\Traits\CalculatorTrait;
 use App\Traits\CommonTrait;
 use App\Traits\CustomerTrait;
-use App\Utils\OrderManager;
 use App\Utils\ProductManager;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Exception;
@@ -49,7 +47,6 @@ class POSController extends BaseController
         private readonly ProductRepositoryInterface         $productRepo,
         private readonly CustomerRepositoryInterface        $customerRepo,
         private readonly ShopRepositoryInterface            $shopRepo,
-        private readonly CouponRepositoryInterface          $couponRepo,
         private readonly OrderRepositoryInterface           $orderRepo,
         private readonly CartService                        $cartService,
         private readonly POSService                         $POSService,
@@ -189,111 +186,13 @@ class POSController extends BaseController
     }
 
     /**
-     * @param Request $request
-     * @return JsonResponse
+     * The coupon on the counter, by the one writer both tills share.
+     *
      * @throws Throwable
      */
     public function getCouponDiscount(Request $request): JsonResponse
     {
-        $cartId = session(SessionKey::CURRENT_USER);
-        $userId = $this->cartService->getUserId();
-        if ($userId != 0) {
-            // The one usage count (I1-14); see OrderManager::countCouponUses. The filters it replaces counted a stranger's guest order
-            // as this customer's, counted order ROWS rather than checkouts, and read `customer_type` as a guest filter, which it is not.
-            $usedCoupon = OrderManager::countCouponUses(customerId: $userId, couponCode: $request['coupon_code']);
-            $coupon = $this->couponRepo->getFirstWhereFilters(
-                filters: [
-                    'code' => $request['coupon_code'],
-                    'coupon_bearer' => 'seller',
-                    'limit' => $usedCoupon,
-                    'start_date' => now(),
-                    'expire_date' => now(),
-                    'status' => 1
-                ]
-            );
-
-        } else {
-            $coupon = $this->couponRepo->getFirstWhereFilters(
-                filters: [
-                    'code' => $request['coupon_code'],
-                    'coupon_bearer' => 'seller',
-                    'start_date' => now(),
-                    'expire_date' => now(),
-                    'status' => 1
-                ]
-            );
-        }
-        if (!$coupon || $coupon['coupon_type'] == 'free_delivery' || $coupon['coupon_type'] == 'first_order') {
-            $cartItems = $this->getCartData(cartName: $cartId);
-            return response()->json([
-                'coupon' => 'coupon_invalid',
-                'view' => view(POS::CART[VIEW], compact('cartId', 'cartItems'))->render()
-            ]);
-        }
-
-        $carts = session($cartId);
-        $totalProductPrice = 0;
-        $productDiscount = 0;
-
-        if (($coupon['seller_id'] == '0' || $coupon['seller_id'] == auth('seller')->id()) && ($coupon['customer_id'] == '0' || $coupon['customer_id'] == $userId)) {
-            if ($carts != null) {
-                foreach ($carts as $cart) {
-                    if (is_array($cart)) {
-                        $product = $this->productRepo->getFirstWhere(params: ['id' => $cart['id']], relations: ['clearanceSale' => function ($query) {
-                            return $query->active();
-                        }]);
-                        $totalProductPrice += $cart['price'] * $cart['quantity'];
-                        $productDiscount += $cart['discount'] * $cart['quantity'];
-                    }
-                }
-                if ($totalProductPrice >= $coupon['min_purchase']) {
-                    $calculation = $this->POSService->getCouponCalculation(coupon: $coupon, totalProductPrice: $totalProductPrice, productDiscount: $productDiscount);
-                    $couponDiscount = $calculation['discount'];
-
-                    $extraDiscount = 0;
-                    if (isset($carts['ext_discount_type']) && isset($carts['ext_discount'])) {
-                        if ($carts['ext_discount_type'] == 'percent') {
-                            $extraDiscount = (($totalProductPrice - $productDiscount - $couponDiscount) / 100) * $carts['ext_discount'];
-                        } else {
-                            $extraDiscount = $carts['ext_discount'];
-                        }
-                    }
-
-                    $total = $totalProductPrice - $productDiscount - $couponDiscount - $extraDiscount;
-                    if ($total < 0) {
-                        $cartItems = $this->getCartData(cartName: $cartId);
-                        return response()->json([
-                            'coupon' => "amount_low",
-                            'view' => view(POS::CART[VIEW], compact('cartId', 'cartItems'))->render()
-                        ]);
-                    }
-
-                    $this->POSService->putCouponDataOnSession(
-                        cartId: $cartId,
-                        discount: $couponDiscount,
-                        couponTitle: $coupon['title'],
-                        couponBearer: $coupon['coupon_bearer'],
-                        couponCode: $request['coupon_code']
-                    );
-                    $cartItems = $this->getCartData(cartName: $cartId);
-                    return response()->json([
-                        'coupon' => 'success',
-                        'view' => view(POS::CART[VIEW], compact('cartId', 'cartItems'))->render()
-                    ]);
-                }
-            } else {
-                $cartItems = $this->getCartData(cartName: $cartId);
-                return response()->json([
-                    'coupon' => 'cart_empty',
-                    'view' => view(POS::CART[VIEW], compact('cartId', 'cartItems'))->render()
-                ]);
-            }
-        }
-        $cartItems = $this->getCartData(cartName: $cartId);
-        return response()->json([
-            'coupon' => 'coupon_invalid',
-            'view' => view(POS::CART[VIEW], compact('cartId', 'cartItems'))->render()
-        ]);
+        return $this->tillCart->applyCoupon(request: $request, panel: LedgerActor::Seller);
     }
 
     public function getQuickView(Request $request): JsonResponse

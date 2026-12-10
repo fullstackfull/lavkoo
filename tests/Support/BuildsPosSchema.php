@@ -235,6 +235,30 @@ trait BuildsPosSchema
             $table->timestamps();
         });
 
+        // The coupons a till can apply. Declared as `BuildsStorefrontCouponWorld` declares them, which is the copy that was
+        // measured against production's own `2022_12_17_035723_few_field_add_to_coupons_table`: `customer_id` is NULLABLE there,
+        // with `0 = all customer`, and the `default(0)` is kept so a row that does not care about the column still gets what
+        // every production writer writes. The money columns are production's `decimal(40, 20)`.
+        $this->createPosTable('coupons', function (Blueprint $table) {
+            $table->id();
+            $table->string('added_by')->default('admin');
+            $table->string('coupon_type')->default('discount_on_purchase');
+            $table->string('coupon_bearer')->default('inhouse');
+            $table->unsignedBigInteger('seller_id')->nullable();
+            $table->unsignedBigInteger('customer_id')->nullable()->default(0);
+            $table->string('title')->nullable();
+            $table->string('code');
+            $table->date('start_date');
+            $table->date('expire_date');
+            $table->decimal('min_purchase', 40, 20)->default(0);
+            $table->decimal('max_discount', 40, 20)->default(0);
+            $table->decimal('discount', 40, 20)->default(0);
+            $table->string('discount_type')->default('amount');
+            $table->integer('limit')->nullable();
+            $table->integer('status')->default(1);
+            $table->timestamps();
+        });
+
         $this->createPosTable('colors', function (Blueprint $table) {
             $table->id();
             $table->string('name')->nullable();

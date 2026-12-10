@@ -3,12 +3,14 @@
 namespace App\Services\Pos;
 
 use App\Contracts\Repositories\ColorRepositoryInterface;
+use App\Contracts\Repositories\CouponRepositoryInterface;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Enums\LedgerActor;
 use App\Enums\SessionKey;
 use App\Services\CartService;
 use App\Services\POSService;
+use App\Utils\OrderManager;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -32,6 +34,7 @@ final class TillCart
         private readonly ProductRepositoryInterface  $productRepo,
         private readonly ColorRepositoryInterface    $colorRepo,
         private readonly CustomerRepositoryInterface $customerRepo,
+        private readonly CouponRepositoryInterface   $couponRepo,
         private readonly CartService                 $cartService,
         private readonly POSService                  $POSService,
         private readonly TillCounter                 $tillCounter,
@@ -241,6 +244,110 @@ final class TillCart
         return response()->json([
             'extraDiscount' => "empty",
             'cart' => "empty",
+            'view' => $this->cartPartial(panel: $panel, data: compact('cartId', 'cartItems')),
+        ]);
+    }
+
+    /**
+     * The coupon a cashier puts on the counter.
+     *
+     * The dead read is gone here too -- the summing loop fetched each line's product row and used none of it -- and the empty
+     * counter is noticed before the coupon is judged, which is what the admin copy did and what the shared script both panels
+     * load reads `data.coupon === "cart_empty"` for.
+     *
+     * @throws Throwable
+     */
+    public function applyCoupon(Request $request, LedgerActor $panel): JsonResponse
+    {
+        $cartId = session(SessionKey::CURRENT_USER);
+        $userId = $this->cartService->getUserId();
+        $filters = [
+            'code' => $request['coupon_code'],
+            'start_date' => now(),
+            'expire_date' => now(),
+            'status' => 1,
+        ] + TillCouponScope::filtersOf(panel: $panel);
+
+        if ($userId != 0) {
+            // The one usage count (I1-14); see OrderManager::countCouponUses. The filters it replaces counted a stranger's guest
+            // order as this customer's, counted order ROWS rather than checkouts, and read `customer_type` as a guest filter,
+            // which it is not.
+            $filters['limit'] = OrderManager::countCouponUses(customerId: $userId, couponCode: $request['coupon_code']);
+        }
+
+        $coupon = $this->couponRepo->getFirstWhereFilters(filters: $filters);
+        $carts = session($cartId);
+
+        if (empty($carts)) {
+            $cartItems = $this->counter(cartId: $cartId, panel: $panel);
+            return response()->json([
+                'coupon' => 'cart_empty',
+                'view' => $this->cartPartial(panel: $panel, data: compact('cartId', 'cartItems')),
+            ]);
+        }
+
+        if (!$coupon || $coupon['coupon_type'] == 'free_delivery' || $coupon['coupon_type'] == 'first_order') {
+            $cartItems = $this->counter(cartId: $cartId, panel: $panel);
+            return response()->json([
+                'coupon' => 'coupon_invalid',
+                'view' => $this->cartPartial(panel: $panel, data: compact('cartId', 'cartItems')),
+            ]);
+        }
+
+        $isTheTillsCoupon = TillCouponScope::isFor(panel: $panel, coupon: $coupon)
+            && ($coupon['customer_id'] == '0' || $coupon['customer_id'] == $userId);
+
+        if ($isTheTillsCoupon) {
+            $totalProductPrice = 0;
+            $productDiscount = 0;
+            foreach ($carts as $cart) {
+                if (is_array($cart)) {
+                    $totalProductPrice += $cart['price'] * $cart['quantity'];
+                    $productDiscount += $cart['discount'] * $cart['quantity'];
+                }
+            }
+
+            if ($totalProductPrice >= $coupon['min_purchase']) {
+                $calculation = $this->POSService->getCouponCalculation(coupon: $coupon, totalProductPrice: $totalProductPrice, productDiscount: $productDiscount);
+                $couponDiscount = $calculation['discount'];
+
+                $extraDiscount = 0;
+                if (isset($carts['ext_discount_type']) && isset($carts['ext_discount'])) {
+                    if ($carts['ext_discount_type'] == 'percent') {
+                        $extraDiscount = (($totalProductPrice - $productDiscount - $couponDiscount) / 100) * $carts['ext_discount'];
+                    } else {
+                        $extraDiscount = $carts['ext_discount'];
+                    }
+                }
+
+                $total = $totalProductPrice - $productDiscount - $couponDiscount - $extraDiscount;
+                if ($total < 0) {
+                    $cartItems = $this->counter(cartId: $cartId, panel: $panel);
+                    return response()->json([
+                        'coupon' => "amount_low",
+                        'view' => $this->cartPartial(panel: $panel, data: compact('cartId', 'cartItems')),
+                    ]);
+                }
+
+                $this->POSService->putCouponDataOnSession(
+                    cartId: $cartId,
+                    discount: $couponDiscount,
+                    couponTitle: $coupon['title'],
+                    couponBearer: $coupon['coupon_bearer'],
+                    couponCode: $request['coupon_code'],
+                );
+
+                $cartItems = $this->counter(cartId: $cartId, panel: $panel);
+                return response()->json([
+                    'coupon' => 'success',
+                    'view' => $this->cartPartial(panel: $panel, data: compact('cartId', 'cartItems')),
+                ]);
+            }
+        }
+
+        $cartItems = $this->counter(cartId: $cartId, panel: $panel);
+        return response()->json([
+            'coupon' => 'coupon_invalid',
             'view' => $this->cartPartial(panel: $panel, data: compact('cartId', 'cartItems')),
         ]);
     }
