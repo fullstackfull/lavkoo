@@ -119,6 +119,12 @@ abstract class PosTillTestCase extends TestCase
             'product_type' => $productType,
             'current_stock' => $stock,
             'unit_price' => $price,
+            // No discount, declared the way every storefront fixture declares it. `products.discount_type` is nullable in the
+            // harness as it is in production's dump, and the quick view's variant price asks for it as a string
+            // (`getProductPriceByType(type: 'discount_type')` returns `string|int|float`), so a shelf left with a null there is a
+            // fixture that cannot be priced rather than a product a cashier could meet.
+            'discount' => 0,
+            'discount_type' => 'flat',
             'variation' => $variation ?? json_encode([]),
             'choice_options' => json_encode([]),
             'colors' => json_encode([]),

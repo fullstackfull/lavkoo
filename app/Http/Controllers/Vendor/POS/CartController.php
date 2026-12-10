@@ -2,9 +2,7 @@
 
 namespace App\Http\Controllers\Vendor\POS;
 
-use App\Contracts\Repositories\ColorRepositoryInterface;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
-use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Enums\LedgerActor;
 use App\Enums\SessionKey;
 use App\Enums\ViewPaths\Vendor\POS;
@@ -17,7 +15,6 @@ use App\Traits\CustomerTrait;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,8 +29,6 @@ class CartController extends BaseController
     use CustomerTrait;
 
     public function __construct(
-        private readonly ProductRepositoryInterface  $productRepo,
-        private readonly ColorRepositoryInterface    $colorRepo,
         private readonly CustomerRepositoryInterface $customerRepo,
         private readonly CartService                 $cartService,
         private readonly TillCounter                 $tillCounter,
@@ -52,62 +47,16 @@ class CartController extends BaseController
         // TODO: Implement index() method.
     }
 
-    /**
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
+    /** @throws Throwable */
     public function getVariantPrice(Request $request): JsonResponse
     {
-        $product = $this->sellerProduct(productId: $request['id'], relations: ['digitalVariation', 'clearanceSale' => function ($query) {
-            return $query->active();
-        }]);
-        if (!$product) {
-            return $this->productNotFound();
-        }
-        $colorName = $this->colorRepo->getFirstWhere(['code' => $request['color']])->name ?? null;
-        $data = $this->cartService->getVariantData(
-            request: $request, product: $product, colorName: $colorName
-        );
-        return response()->json($data);
+        return $this->tillCart->variantPrice(request: $request, panel: LedgerActor::Seller);
     }
 
-    /**
-     * @param Request $request
-     * @return JsonResponse
-     */
+    /** @throws Throwable */
     public function updateQuantity(Request $request): JsonResponse
     {
-        $cartId = session(SessionKey::CURRENT_USER);
-        if ($request['quantity'] > 0) {
-            $product = $this->sellerProduct(productId: $request['key'], relations: ['clearanceSale' => function ($query) {
-                return $query->active();
-            }]);
-            if (!$product) {
-                return $this->productNotFound();
-            }
-            $quantity = $this->cartService->getQuantityAndUpdateTime(request: $request, product: $product);
-            $cartItems = $this->getCartData(cartName: $cartId);
-            if ($product['product_type'] == 'physical' && $quantity < 0) {
-                return response()->json([
-                    'qty' => $quantity,
-                    'productCounts' => $this->cartService->getProductCounts(),
-                    'productType' => $product['product_type'],
-                    'view' => view('vendor-views.pos.partials._cart', compact('cartId', 'cartItems'))->render()
-                ]);
-            } else {
-                return response()->json([
-                    'quantityUpdate' => 1,
-                    'productCounts' => $this->cartService->getProductCounts(),
-                    'view' => view('vendor-views.pos.partials._cart', compact('cartId', 'cartItems'))->render()
-                ]);
-            }
-        } else {
-            $cartItems = $this->getCartData(cartName: $cartId);
-            return response()->json([
-                'upQty' => 'zeroNegative',
-                'view' => view('vendor-views.pos.partials._cart', compact('cartId', 'cartItems'))->render()
-            ]);
-        }
+        return $this->tillCart->updateLineQuantity(request: $request, panel: LedgerActor::Seller);
     }
 
     /**
@@ -231,14 +180,4 @@ class CartController extends BaseController
         return $this->tillCounter->cart(cartName: $cartName, panel: LedgerActor::Seller);
     }
 
-    /** The vendor panel's point of sale sells the signed-in seller's own products: another seller's and the in-house shop's are not found. */
-    private function sellerProduct(mixed $productId, array $relations): ?Model
-    {
-        return $this->productRepo->getFirstWhere(params: ['id' => $productId, 'added_by' => 'seller', 'user_id' => auth('seller')->id()], relations: $relations);
-    }
-
-    private function productNotFound(): JsonResponse
-    {
-        return response()->json(['message' => translate('product_not_found')], 404);
-    }
 }

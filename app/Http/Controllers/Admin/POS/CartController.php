@@ -2,9 +2,7 @@
 
 namespace App\Http\Controllers\Admin\POS;
 
-use App\Contracts\Repositories\ColorRepositoryInterface;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
-use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Enums\LedgerActor;
 use App\Enums\SessionKey;
 use App\Http\Controllers\BaseController;
@@ -29,8 +27,6 @@ class CartController extends BaseController
     use CalculatorTrait;
 
     public function __construct(
-        private readonly ProductRepositoryInterface  $productRepo,
-        private readonly ColorRepositoryInterface    $colorRepo,
         private readonly CustomerRepositoryInterface $customerRepo,
         private readonly CartService                 $cartService,
         private readonly TillCounter                 $tillCounter,
@@ -45,63 +41,16 @@ class CartController extends BaseController
         // TODO: Implement index() method.
     }
 
-    /**
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
+    /** @throws Throwable */
     public function getVariantPrice(Request $request): JsonResponse
     {
-        $cartId = session(SessionKey::CURRENT_USER);
-        $cartItems = $this->getCartData(cartName: $cartId);
-        $productSubtotal = $cartItems['productSubtotal'] ?? 0;
-        $product = $this->productRepo->getFirstWhere(params: ['id' => $request['id']], relations: ['digitalVariation', 'clearanceSale' => function ($query) {
-            return $query->active();
-        }]);
-        $colorName = $this->colorRepo->getFirstWhere(['code' => $request['color']])->name ?? null;
-        $data = $this->cartService->getVariantData(
-            request: $request, product: $product, colorName: $colorName
-        );
-        $data['productSubtotal'] = cartMoney(cart: $cartItems, amount: $productSubtotal);
-        return response()->json($data);
+        return $this->tillCart->variantPrice(request: $request, panel: LedgerActor::Admin);
     }
 
-    /**
-     * @param Request $request
-     * @return JsonResponse
-     * @throws Throwable
-     */
+    /** @throws Throwable */
     public function updateQuantity(Request $request): JsonResponse
     {
-        $cartId = session(SessionKey::CURRENT_USER);
-        if ($request['quantity'] > 0) {
-            $product = $this->productRepo->getFirstWhere(params: ['id' => $request['key']], relations: ['clearanceSale' => function ($query) {
-                return $query->active();
-            }]);
-            $quantity = $this->cartService->getQuantityAndUpdateTime(request: $request, product: $product);
-            $cartItems = $this->getCartData(cartName: $cartId);
-            if ($product['product_type'] == 'physical' && $quantity < 0) {
-                return response()->json([
-                    'qty' => $quantity,
-                    'productSubtotal' => cartMoney(cart: $cartItems, amount: $cartItems['productSubtotal']),
-                    'productType' => $product['product_type'],
-                    'productCounts' => $this->cartService->getProductCounts(),
-                    'view' => view('admin-views.pos.partials._cart', compact('cartId', 'cartItems'))->render()
-                ]);
-            } else {
-                return response()->json([
-                    'quantityUpdate' => 1,
-                    'productSubtotal' => cartMoney(cart: $cartItems, amount: $cartItems['productSubtotal']),
-                    'productCounts' => $this->cartService->getProductCounts(),
-                    'view' => view('admin-views.pos.partials._cart', compact('cartId', 'cartItems'))->render()
-                ]);
-            }
-        } else {
-            $cartItems = $this->getCartData(cartName: $cartId);
-            return response()->json([
-                'upQty' => 'zeroNegative',
-                'view' => view('admin-views.pos.partials._cart', compact('cartId', 'cartItems'))->render()
-            ]);
-        }
+        return $this->tillCart->updateLineQuantity(request: $request, panel: LedgerActor::Admin);
     }
 
     /**

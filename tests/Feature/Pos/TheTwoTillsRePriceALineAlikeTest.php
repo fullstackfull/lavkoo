@@ -1,0 +1,135 @@
+<?php
+
+namespace Tests\Feature\Pos;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+
+/**
+ * Both panels re-price a line the same two ways -- the quantity in the cart, and the variant in the quick view -- and this is
+ * what each answers.
+ *
+ * `CartController::updateQuantity` and `CartController::getVariantPrice` are the same methods twice, and the differences are
+ * the panel's product scope, the panel's cart partial, and TWO things that are not style:
+ *
+ *   - **a product that is not there.** The admin copies read the product with no scope and hand it straight on;
+ *     `CartService::getQuantityAndUpdateTime()` and `getVariantData()` both take a NON-nullable `object $product`, so an id
+ *     that matches no row is a TypeError -- a 500 -- at the admin till. The vendor copies ask `sellerProduct()` and refuse
+ *     with `product_not_found` and a 404. The 404 is what both answer now, as it is at the add-to-cart since `4067d62c`.
+ *   - **the cart's subtotal.** The admin copies answer with `productSubtotal` beside the rest; the vendor copies do not.
+ *     Only `admin/pos-script.js` reads `data.productSubtotal` (it writes it into the quick view's chosen-price figure), and
+ *     `vendor/pos-script.js` does not read the key at all, so the vendor till showed nothing different for the lack of it.
+ *     Both panels send it now, which is additive and makes the two servers answer alike; it is not a message the vendor's
+ *     cashier was missing.
+ *
+ * The vendor's scope at these two routes is driven by `Security\VendorPosOwnershipTest`; what is driven here is the rest of
+ * the answer, from both panels' own routes, and it was written before the collapse.
+ */
+class TheTwoTillsRePriceALineAlikeTest extends PosTillTestCase
+{
+    private const PRODUCT = 901;
+
+    /** @return array<string, array{0: string}> */
+    public static function tills(): array
+    {
+        return ['the admin panel' => [self::ADMIN_TILL], 'the vendor panel' => [self::VENDOR_TILL]];
+    }
+
+    private function quantityUrl(string $till): string
+    {
+        return $till === self::ADMIN_TILL ? '/admin/pos/quantity-update' : '/vendor/pos/quantity-update';
+    }
+
+    private function variantPriceUrl(string $till): string
+    {
+        return $till === self::ADMIN_TILL ? '/admin/pos/get-variant-price' : '/vendor/pos/get-variant-price';
+    }
+
+    /** A counter with one line on it: 2 units at 100, out of a shelf of 10. */
+    private function counterOf(string $till): string
+    {
+        $this->shelfProduct(id: self::PRODUCT, stock: 10, till: $till, price: 100.0);
+
+        return $this->givenCartAtTill($till, [self::PRODUCT => ['quantity' => 2, 'price' => 100.0]]);
+    }
+
+    private function linesOf(string $cartId): array
+    {
+        return array_values(array_filter((array) session($cartId), 'is_array'));
+    }
+
+    #[DataProvider('tills')]
+    public function test_a_quantity_the_shelf_can_cover_is_written_to_the_line_and_answered_with_the_subtotal(string $till): void
+    {
+        $cartId = $this->counterOf($till);
+
+        $response = $this->actingAtTill($till)->postJson($this->quantityUrl($till), ['key' => self::PRODUCT, 'quantity' => 4]);
+
+        $response->assertOk();
+        $this->assertSame(1, (int) $response->json('quantityUpdate'));
+        $this->assertNotNull($response->json('productSubtotal'), 'the cart subtotal the quick view prints');
+        $this->assertSame(4, (int) $this->linesOf($cartId)[0]['quantity']);
+        $this->assertStringContainsString(
+            $till === self::ADMIN_TILL ? 'admin/pos' : 'vendor/pos',
+            (string) $response->json('view'),
+            'the panel renders its own cart partial',
+        );
+    }
+
+    #[DataProvider('tills')]
+    public function test_a_quantity_of_zero_is_refused_and_the_line_is_left_alone(string $till): void
+    {
+        $cartId = $this->counterOf($till);
+
+        $response = $this->actingAtTill($till)->postJson($this->quantityUrl($till), ['key' => self::PRODUCT, 'quantity' => 0]);
+
+        $response->assertOk();
+        $this->assertSame('zeroNegative', $response->json('upQty'));
+        $this->assertSame(2, (int) $this->linesOf($cartId)[0]['quantity'], 'the line keeps the quantity it had');
+    }
+
+    #[DataProvider('tills')]
+    public function test_a_quantity_the_shelf_cannot_cover_is_answered_as_a_shortfall(string $till): void
+    {
+        $this->counterOf($till);
+
+        $response = $this->actingAtTill($till)->postJson($this->quantityUrl($till), ['key' => self::PRODUCT, 'quantity' => 40]);
+
+        $response->assertOk();
+        $this->assertLessThan(0, (int) $response->json('qty'), 'what the shelf is short by');
+        $this->assertSame('physical', $response->json('productType'));
+        $this->assertNotNull($response->json('productSubtotal'));
+    }
+
+    #[DataProvider('tills')]
+    public function test_a_quantity_for_a_product_that_is_not_there_is_refused(string $till): void
+    {
+        $this->counterOf($till);
+
+        $response = $this->actingAtTill($till)->postJson($this->quantityUrl($till), ['key' => 404404, 'quantity' => 2]);
+
+        $response->assertNotFound()->assertJsonStructure(['message']);
+    }
+
+    #[DataProvider('tills')]
+    public function test_the_variant_price_is_answered_with_the_subtotal(string $till): void
+    {
+        $this->counterOf($till);
+
+        $response = $this->actingAtTill($till)->postJson($this->variantPriceUrl($till), ['id' => self::PRODUCT, 'quantity' => 1]);
+
+        $response->assertOk();
+        $this->assertSame(10, (int) $response->json('quantity'), 'the shelf');
+        $this->assertNotNull($response->json('price'));
+        $this->assertNotNull($response->json('productSubtotal'), 'the cart subtotal the quick view prints');
+    }
+
+    #[DataProvider('tills')]
+    public function test_the_variant_price_of_a_product_that_is_not_there_is_refused(string $till): void
+    {
+        $this->counterOf($till);
+
+        $response = $this->actingAtTill($till)->postJson($this->variantPriceUrl($till), ['id' => 404404, 'quantity' => 1]);
+
+        $response->assertNotFound()->assertJsonStructure(['message']);
+    }
+}

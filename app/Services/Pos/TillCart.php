@@ -55,12 +55,7 @@ final class TillCart
     {
         $variations = [];
         $cartId = session(SessionKey::CURRENT_USER);
-        $product = $this->productRepo->getFirstWhere(
-            params: ['id' => $request['id']] + TillProductScope::whereOf(panel: $panel),
-            relations: ['digitalVariation', 'clearanceSale' => function ($query) {
-                return $query->active();
-            }],
-        );
+        $product = $this->productOnTheShelf(id: $request['id'], panel: $panel, relations: $this->theLinesRelations());
         if (!$product) {
             return response()->json(['message' => translate('product_not_found')], 404);
         }
@@ -396,6 +391,110 @@ final class TillCart
         return response()->json([
             'view' => $this->cartPartial(panel: $panel, data: compact('cartId', 'cartItems')),
         ]);
+    }
+
+    /**
+     * The quantity a cashier types against a line already on the counter.
+     *
+     * Two things differed between the panels besides the scope and the partial, and both are settled the vendor's way and the
+     * admin's way respectively: a product id that matches no row is a 404 and not a 500 (the admin copy handed the null
+     * straight to `CartService::getQuantityAndUpdateTime()`, whose `$product` is not nullable), and the cart's subtotal is
+     * answered by both (`admin/pos-script.js` writes `data.productSubtotal` into the quick view's chosen-price figure; the
+     * vendor copy never sent it, and `vendor/pos-script.js` does not read it, so this is additive for the vendor panel).
+     *
+     * @throws Throwable
+     */
+    public function updateLineQuantity(Request $request, LedgerActor $panel): JsonResponse
+    {
+        $cartId = session(SessionKey::CURRENT_USER);
+
+        if (!($request['quantity'] > 0)) {
+            $cartItems = $this->counter(cartId: $cartId, panel: $panel);
+
+            return response()->json([
+                'upQty' => 'zeroNegative',
+                'view' => $this->cartPartial(panel: $panel, data: compact('cartId', 'cartItems')),
+            ]);
+        }
+
+        $product = $this->productOnTheShelf(id: $request['key'], panel: $panel, relations: $this->theClearanceRelation());
+        if (!$product) {
+            return $this->productNotFound();
+        }
+
+        $quantity = $this->cartService->getQuantityAndUpdateTime(request: $request, product: $product);
+        $cartItems = $this->counter(cartId: $cartId, panel: $panel);
+        $answer = [
+            'productSubtotal' => cartMoney(cart: $cartItems, amount: $cartItems['productSubtotal'] ?? 0),
+            'productCounts' => $this->cartService->getProductCounts(),
+            'view' => $this->cartPartial(panel: $panel, data: compact('cartId', 'cartItems')),
+        ];
+
+        return response()->json(
+            $product['product_type'] == 'physical' && $quantity < 0
+                ? ['qty' => $quantity, 'productType' => $product['product_type']] + $answer
+                : ['quantityUpdate' => 1] + $answer,
+        );
+    }
+
+    /**
+     * What a variant costs, for the quick view the cashier picks it in.
+     *
+     * The same two differences as the quantity above, settled the same way. The colour is read by its code because that is what
+     * the form posts, and `CartService::getVariantData()` is the one place that prices a variant.
+     *
+     * @throws Throwable
+     */
+    public function variantPrice(Request $request, LedgerActor $panel): JsonResponse
+    {
+        $product = $this->productOnTheShelf(id: $request['id'], panel: $panel, relations: $this->theLinesRelations());
+        if (!$product) {
+            return $this->productNotFound();
+        }
+
+        $cartItems = $this->counter(cartId: session(SessionKey::CURRENT_USER), panel: $panel);
+        $colorName = $this->colorRepo->getFirstWhere(['code' => $request['color']])->name ?? null;
+        $data = $this->cartService->getVariantData(request: $request, product: $product, colorName: $colorName);
+        $data['productSubtotal'] = cartMoney(cart: $cartItems, amount: $cartItems['productSubtotal'] ?? 0);
+
+        return response()->json($data);
+    }
+
+    /**
+     * What a line's product is read with: its digital variants and whatever clearance sale is running on it.
+     *
+     * @return array<int|string, mixed>
+     */
+    private function theLinesRelations(): array
+    {
+        return ['digitalVariation'] + $this->theClearanceRelation();
+    }
+
+    /**
+     * A quantity change needs the clearance sale alone: the line and its variant are already on the counter.
+     *
+     * @return array<string, callable>
+     */
+    private function theClearanceRelation(): array
+    {
+        return ['clearanceSale' => function ($query) {
+            return $query->active();
+        }];
+    }
+
+    /** A product this panel's till may sell, or null. The scope is {@see TillProductScope}'s, and it is the whole of the difference. */
+    private function productOnTheShelf(mixed $id, LedgerActor $panel, array $relations): mixed
+    {
+        return $this->productRepo->getFirstWhere(
+            params: ['id' => $id] + TillProductScope::whereOf(panel: $panel),
+            relations: $relations,
+        );
+    }
+
+    /** What a till answers for a product it may not sell, or that is not there: the vendor copies' refusal, now both panels'. */
+    private function productNotFound(): JsonResponse
+    {
+        return response()->json(['message' => translate('product_not_found')], 404);
     }
 
     /** What is on the counter, from the one counter reader. */
