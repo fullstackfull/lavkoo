@@ -11,6 +11,7 @@ use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Services\CartService;
 use App\Services\POSService;
+use App\Services\Pos\TillCart;
 use App\Services\Pos\TillCounter;
 use App\Traits\CalculatorTrait;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -35,6 +36,7 @@ class CartController extends BaseController
         private readonly CartService                 $cartService,
         private readonly POSService                  $POSService,
         private readonly TillCounter                 $tillCounter,
+        private readonly TillCart                    $tillCart,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -104,133 +106,14 @@ class CartController extends BaseController
         }
     }
 
+    /**
+     * One line onto the cart, by the one writer both tills share.
+     *
+     * @throws Throwable
+     */
     public function addToCart(Request $request): JsonResponse
     {
-        $variations = [];
-        $cartId = session(SessionKey::CURRENT_USER);
-        $product = $this->productRepo->getFirstWhere(params: ['id' => $request['id']], relations: ['digitalVariation', 'clearanceSale' => function ($query) {
-            return $query->active();
-        }]);
-        $colorName = $this->colorRepo->getFirstWhere(['code' => $request['color']])->name ?? null;
-        if (isset($colorName)) {
-            $variations['color'] = $colorName;
-        }
-        $variant = $this->cartService->makeVariation(
-            request: $request,
-            colorName: $colorName,
-            choiceOptions: json_decode($product['choice_options'])
-        );
-        if ($product['product_type'] == 'digital' && $request->has('variant_key')) {
-            foreach ($product['digitalVariation'] as $digitalVariation) {
-                if ($digitalVariation['variant_key'] == $request['variant_key']) {
-                    $variant = $digitalVariation['variant_key'];
-                }
-            }
-        }
-        foreach (json_decode($product['choice_options']) as $choice) {
-            $variations[$choice->title] = $request[$choice->name];
-        }
-        $price = $product['unit_price'];
-        $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $price);
-        $cartData = session($cartId);
-        if ($cartId && session()->has($cartId) && count($cartData) > 0) {
-            foreach ($cartData as $key => $cartItem) {
-                if (is_array($cartItem) && $cartItem['id'] == $request['id'] && $cartItem['variant'] == $variant) {
-                    if ($variant != null) {
-                        $price = $this->cartService->getVariationPrice(variation: json_decode($product['variation']), variant: $variant);
-                        $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $price);
-                    }
-                    if ($product['product_type'] == 'digital' && $request->has('variant_key')) {
-                        foreach ($product['digitalVariation'] as $digitalVariation) {
-                            if ($digitalVariation['variant_key'] == $request['variant_key']) {
-                                $variant = $digitalVariation['variant_key'];
-                                $price = $digitalVariation['price'];
-                                $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $price);
-                            }
-                        }
-                    }
-
-                    if ($request['quantity'] <= 0 || $request['quantity_in_cart'] <= 0) {
-                        $cartItems = $this->getCartData(cartName: $cartId);
-                        return response()->json([
-                            'data' => 'custom-error',
-                            'title' => translate('Invalid_quantity'),
-                            'text' => translate('Please_provide_a_valid_quantity'),
-                            'view' => view('admin-views.pos.partials._cart', compact('cartId', 'cartItems'))->render()
-                        ]);
-                    }
-
-                    $currentQty = $this->cartService->checkCurrentStock(variant: $variant, variation: json_decode($product['variation']), productQty: $product['current_stock'], quantity: $request['quantity_in_cart']);
-                    if ($product['product_type'] == 'physical' && $currentQty < 0) {
-                        $cartItems = $this->getCartData(cartName: $cartId);
-                        return response()->json([
-                            'data' => 0,
-                            'productCounts' => $this->cartService->getProductCounts(),
-                            'view' => view('admin-views.pos.partials._cart', compact('cartId', 'cartItems'))->render()
-                        ]);
-                    }
-                    $cartItem = $this->cartService->addCartDataOnSession(
-                        product: $product,
-                        quantity: $request['quantity_in_cart'],
-                        price: $price,
-                        discount: $discount,
-                        variant: $variant,
-                        variations: $variations
-                    );
-                    unset($cartData[$key]);
-                    $cartData[] = $cartItem;
-                    session([$cartId => $cartData]);
-                    $getCurrentCustomerData = $this->getCustomerDataFromSessionForPOS();
-                    $summaryData = array_merge($this->POSService->getSummaryData(), $getCurrentCustomerData);
-                    $cartItems = $this->getCartData(cartName: $cartId);
-                    return response()->json([
-                        'data' => 1,
-                        'inCartData' => 1,
-                        'productCounts' => $this->cartService->getProductCounts(),
-                        'requestQuantity' => $request['quantity_in_cart'],
-                        'view' => view('admin-views.pos.partials._cart', compact('summaryData', 'cartItems'))->render(),
-                    ]);
-                }
-            }
-        }
-        if ($variant != null) {
-            $price = $this->cartService->getVariationPrice(variation: json_decode($product['variation']), variant: $variant);
-            $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $price);
-        }
-
-        if ($product['product_type'] == 'digital' && $request->has('variant_key')) {
-            foreach ($product['digitalVariation'] as $digitalVariation) {
-                if ($digitalVariation['variant_key'] == $request['variant_key']) {
-                    $variant = $digitalVariation['variant_key'];
-                    $price = $digitalVariation['price'];
-                    $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $price);
-                }
-            }
-        }
-
-        $currentQty = $this->cartService->checkCurrentStock(variant: $variant, variation: json_decode($product['variation']), productQty: $product['current_stock'], quantity: $request['quantity']);
-        if ($product['product_type'] == 'physical' && $currentQty < 0) {
-            $cartItems = $this->getCartData(cartName: $cartId);
-            return response()->json([
-                'data' => 0,
-                'productCounts' =>$this->cartService->getProductCounts(),
-                'view' => view('admin-views.pos.partials._cart', compact('cartId', 'cartItems'))->render()
-            ]);
-        }
-        $sessionData = $this->cartService->addCartDataOnSession(
-            product: $product,
-            quantity: $request['quantity'],
-            price: $price,
-            discount: $discount,
-            variant: $variant,
-            variations: $variations
-        );
-        $cartItems = $this->getCartData(cartName: $cartId);
-        return response()->json([
-            'data' => $sessionData,
-            'productCounts' => $this->cartService->getProductCounts(),
-            'view' => view('admin-views.pos.partials._cart', compact('cartId', 'cartItems'))->render()
-        ]);
+        return $this->tillCart->addLine(request: $request, panel: LedgerActor::Admin);
     }
 
     /**

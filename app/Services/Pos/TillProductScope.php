@@ -27,4 +27,20 @@ final class TillProductScope
             ? ['added_by' => 'seller', 'seller_id' => auth('seller')->id()]
             : [];
     }
+
+    /**
+     * The same rule, in the products table's own column names, for the reads that take a plain `where`.
+     *
+     * `getListWithScope()` translates `seller_id` into the table's `user_id` itself, which is why {@see of()} is spelled the way the
+     * admin panel's own filters were; `getFirstWhere()` hands `params` to `where()` untouched, so a single-product read has to name
+     * the column. One rule, two spellings of one column, and no third place that decides whose goods a till may sell.
+     *
+     * @return array<string, mixed> the `where` of a single-product read at this panel, empty for the admin panel on purpose
+     */
+    public static function whereOf(LedgerActor $panel): array
+    {
+        return $panel === LedgerActor::Seller
+            ? ['added_by' => 'seller', 'user_id' => auth('seller')->id()]
+            : [];
+    }
 }
