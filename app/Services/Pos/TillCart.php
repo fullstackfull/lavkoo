@@ -16,6 +16,7 @@ use App\Services\ProductService;
 use App\Utils\OrderManager;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Throwable;
 
@@ -506,6 +507,117 @@ final class TillCart
                 'publishingHouseRepo' => $this->publishingHouseRepo->getListWhere(dataLimit: 'all'),
             ])->render(),
         ]);
+    }
+
+    /**
+     * One line off the counter: the line of the product and variant named, and no other.
+     *
+     * A pure twin before this, differing in the cart partial alone. The variant is part of the identity of a line -- two lines of
+     * one product in different variants sit on the counter together -- so a line is kept unless BOTH match.
+     *
+     * @throws Throwable
+     */
+    public function removeLine(Request $request, LedgerActor $panel): JsonResponse
+    {
+        $cartId = session(SessionKey::CURRENT_USER);
+        $cart = session()->has($cartId) ? session($cartId) : [];
+
+        $whatIsLeft = collect(is_array($cart) ? $cart : [])
+            ->filter(fn (mixed $line): bool => is_array($line))
+            ->reject(fn (array $line): bool => $line['id'] == $request['id'] && $line['variant'] == $request['variant'])
+            ->values()
+            ->all();
+
+        session()->put($cartId, $whatIsLeft);
+
+        return response()->json([
+            'view' => $this->cartPartial(panel: $panel, data: [
+                'cartId' => $cartId,
+                'cartItems' => $this->counter(cartId: $cartId, panel: $panel),
+            ]),
+            'productCounts' => $this->cartService->getProductCounts(),
+        ]);
+    }
+
+    /**
+     * The counter cleared: its tabs, its current cart and the name of it forgotten, and the cashier told.
+     *
+     * The one of these four that was NOT a twin. The admin copy refused an already-empty counter and flashed on success; the
+     * vendor copy did neither, and cleared in silence. The admin's answer is kept, so the vendor till gains both messages.
+     *
+     * Its refusal missed one case, and this does not: `session()->get(null, [])` returns the WHOLE session rather than nothing,
+     * so a till whose session holds no counter at all read as "there is something here" and was told its cart had been cleared.
+     * Measured at the admin till before this moved: `success`, `Cart has been cleared`, with nothing on the counter and no
+     * counter to clear. A counter that is not there is an empty counter.
+     */
+    public function clearTheCounter(LedgerActor $panel): RedirectResponse
+    {
+        $cartId = session(SessionKey::CURRENT_USER);
+        $cart = $cartId ? session()->get($cartId, []) : [];
+
+        if (empty($cart)) {
+            ToastMagic::warning(translate('Cart is already empty'));
+
+            return $this->backToTheTill(panel: $panel);
+        }
+
+        session()->forget(SessionKey::CART_NAME);
+        session()->forget($cartId);
+        session()->forget(SessionKey::CURRENT_USER);
+        ToastMagic::success(translate('Cart_has_been_cleared'));
+
+        return $this->backToTheTill(panel: $panel);
+    }
+
+    /**
+     * A tab the cashier put aside, resumed: the counter moves to it and it stops being held.
+     *
+     * A pure twin before this, differing in the redirect's route name alone. The two `customerOnHoldStatus` calls around the
+     * session write are the original order and are kept: the cart being left is marked held, the counter moves, and the cart
+     * arrived at is unmarked.
+     */
+    public function resumeTab(Request $request, LedgerActor $panel): RedirectResponse
+    {
+        $this->cartService->customerOnHoldStatus(status: true);
+        session()->put(SessionKey::CURRENT_USER, $request['cart_id']);
+        $this->cartService->customerOnHoldStatus(status: false);
+
+        ToastMagic::success($request['cart_id'] . ' ' . translate('order_is_now_resumed'));
+
+        return $this->backToTheTill(panel: $panel);
+    }
+
+    /**
+     * A new tab: the counter that is open is put aside and a fresh walk-in counter is opened beside it.
+     *
+     * A pure twin before this, differing in the redirect's route name alone -- and carrying the one real comment of the four:
+     * `session(SessionKey::CURRENT_USER)` is unset until a till has had its first cart, and `session(null)` returns the
+     * SessionManager rather than null, so `count($cart)` on a fresh till was a fatal and a new tab could never be opened. No
+     * current cart simply means an empty counter, and an empty counter has nothing to put aside.
+     */
+    public function openANewTab(LedgerActor $panel): RedirectResponse
+    {
+        $currentCart = session(SessionKey::CURRENT_USER);
+        $cart = $currentCart ? session($currentCart) : null;
+        $lines = collect(is_array($cart) ? $cart : [])->filter(fn (mixed $line): bool => is_array($line));
+
+        if ($lines->isEmpty()) {
+            ToastMagic::error(translate('Cart_is_empty'));
+
+            return $this->backToTheTill(panel: $panel);
+        }
+
+        ToastMagic::success(translate('this_order_is_now_on_hold'));
+        $this->cartService->customerOnHoldStatus(status: true);
+        $this->cartService->getNewCartId();
+
+        return $this->backToTheTill(panel: $panel);
+    }
+
+    /** The cashier, sent back to the till they are standing at. */
+    private function backToTheTill(LedgerActor $panel): RedirectResponse
+    {
+        return redirect()->route(TillRoutes::of(panel: $panel, route: 'pos.index'));
     }
 
     /**

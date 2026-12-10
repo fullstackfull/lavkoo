@@ -64,10 +64,21 @@ final class TheTillCalculatorHasOneOwnerTest extends TestCase
      * `calculateCartItemsData()` or `getHoldOrderCalculationData()` again is refused by
      * {@see test_a_till_declares_nothing_of_the_glue_the_counter_reader_took_over()}.
      *
+     * The two `CartController`s carry four delegations beside that one: the cart tabs a cashier works -- take a line off, clear the
+     * counter, resume a held tab, open a new one -- were the same method twice, and `TheTwoTillsKeepTheirCartTabsAlikeTest` measured
+     * them before the collapse. The vendor's clear said nothing in either case and the admin's said "cleared" with no counter open at
+     * all, so the pair was not equal to begin with; one copy in `Services\Pos\TillCart` is what settled it.
+     *
      * @var array<string, array<int, array{0: string, 1: string}>>
      */
     private const DELEGATES = [
-        'app/Http/Controllers/Admin/POS/CartController.php' => [['getCartData', '$this->tillCounter->cart(']],
+        'app/Http/Controllers/Admin/POS/CartController.php' => [
+            ['getCartData', '$this->tillCounter->cart('],
+            ['removeCart', '$this->tillCart->removeLine('],
+            ['clearSessionCartIds', '$this->tillCart->clearTheCounter('],
+            ['changeCart', '$this->tillCart->resumeTab('],
+            ['addNewCartId', '$this->tillCart->openANewTab('],
+        ],
         'app/Http/Controllers/Admin/POS/POSController.php' => [
             ['getCartData', '$this->tillCounter->cart('],
             ['getSearchedProductsView', '$this->tillCart->searchTheShelf('],
@@ -77,7 +88,13 @@ final class TheTillCalculatorHasOneOwnerTest extends TestCase
             ['getAllHoldOrdersView', '$this->tillCart->heldCartsPanel('],
             ['cancelOrder', '$this->tillCart->cancelHeldCart('],
         ],
-        'app/Http/Controllers/Vendor/POS/CartController.php' => [['getCartData', '$this->tillCounter->cart(']],
+        'app/Http/Controllers/Vendor/POS/CartController.php' => [
+            ['getCartData', '$this->tillCounter->cart('],
+            ['removeCart', '$this->tillCart->removeLine('],
+            ['clearSessionCartIds', '$this->tillCart->clearTheCounter('],
+            ['changeCart', '$this->tillCart->resumeTab('],
+            ['addNewCartId', '$this->tillCart->openANewTab('],
+        ],
         'app/Http/Controllers/Vendor/POS/POSController.php' => [
             ['getCartData', '$this->tillCounter->cart('],
             ['getSearchedProductsView', '$this->tillCart->searchTheShelf('],
@@ -93,15 +110,18 @@ final class TheTillCalculatorHasOneOwnerTest extends TestCase
     private const TAKEN_OVER = ['getCustomerCartData', 'calculateCartItemsData', 'getHoldOrderCalculationData'];
 
     /**
-     * The counter's customer read, which only the four screens that print a header declare.
+     * The counter's customer read, which only the screens that print a header declare.
      *
      * Kept apart from DELEGATES because `POSOrderController` does not declare it at all -- the admin one held a copy no screen called,
      * and that copy is deleted. Its two crashes are measured by `AFreshTillSessionShowsAWalkInCustomerTest`.
+     *
+     * The two `CartController`s left the list when their four cart-tab actions moved into `Services\Pos\TillCart`: nothing in either
+     * file called their copy of the read any more -- the header is printed by the two `POSController::index` screens and by the cart
+     * partial those actions re-render, which asks `TillCart` for it -- so both copies are deleted, and a till that declares the read
+     * again without calling it is refused by the statement below.
      */
     private const HEADER_READERS = [
-        'app/Http/Controllers/Admin/POS/CartController.php',
         'app/Http/Controllers/Admin/POS/POSController.php',
-        'app/Http/Controllers/Vendor/POS/CartController.php',
         'app/Http/Controllers/Vendor/POS/POSController.php',
     ];
 
@@ -341,7 +361,7 @@ final class TheTillCalculatorHasOneOwnerTest extends TestCase
      * row, the till screens did the reverse. A copy that reads the session key apart is how that came about, so a till method that names
      * `SessionKey::CURRENT_USER` or takes `explode(` to it is refused here whatever else it does.
      */
-    public function test_the_counters_customer_is_read_once_and_asked_for_by_the_four_screens_that_show_it(): void
+    public function test_the_counters_customer_is_read_once_and_asked_for_by_the_screens_that_show_it(): void
     {
         $wrong = [];
 

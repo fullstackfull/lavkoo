@@ -22,6 +22,13 @@ use Tests\Support\BuildsPosSchema;
  * So the fix was made once and left in one of three copies, which is the family this round has closed eight times over. These statements
  * drive every live copy over the four states a session can be in -- no key, a walk-in key, a saved customer, and a saved customer whose row
  * has since been deleted -- so no copy can be hardened alone again.
+ *
+ * The hardened reading itself is `CartService::customerAtTheCounter()` now, and every copy left is a one-line request to it --
+ * `Architecture\TheTillCalculatorHasOneOwnerTest` is what refuses a copy that reads the cart key apart again. The two
+ * `POS\CartController` copies are gone: with their four cart-tab actions moved into `Services\Pos\TillCart`, nothing in either file
+ * called the read any longer, and the header those actions re-render is drawn by the cart partial, which asks `TillCart` for it. The
+ * screens that still read it are the two `POSController::index` panels, so that is what the copies list below is, and what these
+ * statements drive.
  */
 final class AFreshTillSessionShowsAWalkInCustomerTest extends PosTillTestCase
 {
@@ -33,9 +40,7 @@ final class AFreshTillSessionShowsAWalkInCustomerTest extends PosTillTestCase
     public static function theCopiesAScreenReads(): array
     {
         return [
-            'the admin cart screen' => ['App\Http\Controllers\Admin\POS\CartController', self::ADMIN_TILL],
             'the admin till screen' => ['App\Http\Controllers\Admin\POS\POSController', self::ADMIN_TILL],
-            'the vendor cart screen' => ['App\Http\Controllers\Vendor\POS\CartController', self::VENDOR_TILL],
             'the vendor till screen' => ['App\Http\Controllers\Vendor\POS\POSController', self::VENDOR_TILL],
         ];
     }
@@ -107,7 +112,11 @@ final class AFreshTillSessionShowsAWalkInCustomerTest extends PosTillTestCase
         $this->assertArrayHasKey('currentCustomer', $answer, 'a cart naming a customer who is gone still answers the screen something');
     }
 
-    /** The third variant answered no screen: no route reached it and nothing called it. */
+    /**
+     * The third variant answered no screen: no route reached it and nothing called it.
+     *
+     * Two more joined it when the cart tabs became one method each: the `CartController` copies, which their own file stopped calling.
+     */
     public function test_the_read_is_declared_only_where_a_screen_reads_it(): void
     {
         $declaredBy = [];
@@ -126,9 +135,7 @@ final class AFreshTillSessionShowsAWalkInCustomerTest extends PosTillTestCase
         }
 
         $this->assertSame([
-            'app/Http/Controllers/Admin/POS/CartController.php',
             'app/Http/Controllers/Admin/POS/POSController.php',
-            'app/Http/Controllers/Vendor/POS/CartController.php',
             'app/Http/Controllers/Vendor/POS/POSController.php',
         ], $declaredBy, 'the read is declared where no screen calls it');
     }

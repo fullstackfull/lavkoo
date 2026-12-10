@@ -9317,3 +9317,71 @@ requires of all four. It belongs to the pass that collapses the CartControllers'
 **The runs.** Run A, `tests/Feature/Pos` with the architecture guards: **658 passed, 150 skipped, 3,092 assertions**. Run B, the
 vendor-ownership security file with the whole of `tests/Feature/StaffScope`: **863 passed, 12 skipped, 21,479 assertions**. No reds in
 either, on the tree this pass commits.
+
+## Round 19, eighty-fourth pass -- one of each for the cart tabs, and a till that said "cleared" with no counter to clear
+
+**The last four twins of the pair.** `POS\CartController`'s four cart-tab actions -- take a line off the counter
+(`removeCart`), clear it (`clearSessionCartIds`), resume a tab put aside (`changeCart`) and open a new one (`addNewCartId`) --
+existed twice, once per panel. Three of them differed in a name and nothing else:
+
+```
+removeCart      the cart partial     admin-views.pos.partials._cart   against   vendor-views.pos.partials._cart
+changeCart      the redirect route   admin.pos.index                  against   POS::INDEX[ROUTE] = vendor.pos.index
+addNewCartId    that same route, and the one real comment of the four
+```
+
+`addNewCartId`'s comment is the reason the method is not two lines: `session(SessionKey::CURRENT_USER)` is unset until a till
+has had its first cart, and `session(null)` answers the SessionManager rather than null, so `count($cart)` on a fresh till was
+a fatal and a new tab could never be opened there. The guard and the comment moved with the method.
+
+**The fourth was not a twin, and the admin's half had a hole of its own.** The admin copy refuses an already-empty counter
+(`Cart is already empty`, early return) and flashes `Cart_has_been_cleared` when it clears one; the vendor copy did neither --
+it forgot the three session keys and redirected in silence, whether or not there was anything on the counter. Measured at both
+tills before anything moved:
+
+```
+admin   line on the counter   success  Cart has been cleared      counter emptied
+admin   nothing at all        success  Cart has been cleared      nothing to empty
+vendor  line on the counter   (no flash)                          counter emptied
+vendor  nothing at all        (no flash)                          nothing to empty
+```
+
+The third line is the defect inside the better copy. Its guard reads `session()->get($cartId, [])` with `$cartId` null on a
+till whose session holds no counter at all, and `session()->get(null, [])` answers the WHOLE session rather than the default,
+which is never empty -- so the refusal never fired and a cashier was told a cart had been cleared when there was no cart and
+no counter. `$cartId ? session()->get($cartId, []) : []` is the whole fix: a counter that is not there is an empty counter.
+
+**One owner.** `TillCart::removeLine()`, `clearTheCounter()`, `resumeTab()` and `openANewTab()` are those four methods once,
+each taking the panel as a `LedgerActor`, and each controller action is one line naming its own panel. The three redirects
+needed the panel's route name rather than its view name, so `Services\Pos\TillRoutes::of()` spells that prefix once --
+`admin.` against `vendor.` -- beside `TillViews::of()`, instead of a ternary in four places. The vendor till GAINS the two
+clear messages; nothing else about any of the four changes.
+
+`Pos\TheTwoTillsKeepTheirCartTabsAlikeTest` is 14 statements and 60 assertions, written and run against both panels' own
+routes BEFORE the collapse: twelve were green then, and the two the vendor's silent clear failed are green now. It pins the
+variant as part of a line's identity (two lines of one product in different variants sit on the counter together, and only
+the one named comes off), the three session keys a clear forgets, the two `customerOnHoldStatus` calls a resume makes around
+its session write, and that a new tab on a till with no cart at all is refused rather than fatal.
+
+**And the header read nothing called.** Both CartControllers still declared `getCustomerDataFromSessionForPOS()`, which the
+eighty-third pass noted and left: with the four actions gone, nothing in either file calls it, so both copies are deleted and
+the two files leave `TheTillCalculatorHasOneOwnerTest::HEADER_READERS`, which is now the two `POSController::index` screens
+that print a header. The register carries the four new pairs for both panels, and the statement that a till declaring the
+read without calling it is refused keeps the deletion from coming back. Both constructors are down to the two services
+(`TillCounter`, `TillCart`); `CustomerRepositoryInterface`, `SessionKey`, `CartService`, `CalculatorTrait`, `ToastMagic` and
+the two PSR container interfaces left the admin file, those and `CustomerTrait` the vendor one, each checked unused by
+grepping every method of the two traits against both files.
+
+**A second census named the two deleted copies, and the first run A is what said so.** Deleting them took
+`Pos\AFreshTillSessionShowsAWalkInCustomerTest` down with nine reds -- eight `BadMethodCallException`s, because that file drives the
+read on each copy by binding a closure into the controller, and one on its own census of where the read is declared. It is the file
+that measured the two crashes in the first place, and its list was the four screens too. Its provider and its census are the two
+`POSController` panels now, with the reason in the docblock: the hardened reading is `CartService::customerAtTheCounter()`, every
+copy left is a one-line request to it, and the cart partial those four actions re-render asks `TillCart` for the header rather than
+the controller. **9 passed, 13 assertions** after that. Worth recording plainly: a deletion the architecture guard was happy with was
+caught by a second guard in another directory, and only a full shard run reads both.
+
+**The runs.** Run A, `tests/Feature/Pos` with the architecture guards: **664 passed, 150 skipped, 3,148 assertions** (the first
+attempt was 663 passed with the nine reds above, on the tree before the census was corrected). Run B, the vendor-ownership security
+file with the whole of `tests/Feature/StaffScope`: **863 passed, 12 skipped, 21,479 assertions**. No reds in either, on the tree this
+pass commits.
