@@ -915,7 +915,7 @@ typed property or parameter of its own -- because a route whose service reads pr
 the name of a field in a form's schema as a product a route was handed.
 
 **50 controllers: 3 scoped in slice 1, 5 scoped in slice 2, 9 scoped in slice 3, 10 scoped in slice 4, 8 scoped in slice 5, 9 scoped in slice 6, 6 not needed, 0 out of slice 6.**
-**161 routes read or name a product: 47 scoped in slice 1, 16 scoped in slice 2, 13 scoped in slice 3, 22 scoped in slice 4, 15 scoped in slice 5, 26 scoped in slice 6, 22 not needed, 0 out of slice 6.**
+**159 routes read or name a product: 47 scoped in slice 1, 14 scoped in slice 2, 13 scoped in slice 3, 22 scoped in slice 4, 15 scoped in slice 5, 26 scoped in slice 6, 22 not needed, 0 out of slice 6.**
 
 The slices that follow slice 3 (the people, the dashboard, the reports and the shared layout), in the order proposed:
 
@@ -948,7 +948,7 @@ The slices that follow slice 3 (the people, the dashboard, the reports and the s
 | `Admin\Settings\SiteMapController` | 6 | 0 | scoped in slice 4 | The site map lists the active products of every country, and generating it rewrites every market's file. Settled in slice 4 by a REFUSAL, not a narrowing: a site map is a platform-wide artefact with no part a restricted employee owns, so every action of the screen is `unavailable` to them. Generating one file per storefront for the markets an employee holds is the storefront lane's to build. |
 | `Admin\Order\OrderController` | 18 | 1 | scoped in slice 2 | Every order screen: the lists per status with their filters and counters, the exports, the details with the neighbours of an order, and every action on an order (status, payment, address, courier, invoice, bulk change). Every action has a rule in StaffOrderRoutes. |
 | `Admin\Order\OrderEditController` | 7 | 6 | scoped in slice 2 | The order edit: the product picker is narrowed by the product scope, the order is looked up by id and a product of another country is refused. Every action has a rule in StaffOrderRoutes. |
-| `Admin\POS\POSController` | 6 | 5 | scoped in slice 2 | The POS grid and search offer the products of the employee's countries (the product scope), and a product of another country is refused by id. Every action has a rule in StaffOrderRoutes. |
+| `Admin\POS\POSController` | 6 | 3 | scoped in slice 2 | The POS grid and search offer the products of the employee's countries (the product scope), and a product of another country is refused by id. Every action has a rule in StaffOrderRoutes. Its discount and coupon actions left this count when the two of them moved into `App\Services\Pos\TillCart`: each held a product read its own loop never used, and the collapse deleted it. |
 | `Admin\POS\CartController` | 9 | 3 | scoped in slice 2 | The POS cart takes, prices and counts a product by id: a product of another country is refused. Every action has a rule in StaffOrderRoutes. |
 | `Admin\POS\POSOrderController` | 4 | 1 | scoped in slice 2 | Places a POS order only when every product of the cart is the employee's, and reads a POS order by id. Every action has a rule in StaffOrderRoutes. Its product read is `App\Services\Pos\TillSaleWriter`'s rather than its own, so it was listed among the controllers found by hand while the scan read an action's own source alone; it is back in this table because the scan now follows the markers that name a call one delegation hop out. |
 | `Admin\DashboardController` | 5 | 2 | scoped in slice 3 | The counters of products, stock and restock requests, and the top lists of products, narrowed to the employee's countries (the request is bound). Every action has a rule in StaffOrderRoutes. |
@@ -995,7 +995,7 @@ The slices that follow slice 3 (the people, the dashboard, the reports and the s
 |---|---|
 | `Admin\Order\OrderController` | `GET admin/orders/details/{id}` |
 | `Admin\Order\OrderEditController` | `GET admin/orders/search-for-edit-order-product`<br>`POST admin/orders/edit-order-product-modal-view`<br>`POST admin/orders/edit-order-product-add`<br>`POST admin/orders/edit-order-product-variant-price`<br>`POST admin/orders/edit-order-product-list-update`<br>`POST admin/orders/edit-order-product-remove` |
-| `Admin\POS\POSController` | `GET admin/pos`<br>`POST admin/pos/update-discount`<br>`POST admin/pos/coupon-discount`<br>`GET admin/pos/quick-view`<br>`GET admin/pos/search-product` |
+| `Admin\POS\POSController` | `GET admin/pos`<br>`GET admin/pos/quick-view`<br>`GET admin/pos/search-product` |
 | `Admin\POS\CartController` | `POST admin/pos/get-variant-price`<br>`POST admin/pos/quantity-update`<br>`POST admin/pos/add-to-cart` |
 | `Admin\POS\POSOrderController` | `POST admin/pos/order-place` |
 

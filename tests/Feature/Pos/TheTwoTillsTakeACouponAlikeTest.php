@@ -19,9 +19,12 @@ use PHPUnit\Framework\Attributes\DataProvider;
  *   - **where the empty counter is noticed.** The admin copy refuses an empty cart BEFORE it judges the coupon; the
  *     vendor copy has no such check and reaches the same answer only through `if ($carts != null)`, AFTER the coupon has
  *     been judged and found good. So for an empty counter and a code that is not a coupon the two answered differently:
- *     `cart_empty` at the admin till and `coupon_invalid` at the vendor till, measured here before the collapse. The
- *     shared script both panels load reads `data.coupon === "cart_empty"` to say "cart is empty", so the admin order is
- *     the one that tells the cashier what is actually wrong, and it is the order both panels keep.
+ *     `cart_empty` at the admin till and `coupon_invalid` at the vendor till, measured here before the collapse. The two
+ *     panels load two different scripts, `public/assets/back-end/js/admin/pos-script.js` and
+ *     `public/assets/back-end/js/vendor/pos-script.js`, but for THIS answer they agree: each reads
+ *     `data.coupon === "cart_empty"` to say "cart is empty" and falls through to "coupon is invalid" otherwise. So a vendor
+ *     cashier with an empty counter and a mistyped code was told the coupon was invalid when the counter was the problem.
+ *     The admin order is the one that tells the cashier what is actually wrong, and it is the order both panels keep.
  *   - a temporary variable, a trailing comma and two blank lines.
  *
  * Written before the collapse, against each panel's own route.

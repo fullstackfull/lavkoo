@@ -30,9 +30,14 @@ use Tests\TestCase;
  * The behaviour of the shared rule is proved through the real routes, not here: the apply route and the checkout in
  * {@see \Tests\Feature\Storefront\CouponBehaviourPinsTest}, the seller app's check-coupon in
  * {@see \Tests\Feature\Security\SellerAppCouponOwnershipTest}, the app's coupon list in
- * {@see \Tests\Feature\Storefront\StorefrontCouponCustomerViewTest} and the redemption ledger in
- * {@see \Tests\Feature\Storefront\CouponCapAndBudgetTest}. This file is what stops the next copy being written: the two tills have no
- * test that drives their coupon route, so a guard that reads their bodies is what holds them.
+ * {@see \Tests\Feature\Storefront\StorefrontCouponCustomerViewTest}, the redemption ledger in
+ * {@see \Tests\Feature\Storefront\CouponCapAndBudgetTest} and both till routes in
+ * {@see \Tests\Feature\Pos\TheTwoTillsTakeACouponAlikeTest}. This file is what stops the next copy being written.
+ *
+ * The two tills no longer hold a count each to scope, because they no longer hold a coupon method each: the admin and vendor
+ * `getCouponDiscount()` bodies were the same method twice, and both are one line into `App\Services\Pos\TillCart::applyCoupon()` now,
+ * which is where the shared rule is asked. So the former copies read here are the seller app's check-coupon and that one service method,
+ * and the two till bodies are read for the opposite statement: that they ask the service and have grown no count back.
  */
 class OneCouponUseCountTest extends TestCase
 {
@@ -55,8 +60,20 @@ class OneCouponUseCountTest extends TestCase
      */
     private const THE_FORMER_COPIES = [
         'app/Http/Controllers/RestAPI/v3/seller/CouponController.php' => 'check_coupon',
-        'app/Http/Controllers/Admin/POS/POSController.php' => 'getCouponDiscount',
-        'app/Http/Controllers/Vendor/POS/POSController.php' => 'getCouponDiscount',
+        'app/Services/Pos/TillCart.php' => 'applyCoupon',
+    ];
+
+    /**
+     * The two till screens that held a coupon method each, and the call each body has to be.
+     *
+     * Read for the same forbidden forms as a former copy, because a till controller is where a seventh copy would be pasted: a body that
+     * counts for itself again has stopped asking the service even if the delegation line is still above it.
+     *
+     * @var array<string, array{0: string, 1: string}>
+     */
+    private const THE_TILL_DELEGATIONS = [
+        'app/Http/Controllers/Admin/POS/POSController.php' => ['getCouponDiscount', '$this->tillCart->applyCoupon('],
+        'app/Http/Controllers/Vendor/POS/POSController.php' => ['getCouponDiscount', '$this->tillCart->applyCoupon('],
     ];
 
     /**
@@ -77,6 +94,17 @@ class OneCouponUseCountTest extends TestCase
         $cases = [];
         foreach (self::THE_FORMER_COPIES as $file => $method) {
             $cases[$file] = [$file, $method];
+        }
+
+        return $cases;
+    }
+
+    /** @return array<string, array{0: string, 1: string, 2: string}> */
+    public static function theTillDelegations(): array
+    {
+        $cases = [];
+        foreach (self::THE_TILL_DELEGATIONS as $file => [$method, $call]) {
+            $cases[$file] = [$file, $method, $call];
         }
 
         return $cases;
@@ -123,6 +151,30 @@ class OneCouponUseCountTest extends TestCase
         foreach (self::NO_CALLER_MAY_HOLD as $form => $why) {
             $this->assertStringNotContainsString($form, $body, "{$file}::{$method}() {$why}.");
         }
+    }
+
+    /** Each till asks the one service for its coupon and keeps no counting of its own. */
+    #[DataProvider('theTillDelegations')]
+    public function test_every_till_asks_the_one_service_and_counts_nothing_itself(string $file, string $method, string $call): void
+    {
+        $body = MethodSource::withoutComments(MethodSource::bodyOf($file, $method));
+
+        $this->assertNotSame('', trim($body), "{$file} has no {$method}() to read: the till's coupon route has been renamed or removed.");
+        $this->assertStringContainsString(
+            $call,
+            $body,
+            "{$file}::{$method}() no longer asks {$call}) for the counter's coupon.",
+        );
+
+        foreach (self::NO_CALLER_MAY_HOLD as $form => $why) {
+            $this->assertStringNotContainsString($form, $body, "{$file}::{$method}() {$why}.");
+        }
+
+        $this->assertStringNotContainsString(
+            'OrderManager::countCouponUses(',
+            $body,
+            "{$file}::{$method}() counts the customer's uses beside the service it delegates to.",
+        );
     }
 
     /**

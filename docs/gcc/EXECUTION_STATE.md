@@ -8798,3 +8798,61 @@ before this one doing its work: an action whose whole body is now `$this->tillCa
 products.
 
 **Gates at `4067d62c`:** leak-guard clean, arabic-review-guard clean, `resources/lang` untouched, documentation-only `false`.
+
+
+## Round 19, seventy-fifth pass -- the till's two discounts, and the three answers one panel never gave
+
+**What was wrong.** Two more of the 28 pairs, both on the till screen: `updateDiscount`, 61 lines twice, and `getCouponDiscount`,
+109 lines twice -- the largest pair left after the add-to-cart. Each was diffed in sequence before anything moved, and in each the
+differences were the panel's view, some whitespace, and a REFUSAL one panel made and the other did not.
+
+**The extra discount, and a claim of my own I had to correct.** The admin copy's empty-cart answer carries `'cart' => "empty"`
+beside `'extraDiscount' => "empty"`; the vendor copy's does not. The collapse sends it from both, which is additive and takes
+nothing from either -- but the reason I gave for it in `0b5f3022`'s message and in the test's docblock was WRONG, and I found that
+out one pair later while reading the same scripts for the quantity pair. The two panels do not load one script: the admin till
+loads `public/assets/back-end/js/admin/pos-script.js` (1,440 lines) and the vendor till its own
+`public/assets/back-end/js/vendor/pos-script.js` (1,259). The admin script reads `data.cart === "empty"` FIRST and says "please
+add product in cart before applying discount"; the vendor script never reads `data.cart` at all, so its own
+`data.extraDiscount === "empty"` branch fires and says "cart is empty". Both cashiers were warned, in different words. So the key
+was not a message a vendor cashier was missing: sending it from both makes the two servers answer identically, which is what lets
+the vendor script gain that branch later without a server change. The commit message cannot be rewritten (no history rewrite on
+this branch); the docblock is corrected in this pass, and this entry is the record.
+
+**The coupon.** Two halves of a role, and one misplaced check.
+
+  - **Whose coupon.** The admin till looks a code up among the coupons `added_by` the admin; the vendor till among those whose
+    `coupon_bearer` is `seller` -- who CARRIES the discount, which is not the same question as who added it -- and then asks in
+    its own code whether `seller_id` is 0 or the signed-in seller's. Neither lookup is the other's, so both are kept exactly as
+    they were, in `TillCouponScope`, which is `TillProductScope`'s shape for coupons. Both halves are now driven from both
+    tills: a seller's coupon is no coupon at the admin till, and another seller's is no coupon at a vendor till. Nothing
+    checked either before this pass.
+  - **Where the empty counter is noticed.** The admin copy refuses an empty cart BEFORE it judges the coupon; the vendor copy
+    has no such check and reaches `cart_empty` only through `if ($carts != null)`, after the coupon has been judged and found
+    good. Measured: for an empty counter and a code that is not a coupon, the admin till said `cart_empty` and the vendor till
+    `coupon_invalid`. Here the two scripts DO agree -- each has its own copy of the chain, and both read
+    `data.coupon === "cart_empty"` to say "cart is empty" and fall through to "coupon is invalid" otherwise -- so a vendor cashier
+    with an empty counter and a mistyped code was told the coupon was invalid when the counter was the problem. That one is a real
+    improvement for the vendor panel, and the admin's order is what both panels now keep.
+
+**And a query a line, for nothing, in both.** Each of the two summing loops fetched every cart line's product row -- with its
+clearance relation -- and then used none of it: the loops add up what the cart itself already says. Gone from both.
+
+**The characterizations came first.** `Pos\TheTwoTillsDiscountACartAlikeTest` (8 tests) and `Pos\TheTwoTillsTakeACouponAlikeTest`
+(14) drive each panel's own route. On the tree before each collapse they had exactly one red apiece, and each red was the
+difference named above: the vendor's missing `cart` key, and the vendor's `coupon_invalid` for an empty counter. The coupon suite
+needed a `coupons` table in the POS fixture, declared as `BuildsStorefrontCouponWorld` declares it -- the copy already measured
+against production's own `2022_12_17_035723_few_field_add_to_coupons_table`, `customer_id` nullable with `0 = all customer` and
+the money columns `decimal(40, 20)`.
+
+**What came off the controllers.** `Admin\POS\POSController` is 407 lines to 252 and `Vendor\POS\POSController` 415 to 269, each
+keeping one line per action that names its own panel. `CouponRepositoryInterface` and `OrderManager` are no longer injected or
+imported by either: the coupon read lives where the coupon rule does.
+
+**The runs.** `tests/Feature/Pos` with `tests/Unit/Architecture` is 742 tests / 2,925 assertions, 150 skipped;
+`Security\VendorPosOwnershipTest` with `tests/Feature/StaffScope` is 874 / 21,439, 12 skipped. Two guards had to be re-pointed
+rather than weakened on the way: `OneCouponUseCountTest`'s census named the two `getCouponDiscount()` bodies as the places that
+must ask `OrderManager::countCouponUses`, and that call is in `TillCart::applyCoupon()` now, so the census names the service and
+a NEW statement reads the two till bodies for the opposite -- that each asks the service and has grown no count back. And the
+staff-country survey counted both till actions as product readers only because of the dead product read the collapse deleted, so
+`GCC-14C-STAFF-COUNTRY-SCOPES.md` goes from 161 product routes to 159, slice 2 from 16 to 14, and the admin till's row from 5 to
+3.

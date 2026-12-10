@@ -13,10 +13,15 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * vendor's `POS::CART[VIEW]`, which is `'vendor-views.pos.partials._cart'`), one blank line -- and ONE key: the admin copy's
  * empty-cart answer carries `'cart' => "empty"` beside `'extraDiscount' => "empty"`, and the vendor copy's does not.
  *
- * That key is read. BOTH panels load the same script, `public/assets/back-end/js/admin/pos-script.js`, and it decides what to
- * tell the cashier with `data.cart === "empty"` -- "please add product in cart before applying discount". At a vendor till the
- * key never arrived, so that message could not fire and the branch fell through to the wrong one. The collapse keeps the admin
- * key for both panels, which is additive: nothing that read the vendor's answer loses anything.
+ * The key is kept for both panels, which is additive: nothing that read either answer loses anything. What it is NOT is a message
+ * a vendor cashier was missing, which is what this docblock and the collapse's commit message (`0b5f3022`) first said. The two
+ * panels load two different scripts -- `public/assets/back-end/js/admin/pos-script.js` and
+ * `public/assets/back-end/js/vendor/pos-script.js` -- and only the admin one reads `data.cart`: it checks it FIRST and warns
+ * "please add product in cart before applying discount". The vendor script never reads the key, so its own
+ * `data.extraDiscount === "empty"` branch fires and warns "cart is empty". Both cashiers were warned, in different words. Sending
+ * the key from both makes the two servers answer identically, which is what would let the vendor script gain that branch without
+ * a server change; it fixes no message today. The commit message cannot be rewritten on this branch, so the correction lives here
+ * and in `docs/gcc/EXECUTION_STATE.md`'s seventy-fifth pass.
  *
  * Written before the collapse, against each panel's own route.
  */
