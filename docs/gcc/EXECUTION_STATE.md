@@ -9530,3 +9530,68 @@ migration 724 -> 726, `payment_routing_rules` 716 -> 717). Regenerated with
 `php docs/gcc/tools/build_migration_register.php`; no row, column, rollback or justification changed. `php -l` is clean on
 every file this pass touched.
 
+
+## Round 19, eighty-seventh pass -- a product form took a discount that was not a figure and answered a 500
+
+**The pair.** `ProductAddRequest::after()` and `ProductUpdateRequest::after()` are the duplicate census's largest
+remaining pair at 1,192 shared runs. Six of those runs are one line twice: a price compared against
+`CalculatorTrait::getDiscountAmount(float $price, float $discount, string $discountType)` -- the unit price, each
+variation price and each digital variation price -- with `$this['discount']` and `$this['discount_type']` passed on
+exactly as they arrived.
+
+**What that is.** The parameters are not nullable, and `after()` callbacks run whether or not the rules already failed,
+so `'discount' => 'required'` never saved it. Measured, on the real request objects:
+
+```
+no discount at all                 Argument #2 ($discount) must be of type float, null given       line 166
+a word where the figure goes       Argument #2 ($discount) must be of type float, string given     line 166
+a figure with no discount_type     Argument #3 ($discountType) must be of type string, null given  line 166
+a variation price, no discount     Argument #2 ($discount) must be of type float, null given       line 234
+a digital variation, no discount   Argument #2 ($discount) must be of type float, null given       line 335
+```
+
+Each of those is a 500 from the very check that exists to tell a seller the discount is larger than the price, on both
+forms, for a post the browser does not make but any client can.
+
+**The reading has one owner now.** `App\Http\Requests\Concerns\ReadsThePostedDiscount::theDiscountOff($price)`, beside
+`ChecksTheEnglishProductName` and `ChecksBrandEntitlement`, which the same pair's earlier passes put there. A figure
+that is not a number is read as nothing off -- what the screens mean by an empty discount box -- and `getDiscountAmount`
+stays strict, because a caller that has not read its own input is the mistake and the types are what caught it. Both
+forms stopped using `CalculatorTrait` directly, so the import and the `use` line came out of each; the trait reaches
+them through the new one.
+
+**The refusal itself stays with the rules, and `discount_type` is bounded for the first time.** `discount` is
+`required|gt:-1`, which Laravel already fails for a word (`validateGt` returns false for a non-numeric value against a
+numeric parameter, and `shouldBeNumeric` records it), so nothing needed adding there. `discount_type` was asked for by
+NEITHER panel form, while the seller API twin of both -- `API/v3/Product{Add,Update}Request` -- has always asked
+`required|in:percent,flat`, and all five panel screens (admin and vendor add, admin and vendor update, the older admin
+edit) offer exactly those two words in one select beside the figure. Unbounded, a plain POST wrote a third word into
+`products.discount_type`, where every reader treats it as `flat` because `getDiscountAmount` branches on `== 'percent'`.
+Both forms now ask the twin's rule, with the two messages built from keys that already exist in all seven locales
+(`discount_type_is_required`, `select_Discount_Type`), so no new word was added and the Arabic reader's list is
+untouched.
+
+**A second 500 in the same two methods, found by driving them.** The preview file was read as `$this['preview_file']`,
+which is whatever the post carried, so `preview_file=payload.php` as a plain string called
+`getClientOriginalExtension()` on a string: measured, `Call to a member function getClientOriginalExtension() on
+string`. Both forms now read it with `$this->file('preview_file')`, the way the image check three screens up in the same
+method already does. And the add form compared that extension in the sender's own case against a lower-case list, so
+`payload.PHP` passed where `payload.php` was refused -- the edit form of the same product already lower-cased it. Both
+halves were proved separately by restoring the old lines alone: the string crashed, and `payload.PHP`, `payload.PhP`
+were not refused.
+
+The 10 MB the preview-file branch names is still a fixed figure rather than `getFileUploadMaxSize()`, which is the
+defect the ready-file pass named and deliberately left to the field it was about; it is recorded, not changed here.
+
+**The runs.** The directory list `docs/gcc/tools/which_tests_name.php` prints for the three changed files, in groups:
+
+```
+A  tests/Feature/{Catalog,Storefront}    6,650 passed,  6 skipped, 37,471 assertions, 0 failed
+B  tests/Feature/{Security,StaffScope}   5,680 passed, 29 skipped, 40,779 assertions, 0 failed
+C  tests/Unit/Localization                  18 passed,                 47 assertions, 0 failed
+```
+
+C matters more than its size: it is the census that checks every key a `translate()` call asks for is spelled as the
+translator wrote it, and the two new messages are built from `discount_type_is_required` and `select_Discount_Type`,
+which exist in all seven locale files. `php -l` is clean on every file this pass touched.
+

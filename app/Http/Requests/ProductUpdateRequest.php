@@ -4,7 +4,6 @@ namespace App\Http\Requests;
 
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Rules\StoredFileNames;
-use App\Traits\CalculatorTrait;
 use App\Traits\ResponseHandler;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -13,6 +12,7 @@ use Modules\TaxModule\app\Traits\VatTaxManagement;
 
 use App\Http\Requests\Concerns\ChecksBrandEntitlement;
 use App\Http\Requests\Concerns\ChecksTheEnglishProductName;
+use App\Http\Requests\Concerns\ReadsThePostedDiscount;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Catalog\ProductVariantSku;
 
@@ -20,8 +20,9 @@ class ProductUpdateRequest extends FormRequest
 {
     use ChecksBrandEntitlement;
     use ChecksTheEnglishProductName;
+    use ReadsThePostedDiscount;
 
-    use CalculatorTrait, ResponseHandler;
+    use ResponseHandler;
     use VatTaxManagement;
 
     protected $stopOnFirstFailure = true;
@@ -62,6 +63,11 @@ class ProductUpdateRequest extends FormRequest
             'unit' => 'required_if:product_type,==,physical',
             'unit_price' => 'required|numeric|gt:0',
             'discount' => 'required|gt:-1',
+            // The two words both panels' selects offer, which is the bound the seller API twin of this form
+            // (`API/v3/Product{Add,Update}Request`) has always asked for. Unbounded, a plain POST wrote a third word into
+            // products.discount_type, where every reader then treats it as `flat` because `getDiscountAmount` branches on
+            // `== 'percent'` -- and a missing one crashed the price check in `after()` before any refusal was produced.
+            'discount_type' => 'required|in:percent,flat',
             'shipping_cost' => 'required_if:product_type,==,physical|gt:-1',
             'minimum_order_qty' => 'required|numeric|min:1',
             'code' => [
@@ -99,6 +105,8 @@ class ProductUpdateRequest extends FormRequest
             // 'digital_file_ready.mimes' => 'Ready product upload must be a file of type: pdf, zip, jpg, jpeg, png, gif.',
             'digital_product_type.required_if' => translate('digital_product_type_is_required!'),
             'shipping_cost.required_if' => translate('Shipping Cost is required!'),
+            'discount_type.required' => translate('discount_type_is_required') . '!',
+            'discount_type.in' => translate('select_Discount_Type'),
             'video_url.url' => translate('please_provide_a_valid_video_url'),
         ];
     }
@@ -173,7 +181,7 @@ class ProductUpdateRequest extends FormRequest
                     );
                 }
 
-                if ($this['product_type'] == 'physical' && $this['unit_price'] <= $this->getDiscountAmount(price: $this['unit_price'], discount: $this['discount'], discountType: $this['discount_type'])) {
+                if ($this['product_type'] == 'physical' && $this['unit_price'] <= $this->theDiscountOff(price: $this['unit_price'])) {
                     $validator->errors()->add(
                         'unit_price', translate('discount_can_not_be_more_or_equal_to_the_price') . '!'
                     );
@@ -276,7 +284,7 @@ class ProductUpdateRequest extends FormRequest
                                 $validator->errors()->add(
                                     'variation_price', translate('Variation_price_are_required') . '!'
                                 );
-                            } else if ($this[$requestKey] <= $this->getDiscountAmount(price: $this[$requestKey] ?? 0, discount: $this['discount'], discountType: $this['discount_type'])) {
+                            } else if ($this[$requestKey] <= $this->theDiscountOff(price: $this[$requestKey])) {
                                 $validator->errors()->add(
                                     'variation_price', translate('discount_can_not_be_more_or_equal_to_the_variation_price') . '!'
                                 );
@@ -418,7 +426,7 @@ class ProductUpdateRequest extends FormRequest
                                 $validator->errors()->add(
                                     'variation_price', translate('Digital_variation_price_are_required') . '!'
                                 );
-                            } else if ($digitalPrice <= $this->getDiscountAmount(price: $digitalPrice, discount: $this['discount'], discountType: $this['discount_type'])) {
+                            } else if ($digitalPrice <= $this->theDiscountOff(price: $digitalPrice)) {
                                 $validator->errors()->add(
                                     'variation_price', translate('discount_can_not_be_more_or_equal_to_the_digital_variation_price') . '!'
                                 );
@@ -427,10 +435,13 @@ class ProductUpdateRequest extends FormRequest
                     }
                 }
 
-                if ($this['preview_file']) {
+                // Read as a FILE: `$this['preview_file']` is whatever the post carried, so a plain string in that field called
+                // getClientOriginalExtension() on a string, which is a 500 from the check that exists to refuse the file.
+                $previewFile = $this->file('preview_file');
+                if ($previewFile) {
                     $maxFileSize = 10 * 1024 * 1024; // 10 MB
-                    $extension = strtolower($this['preview_file']->getClientOriginalExtension());
-                    $fileSize = $this['preview_file']->getSize();
+                    $extension = strtolower($previewFile->getClientOriginalExtension());
+                    $fileSize = $previewFile->getSize();
 
                     if ($fileSize > $maxFileSize) {
                         $validator->errors()->add(

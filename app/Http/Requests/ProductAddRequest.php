@@ -5,7 +5,6 @@ namespace App\Http\Requests;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Catalog\ProductVariantSku;
 use App\Services\Storefront\ProductCountry;
-use App\Traits\CalculatorTrait;
 use App\Traits\ResponseHandler;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\Validator;
@@ -13,14 +12,16 @@ use Modules\TaxModule\app\Traits\VatTaxManagement;
 
 use App\Http\Requests\Concerns\ChecksBrandEntitlement;
 use App\Http\Requests\Concerns\ChecksTheEnglishProductName;
+use App\Http\Requests\Concerns\ReadsThePostedDiscount;
 use App\Rules\StoredFileNames;
 
 class ProductAddRequest extends Request
 {
     use ChecksBrandEntitlement;
     use ChecksTheEnglishProductName;
+    use ReadsThePostedDiscount;
 
-    use CalculatorTrait, ResponseHandler;
+    use ResponseHandler;
     use VatTaxManagement;
 
     protected $stopOnFirstFailure = false;
@@ -53,6 +54,11 @@ class ProductAddRequest extends Request
             'unit' => 'required_if' . ':' . 'product_type' . ',==,' . 'physical',
             'unit_price' => 'required' . '|' . 'numeric' . '|' . 'gt' . ':0',
             'discount' => 'required' . '|' . 'gt' . ':-1',
+            // The two words both panels' selects offer, which is the bound the seller API twin of this form
+            // (`API/v3/Product{Add,Update}Request`) has always asked for. Unbounded, a plain POST wrote a third word into
+            // products.discount_type, where every reader then treats it as `flat` because `getDiscountAmount` branches on
+            // `== 'percent'` -- and a missing one crashed the price check in `after()` before any refusal was produced.
+            'discount_type' => 'required|in:percent,flat',
             'shipping_cost' => 'required_if' . ':' . 'product_type' . ',==,' . 'physical' . '|' . 'gt' . ':-1',
             // Six to twenty characters, the bound this form's own two messages name and both add screens carry as
             // `minlength`: the browser's is ignored by a plain POST, and a code outside it can be saved again by no
@@ -109,6 +115,8 @@ class ProductAddRequest extends Request
             // 'digital_file_ready' . '.' . 'mimes' => translate('ready_product_upload_must_be_a_file_of_type') . ':' . 'pdf, zip, jpg, jpeg, png, gif.',
             'digital_product_type' . '.' . 'required_if' => translate('digital_product_type_is_required!'),
             'shipping_cost' . '.' . 'required_if' => translate('shipping_cost_is_required!'),
+            'discount_type.required' => translate('discount_type_is_required') . '!',
+            'discount_type.in' => translate('select_Discount_Type'),
             'video_url.url' => translate('please_provide_a_valid_video_url'),
         ];
     }
@@ -163,7 +171,7 @@ class ProductAddRequest extends Request
                     );
                 }
 
-                if ($this['product_type'] == 'physical' && $this['unit_price'] <= $this->getDiscountAmount(price: $this['unit_price'] ?? 0, discount: $this['discount'], discountType: $this['discount_type'])) {
+                if ($this['product_type'] == 'physical' && $this['unit_price'] <= $this->theDiscountOff(price: $this['unit_price'])) {
                     $validator->errors()->add(
                         'unit_price', translate('discount_can_not_be_more_or_equal_to_the_price') . '!'
                     );
@@ -231,7 +239,7 @@ class ProductAddRequest extends Request
                                 $validator->errors()->add(
                                     'variation_price', translate('Variation_price_are_required') . '!'
                                 );
-                            } else if ($this[$requestKey] <= $this->getDiscountAmount(price: $this[$requestKey] ?? 0, discount: $this['discount'], discountType: $this['discount_type'])) {
+                            } else if ($this[$requestKey] <= $this->theDiscountOff(price: $this[$requestKey])) {
                                 $validator->errors()->add(
                                     'variation_price', translate('discount_can_not_be_more_or_equal_to_the_variation_price') . '!'
                                 );
@@ -332,7 +340,7 @@ class ProductAddRequest extends Request
                                 $validator->errors()->add(
                                     'variation_price', translate('Digital_variation_price_are_required') . '!'
                                 );
-                            } else if ($digitalPrice <= $this->getDiscountAmount(price: $digitalPrice, discount: $this['discount'], discountType: $this['discount_type'])) {
+                            } else if ($digitalPrice <= $this->theDiscountOff(price: $digitalPrice)) {
                                 $validator->errors()->add(
                                     'variation_price', translate('discount_can_not_be_more_or_equal_to_the_digital_variation_price') . '!'
                                 );
@@ -363,10 +371,15 @@ class ProductAddRequest extends Request
                     }
                 }
 
-                if ($this['preview_file']) {
+                // Read as a FILE and lower-cased: `$this['preview_file']` is whatever the post carried, so a plain string in that
+                // field called getClientOriginalExtension() on a string -- a 500 from the check that exists to refuse the file -- and
+                // the list of disallowed extensions is lower case, so `payload.PHP` passed a comparison this form made in the
+                // sender's own case. The edit form of the same product already lower-cased it; the image check here already does both.
+                $previewFile = $this->file('preview_file');
+                if ($previewFile) {
                     $maxFileSize = 10 * 1024 * 1024; // 10 MB in bytes
-                    $extension = $this['preview_file']->getClientOriginalExtension();
-                    $fileSize = $this['preview_file']->getSize();
+                    $extension = strtolower($previewFile->getClientOriginalExtension());
+                    $fileSize = $previewFile->getSize();
 
                     if ($fileSize > $maxFileSize) {
                         $validator->errors()->add(
