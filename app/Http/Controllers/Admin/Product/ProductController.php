@@ -40,6 +40,7 @@ use App\Repositories\DigitalProductPublishingHouseRepository;
 use App\Services\DigitalProductFileService;
 use App\Services\Fulfillment\ProductFormProviderSelection;
 use App\Services\Fulfillment\ProviderStockOwnership;
+use App\Services\ProductBarcodeSheetService;
 use App\Services\ProductService;
 use App\Services\Fulfillment\ProductSource;
 use App\Services\Storefront\ProductCountry;
@@ -839,10 +840,11 @@ class ProductController extends BaseController
         return Excel::download(new ProductListExport($data), ucwords($this->stringOr($request['type'], $type)) . '-' . 'product-list.xlsx');
     }
 
-    public function getBarcodeView(Request $request, string|int $id): View|RedirectResponse
+    public function getBarcodeView(Request $request, string|int $id, ProductBarcodeSheetService $barcodeSheet): View|RedirectResponse
     {
-        if ($request['limit'] > 270) {
-            ToastMagic::warning(translate('you_can_not_generate_more_than_270_barcode'));
+        $labels = $barcodeSheet->labelsAsked(quantity: $request['limit']);
+        if ($labels === null) {
+            ToastMagic::warning(translate('please_enter_from_1_to_270'));
             return back();
         }
         $product = $this->productRepo->getFirstWhere(params: ['id' => $id]);
@@ -851,8 +853,7 @@ class ProductController extends BaseController
             return redirect()->back();
         }
 
-        $rangeData = range(1, $request->limit ?? 4);
-        $barcodes = array_chunk($rangeData, 21);
+        $barcodes = array_chunk(range(1, $labels), 21);
         return view('admin-views.product.barcode', compact('product', 'barcodes'));
     }
 

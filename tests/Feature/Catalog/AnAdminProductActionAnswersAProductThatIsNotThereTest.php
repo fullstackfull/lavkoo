@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\Promotion\ClearanceSaleController as AdminClearan
 use App\Http\Requests\ProductEditImageRequest;
 use App\Http\Requests\ProductUpdateRequest;
 use App\Contracts\Repositories\ProductRepositoryInterface;
+use App\Services\ProductBarcodeSheetService;
 use App\Services\ProductService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -149,6 +150,7 @@ class AnAdminProductActionAnswersAProductThatIsNotThereTest extends TestCase
         $response = $this->admin()->getBarcodeView(
             Request::create('/admin/products/barcode', 'GET'),
             self::NO_SUCH_ID,
+            app(ProductBarcodeSheetService::class),
         );
 
         $this->assertTrue($response->isRedirect());

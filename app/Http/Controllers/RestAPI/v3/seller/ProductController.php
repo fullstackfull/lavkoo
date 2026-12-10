@@ -1678,14 +1678,14 @@ class ProductController extends Controller
             'quantity.required' => translate('Barcode quantity is required'),
         ]);
 
-        if ($request['limit'] > 270 || !$barcodeSheetService->isAllowedQuantity(quantity: $request['quantity'])) {
-            return response()->json(['code' => 403, 'message' => 'You can not generate more than 270 barcode'], 403);
+        if (!$barcodeSheetService->isAllowedQuantity(quantity: $request['quantity'])) {
+            return response()->json(['code' => 403, 'message' => translate('please_enter_from_1_to_270')], 403);
         }
         $product = Product::withCount('reviews')->ofSeller(sellerId: $request->seller->id)->where('id', $request->id)->first();
         if (!$product) {
             return $this->recordNotFound(code: 'product', message: 'product_not_found');
         }
-        $quantity = $request->quantity ?? 30;
+        $quantity = $request->quantity;
 
         if (isset($product->code)) {
             return response()->json($barcodeSheetService->getLink(product: $product, quantity: $quantity));

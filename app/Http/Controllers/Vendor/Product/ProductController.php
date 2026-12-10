@@ -33,6 +33,7 @@ use App\Http\Requests\ProductUpdateRequest;
 use App\Repositories\DigitalProductPublishingHouseRepository;
 use App\Repositories\TranslationRepository;
 use App\Services\DigitalProductFileService;
+use App\Services\ProductBarcodeSheetService;
 use App\Services\ProductService;
 use App\Services\Storefront\ProductCountry;
 use App\Traits\FileManagerTrait;
@@ -742,10 +743,11 @@ class ProductController extends BaseController
         ], 200);
     }
 
-    public function getBarcodeView(Request $request, string|int $id): View|RedirectResponse
+    public function getBarcodeView(Request $request, string|int $id, ProductBarcodeSheetService $barcodeSheet): View|RedirectResponse
     {
-        if ($request['limit'] > 270) {
-            ToastMagic::warning(translate('you_can_not_generate_more_than_270_barcode'));
+        $labels = $barcodeSheet->labelsAsked(quantity: $request['limit']);
+        if ($labels === null) {
+            ToastMagic::warning(translate('please_enter_from_1_to_270'));
             return back();
         }
         $product = $this->productRepo->getFirstWhere(params: ['id' => $id, 'user_id' => auth('seller')->id(), 'added_by' => 'seller']);
@@ -753,8 +755,7 @@ class ProductController extends BaseController
             ToastMagic::error(translate('product_not_found') . '!');
             return redirect()->route('vendor.products.list', ['type' => 'all']);
         }
-        $rangeData = range(1, $request->limit ?? 4);
-        $barcodes = array_chunk($rangeData, 21);
+        $barcodes = array_chunk(range(1, $labels), 21);
         return view('vendor-views.product.barcode', compact('product', 'barcodes'));
     }
 
