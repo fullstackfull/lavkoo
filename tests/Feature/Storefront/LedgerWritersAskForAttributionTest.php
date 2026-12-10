@@ -72,14 +72,16 @@ class LedgerWritersAskForAttributionTest extends TestCase
         'app/Http/Controllers/Admin/Customer/CustomerWalletController.php' => ['by'],
         'app/Http/Controllers/Admin/Order/OrderController.php' => ['order', 'order', 'order'],
         'app/Http/Controllers/Admin/Order/RefundController.php' => ['refund'],
-        'app/Http/Controllers/Admin/POS/POSOrderController.php' => ['by', 'order'],
+        // Both panel tills write their counter sale through the one service, so the pair a till passes -- `by` for the wallet debit
+        // the cashier takes, `order` for the stamp that names the sale it paid for -- is passed once, where the sale is written,
+        // and neither point-of-sale controller passes any origin at all now.
+        'app/Services/Pos/TillSaleWriter.php' => ['by', 'order'],
         'app/Http/Controllers/Vendor/Order/OrderController.php' => ['order', 'order', 'order', 'order'],
         'app/Http/Controllers/Vendor/RefundController.php' => ['refund'],
         // The two seller-API routes, added when `refunded` was given the branch and the points both panels have: the kind is `refund`,
         // the same kind the two panels and `RefundStatusService` pass, because what stands behind the movement is the refund request.
         'app/Http/Controllers/RestAPI/v2/seller/RefundController.php' => ['refund'],
         'app/Http/Controllers/RestAPI/v3/seller/RefundController.php' => ['refund'],
-        'app/Http/Controllers/Vendor/POS/POSOrderController.php' => ['by', 'order'],
         'app/Http/Controllers/RestAPI/v2/delivery_man/DeliveryManController.php' => ['order'],
         'app/Http/Controllers/RestAPI/v2/seller/OrderController.php' => ['order'],
         'app/Http/Controllers/RestAPI/v3/seller/OrderController.php' => ['order', 'order', 'order', 'order'],
