@@ -35,6 +35,9 @@ class OneTimeCodesComeFromASecureSourceTest extends TestCase
         'app/Services/CartService.php' => 'the label of a walk-in customer cart',
         'app/Http/Controllers/Admin/POS/POSController.php' => 'the label of a walk-in customer cart',
         'app/Http/Controllers/Vendor/POS/POSController.php' => 'the label of a walk-in customer cart',
+        // The same label, in the one place that answers a customer change at either till: the line was moved here verbatim
+        // when `changeCustomer` stopped being two methods, and both controllers above still draw their own in `index`.
+        'app/Services/Pos/TillCart.php' => 'the label of a walk-in customer cart',
         'app/Services/Monitoring/Ingest/RequestRecorder.php' => 'a telemetry sampling decision',
         'app/Services/Monitoring/Ingest/TraceRecorder.php' => 'a telemetry sampling decision',
         'app/Http/Controllers/Admin/ThirdParty/SMSModuleController.php' => "an administrator's own test SMS, which grants nothing",

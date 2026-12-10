@@ -9438,3 +9438,95 @@ this pass's change stashed, so it is not this pass's: `PosOrderRecordsItsMarketT
 Worth saying plainly rather than burying: the two standing shards (`Feature/Pos` with the architecture guards, and the
 vendor-ownership file with `Feature/StaffScope`) do not read `Feature/Storefront`, so this family has been red on the branch
 for several passes while every pass reported its own shards green. The next pass closes the 22 and widens what a pass runs.
+
+
+## Round 19, eighty-sixth pass -- five till worlds sold a seller's goods at the admin till, which the code refuses
+
+**What the wider run found.** 22 reds, all in `tests/Feature/Storefront`, all one cause.
+`tests/Support/BuildsPosSaleWorld.php` inserts its two products as `added_by => 'seller', user_id => <the world's seller>` --
+it was written for the SELLER APP's till -- and five files drive the ADMIN panel's till over that world.
+`Pos\TillProductScope::of(Admin)` is `['added_by' => 'in_house']`, so the admin till refuses a seller's goods: no order is
+written, and every assertion about the sale fails for a reason that has nothing to do with what the case is about. Each
+file's VENDOR data set passed throughout.
+
+```
+TheTillsReceiptAndHeldCartsPrintTheirOwnMoneyTest   7   "the counter sale did not go through, so there is no receipt to print"
+TheTillPricesItsCartInItsOwnMarketTest              6
+PosSingleCompanyTest                                4   admin answered `error` where the case expects `success`
+PosOrderRecordsItsMarketTest                        3   "the sale went through" -- 0 orders
+OrderMoneyRowCurrencyTest                           2   "The admin till wrote no order, so there is nothing to read a currency off."
+```
+
+**Two of them were worse than red: they were PASSING for the wrong reason.**
+`PosSingleCompanyTest::test_the_admin_till_refuses_a_sale_of_two_countries_before_it_takes_anything` and
+`test_the_admin_till_refusing_a_mixed_wallet_sale_leaves_the_wallet_alone` assert that the till answered `error` and wrote
+nothing. Both held -- but on the ownership refusal, not on the two-country rule they exist to prove. A case that asserts a
+refusal and not WHICH refusal passes the moment anything refuses, which is why the fix has to reach the green cases as well
+as the red ones.
+
+**The correction is the fixtures, not the rule.** Each till sells the goods of its own shop and no row can belong to two
+shops at once, so the world is re-owned for the till a case drives. One owner for that choice rather than five copies:
+
+  - `BuildsPosSaleWorld::theCountersGoodsBelongToTheShopOf($tillClass)` -- the in-house shop for a controller under
+    `Http\Controllers\Admin`, the world's seller otherwise. The three cases that use the world ask for it inside the one
+    driver each of them already has (`aCounterSaleOf`, `theHeldCartListOf`, `theCartScreenOf`, `sellThrough`), so every
+    statement is covered by one line apiece and no provider changed.
+  - `BuildsOrderMoneyRowCurrency::giveTheTillItsOwnStock()` takes the till, because its panel driver already knows it as
+    `'admin'|'vendor'`.
+  - `PosSingleCompanyTest` sells at all three tills inside single cases, so it re-owns between them with the two methods it
+    already had (`ownTheProductsInHouse`, `ownTheProductsBy`), and the stale sentence in its own docblock -- "The admin till
+    filters nothing, so it sells the same two rows either way" -- is replaced by what is true now.
+
+**One measured figure moved, and was re-measured rather than adjusted.**
+`PosSingleCompanyTest::test_one_saudi_line_costs_each_till_the_queries_it_costs_today` pinned 26/25/26 and now pins
+25/26/26. The ownership writes are arranged OUTSIDE the counted closures, so no fixture statement is counted. Listing both
+sales' statements side by side says what differs: the admin's sale does not run `select * from sellers` -- an in-house sale
+has no seller to look up -- and the vendor's carries both that read and `select id from orders order by id desc limit 1`,
+which the order-id picker costs once the orders table has a row in it. The sum of the three is 77 either way. The earlier
+figures were measured with the admin till selling a SELLER's product, which it no longer may, so the two are not
+like-for-like and the docblock now says so.
+
+**Why this stayed red for several passes, and what changes.** The two standing shards -- `Feature/Pos` with the
+architecture guards, and the vendor-ownership file with `Feature/StaffScope` -- do not read `Feature/Storefront`.
+`docs/gcc/tools/which_tests_name.php` exists for exactly this and was not asked: run against the till files it names
+`tests/Feature/Storefront` and, by name, `PosSingleCompanyTest`, `TheTillPricesItsCartInItsOwnMarketTest`,
+`BuildsPosSaleWorld` and `BuildsOrderMoneyRowCurrency`. Its directory list for the till work is
+
+```
+tests/Feature/{Cart,Checkout,Money,Pos,Referral,Security,StaffScope,Storefront} tests/Unit/{Architecture,Ci}
+```
+
+and that list, not a pair of standing shards, is what a pass over these files runs from here -- in groups of two Feature
+directories, which is the memory limit this container has. The tool's own docblock already says it is a suggestion and not
+a gate; the gate is the chunked suite in CI, which would have caught all 22 and which this branch cannot reach while its
+pushes are refused.
+
+**One red the wider list found that the fixtures did not cause.** `Security/OneTimeCodesComeFromASecureSourceTest`
+refused `app/Services/Pos/TillCart.php:642 rand(10, 1000)`. That line is the label a walk-in cart carries on the screen,
+and pass 83 moved it there verbatim when it collapsed `changeCart` into `TillCart::changeTheCounterCustomer`; the guard
+reads the file list, not the diff, so the move made a line that had sat unread for years newly visible. It is not a
+credential: both `POSController`s still draw their own in `index` (lines 83 and 103) and `CartService.php:319` has a third,
+all three of them the same label. Handled with the register the guard already has -- one file, the narrow reason "the label
+of a walk-in customer cart" -- and then the guard was shown still to bite: `rand(100000, 999999)` planted in the unlisted
+`app/Services/Pos/TillRoutes.php` made the statement fail naming `TillRoutes.php:22`, and the file was restored from a
+copy taken before the plant (`git diff --stat` clean). The collision these three labels can produce is recorded in the
+earlier census and is still not acted on; this pass did not widen that.
+
+**The runs.** Five invocations, the directory list above in groups of two:
+
+```
+A  tests/Feature/{Storefront,Pos}        6,336 passed,  4 skipped, 36,796 assertions, 0 failed
+B  tests/Feature/{Security,StaffScope}   5,679 passed, 29 skipped,                    1 failed -> the rand() register,
+                                         then that file alone: 6 passed, 250 assertions, 0 failed
+C  tests/Feature/{Cart,Checkout}           170 passed,  3 skipped,    553 assertions, 0 failed
+D  tests/Feature/{Money,Referral}           189 passed,            44,547 assertions, 0 failed
+E  tests/Unit                            3,206 passed, 151 skipped, 829,454 assertions, 1 failed
+```
+
+E's one red is `Ci\MigrationRegisterIsCompleteTest::the register is what its tool produces`: the generated register counts
+the test files that name each table, and passes 84 to 86 added two test files and three table names, so four counts in
+`docs/gcc/MIGRATION_REGISTER.md` moved (`provider_cities` 128 -> 129, `orders` 645 -> 650, the two-table provider
+migration 724 -> 726, `payment_routing_rules` 716 -> 717). Regenerated with
+`php docs/gcc/tools/build_migration_register.php`; no row, column, rollback or justification changed. `php -l` is clean on
+every file this pass touched.
+

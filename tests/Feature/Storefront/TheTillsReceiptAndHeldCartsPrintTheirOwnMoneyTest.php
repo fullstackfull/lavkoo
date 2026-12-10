@@ -202,6 +202,7 @@ final class TheTillsReceiptAndHeldCartsPrintTheirOwnMoneyTest extends ApiAddress
     /** The counter sale a receipt is printed from: one cart of two of product 1, sold through the real place-order action against the wallet. */
     private function aCounterSaleOf(string $writer): Order
     {
+        $this->theCountersGoodsBelongToTheShopOf($writer);
         $cartId = 'saved-customer-' . $this->customer->id;
         session([
             SessionKey::CURRENT_USER => $cartId,
@@ -221,6 +222,7 @@ final class TheTillsReceiptAndHeldCartsPrintTheirOwnMoneyTest extends ApiAddress
     /** The two held carts a cashier has on the shelf, rendered by the action their browser calls when they open the list. */
     private function theHeldCartListOf(string $writer): string
     {
+        $this->theCountersGoodsBelongToTheShopOf($writer);
         $first = 'saved-customer-' . $this->customer->id;
         $second = 'saved-customer-' . $this->secondCustomer->id;
         session([

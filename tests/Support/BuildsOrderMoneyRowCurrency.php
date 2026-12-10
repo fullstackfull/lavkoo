@@ -132,13 +132,19 @@ trait BuildsOrderMoneyRowCurrency
     }
 
     /**
-     * Puts one catalog product in the till seller's own hands, which is what the seller app's point of sale requires of anything it sells
-     * (`Product::ofSeller` binds both `added_by` and `user_id`). The product's country is untouched, so the money the till sells in is still
-     * the money of that product's storefront.
+     * Puts one catalog product in the hands of the shop the till sells for, which is what every till requires of anything it sells: the
+     * seller app's and the vendor panel's read `added_by = seller` with the signed-in seller's id (`Product::ofSeller` binds both, and
+     * `Pos\TillProductScope::of(Seller)` is the panel's half of it), and the ADMIN panel's reads `added_by = in_house`. A row cannot
+     * belong to both shops, so the till being driven is what decides. The product's country is untouched either way, so the money the
+     * till sells in is still the money of that product's storefront.
      */
-    private function giveTheTillItsOwnStock(int $productId): void
+    private function giveTheTillItsOwnStock(int $productId, string $till = 'vendor'): void
     {
-        DB::table('products')->where('id', $productId)->update(['added_by' => 'seller', 'user_id' => self::TILL_SELLER]);
+        DB::table('products')->where('id', $productId)->update(
+            $till === 'admin'
+                ? ['added_by' => 'admin', 'user_id' => 1]
+                : ['added_by' => 'seller', 'user_id' => self::TILL_SELLER],
+        );
     }
 
     /** The wallets of the shop and of its one in-house seller, which exist in a running shop before any order is placed. */
@@ -306,7 +312,7 @@ trait BuildsOrderMoneyRowCurrency
      */
     protected function sellAtAPanelTill(string $till, int $productId): object
     {
-        $this->giveTheTillItsOwnStock(productId: $productId);
+        $this->giveTheTillItsOwnStock(productId: $productId, till: $till);
 
         $customer = 'walking-customer-1';
         session([SessionKey::CURRENT_USER => $customer]);

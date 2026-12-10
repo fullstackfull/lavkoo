@@ -129,6 +129,7 @@ class PosOrderRecordsItsMarketTest extends ApiAddressTestCase
     /** @param class-string $controller */
     private function sellThrough(string $controller): JsonResponse
     {
+        $this->theCountersGoodsBelongToTheShopOf($controller);
         $cartId = 'saved-customer-' . $this->customer->id;
         $line = fn (int $productId, int $quantity, float $price): array => [
             'id' => $productId, 'customerId' => $this->customer->id, 'customerOnHold' => false, 'quantity' => $quantity, 'price' => $price,
