@@ -8856,3 +8856,40 @@ a NEW statement reads the two till bodies for the opposite -- that each asks the
 staff-country survey counted both till actions as product readers only because of the dead product read the collapse deleted, so
 `GCC-14C-STAFF-COUNTRY-SCOPES.md` goes from 161 product routes to 159, slice 2 from 16 to 14, and the admin till's row from 5 to
 3.
+
+## Round 19, seventy-sixth pass -- the wrapper one till sent instead of the cart
+
+**What was wrong.** Two more of the 28 pairs: `CartController::emptyCart` and `CartController::getCartIds`, twelve and eleven
+lines in each panel, identical but for the view -- and the views were not the same partial. The admin copies rendered
+`pos.partials._cart-summary`, the vendor copies `pos.partials._cart`.
+
+`_cart-summary` is not the cart. It is the WRAPPER the till's page is built from: the customer-info block, then
+`<div id="cart-summary">` with `_cart` inside it, then a `@push('script_2')` block the panel's layout consumes. And
+`#cart-summary` is exactly the element both panels' scripts replace with the answer --
+`$("#cart-summary").empty().html(data.view)` in `admin/pos-script.js` and in `vendor/pos-script.js` alike. So every time a
+cashier emptied the counter at the ADMIN till, the answer put a second customer-info block and a second element with the id
+`cart-summary` inside the one it was replacing; the vendor till answered with the cart, which is what that element holds. The
+`@push` in the answer goes nowhere at all: nothing consumes a pushed stack in a JSON response, so the inline script it carries
+is never run.
+
+Measured before anything moved: `Pos\TheTwoTillsClearACounterAlikeTest`, 4 statements over both tills, 2 red -- the admin's
+`id="cart-summary"` and `pos-customer-info` counted 1 and 1 where the vendor's counted 0 and 0. Green on both tills after. The
+counts are asserted as a pair of numbers rather than searched for in the string, so a red prints two integers instead of
+eighteen kilobytes of rendered cart.
+
+**What the collapse keeps.** `TillCart::emptyCounter()` and `TillCart::counterTabs()`, the vendor's answer for both panels,
+each rendering the panel's own `_cart` through `TillViews`. The session work is unchanged: `emptyCounter` forgets the cart key
+and asks `CartService::getNewCartSession`, `counterTabs` asks `ensureCartSession` and `getCartKeeper`.
+
+**And two dead injections.** `$summaryData` was the customer read merged with `POSService::getSummaryData()`, and `_cart` uses
+neither -- the vendor copies had been composing and discarding it since the file was written. With the four methods gone,
+`POSService` is injected by neither `CartController` any more; the import and the constructor parameter are out of both. The
+two `getCustomerDataFromSessionForPOS()` declarations STAY: they are the panel's one-line delegation to the single customer
+reader, pinned by `TheTillCalculatorHasOneOwnerTest`'s header-reader list and driven by
+`AFreshTillSessionShowsAWalkInCustomerTest`, and the point of that pass was that the read has one owner, not that each screen
+calls it.
+
+**The runs.** `tests/Feature/Pos` with `tests/Unit/Architecture` is 746 tests / 2,939 assertions, 150 skipped;
+`Security\VendorPosOwnershipTest` with `tests/Feature/StaffScope` is 874 / 21,439, 12 skipped. No guard needed re-pointing this
+time, and the staff-country survey is unchanged at 159 product routes: the scan resolves the delegated method, so an action that
+asks `TillCart` for a cart does not inherit the product read of `TillCart::addLine`.
