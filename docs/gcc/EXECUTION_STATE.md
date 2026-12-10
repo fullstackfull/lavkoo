@@ -8750,3 +8750,51 @@ narrowing; it needs to stay out of the hop, which is where it is recorded.
 guards that loop over whatever each survey found, which now find four controllers and eight routes more. The migration register moved by
 one row and one number -- the `orders` table's reachability count, 644 test files to 645 -- because
 `tests/Support/StaffRouteScanner.php`'s new note names the word.
+
+## Round 19, seventy-fourth pass -- one add-to-cart, not two, and the two differences that were not the panel
+
+**What was wrong.** `Admin\POS\CartController::addToCart` and `Vendor\POS\CartController::addToCart` were the same 130-line method
+twice: the variation key, the digital variant, the price, the discount, the in-cart branch, the two stock refusals and the four
+rendered answers, written out once under each namespace. It is the largest of the 28 admin/vendor till pairs this round measured,
+and the first of them to be collapsed.
+
+**Diffed in sequence before anything moved**, every difference between the two is one of four kinds, and only two of them are real:
+
+  - **the product read.** The admin copy reads any product by id; the vendor copy reads the signed-in seller's own
+    (`added_by`, `user_id`) and answers 404 `product_not_found` when there is none. That is the role, and it is now
+    `TillProductScope::whereOf()` -- the same rule the counter and the sale writer already ask for, spelled in the products
+    table's own column name, because `getFirstWhere()` hands `params` to `where()` untouched where `getListWithScope()`
+    translates `seller_id` into `user_id` itself.
+  - **the view.** Each renders its own panel's `pos.partials._cart`, which is the right difference: the two Blade trees are
+    written for different layouts. It is now `TillViews::of()`, one rule for a choice 27 more pairs make.
+  - **the order of two keys** in one JSON literal (`inCartData` before or after `productCounts`), and one missing space.
+  - **one real line.** The admin copy starts `$variations = []` and writes `$variations['color']` only `if (isset($colorName))`;
+    the vendor copy writes it unconditionally. Measured before the collapse: for the same colourless product the admin till
+    recorded `[]` and the vendor till `['color' => null]`, which `OrderDetailsService` then wrote into
+    `order_details.variation` as `{"color":null}` on every colourless line a seller's till ever sold.
+
+**Two deliberate changes, both the one panel's answer given to both.** The colour line keeps the ADMIN rule, which is the rule the
+rest of the code keeps -- `OrderManager` rebuilds a re-ordered line's variations as `json_encode([])` when there is neither colour
+nor choice. And the vendor's refusal, read the other way, is a refusal of a product that is not there AT ALL, which the admin copy
+had nothing for: measured, `id=9999` at the admin till reached `$product['product_type']` on null, an `ErrorException`, which is a
+500. `StaffScope\StaffPosAndRefundScreensTest` already asserts a 404 at this route for a country-scoped employee, because the staff
+middleware refuses before the controller is reached; both panels now answer that from the action as well, for the master admin too.
+
+**The characterization came first.** `Pos\TheTwoTillsAddALineAlikeTest` drives each panel's OWN route, as the panel's JavaScript
+posts to it, and pins the session line, the product counts, the panel's own partial in the rendered half of each answer, the
+in-cart branch, the invalid-quantity refusal, the out-of-stock refusal and the colour priced as its variant. On the tree before
+the collapse it was 14 tests / 58 assertions with exactly two reds, both the vendor's `['color' => null]`; the two statements of
+the deliberate changes make it 16 / 64, green.
+
+**What is left where it was.** `Security\VendorPosOwnershipTest` drives the scope at this route and is untouched, as is every
+other caller: the controllers keep one line each, naming their own panel. `Admin\POS\CartController` is 377 lines to 260 and
+`Vendor\POS\CartController` 385 to 263, and `addToCart` exists once, in `App\Services\Pos\TillCart`.
+
+**The runs.** `tests/Feature/Pos` with `tests/Unit/Architecture` -- the till suites, and the guard that holds each till rule to one
+declaration -- is green at 719 tests / 2,847 assertions. `Security\VendorPosOwnershipTest` with the whole of
+`tests/Feature/StaffScope` -- what drives this route's scope, and what already asserted the staff middleware's 404 at it -- is green
+at 874 / 21,439. The staff surveys found exactly what they found before the collapse, which is the delegation hop of the pass
+before this one doing its work: an action whose whole body is now `$this->tillCart->addLine(...)` is still read as touching
+products.
+
+**Gates at `4067d62c`:** leak-guard clean, arabic-review-guard clean, `resources/lang` untouched, documentation-only `false`.
