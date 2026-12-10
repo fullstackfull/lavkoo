@@ -8590,3 +8590,82 @@ assertion, which for a change that deletes 330 lines of production code is the w
 
 **Gates at `d4525810`:** leak-guard clean, arabic-review-guard clean, `resources/lang` untouched, documentation-only `false`. The migration
 register is unchanged -- no test file was added, only an existing harness amended.
+
+## Round 19, seventy-second pass -- one rule for how many labels a barcode sheet prints, and a key deliberately left alone
+
+This pass was carded as a translation defect and is half a correction of its own card. The card named
+`Barcode_quantity_is_required`: a `translate()` key that nothing in any of the three repositories declares. Found by grep, it comes from
+`translate('Barcode quantity is required')` -- a SENTENCE, with spaces and a capital -- at `RestAPI/v2/seller/ProductController.php:696`
+and `RestAPI/v3/seller/ProductController.php:1678`, which `translate()` slugifies into a key no locale file holds in any spelling.
+
+**It is left alone, on purpose, and that is the finding.** It is one of the **1,198 keys that are in no language file in ANY spelling**,
+which the thirty-fifth pass measured and settled in its own words: "They cannot be closed by a branch: they need WORDING, and wording no
+native speaker has read is a liability rather than a translation." Renaming the key to snake_case would
+change nothing a reader sees -- `translate()` humanises either spelling to the same English -- so it would be movement without execution
+state, which is the one thing the owner's instruction forbids by name. The card is corrected rather than satisfied.
+
+**What the card's second half asked for WAS a defect, and a worse one than it guessed.** Both panels' barcode screens built the sheet with
+`range(1, $request->limit ?? 4)` behind a single guard, `$request['limit'] > 270`, and that guard let through every figure that is not a
+number of labels. Measured through the admin screen itself, on this tree, before the fix:
+
+| `limit` | what the screen did |
+|---|---|
+| absent | 4 labels (correct, and the `reset` link's own case) |
+| `0` | **two labels numbered 1 and 0**, because `range(1, 0)` descends |
+| `-5` | **seven labels numbered 1 down to -5** |
+| `2.9` | two labels |
+| `` (the form's own box, cleared) | **ErrorException: `range(): Argument #2 ($end) must not be empty, casted to 0`** -- HTTP 500 |
+| `0x10` | **ErrorException: `must be a single byte, subsequent bytes are ignored`** -- HTTP 500 |
+| `1e3` | refused |
+| `abc` | refused, but only by the accident of PHP 8 string comparison: `'abc' > '270'` is true |
+
+The two 500s are the part the card did not have. A warning is an `ErrorException` in this application, so the cleared box -- which is one
+keystroke and a click away on a screen whose input has no `required` -- took the page down, and had done since the first commit.
+
+**The rule existed already, on the other two screens.** The two seller API routes that hand out a signed sheet ask
+`ProductBarcodeSheetService::isAllowedQuantity()`, which is `filter_var(FILTER_VALIDATE_INT, min_range 1, max_range 270)`: a ceiling, a
+floor, and a whole number, in one named place. So the fix is not a new check but one more caller. The panels ask `labelsAsked()` now, the
+same rule plus the one thing a screen has that a route has not -- `DEFAULT_LABELS`, the page of four it prints when nobody said how many,
+with an empty box counting as nobody saying. Four screens, one rule, and a test that asks the service the same fourteen figures it asks the
+screens, so they cannot drift.
+
+**The panel refusal is worded for what it refuses, without inventing wording.** `you_can_not_generate_more_than_270_barcode` was true of
+500 and a lie about 0, and it was in no language file in any spelling either. Both screens say `please_enter_from_1_to_270` now, which is the
+**seller app's own key for this exact refusal**, carrying the Arabic that app already ships; the key is new to the server, and its two Arabic
+lines are on the reader's list. Both forms carry `max="270"` beside the `min="1"` they already had, so the browser offers only what the
+screen will print.
+
+**And then this pass's own first commit was wrong about the API, and the suite said so.** `ca526aea` also removed two things from
+`barcode_generate` as dead: the `$request->limit > 270` clause, on the ground that the apps send `quantity` and never a `limit`, and the
+hard-coded English body of its 403. `tests/Feature/Security/SellerApiBarcodeSheetTest` turned **16 statements red**, and it was right on
+both counts. That suite is an earlier pass of this programme, and its own docblock states the decision: the body is "the one the `limit`
+rule always had: the app's error handler shows the message of a 403, while the 200 that rule answered with would end in a type error on the
+app's Download path, which reads the body of a 200 as the link". It knows the apps never send a `limit` -- it says so in the same paragraph
+-- and it kept the clause anyway, pinned by a statement of its own, so that what an app which DID send one gets was not changed by the fix
+that bounded `quantity`. **Reading a field nobody sends is not the same as doing nothing when somebody does.** Both API files are restored
+byte for byte, `?? 30` included: the point of the correction is that the file is not this pass's to touch, not that every line of it is
+load-bearing.
+
+**How that mistake was made, because it is the mechanical kind.** The survey for existing coverage was
+`grep -rln 'barcode\|Barcode' tests/ | head -20`, and the answer was twenty `tests/Support` files -- the `head` cut the list before
+`SellerApiBarcodeSheetTest.php`. A truncated survey was then read as a complete one, which is the error the thirty-sixth pass recorded
+about the asymmetry net: the tool was not wrong, the reading of it was. The source statement is split rather than loosened -- the panels may
+not spell the ceiling, all four screens must ask the service, and a third statement asserts that the two API routes DO still carry the
+`limit` and the exact body their own test pins, naming that test -- so anybody who removes them again goes red in both places.
+
+**Three teeth, each measured by breaking the code and restoring it byte-identically.** Putting the old guard back in the admin screen turns
+the figure table red at the empty box, with the 500 it used to be rather than a wrong count -- the reproducer and the tooth are the same
+statement. Dropping `labelsAsked`'s empty-box branch turns three statements red, naming the default. Spelling the ceiling inline in the vendor screen
+turns BOTH source statements red and names the file -- "spells the number of labels a sheet may print, which is
+ProductBarcodeSheetService's to say" and "hands out a barcode sheet without asking ProductBarcodeSheetService how many labels it may
+print" -- so the rule cannot quietly acquire a third copy.
+
+**Verification, the shards the change can reach.** `Feature/Catalog` **623 tests (1,821 assertions)**; `Feature/Storefront` +
+`Feature/Security` **10,864 (54,977)**; `Feature/Pos` + `Feature/Wallet` **958 (3,507)**; `Feature/Checkout` +
+`Feature/Concurrency` **313 (508)**; `Feature/Fulfillment` + `Feature/Money` **1,946 (52,886)**; `Feature/Notifications` +
+`Feature/Payments` **868 (4,565)**; `Feature/StaffScope` **850 (21,342)**; `tests/Unit` **3,365 (829,433)**. Every figure outside
+`Feature/Catalog` is identical to the pass before this one, to the assertion, and `Feature/Catalog` is 621 / 1,819 at the first commit and
+623 / 1,821 after the correction: the one source statement became three, which is +2 tests, and 8 assertions became 10.
+
+**Gates at `ca526aea` and at `7381f998`:** leak-guard clean, arabic-review-guard clean, `resources/lang` untouched, documentation-only
+`false`. The migration register has no drift: the new test file builds no table of its own.
