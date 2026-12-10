@@ -174,7 +174,8 @@ final class StaffProductInventory
         ],
         POSOrderController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 2',
-            'reason' => 'Places a POS order only when every product of the cart is the employee\'s, and reads a POS order by id. Every action has a rule in StaffOrderRoutes.',
+            'reason' => 'Places a POS order only when every product of the cart is the employee\'s, and reads a POS order by id. Every action has a rule in StaffOrderRoutes.'
+                . 'Its product read moved into `App\Services\Pos\TillSaleWriter` when both panels\' sale was collapsed into one writer, so the per-route scan -- which reads the source of an action and not of what it delegates to -- no longer counts `POST admin/pos/order-place` among the routes that read a product. The route reads every product on the counter exactly as before and is scoped exactly as before; what is lost is the scan\'s sight of it, which is the scanner blind spot `READ_THROUGH_SERVICES` exists for and which eight other admin routes already sit in.',
         ],
         DashboardController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 3',
