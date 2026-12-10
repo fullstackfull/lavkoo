@@ -8984,3 +8984,73 @@ could read a hop's own helpers, and both are the `not_needed` of its own vocabul
     Its two actions are scoped in slice 1 by the product they name.
 
 The governance survey now reads 13 controllers: 2 master-only, 1 scoped, 8 not needed, 2 out.
+
+## Round 19, seventy-eighth pass -- the quick view, and a priced counter nothing printed
+
+**What was wrong.** `POSController::getQuickView`, the panel of detail a cashier opens over a product before picking a
+variant, written twice. Diffed in sequence, the differences were the panel's scope, the panel's partial, and three things
+that are not style:
+
+  - **a product that is not there, again.** The vendor copy refused with `abort_if(boolean: !$product, code: 404)`. The admin
+    copy had no such line, and handed the null straight to `ProductService::getProductAuthorsInfo(object|array $product)`,
+    which is NOT nullable: `must be of type object|array, null given, called in Admin/POS/POSController.php on line 201`, a
+    500. Measured twice -- an id matching no row, and no `product_id` at all -- and both were 500 at the admin till and 404 at
+    the vendor's. The 404 is what both answer now, as at the add-to-cart since `4067d62c` and at the line's re-pricing since
+    `f33d5655`.
+  - **the relations each eager-loaded.** The vendor named `digitalProductAuthors.author`; the admin did not and reached the
+    same rows LAZILY through `$product?->digitalProductAuthors` inside the author helper. The union is the vendor's list, so
+    the answer is the same in fewer queries.
+  - **a priced counter nothing printed.** Both copies opened the till session and read the WHOLE priced counter
+    (`ensureCartSession()` then `TillCounter::cart()`, which prices every line) to compact a `productSubtotal` into the view.
+    Neither panel's partial reads that variable -- `admin-views.pos.partials._quick-view` and `vendor-views`' copy both
+    name 31 variables and `productSubtotal` is in neither list, neither has an `@include`, `@each` or `@component`, and no
+    other view in the repository renders either file. So every quick view priced the counter for a figure nothing could show.
+    What is kept is `ensureCartSession()`, which is not a read at all: it writes the cart id when the session has none.
+
+**What came off the controllers.** `Admin\POS\POSController` is 227 lines and `Vendor\POS\POSController` 243, from 249 and
+266 before this pass and 407 and 415 when this campaign started. Three dependencies go with the method from BOTH:
+`AuthorRepositoryInterface`, `PublishingHouseRepositoryInterface` and `ProductService` are injected by neither controller any
+more, and imported by neither.
+
+**A shelf that could not be quick-viewed.** The first measurement was nine red of twelve, and eight of those were the
+fixture: `BuildsPosSchema`'s `reviews` had no `rating` column (`no such column: rating`, from the `rating` relation's
+`avg(rating)`), and the harness had no `brands`, `categories`, `tags`, `product_tag`, `authors`, `digital_product_authors`,
+`publishing_houses` or `digital_product_publishing_houses` at all (`no such table: tags`). The till's shelf now carries the
+catalogue tables AROUND a product as well as the product row, with the columns of `BuildsProductCatalog` -- the repository's
+own other definition of each -- which is how the same file already explains its `stock_movements`. With them the two
+remaining reds were exactly the two the diff predicted, and nothing else.
+
+The new tables then went red in a guard of their own, which is the point of having it:
+`FixturesKeepProductionsNullabilityTest` counted five more columns disagreeing with production about whether they may be
+empty (25 to 30 for this file, 708 to 711 laxer overall). Closed the way that guard asks and not by raising its ceiling --
+each column has production's own nullability now, read from its own migration: `tags.tag`, `authors.name` and
+`publishing_houses.name` are NOT NULL there, and the two join tables' `product_id` IS nullable, which `BuildsProductCatalog`
+has the other way round in all five. The file is back to 25 and the overall count to 708.
+
+**The runs.** Run A, `tests/Feature/Pos` with the architecture
+guards: **620 passed, 150 skipped, 2,998 assertions**. Run B, the vendor-ownership security file with the whole of
+`tests/Feature/StaffScope`: **863 passed, 12 skipped, 21,479 assertions**. Both on the committed tree, after the nullability
+fix, with no reds in either.
+
+`Pos\TheTwoTillsQuickViewALineAlikeTest` is 12 statements and 19 assertions, written before the collapse and against each
+panel's own route: the product renders, the panel renders its OWN Bootstrap generation of the partial (`data-bs-dismiss`
+against `data-dismiss`), a missing id and a missing parameter are refused at both tills, the admin till quick-views a
+seller's product because its shelf is the whole catalogue on purpose, the vendor till does not quick-view the in-house
+shop's, and a digital product comes back with its author list.
+
+**And two findings the reading turned up, neither of them this pass's work.** Both are written up in full with their
+evidence, and each wants its own increment:
+
+  - **the admin till's shelf.** Its catalogue and its search both filter `added_by => 'in_house'`, which
+    `ProductRepository::getListWhere()` translates to `where added_by = 'admin'`, and the money of an admin till sale goes
+    to the in-house shop: `OrderService::getPOSOrderData()` writes `orders.seller_is = 'admin'`, and
+    `OrderManager::getAddOrderTransactionsOnGenerateOrder()` reads that to pick the shop the `order_transactions` row pays.
+    But `TillProductScope::whereOf(Admin)` is EMPTY, so the four single-product reads accept a SELLER's product: the stock
+    comes off the seller's product, `order_details.seller_id` names the seller, and the in-house shop is paid. The green
+    statement `test_the_admin_till_quick_views_a_sellers_product_because_its_shelf_is_the_whole_catalogue` is that
+    behaviour measured, and the next pass flips it with the reproducer first.
+  - **the admin's POS order details.** `Admin\POS\POSOrderController::index` is the vendor's method copied whole, gate
+    and all: it reads `auth('seller')->id()`, looks a VENDOR up by it, and refuses when `$vendor['pos_status'] == 0`. On
+    the admin panel that id is null, no row matches, and `null == 0` is true -- so the screen always warns
+    `access_denied!!` and redirects, and `admin-views.pos.order.order-details` is never rendered by it. The admin till
+    itself asks no such question. Nothing in the views or the admin JavaScript links the route.
