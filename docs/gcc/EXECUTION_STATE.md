@@ -8401,3 +8401,114 @@ planting a number on another line of the SAME file is still caught, and deleting
 value is a synthetic fixture number this branch has carried in `tests/Feature/Pos` since `c6a7ed56`; there is no subscriber, no account and
 nothing to rotate, and the digits do remain in `9fc22cf8`'s own diff, which a removal does not undo. Also recorded, because it is what
 caused this: the gate reads the COMMITTED range, so running it before `git add` measures the previous state. Gates belong after the commit.
+
+
+## Round 19, seventieth pass -- one till order writer, not two
+
+The duplication census put the two `placeOrder` bodies at the very top of the whole application: **1,480 shared runs of 25 normalised
+tokens**, where the next pair in the list managed 1,192. Two methods of 339 and 335 lines, one per panel, each working out a counter sale
+from the cart to the order rows, the stock, the wallet and the receipt. Diffing them line for line found **exactly five** differences, and
+naming all five is the whole of what the collapse had to carry:
+
+| what differed | admin | vendor |
+|---|---|---|
+| the ledger actor of the wallet debit | `LedgerActor::Admin` | `LedgerActor::Seller` |
+| the product scope of the sale's reads | no filter | `added_by` + `seller_id` |
+| what the order records as its shop | `addedBy: 'admin'` | `addedBy: 'seller'` |
+| a blank line and a docblock | -- | -- |
+| where the walk-in digital refusal sits | before the pricing read | about ninety lines later |
+
+The first three are one fact asked three times: **the guard the cashier is signed in under.** That is `App\Enums\LedgerActor`, which
+already exists and already says in its own docblock that it names "the guard they are signed in under", so the collapse needed no new
+enum and no new concept -- `TillSaleWriter::place(Request $request, LedgerActor $panel)`, and each panel's `placeOrder` is now the one
+line that names its own till. The two controllers go from 549 and 551 lines to **157 each**; six injected dependencies, three traits and
+fourteen imports apiece had no remaining use once the body left, and are gone with it.
+
+**The fifth difference is a behaviour change, and it is named rather than smuggled.** A walk-in cart holding digital goods is refused by
+both panels, but the admin till reached that refusal before it read the goods and the vendor till reached it after, so where BOTH faults
+were present -- a walk-in buying a digital line whose stock had also gone -- the two tills answered different messages. Both now answer
+the customer refusal, which is the earlier of the two and the one the admin till already gave. Neither panel ever wrote anything before
+refusing, so nothing about money or stock moved either way; the pre-collapse measurement of the divergence is recorded in the docblock of
+the statement that used to pin it, so a reader can see what changed and what it was worth.
+
+**The characterization set caught a real bug in the collapse, which is what it was written for.** `$panel` was not in the `use (...)` list
+of the transaction closure that writes the order, so `$panel->value` ran on an undefined variable and **every sale on both tills was
+refused**. That showed up as two statements going red for `'success'` against `[]`, alongside the one designed flip -- measured, not
+reasoned about. One word fixed it.
+
+**Teeth, three of them, each measured by breaking the code and watching the right instrument answer.** Pasting the subtotal call back into
+the admin controller turns the new file-level census red, naming the file and the instrument. Replacing `addedBy: $panel->value` with a
+literal `'admin'` turns the vendor half of the new `seller_is` / `seller_id` statement red. And the third tooth found a hole rather than
+confirming a wall: **dropping the vendor product filter from the sale's pricing read leaves `Security/VendorPosOwnershipTest` green at
+20 / 20.** That suite pins the line that gets WRITTEN, and the filter governs the read that `PosSaleTotal` is built from, so unscoped, a
+vendor till charges the customer 600.00 and writes a single 100.00 line of its own goods. The new
+`test_a_vendor_till_prices_only_its_own_goods` is the statement that refuses it: green with the scope rule, and red without it with the
+words "the sale was priced with another sellers goods in it". The gap existed before this pass and survives it closed.
+
+`ASaleRecordsThePanelThatRangItUpTest` is **7 statements / 20 assertions** over both tills, and the architecture census grows to
+**8 / 16** with a file-level sweep that no longer has to carve out `placeOrder`: with the sale collapsed, the claim "no till file holds the
+arithmetic at all" is true of every one of the six, and is now asserted as such.
+
+And the census says the same from the other end: re-run after the collapse, the application's top money-duplication pair is no longer a
+sale at all but the two product request validators at 1,192 shared runs. **The largest duplicated money body in the codebase is gone.**
+
+**Five registers moved, and every one of them said so by going red.** A collapse of this size does not only change code: it changes what
+the repository's own records point at. `StorefrontOrderWritersTest` found the caller of `OrderRepository::add` to be
+`TillSaleWriter::place` where it named the two `placeOrder` methods; `LedgerWritersAskForAttributionTest` found the till's `by` / `order`
+origin pair gone from both controllers. Reading each before changing it turned up three more that later shards would have caught --
+`OrderCreatorRegister` (a record, called by nothing at runtime), its test, and `OrderIdPickerTest`. All five are corrected together in
+`405c1b85`, and **none is loosened to accommodate the move.**
+
+The judgement call is worth stating because the easy version of it would have been a weakening dressed as a rename. The order-writers
+register's writers have to be ROUTE ACTIONS: one of its own statements asserts that each listed writer IS the action of each of its entry
+points, and a service never can be, so listing the service as the writer would have emptied every writer's `entry_points` and with them
+the gate assertions that read those entry points. The register already owns the right mechanism -- the marketplace chain is four hops
+deep -- so the change is one more HOP, not a new writer: `OrderRepository::add` <- `TillSaleWriter::place` <- both panels' `placeOrder`.
+The two tills stay the writers, with their own routes, their own entry points and their own pending criterion, and the new hop is itself a
+guard: a third caller of the one writer now has to be declared. Measured by planting one in `Admin/POS/POSController`, which the test
+names by file and method and refuses until it says what keeps a stopped storefront out of it.
+
+Where a number in a register legitimately changed, it is corrected and the sentence around it says why rather than being left to read as
+though nothing happened: the criterion's five order creators are four FILES, the files that ask the point-of-sale sale rule are two for
+three tills, and three files create an order where four did. What is asserted of each entry is untouched.
+
+**Two more records moved, and both were found by running the suite rather than by reading the diff.** The architecture guard that refuses a
+tax row written without a setup asserts a FLOOR on how many call sites the one tax writer has, and that floor was six. It is five now, and
+the arithmetic of why is worth keeping: two of the six were THE SAME CALL in two copies of the same method, so collapsing the pair left
+one. The floor moves 6 -> 5 and the sentence beside it says which two became one. What the statement asserts of each remaining site is
+untouched, and the floor still refuses a sixth appearing unannounced.
+
+**The staff country-scope survey lost sight of the till route, and the honest entry says so rather than hiding it.** `StaffRouteScanner`
+reads the source of the ACTION and no further, so a product read that moves out of `placeOrder` and into a service stops being visible to
+it: the survey's product count falls **158 -> 157** and the till route drops out of the scoped-in-slice-2 list, **16 -> 15**. Nothing about
+the route's scoping changed -- it reads every product on the counter, under exactly the filter it had before, and
+`test_a_vendor_till_prices_only_its_own_goods` from earlier in this same pass is the statement that pins it. What is lost is the SCAN's
+sight of it. So `Admin\POS\POSOrderController`'s product-route row goes to `4 | 0` with a sentence naming `TillSaleWriter` as where the
+read now lives, the per-route listing loses the line it can no longer substantiate, and `StaffProductInventory` carries the same sentence
+so the inventory and the document cannot drift apart. The controller stays in the main table because the scan still sees it -- its
+`calculateCartItemsData` still names `productRepo` -- and it becomes a genuine `READ_THROUGH_SERVICES` entry, the repository's own named
+mechanism for exactly this, once that method leaves it too.
+
+**The hop that would fix it properly is measured and parked, not guessed at.** Teaching the scanner to follow one delegation --
+`$this->property->method()`, the property's declared type, `app/` and `Modules/` only -- takes the product survey from **157 to 166
+routes**: it recovers the till route and finds EIGHT blind spots that predate this pass entirely, among them
+`POST admin/marketplace/purchase-orders/{id}/receive`, `POST admin/sales-channels/routing/rules` and
+`POST admin/refund-section/refund/refund-status-update`. All nine belong to controllers already inventoried and already in the document.
+But the same hop takes the `StaffScope` suite from **2 failures to 9**: it pulls controllers across the boundaries of the order and
+governance surveys as well, and `StaffGovernanceScreensTest`'s statement that the scan reads the audit-trail writers as no part of its
+survey goes red naming `Commerce\CampaignController`. Those are classification decisions about three surveys, not count edits, and a pass
+that smuggled them in under a scanner change would be deciding them without saying so. The hop is reverted to the byte, the measurement is
+on its own card, and the survey's own number is corrected honestly in the meantime.
+
+**Verification, all of it, after the collapse and the five register corrections.** `Feature/Pos` + `Feature/Wallet` **958 tests (3,507
+assertions)**; `Feature/Storefront` + `Feature/Security` **10,864 (54,977)**; `Feature/Checkout` + `Feature/Concurrency` **313 (508)**;
+`Feature/Fulfillment` + `Feature/Money` **1,946 (52,858)**, fourteen assertions up on the pre-collapse figure because a file-walking
+census now sees one more file in `app/`; `Feature/Notifications` + `Feature/Payments` **868 (4,565)**; the whole of `Feature/StaffScope`
+**850 (21,344)**; `tests/Unit` **3,362 (829,419)**. Every shard green. The three reds the run produced were all records of counts --
+`StorefrontOrderWritersTest` and `LedgerWritersAskForAttributionTest` in shard two, the tax floor in `tests/Unit`, the two survey
+statements in `StaffScope` -- each fixed in a commit of its own and re-run, rather than left standing inside a figure called verified.
+
+**Gates at `a54511b7` and again at `80c83ae5`:** leak-guard clean, arabic-review-guard clean, `resources/lang` untouched,
+documentation-only `false`. The migration register moved by one line -- the new till test writes `orders`, so the count of test files
+touching that table under `2026_11_30_120000_widen_orders_transaction_ref.php` goes 643 -> 644 -- regenerated with the repository's own
+builder and committed on its own.
