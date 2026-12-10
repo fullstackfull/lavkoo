@@ -8512,3 +8512,81 @@ statements in `StaffScope` -- each fixed in a commit of its own and re-run, rath
 documentation-only `false`. The migration register moved by one line -- the new till test writes `orders`, so the count of test files
 touching that table under `2026_11_30_120000_widen_orders_transaction_ref.php` goes 643 -> 644 -- regenerated with the repository's own
 builder and committed on its own.
+
+
+## Round 19, seventy-first pass -- one counter reader, where nineteen declarations stood
+
+The sixty-ninth pass moved the till calculation into `CartService` and the seventieth moved the sale into `TillSaleWriter`, and both left the
+same thing behind: GLUE. Each of the six point-of-sale controllers still declared its own `getCustomerCartData()` -- byte-identical in all
+six, to the character -- its own `calculateCartItemsData()` delegation, differing only in the panel's product scope, and then its own
+composition of the two: `getCartData()` in four of them and `getHoldOrderCalculationData()` in the two order controllers. **Nineteen
+declarations, about a hundred and ninety lines, and nothing in any of them that the panel does not already say.**
+
+So the panel says it. `App\Services\Pos\TillCounter` takes the guard the cashier is signed in under as a `LedgerActor`, exactly as
+`TillSaleWriter` takes it for the sale, and holds the composition once; `App\Services\Pos\TillProductScope` holds the one rule about whose
+products a till may sell. **Each controller keeps ONE method and its body is one line.** All forty-six call sites of `getCartData()` are
+untouched, which was the measurement that decided the shape: pushing the panel out to the call sites would have traded nineteen short
+declarations for sixty longer calls.
+
+| | before | after |
+|---|---|---|
+| declarations of the cart reader | 19 | 6 |
+| lines in the six controllers | 2,035 | 1,815 |
+| places that say whose products a till may sell | 4 | 1 |
+| injected dependencies of each order controller | 7 | 4 |
+
+**The scope rule is the part worth naming, because it is a correctness rule and not glue.** `['added_by' => 'seller', 'seller_id' => ...]`
+for the vendor panel and NO filter for the admin panel was written out four times -- once inside `TillSaleWriter` and once inside each of
+the three `Vendor\POS` controllers' own fetch. A vendor's cart can hold a line for a product that is not theirs, and neither the figures a
+till quotes nor the sale it writes may include it, so four copies meant four places to correct it in three. It is one now, and both the
+reader and the writer ask it.
+
+**One deletion worth naming too.** `Admin\POS\POSOrderController::getCartData()` was reached by no route and called by no method: dead code
+of exactly the shape the sixty-ninth pass deleted from that same file, which is how a file accumulates five declarations of one read.
+
+**Teeth, three, each measured by breaking the code and watching the right instrument answer.** Dropping the vendor filter from the one
+scope rule turns all three vendor tills red in `TheSixTillsPriceOneCartAlikeTest`, pricing TWO lines where a vendor till must price one --
+the behaviour statement, not a source census, which is the one that matters here. Spelling the rule out again inside the counter reader
+turns the new scope statement red, naming the file. And pasting a `getCustomerCartData()` back into a vendor till turns TWO statements red
+and shows they are complementary rather than redundant: one names the declaration, the other names the file as a second caller of the
+service's halves, which is what would catch a composition that declares nothing recognisable at all.
+
+**The census moved honestly, and got stronger doing it.** `TheTillCalculatorHasOneOwnerTest` goes from 8 statements to 11. Its register is
+now a per-FILE map naming the one method each till declares, because the six no longer declare the same pair; its delegation length bound
+tightens from 30 lines to 5, 30 having been room for the vendor fetch that is gone; the exception that let the six declare
+`calculateCartItemsData` themselves is removed rather than left standing; and the new statement that the two halves are **asked for** in
+exactly one place is stronger than counting declarations, because a second composition need declare nothing -- it need only call the two
+halves and merge them.
+
+**The characterization suite was not touched, and that is the point.** `TheSixTillsPriceOneCartAlikeTest` says of itself that it was
+written before the collapse and is unchanged by it, so it is evidence rather than a description of the new code. What changed is the
+HARNESS that reaches the panel's answer: `PosTillTestCase::priceTheCounterWith()` now calls the one method each till declares -- the four
+screens' `getCartData()`, the two sale controllers' `getHoldOrderCalculationData()` asked for a single cart -- and returns the whole
+counter. That is a strict superset of the item half it used to return: the customer half carries `customerName`, `customerPhone` and
+`customerId` and nothing else, none of them a figure, so every statement reads the same values off it. Not one assertion moved.
+
+**And the staff product survey lost sight of this controller, which the seventieth pass predicted in writing.** With BOTH of its product
+reads behind services now -- the sale's in `TillSaleWriter`, the held carts' in `TillCounter` -- the per-route scan sees no product read in
+`Admin\POS\POSOrderController` at all, so it moves out of the main table and into `READ_THROUGH_SERVICES`, the repository's own named
+mechanism for exactly this blind spot. **50 controllers to 49, slice 2 from five to four.** The ROUTE totals do not move, because its
+product-route count was already zero after the seventieth pass, and its four routes are scoped exactly as they were. The doc test's own
+hard-coded "slice 2 is the five order and POS controllers" is corrected to four with the reason beside it, rather than the inventory being
+bent to keep the number.
+
+**And the measurement from the other end says what is left.** Comparing each admin till method body with its vendor twin, run for run of
+12 normalised tokens, the four methods this pass collapsed now measure **6 shared runs each** -- which is what a one-line delegation
+measures. What remains is twenty-eight pairs of ROUTE ACTIONS sharing **2,864 runs**, led by `addToCart` at 127 lines against 127 and 584
+shared runs, `getCouponDiscount` at 410 and `updateDiscount` at 365. That is the next layer and it is carded with its figures rather than
+described: the same shape applies, since a route action can keep its route and hand its body to a service that takes the panel.
+
+**Verification, every shard, after the collapse.** `Feature/Pos` **224 tests (844 assertions)**; `Feature/Wallet` **734 (2,663)**;
+`Feature/Storefront` + `Feature/Security` **10,864 (54,977)**; `Feature/Checkout` + `Feature/Concurrency` **313 (508)**;
+`Feature/Fulfillment` + `Feature/Money` **1,946 (52,886)**; `Feature/Notifications` + `Feature/Payments` **868 (4,565)**;
+`Feature/StaffScope` **850 (21,342)**; `tests/Unit` **3,365 (829,433)**. Every one green, and every figure that MOVED moves by an amount
+this pass accounts for exactly: `tests/Unit` by the three census statements added, `Fulfillment` + `Money` by twenty-eight assertions,
+which is twice the fourteen that the seventieth pass measured for ONE new file in `app/` and this pass adds two, and `StaffScope` down by
+two, where the controller that moved out of the counted table no longer has its two counts asserted. Nothing else shifted by a single
+assertion, which for a change that deletes 330 lines of production code is the whole of the claim.
+
+**Gates at `d4525810`:** leak-guard clean, arabic-review-guard clean, `resources/lang` untouched, documentation-only `false`. The migration
+register is unchanged -- no test file was added, only an existing harness amended.
