@@ -22,6 +22,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use App\Services\Catalog\ProductCodeScope;
+use App\Services\Catalogue\ShelfQuantity;
 use App\Services\Catalog\TheDiscountAProductFormPosts;
 use App\Services\Catalog\ProductVariantSku;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -179,7 +180,7 @@ class ProductController extends Controller
             // it, and the panel could then never correct it. This was the last door that let a new one in.
             'code'                  => ['required', 'min:6', 'max:20', 'regex:/^[a-zA-Z0-9]+$/', $codeScope->uniqueRuleForCode(country: $codeScope->countryOfNewProduct(addedBy: 'seller'))],
             'minimum_order_qty'     => 'required|numeric|min:1',
-        ], [
+        ] + ShelfQuantity::rulesForThePostedFigures(fields: array_keys($request->all())), [
             'name.required'                     => translate('Product name is required!'),
             'unit.required_if'                  => translate('Unit is required!'),
             'category_id.required'              => translate('category is required!'),
@@ -281,6 +282,14 @@ class ProductController extends Controller
         }
         $product->choice_options = $request->product_type == 'physical' ? json_encode($choice_options) : json_encode([]);
 
+        // Moved up from below the variation loop. The loop sums the posted per-variant quantities, and it did that BEFORE this
+        // refusal was returned, so `qty_Red = 'banana'` was `Unsupported operand types: int + string` -- a 500 -- however the
+        // rules read. Nothing between here and where this stood registers anything further on the validator, so the refusal
+        // is the same refusal; it is only produced before the figures are added up instead of after.
+        if ($validator->errors()->count() > 0) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)]);
+        }
+
         //combinations start
         $options = [];
         if ($request->has('colors_active') && $request->has('colors') && count($request->colors) > 0) {
@@ -326,10 +335,6 @@ class ProductController extends Controller
             $stock_count = (int)$request['current_stock'];
         }
 
-        if ($validator->errors()->count() > 0) {
-            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)]);
-        }
-
         //combinations end
         $product->variation      = $request->product_type == 'physical' ? json_encode($variations) : json_encode([]);
         $product->unit_price = Convert::usd($request->unit_price);
@@ -339,7 +344,11 @@ class ProductController extends Controller
         $product->discount = $request->discount_type == 'flat' ? Convert::usd($request->discount) : $request->discount;
         $product->discount_type = $request->discount_type;
         $product->attributes     = $request->product_type == 'physical' ? json_encode($request->choice_attributes) : json_encode([]);
-        $product->current_stock  = $request->product_type == 'physical' ? abs($stock_count) : 0;
+        // `abs()` stood here. It was reached with the posted string itself, so a variant quantity of 'banana' or '' was
+        // `abs(): Argument #1 ($num) must be of type int|float, string given` -- a 500 on the form -- and a posted -5
+        // became a shelf of +5. `ShelfQuantity::rulesForThePostedFigures()` now refuses both before this line, which
+        // leaves `abs()` with nothing to do on a sum of figures that cannot be negative.
+        $product->current_stock  = $request->product_type == 'physical' ? $stock_count : 0;
 
         $product->meta_title = $request->meta_title;
         $product->meta_description = $request->meta_description;
@@ -442,7 +451,7 @@ class ProductController extends Controller
             'thumbnail'             => [new StoredFileNames()],
             'digital_file_ready'    => [new StoredFileNames()],
             'meta_image'            => [new StoredFileNames()],
-        ], [
+        ] + ShelfQuantity::rulesForThePostedFigures(fields: array_keys($request->all())), [
             'name.required'                     => translate('Product name is required!'),
             'category_id.required'              => translate('category is required!'),
             'unit.required_if'                  => translate('Unit is required!'),
@@ -554,6 +563,14 @@ class ProductController extends Controller
         }
         $product->choice_options = $request->product_type == 'physical' ? json_encode($choice_options) : json_encode([]);
 
+        // Moved up from below the variation loop. The loop sums the posted per-variant quantities, and it did that BEFORE this
+        // refusal was returned, so `qty_Red = 'banana'` was `Unsupported operand types: int + string` -- a 500 -- however the
+        // rules read. Nothing between here and where this stood registers anything further on the validator, so the refusal
+        // is the same refusal; it is only produced before the figures are added up instead of after.
+        if ($validator->errors()->count() > 0) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)]);
+        }
+
         //combinations start
         $options = [];
         if ($request->has('colors_active') && $request->has('colors') && count($request->colors) > 0) {
@@ -599,10 +616,6 @@ class ProductController extends Controller
             $stock_count = (int)$request['current_stock'];
         }
 
-        if ($validator->errors()->count() > 0) {
-            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)]);
-        }
-
         //combinations end
         $product->variation         = $request->product_type == 'physical' ? json_encode($variations) : json_encode([]);
         $product->unit_price        = Convert::usd($request->unit_price);
@@ -612,7 +625,14 @@ class ProductController extends Controller
         $product->discount          = $request->discount_type == 'flat' ? Convert::usd($request->discount) : $request->discount;
         $product->discount_type     = $request->discount_type;
         $product->attributes        = $request->product_type == 'physical' ? json_encode($request->choice_attributes) : json_encode([]);
-        $product->current_stock     = $request->product_type == 'physical' ? $request->current_stock : 0;
+        // `$request->current_stock` stood here, discarding the `$stock_count` computed thirty lines up. For a product WITH
+        // variants that is the posted top-level figure in place of the sum of the variants the same request stores, so one
+        // form saved twice gave the shelf two definitions: the add path below writes the sum. Both apps disable the
+        // top-level box while variants exist and fill it with their own sum, so a shipped client sent the same figure
+        // either way; a plain POST sets the two independently. For a product with no variants `$stock_count` IS the posted
+        // figure, cast to an integer rather than written as the string it arrived as -- which SQLite stored verbatim and
+        // MySQL in strict mode refused.
+        $product->current_stock     = $request->product_type == 'physical' ? $stock_count : 0;
 
         $product->meta_title        = $request->meta_title;
         $product->meta_description  = $request->meta_description;

@@ -15,6 +15,7 @@ use App\Http\Requests\Concerns\ChecksTheEnglishProductName;
 use App\Http\Requests\Concerns\ReadsThePostedDiscount;
 use App\Services\Catalog\UploadsAnInstallationWillTake;
 use App\Rules\StoredFileNames;
+use App\Services\Catalogue\ShelfQuantity;
 
 class ProductAddRequest extends Request
 {
@@ -81,7 +82,7 @@ class ProductAddRequest extends Request
             $rules['image'] = 'required';
         }
 
-        return $rules + ProductCountry::newProductRules();
+        return $rules + ProductCountry::newProductRules() + ShelfQuantity::rulesForThePostedFigures(fields: array_keys($this->all()));
     }
 
     /**

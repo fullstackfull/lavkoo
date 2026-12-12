@@ -25,10 +25,29 @@ namespace App\Services\Catalogue;
  * the UPDATE outright, which is a 500 for the operator and an unhandled error for the app. Same posted figure, three different outcomes,
  * decided by which database the installation runs.
  *
- * A fifth group of sites -- `ProductService::getAddProductData` and `getUpdateProductData`, and the add paths of seller API v2 and v3 --
- * answers differently again: it casts to `(int)` and then takes `abs()`, so a word becomes 0 silently and a posted -5 becomes a shelf of
- * FIVE. Those are the product add and edit forms rather than the stock screens, they have their own validators to be named in, and they
- * are left for their own commit.
+ * The six product forms -- `ProductService::getAddProductData` and `getUpdateProductData`, and the add and edit paths of seller API v2 and
+ * v3 -- are the stock screens' other half, and they are bounded by `rulesForThePostedFigures()` below rather than by this method, because
+ * a form posts a figure PER VARIANT as well as a total, under a field name it invents from the option names (`qty_Red-S`). Before that,
+ * measured on the panel's own two writers:
+ *
+ *     posted      getAddProductData   getUpdateProductData
+ *     'banana'    0                   0
+ *     '-5'        5                   5
+ *     '4.7'       4                   4
+ *     ''          0                   0
+ *     '1e3'       1000                1000
+ *
+ * `abs((int) $posted)` is the whole of it, so a word became an empty shelf silently and a posted -5 became a shelf of FIVE. With variants
+ * the figure is the sum of the posted per-variant quantities instead, and there `abs()` was reached with the posted string itself: a
+ * variant quantity of `'banana'` or `''` was `abs(): Argument #1 ($num) must be of type int|float, string given` -- a 500 on the form, at
+ * all six paths (the two seller API add paths reach it through `0 + 'banana'`, `Unsupported operand types`, first). A variant quantity of
+ * `-5` was stored as `+5` in the variation JSON and counted as +5 in the total.
+ *
+ * The two EDIT paths of seller API v2 and v3 computed that sum and then discarded it, writing the posted top-level figure raw. So one
+ * form saved twice gave the shelf two definitions: an add wrote the sum of the variants, an edit of the same product wrote whatever the
+ * top-level box held. Both apps disable that box while variants exist and fill it with their own computed sum
+ * (`variation_controller.dart::calculateVariationQuantity()`), so a shipped client sent the same figure either way and the divergence
+ * never showed; a plain POST sets the two independently.
  *
  * The rule here is the one the tree already uses for a number of units: `filter_var($value, FILTER_VALIDATE_INT)`, as
  * `CartManager::wholeUnitsACustomerMayOrder()` asks it of a cart line and `ProductBarcodeSheetService::isAllowedQuantity()` asks it of a
@@ -45,5 +64,34 @@ final class ShelfQuantity
         $units = filter_var($value, FILTER_VALIDATE_INT);
 
         return $units === false || $units < 0 ? null : $units;
+    }
+
+    /**
+     * What the six product forms ask of every figure that becomes a shelf: the top-level total, and each variant's own quantity.
+     *
+     * A variant's field name is invented by the form from the option names it was given -- `qty_Red-S`, `qty_XL` -- so these rules can
+     * only be stated by reading what was posted, which is why this takes the field names. `StoredFileNames::forColorImages()` asks the
+     * colour images the same way, for the same reason.
+     *
+     * `numeric|min:0` and no more. It refuses a word and a figure below zero, which is what the four stock doors refuse as of
+     * `049e383d`, and it is what stops `abs()` and `+` ever meeting a string. It does NOT refuse a fraction: both apps' quantity boxes
+     * are built with `isAmount: true`, whose formatter is `FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))`, so a seller can type
+     * `4.7` on a shipped screen today and the server stores 4. Refusing that is a change to what a seller may type, not a defect in how
+     * a figure is read, and it is not this commit's to make. `nullable` keeps a form that posts no figure at all passing, as a digital
+     * product's does.
+     *
+     * @param list<string> $fields the field names the request carries
+     * @return array<string, string>
+     */
+    public static function rulesForThePostedFigures(array $fields): array
+    {
+        $rules = ['current_stock' => 'nullable|numeric|min:0'];
+        foreach ($fields as $field) {
+            if (is_string($field) && str_starts_with($field, 'qty_')) {
+                $rules[$field] = 'nullable|numeric|min:0';
+            }
+        }
+
+        return $rules;
     }
 }

@@ -616,7 +616,7 @@ class ProductController extends Controller
             'shipping_cost' => 'required_if:product_type,==,physical|gt:-1',
             'code' => ['required', 'min:6', 'max:20', 'regex:/^[a-zA-Z0-9]+$/', $codeScope->uniqueRuleForCode(country: $codeScope->countryOfNewProduct(addedBy: 'seller'))],
             'minimum_order_qty' => 'required|numeric|min:1',
-        ], [
+        ] + ShelfQuantity::rulesForThePostedFigures(fields: array_keys($request->all())), [
             'name.required' => translate('Product name is required!'),
             'unit.required_if' => translate('Unit is required!'),
             'category_id.required' => translate('category is required!'),
@@ -771,6 +771,14 @@ class ProductController extends Controller
         }
         $productArray['choice_options'] = $request['product_type'] == 'physical' ? json_encode($choiceOptions) : json_encode([]);
 
+        // Moved up from below the variation loop. The loop sums the posted per-variant quantities, and it did that BEFORE this
+        // refusal was returned, so `qty_Red = 'banana'` was `Unsupported operand types: int + string` -- a 500 -- however the
+        // rules read. Nothing between here and where this stood registers anything further on the validator, so the refusal
+        // is the same refusal; it is only produced before the figures are added up instead of after.
+        if ($validator->errors()->count() > 0) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         //combinations start
         $options = [];
         if ($request->has('colors_active') && $request->has('colors') && count($requestColors) > 0) {
@@ -823,10 +831,6 @@ class ProductController extends Controller
             $stock_count = (int)$request['current_stock'];
         }
 
-        if ($validator->errors()->count() > 0) {
-            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
-        }
-
         $digitalFileOptions = self::getDigitalVariationOptions(request: $request);
         $digitalFileCombinations = self::getDigitalVariationCombinations(arrays: $digitalFileOptions);
 
@@ -844,7 +848,11 @@ class ProductController extends Controller
             'discount_type' => $request['discount_type'],
 
             'attributes' => $request['product_type'] == 'physical' ? json_encode($requestChoiceAttributes) : json_encode([]),
-            'current_stock' => $request['product_type'] == 'physical' ? abs($stock_count) : 999999999,
+            // `abs()` stood here. It was reached with the posted string itself, so a variant quantity of 'banana' or '' was
+            // `abs(): Argument #1 ($num) must be of type int|float, string given` -- a 500 on the form -- and a posted -5
+            // became a shelf of +5. `ShelfQuantity::rulesForThePostedFigures()` now refuses both before this line, which
+            // leaves `abs()` with nothing to do on a sum of figures that cannot be negative.
+            'current_stock' => $request['product_type'] == 'physical' ? $stock_count : 999999999,
 
             'video_provider' => 'youtube',
             'video_url' => $request['video_url'],
@@ -1059,7 +1067,7 @@ class ProductController extends Controller
             'color_image' => [new StoredFileNames()],
             'digital_file_ready' => [new StoredFileNames()],
             'meta_image' => [new StoredFileNames()],
-        ], [
+        ] + ShelfQuantity::rulesForThePostedFigures(fields: array_keys($request->all())), [
             'name.required' => translate('Product name is required!'),
             'category_id.required' => translate('category is required!'),
             'unit.required_if' => translate('Unit is required!'),
@@ -1280,6 +1288,14 @@ class ProductController extends Controller
             'choice_options' => $request->product_type == 'physical' ? json_encode($choice_options) : json_encode([]),
         ];
 
+        // Moved up from below the variation loop. The loop sums the posted per-variant quantities, and it did that BEFORE this
+        // refusal was returned, so `qty_Red = 'banana'` was `Unsupported operand types: int + string` -- a 500 -- however the
+        // rules read. Nothing between here and where this stood registers anything further on the validator, so the refusal
+        // is the same refusal; it is only produced before the figures are added up instead of after.
+        if ($validator->errors()->count() > 0) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         //combinations start
         $options = [];
         if ($request->has('colors_active') && $request->has('colors') && count($requestColors) > 0) {
@@ -1333,10 +1349,6 @@ class ProductController extends Controller
             $stock_count = (int)$request['current_stock'];
         }
 
-        if ($validator->errors()->count() > 0) {
-            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
-        }
-
         $digitalFileOptions = self::getDigitalVariationOptions(request: $request);
         $digitalFileCombinations = self::getDigitalVariationCombinations(arrays: $digitalFileOptions);
 
@@ -1347,7 +1359,9 @@ class ProductController extends Controller
             'discount' => $request->discount_type == 'flat' ? Convert::usd($request->discount) : $request->discount,
             'discount_type' => $request->discount_type,
             'attributes' => $request->product_type == 'physical' ? json_encode($requestChoiceAttributes) : json_encode([]),
-            'current_stock' => $request->product_type == 'physical' ? $request->current_stock : 999999999,
+            // `$request->current_stock` stood here, discarding the `$stock_count` computed twenty lines up: the same
+            // divergence as seller API v2's edit, and the same remedy. The add path of this controller writes the sum.
+            'current_stock' => $request->product_type == 'physical' ? $stock_count : 999999999,
             'meta_title' => '',
             'meta_description' => '',
             'shipping_cost' => $request->product_type == 'physical' ? (getWebConfig(name: 'product_wise_shipping_cost_approval') == 1 ? $product->shipping_cost : Convert::usd($request->shipping_cost)) : 0,
