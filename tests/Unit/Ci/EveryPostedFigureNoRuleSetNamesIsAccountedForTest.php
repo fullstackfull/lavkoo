@@ -77,10 +77,10 @@ use Tests\TestCase;
  * (AQuantityTheCartTakesIsWholeUnitsTest). `CartService::getQuantityAndUpdateTime` joined them for the same reason: its subtraction is
  * behind the till door that the commit before this one shut.
  *
- * What is left below is no longer one family. The three `ChatController::list offset -` rows and the `ProductListController` /
- * `ShopViewController` price filters are reads rather than writes; `CouponService::checkConditions`, `PayoutService::openApprovalIfLarge`
- * and `GatewayRefundLink::refundRequestOf` are money; the rest are stock and catalogue figures on seller and admin screens. Each wants
- * reading on its own terms. The census reports 41 rows now; 25 of them are still unread, against the 52 this register opened with.
+ * What is left below is no longer one family. The `ProductListController` / `ShopViewController` price filters are reads rather than
+ * writes; `CouponService::checkConditions`, `PayoutService::openApprovalIfLarge` and `GatewayRefundLink::refundRequestOf` are money; the
+ * rest are stock and catalogue figures on seller and admin screens. Each wants reading on its own terms. The census reports 38 rows now;
+ * 22 of them are still unread, against the 52 this register opened with.
  *
  * The one that left on 2026-12-12 was `Web/UserLoyaltyController::getLoyaltyCurrencyAmount amount *`, and it was worth the walk: the
  * figure beside the loyalty conversion box was a third inline copy of an arithmetic the platform already keeps in one class, and on a
@@ -88,6 +88,13 @@ use Tests\TestCase;
  * `TypeError: Unsupported operand types: float * string` on a GET route with no validator. Both are in
  * `tests/Feature/Loyalty/TheLoyaltyQuoteComesFromOnePlaceTest.php`; which of the two figures is the right one is the owner's
  * (`docs/gcc/OPEN-FINANCIAL-DECISIONS.md` section 1), so the quote is pinned where it has always stood and moves only when that is answered.
+ *
+ * Three more left later the same day -- the `ChatController::list offset -` rows -- and reading them found a fourth site no census sees.
+ * All four chat controllers hold TWO paging methods: `get_message()` asks `PagedList::PAGE_RULES` and `SIZE_RULES`, and `list()`, in the
+ * same file, asked for nothing and then did `array_slice($ids, $request->offset - 1, $request->limit)` -- a TypeError on a word either
+ * side, and `array_slice($ids, -1, null)` with no paging at all, which is the LAST chat answered to a caller that asked for the first
+ * page. v2/seller's `list()` is the fourth: it hands both to `->paginate()`, which is an argument rather than an operand, so the census
+ * cannot see it. They are driven by `APageOfAListIsAskedForInNumbersTest`.
  */
 class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
 {
@@ -139,10 +146,7 @@ class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
      * @var list<string>
      */
     private const NOT_YET_READ = [
-        "app/Http/Controllers/RestAPI/v1/ChatController.php\tlist()\toffset\t-",
-        "app/Http/Controllers/RestAPI/v2/delivery_man/ChatController.php\tlist()\toffset\t-",
         "app/Http/Controllers/RestAPI/v2/seller/ProductController.php\tbarcode_generate()\tlimit\t>",
-        "app/Http/Controllers/RestAPI/v3/seller/ChatController.php\tlist()\toffset\t-",
         "app/Http/Controllers/RestAPI/v3/seller/ProductController.php\tbarcode_generate()\tlimit\t>",
         "app/Http/Controllers/RestAPI/v3/seller/ProductController.php\ttheShopsOwnCatalogue()\tmin_price\t>",
         "app/Http/Controllers/RestAPI/v3/seller/ProductController.php\tupdateRestockQuantity()\tcurrent_stock\t>=",

@@ -4,7 +4,9 @@ namespace Tests\Feature\Api;
 
 use App\Enums\PagedList;
 use App\Models\User;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -30,10 +32,34 @@ use Tests\TestCase;
  * ## What is driven and what is asked
  *
  * The two customer v1 lists are driven as a real request, through the `api` guard, for every one of those five inputs and for the paging
- * both apps really send. The other seven rule sets are the same two fields asked through the same two constants, and they are covered the
- * way their own routes can be covered without seven guards' worth of fixture: the constants are asked of a real `Validator`, and every one
- * of the nine call sites is read to confirm it names the constant rather than a rule of its own. That is the same split
+ * both apps really send. The other rule sets are the same two fields asked through the same two constants, and they are covered the
+ * way their own routes can be covered without that many guards' worth of fixture: the constants are asked of a real `Validator`, and every
+ * one of the call sites is read to confirm it names the constant rather than a rule of its own. That is the same split
  * `ADeliveryFigureIsNeverBelowZeroTest` makes, and for the same reason.
+ *
+ * ## The four chat lists, added 2026-12-12
+ *
+ * Each of the four chat controllers holds TWO paging methods, and the nine rule sets above are the message list of each. The chat `list()`
+ * in the same file asked for nothing, and then did `array_slice($ids, $request->offset - 1, $request->limit)` (v1, v2/delivery_man,
+ * v3/seller) or `->paginate($request->limit, ['*'], 'page', $request->offset)` (v2/seller). Measured on the real
+ * `/api/v1/customer/chat/list/delivery-man`, before this commit:
+ *
+ * | sent | answered |
+ * | --- | --- |
+ * | `offset=banana` | `TypeError: Unsupported operand types: string - int` at ChatController.php:57 -- a 500 |
+ * | `limit=banana` | `TypeError: array_slice(): Argument #3 ($length) must be of type ?int, string given` -- a 500 |
+ * | no paging at all | 200, and `array_slice($ids, -1, null)`: the LAST chat, to a caller asking for the first page |
+ * | `limit=-5`, `limit=0`, `offset=-3` | 200, each echoing the figure it had not used |
+ *
+ * `CALL_SITES` is why this test did not already catch them: while those four files read `1` the count was satisfied by the message list
+ * alone. They read `2` now. The chat list is driven on the same `auth:api` guard as the two customer lists; its refusal is a 403, which is
+ * what the message list of the same controller answers, and not the wallet list's 200.
+ *
+ * `test_no_other_route_asks_for_paging_without_a_bound` did not catch them either, and still cannot: it sweeps for the OLD SENTENCE
+ * `'limit' => 'required'`, and a method with no rule set at all matches nothing. Sweeping instead for every method that READS
+ * `$request->offset` or `$request->limit` and names no bound reports 70 methods across `app` and `Modules` -- product lists, coupon
+ * usage limits, barcode label counts, several senses of the word `limit` that are not paging at all. That is a family of its own and wants
+ * a census with reasons, the way `which_posted_figures_no_rule_set_names.php` has one; it is the next task, not a widening of this sweep.
  */
 class APageOfAListIsAskedForInNumbersTest extends TestCase
 {
@@ -41,14 +67,18 @@ class APageOfAListIsAskedForInNumbersTest extends TestCase
     use BuildsWalletAndVendorLedgerSchema;
     use RestoresLanguageFiles;
 
-    /** The nine rule sets, as `file => how many of them that file holds`. */
+    /**
+     * The thirteen rule sets, as `file => how many of them that file holds`. Each of the four chat controllers reads `2`, and that
+     * figure is the whole point of the count: while it read `1` the chat list of the same file asked for nothing and the map was
+     * satisfied by the message list alone.
+     */
     private const CALL_SITES = [
         'app/Http/Controllers/RestAPI/v1/UserWalletController.php' => 1,
         'app/Http/Controllers/RestAPI/v1/UserLoyaltyController.php' => 1,
-        'app/Http/Controllers/RestAPI/v1/ChatController.php' => 1,
-        'app/Http/Controllers/RestAPI/v2/seller/ChatController.php' => 1,
-        'app/Http/Controllers/RestAPI/v3/seller/ChatController.php' => 1,
-        'app/Http/Controllers/RestAPI/v2/delivery_man/ChatController.php' => 1,
+        'app/Http/Controllers/RestAPI/v1/ChatController.php' => 2,
+        'app/Http/Controllers/RestAPI/v2/seller/ChatController.php' => 2,
+        'app/Http/Controllers/RestAPI/v3/seller/ChatController.php' => 2,
+        'app/Http/Controllers/RestAPI/v2/delivery_man/ChatController.php' => 2,
         'app/Http/Controllers/RestAPI/v2/delivery_man/DeliveryManController.php' => 2,
         'app/Http/Controllers/RestAPI/v2/delivery_man/WithdrawController.php' => 1,
     ];
@@ -56,6 +86,12 @@ class APageOfAListIsAskedForInNumbersTest extends TestCase
     private const WALLET_LIST = '/api/v1/customer/wallet/list';
 
     private const LOYALTY_LIST = '/api/v1/customer/loyalty/list';
+
+    /**
+     * The third driven list, and the one this test did not cover while the count above read `1`. `delivery-man` is the simpler of
+     * its two types: it reads no admin thread, so an empty `chattings` answers 200 with `total_size` 0.
+     */
+    private const CHAT_LIST = '/api/v1/customer/chat/list/delivery-man';
 
     private User $customer;
 
@@ -77,6 +113,16 @@ class APageOfAListIsAskedForInNumbersTest extends TestCase
             'admin_bonus' => 0, 'balance' => 10, 'transaction_type' => 'add_fund', 'reference' => 'top-up',
             'created_at' => now(), 'updated_at' => now(),
         ]);
+        Schema::create('chattings', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('user_id')->nullable();
+            $table->unsignedBigInteger('seller_id')->nullable();
+            $table->unsignedBigInteger('admin_id')->nullable();
+            $table->unsignedBigInteger('delivery_man_id')->nullable();
+            $table->boolean('seen_by_customer')->default(false);
+            $table->timestamps();
+        });
+
         DB::table('loyalty_point_transactions')->insert([
             'user_id' => $this->customer->id, 'transaction_id' => 'bbbbbbbb-0000-4000-8000-000000000001', 'credit' => 10, 'debit' => 0,
             'balance' => 10, 'transaction_type' => 'order_place', 'reference' => '1001', 'created_at' => now(), 'updated_at' => now(),
@@ -195,7 +241,7 @@ class APageOfAListIsAskedForInNumbersTest extends TestCase
         }
     }
 
-    public function test_every_one_of_the_nine_rule_sets_asks_through_the_one_constant(): void
+    public function test_every_rule_set_that_pages_asks_through_the_one_constant(): void
     {
         $root = dirname(__DIR__, 3);
 
@@ -260,6 +306,74 @@ class APageOfAListIsAskedForInNumbersTest extends TestCase
             $found,
             "These rule sets ask for paging and say nothing about what it may hold, which is the 500 this test exists for:\n  "
             . implode("\n  ", $found),
+        );
+    }
+
+    /**
+     * The five figures measured against `array_slice($ids, $request->offset - 1, $request->limit)`, which is what the chat list did with
+     * them before this rule set, and what it answered:
+     *
+     * | sent | what the chat list answered |
+     * | --- | --- |
+     * | `offset=banana` | `TypeError: Unsupported operand types: string - int` -- a 500 |
+     * | `limit=banana` | `TypeError: array_slice(): Argument #3 ($length) must be of type ?int, string given` -- a 500 |
+     * | `offset` absent | `array_slice($ids, -1, null)`: the LAST chat, to a caller that asked for the first page |
+     * | `offset=0` | the last chat again |
+     * | `offset=-3` | a window measured from the end of the list |
+     *
+     * @return array<string, array{string, string, list<string>}>
+     */
+    public static function theFiguresThatAreNotAPage(): array
+    {
+        return [
+            'a word as the page size' => ['banana', '1', ['limit']],
+            'a word as the page' => ['10', 'banana', ['offset']],
+            'a page size below zero' => ['-5', '1', ['limit']],
+            'a page of no rows' => ['0', '1', ['limit']],
+            'a page below zero' => ['10', '-3', ['offset']],
+        ];
+    }
+
+    #[DataProvider('theFiguresThatAreNotAPage')]
+    public function test_the_chat_list_refuses_the_figures_it_used_to_do_arithmetic_on(string $size, string $page, array $refused): void
+    {
+        $this->actingAs($this->customer, 'api');
+
+        $answer = $this->getJson(self::CHAT_LIST . '?limit=' . $size . '&offset=' . $page);
+
+        // 403 and not the wallet list's 200: the refusal follows the message list of the same controller, which is this route's own twin.
+        $answer->assertForbidden();
+        $this->assertSame($refused, array_column((array) ($answer->json('errors') ?? []), 'code'));
+    }
+
+    public function test_the_chat_list_still_answers_the_paging_both_apps_really_send(): void
+    {
+        $this->actingAs($this->customer, 'api');
+
+        foreach ([['10', '1'], ['100', '1'], ['10', '2'], ['1', '1']] as [$size, $page]) {
+            $answer = $this->getJson(self::CHAT_LIST . '?limit=' . $size . '&offset=' . $page);
+
+            $answer->assertOk();
+            $this->assertSame(0, $answer->json('total_size'), 'an empty inbox is still an answer, at limit=' . $size . '&offset=' . $page);
+            // Asserted loosely on purpose: this route echoes `$request->limit` as it arrived, where the wallet list casts to `(integer)`.
+            // Casting here would change `"limit":"10"` to `"limit":10` for a device already parsing it, so it is a contract decision and
+            // not this rule set's to take.
+            $this->assertEquals($size, $answer->json('limit'), 'the page size the app asked for');
+            $this->assertEquals($page, $answer->json('offset'), 'the page the app asked for');
+        }
+    }
+
+    public function test_the_chat_list_asked_for_with_no_paging_at_all_is_refused_rather_than_answered_with_the_last_chat(): void
+    {
+        $this->actingAs($this->customer, 'api');
+
+        $answer = $this->getJson(self::CHAT_LIST);
+
+        $answer->assertForbidden();
+        $this->assertSame(
+            ['offset', 'limit'],
+            array_column((array) ($answer->json('errors') ?? []), 'code'),
+            'with neither field the arithmetic was `null - 1`, which is -1, which is the last chat',
         );
     }
 

@@ -22,6 +22,17 @@ class ChatController extends Controller
 
     public function list(Request $request, $type):JsonResponse
     {
+        $validator = Validator::make($request->all(), [
+            // How many rows and which page: PagedList::SIZE_RULES and PagedList::PAGE_RULES, the same two the message list of this
+            // controller already asks. Asked for alone, both reach ->paginate() unchecked, where a word is a TypeError and a page
+            // size below zero is a bare OFFSET no engine parses.
+            'offset' => PagedList::PAGE_RULES,
+            'limit' => PagedList::SIZE_RULES,
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         $data = Helpers::get_seller_by_token($request);
 
         if ($data['success'] == 1) {

@@ -26,6 +26,17 @@ class ChatController extends Controller
 
     public function list(Request $request, $type):JsonResponse
     {
+        $validator = Validator::make($request->all(), [
+            // How many rows and which page: PagedList::SIZE_RULES and PagedList::PAGE_RULES, the same two the message list of this
+            // controller already asks. Asked for alone, `offset` reaches `$request->offset - 1`, where a word is a TypeError and an
+            // absent figure is -1 -- the LAST chat, answered to a caller that asked for the first page.
+            'offset' => PagedList::PAGE_RULES,
+            'limit' => PagedList::SIZE_RULES,
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         $seller = $request->seller;
 
         if ($type == 'customer') {
