@@ -53,8 +53,8 @@ class ProductAddRequest extends Request
             'digital_product_type' => 'required_if' . ':' . 'product_type' . ',==,' . 'digital',
             // 'digital_file_ready' => 'required_if' . ':' . 'digital_product_type' . ',==,' . 'ready_product' . '|' . 'mimes' . ':jpg,jpeg,png,gif,zip,pdf',
             'unit' => 'required_if' . ':' . 'product_type' . ',==,' . 'physical',
-            'unit_price' => 'required' . '|' . 'numeric' . '|' . 'gt' . ':0',
-            'discount' => 'required' . '|' . 'gt' . ':-1',
+            'unit_price' => 'required|numeric|gt:0',
+            'discount' => 'required|gt:-1',
             // The two words both panels' selects offer, which is the bound the seller API twin of this form
             // (`API/v3/Product{Add,Update}Request`) has always asked for. Unbounded, a plain POST wrote a third word into
             // products.discount_type, where every reader then treats it as `flat` because `getDiscountAmount` branches on
@@ -68,7 +68,7 @@ class ProductAddRequest extends Request
             // The barcode comes off a box, not from us: optional, and unique inside the country the product is
             // saved in, so two products of one country can never answer the same scan.
             'barcode' => ['nullable', 'regex:/^[a-zA-Z0-9\-]+$/', 'max:64', $codeScope->uniqueRuleForBarcode(country: $country)],
-            'minimum_order_qty' => 'required' . '|' . 'numeric' . '|' . 'min' . ':1',
+            'minimum_order_qty' => 'required|numeric|min:1',
             'video_url' => 'nullable|url',
             // The names of files that were uploaded earlier (a copy from the product gallery posts them back): each is one plain name.
             'existing_thumbnail' => [new StoredFileNames()],

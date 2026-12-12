@@ -155,13 +155,22 @@ trait CallsSellerProductApi
         return $this->refusals($this->v2UpdateAnswer($productId, $code));
     }
 
-    private function v2AddAnswer(string $code): JsonResponse
+    /**
+     * @param array<string, mixed> $extra fields of this request that differ from the ordinary physical product -- a price, for instance,
+     *                                    which `v2Fields()` leaves out so that a request about the code creates nothing
+     */
+    private function v2AddAnswer(string $code, array $extra = []): JsonResponse
     {
-        return app(ProductControllerV2::class)->add_new($this->sellerRequest('/api/v2/seller/products/add', $this->v2Fields($code)));
+        $input = array_merge($this->v2Fields($code), $extra);
+
+        return app(ProductControllerV2::class)->add_new($this->sellerRequest('/api/v2/seller/products/add', $input));
     }
 
-    private function v2UpdateAnswer(int $productId, string $code): JsonResponse
+    /** @param array<string, mixed> $extra */
+    private function v2UpdateAnswer(int $productId, string $code, array $extra = []): JsonResponse
     {
-        return app(ProductControllerV2::class)->update($this->sellerRequest("/api/v2/seller/products/update/{$productId}", $this->v2Fields($code)), $productId);
+        $input = array_merge($this->v2Fields($code), $extra);
+
+        return app(ProductControllerV2::class)->update($this->sellerRequest("/api/v2/seller/products/update/{$productId}", $input), $productId);
     }
 }

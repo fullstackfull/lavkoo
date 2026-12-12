@@ -22,6 +22,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use App\Services\Catalog\ProductCodeScope;
+use App\Services\Catalog\TheDiscountAProductFormPosts;
 use App\Services\Catalog\ProductVariantSku;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -161,10 +162,14 @@ class ProductController extends Controller
             'thumbnail'             => ['required', new StoredFileNames()],
             'meta_image'            => [new StoredFileNames()],
             'discount_type'         => 'required|in:percent,flat',
-            'tax'                   => 'required|min:0',
+            'tax'                   => 'required|numeric|min:0',
             'lang'                  => 'required',
-            'unit_price'            => 'required|min:1',
-            'purchase_price'        => 'required|min:1',
+            // `numeric` is what makes a bound measure the figure's VALUE. Without it Laravel measures the string's LENGTH, so
+            // the `min:1` these three carried refused a one-character post and nothing else: `abc`, `-7` and `0` were all taken
+            // as money. `unit_price` now asks what the panel's two forms have always asked; the cost and the tax keep the zero
+            // they take today, and only a word or a figure below zero stops passing.
+            'unit_price'            => 'required|numeric|gt:0',
+            'purchase_price'        => 'required|numeric|min:0',
             'discount'              => 'required|gt:-1',
             'shipping_cost'         => 'required_if:product_type,==,physical|gt:-1',
             // Six to twenty alphanumeric characters, which is what the other two paths that CREATE a product ask: the panel's add
@@ -201,11 +206,11 @@ class ProductController extends Controller
             });
         }
 
-        if ($request['discount_type'] == 'percent') {
-            $dis = ($request['unit_price'] / 100) * $request['discount'];
-        } else {
-            $dis = $request['discount'];
-        }
+        $dis = app(TheDiscountAProductFormPosts::class)->amountOff(
+            price: $request['unit_price'],
+            discount: $request['discount'],
+            discountType: $request['discount_type'],
+        );
 
         if ($request['unit_price'] <= $dis) {
             $validator->after(function ($validator) {
@@ -417,10 +422,14 @@ class ProductController extends Controller
             'digital_product_type'  => 'required_if:product_type,==,digital',
             'unit'                  => 'required_if:product_type,==,physical',
             'discount_type'         => 'required|in:percent,flat',
-            'tax'                   => 'required|min:0',
+            'tax'                   => 'required|numeric|min:0',
             'lang'                  => 'required',
-            'unit_price'            => 'required|min:1',
-            'purchase_price'        => 'required|min:1',
+            // `numeric` is what makes a bound measure the figure's VALUE. Without it Laravel measures the string's LENGTH, so
+            // the `min:1` these three carried refused a one-character post and nothing else: `abc`, `-7` and `0` were all taken
+            // as money. `unit_price` now asks what the panel's two forms have always asked; the cost and the tax keep the zero
+            // they take today, and only a word or a figure below zero stops passing.
+            'unit_price'            => 'required|numeric|gt:0',
+            'purchase_price'        => 'required|numeric|min:0',
             'discount'              => 'required|gt:-1',
             'shipping_cost'         => 'required_if:product_type,==,physical|gt:-1',
             'minimum_order_qty'     => 'required|numeric|min:1',
@@ -456,11 +465,11 @@ class ProductController extends Controller
             });
         }
 
-        if ($request['discount_type'] == 'percent') {
-            $dis = ($request['unit_price'] / 100) * $request['discount'];
-        } else {
-            $dis = $request['discount'];
-        }
+        $dis = app(TheDiscountAProductFormPosts::class)->amountOff(
+            price: $request['unit_price'],
+            discount: $request['discount'],
+            discountType: $request['discount_type'],
+        );
 
         if ($request['unit_price'] <= $dis) {
             $validator->after(function ($validator) {

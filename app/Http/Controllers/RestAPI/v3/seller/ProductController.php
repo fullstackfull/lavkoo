@@ -58,6 +58,7 @@ use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
 use App\Services\Catalog\ProductCodeScope;
+use App\Services\Catalog\TheDiscountAProductFormPosts;
 use App\Services\Catalog\ProductVariantSku;
 use App\Services\Catalog\UploadsAnInstallationWillTake;
 
@@ -604,7 +605,10 @@ class ProductController extends Controller
             'meta_image' => [new StoredFileNames()],
             'discount_type' => 'required|in:percent,flat',
             'lang' => 'required',
-            'unit_price' => 'required|min:1',
+            // `numeric` is what makes the bound measure the price's VALUE: without it Laravel measures the string's LENGTH, so
+            // this `min:1` refused a one-character post and nothing else, and `abc`, `-7` and `0` were taken as a selling price.
+            // The rule is the one the panel's two forms have always asked.
+            'unit_price' => 'required|numeric|gt:0',
             'discount' => 'required|gt:-1',
             'shipping_cost' => 'required_if:product_type,==,physical|gt:-1',
             'code' => ['required', 'min:6', 'max:20', 'regex:/^[a-zA-Z0-9]+$/', $codeScope->uniqueRuleForCode(country: $codeScope->countryOfNewProduct(addedBy: 'seller'))],
@@ -664,7 +668,11 @@ class ProductController extends Controller
                 }
             }
         }
-        $discount = $request['discount_type'] == 'percent' ? (($request['unit_price'] / 100) * $request['discount']) : $request['discount'];
+        $discount = app(TheDiscountAProductFormPosts::class)->amountOff(
+            price: $request['unit_price'],
+            discount: $request['discount'],
+            discountType: $request['discount_type'],
+        );
 
         if ($request['unit_price'] <= $discount) {
             $validator->after(function ($validator) {
@@ -1035,7 +1043,10 @@ class ProductController extends Controller
             'unit' => 'required_if:product_type,==,physical',
             'discount_type' => 'required|in:percent,flat',
             'lang' => 'required',
-            'unit_price' => 'required|min:1',
+            // `numeric` is what makes the bound measure the price's VALUE: without it Laravel measures the string's LENGTH, so
+            // this `min:1` refused a one-character post and nothing else, and `abc`, `-7` and `0` were taken as a selling price.
+            // The rule is the one the panel's two forms have always asked.
+            'unit_price' => 'required|numeric|gt:0',
             'discount' => 'required|gt:-1',
             'shipping_cost' => 'required_if:product_type,==,physical|gt:-1',
             'minimum_order_qty' => 'required|numeric|min:1',
@@ -1098,11 +1109,11 @@ class ProductController extends Controller
             }
         }
 
-        if ($request['discount_type'] == 'percent') {
-            $discount = ($request['unit_price'] / 100) * $request['discount'];
-        } else {
-            $discount = $request['discount'];
-        }
+        $discount = app(TheDiscountAProductFormPosts::class)->amountOff(
+            price: $request['unit_price'],
+            discount: $request['discount'],
+            discountType: $request['discount_type'],
+        );
 
         if ($request['unit_price'] <= $discount) {
             $validator->after(function ($validator) {
