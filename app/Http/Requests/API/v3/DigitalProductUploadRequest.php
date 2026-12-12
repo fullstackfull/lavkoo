@@ -36,7 +36,7 @@ class DigitalProductUploadRequest extends FormRequest
                 'required',
                 'file',
                 new DisallowedExtension(),
-                'max:' . getFileUploadMaxSize(unit: 'kb'),
+                'max:' . getFileUploadMaxSize(type: 'file', unit: 'kb'),
                 'mimes:jpg,jpeg,png,gif,zip,pdf',
 
             ],

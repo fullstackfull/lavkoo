@@ -13,7 +13,7 @@ use Modules\TaxModule\app\Traits\VatTaxManagement;
 use App\Http\Requests\Concerns\ChecksBrandEntitlement;
 use App\Http\Requests\Concerns\ChecksTheEnglishProductName;
 use App\Http\Requests\Concerns\ReadsThePostedDiscount;
-use App\Http\Requests\Concerns\RefusesAnUploadTheInstallationWillNotTake;
+use App\Services\Catalog\UploadsAnInstallationWillTake;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Catalog\ProductVariantSku;
 
@@ -22,7 +22,6 @@ class ProductUpdateRequest extends FormRequest
     use ChecksBrandEntitlement;
     use ChecksTheEnglishProductName;
     use ReadsThePostedDiscount;
-    use RefusesAnUploadTheInstallationWillNotTake;
 
     use ResponseHandler;
     use VatTaxManagement;
@@ -133,6 +132,7 @@ class ProductUpdateRequest extends FormRequest
     {
         return [
             function (Validator $validator) {
+                $uploads = app(UploadsAnInstallationWillTake::class);
                 $this->validateBrandEntitlement($validator);
                 $this->refuseVariantSkusAlreadyInUse($validator);
 
@@ -341,8 +341,8 @@ class ProductUpdateRequest extends FormRequest
 
                                 $extension = strtolower($file->getClientOriginalExtension());
 
-                                if ($this->theUploadIsOverTheInstallationsLimit(file: $file)) {
-                                    $validator->errors()->add("digital_files.$index", $this->theLimitTheInstallationHas());
+                                if ($uploads->theUploadIsOverTheInstallationsLimit(file: $file)) {
+                                    $validator->errors()->add("digital_files.$index", $uploads->theLimitTheInstallationHas());
                                 }
 
                                 if (in_array($extension, $disallowedExtensions)) {
@@ -399,8 +399,8 @@ class ProductUpdateRequest extends FormRequest
                         $file = $this->file('digital_file_ready');
                         $extension = strtolower($file->getClientOriginalExtension());
 
-                        if ($this->theUploadIsOverTheInstallationsLimit(file: $file)) {
-                            $validator->errors()->add('digital_file_ready', $this->theLimitTheInstallationHas());
+                        if ($uploads->theUploadIsOverTheInstallationsLimit(file: $file)) {
+                            $validator->errors()->add('digital_file_ready', $uploads->theLimitTheInstallationHas());
                         }
 
                         if (in_array($extension, $disallowedExtensions)) {
@@ -430,10 +430,10 @@ class ProductUpdateRequest extends FormRequest
                 // getClientOriginalExtension() on a string, which is a 500 from the check that exists to refuse the file.
                 $previewFile = $this->file('preview_file');
                 if ($previewFile) {
-                    if ($this->theUploadIsOverTheInstallationsLimit(file: $previewFile)) {
-                        $validator->errors()->add('files', $this->theLimitTheInstallationHas());
-                    } elseif ($this->theUploadsExtensionIsRefused(file: $previewFile)) {
-                        $validator->errors()->add('files', $this->theExtensionsNoUploadMayCarry());
+                    if ($uploads->theUploadIsOverTheInstallationsLimit(file: $previewFile)) {
+                        $validator->errors()->add('files', $uploads->theLimitTheInstallationHas());
+                    } elseif ($uploads->theUploadsExtensionIsRefused(file: $previewFile)) {
+                        $validator->errors()->add('files', $uploads->theExtensionsNoUploadMayCarry());
                     }
                 }
 

@@ -392,8 +392,10 @@ To decide with the app team before the switch is on:
 11. **A text field is used, never layout:** every label is text added inside the element that already holds the name (or the SKU line), only while the
     switch is on; the rendered HTML with the switch off is the old one. The label of a product whose country is empty is empty. The only new column is the
     one at the end of the admin export.
-12. **The two dead v3 request classes** (`API/v3/ProductAddRequest`, `ProductUpdateRequest`, imported and never type-hinted) keep their repeated global rule;
-    the live rules are the inline ones in the controller. The guard lists them as dead code.
+12. **The two dead v3 request classes are gone.** `API/v3/ProductAddRequest` and `ProductUpdateRequest` were imported by the v3 seller
+    `ProductController` and never type-hinted, and each repeated the global `unique:products` rule the live path had already narrowed. They were deleted on
+    2026-12-12 and their two entries removed from the guard's table; the live rules are the inline ones in the controller (A7, A8), and `A1` to `A10` below
+    are unchanged -- those two classes were never counted among them.
 13. **Comparison is the database's.** `code` and `barcode` compare with the column collation (case-insensitive on a default MySQL collation), the country
     column byte for byte (`ascii_bin`), so `kw` is not `KW`. Per-country uniqueness inherits both.
 14. **The site table lives in the application** (`ProductCodeSites`), not only in the test, because the readiness command prints it. The guard's table in the

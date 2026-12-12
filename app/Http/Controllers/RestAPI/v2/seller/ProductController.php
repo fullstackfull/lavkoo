@@ -9,6 +9,7 @@ use App\Models\DealOfTheDay;
 use App\Models\FlashDealProduct;
 use App\Models\Product;
 use App\Models\Translation;
+use App\Rules\DisallowedExtension;
 use App\Rules\StoredFileNames;
 use App\Services\DigitalProductFileService;
 use App\Utils\Convert;
@@ -116,7 +117,13 @@ class ProductController extends Controller
 
         try {
             $validator = Validator::make($request->all(), [
-                'digital_file_ready' => 'required|mimes:jpg,jpeg,png,gif,zip,pdf',
+                'digital_file_ready' => [
+                    'required',
+                    'file',
+                    new DisallowedExtension(),
+                    'max:' . getFileUploadMaxSize(type: 'file', unit: 'kb'),
+                    'mimes:jpg,jpeg,png,gif,zip,pdf',
+                ],
             ]);
 
             if ($validator->errors()->count() > 0) {

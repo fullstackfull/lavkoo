@@ -14,8 +14,6 @@ use App\Contracts\Repositories\StockClearanceSetupRepositoryInterface;
 use App\Enums\WebConfigKey;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\API\v3\DigitalProductUploadRequest;
-use App\Http\Requests\API\v3\ProductAddRequest;
-use App\Http\Requests\API\v3\ProductUpdateRequest;
 use App\Http\Requests\API\v3\ProductUploadImageRequest;
 use App\Models\Author;
 use App\Models\BusinessSetting;
@@ -53,6 +51,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -60,6 +59,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Catalog\ProductVariantSku;
+use App\Services\Catalog\UploadsAnInstallationWillTake;
 
 class ProductController extends Controller
 {
@@ -634,23 +634,13 @@ class ProductController extends Controller
                 $validator->errors()->add('tax', translate('Please_add_your_product_tax') . '!');
             });
         }
-        $disallowedExtensions = getDisallowedExtensionsListArray();
-        if ($request['preview_file']) {
-            $extension = '';
-            if (is_string($request['preview_file'])) {
-                $extension = strtolower(pathinfo($request['preview_file'], PATHINFO_EXTENSION));
-            } elseif ($request['preview_file'] instanceof \Illuminate\Http\UploadedFile) {
-                $extension = strtolower($request['preview_file']->getClientOriginalExtension());
-            }
-            if (in_array($extension, $disallowedExtensions) &&  env('APP_MODE', 'dev') == 'demo') {
-                $validator->after(function ($validator) {
-                    $validator->errors()->add('files', translate('Uploading_ZIP_files_is_currently_unavailable_in_demo_mode') . '!');
-                });
-            }elseif (in_array($extension, $disallowedExtensions)) {
-                $validator->after(function ($validator) {
-                    $validator->errors()->add('files', translate('The_uploaded_file_type_is_not_supported') . '!');
-                });
-            }
+        $uploads = app(UploadsAnInstallationWillTake::class);
+        $previewFile = $this->theUploadPostedUnder(request: $request, field: 'preview_file');
+        if ($previewFile instanceof UploadedFile && $uploads->theUploadIsOverTheInstallationsLimit(file: $previewFile)) {
+            $validator->after(fn ($validator) => $validator->errors()->add('files', $uploads->theLimitTheInstallationHas()));
+        }
+        if ($uploads->theUploadsExtensionIsRefused(file: $previewFile)) {
+            $validator->after(fn ($validator) => $validator->errors()->add('files', $uploads->theRefusalForAnExtensionNoUploadMayCarry()));
         }
         if ($request['product_type'] == 'digital') {
             $digitalFileOptions = self::getDigitalVariationOptions(request: $request);
@@ -661,21 +651,12 @@ class ProductController extends Controller
                     $uniqueKey = strtolower(str_replace('-', '_', $string));
                     $fileItem = $request->file('digital_files_' . $uniqueKey);
 
-                    if ($fileItem) {
-                        $extension = '';
-                        if (is_string($fileItem)) {
-                            $extension = strtolower(pathinfo($fileItem, PATHINFO_EXTENSION));
-                        } elseif ($fileItem instanceof \Illuminate\Http\UploadedFile) {
-                            $extension = strtolower($fileItem->getClientOriginalExtension());
+                    if ($fileItem instanceof UploadedFile) {
+                        if ($uploads->theUploadIsOverTheInstallationsLimit(file: $fileItem)) {
+                            $validator->after(fn ($validator) => $validator->errors()->add('digital_files', $uploads->theLimitTheInstallationHas()));
                         }
-                        if (in_array($extension, $disallowedExtensions) &&  env('APP_MODE', 'dev') == 'demo') {
-                            $validator->after(function ($validator) {
-                                $validator->errors()->add('digital_files', translate('Uploading_ZIP_files_is_currently_unavailable_in_demo_mode') . '!');
-                            });
-                        } elseif (in_array($extension, $disallowedExtensions)) {
-                            $validator->after(function ($validator) {
-                                $validator->errors()->add('digital_files', translate('The_uploaded_file_type_is_not_supported'). '!');
-                            });
+                        if ($uploads->theUploadsExtensionIsRefused(file: $fileItem)) {
+                            $validator->after(fn ($validator) => $validator->errors()->add('digital_files', $uploads->theRefusalForAnExtensionNoUploadMayCarry()));
                         }
                     }
                 }
@@ -737,21 +718,12 @@ class ProductController extends Controller
         ];
 
         if ($request['product_type'] == 'digital' && $request['digital_product_type'] == 'ready_product' && $request['digital_file_ready']) {
-            $digitalFileExtension = '';
-            if (is_string($request['digital_file_ready'])) {
-                $digitalFileExtension = strtolower(pathinfo($request['digital_file_ready'], PATHINFO_EXTENSION));
-            } elseif ($request['digital_file_ready'] instanceof \Illuminate\Http\UploadedFile) {
-                $digitalFileExtension = strtolower($request['digital_file_ready']->getClientOriginalExtension());
+            $digitalFile = $this->theUploadPostedUnder(request: $request, field: 'digital_file_ready');
+            if ($digitalFile instanceof UploadedFile && $uploads->theUploadIsOverTheInstallationsLimit(file: $digitalFile)) {
+                $validator->after(fn ($validator) => $validator->errors()->add('files', $uploads->theLimitTheInstallationHas()));
             }
-            if (in_array($digitalFileExtension, $disallowedExtensions) && env('APP_MODE', 'dev') == 'demo') {
-                $validator->after(function ($validator) {
-                    $validator->errors()->add('files', translate('Uploading_ZIP_files_is_currently_unavailable_in_demo_mode') . '!');
-                });
-            }
-            if(in_array($digitalFileExtension, $disallowedExtensions)) {
-                $validator->after(function ($validator) {
-                    $validator->errors()->add('files', translate('The_uploaded_file_type_is_not_supported') . '!');
-                });
+            if ($uploads->theUploadsExtensionIsRefused(file: $digitalFile)) {
+                $validator->after(fn ($validator) => $validator->errors()->add('files', $uploads->theRefusalForAnExtensionNoUploadMayCarry()));
             }
             $productArray['digital_file_ready'] = $request['digital_file_ready'];
             $productArray['digital_file_ready_storage_type'] = $storage;
@@ -1094,25 +1066,13 @@ class ProductController extends Controller
             });
         }
 
-        $disallowedExtensions = getDisallowedExtensionsListArray();
-        if ($request['preview_file']) {
-            $extension = '';
-            if (is_string($request['preview_file'])) {
-                $extension = strtolower(pathinfo($request['preview_file'], PATHINFO_EXTENSION));
-            } elseif ($request['preview_file'] instanceof \Illuminate\Http\UploadedFile) {
-                $extension = strtolower($request['preview_file']->getClientOriginalExtension());
-            }
-
-            if (in_array($extension, $disallowedExtensions) && env('APP_MODE', 'dev') == 'demo') {
-                $validator->after(function ($validator) {
-                    $validator->errors()->add('files', translate('Uploading_ZIP_files_is_currently_unavailable_in_demo_mode') . '!');
-                });
-            }
-            if (in_array($extension, $disallowedExtensions)) {
-                $validator->after(function ($validator) {
-                    $validator->errors()->add('files', translate('The_uploaded_file_type_is_not_supported') . '!');
-                });
-            }
+        $uploads = app(UploadsAnInstallationWillTake::class);
+        $previewFile = $this->theUploadPostedUnder(request: $request, field: 'preview_file');
+        if ($previewFile instanceof UploadedFile && $uploads->theUploadIsOverTheInstallationsLimit(file: $previewFile)) {
+            $validator->after(fn ($validator) => $validator->errors()->add('files', $uploads->theLimitTheInstallationHas()));
+        }
+        if ($uploads->theUploadsExtensionIsRefused(file: $previewFile)) {
+            $validator->after(fn ($validator) => $validator->errors()->add('files', $uploads->theRefusalForAnExtensionNoUploadMayCarry()));
         }
 
         // Digital files validation
@@ -1124,21 +1084,12 @@ class ProductController extends Controller
                     $string = $combinationKey . '-' . str_replace(' ', '', $item);
                     $uniqueKey = strtolower(str_replace('-', '_', $string));
                     $fileItem = $request->file('digital_files_' . $uniqueKey);
-                    if ($fileItem) {
-                        $extension = '';
-                        if (is_string($fileItem)) {
-                            $extension = strtolower(pathinfo($fileItem, PATHINFO_EXTENSION));
-                        } elseif ($fileItem instanceof \Illuminate\Http\UploadedFile) {
-                            $extension = strtolower($fileItem->getClientOriginalExtension());
+                    if ($fileItem instanceof UploadedFile) {
+                        if ($uploads->theUploadIsOverTheInstallationsLimit(file: $fileItem)) {
+                            $validator->after(fn ($validator) => $validator->errors()->add('digital_files', $uploads->theLimitTheInstallationHas()));
                         }
-                        if (in_array($extension, $disallowedExtensions) && env('APP_MODE', 'dev') == 'demo') {
-                            $validator->after(function ($validator) {
-                                $validator->errors()->add('digital_files', translate('Uploading_ZIP_files_is_currently_unavailable_in_demo_mode') . '!');
-                            });
-                        } elseif (in_array($extension, $disallowedExtensions)) {
-                            $validator->after(function ($validator) {
-                                $validator->errors()->add('digital_files', translate('The_uploaded_file_type_is_not_supported') . '!');
-                            });
+                        if ($uploads->theUploadsExtensionIsRefused(file: $fileItem)) {
+                            $validator->after(fn ($validator) => $validator->errors()->add('digital_files', $uploads->theRefusalForAnExtensionNoUploadMayCarry()));
                         }
                     }
                 }
@@ -1250,22 +1201,12 @@ class ProductController extends Controller
 
         if ($request->product_type == 'digital') {
             if ($request->digital_product_type == 'ready_product' && $request->digital_file_ready) {
-                $digitalFileExtension = '';
-                if (is_string($request['digital_file_ready'])) {
-                    $digitalFileExtension = strtolower(pathinfo($request['digital_file_ready'], PATHINFO_EXTENSION));
-                } elseif ($request['digital_file_ready'] instanceof \Illuminate\Http\UploadedFile) {
-                    $digitalFileExtension = strtolower($request['digital_file_ready']->getClientOriginalExtension());
+                $digitalFile = $this->theUploadPostedUnder(request: $request, field: 'digital_file_ready');
+                if ($digitalFile instanceof UploadedFile && $uploads->theUploadIsOverTheInstallationsLimit(file: $digitalFile)) {
+                    $validator->after(fn ($validator) => $validator->errors()->add('files', $uploads->theLimitTheInstallationHas()));
                 }
-
-                if (in_array($digitalFileExtension, $disallowedExtensions) && env('APP_MODE', 'dev') == 'demo') {
-                    $validator->after(function ($validator) {
-                        $validator->errors()->add('files', translate('Uploading_ZIP_files_is_currently_unavailable_in_demo_mode') . '!');
-                    });
-                }
-                if (in_array($digitalFileExtension, $disallowedExtensions)) {
-                    $validator->after(function ($validator) {
-                        $validator->errors()->add('files', translate('The_uploaded_file_type_is_not_supported'). '!');
-                    });
+                if ($uploads->theUploadsExtensionIsRefused(file: $digitalFile)) {
+                    $validator->after(fn ($validator) => $validator->errors()->add('files', $uploads->theRefusalForAnExtensionNoUploadMayCarry()));
                 }
                 $productArray += [
                     'digital_file_ready' => $request->digital_file_ready,
@@ -2154,5 +2095,17 @@ class ProductController extends Controller
 
             $validator->errors()->add('brand_id', translate('brand_claim_required_to_list_under_this_brand') . '!');
         };
+    }
+
+    /**
+     * What a product field holds is either the upload itself or the name of a file uploaded earlier through
+     * `upload_digital_product`; a sender who posts anything else -- an array, a number -- carries no extension at all, which is
+     * what the six hand-written ladders this replaced answered with an empty string.
+     */
+    private function theUploadPostedUnder(Request $request, string $field): UploadedFile|string|null
+    {
+        $posted = $request[$field];
+
+        return $posted instanceof UploadedFile || is_string($posted) ? $posted : null;
     }
 }

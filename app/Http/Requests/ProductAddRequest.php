@@ -13,7 +13,7 @@ use Modules\TaxModule\app\Traits\VatTaxManagement;
 use App\Http\Requests\Concerns\ChecksBrandEntitlement;
 use App\Http\Requests\Concerns\ChecksTheEnglishProductName;
 use App\Http\Requests\Concerns\ReadsThePostedDiscount;
-use App\Http\Requests\Concerns\RefusesAnUploadTheInstallationWillNotTake;
+use App\Services\Catalog\UploadsAnInstallationWillTake;
 use App\Rules\StoredFileNames;
 
 class ProductAddRequest extends Request
@@ -21,7 +21,6 @@ class ProductAddRequest extends Request
     use ChecksBrandEntitlement;
     use ChecksTheEnglishProductName;
     use ReadsThePostedDiscount;
-    use RefusesAnUploadTheInstallationWillNotTake;
 
     use ResponseHandler;
     use VatTaxManagement;
@@ -127,6 +126,7 @@ class ProductAddRequest extends Request
     {
         return [
             function (Validator $validator) {
+                $uploads = app(UploadsAnInstallationWillTake::class);
                 $this->validateBrandEntitlement($validator);
                 $this->refuseVariantSkusAlreadyInUse($validator);
 
@@ -297,8 +297,8 @@ class ProductAddRequest extends Request
 
                                 $extension = strtolower($file->getClientOriginalExtension());
 
-                                if ($this->theUploadIsOverTheInstallationsLimit(file: $file)) {
-                                    $validator->errors()->add("digital_files.$index", $this->theLimitTheInstallationHas());
+                                if ($uploads->theUploadIsOverTheInstallationsLimit(file: $file)) {
+                                    $validator->errors()->add("digital_files.$index", $uploads->theLimitTheInstallationHas());
                                 }
 
                                 if (in_array($extension, $disallowedExtensions)) {
@@ -350,8 +350,8 @@ class ProductAddRequest extends Request
                     $file = $this->file('digital_file_ready');
                     $extension = strtolower($file->getClientOriginalExtension());
 
-                    if ($this->theUploadIsOverTheInstallationsLimit(file: $file)) {
-                        $validator->errors()->add('digital_file_ready', $this->theLimitTheInstallationHas());
+                    if ($uploads->theUploadIsOverTheInstallationsLimit(file: $file)) {
+                        $validator->errors()->add('digital_file_ready', $uploads->theLimitTheInstallationHas());
                     }
 
                     if (in_array($extension, $disallowedExtensions)) {
@@ -368,10 +368,10 @@ class ProductAddRequest extends Request
                 // sender's own case. The edit form of the same product already lower-cased it; the image check here already does both.
                 $previewFile = $this->file('preview_file');
                 if ($previewFile) {
-                    if ($this->theUploadIsOverTheInstallationsLimit(file: $previewFile)) {
-                        $validator->errors()->add('files', $this->theLimitTheInstallationHas());
-                    } elseif ($this->theUploadsExtensionIsRefused(file: $previewFile)) {
-                        $validator->errors()->add('files', $this->theExtensionsNoUploadMayCarry());
+                    if ($uploads->theUploadIsOverTheInstallationsLimit(file: $previewFile)) {
+                        $validator->errors()->add('files', $uploads->theLimitTheInstallationHas());
+                    } elseif ($uploads->theUploadsExtensionIsRefused(file: $previewFile)) {
+                        $validator->errors()->add('files', $uploads->theExtensionsNoUploadMayCarry());
                     }
                 }
 
