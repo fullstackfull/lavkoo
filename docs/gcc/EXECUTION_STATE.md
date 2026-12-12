@@ -10799,6 +10799,29 @@ The census is at 22 rows, 4 of them unread, and three of the four are the coupon
 
 Checks: the new test 37 tests / 49 assertions green, red before the fix on exactly the four named above.
 
+## Round 19, hundred and twenty-first pass -- a method call read as a field, and an array union read as arithmetic
+
+The fourth unread row of the posted-figure census was `UserProfileController::addressAttributes() only +`, and reading
+it found no figure at all. The site is
+
+    ] + $request->only('zip');
+
+where the `+` unions two arrays and `only` is a METHOD. The census special-cases the four readers that NAME a field --
+`input`, `get`, `post`, `query` -- and read every other word after the arrow as a property, so `only` became a field
+and its union became arithmetic. It now skips a `$request->name(` that is not one of those four. Measured: 22 rows to
+21, that row and nothing else.
+
+One consequence belongs in the tool's own list of blind spots, and is now there: a figure read through a CASTING reader
+(`$request->float('x') * 2`, `$request->integer('qty') + 1`) is invisible to this census. That is the right silence --
+the cast is the bound, and `$request->float('banana')` is 0.0 rather than a TypeError -- but a reader of the register
+should not have to work it out.
+
+What is left is 21 rows, 3 of them unread, and all three are `CouponService::checkConditions`, whose `min_purchase`
+condition CLAUDE.md forbids this branch from changing. Every other line of the census is answered with where its bound
+is.
+
+Checks: the register test 22 tests / 44 assertions green.
+
 ## Round 19, the two documentation commits of this stretch
 
 `721cdd4d` corrected the handoff, whose §1 named a tip eight commits old, and gave MERGE-VERSUS-DEPLOY's §8 the

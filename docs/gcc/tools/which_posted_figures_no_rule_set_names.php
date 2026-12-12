@@ -46,6 +46,9 @@
  *  - A value handed to a function of this tree's own whose parameter is typed `float` is not reported either: only PHP's own numeric
  *    built-ins are read, because resolving an instance call's class is the flow analysis the first point rules out. Five clearance sites
  *    that hand a posted figure to `currencyConverter(float|null)` were found by hand and are recorded in the register.
+ *  - A figure read through one of the request's own CASTING readers -- `$request->float('x') * 2`, `$request->integer('qty') + 1` -- is
+ *    not reported, because only `input`, `get`, `post` and `query` name a field here and every other `$request->name(` is read as the
+ *    method call it is. That is the right silence: the cast IS the bound, and `$request->float('banana')` is 0.0 and not a TypeError.
  *
  * Each hit is a question to answer by reading, and the answers live in `tests/Unit/Ci/EveryPostedFigureNoRuleSetNamesIsAccountedForTest`,
  * which pins both the count and each line's reason, the same way the unbounded-figure register pins its own family.
@@ -579,6 +582,13 @@ function postedFiguresUsedIn(array $tokens, array $significant, array $position,
                         $after++;
                     }
                 } else {
+                    // A METHOD call, not a property: `$request->only('zip')`, `$request->has('x')`, `$request->ajax()`. The word after the
+                    // arrow is the method's name and no field is named, so reading it as one invented a field called `only` -- whose
+                    // `+` was an array union and not arithmetic at all. The four readers above are the only ones that name a field.
+                    [, $t3] = $next($at + 3) ?? [null, null];
+                    if ((is_array($t3) ? $t3[1] : $t3) === '(') {
+                        continue;
+                    }
                     $field = $t2[1];
                     $after = $at + 2;
                 }

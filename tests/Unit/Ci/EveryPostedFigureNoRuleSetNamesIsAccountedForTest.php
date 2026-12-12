@@ -78,8 +78,8 @@ use Tests\TestCase;
  * behind the till door that the commit before this one shut.
  *
  * What is left below is no longer one family. `CouponService::checkConditions` is money; the rest are stock and catalogue figures on
- * seller and admin screens. Each wants reading on its own terms. The census reports 22 rows now; 4 of them are still unread, against
- * the 52 this register opened with.
+ * seller and admin screens. Each wants reading on its own terms. The census reports 21 rows now; 3 of them are still unread, against
+ * the 52 this register opened with, and all three of those are `CouponService::checkConditions`.
  *
  * The blind spot named two paragraphs up -- a figure handed straight to something typed, with no operator beside it -- is half closed, and
  * closing it is why the count went UP by two while nothing was broken. The census now reads a posted value handed to one of PHP's own
@@ -106,6 +106,13 @@ use Tests\TestCase;
  * paginator answers a Collection, so the filter only ever saw the twenty rows already fetched. `App\Services\Catalogue\RatingFilter`
  * is the one judge now, five whole stars or no filter, applied in the query where the no-op closure was
  * (`ARatingFilterIsAWholeNumberOfStarsTest`, which drives the list query for each star).
+ *
+ * `UserProfileController::addressAttributes() only +` left the same day and was never a figure at all: the site is
+ * `] + $request->only('zip');`, where the `+` unions two arrays and `only` is a METHOD. The census special-cased the four readers that
+ * name a field -- `input`, `get`, `post`, `query` -- and read every other word after the arrow as a property, so a method call became a
+ * field called `only`. It now skips a `$request->name(` that is not one of those four. One consequence is worth stating: a figure read
+ * through a CASTING reader (`$request->float('x') * 2`) is invisible here now, and that is the right silence, because the cast is the
+ * bound -- `$request->float('banana')` is 0.0 and not a TypeError.
  *
  * The one that left on 2026-12-12 was `Web/UserLoyaltyController::getLoyaltyCurrencyAmount amount *`, and it was worth the walk: the
  * figure beside the loyalty conversion box was a third inline copy of an arithmetic the platform already keeps in one class, and on a
@@ -226,7 +233,6 @@ class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
      * @var list<string>
      */
     private const NOT_YET_READ = [
-        "app/Http/Controllers/Web/UserProfileController.php\taddressAttributes()\tonly\t+",
         "app/Services/CouponService.php\tcheckConditions()\tdiscount\t>",
         "app/Services/CouponService.php\tcheckConditions()\tdiscount\t>=",
         "app/Services/CouponService.php\tcheckConditions()\tmin_purchase\t>",
