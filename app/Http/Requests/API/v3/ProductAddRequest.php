@@ -4,6 +4,7 @@ namespace App\Http\Requests\API\v3;
 
 use App\Traits\ResponseHandler;
 use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\Concerns\RefusesAnUploadTheInstallationWillNotTake;
 use App\Rules\DisallowedExtension;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\UploadedFile;
@@ -11,6 +12,7 @@ use Modules\TaxModule\app\Traits\VatTaxManagement;
 
 class ProductAddRequest extends FormRequest
 {
+    use RefusesAnUploadTheInstallationWillNotTake;
     use ResponseHandler;
     use VatTaxManagement;
     public function authorize(): bool
@@ -74,16 +76,15 @@ class ProductAddRequest extends FormRequest
             if ($productWiseTax && (!isset($this->tax_ids) || empty(json_decode($this->tax_ids, true)))) {
                 $validator->errors()->add('tax', translate('Please_add_your_product_tax') . '!');
             }
-            if ($this->preview_file) {
-                $disallowedExtensions = ['php', 'java', 'js', 'html', 'exe', 'sh'];
-                $maxFileSize = 10 * 1024 * 1024; // 10 MB in bytes
-                $extension = $this->preview_file->getClientOriginalExtension();
-                $fileSize = $this->preview_file->getSize();
-
-                if ($fileSize > $maxFileSize) {
-                    $validator->errors()->add('files', translate('File_size_exceeds_the_maximum_limit_of_10MB') . '!');
-                } elseif (in_array($extension, $disallowedExtensions)) {
-                    $validator->errors()->add('files', translate('Files_with_extensions_like') . (' .php,.java,.js,.html,.exe,.sh ') . translate('are_not_supported') . '!');
+            // The same three questions the web form asks of this field, and read as a FILE: `$this->preview_file` is whatever the
+            // post carried, so a plain string in it called getClientOriginalExtension() on a string -- a 500 from the check that
+            // exists to refuse the file.
+            $previewFile = $this->file('preview_file');
+            if ($previewFile) {
+                if ($this->theUploadIsOverTheInstallationsLimit(file: $previewFile)) {
+                    $validator->errors()->add('files', $this->theLimitTheInstallationHas());
+                } elseif ($this->theUploadsExtensionIsRefused(file: $previewFile)) {
+                    $validator->errors()->add('files', $this->theExtensionsNoUploadMayCarry());
                 }
             }
             $discount = $this->discount_type == 'percent' ? (($this->unit_price / 100) * $this->discount) : $this->discount;

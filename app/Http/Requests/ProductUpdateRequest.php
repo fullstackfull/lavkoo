@@ -13,6 +13,7 @@ use Modules\TaxModule\app\Traits\VatTaxManagement;
 use App\Http\Requests\Concerns\ChecksBrandEntitlement;
 use App\Http\Requests\Concerns\ChecksTheEnglishProductName;
 use App\Http\Requests\Concerns\ReadsThePostedDiscount;
+use App\Http\Requests\Concerns\RefusesAnUploadTheInstallationWillNotTake;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Catalog\ProductVariantSku;
 
@@ -21,6 +22,7 @@ class ProductUpdateRequest extends FormRequest
     use ChecksBrandEntitlement;
     use ChecksTheEnglishProductName;
     use ReadsThePostedDiscount;
+    use RefusesAnUploadTheInstallationWillNotTake;
 
     use ResponseHandler;
     use VatTaxManagement;
@@ -332,21 +334,15 @@ class ProductUpdateRequest extends FormRequest
                             $this['product_type'] === 'digital' &&
                             $this->hasFile('digital_files')
                         ) {
-                            $maxFileSize = 10 * 1024 * 1024; // 10 MB
-
                             foreach ($this->file('digital_files') as $index => $file) {
                                 if (!$file) {
                                     continue;
                                 }
 
                                 $extension = strtolower($file->getClientOriginalExtension());
-                                $fileSize = $file->getSize();
 
-                                if ($fileSize > $maxFileSize) {
-                                    $validator->errors()->add(
-                                        "digital_files.$index",
-                                        translate('File_size_exceeds_the_maximum_limit_of_10MB') . '!'
-                                    );
+                                if ($this->theUploadIsOverTheInstallationsLimit(file: $file)) {
+                                    $validator->errors()->add("digital_files.$index", $this->theLimitTheInstallationHas());
                                 }
 
                                 if (in_array($extension, $disallowedExtensions)) {
@@ -400,16 +396,11 @@ class ProductUpdateRequest extends FormRequest
 
                     if ($this['product_type'] === 'digital' && $this['digital_product_type'] === 'ready_product' && $this->hasFile('digital_file_ready')) {
 
-                        $maxFileSize = getFileUploadMaxSize(type:'file', unit: 'kb');
                         $file = $this->file('digital_file_ready');
                         $extension = strtolower($file->getClientOriginalExtension());
-                        $fileSize = $file->getSize() / 1024;
 
-                        if ($fileSize > $maxFileSize) {
-                            $validator->errors()->add(
-                                'digital_file_ready',
-                                translate('File_size_exceeds_the_maximum_limit_of_').getFileUploadMaxSize(type:'file') . '!'
-                            );
+                        if ($this->theUploadIsOverTheInstallationsLimit(file: $file)) {
+                            $validator->errors()->add('digital_file_ready', $this->theLimitTheInstallationHas());
                         }
 
                         if (in_array($extension, $disallowedExtensions)) {
@@ -439,22 +430,10 @@ class ProductUpdateRequest extends FormRequest
                 // getClientOriginalExtension() on a string, which is a 500 from the check that exists to refuse the file.
                 $previewFile = $this->file('preview_file');
                 if ($previewFile) {
-                    $maxFileSize = 10 * 1024 * 1024; // 10 MB
-                    $extension = strtolower($previewFile->getClientOriginalExtension());
-                    $fileSize = $previewFile->getSize();
-
-                    if ($fileSize > $maxFileSize) {
-                        $validator->errors()->add(
-                            'files',
-                            translate('File_size_exceeds_the_maximum_limit_of_10MB') . '!'
-                        );
-                    } elseif (in_array($extension, $disallowedExtensions)) {
-                        $validator->errors()->add(
-                            'files',
-                            translate('Files_with_extensions_like') .
-                            ' (' . implode(', ', array_map(fn($ext) => '.' . $ext, $disallowedExtensions)) . ') ' .
-                            translate('are_not_supported') . '!'
-                        );
+                    if ($this->theUploadIsOverTheInstallationsLimit(file: $previewFile)) {
+                        $validator->errors()->add('files', $this->theLimitTheInstallationHas());
+                    } elseif ($this->theUploadsExtensionIsRefused(file: $previewFile)) {
+                        $validator->errors()->add('files', $this->theExtensionsNoUploadMayCarry());
                     }
                 }
 
