@@ -10455,6 +10455,19 @@ paths by the line each wrote. The census needed correcting once before it could 
 `$product->current_stock = ...` but not `'current_stock' => ...`, so it caught v2 and not v3, which is the same class of miss as
 the comment-stripping one two passes ago -- a census is only as wide as the forms it spells.
 
+The 2,085-test net over the change then reported one red, and it was the right kind. The characterization test of the pass
+before -- `AShelfFigureIsAWholeNumberOfUnitsTest::test_the_product_forms_still_answer_the_figure_their_own_way` -- existed to
+pin that these six forms still took `abs()`, and said in its own words that the commit which changed them had to change it and
+say so. So it was rewritten and not deleted. `THE_FORMS_STILL_TO_READ`, which mapped each form to the shape of its defect
+(`abs` or `raw`), is now `THE_FORMS_AND_WHAT_BOUNDS_THEM`, mapping each form to the file that names the rule set answering for
+it: the two panel builders to `ProductAddRequest` and `ProductUpdateRequest`, the four API methods to their own controller. The
+test now asserts the opposite of what it used to assert -- no form takes `abs()` of the posted shelf figure, and every form has
+an owner which asks the question -- while keeping the one clause that did not change, that none of the six asks
+`unitsOnTheShelf()`, because that judge answers for one figure under a name the code knows and a form invents
+`qty_<combination>`. Proved both ways: green on this tree, and with `app/` checked out at `634457c7~1` it fails on
+`getAddProductData` by name. A characterization test is a record of a defect, so closing the defect is a change to the record,
+and the record is what makes the change visible.
+
 ## Round 19, the two documentation commits of this stretch
 
 `721cdd4d` corrected the handoff, whose §1 named a tip eight commits old, and gave MERGE-VERSUS-DEPLOY's §8 the

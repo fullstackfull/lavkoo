@@ -48,12 +48,15 @@ use Tests\TestCase;
  * so every reader already gets the humanised English key; it is one of the 1,198 the branch measured and left, because the wording of an
  * untranslated key is the owner's to choose and not a session's. The rule is a defect and is fixed here; the sentence is not.
  *
- * A fifth group of sites answers differently again and is left for its own commit: `ProductService::getAddProductData` and
- * `getUpdateProductData`, and the add paths of seller API v2 and v3, cast to `(int)` and then take `abs()`. `abs((int) 'banana')` is 0, so
- * a word empties the shelf silently; `abs((int) '-5')` is 5, so a posted -5 becomes a shelf of FIVE units -- the opposite sign, stored as
- * a fact. Those are the product add and edit forms rather than the stock screens, they have validators of their own to be named in, and a
- * seller who posts a negative there is currently told nothing at all. The last test here pins that they still do it, so the commit that
- * changes them has to change this test and say so.
+ * The fifth group of sites answered differently again, and `634457c7` closed it: `ProductService::getAddProductData` and
+ * `getUpdateProductData`, and the add and edit paths of seller API v2 and v3, cast to `(int)` and then took `abs()`. `abs((int) 'banana')`
+ * is 0, so a word emptied the shelf silently; `abs((int) '-5')` was 5, so a posted -5 became a shelf of FIVE units -- the opposite sign,
+ * stored as a fact. Those six are bounded now, but NOT by the judge above, and deliberately so: a product form posts a top-level
+ * `current_stock` AND one `qty_<combination>` per variant, under names the form invents, so what answers for them is
+ * `ShelfQuantity::rulesForThePostedFigures()` -- a rule set built from the posted field names and named in each form's own validator. The
+ * last test here pins that none of the six flips a sign any more and that each has an owner which asks the question; what each form
+ * answers to each figure, and what the shelf of a product with variants is, are driven form by form in
+ * `TheProductFormsAgreeOnWhatTheShelfIsTest`.
  */
 class AShelfFigureIsAWholeNumberOfUnitsTest extends TestCase
 {
@@ -84,14 +87,18 @@ class AShelfFigureIsAWholeNumberOfUnitsTest extends TestCase
         'app/Http/Controllers/RestAPI/v3/seller/ProductController.php::updateRestockQuantity',
     ];
 
-    /** The product forms, left for their own commit: four take `abs()`, two write the posted figure raw. */
-    private const THE_FORMS_STILL_TO_READ = [
-        'app/Services/ProductService.php::getAddProductData' => 'abs',
-        'app/Services/ProductService.php::getUpdateProductData' => 'abs',
-        'app/Http/Controllers/RestAPI/v2/seller/ProductController.php::add_new' => 'abs',
-        'app/Http/Controllers/RestAPI/v3/seller/ProductController.php::add_new' => 'abs',
-        'app/Http/Controllers/RestAPI/v2/seller/ProductController.php::update' => 'raw',
-        'app/Http/Controllers/RestAPI/v3/seller/ProductController.php::updateProduct' => 'raw',
+    /** The six product forms, each with the file that names the rule set bounding the figures that form posts. */
+    private const THE_FORMS_AND_WHAT_BOUNDS_THEM = [
+        'app/Services/ProductService.php::getAddProductData' => 'app/Http/Requests/ProductAddRequest.php',
+        'app/Services/ProductService.php::getUpdateProductData' => 'app/Http/Requests/ProductUpdateRequest.php',
+        'app/Http/Controllers/RestAPI/v2/seller/ProductController.php::add_new'
+            => 'app/Http/Controllers/RestAPI/v2/seller/ProductController.php',
+        'app/Http/Controllers/RestAPI/v3/seller/ProductController.php::add_new'
+            => 'app/Http/Controllers/RestAPI/v3/seller/ProductController.php',
+        'app/Http/Controllers/RestAPI/v2/seller/ProductController.php::update'
+            => 'app/Http/Controllers/RestAPI/v2/seller/ProductController.php',
+        'app/Http/Controllers/RestAPI/v3/seller/ProductController.php::updateProduct'
+            => 'app/Http/Controllers/RestAPI/v3/seller/ProductController.php',
     ];
 
     protected function setUp(): void
@@ -282,7 +289,7 @@ class AShelfFigureIsAWholeNumberOfUnitsTest extends TestCase
         }
         sort($found);
 
-        $accounted = [...self::JUDGED, ...array_keys(self::THE_FORMS_STILL_TO_READ)];
+        $accounted = [...self::JUDGED, ...array_keys(self::THE_FORMS_AND_WHAT_BOUNDS_THEM)];
         sort($accounted);
 
         $this->assertSame(
@@ -290,7 +297,7 @@ class AShelfFigureIsAWholeNumberOfUnitsTest extends TestCase
             $found,
             'a method writes products.current_stock from a posted figure and is in neither list: either it asks'
             . ' ShelfQuantity::unitsOnTheShelf() and belongs in JUDGED, or it is a product form and belongs in'
-            . ' THE_FORMS_STILL_TO_READ with what it currently does to the figure',
+            . ' THE_FORMS_AND_WHAT_BOUNDS_THEM with the file that names the rule set bounding its posted figures',
         );
         $this->assertCount(10, $found, 'ten methods write this one column from a figure a caller posted');
     }
@@ -316,21 +323,19 @@ class AShelfFigureIsAWholeNumberOfUnitsTest extends TestCase
     }
 
     /**
-     * The product forms, pinned so that changing them is a decision and not a drift.
+     * The product forms, pinned the other way round from how they first went in: none of the six flips the sign of the figure it was
+     * posted, and each has a named owner which asks the question for it.
      *
-     * Four take `abs((int) $posted)`: a word becomes 0, so the shelf empties silently, and a posted -5 becomes a shelf of FIVE --
-     * the opposite sign, stored as a fact. The other two write the posted figure with nothing asked of it at all, exactly as
-     * `updateProductQuantity` did before this commit. Both of those are the EDIT paths, and they hold a second defect worth its own
-     * reading: `$stock_count` is computed above the write (summing the variation quantities, or casting the posted figure) and then
-     * never read, while the write takes `$request->current_stock` raw -- so editing a product with variations throws the variation
-     * total away, where the matching ADD path uses it.
+     * They do not ask `unitsOnTheShelf()`, and should not. That judge answers for ONE figure arriving under a name the code knows; a
+     * product form posts a top-level `current_stock` and one `qty_<combination>` per variant under names the form invents, so what
+     * bounds it is a rule set built from the posted field names. The judge still decides the four stock screens above, which post one
+     * figure and nothing else.
      */
-    public function test_the_product_forms_still_answer_the_figure_their_own_way(): void
+    public function test_no_product_form_flips_the_sign_of_the_figure_it_was_posted(): void
     {
-        $this->assertSame(0, abs((int) 'banana'), 'a word cast to an integer is 0, so abs() cannot tell it from an empty shelf');
-        $this->assertSame(5, abs((int) '-5'), 'abs() turns a posted -5 into a shelf of five units');
+        $this->assertSame(5, abs((int) '-5'), 'abs() turns a posted -5 into a shelf of five units, which is what these six forms did');
 
-        foreach (self::THE_FORMS_STILL_TO_READ as $form => $shape) {
+        foreach (self::THE_FORMS_AND_WHAT_BOUNDS_THEM as $form => $owner) {
             [$file, $method] = explode('::', $form);
             $code = $this->methodsThatWriteTheShelf($file)[$method] ?? '';
 
@@ -338,12 +343,20 @@ class AShelfFigureIsAWholeNumberOfUnitsTest extends TestCase
             $this->assertStringNotContainsString(
                 'ShelfQuantity::unitsOnTheShelf(',
                 $code,
-                $form . ' now asks the judge, which is the right answer -- move it into JUDGED and drive it',
+                $form . ' asks the one-figure judge, which cannot answer for the variant quantities this same form posts',
             );
             $this->assertSame(
-                $shape === 'abs' ? 1 : 0,
-                preg_match_all('/abs\(\$stock_?[Cc]ount\)/', $code),
-                $form . ' no longer handles the figure the way this test records (' . $shape . ')',
+                0,
+                preg_match_all(
+                    '/abs\(\s*(?:\(int\)\s*)?(?:\$stock_?[Cc]ount|\$request(?:\[\'current_stock\'\]|->current_stock))/',
+                    $code,
+                ),
+                $form . ' takes abs() of the posted shelf figure again, so a posted -5 is stored as a shelf of five units',
+            );
+            $this->assertStringContainsString(
+                'ShelfQuantity::rulesForThePostedFigures(',
+                (string) file_get_contents(base_path($owner)),
+                $form . ' writes the shelf and ' . $owner . ' is recorded as what bounds its figures, but that file asks nothing',
             );
         }
     }
