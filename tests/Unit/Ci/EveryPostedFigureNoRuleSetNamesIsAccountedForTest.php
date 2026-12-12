@@ -78,9 +78,8 @@ use Tests\TestCase;
  * behind the till door that the commit before this one shut.
  *
  * What is left below is no longer one family. The `ProductListController` / `ShopViewController` price filters are reads rather than
- * writes; `CouponService::checkConditions`, `PayoutService::openApprovalIfLarge` and `GatewayRefundLink::refundRequestOf` are money; the
- * rest are stock and catalogue figures on seller and admin screens. Each wants reading on its own terms. The census reports 36 rows now;
- * 20 of them are still unread, against the 52 this register opened with.
+ * writes; `CouponService::checkConditions` is money; the rest are stock and catalogue figures on seller and admin screens. Each wants
+ * reading on its own terms. The census reports 33 rows now; 17 of them are still unread, against the 52 this register opened with.
  *
  * The one that left on 2026-12-12 was `Web/UserLoyaltyController::getLoyaltyCurrencyAmount amount *`, and it was worth the walk: the
  * figure beside the loyalty conversion box was a third inline copy of an arithmetic the platform already keeps in one class, and on a
@@ -100,7 +99,22 @@ use Tests\TestCase;
  * methods with no rule set anywhere, and bounding them took the two `WebController` `offset +` rows out of this census as well, because
  * `$request->validate()` now names the fields it was watching. Those fourteen are in
  * `tests/Feature/Api/AnOptionalPageIsStillAskedForInNumbersTest.php`, and they ask `nullable` rather than `required`, because a call that
- * sends no paging at all has answered on every one of them since the first commit.
+ * sends no paging at all has answered on every one of them since the first commit. *
+ * The last three to leave on 2026-12-12 were not bounded: they were never posted figures. `PayoutService::openApprovalIfLarge` takes a
+ * `VendorPayoutRequest` MODEL row, `GatewayRefundLink::refundRequestOf` names its arrow function's database row `$request`, and
+ * `PaymentsPanel::amountMismatch` iterates ledger rows into `$request`. The census read `$request->amount` in all three as a figure a
+ * caller posted, so it printed three lines that no validator could ever have answered, because the figure is a column. It now asks
+ * whether `$request` in a unit IS the HTTP request: the unit's own signature must introduce it, and where it gives it a concrete class,
+ * that class must be `Request` or a FormRequest this tree declares. A closure's `use ($request)` passes, which is how a controller's
+ * transaction closure keeps the real one -- and so does a WEAK type, because `CouponService::checkConditions(object $request)`,
+ * `CartService::getQuantityAndUpdateTime(object $request, ...)` and `ProductListController::default_theme(object|array $request, ...)`
+ * are handed the real request as `object`. That mattered: the first cut of the rule treated `object` as a disqualifying type and
+ * silenced nine rows instead of three, six of them genuine, which is why the removals were read one by one before the rule was kept.
+ *
+ * The seven withdrawal `amount >` lines are now driven rather than merely read: `AWithdrawalAmountIsANumberBeforeItMovesMoneyTest`
+ * posts six figures that are not an amount at all five write paths and asserts the wallet and the pending request stay as they were.
+ * With the service's `is_numeric` removed, the three API routes answer 200 and file a withdrawal for `banana`, while the two panel
+ * paths stay green on their own FormRequest. That is the difference between a reason and a measurement.
  */
 class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
 {
@@ -115,7 +129,7 @@ class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
         "app/Http/Controllers/Admin/Promotion/ClearanceSaleController.php\tupdateDiscountAmount()\tdiscount_amount\t<=" =>
             'Its own `<= 0` guard lets a word past, but the figure then reaches StockClearanceProductService::checkConditions, whose one judge refuses anything !is_numeric before the typed converter sees it; the screens write only when that judge says status (AClearanceDiscountIsJudgedWhateverTheSetupTypeTest).',
         "app/Http/Controllers/RestAPI/v2/seller/SellerController.php\twithdraw_request()\tamount\t>" =>
-            'WithdrawRequestService::getWithdrawAmountInWalletCurrency(mixed) answers null for anything !is_numeric, and the site refuses on is_null before the comparison runs (SellerController.php:220).',
+            'WithdrawRequestService::getWithdrawAmountInWalletCurrency(mixed) answers null for anything !is_numeric, and the site refuses on is_null before the comparison runs (SellerController.php:220). All seven lines of this family are driven at their routes by AWithdrawalAmountIsANumberBeforeItMovesMoneyTest, which measures that without that one guard this route answers 200 for `banana` and files a withdrawal for 0.0.',
         "app/Http/Controllers/RestAPI/v3/seller/SellerController.php\twithdraw_request()\tamount\t>" =>
             'The same converter and the same is_null refusal, inside the locked transaction (SellerController.php:462).',
         "app/Http/Controllers/RestAPI/v3/seller/SellerController.php\twithdraw_request() closure\tamount\t>" =>
@@ -125,7 +139,7 @@ class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
         "app/Http/Controllers/RestAPI/v3/seller/SellerController.php\twithdraw_request_update() closure\tamount\t>" =>
             'The closure IS that transaction body (SellerController.php:519): the same comparison, counted twice by the same reading.',
         "app/Http/Controllers/Vendor/DashboardController.php\tgetWithdrawRequest() closure\tamount\t>" =>
-            'The same converter and the same is_null refusal, under the wallet lock (DashboardController.php:242).',
+            'The same converter and the same is_null refusal, under the wallet lock (DashboardController.php:242), AND a rule set the census cannot see from here: App\\Http\\Requests\\Vendor\\WithdrawRequest names amount as required|numeric, but the census reads this transaction closure as its own unit and a closure names no FormRequest. Measured: with the service guard removed the two panel paths stay green and only the three API routes start accepting a word.',
         "app/Http/Controllers/Vendor/DashboardController.php\tupdateWithdrawRequest() closure\tamount\t>" =>
             'The same converter and the same is_null refusal (DashboardController.php:302).',
         "app/Utils/CartManager.php\taddToCartPhysicalProduct()\tquantity\t*" =>
@@ -168,9 +182,6 @@ class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
         "app/Services/CouponService.php\tcheckConditions()\tdiscount\t>",
         "app/Services/CouponService.php\tcheckConditions()\tdiscount\t>=",
         "app/Services/CouponService.php\tcheckConditions()\tmin_purchase\t>",
-        "app/Services/Marketplace/PayoutService.php\topenApprovalIfLarge()\tamount\t<",
-        "app/Services/Monitoring/Panels/PaymentsPanel.php\tamountMismatch()\tamount\t-",
-        "app/Services/Refund/GatewayRefundLink.php\trefundRequestOf()\tamount\t-",
         "app/Utils/ProductManager.php\tgetProductListData()\tmin_price\t>",
     ];
 

@@ -239,6 +239,10 @@ function hitsIn(string $file, array $classes): array
             $body .= is_array($tokens[$j]) ? $tokens[$j][1] : $tokens[$j];
         }
 
+        if (!theRequestVariableIsTheHttpRequest($signature, $classes)) {
+            continue;
+        }
+
         foreach (postedFiguresUsedIn($tokens, $significant, $position, $bodyFrom, $bodyTo) as [$field, $operator, $line]) {
             if (in_array($field, $named, true) || asksWhetherItIsANumber($body, $field)) {
                 continue;
@@ -262,6 +266,42 @@ function asksWhetherItIsANumber(string $body, string $field): bool
     $quoted = preg_quote($field, '/');
 
     return preg_match('/is_numeric\s*\(\s*\$request\s*(?:->\s*' . $quoted . '\b|\[\s*[\'"]' . $quoted . '[\'"]\s*\])/', $body) === 1;
+}
+
+/**
+ * Whether `$request` inside this unit is the HTTP request, or a local variable that happens to share the name.
+ *
+ * Three sites in the tree are called `$request` and are not posted input at all. `PayoutService::openApprovalIfLarge`
+ * takes a `VendorPayoutRequest` MODEL row. `GatewayRefundLink::refundRequestOf` names its arrow function's database
+ * row `$request`. `PaymentsPanel::amountMismatch` iterates ledger rows into `$request`. Reading `$request->amount`
+ * there as a figure a caller posted produced three register lines that NO validator could ever have bounded, because
+ * nothing is posted: the figure is a column. So the name alone is not enough. The unit's own signature must introduce
+ * `$request`, and where it gives it a CONCRETE class, that class must be an HTTP request -- `Request`, or a FormRequest
+ * this tree declares. A closure passes on `use ($request)`, which is how a controller's transaction closure keeps the
+ * real one, and so does a weak type: `CouponService::checkConditions(object $request)` and three more services are
+ * handed the real request as `object` or `object|array`, so a type that says nothing must not silence their figures.
+ */
+function theRequestVariableIsTheHttpRequest(string $signature, array $classes): bool
+{
+    if (!str_contains($signature, '$request')) {
+        return false;
+    }
+    if (preg_match('/(?:[(,]|^)\s*(\??[\\\\\w|]+)\s+(?:&\s*)?\$request\b/', $signature, $typed) !== 1) {
+        // No type word before it: a `use ($request)` capture, or an untyped parameter. Both are the real request.
+        return true;
+    }
+    // A weak type says nothing about what the value is, and four sites in the tree hand the REAL request down to a
+    // service as `object $request` or `object|array $request`. Only a concrete class that is demonstrably not an HTTP
+    // request disqualifies the variable; anything unknown keeps it, because this census errs loud.
+    $saysNothing = ['object', 'array', 'mixed', 'iterable', 'callable', 'string', 'int', 'float', 'bool', 'null', 'self', 'static', 'parent'];
+    foreach (explode('|', ltrim($typed[1], '?')) as $part) {
+        $name = substr((string) strrchr('\\' . $part, '\\'), 1);
+        if ($name === 'Request' || isset($classes[$name]) || in_array(strtolower($name), $saysNothing, true)) {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 /** @return list<array{string, string, int}> field, operator, line */
