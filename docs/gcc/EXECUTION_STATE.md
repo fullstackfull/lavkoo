@@ -10889,6 +10889,83 @@ Checks: the new walk 6 tests / 221 assertions, the guard census 15 / 22, and the
 74,339 assertions / 150 skipped, green. `MIGRATION_REGISTER.md` regenerated: 30 tables gained one verifying test file,
 which is the new walk naming them.
 
+## Round 19, hundred and twenty-third pass -- four red jobs, one fixture, and the two things SQLite cannot tell you
+
+Dispatch run [49012493739](https://github.com/fullstackfull/lavkoo/actions/runs/49012493739) on head `74dfead6` went red in
+four jobs. All four are `tests/Support/BuildsProductCatalog`, the catalogue fixture this round's own `bcb8ec15` gave
+seventeen more `products` columns, and every one of them is a thing a local SQLite run cannot report.
+
+**1101, a default on a TEXT column.** `Report pagination tests, MySQL 8`
+([job 150760023253](https://github.com/fullstackfull/lavkoo/actions/runs/49012493739/job/150760023253)), 64 tests, 12
+errors, one line:
+
+    SQLSTATE[42000]: 1101 BLOB, TEXT, GEOMETRY or JSON column 'color_image' can't have a default value
+    ... SQL: create table `products` (...)
+    tests/Support/BuildsProductCatalog.php:218  (createProductTables)
+
+`bcb8ec15` declared `$table->text('color_image')->default('[]')`, and said why in its own message: the nullability census
+had caught the column as `nullable()` where `2023_02_06_124447` declares it NOT NULL, and a default was how that file's
+divergence count was kept at its ceiling of 34. MySQL and MariaDB refuse a default on a long column when the table is
+CREATED, so on a server engine that fixture's `products` cannot exist at all and every test of the file dies in `setUp`.
+SQLite takes the default without a word.
+
+Production's own shape answers both: TEXT, NOT NULL, no default -- which means the value is supplied on insert, as
+production's writers do and as `CallsSellerProductApi` and `GrantsSellerMarkets` already did (`'color_image' => '[]'`).
+So the column is declared exactly as the migration declares it, `insertProduct()` carries the `[]`, and the one other
+place that inserts a product row into this fixture's table (`StorefrontCatalogTest:113`) carries it too. The census stays
+at 955 / 707 / 248 and the engine stays happy -- the two conditions the default could not meet at once.
+
+**The guard this family did not have.** `HarnessColumnTypesMatchProductionTest` compares a fixture's column TYPE with
+production's; it says nothing about defaults. The rule that catches this one needs no production tree at all:
+
+    a column of a long type -- any TEXT or BLOB size, json, binary, the geometry types -- may not carry a default
+
+`tests/Unit/Architecture/NoTextOrJsonColumnIsGivenADefaultTest` scans `database/migrations`, `database/seeders`,
+`Modules` and `tests` for a declaration chain holding both, splitting on `;` so a chain written over several lines is
+read whole. It runs on SQLite, where the engine itself cannot raise the error, so the next one fails at the commit that
+writes it rather than in a red job an hour later. A second case asserts the scan reads the long columns this repository
+declares (over 500), so it cannot pass by reading nothing. Measured: the repository held exactly ONE such declaration,
+the one above. TEETH: putting it back names the file and the statement.
+
+**1054, a column the fixture never declared.** `Catalog tests, MariaDB 11.4.2`
+([job 150760023337](https://github.com/fullstackfull/lavkoo/actions/runs/49012493739/job/150760023337)), 935 tests, 3
+errors, all three in `ARestockedShelfTellsTheSameCustomersWhicheverPanelRaisedItTest` -- the test `bcb8ec15` added:
+
+    Unknown column 'stock_limit' in 'field list'
+    SQL: select `stock_limit` from `sellers` where `id` = 5 ...
+    app/Services/Marketplace/InventoryService.php:316   (stockLimitFor)
+    app/Observers/SellerWebhookEventObserver.php:105    (stockCrossedTheLine)
+
+The vendor save now reaches the low-stock webhook -- which is the point of that commit -- and the webhook asks the
+seller's own threshold before it decides anything. The fixture's `sellers` table had three columns. `2025_06_26_233404`
+gives it `integer('stock_limit')->default(0)`, which is what `BuildsPlatformAdminWorld` and `BuildsSellerMarketWorld`
+already declare, and what this fixture now declares.
+
+Why no local run could have told me: measured in isolation, SQLite answers that query with the STRING `'stock_limit'`,
+which `(int)` makes 0, which `stockLimitFor()` reads as "this seller set no threshold" and returns from. The same
+asymmetry `AColumnAFixtureNeverDeclaredIsSilentOnSqliteTest` was written for in the last round, reached through a cast
+instead of a `where`, and silent for the same documented SQLite rule: a double-quoted identifier that resolves to
+nothing is a string literal.
+
+**Three types the census had already named.** `Tests, SQLite (PHP 8.2, the-rest)`
+([job 150754947449](https://github.com/fullstackfull/lavkoo/actions/runs/49012493739/job/150754947449)) and
+`Strict-mode tests, MariaDB 11.4.2 (fulfillment, costs and the rest)`
+([job 150760022616](https://github.com/fullstackfull/lavkoo/actions/runs/49012493739/job/150760022616)) both failed the
+same three cases of `HarnessColumnTypesMatchProductionTest`, and each failure named the column and the migration line to
+read:
+
+    products.digital_product_file_types   production longText   fixture text       narrower
+    products.digital_product_extensions   production longText   fixture text       narrower
+    products.meta_description             production string     fixture longText   wider
+
+Each is now the migration's own type. That guard runs on either engine, so this one WAS visible locally -- the commit
+that wrote the columns did not run it. The lesson there is the net's, not the engine's.
+
+Checks: the five fixture-versus-production censuses (types, nullability, money, the silent-where guard, the new
+long-column guard) 37 tests / 176 assertions green on SQLite; `tests/Feature/Reports` on MariaDB 10.11.14, the suite
+whose 12 errors started this, 64 / 138 green (CI's figure on the bad head was 64 / 119 with 12 errors); and the 31 test
+files that use this fixture, on MariaDB.
+
 ## Round 19, the two documentation commits of this stretch
 
 `721cdd4d` corrected the handoff, whose §1 named a tip eight commits old, and gave MERGE-VERSUS-DEPLOY's §8 the

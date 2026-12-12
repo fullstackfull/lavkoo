@@ -123,6 +123,7 @@ trait BuildsProductCatalog
             'choice_options' => '[]',
             'variation' => '[]',
             'images' => '[]',
+            'color_image' => '[]',
         ], $extra));
         DB::table('translations')->insert([
             'translationable_type' => 'App\Models\Product',
@@ -250,15 +251,17 @@ trait BuildsProductCatalog
             $table->string('tax_type')->nullable();
             $table->string('tax_model')->nullable();
             $table->string('digital_product_type')->nullable();
-            $table->text('digital_product_file_types')->nullable();
-            $table->text('digital_product_extensions')->nullable();
+            $table->longText('digital_product_file_types')->nullable();
+            $table->longText('digital_product_extensions')->nullable();
             $table->string('digital_file_ready')->nullable();
             $table->string('digital_file_ready_storage_type')->nullable();
             $table->string('video_provider')->nullable();
             $table->string('video_url')->nullable();
-            $table->text('color_image')->default('[]');
+            // `2023_02_06_124447` declares this one NOT NULL and gives it no default, and MySQL and MariaDB refuse a default on a
+            // TEXT column outright (error 1101 at CREATE time), so the value is supplied on insert, as production's own writers do.
+            $table->text('color_image');
             $table->string('meta_title')->nullable();
-            $table->longText('meta_description')->nullable();
+            $table->string('meta_description')->nullable();
             $table->string('meta_image')->nullable();
             $table->string('thumbnail')->nullable();
             $table->longText('images')->nullable();
@@ -267,6 +270,10 @@ trait BuildsProductCatalog
         Schema::create('sellers', function (Blueprint $table) {
             $table->id();
             $table->string('status')->nullable();
+            // `InventoryService::stockLimitFor()` reads this before the low-stock webhook can fire, so a vendor saving a product
+            // errors 1054 on MySQL and MariaDB without it -- and passes on SQLite, which reads the unresolvable `"stock_limit"`
+            // as a STRING LITERAL, casts that to 0 and takes the "no threshold set" branch.
+            $table->integer('stock_limit')->default(0);
             $table->softDeletes();
         });
         Schema::create('shops', function (Blueprint $table) {
