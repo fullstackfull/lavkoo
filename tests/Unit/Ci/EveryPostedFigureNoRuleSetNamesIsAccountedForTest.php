@@ -63,9 +63,24 @@ use Tests\TestCase;
  * deleting it: `PosTillStockTest`'s negative-line test used to reach the sale stage THROUGH the first add, and now writes the cart
  * directly, so the sale stage's own `current_stock >= -4` guard stays proven for a basket that arrives by any other route.
  *
- * What is left below is the same question on the website and app cart -- `Web/CartController::addToCartPhysicalProduct`,
- * `CartManager`'s three, and `CartService::getQuantityAndUpdateTime` -- which is the next group, and the one the till's judge is a
- * precedent for rather than a fix: those paths serve customers, not cashiers, and have their own refusal shapes.
+ * The customer cart's eight rows came next, and they went to ANSWERED rather than out of the census, which is the first time this
+ * register has had to say WHERE a bound is because the census structurally cannot see it. The guard belongs in the dispatcher --
+ * `CartManager::add_to_cart()` is the only caller of both add paths, and `Web\CartController::update_variation()` the only caller of that
+ * controller's own copies -- so the methods the census reads still contain the bare comparisons while the figure can no longer reach them.
+ * Putting the judge inside each of the four writers instead would have been four copies of one question, which is the shape the last four
+ * rounds of this family kept finding.
+ *
+ * What the add path had instead was two integer-against-string comparisons, and PHP 8 compares those as TEXT: whether a word was refused
+ * depended on how the shelf figure's digits sorted against the word's. Measured: a shelf of 10 refused `'1abc'`, a shelf of 2 and a shelf
+ * of 4 accepted it, a shelf of 40 took `'3abc'`, a shelf of 7 took `'5abc'`; the digital path, having no stock check at all, took any word.
+ * A fraction was accepted everywhere -- 2.5 stored, read back as 2, priced at 200.0 on a unit price of 100
+ * (AQuantityTheCartTakesIsWholeUnitsTest). `CartService::getQuantityAndUpdateTime` joined them for the same reason: its subtraction is
+ * behind the till door that the commit before this one shut.
+ *
+ * What is left below is no longer one family. The three `ChatController::list offset -` rows and the `ProductListController` /
+ * `ShopViewController` price filters are reads rather than writes; `CouponService::checkConditions`, `PayoutService::openApprovalIfLarge`
+ * and `GatewayRefundLink::refundRequestOf` are money; the rest are stock and catalogue figures on seller and admin screens. Each wants
+ * reading on its own terms. The census reports 42 rows now; 26 of them are still unread, against the 52 this register opened with.
  */
 class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
 {
@@ -93,6 +108,22 @@ class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
             'The same converter and the same is_null refusal, under the wallet lock (DashboardController.php:242).',
         "app/Http/Controllers/Vendor/DashboardController.php\tupdateWithdrawRequest() closure\tamount\t>" =>
             'The same converter and the same is_null refusal (DashboardController.php:302).',
+        "app/Utils/CartManager.php\taddToCartPhysicalProduct()\tquantity\t*" =>
+            'CartManager::add_to_cart() refuses anything that is not whole units before it dispatches to either add path (CartManager.php:924); it is the only caller of both (AQuantityTheCartTakesIsWholeUnitsTest).',
+        "app/Utils/CartManager.php\taddToCartPhysicalProduct()\tquantity\t<" =>
+            'The same guard at CartManager.php:924: this comparison is the stock check standing behind it, not a bound on the figure.',
+        "app/Utils/CartManager.php\taddToCartPhysicalProduct()\tquantity\t>" =>
+            'The same guard at CartManager.php:924: this comparison (CartManager.php:536) is the minimum-order check, the shop\'s own rule rather than a bound on what was posted.',
+        "app/Utils/CartManager.php\taddToCartDigitalProduct()\tquantity\t*" =>
+            'The same guard at CartManager.php:924, and this path (CartManager.php:764) had no stock check of its own at all before it.',
+        "app/Utils/CartManager.php\taddToCartDigitalProduct()\tquantity\t>" =>
+            'The same guard at CartManager.php:924: the minimum-order check (CartManager.php:767), which a word passed by string comparison until the judge was put in front of it.',
+        "app/Http/Controllers/Web/CartController.php\taddToCartPhysicalProduct()\tquantity\t*" =>
+            'This controller\'s own copy, reached only from its update_variation(), which asks CartManager::wholeUnitsACustomerMayOrder() before it dispatches (CartController.php:617).',
+        "app/Http/Controllers/Web/CartController.php\taddToCartPhysicalProduct()\tquantity\t<" =>
+            'The same copy, reached only through the guard at CartController.php:617: a variant stock comparison behind it.',
+        "app/Services/CartService.php\tgetQuantityAndUpdateTime()\tquantity\t-" =>
+            'Called only by TillCart::updateLineQuantity() (TillCart.php:505), which refuses anything that is not a whole number of units at its own door (TheTwoTillsRePriceALineAlikeTest); the subtraction is what the TypeError used to be.',
     ];
 
     /**
@@ -109,8 +140,6 @@ class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
         "app/Http/Controllers/RestAPI/v3/seller/ProductController.php\ttheShopsOwnCatalogue()\tmin_price\t>",
         "app/Http/Controllers/RestAPI/v3/seller/ProductController.php\tupdateRestockQuantity()\tcurrent_stock\t>=",
         "app/Http/Controllers/Vendor/Product/ProductController.php\tupdate()\tcurrent_stock\t>",
-        "app/Http/Controllers/Web/CartController.php\taddToCartPhysicalProduct()\tquantity\t*",
-        "app/Http/Controllers/Web/CartController.php\taddToCartPhysicalProduct()\tquantity\t<",
         "app/Http/Controllers/Web/ProductListController.php\tdefault_theme()\tmax_price\t>",
         "app/Http/Controllers/Web/ProductListController.php\tdefault_theme()\tmin_price\t>",
         "app/Http/Controllers/Web/ProductListController.php\tgetFlashDealsProducts()\tmax_price\t>",
@@ -122,18 +151,12 @@ class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
         "app/Http/Controllers/Web/UserProfileController.php\taddressAttributes()\tonly\t+",
         "app/Http/Controllers/Web/WebController.php\tgetShopReviewList()\toffset\t+",
         "app/Http/Controllers/Web/WebController.php\treview_list_product()\toffset\t+",
-        "app/Services/CartService.php\tgetQuantityAndUpdateTime()\tquantity\t-",
         "app/Services/CouponService.php\tcheckConditions()\tdiscount\t>",
         "app/Services/CouponService.php\tcheckConditions()\tdiscount\t>=",
         "app/Services/CouponService.php\tcheckConditions()\tmin_purchase\t>",
         "app/Services/Marketplace/PayoutService.php\topenApprovalIfLarge()\tamount\t<",
         "app/Services/Monitoring/Panels/PaymentsPanel.php\tamountMismatch()\tamount\t-",
         "app/Services/Refund/GatewayRefundLink.php\trefundRequestOf()\tamount\t-",
-        "app/Utils/CartManager.php\taddToCartDigitalProduct()\tquantity\t*",
-        "app/Utils/CartManager.php\taddToCartDigitalProduct()\tquantity\t>",
-        "app/Utils/CartManager.php\taddToCartPhysicalProduct()\tquantity\t*",
-        "app/Utils/CartManager.php\taddToCartPhysicalProduct()\tquantity\t<",
-        "app/Utils/CartManager.php\taddToCartPhysicalProduct()\tquantity\t>",
         "app/Utils/ProductManager.php\tgetProductListData()\tmin_price\t>",
     ];
 
