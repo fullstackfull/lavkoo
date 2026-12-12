@@ -147,11 +147,21 @@ trait CallsSellerProductApi
 
     private function v2Add(string $code): array
     {
-        return $this->refusals(app(ProductControllerV2::class)->add_new($this->sellerRequest('/api/v2/seller/products/add', $this->v2Fields($code))));
+        return $this->refusals($this->v2AddAnswer($code));
     }
 
     private function v2Update(int $productId, string $code): array
     {
-        return $this->refusals(app(ProductControllerV2::class)->update($this->sellerRequest("/api/v2/seller/products/update/{$productId}", $this->v2Fields($code)), $productId));
+        return $this->refusals($this->v2UpdateAnswer($productId, $code));
+    }
+
+    private function v2AddAnswer(string $code): JsonResponse
+    {
+        return app(ProductControllerV2::class)->add_new($this->sellerRequest('/api/v2/seller/products/add', $this->v2Fields($code)));
+    }
+
+    private function v2UpdateAnswer(int $productId, string $code): JsonResponse
+    {
+        return app(ProductControllerV2::class)->update($this->sellerRequest("/api/v2/seller/products/update/{$productId}", $this->v2Fields($code)), $productId);
     }
 }

@@ -167,7 +167,12 @@ class ProductController extends Controller
             'purchase_price'        => 'required|min:1',
             'discount'              => 'required|gt:-1',
             'shipping_cost'         => 'required_if:product_type,==,physical|gt:-1',
-            'code'                  => ['required', $codeScope->uniqueRuleForCode(country: $codeScope->countryOfNewProduct(addedBy: 'seller'))],
+            // Six to twenty alphanumeric characters, which is what the other two paths that CREATE a product ask: the panel's add
+            // form and seller API v3's add. (The panel's edit form asks all of it but the minimum, on purpose -- a row written
+            // before the bound existed has to stay editable somewhere, see ProductFormGatesTest.) This one asked for uniqueness
+            // alone, so the old app could write a one-character code, a three-hundred-character one or `SKU 100` with a space in
+            // it, and the panel could then never correct it. This was the last door that let a new one in.
+            'code'                  => ['required', 'min:6', 'max:20', 'regex:/^[a-zA-Z0-9]+$/', $codeScope->uniqueRuleForCode(country: $codeScope->countryOfNewProduct(addedBy: 'seller'))],
             'minimum_order_qty'     => 'required|numeric|min:1',
         ], [
             'name.required'                     => translate('Product name is required!'),
@@ -179,6 +184,8 @@ class ProductController extends Controller
             'images.required'                   => translate('Product images is required!'),
             'image.required'                    => translate('Product thumbnail is required!'),
             'code.required'                     => translate('Code is required!'),
+            'code.min'                          => translate('code_with_a_minimum_length_requirement_of_6_characters'),
+            'code.max'                          => translate('please_ensure_your_code_does_not_exceed_20_characters'),
             'minimum_order_qty.required'        => translate('The minimum order quantity is required!'),
             'minimum_order_qty.min'             => translate('The minimum order quantity must be positive!'),
         ]);
@@ -417,7 +424,11 @@ class ProductController extends Controller
             'discount'              => 'required|gt:-1',
             'shipping_cost'         => 'required_if:product_type,==,physical|gt:-1',
             'minimum_order_qty'     => 'required|numeric|min:1',
-            'code'                  => ['required', 'numeric', 'min:1', 'digits_between:6,20', $codeScope->uniqueRuleForCode(country: $codeScope->countryOfProduct($product), ignoreProductId: $product->id)],
+            // The same question, where this path alone asked for DIGITS (`numeric` with `digits_between:6,20`): a product the
+            // panel and seller API v3 both save with `SKU100` could not be edited from the old app at all, on a field the seller
+            // was not changing. The length window is the one it had -- `digits_between:6,20` already refused a five-character
+            // code, so nothing that was editable here stops being editable.
+            'code'                  => ['required', 'min:6', 'max:20', 'regex:/^[a-zA-Z0-9]+$/', $codeScope->uniqueRuleForCode(country: $codeScope->countryOfProduct($product), ignoreProductId: $product->id)],
             'images'                => [new StoredFileNames()],
             'thumbnail'             => [new StoredFileNames()],
             'digital_file_ready'    => [new StoredFileNames()],
@@ -426,9 +437,9 @@ class ProductController extends Controller
             'name.required'                     => translate('Product name is required!'),
             'category_id.required'              => translate('category is required!'),
             'unit.required_if'                  => translate('Unit is required!'),
-            'code.min'                          => translate('The code must be positive!'),
-            'code.digits_between'               => translate('The code must be minimum 6 digits!'),
             'code.required'                     => translate('Product code sku is required!'),
+            'code.min'                          => translate('code_with_a_minimum_length_requirement_of_6_characters'),
+            'code.max'                          => translate('please_ensure_your_code_does_not_exceed_20_characters'),
             'minimum_order_qty.required'        => translate('The minimum order quantity is required!'),
             'minimum_order_qty.min'             => translate('The minimum order quantity must be positive!'),
             'digital_product_type.required_if'  => translate('digital_product_type_is_required!'),

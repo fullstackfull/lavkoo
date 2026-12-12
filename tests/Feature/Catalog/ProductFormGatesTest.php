@@ -283,8 +283,14 @@ class ProductFormGatesTest extends TestCase
      *
      * Deliberate, and the asymmetry is the point: a bound on the add form governs rows not yet written, while a bound added to
      * the edit form would strand a row written before it existed -- the panel is the last editor a short-coded product has,
-     * since seller API v3 refuses it at both ends. So the edit form goes on refusing a code over twenty and goes on accepting a
-     * short one, and this statement is what a later change has to argue with.
+     * since every seller API path refuses a code outside the window at both ends. So the edit form goes on refusing a code over
+     * twenty and goes on accepting a short one, and this statement is what a later change has to argue with.
+     *
+     * Narrowed on 2026-12-12 and the reason is stronger for it: seller API v2's add bounded the code by nothing but uniqueness,
+     * so until that day a short code was still being written, and this test's premise was about rows the platform was still
+     * accepting. v2's add now asks the same six-to-twenty window its three twins ask (SellerProductCodeGatesTest), so no new
+     * short code enters from any surface. What the edit form stays open for is now exactly what the sentence above says: rows
+     * written before the bound existed. The clause the edit form may not gain is still min:6 -- see that test's own statement.
      */
     public function test_the_edit_form_refuses_a_code_past_twenty_and_still_carries_a_short_one(): void
     {
