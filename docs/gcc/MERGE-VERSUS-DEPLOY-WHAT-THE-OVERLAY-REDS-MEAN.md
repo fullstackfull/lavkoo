@@ -145,30 +145,48 @@ Nothing above blocks the merge, for the reasons set out in §1 and §4: neither 
 the code works is the engine, Saudi-baseline and strict jobs of run 957 read one by one. Nothing was passed to the
 overlay to make either square green, and §6 still holds word for word.
 
-## 8. Round 19 (pull request 228, head `c2daee61`): twelve deletions, nine module files, and a correction
+## 8. Round 19 (pull request 228, head `5917fe94`): fourteen deletions, nine module files, and two corrections
 
-**Read on:** `php scripts/deploy/build-overlay.php --check-only --base=origin/main --head=HEAD` in the checkout, base
-`93551da3` (main) · **Written:** 2026-12-09 · **Not read on a CI run**: GitHub has refused this account since this
-branch's 61st commit, so the newest head CI has seen is `05e728af`, 6 commits back.
+**Read on:** CI run `48959424302`, job `150585010640`, *What this change asks of a deployment*, head `5917fe94`, base
+`93551da3` (main) · **First written:** 2026-12-09 at head `c2daee61` from the checkout · **Re-read on CI:** 2026-12-12,
+once the branch's 146 unpushed commits reached GitHub.
 
-`--check-only` reports **269 files an overlay deploys as they are, 9 a build must be told to carry with `--outside`, and
-12 it cannot deploy**. Counted against the diff by hand:
-`git diff --diff-filter=D --name-only origin/main..HEAD | wc -l` → **12**, the same 12 the job names, and
+`--check-only` reports **322 files an overlay deploys as they are, 9 a build must be told to carry with `--outside`, and
+14 it cannot deploy**. Counted against the diff by hand:
+`git diff --diff-filter=D --name-only origin/main..HEAD | wc -l` → **14**, the same 14 the job names, and
 `git diff --name-only origin/main..HEAD -- Modules public` → **9**, all under `Modules/` and none under `public/`.
 `composer.json` and `composer.lock` are untouched, so items 6 and 7 of §3 again have no counterpart.
 
-**A correction first.** This programme's own running notes had come to describe both overlay squares as red "by design
+**Two corrections first.** This programme's own running notes had come to describe both overlay squares as red "by design
 on every run and every base". That is true of `Deployment overlay` (§2) and **false of this one**: run with an empty
 change, `--check-only --base=origin/main --head=origin/main` answers *"Nothing in this change is beyond what an overlay
 can deploy"* and exits 0, measured. This square is red because of the twelve and the nine below and nothing else, and
 writing it off as standing noise is how a real item in it would go unread — which is exactly what §2 says went wrong
 with the other job. The distinction is restored here.
 
-### Twelve it cannot do: all twelve are deleted files, and nothing reaches any of them
+**And the green this job showed until 2026-12-12 meant nothing.** The newest head CI had seen was `05e728af`, and
+`git diff --raw 93551da3 05e728af` is **25 files, every one of them under `.github/`, `docs/`, `scripts/` or `tests/`**
+— so the job answered *"0 file(s) an overlay deploys as it is, 0 … 0 it cannot deploy"* and exited 0, as it should for a
+change that asks a deployment for nothing. It was reading a 25-file branch, not this one. The red on run `48959424302`
+is therefore the **first** CI reading of round 19's real diff, not a regression: nothing about the deployment changed
+between the two runs, only how much of the branch GitHub could see.
 
-Every one was deleted by `61490dee`, *"Six files that looked wired and were not, and the currency write that never
+That first real reading did find one item that was the tool's mistake and not the release's. Five of the nineteen it
+named were `.graphifyignore` and four files under `graphify-out/` — the knowledge graph of this repository, written by
+`graphify` and committed so a reading session need not spend minutes rebuilding it — reported as files to *"deploy by
+hand, deliberately"*. No route, command or view can reach any of them, which is the test `DEV_ONLY` applies and the
+reason it already names `.claude/`, `CLAUDE.md` and `.gitignore`; both prefixes were added to it, the rule it encodes
+was written into its docblock, and `test_a_change_of_only_documentation_and_tests_is_not_a_finding` now commits a
+`graphify-out/` file and asserts the same silence it asserts for `docs/` and `tests/`. Nothing was allow-listed and no
+tier was softened: the count fell from 19 to 14 because five of the nineteen were never a deployment's business. The
+fourteen below are, and they stay.
+
+### Fourteen it cannot do: all fourteen are deleted files, and nothing reaches any of them
+
+Twelve were deleted by `61490dee`, *"Six files that looked wired and were not, and the currency write that never
 reached the apps"*, whose finding was that Laravel 11 moved this application's bootstrap into `bootstrap/app.php` and
-left these behind as files the framework no longer loads.
+left these behind as files the framework no longer loads. The two request classes joined the list afterwards, from the
+two commits named in their row.
 
 | group | deleted | what reaches it |
 |---|---|---|
@@ -176,6 +194,7 @@ left these behind as files the framework no longer loads.
 | five observers nothing registered | `app/Observers/{BusinessSettings,Currency,Order,Product,Translation}Observer.php` | nothing: `ObserverServiceProvider` registers a different set, and none of these five names appears anywhere outside `tests/` and `docs/` |
 | a trait nothing used | `app/Traits/ErrorLogsTrait.php` | nothing |
 | three route files nothing loads | `routes/console.php`, `routes/shared.php`, `routes/test.php` | nothing: `RouteServiceProvider` and `bootstrap/app.php` name neither path |
+| two request classes nothing resolves | `app/Http/Requests/Admin/AnalyticsRequest.php` (`71d278bd`), `app/Http/Requests/Vendor/CategoryShippingCostRequest.php` (`0ca9d75c`) | nothing: `grep -rn` over `app/ bootstrap/ config/ routes/ Modules/ resources/ public/` finds neither name. Each controller action types the request it really resolves, and in both cases that is the class whose rules the screen is bound by — the deleted pair were copies no `use` statement pointed at |
 
 As on CI 875 and round 16, every deletion is the removal of code nothing reaches, and the overlay's inability to carry
 a deletion is the overlay's limit, not a reason to keep dead code.
@@ -200,7 +219,7 @@ Not now, and not under this authorisation. Recorded so that the next person does
    The table above is what they change; none adds or removes a route address, and the TaxModule route change adds the
    market middleware to a route that already existed.
 2. `php artisan optimize:clear`, so the view and route caches stop serving the old copies of the Blade files.
-3. After the release is serving, remove the twelve dead files by hand. Nothing loads any of them under Laravel 11;
+3. After the release is serving, remove the fourteen dead files by hand. Nothing loads any of them under Laravel 11;
    removing them is cleanup, not a cutover step, and leaving them in place breaks nothing.
 4. **No `composer install` for this release**: no dependency changed. Migrations remain their own gate and their own
    register (`MIGRATION_REGISTER.md`).
