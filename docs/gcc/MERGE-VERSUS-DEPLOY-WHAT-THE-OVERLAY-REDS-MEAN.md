@@ -226,3 +226,29 @@ Not now, and not under this authorisation. Recorded so that the next person does
 
 Nothing above blocks the merge, for the reasons of §1 and §4, and §6 still holds word for word.
 
+
+### Re-read twice as round 19 went on, and the counts moved by exactly the commits in between
+
+| head | date | `--check-only` answered | deletions, counted by hand |
+|---|---|---|---|
+| `5917fe94` | 2026-12-12 | 322 as they are · 9 with `--outside` · **14** it cannot do | 14 |
+| `e08a36c3` | 2026-12-12 | 324 · 9 · **14** | 14 |
+| `f9ac9294` | 2026-12-12 | 322 · 9 · **16** | 16 |
+
+The nine never moved: they are the same nine `Modules/` files of the table above, and nothing this branch has added
+since writes outside the application directories. The two deletions added between `e08a36c3` and `f9ac9294` are
+`app/Http/Requests/API/v3/{ProductAddRequest,ProductUpdateRequest}.php`, removed by `c51768d3` — two request classes
+seller API v3 never resolved, found while measuring what actually bounds that API's uploads, and `grep -rn` over
+`app/ bootstrap/ config/ routes/ Modules/ resources/` finds neither name today. They belong in the first group of the
+fourteen-deletions table for the same reason the other sixteen do: a deletion is the removal of code nothing reaches,
+and carrying one is beyond an overlay, not beyond a release.
+
+**One more distinction, measured on `f9ac9294` and worth writing down because it explains the two squares' different
+sizes.** The two jobs do not read the same distance. `What this change asks of a deployment` runs
+`--base=origin/main`, so it describes this branch's own diff. `Deployment overlay (artifact, deploys nothing)` runs
+with `BASELINE: ${{ vars.PILOT_BASELINE || '698aa1e' }}` — the tree the pilot server is actually serving, 395 commits
+behind `main` — so it describes the whole undeployed backlog, rounds 15 through 19 together, and names `.htaccess`,
+`robots.txt`, `public/**` and `composer.json`/`composer.lock` items that this branch does not touch. Reading its list
+as a list of things this pull request did is the mistake §2 warns about, from the other direction. Pull request 228
+carries one comment saying so, with both jobs' numbers, so that a reviewer who opens the checks tab first is not left
+to work it out from the logs.

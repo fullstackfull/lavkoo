@@ -10,7 +10,8 @@ this session's memory.
 |---|---|
 | Repository | `fullstackfull/lavkoo` |
 | Branch | `gcc/r19-finish-the-remaining-code` |
-| Last code commit | `5b2b4cc1007da73f10be59e8862d0b4559de0cd9`, then `e223b295` which corrects it |
+| Last code commit **when this was written** | `5b2b4cc1007da73f10be59e8862d0b4559de0cd9`, then `e223b295` which corrects it |
+| Branch tip **now** | `f9ac9294bade6b7426ca701b0f158e495fca6971` — see the appendix at the end |
 | Confirmed with | `gh api repos/fullstackfull/lavkoo/git/ref/heads/gcc/r19-finish-the-remaining-code` |
 | Remote HEAD | the commit that adds this handoff, the branch tip after the push that carries it |
 | Pull request | [228](https://github.com/fullstackfull/lavkoo/pull/228), draft, base `main` |
@@ -220,3 +221,45 @@ narrow change with a test already beside it
 through §7 in order.
 
 No secrets, credentials or production values appear in this handoff.
+
+---
+
+## Appendix, added the same day: the eight commits that landed after this handoff was written
+
+This handoff was written at `e223b295`. The work did not stop there, and a reader who takes the
+table in §1 as the current tip will be eight commits behind. Confirmed from GitHub with
+`gh api repos/fullstackfull/lavkoo/git/ref/heads/gcc/r19-finish-the-remaining-code`, which answers
+`f9ac9294bade6b7426ca701b0f158e495fca6971`, character for character the same as `git rev-parse HEAD`
+in this checkout. Every push was a fast-forward; none was a force.
+
+| SHA | what it closed |
+|---|---|
+| `e15467fe` | this handoff itself |
+| `89da0502` | a pass-87 fixture let a column be empty that production refuses to leave empty |
+| `5917fe94` | the sixth till world sold a seller's goods at the admin till, and lost two wallet assertions |
+| `c8d810a7` | four product forms, six ways of refusing an upload: one owner, and the limit the server really has |
+| `e08a36c3` | a knowledge graph is not a file to deploy by hand, and the green before it meant nothing |
+| `9dd7151a` | a counter named by chance: the new tab that opens holding the last customer's goods |
+| `c51768d3` | the seller app's upload rules are the inline ones, and they asked the size nothing at all |
+| `f9ac9294` | seller API v2 bounded a product code by nothing, and three of the four seller paths named the wrong sentence for its length |
+
+**The four gates were run on each of them after the commit, and were green each time:** `leak-guard.php
+--base=origin/main`, `arabic-review-guard.php --base=origin/main`, `language-files-unchanged.php`, and
+`documentation-only-change.php --base=origin/main` (which must print `false`, and does).
+
+**What CI says about the tip, read rather than assumed.** Two squares are red on `f9ac9294` and both are
+the overlay pair, which examines a deployment method and not this code; the numbers and the reasoning are
+in `../MERGE-VERSUS-DEPLOY-WHAT-THE-OVERLAY-REDS-MEAN.md` §8, and pull request 228 carries one comment
+saying the same, so that a reviewer opening the checks tab is not left to work it out from the logs. The
+engine reds seen one commit earlier, on `9dd7151a` — Catalog on MySQL 8 and on MariaDB 11.4.2, and
+strict-mode — are **one** error repeated three times: `SQLSTATE[42S22] Unknown column 'setup_by'`, from a
+test fixture that builds `stock_clearance_setups` with 7 of the columns the migration declares. It is
+invisible on the local SQLite engine, because SQLite reads a double-quoted identifier that resolves to
+nothing as a string literal, and Laravel's SQLite grammar double-quotes identifiers — so a `where` on a
+column that does not exist matches nothing instead of raising. That fix is the next commit on this branch.
+
+**One CI habit worth keeping.** `.github/workflows/ci.yml` cancels in-progress runs for the same ref when
+the event is `pull_request`, so on a branch that is pushed often *every* run is cancelled by the next push
+and none ever finishes. A `workflow_dispatch` run sits in a different concurrency group and survives
+pushes. Dispatch one deliberately when a full reading is wanted:
+`gh api -X POST repos/fullstackfull/lavkoo/actions/workflows/ci.yml/dispatches -f ref=gcc/r19-finish-the-remaining-code`.
