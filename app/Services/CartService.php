@@ -377,6 +377,32 @@ class CartService
         return (string) session(SessionKey::CURRENT_USER);
     }
 
+    /**
+     * One line's share of a discount the whole cart was given, and zero when there is nothing to take a share of.
+     *
+     * The formula was written four times -- twice here and twice in `RestAPI/v3/seller/POSCartController::getTaxAmountCart` -- and all
+     * four divided by the cart's own discounted total with nothing checking it. A cart whose discounted total is zero is not exotic: one
+     * free line, or a clearance discount that takes a line's price to nothing, or a posted quantity of zero on the seller app's till. In
+     * PHP 8 that division is a `DivisionByZeroError`, which is an `Error` and not an `Exception`, so it was a 500 out of the panel's own
+     * cart calculation and out of the endpoint the seller app's till calls to show a cashier the tax on a cart.
+     *
+     * A cart worth nothing takes no share of a discount, which is what zero says. The figure is read with `is_numeric` for the same
+     * reason the seller API's own validator now refuses a word at the door: the API hands this what the till posted, and `string * float`
+     * is a TypeError. Belt and braces, deliberately -- the validator says what is wrong to the cashier, this keeps the arithmetic from
+     * ever being the thing that fails.
+     *
+     * The SIGN is not this method's business. A negative cart-level discount is refused where it is posted; here it apportions, so a
+     * caller that has not bounded its own input gets a negative share rather than a silent zero that hides the mistake.
+     */
+    public function aLinesShareOfACartDiscount(mixed $cartLevelAmount, float|int $lineSubtotal, float|int $cartSubtotal): float
+    {
+        if (!is_numeric($cartLevelAmount) || $cartSubtotal <= 0) {
+            return 0.0;
+        }
+
+        return ((float) $cartLevelAmount * $lineSubtotal) / $cartSubtotal;
+    }
+
     public function getCartSubtotalCalculation(object|array $product, array $cartItem, int|float $totalDiscountedPrice, string $cartName): array
     {
         $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $cartItem['price'], from: 'panel');
@@ -386,14 +412,22 @@ class CartService
         if (isset(session()->get($cartName)['coupon_discount'])) {
             $couponDiscount = session()->get($cartName)['coupon_discount'];
         }
-        $productCouponDiscount = ($couponDiscount * $productSubtotal) / $totalDiscountedPrice;
+        $productCouponDiscount = $this->aLinesShareOfACartDiscount(
+            cartLevelAmount: $couponDiscount,
+            lineSubtotal: $productSubtotal,
+            cartSubtotal: $totalDiscountedPrice,
+        );
 
         $extraDiscount = session()->get($cartName)['ext_discount'] ?? 0;
         $extraDiscountType = session()->get($cartName)['ext_discount_type'] ?? 'amount';
         if ($extraDiscountType == 'percent' && $extraDiscount > 0) {
             $extraDiscount = (($totalDiscountedPrice - $couponDiscount) * $extraDiscount) / 100;
         }
-        $productExtraDiscount = ($extraDiscount * $productSubtotal) / $totalDiscountedPrice;
+        $productExtraDiscount = $this->aLinesShareOfACartDiscount(
+            cartLevelAmount: $extraDiscount,
+            lineSubtotal: $productSubtotal,
+            cartSubtotal: $totalDiscountedPrice,
+        );
 
         $taxConfig = self::getTaxSystemType();
         $appliedTaxAmount = CartManager::getAppliedTaxAmount(

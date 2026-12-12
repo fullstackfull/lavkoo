@@ -8,13 +8,16 @@ use App\Contracts\Repositories\PasswordResetRepositoryInterface;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\StorageRepositoryInterface;
 use App\Http\Controllers\Controller;
+use App\Services\CartService;
 use App\Services\PasswordResetService;
 use App\Traits\API\v3\VendorPOSManagement;
 use App\Traits\CustomerTrait;
 use App\Traits\SellerOwnedRecords;
 use App\Utils\CartManager;
+use App\Utils\Helpers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
 
 class POSCartController extends Controller
@@ -47,6 +50,23 @@ class POSCartController extends Controller
 
     public function getTaxAmountCart(Request $request):JsonResponse
     {
+        // The two cart-level figures this endpoint apportions across the lines, asked for before any of them is multiplied. Both were
+        // taken straight off the request: `string * float` is a TypeError in PHP 8 -- an `Error`, which no `catch (Exception)` sees -- so
+        // a word in either was a 500 out of the screen that shows a cashier the tax on a cart, and a negative figure was apportioned
+        // without a word. `extra_discount_type` is the closed pair the seller app's own radio sends ('amount' by default, 'percent' when
+        // the cashier picks it: lib/features/pos/controllers/coupon_discount_controller.dart), and the same pair CartService defaults to,
+        // so naming them costs the app nothing. None is `required`, because a cart with no coupon and no extra discount posts neither.
+        $validator = Validator::make($request->all(), [
+            'cart' => 'nullable|array',
+            'coupon_discount_amount' => ['nullable', 'numeric', 'min:0'],
+            'extra_discount' => ['nullable', 'numeric', 'min:0'],
+            'extra_discount_type' => ['nullable', 'in:percent,amount'],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         if ($request['cart']) {
             $productIds = collect($request['cart'])->pluck('id')->toArray();
             $products = \App\Models\Product::ofSeller(sellerId: $request->seller->id)->whereIn('id', $productIds)
@@ -98,13 +118,26 @@ class POSCartController extends Controller
                 $totalDiscountedPrice += $cartItem['discounted_price'] * $cartItem['quantity'];
             }
 
-            $modifiedCart = collect($modifiedCart)->map(function ($product) use ($request, $taxConfig, $totalDiscountedPrice) {
+            $cartService = app(CartService::class);
+            $modifiedCart = collect($modifiedCart)->map(function ($product) use ($request, $taxConfig, $totalDiscountedPrice, $cartService) {
                 $productDiscountedPrice = $product['discounted_price'] * $product['quantity'];
-                $couponDiscount = ($request['coupon_discount_amount'] * $productDiscountedPrice) / $totalDiscountedPrice;
+                // One owner for a line's share of a cart-level discount, and the reason is the divisor: a cart whose discounted total is
+                // zero -- a free line, a clearance discount that takes a price to nothing, a posted quantity of zero -- made both of
+                // these a DivisionByZeroError. The percentage branch keeps its own formula, which is per-line by algebra equal to the
+                // panel's (apportion the cart's percentage), and takes the coupon share from the same owner.
+                $couponDiscount = $cartService->aLinesShareOfACartDiscount(
+                    cartLevelAmount: $request['coupon_discount_amount'],
+                    lineSubtotal: $productDiscountedPrice,
+                    cartSubtotal: $totalDiscountedPrice,
+                );
                 if ($request['extra_discount_type'] == 'percent') {
-                    $extraDiscount = (($productDiscountedPrice - $couponDiscount) * $request['extra_discount']) / 100;
+                    $extraDiscount = (($productDiscountedPrice - $couponDiscount) * (float) ($request['extra_discount'] ?? 0)) / 100;
                 } else {
-                    $extraDiscount = ($request['extra_discount'] * $productDiscountedPrice) / $totalDiscountedPrice;
+                    $extraDiscount = $cartService->aLinesShareOfACartDiscount(
+                        cartLevelAmount: $request['extra_discount'],
+                        lineSubtotal: $productDiscountedPrice,
+                        cartSubtotal: $totalDiscountedPrice,
+                    );
                 }
 
                 $product['coupon_discount'] = $couponDiscount;

@@ -38,6 +38,17 @@ use Tests\TestCase;
  * judge now refuses anything `!is_numeric` before the typed converter sees it, AND the figure now arrives as a parameter of one private
  * method rather than as `$request['discount_amount']` read four times, which is exactly the local-variable form this census cannot see.
  * The fix is real; the census would have stopped reporting those lines either way.
+ *
+ * The four `POSCartController::getTaxAmountCart` lines left the same way, and the two halves are worth separating. The two METHOD rows
+ * left because the endpoint now opens with a validator that names `coupon_discount_amount` and `extra_discount` -- a bound this census
+ * reads, so it is right not to report them. The two CLOSURE rows left for the other reason: the apportionment moved into
+ * `CartService::aLinesShareOfACartDiscount()` and the figures are now named arguments to it, with no operator beside them. The closure's
+ * own body no longer multiplies anything, so the census could not see those two whatever the validator said
+ * (ACartWorthNothingTakesNoShareOfADiscountTest holds both facts: the endpoint refuses a word and a negative figure, and a cart worth
+ * nothing takes no share rather than raising a DivisionByZeroError).
+ *
+ * `Services/Pos/TillCart.php applyExtraDiscount()` is still on the list below with three rows, and it is the same question for the panel
+ * tills' own extra discount. It is next in this family, not closed here.
  */
 class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
 {
@@ -77,10 +88,6 @@ class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
         "app/Http/Controllers/RestAPI/v2/delivery_man/ChatController.php\tlist()\toffset\t-",
         "app/Http/Controllers/RestAPI/v2/seller/ProductController.php\tbarcode_generate()\tlimit\t>",
         "app/Http/Controllers/RestAPI/v3/seller/ChatController.php\tlist()\toffset\t-",
-        "app/Http/Controllers/RestAPI/v3/seller/POSCartController.php\tgetTaxAmountCart()\tcoupon_discount_amount\t*",
-        "app/Http/Controllers/RestAPI/v3/seller/POSCartController.php\tgetTaxAmountCart()\textra_discount\t*",
-        "app/Http/Controllers/RestAPI/v3/seller/POSCartController.php\tgetTaxAmountCart() closure\tcoupon_discount_amount\t*",
-        "app/Http/Controllers/RestAPI/v3/seller/POSCartController.php\tgetTaxAmountCart() closure\textra_discount\t*",
         "app/Http/Controllers/RestAPI/v3/seller/ProductController.php\tbarcode_generate()\tlimit\t>",
         "app/Http/Controllers/RestAPI/v3/seller/ProductController.php\ttheShopsOwnCatalogue()\tmin_price\t>",
         "app/Http/Controllers/RestAPI/v3/seller/ProductController.php\tupdateRestockQuantity()\tcurrent_stock\t>=",
