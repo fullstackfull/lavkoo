@@ -11180,6 +11180,89 @@ Checks: the class 9 / 28 green on SQLite; the local net for the three changed fi
 test-file count, 650 to 651 -- regenerated with `build_migration_register.php` and 20 / 889 green with the class
 afterwards.
 
+## Round 19, hundred and twenty-seventh pass -- one owner for the expense report, and the fifth copy nobody could reach
+
+The transaction report's own next card: the EXPENSE report, named by the previous pass's guard as the reason that guard
+had to list its rows one by one instead of refusing every `$total_... +=` in a report controller. Reading it found FIVE
+implementations of one report, not the two the card expected.
+
+  1. the operator's expense SCREEN and its summary DOCUMENT, which already share
+     `Admin/ExpenseTransactionReportController::getExpenseTransactionSummary()`;
+  2. the vendor's expense SCREEN -- `Vendor/TransactionReportController::getExpenseTransactionList()`, ~17 inline lines;
+  3. the vendor's summary DOCUMENT -- `expense_transaction_summary_pdf()`, ~15 inline lines of its own;
+  4. and a whole fifth copy of the operator's report -- the expense screen, its order-wise PDF, its summary PDF, its
+     Excel export and six chart helpers, 471 lines in `Admin/TransactionReportController` -- that NO route reaches.
+
+**The fifth copy is unreachable, proved twice.** `routes/admin/routes.php` puts all four expense routes
+(`expense-transaction-list`, `pdf-order-wise-expense-transaction`, `expense-transaction-export-excel`,
+`expense-transaction-summary-pdf`) inside `Route::controller(ExpenseTransactionReportController::class)`; the
+`TransactionReportController` group beside it lists five methods and not one of them is an expense method. And
+`App\Services\Staff\StaffOrderRoutes` says the same independently: its `TransactionReportController::class` entry holds
+`order_transaction_list`, `pdf_order_wise_transaction`, `orderTransactionExportExcel`, `order_transaction_summary_pdf`
+and `wallet_bonus`, while the four expense methods are listed under `ExpenseTransactionReportController::class`. The six
+chart helpers are called only from the dead screen and from each other. Deleted, with the two imports that orphaned.
+
+**The defect the platform's OWN report publishes today.** The routed operator summary makes its total by adding four
+parts -- `free_delivery + coupon_discount + referral + free_over_amount` -- but counts a free-delivery coupon in two of
+them: once as the free delivery it paid for, and again in the coupon discount, which asks only who bore the coupon and
+never which kind it was. A 60 free-delivery coupon the platform bore is published as 120 of expense, and the screen's own
+cards do not add up to the total printed beside them. The unreachable fifth copy counted it once, with an `else`.
+
+**Three divergences between the vendor's screen and the vendor's document, of which one is reachable.**
+
+  - REACHABLE: the document asked `isset($transaction->coupon->coupon_type) && ... == 'free_delivery'` without asking who
+    bore it, where its screen asks `coupon_discount_bearer == 'seller'` as well. An in-house-borne free-delivery coupon of
+    80 on an order whose free delivery is the seller's -- which the vendor's own expense query admits, because that query
+    also looks for the vendor's free shipping -- was published to the vendor as 80 of free delivery they had paid for,
+    while their screen showed 0. The operator's report charges the same 80 to the platform, so one coupon was charged to
+    two parties.
+  - the document counted the free shipping over an order amount with no `is_shipping_free` test, where the screen asks;
+  - and it put that free shipping in a row of its own only, where the screen counts it as free delivery.
+
+The last two cannot differ on orders this code writes, and the entry says so rather than claiming three live defects:
+`OrderManager::getVendorWiseCartList()` sets `is_shipping_free = 1` in the same block as the `extra_discount` and the
+`free_delivery_bearer` a report matches on (`app/Utils/OrderManager.php:1004-1013`), `OrderEditManager` writes the
+discount only when the shipping was free, and the two till writers of `extra_discount` set no bearer and no
+`default_type`, so no expense report reads them. They are a divergence in the code, reachable from a row another writer
+could leave behind, and they are closed by asking the question in one place.
+
+**THE SHAPE LANDED.** `App\Services\Admin\Reports\ExpenseReportService::expenseBorneBy($orders, $couponBearer)` answers
+four disjoint figures that sum to `total_expense` -- `coupon_discount`, `free_delivery_coupon`,
+`free_over_amount_discount`, `referral_discount` -- and the `free_delivery` both screens show, which is the two free
+delivery figures added. Every surface keeps printing exactly the rows it printed: the screens their one free-delivery
+card, the documents its two halves. The bearer is the role and is not normalised: `coupon_discount_bearer` says `inhouse`
+where `free_delivery_bearer` says `admin` for the same party, which is the platform's own naming in every order since the
+columns were added. The in-house shop's own seller-borne coupon is the platform's expense, which is the question
+`TransactionReportService::getAdminCouponDiscount()` asks of the same column; a referral discount is the platform's
+marketing expense and is never a vendor's, so it is counted for the `inhouse` bearer alone.
+
+**NOT COLLAPSED, deliberately, and each a task of its own.** The QUERY each surface totals over still differs: the
+operator's table query has `'coupon_discount_bearer' => 'inhouse'` commented out while its totals query keeps it; the
+routed operator query asks for no disbursed transaction where the vendor's and the deleted copy's both do; its referral
+is summed per order over a query that requires an in-house coupon or admin free delivery, so a pure referral order's
+discount is not counted, where the deleted copy summed a separate unrestricted query; and the vendor's document query
+lacks its screen's `orWhere('coupon_discount_bearer', 'seller')`. The CHART line is a sixth place that totals the same
+money, in SQL (`selectRaw` per day), and collapsing it into PHP would mean loading every order -- a different question
+from a summary figure. The Excel exports total nothing: they hand the rows to a view, and the only thing wrong with them
+is a `$referral_Discount` the operator's export computes and never uses.
+
+GUARDED by `tests/Feature/Reports/OneExpenseFigureForTheScreenAndItsDocumentTest` (11 tests, 48 assertions): one case
+per defect and one per figure -- the free-delivery coupon counted once, the screen's card being the document's two rows,
+the four rows adding up to the total printed beside them, the platform's coupon not being the vendor's free delivery
+(and the same 80 charged once to the platform in the same case), the in-house shop's own seller-borne coupon being the
+platform's expense, the free shipping counted only where the order says the shipping was free, a referral never being a
+vendor's, and a bearer the report does not know being refused -- plus three source guards: that no surface of the report
+accumulates an expense figure of its own, that the deleted fifth copy stays deleted and the routed one keeps its staff
+entries, and that every `$data['...']` each document's view reads is a key its own controller hands it. The orders are
+built in memory with the `coupon` relation set by hand, because `isset($order->coupon)` LOADS an unset relation.
+
+TEETH, each measured by reinstating one of the five old shapes in the new service and each reddening only its own cases:
+the routed operator's own branch (every borne coupon is a coupon discount too) reddens the two double-count cases;
+the free-delivery branch stopping asking who bore the coupon reddens the vendor case; the free shipping stopping asking
+`is_shipping_free` reddens that case; a referral accumulated for every bearer reddens that case; a `$total_expense +=`
+put back into the vendor controller reddens the accumulation census, naming its line; and one commented-out expense
+method appended to `Admin/TransactionReportController` reddens the deleted-copy guard.
+
 ## Round 19, the two documentation commits of this stretch
 
 `721cdd4d` corrected the handoff, whose §1 named a tip eight commits old, and gave MERGE-VERSUS-DEPLOY's §8 the

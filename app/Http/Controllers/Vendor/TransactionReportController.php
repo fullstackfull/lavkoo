@@ -15,6 +15,7 @@ use App\Models\OrderTransaction;
 use App\Models\Product;
 use App\Models\Shop;
 use App\Models\User;
+use App\Services\Admin\Reports\ExpenseReportService;
 use App\Services\Admin\Reports\TransactionReportService;
 use App\Services\Admin\Reports\TransectionReportPdfService;
 use App\Utils\BackEndHelper;
@@ -35,6 +36,7 @@ class TransactionReportController extends Controller
         private readonly VendorRepositoryInterface   $vendorRepo,
         private readonly CustomerRepositoryInterface $customerRepo,
         private readonly TransactionReportService    $transactionReportService,
+        private readonly ExpenseReportService        $expenseReportService,
     )
     {
     }
@@ -663,23 +665,10 @@ class TransactionReportController extends Controller
 
         $expense_calculate = self::date_wise_common_filter($expense_calculate_query, $date_type, $from, $to)->latest('created_at')->get();
 
-        $total_expense = 0;
-        $free_delivery = 0;
-        $coupon_discount = 0;
-        if ($expense_calculate) {
-            foreach ($expense_calculate as $calculate) {
-                $total_expense += ($calculate->coupon_discount_bearer == 'seller' ? $calculate->discount_amount : 0) + ($calculate->free_delivery_bearer == 'seller' ? $calculate->extra_discount : 0);
-                if (isset($calculate->coupon->coupon_type) && $calculate->coupon_discount_bearer == 'seller' && $calculate->coupon->coupon_type == 'free_delivery') {
-                    $free_delivery += $calculate->discount_amount;
-                } else {
-                    $coupon_discount += $calculate->coupon_discount_bearer == 'seller' ? $calculate->discount_amount : 0;
-                }
-
-                if ($calculate->is_shipping_free && $calculate->free_delivery_bearer == 'seller') {
-                    $free_delivery += $calculate->extra_discount;
-                }
-            }
-        }
+        $expense = $this->expenseReportService->expenseBorneBy(orders: $expense_calculate, couponBearer: 'seller');
+        $total_expense = $expense['total_expense'];
+        $free_delivery = $expense['free_delivery'];
+        $coupon_discount = $expense['coupon_discount'];
 
         $expense_transaction_query = Order::with(['orderTransaction', 'coupon'])
             ->where([
@@ -1012,28 +1001,13 @@ class TransactionReportController extends Controller
                     });
             });
         $expenseTransactions = self::date_wise_common_filter($expenseTransactionQuery, $date_type, $from, $to)->get();
-        $total_expense = 0;
-        $free_delivery = 0;
-        $coupon_discount = 0;
-        $freeOverAmountDiscount = 0;
-        if ($expenseTransactions) {
-            foreach ($expenseTransactions as $transaction) {
-                $total_expense += ($transaction->coupon_discount_bearer == 'seller' ? $transaction->discount_amount : 0) + ($transaction->free_delivery_bearer == 'seller' ? $transaction->extra_discount : 0);
-                if (isset($transaction->coupon->coupon_type) && $transaction->coupon->coupon_type == 'free_delivery') {
-                    $free_delivery += $transaction->discount_amount;
-                } else {
-                    $coupon_discount += $transaction->coupon_discount_bearer == 'seller' ? $transaction->discount_amount : 0;
-                }
-
-                $freeOverAmountDiscount += $transaction->free_delivery_bearer == 'seller' ? $transaction->extra_discount : 0;
-            }
-        }
+        $expense = $this->expenseReportService->expenseBorneBy(orders: $expenseTransactions, couponBearer: 'seller');
 
         $data = array(
-            'total_expense' => $total_expense,
-            'free_delivery' => $free_delivery,
-            'coupon_discount' => $coupon_discount,
-            'free_over_amount_discount' => $freeOverAmountDiscount,
+            'total_expense' => $expense['total_expense'],
+            'free_delivery' => $expense['free_delivery_coupon'],
+            'coupon_discount' => $expense['coupon_discount'],
+            'free_over_amount_discount' => $expense['free_over_amount_discount'],
             'company_phone' => $company_phone,
             'company_name' => $company_name,
             'company_email' => $company_email,
