@@ -10568,6 +10568,52 @@ Worth recording about the tooling: this was found by grepping for `$request['pri
 reads a posted field whose NAME is built at runtime from the option values. The count is unchanged at 22 after this fix,
 because these two sites were never in it. That is the same blind spot `#211` named from the other side.
 
+## Round 19, hundred and seventeenth pass -- a fixture that named a discount type no till has ever offered
+
+Dispatch run 49000929975 (head `049e383d`) finally left the queue and ran, and the shard `Tests, SQLite (PHP 8.2,
+storefront-security-channels)` reported `Tests: 13065, Failures: 3`. All three were in
+`tests/Feature/Security/SellerApiPosOwnershipTest`, and all three reproduced here on the current head
+(`19 tests, 87 assertions, 3 failures`): `test_the_cart_of_another_sellers_product_is_not_priced` and
+`test_the_cart_of_the_in_house_product_sharing_the_sellers_id_is_not_priced` each asserted 404 and got 403, and
+`test_the_seller_can_still_price_a_cart_of_their_own_product` asserted 200 and got 403. The cause was this branch's
+own `2f3e669b`, which gave `POSCartController::getTaxAmountCart()` the validator it had never had, including
+`'extra_discount_type' => ['nullable', 'in:percent,amount']`, answering 403 through
+`Helpers::validationErrorProcessor` when it fails -- while the round-14 fixture at
+`SellerApiPosOwnershipTest::cart()` posted `'extra_discount_type' => 'flat'`. Before `2f3e669b` nothing read the
+field, so the fixture's value had never had to be a real one.
+
+Which side was wrong was decided by reading the two callers rather than by preference. In the seller app the field
+comes from one dropdown whose items are a literal list --
+`DropdownButton<String>(items: <String>['amount','percent'] ...)` at
+`lavkooappseller/lib/features/pos/widgets/extra_discount_and_coupon_dialog_widget.dart:49` -- whose controller
+defaults to `'amount'` (`coupon_discount_controller.dart:30`) and is reset to `'amount'` on every till open
+(`pos_screen.dart:79`); `onPlaceOrder()` hands that same value to `PlaceOrderBody.extraDiscountType`
+(`pos_screen.dart:823`), and `CartController.getTaxAmount()` sends that body to this very endpoint. The panel's own
+till offers the same two in a `<select>` with no third option, in both copies
+(`resources/views/{admin,vendor}-views/pos/partials/modals/_add-discount.blade.php:14,18`). A grep over `app/` and
+`Modules/` finds the written values in use are `'percent'` (`POSCartController:133`, `OrderManager:3471`) and
+`'free_shipping_over_order_amount'` (the free-delivery reports), never `'flat'`. So `in:percent,amount` is the
+pair, the rule stands, and the fixture was the stale side: it now posts `'amount'`, with the four call-site
+citations written into the helper's docblock so the next reader does not have to measure it again.
+
+Nothing was added to pin the rule, because it is already pinned where it belongs:
+`tests/Feature/Pos/ACartWorthNothingTakesNoShareOfADiscountTest` refuses
+`['extra_discount_type', 'flat']` by name among its cart-level figures (line 88) and takes both
+`'amount'` and `'percent'` as the figures the till really sends (lines 107-108). After the correction that file and
+the ownership file run green together: `37 tests, 119 assertions`.
+
+Every red job of that run was then read to the end, and the five of them reduce to exactly two causes. Three shards
+-- `Tests, SQLite (PHP 8.3, the-rest)`, `Tests, SQLite (PHP 8.2, the-rest)` and `Strict-mode tests, MariaDB 11.4.2
+(fulfillment, costs and the rest)` (`Tests: 6382, Assertions: 100042, Failures: 2`) -- failed on the same two
+meta-guards, `EveryTestACriterionNamesIsInTheTreeTest::test_every_test_method_a_criterion_names_is_declared_in_this_tree`
+(the `axis-k-flutter-seller-app.md:431` orphan) and
+`MigrationRegisterIsCompleteTest::test_the_register_is_what_its_tool_produces`; both were already fixed by
+`7ed5edaa`, which this run's head `049e383d` predates. The other two --
+`Tests, SQLite (PHP 8.2, storefront-security-channels)` and `Fulfillment, security and customer tests, MariaDB
+11.4.2` (`Tests: 7176, Assertions: 29475, Failures: 3`) -- are the three `403 is identical to 404 / 200` lines this
+pass fixed. So nothing in run 49000929975 is an open defect, and nothing in it is a reason to hold the citations:
+what it shows is that a run on a head carrying both fixes should be green on all four engines.
+
 ## Round 19, the two documentation commits of this stretch
 
 `721cdd4d` corrected the handoff, whose §1 named a tip eight commits old, and gave MERGE-VERSUS-DEPLOY's §8 the
