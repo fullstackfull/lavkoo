@@ -5,6 +5,7 @@ namespace Tests\Feature\Catalog;
 use App\Models\Product;
 use App\Services\StockClearanceProductService;
 use Illuminate\Http\Request;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsProductCatalog;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
@@ -25,6 +26,29 @@ use Tests\TestCase;
  *
  * The add path also refused nothing at zero: it read `< 0` while its message said
  * `Discount_amount_can_not_be_less_than_or_equal_to_zero`. It now refuses what it said it refused.
+ *
+ * ## A figure that is not a figure (added later, with the two ladders collapsed into one)
+ *
+ * Neither judge asked whether the amount WAS a number, and both then did arithmetic on it. `$amount <= 0` is false for `'abc'`, because
+ * PHP 8 compares a non-numeric string with an integer by casting the INTEGER to a string and `'a'` sorts after `'0'`, so a word walked past
+ * the zero refusal into whichever branch the discount type chose:
+ *
+ *   flat, no variations      `currencyConverter(amount: $amount) > $product->unit_price` -- and `currencyConverter(float|null $amount = 0)`
+ *                            is typed, so this is `TypeError: Unsupported operand types`, an `Error` and not an `Exception`, which no
+ *                            `catch (Exception)` sees: a 500 out of the judge that exists to refuse the figure.
+ *   flat, with variations    `$amount > $lowestPrice` compared as TEXT, so the answer depends on the first character of the price.
+ *   percentage               `$amount < 1 || $amount > 100` compared as text, which refused the word by accident and said it was outside
+ *                            one and a hundred.
+ *
+ * Three screens reach both judges -- the admin panel's clearance screen, the vendor panel's, and the seller app's `API/v3` twin -- and only
+ * the admin's had a guard of its own (`<= 0`, which a word passes). So one refusal in the judge closes all three, and each path keeps the
+ * sentence it has always shown for a figure it will not take: the update path's `Discount_amount_can_not_be_less_than_zero` and the add
+ * path's `Discount_amount_can_not_be_less_than_or_equal_to_zero`. No wording is invented, in any locale.
+ *
+ * The two ladders were the same twenty lines twice, differing only in how the amount is reached -- a scalar for one product, an array keyed
+ * by product id for a page of them -- and in that one message key. They are one private method now, and the duplicate read of the discount
+ * type is gone with them: the update path asked `isset($request->discount_type)`, PROPERTY access on a parameter declared `object|array`,
+ * so an array request -- which the signature invites -- would have raised. Both now read it as an offset, which works for either.
  */
 class AClearanceDiscountIsJudgedWhateverTheSetupTypeTest extends TestCase
 {
@@ -183,5 +207,82 @@ class AClearanceDiscountIsJudgedWhateverTheSetupTypeTest extends TestCase
 
         $this->assertFalse($answer['status']);
         $this->assertSame(translate('Discount_amount_can_not_be_empty'), $answer['message']);
+    }
+
+    /** @return array<string, array{string, string}> the posted amount, and the discount type that chooses the branch it reaches */
+    public static function amountsThatAreNotAFigure(): array
+    {
+        return [
+            'a word, flat'                => ['abc', 'flat'],
+            'a word, percentage'          => ['abc', 'percentage'],
+            'a word with digits, flat'    => ['12abc', 'flat'],
+            'a date, flat'                => ['2026-12-12', 'flat'],
+            'a negative figure, flat'     => ['-7', 'flat'],
+            'a negative figure, percent'  => ['-7', 'percentage'],
+        ];
+    }
+
+    #[DataProvider('amountsThatAreNotAFigure')]
+    public function test_the_update_path_refuses_an_amount_that_is_not_a_positive_figure(string $amount, string $type): void
+    {
+        $answer = $this->answerOfTheUpdatePath('product_wise', ['discount_amount' => $amount, 'discount_type' => $type]);
+
+        $this->assertFalse($answer['status'], "`{$amount}` was taken as a {$type} discount");
+        $this->assertSame(translate('Discount_amount_can_not_be_less_than_zero'), $answer['message']);
+    }
+
+    #[DataProvider('amountsThatAreNotAFigure')]
+    public function test_the_add_path_refuses_an_amount_that_is_not_a_positive_figure(string $amount, string $type): void
+    {
+        $answer = $this->answerOfTheAddPath('product_wise', [
+            'discount_amount' => [self::PLAIN_PRODUCT => $amount],
+            'discount_type' => [self::PLAIN_PRODUCT => $type],
+        ]);
+
+        $this->assertFalse($answer['status'], "`{$amount}` was taken as a {$type} discount");
+        $this->assertSame(translate('Discount_amount_can_not_be_less_than_or_equal_to_zero'), $answer['message']);
+    }
+
+    /** The word reached `currencyConverter(float|null)` through the branch a flat discount on a plain product chooses. */
+    public function test_a_word_on_a_product_with_variations_is_refused_rather_than_compared_as_text(): void
+    {
+        $answer = $this->answerOfTheUpdatePath(
+            'product_wise',
+            ['discount_amount' => 'abc', 'discount_type' => 'flat'],
+            self::PRODUCT_WITH_VARIATIONS,
+        );
+
+        $this->assertFalse($answer['status']);
+        $this->assertSame(translate('Discount_amount_can_not_be_less_than_zero'), $answer['message']);
+    }
+
+    /** An ARRAY request is what both signatures declare, and the update path read the discount type as a property. */
+    public function test_the_update_path_judges_an_array_request_as_it_judges_a_posted_one(): void
+    {
+        $answer = app(StockClearanceProductService::class)->checkConditions(
+            request: ['discount_amount' => 150, 'discount_type' => 'percentage'],
+            product: $this->product(self::PLAIN_PRODUCT),
+            config: $this->shopClearanceSetup('product_wise'),
+        );
+
+        $this->assertFalse($answer['status']);
+        $this->assertSame(translate('Discount_amount_for_percentage_type_must_be_between_1_and_100'), $answer['message']);
+    }
+
+    /** One judge for both paths, so a rule cannot be added to one and forgotten in the other. */
+    public function test_one_method_judges_a_posted_clearance_discount(): void
+    {
+        $source = file_get_contents(base_path('app/Services/StockClearanceProductService.php'));
+
+        $this->assertSame(
+            1,
+            preg_match_all('/Discount_amount_for_percentage_type_must_be_between_1_and_100/', $source),
+            'the percentage window is written twice, so the two clearance paths can drift apart again',
+        );
+        $this->assertSame(
+            1,
+            preg_match_all('/currencyConverter\(amount:/', $source),
+            'the typed converter is CALLED from two places, so one of them can be left unguarded',
+        );
     }
 }

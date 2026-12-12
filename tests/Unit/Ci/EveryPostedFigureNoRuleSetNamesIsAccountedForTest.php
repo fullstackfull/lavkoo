@@ -31,7 +31,13 @@ use Tests\TestCase;
  * What the census cannot see, and so neither can this register: a value carried through a local variable first (`$amount =
  * $request->order_amount;` then `$amount / 100`), and a value handed straight to something typed without any operator next to it --
  * `currencyConverter(amount: $request['discount_amount'])` is `float|null` and therefore a TypeError on a word, and no operator makes it
- * visible here. That second blind spot is this family's next task, recorded with its measured sites rather than guessed at.
+ * visible here. That second blind spot is this family's next task.
+ *
+ * It is also why a shrinking count is not by itself good news, and this register says so where it happened. The three
+ * `StockClearanceProductService::checkConditions` lines left the census in the same commit that fixed them, and BOTH facts are true: the
+ * judge now refuses anything `!is_numeric` before the typed converter sees it, AND the figure now arrives as a parameter of one private
+ * method rather than as `$request['discount_amount']` read four times, which is exactly the local-variable form this census cannot see.
+ * The fix is real; the census would have stopped reporting those lines either way.
  */
 class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
 {
@@ -43,6 +49,8 @@ class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
      * @var array<string, string>
      */
     private const ANSWERED = [
+        "app/Http/Controllers/Admin/Promotion/ClearanceSaleController.php\tupdateDiscountAmount()\tdiscount_amount\t<=" =>
+            'Its own `<= 0` guard lets a word past, but the figure then reaches StockClearanceProductService::checkConditions, whose one judge refuses anything !is_numeric before the typed converter sees it; the screens write only when that judge says status (AClearanceDiscountIsJudgedWhateverTheSetupTypeTest).',
         "app/Http/Controllers/RestAPI/v2/seller/SellerController.php\twithdraw_request()\tamount\t>" =>
             'WithdrawRequestService::getWithdrawAmountInWalletCurrency(mixed) answers null for anything !is_numeric, and the site refuses on is_null before the comparison runs (SellerController.php:220).',
         "app/Http/Controllers/RestAPI/v3/seller/SellerController.php\twithdraw_request()\tamount\t>" =>
@@ -65,7 +73,6 @@ class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
      * @var list<string>
      */
     private const NOT_YET_READ = [
-        "app/Http/Controllers/Admin/Promotion/ClearanceSaleController.php\tupdateDiscountAmount()\tdiscount_amount\t<=",
         "app/Http/Controllers/RestAPI/v1/ChatController.php\tlist()\toffset\t-",
         "app/Http/Controllers/RestAPI/v2/delivery_man/ChatController.php\tlist()\toffset\t-",
         "app/Http/Controllers/RestAPI/v2/seller/ProductController.php\tbarcode_generate()\tlimit\t>",
@@ -104,9 +111,6 @@ class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
         "app/Services/Pos/TillCart.php\tapplyExtraDiscount()\tdiscount\t>",
         "app/Services/Pos/TillCart.php\tupdateLineQuantity()\tquantity\t>",
         "app/Services/Refund/GatewayRefundLink.php\trefundRequestOf()\tamount\t-",
-        "app/Services/StockClearanceProductService.php\tcheckConditions()\tdiscount_amount\t<",
-        "app/Services/StockClearanceProductService.php\tcheckConditions()\tdiscount_amount\t<=",
-        "app/Services/StockClearanceProductService.php\tcheckConditions()\tdiscount_amount\t>",
         "app/Utils/CartManager.php\taddToCartDigitalProduct()\tquantity\t*",
         "app/Utils/CartManager.php\taddToCartDigitalProduct()\tquantity\t>",
         "app/Utils/CartManager.php\taddToCartPhysicalProduct()\tquantity\t*",

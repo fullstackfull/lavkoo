@@ -221,8 +221,13 @@ class ClearanceSaleController extends Controller
     {
         // The third writer of stock_clearance_setups.discount_type, and the only one that asked for nothing. The seller app sends
         // exactly the two words of StockClearanceSetup::DISCOUNT_TYPES from its own radio pair, so this bound costs the app nothing
-        // and is what both panels' ClearanceSaleSetupRequest has always asked. The rest of this route's shape is still unchecked.
-        $request->validate(['discount_type' => ['required', Rule::in(StockClearanceSetup::DISCOUNT_TYPES)]]);
+        // and is what both panels' ClearanceSaleSetupRequest has always asked -- as is the figure's own rule beside it, which this
+        // route lacked while the panels had it: the amount below goes into stock_clearance_setups.discount_amount and, under a flat
+        // setup, into every clearance product's row. The rest of this route's shape is still unchecked.
+        $request->validate([
+            'discount_type' => ['required', Rule::in(StockClearanceSetup::DISCOUNT_TYPES)],
+            'discount_amount' => ['numeric', 'min:0'],
+        ]);
 
         $seller = $request->seller;
         $data = $this->clearanceSaleService->getConfigData(request: $request, setupBy: 'vendor', vendorId: $seller->id, shopId: $seller?->shop?->id);

@@ -21,83 +21,77 @@ class StockClearanceProductService
 {
     public function checkConditions(object|array $request, object|array|null $product, object|array $config): array
     {
-        $status = true;
-        $message = 'update_successfully';
+        $wrong = $product ? $this->whatIsWrongWithAPostedDiscount(
+            amount: $request['discount_amount'] ?? null,
+            discountType: $request['discount_type'] ?? null,
+            product: $product,
+            config: $config,
+            notAPositiveFigure: 'Discount_amount_can_not_be_less_than_zero',
+        ) : null;
 
-        $amountIsGiven = isset($request['discount_amount']) && $request['discount_amount'] !== null && $request['discount_amount'] !== '';
-
-        if ($product && $config->discount_type != 'flat' && !$amountIsGiven) {
-            $status = false;
-            $message = 'Discount_amount_can_not_be_empty';
-        } else if ($product && $amountIsGiven) {
-            if ($request['discount_amount'] <= 0) {
-                $status = false;
-                $message = 'Discount_amount_can_not_be_less_than_zero';
-            } else if (isset($request->discount_type) && $request->discount_type === 'percentage') {
-                if ($request->discount_amount < 1 || $request->discount_amount > 100) {
-                    $status = false;
-                    $message = 'Discount_amount_for_percentage_type_must_be_between_1_and_100';
-                }
-            } else if (empty($product->variation) || $product->variation === '[]') {
-                if (isset($request->discount_type) && $request->discount_type === 'flat' && currencyConverter(amount: $request->discount_amount) > $product->unit_price) {
-                    $status = false;
-                    $message = 'Discount_amount_can_not_be_greater_than_unit_price';
-                }
-            } else {
-                $productVariation = json_decode($product->variation, true);
-                $prices = array_column($productVariation, 'price');
-                $lowestPrice = min($prices);
-                if ($request->discount_amount > $lowestPrice) {
-                    $status = false;
-                    $message = 'Discount_amount_can_not_be_greater_than_any_variation_product_unit_price';
-                }
-            }
-        }
         return [
-            'status' => $status,
-            'message' => translate($message),
+            'status' => $wrong === null,
+            'message' => translate($wrong ?? 'update_successfully'),
         ];
     }
 
     public function checkAddConditions(object|array $request, object|array $product, object|array $config): array
     {
-        $status = true;
-        $message = 'product_added_successfully';
-
-        $amount = $request['discount_amount'][$product->id] ?? null;
-        $amountIsGiven = $amount !== null && $amount !== '';
-
-        if ($config->discount_type != 'flat' && !$amountIsGiven) {
-            $status = false;
-            $message = 'Discount_amount_can_not_be_empty';
-        } else if ($amountIsGiven) {
-            if ($amount <= 0) {
-                $status = false;
-                $message = 'Discount_amount_can_not_be_less_than_or_equal_to_zero';
-            } else if (isset($request['discount_type'][$product->id]) && $request['discount_type'][$product->id] === 'percentage') {
-                if ($amount < 1 || $amount > 100) {
-                    $status = false;
-                    $message = 'Discount_amount_for_percentage_type_must_be_between_1_and_100';
-                }
-            } else if (empty($product->variation) || $product->variation === '[]') {
-                if (isset($request['discount_type'][$product->id]) && $request['discount_type'][$product->id] === 'flat' && currencyConverter(amount: $amount) > $product->unit_price) {
-                    $status = false;
-                    $message = 'Discount_amount_can_not_be_greater_than_unit_price';
-                }
-            } else {
-                $productVariation = json_decode($product->variation, true);
-                $prices = array_column($productVariation, 'price');
-                $lowestPrice = min($prices);
-                if ($amount > $lowestPrice) {
-                    $status = false;
-                    $message = 'Discount_amount_can_not_be_greater_than_any_variation_product_unit_price';
-                }
-            }
-        }
+        $wrong = $this->whatIsWrongWithAPostedDiscount(
+            amount: $request['discount_amount'][$product->id] ?? null,
+            discountType: $request['discount_type'][$product->id] ?? null,
+            product: $product,
+            config: $config,
+            notAPositiveFigure: 'Discount_amount_can_not_be_less_than_or_equal_to_zero',
+        );
 
         return [
-            'status' => $status,
-            'message' => translate($message),
+            'status' => $wrong === null,
+            'message' => translate($wrong ?? 'product_added_successfully'),
         ];
+    }
+
+    /**
+     * What is wrong with the discount a clearance form posted for one product, or null when nothing is.
+     *
+     * This was the same twenty lines twice -- once for the screen that edits one product's discount, once for the screen that adds a page
+     * of them -- differing only in how the amount is reached and in the key each path has always shown for a figure it will not take. That
+     * key is a parameter so neither screen's wording changes.
+     *
+     * The first question is new and is the reason the rest is safe: nothing asked whether the amount WAS a number. `$amount <= 0` is false
+     * for `'abc'`, because PHP 8 compares a non-numeric string with an integer by casting the INTEGER to a string and `'a'` sorts after
+     * `'0'`, so a word walked past the zero refusal. It then reached `currencyConverter(float|null $amount = 0)`, which is typed, and a
+     * TypeError is an `Error` and not an `Exception`, so no `catch (Exception)` in the three screens above saw it: a 500 out of the judge
+     * that exists to refuse the figure. The other branches compared the word as text.
+     */
+    private function whatIsWrongWithAPostedDiscount(
+        mixed $amount,
+        mixed $discountType,
+        object|array $product,
+        object|array $config,
+        string $notAPositiveFigure,
+    ): ?string {
+        if ($amount === null || $amount === '') {
+            // A flat setup carries the discount itself, so a missing per-product amount is not a refusal there.
+            return $config->discount_type != 'flat' ? 'Discount_amount_can_not_be_empty' : null;
+        }
+
+        if (!is_numeric($amount) || $amount <= 0) {
+            return $notAPositiveFigure;
+        }
+
+        if ($discountType === 'percentage') {
+            return $amount < 1 || $amount > 100 ? 'Discount_amount_for_percentage_type_must_be_between_1_and_100' : null;
+        }
+
+        if (empty($product->variation) || $product->variation === '[]') {
+            return $discountType === 'flat' && currencyConverter(amount: (float) $amount) > $product->unit_price
+                ? 'Discount_amount_can_not_be_greater_than_unit_price'
+                : null;
+        }
+
+        $lowestPrice = min(array_column(json_decode($product->variation, true), 'price'));
+
+        return $amount > $lowestPrice ? 'Discount_amount_can_not_be_greater_than_any_variation_product_unit_price' : null;
     }
 }
