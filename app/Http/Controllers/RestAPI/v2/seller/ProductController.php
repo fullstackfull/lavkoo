@@ -723,7 +723,13 @@ class ProductController extends Controller
             'quantity.required' => translate('Barcode quantity is required'),
         ]);
 
-        if ($request->limit > 270 || !$barcodeSheetService->isAllowedQuantity(quantity: $request->quantity)) {
+        // One rule for how many labels a sheet prints, and it is the service's, asked of the field that decides it.
+        // `$request->limit > 270` was a second copy of the same ceiling applied to the WRONG field. `limit` is read
+        // nowhere else in this method -- `quantity` is the only figure it uses -- so the clause could not refuse a sheet
+        // that was too long. What it could do is refuse a correct one: `'banana' > 270` is TRUE in PHP 8 (the int is cast
+        // to a string and 'b' sorts above '2'), so a caller that sent `limit` with any non-numeric value was answered
+        // "You can not generate more than 270 barcode" with a valid quantity of 24, about a figure it had not sent.
+        if (!$barcodeSheetService->isAllowedQuantity(quantity: $request->quantity)) {
             return response()->json(['code' => 403, 'message' => 'You can not generate more than 270 barcode'], 403);
         }
 

@@ -78,7 +78,7 @@ use Tests\TestCase;
  * behind the till door that the commit before this one shut.
  *
  * What is left below is no longer one family. `CouponService::checkConditions` is money; the rest are stock and catalogue figures on
- * seller and admin screens. Each wants reading on its own terms. The census reports 25 rows now; 9 of them are still unread, against
+ * seller and admin screens. Each wants reading on its own terms. The census reports 23 rows now; 7 of them are still unread, against
  * the 52 this register opened with.
  *
  * The one that left on 2026-12-12 was `Web/UserLoyaltyController::getLoyaltyCurrencyAmount amount *`, and it was worth the walk: the
@@ -126,6 +126,15 @@ use Tests\TestCase;
  * which answers null for anything that is not a number and leaves every NUMBER meaning exactly what it meant before. They are driven by
  * `tests/Feature/Catalogue/APriceFilterIsANumberOrNothingTest.php`, whose own source census would have caught the sixth copy on the day
  * it was written.
+ *
+ * The two `barcode_generate limit >` rows left by deletion rather than by a bound. Both seller API routes opened with
+ * `if ($request['limit'] > 270 || !$barcodeSheetService->isAllowedQuantity(quantity: $request['quantity']))` -- a ceiling spelled a
+ * fifth time, on a field that is not the one the sheet prints from, and `'banana' > 270` is TRUE in PHP 8, so a word in a `limit` nobody
+ * sends refused a legal sheet. `ProductBarcodeSheetService::isAllowedQuantity()` already answers the ceiling for `quantity`, which is
+ * the figure the labels come from, so the clause is gone and the service is the only judge. The deferral that kept it
+ * (`ABarcodeSheetPrintsTheLabelsAskedForTest`, round 19) asked for the Flutter apps in hand before it was touched; they are in hand, and
+ * `lavkooappseller/lib/features/barcode/domain/repositories/barcode_repository.dart` sends `?id=$id&quantity=$quantity` and nothing
+ * else. Both routes keep their 403 body. Driven by `SellerApiBarcodeSheetTest`.
  */
 class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
 {
@@ -177,8 +186,6 @@ class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
      * @var list<string>
      */
     private const NOT_YET_READ = [
-        "app/Http/Controllers/RestAPI/v2/seller/ProductController.php\tbarcode_generate()\tlimit\t>",
-        "app/Http/Controllers/RestAPI/v3/seller/ProductController.php\tbarcode_generate()\tlimit\t>",
         "app/Http/Controllers/RestAPI/v3/seller/ProductController.php\tupdateRestockQuantity()\tcurrent_stock\t>=",
         "app/Http/Controllers/Vendor/Product/ProductController.php\tupdate()\tcurrent_stock\t>",
         "app/Http/Controllers/Web/ProductListController.php\tgetFlashDealsView()\tratings\t+",

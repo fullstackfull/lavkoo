@@ -33,8 +33,9 @@ use Tests\TestCase;
  * it was in no language file in any spelling; the two screens say `please_enter_from_1_to_270`, which is the seller app's OWN key for this
  * refusal, with the Arabic that app already carries.
  *
- * The two API routes are deliberately left exactly as they were, body and all: `Tests\Feature\Security\SellerApiBarcodeSheetTest` pins
- * both, and the statement at the foot of this class says why and will go red if either is changed without that test being changed first.
+ * The two API routes keep the 403 body their own `Tests\Feature\Security\SellerApiBarcodeSheetTest` pins, because the app's error handler shows
+ * the message of a 403. Their `limit` clause is gone: it was a FIFTH spelling of the same ceiling, on a field neither app sends, and the statement
+ * at the foot of this class now holds that no screen or route reads `limit` as a ceiling at all.
  */
 class ABarcodeSheetPrintsTheLabelsAskedForTest extends TestCase
 {
@@ -52,7 +53,8 @@ class ABarcodeSheetPrintsTheLabelsAskedForTest extends TestCase
         'app/Http/Controllers/Vendor/Product/ProductController.php',
     ];
 
-    private const ROUTES_THAT_KEEP_THE_OLD_LIMIT_RULE = [
+    /** The two seller API routes that hand out a signed sheet. They keep their 403 body and no longer read `limit` as a ceiling. */
+    private const SELLER_API_ROUTES = [
         'app/Http/Controllers/RestAPI/v2/seller/ProductController.php',
         'app/Http/Controllers/RestAPI/v3/seller/ProductController.php',
     ];
@@ -230,7 +232,7 @@ class ABarcodeSheetPrintsTheLabelsAskedForTest extends TestCase
 
     public function test_every_barcode_screen_asks_the_service_how_many_labels_it_may_print(): void
     {
-        foreach (array_merge(self::PANELS, self::ROUTES_THAT_KEEP_THE_OLD_LIMIT_RULE) as $reader) {
+        foreach (array_merge(self::PANELS, self::SELLER_API_ROUTES) as $reader) {
             $this->assertMatchesRegularExpression(
                 '/(isAllowedQuantity|labelsAsked)\(/',
                 file_get_contents(base_path($reader)),
@@ -251,22 +253,44 @@ class ABarcodeSheetPrintsTheLabelsAskedForTest extends TestCase
     }
 
     /**
-     * The two seller API routes DO still spell 270, and on purpose: `Tests\Feature\Security\SellerApiBarcodeSheetTest` pins the older
-     * `$request->limit > 270` clause and the exact body of its 403, because the app's error handler shows the message of a 403 while the 200
-     * that clause used to answer with ends in a type error on the app's Download path. The clause reads a field the apps never send, so it
-     * refuses nothing they ask -- but what an app that DID send one gets is characterised behaviour, not this pass's to change. This
-     * statement is here so that the exception is a named one rather than a hole in the statement above it.
+     * No route reads `limit` as a ceiling on how many labels a sheet prints, and the two API routes keep their 403 body.
+     *
+     * This case used to assert the opposite. It was written when the `limit` clause was left alone on the ground that what an app which DID send
+     * one gets was characterised behaviour, to be changed only "with the apps in hand" -- and it pinned that behaviour by looking for the string
+     * `limit` anywhere in the file, which a comment satisfies, so it would not have noticed the clause going. It asserts the code now.
+     *
+     * The apps were read: `lib/features/barcode/domain/repositories/barcode_repository.dart` in the seller app asks for `?id=$id&quantity=$quantity`
+     * and nothing else. So the clause refused nothing either app sends, could never refuse a sheet that was too long -- `quantity` is the only
+     * figure either method reads -- and could only ever refuse a correct one, since `'banana' > 270` is TRUE in PHP 8.
+     *
+     * The 403 body stays because `SellerApiBarcodeSheetTest` pins it for a reason that still holds: the app's error handler shows the message of a
+     * 403, while the 200 the rule once answered with ends in a type error on the app's Download path.
      */
-    public function test_the_two_seller_api_routes_keep_the_old_limit_rule_that_their_own_test_pins(): void
+    public function test_no_seller_api_route_reads_a_limit_as_the_ceiling_and_both_keep_their_403_body(): void
     {
-        foreach (self::ROUTES_THAT_KEEP_THE_OLD_LIMIT_RULE as $route) {
+        foreach (self::SELLER_API_ROUTES as $route) {
             $source = file_get_contents(base_path($route));
+            $this->assertIsString($source, $route . ' could not be read');
 
-            $this->assertStringContainsString('limit', $source, "{$route} no longer reads the `limit` its own characterization test pins");
+            // The CODE, with its comments taken out. Each of these files explains the clause it used to have, in a comment that quotes it,
+            // and the first cut of this assertion read that explanation as the clause and failed on the file's own account of itself --
+            // the same way the price-filter census read its reader's docblock. A statement about what code does reads code.
+            $code = (string) preg_replace(['#/\*.*?\*/#s', '#//[^\n]*#'], '', $source);
+
+            $this->assertSame(
+                0,
+                preg_match_all('/\$request(?:->|\[\')limit(?:\'\])?\s*>\s*270/', $code),
+                $route . " compares a posted `limit` with 270 again; the ceiling belongs to ProductBarcodeSheetService, asked of `quantity`",
+            );
+            $this->assertStringContainsString(
+                'isAllowedQuantity(quantity:',
+                $source,
+                $route . ' no longer asks the service how many labels a sheet may print',
+            );
             $this->assertStringContainsString(
                 'You can not generate more than 270 barcode',
                 $source,
-                "{$route} no longer answers the 403 body SellerApiBarcodeSheetTest pins; change that test first, with the apps in hand",
+                $route . ' no longer answers the 403 body SellerApiBarcodeSheetTest pins; the app shows the message of a 403',
             );
         }
     }
