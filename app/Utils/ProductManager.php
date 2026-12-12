@@ -11,6 +11,7 @@ use App\Models\RestockProduct;
 use App\Models\Shop;
 use App\Models\Tag;
 use App\Services\Catalogue\PriceFilter;
+use App\Services\Catalogue\RatingFilter;
 use Exception;
 use Illuminate\Support\Facades\Request as FacadesRequest;
 use App\Models\Author;
@@ -2403,10 +2404,9 @@ class ProductManager
                 $maxPrice = Convert::usdPaymentModule(PriceFilter::askedFor($request['max_price'] ?? null), session('currency_code'));
                 return $query->where('unit_price', '<=', $maxPrice);
             })
-            ->when($request['ratings'] != null, function ($query) use ($request) {
-                return $query->whereHas('rating', function ($query) use ($request) {
-                    return $query;
-                });
+            ->when(RatingFilter::starsAskedFor($request['ratings'] ?? null) !== null, function ($query) use ($request) {
+                $stars = RatingFilter::starsAskedFor($request['ratings']);
+                return $query->whereIn('products.id', RatingFilter::productsRated(stars: $stars));
             });
         if ($request['data_from'] == 'category') {
             $productListData = ProductManager::getPriorityWiseCategoryWiseProductsQuery(query: $productListData, dataLimit: 'all');

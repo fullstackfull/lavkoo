@@ -10737,6 +10737,68 @@ new passes print. `tests/Unit/Ci` with the four tests that drive figures this ce
 (`APageOfAListIsAskedForInNumbersTest`, `AnExchangeRateIsANumberAboveZeroTest`, `APriceFilterIsANumberOrNothingTest`,
 `AWithdrawalAmountIsANumberBeforeItMovesMoneyTest`): `Tests: 514, Assertions: 74180`, green.
 
+## Round 19, hundred and twentieth pass -- a filter nobody can set, with two 500s and a wrong answer in it
+
+`?ratings=` was the last stock-and-catalogue line of the posted-figure census outside the coupon family, and reading it
+found a filter NOTHING sends: no storefront form, no theme partial, no API route, and neither Flutter app. No theme
+reads the star facet the flash-deals screen computes beside it either. It is a GET parameter all the same, so any
+visitor can append it to a URL, and its two readers were each wrong in a different way.
+
+`ProductManager::getProductListData()` had the shared one:
+
+    ->when($request['ratings'] != null, function ($query) use ($request) {
+        return $query->whereHas('rating', function ($query) use ($request) {
+            return $query;                        // the posted star is never read
+        });
+    });
+
+So `?ratings=5` on any list screen kept every product that had any review at all, a one-star beside a five-star, and
+dropped every product with none. Not a crash: a wrong answer, which is why nothing ever pointed at it.
+
+`Web\ProductListController::getFlashDealsView()` had the other, and it ran AFTER `->paginate(20)`. Three faults, all
+three measured rather than recalled, because one of them is the opposite of what the code suggests:
+
+    $product->rating->pluck('average')[0]   ErrorException: Undefined array key 0   -- 500 for one reviewless product
+    $request['ratings'] + 1                 TypeError: Unsupported operand types    -- 500 for a word
+    $products->map(...)                     answers a Collection, not a paginator   -- the filter saw page one only
+
+The third is the one worth writing down. `Collection::paginate()` does NOT throw in this application: `AppServiceProvider`
+gives `Collection` a `paginate` macro (`AppServiceProvider.php:378`). So the block re-paginated the twenty rows already
+fetched and counted the total from them, which means a filtered second page was empty whatever the catalogue held.
+
+`App\Services\Catalogue\RatingFilter` is the one judge now, on the model of `PriceFilter` from pass 109 of this round:
+five whole stars or no filter at all. What a star MEANS is taken from the dead block itself -- `avg(rating) >= N and
+avg(rating) < N + 1` -- and applied in the query, where the no-op closure was, so pagination happens after the filter
+and not before it. The subquery is built from `Review::query()` rather than the table, so the review's own global scope
+comes with it: outside a panel a review counts only once it is published, which is the set the `Product::rating()`
+relation already averages.
+
+Driven through the list query every storefront screen builds from, with both visible products reviewed (product 1 at an
+average of 3.5, product 3 at 5):
+
+    ?ratings=      products answered     before this pass
+    3              [1]                   [3, 1]
+    5              [3]                   [3, 1]
+    1              []                    [3, 1]
+    banana         [3, 1]                [3, 1]
+    0              [3, 1]                [3, 1]
+    absent         [3, 1]                [3, 1]
+
+The three bands are the red proof: four failures with the two readers stashed, three of them those rows and the fourth
+the source census. The three "no filter" rows were green before and after, which is the family exactly -- the old
+closure's answer was right only when it was asked for nothing.
+
+Measured and NOT fixed, recorded in the test so the next reader has it: `getProductsRatingOneToFiveAsArray()` is handed
+the query BUILDER rather than its rows. A `foreach` over a non-traversable object iterates its public properties, and an
+Eloquent builder's one public property is the underlying query builder, so the loop runs once on something that has no
+`rating` and every `isset()` is false. All five facet counts are 0 on every catalogue, and no theme in the repository
+reads `$ratings` or `$selectedRatings`, so nothing shows them: a dead display rather than a wrong one, and a separate
+question from this bound.
+
+The census is at 22 rows, 4 of them unread, and three of the four are the coupon rows CLAUDE.md forbids touching.
+
+Checks: the new test 37 tests / 49 assertions green, red before the fix on exactly the four named above.
+
 ## Round 19, the two documentation commits of this stretch
 
 `721cdd4d` corrected the handoff, whose §1 named a tip eight commits old, and gave MERGE-VERSUS-DEPLOY's §8 the

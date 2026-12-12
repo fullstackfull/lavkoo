@@ -78,7 +78,7 @@ use Tests\TestCase;
  * behind the till door that the commit before this one shut.
  *
  * What is left below is no longer one family. `CouponService::checkConditions` is money; the rest are stock and catalogue figures on
- * seller and admin screens. Each wants reading on its own terms. The census reports 23 rows now; 5 of them are still unread, against
+ * seller and admin screens. Each wants reading on its own terms. The census reports 22 rows now; 4 of them are still unread, against
  * the 52 this register opened with.
  *
  * The blind spot named two paragraphs up -- a figure handed straight to something typed, with no operator beside it -- is half closed, and
@@ -95,6 +95,17 @@ use Tests\TestCase;
  * which is the service all four panel product forms reach through and has no rule set of its own -- the first-order limit, answered below.
  * Nine `abs()` sites were invisible to this register until 2026-12-12, and every one of them was a 500 on a word for most of this
  * repository's life.
+ *
+ * `ProductListController::getFlashDealsView() ratings +` left on the same day, and it was the odd one of the family: a filter NOTHING can
+ * set. No storefront form, no theme partial, no API route and neither Flutter app sends `ratings`, and no theme reads the star facet the
+ * screen computes beside it. It is a GET parameter all the same. Its two readers were each wrong in a different way: the list query's
+ * `->when($request['ratings'] != null, fn ($q) => $q->whereHas('rating', fn ($q) => $q))` never read the star, so `?ratings=5` kept every
+ * reviewed product whatever it was rated; and this screen's own block ran after `->paginate(20)`, where
+ * `$product->rating->pluck('average')[0]` is `ErrorException: Undefined array key 0` for a reviewless product and
+ * `$request['ratings'] + 1` is a TypeError on a word -- two 500s on a public URL. The third fault was the quiet one: `map()` on a
+ * paginator answers a Collection, so the filter only ever saw the twenty rows already fetched. `App\Services\Catalogue\RatingFilter`
+ * is the one judge now, five whole stars or no filter, applied in the query where the no-op closure was
+ * (`ARatingFilterIsAWholeNumberOfStarsTest`, which drives the list query for each star).
  *
  * The one that left on 2026-12-12 was `Web/UserLoyaltyController::getLoyaltyCurrencyAmount amount *`, and it was worth the walk: the
  * figure beside the loyalty conversion box was a third inline copy of an arithmetic the platform already keeps in one class, and on a
@@ -215,7 +226,6 @@ class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
      * @var list<string>
      */
     private const NOT_YET_READ = [
-        "app/Http/Controllers/Web/ProductListController.php\tgetFlashDealsView()\tratings\t+",
         "app/Http/Controllers/Web/UserProfileController.php\taddressAttributes()\tonly\t+",
         "app/Services/CouponService.php\tcheckConditions()\tdiscount\t>",
         "app/Services/CouponService.php\tcheckConditions()\tdiscount\t>=",

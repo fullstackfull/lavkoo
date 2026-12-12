@@ -362,16 +362,6 @@ class ProductListController extends Controller
         $products = $productListData->paginate(20)->appends($data);
         $getProductIds = $products->pluck('id')->toArray();
 
-        if ($request['ratings'] != null) {
-            $products = $products->map(function ($product) use ($request) {
-                $product->rating = $product->rating->pluck('average')[0];
-                return $product;
-            });
-            $products = $products->where('rating', '>=', $request['ratings'])
-                ->where('rating', '<', $request['ratings'] + 1)
-                ->paginate(20)->appends($data);
-        }
-
         $allProductsColorList = ProductManager::getProductsColorsArray();
         $tagCategory = $this->getPageSelectedDataByType(request: $request, type: 'tag');
         $tagPublishingHouse = $this->getPageSelectedDataByType(request: $request, type: 'publishing_house');
