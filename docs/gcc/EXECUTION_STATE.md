@@ -10793,7 +10793,9 @@ the query BUILDER rather than its rows. A `foreach` over a non-traversable objec
 Eloquent builder's one public property is the underlying query builder, so the loop runs once on something that has no
 `rating` and every `isset()` is false. All five facet counts are 0 on every catalogue, and no theme in the repository
 reads `$ratings` or `$selectedRatings`, so nothing shows them: a dead display rather than a wrong one, and a separate
-question from this bound.
+question from this bound. **[WRONG, and corrected in pass 125 below: the screen hands the facet its ROWS, the counts are
+right, and only the display is dead. The sentence is left standing because the correction is about how it was arrived at,
+not only about what it says.]**
 
 The census is at 22 rows, 4 of them unread, and three of the four are the coupon rows CLAUDE.md forbids touching.
 
@@ -11046,6 +11048,52 @@ green in 39m 12s; `tests/Unit/SalesChannels/ConcurrentOperationsAreRegisteredTes
 `tests/Unit/Ci/ConcurrentRunnerEngineGuardTest` 9 / 52 green, which is what checks that the new operation name is
 registered where a worker will find it; and the whole of `tests/Feature/Concurrency` on MariaDB, 160 tests / 2,012
 assertions green in 19m 23s, because `waitFor()` is a change to the harness all 42 of those files run through.
+
+## Round 19, hundred and twenty-fifth pass -- a correction: the star facet is handed rows, counts them, and costs nothing
+
+Pass 121's own record of the rating facet, written beside the filter it fixed and repeated in this file, says three
+things about `ProductListController::getProductsRatingOneToFiveAsArray()`:
+
+  - that the flash-deals screen hands it the query BUILDER rather than its rows;
+  - that a `foreach` over a builder iterates its public properties, "of which there are none";
+  - and that therefore all five counts "are always 0 on every catalogue, however many reviews it holds".
+
+All three are wrong, and the way they were wrong is worth more than the facts themselves: the ASSERTION that stood
+beside them was true, because it handed the facet a `Product::query()` of its own making, and the PROSE generalised that
+to the screen. A green test described a system it had not asked about. I arrived at the same place from the other side,
+reading `getProductListData()` for a per-product lazy load and writing a task card about an N+1, which is the same
+mistake with the opposite sign.
+
+**Measured, three readings at the call site.** (1) `getProductListData()` ends its if/elseif chain in
+`$productListData->get()`, and `data_from` is empty on a flash-deals URL, so what comes back is an
+`Illuminate\Database\Eloquent\Collection`: `get_debug_type` says so, and it holds the list's rows. (2) `ProductManager`
+eager-loads `rating` explicitly (`->with(['category', 'reviews' => ..., 'rating', 'seller.shop', 'clearanceSale' => ...])`
+at `app/Utils/ProductManager.php:2151-2155`), so `relationLoaded('rating')` is true on every row and the facet's
+`$product->rating[0]['average']` is already in memory -- `DB::getQueryLog()` around the whole facet is EMPTY. There is no
+N+1 to fix. (3) With one five-star and one one-star review over the two visible products the facet answers
+`rating_1 => 1, rating_5 => 1`. It counts the bands correctly, and they are the filter's own bands.
+
+**What is actually dead is the DISPLAY, and that part of the old record was right.** Nothing reads `$ratings` or
+`$selectedRatings` -- not the flash-deals template, not any of the thirteen partials under
+`resources/themes/default/web-views/products/partials/`, not any blade in the repository -- so five correct counts are
+computed on every render of that screen and thrown away, beside a star filter that is live and reachable from a URL.
+Deleting them was the obvious move and is not the one taken: the computation is free, the figures are right, and they
+are exactly the data the missing filter UI would need. Nothing in production changed in this pass.
+
+**The record now says which of the two it is, in two cases rather than one.**
+`test_the_star_facet_beside_the_filter_counts_the_bands_of_the_rows_it_is_given_and_nothing_shows_them` drives the facet
+with what the screen hands it and asserts the collection, the loaded relation, the empty query log, the two counts and
+the template that reads none of it. `test_handed_a_builder_instead_of_rows_the_facet_answers_five_zeros` keeps the old
+reading as a measurement of its own, because it is what a future change would do by making the list lazy again -- and
+that case now asserts the mechanism instead of asserting it in prose: a builder is not `Traversable`, and its public
+properties are exactly `['pendingAttributes']`, an array, so the loop body runs ONCE rather than not at all.
+
+TEETH, both run by editing the real files and putting them back: changing the five-star band's `== 5` to `> 5` reddens
+the first case on "the facet does not count the bands of the rows it is given"; dropping `'rating'` from
+`ProductManager`'s eager loads reddens it on "the rating relation is not loaded, so reading it in the facet would be one
+query per product", which is the sentinel for the N+1 I wrongly thought was already there.
+
+Checks: the class 38 tests / 55 assertions green on SQLite (37 / 49 before; one case became two).
 
 ## Round 19, the two documentation commits of this stretch
 

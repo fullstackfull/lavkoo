@@ -12,9 +12,11 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionClass;
+use ReflectionProperty;
 use Tests\Support\BuildsProductCatalog;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
+use Traversable;
 use TypeError;
 
 /**
@@ -56,10 +58,20 @@ use TypeError;
  * itself, `rating >= N and rating < N + 1`, so a three-star filter is everything from three up to but not including four. Anything that
  * is not one of the five whole stars is no filter at all, which is what both call sites already did with an absent one.
  *
- * Not in this scope, and measured here so the next reader has it: `getProductsRatingOneToFiveAsArray()` is handed the query BUILDER
- * rather than its rows, and a `foreach` over a builder iterates its public properties, of which there are none -- so all five facet
- * counts the flash-deals screen computes are always 0. Neither `$ratings` nor `$selectedRatings` is read by any theme in the repository,
- * so nothing shows them; the facet is a dead display, not a wrong one, and it is a separate question from this bound.
+ * Not in this scope, and measured here so the next reader has it: the facet the flash-deals screen computes beside this filter,
+ * `getProductsRatingOneToFiveAsArray()`, is handed the LIST'S ROWS and counts them correctly, at no cost in queries -- and nothing
+ * renders it. Neither `$ratings` nor `$selectedRatings` is read by any theme in the repository, and there is no rating-filter partial
+ * among the thirteen under `resources/themes/default/web-views/products/partials/`. So it is a dead DISPLAY beside a live filter, not a
+ * wrong figure, and the two cases below say which of those it is rather than leaving a reader to assume.
+ *
+ * **This paragraph said the opposite until 2026-12-12, and the correction is a measurement rather than a re-reading.** It claimed the
+ * facet "is handed the query BUILDER rather than its rows", that a `foreach` over a builder "iterates its public properties, of which
+ * there are none", and that therefore "all five facet counts ... are always 0". All three are wrong. `getProductListData()` ends in
+ * `$productListData->get()` for this screen -- `data_from` is empty on a flash-deals URL, so the long if/elseif chain falls through --
+ * so the facet receives an `Eloquent\Collection`; `Product` eager-loads `rating` by default, so reading it costs no query; and an
+ * Eloquent builder is not `Traversable` and has exactly ONE public property, `pendingAttributes`, so a `foreach` over one runs the body
+ * once on an array rather than not at all. The old assertion passed because it handed the facet a builder of its own making, which is
+ * not what the screen hands it; what was wrong was the prose a reader would have taken as measured.
  */
 class ARatingFilterIsAWholeNumberOfStarsTest extends TestCase
 {
@@ -262,29 +274,76 @@ class ARatingFilterIsAWholeNumberOfStarsTest extends TestCase
     }
 
     /**
-     * Measured, not fixed: the facet the flash-deals screen computes beside the filter is handed the query BUILDER rather than its rows.
-     * A `foreach` over a non-traversable object iterates its public properties, and an Eloquent builder's one public property is the
-     * underlying query builder, so the loop body runs once on something that has no `rating` at all and every `isset()` is false. All
-     * five counts are therefore 0 on every catalogue, however many reviews it holds. No theme in this repository reads `$ratings` or
-     * `$selectedRatings`, so nothing shows them: a dead display rather than a wrong one, and a separate question from this bound.
+     * Measured, not fixed: the facet beside the filter is given the LIST'S ROWS, counts the five bands correctly, and costs no query --
+     * and no theme shows the answer.
+     *
+     * The three things that make it free and right, each read here rather than assumed: `getProductListData()` hands back an
+     * `Eloquent\Collection` (its if/elseif chain falls through to `->get()` whenever `data_from` is empty, which it is on a flash-deals
+     * URL); `Product` eager-loads the `rating` relation by default, so `$product->rating[0]['average']` is already in memory; and the
+     * bands are the same `>= N and < N + 1` the filter uses, so a 5 lands in `rating_5` and a 1 in `rating_1`.
+     *
+     * What is dead is the DISPLAY. Nothing reads `$ratings` or `$selectedRatings`, here or in any theme, and there is no rating-filter
+     * partial to read them -- so the five counts are computed on every render of this screen and thrown away.
      */
-    public function test_the_star_facet_beside_the_filter_counts_nothing_at_all(): void
+    public function test_the_star_facet_beside_the_filter_counts_the_bands_of_the_rows_it_is_given_and_nothing_shows_them(): void
     {
         $this->reviewsFor(product: self::VISIBLE_PRODUCT, ratings: [5, 5]);
         $this->reviewsFor(product: self::OTHER_VISIBLE_PRODUCT, ratings: [1]);
 
+        $rows = ProductManager::getProductListData(request: Request::create('/products', 'GET'), type: 'all');
+        $this->assertInstanceOf(Collection::class, $rows, 'the screen is handed something other than rows, so this is not the facet\'s own input');
+        $this->assertTrue($rows->first()->relationLoaded('rating'), 'the rating relation is not loaded, so reading it in the facet would be one query per product');
+
         $screen = (new ReflectionClass(ProductListController::class))->newInstanceWithoutConstructor();
-        $counts = $screen->getProductsRatingOneToFiveAsArray(Product::query());
+        DB::enableQueryLog();
+        $counts = $screen->getProductsRatingOneToFiveAsArray($rows);
+        $queries = DB::getQueryLog();
+        DB::disableQueryLog();
 
         $this->assertSame(
-            ['rating_1' => 0, 'rating_2' => 0, 'rating_3' => 0, 'rating_4' => 0, 'rating_5' => 0],
+            ['rating_1' => 1, 'rating_2' => 0, 'rating_3' => 0, 'rating_4' => 0, 'rating_5' => 1],
             $counts,
-            'the facet counted something, so it is reading rows after all and its always-zero answer is not what was measured',
+            'the facet does not count the bands of the rows it is given',
         );
+        $this->assertSame([], $queries, 'the facet asked the database something, so it is lazy-loading a relation per product');
         $this->assertSame(
             0,
             substr_count((string) file_get_contents(base_path('resources/themes/default/web-views/products/flash-deals.blade.php')), 'rating'),
-            'a theme reads the star facet now, which makes its always-zero counts visible and a defect of its own',
+            'a theme reads the star facet now, so whether its figures are shown is no longer a question this case can answer',
+        );
+    }
+
+    /**
+     * And the reading that made the old record wrong, kept as a measurement of its own: handed a BUILDER instead of rows, the facet
+     * answers five zeros.
+     *
+     * This is what a future change would do to the screen by making the list lazy again -- `->get()` moved behind the pagination, say --
+     * and the answer would be five zeros with nothing raised and nothing logged. An Eloquent builder is not `Traversable`, so PHP
+     * iterates its public properties: there is exactly one, `pendingAttributes`, and it is an array, so the loop body runs ONCE on
+     * something with no `rating` and every `isset()` is false.
+     */
+    public function test_handed_a_builder_instead_of_rows_the_facet_answers_five_zeros(): void
+    {
+        $this->reviewsFor(product: self::VISIBLE_PRODUCT, ratings: [5, 5]);
+        $this->reviewsFor(product: self::OTHER_VISIBLE_PRODUCT, ratings: [1]);
+
+        $builder = Product::query();
+        $this->assertNotInstanceOf(Traversable::class, $builder, 'a builder is traversable now, so the one-public-property reading below is not why the counts are zero');
+        $this->assertSame(
+            ['pendingAttributes'],
+            array_map(
+                static fn (ReflectionProperty $property): string => $property->getName(),
+                (new ReflectionClass($builder))->getProperties(ReflectionProperty::IS_PUBLIC),
+            ),
+            'an Eloquent builder exposes a different set of public properties now, so what a foreach over one visits has changed',
+        );
+
+        $screen = (new ReflectionClass(ProductListController::class))->newInstanceWithoutConstructor();
+
+        $this->assertSame(
+            ['rating_1' => 0, 'rating_2' => 0, 'rating_3' => 0, 'rating_4' => 0, 'rating_5' => 0],
+            $screen->getProductsRatingOneToFiveAsArray($builder),
+            'a builder handed to the facet counted something, so the screen could not silently lose its figures this way',
         );
     }
 
