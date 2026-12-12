@@ -10966,6 +10966,87 @@ long-column guard) 37 tests / 176 assertions green on SQLite; `tests/Feature/Rep
 whose 12 errors started this, 64 / 138 green (CI's figure on the bad head was 64 / 119 with 12 errors); and the 31 test
 files that use this fixture, on MariaDB.
 
+## Round 19, hundred and twenty-fourth pass -- the claim of a run that died, proved in a process that really died
+
+`SendAbandonedCartReminders`'s own docblock makes a promise about a crash:
+
+    Every send is written to `abandoned_cart_reminders` **before** the mail leaves, keyed
+    uniquely on (cart_group_id, stage). A second run cannot repeat a message even if the first
+    run died halfway.
+
+And `2027_02_08_100000_create_abandoned_cart_reminders_table`, the migration that finally created that table, says why
+the key and not the read is the half that matters:
+
+    the guard in `AbandonedCartService::findAbandoned()` is a READ, and two workers of one schedule both pass a read
+    before either writes. The unique key is what makes the second insert fail instead of sending a second reminder
+
+Nothing proved either sentence. `AbandonedCartReminderLedgerTest` proves the ledger in ONE process, with `Mail::fake()`,
+so no message was ever built; and the nearest thing to a crash anywhere in this repository is
+`OneBusinessEventSendsOneMessageTest`, which writes the other process's claim row BY HAND and then runs the code. A
+claim written by hand is a claim the code agreed to; a transaction a test rolls back is not a death. The only state the
+promise is about -- committed rows, a half-finished job, nothing unwound -- needs a process that is really killed.
+
+**`tests/Feature/Concurrency/AReminderIsNotRepeatedAfterARunThatDiedTest`** (3 tests, 21 assertions). A worker runs
+`cart:remind-abandoned` for real and SIGKILLs itself at a point the test names:
+
+  - `claim` -- inside `AbandonedCartReminder::created`, so the row is committed and the mail was never handed over;
+  - `first_send` -- inside `MessageSent`, after the first message has really been built and sent, with the rest of the
+    selection unreached.
+
+SIGKILL and not an exception or `exit()`: the signal a supervisor sends and a container stop delivers, which runs no
+destructor, flushes no buffer and finishes no transaction. The worker's own report line is printed by the harness after
+the operation RETURNS, and this one never returns, so `AbandonedCartOperations` prints the report itself and then
+signals; `reportsOf()` reads the last JSON line of the output, which is that line. What was delivered has to outlive the
+process too, so a `MessageSent` listener appends each recipient to a file the parent reads.
+
+The three cases: the cart a killed run CLAIMED is never written to by the next run (ledger one row, nothing delivered by
+either run, the command answering "No abandoned carts match"); the same cart IS reminded once that claim is removed
+(`Sent 1 reminder(s).`, delivered to the claimed address), so the first case is the claim doing the work and not an
+empty selection; and the cart a killed run NEVER REACHED is delivered by the next run -- two carts, idle 8 and 10 hours,
+`findAbandoned` sorting by last activity descending so the eight-hour cart is the one the worker reaches, the dead run
+delivering exactly that one and claiming exactly that one, and the next run delivering the other and leaving the dead
+run's row untouched.
+
+**Two things measured on the way.** First, this is the only test of this command in which the mailable is actually
+rendered -- every other one fakes the mail -- and the render reads the product's name through the translation relation,
+so without a `translations` table the send merely "fails" and the ledger row stays. Measured directly: with the table,
+`to=shopper@example.test subject="You left something in your cart" bodyBytes=2896`; without it, `no such table:
+translations` and `Sent 0 reminder(s). 1 failed.` The test builds the table.
+
+Second, `ConcurrentRunner::reportsOf()` could not read a report from a worker that was signalled at all: Symfony raises
+`ProcessSignaledException` from both `wait()` and `getExitCode()`, so the first run of these three cases gave three
+errors of `The process has been signaled with signal "9"` from the harness, not from the test. `waitFor()` now says how
+a worker ended in words that fit a signal as well as an exit code, and that string is what the missing-report exception
+carries. A worker killed by anything else printed no report line, so it still fails loudly, naming the signal.
+
+**And the censuses caught the fixture this test builds.** The `translations` table it needs was first declared the way
+the other nine fixtures that build one declare it -- `id()`, everything nullable -- and three cases went red:
+`FixturesKeepProductionsNullabilityTest` on 4 columns and `InlineTablesDoNotDivergeFurtherFromProductionTest` on 1,
+each with the rule those guards exist to state, "give the column production's own nullability; the census is a ceiling,
+never a target". So the declaration is now production's own, read from both migrations that shape it:
+`2021_05_27_103505_create_product_translations_table` gives `bigInteger('id')` with no autoincrement, a NOT NULL
+`translationable_type`, `translationable_id` and `locale`, and `2025_07_20_162748_modify_value_column_in_translations_table`
+makes `value` a NOT NULL `longText`. Nothing here writes a translation -- the command reads one through the product's
+relation -- so copying production costs nothing and the test keeps passing on MariaDB with it. The last divergence was
+named by running the guards' own helper (`ColumnTypeFidelity::divergencesIn` / `::nullabilityDivergencesIn`) rather than
+by guessing from the counts, which is how the `value` column's SECOND migration was found at all.
+
+**TEETH, both halves, measured separately.** Mutating the READ (`findAbandoned()`'s `$alreadySent->has($groupId)` to
+`false && ...`) turns the first case red on its own message -- "the claim of a run that died is still a claim: this cart
+is not offered again" -- and leaves the third GREEN, because the unique key then refuses the duplicate insert and the
+command skips that cart. Mutating the KEY as well (the migration's `unique(...)` to `index(...)`) turns the third red
+too: with neither guard the second run reports `Sent 2 reminder(s).`, which is one reminder for the cart the dead run
+had never reached and a SECOND reminder to the customer the dead run had already written to -- the repeat this whole
+family exists to prevent. So the two halves are independently effective, which is what the migration's docblock asserts and
+what nothing had shown. Both files restored and `git diff` clean before the commit.
+
+Checks: the three cases 3 / 21 green on MariaDB 10.11.14 and 3 skipped on SQLite (the harness refuses to start workers
+without a server engine); the local net for the changed files on SQLite, 9,559 tests / 125,786 assertions / 348 skipped
+green in 39m 12s; `tests/Unit/SalesChannels/ConcurrentOperationsAreRegisteredTest` and
+`tests/Unit/Ci/ConcurrentRunnerEngineGuardTest` 9 / 52 green, which is what checks that the new operation name is
+registered where a worker will find it; and the whole of `tests/Feature/Concurrency` on MariaDB, 160 tests / 2,012
+assertions green in 19m 23s, because `waitFor()` is a change to the harness all 42 of those files run through.
+
 ## Round 19, the two documentation commits of this stretch
 
 `721cdd4d` corrected the handoff, whose §1 named a tip eight commits old, and gave MERGE-VERSUS-DEPLOY's §8 the
