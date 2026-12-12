@@ -20,8 +20,6 @@ use App\Contracts\Repositories\RestockProductCustomerRepositoryInterface;
 use App\Contracts\Repositories\RestockProductRepositoryInterface;
 use App\Contracts\Repositories\ReviewRepositoryInterface;
 use App\Contracts\Repositories\ShopRepositoryInterface;
-use App\Contracts\Repositories\StockClearanceProductRepositoryInterface;
-use App\Contracts\Repositories\StockClearanceSetupRepositoryInterface;
 use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Contracts\Repositories\WishlistRepositoryInterface;
 use App\Enums\WebConfigKey;
@@ -37,6 +35,7 @@ use App\Services\Catalogue\PostedProductFigures;
 use App\Services\Catalogue\ShelfQuantity;
 use App\Services\ProductBarcodeSheetService;
 use App\Services\ProductService;
+use App\Services\StockClearanceProductService;
 use App\Services\Storefront\ProductCountry;
 use App\Traits\FileManagerTrait;
 use App\Traits\ProductTrait;
@@ -74,8 +73,7 @@ class ProductController extends BaseController
         private readonly BrandRepositoryInterface                   $brandRepo,
         private readonly ProductRepositoryInterface                 $productRepo,
         private readonly DigitalProductVariationRepositoryInterface $digitalProductVariationRepo,
-        private readonly StockClearanceProductRepositoryInterface   $stockClearanceProductRepo,
-        private readonly StockClearanceSetupRepositoryInterface     $stockClearanceSetupRepo,
+        private readonly StockClearanceProductService             $stockClearanceProductService,
         private readonly ProductSeoRepositoryInterface              $productSeoRepo,
         private readonly RestockProductRepositoryInterface          $restockProductRepo,
         private readonly RestockProductCustomerRepositoryInterface  $restockProductCustomerRepo,
@@ -317,11 +315,16 @@ class ProductController extends BaseController
             data: $service->getProductSEOData(request: $request, product: $product, action: 'update')
         );
 
+        // What the shelf became is read from the saved rows, not from the box the form posted. For a product with variants the box
+        // carries the total the product HAD -- `value={{ $product['current_stock'] }}` in both panels' `update/_pricing-others` partial
+        // -- while `ProductService::getUpdateProductData()` writes the sum of the posted variant quantities, so a vendor who raises a
+        // variant from 0 to 50 posts a 0 here. This screen used to ask `if ($request['current_stock'] > 0)` before telling anyone, and
+        // on that edit it told nobody and left the clearance row active, where the admin screen doing the same told every waiting
+        // customer and switched the row off. Both helpers decide for themselves from the rows: `updateRestockRequestListAndNotify()`
+        // compares the saved variants and the saved totals, and the clearance check has no stock condition at all.
         $updatedProduct = $this->productRepo->getFirstWhere(params: ['id' => $product['id']]);
-        if ($request['current_stock'] > 0) {
-            $this->updateRestockRequestListAndNotify(product: $product, updatedProduct: $updatedProduct);
-            $this->updateStockClearanceProduct(product: $updatedProduct);
-        }
+        $this->updateRestockRequestListAndNotify(product: $product, updatedProduct: $updatedProduct);
+        $this->stockClearanceProductService->deactivateWhenTheDiscountNowExceedsTheLowestPrice(product: $updatedProduct);
 
         $cartList = $this->cartRepo->getListWhere(filters: ['product_id' => $product['id']], dataLimit: 'all');
         CartManager::updateProductShippingCost(cartList: $cartList);
@@ -365,28 +368,6 @@ class ProductController extends BaseController
         $this->productRepo->update(id: $product['id'], data: $updateData);
         ToastMagic::success(translate('product_image_updated_successfully'));
         return back();
-    }
-
-    public function updateStockClearanceProduct($product): void
-    {
-        $config = $this->stockClearanceSetupRepo->getFirstWhere(params: [
-            'setup_by' => $product['added_by'] == 'admin' ? $product['added_by'] : 'vendor',
-            'shop_id' => $product['added_by'] == 'admin' ? 0 : $product?->seller?->shop?->id,
-        ]);
-        $stockClearanceProduct = $this->stockClearanceProductRepo->getFirstWhere(params: ['product_id' => $product['id']]);
-
-        if ($config && $config['discount_type'] == 'product_wise' && $stockClearanceProduct && $stockClearanceProduct['discount_type'] == 'flat') {
-            $minimumPrice = $product['unit_price'];
-            foreach ((json_decode($product['variation'], true) ?? []) as $variation) {
-                if ($variation['price'] < $minimumPrice) {
-                    $minimumPrice = $variation['price'];
-                }
-            }
-
-            if ($minimumPrice < $stockClearanceProduct['discount_amount']) {
-                $this->stockClearanceProductRepo->updateByParams(params: ['product_id' => $product['id']], data: ['is_active' => 0]);
-            }
-        }
     }
 
     public function updateProductAuthorAndPublishingHouse(object|array $request, object|array $product): void

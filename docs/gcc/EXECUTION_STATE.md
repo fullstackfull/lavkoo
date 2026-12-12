@@ -10614,6 +10614,76 @@ meta-guards, `EveryTestACriterionNamesIsInTheTreeTest::test_every_test_method_a_
 pass fixed. So nothing in run 49000929975 is an open defect, and nothing in it is a reason to hold the citations:
 what it shows is that a run on a head carrying both fixes should be green on all four engines.
 
+## Round 19, hundred and eighteenth pass -- the vendor asked the box, and told nobody what the rows said
+
+Saving a product has two consequences besides the save. The customers waiting for a sold-out variant are told it is back
+(`ProductTrait::updateRestockRequestListAndNotify()`), and a clearance row whose flat discount is now larger than the
+product's cheapest price is switched off (`updateStockClearanceProduct()`). Both read the SAVED rows. The vendor panel
+asked a question of its own first -- `if ($request['current_stock'] > 0)` around both calls in
+`Vendor/Product/ProductController::update()`, there since the first commit `34dce658` -- and that figure is not the one
+the save produces. The box it comes from carries the total the product HAD
+(`value={{ $product['current_stock'] }}`, `{admin,vendor}-views/product/update/_pricing-others.blade.php:84` and `:90`),
+while for a product with variants `ProductService::getUpdateProductData()` writes the SUM of the posted variant
+quantities instead (`ProductService.php:706`). So a vendor who raises a variant from 0 to 50 on a sold-out product posts
+a 0 in that box, and the guard shut on the consequences of their own edit.
+
+Measured by driving both panels' real `update()` on one sold-out variant product, one posted form (`current_stock` 0,
+`qty_S` 50), one customer waiting on variant `S`, and one active clearance row whose flat discount of 20 sits above the
+product's cheapest price of 10:
+
+    panel                         saved current_stock   restock rows left   clearance row active
+    admin   update()                     50                   0                    0
+    vendor  update()  (before)           50                   1                    1
+    vendor  update()  (after)            50                   0                    0
+
+The seller API's own `updateProduct` (`RestAPI/v3/seller/ProductController.php:1454-1455`) never had the guard, so the
+same seller editing the same product from the app was already told both things. The vendor panel was the one surface of
+three that was not, which is what made the guard a slip rather than a decision. Removed, with the measurement written
+above the two calls. A sale that really does leave the shelf at nothing still tells nobody it is back, because the
+helper asks the rows: `test_a_vendor_leaving_the_variant_at_nothing_tells_nobody_it_is_back` holds that.
+
+The clearance half was the same twenty lines three times. `updateStockClearanceProduct($product)` was declared in
+`Admin\Product\ProductController`, `Vendor\Product\ProductController` and `RestAPI\v3\seller\ProductController`, and the
+three were byte-identical -- md5 `779832d0d3de6561587e8a42a9522294` over each method. It now lives once, as
+`StockClearanceProductService::deactivateWhenTheDiscountNowExceedsTheLowestPrice()`, on the service that already owns
+what a clearance discount may be (passes 152 and 172). Each controller swapped its two clearance repository injections
+for that one service; the repositories were used by nothing else in any of the three.
+
+Driving the panels' real `update()` needed the fixture to carry the columns production has, and three guards said so in
+the same run rather than letting a fixture-only truth through:
+
+  - `tests/Support/BuildsProductCatalog.php` was missing 17 `products` columns the update writes (`code`, `barcode`,
+    `unit`, the three tax columns, the five digital-product columns, `video_provider`, `video_url`, `color_image`, the
+    three SEO columns), 12 `product_seos` columns, 4 `stock_clearance_products` columns and that table's timestamps,
+    and the three tax tables
+    (`system_tax_setups`, `taxes`, `taxables`) that `VatTaxManagement::getUpdateTaxData()` reaches. Each was given the
+    migration's own type and nullability.
+  - `HarnessMoneyColumnsMatchProductionTest` caught `products.tax` declared `decimal(40,20)` where
+    `2025_08_23_235027_modify_tax_related_column_in_products_table.php:15` makes it `string()`.
+  - `FixturesKeepProductionsNullabilityTest` caught `products.color_image` added as nullable where
+    `2023_02_06_124447_add_color_image_column_to_products_table.php:17` declares it NOT NULL. The file's divergence
+    count is back at its census ceiling of 34, and the branch total at 707.
+
+Nine test files then declared `products.code` and `products.barcode` for themselves on top of the trait -- a duplicate
+column on SQLite is a hard error, which is how they were found (116 errors in the first net run). Each
+`Schema::table('products', ...)` block that added only those two was removed, so the trait is the one place they are
+declared.
+
+`EveryPostedFigureNoRuleSetNamesIsAccountedForTest`'s register lost its row for
+`Vendor/Product/ProductController.php update() current_stock >`, as that test asks: the comparison is gone, so the
+census no longer prints it. Its note had read "Not a bound on the figure: `if ($request['current_stock'] > 0)` is the
+test for whether there is stock now, so the customers waiting on a restock are told" -- which this pass measured to be
+the opposite of what it did on the edit that matters. `StorefrontCatalogTest`'s price-and-market register lost
+`Admin/Product/ProductController.php` for the same reason: its only mention of a product price was the
+`$minimumPrice = $product['unit_price']` inside the method that moved, and the service it moved to names no market
+column, so nothing joined the list in its place. Eight files, not nine.
+
+Checks: the new test 8 tests / 20 assertions green, and red before the fix on exactly four -- the two vendor behaviour
+tests and the two source censuses -- with the admin reference tests green throughout, which is the asymmetry itself.
+The net of every file naming `ProductController` or `StockClearanceProductService` plus every user of the widened
+fixture, 94 files: `Tests: 2078, Assertions: 12064, Skipped: 4`, green. `tests/Unit/Ci`: `Tests: 400, Assertions:
+73793`, green.
+
 ## Round 19, the two documentation commits of this stretch
 
 `721cdd4d` corrected the handoff, whose §1 named a tip eight commits old, and gave MERGE-VERSUS-DEPLOY's §8 the

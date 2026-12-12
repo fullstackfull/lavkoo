@@ -21,8 +21,6 @@ use App\Contracts\Repositories\RestockProductCustomerRepositoryInterface;
 use App\Contracts\Repositories\RestockProductRepositoryInterface;
 use App\Contracts\Repositories\ReviewRepositoryInterface;
 use App\Contracts\Repositories\ShopRepositoryInterface;
-use App\Contracts\Repositories\StockClearanceProductRepositoryInterface;
-use App\Contracts\Repositories\StockClearanceSetupRepositoryInterface;
 use App\Contracts\Repositories\TranslationRepositoryInterface;
 use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Contracts\Repositories\WishlistRepositoryInterface;
@@ -42,6 +40,7 @@ use App\Services\Fulfillment\ProductFormProviderSelection;
 use App\Services\Fulfillment\ProviderStockOwnership;
 use App\Services\ProductBarcodeSheetService;
 use App\Services\ProductService;
+use App\Services\StockClearanceProductService;
 use App\Services\Fulfillment\ProductSource;
 use App\Services\Storefront\ProductCountry;
 use App\Traits\FileManagerTrait;
@@ -93,8 +92,7 @@ class ProductController extends BaseController
         private readonly RestockProductRepositoryInterface          $restockProductRepo,
         private readonly RestockProductCustomerRepositoryInterface  $restockProductCustomerRepo,
         private readonly DigitalProductVariationRepositoryInterface $digitalProductVariationRepo,
-        private readonly StockClearanceProductRepositoryInterface   $stockClearanceProductRepo,
-        private readonly StockClearanceSetupRepositoryInterface     $stockClearanceSetupRepo,
+        private readonly StockClearanceProductService             $stockClearanceProductService,
         private readonly ProductSeoRepositoryInterface              $productSeoRepo,
         private readonly VendorRepositoryInterface                  $sellerRepo,
         private readonly ColorRepositoryInterface                   $colorRepo,
@@ -395,7 +393,7 @@ class ProductController extends BaseController
 
         $updatedProduct = $this->productRepo->getFirstWhere(params: ['id' => $product['id']]);
         $this->updateRestockRequestListAndNotify(product: $product, updatedProduct: $updatedProduct);
-        $this->updateStockClearanceProduct(product: $updatedProduct);
+        $this->stockClearanceProductService->deactivateWhenTheDiscountNowExceedsTheLowestPrice(product: $updatedProduct);
 
         // Preserve SEO value on a slug change: auto-create a 301 from the old product URL to the new one, in this product's own market --
         // the rules are read per market, so a Kuwaiti product's rule left unmarked would be served to Saudi shoppers instead of to Kuwait.
@@ -451,28 +449,6 @@ class ProductController extends BaseController
         $this->productRepo->update(id: $product['id'], data: $updateData);
         ToastMagic::success(translate('product_image_updated_successfully'));
         return back();
-    }
-
-    public function updateStockClearanceProduct($product): void
-    {
-        $config = $this->stockClearanceSetupRepo->getFirstWhere(params: [
-            'setup_by' => $product['added_by'] == 'admin' ? $product['added_by'] : 'vendor',
-            'shop_id' => $product['added_by'] == 'admin' ? 0 : $product?->seller?->shop?->id,
-        ]);
-        $stockClearanceProduct = $this->stockClearanceProductRepo->getFirstWhere(params: ['product_id' => $product['id']]);
-
-        if ($config && $config['discount_type'] == 'product_wise' && $stockClearanceProduct && $stockClearanceProduct['discount_type'] == 'flat') {
-            $minimumPrice = $product['unit_price'];
-            foreach ((json_decode($product['variation'], true) ?? []) as $variation) {
-                if ($variation['price'] < $minimumPrice) {
-                    $minimumPrice = $variation['price'];
-                }
-            }
-
-            if ($minimumPrice < $stockClearanceProduct['discount_amount']) {
-                $this->stockClearanceProductRepo->updateByParams(params: ['product_id' => $product['id']], data: ['is_active' => 0]);
-            }
-        }
     }
 
     public function getDigitalProductUpdateProcess($request, $product): void

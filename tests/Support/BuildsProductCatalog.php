@@ -219,6 +219,8 @@ trait BuildsProductCatalog
             $table->id();
             $table->string('name')->nullable();
             $table->string('slug')->nullable();
+            $table->string('code', 191)->nullable();
+            $table->string('barcode')->nullable();
             $table->unsignedBigInteger('user_id')->nullable();
             $table->string('added_by')->nullable();
             $table->unsignedBigInteger('brand_id')->nullable();
@@ -243,6 +245,21 @@ trait BuildsProductCatalog
             $table->text('choice_options')->nullable();
             $table->text('variation')->nullable();
             $table->longText('details')->nullable();
+            $table->string('unit')->nullable();
+            $table->string('tax')->nullable();
+            $table->string('tax_type')->nullable();
+            $table->string('tax_model')->nullable();
+            $table->string('digital_product_type')->nullable();
+            $table->text('digital_product_file_types')->nullable();
+            $table->text('digital_product_extensions')->nullable();
+            $table->string('digital_file_ready')->nullable();
+            $table->string('digital_file_ready_storage_type')->nullable();
+            $table->string('video_provider')->nullable();
+            $table->string('video_url')->nullable();
+            $table->text('color_image')->default('[]');
+            $table->string('meta_title')->nullable();
+            $table->longText('meta_description')->nullable();
+            $table->string('meta_image')->nullable();
             $table->string('thumbnail')->nullable();
             $table->longText('images')->nullable();
             $table->timestamps();
@@ -333,8 +350,48 @@ trait BuildsProductCatalog
             $table->integer('product_id');
             $table->string('title')->nullable();
             $table->string('description')->nullable();
+            $table->string('index')->nullable();
+            $table->string('no_follow')->nullable();
+            $table->string('no_image_index')->nullable();
+            $table->string('no_archive')->nullable();
+            $table->string('no_snippet')->nullable();
+            $table->string('max_snippet')->nullable();
+            $table->string('max_snippet_value')->nullable();
+            $table->string('max_video_preview')->nullable();
+            $table->string('max_video_preview_value')->nullable();
+            $table->string('max_image_preview')->nullable();
+            $table->string('max_image_preview_value')->nullable();
+            $table->string('image')->nullable();
             $table->timestamps();
         });
+        // The product forms re-write a product's tax links through `VatTaxManagement::getUpdateTaxData()`, so the panel's own update
+        // action cannot be driven at all without these three. Guarded, because more than one world builder creates them and a test that
+        // builds two raised "table already exists" before a single assertion ran.
+        if (!Schema::hasTable('system_tax_setups')) {
+            Schema::create('system_tax_setups', function (Blueprint $table) {
+                $table->id();
+                $table->boolean('is_active')->default(true);
+                $table->boolean('is_default')->default(true);
+            });
+            DB::table('system_tax_setups')->insert(['id' => 1]);
+        }
+        if (!Schema::hasTable('taxes')) {
+            Schema::create('taxes', function (Blueprint $table) {
+                $table->id();
+            });
+        }
+        if (!Schema::hasTable('taxables')) {
+            Schema::create('taxables', function (Blueprint $table) {
+                $table->id();
+                $table->string('taxable_type');
+                $table->unsignedBigInteger('taxable_id');
+                $table->unsignedBigInteger('system_tax_setup_id')->nullable();
+                $table->unsignedBigInteger('tax_id');
+                $table->string('tax_for')->nullable();
+                $table->timestamps();
+            });
+        }
+
         Schema::create('product_search_index', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('product_id');
@@ -470,8 +527,13 @@ trait BuildsProductCatalog
             $table->id();
             $table->integer('product_id');
             $table->integer('setup_id')->nullable();
+            $table->integer('user_id')->nullable();
+            $table->integer('shop_id')->nullable();
             $table->boolean('is_active')->default(false);
             $table->string('added_by')->nullable();
+            $table->string('discount_type')->default('percentage')->nullable();
+            $table->decimal('discount_amount', 40, 20)->default(0);
+            $table->timestamps();
         });
         // `setup_by` above all: `ClearanceSaleController::updateDiscountAmount` passes it to
         // `getFirstWhere(params: ['setup_by' => 'admin'])` before it looks the product up at all, so a fixture without the column

@@ -9,8 +9,6 @@ use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\PublishingHouseRepositoryInterface;
 use App\Contracts\Repositories\RestockProductCustomerRepositoryInterface;
 use App\Contracts\Repositories\RestockProductRepositoryInterface;
-use App\Contracts\Repositories\StockClearanceProductRepositoryInterface;
-use App\Contracts\Repositories\StockClearanceSetupRepositoryInterface;
 use App\Enums\PagedList;
 use App\Enums\WebConfigKey;
 use App\Http\Controllers\Controller;
@@ -44,6 +42,7 @@ use App\Services\Marketplace\BrandRegistryService;
 use App\Services\ProductBarcodeSheetService;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\ProductService;
+use App\Services\StockClearanceProductService;
 use App\Traits\CacheManagerTrait;
 use App\Traits\FileManagerTrait;
 use App\Traits\ProductTrait;
@@ -80,8 +79,7 @@ class ProductController extends Controller
         private readonly PublishingHouseRepositoryInterface        $publishingHouseRepo,
         private readonly DigitalProductAuthorRepositoryInterface   $digitalProductAuthorRepo,
         private readonly DigitalProductPublishingHouseRepository   $digitalProductPublishingHouseRepo,
-        private readonly StockClearanceProductRepositoryInterface  $stockClearanceProductRepo,
-        private readonly StockClearanceSetupRepositoryInterface    $stockClearanceSetupRepo,
+        private readonly StockClearanceProductService             $stockClearanceProductService,
         private readonly ProductRepositoryInterface                $productRepo,
         private readonly BrandRepositoryInterface                  $brandRepo,
         private readonly ProductService                            $productService,
@@ -1454,7 +1452,7 @@ class ProductController extends Controller
 
         $updatedProduct = $this->productRepo->getFirstWhere(params: ['id' => $product['id']]);
         $this->updateRestockRequestListAndNotify(product: $oldProductData, updatedProduct: $updatedProduct);
-        $this->updateStockClearanceProduct(product: $updatedProduct);
+        $this->stockClearanceProductService->deactivateWhenTheDiscountNowExceedsTheLowestPrice(product: $updatedProduct);
 
         $taxVatIds = $product?->taxVats?->pluck('tax_id')->toArray() ?? [];
         $this->getUpdateTaxData(
@@ -1466,28 +1464,6 @@ class ProductController extends Controller
 
         return response()->json(['message' => translate('Successfully_product_updated!')], 200);
     }
-    public function updateStockClearanceProduct($product): void
-    {
-        $config = $this->stockClearanceSetupRepo->getFirstWhere(params: [
-            'setup_by' => $product['added_by'] == 'admin' ? $product['added_by'] : 'vendor',
-            'shop_id' => $product['added_by'] == 'admin' ? 0 : $product?->seller?->shop?->id,
-        ]);
-        $stockClearanceProduct = $this->stockClearanceProductRepo->getFirstWhere(params: ['product_id' => $product['id']]);
-
-        if ($config && $config['discount_type'] == 'product_wise' && $stockClearanceProduct && $stockClearanceProduct['discount_type'] == 'flat') {
-            $minimumPrice = $product['unit_price'];
-            foreach ((json_decode($product['variation'], true) ?? []) as $variation) {
-                if ($variation['price'] < $minimumPrice) {
-                    $minimumPrice = $variation['price'];
-                }
-            }
-
-            if ($minimumPrice < $stockClearanceProduct['discount_amount']) {
-                $this->stockClearanceProductRepo->updateByParams(params: ['product_id' => $product['id']], data: ['is_active' => 0]);
-            }
-        }
-    }
-
     public function getProductSEOData(object $request, object|null $product = null): array
     {
         return [

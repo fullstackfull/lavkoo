@@ -38,10 +38,6 @@ class SixCountryPosScanTest extends TestCase
 
         $this->rememberLanguageFiles();
         $this->buildCatalogTables();
-        Schema::table('products', function ($table) {
-            $table->string('code')->nullable();
-            $table->string('barcode')->nullable();
-        });
         $this->addStorefrontCountryColumn();
         Cache::flush();
         $id = 0;

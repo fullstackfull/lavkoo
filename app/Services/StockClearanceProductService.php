@@ -2,6 +2,9 @@
 
 namespace App\Services;
 
+use App\Contracts\Repositories\StockClearanceProductRepositoryInterface;
+use App\Contracts\Repositories\StockClearanceSetupRepositoryInterface;
+
 /**
  * What a clearance discount must be before it is stored.
  *
@@ -19,6 +22,45 @@ namespace App\Services;
  */
 class StockClearanceProductService
 {
+    public function __construct(
+        private readonly StockClearanceProductRepositoryInterface $stockClearanceProductRepo,
+        private readonly StockClearanceSetupRepositoryInterface $stockClearanceSetupRepo,
+    ) {
+    }
+
+    /**
+     * A clearance row is switched off once the product it discounts no longer costs enough to carry the discount.
+     *
+     * This was the same twenty lines three times -- `Admin\Product\ProductController`, `Vendor\Product\ProductController` and
+     * `RestAPI\v3\seller\ProductController` each declared `updateStockClearanceProduct($product)` and the three were byte-identical
+     * (md5 `779832d0d3de6561587e8a42a9522294` over each method). The lowest price a shopper can reach is the product's own
+     * `unit_price` or any cheaper variant, and `getProductPriceByType()` subtracts a flat `discount_amount` from it with no clamp, so a
+     * row left active below that figure is the negative selling price #152 and #172 closed from the other side.
+     *
+     * The conditions are the ones that were there, unchanged: only a `product_wise` setup with a `flat` per-product row is judged.
+     */
+    public function deactivateWhenTheDiscountNowExceedsTheLowestPrice(object|array $product): void
+    {
+        $config = $this->stockClearanceSetupRepo->getFirstWhere(params: [
+            'setup_by' => $product['added_by'] == 'admin' ? $product['added_by'] : 'vendor',
+            'shop_id' => $product['added_by'] == 'admin' ? 0 : $product?->seller?->shop?->id,
+        ]);
+        $stockClearanceProduct = $this->stockClearanceProductRepo->getFirstWhere(params: ['product_id' => $product['id']]);
+
+        if ($config && $config['discount_type'] == 'product_wise' && $stockClearanceProduct && $stockClearanceProduct['discount_type'] == 'flat') {
+            $minimumPrice = $product['unit_price'];
+            foreach ((json_decode($product['variation'], true) ?? []) as $variation) {
+                if ($variation['price'] < $minimumPrice) {
+                    $minimumPrice = $variation['price'];
+                }
+            }
+
+            if ($minimumPrice < $stockClearanceProduct['discount_amount']) {
+                $this->stockClearanceProductRepo->updateByParams(params: ['product_id' => $product['id']], data: ['is_active' => 0]);
+            }
+        }
+    }
+
     public function checkConditions(object|array $request, object|array|null $product, object|array $config): array
     {
         $wrong = $product ? $this->whatIsWrongWithAPostedDiscount(

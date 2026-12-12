@@ -186,8 +186,6 @@ class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
             'This controller\'s own copy, reached only from its update_variation(), which asks CartManager::wholeUnitsACustomerMayOrder() before it dispatches (CartController.php:617).',
         "app/Http/Controllers/Web/CartController.php\taddToCartPhysicalProduct()\tquantity\t<" =>
             'The same copy, reached only through the guard at CartController.php:617: a variant stock comparison behind it.',
-        "app/Http/Controllers/Vendor/Product/ProductController.php\tupdate()\tcurrent_stock\t>" =>
-            'Not a bound on the figure: `if ($request[\'current_stock\'] > 0)` is the test for whether there is stock now, so the customers waiting on a restock are told. This method writes nothing itself -- the figure reaches the column through ProductService::getUpdateProductData, which is one of the six product-form writers AShelfFigureIsAWholeNumberOfUnitsTest pins as still unread. A word makes this comparison TRUE and sends the notification, which is a message about a shelf whose figure that same request is about to mishandle; both halves belong to that reading, not to this one.',
         "app/Services/CartService.php\tgetQuantityAndUpdateTime()\tquantity\t-" =>
             'Called only by TillCart::updateLineQuantity() (TillCart.php:505), which refuses anything that is not a whole number of units at its own door (TheTwoTillsRePriceALineAlikeTest); the subtraction is what the TypeError used to be.',
     ];
