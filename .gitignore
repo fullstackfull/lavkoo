@@ -115,3 +115,16 @@ service-account*.json
 
 # Logs of a chunked gate run (scripts/ci/gate-in-chunks.sh). Run artifacts, sometimes hundreds of megabytes: the summary belongs in a handoff, the raw logs do not belong in git.
 /storage/gate/
+
+# Graphify's map of this repository (graphify install --project). Only the portable half is committed,
+# so the list below is a whitelist: anything graphify writes that is not named here stays out, including
+# the 215 MB extraction cache, cost.json, the per-run chunk and transcript files, manifest.json (keyed to
+# this machine's mtimes) and .graphify_root (an absolute path). All of it is rebuilt by `graphify update .`.
+# graph.json itself is 123 MB, above GitHub's 100 MB file limit, so the committed copy is gzipped;
+# restore it with `gunzip -kf graphify-out/graph.json.gz` before the first graphify query of a session.
+/graphify-out/*
+!/graphify-out/graph.json.gz
+!/graphify-out/GRAPH_REPORT.md
+!/graphify-out/.graphify_labels.json
+!/graphify-out/.graphify_labels.json.sig
+!/graphify-out/.graphify_build.json
