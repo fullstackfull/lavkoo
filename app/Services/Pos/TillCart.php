@@ -194,63 +194,110 @@ final class TillCart
      * clearance relation, and then used none of it -- the loop adds up what the cart itself already says. One query a line, for
      * nothing.
      *
+     * The figure is now judged before anything is done with it, and the reason is what the old guard let through. It was
+     * `$request['discount'] < 0 || $request['discount'] > 100` on the percentage branch and NOTHING on the money branch:
+     *
+     *  - `'0abc'` passed it. A non-numeric string compared with an integer is compared as TEXT in PHP 8, and `'0abc'` is neither
+     *    below `'0'` nor above `'100'`, so the percentage arithmetic ran on a word -- a TypeError, which is an `Error` and not an
+     *    `Exception`, so it was a 500 out of the till.
+     *  - Any word at all passed on the money branch, straight into `currencyConverter(float|null $amount)` -- the same 500.
+     *  - A NEGATIVE money discount passed, and the `$total < 0` guard below cannot catch it: subtracting a negative figure makes
+     *    the total LARGER. It was then stored in the session, and `CartService::getCartSubtotalCalculation()` apportioned a
+     *    negative share across the lines, which raises what the tax is charged on. A discount that adds.
+     *
+     * The two messages were also the wrong way round -- a cashier who typed 150 was told the discount could not be less than
+     * zero, and one who typed -5 that it could not be more than a hundred -- so `whatIsWrongWithAPostedExtraDiscount()` owns both
+     * the judgement and which sentence goes with it.
+     *
+     * The TYPE is normalised to the pair the form offers (`amount`, `percent`: `pos/partials/modals/_add-discount.blade.php`)
+     * before it is stored, because the session's `ext_discount_type` is read back by `CartService` and by the sale writer, and
+     * anything that is not `percent` has always meant money here. Storing the normalised word rather than the posted one keeps a
+     * third value out of the session.
+     *
      * @throws Throwable
      */
     public function applyExtraDiscount(Request $request, LedgerActor $panel): JsonResponse
     {
         $cartId = session(SessionKey::CURRENT_USER);
-        if ($request['type'] == 'percent' && ($request['discount'] < 0 || $request['discount'] > 100)) {
-            $cartItems = $this->counter(cartId: $cartId, panel: $panel);
-            $text = $request['discount'] > 0 ? 'Extra_discount_can_not_be_less_than_0_percent' :
-                'Extra_discount_can_not_be_more_than_100_percent';
-            ToastMagic::error(translate($text));
-            return response()->json([
-                'extraDiscount' => "amount_low",
-                'view' => $this->cartPartial(panel: $panel, data: compact('cartId', 'cartItems')),
-            ]);
+        $isPercentage = $request['type'] === 'percent';
+
+        $refusal = $this->whatIsWrongWithAPostedExtraDiscount(figure: $request['discount'], isPercentage: $isPercentage);
+        if ($refusal !== null) {
+            ToastMagic::error(translate($refusal));
+            return $this->counterAnswer(cartId: $cartId, panel: $panel, payload: ['extraDiscount' => 'amount_low']);
         }
+
         $cart = session($cartId, collect());
-        if ($cart) {
-            $totalProductPrice = 0;
-            $productDiscount = 0;
-            $couponDiscount = $cart['coupon_discount'] ?? 0;
-
-            foreach ($cart as $item) {
-                if (is_array($item)) {
-                    $totalProductPrice += $item['price'] * $item['quantity'];
-                    $productDiscount += $item['discount'] * $item['quantity'];
-                }
-            }
-            if ($request['type'] == 'percent') {
-                $extraDiscount = (($totalProductPrice - $productDiscount - $couponDiscount) / 100) * $request['discount'];
-            } else {
-                $extraDiscount = currencyConverter(amount: $request['discount']);
-            }
-
-            $total = $totalProductPrice - $productDiscount - $couponDiscount - $extraDiscount;
-            if ($total < 0) {
-                $cartItems = $this->counter(cartId: $cartId, panel: $panel);
-                return response()->json([
-                    'extraDiscount' => "amount_low",
-                    'view' => $this->cartPartial(panel: $panel, data: compact('cartId', 'cartItems')),
-                ]);
-            }
-
-            $cart['ext_discount'] = $request['type'] == 'percent' ? $request['discount'] : currencyConverter(amount: $request['discount']);
-            $cart['ext_discount_type'] = $request['type'];
-            session()->put($cartId, $cart);
-            $cartItems = $this->counter(cartId: $cartId, panel: $panel);
-            return response()->json([
-                'extraDiscountAmount' => $extraDiscount ?? 0,
-                'extraDiscount' => "success",
-                'view' => $this->cartPartial(panel: $panel, data: compact('cartId', 'cartItems')),
-            ]);
+        if (!$cart) {
+            return $this->counterAnswer(cartId: $cartId, panel: $panel, payload: ['extraDiscount' => 'empty', 'cart' => 'empty']);
         }
 
+        $totalProductPrice = 0;
+        $productDiscount = 0;
+        $couponDiscount = $cart['coupon_discount'] ?? 0;
+
+        foreach ($cart as $item) {
+            if (is_array($item)) {
+                $totalProductPrice += $item['price'] * $item['quantity'];
+                $productDiscount += $item['discount'] * $item['quantity'];
+            }
+        }
+
+        $counterAfterItsOwnDiscounts = $totalProductPrice - $productDiscount - $couponDiscount;
+        $figure = (float) $request['discount'];
+        $extraDiscount = $isPercentage ? ($counterAfterItsOwnDiscounts / 100) * $figure : currencyConverter(amount: $figure);
+
+        if ($counterAfterItsOwnDiscounts - $extraDiscount < 0) {
+            return $this->counterAnswer(cartId: $cartId, panel: $panel, payload: ['extraDiscount' => 'amount_low']);
+        }
+
+        $cart['ext_discount'] = $isPercentage ? $figure : currencyConverter(amount: $figure);
+        $cart['ext_discount_type'] = $isPercentage ? 'percent' : 'amount';
+        session()->put($cartId, $cart);
+
+        return $this->counterAnswer(cartId: $cartId, panel: $panel, payload: [
+            'extraDiscountAmount' => $extraDiscount,
+            'extraDiscount' => 'success',
+        ]);
+    }
+
+    /**
+     * What is wrong with an extra discount a till posted, or null when there is nothing wrong with it.
+     *
+     * `please_enter_a_valid_amount` is the key both till pages already carry for a figure that is not one
+     * (`#message-enter-valid-amount`), so a cashier who types a word is told the same thing by the screen and by the server. It
+     * is also the only one of these three keys a translator has written text for, in five of the seven locales; the two
+     * percentage sentences are among the keys with no translated text anywhere, which is the native reader's wording decision
+     * and not this method's to invent.
+     */
+    private function whatIsWrongWithAPostedExtraDiscount(mixed $figure, bool $isPercentage): ?string
+    {
+        if (!is_numeric($figure)) {
+            return 'please_enter_a_valid_amount';
+        }
+
+        if ($figure < 0) {
+            return $isPercentage ? 'Extra_discount_can_not_be_less_than_0_percent' : 'please_enter_a_valid_amount';
+        }
+
+        return $isPercentage && $figure > 100 ? 'Extra_discount_can_not_be_more_than_100_percent' : null;
+    }
+
+    /**
+     * The counter as the till's own script expects to be given it back: the named answer plus the re-rendered cart panel.
+     *
+     * Four returns of `applyExtraDiscount()` were the same three lines -- read the counter, render the panel, answer -- and the
+     * shared `pos-script.js` of both panels reads `data.extraDiscount` and `data.view` off every one of them.
+     *
+     * @param array<string, mixed> $payload
+     * @throws Throwable
+     */
+    private function counterAnswer(string $cartId, LedgerActor $panel, array $payload): JsonResponse
+    {
         $cartItems = $this->counter(cartId: $cartId, panel: $panel);
+
         return response()->json([
-            'extraDiscount' => "empty",
-            'cart' => "empty",
+            ...$payload,
             'view' => $this->cartPartial(panel: $panel, data: compact('cartId', 'cartItems')),
         ]);
     }

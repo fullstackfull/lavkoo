@@ -47,8 +47,14 @@ use Tests\TestCase;
  * (ACartWorthNothingTakesNoShareOfADiscountTest holds both facts: the endpoint refuses a word and a negative figure, and a cart worth
  * nothing takes no share rather than raising a DivisionByZeroError).
  *
- * `Services/Pos/TillCart.php applyExtraDiscount()` is still on the list below with three rows, and it is the same question for the panel
- * tills' own extra discount. It is next in this family, not closed here.
+ * The three `TillCart::applyExtraDiscount` rows went the same way one commit later, and that one was a fix on all three counts the
+ * census could not tell apart: `'0abc'` passed the percentage guard by text comparison and then multiplied (a 500), any word passed the
+ * money branch into `currencyConverter(float|null)` (the same 500), and a NEGATIVE money discount was accepted and apportioned across the
+ * lines, which raises the tax base. The figure is now judged by one private method before anything is done with it, so the rows left for
+ * the blind-spot reason as well as the real one (`TheTwoTillsDiscountACartAlikeTest`).
+ *
+ * What is still on the list below for that file is the till's QUANTITY -- `addLine()` twice and `updateLineQuantity()` once -- which is
+ * the next question in this family, and the same question as the eight cart and website rows beside them.
  */
 class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
 {
@@ -113,9 +119,6 @@ class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
         "app/Services/Monitoring/Panels/PaymentsPanel.php\tamountMismatch()\tamount\t-",
         "app/Services/Pos/TillCart.php\taddLine()\tquantity\t<=",
         "app/Services/Pos/TillCart.php\taddLine()\tquantity_in_cart\t<=",
-        "app/Services/Pos/TillCart.php\tapplyExtraDiscount()\tdiscount\t*",
-        "app/Services/Pos/TillCart.php\tapplyExtraDiscount()\tdiscount\t<",
-        "app/Services/Pos/TillCart.php\tapplyExtraDiscount()\tdiscount\t>",
         "app/Services/Pos/TillCart.php\tupdateLineQuantity()\tquantity\t>",
         "app/Services/Refund/GatewayRefundLink.php\trefundRequestOf()\tamount\t-",
         "app/Utils/CartManager.php\taddToCartDigitalProduct()\tquantity\t*",
