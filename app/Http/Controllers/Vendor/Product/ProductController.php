@@ -33,6 +33,7 @@ use App\Http\Requests\ProductUpdateRequest;
 use App\Repositories\DigitalProductPublishingHouseRepository;
 use App\Repositories\TranslationRepository;
 use App\Services\DigitalProductFileService;
+use App\Services\Catalogue\ShelfQuantity;
 use App\Services\ProductBarcodeSheetService;
 use App\Services\ProductService;
 use App\Services\Storefront\ProductCountry;
@@ -816,7 +817,10 @@ class ProductController extends BaseController
     public function updateQuantity(Request $request): RedirectResponse
     {
         $variations = [];
-        $stockCount = $request['current_stock'];
+        // The shelf is a whole number of units. `$stockCount >= 0` below refused a negative and nothing else, because
+        // `'banana' >= 0` is TRUE in PHP 8: a word and a fraction both reached the INTEGER column, where SQLite keeps the
+        // string and MySQL in strict mode refuses the UPDATE. The judge is the one the seller API's two stock doors ask.
+        $stockCount = ShelfQuantity::unitsOnTheShelf($request['current_stock']);
         if ($request->has('type')) {
             foreach ($request['type'] as $key => $str) {
                 $item = [];
@@ -832,7 +836,7 @@ class ProductController extends BaseController
             'variation' => json_encode($variations),
         ];
 
-        if ($stockCount >= 0) {
+        if ($stockCount !== null) {
             // Scope to the owning seller: an unscoped lookup/update let a seller set another vendor's stock.
             $ownerScope = ['user_id' => auth('seller')->id(), 'added_by' => 'seller'];
             $product = $this->productRepo->getFirstWhere(params: ['id' => $request['product_id']] + $ownerScope);

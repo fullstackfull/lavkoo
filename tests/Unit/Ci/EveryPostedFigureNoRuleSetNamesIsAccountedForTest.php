@@ -78,7 +78,7 @@ use Tests\TestCase;
  * behind the till door that the commit before this one shut.
  *
  * What is left below is no longer one family. `CouponService::checkConditions` is money; the rest are stock and catalogue figures on
- * seller and admin screens. Each wants reading on its own terms. The census reports 23 rows now; 7 of them are still unread, against
+ * seller and admin screens. Each wants reading on its own terms. The census reports 22 rows now; 5 of them are still unread, against
  * the 52 this register opened with.
  *
  * The one that left on 2026-12-12 was `Web/UserLoyaltyController::getLoyaltyCurrencyAmount amount *`, and it was worth the walk: the
@@ -135,6 +135,16 @@ use Tests\TestCase;
  * (`ABarcodeSheetPrintsTheLabelsAskedForTest`, round 19) asked for the Flutter apps in hand before it was touched; they are in hand, and
  * `lavkooappseller/lib/features/barcode/domain/repositories/barcode_repository.dart` sends `?id=$id&quantity=$quantity` and nothing
  * else. Both routes keep their 403 body. Driven by `SellerApiBarcodeSheetTest`.
+ *
+ * The two `current_stock` rows left on the same day, one by deletion and one by reading. `updateRestockQuantity`'s `>= 0` is gone,
+ * replaced by `ShelfQuantity::unitsOnTheShelf()`, because that comparison refused a negative and nothing else: `'banana' >= 0` is TRUE in
+ * PHP 8, so a word reached an INTEGER column, where SQLite keeps the string (the model's `integer` cast then reads the shelf as 0) and
+ * MySQL in strict mode refuses the UPDATE outright. Reading it found that FOUR doors write that column from a posted figure and gave four
+ * different answers, and that `updateProductQuantity` asked nothing at all, so it alone stored a posted -5 as a shelf of minus five units.
+ * All four now ask one judge. `Vendor\Product\ProductController::update()`'s row is the other kind: it is a notification test, not a bound,
+ * and it is answered above rather than removed. Reading these also enumerated the whole family -- ten methods write this column from a
+ * posted figure -- and the six that are product forms rather than stock screens are pinned, with what each currently does, in
+ * `tests/Feature/Catalog/AShelfFigureIsAWholeNumberOfUnitsTest.php`.
  */
 class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
 {
@@ -176,6 +186,8 @@ class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
             'This controller\'s own copy, reached only from its update_variation(), which asks CartManager::wholeUnitsACustomerMayOrder() before it dispatches (CartController.php:617).',
         "app/Http/Controllers/Web/CartController.php\taddToCartPhysicalProduct()\tquantity\t<" =>
             'The same copy, reached only through the guard at CartController.php:617: a variant stock comparison behind it.',
+        "app/Http/Controllers/Vendor/Product/ProductController.php\tupdate()\tcurrent_stock\t>" =>
+            'Not a bound on the figure: `if ($request[\'current_stock\'] > 0)` is the test for whether there is stock now, so the customers waiting on a restock are told. This method writes nothing itself -- the figure reaches the column through ProductService::getUpdateProductData, which is one of the six product-form writers AShelfFigureIsAWholeNumberOfUnitsTest pins as still unread. A word makes this comparison TRUE and sends the notification, which is a message about a shelf whose figure that same request is about to mishandle; both halves belong to that reading, not to this one.',
         "app/Services/CartService.php\tgetQuantityAndUpdateTime()\tquantity\t-" =>
             'Called only by TillCart::updateLineQuantity() (TillCart.php:505), which refuses anything that is not a whole number of units at its own door (TheTwoTillsRePriceALineAlikeTest); the subtraction is what the TypeError used to be.',
     ];
@@ -186,8 +198,6 @@ class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
      * @var list<string>
      */
     private const NOT_YET_READ = [
-        "app/Http/Controllers/RestAPI/v3/seller/ProductController.php\tupdateRestockQuantity()\tcurrent_stock\t>=",
-        "app/Http/Controllers/Vendor/Product/ProductController.php\tupdate()\tcurrent_stock\t>",
         "app/Http/Controllers/Web/ProductListController.php\tgetFlashDealsView()\tratings\t+",
         "app/Http/Controllers/Web/UserProfileController.php\taddressAttributes()\tonly\t+",
         "app/Services/CouponService.php\tcheckConditions()\tdiscount\t>",

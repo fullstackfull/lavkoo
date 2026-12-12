@@ -37,6 +37,7 @@ use App\Models\Translation;
 use App\Rules\StoredFileNames;
 use App\Repositories\DigitalProductPublishingHouseRepository;
 use App\Services\Catalogue\PriceFilter;
+use App\Services\Catalogue\ShelfQuantity;
 use App\Services\DigitalProductFileService;
 use App\Services\Marketplace\BrandRegistryService;
 use App\Services\ProductBarcodeSheetService;
@@ -1572,9 +1573,13 @@ class ProductController extends Controller
             'added_by' => 'seller',
             'user_id' => $request->seller->id,
         ]);
-        if ($product) {
+        // The shelf is a whole number of units, asked by the one judge the restock twin below asks, in the place this method
+        // already refuses. This door asked NOTHING: it is the only one of the four that stored a negative, and a posted -5
+        // became a shelf of minus five units.
+        $units = ShelfQuantity::unitsOnTheShelf($request['current_stock']);
+        if ($product && $units !== null) {
             $this->productRepo->updateByParams(params: ['id' => $request['product_id']], data: [
-                'current_stock' => $request['current_stock'],
+                'current_stock' => $units,
                 'variation' => $request['variation'],
             ]);
             $updatedProduct = $this->productRepo->getFirstWhere(params: ['id' => $request['product_id']]);
@@ -2008,9 +2013,12 @@ class ProductController extends Controller
             'user_id' => $request->seller->id,
         ]);
 
-        if ($product && $request['current_stock'] >= 0) {
+        // `$request['current_stock'] >= 0` refused a negative and nothing else: `'banana' >= 0` is TRUE in PHP 8, so a word
+        // reached an INTEGER column -- stored as it stands on SQLite, refused outright by MySQL in strict mode.
+        $units = ShelfQuantity::unitsOnTheShelf($request['current_stock']);
+        if ($product && $units !== null) {
             $this->productRepo->updateByParams(params: ['id' => $request['product_id']], data: [
-                'current_stock' => $request['current_stock'],
+                'current_stock' => $units,
                 'variation' => $request['variation'],
             ]);
 

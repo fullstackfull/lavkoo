@@ -49,6 +49,7 @@ use App\Traits\ProductTrait;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Seo\SlugRedirectSuggester;
 use App\Services\Catalog\ProductCopy;
+use App\Services\Catalogue\ShelfQuantity;
 use App\Services\Catalog\ProductCopyRefused;
 use App\Services\Catalog\ProductCopyToCountry;
 use App\Services\Storefront\StorefrontCatalog;
@@ -951,7 +952,10 @@ class ProductController extends BaseController
         }
 
         $variations = [];
-        $stockCount = $request['current_stock'];
+        // The shelf is a whole number of units. `$stockCount >= 0` below refused a negative and nothing else, because
+        // `'banana' >= 0` is TRUE in PHP 8: a word and a fraction both reached the INTEGER column, where SQLite keeps the
+        // string and MySQL in strict mode refuses the UPDATE. The judge is the one the seller API's two stock doors ask.
+        $stockCount = ShelfQuantity::unitsOnTheShelf($request['current_stock']);
         if ($request->has('type')) {
             foreach ($request['type'] as $key => $str) {
                 $item = [];
@@ -967,7 +971,7 @@ class ProductController extends BaseController
             'variation' => json_encode($variations),
         ];
 
-        if ($stockCount >= 0) {
+        if ($stockCount !== null) {
             $product = $this->productRepo->getFirstWhere(params: ['id' => $request['product_id']]);
             // The posted id names a product. Without this, an id matching no row ran an UPDATE over nothing and then handed the two nulls
             // its own lookups returned to `updateRestockRequestListAndNotify(object|array, object|array)`, whose parameters are not
