@@ -11,7 +11,7 @@ this session's memory.
 | Repository | `fullstackfull/lavkoo` |
 | Branch | `gcc/r19-finish-the-remaining-code` |
 | Last code commit **when this was written** | `5b2b4cc1007da73f10be59e8862d0b4559de0cd9`, then `e223b295` which corrects it |
-| Branch tip **now** | `74400bfa2ee030fe68f695514e5739110d2fdbef` — see the two appendices at the end |
+| Branch tip **now** | see Appendix 3 at the end, which names it and confirms it against the remote |
 | Confirmed with | `gh api repos/fullstackfull/lavkoo/git/ref/heads/gcc/r19-finish-the-remaining-code` |
 | Remote HEAD | the commit that adds this handoff, the branch tip after the push that carries it |
 | Pull request | [228](https://github.com/fullstackfull/lavkoo/pull/228), draft, base `main` |
@@ -336,6 +336,80 @@ written: 9 jobs green, 17 in progress, 34 queued, 5 skipped by design, **zero fa
 the dispatch habit Appendix 1 describes. Neither run covers `120d8fe6` or `74400bfa`; those two were
 verified locally (14 and 12 tests, each red before the fix and green after, plus the net's own file list) and
 want a run of their own.
+
+**The one standing instruction this does not relax:** announce no push, merge or test as successful before
+reading its result.
+
+---
+
+## Appendix 3, added 2026-12-12 afternoon: nine more commits, the tip is `8b9b8630`, and what the live CI run actually said
+
+Appendix 2 ends at `74400bfa` and is itself behind by nine. The last CODE commit is `8b9b8630`; the branch tip is
+the commit that carries this appendix, one beyond it, which is the same convention section 1 uses. `93af4df3` was
+confirmed from GitHub with `git ls-remote origin gcc/r19-finish-the-remaining-code`, which answered
+`93af4df3d7bf3910673f62431c2be07e349af77a`, character for character the same as `git rev-parse HEAD` in this
+checkout. At `8b9b8630` the branch is **170 commits ahead of `origin/main`**, 171 with this appendix. Every push was
+a fast-forward; none was a force.
+
+| SHA | what it closed |
+|---|---|
+| `ad51ac58` | the execution log skipped nine passes, and this handoff's tip was five commits old |
+| `caa4a325` | a clearance discount that was not a number reached a typed converter, and the judge was written twice |
+| `821341af` | a cart worth nothing was divided by, and the two figures divided into it were never asked what they were |
+| `2f3e669b` | a word was a valid extra discount at both tills, a negative one was added, and both refusals said the other thing |
+| `87887e59` | four upload refusals were shown as the humanised key — the CI red of run 48980058396 |
+| `555ad6de` | a till quantity was asked for three different ways, so a word 500ed all three |
+| `ff7d6ce3` | whether a word was a cart quantity was decided by the shelf figure's first digit |
+| `93af4df3` | a loyalty screen promised 3.75× what the wallet paid, and a word in its box was a 500 |
+| `8b9b8630` | the two live reds of run 48980058396: the register my own test file moved, and the other half of the 966 flake |
+
+The four gates were run on each after the commit and were green each time. Every pass has its section in
+`docs/gcc/EXECUTION_STATE.md` (passes 97 to 103), with what was measured rather than assumed.
+
+**The shape Appendix 2 told the next reader to expect did keep coming, five more times** — `caa4a325`,
+`821341af`, `2f3e669b`, `555ad6de`, `ff7d6ce3` — and the useful news is that the net is now nearly through it.
+`which_posted_figures_no_rule_set_names.php` opened at 55 lines and reports **41**, with 25 still unread, and
+its register records why each of the 16 answered ones is answered, with a file and line. What is left is no
+longer one family: three `ChatController::list offset` rows and two price filters are READS; `CouponService`,
+`PayoutService` and `GatewayRefundLink` are money; the rest are stock and catalogue figures.
+
+### CI, read rather than assumed — and the reason the dispatch run looked stuck
+
+Appendix 2 cited dispatch run **48980058396** on `d9404bfc` as still running with zero failures. **It finished
+with six failing jobs, and that is the honest reading of it:**
+
+| job | failure |
+|---|---|
+| Tests, SQLite (PHP 8.3 and 8.2, the-rest) | `MigrationRegisterIsCompleteTest` + the four upload keys |
+| Strict-mode, MariaDB 11.4.2 (fulfillment) | `MigrationRegisterIsCompleteTest` |
+| Marketplace and ledger, MySQL 8 | `NoSaudiLiteralReachesAKuwaitiOrderTest` |
+| Notification and localization, MySQL 8 and MariaDB 11.4.2 | the four upload keys |
+
+Three distinct causes, all now closed: the four upload keys by `87887e59`; the register, which my own new test
+files had moved, and the Saudi-literal red, both by `8b9b8630`. That second one was a **flake in the guard's own
+question** — `order_group_id` is `rand(1000, 9999) . '-' . Str::random(5) . '-' . time()`, and
+`9667-NTeo6-1797085156` begins with 966. `9966-bkJmw-1796389904` had already failed CI the other way round
+and been "fixed" by requiring a run to BEGIN with the dialling code; both halves are the same mistake, that
+four digits are not a telephone number, so the bound is now a phone number's LENGTH and both ids are pinned.
+
+**A newly measured fact about this branch's CI that Appendix 2 did not have.** `workflow_dispatch` runs sit in
+group `ci-refs/heads/<branch>` with `cancel-in-progress: false`, which means a second dispatch does not cancel
+the first — **it queues behind it**. Run `48985685656` on `87887e59` showed `pending` with **zero jobs for
+over fifty minutes** and looked broken; it was simply waiting for `48980058396` to finish. So the dispatch
+habit buys a run that survives pushes, at the price of one run at a time, and dispatching again while one is
+live achieves nothing. Meanwhile every `pull_request` run here is still cancelled by the next push:
+`48985678661` (`87887e59`), `48986686158` (`555ad6de`) and `48988127053` (`ff7d6ce3`) were each cancelled that
+way, the last of them 65 jobs in.
+
+**Nothing on this branch is yet proved green by a completed run on a current head.** The last three commits
+were verified locally — 46, 52 and 24 tests, each red before its fix and green after, plus the mechanical net's
+own file list on each (159, 820 and 434 tests). That is what the next session should get: one dispatch run on
+the tip, read to completion.
+
+**The two deployment jobs are expected red and are not code defects.** They compare the deployed baseline
+`93551da3` with the branch and report that 16 of 352 files are DELETIONS an overlay cannot perform —
+`app/Console/Kernel.php`, `app/Exceptions/Handler.php`, the unregistered observers, `routes/test.php` and the
+rest — plus 9 under `Modules/` that need `--outside`. That is the job doing its job.
 
 **The one standing instruction this does not relax:** announce no push, merge or test as successful before
 reading its result.

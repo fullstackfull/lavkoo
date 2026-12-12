@@ -9825,6 +9825,192 @@ Verification: 12 tests on the two screens, 6 red before and 12 green after; the 
 assertion that an answered line names code, which is how its two closure lines came to cite the transaction bodies
 they are.
 
+## Round 19, ninety-seventh pass -- a clearance discount that was not a number reached a typed converter
+
+`caa4a325`. The first entry of the third register's `NOT_YET_READ` list, and the one `ad51ac58` named as the next
+executable step. `StockClearanceProductService::checkConditions()` and `checkAddConditions()` judge the discount a
+clearance form posts; three screens reach them -- the admin panel's, the vendor panel's and the seller app's `API/v3`
+twin -- and only the admin's had a guard, `if ($request['discount_amount'] <= 0)`, which a word passes for the reason
+pass 96 measured. Neither judge then asked whether the amount WAS a number.
+
+Measured by driving the real service: the flat path with no variations reaches
+`currencyConverter(float|null $amount = 0)`, so a word is `TypeError: Argument #1 ($amount) must be of type ?float,
+string given` at `StockClearanceProductService.php:42` on the update path and `:83` on the add path -- a 500 out of
+the judge whose job is to refuse the figure, and invisible to the three screens' `catch (Exception)` because a
+TypeError is an `Error`. With variations, `$amount > $lowestPrice` compared as TEXT, so the answer depended on the
+first character of the price. On the percentage branch `$amount < 1 || $amount > 100` refused the word by accident
+and told the seller it was outside one and a hundred.
+
+The two twenty-line ladders are one method now, `whatIsWrongWithAPostedDiscount()`, which takes the key each screen
+has always shown as a parameter, so no wording changes in any locale: the update path keeps
+`Discount_amount_can_not_be_less_than_zero` and the add path keeps
+`Discount_amount_can_not_be_less_than_or_equal_to_zero`. One duplicate read went with them -- the update path asked
+`isset($request->discount_type)`, PROPERTY access on a parameter declared `object|array` -- and a test drives the
+service with a plain array to prove the offset form works for either.
+
+## Round 19, ninety-eighth pass -- a cart worth nothing was divided by
+
+`821341af`. `RestAPI/v3/seller/POSCartController::getTaxAmountCart()` apportioned two cart-level discounts across the
+lines with `($request['coupon_discount_amount'] * $lineSubtotal) / $totalDiscountedPrice`, and the same expression was
+written twice more in `CartService::getCartSubtotalCalculation()`, where the panel tills and the sale writer get their
+figures. Three things were wrong with the one expression.
+
+The divisor: a cart comes to zero without anything odd happening -- a free line, a clearance discount that takes a
+line's price to its whole value, or on this endpoint a posted quantity of zero -- and in PHP 8 that is a
+`DivisionByZeroError`, again an `Error` that no `catch (Exception)` saw. Driven: a one-line cart at zero with a
+twenty-five coupon errored on both the amount branch and the share branch. The numerator, on the API path only: both
+figures came off the request unasked, so `string * float` was a 500, and a NEGATIVE figure was apportioned across the
+lines without a word -- a discount that adds to what the tax is charged on.
+
+`CartService::aLinesShareOfACartDiscount()` is the one owner now and answers `0.0` when there is nothing to take a
+share of; all four call sites read it, so the panel tills are closed by the same method as the endpoint. The endpoint
+refuses a figure that is not one at the door, in this seller API family's own shape (`Helpers::validationErrorProcessor`,
+403). `extra_discount_type` is bounded to the closed pair the seller app's own radio sends, which is the pair
+`CartService` already defaults to, so naming it costs the app nothing; none of the four fields is `required`.
+
+The percentage branch keeps its own formula, and the log records WHY rather than leaving a reader to wonder: it is
+per-line where the panel's is per-cart, and the two are equal by algebra.
+
+## Round 19, ninety-ninth pass -- a word was a valid extra discount at both tills, and both refusals said the other thing
+
+`2f3e669b`. `Services/Pos/TillCart::applyExtraDiscount()` judged the figure with `$request['discount'] < 0 ||
+$request['discount'] > 100`, and only on the percentage branch. Three things got through, each measured. A word as a
+percentage: `'0abc' < 0` is false and `'0abc' > 100` is false, because `'0'` sorts below `'1'`, so the guard passed it
+and the arithmetic was a TypeError. A word as money: that branch had no guard at all and handed the figure to
+`currencyConverter(float|null)` -- the fifth site of the family `caa4a325` closed. A negative figure as money: it was
+accepted, and the `$total < 0` guard below cannot catch one, because subtracting a negative figure makes the total
+LARGER; `-50` reached the counter's session and was apportioned across the lines as a discount that adds.
+
+The two refusal sentences were also the wrong way round: `$request['discount'] > 0 ?
+'Extra_discount_can_not_be_less_than_0_percent' : 'Extra_discount_can_not_be_more_than_100_percent'` told a cashier
+who typed 150 that the discount cannot be less than zero. Every refusal this method made, read the other way.
+
+`whatIsWrongWithAPostedExtraDiscount()` owns the judgement and which sentence goes with it, for both branches. The
+refusal stays in this method's own shape rather than becoming a validator, and the reason is recorded: both panels
+load one script that reads `data.extraDiscount` and `data.view` off the answer, so a 403 would never reach its
+`success:` handler and the cashier would be shown nothing at all. `please_enter_a_valid_amount` is the key for a
+figure that is not one -- both pages already carry it, and it is the only one of the three with text written for it.
+
+## Round 19, hundredth pass -- four upload refusals shown as the humanised key, and the rule reaching the work it is for
+
+`87887e59`. `TranslateDoesNotRewriteALanguageFileTest::test_no_key_of_a_surface_this_programme_owns_is_missing_from_any_locale`
+was red in run 48980058396 on three jobs and locally on `2f3e669b`: `Files_with_extensions_like`,
+`The_uploaded_file_type_is_not_supported`, `Uploading_ZIP_files_is_currently_unavailable_in_demo_mode` and
+`are_not_supported` are inherited keys with no text in any locale, so `translate()` humanised each and WROTE it into
+`new-messages.php` as though a translator had. Four screens have shown them that way since long before this
+programme. What changed is `c51768d3`, which made `Services/Catalog/UploadsAnInstallationWillTake` the one owner of
+the three upload questions and moved the two refusal sentences into it -- and `app/Services/Catalog` is on that
+test's OWNED list, where a key with no text is a failure rather than part of the 1,198-key backlog.
+
+So the four get their text in the three locales the rule covers, which is the sentence the screens have been showing,
+written down rather than manufactured at request time. The first sentence is two keys because the composed message
+puts the extension list between them, and the Arabic is written to compose the same way round. The eight Arabic lines
+are on the reader's list in the same commit, under the section for work the list's own generator cannot see, because
+`list_arabic_strings.py` reads the remote's pull request refs and a line in the commit being prepared is in no ref by
+definition. That section's stated reason is corrected while it is extended: it said the lines were there because this
+branch could not push, which was true on 2026-12-09 and has not been since the push was restored.
+
+## Round 19, hundred and first pass -- a till quantity asked for three different ways
+
+`555ad6de`. `Services/Pos/TillCart` asked how many units a cashier was selling in three places and got three
+different answers. The existing-line branch of `addLine()` asked `<= 0` of two figures; the new-line branch asked
+NOTHING and went straight to `CartService::checkCurrentStock(int $quantity)`; `updateLineQuantity()` asked
+`!($request['quantity'] > 0)`.
+
+Proved by stashing the fix: 14 of 46 failures, holding `TypeError: checkCurrentStock(): Argument #4 ($quantity) must
+be of type int, string given` from TillCart.php:165 on the first add and :118 on the second, `TypeError: Unsupported
+operand types: int - string` in CartService.php:309 on the re-price, and the asymmetry itself -- a fraction and a
+`-4` accepted on the FIRST add and refused on the second, because the old `<= 0` guards already caught those two
+while the word got past all three.
+
+`isAQuantityATillMaySell()` is the one judge now, at all three sites: numeric, at least one, and a whole number,
+with the two typed landing places named in its docblock as the reason a fraction is refused with the rest. The two
+add paths answer in the shape the panels' shared `pos-script.js` reads off `data`; the re-price path keeps
+`['upQty' => 'zeroNegative']`. `PosTillStockTest`'s negative-line test was MOVED rather than deleted -- it now writes
+the unsellable line into the cart directly, because the door no longer produces that state -- and its docblock says
+so. 46 tests green over the two symmetry classes, 43 over `PosTillStockTest`, and the mechanical net 159.
+
+## Round 19, hundred and second pass -- whether a word was a cart quantity was decided by the shelf figure's first digit
+
+`ff7d6ce3`. The customer's cart, measured on the unfixed code with product 1 at 100 and ten in stock: `'abc'`,
+`'1abc'` and `'9abc'` answered `Out of stock!`; `'0abc'` answered the minimum; `2.5` answered **`Successfully
+added!`** and stored `2.5`. The shelf figure decided it -- stock 2 and `'1abc'` ACCEPTED and stored verbatim, stock 4
+accepted, stock 10 refused, stock 40 with `'3abc'` accepted, stock 7 with `'5abc'` accepted -- because the comparison
+`$request['quantity'] > $product->current_stock` is a non-numeric string against an integer, decided as text by the
+first character of each. The consequence, also measured: after `'abc'` was stored, `CartManager::cart_grand_total()`
+is `0.0` and the cart reads `quantity: 0`; after `2.5`, the line prices at 200.0 and reads as 2.
+
+`CartManager::wholeUnitsACustomerMayOrder()` is the judge -- `filter_var(FILTER_VALIDATE_INT)`, at least one -- and
+`theQuantityIsNotUnits()` is the one refusal, in the shape each of the three writers already answers in. It is asked
+in `add_to_cart()`, which is the dispatcher the app route, the website route and the digital path all pass through,
+and in `Web\CartController::update_variation()`, which writes through its own copies of the two add methods. The
+digital path accepted every one of those words before, verbatim.
+
+52 tests, 21 failures and 1 error with the two app files stashed. Because the guard sits in the dispatcher, the census
+structurally cannot see it: eight rows MOVED to `ANSWERED` with a file and line each, rather than being deleted.
+Recorded and not attempted: collapsing the web controller's two copies onto `CartManager`'s.
+
+## Round 19, hundred and third pass -- a loyalty screen promised 3.75 times what the wallet paid
+
+`93af4df3`. The quote beside the loyalty conversion box, `Web\UserLoyaltyController::getLoyaltyCurrencyAmount()`,
+carried its own inline copy of `loyaltyPointToLocalCurrency()`'s MULTI-CURRENCY branch, applied whatever the currency
+model is -- a third copy of arithmetic `WhatAPointIsWorth` already owns. Measured on a Saudi store at 3.75 to the
+dollar, 100 points to the unit, 100 points typed: on `multi_currency` the screen, the platform's own display helper
+and the wallet agree at 4 SAR; on `single_currency` the screen still said 4 SAR while the helper said 1 SAR and the
+wallet credited 0.267 stored units, which IS 1 SAR. The same 3.75 as LF-1, between a promise and a payment this time,
+and invisible as a divergence because on a multi-currency store the two agree.
+
+Not corrected, deliberately: which figure is right is section 1 of `OPEN-FINANCIAL-DECISIONS.md`. The quote asks
+`WhatAPointIsWorth::quoteInTheCurrencyInForce()`, which under the shipped default reproduces the inline formula to the
+digit, so no figure a customer reads moves; under either named rule it returns the credit that rule pays, shown in the
+same currency, so answering section 1 closes this reading with no further decision. The four option pairs are measured
+in the test's provider, and section 1 gains a subsection for the third reading.
+
+Three plain defects went with it. `float * 'abc'` on a GET route with no validator and no `customer` middleware.
+`loyalty_point_exchange_rate` is written by a `nullable` admin field, so a cleared rate stored `''` and `float / ''`
+was `TypeError: Unsupported operand types: float / string` on the quote, the website conversion AND the API
+conversion; `pointsPerUnit(): ?float` is the single reader and a shop that has not priced its points quotes and
+credits nothing. And the loyalty PAGE 500ed on the same cleared rate where no guard inside the helper could reach it
+-- the controller handed the view the raw `''` and the view passes it to `loyaltyPointToLocalCurrency(float|null)`, a
+TypeError at the CALL boundary -- so the controller hands the view a number and the legend renders inside an `@if`.
+
+24 tests, 18 of them red with the four files stashed; mechanical net 434 tests, 1171 assertions. The census falls from
+42 rows to 41. What is NOT done is stated in the test itself: the page render is not driven, because this class's
+`users` fixture carries three columns and the loyalty view wants a whole signed-in profile, so the two call sites are
+checked as source instead.
+
+## Round 19, hundred and fourth pass -- four digits are not a telephone number
+
+`8b9b8630`. Dispatch run **48980058396** on `d9404bfc` finished with six failing jobs and three causes, and this pass
+closes the two that were not already closed. (The third was the four upload keys, which `87887e59` had fixed.)
+
+The MIGRATION REGISTER had drifted, on SQLite under both PHP versions and on MariaDB's strict fulfillment group, and
+it was this stretch's own doing: the guard counts the test files that touch each migration's tables, and
+`TheLoyaltyQuoteComesFromOnePlaceTest` touches six of them. Six counts one higher; no table, column, rollback or
+classification moved. Regenerated with the tool the failure message itself names.
+
+The SAUDI-LITERAL SCAN cried wolf at its own fixture on MySQL 8: `'orders.order_group_id' =>
+'9667-NTeo6-1797085156'`. `order_group_id` is `rand(1000, 9999) . '-' . Str::random(5) . '-' . time()`, so about one
+checkout in nine hundred produces a four-digit prefix beginning 966, and
+`SaudiLiteralScanner::carriesTheDiallingCode()` answered true for any digit run BEGINNING with the code.
+
+**This is the second half of a coincidence already fixed once, and that is the lesson worth keeping.**
+`9966-bkJmw-1796389904` had failed CI on both engines with 966 as the TAIL of the same four random digits, and the
+fix then was to require the run to begin with the code -- which is precisely what `9667` does. Both halves are one
+mistake: a run of four digits is not a telephone number, at either end. So the question is a LENGTH now, which is
+what "a dialling code is the start of a phone number" actually implies: 966 plus eight digits (landline) or nine
+(mobile), so a run carries the code at 3 digits or at least 11. The four positive forms are still found and were
+already pinned; `9667`, `96650`, `9665012345`, `9966` and a bare timestamp are not.
+
+What the bound costs is in the docblock rather than left to be found: a TRUNCATED Saudi number stored as
+`9665012345` is no longer read as one, because nothing inside a bare run of digits tells that from a generated
+identifier. Both ids that have actually failed CI are recorded as `IDS_THAT_FAILED_CI` and driven as a pair, so a
+third variant lands on a case that already exists. The scanner's source-reading side keeps `str_contains`, because
+there the set of literals is CLOSED and a false finding is read once by a person.
+
+9 tests and 44 assertions green, 2 of them red with the scanner stashed; the register's guard 11 and 823, having
+been the one red before.
+
 ## Round 19, the two documentation commits of this stretch
 
 `721cdd4d` corrected the handoff, whose §1 named a tip eight commits old, and gave MERGE-VERSUS-DEPLOY's §8 the
