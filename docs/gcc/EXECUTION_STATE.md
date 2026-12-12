@@ -10684,6 +10684,59 @@ The net of every file naming `ProductController` or `StockClearanceProductServic
 fixture, 94 files: `Tests: 2078, Assertions: 12064, Skipped: 4`, green. `tests/Unit/Ci`: `Tests: 400, Assertions:
 73793`, green.
 
+## Round 19, hundred and nineteenth pass -- the census could not spell the field name, so nine 500s were invisible to it
+
+`which_posted_figures_no_rule_set_names.php` reads what the code DOES with a posted value: every `$request['x']` beside
+an arithmetic operator or a size comparison, in a method where no rule set names `x`. Passes 114 to 116 fixed nine sites
+that census never reported, and both reasons it missed them are now closed.
+
+The first is the field NAME. A product form posts one `qty_<combination>` and one `price_<combination>` per variant,
+under names it builds at runtime from the option values it was handed: `$request['price_' . str_replace('.', '_',
+$combination)]`. No name appears in the source, so nothing could match. The census now reads the literal stem and
+reports the family -- `price_*`, `qty_*` -- which is what a reader can go and look for.
+
+The second is the SHAPE of the use. All nine sites are `abs($request['price_' . ...])`, with no operator anywhere near
+them, and `abs('banana')` is `TypeError: Argument #1 ($num) must be of type int|float, string given` -- the same 500
+this census exists to find. It now reads a posted value handed straight to one of PHP's own numeric built-ins (`abs`,
+`round`, `floor`, `ceil`, `sqrt`, `intdiv`, `fdiv`, `number_format`, each declaring `int|float $num` on PHP 8.3.6) as a
+figure used as a number. `max` and `min` are deliberately not in that list: they take `mixed` and compare.
+
+Those two passes alone printed ten new rows, and eight of them are bounds the census could not see rather than figures
+nobody asked about. So the third change is the one that reads them: a rule set BUILT from the request's own keys.
+`$request->validate(PostedProductFigures::variantRules(fields: array_keys($request->all())))` is the only way a field
+name a form invents can be bounded at all, and the census now resolves such a builder -- the literal keys of the array
+its method returns, plus one `<stem>*` per string in any `self::CONST` array the method consults, one level down
+through `self::otherMethod()`. That is what silences eight of the ten:
+
+    row                                                            why it left again
+    Admin, Vendor ProductController::updateQuantity  qty_*/price_*  variantRules(fields: array_keys($request->all()))  (pass 116)
+    v2, v3 seller ProductController::add_new/update   price_*       rules(fields: array_keys($request->all()))         (passes 114, 115)
+
+The two that stay are `ProductService::getVariations() price_*` and `qty_*`, and they are the census's own first-order
+limit, answered in the register: that service has no rule set of its own and is reached only through
+`getAddProductData()`/`getUpdateProductData()`, whose only callers are the four panel product-form actions, each taking
+`ProductAddRequest` or `ProductUpdateRequest`. Both FormRequests end `rules()` with `PostedProductFigures::rules(fields:
+array_keys($this->all()))` -- `$this->all()`, inside the FormRequest, which the census reads a builder on `$request` but
+not on `$this`.
+
+21 rows before, 23 after, 5 of them still unread. A census that grows by two while nothing breaks is the measurement
+worth keeping: ten sites it could not see are now visible, and eight of them were already answered.
+
+`EveryPostedFigureNoRuleSetNamesIsAccountedForTest`'s own data provider was keyed by path and method, so the sixteen
+answers ran as thirteen cases and three reasons were never checked -- the last of each method silently replaced the
+rest. Keyed by the whole line it is eighteen answers in eighteen cases.
+
+One word of prose moved a generated document: `build_migration_register.php` counts a migration's verification as the
+test files whose source contains a column name (`build_migration_register.php:669`), and `provider_cities` has a column
+called `prefix`, so writing "the literal prefix" in a test docblock made the register claim 131 verifying files where
+130 verify it. The sentence says "the literal stem of the name" instead; the register is unchanged, and the count stays
+true.
+
+Checks: the register test 22 tests / 44 assertions green, and red before its two new rows on exactly the two lines the
+new passes print. `tests/Unit/Ci` with the four tests that drive figures this census reads
+(`APageOfAListIsAskedForInNumbersTest`, `AnExchangeRateIsANumberAboveZeroTest`, `APriceFilterIsANumberOrNothingTest`,
+`AWithdrawalAmountIsANumberBeforeItMovesMoneyTest`): `Tests: 514, Assertions: 74180`, green.
+
 ## Round 19, the two documentation commits of this stretch
 
 `721cdd4d` corrected the handoff, whose §1 named a tip eight commits old, and gave MERGE-VERSUS-DEPLOY's §8 the

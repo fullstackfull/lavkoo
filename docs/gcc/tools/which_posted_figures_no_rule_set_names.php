@@ -20,9 +20,20 @@
  *   - `$request->validate([...])` or `$this->validate($request, [...])` in the body
  *   - the `rules()` keys of every FormRequest named in the signature (resolved through `app/Http/Requests`, `Modules/<module>/Http/Requests`)
  *
+ *   - a rule set BUILT from the request's own keys -- `Class::method(array_keys($request->all()))` -- whose field names are read out of the
+ *     builder it names, because that is the only way a field name the form invented can be bounded at all
+ *
  * and then every use of a posted value -- `$request->name`, `$request['name']`, `$request->input('name')`, `$request->get('name')` -- that
- * sits next to an arithmetic operator (`/ * + - %`) or a size comparison (`< > <= >= <=>`). A name used that way and named by none of the
- * rule sets above is one line of output.
+ * is used as a number, which is either of two shapes:
+ *
+ *   - it sits next to an arithmetic operator (`/ * + - %`) or a size comparison (`< > <= >= <=>`)
+ *   - it is handed straight to a function whose parameter PHP itself declares `int|float`: abs(), round(), floor(), ceil(), sqrt(),
+ *     intdiv(), fdiv(), number_format(). `abs('banana')` is a TypeError, which is the 500 this census exists to find, and no operator
+ *     appears anywhere near it. Nine sites hid from this census for exactly that reason until 2026-12-12.
+ *
+ * A name used either way and named by none of the rule sets above is one line of output. Where the FIELD NAME is built at runtime --
+ * `$request['price_' . str_replace('.', '_', $combination)]`, which is how a product form posts one figure per variant -- the line reports
+ * the literal prefix and a `*`: `price_*`, a family rather than a field, which is what a reader can go and look for.
  *
  * ## What it cannot say
  *
@@ -32,6 +43,9 @@
  *    deliberately first-order: the indirect form needs flow analysis, and a census nobody can check by reading is worse than none.
  *  - A bound set outside the method -- by a service, a cast, a route-level middleware, a gateway's own refusal -- is not read.
  *  - A comparison can be perfectly safe on a value that is not a figure at all (`$request->sort_by > ...`).
+ *  - A value handed to a function of this tree's own whose parameter is typed `float` is not reported either: only PHP's own numeric
+ *    built-ins are read, because resolving an instance call's class is the flow analysis the first point rules out. Five clearance sites
+ *    that hand a posted figure to `currencyConverter(float|null)` were found by hand and are recorded in the register.
  *
  * Each hit is a question to answer by reading, and the answers live in `tests/Unit/Ci/EveryPostedFigureNoRuleSetNamesIsAccountedForTest`,
  * which pins both the count and each line's reason, the same way the unbounded-figure register pins its own family.
@@ -46,6 +60,15 @@
 
 $tree = rtrim(getenv('TREE') ?: dirname(__DIR__, 3), '/');
 $roots = preg_split('/\s+/', trim(getenv('ROOTS') ?: 'app Modules')) ?: ['app'];
+
+/**
+ * Functions whose parameter at the position a posted figure is handed to is declared `int|float` by PHP itself, so handing a posted value
+ * to one of these is using it as a number as surely as dividing by it. `abs('banana')` is a TypeError, not a 0.
+ *
+ * Measured on PHP 8.3.6: abs(), round(), floor(), ceil(), sqrt(), intdiv(), fdiv() and number_format() all declare `int|float $num`
+ * (or `int $num` for intdiv) and throw for a non-numeric string. max() and min() are deliberately NOT here: they take mixed and compare.
+ */
+const NUMERIC_BUILT_INS = ['abs', 'round', 'floor', 'ceil', 'sqrt', 'intdiv', 'fdiv', 'number_format'];
 
 /** The operators that make a posted value a number. */
 const ARITHMETIC = ['/', '*', '+', '-', '%'];
@@ -156,8 +179,137 @@ function rulesNamedBy(string $class, array $classes, array &$seen = []): array
     return $names;
 }
 
+/** name => the file that declares it, for every class in the tree. */
+function classFilesIn(string $tree, array $roots): array
+{
+    static $classes = null;
+    if ($classes !== null) {
+        return $classes;
+    }
+    $classes = [];
+    foreach (phpFilesIn($tree, $roots) as $file) {
+        if (preg_match('/^\s*(?:final\s+)?(?:abstract\s+)?class\s+(\w+)/m', (string) file_get_contents($file), $found)) {
+            $classes[$found[1]] ??= $file;
+        }
+    }
+
+    return $classes;
+}
+
+/**
+ * The field names a rule set built from the request's OWN KEYS can name, which is the only way a form's invented names can be bounded.
+ *
+ * `$request->validate(PostedProductFigures::variantRules(fields: array_keys($request->all())))` is the shape, and it is the answer to the
+ * defect that made this pass necessary: a product form posts one `qty_<combination>` and one `price_<combination>` per variant, under names
+ * it builds from the option values it was handed, so no rule set written in advance can spell them and no earlier census could see them.
+ * A rule set built by READING the names the request carried can, and this reads what such a builder is able to name:
+ *
+ *   - the literal keys of the array the builder's own method returns (`current_stock`),
+ *   - one `<prefix>*` per string in any `self::CONST` array the method consults, which is how a prefix builder decides (`qty_`, `price_`),
+ *   - the same, one level down, for a `self::otherMethod()` the method delegates to.
+ *
+ * It reads only a STATIC call -- `Class::method(array_keys($request->all()))`. An instance builder would need the variable's type resolved,
+ * and the tree has none. A const array whose strings are not prefixes would be read as names here; the register is the check on that.
+ *
+ * @return list<string>
+ */
+function namesOfARuleSetBuiltFromTheRequestsOwnKeys(string $body, string $tree, array $roots): array
+{
+    preg_match_all('/(\w+)\s*::\s*(\w+)\s*\(\s*(?:\w+\s*:\s*)?array_keys\s*\(\s*\$request\s*->\s*all\s*\(\s*\)\s*\)/', $body, $calls, PREG_SET_ORDER);
+    $names = [];
+    foreach ($calls as [, $class, $method]) {
+        $seen = [];
+        $names = [...$names, ...namesABuilderCanProduce($class, $method, $tree, $roots, $seen)];
+    }
+
+    return $names;
+}
+
+/** @return list<string> */
+function namesABuilderCanProduce(string $class, string $method, string $tree, array $roots, array &$seen): array
+{
+    $files = classFilesIn($tree, $roots);
+    if (!isset($files[$class]) || isset($seen[$class . '::' . $method])) {
+        return [];
+    }
+    $seen[$class . '::' . $method] = true;
+    $source = (string) file_get_contents($files[$class]);
+    $tokens = token_get_all($source);
+    [$bodyFrom, $bodyTo] = bodyOfTheMethod($tokens, $method);
+    if ($bodyFrom === null || $bodyTo === null) {
+        return [];
+    }
+
+    $names = [];
+    for ($j = $bodyFrom; $j < $bodyTo; $j++) {
+        $token = $tokens[$j];
+        $text = is_array($token) ? $token[1] : $token;
+        if ($text === '[') {
+            // Every bracket, not only the first: `keysOfTheArrayAt` reports a `'literal' =>` pair and nothing else, so a subscript
+            // (`$rules[$field]`) and an empty literal (`$rules = []`) both contribute nothing of their own.
+            $names = [...$names, ...keysOfTheArrayAt($tokens, $j)];
+        }
+        if (!is_array($token) || $token[0] !== T_DOUBLE_COLON) {
+            continue;
+        }
+        $after = $tokens[$j + 1] ?? null;
+        $word = is_array($after) ? $after[1] : null;
+        if ($word === null) {
+            continue;
+        }
+        if (preg_match('/const\s+' . preg_quote($word, '/') . '\s*=\s*\[([^\]]*)\]/', $source, $constant) === 1) {
+            foreach (preg_split('/\s*,\s*/', trim($constant[1])) ?: [] as $string) {
+                if (preg_match('/^[\'"](.+)[\'"]$/', trim($string), $literal) === 1) {
+                    $names[] = $literal[1] . '*';
+                }
+            }
+            continue;
+        }
+        $names = [...$names, ...namesABuilderCanProduce($class, $word, $tree, $roots, $seen)];
+    }
+
+    return $names;
+}
+
+/** @return array{int|null, int|null} the first and last token of the named method's body */
+function bodyOfTheMethod(array $tokens, string $method): array
+{
+    for ($i = 0, $last = count($tokens); $i < $last; $i++) {
+        if (!is_array($tokens[$i]) || $tokens[$i][0] !== T_FUNCTION) {
+            continue;
+        }
+        $named = null;
+        for ($j = $i + 1; $j < $last; $j++) {
+            $text = is_array($tokens[$j]) ? $tokens[$j][1] : $tokens[$j];
+            if ($named === null && is_array($tokens[$j]) && preg_match('/^\w+$/', $text) === 1) {
+                $named = $text;
+                if ($named !== $method) {
+                    break;
+                }
+            }
+            if ($text === '{') {
+                $depth = 0;
+                for ($k = $j; $k < $last; $k++) {
+                    $at = is_array($tokens[$k]) ? $tokens[$k][1] : $tokens[$k];
+                    if ($at === '{') {
+                        $depth++;
+                    } elseif ($at === '}' && --$depth === 0) {
+                        return [$j, $k];
+                    }
+                }
+                break;
+            }
+            if ($text === ';') {
+                break;
+            }
+        }
+    }
+
+    return [null, null];
+}
+
 /** @return list<array{string, string, string, string}> path, method, field, operator */
-function hitsIn(string $file, array $classes): array
+function hitsIn(string $file, array $classes, string $tree, array $roots): array
 {
     $tokens = token_get_all((string) file_get_contents($file));
     $significant = [];
@@ -242,9 +394,10 @@ function hitsIn(string $file, array $classes): array
         if (!theRequestVariableIsTheHttpRequest($signature, $classes)) {
             continue;
         }
+        $named = [...$named, ...namesOfARuleSetBuiltFromTheRequestsOwnKeys($body, $tree, $roots)];
 
         foreach (postedFiguresUsedIn($tokens, $significant, $position, $bodyFrom, $bodyTo) as [$field, $operator, $line]) {
-            if (in_array($field, $named, true) || asksWhetherItIsANumber($body, $field)) {
+            if (isNamedBy($field, $named) || asksWhetherItIsANumber($body, $field)) {
                 continue;
             }
             $hits[] = [$file, str_ends_with($name, 'closure') ? $name : $name . '()', $field, $operator, $line];
@@ -252,6 +405,23 @@ function hitsIn(string $file, array $classes): array
     }
 
     return $hits;
+}
+
+/**
+ * Whether one of the rule sets on this path names the field, reading a `<prefix>*` entry as the prefix it is.
+ *
+ * A rule set built from the request's own keys names a FAMILY of fields, not one field, which is the whole point of building it that way:
+ * `price_*` is the answer to every `price_<combination>` a product form invents, and to a literal `price_S` written in the source too.
+ */
+function isNamedBy(string $field, array $named): bool
+{
+    foreach ($named as $name) {
+        if ($name === $field || str_ends_with($name, '*') && str_starts_with($field, substr($name, 0, -1))) {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 /**
@@ -304,6 +474,79 @@ function theRequestVariableIsTheHttpRequest(string $signature, array $classes): 
     return false;
 }
 
+/**
+ * The call a posted value sits directly inside, as the callee's name and the argument's position, or null when it sits in no call.
+ *
+ * First-order like the rest of this census: it walks left from the value over its own argument list only, so in
+ * `abs(convert($request['price_' . $str]))` the call it reports is `convert`, which is the one handed the posted value. A named
+ * argument (`number_format(num: $request['x'])`) reports the parameter's name in place of its position.
+ *
+ * @return array{string, int|string}|null
+ */
+function theCallAValueSitsIn(array $tokens, array $significant, int $at): ?array
+{
+    $textAt = static function (int $step) use ($tokens, $significant): ?string {
+        if (!isset($significant[$step])) {
+            return null;
+        }
+        $token = $tokens[$significant[$step]];
+
+        return is_array($token) ? $token[1] : $token;
+    };
+
+    $argument = 0;
+    $parameter = null;
+    $depth = 0;
+    for ($step = $at - 1; $step >= 0; $step--) {
+        $text = $textAt($step);
+        if ($text === null || in_array($text, [';', '{', '}'], true)) {
+            return null;
+        }
+        if (in_array($text, [')', ']'], true)) {
+            $depth++;
+            continue;
+        }
+        if ($text === '[') {
+            if ($depth === 0) {
+                // An array literal, not an argument list. The value is an element, and nothing here says what reads it.
+                return null;
+            }
+            $depth--;
+            continue;
+        }
+        if ($text === '(') {
+            if ($depth > 0) {
+                $depth--;
+                continue;
+            }
+            $callee = $textAt($step - 1);
+            $reserved = ['function', 'fn', 'if', 'elseif', 'while', 'for', 'foreach', 'switch', 'match', 'return', 'echo', 'print', 'array', 'isset', 'empty', 'unset', 'list'];
+            if ($callee === null || preg_match('/^\w+$/', $callee) !== 1 || in_array($callee, $reserved, true)) {
+                return null;
+            }
+
+            return [$callee, $parameter ?? $argument];
+        }
+        if ($depth > 0) {
+            continue;
+        }
+        if ($text === ',') {
+            $argument++;
+            continue;
+        }
+        if ($text === ':') {
+            $name = $textAt($step - 1);
+            if ($name === null || preg_match('/^\w+$/', $name) !== 1) {
+                return null;
+            }
+            $parameter = $name;
+            $step--;
+        }
+    }
+
+    return null;
+}
+
 /** @return list<array{string, string, int}> field, operator, line */
 function postedFiguresUsedIn(array $tokens, array $significant, array $position, int $from, int $to): array
 {
@@ -345,6 +588,25 @@ function postedFiguresUsedIn(array $tokens, array $significant, array $position,
             if (is_array($t2) && $t2[0] === T_CONSTANT_ENCAPSED_STRING) {
                 $field = trim($t2[1], "'\"");
                 $after = $at + 3;
+                // A field name the form invented: `$request['price_' . str_replace('.', '_', $str)]`. The name is not in the source and
+                // no rule set can spell it, so the census reports the literal prefix with a `*`, which is what a reader can look for.
+                // Nine sites hid from this census for exactly that reason, and the operator is past the closing bracket, not the dot.
+                [, $t3] = $next($at + 3) ?? [null, null];
+                if ((is_array($t3) ? $t3[1] : $t3) === '.') {
+                    $field .= '*';
+                    $after = $at + 2;
+                    for ($depth = 0; ($peek = $next($after)) !== null; $after++) {
+                        $text = is_array($peek[1]) ? $peek[1][1] : $peek[1];
+                        if ($text === '[') {
+                            $depth++;
+                        } elseif ($text === ']') {
+                            if ($depth === 0) {
+                                break;
+                            }
+                            $depth--;
+                        }
+                    }
+                }
             }
         }
         if ($field === null) {
@@ -366,6 +628,15 @@ function postedFiguresUsedIn(array $tokens, array $significant, array $position,
                 $operator = is_array($token) ? trim($token[1]) : $token;
             }
         }
+        if ($operator === null) {
+            // Handed to a function that declares its parameter `int|float`: using a posted value as a number without writing an operator.
+            // This is how the nine variant-price sites hid. `abs($request['price_' . $combination])` has no operator anywhere near it, and
+            // `abs('banana')` is the TypeError this census exists to find, so the call's own name is the operator worth reporting.
+            $call = theCallAValueSitsIn($tokens, $significant, $at);
+            if ($call !== null && in_array($call[0], NUMERIC_BUILT_INS, true)) {
+                $operator = $call[0] . '()';
+            }
+        }
         if ($operator !== null) {
             $found[] = [$field, $operator, is_array($tokens[$j]) ? $tokens[$j][2] : 0];
         }
@@ -380,7 +651,7 @@ foreach (phpFilesIn($tree, $roots) as $file) {
     if (!str_contains((string) file_get_contents($file), '$request')) {
         continue;
     }
-    foreach (hitsIn($file, $classes) as [$path, $method, $field, $operator, $line]) {
+    foreach (hitsIn($file, $classes, $tree, $roots) as [$path, $method, $field, $operator, $line]) {
         $relative = ltrim(substr($path, strlen($tree)), '/');
         $lines[$relative . "\t" . $method . "\t" . $field . "\t" . $operator] = true;
     }

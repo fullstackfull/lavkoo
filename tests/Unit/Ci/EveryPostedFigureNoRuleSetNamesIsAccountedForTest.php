@@ -78,8 +78,23 @@ use Tests\TestCase;
  * behind the till door that the commit before this one shut.
  *
  * What is left below is no longer one family. `CouponService::checkConditions` is money; the rest are stock and catalogue figures on
- * seller and admin screens. Each wants reading on its own terms. The census reports 22 rows now; 5 of them are still unread, against
+ * seller and admin screens. Each wants reading on its own terms. The census reports 23 rows now; 5 of them are still unread, against
  * the 52 this register opened with.
+ *
+ * The blind spot named two paragraphs up -- a figure handed straight to something typed, with no operator beside it -- is half closed, and
+ * closing it is why the count went UP by two while nothing was broken. The census now reads a posted value handed to one of PHP's own
+ * numeric built-ins (`abs`, `round`, `floor`, `ceil`, `sqrt`, `intdiv`, `fdiv`, `number_format`) as a figure used as a number, because
+ * `abs('banana')` is the same TypeError as dividing by a word. It also reads a field name the form INVENTS: a product form posts one
+ * `qty_<combination>` and one `price_<combination>` per variant, under names built at runtime, so the census reports the literal stem of
+ * the name and a `*` -- `price_*` -- and a rule set built from the request's own keys
+ * (`PostedProductFigures::rules(fields: array_keys($request->all()))`) is read as naming that family.
+ *
+ * Together those two passes printed TEN new rows and then answered eight of them, which is the measurement worth keeping: the eight were
+ * the four seller API writers and the two panel stock screens, every one of them already bounded in the three rounds before this one, and
+ * the census can now SEE those bounds rather than being unable to see the figures. The two that remain are `ProductService::getVariations()`,
+ * which is the service all four panel product forms reach through and has no rule set of its own -- the first-order limit, answered below.
+ * Nine `abs()` sites were invisible to this register until 2026-12-12, and every one of them was a 500 on a word for most of this
+ * repository's life.
  *
  * The one that left on 2026-12-12 was `Web/UserLoyaltyController::getLoyaltyCurrencyAmount amount *`, and it was worth the walk: the
  * figure beside the loyalty conversion box was a third inline copy of an arithmetic the platform already keeps in one class, and on a
@@ -186,6 +201,10 @@ class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
             'This controller\'s own copy, reached only from its update_variation(), which asks CartManager::wholeUnitsACustomerMayOrder() before it dispatches (CartController.php:617).',
         "app/Http/Controllers/Web/CartController.php\taddToCartPhysicalProduct()\tquantity\t<" =>
             'The same copy, reached only through the guard at CartController.php:617: a variant stock comparison behind it.',
+        "app/Services/ProductService.php\tgetVariations()\tprice_*\tabs()" =>
+            'This service has no rule set of its own and is reached only through getAddProductData()/getUpdateProductData(), whose only callers are the four panel product-form actions: Admin and Vendor ProductController::add(ProductAddRequest) and ::update(ProductUpdateRequest). Both FormRequests end their rules() with PostedProductFigures::rules(fields: array_keys($this->all())), which names every posted price_<combination> as required|numeric|min:0 (AVariantsOwnPriceIsAnAmountOfMoneyTest). The census reads a builder called on $request->all() but not on $this->all() inside a FormRequest, which is why the bound is invisible from here.',
+        "app/Services/ProductService.php\tgetVariations()\tqty_*\tabs()" =>
+            'The same two FormRequests and the same builder name every posted qty_<combination> (AShelfFigureIsAWholeNumberOfUnitsTest, TheProductFormsAgreeOnWhatTheShelfIsTest); the abs() one line below the price is the other half of the same loop in ProductService::getVariations().',
         "app/Services/CartService.php\tgetQuantityAndUpdateTime()\tquantity\t-" =>
             'Called only by TillCart::updateLineQuantity() (TillCart.php:505), which refuses anything that is not a whole number of units at its own door (TheTwoTillsRePriceALineAlikeTest); the subtraction is what the TypeError used to be.',
     ];
@@ -257,7 +276,9 @@ class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
     {
         $cases = [];
         foreach (self::ANSWERED as $line => $reason) {
-            $cases[strtok($line, "\t") . ' ' . explode("\t", $line)[1]] = [$line, $reason];
+            // The whole line, not the path and method alone: two figures of one method are two separate answers, and keying by the method
+            // silently kept only the last of them. Thirteen cases ran for sixteen answers until 2026-12-12.
+            $cases[str_replace("\t", ' ', $line)] = [$line, $reason];
         }
 
         return $cases;
