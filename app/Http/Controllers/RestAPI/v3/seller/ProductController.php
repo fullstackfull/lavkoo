@@ -36,6 +36,7 @@ use App\Models\Tag;
 use App\Models\Translation;
 use App\Rules\StoredFileNames;
 use App\Repositories\DigitalProductPublishingHouseRepository;
+use App\Services\Catalogue\PriceFilter;
 use App\Services\DigitalProductFileService;
 use App\Services\Marketplace\BrandRegistryService;
 use App\Services\ProductBarcodeSheetService;
@@ -335,12 +336,12 @@ class ProductController extends Controller
                     ->withAvg('rating as ratings_average', 'rating')
                     ->orderByDesc('reviews_count');
             })
-            ->when(($request['min_price'] != null && $request['min_price'] > 0), function ($query) use ($request) {
-                $minPrice = Convert::usdPaymentModule($request['min_price'] ?? 0, \request('currency_code'));
+            ->when((PriceFilter::askedFor($request['min_price'] ?? null) ?? 0) > 0, function ($query) use ($request) {
+                $minPrice = Convert::usdPaymentModule(PriceFilter::askedFor($request['min_price'] ?? null), \request('currency_code'));
                 return $query->where('unit_price', '>=', $minPrice);
             })
-            ->when(($request['max_price'] != null), function ($query) use ($request) {
-                $maxPrice = Convert::usdPaymentModule($request['max_price'] ?? 0, \request('currency_code'));
+            ->when(PriceFilter::askedFor($request['max_price'] ?? null) !== null, function ($query) use ($request) {
+                $maxPrice = Convert::usdPaymentModule(PriceFilter::askedFor($request['max_price'] ?? null), \request('currency_code'));
                 return $query->where('unit_price', '<=', $maxPrice);
             })
             ->when(isset($request['start_date']) && checkDateFormatInMDYAndTime(dateTime: $request['start_date']), function ($query) use ($request) {

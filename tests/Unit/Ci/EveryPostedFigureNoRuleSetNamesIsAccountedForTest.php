@@ -77,9 +77,9 @@ use Tests\TestCase;
  * (AQuantityTheCartTakesIsWholeUnitsTest). `CartService::getQuantityAndUpdateTime` joined them for the same reason: its subtraction is
  * behind the till door that the commit before this one shut.
  *
- * What is left below is no longer one family. The `ProductListController` / `ShopViewController` price filters are reads rather than
- * writes; `CouponService::checkConditions` is money; the rest are stock and catalogue figures on seller and admin screens. Each wants
- * reading on its own terms. The census reports 33 rows now; 17 of them are still unread, against the 52 this register opened with.
+ * What is left below is no longer one family. `CouponService::checkConditions` is money; the rest are stock and catalogue figures on
+ * seller and admin screens. Each wants reading on its own terms. The census reports 25 rows now; 9 of them are still unread, against
+ * the 52 this register opened with.
  *
  * The one that left on 2026-12-12 was `Web/UserLoyaltyController::getLoyaltyCurrencyAmount amount *`, and it was worth the walk: the
  * figure beside the loyalty conversion box was a third inline copy of an arithmetic the platform already keeps in one class, and on a
@@ -114,7 +114,18 @@ use Tests\TestCase;
  * The seven withdrawal `amount >` lines are now driven rather than merely read: `AWithdrawalAmountIsANumberBeforeItMovesMoneyTest`
  * posts six figures that are not an amount at all five write paths and asserts the wallet and the pending request stay as they were.
  * With the service's `is_numeric` removed, the three API routes answer 200 and file a withdrawal for `banana`, while the two panel
- * paths stay green on their own FormRequest. That is the difference between a reason and a measurement.
+ * paths stay green on their own FormRequest. That is the difference between a reason and a measurement. *
+ * The eight price-filter lines left on the same day, and reading them found a SIXTH copy no census had reported.
+ * `ProductManager::getProductListData`, `v3/seller/ProductController::theShopsOwnCatalogue` and the three browsing screens all read
+ * `min_price` and `max_price` raw, and `Web/WebController::discounted_products` did too, through a shape the census does not match: an
+ * OR feeding `whereBetween` with BOTH ends, where the absent end converted to 0.0. So `?min_price=100` with no maximum asked for
+ * `unit_price between 100 and 0` -- no products at all, on every single-currency store, since the first commit. The five matched copies
+ * were milder and still wrong: `'banana' != null` is true and the converter answers `floatval('banana')`, so `?max_price=banana`
+ * filtered on `unit_price <= 0` and emptied the catalogue, while `'banana' > '5'` is TRUE as a string comparison, so a word in the
+ * minimum box made three screens say the minimum exceeded the maximum. All six now read through `App\Services\Catalogue\PriceFilter`,
+ * which answers null for anything that is not a number and leaves every NUMBER meaning exactly what it meant before. They are driven by
+ * `tests/Feature/Catalogue/APriceFilterIsANumberOrNothingTest.php`, whose own source census would have caught the sixth copy on the day
+ * it was written.
  */
 class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
 {
@@ -168,21 +179,13 @@ class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
     private const NOT_YET_READ = [
         "app/Http/Controllers/RestAPI/v2/seller/ProductController.php\tbarcode_generate()\tlimit\t>",
         "app/Http/Controllers/RestAPI/v3/seller/ProductController.php\tbarcode_generate()\tlimit\t>",
-        "app/Http/Controllers/RestAPI/v3/seller/ProductController.php\ttheShopsOwnCatalogue()\tmin_price\t>",
         "app/Http/Controllers/RestAPI/v3/seller/ProductController.php\tupdateRestockQuantity()\tcurrent_stock\t>=",
         "app/Http/Controllers/Vendor/Product/ProductController.php\tupdate()\tcurrent_stock\t>",
-        "app/Http/Controllers/Web/ProductListController.php\tdefault_theme()\tmax_price\t>",
-        "app/Http/Controllers/Web/ProductListController.php\tdefault_theme()\tmin_price\t>",
-        "app/Http/Controllers/Web/ProductListController.php\tgetFlashDealsProducts()\tmax_price\t>",
-        "app/Http/Controllers/Web/ProductListController.php\tgetFlashDealsProducts()\tmin_price\t>",
         "app/Http/Controllers/Web/ProductListController.php\tgetFlashDealsView()\tratings\t+",
-        "app/Http/Controllers/Web/ShopViewController.php\tfilterProductsAjaxResponse()\tmax_price\t>",
-        "app/Http/Controllers/Web/ShopViewController.php\tfilterProductsAjaxResponse()\tmin_price\t>",
         "app/Http/Controllers/Web/UserProfileController.php\taddressAttributes()\tonly\t+",
         "app/Services/CouponService.php\tcheckConditions()\tdiscount\t>",
         "app/Services/CouponService.php\tcheckConditions()\tdiscount\t>=",
         "app/Services/CouponService.php\tcheckConditions()\tmin_purchase\t>",
-        "app/Utils/ProductManager.php\tgetProductListData()\tmin_price\t>",
     ];
 
     public function test_the_census_runs_and_answers_in_the_shape_this_register_reads(): void

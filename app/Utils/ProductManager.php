@@ -10,6 +10,7 @@ use App\Models\ProductTag;
 use App\Models\RestockProduct;
 use App\Models\Shop;
 use App\Models\Tag;
+use App\Services\Catalogue\PriceFilter;
 use Exception;
 use Illuminate\Support\Facades\Request as FacadesRequest;
 use App\Models\Author;
@@ -2394,12 +2395,12 @@ class ProductManager
                     return $query->whereIn('id', [0]);
                 })->orderByRaw("CASE WHEN name LIKE ? THEN 1 ELSE 2 END, LOCATE(?, name), name", ["%{$searchName}%", $searchName]);
             })
-            ->when(($request['min_price'] != null && $request['min_price'] > 0), function ($query) use ($request) {
-                $minPrice = Convert::usdPaymentModule($request['min_price'] ?? 0, session('currency_code'));
+            ->when((PriceFilter::askedFor($request['min_price'] ?? null) ?? 0) > 0, function ($query) use ($request) {
+                $minPrice = Convert::usdPaymentModule(PriceFilter::askedFor($request['min_price'] ?? null), session('currency_code'));
                 return $query->where('unit_price', '>=', $minPrice);
             })
-            ->when(($request['max_price'] != null), function ($query) use ($request) {
-                $maxPrice = Convert::usdPaymentModule($request['max_price'] ?? 0, session('currency_code'));
+            ->when(PriceFilter::askedFor($request['max_price'] ?? null) !== null, function ($query) use ($request) {
+                $maxPrice = Convert::usdPaymentModule(PriceFilter::askedFor($request['max_price'] ?? null), session('currency_code'));
                 return $query->where('unit_price', '<=', $maxPrice);
             })
             ->when($request['ratings'] != null, function ($query) use ($request) {

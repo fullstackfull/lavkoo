@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Enums\PagedList;
+use App\Services\Catalogue\PriceFilter;
 use App\Services\Payments\CheckoutCurrency;
 use App\Services\Address\AddressSchema;
 use App\Services\Address\StorefrontAddressService;
@@ -1292,8 +1293,17 @@ class WebController extends Controller
             $fetched = $query;
         }
 
-        if ($request['min_price'] != null || $request['max_price'] != null) {
-            $fetched = $fetched->whereBetween('unit_price', [Helpers::convert_currency_to_usd($request['min_price']), Helpers::convert_currency_to_usd($request['max_price'])]);
+        // Each end of the range on its own, through the one reader (PriceFilter). This was an OR feeding a `whereBetween` that needed
+        // BOTH ends, and the absent end converted to 0.0: `?min_price=100` with no maximum asked for `unit_price between 100 and 0`,
+        // which is no products at all, on every single-currency store. A word converted to 0.0 the same way, and on a multi-currency
+        // store whose code is USD the converter hands the raw value straight to the query.
+        $minPrice = PriceFilter::askedFor($request['min_price'] ?? null);
+        $maxPrice = PriceFilter::askedFor($request['max_price'] ?? null);
+        if ($minPrice !== null) {
+            $fetched = $fetched->where('unit_price', '>=', Helpers::convert_currency_to_usd($minPrice));
+        }
+        if ($maxPrice !== null) {
+            $fetched = $fetched->where('unit_price', '<=', Helpers::convert_currency_to_usd($maxPrice));
         }
 
         $data = [
