@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Enums\PagedList;
 use App\Services\Payments\CheckoutCurrency;
 use App\Services\Address\AddressSchema;
 use App\Services\Address\StorefrontAddressService;
@@ -1869,6 +1870,14 @@ class WebController extends Controller
 
     public function review_list_product(Request $request): JsonResponse
     {
+        $request->validate([
+            // How many rows and which page. `nullable` and not `required`: this route has never asked for either field, and
+            // ->paginate(null, ..., null) is fifteen rows of page one, so requiring them would refuse a call that works today.
+            // Unbounded, a word was a TypeError and a size below zero a bare OFFSET no engine parses (PagedList).
+            'offset' => PagedList::PAGE_RULES_WHERE_PAGING_IS_OPTIONAL,
+            'limit' => PagedList::SIZE_RULES_WHERE_PAGING_IS_OPTIONAL,
+        ]);
+
         $productId = $request['product_id'];
         abort_unless(is_scalar($productId) && Product::active()->whereKey($productId)->exists(), 404);
         $productReviews = Review::where('product_id', $productId)->latest()->paginate(2, ['*'], 'page', $request['offset'] + 1);
@@ -1882,6 +1891,14 @@ class WebController extends Controller
 
     public function getShopReviewList(Request $request): JsonResponse
     {
+        $request->validate([
+            // How many rows and which page. `nullable` and not `required`: this route has never asked for either field, and
+            // ->paginate(null, ..., null) is fifteen rows of page one, so requiring them would refuse a call that works today.
+            // Unbounded, a word was a TypeError and a size below zero a bare OFFSET no engine parses (PagedList).
+            'offset' => PagedList::PAGE_RULES_WHERE_PAGING_IS_OPTIONAL,
+            'limit' => PagedList::SIZE_RULES_WHERE_PAGING_IS_OPTIONAL,
+        ]);
+
         $sellerId = 0;
         if ($request['shop_id'] != 0) {
             $sellerId = Shop::where('id', $request['shop_id'])->first()->seller_id;

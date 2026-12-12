@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\RestAPI\v3\seller;
 
+use App\Enums\PagedList;
 use App\Http\Controllers\Controller;
 use App\Models\DeliveryMan;
 use App\Models\DeliveryManTransaction;
@@ -17,6 +18,17 @@ class DeliveryManCashCollectController extends Controller
 
     public function list(Request $request, $id): JsonResponse
     {
+        $validator = Validator::make($request->all(), [
+            // How many rows and which page. `nullable` and not `required`: this route has never asked for either field, and
+            // ->paginate(null, ..., null) is fifteen rows of page one, so requiring them would refuse a call that works today.
+            // Unbounded, a word was a TypeError and a size below zero a bare OFFSET no engine parses (PagedList).
+            'offset' => PagedList::PAGE_RULES_WHERE_PAGING_IS_OPTIONAL,
+            'limit' => PagedList::SIZE_RULES_WHERE_PAGING_IS_OPTIONAL,
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         $seller = $request->seller;
         $deliveryMan = DeliveryMan::with(['wallet', 'transactions' => function ($query) {
             return $query->where(['transaction_type' => 'cash_in_hand']);

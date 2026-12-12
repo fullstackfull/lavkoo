@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\RestAPI\v3\seller;
 
+use App\Enums\PagedList;
 use App\Events\WithdrawStatusUpdateEvent;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\API\v3\DeliveryManWithdrawDecisionRequest;
@@ -9,13 +10,26 @@ use App\Models\DeliverymanWallet;
 use App\Models\WithdrawRequest;
 use App\Services\DeliveryManWalletService;
 use App\Services\DeliveryManWithdrawService;
+use App\Utils\Helpers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class DeliverymanWithdrawController extends Controller
 {
     public function list(Request $request): JsonResponse
     {
+        $validator = Validator::make($request->all(), [
+            // How many rows and which page. `nullable` and not `required`: this route has never asked for either field, and
+            // ->paginate(null, ..., null) is fifteen rows of page one, so requiring them would refuse a call that works today.
+            // Unbounded, a word was a TypeError and a size below zero a bare OFFSET no engine parses (PagedList).
+            'offset' => PagedList::PAGE_RULES_WHERE_PAGING_IS_OPTIONAL,
+            'limit' => PagedList::SIZE_RULES_WHERE_PAGING_IS_OPTIONAL,
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         $seller = $request->seller;
         $status = null;
         if($request->status == 'approved'){

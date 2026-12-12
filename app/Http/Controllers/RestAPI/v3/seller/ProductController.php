@@ -11,6 +11,7 @@ use App\Contracts\Repositories\RestockProductCustomerRepositoryInterface;
 use App\Contracts\Repositories\RestockProductRepositoryInterface;
 use App\Contracts\Repositories\StockClearanceProductRepositoryInterface;
 use App\Contracts\Repositories\StockClearanceSetupRepositoryInterface;
+use App\Enums\PagedList;
 use App\Enums\WebConfigKey;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\API\v3\DigitalProductUploadRequest;
@@ -1712,6 +1713,17 @@ class ProductController extends Controller
 
     public function top_delivery_man(Request $request):JsonResponse
     {
+        $validator = Validator::make($request->all(), [
+            // How many rows and which page. `nullable` and not `required`: this route has never asked for either field, and
+            // ->paginate(null, ..., null) is fifteen rows of page one, so requiring them would refuse a call that works today.
+            // Unbounded, a word was a TypeError and a size below zero a bare OFFSET no engine parses (PagedList).
+            'offset' => PagedList::PAGE_RULES_WHERE_PAGING_IS_OPTIONAL,
+            'limit' => PagedList::SIZE_RULES_WHERE_PAGING_IS_OPTIONAL,
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         $seller = $request->seller;
         $delivery_men = DeliveryMan::with(['rating', 'orders' => function ($query) {
             // GROUP BY, because this select counts. Without it the statement mixes COUNT() with a plain column and no grouping,
@@ -1747,6 +1759,17 @@ class ProductController extends Controller
 
     public function review_list(Request $request, $product_id):JsonResponse
     {
+        $validator = Validator::make($request->all(), [
+            // How many rows and which page. `nullable` and not `required`: this route has never asked for either field, and
+            // ->paginate(null, ..., null) is fifteen rows of page one, so requiring them would refuse a call that works today.
+            // Unbounded, a word was a TypeError and a size below zero a bare OFFSET no engine parses (PagedList).
+            'offset' => PagedList::PAGE_RULES_WHERE_PAGING_IS_OPTIONAL,
+            'limit' => PagedList::SIZE_RULES_WHERE_PAGING_IS_OPTIONAL,
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         $product = Product::withCount('reviews')->ofSeller(sellerId: $request->seller->id)->find($product_id);
         if (!$product) {
             return $this->recordNotFound(code: 'product', message: 'product_not_found');

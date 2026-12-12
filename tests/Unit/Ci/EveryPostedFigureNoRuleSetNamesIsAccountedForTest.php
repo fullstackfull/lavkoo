@@ -79,8 +79,8 @@ use Tests\TestCase;
  *
  * What is left below is no longer one family. The `ProductListController` / `ShopViewController` price filters are reads rather than
  * writes; `CouponService::checkConditions`, `PayoutService::openApprovalIfLarge` and `GatewayRefundLink::refundRequestOf` are money; the
- * rest are stock and catalogue figures on seller and admin screens. Each wants reading on its own terms. The census reports 38 rows now;
- * 22 of them are still unread, against the 52 this register opened with.
+ * rest are stock and catalogue figures on seller and admin screens. Each wants reading on its own terms. The census reports 36 rows now;
+ * 20 of them are still unread, against the 52 this register opened with.
  *
  * The one that left on 2026-12-12 was `Web/UserLoyaltyController::getLoyaltyCurrencyAmount amount *`, and it was worth the walk: the
  * figure beside the loyalty conversion box was a third inline copy of an arithmetic the platform already keeps in one class, and on a
@@ -95,6 +95,12 @@ use Tests\TestCase;
  * side, and `array_slice($ids, -1, null)` with no paging at all, which is the LAST chat answered to a caller that asked for the first
  * page. v2/seller's `list()` is the fourth: it hands both to `->paginate()`, which is an argument rather than an operand, so the census
  * cannot see it. They are driven by `APageOfAListIsAskedForInNumbersTest`.
+ *
+ * Narrowing that fourth site's shape -- a posted figure reaching a paginator or a slice rather than an operator -- found fourteen more
+ * methods with no rule set anywhere, and bounding them took the two `WebController` `offset +` rows out of this census as well, because
+ * `$request->validate()` now names the fields it was watching. Those fourteen are in
+ * `tests/Feature/Api/AnOptionalPageIsStillAskedForInNumbersTest.php`, and they ask `nullable` rather than `required`, because a call that
+ * sends no paging at all has answered on every one of them since the first commit.
  */
 class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
 {
@@ -159,8 +165,6 @@ class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
         "app/Http/Controllers/Web/ShopViewController.php\tfilterProductsAjaxResponse()\tmax_price\t>",
         "app/Http/Controllers/Web/ShopViewController.php\tfilterProductsAjaxResponse()\tmin_price\t>",
         "app/Http/Controllers/Web/UserProfileController.php\taddressAttributes()\tonly\t+",
-        "app/Http/Controllers/Web/WebController.php\tgetShopReviewList()\toffset\t+",
-        "app/Http/Controllers/Web/WebController.php\treview_list_product()\toffset\t+",
         "app/Services/CouponService.php\tcheckConditions()\tdiscount\t>",
         "app/Services/CouponService.php\tcheckConditions()\tdiscount\t>=",
         "app/Services/CouponService.php\tcheckConditions()\tmin_purchase\t>",

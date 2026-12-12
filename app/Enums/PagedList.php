@@ -40,4 +40,23 @@ enum PagedList
 
     /** Which page is wanted, counted from one, as both apps count it. Page zero reaches the paginator as the offset `-1 * limit`. */
     const PAGE_RULES = ['required', 'integer', 'min:1'];
+
+    /**
+     * The same two questions where the route has never asked them at all.
+     *
+     * Fourteen more methods hand `$request['limit']` and `$request['offset']` straight to `->paginate()` with no rule set anywhere: no
+     * inline validator, no FormRequest, nothing on the route. The two above cannot be used on them, because `required` would REFUSE a call
+     * that works today. `Builder::paginate($perPage = null, ..., $page = null)` reads `$perPage = value($perPage, $total) ?:
+     * $this->model->getPerPage()` and `$page = $page ?: Paginator::resolveCurrentPage($pageName)`, so a caller that sends neither field
+     * gets fifteen rows of page one, 200, and has done since the first commit. Turning that into a 403 is not a bound on a figure, it is a
+     * new requirement on every device already calling those routes.
+     *
+     * So `nullable` where the nine say `required`, and `integer` and `min:1` unchanged -- the half that stops the 500s. Absent is still
+     * absent and still answers; a word, a zero and a figure below zero are refused where each used to be a TypeError, a bare `OFFSET` no
+     * engine parses, or a 200 echoing a figure the query had not used.
+     */
+    const SIZE_RULES_WHERE_PAGING_IS_OPTIONAL = ['nullable', 'integer', 'min:1'];
+
+    /** Which page is wanted, on a route that has never required one. {@see self::SIZE_RULES_WHERE_PAGING_IS_OPTIONAL} for why not `required`. */
+    const PAGE_RULES_WHERE_PAGING_IS_OPTIONAL = ['nullable', 'integer', 'min:1'];
 }
