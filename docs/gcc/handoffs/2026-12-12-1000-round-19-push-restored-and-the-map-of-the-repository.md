@@ -507,3 +507,90 @@ of those runs had in any case been cancelled by the next push.
 by a *completed CI run on a current head*. Worse than at Appendix 4: dispatch `48994335053` (on `dec2830f`) and PR
 run `48995500943` (on `265cb61d`) have both sat **queued with no runner for over half an hour**, so the queue and
 not the code is what the ~105 MET rows are waiting on. Read a run to completion before citing any of them.
+
+---
+
+## Appendix 6 -- three more commits, the tool that was eating its own output, and the state of the queue
+
+**Tip when this appendix was written.** `049e383d`, pushed and verified by `git ls-remote`, 182 commits ahead of
+`origin/main`. Appendix 5 ended at `3f090874` / `508e0776`.
+
+| commit | what it is |
+|---|---|
+| `8194c4e2` | A ceiling spelled a fifth time, on a field the barcode sheet does not print from, refusing correct sheets |
+| `9f0fb412` | `graphify update .` drops 345 of the community names the repository commits to keep; rule corrected and guarded |
+| `049e383d` | One column, four answers: `current_stock` written by four doors that each judged it differently |
+
+**The one a reader should look at first is `9f0fb412`, because the instruction that caused it is in CLAUDE.md and
+every session follows it.** "After modifying code, run `graphify update .`" is correct advice for keeping your own
+session's graph answering, and wrong advice before a commit. Measured, graph rebuilt at `508e0776`: `update` took
+the committed label table from 3,169 names to 2,824 -- 345 lost, nothing added, nothing renamed -- and wrote a raw
+symbol name for each loss into the untracked `.graphify_labels.pending.json`. `graphify cluster-only . --no-viz` on
+the same graph lost none: 3,169 to 3,225, 56 added for the 56 new communities. Those names cost a pass the report
+itself records as 1,256,480 input tokens, and the table is committed precisely so nobody pays for them twice. Had
+the three modified files been committed as the hook left them, the loss would have looked like an ordinary
+regeneration in the diff. `tests/Unit/Ci/TheCommittedGraphNamesEveryCommunityOnceTest.php` now fails on it, with a
+floor as a constant rather than as "whatever is committed", and reads the files rather than git so it answers the
+same in a bare container.
+
+**`8194c4e2` overturned a deferral this branch had written on purpose, and that is the point of it.** The old pin
+said the two seller API barcode routes were "deliberately left exactly as they were", to be changed only "with the
+apps in hand". The apps were read:
+`lavkooappseller/lib/features/barcode/domain/repositories/barcode_repository.dart` sends
+`?id=$id&quantity=$quantity` and nothing else, and no caller in either repository sends `limit` at all. A deferral
+with its condition written down can be discharged by meeting the condition; one without is just a gap. The old pin
+was also weak -- `assertStringContainsString('limit', $source)` is satisfied by a comment -- and the replacement
+asserts the absence of the comparison over comment-stripped source.
+
+**`049e383d` found a family three times the size of the card.** Ten methods write `products.current_stock` from a
+posted figure, in four shapes: four stock screens that now ask one judge; four product-form paths that take
+`abs((int) $posted)`, so a word becomes 0 and a posted -5 becomes a shelf of FIVE; and two API edit paths that
+write the figure raw. Those two also compute `$stock_count` above the write -- summing the variation quantities --
+and never read it, so editing a product with variations throws the variation total away where the add path uses it.
+The new test is a partition over all ten, so the six still unread cannot change shape unnoticed. **Task #226.**
+
+**Two census corrections worth carrying forward.** A source census must strip comments before matching, or it reads
+a file's own explanation of the clause it replaced as the clause: that happened twice this stretch, on the barcode
+assertion and on the paging census, after happening once on the price filter. And a census over "methods that write
+column X" must also require that the figure comes from the request, or it reports an `orderBy` that sorts and an
+`if` that decides whether to send a notification. Both corrections are in the tests, with the failing first cut
+described in the docblock.
+
+**The queue, which is the actual blocker.** Dispatch `49000929975` (on `049e383d`) is the run in flight; PR run
+`49000854953` is on the same head and will be cancelled by the next push, as every PR run on this branch is.
+Appendix 5's note still holds and has not improved: `48994335053`, `48998123443` and `48999743254` were each
+cancelled after sitting queued without a runner, two of them for over half an hour. So the ~105 MET rows are
+waiting on runner availability, not on code. The two deployment jobs go RED on every run and are the documented
+322/9/16 signal, already explained at
+https://github.com/fullstackfull/lavkoo/pull/228#issuecomment-7652243105.
+
+**Still the next session's first job, unchanged since Appendix 4.** Nothing on this branch is proved green by a
+*completed CI run on a current head*. Read `49000929975` to completion before citing any MET row. Note the trap
+this stretch kept walking into: every push invalidates the dispatch, so if you intend to cite a run, stop pushing
+code and let one finish -- a documentation-only commit is the safe thing to land while a run is in flight, because
+`documentation-only-change.php` prints `true` for it and the suite result still describes all the code.
+
+### Appendix 6a -- the documentation commit, and the three guards it answered
+
+Written after Appendix 6, in the same session, and pushed as the commit that carries this appendix.
+
+Three of the repository's own guards went red on the documentation of this stretch, not on its code. Each named
+its remedy in its failure message, and each remedy was mechanical:
+
+| guard | what it saw | answer |
+|---|---|---|
+| `EveryTestACriterionNamesIsInTheTreeTest` | `docs/gcc/tracker/axis-k-flutter-seller-app.md:431` cited `test_the_old_limit_rule_still_refuses_with_a_403_and_no_link_is_made`, which `8194c4e2` deleted | the criterion now records that the `limit > 270` clause is gone and names the two tests that replaced the one pinning it |
+| `MigrationRegisterIsCompleteTest` | the `payment_routing_rules` storefront row counted 719 test files, the tree holds 720 | `php docs/gcc/tools/build_migration_register.php` |
+| `ExecutiveAssessmentIsCurrentTest` | 1,189 criteria read after the merge and 400 naming neither head, both one out | `php docs/gcc/tools/refresh_executive_assessment.php` |
+
+The first is the one worth reading twice. That guard exists because a MET row may not cite a test that is not in
+the tree, and the subject of the deleted test -- "the old limit rule still refuses" -- had itself been removed by
+`8194c4e2`, so correcting the name alone would have left the criterion claiming a rule the code no longer has. The
+criterion says what it now is.
+
+`tests/Unit/Ci` whole, after all three: **401 tests, 73,787 assertions, green.**
+
+The standing first job is unchanged by this commit, and that is the point of landing it: a documentation-only
+commit does not invalidate a dispatch, so **dispatch `49000929975` (head `049e383d`) is still the run to read to
+completion before citing any MET row.** This commit changes no file under `app/` or `tests/`, so the suite result
+that run produces still describes all of this branch's code.

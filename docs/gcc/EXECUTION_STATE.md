@@ -10252,6 +10252,144 @@ since otherwise it has quietly allowed page zero. 29 one-based, 2 zero-based, th
 Measured: 55 and 400 on the driving file, 18 and 127 on the census, 8 red across the two with
 the enum and the controller stashed.
 
+## Round 19, hundred and eleventh pass -- a ceiling spelled a fifth time, on the wrong field
+
+`8194c4e2`. Both seller API barcode routes opened with
+`if ($request['limit'] > 270 || !$barcodeSheetService->isAllowedQuantity(quantity: $request['quantity']))`.
+`limit` is read nowhere else in either method, so the left half could never refuse a sheet that was too long --
+the right half already did that, on the field the sheet is actually built from. What the left half COULD do is
+refuse a correct one: `'banana' > 270` is TRUE in PHP 8, the int cast to a string and 'b' sorting above '2'.
+Measured: `?id=1&quantity=24&limit=banana` answered 403 "You can not generate more than 270 barcode", about a
+figure the caller had not sent; `limit=271` refused a two-label sheet; `limit=1` did nothing to stop
+`quantity=271`.
+
+This overturned a deferral this branch had recorded on purpose, and the condition it recorded is what made the
+overturn legitimate. `ABarcodeSheetPrintsTheLabelsAskedForTest` said the two API routes "are deliberately left
+exactly as they were", and `SellerApiBarcodeSheetTest` pinned the clause, on the ground that what an app which
+DID send a `limit` gets was characterised behaviour, to be changed "with the apps in hand". The apps were read:
+`lavkooappseller/lib/features/barcode/domain/repositories/barcode_repository.dart` asks for
+`?id=$id&quantity=$quantity` and nothing else, and its screen defaults the box to 4, labels it (1-270) and
+refuses >270 or 0 locally. No caller in either repository sends `limit`.
+
+The old pin was also weaker than it read: `assertStringContainsString('limit', $source)` is satisfied by a
+comment, so it would not have noticed the clause going. The replacement asserts the ABSENCE of the comparison
+over comment-stripped source, and that each route still names `isAllowedQuantity(quantity:`. Stripping the
+comments was not optional -- the first cut failed on the file's own explanatory comment, which quotes the clause
+it replaced, the same way the price-filter census had failed on its reader's docblock a commit earlier.
+
+Measured: 86 and 383 across the three files; 5 red with the two controllers stashed. Census 25 rows to 23, 9
+unread to 7.
+
+## Round 19, hundred and twelfth pass -- the command CLAUDE.md told sessions to run threw away 345 paid-for names
+
+`9f0fb412`. `graphify-out/` holds one artefact that cannot be rebuilt for nothing. The 128 MB `graph.json` and
+the analysis, partition and render caches are all ignored and come back in minutes from an AST-only build with no
+API key. The community-name table is different: the report records the pass that wrote those names as 1,256,480
+input tokens. That is the whole reason it is committed.
+
+CLAUDE.md's own rule said "After modifying code, run `graphify update .` to keep the graph current (AST-only, no
+API cost)". Measured on this tree with the graph rebuilt at `508e0776`:
+
+| command | names in | names out | lost | added | renamed |
+|---|---|---|---|---|---|
+| `graphify update .` | 3,169 | 2,824 | **345** | 0 | 0 |
+| `graphify cluster-only . --no-viz` | 3,169 | 3,225 | **0** | 56 | 0 |
+
+`update` re-keys the table by community id and keeps only the names it can still place; for each of the 345 it
+could not, it wrote a raw symbol name into the untracked `.graphify_labels.pending.json`
+(`Illuminate\Pagination\LengthAwarePaginator`, `ProviderFulfillment`), which is a fallback and not a name a
+reader can use. Every signature value changed between the two builds and no id kept its hash, so the names
+`update` did carry over were carried by id alone. The 56 `cluster-only` added are the 56 new communities the
+rebuilt partition holds.
+
+So the commit saves the artefacts at the current head -- GRAPH_REPORT.md now reads "Built from commit:
+`508e0776`" over 77,985 nodes and 3,225 communities, and labels and signatures cover all 3,225 with identical key
+sets -- corrects the rule that caused the loss, and adds
+`tests/Unit/Ci/TheCommittedGraphNamesEveryCommunityOnceTest.php`: every community has exactly one name and one
+signature in both directions, the count is at least 3,225 as a constant rather than as "whatever is committed",
+no name is a non-string, and the set of `graphify-out` paths `.gitignore` lets back in is exactly those four
+files. Red proof: the file rebuilt exactly as `update` left it answers 4 tests, 14 assertions, 2 failures, the
+message naming the command to use instead.
+
+It reads the files rather than git, so it answers the same in a container with no history as in CI.
+
+## Round 19, hundred and thirteenth pass -- one column, four answers, and a word reached it by every door
+
+`049e383d`. `products.current_stock` is written from a posted figure by four stock screens, and they answered the
+same figure four different ways. Measured, one product, shelf at 10, SQLite:
+
+| posted | v3 updateProductQuantity | v3 updateRestockQuantity | vendor panel | admin panel |
+|---|---|---|---|---|
+| `'banana'` | 200, wrote `'banana'` | 200, wrote `'banana'` | wrote `'banana'` | wrote `'banana'` |
+| `'-5'` | 200, **wrote -5** | 403, unchanged | refused | refused |
+| `'4.7'` | 200, wrote 4.7 | 200, wrote 4.7 | wrote 4.7 | wrote 4.7 |
+| `''` | 200, wrote `''` | 403, unchanged | refused | refused |
+| `'0'` | 200, wrote 0 | 200, wrote 0 | wrote 0 | wrote 0 |
+
+Three asked `$posted >= 0`, which refuses a negative and nothing else, because `'banana' >= 0` is TRUE in PHP 8
+and so is `'4.7' >= 0`. `updateProductQuantity` asked nothing at all, which is why it alone stored -5: a shelf of
+minus five units, read as out of stock by every `current_stock > 0` clause in the catalogue while the restock
+screens show a figure no stocktake can produce.
+
+What a word does to the row is an ENGINE question, which is why this was driven at the doors. The column is
+INTEGER. SQLite stores the string as it stands, the row reads back as 'banana', and the model's `integer` cast
+turns it into 0 -- the shelf silently empties. MySQL and MariaDB in strict mode refuse the UPDATE: a 500 for the
+operator, an unhandled error for the app. One figure, three outcomes, chosen by which database an installation
+runs.
+
+All four now ask `App\Services\Catalogue\ShelfQuantity::unitsOnTheShelf()`:
+`filter_var($value, FILTER_VALIDATE_INT)` floored at 0 -- the same function
+`CartManager::wholeUnitsACustomerMayOrder()` asks of a cart line and
+`ProductBarcodeSheetService::isAllowedQuantity()` asks of a sheet of labels. The floor is 0 and not 1 because an
+empty shelf is a real answer where an order of nothing is not. Each door refuses the way it already refused. The
+apps post a Dart `int` through a numeric keyboard -- `restock_repository.dart` sends `"current_stock":
+currentStock` from `int.parse()`, which throws on a word before any request is made -- so `'012'`, `'1e3'` and
+`'2.0'`, which the judge also refuses, are figures no shipped caller sends.
+
+**WHAT WAS NOT TOUCHED.** The panels' refusal `product_quantity_can_not_be_less_than_0_` now stands for three
+reasons and names one. That key has no text in ANY of the seven locales, so every reader already gets the
+humanised English key: it is one of the 1,198 this branch measured and left, because the wording of an
+untranslated key is the owner's. The rule was the defect; the sentence is not a session's to write.
+
+**THE FAMILY IS TEN, NOT FOUR.** Reading these enumerated every method in the five files that writes the column
+from a request figure. Four are the stock screens. Six are the product forms, answering two further ways:
+`ProductService::getAddProductData`, `getUpdateProductData` and both versions' `add_new` take
+`abs((int) $posted)`, so a word becomes 0 and a posted -5 becomes a shelf of FIVE -- the opposite sign, stored as
+a fact; while v2's `update` and v3's `updateProduct` write the figure raw with nothing asked of it, exactly as
+`updateProductQuantity` did. Those two hold a second defect found while reading them: `$stock_count` is computed
+above the write, summing the variation quantities or casting the posted figure, and then never read, because the
+write takes `$request->current_stock` -- so editing a product with variations throws the variation total away
+where the matching ADD path uses it. Task #226, with validators of their own to be named in.
+
+So the new test is a partition rather than a spot check: it finds every such method, asserts the set is exactly
+ten, and splits them into the four that ask the judge and the six that do not, recording what each of the six
+currently does. A seventh unread writer, or one of the six quietly changing shape, fails it.
+
+The census had to be taught twice what a write is. Reading whole files it failed on
+`Vendor\Product\ProductController::update()`, whose `if ($request['current_stock'] > 0)` tests whether there is
+stock to tell waiting customers about, and on `Admin\Product\ProductController::getStockLimitList()`, whose
+`$orderBy = ['current_stock' => 'desc']` sorts a list. A method counts only if it both writes the column and
+reads the figure from the request. The first of those is why the posted-figure register GAINS an ANSWERED row
+rather than losing one.
+
+Measured: 22 and 124 on the driving file, 56 and 195 with the register and the admin neighbour; 11 red with the
+three controllers stashed -- every refusal of a word, a fraction, a digit-leading word and exponent notation at
+all four doors, plus the source census. The negative and the empty string stayed GREEN on the panels in the red
+run, because `>= 0` already refused those two: that is the measurement saying what the old comparison did and did
+not do, and it was taken before the fix, not after.
+
+Census 23 rows to 22, 7 unread to 5. 17 answered + 5 unread = 22, against the census's own total.
+
+Three guards went red on this stretch's own documentation, and each named its remedy. The citation checker
+found one orphan: `axis-k-flutter-seller-app.md:431` still named
+`test_the_old_limit_rule_still_refuses_with_a_403_and_no_link_is_made`, the test `8194c4e2` deleted. That is the
+guard doing exactly what it exists for, and -- in its own words -- a renamed test is often a changed subject, which
+this was: the criterion now records that the `limit > 270` clause was removed and names the two tests that replaced
+the one that pinned it. The migration register moved one count, 719 test files to 720, the new driving file. The
+executive assessment moved two, 1,189 criteria whose evidence was read after the merge to 1,190 and 400 naming
+neither head to 399, because the corrected criterion now names a test on this head. Both were regenerated by their
+own tools. `tests/Unit/Ci` whole: 401 tests, 73,787 assertions, green.
+
 ## Round 19, the two documentation commits of this stretch
 
 `721cdd4d` corrected the handoff, whose §1 named a tip eight commits old, and gave MERGE-VERSUS-DEPLOY's §8 the
