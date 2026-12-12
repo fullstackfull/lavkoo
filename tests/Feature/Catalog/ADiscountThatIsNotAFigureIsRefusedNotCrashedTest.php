@@ -52,10 +52,10 @@ class ADiscountThatIsNotAFigureIsRefusedNotCrashedTest extends TestCase
         if (!Schema::hasTable('digital_product_variations')) {
             Schema::create('digital_product_variations', function (Blueprint $table) {
                 $table->id();
-                $table->integer('product_id')->nullable();
+                $table->integer('product_id');
                 $table->string('variant_key')->nullable();
-                $table->decimal('price', 40, 20)->default(0);
                 $table->string('sku')->nullable();
+                $table->decimal('price', 40, 20)->nullable();
                 $table->string('file')->nullable();
                 $table->timestamps();
             });
