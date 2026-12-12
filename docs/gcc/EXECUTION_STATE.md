@@ -10131,6 +10131,127 @@ a throwaway script, and it reports 14 before and 0 after.
 **CENSUS.** 38 rows to 36; 20 unread. Two more left than planned: the `WebController`
 `offset +` rows went too, because `$request->validate()` names them.
 
+## Round 19, hundred and seventh pass -- a withdrawal for 'banana' refused by one line nothing proved
+
+`265cb61d`. Seven census rows said a withdrawal amount reaches five sites with no rule set
+naming it, and all seven were already filed ANSWERED, on the strength of one line in
+`WithdrawRequestService::getWithdrawAmountInWalletCurrency`: `!is_numeric($requestedAmount)`,
+which answers null, and five callers that refuse on `is_null` before they compare. Nothing in
+the tree executed that path.
+
+`tests/Feature/Wallet/AWithdrawalAmountIsANumberBeforeItMovesMoneyTest` now does, over
+`'banana'`, `'5abc'`, `''`, `'-5'`, `-5` and `0` against all five: v3 `balance-withdraw` and
+`balance-withdraw-update` (403), v2 `balance-withdraw` (400), and the vendor panel's two
+routes. Each case asserts the wallet is untouched, exactly one request row exists, and that
+row still holds 200.0.
+
+**The red proof is the finding.** With `!is_numeric($requestedAmount) || ` removed: 39 tests,
+7 failures. The three API routes answered **200** to `banana` and `5abc` -- `Convert::usd`
+turns a word into 0.0, so a withdrawal is filed for nothing -- and the two vendor paths stayed
+GREEN, because `App\Http\Requests\Vendor\WithdrawRequest` asks `required|numeric` first. Two
+invisible bounds, not one, and the census could see neither.
+
+Three further rows left the register as never having been posted figures at all:
+`PayoutService::openApprovalIfLarge amount <`, `PaymentsPanel::amountMismatch amount -` and
+`GatewayRefundLink::refundRequestOf amount -` read `$request` off an Eloquent model or a value
+object, not off an HTTP request. The census now asks whether the `$request` in a signature IS
+the HTTP request before it reports a figure -- and the first cut of that rule silenced NINE
+rows, six of them genuine, because `CouponService::checkConditions(object $request)`,
+`CartService::getQuantityAndUpdateTime(object $request, ...)` and
+`ProductListController::default_theme(object|array $request, ...)` are all handed the real
+request under a weak type. Only a concrete class that is demonstrably not a request
+disqualifies it now. **CENSUS.** 36 rows to 33; 17 unread.
+
+## Round 19, hundred and eighth pass -- a price filter with no maximum showed no products at all
+
+`20b87ea6`. Eight census rows were one shape copied five times, and reading them found a
+SIXTH copy no census reports -- the worst of the six.
+`Web/WebController::discounted_products` filtered the range with an OR feeding a
+`whereBetween` that needs BOTH ends, and the absent end went through
+`Helpers::convert_currency_to_usd(null)`, which is `floatval(null)`, which is 0.0. So
+`?min_price=100` with no maximum asked for `unit_price between 100 and 0`: no products, ever,
+on every single-currency store, for any customer who set a minimum and left the maximum alone.
+The census cannot match that shape -- the figure reaches a query as an argument, not beside an
+operator -- so it took the new test's own source sweep, on its first run, to find it.
+
+The five matched copies were milder and wrong two ways, both measured rather than recalled:
+`'banana' != null` is true and the converter answers `floatval('banana')`, so `?max_price=banana`
+filtered on `unit_price <= 0` and emptied a shop full of products; and `'banana' > '5'` is
+**true** -- a string comparison, 'b' against '5' -- so a word in the minimum box told the
+customer their minimum exceeded their maximum, which was true of nothing they had typed.
+
+All six now read through `App\Services\Catalogue\PriceFilter`, which answers the figure when it
+is a number and null when it is not. What a NUMBER means is deliberately unchanged: a
+`min_price` of 0 is still ignored by each caller's own `> 0`, a `max_price` of 0 is still
+applied, a negative figure still filters. One number does move and it is the loose comparison
+itself: `0 != null` is FALSE while `'0' != null` is TRUE, so an integer zero was ignored and the
+string `'0'` applied -- the same figure read two ways by one line. Over HTTP every value is a
+string, so nothing a customer can send changes behaviour.
+
+The second half: all three browsing screens ended their min-above-max refusal with a bare
+`redirect()->back();`, no `return`. The toast was queued and the method carried on to render
+the range it had just refused. Two of the three are declared `: JsonResponse` and returning a
+redirect from them would be a TypeError -- a hazard this change created and measured away
+rather than shipped -- so their refusal is JSON, and only `default_theme` returns the redirect.
+
+Driven by `tests/Feature/Catalogue/APriceFilterIsANumberOrNothingTest`: 31 and 45 green, 8 of
+the 31 red with the six app files stashed. **CENSUS.** 33 rows to 25; 9 unread.
+
+## Round 19, hundred and ninth pass -- the net that decides what to run ran nothing and exited 0
+
+`2ecd7b3b`. `docs/gcc/tools/which_tests_name.php` prints a FILE column, and that column is the
+list a session hands to phpunit. Its grep covers all of `tests/`, so the column could hold a
+helper -- a trait or a scanner under `tests/Support`. phpunit's answer to one of those is not a
+red run:
+
+    Class CallsSellerProductApi cannot be found in .../tests/Support/CallsSellerProductApi.php
+
+zero tests executed, **exit code 0**. Measured on the price-filter change: eighty files
+printed, nine of them support files, the run over in seconds having executed nothing while
+reporting success. This branch's finish rule is that no test is called passed until its result
+is read; an instrument that can answer green for a run that did not happen is worse than none.
+
+Dropping the helpers would have thrown away a real signal, because a trait that names a
+changed class is named in turn by the tests that `use` it. So a helper is EXPANDED -- looked up
+by its own declared name, replaced by the test files that name it, and listed separately with a
+count. On that change the twelve helpers carried 49 test files the old answer named only
+through paths phpunit cannot run. One helper's expansion can name another, which put two of
+them back after their turn had passed, so the table is swept once more at the end. The net now
+prints the file command as well as the directory one, and ends with the sentence an exit code
+cannot say: a run that prints no `Tests:` line ran nothing, whatever it exited with.
+
+Three cases in `TheLocalTestNetFindsWhatNamesAChangeTest`: 15 and 193 green, 3 red with the
+tool reverted.
+
+## Round 19, hundred and tenth pass -- two routes count pages from zero and refused page one
+
+`3f090874`. The net of the pass before reported six failures in
+`tests/Feature/Security/HiddenProductExposureTest`, all saying
+`{"message":"The offset must be at least 1."}`. The same six fail at `265cb61d`, so they are
+not the price filter's: they have been live since the paging commit.
+
+`offset` carries two conventions under one field name.
+`->paginate($n, ['*'], 'page', $request['offset'])` is one-based -- 29 methods -- so 0 is page
+zero and must be refused. `->paginate($n, ['*'], 'page', $request['offset'] + 1)` is zero-based
+-- 2 methods, both web review routes -- so 0 is the FIRST page and must be answered. Both of
+the second kind were given the one-based floor, so `/review-list-product` answered a 422 to
+page one.
+
+`PagedList::PAGE_RULES_WHERE_THE_FIRST_PAGE_IS_ZERO` is `['nullable','integer','min:0']`: it
+still refuses -1, the value that reaches the paginator as `'page', 0` and leaves the bare
+`OFFSET` no engine parses. The floor moves by one with the convention; what each floor refuses
+does not.
+
+The guard matters more than the fix, because the rule line reads identically either way and the
+`+ 1` is further down the method -- which is how it was got wrong.
+`AnOptionalPageIsStillAskedForInNumbersTest` now splits every file in `app/` and `Modules/` that
+pages on a posted offset into methods, finds 31, and asserts BOTH directions: a method that adds
+one must ask the zero-based floor, and a method that asks the zero-based floor must add one,
+since otherwise it has quietly allowed page zero. 29 one-based, 2 zero-based, the whole set.
+
+Measured: 55 and 400 on the driving file, 18 and 127 on the census, 8 red across the two with
+the enum and the controller stashed.
+
 ## Round 19, the two documentation commits of this stretch
 
 `721cdd4d` corrected the handoff, whose §1 named a tip eight commits old, and gave MERGE-VERSUS-DEPLOY's §8 the

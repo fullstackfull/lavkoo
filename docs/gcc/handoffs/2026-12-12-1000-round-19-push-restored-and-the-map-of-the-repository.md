@@ -466,3 +466,44 @@ The other 106 files of the net are a real verdict on `0b14e571`.
 **Still true, and the next session's first job.** Nothing on this branch is proved green by a *completed CI run
 on a current head*. The dispatch run `48991670421` is on `fdf6d492`, two commits behind the tip, and a new
 dispatch queues behind it rather than cancelling it. ~105 MET rows wait on nothing but that run.
+
+## Appendix 5, added 2026-12-12 evening: four more commits, the tip is `3f090874`, and the red that was not the change's own
+
+**Tip when this appendix was written.** `3f090874`. `265cb61d` was pushed and confirmed (175 commits ahead of
+`origin/main`); `20b87ea6`, `2ecd7b3b` and `3f090874` were committed with all four gates green and are pushed
+together with this appendix.
+
+| commit | what it is |
+| --- | --- |
+| `265cb61d` | a withdrawal for `banana` refused by one line nothing proved: 39 tests, and 7 red with the `is_numeric` removed, three API routes answering **200** and filing a withdrawal for 0.0 |
+| `20b87ea6` | the price filter: six copies behind one `PriceFilter`, the sixth found by the new test's own source sweep, where `?min_price=100` with no maximum asked for `unit_price between 100 and 0` |
+| `2ecd7b3b` | the local net printed a command that ran **zero tests and exited 0**, because its file column could hold a `tests/Support` trait |
+| `3f090874` | two review routes page from zero and were given the one-based floor, so `/review-list-product` answered a 422 to page one |
+
+**The one real find, and how it was found.** `20b87ea6`'s own net came back
+`Tests: 1697, Assertions: 11612, Failures: 6`, every failure saying
+`{"message":"The offset must be at least 1."}`. The first job was to establish whose they were, which was done by
+running the same file at `265cb61d` -- the same six fail there, so they are not the price filter's. They have been
+live on this branch since the paging commit: `WebController::review_list_product` and `getShopReviewList` page by
+`$request['offset'] + 1`, so their `offset=0` IS page one, and both were given `min:1`. `3f090874` gives them a
+floor named for the convention and adds a census over all 31 methods that page on a posted offset, asserting in
+both directions that the arithmetic and the floor agree: 29 one-based, 2 zero-based.
+
+**The net itself was the other find.** The eighty-file list that net was built from held nine `tests/Support`
+helper files, and phpunit answers `Class ... cannot be found`, runs nothing, and **exits 0**. The first run of that
+net was a silent no-run reported as success. Had the exit code been trusted, neither the price filter nor the
+paging floor would have been verified at all, and the six reds would have reached CI unexplained. The tool now
+expands a helper to the tests that `use` it and prints a file list that is runnable as printed.
+
+**The three CI check failures relayed to this session are the known deployment-phase signal, not new.** Both
+`Deployment overlay (artifact, deploys nothing)` (on `0b14e571` and `dec2830f`) and
+`What this change asks of a deployment` (on `dec2830f`) fail with `build-overlay: this change asks for 16 thing(s)
+an overlay cannot do`, against `BASELINE: 698aa1e`, led by `app/Traits/ErrorLogsTrait.php is deleted by the
+release`. That is the same 322/9/16 reading already set out in
+https://github.com/fullstackfull/lavkoo/pull/228#issuecomment-7652243105, so no second comment was posted. Both
+of those runs had in any case been cancelled by the next push.
+
+**Still true, and the next session's first job, unchanged from Appendix 4.** Nothing on this branch is proved green
+by a *completed CI run on a current head*. Worse than at Appendix 4: dispatch `48994335053` (on `dec2830f`) and PR
+run `48995500943` (on `265cb61d`) have both sat **queued with no runner for over half an hour**, so the queue and
+not the code is what the ~105 MET rows are waiting on. Read a run to completion before citing any of them.
