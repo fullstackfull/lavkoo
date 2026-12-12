@@ -473,9 +473,21 @@ trait BuildsProductCatalog
             $table->boolean('is_active')->default(false);
             $table->string('added_by')->nullable();
         });
+        // `setup_by` above all: `ClearanceSaleController::updateDiscountAmount` passes it to
+        // `getFirstWhere(params: ['setup_by' => 'admin'])` before it looks the product up at all, so a fixture without the column
+        // sends every clearance read down a path no engine agrees about. Its absence here was silent on SQLite and an error on
+        // both CI engines, for the reason AColumnAFixtureNeverDeclaredIsSilentOnSqliteTest measures. Nullability is production's
+        // own: `setup_by` NOT NULL, as `2024_11_02_075917_create_stock_clearance_setups_table` declares it.
         Schema::create('stock_clearance_setups', function (Blueprint $table) {
             $table->id();
+            $table->string('setup_by');
+            $table->integer('user_id')->nullable();
+            $table->integer('shop_id')->nullable();
             $table->boolean('is_active')->default(false);
+            $table->string('discount_type')->nullable();
+            $table->decimal('discount_amount', 40, 20)->default(0);
+            $table->boolean('show_in_homepage')->default(false);
+            $table->boolean('show_in_shop')->default(false);
             $table->date('duration_start_date')->nullable();
             $table->date('duration_end_date')->nullable();
             $table->string('offer_active_time')->nullable();
