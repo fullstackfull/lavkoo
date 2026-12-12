@@ -20,6 +20,12 @@ class CartService
     use VatTaxManagement;
 
     /**
+     * The name every counter for a customer who gave none carries, and the one thing its readers ask about it: each of them is a
+     * `Str::contains($cartName, 'walk-in-customer')`, so nothing anywhere reads the number after it.
+     */
+    private const WALK_IN_COUNTER = 'walk-in-customer-';
+
+    /**
      * @param object $request
      * @param object $product
      * @param string|null $colorName
@@ -314,13 +320,44 @@ class CartService
         return $quantity;
     }
 
+    /**
+     * The name of a counter for a customer who gave none, which no counter this till already holds can share.
+     *
+     * It was `'walk-in-customer-' . rand(10, 1000)`, in four places: 991 names, and every counter a cashier puts on hold keeps
+     * its name in `SessionKey::CART_NAME` for as long as the session lives, so the k-th walk-in counter of a shift took a name
+     * already in use with probability k/991. What a collision did was not cosmetic. Through {@see self::getNewCartId()} the new
+     * counter IS the held one -- `SessionKey::CURRENT_USER` is pointed at a cart that already has lines in it, and the held order
+     * leaves the hold list -- so a cashier opening a tab for the next customer was handed the last one's goods and the sale
+     * charged them for it. Through `POSService::UpdateSessionWhenCustomerChange()`, which renames the current counter by writing
+     * it under the new name, the collision REPLACES the held counter's lines with the current counter's, and the held order's
+     * goods are gone with no trace that they were there.
+     *
+     * So the number is not a random one: it is the first that no counter of this session answers to, counted from 1. Nothing
+     * reads it (see the constant) and nothing shows it -- the hold panel lists a running count, the time and the customer's
+     * name -- so the only thing it has to be is unique, which randomness was not.
+     */
+    public function aWalkInCounterNameNoHeldCounterHolds(): string
+    {
+        $held = session(SessionKey::CART_NAME) ?? [];
+        $number = 1;
+        while (in_array(self::WALK_IN_COUNTER . $number, $held, strict: true) || session()->has(self::WALK_IN_COUNTER . $number)) {
+            $number++;
+        }
+
+        return self::WALK_IN_COUNTER . $number;
+    }
+
+    /**
+     * An empty counter for a customer who gave no name, made current.
+     *
+     * The name comes from {@see self::aWalkInCounterNameNoHeldCounterHolds()}, which answers a name no held counter holds, so the
+     * push needs no `in_array` guard in front of it any more: the name it pushes was chosen for not being in that list.
+     */
     public function getNewCartId(): void
     {
-        $cartId = 'walk-in-customer-' . rand(10, 1000);
+        $cartId = $this->aWalkInCounterNameNoHeldCounterHolds();
         session()->put(SessionKey::CURRENT_USER, $cartId);
-        if (!in_array($cartId, session(SessionKey::CART_NAME) ?? [])) {
-            session()->push(SessionKey::CART_NAME, $cartId);
-        }
+        session()->push(SessionKey::CART_NAME, $cartId);
     }
 
     /**

@@ -100,7 +100,7 @@ class POSController extends BaseController
                 }
             ], dataLimit: getWebConfig('pagination_limit')
         );
-        $cartId = 'walk-in-customer-' . rand(10, 1000);
+        $cartId = $this->cartService->aWalkInCounterNameNoHeldCounterHolds();
         $this->cartService->getNewCartSession(cartId: $cartId);
         $customers = $this->customerRepo->getListWhereNotIn(ids: [0]);
         $getCurrentCustomerData = $this->getCustomerDataFromSessionForPOS();

@@ -631,7 +631,10 @@ final class TillCart
      * admitted to, and Bootstrap 5 collapse attributes in a Bootstrap 4 page. `Pos\TheTwoTillsChangeTheCounterCustomerAlikeTest`
      * measured it (both answers were the same 18,154 bytes) and is red on the tree that measured it.
      *
-     * A customer id of 0 is a walk-in, and gets a counter of its own rather than being read as customer zero.
+     * A customer id of 0 is a walk-in, and gets a counter of its own rather than being read as customer zero -- a counter whose
+     * name no held counter holds, because `UpdateSessionWhenCustomerChange()` writes the current counter's lines under the name
+     * it is given, and a name already in use is a held order's goods replaced by this one's. See
+     * {@see CartService::aWalkInCounterNameNoHeldCounterHolds()}.
      *
      * @throws Throwable
      */
@@ -639,7 +642,7 @@ final class TillCart
     {
         $cartId = $request['user_id'] != 0
             ? 'saved-customer-' . $request['user_id']
-            : 'walk-in-customer-' . rand(10, 1000);
+            : $this->cartService->aWalkInCounterNameNoHeldCounterHolds();
 
         $this->POSService->UpdateSessionWhenCustomerChange(cartId: $cartId);
 

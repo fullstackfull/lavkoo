@@ -32,12 +32,14 @@ class OneTimeCodesComeFromASecureSourceTest extends TestCase
     private const NOT_CREDENTIALS = [
         'app/Utils/Helpers.php' => 'a shop slug suffix',
         'app/Traits/InstallationTrail.php' => 'a shop slug suffix at install time',
-        'app/Services/CartService.php' => 'the label of a walk-in customer cart',
-        'app/Http/Controllers/Admin/POS/POSController.php' => 'the label of a walk-in customer cart',
-        'app/Http/Controllers/Vendor/POS/POSController.php' => 'the label of a walk-in customer cart',
-        // The same label, in the one place that answers a customer change at either till: the line was moved here verbatim
-        // when `changeCustomer` stopped being two methods, and both controllers above still draw their own in `index`.
-        'app/Services/Pos/TillCart.php' => 'the label of a walk-in customer cart',
+        // THE FOUR WALK-IN CART ENTRIES ARE GONE, because the uses are. They named
+        // `'walk-in-customer-' . rand(10, 1000)` in `CartService::getNewCartId()`, `Pos\TillCart::changeTheCounterCustomer()`
+        // and both panels' `POSController::index()`, and this list was right that no cashier authenticates with a cart label.
+        // It was never a credential and it was never adequate either: 991 names against a session that keeps every held
+        // counter's name, so the k-th walk-in counter took one already in use with probability k/991 -- and the name IS the
+        // cart, so the new tab opened holding the last customer's goods, or the rename wrote over a held counter's lines.
+        // `CartService::aWalkInCounterNameNoHeldCounterHolds()` answers the first name no counter of the session holds, and
+        // `Pos\ANewWalkInCounterNeverTakesAHeldCountersNameTest` is what keeps the generator out of it from here.
         'app/Services/Monitoring/Ingest/RequestRecorder.php' => 'a telemetry sampling decision',
         'app/Services/Monitoring/Ingest/TraceRecorder.php' => 'a telemetry sampling decision',
         'app/Http/Controllers/Admin/ThirdParty/SMSModuleController.php' => "an administrator's own test SMS, which grants nothing",
