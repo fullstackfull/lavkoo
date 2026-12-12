@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\Seller\PosCustomerResource;
 use App\Models\Coupon;
 use App\Models\User;
+use App\Services\Coupon\CouponDiscount;
 use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Utils\Convert;
 use App\Utils\Helpers;
@@ -182,6 +183,18 @@ class CouponController extends Controller
 
     public function check_coupon(Request $request): JsonResponse
     {
+        // The till's own total, asked for as a figure before anything compares or divides it. `min_purchase` comes back from the database
+        // as a string, and PHP 8 compares a non-numeric string with a numeric one as TEXT, so a posted `abc` sorted ABOVE '50.000...' and
+        // cleared the minimum purchase; a coupon of a share then divided that word by a hundred, which is a TypeError and a 500.
+        $validator = Validator::make($request->all(), [
+            'code' => 'required',
+            'order_amount' => ['required', 'numeric', 'min:0'],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['message' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         $seller = $request->seller;
         $user_id = $request->user_id;
         if ($user_id != 0) {
@@ -215,11 +228,12 @@ class CouponController extends Controller
             if ($request->order_amount < $coupon->min_purchase) {
                 return response()->json(['message' => translate('Does_not_satisfy_minimum_purchase_amount')], 202);
             } else {
-                if ($coupon->discount_type == 'percentage') {
-                    $discount = (($request->order_amount / 100) * $coupon->discount) > $coupon->max_discount ? $coupon->max_discount : (($request->order_amount / 100) * $coupon->discount);
-                } else {
-                    $discount = $coupon->discount;
-                }
+                $discount = CouponDiscount::of(
+                    eligibleTotal: $request->order_amount,
+                    discountType: $coupon->discount_type,
+                    figure: $coupon->discount,
+                    maximumDiscount: $coupon->max_discount,
+                );
 
                 $data = ['coupon_discount_amount' => $discount];
 
