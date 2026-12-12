@@ -41,6 +41,12 @@ class TheLocalTestNetFindsWhatNamesAChangeTest extends TestCase
     /** The directory the criterion guards read, which is how a changed card is named at all. */
     private const THE_TRACKER_DIRECTORY = 'docs/gcc/tracker';
 
+    /** A controller a helper trait under `tests/Support` names, which is how a support file reached the printed command at all. */
+    private const A_CLASS_A_HELPER_NAMES = 'app/Http/Controllers/RestAPI/v3/seller/ProductController.php';
+
+    /** That helper: a trait the seller-API tests `use`, and not a test class phpunit can run. */
+    private const THE_HELPER = 'tests/Support/CallsSellerProductApi.php';
+
     private function repositoryRoot(): string
     {
         return dirname(__DIR__, 3);
@@ -222,6 +228,116 @@ class TheLocalTestNetFindsWhatNamesAChangeTest extends TestCase
             'outside tests/ to look up',
             $answer['output'],
             "a change the net reads nothing of has nothing to look up and the net has to say that:\n" . $answer['output'],
+        );
+    }
+
+    /**
+     * The printed command must be runnable AS PRINTED, which for a while it was not.
+     *
+     * The net's grep covers all of `tests/`, so a helper -- a trait or a scanner under `tests/Support` -- could be printed beside the
+     * test classes. Handing one to phpunit is not a slow run or a red run: phpunit answers `Class X cannot be found in ...`, runs ZERO
+     * tests, and EXITS 0. On 2026-12-12 a net built this way printed eighty files, nine of them support files, and the run ended in
+     * seconds having executed nothing while reporting success. A session that reads the exit code records that as a green net, which is
+     * the one failure that turns this instrument into a liability.
+     *
+     * So this asserts the property that makes the command safe rather than the absence of one path: every token of the file command is
+     * a file that exists and ends in `Test.php`.
+     */
+    public function test_every_file_of_the_printed_command_is_a_test_class_phpunit_can_run(): void
+    {
+        $answer = $this->net(self::A_CLASS_A_HELPER_NAMES);
+
+        $this->assertSame(0, $answer['status'], $answer['output']);
+
+        $commands = [];
+
+        foreach (explode("\n", $answer['output']) as $line) {
+            if (str_starts_with(trim($line), './vendor/bin/phpunit ')) {
+                $commands[] = trim($line);
+            }
+        }
+
+        $this->assertNotEmpty($commands, "the net printed no command to run:\n" . $answer['output']);
+
+        $fileCommand = null;
+
+        foreach ($commands as $command) {
+            if (str_contains($command, '.php')) {
+                $fileCommand = $command;
+            }
+        }
+
+        $this->assertNotNull($fileCommand, "the net printed no FILE command, which is the list a session runs:\n" . $answer['output']);
+
+        $paths = preg_split('/\s+/', (string) preg_replace('#^\./vendor/bin/phpunit\s+#', '', $fileCommand)) ?: [];
+
+        $this->assertNotEmpty($paths, 'the file command named no files');
+
+        foreach ($paths as $path) {
+            $this->assertStringEndsWith(
+                'Test.php',
+                $path,
+                $path . ' is in the command a session runs and is not a test class; phpunit answers "Class ... cannot be found", '
+                    . 'runs nothing, and exits 0',
+            );
+            $this->assertFileExists($this->repositoryRoot() . '/' . $path, $path . ' is in the printed command and is not in the tree');
+        }
+    }
+
+    /**
+     * A helper's signal is kept, not dropped.
+     *
+     * Removing the support files from the answer would have been the short fix and would have thrown away something real: a trait that
+     * names a changed class is named in turn by the tests that `use` it, and those are the tests that exercise the change through it.
+     * `CallsSellerProductApi` names the seller product controller and four test files name the trait. So the helper is looked up by its
+     * own declared name, replaced by those four, and reported separately with a count -- the reader can see the path the signal took,
+     * and the runnable list holds only things that run.
+     */
+    public function test_a_helper_that_names_the_change_is_replaced_by_the_tests_that_name_the_helper(): void
+    {
+        $answer = $this->net(self::A_CLASS_A_HELPER_NAMES);
+
+        $this->assertStringContainsString(
+            'Through a helper',
+            $answer['output'],
+            self::THE_HELPER . " names the changed controller and the net reported no helper at all:\n" . $answer['output'],
+        );
+        $this->assertStringContainsString(
+            self::THE_HELPER,
+            $answer['output'],
+            "the helper that carried the signal is not named in the answer, so a reader cannot see where it came from:\n" . $answer['output'],
+        );
+
+        $usersOfTheHelper = [];
+        exec(
+            sprintf(
+                'cd %s && grep -rl --include=*Test.php %s tests 2>/dev/null',
+                escapeshellarg($this->repositoryRoot()),
+                escapeshellarg('CallsSellerProductApi'),
+            ),
+            $usersOfTheHelper,
+        );
+
+        $this->assertNotEmpty($usersOfTheHelper, 'this case needs at least one test file that uses the helper trait');
+
+        foreach ($usersOfTheHelper as $file) {
+            $this->assertStringContainsString(
+                (string) $file,
+                $answer['output'],
+                $file . " uses the helper that names the change and the net did not fold it in:\n" . $answer['output'],
+            );
+        }
+    }
+
+    /** The net says out loud what an exit code cannot: a phpunit run with no `Tests:` line executed nothing. */
+    public function test_the_net_warns_that_an_empty_run_still_exits_zero(): void
+    {
+        $answer = $this->net(self::A_CLASS_A_HELPER_NAMES);
+
+        $this->assertStringContainsString(
+            'Tests:',
+            $answer['output'],
+            "the net does not warn that a run which prints no `Tests:` line ran nothing:\n" . $answer['output'],
         );
     }
 }

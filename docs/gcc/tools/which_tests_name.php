@@ -21,6 +21,18 @@
  * the version of the file that was live at `67a765b0` (`git show 67a765b0:tests/Unit/Storefront/NotificationTypeRegistryTest.php | grep
  * -c NotificationController` answers 2), and that controller was one of the changed files.
  *
+ * The FILE column is what a session hands to phpunit, so it must be runnable AS PRINTED. For a while it was not: the grep covers all
+ * of `tests/`, so a helper -- a trait or a scanner under `tests/Support` -- could be printed beside the test classes, and phpunit
+ * answers `Class CallsSellerProductApi cannot be found in ...`, runs ZERO tests, and EXITS 0. That is the worst failure an instrument
+ * of this kind can have: a session that reads the exit code and not the output records a net as passed when nothing ran at all. It cost
+ * one such run on 2026-12-12, on a change whose printed list held nine support files.
+ *
+ * Dropping the helpers would have thrown away a real signal, because a trait that names a changed class is named in turn by the tests
+ * that `use` it, and those are the tests that exercise the change. So a helper is EXPANDED instead: looked up by its own declared name,
+ * replaced in the table by the test files that name it, and listed separately with a count, so the reader can see the path the signal
+ * took. The directory column was always safe -- phpunit's directory scan filters by the `Test.php` suffix -- and `tests/Support` now
+ * leaves it too, since nothing there is a test.
+ *
  * It is a suggestion, not a gate: a test can exercise code without naming it -- through a route, a container binding or a string the
  * scan cannot connect to a class -- so a green net here is not proof that nothing else broke. The suite in CI is that.
  */
@@ -117,6 +129,49 @@ foreach (array_keys($byPath ?? []) as $path) {
     }
 }
 
+// A hit that is not a test CLASS is a helper -- a trait or a scanner under `tests/Support` -- and handing one to phpunit is fatal:
+// it answers `Class X cannot be found in ...`, runs NOTHING, and exits 0. A session that reads the exit code and not the output
+// records that as a green net. So each helper is expanded to the test files that name IT, which are the tests that `use` the trait and
+// therefore the tests that exercise the changed code through it. The signal is kept; only the unrunnable path leaves the command.
+$throughAHelper = [];
+$seen = [];
+
+while (true) {
+    $helpers = array_filter(
+        array_keys($hits),
+        static fn (string $file): bool => !str_ends_with($file, 'Test.php') && !isset($seen[$file]),
+    );
+
+    if ($helpers === []) {
+        break;
+    }
+
+    foreach ($helpers as $helper) {
+        $seen[$helper] = true;
+        $why = implode(', ', array_keys($hits[$helper]));
+        unset($hits[$helper]);
+
+        $name = declaredNameIn((string) file_get_contents($helper)) ?? $helper;
+
+        foreach (namedIn($name) as $file) {
+            if ($file === $helper) {
+                continue;
+            }
+
+            $hits[$file][$helper . ' (' . $why . ')'] = true;
+            $throughAHelper[$helper][$file] = true;
+        }
+    }
+}
+
+// One helper's expansion can name ANOTHER helper, which puts it back in the table after its own turn has passed -- so the table is
+// swept once more at the end. Without this two support files survived into the printed command, which is the whole defect again.
+foreach (array_keys($hits) as $file) {
+    if (!str_ends_with((string) $file, 'Test.php')) {
+        unset($hits[$file]);
+    }
+}
+
 ksort($hits);
 
 echo 'Changed: ' . implode(', ', $changed) . "\n";
@@ -134,11 +189,21 @@ foreach ($hits as $file => $names) {
     $directories[dirname((string) $file)] = true;
 }
 
+if ($throughAHelper !== []) {
+    echo "\nThrough a helper (the file names the change; these tests name the helper):\n";
+
+    foreach ($throughAHelper as $helper => $files) {
+        printf("  %-62s -> %d test file(s)\n", $helper, count($files));
+    }
+}
+
 $directories = array_keys($directories);
 sort($directories);
 
 echo "\nDirectories: " . implode(' ', $directories) . "\n";
+echo "\n  ./vendor/bin/phpunit " . implode(' ', array_keys($hits)) . "\n";
 echo "\n  ./vendor/bin/phpunit " . implode(' ', $directories) . "\n";
+echo "\nA phpunit run that prints no `Tests:` line ran nothing, whatever it exited with.\n";
 
 /** @return string|null the class, trait, interface or enum this PHP source declares, if it declares one */
 function declaredNameIn(string $source): ?string
