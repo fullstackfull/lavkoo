@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 77656 nodes · 233503 edges · 3169 communities (842 shown, 2327 thin omitted)
-- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 20542 edges (avg confidence: 0.85)
-- Token cost: 1,256,480 input · 46,672 output
+- 77985 nodes · 232922 edges · 3225 communities (826 shown, 2399 thin omitted)
+- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 20396 edges (avg confidence: 0.85)
+- Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `679bebc7`
+- Built from commit: `508e0776`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -32,7 +32,7 @@
 - Fulfillment Event Outcomes
 - Contract & Entry Controllers
 - Support Ticket & Contact
-- Sales Channel Stock Commands
+- Test Teardown Helpers
 - Storefront Exceptions
 - Legal Entity & Gateway Commands
 - Fulfillment Discovery Commands
@@ -105,7 +105,6 @@
 - Product REST API
 - Attention Concurrency Tests
 - Inventory Cost Layers
-- Channel Order Dispatch Tests
 - Market Coverage Assertions
 - React Reconciler Internals
 - Company Webhook Delivery Tests
@@ -140,6 +139,7 @@
 - Repository Interfaces
 - Admin Gallery/Pricing Tests
 - Odoo Instance & Transport
+- Seller API Routes
 - Stock Source & Provider Mapping
 - Help Topic & Clearance Models
 - Amazon Reports Command
@@ -214,7 +214,6 @@
 - Email Template Management
 - Address Catalog Admin
 - Market Orders Testing
-- Docs Hub Secret Scan
 - Gateway Statement Checks
 - Monitoring & API Resources
 - Admin Search Permissions
@@ -223,7 +222,6 @@
 - Analytics Rollup
 - Seller Security & Tokens
 - Metrics & Alerts Panel
-- Lodash Internals
 - Transaction Report Export
 - Catalog Code Readiness
 - Theme Settings & Campaigns
@@ -329,7 +327,6 @@
 - Seller Delivery Man Ownership
 - Seller API Permission Gates
 - Channel Order Status
-- Return Logistics Restocking
 - Slug Redirect Market Scope
 - Bulk Import Prefill
 - Loyalty Points Per Market
@@ -364,6 +361,7 @@
 - File Manager Uploads
 - Storefront Legal Text Command
 - Seller Bulk Jobs
+- Review Repository
 - Market Phone Numbers
 - Inventory Integrity Panel
 - PHP Parser AST Nodes
@@ -424,7 +422,6 @@
 - Referral Discount Redemption
 - Staff Permission Service
 - React Event Hydration
-- Market-Scoped Flash Deals
 - Staff Order Routes Tests
 - Page Meta Market Scope
 - Order Report Export
@@ -452,6 +449,7 @@
 - React Children Utilities
 - Restock Budget Concurrency
 - Market-Paused Job Queues
+- Restock Product Repository
 - Panel Invoice Rendering
 - Customer Order Edit Payment
 - Environment File Writer
@@ -495,7 +493,6 @@
 - Due Payment Ownership
 - Cache Key Scanner
 - Deep Link Attribution
-- MyFatoorah Reconciliation
 - Market Account Repositories
 - Integration Templates / Chatwoot
 - Admin Earning Report
@@ -556,6 +553,7 @@
 - Cited Tests Reader
 - Address Import
 - Fulfillment Channel Holds
+- Customer Repository
 - Market Postal Code Rules
 - Stock Holds Characterization
 - GCC Feature Switches
@@ -575,7 +573,6 @@
 - Control Tower Home
 - HTML Sanitizer
 - API Code Example Generation
-- Importer Result Scoping
 - Request Traces Panel
 - Fulfillment Routing Engine
 - Storefront Robots File
@@ -600,6 +597,7 @@
 - Return Setting Permissions
 - Amazon Refunds
 - Amazon Settlement Reports
+- Archive Upload Messages
 - One-Time Codes By App Mode
 - GCC Seeder Tests
 - Staff Order Scoping
@@ -662,16 +660,15 @@
 - One-Time Code Lifetime
 - Live Traffic Panel
 - Payment Gateway Config
-- Messaging OTP Service
 - CI Test Sharding
 - Storefront Order Tracking
 - Platform Token Isolation
-- Statement Overlap Matching
 - Delivery Man Password Reset
 - Seller API Catalogue Ownership
 - Seller API Figures Scope
 - Seller Revenue Currency
 - Market Loyalty Points Isolation
+- Platform Write Scanner
 - Saudi Storefront Backfill
 - BNPL Attempt Status
 - Platform Admin Audit Chain
@@ -679,6 +676,7 @@
 - Channel Taxonomy Mapping
 - Attachments
 - Review Replies
+- Delivery Man Repository
 - Energy Monitoring Panel
 - POS Till Market Money
 - Sitemap XML
@@ -707,6 +705,7 @@
 - Scrubbed Failure Privacy
 - Storefront Entity Visibility
 - Storefront Theme Identity
+- Chatting Repository
 - Order Creator Registration
 - Gateway Capability Registry
 - PHP Comment Cleanup Tools
@@ -776,7 +775,6 @@
 - Staff Coupon Route Scoping
 - Storefront Order Writers
 - Odoo Uniqueness
-- Published App Links
 - Marketing Consent Scoping
 - Cart Marketing Market Scoping
 - Push Payload Keying
@@ -788,6 +786,7 @@
 - Theme Market Copying
 - Notification Type Scanner
 - Implementation Roadmap
+- Release Change Detection
 - Digital File Privatization
 - Redirect Management
 - Payment Gateway Config
@@ -799,7 +798,6 @@
 - Push Notification Service
 - Atomic File Writing
 - Shared Product Files
-- Citation Checking
 - Arabic String Listing
 - Test CI Job Mapping
 - Checkout Idempotency
@@ -829,6 +827,7 @@
 - Gateway Statement Comparison
 - Paid Callback Order Build
 - Seller Refund API Access
+- Archive Gallery Storage
 - Vendor Order Driver Ownership
 - Staff Bulk Import Scoping
 - Marketplace Stock Screens
@@ -914,12 +913,14 @@
 - Storefront Theme App Contract
 - Storefront Theme Preview
 - Theme Draft Preview Marks
-- Storefront Market Selection
 - POS Paid Amount Guard
 - Architecture As-Built Tests
 - Arabic Strings Reader List
 - Append-Only Ledger Tests
 - Seller Pricing Policy
+- Refund Request Repository
+- Vendor Repository
+- API Manifest
 - Storefront Catalogue Cache Isolation
 - Product Tax Calculation
 - CI MySQL Service Config
@@ -968,6 +969,7 @@
 - Odoo XML-RPC Client
 - Marketing Market Resolution
 - Operations Policy Config
+- Series Reader
 - One Account Per Registration
 - Storefront Theme Readiness
 - SVG Inertness Validation
@@ -993,13 +995,11 @@
 - Wallet Top-Up Amount Validation
 - Scripted File Stream
 - Arabic Line Reader Guard
-- Translation Key Spelling Guard
 - Shop Follower Repository
 - Restock Notify Repository
 - Newsletter Market Signup
 - Route Payment Methods
 - POS Sale Total
-- Storefront Cart Isolation
 - Market Banner Isolation
 - Auction Profile Views
 - Implementation Tracker Tooling
@@ -1020,6 +1020,7 @@
 - Vendor Earning Attribution
 - Channel Money Decimals
 - Regulated Market Rules
+- Firebase Phone Verification
 - Customer Password Reset
 - Digital Product Download
 - Audit Market Scoping
@@ -1066,20 +1067,18 @@
 - Queued Class Market Binding
 - Abandoned Cart Reminder Ledger
 - Credential Logging Guard
-- Advanced Search Result Partial
 - Customer Order Ownership
 - Seller Market Scope Switch
 - Legacy Seller API Gate
-- Vendor Delivery Team Ownership
 - Vendor Order Edit
 - Panel Gate Country Scope
 - Compliance Claim Scan
+- Earning Report Currency Rows
 - Per-Market Price Tiles
 - Storefront Minimum Order Gate
 - Courier Delivery Payout
 - Storefront Sell Suspension
 - Market vs Seller Key Scan
-- CI Strict Mode Coverage
 - Unbounded Figure Audit
 - Development Charter Tests
 - Advanced Search Permission Filter
@@ -1089,6 +1088,8 @@
 - Theme Provider Scheduling
 - Sales Channel Translations
 - Base32 Encoding
+- Seller Repository
+- Wallet Transaction Repository
 - Deep Link Resolver
 - Code Example Generator
 - Exchange Rate Parsing
@@ -1116,6 +1117,7 @@
 - Seller Registration Gate Tests
 - Order Tracking By Phone Tests
 - Referral Push Marketing Tests
+- Refund Original Payment Tests
 - Saudi Business Pages Regression Tests
 - Seller Product Code Country Tests
 - Courier Withdrawal Reservation Tests
@@ -1129,6 +1131,7 @@
 - Transaction Report Filter Tests
 - Delivery Man Order History Export
 - Syria Delivery Webhook & Status
+- Business Setting Repository
 - Bought Together Service
 - Auction User Profile Partials
 - MySQL CI Gate Script
@@ -1138,6 +1141,7 @@
 - Flash Deals Product Listing
 - Shop View Product Listing
 - Vendor POS Partials
+- Seller API Routes
 - Arabic Review Guard
 - Admin Delivery Restriction Tests
 - Product Copy Control Tests
@@ -1168,15 +1172,14 @@
 - Harness Fixture Agreement Tests
 - Migration Idempotency Tests
 - Tracker Card Test Reference Tests
-- GCC Documentation Accuracy Tests
 - Admin Email Template Partials
 - Admin Order Details Partials
-- Legal Record Retention Command
 - Storefront Brand Command
 - Image Export Helpers
 - LiqPay Payment Gateway
 - CSRF Token Middleware
 - National Address Validation
+- OpenAPI Generator
 - Translation Writer Concurrency
 - Auction Product Listing Partials
 - Address City Country Migration
@@ -1233,21 +1236,20 @@
 - Composer Plugin Config
 - Customer Market Balance Migration
 - Inventory Pool Market Migration
+- Executive Assessment Refresh
 - CI Quick Workflow
 - CI Database Service Config
 - Payment Gateway Screen Config
-- Frontend Layout Partials
 - Vendor Layout Partials V2
 - Vendor Layout Script Partials
+- AI Module API Routes
 - Customer Product Read Scoping
 - Market Path Product Pages
 - Invoice Number Concurrency
-- Per-Market Loyalty Config
 - Customer Creation Consent Census
 - Market Operations
 - Digital Sale Without Address
 - Carousel Image Upload
-- Image Proxy Security
 - SVG Inertness Validation
 - OTP Resend Block
 - OTP Logging Redaction
@@ -1267,14 +1269,11 @@
 - Push Notification Admin Views
 - Sales Channel Account Views
 - Saudi Legal Baseline Command
-- Brand List Export
 - Coupon List Export
-- Refund Report Export
 - Vendor List Export
 - Vendor Withdraw Export
 - Financial Reconciliation Service
 - API Endpoint Classifier
-- Auction Homepage Sections
 - Dev Dependencies Config
 - Order Currency Column Migration
 - Open Questions Register Builder
@@ -1309,6 +1308,7 @@
 - Product Destination Permissions
 - Product Update Validation
 - Developer Portal Response Shape
+- Seller Order Timeline
 - Channel Credentials
 - Moment Date Formatting
 - Shipping Refusal Text
@@ -1322,14 +1322,10 @@
 - Database Connection Env
 - Admin Tax Report Export
 - Vendor Tax Export
-- Monitoring Dashboard JS
 - Auction Owner Profile Views
 - Auction Purchase Sidebar Views
-- Customer Login Views
 - Seller Listing Views
-- Profit Dashboard Views
 - Six Market Geography
-- Guest Cart ID Coercion
 - Order Line Price Snapshot
 - Referral Reward Concurrency
 - Marketing Consent Dormancy
@@ -1354,12 +1350,14 @@
 - Profit Breakdown Views
 - Currency Setup Views
 - Admin Login Validation
+- API Snapshot Service
 - Recaptcha Trait
 - Auction App Layout
 - Composer Autoload Config
 - Wallet Loyalty Attribution Migration
 - Market Balance Sharing Migration
 - Wave5 Task Config JS
+- Branch Merge Order Build
 - Release Env Config
 - MySQL Sales Channel CI
 - Strict Mode CI
@@ -1374,14 +1372,12 @@
 - Operational Cost Entry Views
 - Address Map Script Tests
 - Cookie Banner Script Tests
-- Saudi Legal Baseline Command
 - Storefront Search Index
 - Order Edit Product Picker
 - Market-Dependent Cache Keys
 - Vendor Registration FAQ Views
 - Subcategory Admin Views
 - File Manager Views
-- Operational Cost Contract Views
 - Help Topics FAQ Views
 - Refund List Views
 - Language Setup Views
@@ -1395,13 +1391,13 @@
 - PR State Builder
 - Closed PR File Collector
 - PR Ledger Generator
+- Test Name Checker
 - Documentation-Only CI Gate
 - Blog Storefront Views
 - Account Order Details
 - Operational Cost Entries
 - Operational Cost Profit Report
 - Store Banner Theme Sections
-- Vendor Clearance Sale
 - Backup Shell Script
 - Coupon Translation Coverage Test
 - Wallet Total Coverage Test
@@ -1412,7 +1408,6 @@
 - SQLite Date Function Shim
 - SQLite String Function Shim
 - Delivery Restriction Settings
-- Website Info Settings
 - Vendor Registration Settings
 - Admin Customer View
 - In-House Shop Edit
@@ -1420,20 +1415,21 @@
 - Social Media Settings
 - Product Gallery Admin
 - Product View Admin
-- Sales Channels Dashboard
 - Sales Channel Account Fields
 - Experiment Resolver
 - Gateway Refund Link
 - Icons Registry
 - Auction User Profile
 - Composer Script Hooks
+- Money Path Scanner
 - Flips Judges Script
 - Unmerged Branch File Collector
+- Unbounded Figure Checker
 - Build Overlay CI Job
 - No-View Render Engine
 - Offline Payment Method
 - Vendor Payment Information
-- Vendor Shop Settings
+- Module Vite Config
 - Route Service Provider
 - Tax Module VAT Settings
 - Popular Blog View
@@ -1458,12 +1454,12 @@
 - Vendor Refund List
 - BNPL Refusal Code Test
 - Strict Server Report Test
+- Order Writer Scanner
 - Middleware Wiring Test
 - Route Name Registration Test
 - Permission Label Text Test
 - Admin Chatting View
 - Vendor Clearance Offers
-- Delivery Man Earnings
 - Admin Order List
 - Product Variation Setup
 - Admin Reviews List
@@ -1477,16 +1473,16 @@
 - Repository Interface Binding
 - Auction Header Partials
 - Blog Category Admin
+- Logging Configuration
 - SQLite Final Gate Script
 - MySQL Wait Script
+- Tracker Benchmark Script
 - PHP Config Defaults
 - Social Login Setup
 - Mail Setup
 - SMS Setup
 - Storage Connection Setup
 - App Deep Link Setting
-- App Settings
-- Clean Database
 - Company Reliability Setup
 - Customer Login Setup
 - Customer Settings
@@ -1507,10 +1503,8 @@
 - Shipping Method Settings
 - Software Update Setup
 - Vendor Registration Business Process
-- Vendor Registration Download App
 - Vendor Registration Header
 - Website Setup
-- Refund Request Modal
 - Social Share & Refer Earn
 - Vendor Shop Setup
 - AI Customer Usage Limits
@@ -1599,6 +1593,11 @@
 - Cookie Encryption Middleware
 - Experiment Reach Tracking
 - Auction Profile Product Details
+- Laravel Modules Config
+- Count Helper
+- Schema Baseline Measurement
+- Duplicate Figures Analysis
+- One-Sided Refusals Analysis
 - Email Templates
 - 404 Error Page
 - 405 Error Page
@@ -1607,6 +1606,7 @@
 - Blog Priority Setup
 - Vendor Tax Report
 - System Tax Setup
+- API v1 Routes
 - Auction Checkout
 - Auction Bid Order Details
 - Auction Bid List
@@ -1624,11 +1624,6 @@
 - Delivery Man Review
 - Product Review Submission
 - Support Ticket View
-- User Loyalty Points
-- User Wallet
-- Address Cities
-- City Form
-- Address Import
 - Address Management Index
 - Legacy Address
 - Address Regions
@@ -1722,6 +1717,8 @@
 - Vendor Order Report
 - Vendor Product Stock Report
 - Vendor Shipping Methods
+- Software Update Script
+- MySQL Config Defaults
 - Email Template Design
 - Category Filter Partials
 - Clearance Sale Offer Setup
@@ -1750,13 +1747,21 @@
 - Software Update Controller
 - Storage Connection Settings
 - Vendor Registration Reason
-- Vendor Registration Settings
-- Vendor Emergency Contact
 - Vendor Shipping Type
-- Vendor Shop Controller
 - Auth Controller
 - Web Review Controller
 - User Loyalty
+- Excel Export Events
+- Excel Export Events
+- Excel Export Events
+- Excel Export Events
+- Excel Export Events
+- Excel Export Events
+- Excel Export Events
+- Excel Export Events
+- Excel Export Events
+- Excel Export Events
+- Excel Export Events
 - REST API Product
 - Refund Request Service
 - Auction Admin Firebase Notifications
@@ -1768,29 +1773,30 @@
 - Auto Builder Script
 - Blog Layout Views
 - Product Card Component
+- Excel Export Integration
+- Sales Channels Config
 - Job Summary Script
 - Workflow Window Script
+- Field Position Rules
 - Worktree Tips Script
 - Firebase Messaging Worker
 - Admin Firebase Script
 - Admin Setup Guide Sidebar
 - Blank Layout Software Update
-- Frontend Cart Header
 - Vendor Firebase Script
 - Vendor Setup Guide Sidebar
 - Seller Center Sidebar Links
 - Category Template
 - Meta Template
 - Blog Admin Master Layout
+- Excel AfterSheet Events
+- Excel AfterSheet Events
 - VAT Tax Calculation Setup
 - VAT Tax Creation
 - Vendor Tax Report
 - Admin Tax Report
-- Admin Tax Report Details
-- Vendor Tax Report Details
 - Vendor Tax Report View
 - Firebase Messaging Worker
-- jQuery Prefilter Inspection
 - Email/Phone Masking Demo
 - Frontend Firebase Script Assets
 - Auction Bids Product Details
@@ -2174,3426 +2180,3407 @@
 - Shipping Method Update
 - Vendor Shop Update
 - Withdraw Request Edit
+- Broadcast Channels
+- Language Files Check
 - PDF Page Height Helper
 - Staff Layout Probe
 - Staff Real Layout Probe
+- Constants Definition
+- API Responses Helper
+- Constants Definition
+- Backup Providers Config
+- Bootstrap Providers
+- Address Config
+- App Config
+- Auth Config
+- Broadcasting Config
+- CORS Config
+- Debugbar Config
+- Deeplinks Config
+- Dompdf Config
+- Filesystems Config
+- Flutterwave Config
+- Fulfillment Config
+- Image Config
+- Toaster Magic Config
+- ALineOfOneMarketIsLabelledInItsOwnMoneyTest
+- EveryTopicHasAPublisherAndASubscriberTest
+- PurchaseOrderCommandsTest
+- ABonusCapIsANumberNotBelowZeroTest
+- EveryTestThatGroupsByACalendarPeriodPinsItsClockTest
+- MailAccountTestSendRequest
+- Shell
+- ApiConfigTest
+- ReferralRewardConcurrencyTest
+- AmazonRefundFeeCreditsTest
+- CredentialBlobsAreWrittenTest
+- DeliveryManOrderCountsTest
+- CiCancelsTheOlderRunOfAPullRequestTest
+- EveryPostedFigureNoRuleSetNamesIsAccountedForTest
+- StorefrontTemplatesTest
+- AuditImmutabilityTest
+- InvoiceSeriesNumberTest
+- GatewayRefundLink
+- which_figures_are_bounded_by_their_length.php
+- MarketsAnOperatorHasOpened
+- RendersNoViews.php
+- PaidSettlementOperations
+- RemovesFilesItCreated
+- BuildsSliceFiveMarketplaceSchema
+- NewOrderPathOnlyController
 
 ## God Nodes (most connected - your core abstractions)
-1. `TestCase` - 1765 edges
-2. `SalesChannelAccount` - 839 edges
+1. `TestCase` - 1631 edges
+2. `SalesChannelAccount` - 828 edges
 3. `getWebConfig()` - 631 edges
-4. `RestoresLanguageFiles` - 518 edges
-5. `User` - 479 edges
-6. `Controller` - 474 edges
-7. `ProviderCode` - 378 edges
-8. `BaseController` - 329 edges
-9. `AuditLogger` - 326 edges
-10. `Order` - 323 edges
+4. `RestoresLanguageFiles` - 482 edges
+5. `User` - 458 edges
+6. `Controller` - 430 edges
+7. `ProviderCode` - 369 edges
+8. `AuditLogger` - 319 edges
+9. `BaseController` - 311 edges
+10. `Order` - 302 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `{closure#4}()` --calls--> `getWebConfig()`  [INFERRED]
-  tests/Support/BuildsStorefrontMoneyWorld.php → app/Utils/settings.php
+- `{closure#1}()` --calls--> `RunSellerBulkJob`  [INFERRED]
+  tests/Feature/Storefront/StorefrontQueuesTest.php → app/Jobs/RunSellerBulkJob.php
+- `{closure#2}()` --calls--> `RunSellerBulkJob`  [INFERRED]
+  tests/Feature/Storefront/StorefrontQueuesTest.php → app/Jobs/RunSellerBulkJob.php
+- `{closure#3}()` --calls--> `RunSellerBulkJob`  [INFERRED]
+  tests/Feature/Storefront/StorefrontQueuesTest.php → app/Jobs/RunSellerBulkJob.php
 - `{closure#2}()` --calls--> `getDefaultLanguage()`  [INFERRED]
   Modules/Blog/app/Models/Blog.php → app/Utils/language.php
 - `{closure#4}()` --calls--> `getDefaultLanguage()`  [INFERRED]
   Modules/Blog/app/Models/Blog.php → app/Utils/language.php
-- `{closure#2}()` --calls--> `getDefaultLanguage()`  [INFERRED]
-  Modules/Blog/app/Models/BlogCategory.php → app/Utils/language.php
-- `{closure#10}()` --calls--> `getWebConfig()`  [INFERRED]
-  tests/Feature/Storefront/StorefrontMoneyAndSeoTest.php → app/Utils/settings.php
 
 ## Import Cycles
 - None detected.
 
-## Communities (3169 total, 2327 thin omitted)
+## Communities (3225 total, 2399 thin omitted)
 
 ### Community 0 - "Test Schema Bootstrap"
 Cohesion: 0.00
-Nodes (1419): {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#2}(), {closure#3}() (+1411 more)
+Nodes (1497): {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#2}(), {closure#3}() (+1489 more)
 
 ### Community 1 - "Domain Schemas & Contracts"
 Cohesion: 0.00
-Nodes (741): {closure#2}(), SalesChannelSchema, {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), AddDealTypeToFlashDeals (+733 more)
+Nodes (706): {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), AddDealTypeToFlashDeals, {closure#1}(), {closure#2}() (+698 more)
 
 ### Community 2 - "Test Infrastructure & Middleware"
-Cohesion: 0.01
-Nodes (162): AddFundToWalletEvent, AuditLineNotWrittenException, ActivationCheckMiddleware, AdminMiddleware, ApplySeoRedirects, DetectMobile, GuestMiddleware, Localization (+154 more)
+Cohesion: 0.00
+Nodes (51): ControllerInterface, NotificationSeenRepositoryInterface, ProductCompareRepositoryInterface, ReferByEarnCustomerRepositoryInterface, SellerRepositoryInterface, ShopFollowerRepositoryInterface, ShopFollowerController, AddFundBonusCategories (+43 more)
 
 ### Community 3 - "Repository CRUD Operations"
 Cohesion: 0.01
-Nodes (76): VendorRegistrationEvent, AddressCatalogController, MyFatoorahWebhookController, TrendyolWebhookController, PaymentController, SessionController, AppHealthController, CustomerAPIAuthController (+68 more)
+Nodes (177): SessionKey, AddFundToWalletEvent, AuditLineNotWrittenException, CostLabels, UserLoyaltyController, UserLoyaltyController, ActivationCheckMiddleware, AdminMiddleware (+169 more)
 
 ### Community 4 - "Repository Interfaces (Admin/Wallet)"
 Cohesion: 0.01
-Nodes (226): AddFundBonusCategoriesRepositoryInterface, AdminRepositoryInterface, AdminWalletRepositoryInterface, AnalyticScriptRepositoryInterface, AttributeRepositoryInterface, AuthorRepositoryInterface, BannerRepositoryInterface, BrandRepositoryInterface (+218 more)
+Nodes (284): InventoryEnsureMarketLocationsCommand, SalesChannelsStockEventsCommand, ChannelProductController, {closure#6}(), {closure#8}(), {closure#1}(), {closure#10}(), {closure#12}() (+276 more)
 
 ### Community 5 - "Auth & Account Repositories"
-Cohesion: 0.00
-Nodes (158): LoginSetupRepositoryInterface, PasswordResetRepositoryInterface, PhoneOrEmailVerificationRepositoryInterface, ReferByEarnCustomerRepositoryInterface, RestockProductCustomerRepositoryInterface, RestockProductRepositoryInterface, Report, PagedList (+150 more)
+Cohesion: 0.01
+Nodes (123): PagedList, ChattingEvent, AddressCatalogController, V2SidebarPinController, BnplNotificationController, FulfillmentWebhookController, TrendyolWebhookController, PaymentController (+115 more)
 
 ### Community 6 - "Append-Only Repository Queries"
 Cohesion: 0.01
-Nodes (50): AppendOnlyRepositoryInterface, ProductCompareRepositoryInterface, DeliveryManController, {closure#12}(), ExchangeRateController, ReconciliationController, {closure#7}(), {closure#1}() (+42 more)
+Nodes (98): HoldReason, {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), ProviderFulfillment, ProviderFulfillmentEvent, HandlesWebhooks (+90 more)
 
 ### Community 7 - "Controller & Repo Interfaces"
 Cohesion: 0.01
-Nodes (64): ControllerInterface, EmergencyContactRepositoryInterface, OdooOutboxController, OdooReconciliationController, AppCarouselController, EmergencyContactController, LiveVerificationController, M5aznProductsController (+56 more)
+Nodes (66): AppendOnlyRepositoryInterface, CategoryListExport, DeliveryManController, {closure#12}(), ReconciliationController, {closure#7}(), VendorRegistrationSettingController, SystemLoginSetupController (+58 more)
 
 ### Community 8 - "jQuery/DOM Library"
 Cohesion: 0.01
-Nodes (248): RFC-3986, addAttrs(), addEventBubbleListener(), addEventCaptureListener(), addStyle(), addStylesToDom(), ajaxConvert(), ajaxHandleResponses() (+240 more)
+Nodes (219): AddFundBonusCategoriesRepositoryInterface, AdminRepositoryInterface, AdminWalletRepositoryInterface, AnalyticScriptRepositoryInterface, AttributeRepositoryInterface, AuthorRepositoryInterface, BannerRepositoryInterface, BrandRepositoryInterface (+211 more)
 
 ### Community 9 - "Form Requests & Wishlist"
-Cohesion: 0.01
-Nodes (182): EnsureWalletIsOpenInStorefront, CouponAddRequest, User, {closure#1}(), OrderRefused, CouponAllowance, NotificationTypeRegistry, CouponCountry (+174 more)
+Cohesion: 0.00
+Nodes (177): GlobalConstant, UserRole, {closure#1}(), AddFundBonusCategoriesDeleteRequest, AddFundBonusCategoriesUpdateRequest, AddFundRequest, AddonRequest, AddressModeRequest (+169 more)
 
 ### Community 10 - "Repository Interface Definitions"
 Cohesion: 0.01
-Nodes (34): ErrorLogsRepositoryInterface, SellerRepositoryInterface, AdminRepository, AdminRoleRepository, BusinessPageRepository, BusinessSettingRepository, CartShippingRepository, CategoryRepository (+26 more)
+Nodes (135): {closure#2}(), {closure#3}(), AdminRole, Banner, {closure#1}(), Brand, {closure#1}(), {closure#2}() (+127 more)
 
 ### Community 11 - "Payment Gateway Checks"
 Cohesion: 0.01
-Nodes (64): PaymentGatewayCheck, {closure#3}(), {closure#6}(), {closure#9}(), {closure#3}(), {closure#1}(), {closure#2}(), {closure#2}() (+56 more)
+Nodes (57): LegalEntityUpsertCommand, PaymentGatewayAccountListCommand, PaymentGatewayAccountUpsertCommand, PaymentAccountWebhookController, LegalEntity, PaymentGatewayAccount, StorefrontLegalAcceptance, OdooEntryAttribution (+49 more)
 
 ### Community 12 - "Metrics Collectors"
-Cohesion: 0.02
-Nodes (84): Collector, {closure#1}(), {closure#10}(), {closure#11}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}() (+76 more)
+Cohesion: 0.01
+Nodes (74): PlatformAdminApiException, PlatformAdminDormantException, SellerScope, AlertController, AuditLogController, AuthController, ConfigurationController, DeviceController (+66 more)
 
 ### Community 13 - "Storefront Commands & Products"
-Cohesion: 0.01
-Nodes (108): NewProductCountryInStaffScope, {closure#1}(), {closure#4}(), {closure#5}(), ProductCodeScope, SellerMarketTotals, {closure#5}(), {closure#2}() (+100 more)
+Cohesion: 0.03
+Nodes (8): CartRepositoryInterface, Cart, CartRepository, PlainRowId, {closure#1}(), ChosenShippingMethod, {closure#26}(), {closure#44}()
 
 ### Community 14 - "Money & Currency Values"
 Cohesion: 0.01
-Nodes (69): BnplAmountInItsCurrency, MoneyInItsCurrency, PaymentAmountInItsCurrency, RefundAmountInItsCurrency, NotificationSeenRepositoryInterface, AddFundBonusCategories, AdminWalletHistory, AppCarouselSetting (+61 more)
+Nodes (248): RFC-3986, addAttrs(), addEventBubbleListener(), addEventCaptureListener(), addStyle(), addStylesToDom(), ajaxConvert(), ajaxHandleResponses() (+240 more)
 
 ### Community 15 - "Fulfillment Event Outcomes"
-Cohesion: 0.02
-Nodes (48): EventOutcome, ProviderFulfillment, CatalogStagingService, HandlesWebhooks, ProviderAdapter, ProvidesShippingLabel, ReconcilesSubmissions, CancellationResult (+40 more)
+Cohesion: 0.01
+Nodes (78): PaymentGatewayCheck, {closure#3}(), {closure#6}(), {closure#9}(), {closure#12}(), {closure#102}(), {closure#3}(), {closure#1}() (+70 more)
 
 ### Community 16 - "Contract & Entry Controllers"
-Cohesion: 0.01
-Nodes (166): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#1}(), {closure#10}() (+158 more)
+Cohesion: 0.02
+Nodes (29): Api, ProductCompare, ShopFollower, ProductWishlistReportController, AddonActivationController, AddonController, BkashPaymentController, FlutterwaveV3Controller (+21 more)
 
 ### Community 17 - "Support Ticket & Contact"
-Cohesion: 0.01
-Nodes (17): ContactRepositoryInterface, SocialMediaRepositoryInterface, SupportTicketConvRepositoryInterface, SupportTicketRepositoryInterface, ContactController, SupportTicketController, AppBuilderController, SeoTemplateController (+9 more)
+Cohesion: 0.02
+Nodes (8): {closure#1}(), {closure#2}(), CreateGuestUsersTable, StaffLedgerScopeTest, TaxReportsNeedNoLooseSqlModeTest, TransactionsOfEveryCountryOnTheRealScreensTest, StorefrontThemeSwitchTest, BuildsStaffOrderWorld
 
-### Community 18 - "Sales Channel Stock Commands"
-Cohesion: 0.01
-Nodes (96): SalesChannelsStockEventsCommand, {closure#6}(), {closure#8}(), ListingLinker, {closure#1}(), {closure#10}(), {closure#12}(), {closure#13}() (+88 more)
+### Community 19 - "Test Teardown Helpers"
+Cohesion: 0.10
+Nodes (9): AddressFetchSplCommandTest, {closure#1}(), {closure#10}(), {closure#11}(), {closure#16}(), {closure#2}(), {closure#3}(), {closure#4}() (+1 more)
 
 ### Community 20 - "Storefront Exceptions"
-Cohesion: 0.01
-Nodes (105): CouponNoLongerAvailableException, PaymentConversionNotSettledException, PosSaleReplayedException, SaleNotRecordedException, WalletDebitFailedException, ChannelAttentionReview, GuestUser, OrderItemCommission (+97 more)
+Cohesion: 0.02
+Nodes (6): {closure#2}(), {closure#34}(), {closure#66}(), {closure#90}(), {closure#94}(), {closure#101}()
 
 ### Community 21 - "Legal Entity & Gateway Commands"
 Cohesion: 0.01
-Nodes (69): LegalEntityUpsertCommand, PaymentGatewayAccountListCommand, PaymentGatewayAccountUpsertCommand, RefundOriginalPaymentPreviewCommand, PaymentAccountWebhookController, LegalEntity, PaymentGatewayAccount, StorefrontLegalAcceptance (+61 more)
+Nodes (194): StorefrontNotSellableException, POSOrderController, POSOrderController, EnsureWalletIsOpenInStorefront, User, PointOfSaleSaleRule, CouponAllowance, CouponDiscount (+186 more)
 
 ### Community 22 - "Fulfillment Discovery Commands"
 Cohesion: 0.01
-Nodes (85): SkipsUntilMigrated, FulfillmentDiscoverCitiesCommand, FulfillmentPollCommand, FulfillmentPruneCommand, FulfillmentRecoverCommand, HoldReason, PaymentMode, CashOnDelivery (+77 more)
+Nodes (7): ContactRepositoryInterface, ContactController, ProductStockReportController, ContactRequest, ContactService, {closure#284}(), {closure#285}()
 
 ### Community 23 - "Migrations & Table Builders"
-Cohesion: 0.02
-Nodes (5): CreateGuestUsersTable, SellerSurfacesCountryTest, CategoryProductListAgreesWithTheWebTest, UnmigratedModuleTest, DigitalFileRoutesTheAppsHoldTest
+Cohesion: 0.01
+Nodes (89): ResolveStorefront, {closure#3}(), {closure#2}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), check() (+81 more)
 
 ### Community 24 - "Admin & City Alias Models"
 Cohesion: 0.01
-Nodes (44): {closure#2}(), AddressCityAlias, {closure#1}(), BrandClaimDocument, Chatting, Customer, CustomerMarketLoyaltyAccount, DeliverySyriaParcel (+36 more)
+Nodes (88): {closure#1}(), Collector, {closure#1}(), {closure#10}(), {closure#11}(), {closure#2}(), {closure#3}(), {closure#4}() (+80 more)
 
 ### Community 25 - "Fulfillment Sync & Integration Mode"
-Cohesion: 0.02
-Nodes (70): {closure#1}(), {closure#2}(), FulfillmentSyncCommand, IntegrationMode, Live, Off, ReadOnly, {closure#1}() (+62 more)
+Cohesion: 0.03
+Nodes (11): {closure#1}(), {closure#17}(), {closure#6}(), LoyaltyExchangeCurrencyRequest, DeliverymanNotification, DeliveryEarnFacts, WhenADeliveryEarnsPoints, WhichCourierStatusesTellTheBuyer (+3 more)
 
 ### Community 26 - "Admin Controllers"
 Cohesion: 0.01
-Nodes (51): {closure#1}(), EnforceSellerMarketScope, EnsureAddressMigrated, EnsureAdminStepUp, EnsureFulfillmentMigrated, EnsurePlatformAdminCapability, EnsureSalesChannelsMigrated, EnsureSellerIsOwner (+43 more)
+Nodes (90): EventOutcome, MappingStatus, Approved, Pending, Rejected, Retired, PaymentMode, CashOnDelivery (+82 more)
 
 ### Community 27 - "Order Shipping & Address Tests"
-Cohesion: 0.02
-Nodes (23): OrderShippingDecision, ApiAddressCrudTest, ApiConfigTest, ApiOrderPlacementTest, ApiPaymentAddressTest, ApiUnmigratedStoreTest, AShippingQuoteIsRatedAgainstTheCallersOwnAddressTest, {closure#1}() (+15 more)
+Cohesion: 0.03
+Nodes (15): AuditLogsTest, AuditOperatorTest, AuthorizationMatrixTest, CapabilitiesTest, DevicesAndTopicsTest, GrantExpiryTest, HardeningTest, MarketsTest (+7 more)
 
 ### Community 28 - "Shop Follower & Product Compare"
-Cohesion: 0.02
-Nodes (32): ShopFollowerRepositoryInterface, Api, ProductCompare, ShopFollower, AddonActivationController, AddonController, BkashPaymentController, FlutterwaveV3Controller (+24 more)
-
-### Community 29 - "Backups Health Panel"
-Cohesion: 0.02
-Nodes (14): BackupsPanel, DeploymentsPanel, {closure#1}(), {closure#2}(), ErrorsPanel, IntegrationsPanel, Panel, QueuesPanel (+6 more)
-
-### Community 30 - "Operational Costs Commands"
-Cohesion: 0.01
-Nodes (52): Refusal, SkipsWhileOperationalCostsAreOff, CostsAccrueStorageCommand, CostsLayersFromPurchaseOrdersCommand, CostsPostPendingFeesCommand, CostsReconcilePlatformCommand, CostsRefreshCommand, {closure#1}() (+44 more)
-
-### Community 31 - "Sales Channel Dispatch Commands"
-Cohesion: 0.02
-Nodes (46): SalesChannelsCheckPlatformSchemaCommand, SalesChannelsDispatchCommand, SalesChannelsFindShipmentsCommand, ExternalOrderMapping, {closure#1}(), {closure#2}(), {closure#3}(), SalesChannelsServiceProvider (+38 more)
-
-### Community 32 - "Torod City Resolution"
-Cohesion: 0.02
-Nodes (12): TorodCityResolutionTest, TorodPayloadTest, ApiLogPrivacyTest, PilotServerTorodPayloadTest, ProviderTimeTest, TorodAdapterTest, {closure#8}(), readiness() (+4 more)
-
-### Community 33 - "Inventory Market Locations"
-Cohesion: 0.02
-Nodes (67): InventoryEnsureMarketLocationsCommand, ScheduleDefinition, MappingStatus, Approved, Pending, Rejected, Retired, InventoryLocation (+59 more)
-
-### Community 34 - "Inspection Report Commands"
-Cohesion: 0.02
-Nodes (51): {closure#1}(), PrintsInspectionReports, ReadsExplainedUserIds, FulfillmentCompatibilityCommand, {closure#1}(), FulfillmentOutboundAuditCommand, {closure#1}(), FulfillmentSanitizationPlanCommand (+43 more)
-
-### Community 35 - "Product Manager"
 Cohesion: 0.01
 Nodes (3): {closure#239}(), {closure#244}(), {closure#251}()
 
-### Community 36 - "Market Fulfillment Rules"
-Cohesion: 0.02
-Nodes (19): WhatAMarketsOwnGoodsAreFulfilledBy, WhatAnUnknownSourceDoes, CompatibilityCommandTest, FulfillmentTestCase, JobFailureHygieneTest, MarketOwnGoodsSourceTest, NoAutomaticFallbackTest, OrderGuardAndStorefrontTest (+11 more)
+### Community 29 - "Backups Health Panel"
+Cohesion: 0.01
+Nodes (142): AuditLogController, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#1}() (+134 more)
 
-### Community 37 - "Admin Pages Tests"
+### Community 30 - "Operational Costs Commands"
 Cohesion: 0.03
 Nodes (14): AdminPagesTestCase, AdminSalesChannelsDispatchTest, AdminSalesChannelsHubTest, AdminSalesChannelsLogsTest, AdminSalesChannelsOperationsTest, AdminSalesChannelsOrdersTest, AdminSalesChannelsPagesTest, AdminSalesChannelsProductsTest (+6 more)
 
-### Community 38 - "Order Product Editing"
+### Community 31 - "Sales Channel Dispatch Commands"
 Cohesion: 0.02
-Nodes (47): {closure#8}(), {closure#11}(), {closure#1}(), {closure#7}(), {closure#59}(), WebController, MixedProviderNotice, {closure#12}() (+39 more)
+Nodes (59): CostFormat, {closure#1}(), {closure#4}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#1}() (+51 more)
 
-### Community 39 - "Address Fetch Command Tests"
+### Community 32 - "Torod City Resolution"
+Cohesion: 0.03
+Nodes (8): BackupsPanel, DeploymentsPanel, IntegrationsPanel, Panel, SchedulerPanel, SlaPanel, SyntheticsPanel, TimelinePanel
+
+### Community 33 - "Inventory Market Locations"
 Cohesion: 0.01
-Nodes (149): {closure#1}(), AddressFetchSplCommandTest, {closure#1}(), {closure#10}(), {closure#11}(), {closure#16}(), {closure#2}(), {closure#3}() (+141 more)
+Nodes (57): AttachmentRepositoryInterface, BusinessPageRepositoryInterface, NotificationRepositoryInterface, RobotsMetaContentRepositoryInterface, SupportTicketConvRepositoryInterface, SupportTicketRepositoryInterface, AppCarouselController, SupportTicketController (+49 more)
 
-### Community 40 - "Storefront & Market Context"
-Cohesion: 0.02
-Nodes (58): CarriesItsStorefront, MarketOfTheWork, RemembersTheStaffWhoDispatchedIt, DeliverSellerWebhook, CancelProviderFulfillment, DispatchProviderFulfillment, KeepsPersonalDataOutOfFailures, OneAtATimePerFulfillment (+50 more)
-
-### Community 41 - "Payment Payer Library"
-Cohesion: 0.01
-Nodes (75): Payer, Payment, Receiver, LoyaltyPointTransaction, Setting, WalletTransaction, {closure#1}(), {closure#1}() (+67 more)
-
-### Community 42 - "Coupon Grant & Counting"
-Cohesion: 0.03
-Nodes (15): {closure#1}(), CouponGrant, CouponRedemption, CouponGrantConcurrencyTest, ACouponDiscountsOnlyTheItemsItNamesTest, CouponBehaviourPinsTest, {closure#1}(), CouponCapAndBudgetTest (+7 more)
-
-### Community 43 - "Order Ingestion Concurrency"
-Cohesion: 0.03
-Nodes (28): {closure#1}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#2}(), {closure#1}(), {closure#2}() (+20 more)
-
-### Community 44 - "Sales Channel Odoo Drain"
-Cohesion: 0.02
-Nodes (49): SkipsUntilSalesChannelsMigrated, OdooDrainCommand, OdooEnqueueCommand, OdooReconcileCommand, {closure#2}(), {closure#6}(), SalesChannelsPruneCommand, SalesChannelsPublishCommand (+41 more)
-
-### Community 45 - "Cost Formatting & Labels"
-Cohesion: 0.02
-Nodes (45): CostFormat, CostLabels, {closure#1}(), CsvDownload, EntryFilters, InvoiceFilters, ProfitInput, ReportPeriod (+37 more)
-
-### Community 46 - "Wallet Balance Postings"
-Cohesion: 0.02
-Nodes (29): {closure#2}(), {closure#10}(), {closure#7}(), {closure#10}(), CustomerBalanceLock, WalletPosting, {closure#6}(), BalanceLockDeadlockConcurrencyTest (+21 more)
-
-### Community 47 - "Auction AI Contract"
-Cohesion: 0.02
-Nodes (26): AuctionAIContract, AIProductController, AIBlogController, AIAuctionProductController, AIProductController, AIAuctionProductController, AIProductController, ProductSeoSectionAutoFillRequest (+18 more)
-
-### Community 48 - "Fulfillment Status Enum"
-Cohesion: 0.02
-Nodes (60): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), FulfillmentStatus, Cancelled (+52 more)
-
-### Community 49 - "Add Fund Form Requests"
-Cohesion: 0.02
-Nodes (36): {closure#1}(), AddFundRequest, BonusSetupRequest, CustomerRequest, DeliveryManAddRequest, DeliveryManUpdateRequest, ProductDenyRequest, RefundStatusRequest (+28 more)
-
-### Community 50 - "Addon & Admin Form Requests"
-Cohesion: 0.01
-Nodes (43): AddonPurchaseCodeRequest, AddFundBonusCategoriesDeleteRequest, AddFundBonusCategoriesUpdateRequest, AddonRequest, AdminPasswordRequest, BannerUpdateRequest, BrandAddRequest, BrandUpdateRequest (+35 more)
-
-### Community 51 - "Shipping Calculation Methods"
-Cohesion: 0.02
-Nodes (44): CalcMethod, ByVolume, ByWeight, ByZone, Fixed, Percent, PercentPlusFixed, PerDay (+36 more)
-
-### Community 52 - "Addon & Validation Services"
-Cohesion: 0.01
-Nodes (41): ProductProviderChange, AdminBladeCompileTest, {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), campaign(), {closure#4}() (+33 more)
-
-### Community 53 - "Admin Odoo Screens Tests"
-Cohesion: 0.02
-Nodes (11): AdminOdooScreensTest, OdooBooksPerCompanyTest, OdooPostingConcurrencyTest, ChannelAccountMarketAndCompanyTest, ACountryScopeIsACompanyScopeTest, AdminProductLegalEntityViewTest, CrossBorderOwnershipTest, LegalEntityCommandsTest (+3 more)
-
-### Community 54 - "Provider Code & Stock Notes"
-Cohesion: 0.03
-Nodes (21): ProviderCode, M5azn, TorodPoint, NotesStockChanged, AssignmentResult, {closure#1}(), {closure#3}(), {closure#6}() (+13 more)
-
-### Community 55 - "Storefront Resolution Middleware"
-Cohesion: 0.01
-Nodes (77): ResolveStorefront, {closure#1}(), {closure#3}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), check() (+69 more)
-
-### Community 56 - "BNPL & Refund Money"
-Cohesion: 0.02
-Nodes (47): OperationalCostAllocation, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), AllocationTarget, {closure#1}(), FreightShares (+39 more)
-
-### Community 57 - "Operational Cost Invoicing"
-Cohesion: 0.03
-Nodes (30): {closure#4}(), OperationalCostInvoice, OperationalCostInvoiceItem, OperationalCostReconciliation, ShipmentCostContributor, CostLedger, ChannelStatementActuals, InvoiceLinkResolver (+22 more)
-
-### Community 58 - "Storefront Visibility & Models"
-Cohesion: 0.01
-Nodes (34): StorefrontVisibilityCommand, Attribute, Banner, Brand, Category, StorefrontEntityVisibility, AttributeRepository, BannerRepository (+26 more)
-
-### Community 59 - "Audit Logs Tests"
-Cohesion: 0.03
-Nodes (13): AuditLogsTest, AuditOperatorTest, AuthorizationMatrixTest, CapabilitiesTest, DevicesAndTopicsTest, FlagAndDormancyTest, GrantExpiryTest, HardeningTest (+5 more)
-
-### Community 60 - "Storefront Selling Gate"
-Cohesion: 0.01
-Nodes (66): StorefrontNotSellableException, PointOfSaleSaleRule, MarketsAnOperatorHasOpened, {closure#1}(), AnOversizedReadyFileIsRefusedByOneLimitTest, {closure#2}(), {closure#3}(), {closure#1}() (+58 more)
-
-### Community 61 - "Monitoring Events"
-Cohesion: 0.02
-Nodes (30): MonitoringAnnotate, MonitoringBackupRecorded, MonitoringDeployRecorded, MonitoringEvaluate, MonitoringRestoreTested, MonitoringSynthetic, MonitoringActionController, AlertEvaluator (+22 more)
-
-### Community 62 - "Report Excel Exports"
-Cohesion: 0.04
-Nodes (50): AdminEarningReportExport, {closure#1}(), {closure#2}(), CategoryListExport, {closure#2}(), {closure#1}(), {closure#2}(), CustomerListExport (+42 more)
-
-### Community 63 - "Integration Commands Tests"
-Cohesion: 0.03
-Nodes (23): RemoteImageFetcher, CommandsTest, {closure#1}(), {closure#10}(), {closure#11}(), {closure#2}(), {closure#3}(), {closure#4}() (+15 more)
-
-### Community 64 - "Torod Matching & Catalog"
-Cohesion: 0.02
-Nodes (29): {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), ProviderCatalogItem, ProviderPriceChange, ProviderProductMapping, ProductFulfillmentPanel (+21 more)
-
-### Community 65 - "Odoo Worker Tests"
-Cohesion: 0.03
-Nodes (12): OdooWorkerOperationTest, ProfitCompletenessWordingTest, AdminOperationalCostsContractsTest, AdminOperationalCostsEntriesTest, AdminOperationalCostsModuleStateTest, AdminOperationalCostsOverviewTest, AdminOperationalCostsProductCostsTest, AdminOperationalCostsProfitTest (+4 more)
-
-### Community 66 - "Integration Capabilities"
-Cohesion: 0.03
-Nodes (32): {closure#1}(), IntegrationCapability, ConnectionTest, FinancialReconciliation, FulfillmentDispatch, InventoryPublishing, OrderImport, PricePublishing (+24 more)
-
-### Community 67 - "Sales Channel Listings Command"
-Cohesion: 0.03
-Nodes (22): {closure#2}(), SalesChannelsListingsCommand, {closure#1}(), {closure#1}(), ListingLabels, ChannelListingDraft, AmazonCatalogMapper, CreatesListings (+14 more)
-
-### Community 68 - "Shipping Repository Interfaces"
-Cohesion: 0.02
-Nodes (27): CartShippingRepositoryInterface, CategoryShippingCostRepositoryInterface, ShippingMethodRepositoryInterface, ShippingTypeRepositoryInterface, Chatting, Coupon, POS, POSOrder (+19 more)
-
-### Community 69 - "Payment Value Conversion"
-Cohesion: 0.03
-Nodes (18): {closure#49}(), {closure#50}(), WhatAPaymentIsWorth, add_fund_to_wallet_success(), {closure#226}(), {closure#227}(), WalletTopUpConcurrencyTest, AGatewayConfirmationSettlesItsOwnPaymentTest (+10 more)
-
-### Community 70 - "Supplier & Platform Reconciliation"
-Cohesion: 0.04
-Nodes (13): Supplier, PlatformReconciliationTest, PurchaseOrderBilledQuantityTest, PurchaseOrderCommandsTest, PurchaseOrderDoubleCountingTest, PurchaseOrderFreightTest, PurchaseOrderLayersAfterRollbackTest, PurchaseOrderLayersTest (+5 more)
-
-### Community 71 - "Cost Components"
-Cohesion: 0.03
-Nodes (51): {closure#1}(), CostComponent, CancellationFee, CodCollection, Cogs, ExtraWeight, FbaFulfillment, FbaReturn (+43 more)
-
-### Community 72 - "Cost & Commission Commands"
-Cohesion: 0.03
-Nodes (47): {closure#1}(), CostsCheckLegacyCommissionSlotsCommand, {closure#1}(), {closure#2}(), {closure#3}(), CostClass, Fulfillment, MarketplaceFee (+39 more)
-
-### Community 73 - "Channel Shipment Confirmation"
-Cohesion: 0.02
-Nodes (18): ConfirmsShipments, ShipmentConfirmation, TrendyolClient, TrendyolConnector, TrendyolListingMapper, TrendyolLookups, TrendyolOrderMapper, TrendyolReturnMapper (+10 more)
-
-### Community 74 - "Admin Form Requests"
-Cohesion: 0.02
-Nodes (47): AttributeRequest, {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), EmailTemplateRequest, {closure#1}() (+39 more)
-
-### Community 75 - "Most Demanded & Misc Repos"
-Cohesion: 0.02
-Nodes (32): MostDemandedRepositoryInterface, MostDemandedController, {closure#1}(), {closure#1}(), {closure#1}(), {closure#2}(), BannerService, BrandService (+24 more)
-
-### Community 76 - "Amazon Connector & Time"
-Cohesion: 0.02
-Nodes (42): {closure#2}(), AmazonOrderMapper, {closure#2}(), {closure#4}(), AmazonRecipientMapper, ChannelConnector, PublishesStockAndPrices, ReadsChannelInventory (+34 more)
-
-### Community 77 - "Sales Channel Connection Status"
-Cohesion: 0.03
-Nodes (40): SalesChannelsAccountMarketBackfillCommand, SalesChannelsTestConnectionCommand, ConnectionStatus, AuthExpired, Failed, Ok, Revoked, Untested (+32 more)
-
-### Community 78 - "Commerce Metrics & Product"
-Cohesion: 0.01
-Nodes (49): {closure#2}(), {closure#5}(), Product, AutomationClaimObserver, {closure#1}(), ProductPageSignalsService, {closure#1}(), {closure#2}() (+41 more)
-
-### Community 79 - "Currency & Payment Methods"
-Cohesion: 0.02
-Nodes (36): CurrencyRepositoryInterface, OfflinePaymentMethodRepositoryInterface, SettingRepositoryInterface, OfflinePaymentMethodController, BusinessSettingsController, CurrencyController, DeliverymanSettingsController, LanguageController (+28 more)
-
-### Community 80 - "Theme Builder"
-Cohesion: 0.03
-Nodes (14): ThemeRepositoryInterface, {closure#24}(), {closure#9}(), {closure#2}(), ThemeManagementController, ThemeAsset, {closure#4}(), ThemeRepository (+6 more)
-
-### Community 81 - "Platform Admin Auth & MFA"
-Cohesion: 0.03
-Nodes (31): AuthController, AuthenticatePlatformAdmin, EnsurePlatformAdminStepUp, PlatformAdminMfaChallenge, EnrolledFactor, IssuedChallenge, LoginAttempt, PlatformAdminAudit (+23 more)
-
-### Community 82 - "Tax Excel Exports"
-Cohesion: 0.02
-Nodes (22): {closure#2}(), VendorTaxExport, AdminTaxReportController, VendorTaxReportController, {closure#13}(), VendorTaxReportController, SystemTaxVatSetupController, TaxVatController (+14 more)
-
-### Community 83 - "M5azn Fulfillment Client"
-Cohesion: 0.03
-Nodes (49): {closure#1}(), FulfillmentVerifyCommand, M5aznClient, TorodFulfillmentClient, TorodLastmileClient, HttpResult, ProviderHttp, CheckContext (+41 more)
-
-### Community 84 - "Market Balance & Ledger"
-Cohesion: 0.03
-Nodes (26): {closure#3}(), MarketBalanceKind, Loyalty, Wallet, MarketBalanceRefusal, CurrencyMismatch, CurrencyUnknown, Dormant (+18 more)
-
-### Community 85 - "Banner Placement Service"
-Cohesion: 0.03
-Nodes (34): ProductTagRepositoryInterface, {closure#5}(), {closure#3}(), BannerPlacementService, FulfillmentSummary, SellerOrderBreakdownService, ConfirmedGatewayPolicy, {closure#2}() (+26 more)
-
-### Community 86 - "Operational Cost Returns"
-Cohesion: 0.04
-Nodes (21): {closure#1}(), ReturnPanel, ExternalOrderLine, OperationalCostReturnDecision, AutoRestockAcceptedReturns, InvalidReturnDecision, ReturnDecisionResult, {closure#1}() (+13 more)
-
-### Community 87 - "Lodash Array Utilities"
-Cohesion: 0.02
-Nodes (156): apply(), arrayAggregator(), arrayEachRight(), arrayMap(), arrayPush(), arrayReduceRight(), arraySome(), assignValue() (+148 more)
-
-### Community 88 - "Brand REST API"
-Cohesion: 0.02
-Nodes (21): {closure#7}(), {closure#36}(), DeliverymanWithdrawController, DeliveryManWithdrawController, HomeController, ProductListController, ShopViewController, DeliveryManWithdrawRequest (+13 more)
-
-### Community 89 - "Product REST API"
-Cohesion: 0.01
-Nodes (7): {closure#64}(), Author, PublishingHouse, StockClearanceProduct, AuthorRepository, PublishingHouseRepository, StockClearanceProductRepository
-
-### Community 90 - "Attention Concurrency Tests"
+### Community 34 - "Inspection Report Commands"
 Cohesion: 0.03
 Nodes (17): AttentionConcurrencyTest, ConcurrencyHarnessTest, CourierCashCollectionConcurrencyTest, CourierWithdrawFilingConcurrencyTest, DeliveredCreditConcurrencyTest, DeliveryManWithdrawConcurrencyTest, LoyaltyConcurrencyTest, MyFatoorahConcurrencyTest (+9 more)
 
-### Community 91 - "Inventory Cost Layers"
-Cohesion: 0.04
-Nodes (34): InventoryCostConsumption, InventoryCostLayer, CostContributor, ProductCostContributor, {closure#1}(), {closure#2}(), ConsumptionResult, LayerReceipt (+26 more)
-
-### Community 92 - "Channel Order Dispatch Tests"
-Cohesion: 0.04
-Nodes (15): AChannelOrderReachesAProviderOnlyThroughARecordedDecisionTest, AmazonDispatchTest, BuyerEchoScrubberTest, ChannelDispatchConcurrencyTest, ChannelDispatchTest, ChannelOrderLandsInItsMarketTest, ChannelOrderSaleGateTest, ChannelOrderSingleCompanyTest (+7 more)
-
-### Community 93 - "Market Coverage Assertions"
+### Community 35 - "Product Manager"
 Cohesion: 0.03
-Nodes (6): StaffCountryOfAdminTest, StaffCountryScopeTest, StaffMoneyActionsTest, StaffProductListScopeTest, StaffSearchHitsTest, StaffTaxAndAnalyticsTest
+Nodes (36): PrintsInspectionReports, ReadsExplainedUserIds, FulfillmentCompatibilityCommand, {closure#1}(), FulfillmentSanitizationPlanCommand, {closure#1}(), MonitoringReconcileStockCommand, {closure#1}() (+28 more)
 
-### Community 94 - "React Reconciler Internals"
+### Community 36 - "Market Fulfillment Rules"
+Cohesion: 0.01
+Nodes (90): SalesChannelsAmazonReportsCommand, {closure#2}(), {closure#1}(), IntegrationCapability, ConnectionTest, FinancialReconciliation, FulfillmentDispatch, InventoryPublishing (+82 more)
+
+### Community 37 - "Admin Pages Tests"
+Cohesion: 0.01
+Nodes (45): PrivatizeDigitalFilesCommand, {closure#3}(), {closure#4}(), {closure#1}(), {closure#11}(), {closure#16}(), {closure#20}(), {closure#22}() (+37 more)
+
+### Community 38 - "Order Product Editing"
+Cohesion: 0.04
+Nodes (12): AdminSalesChannelsStockAllocationTest, AdminSalesChannelsStockAttentionTest, AMarkLostToADeadlockIsNotLostTest, __construct(), mark(), OrderFreshnessTest, PoolNetTest, PoolOutsidersTest (+4 more)
+
+### Community 39 - "Address Fetch Command Tests"
 Cohesion: 0.03
-Nodes (149): attachPingListener(), attemptContinuousHydration$1(), attemptHydrationAtCurrentPriority$1(), attemptUserBlockingHydration$1(), batchedEventUpdates$1(), batchedUpdates$1(), cancelCallback(), captureCommitPhaseError() (+141 more)
+Nodes (12): ApiAddressCrudTest, ApiOrderPlacementTest, ApiPaymentAddressTest, ApiUnmigratedStoreTest, AShippingQuoteIsRatedAgainstTheCallersOwnAddressTest, OrderPaymentCallbackTest, SaudiGoldenResponsesTest, SubOrdersPerVendorTest (+4 more)
 
-### Community 95 - "Company Webhook Delivery Tests"
-Cohesion: 0.05
-Nodes (4): CompanyWebhookTakesOnlyItsOwnDeliveriesTest, MyFatoorahTestCase, SettlementAndWebhookTest, ThePlatformAddressConfirmsWhatExpectsItTest
+### Community 40 - "Storefront & Market Context"
+Cohesion: 0.04
+Nodes (12): {closure#1}(), CouponGrant, CouponRedemption, {closure#7}(), CouponGrantConcurrencyTest, ACouponDiscountsOnlyTheItemsItNamesTest, CouponBehaviourPinsTest, {closure#1}() (+4 more)
 
-### Community 96 - "Checkout & Wallet Operations"
+### Community 41 - "Payment Payer Library"
+Cohesion: 0.02
+Nodes (55): AuditAdminRoleModuleKeys, Refusal, SkipsUntilSalesChannelsMigrated, SkipsWhileOperationalCostsAreOff, CostsAccrueStorageCommand, CostsLayersFromPurchaseOrdersCommand, CostsPostPendingFeesCommand, CostsReconcilePlatformCommand (+47 more)
+
+### Community 42 - "Coupon Grant & Counting"
+Cohesion: 0.02
+Nodes (40): ConnectionStatus, AuthExpired, Failed, Ok, Revoked, Untested, SalesChannel, Amazon (+32 more)
+
+### Community 43 - "Order Ingestion Concurrency"
+Cohesion: 0.03
+Nodes (8): AdminOdooScreensTest, OdooBooksPerCompanyTest, ChannelAccountMarketAndCompanyTest, AdminProductLegalEntityViewTest, CrossBorderOwnershipTest, LegalEntityRegistryTest, OrderLegalEntitySnapshotTest, ProductLegalEntityTest
+
+### Community 44 - "Sales Channel Odoo Drain"
+Cohesion: 0.03
+Nodes (45): CarriesItsStorefront, RemembersTheStaffWhoDispatchedIt, DeliverSellerWebhook, CancelProviderFulfillment, DispatchProviderFulfillment, KeepsPersonalDataOutOfFailures, OneAtATimePerFulfillment, ProcessProviderEvent (+37 more)
+
+### Community 45 - "Cost Formatting & Labels"
+Cohesion: 0.03
+Nodes (24): OdooOperations, UncalledOperations, OdooSwitchesTest, BuyerDataGateTest, ChannelHttpTest, {closure#1}(), {closure#10}(), {closure#11}() (+16 more)
+
+### Community 46 - "Wallet Balance Postings"
+Cohesion: 0.01
+Nodes (43): {closure#2}(), {closure#7}(), {closure#9}(), CategoryManager, AdminBladeCompileTest, SellerSurfacesCountryTest, {closure#1}(), {closure#1}() (+35 more)
+
+### Community 47 - "Auction AI Contract"
+Cohesion: 0.01
+Nodes (77): NotesStockChanged, ReportsChannelHolds, WritesStorefrontStock, {closure#1}(), {closure#3}(), {closure#6}(), {closure#7}(), {closure#8}() (+69 more)
+
+### Community 48 - "Fulfillment Status Enum"
+Cohesion: 0.02
+Nodes (27): {closure#2}(), SalesChannelsListingsCommand, ChannelListingController, {closure#1}(), {closure#1}(), ListingLabels, {closure#1}(), ChannelListingDraft (+19 more)
+
+### Community 49 - "Add Fund Form Requests"
+Cohesion: 0.06
+Nodes (11): PlatformAdminGrantCommand, {closure#1}(), PlatformAdminListCommand, PlatformAdminGrantRefusedException, PlatformAdminGrant, PlatformAdminMfaFactor, {closure#1}(), PlatformAdminGrantService (+3 more)
+
+### Community 50 - "Addon & Admin Form Requests"
+Cohesion: 0.10
+Nodes (5): {closure#1}(), {closure#3}(), {closure#7}(), {closure#8}(), HardwareCollector
+
+### Community 51 - "Shipping Calculation Methods"
+Cohesion: 0.09
+Nodes (3): AWalletCreditIsCountedInTheMarketsMinorUnitTest, MarketLoyaltyProgrammeTest, StorefrontAmountSettingsTest
+
+### Community 52 - "Addon & Validation Services"
+Cohesion: 0.02
+Nodes (48): CalcMethod, ByVolume, ByWeight, ByZone, Fixed, Percent, PercentPlusFixed, PerDay (+40 more)
+
+### Community 53 - "Admin Odoo Screens Tests"
 Cohesion: 0.02
 Nodes (31): AttentionOperations, BalanceLockOperations, CheckoutSubmitOperations, prepare(), {closure#2}(), DeliveredOrderOperations, DeliveryManWithdrawOperations, DispatchOperations (+23 more)
 
-### Community 97 - "Notification & Attribute API"
+### Community 54 - "Provider Code & Stock Notes"
 Cohesion: 0.02
-Nodes (10): NotificationController, AnalyticsEventController, AttributeController, BannerController, {closure#1}(), {closure#2}(), BrandController, NotificationController (+2 more)
+Nodes (19): {closure#2}(), {closure#3}(), StaffExportRouteInventoryTest, StaffOrderRouteInventoryTest, StaffProductRouteInventoryTest, StaffReadRoutesTest, {closure#4}(), {closure#5}() (+11 more)
 
-### Community 98 - "Account Environment & Execution Policy"
+### Community 55 - "Storefront Resolution Middleware"
+Cohesion: 0.01
+Nodes (49): {closure#5}(), AnalyticScript, {closure#1}(), {closure#2}(), {closure#1}(), {closure#2}(), {closure#2}(), {closure#1}() (+41 more)
+
+### Community 56 - "BNPL & Refund Money"
+Cohesion: 0.03
+Nodes (36): CashCollectEvent, CustomerRegisteredViaReferralEvent, CustomerRegistrationEvent, CustomerStatusUpdateEvent, DeliverymanPasswordResetEvent, DigitalProductDownloadEvent, OrderEditEvent, OrderEditReturnPaymentEvent (+28 more)
+
+### Community 57 - "Operational Cost Invoicing"
+Cohesion: 0.03
+Nodes (18): {closure#1}(), {closure#2}(), MonitoringCheck, MonitoringSynthetic, BackupCheck, Check, CheckResult, DatabaseCheck (+10 more)
+
+### Community 58 - "Storefront Visibility & Models"
 Cohesion: 0.02
-Nodes (49): AccountEnvironment, Production, Sandbox, ExecutionPolicy, ExternallyManaged, Managed, ManualReview, FulfillmentMode (+41 more)
+Nodes (60): BootstrapTestSchema, CommerceMetricsRefresh, {closure#6}(), {closure#1}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}() (+52 more)
 
-### Community 99 - "Staff Cost Routes & Coverage"
-Cohesion: 0.03
-Nodes (18): StaffCostRoutes, StaffIntegrationRoutes, StaffMarketplaceRoutes, StaffOrderRoutes, StaffProductRoutes, StaffPromotionRoutes, StaffRouteIds, {closure#2}() (+10 more)
-
-### Community 100 - "Amazon/Odoo API Clients"
-Cohesion: 0.03
-Nodes (27): AmazonClient, AmazonFinanceGroups, AmazonReportStream, {closure#1}(), {closure#2}(), ChannelResponse, NoonShipmentCheck, ChannelHttp (+19 more)
-
-### Community 102 - "Staff Country Migration Tests"
-Cohesion: 0.04
-Nodes (6): StaffCountryMigrationTest, StaffOrderRowScopesTest, StaffProductActionsTest, TransactionsOfEveryCountryOnTheRealScreensTest, BuildsSliceFiveMarketplaceSchema, BuildsStaffOrderWorld
-
-### Community 103 - "React Reconciler Internals"
-Cohesion: 0.04
-Nodes (141): adoptClassInstance(), applyDerivedStateFromProps(), bailoutHooks(), bailoutOnAlreadyFinishedWork(), baseAt(), beginWork(), cacheContext(), callComponentWillMount() (+133 more)
-
-### Community 104 - "Storefront Lifecycle Commands"
-Cohesion: 0.04
-Nodes (39): StorefrontLifecycleCommand, {closure#1}(), StorefrontDecisionRecord, StorefrontLifecycle, {closure#1}(), StorefrontListing, StorefrontPreflight, {closure#1}() (+31 more)
-
-### Community 105 - "Cart & Approval Models"
+### Community 59 - "Audit Logs Tests"
 Cohesion: 0.02
-Nodes (19): {closure#2}(), ApprovalRequest, Cart, {closure#1}(), {closure#2}(), {closure#1}(), {closure#1}(), Notification (+11 more)
+Nodes (26): {closure#2}(), VendorTaxExport, AdminTaxReportController, VendorTaxReportController, {closure#13}(), VendorTaxReportController, SystemTaxVatSetupController, TaxVatController (+18 more)
 
-### Community 106 - "Vendor Split Order Tests"
-Cohesion: 0.03
-Nodes (3): ApiVendorSplitOrderTest, ACheckoutWhoseCartAnotherProcessTookTest, CustomerAcrossStorefrontsTest
-
-### Community 107 - "Admin Form Request Validation"
+### Community 60 - "Storefront Selling Gate"
 Cohesion: 0.02
-Nodes (24): AdminAddRequest, AdminUpdateRequest, BannerAddRequest, BusinessPageUpdateRequest, CategoryAddRequest, CompanyReliabilityUpdateRequest, CustomerProfileUpdateRequest, InHouseShopRequest (+16 more)
+Nodes (36): {closure#5}(), {closure#3}(), BannerPlacementService, BrandPageService, {closure#2}(), FulfillmentSummary, SellerOrderBreakdownService, ConfirmedGatewayPolicy (+28 more)
 
-### Community 108 - "App Service Provider"
-Cohesion: 0.03
-Nodes (28): {closure#12}(), {closure#6}(), {closure#7}(), {closure#8}(), CategoryGovernanceService, Copy, InsightDraft, InsightProducer (+20 more)
-
-### Community 109 - "One Selling Company Per Order"
+### Community 61 - "Monitoring Events"
 Cohesion: 0.04
-Nodes (7): OrderMixesSellingCompaniesException, OneSellingCompanyPerOrder, AGuestsCartIsNotTheCustomersTest, StorefrontCartEdgesTest, StorefrontCartIsolationTest, StorefrontCheckoutSingleCompanyTest, StorefrontRecoveryLinkTest
+Nodes (6): StaffCountryOfAdminTest, StaffCountryScopeTest, StaffLayoutTest, StaffProductListScopeTest, StaffSearchHitsTest, StaffTaxAndAnalyticsTest
 
-### Community 110 - "Platform Admin API Exceptions"
-Cohesion: 0.04
-Nodes (24): PlatformAdminApiException, AlertController, AuditLogController, ConfigurationController, DeviceController, ExportController, HealthController, InventoryController (+16 more)
-
-### Community 111 - "Business Page & Deals Models"
+### Community 62 - "Report Excel Exports"
 Cohesion: 0.02
-Nodes (10): BusinessPage, DealOfTheDay, {closure#21}(), {closure#22}(), DealOfTheDayRepository, {closure#1}(), Blog, BlogCategory (+2 more)
+Nodes (156): apply(), arrayAggregator(), arrayEachRight(), arrayMap(), arrayPush(), arrayReduceRight(), arraySome(), assignValue() (+148 more)
 
-### Community 112 - "Lodash Utilities"
+### Community 63 - "Integration Commands Tests"
+Cohesion: 0.04
+Nodes (19): MaintenanceModeNotificationEvent, ProductRequestStatusUpdateEvent, CashCollectListener, ChattingListener, MaintenanceModeNotificationListener, ProductRequestStatusUpdateListener, {closure#1}(), RefundListener (+11 more)
+
+### Community 66 - "Integration Capabilities"
 Cohesion: 0.02
-Nodes (135): addToPrefiltersOrTransports(), adoptValue(), arrayFilter(), arrayLikeKeys(), arraySample(), arraySampleSize(), arrayShuffle(), assignMergeValue() (+127 more)
+Nodes (61): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), FulfillmentStatus, Cancelled (+53 more)
 
-### Community 113 - "Three-Decimal Currency Tests"
+### Community 67 - "Sales Channel Listings Command"
 Cohesion: 0.04
-Nodes (5): AThreeDecimalPaymentIsTruncatedWhenItStartsTest, CheckoutVisibilityTest, PaymentFlowTest, RefundAndAdminTest, TheMyFatoorahAmountFollowsTheCurrencysOwnCoinTest
+Nodes (17): {closure#3}(), WalletBackfillMarketAccountsCommand, MarketBalanceKind, Loyalty, Wallet, MarketShadowWriteObserver, CustomerMarketBalances, MarketBalanceAuthority (+9 more)
 
-### Community 114 - "Seller Product Controller"
+### Community 68 - "Shipping Repository Interfaces"
 Cohesion: 0.02
-Nodes (13): {closure#2}(), {closure#34}(), {closure#66}(), {closure#90}(), {closure#94}(), {closure#1}(), SellerBrandClaimController, BrandClaim (+5 more)
+Nodes (35): LiveVerificationController, M5aznProductsController, TorodMatchingController, ContractController, CostEntryController, CsvDownload, EntryFilters, InvoiceFilters (+27 more)
 
-### Community 115 - "Gateway Account Company Tests"
-Cohesion: 0.05
-Nodes (10): TheGatewayAccountBelongsToTheSellingCompanyTest, ACrossBorderPaymentUsesItsSourcesAccountAndItsRoutesMethodsTest, {closure#4}(), CompanyAccountsAreDormantTest, CompanyGatewaySecretsStayApartTest, GatewayReturnIsConfirmedWithTheGatewayTest, PaymentBelongsToACompanyAccountTest, PaymentRecordsItsConfirmationAddressTest (+2 more)
-
-### Community 116 - "Admin Console Commands"
+### Community 69 - "Payment Value Conversion"
 Cohesion: 0.03
-Nodes (34): AddressModeCommand, AuditAdminRoleModuleKeys, BootstrapTestSchema, CommerceMetricsRefresh, ChecksPlatformAdminCommandInput, FilePermissionProcess, GenerateEntity, InstallablePackage (+26 more)
+Nodes (149): attachPingListener(), attemptContinuousHydration$1(), attemptHydrationAtCurrentPriority$1(), attemptUserBlockingHydration$1(), batchedEventUpdates$1(), batchedUpdates$1(), cancelCallback(), captureCommitPhaseError() (+141 more)
 
-### Community 117 - "Platform Services"
+### Community 70 - "Supplier & Platform Reconciliation"
 Cohesion: 0.02
-Nodes (36): Base32, {closure#2}(), RecoveryCodes, Totp, {closure#2}(), {closure#2}(), {closure#3}(), {closure#3}() (+28 more)
+Nodes (53): PurchaseLineRefusal, CostMissing, CoveredByOtherLayers, CurrencyUnknown, DateUncertain, M5aznAssigned, NoExchangeRate, NoLocation (+45 more)
 
-### Community 118 - "SEO Meta & Service Provider"
-Cohesion: 0.02
-Nodes (19): SeoMetaInfo, AppServiceProvider, SeoMetaInfoRepository, {closure#25}(), AddonHelper, CacheManagerTrait, ThemeHelper, {closure#5}() (+11 more)
-
-### Community 119 - "Sales Channel Fee Import"
-Cohesion: 0.04
-Nodes (32): SalesChannelsImportStatementCommand, SalesChannelEvent, RemoteFinancialEntry, ChannelFeeImporter, {closure#1}(), {closure#5}(), {closure#7}(), {closure#8}() (+24 more)
-
-### Community 120 - "Monitoring Flush & Dependencies"
-Cohesion: 0.03
-Nodes (14): MonitoringFlush, {closure#1}(), DependencyRecorder, MetricSink, RequestContext, {closure#1}(), RequestRecorder, SlowQueryRecorder (+6 more)
-
-### Community 121 - "Order Status Events"
-Cohesion: 0.06
-Nodes (8): OrderStatusEvent, OrderStatusListener, OrderStatusNotificationWaitsOnTheQueueTest, MarketLanguageTest, OrderNotificationStorefrontTest, OrderNotificationTestCase, OrderNotificationTodayTest, RecipientLanguageEmailTest
-
-### Community 122 - "Product Report Controller"
-Cohesion: 0.04
-Nodes (9): ProductReportController, ProductStockReportController, ProductWishlistReportController, VendorProductSaleReportController, SellerReportController, OrderReportController, ProductReportController, ReportWindow (+1 more)
-
-### Community 123 - "Amazon Feed Submission"
-Cohesion: 0.04
-Nodes (8): AmazonFeedSubmission, AmazonFeedResult, AmazonFeedState, AmazonFeedSubmitter, {closure#1}(), AmazonListingsFeed, AmazonFeedSubmissionTest, AmazonListingsFeedTest
-
-### Community 124 - "Repository Interfaces"
-Cohesion: 0.03
-Nodes (24): AttachmentRepositoryInterface, BusinessPageRepositoryInterface, RobotsMetaContentRepositoryInterface, PagesController, RobotsMetaContentController, SoftwareUpdateController, MailController, FirebaseController (+16 more)
-
-### Community 125 - "Admin Gallery/Pricing Tests"
-Cohesion: 0.04
-Nodes (6): AdminGalleryCopyFiguresTest, AdminProductCountryViewTest, AdminProductMoneyTest, {closure#8}(), LegacyModeSafetyTest, StorefrontByIdReadsTest
-
-### Community 126 - "Odoo Instance & Transport"
-Cohesion: 0.05
-Nodes (12): OdooPosting, OdooInstance, OdooTransport, Json2, Unknown, XmlRpc, {closure#1}(), OdooClientTest (+4 more)
-
-### Community 128 - "Stock Source & Provider Mapping"
-Cohesion: 0.04
-Nodes (25): StockSource, Manual, None, ProviderSync, PoolListings, DeliveredStoreOrders, {closure#10}(), {closure#13}() (+17 more)
-
-### Community 129 - "Help Topic & Clearance Models"
-Cohesion: 0.02
-Nodes (16): {closure#1}(), {closure#2}(), HelpTopic, StockClearanceSetup, HelpTopicRepository, StockClearanceSetupRepository, {closure#12}(), {closure#2}() (+8 more)
-
-### Community 130 - "Amazon Reports Command"
-Cohesion: 0.04
-Nodes (25): SalesChannelsAmazonReportsCommand, AmazonReportRun, AmazonFlatFile, AmazonListingsReconciliation, AmazonReportRunner, {closure#1}(), AmazonReports, {closure#2}() (+17 more)
-
-### Community 131 - "Customer Controller"
-Cohesion: 0.03
-Nodes (28): {closure#4}(), CustomerController, {closure#1}(), {closure#11}(), {closure#7}(), {closure#8}(), {closure#9}(), {closure#11}() (+20 more)
-
-### Community 132 - "Cross-Border Pairs"
-Cohesion: 0.04
-Nodes (7): CrossBorderPairs, PairNotRecorded, StaffOrderScreensTest, StaffReportScreensTest, CrossBorderPairsScreenTest, CrossBorderRouteRateScreenTest, ThemeBuilderEditPermissionTest
-
-### Community 133 - "Health Check Tests"
-Cohesion: 0.03
-Nodes (12): {closure#1}(), HealthTest, MarketFiguresGroupByOutputNamesTest, PosStockDecrementOrderTest, {closure#3}(), MigrationsTest, MaintenanceRoutesTest, {closure#3}() (+4 more)
-
-### Community 134 - "Address City & Provider Mapping"
-Cohesion: 0.03
-Nodes (30): {closure#2}(), {closure#4}(), AddressCity, ProviderCityMapping, ProviderCitySyncRun, CityMappingRefusedException, {closure#10}(), {closure#12}() (+22 more)
-
-### Community 135 - "Deadlock Retry & MFA Tests"
-Cohesion: 0.06
-Nodes (7): DeadlockRetryTest, MfaSecondStepTest, MfaSessionsTest, MfaSignInTest, MfaTestCase, StaffScopeMfaSignInTest, StepUpTest
-
-### Community 136 - "Platform Admin Grant Commands"
-Cohesion: 0.04
-Nodes (20): PlatformAdminGrantCommand, {closure#1}(), PlatformAdminListCommand, PlatformAdminGrantRefusedException, PlatformAdminMfaRefusedException, {closure#1}(), PlatformAdminGrant, PlatformAdminMfaFactor (+12 more)
-
-### Community 137 - "Action Resolver & Channel"
-Cohesion: 0.03
-Nodes (21): ActionResolver, Channel, {closure#1}(), ComponentCapabilityRegistry, LinkComposer, SectionDestination, SectionVisibility, ThemeCompatibilityReport (+13 more)
-
-### Community 138 - "Hardware Collector"
-Cohesion: 0.03
-Nodes (11): {closure#1}(), {closure#3}(), {closure#7}(), {closure#8}(), HardwareCollector, {closure#2}(), SslCollector, NetworkPanel (+3 more)
-
-### Community 139 - "Ledger & Market Account Tests"
-Cohesion: 0.06
-Nodes (10): LedgerStatementShapeTest, MarketAccountBackfillTest, {closure#2}(), MarketAccountExpandMigrationTest, {closure#1}(), MarketAccountReconcilerTest, {closure#2}(), {closure#3}() (+2 more)
-
-### Community 140 - "Read-Only Probe Tests"
-Cohesion: 0.02
-Nodes (65): {closure#1}(), {closure#1}(), {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}() (+57 more)
-
-### Community 141 - "AI Provider Manager"
-Cohesion: 0.03
-Nodes (25): AIProviderManager, PromptTemplateInterface, AIProviderException, AuctionDescriptionTemplate, AuctionGeneralSetupTemplate, AuctionInfoTemplate, AuctionSeoSectionTemplate, AuctionSetupTemplate (+17 more)
-
-### Community 142 - "Order Tax Recording Tests"
-Cohesion: 0.05
-Nodes (7): OrderTaxRecordedAtPlacementTest, IncludedTaxRecordedOnTheOrderTest, StorefrontTaxApproveCommandTest, {closure#4}(), StorefrontTaxCommandTest, StorefrontTaxReadinessTest, StorefrontTaxSetupTest
-
-### Community 143 - "Theme Publish Beacon Tests"
-Cohesion: 0.04
-Nodes (5): BeaconsThatWakeEveryMarketTest, StorefrontThemeMigrationTest, StorefrontThemeProductRailTest, StorefrontThemeSwitchTest, ThemeRoutesStorefrontTest
-
-### Community 144 - "Automation Controller"
-Cohesion: 0.03
-Nodes (17): AutomationController, FoundationController, HelpController, InventoryController, IssueController, OrderController, PreferencesController, ProductController (+9 more)
-
-### Community 145 - "Order & Wallet Events"
-Cohesion: 0.04
-Nodes (26): DigitalProductDownloadEvent, OrderPlacedEvent, AddFundToWalletListener, QueuedMailDelivery, RunsInTheDispatchingStorefront, CustomerRegistrationListener, CustomerStatusUpdateListener, DeliverymanPasswordResetListener (+18 more)
-
-### Community 146 - "Theme Blocks & Sections"
-Cohesion: 0.03
-Nodes (23): {closure#2}(), ThemeBlock, ThemeSection, {closure#10}(), {closure#1}(), {closure#2}(), {closure#6}(), {closure#7}() (+15 more)
-
-### Community 147 - "Scopes & Placement Services"
-Cohesion: 0.03
-Nodes (69): {closure#1}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#1}(), {closure#10}(), {closure#2}() (+61 more)
-
-### Community 148 - "Default Storefront Move Tests"
-Cohesion: 0.05
-Nodes (8): {closure#1}(), AdminMovesTheDefaultStorefrontTest, AdminStorefrontLegalTextScreenTest, AdminStorefrontLifecycleScreenTest, AdminStorefrontMenuTest, AdminStorefrontRoleFormTest, AdminStorefrontScreenTestCase, {closure#1}()
-
-### Community 149 - "Market Controller & Settlement"
-Cohesion: 0.04
-Nodes (11): MarketController, MarketShopFigures, SettlementTotals, PlatformAlertService, PlatformMarketDirectory, PlatformMarketFigures, PlatformMarkets, {closure#2}() (+3 more)
-
-### Community 150 - "Market Drilldown Tests"
-Cohesion: 0.04
-Nodes (9): {closure#1}(), {closure#4}(), {closure#6}(), {closure#8}(), MarketDrillDownsTest, {closure#1}(), {closure#10}(), OverviewTest (+1 more)
-
-### Community 151 - "Commission & Flash Deal Models"
-Cohesion: 0.02
-Nodes (11): CommissionRule, FlashDealProduct, StaffCountryProductRowScope, {closure#5}(), {closure#6}(), WarehouseStock, FlashDealProductRepository, {closure#3}() (+3 more)
-
-### Community 152 - "Seller API v1 Controller"
-Cohesion: 0.03
-Nodes (10): {closure#7}(), BlogCategoryController, BlogController, BlogDownloadAppController, BlogCategoryService, BlogService, FrontendBlogService, BlogCategoryTrait (+2 more)
-
-### Community 153 - "Digital Product Variation"
-Cohesion: 0.02
-Nodes (18): DigitalProductVariation, Storage, DigitalProductVariationRepository, StorageRepository, IncludedTax, {closure#10}(), {closure#16}(), {closure#22}() (+10 more)
-
-### Community 154 - "Cart Marketing & Loyalty"
-Cohesion: 0.02
-Nodes (28): {closure#3}(), UserLoyaltyController, NotificationTemplateMapping, MarketingConsent, MarketingMarket, {closure#1}(), {closure#2}(), {closure#3}() (+20 more)
-
-### Community 155 - "Monitoring Rollup"
-Cohesion: 0.03
-Nodes (11): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), MonitoringRollup, {closure#1}(), {closure#3}(), {closure#5}() (+3 more)
-
-### Community 156 - "Order Repository"
-Cohesion: 0.02
-Nodes (5): {closure#101}(), {closure#58}(), {closure#59}(), {closure#95}(), RestockBudget
-
-### Community 157 - "Wallet & Safe Toast Tests"
-Cohesion: 0.03
-Nodes (17): WalletOverdraft, SafeToastTest, AuditTrailIsNotMirroredTest, {closure#1}(), EveryPaymentStartReadsItsBrandingThroughAHelperTest, SingleClassDeclarationTest, CiCancelsTheOlderRunOfAPullRequestTest, CiSalesChannelSplitCoversEveryTestTest (+9 more)
-
-### Community 158 - "Experiment & Theme Builder"
-Cohesion: 0.04
-Nodes (16): ExperimentController, ThemeBuilderController, ExperimentRules, {closure#2}(), SectionRegistry, {closure#11}(), {closure#2}(), {closure#3}() (+8 more)
-
-### Community 159 - "Export Route Inventory Tests"
-Cohesion: 0.03
-Nodes (11): StaffExportRouteInventoryTest, StaffOrderRouteInventoryTest, StaffProductRouteInventoryTest, StaffScopeDocTest, StaffExportInventory, StaffExportRouteScanner, StaffOrderInventory, StaffOrderRouteScanner (+3 more)
-
-### Community 160 - "Six-Country Catalogue Tests"
-Cohesion: 0.07
-Nodes (10): SixCountryCatalogueTest, SixCountryChannelMatcherTest, SixCountryFormGatesTest, SixCountryImportGatesTest, SixCountryM5aznTest, SixCountryPosScanTest, SixCountryProviderPickersTest, SixCountryRoutingRuleTest (+2 more)
-
-### Community 161 - "Grant Command Audit Tests"
-Cohesion: 0.05
-Nodes (5): GrantCommandsTest, GrantModelTest, MfaCommandsTest, {closure#3}(), EnrolsPlatformAdminFactors
-
-### Community 162 - "Odoo Account Mapping"
-Cohesion: 0.04
-Nodes (24): {closure#1}(), OdooAccountMapping, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}() (+16 more)
-
-### Community 163 - "Amazon Connector"
-Cohesion: 0.06
-Nodes (5): AmazonConnector, AmazonListingMapper, AmazonMarketplaceChoice, AmazonConnectorTest, AmazonMarketplaceOfTheWriteTest
-
-### Community 164 - "Auth Event Logging"
-Cohesion: 0.03
-Nodes (15): RecordAuthenticationEvents, OrderFulfillment, ProductModerationEvent, AuditLogger, ExchangeRateService, FulfillmentService, {closure#1}(), ProductModerationService (+7 more)
-
-### Community 165 - "HTTP Middleware"
-Cohesion: 0.02
-Nodes (32): APIGuestMiddleware, APILocalizationMiddleware, CheckForMaintenanceMode, CustomerMiddleware, DatabaseRefreshMiddleware, DeliveryManAuth, InstallationMiddleware, TrimStrings (+24 more)
-
-### Community 166 - "Currency Switch Operator Tests"
-Cohesion: 0.07
-Nodes (4): AnOperatorSwitchesTheCurrencyRefusalOnTest, EveryPaymentStartSurvivesAMissingBrandingRowTest, GatewayRefusesACurrencyItCannotTakeTest, PaymentCurrencyTestCase
-
-### Community 167 - "Address Backfill & City Match"
-Cohesion: 0.04
-Nodes (36): AddressBackfillLegacyCommand, SkipsUntilAddressMigrated, CityMatchStatus, Ambiguous, Conflict, Matched, None, Unconfirmed (+28 more)
-
-### Community 168 - "Vendor Settlement Engine"
-Cohesion: 0.06
-Nodes (10): VendorSettlement, SettlementEngine, SettlementInOneCurrencyTest, SettlementOfAOneCurrencySellerTest, SettlementOnATableThatRefusesNullBalancesTest, {closure#3}(), SettlementsRunWhileAMarketIsStoppedTest, SettlementWithTheSwitchOffTest (+2 more)
-
-### Community 169 - "Theme Publish Scheduling"
-Cohesion: 0.04
-Nodes (19): {closure#2}(), ThemePublishDue, ThemeVersion, {closure#1}(), PublishValidator, {closure#1}(), {closure#2}(), {closure#3}() (+11 more)
-
-### Community 170 - "Order Country Picker Tests"
-Cohesion: 0.05
-Nodes (6): OrderEditPickerCountryTest, PickerCountryLabelTest, PosRowsCountryLabelTest, PosScanCodeScopeTest, ProductSearchPickerCountryTest, ProviderMatchingCountryTest
-
-### Community 171 - "Coupon Figures Validation Tests"
-Cohesion: 0.05
-Nodes (5): ACouponsFiguresAreNumbersTest, AnAdministratorsChangeIsOneActionWithItsLineTest, SellerAppCouponOwnershipTest, VendorPanelCouponOwnershipTest, BuildsCouponOwnershipWorld
-
-### Community 172 - "Health Check Probes"
-Cohesion: 0.04
-Nodes (9): QueueCheck, SchedulerCheck, StorageCheck, CollectorRegistry, HealthScoreService, {closure#4}(), {closure#5}(), OverviewPanel (+1 more)
-
-### Community 173 - "Customer & Wallet Events"
-Cohesion: 0.05
-Nodes (20): CashCollectEvent, CustomerRegisteredViaReferralEvent, CustomerRegistrationEvent, CustomerStatusUpdateEvent, DeliverymanPasswordResetEvent, DigitalProductOtpVerificationEvent, MaintenanceModeNotificationEvent, OrderEditDuePaymentEvent (+12 more)
-
-### Community 174 - "Currency Cache & Till Tests"
-Cohesion: 0.04
-Nodes (6): getActiveCurrencies(), clearWebConfigCacheKeys(), ThePanelTillsOfAStoppedMarketSellNothingTest, TheDefaultCurrencyIsTheOperatorsTest, ANotFoundAddressBelongsToTheMarketItWasAskedInTest, CommissionKeepsItsCurrencysDecimalsTest
-
-### Community 175 - "Marketplace Operations"
-Cohesion: 0.04
-Nodes (10): OdooOperations, AmazonOperations, NoonOperations, ChannelOperations, UncalledOperations, TrendyolOperations, OdooSwitchesTest, ChannelOperationHygieneTest (+2 more)
-
-### Community 176 - "Ownership & Warehouse Markets"
-Cohesion: 0.04
-Nodes (15): {closure#14}(), {closure#1}(), OwnershipHistory, {closure#1}(), {closure#2}(), WarehouseMarkets, PlatformMarketConfiguration, InventoryLocationMarket (+7 more)
-
-### Community 177 - "Storefront Money & SEO Tests"
-Cohesion: 0.04
-Nodes (31): getProductMinUnitPriceRange(), {closure#10}(), {closure#11}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#17}() (+23 more)
-
-### Community 178 - "Personal Data Scrub"
-Cohesion: 0.04
-Nodes (34): {closure#1}(), {closure#11}(), {closure#12}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#6}(), {closure#7}() (+26 more)
-
-### Community 179 - "Staff Scope Console Tests"
-Cohesion: 0.05
-Nodes (5): StaffScopeConsoleTest, StaffScopeDormancyTest, StaffScopeEffectiveMarketsTest, StaffScopeOtherIdentitiesTest, BuildsPlatformStaffWorld
-
-### Community 180 - "React DOM & Axios"
-Cohesion: 0.03
-Nodes (91): addSubtreeSuspenseContext(), advanceTimers(), Axios(), commitMount(), commitUpdate(), compare(), completeWork(), createInstance() (+83 more)
-
-### Community 181 - "Cancellation Refund Tests"
-Cohesion: 0.05
-Nodes (10): {closure#8}(), {closure#8}(), WhenACancellationRefundsTheWallet, RefundConcurrencyTest, ARefundDecisionRecordsItselfTest, RefundsAreDecidedWhileAMarketIsStoppedTest, RefundSequentialGuardCharacterizationTest, VendorReturnAmountToWalletTest (+2 more)
-
-### Community 182 - "Staff Country Commands"
-Cohesion: 0.05
-Nodes (12): ChecksStaffCountryCommandInput, StaffCountryAssignCommand, {closure#1}(), StaffCountryListCommand, StaffCountryRevokeCommand, StaffCountryScopeRefusedException, ScopeGovernanceToStaffCountries, {closure#4}() (+4 more)
-
-### Community 183 - "Storefront Theme Activation Tests"
-Cohesion: 0.08
-Nodes (4): StorefrontThemeActivationTest, StorefrontThemePublishTest, StorefrontThemeScheduledPublishTest, ThemeScheduleMarketClockTest
-
-### Community 184 - "Withdrawal Method Repositories"
-Cohesion: 0.03
-Nodes (16): VendorWithdrawMethodInfoRepositoryInterface, WithdrawalMethodRepositoryInterface, WithdrawalMethodController, {closure#15}(), {closure#19}(), {closure#20}(), VendorPaymentInfoController, {closure#1}() (+8 more)
-
-### Community 185 - "MFA Methods & Attempts"
-Cohesion: 0.04
-Nodes (17): MfaMethod, RecoveryCode, Totp, {closure#1}(), MfaAttempt, MfaVerdict, PlatformAdminMfaThrottle, PlatformAdminMfaVerifier (+9 more)
-
-### Community 186 - "Routing Actions"
-Cohesion: 0.05
-Nodes (32): RoutingAction, ChannelFulfills, Hold, ManualReview, MonitorOnly, RouteToProvider, {closure#1}(), {closure#4}() (+24 more)
-
-### Community 187 - "Address Catalog Endpoint Tests"
-Cohesion: 0.04
-Nodes (6): AddressCatalogEndpointsTest, AddressDataLayerTest, AnotherMarketsPlaceIsCheckedTest, CityAliasNamespaceTest, StorefrontTemplatesTest, WritesTemporaryFiles
-
-### Community 188 - "Fulfillment Preflight Command"
-Cohesion: 0.06
-Nodes (3): {closure#24}(), ProductSharedFileTest, RemovesFilesItCreated
-
-### Community 189 - "Torod City Discovery Tests"
-Cohesion: 0.04
-Nodes (4): TorodCityDiscoveryTest, CancellationTest, CheckoutCartGroupStrictSqlTest, TranslationsTest
-
-### Community 190 - "Market Account Staging Tests"
-Cohesion: 0.06
-Nodes (5): MarketAccountStagingSafetyTest, MarketMailAccountTest, MarketMessagingAccountTest, MarketPushAccountTest, SharedStoreAndRealWorkerTest
-
-### Community 191 - "Admin Login & Roles"
-Cohesion: 0.04
-Nodes (22): AdminServiceInterface, AdminRoleRepositoryInterface, Employee, LoginController, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}() (+14 more)
-
-### Community 192 - "Request Debugger"
-Cohesion: 0.05
-Nodes (6): {closure#1}(), {closure#4}(), RequestDebugger, IncidentsPanel, LogsPanel, Redactor
-
-### Community 194 - "Storefront Legal Documents"
-Cohesion: 0.07
-Nodes (19): StorefrontLegalDocument, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}() (+11 more)
-
-### Community 195 - "PII Redactor"
-Cohesion: 0.05
-Nodes (5): PiiRedactor, {closure#1}(), FieldProfile, TorodPiiTest, PiiRedactorTest
-
-### Community 196 - "Admin Route Auth Tests"
-Cohesion: 0.06
-Nodes (3): AdminRouteAuthenticationTest, AdminRouteTableTest, AdminStepUpTest
-
-### Community 197 - "Seller Market Gate Tests"
-Cohesion: 0.06
-Nodes (6): SellerMarketGateCoversTheWholeSellerApiTest, {closure#1}(), SellerMarketScopeTest, SellerAppProductEditKeepsItsMarketTest, SellerAppProductMarketTest, TheSellerAppIsToldWhichMarketsItMaySellInTest
-
-### Community 198 - "Fulfillment Preflight & Proxies"
-Cohesion: 0.06
-Nodes (16): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), FulfillmentPreflightCommand, TrustProxies, FulfillmentPreflight, PreflightCheck (+8 more)
-
-### Community 199 - "Email Template Management"
-Cohesion: 0.05
-Nodes (13): EmailTemplateKey, EmailTemplatesController, EmailTemplate, SocialMedia, EmailTemplatesRepository, SocialMediaRepository, EmailTemplateService, MarketEmailTemplate (+5 more)
-
-### Community 200 - "Address Catalog Admin"
+### Community 71 - "Cost Components"
 Cohesion: 0.06
 Nodes (4): AdminAddressCatalogTest, {closure#2}(), AdminAddressModeTest, AdminAddressPagesTest
 
-### Community 201 - "Market Orders Testing"
-Cohesion: 0.05
-Nodes (8): {closure#1}(), {closure#2}(), MarketOrdersTest, {closure#4}(), {closure#8}(), MarketPaymentsAndTaxTest, MfaReadinessTest, make()
-
-### Community 202 - "Docs Hub Secret Scan"
-Cohesion: 0.05
-Nodes (7): WalksTheDocsHub, ActionOnSecretDetectionIsWrittenDownTest, CoverageGapsRegisterTest, DeferredRiskRegisterIsReachableTest, ExecutiveAssessmentIsCurrentTest, ReuseClassificationIsTheSixClassesTest, TheHubAndStatusDescribeTodayTest
-
-### Community 203 - "Gateway Statement Checks"
-Cohesion: 0.05
-Nodes (16): CheckGatewayStatement, {closure#1}(), {closure#1}(), StorefrontMoneyCommand, SellerMarketsController, Currency, {closure#1}(), {closure#1}() (+8 more)
-
-### Community 204 - "Monitoring & API Resources"
-Cohesion: 0.04
-Nodes (13): {closure#1}(), {closure#2}(), MonitoringCheck, AttributeResource, CouponResource, Check, CheckResult, CheckRunner (+5 more)
-
-### Community 205 - "Admin Search Permissions"
-Cohesion: 0.06
-Nodes (4): AdminAdvancedSearchPermissionsTest, StaffSearchRoleAndCountryTest, BuildsAdvancedSearchSchema, SpoiledStoredHits
-
-### Community 208 - "Analytics Rollup"
-Cohesion: 0.06
-Nodes (6): AnalyticsRollup, SellerReconciliationService, SchedulerCollector, {closure#1}(), {closure#3}(), {closure#7}()
-
-### Community 209 - "Seller Security & Tokens"
-Cohesion: 0.06
-Nodes (17): {closure#1}(), {closure#1}(), {closure#1}(), {closure#2}(), EnsureLegacySellerTokenIsApproved, SellerCenterContext, SellerApiKey, SellerRole (+9 more)
-
-### Community 210 - "Metrics & Alerts Panel"
-Cohesion: 0.05
-Nodes (6): MetricResolver, AlertsPanel, {closure#1}(), {closure#27}(), {closure#5}(), SecurityPanel
-
-### Community 211 - "Lodash Internals"
-Cohesion: 0.04
-Nodes (83): after(), arrayEach(), arrayIncludes(), asciiToArray(), baseClamp(), baseFill(), baseFindIndex(), baseIndexOf() (+75 more)
-
-### Community 213 - "Catalog Code Readiness"
-Cohesion: 0.06
-Nodes (10): CatalogCodeReadinessCommand, ProductCodeIndex, {closure#1}(), {closure#10}(), {closure#2}(), {closure#3}(), ProductCodeReadiness, down() (+2 more)
-
-### Community 214 - "Theme Settings & Campaigns"
-Cohesion: 0.05
-Nodes (14): CommerceCampaignsTick, ThemeSettingsController, {closure#2}(), {closure#3}(), {closure#4}(), {closure#6}(), ThemeSectionController, {closure#1}() (+6 more)
-
-### Community 216 - "Audit Immutability Tests"
-Cohesion: 0.05
-Nodes (5): AuditImmutabilityTest, _RecordingPushTransport, MarketOperationsTest, StorefrontIsolationTest, SeedsPlatformMarketData
-
-### Community 217 - "Seller Automation Runs"
-Cohesion: 0.05
-Nodes (13): {closure#1}(), RunSellerAutomation, AutomationHistoryController, SellerAutomationRule, SellerAutomationRun, AutomationEngine, {closure#1}(), {closure#4}() (+5 more)
-
-### Community 218 - "Vendor Settlements"
-Cohesion: 0.04
-Nodes (17): {closure#3}(), {closure#5}(), RunVendorSettlements, ABalanceCannotBeLeftUnknown, {closure#1}(), {closure#2}(), SettlementCurrency, {closure#1}() (+9 more)
-
-### Community 219 - "Cross-Border Shipping Charges"
-Cohesion: 0.06
-Nodes (4): digital_payment_success(), ABasketOnACrossBorderRouteIsChargedItsRouteTest, SettlementsInOneProcessTest, ReferredCustomersFirstOrderTest
-
-### Community 220 - "Sales Channel Decisions"
-Cohesion: 0.05
-Nodes (15): SalesChannelsDecisionsCommand, ChannelPackageSplit, ChannelReturnDecision, ChannelReturnDecisions, {closure#1}(), {closure#3}(), {closure#4}(), PartialFence (+7 more)
-
-### Community 221 - "Collection & Settlement Admin"
-Cohesion: 0.05
-Nodes (9): CollectionController, SlaController, AuthenticationSecurityController, PlatformPolicyController, CollectionRuleRegistry, ApiConsole, ConsoleGuard, Policy (+1 more)
-
-### Community 222 - "Storefront Admin Controllers"
-Cohesion: 0.05
-Nodes (22): StorefrontAdminController, {closure#1}(), {closure#2}(), StorefrontDefaultController, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}() (+14 more)
-
-### Community 223 - "Abandoned Cart Reminders"
-Cohesion: 0.08
-Nodes (9): AbandonedCartReminderMail, AbandonedCartConsentTest, CartMarketingConsentTest, MarketingConsentRecordTest, MarketingConsentTestCase, NewsletterConsentTest, {closure#2}(), {closure#4}() (+1 more)
-
-### Community 224 - "Admin Form Requests"
+### Community 72 - "Cost & Commission Commands"
 Cohesion: 0.03
-Nodes (15): AdminRequest, FlashDealAddRequest, FlashDealUpdateRequest, SocialMediaUpdateRequest, CustomerSendMessageRequest, RefundStoreRequest, DeliveryManSendMessageRequest, DigitalProductFileUploadAfterSell (+7 more)
+Nodes (14): MonitoringFlush, CollectorRegistry, HealthScoreService, MetricSink, NetworkPanel, {closure#4}(), {closure#5}(), OverviewPanel (+6 more)
 
-### Community 225 - "Platform Health by Market"
-Cohesion: 0.06
-Nodes (11): ShopIssueCounts, {closure#1}(), PlatformHealthService, PlatformLegalEntities, PlatformOrderExport, {closure#5}(), {closure#3}(), {closure#5}() (+3 more)
-
-### Community 226 - "Theme Helpers"
+### Community 74 - "Admin Form Requests"
 Cohesion: 0.05
-Nodes (6): getHexToRGBColorCode(), StorefrontThemeDesignTokensTest, StorefrontThemeReadersTest, StorefrontThemeServingTest, StorefrontThemeTokensReachThePageHeadTest, ThemeChannelsDecideWhatEachSurfaceSeesTest
+Nodes (12): {closure#2}(), OdooPosting, OdooInstance, OdooTransport, Json2, Unknown, XmlRpc, {closure#1}() (+4 more)
 
-### Community 228 - "Storefront Legal Text"
-Cohesion: 0.06
-Nodes (12): {closure#4}(), StorefrontLegalTextCommand, StorefrontLegalPublisher, StorefrontLegalReadiness, {closure#1}(), {closure#2}(), StorefrontLegalTextBoard, CreatesApplication (+4 more)
-
-### Community 229 - "Product Copy & Codes"
-Cohesion: 0.06
-Nodes (6): ProductCopy, {closure#2}(), ProductCodeScopeTest, ProductFormGatesTest, SellerProductCodeGatesTest, CallsSellerProductApi
-
-### Community 231 - "Audit Chain Migrations"
-Cohesion: 0.06
-Nodes (5): AuditChainMigrationsTest, GrantsMigrationTest, MfaMigrationsTest, MigrationsTest, CapturesLogRecords
-
-### Community 232 - "Fulfillment & Buyer Purge"
-Cohesion: 0.07
-Nodes (9): FulfillmentHooks, BuyerDataPurger, {closure#5}(), BuyerEchoScrubber, {closure#3}(), ManagedShipmentMirror, BuyerDataPurgerTest, DispatchRetentionTest (+1 more)
-
-### Community 233 - "Account Deletion Ledger"
-Cohesion: 0.08
-Nodes (6): AccountDeletionKeepsLedgerTest, AccountDeletionKeepsTheRowAnOrderNamesTest, AGuestsOrderIsNotThisCustomersOngoingOrderTest, CustomerLedgerTestCase, LedgerTablesAreNeverEmptiedTest, BuildsCustomerLedgerSchema
-
-### Community 234 - "Stock Outbox Tests"
-Cohesion: 0.06
-Nodes (11): {closure#10}(), {closure#18}(), {closure#2}(), {closure#20}(), {closure#3}(), {closure#5}(), {closure#6}(), {closure#7}() (+3 more)
-
-### Community 235 - "Storefront Payment Currency"
-Cohesion: 0.07
-Nodes (4): APaymentStartTakesItsCurrencyFromTheStorefrontItStartsOnTest, StorefrontCouponCustomerViewTest, StorefrontCouponOnTheCustomersPagesTest, StorefrontCouponRedemptionTest
-
-### Community 236 - "Notification Mail Accounts"
-Cohesion: 0.06
-Nodes (10): NotificationReadinessCommand, NotificationAccountController, MailAccountRequest, MailAccount, {closure#1}(), MailAccountTestSend, NotificationAccountBoard, NotificationAccountWriter (+2 more)
-
-### Community 237 - "Payments Panel"
-Cohesion: 0.08
-Nodes (7): PaymentsPanel, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), SearchIndexPanel
-
-### Community 238 - "Storefront Default Commands"
-Cohesion: 0.06
-Nodes (8): StorefrontDefaultCommand, {closure#1}(), StorefrontQueuesCommand, StorefrontPageMeta, StorefrontDefault, {closure#2}(), StorefrontDefaultChoiceTest, StorefrontDefaultsTest
-
-### Community 239 - "Storefront Payment Methods"
-Cohesion: 0.08
-Nodes (17): StorefrontPaymentMethodNotOfferedException, EnsureStorefrontOffersPaymentMethod, StorefrontPaymentMethods, {closure#1}(), {closure#10}(), {closure#12}(), {closure#13}(), {closure#14}() (+9 more)
-
-### Community 240 - "Resources & Market Balance"
-Cohesion: 0.07
-Nodes (32): DeliveryManResource, PosCustomerResource, MarketBalanceReader, AIContentResource, {closure#2}(), {closure#7}(), {closure#1}(), {closure#10}() (+24 more)
-
-### Community 241 - "Remote Listing Sync"
-Cohesion: 0.07
-Nodes (7): RemoteListing, {closure#11}(), ListingSyncService, ProductMatcher, ChannelProductMatcherCountryTest, EveryAmazonMarketplaceIsAccountedForTest, ListingSyncServiceTest
-
-### Community 242 - "Platform Admin Audit Chain"
-Cohesion: 0.06
-Nodes (7): PlatformAdminAuditChain, AuditChainTest, {closure#2}(), {closure#4}(), AuditVerifyCommandTest, {closure#1}(), AuditChainHashTest
-
-### Community 244 - "Storefront Tax Approval"
-Cohesion: 0.08
-Nodes (4): StorefrontTaxApproveCommand, {closure#6}(), StorefrontTaxApproval, StorefrontTaxApprovalTest
-
-### Community 245 - "Storefront Choice Routing"
-Cohesion: 0.06
-Nodes (11): StorefrontChoiceController, NoIndexUnlaunchedStorefront, RedirectStoppedStorefront, {closure#2}(), SitemapHreflangGenerator, StorefrontSeo, StorefrontSitemap, StorefrontChoice (+3 more)
-
-### Community 246 - "Deploy Journal"
-Cohesion: 0.07
-Nodes (4): AppliedJournal, {closure#2}(), {closure#6}(), Deploy
-
-### Community 247 - "Attention Actions Queue"
-Cohesion: 0.06
-Nodes (16): {closure#1}(), AttentionActions, {closure#1}(), {closure#2}(), AttentionCollector, {closure#1}(), AttentionItem, AttentionRegistry (+8 more)
-
-### Community 249 - "Platform Wallet Chain"
-Cohesion: 0.07
-Nodes (3): PlatformWalletChainTest, TheSettlementOfADeliveryTest, BuildsOrderPipelineSchema
-
-### Community 250 - "Address Mode Status"
-Cohesion: 0.06
-Nodes (7): AddressStatusCommand, AddressOverviewController, AddressModeGate, AddressStatus, AddressSchemaAnswersTest, AdminAddressStatusTest, AdminUnmigratedStoreTest
-
-### Community 251 - "Admin Wallet Repository"
-Cohesion: 0.05
-Nodes (12): AdminWallet, AdminWalletRepository, {closure#1}(), PlatformWalletChain, {closure#1}(), DeliverySettlement, WalletDeltas, {closure#9}() (+4 more)
-
-### Community 252 - "Syria Delivery Dispatch"
-Cohesion: 0.06
-Nodes (11): DeliverySyriaDispatchController, DeliverySyriaController, DeliverySyriaWebhookAuthMiddleware, DeliverySyriaGovernorateRate, DeliverySyriaClient, DeliverySyriaConfigService, DeliverySyriaRateCalculator, {closure#12}() (+3 more)
-
-### Community 253 - "Model Change Recording"
+### Community 75 - "Most Demanded & Misc Repos"
 Cohesion: 0.04
-Nodes (13): {closure#1}(), {closure#2}(), RecordsEveryChangeAsOneAction, FeatureDeal, {closure#1}(), MostDemanded, OfflinePaymentMethod, WithdrawalMethod (+5 more)
+Nodes (10): {closure#2}(), CouponAddRequest, {closure#4}(), ThemeRepository, {closure#1}(), StorefrontThemeResolver, ThemeScheduleClock, ThemeStorefrontSelection (+2 more)
 
-### Community 254 - "City Candidate Mapping"
-Cohesion: 0.07
-Nodes (12): CityCandidate, {closure#20}(), {closure#5}(), {closure#1}(), {closure#13}(), {closure#2}(), {closure#3}(), {closure#5}() (+4 more)
+### Community 76 - "Amazon Connector & Time"
+Cohesion: 0.04
+Nodes (141): adoptClassInstance(), applyDerivedStateFromProps(), bailoutHooks(), bailoutOnAlreadyFinishedWork(), baseAt(), beginWork(), cacheContext(), callComponentWillMount() (+133 more)
 
-### Community 255 - "Shipping Rule Calculator"
-Cohesion: 0.08
-Nodes (10): {closure#1}(), {closure#3}(), RuleCalculator, ServiceCostCalculator, MarketplaceFeeContributor, PaymentFeeContributor, RecordsContractPricedCost, ServiceContext (+2 more)
+### Community 77 - "Sales Channel Connection Status"
+Cohesion: 0.02
+Nodes (15): ApiLogPrivacyTest, CheckoutCartGroupStrictSqlTest, FulfillmentTestCase, JobFailureHygieneTest, PilotServerTorodPayloadTest, ProviderTimeTest, TorodAdapterTest, TorodOrdersFieldMapTest (+7 more)
 
-### Community 256 - "Ledger Row Immutability"
-Cohesion: 0.06
-Nodes (5): {closure#3}(), LedgerRowsAreNeverEditedTest, {closure#2}(), {closure#5}(), LedgerEditScanner
+### Community 78 - "Commerce Metrics & Product"
+Cohesion: 0.02
+Nodes (30): {closure#10}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#18}(), {closure#19}(), {closure#2}() (+22 more)
 
-### Community 257 - "Unsettled Payment Sweep"
-Cohesion: 0.06
-Nodes (10): SweepUnsettledPayments, GatewayConfirmations, GatewayReturnVerification, GatewayTransactionInquiry, GatewayTransactionState, PaymobTransactionInquiry, {closure#1}(), SettlesAConfirmedPayment (+2 more)
+### Community 79 - "Currency & Payment Methods"
+Cohesion: 0.02
+Nodes (31): {closure#1}(), OdooMappingController, ChannelAccountOperationsController, {closure#1}(), ChannelHubController, ChannelLabels, {closure#1}(), {closure#2}() (+23 more)
 
-### Community 258 - "Seller Automation Actions"
-Cohesion: 0.05
-Nodes (11): {closure#5}(), SellerAutomationAction, {closure#2}(), HideListingAction, PublishListingAction, SetDiscountAction, AutomationAction, AutomationRegistry (+3 more)
+### Community 80 - "Theme Builder"
+Cohesion: 0.02
+Nodes (135): addToPrefiltersOrTransports(), adoptValue(), arrayFilter(), arrayLikeKeys(), arraySample(), arraySampleSize(), arrayShuffle(), assignMergeValue() (+127 more)
 
-### Community 259 - "COD Allocation Policy"
-Cohesion: 0.05
-Nodes (11): CheckoutCodGuard, CodAllocator, CodPolicy, CollectionPlan, {closure#1}(), ProviderOrderShare, CurrencyCode, ProviderCurrency (+3 more)
-
-### Community 260 - "Legacy Column Widening"
-Cohesion: 0.07
-Nodes (6): LegacyColumnWidener, up(), up(), PilotServerColumnMigrationTest, {closure#4}(), LegacyColumnWidenerTest
-
-### Community 261 - "Browser History Library"
-Cohesion: 0.06
-Nodes (61): addBasename(), addLeadingSlash(), clamp(), createBrowserHistory(), block(), checkDOMListeners(), createHref(), createKey() (+53 more)
-
-### Community 262 - "React DOM Internals"
-Cohesion: 0.05
-Nodes (67): applyStyle(), applyStyleOnLoad(), arrow(), attachSuspenseRetryListeners(), attachToScrollParents(), castFunction(), clockwise(), commitHookEffectListUnmount() (+59 more)
-
-### Community 263 - "Product Collections"
-Cohesion: 0.05
-Nodes (19): ProductCollection, {closure#1}(), {closure#10}(), {closure#4}(), {closure#6}(), {closure#7}(), {closure#8}(), {closure#9}() (+11 more)
-
-### Community 264 - "Vendor Ledger Entries"
-Cohesion: 0.10
-Nodes (6): {closure#3}(), VendorLedgerEntry, {closure#1}(), OrderCompanyOnTheLivePathTest, VendorLedgerLegalEntityTest, BuildsSellerLedgerWorld
-
-### Community 265 - "Address Services Tests"
-Cohesion: 0.07
-Nodes (22): AddressServicesTest, {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}() (+14 more)
-
-### Community 266 - "Admin Address Backfill"
-Cohesion: 0.08
-Nodes (3): AdminAddressTestCase, AdminLegacyBackfillTest, AdminLegacyReviewTest
-
-### Community 267 - "Market Refund & Replay"
-Cohesion: 0.06
-Nodes (4): ARefundAndAReplayFinishInTheirOwnCountryTest, TheGuestAPaymentStartsForIsTheOneTheGateCheckedTest, StorefrontPurchaseCurrencyTest, StorefrontWalletClosedTest
-
-### Community 269 - "Order Currency Surface Tests"
+### Community 81 - "Platform Admin Auth & MFA"
 Cohesion: 0.03
-Nodes (7): {closure#20}(), {closure#38}(), {closure#39}(), {closure#40}(), {closure#58}(), {closure#61}(), {closure#66}()
+Nodes (25): StorefrontBrandCommand, {closure#2}(), {closure#3}(), {closure#4}(), {closure#6}(), ThemeSectionController, Channel, {closure#1}() (+17 more)
 
-### Community 270 - "Extension & Test Coverage"
-Cohesion: 0.06
-Nodes (5): EveryExtensionTheCodeNeedsIsDeclaredTest, TheChunkedGateCoversEveryTestDirectoryTest, NoRefusalIsWrittenInEnglishForEveryReaderTest, AdminSourceHygieneTest, OrderWriterScannerTest
+### Community 82 - "Tax Excel Exports"
+Cohesion: 0.03
+Nodes (19): {closure#1}(), AddressCityController, {closure#4}(), AddressRegionController, AddressActiveRequest, AddressCityRequest, AddressImportRequest, AddressRegionRequest (+11 more)
 
-### Community 271 - "PHP Runtime Metrics"
-Cohesion: 0.06
-Nodes (7): {closure#1}(), PhpRuntimeCollector, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), WebServerCollector
+### Community 83 - "M5azn Fulfillment Client"
+Cohesion: 0.04
+Nodes (22): AHandMadeWalletCreditRecordsItselfTest, {closure#1}(), {closure#2}(), AdminTopUpActorTest, GatewayTopUpLedgerTest, {closure#1}(), {closure#10}(), {closure#11}() (+14 more)
 
-### Community 272 - "Vendor Clearance Ownership"
-Cohesion: 0.06
-Nodes (4): VendorClearanceSaleOwnershipTest, VendorCouponChatAndPosShopOwnershipTest, VendorProductOwnershipTest, VendorReviewOwnershipTest
-
-### Community 274 - "Discovery Report Reading"
-Cohesion: 0.06
-Nodes (6): ReadsTheDiscoveryReports, EveryDiscoveryReportStatesItsBaseAndItsUnknownsTest, ReportOneTagsEveryFindingAndCountsThePzerosTest, TheDiscoveryMatricesStillResolveAgainstTheMergedTreeTest, ThePlansAndRegistersStillSayHowAndWhatIsOpenTest, TheProposalsAndTheGoNoGoAreStillMarkedForWhatTheyAreTest
-
-### Community 275 - "Shipping Method Scopes"
+### Community 84 - "Market Balance & Ledger"
 Cohesion: 0.05
-Nodes (8): StaffCountryShippingScope, ShippingMethod, ShippingRuleDraft, ShippingMethodRepository, {closure#1}(), {closure#2}(), ShippingRuleDrafts, ShippingRuleDraftTest
+Nodes (9): OdooCurrencyDecimals, OdooPreflight, OdooDraftBuilderTest, OdooThreeDecimalMoneyTest, OdooWorkerOperationTest, OdooPostingConcurrencyTest, BuildsOdooWorld, {closure#1}() (+1 more)
 
-### Community 276 - "Stock Concurrency Tests"
-Cohesion: 0.07
-Nodes (6): NoonOrderConcurrencyTest, TheStockDrainWorksEveryMarketsRowsInOnePassTest, ChannelPoolMarketTest, NoonPoolMembershipTest, StorefrontInventoryIsolationTest, CreatesChannelAccounts
+### Community 85 - "Banner Placement Service"
+Cohesion: 0.05
+Nodes (14): OrderStatusEvent, RefundEvent, OrderStatusListener, {closure#4}(), {closure#5}(), OrderStatusNotificationWaitsOnTheQueueTest, RefundNotificationWaitsOnTheQueueTest, MarketLanguageTest (+6 more)
 
-### Community 278 - "Market Email Templates"
+### Community 86 - "Operational Cost Returns"
+Cohesion: 0.05
+Nodes (5): AGuestsCartIsNotTheCustomersTest, StorefrontCartEdgesTest, StorefrontCartIsolationTest, StorefrontCheckoutSingleCompanyTest, StorefrontRecoveryLinkTest
+
+### Community 87 - "Lodash Array Utilities"
+Cohesion: 0.03
+Nodes (15): AChannelOrderReachesAProviderOnlyThroughARecordedDecisionTest, AmazonDispatchTest, BuyerEchoScrubberTest, ChannelDispatchConcurrencyTest, ChannelDispatchTest, ChannelOrderLandsInItsMarketTest, ChannelOrderSaleGateTest, ChannelOrderSingleCompanyTest (+7 more)
+
+### Community 88 - "Brand REST API"
+Cohesion: 0.05
+Nodes (5): AdminGalleryCopyFiguresTest, AdminProductMoneyTest, {closure#8}(), StorefrontByIdReadsTest, TheStorefrontColumnLeavesTheCatalogueItInheritsAloneTest
+
+### Community 89 - "Product REST API"
+Cohesion: 0.02
+Nodes (77): {closure#1}(), StorefrontEntityVisibility, {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#5}(), {closure#1}() (+69 more)
+
+### Community 90 - "Attention Concurrency Tests"
+Cohesion: 0.04
+Nodes (19): MonitoringAnnotate, MonitoringBackupRecorded, MonitoringDeployRecorded, MonitoringEvaluate, MonitoringRestoreTested, MonitoringActionController, AlertEvaluator, AlertNotifier (+11 more)
+
+### Community 91 - "Inventory Cost Layers"
+Cohesion: 0.05
+Nodes (4): AmazonFeedResult, AmazonListingsFeed, AmazonFeedSubmissionTest, AmazonListingsFeedTest
+
+### Community 94 - "React Reconciler Internals"
+Cohesion: 0.06
+Nodes (7): DeadlockRetryTest, MfaSecondStepTest, MfaSessionsTest, MfaSignInTest, MfaTestCase, StaffScopeMfaSignInTest, StepUpTest
+
+### Community 95 - "Company Webhook Delivery Tests"
+Cohesion: 0.04
+Nodes (22): {closure#1}(), {closure#1}(), {closure#6}(), {closure#1}(), {closure#2}(), SellerStaffController, EnsureLegacySellerTokenIsApproved, SellerCenterContext (+14 more)
+
+### Community 96 - "Checkout & Wallet Operations"
+Cohesion: 0.05
+Nodes (7): OrderTaxRecordedAtPlacementTest, IncludedTaxRecordedOnTheOrderTest, StorefrontTaxApproveCommandTest, {closure#4}(), StorefrontTaxCommandTest, StorefrontTaxReadinessTest, StorefrontTaxSetupTest
+
+### Community 97 - "Notification & Attribute API"
+Cohesion: 0.10
+Nodes (7): {closure#2}(), ThemePublishDue, {closure#1}(), {closure#1}(), {closure#2}(), {closure#1}(), PublishValidator
+
+### Community 98 - "Account Environment & Execution Policy"
+Cohesion: 0.04
+Nodes (27): SalesChannelEvent, RemoteFinancialEntry, ChannelFeeImporter, {closure#1}(), {closure#5}(), {closure#7}(), {closure#8}(), {closure#9}() (+19 more)
+
+### Community 100 - "Amazon/Odoo API Clients"
+Cohesion: 0.03
+Nodes (7): AlertsTest, {closure#2}(), _RecordingPushTransport, {closure#1}(), {closure#10}(), OverviewTest, SeedsPlatformMarketData
+
+### Community 101 - "Product Repository"
+Cohesion: 0.19
+Nodes (3): {closure#1}(), NotificationAttemptLog, SendsWithinABudget
+
+### Community 102 - "Staff Country Migration Tests"
+Cohesion: 0.03
+Nodes (17): CourierCashCollection, Collected, MoreThanCashInHand, NotAnAmount, NotThisSellersCourier, {closure#1}(), EveryNewTableAppliesAndRollsBackTest, HealthTest (+9 more)
+
+### Community 103 - "React Reconciler Internals"
+Cohesion: 0.03
+Nodes (52): {closure#1}(), BrandListExport, {closure#2}(), {closure#2}(), {closure#1}(), {closure#2}(), CustomerListExport, {closure#1}() (+44 more)
+
+### Community 104 - "Storefront Lifecycle Commands"
+Cohesion: 0.04
+Nodes (16): MfaVerdict, {closure#2}(), PlatformAdminMfaVerifier, RecoveryCodes, Totp, {closure#1}(), {closure#4}(), {closure#2}() (+8 more)
+
+### Community 105 - "Cart & Approval Models"
+Cohesion: 0.12
+Nodes (8): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), OrderAddressServiceTest
+
+### Community 106 - "Vendor Split Order Tests"
+Cohesion: 0.06
+Nodes (6): AdminMovesTheDefaultStorefrontTest, AdminStorefrontLegalTextScreenTest, AdminStorefrontLifecycleScreenTest, AdminStorefrontMenuTest, AdminStorefrontScreenTestCase, {closure#1}()
+
+### Community 107 - "Admin Form Request Validation"
+Cohesion: 0.06
+Nodes (6): BlogCategoryController, BlogCategoryAddRequest, BlogCategoryUpdateRequest, BlogCategory, BlogCategoryService, BlogCategoryTrait
+
+### Community 108 - "App Service Provider"
+Cohesion: 0.03
+Nodes (9): ARefundGoesOutOfTheAccountThatTookItTest, AThreeDecimalPaymentIsTruncatedWhenItStartsTest, CheckoutVisibilityTest, CompanyAccountsTestCase, InitiationSendsTheRecordedConfirmationAddressTest, PaymentFlowTest, RefundAndAdminTest, TheMyFatoorahAmountFollowsTheCurrencysOwnCoinTest (+1 more)
+
+### Community 109 - "One Selling Company Per Order"
+Cohesion: 0.04
+Nodes (6): StaffContentScreensTest, StaffMoneyActionsTest, CrossBorderPairsScreenTest, CrossBorderRouteRateScreenTest, ProductDestinationPermissionScreenTest, ThemeBuilderEditPermissionTest
+
+### Community 111 - "Business Page & Deals Models"
+Cohesion: 0.03
+Nodes (27): VendorWithdrawMethodInfoRepositoryInterface, WithdrawalMethodRepositoryInterface, WithdrawRequestRepositoryInterface, DeliverymanWithdraw, DeliveryManWithdraw, DeliverymanWithdrawController, WithdrawalMethodController, {closure#15}() (+19 more)
+
+### Community 113 - "Three-Decimal Currency Tests"
+Cohesion: 0.05
+Nodes (8): {closure#10}(), {closure#7}(), {closure#8}(), {closure#9}(), FlagAndDormancyTest, IdentityIsolationTest, LevelsTwoAndThreeAreNotBuiltTest, RoutesTest
+
+### Community 114 - "Seller Product Controller"
+Cohesion: 0.05
+Nodes (17): {closure#3}(), {closure#5}(), RunVendorSettlements, {closure#1}(), {closure#2}(), SettlementCurrency, {closure#1}(), {closure#10}() (+9 more)
+
+### Community 115 - "Gateway Account Company Tests"
+Cohesion: 0.06
+Nodes (32): StorefrontLifecycle, {closure#1}(), {closure#1}(), {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}() (+24 more)
+
+### Community 116 - "Admin Console Commands"
 Cohesion: 0.11
-Nodes (4): AMarketsOwnEmailTemplateTest, EmailTemplateBrandTest, EmailTemplateFooterTest, MarketSenderIdentityTest
+Nodes (3): MyFatoorahClient, MyFatoorahResponse, PaymentVerificationService
 
-### Community 280 - "Column Schema Expectations"
+### Community 117 - "Platform Services"
+Cohesion: 0.08
+Nodes (3): AWithdrawalDecisionRecordsItselfTest, EmptyingATableIsRecordedTest, SensitiveAdminActionsAreRecordedTest
+
+### Community 118 - "SEO Meta & Service Provider"
+Cohesion: 0.03
+Nodes (45): FulfillmentDiscoverCitiesCommand, {closure#2}(), {closure#5}(), {closure#6}(), {closure#7}(), AddressCity, ProviderCity, ProviderCityMapping (+37 more)
+
+### Community 119 - "Sales Channel Fee Import"
+Cohesion: 0.02
+Nodes (4): {closure#101}(), {closure#58}(), {closure#59}(), {closure#95}()
+
+### Community 120 - "Monitoring Flush & Dependencies"
+Cohesion: 0.12
+Nodes (7): ChannelRateLimiter, ChannelRateLimiterHoldsTheLineTest, {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}()
+
+### Community 121 - "Order Status Events"
+Cohesion: 0.04
+Nodes (5): CategoriesAndBrandsAreCentralPerMarketTest, CategoryProductListAgreesWithTheWebTest, HiddenProductExposureTest, SearchVisibilityTest, {closure#5}()
+
+### Community 122 - "Product Report Controller"
+Cohesion: 0.08
+Nodes (4): StorefrontThemeActivationTest, StorefrontThemePublishTest, StorefrontThemeScheduledPublishTest, ThemeScheduleMarketClockTest
+
+### Community 123 - "Amazon Feed Submission"
 Cohesion: 0.05
-Nodes (12): {closure#4}(), ColumnExpectation, ColumnFacts, ColumnFamily, CompatibilitySpec, {closure#5}(), JsonShape, {closure#1}() (+4 more)
+Nodes (19): {closure#1}(), RunSellerAutomation, {closure#2}(), AutomationController, AutomationHistoryController, PreferencesController, SellerCenterController, SellerAutomationRule (+11 more)
 
-### Community 281 - "Money & Export Utilities"
-Cohesion: 0.06
-Nodes (5): OdooMoney, CsvExporter, OdooMoneyTest, CsvDownloadTest, CsvExporterTest
+### Community 124 - "Repository Interfaces"
+Cohesion: 0.04
+Nodes (22): OperationalCostInvoice, OperationalCostInvoiceItem, OperationalCostReconciliation, ChannelStatementActuals, {closure#1}(), FreightShares, InvoiceLinkResolver, {closure#1}() (+14 more)
 
-### Community 282 - "POS Currency Totals"
-Cohesion: 0.09
-Nodes (7): defaultCurrencyDecimalPoints(), defaultCurrencyRate(), usdToDefaultCurrency(), PosTillServerTotalTest, {closure#3}(), {closure#4}(), {closure#5}()
-
-### Community 283 - "React DOM Props"
-Cohesion: 0.05
-Nodes (63): assertValidProps(), checkSelectPropTypes(), detachTracker(), diffHydratedProperties(), diffProperties(), ensureListeningTo(), expandShorthandMap(), flattenChildren() (+55 more)
-
-### Community 284 - "Social Login Confirmation"
-Cohesion: 0.08
-Nodes (3): SocialLoginConfirmationTest, AssertsNoLanguageFileWasWritten, {closure#1}()
-
-### Community 285 - "Storefront Legal Pages API"
-Cohesion: 0.10
-Nodes (3): StorefrontLegalPagesApiTest, StorefrontLegalPagesWebTest, StorefrontLegalVisibleTextsTest
-
-### Community 286 - "Storefront Currency Readiness"
-Cohesion: 0.06
-Nodes (13): StorefrontCurrencyReadinessCommand, {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), StorefrontTaxCommand, StorefrontLaunchChecks, StorefrontTax (+5 more)
-
-### Community 287 - "Address Channel Catalog"
-Cohesion: 0.07
-Nodes (17): AddressChannel, Panel, Web, {closure#1}(), AddressCatalog, ShippingAddressService, {closure#1}(), {closure#11}() (+9 more)
-
-### Community 289 - "Campaign & Customer Segments"
-Cohesion: 0.07
-Nodes (12): CampaignController, CustomerSegment, ExperienceCampaign, ExperienceExperiment, CampaignMarkets, {closure#2}(), CampaignResolver, {closure#1}() (+4 more)
-
-### Community 290 - "Seller Verification & Center"
-Cohesion: 0.06
-Nodes (11): SellerScorecardController, SellerVerificationController, SellerCenterController, SellerVerificationController, {closure#8}(), SellerCenterController, SellerScorecardController, SellerVerificationController (+3 more)
-
-### Community 291 - "SEO Audit & Meta"
-Cohesion: 0.06
-Nodes (7): SeoAuditService, SeoMetaResolver, SeoTagRenderer, SeoTemplateRenderer, StructuredDataBuilder, ProductSeoSupplementComposer, SeoHeadComposer
-
-### Community 293 - "Compliance Claim Scanning"
-Cohesion: 0.07
-Nodes (4): ComplianceClaimPayloadsTest, {closure#1}(), ComplianceClaimScanTest, ComplianceClaimScanner
-
-### Community 294 - "Seller Search & Issues"
-Cohesion: 0.05
-Nodes (16): {closure#1}(), SearchController, SellerCenterComposer, {closure#1}(), IssueAction, Navigation, {closure#1}(), {closure#10}() (+8 more)
-
-### Community 295 - "Wallet Credit Minor Units"
-Cohesion: 0.07
-Nodes (4): AWalletCreditIsCountedInTheMarketsMinorUnitTest, MarketLoyaltyProgrammeTest, StorefrontAmountSettingsTest, StorefrontCouponEligibilityTest
-
-### Community 296 - "Product Copy to Country"
-Cohesion: 0.10
-Nodes (3): ProductCopyRefused, ProductCopyToCountry, ProductCopyToCountryTest
-
-### Community 297 - "Analytics Reporting"
-Cohesion: 0.09
-Nodes (4): AnalyticsReporting, Window, {closure#1}(), SectionReach
-
-### Community 298 - "Seller Audit Trail"
-Cohesion: 0.07
-Nodes (7): {closure#93}(), AuditController, EnsureSellerHoldsEveryMarket, ScopeVendorPanelToSellerMarkets, SellerAuditTrailService, SellerMarketScope, OrderStorefront
-
-### Community 299 - "Mobile App Panel"
-Cohesion: 0.07
-Nodes (6): {closure#1}(), {closure#2}(), {closure#6}(), MobileAppPanel, WebVitalsPanel, ReadsFoldedSeries
-
-### Community 300 - "Payment Refund Accounts"
-Cohesion: 0.09
-Nodes (4): ARefundGoesOutOfTheAccountThatTookItTest, CompanyAccountsOnTheAdminScreenTest, CompanyAccountsTestCase, InitiationSendsTheRecordedConfirmationAddressTest
-
-### Community 304 - "Vendor Shipping Cost Ownership"
-Cohesion: 0.07
-Nodes (4): VendorCategoryShippingCostOwnershipTest, VendorPanelMarketReadsTest, VendorPanelTestCase, VendorStaffAreaComesFromTheRouteTest
-
-### Community 305 - "Event Listeners"
-Cohesion: 0.06
-Nodes (10): DatabaseRefresh, CashCollectListener, ChattingListener, ProductRequestStatusUpdateListener, {closure#1}(), RefundListener, WithdrawStatusUpdateListener, ThemeSyncBeacon (+2 more)
-
-### Community 306 - "Business Event Messaging"
-Cohesion: 0.09
-Nodes (5): announce(), {closure#5}(), OneBusinessEventSendsOneMessageTest, ResetMailSender, TheTwoVendorMessagesBehindTheSwitchTest
-
-### Community 307 - "Language File Tracking"
-Cohesion: 0.07
-Nodes (10): process(), ALanguageFileThatMovedIsNeverCalledPristineTest, CiLanguageFilesStayUnchangedTest, {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}() (+2 more)
-
-### Community 308 - "Pilot Server Compatibility"
-Cohesion: 0.09
-Nodes (11): PilotServerCompatibilityTest, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), PilotServerOrderStatusTest, {closure#1}(), {closure#2}() (+3 more)
-
-### Community 309 - "Admin Module Gates"
-Cohesion: 0.05
-Nodes (6): AdminModuleGatesTest, ReviewVisibilityTest, StoredFileNamesRuleTest, TranslationKeyTest, UploadedFileExtensionTest, TheVendorRegistrationReasonEditModalOpensTest
-
-### Community 310 - "BNPL Payment Operations"
-Cohesion: 0.08
-Nodes (19): Operation, Cancel, Capture, Refund, BnplAttemptOperation, BnplPaymentAttempt, BnplOperationResult, BnplSettlement (+11 more)
-
-### Community 311 - "Provider City Resolution"
-Cohesion: 0.08
-Nodes (11): CityResolutionStatus, Ambiguous, PendingReview, Resolved, Unmapped, ProviderCity, ProviderCityAlias, CityResolution (+3 more)
-
-### Community 312 - "Payment Routing Rules"
-Cohesion: 0.07
-Nodes (5): PaymentRoutingRule, AddressCountry, ARoutingRuleTakesAGatewayOffTheWebPaymentPageTest, TheWebsitesPaymentPageOffersOnlyWhatThisMarketCanCollectWithTest, DrivesTheWebsitesPaymentPage
-
-### Community 313 - "Platform Admin Console"
-Cohesion: 0.07
-Nodes (8): ConsoleOperator, PlatformAdminText, AuditPruneCommandTest, {closure#11}(), {closure#5}(), {closure#7}(), ConsoleOperatorTest, PlatformAdminTextTest
-
-### Community 314 - "Seller Delivery Man Ownership"
-Cohesion: 0.08
-Nodes (3): SellerApiDeliveryManOwnershipTest, SellerApiPayoutOwnershipTest, SellerApiV2ProductListTest
-
-### Community 315 - "Seller API Permission Gates"
-Cohesion: 0.07
-Nodes (4): SellerApiPermissionGateTest, SellerStaffPermissionsPerMarketTest, {closure#4}(), SellerWhoAmITest
-
-### Community 316 - "Channel Order Status"
-Cohesion: 0.09
-Nodes (14): ChannelOrderStatus, AwaitingReview, Cancelled, Delivered, Failed, New, Pending, Processing (+6 more)
-
-### Community 317 - "Return Logistics Restocking"
-Cohesion: 0.15
-Nodes (5): {closure#1}(), ReturnShipment, StockMovement, RestockThroughTheRealRoutesTest, {closure#2}()
-
-### Community 318 - "Slug Redirect Market Scope"
-Cohesion: 0.09
-Nodes (4): Redirect, SlugRedirectBelongsToItsMarketTest, StorefrontSeoRedirectTest, StorefrontSeoRedirectWebsiteTest
-
-### Community 319 - "Bulk Import Prefill"
-Cohesion: 0.08
-Nodes (5): BulkImportCountry, ProductFormPrefill, productMoney(), StaffNewProductCountryTest, AdminProductCountryTest
-
-### Community 320 - "Loyalty Points Per Market"
-Cohesion: 0.10
-Nodes (6): WhenARefundWouldTakePointsBelowZero, {closure#5}(), LoyaltyEarnedInTheOrdersMarketTest, LoyaltyExchangeEndpointTest, LoyaltyPointCharacterizationTest, WhenARefundWouldTakePointsBelowZeroTest
-
-### Community 321 - "BNPL Provider Gateway"
-Cohesion: 0.10
-Nodes (7): BnplPaymentIntent, BnplProvider, BnplProviderOutcome, ABnplOrderIsReleasedOnlyOnAMatchingAuthorisationTest, {closure#1}(), ABnplProviderDouble, BnplCaptureCancelAndRefundHappenOnceTest
-
-### Community 322 - "Gateway Currency Support"
-Cohesion: 0.07
-Nodes (5): GatewayCurrencyDecision, GatewayCurrencySupport, PaymentGatewayCatalog, AddingAGatewayCannotDuplicateOneTest, PaymentGatewayCatalogTest
-
-### Community 323 - "Channel Order Mapping"
-Cohesion: 0.06
-Nodes (11): ChannelRateLimitedException, NoonOrderMapper, {closure#10}(), ChannelRateLimiter, acrossTheBoundary(), FixedWindowAsItWas, {closure#2}(), ChannelRateLimiterHoldsTheLineTest (+3 more)
-
-### Community 325 - "POS Till Stock Sales"
-Cohesion: 0.11
-Nodes (3): ASaleRecordsThePanelThatRangItUpTest, PosTillStockTest, TheAdminTillSellsOnlyTheInHouseShopsGoodsTest
-
-### Community 326 - "POS Till Receipt Screens"
-Cohesion: 0.08
-Nodes (5): TheTillsReceiptScreenHasOneOwnerTest, TheTwoTillsDiscountACartAlikeTest, TheTwoTillsQuickViewALineAlikeTest, TheTwoTillsRePriceALineAlikeTest, TheTwoTillsTakeACouponAlikeTest
-
-### Community 329 - "Refund Original Payment"
+### Community 125 - "Admin Gallery/Pricing Tests"
 Cohesion: 0.16
 Nodes (3): RefundGivesBackTheOriginalPaymentTest, BuildsTheRefundPayoutWorld, DrivesTheAdminRefund
 
-### Community 330 - "Monitoring Service Provider"
-Cohesion: 0.06
-Nodes (17): {closure#10}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#18}(), {closure#19}(), {closure#2}() (+9 more)
+### Community 126 - "Odoo Instance & Transport"
+Cohesion: 0.03
+Nodes (17): ChecksStaffCountryCommandInput, StaffCountryAssignCommand, {closure#1}(), StaffCountryListCommand, StaffCountryRevokeCommand, StaffCountryScopeRefusedException, ScopeCouponsToStaffCountries, ScopeGatewaySettingsToStaffCountries (+9 more)
 
-### Community 333 - "Money Column Precision Scan"
-Cohesion: 0.07
-Nodes (4): {closure#1}(), MoneyColumnPrecisionScanner, HarnessMoneyColumnsMatchProductionTest, OrderMoneyColumnsAreAllCastTest
-
-### Community 334 - "City Sync Reading"
+### Community 127 - "Seller API Routes"
 Cohesion: 0.09
-Nodes (10): CitySyncVerdict, Failed, Full, Partial, CityListRead, {closure#1}(), {closure#3}(), {closure#4}() (+2 more)
+Nodes (4): {closure#1}(), {closure#4}(), RequestDebugger, IncidentsPanel
 
-### Community 335 - "Market Gateway Confirmation"
-Cohesion: 0.11
-Nodes (3): GatewayNotConfirmedForMarketException, APaymentStartNeedsAConfirmedGatewayTest, ARoutingRuleRefusesThePaymentStartTest
+### Community 129 - "Help Topic & Clearance Models"
+Cohesion: 0.12
+Nodes (6): SixCountryChannelMatcherTest, SixCountryM5aznTest, SixCountryPosScanTest, SixCountryProviderPickersTest, SixCountryRoutingRuleTest, BuildsCountryMatrix
 
-### Community 336 - "Vendor Payout Service"
+### Community 130 - "Amazon Reports Command"
+Cohesion: 0.03
+Nodes (17): WalletOverdraft, AnOfflinePaymentNamesAnOfferedMethodTest, AuditTrailIsNotMirroredTest, {closure#1}(), EveryMiddlewareIsWiredTest, EveryPaymentStartReadsItsBrandingThroughAHelperTest, SingleClassDeclarationTest, CiIsReadPerHeadAndNeverReRunOrCommentedOnTest (+9 more)
+
+### Community 131 - "Customer Controller"
 Cohesion: 0.08
-Nodes (10): VendorBankChangeLog, VendorPayoutRequest, {closure#1}(), {closure#3}(), {closure#5}(), {closure#7}(), {closure#9}(), PayoutService (+2 more)
+Nodes (4): AdminOperationalCostsEntriesTest, AdminOperationalCostsOverviewTest, AdminOperationalCostsReportsTest, {closure#1}()
 
-### Community 337 - "Platform Admin Devices"
-Cohesion: 0.06
-Nodes (10): PlatformAdminDevice, PlatformAdminServiceProvider, {closure#1}(), PlatformAdminDevices, PlatformAdminPushIsNotConfigured, PlatformAdminPushTransport, PlatformAdminTopics, PlatformAlertPush (+2 more)
-
-### Community 338 - "Seller Ledger Statements"
-Cohesion: 0.07
-Nodes (5): SellerStatementController, {closure#10}(), {closure#3}(), SellerLedgerStatementService, VendorLedgerConcurrencyTest
-
-### Community 339 - "Delivery Zip Code Repository"
+### Community 132 - "Cross-Border Pairs"
 Cohesion: 0.04
-Nodes (4): ProductTag, DeliveryZipCodeRepository, ProductTagRepository, ReferByEarnCustomerRepository
+Nodes (21): ThemeSettingsController, ThemeVersion, {closure#1}(), {closure#8}(), ThemeCopyToMarket, {closure#1}(), {closure#2}(), {closure#3}() (+13 more)
 
-### Community 340 - "Frontend Package Dependencies"
-Cohesion: 0.05
-Nodes (47): dependencies, @msishariful/claude-usage-cli@^1.1.0, devDependencies, axios@^0.19, bootstrap@^4.0.0, cross-env@^7.0, jquery@^3.2, laravel-mix@^5.0.1 (+39 more)
+### Community 133 - "Health Check Tests"
+Cohesion: 0.02
+Nodes (51): {closure#1}(), {closure#1}(), {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}() (+43 more)
 
-### Community 343 - "Seller Operations Controller"
-Cohesion: 0.09
-Nodes (6): SellerOperationsController, {closure#2}(), SellerIntegrationController, SellerWebhook, SellerOperationsOverview, {closure#1}()
-
-### Community 344 - "Campaign Attribution Engine"
-Cohesion: 0.08
-Nodes (5): CampaignRedirectController, AttributionEngine, BotDetector, VisitorContext, ClientIdentity
-
-### Community 345 - "Shipment Decision Scheduler"
-Cohesion: 0.08
-Nodes (4): {closure#1}(), DecisionsCommandTest, TrendyolPackageSplitsTest, PackageSplitOperations
-
-### Community 346 - "Payment Storefront Context"
-Cohesion: 0.07
-Nodes (16): PaymentStorefront, index(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#8}(), {closure#1}() (+8 more)
-
-### Community 351 - "Seller Bulk Jobs"
+### Community 134 - "Address City & Provider Mapping"
 Cohesion: 0.06
-Nodes (13): RunStuckSellerBulkJobs, {closure#1}(), {closure#2}(), SellerBulkJob, BulkOperation, {closure#1}(), SellerBulkJobService, {closure#1}() (+5 more)
+Nodes (5): MarketShopFigures, SettlementTotals, PlatformMarketFigures, PlatformOverviewService, getOrderStatusList()
 
-### Community 353 - "Market Phone Numbers"
+### Community 135 - "Deadlock Retry & MFA Tests"
 Cohesion: 0.07
-Nodes (5): MarketPhone, CustomerPhone, {closure#1}(), CanonicalCustomerPhoneTest, MarketPhoneTest
+Nodes (4): OrderEditPickerCountryTest, PosRowsCountryLabelTest, PosScanCodeScopeTest, ProductSearchPickerCountryTest
 
-### Community 355 - "PHP Parser AST Nodes"
-Cohesion: 0.08
-Nodes (4): AddressSubstringGuard, {closure#1}(), {closure#2}(), {closure#3}()
-
-### Community 356 - "Panel Order Address Edit"
-Cohesion: 0.15
-Nodes (3): PanelOrderAddressEditTest, PanelVendorOrderAddressEditTest, BuildsPanelAddressSchema
-
-### Community 357 - "Customer Auth Verification"
-Cohesion: 0.09
-Nodes (4): CustomerAuthTestCase, CustomerVerificationPageTest, OneAccountSignsInOnBothSurfacesTest, BuildsCustomerAuthSchema
-
-### Community 359 - "Torod City Sync"
-Cohesion: 0.13
-Nodes (3): TorodAddressTestCase, TorodCitySyncTest, BuildsTorodDirectory
-
-### Community 364 - "Channel Shipment Sends"
-Cohesion: 0.11
-Nodes (5): ChannelShipmentSend, ChannelShipmentSends, {closure#1}(), ShipmentSendPermission, ChannelShipmentSendsTest
-
-### Community 365 - "Advanced Search Notifications"
+### Community 136 - "Platform Admin Grant Commands"
 Cohesion: 0.05
-Nodes (18): NotificationMessage, Translation, {closure#1}(), {closure#2}(), {closure#1}(), {closure#1}(), {closure#2}(), {closure#1}() (+10 more)
+Nodes (4): StaffScopeDormancyTest, {closure#6}(), StaffScopeSixCountryMatrixTest, BuildsPlatformStaffWorld
 
-### Community 367 - "Channel Sync Runner"
-Cohesion: 0.11
-Nodes (13): {closure#1}(), {closure#2}(), {closure#3}(), ChannelSyncRunner, {closure#1}(), {closure#13}(), {closure#17}(), {closure#5}() (+5 more)
+### Community 137 - "Action Resolver & Channel"
+Cohesion: 0.06
+Nodes (14): AmazonFinanceMapper, AmazonFlatFile, {closure#1}(), AmazonSettlementReader, {closure#1}(), {closure#11}(), {closure#14}(), {closure#15}() (+6 more)
 
-### Community 368 - "Backend Composer Dependencies"
+### Community 138 - "Hardware Collector"
+Cohesion: 0.03
+Nodes (29): {closure#2}(), {closure#10}(), {closure#7}(), {closure#10}(), WalletPosting, {closure#6}(), {closure#2}(), {closure#3}() (+21 more)
+
+### Community 141 - "AI Provider Manager"
 Cohesion: 0.04
-Nodes (50): require, aws/aws-sdk-php, barryvdh/laravel-dompdf, brian2694/laravel-toastr, devrabiul/laravel-geo-genius, devrabiul/laravel-toaster-magic, doctrine/dbal, ext-bcmath (+42 more)
+Nodes (17): {closure#1}(), ControlTowerController, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}() (+9 more)
 
-### Community 370 - "Product Search Index"
-Cohesion: 0.07
-Nodes (10): RebuildProductSearchIndex, ProductSearchIndexObserver, ArabicTextNormalizer, {closure#2}(), ProductSearchIndexer, {closure#1}(), {closure#2}(), {closure#3}() (+2 more)
+### Community 142 - "Order Tax Recording Tests"
+Cohesion: 0.03
+Nodes (91): addSubtreeSuspenseContext(), advanceTimers(), Axios(), commitMount(), commitUpdate(), compare(), completeWork(), createInstance() (+83 more)
 
-### Community 371 - "Regulated Shipping Clearance"
-Cohesion: 0.14
-Nodes (3): {closure#1}(), RegulatedShippingGate, RegulatedShippingGateTest
-
-### Community 372 - "Seller Revenue Currency Metrics"
+### Community 144 - "Automation Controller"
 Cohesion: 0.09
-Nodes (7): {closure#1}(), {closure#2}(), {closure#3}(), SellerRevenueCurrency, HomeMetrics, Revenue, VendorDashboardStatsService
+Nodes (3): ASaleRecordsThePanelThatRangItUpTest, PosTillServerTotalTest, PosTillStockTest
 
-### Community 373 - "Stock Allocation"
-Cohesion: 0.11
-Nodes (11): AllocationMember, AllocationResult, {closure#1}(), {closure#1}(), {closure#3}(), {closure#4}(), {closure#5}(), StockAllocator (+3 more)
+### Community 145 - "Order & Wallet Events"
+Cohesion: 0.06
+Nodes (25): CityMatchStatus, Ambiguous, Conflict, Matched, None, Unconfirmed, {closure#1}(), CityMatch (+17 more)
 
-### Community 374 - "AI Module Dependencies"
+### Community 146 - "Theme Blocks & Sections"
+Cohesion: 0.02
+Nodes (36): {closure#2}(), ExperimentController, ThemeBuilderController, ThemeBlock, ThemeSection, ExperimentRules, {closure#2}(), SectionRegistry (+28 more)
+
+### Community 147 - "Scopes & Placement Services"
+Cohesion: 0.04
+Nodes (5): NationalAddress, AddressCatalogEndpointsTest, AddressDataLayerTest, AdminAddressImportTest, AnotherMarketsPlaceIsCheckedTest
+
+### Community 148 - "Default Storefront Move Tests"
+Cohesion: 0.03
+Nodes (24): AuditChainMigrationsTest, {closure#2}(), {closure#4}(), GrantsMigrationTest, {closure#5}(), {closure#6}(), {closure#7}(), {closure#10}() (+16 more)
+
+### Community 149 - "Market Controller & Settlement"
 Cohesion: 0.05
-Nodes (46): devDependencies, axios@^1.1.2, laravel-vite-plugin@^0.7.5, postcss@^8.3.7, sass@^1.69.5, vite@^4.0.0, axios, laravel-vite-plugin (+38 more)
+Nodes (7): {closure#1}(), {closure#2}(), MarketOrdersTest, {closure#4}(), {closure#8}(), MarketPaymentsAndTaxTest, MfaReadinessTest
 
-### Community 376 - "Checkout Legal Acceptance"
-Cohesion: 0.12
-Nodes (3): CheckoutLegalAcceptanceTest, LegalAcceptanceNamesItsSellingCompanyTest, StorefrontLegalLaunchReportTest
+### Community 150 - "Market Drilldown Tests"
+Cohesion: 0.01
+Nodes (153): {closure#1}(), CostsCheckLegacyCommissionSlotsCommand, {closure#1}(), {closure#3}(), {closure#1}(), CostClass, Fulfillment, MarketplaceFee (+145 more)
 
-### Community 377 - "Advanced Search Controller"
-Cohesion: 0.09
-Nodes (7): RecentSearchRepositoryInterface, AdvancedSearchController, V2AdvancedSearchController, AdvanceSearch, ModelsWithRoutesTrait, AdvancedSearchPermissionFilter, AdvancedSearchService
+### Community 151 - "Commission & Flash Deal Models"
+Cohesion: 0.02
+Nodes (30): {closure#6}(), LoyaltyPointTransaction, WalletTransaction, {closure#1}(), CustomerPointsWriter, {closure#1}(), {closure#1}(), {closure#2}() (+22 more)
 
-### Community 378 - "Market Message Languages"
-Cohesion: 0.09
-Nodes (7): MessageLanguage, MarketLanguage, {closure#1}(), LocalisedSettings, MarketPresentsItsLanguagesToVisitorsTest, {closure#1}(), {closure#2}()
-
-### Community 379 - "Admin Coupon Minimum Message"
-Cohesion: 0.07
-Nodes (5): StorefrontTestCase, AdminCouponMinimumMessageTest, CouponMessageKeysTest, WebCustomerOrderOwnershipTest, BuildsStorefrontAddressSchema
-
-### Community 380 - "Wallet Order Validation"
-Cohesion: 0.10
-Nodes (5): EmptyCartWalletOrderTest, WalletCurrencyConsistencyTest, WalletIsDebitedForAnOrderThatWasNeverWrittenTest, {closure#1}(), {closure#2}()
-
-### Community 381 - "Stock Adjustment Reasons"
-Cohesion: 0.08
-Nodes (6): AStockAdjustmentsReasonIsOneOfTheSevenTest, RefusesNonTestDatabasesTest, SellerApiPosCustomerFieldsTest, BuildsSellerApiOrders, BuildsSellerApiWorld, RefusesNonTestDatabases
-
-### Community 382 - "Seller Insights Notifications"
-Cohesion: 0.06
-Nodes (8): RefreshSellerInsights, SellerNotificationDelivery, {closure#1}(), {closure#3}(), SellerInsightEngine, SellerNotifier, SellerBaseline, SellerBaselineProvider
-
-### Community 383 - "Sitemap Generation"
-Cohesion: 0.06
-Nodes (17): {closure#12}(), {closure#15}(), {closure#1}(), SiteMapController, ConfigController, MaintenanceModeTrait, checkPostMaxFileSizeLimit(), checkUploadMaxFileSizeLimit() (+9 more)
-
-### Community 384 - "Analytics Event Tracking"
-Cohesion: 0.11
-Nodes (3): Analytics, AnalyticsEvent, ClientEventIngest
-
-### Community 385 - "Marketing Consent Unsubscribe"
-Cohesion: 0.09
-Nodes (7): MarketingUnsubscribeController, MarketingConsentChoice, MarketingConsentGate, {closure#1}(), MarketingConsentRecorder, MarketingConsentScope, MarketingSubject
-
-### Community 386 - "Vendor Ledger Chains"
-Cohesion: 0.06
-Nodes (13): AnEventIsAlreadyOnAnotherChain, LedgerChain, {closure#1}(), {closure#1}(), {closure#12}(), {closure#2}(), {closure#4}(), {closure#5}() (+5 more)
-
-### Community 388 - "Customs Duty Quoting"
-Cohesion: 0.11
-Nodes (4): CheckoutCustomsQuote, CustomsDuty, CustomsDutyQuote, CustomsDutyTest
-
-### Community 389 - "React DOM Event Dispatch"
-Cohesion: 0.06
-Nodes (47): accumulateDirectDispatches(), accumulateDirectDispatchesSingle(), accumulateDirectionalDispatches(), accumulateDispatches(), accumulateEnterLeaveDispatches(), accumulateInto(), accumulateTwoPhaseDispatches(), accumulateTwoPhaseDispatchesSingle() (+39 more)
-
-### Community 392 - "Channel Labels"
-Cohesion: 0.08
-Nodes (3): ChannelLabels, {closure#1}(), {closure#2}()
-
-### Community 393 - "Audited Query Builder"
-Cohesion: 0.09
-Nodes (9): AuditedBuilder, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), AuditTrailObserver, AuditTrail (+1 more)
-
-### Community 394 - "Coupon Repository"
-Cohesion: 0.07
-Nodes (5): Coupon, CouponRepository, CouponSpendOnTheAdminScreenTest, {closure#3}(), {closure#4}()
-
-### Community 395 - "Storefront Coupon Form Money"
-Cohesion: 0.11
-Nodes (3): localToDefaultCurrency(), usdToDefaultCurrencyForEditing(), StorefrontCouponFormMoneyTest
-
-### Community 396 - "Backup Scripts"
-Cohesion: 0.10
-Nodes (3): BackupScriptsTest, {closure#3}(), {closure#4}()
-
-### Community 399 - "Fixture Nullability Fidelity"
-Cohesion: 0.08
-Nodes (5): ColumnTypeFidelity, FixturesKeepProductionsNullabilityTest, HarnessColumnTypesMatchProductionTest, {closure#1}(), InlineTablesDoNotDivergeFurtherFromProductionTest
-
-### Community 400 - "MyFatoorah Payment Callbacks"
-Cohesion: 0.12
-Nodes (4): MyFatoorahController, MyFatoorahPaymentAttempt, MyFatoorahResponse, PaymentVerificationService
-
-### Community 401 - "Lodash Function Currying"
-Cohesion: 0.06
-Nodes (38): ary(), chain(), clone(), composeArgs(), composeArgsRight(), countHolders(), createBind(), createCtor() (+30 more)
-
-### Community 404 - "Staff Order Route Scoping"
-Cohesion: 0.09
-Nodes (6): StaffPeopleScreensTest, AssertsNarrowedOrderReads, {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}()
-
-### Community 405 - "Storefront Legal Review"
-Cohesion: 0.12
-Nodes (4): StorefrontLegalReviewCommand, StorefrontLegalReview, {closure#3}(), StorefrontLegalReviewTest
-
-### Community 406 - "Vendor Earning Report Export"
+### Community 152 - "Seller API v1 Controller"
 Cohesion: 0.05
-Nodes (4): VendorEarningReportExport, {closure#28}(), {closure#32}(), {closure#35}()
+Nodes (8): SegmentController, SettlementController, SlaController, PlatformPolicyController, SegmentResolver, SegmentRules, Policy, PolicyRegistry
 
-### Community 408 - "Address Schema Migrations"
+### Community 153 - "Digital Product Variation"
+Cohesion: 0.03
+Nodes (50): {closure#1}(), FulfillmentVerifyCommand, ProviderApiLog, M5aznClient, TorodFulfillmentClient, TorodLastmileClient, HttpResult, ProviderHttp (+42 more)
+
+### Community 154 - "Cart Marketing & Loyalty"
 Cohesion: 0.05
-Nodes (10): AddressMigrations, AddressSchema, {closure#1}(), {closure#2}(), {closure#1}(), {closure#2}(), {closure#2}(), {closure#1}() (+2 more)
+Nodes (4): SellerMarketRowBoundTest, SellerSignOutEndsTheSessionTest, {closure#4}(), SellerWhoAmITest
 
-### Community 410 - "Referral Discount Redemption"
+### Community 156 - "Order Repository"
 Cohesion: 0.08
-Nodes (12): ReferralDiscount, {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), OneReferralDiscountReaderTest, {closure#1}(), {closure#12}() (+4 more)
+Nodes (8): MyFatoorahReconcile, {closure#4}(), SettingsController, ConnectionTester, GatewayAvailability, GatewayConfigRepository, PaymentMethodCatalog, ReconciliationService
 
-### Community 411 - "Staff Permission Service"
-Cohesion: 0.06
-Nodes (21): StaffEveryCountryTransactions, StaffPermissionService, {closure#15}(), {closure#16}(), {closure#17}(), {closure#18}(), {closure#19}(), {closure#2}() (+13 more)
-
-### Community 412 - "React Event Hydration"
-Cohesion: 0.06
-Nodes (44): accumulateOrCreateContinuousQueuedReplayableEvent(), assertIsMounted(), attemptExplicitHydrationTarget(), attemptReplayContinuousQueuedEvent(), attemptReplayContinuousQueuedEventInMap(), attemptToDispatchEvent(), batchedEventUpdates(), batchedUpdates() (+36 more)
-
-### Community 417 - "Subscription Market Scope"
+### Community 157 - "Wallet & Safe Toast Tests"
 Cohesion: 0.07
-Nodes (9): NewsletterMarketScope, Subscription, SubscriptionRepository, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}() (+1 more)
+Nodes (20): StorefrontLegalDocument, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}() (+12 more)
 
-### Community 418 - "Product Code Indexing"
-Cohesion: 0.09
-Nodes (3): ProductCodeSites, ProductCodeDocTest, ProductCodeReadinessTest
+### Community 159 - "Export Route Inventory Tests"
+Cohesion: 0.06
+Nodes (4): VendorCouponChatAndPosShopOwnershipTest, VendorOrderHandlerOwnershipTest, VendorProductOwnershipTest, VendorReviewOwnershipTest
 
-### Community 419 - "Channel Market Settings"
+### Community 163 - "Amazon Connector"
 Cohesion: 0.08
-Nodes (4): ChannelAccountMarketStop, ChannelSettings, StorefrontSellingGate, ChannelMarketStopTest
+Nodes (18): {closure#15}(), {closure#16}(), {closure#17}(), {closure#18}(), {closure#19}(), {closure#2}(), {closure#20}(), {closure#21}() (+10 more)
 
-### Community 420 - "Storefront Push Topics"
-Cohesion: 0.11
-Nodes (5): {closure#3}(), StorefrontPushTopics, getFCMTopicListToSubscribe(), MarketPushTopicCaseMismatchTest, StorefrontMaintenancePushTest
+### Community 164 - "Auth Event Logging"
+Cohesion: 0.02
+Nodes (23): CartShippingRepositoryInterface, CategoryShippingCostRepositoryInterface, ShippingMethodRepositoryInterface, ShippingTypeRepositoryInterface, Chatting, Coupon, POS, POSOrder (+15 more)
 
-### Community 421 - "Market Till POS Gating"
-Cohesion: 0.12
-Nodes (3): TheTillOfAStoppedMarketSellsNothingTest, CartThreeDecimalPriceTest, StorefrontCheckoutSnapshotTest
-
-### Community 422 - "Saudi Continuity Tests"
-Cohesion: 0.08
-Nodes (9): {closure#1}(), {closure#14}(), {closure#15}(), {closure#17}(), {closure#2}(), {closure#3}(), {closure#6}(), {closure#9}() (+1 more)
-
-### Community 423 - "Product Batch Stock"
-Cohesion: 0.06
-Nodes (8): InsufficientStockException, {closure#3}(), ProductBatch, BatchService, BulkStockOperation, {closure#1}(), InventoryService, ModuleFlags
-
-### Community 424 - "Regulated Shipping Permissions"
-Cohesion: 0.06
-Nodes (23): ProductDestinationPermission, ProductDestinationPermission, ShippingRefusal, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#1}() (+15 more)
-
-### Community 425 - "SslCommerz Gateway"
-Cohesion: 0.08
-Nodes (3): AbstractSslCommerz, SslCommerzInterface, SslCommerzNotification
-
-### Community 426 - "Outbound Channel Sinks"
-Cohesion: 0.13
-Nodes (4): OutboundChannel, SinkTarget, {closure#11}(), StagingChannels
-
-### Community 431 - "Storefront Theme Cache Keys"
-Cohesion: 0.09
-Nodes (3): {closure#1}(), {closure#3}(), ThemeCacheKeysAreStorefrontAwareTest
-
-### Community 432 - "Payment Routing Rules"
-Cohesion: 0.12
-Nodes (4): PaymentRoutingService, payment_gateways(), PaymentMethodsFollowTheRoutingRulesTest, PaymentRoutingWithoutRulesTest
-
-### Community 434 - "Customer Fulfillment Presenter"
-Cohesion: 0.10
-Nodes (5): {closure#1}(), CustomerFulfillmentPresenter, FulfillmentAggregator, FulfillmentOrderGuard, StatusAndCheckoutGuardsTest
-
-### Community 435 - "Listing Requirements"
-Cohesion: 0.12
-Nodes (4): DescribesListingRequirements, ListingRequirements, TrendyolCategoryMapper, TrendyolCategoryRequirementsTest
-
-### Community 436 - "Migration Register Builder"
-Cohesion: 0.10
-Nodes (29): arrayConstantBody(), arrayHalves(), build(), classDocblock(), {closure#7}(), columnCall(), columnsCell(), columnsOf() (+21 more)
-
-### Community 437 - "React Hooks State"
-Cohesion: 0.06
-Nodes (40): areHookInputsEqual(), basicStateReducer(), calculateChangedBits(), createEventEmitter(), createFunctionComponentUpdateQueue(), createReactContext(), Provider(), getUniqueId() (+32 more)
-
-### Community 438 - "React Children Utilities"
-Cohesion: 0.06
-Nodes (41): baseHas(), cloneAndReplaceKey(), countChildren(), createFactoryWithValidation(), createLegacyRoot(), createPortal(), createPortal$1(), escape() (+33 more)
-
-### Community 439 - "Restock Budget Concurrency"
-Cohesion: 0.13
-Nodes (4): RestockBudgetConcurrencyTest, ReturnReceiptConcurrencyTest, ReturnReceiptTest, BuildsReturnReceiptSchema
-
-### Community 440 - "Market-Paused Job Queues"
-Cohesion: 0.09
-Nodes (4): StorefrontQueues, CreateJobsTable, APausedMarketsJobsWaitRatherThanVanishTest, StorefrontQueuesTest
-
-### Community 442 - "Panel Invoice Rendering"
+### Community 165 - "HTTP Middleware"
 Cohesion: 0.14
-Nodes (3): PanelInvoiceTest, PanelOrderDisplayTest, PanelPosOrderDisplayTest
+Nodes (7): AbandonedCartReminderMail, AbandonedCartConsentTest, {closure#3}(), MarketingConsentDormancyTest, MarketingConsentTestCase, {closure#2}(), {closure#4}()
 
-### Community 448 - "Address City/Region Controllers"
-Cohesion: 0.09
-Nodes (7): AddressCityController, AddressRegionController, AddressCatalogEditor, {closure#1}(), {closure#2}(), {closure#4}(), {closure#5}()
+### Community 166 - "Currency Switch Operator Tests"
+Cohesion: 0.05
+Nodes (17): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), FulfillmentPreflightCommand, TrustProxies, FulfillmentPreflight, PreflightCheck (+9 more)
 
-### Community 449 - "Address Form Requests"
+### Community 167 - "Address Backfill & City Match"
 Cohesion: 0.06
-Nodes (8): AddressActiveRequest, AddressCityRequest, AddressImportRequest, AddressModeRequest, AddressRegionRequest, LegacyCityDecisionRequest, TranslatesValidationMessages, ValidatesPlaceNames
+Nodes (9): {closure#8}(), {closure#8}(), WhenACancellationRefundsTheWallet, RefundConcurrencyTest, ARefundDecisionRecordsItselfTest, RefundSequentialGuardCharacterizationTest, VendorReturnAmountToWalletTest, WhenACancellationRefundsTheWalletTest (+1 more)
 
-### Community 450 - "Notification Attempt Claim"
-Cohesion: 0.10
-Nodes (5): {closure#1}(), MessageIdentity, NotificationAttemptClaim, NotificationAttemptLog, SendsWithinABudget
+### Community 169 - "Theme Publish Scheduling"
+Cohesion: 0.05
+Nodes (7): WalksTheDocsHub, ActionOnSecretDetectionIsWrittenDownTest, CoverageGapsRegisterTest, DeferredRiskRegisterIsReachableTest, ExecutiveAssessmentIsCurrentTest, ReuseClassificationIsTheSixClassesTest, TheHubAndStatusDescribeTodayTest
 
-### Community 451 - "Experience Page Builder"
-Cohesion: 0.10
-Nodes (7): ExperiencePageController, ExperiencePage, BuilderReadiness, {closure#2}(), {closure#3}(), {closure#4}(), ExperiencePageService
+### Community 170 - "Order Country Picker Tests"
+Cohesion: 0.03
+Nodes (14): RemoteImageFetcher, CommandsTest, M5aznAdapterDefaults, M5aznAdapterTest, M5aznCatalogSyncTest, M5aznImporterTest, {closure#1}(), {closure#2}() (+6 more)
 
-### Community 452 - "Loyalty Ledger Attribution"
-Cohesion: 0.11
-Nodes (17): {closure#2}(), {closure#5}(), {closure#8}(), {closure#1}(), {closure#10}(), {closure#11}(), {closure#2}(), {closure#3}() (+9 more)
+### Community 172 - "Health Check Probes"
+Cohesion: 0.07
+Nodes (31): {closure#8}(), ProductFormPrefill, cartAmount(), cartCurrencySymbol(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}() (+23 more)
 
-### Community 453 - "Seller Webhook Delivery"
-Cohesion: 0.09
-Nodes (8): {closure#5}(), {closure#6}(), SellerWebhookDelivery, SellerWebhookEventObserver, WebhookContract, SellerWebhookDispatcher, OutboundUrlGuard, GET /image-proxy()
-
-### Community 454 - "MyFatoorah Refunds"
-Cohesion: 0.09
-Nodes (4): MyFatoorahRefund, RefundMoney, {closure#1}(), RefundService
-
-### Community 456 - "Panel Customer Address View"
-Cohesion: 0.09
-Nodes (3): PanelCustomerViewTest, PanelUnmigratedStoreTest, ReturnCreditTest
-
-### Community 457 - "API Identity Isolation"
+### Community 173 - "Customer & Wallet Events"
 Cohesion: 0.08
-Nodes (3): IdentityIsolationTest, LevelsTwoAndThreeAreNotBuiltTest, RoutesTest
+Nodes (8): PlatformAdminAuditLog, {closure#1}(), PlatformAdminAuditChain, {closure#1}(), AuditChainTest, {closure#2}(), {closure#4}(), AuditChainHashTest
 
-### Community 462 - "Order Currency Backfill"
+### Community 174 - "Currency Cache & Till Tests"
 Cohesion: 0.13
-Nodes (3): BackfillOrderCurrency, OrderCurrencyBackfill, ExistingOrdersAreGivenTheirCurrencyTest
+Nodes (3): ReturnDecisionTest, ReturnLifecycleTest, ReturnsTestCase
 
-### Community 463 - "File Manager Upload"
-Cohesion: 0.07
-Nodes (9): FileManagerUploadRequest, {closure#1}(), {closure#11}(), {closure#13}(), {closure#19}(), {closure#24}(), {closure#3}(), __construct() (+1 more)
-
-### Community 464 - "Product Variant SKU"
-Cohesion: 0.14
-Nodes (3): {closure#6}(), ProductVariantSku, ProductVariantSkuTest
-
-### Community 465 - "Market Wallet Debit"
-Cohesion: 0.09
-Nodes (16): WalletOrderDebit, {closure#8}(), AWalletDebitIsCountedInTheMarketsMinorUnitTest, {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#2}() (+8 more)
-
-### Community 466 - "Storage Collector"
+### Community 175 - "Marketplace Operations"
 Cohesion: 0.11
-Nodes (8): {closure#3}(), {closure#4}(), {closure#6}(), {closure#7}(), {closure#8}(), {closure#9}(), StorageCollector, {closure#12}()
+Nodes (6): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), MonitoringRollup, Histogram
 
-### Community 467 - "Market Payment Readiness"
-Cohesion: 0.15
-Nodes (3): StorefrontPaymentReadiness, {closure#7}(), AMarketIsNotReadyWithoutAGatewayTest
+### Community 176 - "Ownership & Warehouse Markets"
+Cohesion: 0.04
+Nodes (83): after(), arrayEach(), arrayIncludes(), asciiToArray(), baseClamp(), baseFill(), baseFindIndex(), baseIndexOf() (+75 more)
 
-### Community 469 - "Storefront Brand Tests"
+### Community 177 - "Storefront Money & SEO Tests"
+Cohesion: 0.08
+Nodes (8): LedgerStatementShapeTest, MarketAccountBackfillTest, {closure#1}(), MarketAccountReconcilerTest, {closure#2}(), {closure#3}(), {closure#7}(), MarketShadowWriteTest
+
+### Community 178 - "Personal Data Scrub"
+Cohesion: 0.04
+Nodes (20): EscalateSellerIssues, RefreshSellerInsights, {closure#1}(), SellerInsight, SellerNotificationDelivery, {closure#1}(), {closure#2}(), {closure#1}() (+12 more)
+
+### Community 179 - "Staff Scope Console Tests"
+Cohesion: 0.17
+Nodes (9): MarketingStopReferralPushTest, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}() (+1 more)
+
+### Community 180 - "React DOM & Axios"
+Cohesion: 0.01
+Nodes (27): {closure#2}(), BrandClaimDocument, Chatting, DeliverySyriaParcel, DigitalProductPublishingHouse, FlashDealProduct, OrderDetail, {closure#1}() (+19 more)
+
+### Community 181 - "Cancellation Refund Tests"
+Cohesion: 0.04
+Nodes (5): PiiRedactor, {closure#1}(), FieldProfile, TorodPiiTest, PiiRedactorTest
+
+### Community 182 - "Staff Country Commands"
 Cohesion: 0.10
-Nodes (16): {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#2}() (+8 more)
+Nodes (7): Supplier, InvoiceResult, PurchaseOrderInvoiceLinksTest, {closure#2}(), PurchaseOrderLayersConcurrencyTest, SupplierAndVendorGoodsTest, BuildsPlatformProcurementSchema
 
-### Community 470 - "Order Address Snapshot"
-Cohesion: 0.12
-Nodes (7): auction_address_snapshot(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), OrderSnapshotTest
+### Community 183 - "Storefront Theme Activation Tests"
+Cohesion: 0.10
+Nodes (6): StaffCostRoutes, StaffIntegrationRoutes, StaffMarketplaceRoutes, StaffProductRoutes, StaffPromotionRoutes, StaffRouteIds
 
-### Community 474 - "Policy Registry Legal Separation"
-Cohesion: 0.09
-Nodes (3): PolicyRegistryLegalSeparationTest, {closure#3}(), NamesLegalDocumentTypes
+### Community 184 - "Withdrawal Method Repositories"
+Cohesion: 0.05
+Nodes (13): ShopIssueCounts, {closure#1}(), PlatformHealthService, PlatformLegalEntities, {closure#2}(), PlatformOrderExport, {closure#5}(), {closure#3}() (+5 more)
 
-### Community 475 - "POS Single Company"
-Cohesion: 0.18
-Nodes (4): {closure#6}(), {closure#7}(), {closure#8}(), PosSingleCompanyTest
+### Community 185 - "MFA Methods & Attempts"
+Cohesion: 0.08
+Nodes (33): MarketBalanceReader, {closure#4}(), {closure#2}(), {closure#7}(), {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}() (+25 more)
 
-### Community 476 - "GCC Migrations Contract"
-Cohesion: 0.12
-Nodes (6): {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#7}(), GccMigrationsContractTest
+### Community 186 - "Routing Actions"
+Cohesion: 0.04
+Nodes (19): AIProviderManager, PromptTemplateInterface, AIProviderException, AuctionDescriptionTemplate, AuctionSeoSectionTemplate, AuctionSetupTemplate, AuctionShippingPolicyTemplate, AuctionTitleTemplate (+11 more)
 
-### Community 477 - "Seller Issue Escalation"
-Cohesion: 0.09
-Nodes (12): EscalateSellerIssues, {closure#1}(), SellerInsight, {closure#2}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}() (+4 more)
+### Community 188 - "Fulfillment Preflight Command"
+Cohesion: 0.03
+Nodes (12): WhatAMarketsOwnGoodsAreFulfilledBy, WhatAnUnknownSourceDoes, CompatibilityCommandTest, MarketOwnGoodsSourceTest, NoAutomaticFallbackTest, OrderGuardAndStorefrontTest, OwnershipSnapshotSourceTest, OwnershipSnapshotTest (+4 more)
 
-### Community 478 - "Gateway Availability Check"
-Cohesion: 0.13
-Nodes (4): ConnectionTester, GatewayAvailability, GatewayConfigRepository, PaymentMethodCatalog
-
-### Community 484 - "Deep Link Attribution"
-Cohesion: 0.12
-Nodes (3): DeepLinkPublish, AppLinkService, AssociationFileWriter
-
-### Community 485 - "MyFatoorah Reconciliation"
+### Community 189 - "Torod City Discovery Tests"
 Cohesion: 0.06
-Nodes (15): MyFatoorahReconcile, AttemptStatus, Cancelled, Created, Expired, Failed, Mismatch, Paid (+7 more)
+Nodes (3): SellerApiOrderLineOwnershipTest, SellerApiPayoutOwnershipTest, SellerApiV2ProductListTest
 
-### Community 486 - "Market Account Repositories"
-Cohesion: 0.09
-Nodes (8): CustomerMarketLoyaltyAccountRepositoryInterface, CustomerMarketWalletAccountRepositoryInterface, MarketAccountRepositoryInterface, MarketAccountRow, CustomerMarketWalletAccount, CustomerMarketLoyaltyAccountRepository, CustomerMarketWalletAccountRepository, MarketAccountRepository
+### Community 190 - "Market Account Staging Tests"
+Cohesion: 0.21
+Nodes (4): {closure#2}(), {closure#5}(), {closure#8}(), MarketPointsStayInTheirMarketTest
 
-### Community 487 - "Integration Templates / Chatwoot"
+### Community 191 - "Admin Login & Roles"
+Cohesion: 0.02
+Nodes (5): {closure#64}(), Attribute, Author, AttributeRepository, AuthorRepository
+
+### Community 193 - "Overlay Deployment Tests"
 Cohesion: 0.10
-Nodes (5): {closure#2}(), IntegrationTemplateController, ChatwootService, NotificationAutomationService, RecordingChatwootService
+Nodes (6): WhenARefundWouldTakePointsBelowZero, {closure#5}(), LoyaltyEarnedInTheOrdersMarketTest, LoyaltyExchangeEndpointTest, LoyaltyPointCharacterizationTest, WhenARefundWouldTakePointsBelowZeroTest
 
-### Community 489 - "BNPL Eligibility"
-Cohesion: 0.10
-Nodes (7): BnplNotificationController, BnplAmountRange, BnplAuthorisation, BnplEligibility, {closure#1}(), BnplMode, BnplShipsClosedTest
+### Community 194 - "Storefront Legal Documents"
+Cohesion: 0.08
+Nodes (5): SellerReportController, OrderReportController, ProductReportController, ReportWindow, SellerReportService
 
-### Community 490 - "MyFatoorah Webhook Processing"
-Cohesion: 0.11
-Nodes (4): MyFatoorahWebhookEvent, WebhookProcessor, WebhookSignatureVerifier, WebhookSignatureTest
+### Community 195 - "PII Redactor"
+Cohesion: 0.03
+Nodes (6): {closure#12}(), {closure#36}(), {closure#40}(), {closure#41}(), {closure#48}(), {closure#70}()
 
-### Community 491 - "Analytics Event Recording"
-Cohesion: 0.10
-Nodes (3): EventRecorder, PathNormalizer, PrivacyGate
+### Community 196 - "Admin Route Auth Tests"
+Cohesion: 0.08
+Nodes (6): AccountDeletionKeepsLedgerTest, AccountDeletionKeepsTheRowAnOrderNamesTest, AGuestsOrderIsNotThisCustomersOngoingOrderTest, CustomerLedgerTestCase, LedgerTablesAreNeverEmptiedTest, BuildsCustomerLedgerSchema
 
-### Community 492 - "Marketing Consent"
-Cohesion: 0.13
-Nodes (5): {closure#1}(), {closure#2}(), CustomerMarketingConsent, {closure#1}(), MarketingUnsubscribeLinkTest
-
-### Community 493 - "Service Providers"
+### Community 197 - "Seller Market Gate Tests"
 Cohesion: 0.07
-Nodes (10): AddonServiceProvider, AnalyticsServiceProvider, BroadcastServiceProvider, ConfigServiceProvider, FulfillmentServiceProvider, MailConfigServiceProvider, ObserverServiceProvider, SellerCenterServiceProvider (+2 more)
+Nodes (6): {closure#1}(), SellerMarketScopeTest, SellerAppProductEditKeepsItsMarketTest, SellerAppProductMarketTest, SellerMarketDormancyTest, TheSellerAppIsToldWhichMarketsItMaySellInTest
 
-### Community 494 - "Storefront Banners"
+### Community 198 - "Fulfillment Preflight & Proxies"
+Cohesion: 0.03
+Nodes (21): StorefrontVisibilityCommand, Category, DealOfTheDay, CategoryRepository, {closure#2}(), {closure#6}(), DealOfTheDayRepository, StorefrontVisibility (+13 more)
+
+### Community 199 - "Email Template Management"
+Cohesion: 0.07
+Nodes (5): {closure#4}(), ProductCodeScope, {closure#2}(), {closure#6}(), ProductCodeScopeTest
+
+### Community 200 - "Address Catalog Admin"
+Cohesion: 0.06
+Nodes (12): AddonServiceProvider, AnalyticsServiceProvider, BroadcastServiceProvider, ConfigServiceProvider, FulfillmentServiceProvider, InterfaceServiceProvider, MailConfigServiceProvider, ObserverServiceProvider (+4 more)
+
+### Community 201 - "Market Orders Testing"
+Cohesion: 0.05
+Nodes (23): StorefrontAdminController, {closure#1}(), {closure#2}(), StorefrontDefaultController, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}() (+15 more)
+
+### Community 203 - "Gateway Statement Checks"
+Cohesion: 0.05
+Nodes (15): AddressBackfillLegacyCommand, AddressModeCommand, AddressStatusCommand, SkipsUntilAddressMigrated, AddressOverviewController, LegacyAddressController, AddressModeGate, AddressStatus (+7 more)
+
+### Community 204 - "Monitoring & API Resources"
+Cohesion: 0.08
+Nodes (7): PaymentsPanel, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), SearchIndexPanel
+
+### Community 205 - "Admin Search Permissions"
+Cohesion: 0.05
+Nodes (18): StorefrontPageMeta, {closure#9}(), {closure#3}(), index(), {closure#2}(), {closure#8}(), {closure#1}(), {closure#2}() (+10 more)
+
+### Community 206 - "Digital File Downloads"
 Cohesion: 0.13
-Nodes (4): businessPageUrl(), StorefrontBannerTest, StorefrontKillSwitchTest, StorefrontLegalLinksTest
+Nodes (6): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), OrderSnapshotTest
 
-### Community 495 - "Storefront Order Pages"
-Cohesion: 0.13
-Nodes (4): StorefrontOrderPagesTest, WebOrderPageMarketTest, BuildsStorefrontOrderPages, CarriesAFrozenCompany
+### Community 207 - "Vendor Order Editing"
+Cohesion: 0.05
+Nodes (21): AdminServiceInterface, AdminRoleRepositoryInterface, LoginController, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), CustomRoleController (+13 more)
 
-### Community 500 - "Seller SLA Evaluation"
-Cohesion: 0.11
-Nodes (5): EvaluateSellerSla, SellerOrderTimelineService, {closure#1}(), SlaService, OrderSlaProducer
-
-### Community 501 - "Product List Exports"
-Cohesion: 0.10
-Nodes (6): {closure#2}(), ProductListExport, RestockProductListExport, ProductExportCountryTest, {closure#1}(), {closure#2}()
-
-### Community 505 - "Stock Automation Triggers"
-Cohesion: 0.09
-Nodes (7): {closure#1}(), AutomationTrigger, LowStockTrigger, OutOfStockTrigger, RestockedTrigger, SelectsSimpleProducts, StaleStockTrigger
-
-### Community 506 - "API Exception Handling"
-Cohesion: 0.13
-Nodes (4): ApiException, ImageValidationException, ValidationException, AIResponseValidatorService
-
-### Community 514 - "Theme Copy To Market"
-Cohesion: 0.11
-Nodes (3): ThemeCopyToMarket, {closure#3}(), ThemePortabilityService
-
-### Community 516 - "Campaign Service"
+### Community 212 - "Transaction Report Export"
 Cohesion: 0.12
-Nodes (4): CampaignService, {closure#1}(), CampaignDestination, ShareLink
+Nodes (3): StorefrontPaymentMethodNotOfferedException, StorefrontPaymentMethods, StorefrontPaymentMethodsTest
 
-### Community 520 - "Market Row Selection"
+### Community 213 - "Catalog Code Readiness"
+Cohesion: 0.07
+Nodes (9): CategoryGovernanceService, CatalogIntegrityProducer, OrderStateProducer, PricingRiskProducer, ReturnsRiskProducer, ShippingExceptionProducer, StaleInventoryProducer, ImpactSignals (+1 more)
+
+### Community 215 - "Storefront Account Address"
+Cohesion: 0.10
+Nodes (3): OrderCompanyOnTheLivePathTest, VendorLedgerLegalEntityTest, BuildsSellerLedgerWorld
+
+### Community 216 - "Audit Immutability Tests"
+Cohesion: 0.07
+Nodes (15): PlatformAdminMfaChallenge, IssuedChallenge, PlatformAdminAudit, {closure#2}(), PlatformAdminAuthenticator, {closure#1}(), {closure#2}(), {closure#4}() (+7 more)
+
+### Community 217 - "Seller Automation Runs"
+Cohesion: 0.08
+Nodes (3): AFlashDealCountsOnlyItsOwnMarketsMembersTest, StorefrontAttributeVisibilityTest, StorefrontCatalogueVisibilityTest
+
+### Community 218 - "Vendor Settlements"
+Cohesion: 0.07
+Nodes (4): AppliedJournal, {closure#2}(), {closure#6}(), Deploy
+
+### Community 220 - "Sales Channel Decisions"
+Cohesion: 0.05
+Nodes (6): EveryExtensionTheCodeNeedsIsDeclaredTest, CiStrictModeSplitRunsEveryDirectoryTest, TheChunkedGateCoversEveryTestDirectoryTest, NoRefusalIsWrittenInEnglishForEveryReaderTest, AdminSourceHygieneTest, OrderWriterScannerTest
+
+### Community 221 - "Collection & Settlement Admin"
+Cohesion: 0.07
+Nodes (6): CommerceCampaignsTick, CampaignController, CampaignMarkets, CampaignResolver, CampaignRules, StorefrontThemeRenderer
+
+### Community 224 - "Admin Form Requests"
+Cohesion: 0.07
+Nodes (5): Redirect, RedirectRepository, SlugRedirectBelongsToItsMarketTest, StorefrontSeoRedirectTest, StorefrontSeoRedirectWebsiteTest
+
+### Community 225 - "Platform Health by Market"
+Cohesion: 0.07
+Nodes (22): AddressServicesTest, {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}() (+14 more)
+
+### Community 226 - "Theme Helpers"
+Cohesion: 0.05
+Nodes (8): AndroidPanel, IosPanel, {closure#1}(), {closure#2}(), {closure#6}(), MobileAppPanel, WebVitalsPanel, ReadsFoldedSeries
+
+### Community 227 - "Platform Write Scanner"
+Cohesion: 0.04
+Nodes (8): {closure#1}(), {closure#15}(), {closure#16}(), {closure#17}(), {closure#2}(), {closure#3}(), {closure#5}(), TrendyolConnectorTest
+
+### Community 228 - "Storefront Legal Text"
+Cohesion: 0.04
+Nodes (6): TorodAddressTestCase, TorodCityDiscoveryTest, TorodCityResolutionTest, TorodMatchingScreenTest, TorodPayloadTest, BuildsTorodDirectory
+
+### Community 229 - "Product Copy & Codes"
 Cohesion: 0.11
+Nodes (6): VendorSettlement, SettlementInOneCurrencyTest, SettlementOfAOneCurrencySellerTest, {closure#3}(), SettlementWithTheSwitchOffTest, WritesSellerLedger
+
+### Community 230 - "Order Currency Surfaces"
+Cohesion: 0.06
+Nodes (5): {closure#3}(), LedgerRowsAreNeverEditedTest, {closure#2}(), {closure#5}(), LedgerEditScanner
+
+### Community 231 - "Audit Chain Migrations"
+Cohesion: 0.07
+Nodes (6): SalesChannelsDecisionsCommand, ChannelPackageSplit, ChannelPackageSplits, {closure#10}(), PackageSplitPlan, {closure#1}()
+
+### Community 232 - "Fulfillment & Buyer Purge"
+Cohesion: 0.07
+Nodes (10): {closure#4}(), StorefrontLegalTextCommand, StorefrontLegalPublisher, StorefrontLegalReadiness, {closure#1}(), StorefrontLegalTextBoard, {closure#1}(), {closure#2}() (+2 more)
+
+### Community 233 - "Account Deletion Ledger"
+Cohesion: 0.04
+Nodes (14): SocialMediaRepositoryInterface, EmailTemplatesController, SocialMediaSettingsController, SocialMediaRequest, SocialMediaUpdateRequest, SocialMedia, EmailTemplatesRepository, SocialMediaRepository (+6 more)
+
+### Community 234 - "Stock Outbox Tests"
+Cohesion: 0.04
+Nodes (11): BlogDescriptionRequest, BlogSeoSectionRequest, BlogTitleRequest, GeneralSetupRequest, GenerateProductTitleSuggestionRequest, GenerateTitleFromImageRequest, ProductDescriptionAutoFillRequest, ProductPricingRequest (+3 more)
+
+### Community 235 - "Storefront Payment Currency"
+Cohesion: 0.06
+Nodes (61): addBasename(), addLeadingSlash(), clamp(), createBrowserHistory(), block(), checkDOMListeners(), createHref(), createKey() (+53 more)
+
+### Community 236 - "Notification Mail Accounts"
+Cohesion: 0.05
+Nodes (67): applyStyle(), applyStyleOnLoad(), arrow(), attachSuspenseRetryListeners(), attachToScrollParents(), castFunction(), clockwise(), commitHookEffectListUnmount() (+59 more)
+
+### Community 237 - "Payments Panel"
+Cohesion: 0.05
+Nodes (4): CompanyWebhookTakesOnlyItsOwnDeliveriesTest, MyFatoorahTestCase, SettlementAndWebhookTest, ThePlatformAddressConfirmsWhatExpectsItTest
+
+### Community 238 - "Storefront Default Commands"
+Cohesion: 0.05
+Nodes (10): StorefrontTaxApproveCommand, {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), StorefrontTaxCommand, {closure#6}(), StorefrontTax (+2 more)
+
+### Community 239 - "Storefront Payment Methods"
+Cohesion: 0.11
+Nodes (6): AIProductController, AIBlogController, AIProductController, AIProductController, ProductResponse, AIContentGeneratorService
+
+### Community 240 - "Resources & Market Balance"
+Cohesion: 0.07
+Nodes (3): Base32, MfaCommandsTest, Base32Test
+
+### Community 241 - "Remote Listing Sync"
+Cohesion: 0.08
+Nodes (5): NewProductCountryInStaffScope, BulkImportCountry, productMoney(), StaffNewProductCountryTest, AdminProductCountryTest
+
+### Community 242 - "Platform Admin Audit Chain"
+Cohesion: 0.06
+Nodes (6): AdminMailAccountScreenTest, MarketMailAccountTest, MarketPushAccountTest, AssertsNoLanguageFileWasWritten, {closure#1}(), BuildsNotificationProfiles
+
+### Community 243 - "Seller API Order Edit"
+Cohesion: 0.07
+Nodes (4): AnOperatorSwitchesTheCurrencyRefusalOnTest, EveryPaymentStartSurvivesAMissingBrandingRowTest, GatewayRefusesACurrencyItCannotTakeTest, PaymentCurrencyTestCase
+
+### Community 245 - "Storefront Choice Routing"
+Cohesion: 0.05
+Nodes (25): Operation, Cancel, Capture, Refund, BnplAttemptOperation, BnplPaymentAttempt, BnplAmountRange, BnplAuthorisation (+17 more)
+
+### Community 246 - "Deploy Journal"
+Cohesion: 0.08
+Nodes (10): PayoutController, VendorBankChangeLog, VendorPayoutRequest, {closure#1}(), {closure#3}(), {closure#5}(), {closure#7}(), {closure#9}() (+2 more)
+
+### Community 247 - "Attention Actions Queue"
+Cohesion: 0.10
+Nodes (3): ProductCopyRefused, ProductCopyToCountry, ProductCopyToCountryTest
+
+### Community 249 - "Platform Wallet Chain"
+Cohesion: 0.03
+Nodes (7): {closure#20}(), {closure#38}(), {closure#39}(), {closure#40}(), {closure#58}(), {closure#61}(), {closure#66}()
+
+### Community 250 - "Address Mode Status"
+Cohesion: 0.06
+Nodes (6): ReadsTheDiscoveryReports, EveryDiscoveryReportStatesItsBaseAndItsUnknownsTest, ReportOneTagsEveryFindingAndCountsThePzerosTest, TheDiscoveryMatricesStillResolveAgainstTheMergedTreeTest, ThePlansAndRegistersStillSayHowAndWhatIsOpenTest, TheProposalsAndTheGoNoGoAreStillMarkedForWhatTheyAreTest
+
+### Community 251 - "Admin Wallet Repository"
+Cohesion: 0.05
+Nodes (10): EvaluateSellerSla, OrderController, SellerOrderTimelineService, {closure#1}(), SlaService, {closure#3}(), OrderList, ListingQualityProducer (+2 more)
+
+### Community 253 - "Model Change Recording"
+Cohesion: 0.09
+Nodes (6): EmailTemplateKey, EmailTemplate, AMarketsOwnEmailTemplateTest, EmailTemplateBrandTest, EmailTemplateFooterTest, MarketSenderIdentityTest
+
+### Community 254 - "City Candidate Mapping"
+Cohesion: 0.10
 Nodes (5): HoldsAMarketsOwnRow, MarketChooser, MarketNotificationText, MarketWording, OperatorMarkets
 
-### Community 522 - "Seller V3 API Shapes"
+### Community 255 - "Shipping Rule Calculator"
 Cohesion: 0.06
-Nodes (33): files, order-breakdown.json, order-detail.json, order-list.json, order-shipment-holds.json, pos-product-list.json, product-list.json, refund-list.json (+25 more)
+Nodes (18): ChannelAttentionController, {closure#1}(), ChannelAttentionReview, AttentionActions, {closure#1}(), {closure#2}(), AttentionCollector, {closure#1}() (+10 more)
 
-### Community 523 - "PropTypes Type Checkers"
+### Community 256 - "Ledger Row Immutability"
 Cohesion: 0.10
-Nodes (34): createAnyTypeChecker(), createArrayOfTypeChecker(), validate(), createChainableTypeChecker(), checkType(), createElementTypeChecker(), validate(), createElementTypeTypeChecker() (+26 more)
+Nodes (3): AdminAddressTestCase, AdminLegacyBackfillTest, AdminLegacyReviewTest
 
-### Community 527 - "Coupon Use Count"
+### Community 257 - "Unsettled Payment Sweep"
 Cohesion: 0.09
-Nodes (4): MethodSource, OneCouponUseCountTest, OnePointsWriterTest, OneWalletWriterTest
+Nodes (7): add_fund_to_wallet_success(), WalletTopUpConcurrencyTest, NoMoneyMovesAtAnUndecidedFigureTest, {closure#1}(), {closure#2}(), ATopUpCreditsWhatWasPaidTest, WalletTopUpOncePerPaymentTest
 
-### Community 538 - "Product Shared Files"
-Cohesion: 0.06
-Nodes (11): {closure#13}(), {closure#14}(), {closure#15}(), {closure#29}(), {closure#31}(), {closure#4}(), {closure#5}(), {closure#6}() (+3 more)
-
-### Community 543 - "Cited Tests Reader"
-Cohesion: 0.13
-Nodes (4): {closure#1}(), ReadsCitedTests, GoNoGoTodayTest, ThreatModelTest
-
-### Community 544 - "Address Import"
-Cohesion: 0.13
-Nodes (5): AddressImportCommand, AddressImportController, AddressDataFiles, AddressImporter, {closure#1}()
-
-### Community 545 - "Fulfillment Channel Holds"
-Cohesion: 0.08
-Nodes (9): {closure#2}(), ReportsChannelHolds, {closure#1}(), MigrationsSection, NoChannelHolds, ChannelHoldsOnProviderStock, {closure#3}(), {closure#6}() (+1 more)
-
-### Community 549 - "GCC Feature Switches"
-Cohesion: 0.12
-Nodes (3): EveryGccSwitchShipsOffUnlessItIsDeclaredOnTest, CrossBorderPolicyTest, StorefrontLegalPageSlugsTest
-
-### Community 550 - "Staff Governance Routes"
+### Community 258 - "Seller Automation Actions"
 Cohesion: 0.09
-Nodes (3): StaffGovernanceRoutes, StaffGovernanceScreensTest, StaffGovernanceRouteScanner
+Nodes (3): StorefrontCouponCustomerViewTest, StorefrontCouponOnTheCustomersPagesTest, StorefrontCouponRedemptionTest
 
-### Community 552 - "React Child Reconciler"
-Cohesion: 0.20
-Nodes (32): ChildReconciler(), createChild(), deleteChild(), deleteRemainingChildren(), mapRemainingChildren(), placeChild(), placeSingleChild(), reconcileChildFibers() (+24 more)
-
-### Community 553 - "Channel Recipient Mapping"
-Cohesion: 0.15
-Nodes (12): ChannelRecipientTest, {closure#1}(), {closure#10}(), {closure#11}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}() (+4 more)
-
-### Community 558 - "Address SPL Lookup"
-Cohesion: 0.12
-Nodes (6): AddressFetchSplCommand, {closure#1}(), SplLookupsClient, {closure#1}(), SplLookupsConverter, SplLookupsException
-
-### Community 559 - "API Manifest"
-Cohesion: 0.12
-Nodes (3): ApiManifestCommand, ApiManifest, AuthResolver
-
-### Community 560 - "Admin Routes JSON Generation"
-Cohesion: 0.11
-Nodes (4): {closure#1}(), {closure#2}(), {closure#6}(), GenerateAdminRoutesJson
-
-### Community 561 - "Courier Withdrawal"
-Cohesion: 0.14
-Nodes (6): CourierWithdrawalFiling, BalanceDoesNotCover, Filed, NotAnAmount, {closure#1}(), PreciseNumber
-
-### Community 562 - "Return Logistics"
-Cohesion: 0.12
-Nodes (4): {closure#1}(), ReturnLogisticsService, {closure#1}(), CrossBorderReturn
-
-### Community 563 - "Control Tower Home"
-Cohesion: 0.13
-Nodes (8): ControlTowerController, {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), HomeController, ControlTowerService, DailyBriefingService
-
-### Community 564 - "HTML Sanitizer"
-Cohesion: 0.10
-Nodes (3): HtmlSanitizer, HtmlSanitizerTest, {closure#3}()
-
-### Community 565 - "API Code Example Generation"
-Cohesion: 0.11
-Nodes (4): {closure#3}(), {closure#4}(), PostmanGenerator, RuleTranslator
-
-### Community 566 - "Importer Result Scoping"
-Cohesion: 0.16
-Nodes (3): ImportResult, {closure#2}(), M5aznImporterCodeScopeTest
-
-### Community 569 - "Storefront Robots File"
-Cohesion: 0.13
-Nodes (3): StorefrontRobotsFile, {closure#1}(), TheRobotsFileNamesEveryMarketTest
-
-### Community 571 - "Per-Endpoint Search Scoping"
-Cohesion: 0.11
-Nodes (4): {closure#3}(), {closure#4}(), EverySearchEntryIsNarrowedPerEndpointTest, SellerPublicSerializationTest
-
-### Community 572 - "Test Language File Protection"
-Cohesion: 0.12
-Nodes (3): ATestRunLeavesTheLanguageFilesAloneTest, {closure#1}(), LanguageFiles
-
-### Community 576 - "Legal vs Operating Rules"
-Cohesion: 0.12
-Nodes (4): {closure#5}(), {closure#7}(), {closure#8}(), LegalVersusOperatingRulesTest
-
-### Community 577 - "Queued Work Storefront Context"
-Cohesion: 0.12
-Nodes (14): {closure#1}(), {closure#10}(), {closure#12}(), {closure#13}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}() (+6 more)
-
-### Community 580 - "Market Source Guard"
-Cohesion: 0.13
-Nodes (3): NoCountryFromSellerOrShopTest, StockNeverWritesPlatformTablesTest, NoSecondStockEngineTest
-
-### Community 581 - "Delivery Earns Points"
-Cohesion: 0.12
-Nodes (4): DeliveryEarnFacts, WhenADeliveryEarnsPoints, DeliveryMoneyFacts, WhenADeliveryNeedsItsMoneyFirst
-
-### Community 582 - "Courier Cash Collection"
-Cohesion: 0.12
-Nodes (8): CourierCashCollection, Collected, MoreThanCashInHand, NotAnAmount, NotThisSellersCourier, {closure#1}(), {closure#2}(), CollectingACouriersCashIsOneWriteTest
-
-### Community 583 - "Order Address Snapshot"
-Cohesion: 0.17
-Nodes (3): {closure#3}(), AddressSnapshot, AddressSnapshotLines
-
-### Community 584 - "Analytics Telemetry"
-Cohesion: 0.13
-Nodes (3): AnalyticsController, AnalyticsPermissionService, AnalyticsNavigation
-
-### Community 586 - "Shipping Customs Quote"
-Cohesion: 0.15
-Nodes (3): OrderCustomsQuote, ShippingScenarioMatrixTest, OrderCustomsQuoteTest
-
-### Community 588 - "Return Setting Permissions"
-Cohesion: 0.11
-Nodes (3): AccountReturnSettingPermissionTest, AdminAttentionScreenTest, ModulePermissionsTest
-
-### Community 593 - "GCC Seeder Tests"
-Cohesion: 0.10
-Nodes (3): {closure#1}(), {closure#2}(), GccStagingSeederTest
-
-### Community 597 - "Cart Marketing"
-Cohesion: 0.15
-Nodes (5): CartMarketingController, SendReferralRegistrationNotificationListener, {closure#4}(), CartMarketingMarkets, StorefrontMarketingStop
-
-### Community 598 - "Cross-Border Route Rates"
-Cohesion: 0.17
-Nodes (4): {closure#1}(), CrossBorderRouteRate, CrossBorderRouteRateBook, RouteRateNotRecorded
-
-### Community 599 - "Monitoring Dashboard"
-Cohesion: 0.14
-Nodes (3): MonitoringController, MonitoringNavigation, MonitoringPermissionService
-
-### Community 600 - "Stock Opportunities Policy"
-Cohesion: 0.13
-Nodes (3): OpportunityController, StockPolicy, Opportunities
-
-### Community 601 - "Analytic Scripts"
-Cohesion: 0.08
-Nodes (4): AnalyticScript, {closure#1}(), {closure#2}(), AnalyticScriptRepository
-
-### Community 602 - "Login Setup Config"
-Cohesion: 0.08
-Nodes (4): {closure#1}(), {closure#2}(), LoginSetup, LoginSetupRepository
-
-### Community 605 - "CI Workflow Steps"
-Cohesion: 0.17
-Nodes (29): steps, steps, steps, steps, steps, steps, steps, steps (+21 more)
-
-### Community 606 - "Referral Reward Idempotency"
-Cohesion: 0.12
-Nodes (3): {closure#1}(), {closure#3}(), BuildsReferralRewardWorld
-
-### Community 609 - "POS Till Pricing"
-Cohesion: 0.12
-Nodes (4): PosTillTestCase, TheReceiptAddsUpToWhatIsChargedTest, TheSixTillsPriceOneCartAlikeTest, TheTwoTillsChangeTheCounterCustomerAlikeTest
-
-### Community 618 - "Payment Gateway Status"
-Cohesion: 0.07
-Nodes (8): GatewayStatus, DigitalPaymentOff, DisabledByEnvironment, DisabledInAdmin, MissingApiKey, MissingWebhookSecret, Ready, UnsupportedCurrency
-
-### Community 619 - "MyFatoorah Payment Status"
-Cohesion: 0.13
-Nodes (4): MyFatoorahStatusController, {closure#1}(), {closure#2}(), PaymentSettlementService
-
-### Community 621 - "Robots Meta Content"
-Cohesion: 0.11
-Nodes (4): {closure#1}(), {closure#2}(), RobotsMetaContent, RobotsMetaContentRepository
-
-### Community 623 - "Admin Requests Panel"
-Cohesion: 0.13
-Nodes (3): {closure#1}(), {closure#3}(), RequestsPanel
-
-### Community 624 - "Invoice Line Parsing"
-Cohesion: 0.12
-Nodes (3): InvoiceLineParser, ParsedInvoiceLines, InvoiceLineParserTest
-
-### Community 626 - "Payment Reconciliation Helpers"
-Cohesion: 0.08
-Nodes (12): WhatWasPaidMatchesTheOrder, auction_cod_commission_fail(), auction_cod_commission_success(), auction_commission_payment_success(), auction_entry_fee_success(), {closure#11}(), {closure#7}(), config_settings() (+4 more)
-
-### Community 627 - "Admin Dashboard Counts"
-Cohesion: 0.12
-Nodes (4): {closure#1}(), {closure#4}(), Counts, Status
-
-### Community 629 - "React Hydration Internals"
-Cohesion: 0.09
-Nodes (28): canHydrateInstance(), canHydrateTextInstance(), createFiberFromHostInstanceForDeletion(), deleteHydratableInstance(), didNotFindHydratableContainerInstance(), didNotFindHydratableContainerTextInstance(), didNotFindHydratableInstance(), didNotFindHydratableSuspenseInstance() (+20 more)
-
-### Community 630 - "Build Overlay Release"
-Cohesion: 0.13
-Nodes (19): archive(), assertEveryOutsideFlagIsUsed(), assertScriptsAreTheOnesInTheRelease(), build(), changes(), checkChange(), checksums(), {closure#1}() (+11 more)
-
-### Community 641 - "Order Storefront Snapshot"
-Cohesion: 0.18
-Nodes (3): {closure#6}(), {closure#7}(), OrderStorefrontSnapshotTest
-
-### Community 646 - "Market Wallet Writers"
-Cohesion: 0.13
-Nodes (11): {closure#1}(), {closure#10}(), {closure#11}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#8}() (+3 more)
-
-### Community 647 - "Audit Citation Resolution"
-Cohesion: 0.15
-Nodes (6): AuditCitationsResolveTest, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}()
-
-### Community 649 - "Carrier Tracking Source"
+### Community 259 - "COD Allocation Policy"
 Cohesion: 0.14
 Nodes (5): {closure#95}(), ProductSource, {closure#5}(), {closure#9}(), ProductSourceListAndExportTest
 
-### Community 652 - "Live Traffic Panel"
-Cohesion: 0.16
-Nodes (3): {closure#1}(), {closure#2}(), LiveTrafficPanel
+### Community 261 - "Browser History Library"
+Cohesion: 0.02
+Nodes (31): {closure#1}(), {closure#2}(), FulfillmentSyncCommand, IntegrationMode, Live, Off, ReadOnly, {closure#1}() (+23 more)
 
-### Community 653 - "Payment Gateway Config"
-Cohesion: 0.14
-Nodes (3): GatewayConfig, PaymentInitiationService, {closure#3}()
-
-### Community 654 - "Messaging OTP Service"
-Cohesion: 0.16
-Nodes (3): LoggableMessagingPayload, ZenderOtpService, LoggableMessagingPayloadTest
-
-### Community 655 - "CI Test Sharding"
-Cohesion: 0.09
-Nodes (27): if, name, runs-on, strategy, timeout-minutes, SHARD_PATTERN, alter-time-measurement, lint (+19 more)
-
-### Community 665 - "Saudi Storefront Backfill"
-Cohesion: 0.18
-Nodes (3): StorefrontBackfillSaudiCommand, SaudiBackfill, SaudiBackfillTest
-
-### Community 666 - "BNPL Attempt Status"
-Cohesion: 0.09
-Nodes (15): AttemptStatus, Authorised, Cancelled, Captured, Created, Expired, Failed, Mismatch (+7 more)
-
-### Community 667 - "Platform Admin Audit Chain"
-Cohesion: 0.11
-Nodes (7): PlatformAdminAuditChainException, PlatformAdminAuditImmutableException, PlatformAdminAuditLogBuilder, PlatformAdminAuditLog, {closure#1}(), {closure#1}(), {closure#4}()
-
-### Community 668 - "Purchase Orders"
-Cohesion: 0.14
-Nodes (5): PurchaseOrder, PurchaseOrderItem, {closure#1}(), {closure#2}(), PurchaseOrderService
-
-### Community 669 - "Channel Taxonomy Mapping"
-Cohesion: 0.15
-Nodes (5): ChannelTaxonomyController, ChannelTaxonomyMap, ChannelTaxonomyMappings, {closure#1}(), {closure#3}()
-
-### Community 677 - "Marketplace Commission Ledger"
-Cohesion: 0.17
-Nodes (6): {closure#1}(), {closure#2}(), {closure#4}(), {closure#6}(), {closure#7}(), CommissionAndLedgerPerSubOrderLineTest
-
-### Community 681 - "Paymob Saudi Payment"
-Cohesion: 0.19
-Nodes (6): PaymobSaudiBaselineTest, myfatoorah_concurrency_order_hook(), myfatoorah_test_effect_count(), myfatoorah_test_record_effect(), myfatoorah_test_success_hook(), myfatoorah_test_throw_if_requested()
-
-### Community 687 - "Language Messages Writer"
-Cohesion: 0.12
-Nodes (4): {closure#2}(), {closure#8}(), FakeTranslationStream, LanguageMessagesWriterTest
-
-### Community 692 - "Storefront Order Write Gates"
-Cohesion: 0.15
-Nodes (4): {closure#3}(), {closure#6}(), {closure#8}(), StorefrontOrderWritersTest
-
-### Community 695 - "Abandoned Cart Settings"
-Cohesion: 0.18
-Nodes (3): AbandonedCartSettingsController, AbandonedCartService, {closure#2}()
-
-### Community 696 - "Product Tags"
-Cohesion: 0.09
-Nodes (5): TagRepositoryInterface, {closure#1}(), {closure#2}(), Tag, TagRepository
-
-### Community 699 - "Storefront Entity Visibility"
-Cohesion: 0.14
-Nodes (3): {closure#1}(), {closure#2}(), BuildsStorefrontVisibilityWorld
-
-### Community 702 - "Order Creator Registration"
-Cohesion: 0.11
-Nodes (3): {closure#2}(), OrderCreatorRegister, OrderCreatorsAreAccountedForTest
-
-### Community 703 - "Gateway Capability Registry"
-Cohesion: 0.14
-Nodes (3): {closure#1}(), GatewayCapabilityRegistry, BnplIsListedUnconfirmedTest
-
-### Community 704 - "PHP Comment Cleanup Tools"
-Cohesion: 0.14
-Nodes (11): analyze_blade(), analyze_php(), iter_files(), main(), clean_blank_lines(), iter_targets(), main(), process() (+3 more)
-
-### Community 705 - "Queued Notification Tests"
-Cohesion: 0.12
-Nodes (10): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#8}(), {closure#1}() (+2 more)
-
-### Community 712 - "Staff Job Inventory"
-Cohesion: 0.13
-Nodes (3): StaffJobInventoryTest, StaffJobInventory, StaffJobScanner
-
-### Community 722 - "Abandoned Cart Reminders"
-Cohesion: 0.11
-Nodes (10): {closure#1}(), SendAbandonedCartReminders, AbandonedCartReminder, MarketingUnsubscribeLink, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}() (+2 more)
-
-### Community 723 - "Courier Withdrawal Decisions"
-Cohesion: 0.22
-Nodes (5): WithdrawStatusUpdateEvent, {closure#2}(), ASellerDecidesACourierWithdrawalOnceTest, {closure#1}(), {closure#2}()
-
-### Community 724 - "Market Payment Methods"
-Cohesion: 0.13
-Nodes (6): StorefrontPaymentNotSupportedException, {closure#1}(), {closure#2}(), MethodsThisMarketCanCollectWith, ThreeDecimalGateways, GatewayCurrencyPolicy
-
-### Community 726 - "SEO Redirects"
-Cohesion: 0.12
-Nodes (5): RedirectResolverService, {closure#1}(), {closure#3}(), hit(), rules()
-
-### Community 732 - "CI Workflow Jobs"
+### Community 262 - "React DOM Internals"
 Cohesion: 0.08
-Nodes (24): name, runs-on, timeout-minutes, jobs, arabic-review-guard, leak-guard, overlay-signal, release-stage-rehearsal (+16 more)
+Nodes (17): ChecksPlatformAdminCommandInput, PlatformAdminMfaConfirmCommand, PlatformAdminMfaEnrollCommand, PlatformAdminMfaResetCommand, PlatformAdminMfaStatusCommand, PlatformAdminRevokeCommand, PlatformAdminRevokeTokensCommand, PlatformAdminMfaRefusedException (+9 more)
 
-### Community 746 - "Platform Table Isolation"
-Cohesion: 0.18
-Nodes (3): {closure#1}(), {closure#2}(), PlatformTablesStayThePlatformsTest
+### Community 263 - "Product Collections"
+Cohesion: 0.05
+Nodes (63): assertValidProps(), checkSelectPropTypes(), detachTracker(), diffHydratedProperties(), diffProperties(), ensureListeningTo(), expandShorthandMap(), flattenChildren() (+55 more)
 
-### Community 747 - "Vendor Registration Reasons"
-Cohesion: 0.13
-Nodes (4): VendorRegistrationReasonInterface, VendorRegistrationReasonController, VendorRegistrationReasonRepository, VendorRegistrationSettingService
+### Community 264 - "Vendor Ledger Entries"
+Cohesion: 0.04
+Nodes (22): LanguageController, MailController, LanguageRequest, LanguageService, MailService, PushNotificationService, autoTranslator(), autoTranslatorBatchedMode() (+14 more)
 
-### Community 748 - "Segment Management"
-Cohesion: 0.15
-Nodes (3): SegmentController, SegmentResolver, SegmentRules
+### Community 265 - "Address Services Tests"
+Cohesion: 0.09
+Nodes (5): AnalyticsController, AnalyticsReporting, Window, {closure#1}(), SectionReach
 
-### Community 749 - "Developer Portal"
-Cohesion: 0.17
-Nodes (3): DeveloperPortalController, DeveloperPortalPermissionService, PortalNavigation
+### Community 266 - "Admin Address Backfill"
+Cohesion: 0.08
+Nodes (8): {closure#93}(), AuditController, EnforceSellerMarketScope, EnsureSellerHoldsEveryMarket, ScopeVendorPanelToSellerMarkets, SellerAuditTrailService, SellerMarketListing, SellerMarketScope
 
-### Community 750 - "System Health Service"
-Cohesion: 0.12
-Nodes (8): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), SystemHealthService
+### Community 267 - "Market Refund & Replay"
+Cohesion: 0.05
+Nodes (16): LegacyColumnWidener, up(), up(), PilotServerColumnMigrationTest, {closure#4}(), {closure#1}(), {closure#2}(), {closure#3}() (+8 more)
 
-### Community 751 - "Database Seeders"
-Cohesion: 0.11
-Nodes (8): AdminRoleTable, AdminTable, BusinessSettingSeeder, DatabaseSeeder, SellerTableSeeder, AIDatabaseSeeder, BlogDatabaseSeeder, TaxModuleDatabaseSeeder
+### Community 268 - "Listing Publishing"
+Cohesion: 0.07
+Nodes (10): MessageIdentity, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), announce(), {closure#5}(), OneBusinessEventSendsOneMessageTest (+2 more)
 
-### Community 752 - "AI Provider Usage"
+### Community 269 - "Order Currency Surface Tests"
+Cohesion: 0.07
+Nodes (6): {closure#3}(), VendorLedgerEntry, {closure#10}(), {closure#3}(), OneEventIsCreditedOnceTest, VendorLedgerEntryTest
+
+### Community 270 - "Extension & Test Coverage"
+Cohesion: 0.08
+Nodes (8): BnplPaymentIntent, BnplProvider, BnplProviderOutcome, ABnplOrderIsReleasedOnlyOnAMatchingAuthorisationTest, {closure#1}(), ABnplProviderDouble, BnplCaptureCancelAndRefundHappenOnceTest, TheNotificationAddressBelievesNothingItIsToldTest
+
+### Community 272 - "Vendor Clearance Ownership"
+Cohesion: 0.05
+Nodes (6): AuctionAIContract, AIAuctionProductController, AIAuctionProductController, AuctionAIResponse, AuctionAIContentService, AuctionAIResponseParser
+
+### Community 273 - "Storefront Order History"
+Cohesion: 0.06
+Nodes (6): StorefrontCheckoutPageTest, StorefrontTestCase, StorefrontUnmigratedStoreTest, AdminCouponMinimumMessageTest, CouponMessageKeysTest, BuildsStorefrontAddressSchema
+
+### Community 276 - "Stock Concurrency Tests"
+Cohesion: 0.09
+Nodes (7): ConsoleOperator, AuditPruneCommandTest, {closure#11}(), {closure#4}(), {closure#5}(), {closure#7}(), ConsoleOperatorTest
+
+### Community 277 - "Torod Webhook Handling"
+Cohesion: 0.08
+Nodes (7): WarehouseMarkets, PlatformMarketConfiguration, PoolMarket, ChannelMarketMatch, AddressNotFound, SlugRedirectSuggester, StorefrontMarketRows
+
+### Community 278 - "Market Email Templates"
+Cohesion: 0.05
+Nodes (11): {closure#4}(), ColumnExpectation, ColumnFacts, ColumnFamily, CompatibilitySpec, {closure#5}(), JsonShape, {closure#1}() (+3 more)
+
+### Community 280 - "Column Schema Expectations"
+Cohesion: 0.04
+Nodes (21): StockSource, Manual, None, ProviderSync, PoolListings, DeliveredStoreOrders, {closure#10}(), {closure#13}() (+13 more)
+
+### Community 281 - "Money & Export Utilities"
 Cohesion: 0.14
-Nodes (4): UsageLimitException, AISetting, AISettingLog, CurrentAuthUser
+Nodes (4): StorefrontLegalDocumentObserver, {closure#1}(), {closure#2}(), StorefrontLegalPages
 
-### Community 762 - "Storefront Amount Settings"
-Cohesion: 0.13
-Nodes (21): {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}() (+13 more)
-
-### Community 763 - "Payment Gateway Readiness"
-Cohesion: 0.13
-Nodes (3): PortalReference, {closure#2}(), GatewayReadiness
-
-### Community 764 - "Storefront Legal Documents"
-Cohesion: 0.17
-Nodes (3): StorefrontLegalDocumentObserver, {closure#2}(), StorefrontLegalPages
-
-### Community 767 - "TOTP Authentication"
-Cohesion: 0.14
-Nodes (3): {closure#1}(), {closure#2}(), TotpTest
-
-### Community 785 - "Redirect Management"
-Cohesion: 0.20
-Nodes (3): RedirectRepositoryInterface, RedirectController, RedirectStoreRequest
-
-### Community 787 - "Order Export"
-Cohesion: 0.11
-Nodes (7): OrderExport, RefundRequestExport, {closure#2}(), {closure#3}(), {closure#5}(), {closure#14}(), {closure#17}()
-
-### Community 790 - "Payment Settlement Scope"
-Cohesion: 0.15
-Nodes (6): OneOrderPerPayment, PaymentSettlementScope, {closure#1}(), {closure#4}(), digital_payment_place_orders(), PaidSettlementOperations
-
-### Community 793 - "Atomic File Writing"
-Cohesion: 0.11
-Nodes (4): {closure#10}(), {closure#16}(), {closure#5}(), {closure#8}()
-
-### Community 795 - "Citation Checking"
-Cohesion: 0.15
-Nodes (12): againstTheRecord(), basesNamed(), citationsIn(), citesADocument(), commitIsHere(), linesAt(), markdownFiles(), resolvers() (+4 more)
-
-### Community 796 - "Arabic String Listing"
-Cohesion: 0.20
-Nodes (11): added_arabic(), already_on(), app_branches(), apps(), first_parents(), git(), main(), merged() (+3 more)
-
-### Community 805 - "Seller API Order Editing"
+### Community 282 - "POS Currency Totals"
 Cohesion: 0.10
-Nodes (13): {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}() (+5 more)
+Nodes (6): BrandClaim, BrandRegistryService, {closure#1}(), {closure#2}(), {closure#3}(), BrandComplianceProducer
 
-### Community 807 - "Six-Country Report Matrix"
-Cohesion: 0.18
-Nodes (5): {closure#11}(), {closure#15}(), {closure#3}(), {closure#5}(), StaffSixCountryReportMatrixTest
+### Community 283 - "React DOM Props"
+Cohesion: 0.07
+Nodes (10): SellerScorecardController, SellerVerificationController, SellerCenterController, SellerVerificationController, SellerCenterController, SellerScorecardController, SellerVerificationController, SellerCenterService (+2 more)
 
-### Community 809 - "Business Page Visibility Cache"
-Cohesion: 0.18
-Nodes (3): BusinessPageListCacheTest, BusinessPageVisibilityTest, BuildsBusinessPages
+### Community 284 - "Social Login Confirmation"
+Cohesion: 0.07
+Nodes (4): MarketPhone, CustomerPhone, CanonicalCustomerPhoneTest, MarketPhoneTest
 
-### Community 810 - "Wallet Loyalty CI Coverage"
-Cohesion: 0.16
-Nodes (4): CiWalletLoyaltyEngineCoverageTest, {closure#1}(), {closure#2}(), {closure#4}()
+### Community 286 - "Storefront Currency Readiness"
+Cohesion: 0.05
+Nodes (8): StaffCountryShippingScope, ShippingMethod, ShippingMethodRepository, {closure#2}(), ShippingRuleDrafts, StorefrontShippingMethods, StorefrontShippingReadiness, ShippingRuleDraftTest
 
-### Community 811 - "Duplicate Identity Report"
-Cohesion: 0.15
-Nodes (3): IdentityDuplicateReportCommand, {closure#2}(), DuplicateIdentityReport
+### Community 287 - "Address Channel Catalog"
+Cohesion: 0.07
+Nodes (10): process(), ALanguageFileThatMovedIsNeverCalledPristineTest, CiLanguageFilesStayUnchangedTest, {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}() (+2 more)
 
-### Community 812 - "Shipping Zone Rates"
-Cohesion: 0.18
-Nodes (4): ShippingZone, ShippingRateService, DestinationShippingCost, {closure#2}()
+### Community 288 - "Vendor Transaction Export"
+Cohesion: 0.08
+Nodes (3): AnswerShapesTest, BuildsSellerMarketWorld, GrantsSellerMarkets
 
-### Community 813 - "Sidebar Pin Controller"
-Cohesion: 0.16
-Nodes (3): V2SidebarPinController, V2SidebarPinController, V2SidebarPin
+### Community 289 - "Campaign & Customer Segments"
+Cohesion: 0.05
+Nodes (19): OpportunityController, SearchController, SellerCenterComposer, {closure#1}(), {closure#8}(), {closure#2}(), Opportunities, IssueAction (+11 more)
 
-### Community 814 - "Product SEO"
-Cohesion: 0.12
-Nodes (3): {closure#1}(), ProductSeo, ProductSeoRepository
+### Community 294 - "Seller Search & Issues"
+Cohesion: 0.08
+Nodes (6): {closure#1}(), {closure#4}(), {closure#6}(), {closure#8}(), MarketDrillDownsTest, BuildsInventoryHolds
 
-### Community 816 - "Commerce Instrumentation"
+### Community 295 - "Wallet Credit Minor Units"
+Cohesion: 0.07
+Nodes (4): GatewayCurrencyDecision, PaymentGatewayCatalog, AddingAGatewayCannotDuplicateOneTest, PaymentGatewayCatalogTest
+
+### Community 296 - "Product Copy to Country"
+Cohesion: 0.05
+Nodes (8): HideListingAction, PublishListingAction, SetDiscountAction, AutomationAction, {closure#1}(), {closure#2}(), {closure#3}(), SettingField
+
+### Community 297 - "Analytics Reporting"
+Cohesion: 0.08
+Nodes (5): TheTillsReceiptScreenHasOneOwnerTest, TheTwoTillsDiscountACartAlikeTest, TheTwoTillsKeepTheirCartTabsAlikeTest, TheTwoTillsQuickViewALineAlikeTest, TheTwoTillsTakeACouponAlikeTest
+
+### Community 298 - "Seller Audit Trail"
+Cohesion: 0.04
+Nodes (7): NoonOrderConcurrencyTest, ChannelPoolMarketTest, ChannelRecipientTest, {closure#10}(), {closure#3}(), {closure#4}(), {closure#7}()
+
+### Community 300 - "Payment Refund Accounts"
+Cohesion: 0.08
+Nodes (4): {closure#2}(), MarketAccountExpandMigrationTest, MarketAccountSharingKeyTest, CapturesTableState
+
+### Community 301 - "Seller Held Shipments"
+Cohesion: 0.08
+Nodes (11): {closure#2}(), {closure#5}(), SellerIntegrationController, SellerWebhook, SellerWebhookDelivery, SellerWebhookEventObserver, WebhookContract, {closure#1}() (+3 more)
+
+### Community 302 - "Seller Market Scoping"
+Cohesion: 0.06
+Nodes (14): CollectionController, ProductCollection, CollectionResolver, CollectionRuleRegistry, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}() (+6 more)
+
+### Community 303 - "Seller Password Reset"
+Cohesion: 0.10
+Nodes (4): {closure#59}(), {closure#5}(), OrderEditService, orderMoney()
+
+### Community 304 - "Vendor Shipping Cost Ownership"
+Cohesion: 0.09
+Nodes (16): WalletOrderDebit, {closure#8}(), AWalletDebitIsCountedInTheMarketsMinorUnitTest, {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#2}() (+8 more)
+
+### Community 308 - "Pilot Server Compatibility"
+Cohesion: 0.06
+Nodes (5): {closure#1}(), MoneyColumnPrecisionScanner, HarnessFixturesAgreeWhereProductionIsSilentTest, HarnessMoneyColumnsMatchProductionTest, OrderMoneyColumnsAreAllCastTest
+
+### Community 309 - "Admin Module Gates"
+Cohesion: 0.08
+Nodes (9): {closure#1}(), ReturnShipment, StockMovement, {closure#1}(), ReturnLogisticsService, {closure#1}(), CrossBorderReturn, RestockThroughTheRealRoutesTest (+1 more)
+
+### Community 310 - "BNPL Payment Operations"
+Cohesion: 0.05
+Nodes (47): dependencies, @msishariful/claude-usage-cli@^1.1.0, devDependencies, axios@^0.19, bootstrap@^4.0.0, cross-env@^7.0, jquery@^3.2, laravel-mix@^5.0.1 (+39 more)
+
+### Community 311 - "Provider City Resolution"
+Cohesion: 0.09
+Nodes (10): CitySyncVerdict, Failed, Full, Partial, CityListRead, {closure#1}(), {closure#3}(), {closure#4}() (+2 more)
+
+### Community 313 - "Platform Admin Console"
+Cohesion: 0.07
+Nodes (4): PlatformAlertService, PlatformMarketDirectory, PlatformMarkets, ConfigDefaultsTest
+
+### Community 315 - "Seller API Permission Gates"
+Cohesion: 0.09
+Nodes (5): StorefrontLegalReviewCommand, StorefrontDecisionRecord, StorefrontLegalReview, {closure#3}(), StorefrontLegalReviewTest
+
+### Community 316 - "Channel Order Status"
+Cohesion: 0.09
+Nodes (8): AppBuilderController, ExperiencePageController, ExperiencePage, BuilderReadiness, {closure#2}(), {closure#3}(), {closure#4}(), ExperiencePageService
+
+### Community 319 - "Bulk Import Prefill"
+Cohesion: 0.09
+Nodes (4): CustomerAuthTestCase, CustomerVerificationPageTest, OneAccountSignsInOnBothSurfacesTest, BuildsCustomerAuthSchema
+
+### Community 322 - "Gateway Currency Support"
+Cohesion: 0.09
+Nodes (10): MarketingUnsubscribeController, {closure#1}(), {closure#2}(), CustomerMarketingConsent, MarketingConsentChoice, MarketingConsentGate, {closure#1}(), MarketingConsentRecorder (+2 more)
+
+### Community 323 - "Channel Order Mapping"
+Cohesion: 0.09
+Nodes (7): {closure#3}(), {closure#4}(), {closure#5}(), {closure#2}(), StorefrontPushTopics, MarketPushTopicCaseMismatchTest, StorefrontMaintenancePushTest
+
+### Community 324 - "Referral Reward Delivery"
 Cohesion: 0.14
-Nodes (13): {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}() (+5 more)
+Nodes (4): TheGatewayAccountBelongsToTheSellingCompanyTest, PaymentBelongsToACompanyAccountTest, PaymentRecordsItsConfirmationAddressTest, BuildsCompanyGatewayAccounts
 
-### Community 818 - "Coupon Eligible Items"
-Cohesion: 0.17
-Nodes (3): CouponEligibleItems, {closure#13}(), StrictModeTest
+### Community 329 - "Refund Original Payment"
+Cohesion: 0.07
+Nodes (10): RebuildProductSearchIndex, ProductSearchIndexObserver, ArabicTextNormalizer, {closure#2}(), ProductSearchIndexer, {closure#1}(), {closure#2}(), {closure#3}() (+2 more)
 
-### Community 823 - "Paid Callback Order Build"
-Cohesion: 0.16
-Nodes (3): {closure#4}(), {closure#6}(), PaidCallbackBuildsOneOrderTest
+### Community 331 - "Product Code Lookup Guard"
+Cohesion: 0.08
+Nodes (9): AuditedBuilder, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), AuditTrailObserver, AuditTrail (+1 more)
 
-### Community 834 - "Saudi Route Surface"
-Cohesion: 0.18
-Nodes (5): {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), SaudiRouteSurfaceTest
-
-### Community 836 - "Test Criteria Tree"
-Cohesion: 0.22
-Nodes (3): {closure#1}(), {closure#2}(), EveryTestACriterionNamesIsInTheTreeTest
-
-### Community 837 - "Product Price Change Tracking"
-Cohesion: 0.19
-Nodes (4): {closure#3}(), ProductPriceChange, ProductPriceObserver, PriceChangeRecorder
-
-### Community 838 - "Chatting Request Validation"
-Cohesion: 0.12
-Nodes (4): ChattingRequest, ChattingRequest, ChattingRequest, checkServerUploadMaxFileSizeInMB()
-
-### Community 842 - "Environment File Settings"
-Cohesion: 0.15
-Nodes (4): EnvironmentFile, {closure#4}(), {closure#5}(), {closure#6}()
-
-### Community 847 - "Refund Status Vocabulary"
-Cohesion: 0.25
-Nodes (3): ARefundRequestsStatusIsOneOfTheFourTest, {closure#1}(), {closure#2}()
-
-### Community 848 - "Loyalty Point Crediting"
-Cohesion: 0.27
-Nodes (3): {closure#1}(), {closure#2}(), TheLoyaltyDecisionReachesTheRealEndpointsTest
-
-### Community 871 - "Order Tax Row Reconciliation"
-Cohesion: 0.18
-Nodes (3): OrderTaxRowsReconcileCommand, {closure#3}(), OrderTaxRowsReconciler
-
-### Community 872 - "Platform Admin Gate"
-Cohesion: 0.19
-Nodes (4): PlatformAdminDormantException, MeController, PlatformAdminGate, PlatformAdminContract
-
-### Community 873 - "User Loyalty Controller"
-Cohesion: 0.14
-Nodes (3): {closure#6}(), UserLoyaltyController, PointsToWalletConversion
-
-### Community 874 - "Route Service Rate Limiting"
-Cohesion: 0.14
-Nodes (9): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#4}() (+1 more)
-
-### Community 879 - "Wallet Minor Units"
-Cohesion: 0.20
-Nodes (13): WalletMinorUnit, {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#2}(), {closure#3}() (+5 more)
-
-### Community 887 - "Order ID Generation"
-Cohesion: 0.18
-Nodes (3): {closure#4}(), {closure#5}(), OrderIdPickerTest
-
-### Community 888 - "Home Page Blade Partials"
+### Community 332 - "Seller API Answer Shapes"
 Cohesion: 0.11
-Nodes (17): auction.web-views.partials._auction-home-slider, layouts.front-end.app, web-views.partials._banner-grid, web-views.partials._feature-product, web-views.partials._product-card-1, web-views.partials._best-selling, web-views.partials._category-section-home, web-views.partials._category-wise-product (+9 more)
+Nodes (5): ChannelShipmentSend, ChannelShipmentSends, {closure#1}(), ShipmentSendPermission, ChannelShipmentSendsTest
 
-### Community 889 - "Release & Saudi Baseline CI"
-Cohesion: 0.14
-Nodes (15): fail(), git(), rehearse_release_stages.sh script, withTheHotfix(), GOLDEN_DIRECTORY, MARKER, saudi-baseline-guard.sh script, concurrency (+7 more)
+### Community 333 - "Money Column Precision Scan"
+Cohesion: 0.07
+Nodes (9): PlatformAdminDevice, PlatformAdminServiceProvider, {closure#1}(), PlatformAdminDevices, PlatformAdminPushIsNotConfigured, PlatformAdminPushTransport, PlatformAdminTopics, PlatformAlertPush (+1 more)
 
-### Community 890 - "Implementation Tracker Generator"
+### Community 334 - "City Sync Reading"
+Cohesion: 0.12
+Nodes (3): EveryGccSwitchShipsOffUnlessItIsDeclaredOnTest, CrossBorderPolicyTest, StorefrontLegalPageSlugsTest
+
+### Community 335 - "Market Gateway Confirmation"
+Cohesion: 0.04
+Nodes (50): require, aws/aws-sdk-php, barryvdh/laravel-dompdf, brian2694/laravel-toastr, devrabiul/laravel-geo-genius, devrabiul/laravel-toaster-magic, doctrine/dbal, ext-bcmath (+42 more)
+
+### Community 336 - "Vendor Payout Service"
+Cohesion: 0.11
+Nodes (8): CityResolutionStatus, Ambiguous, PendingReview, Resolved, Unmapped, CityResolution, ProviderCityCountry, TorodCityResolver
+
+### Community 339 - "Delivery Zip Code Repository"
+Cohesion: 0.10
+Nodes (5): MessageLanguage, MarketLanguage, MarketPresentsItsLanguagesToVisitorsTest, {closure#1}(), {closure#2}()
+
+### Community 340 - "Frontend Package Dependencies"
+Cohesion: 0.11
+Nodes (11): AllocationMember, AllocationResult, {closure#1}(), {closure#1}(), {closure#3}(), {closure#4}(), {closure#5}(), StockAllocator (+3 more)
+
+### Community 341 - "Referral Reward Idempotency"
+Cohesion: 0.05
+Nodes (46): devDependencies, axios@^1.1.2, laravel-vite-plugin@^0.7.5, postcss@^8.3.7, sass@^1.69.5, vite@^4.0.0, axios, laravel-vite-plugin (+38 more)
+
+### Community 344 - "Campaign Attribution Engine"
+Cohesion: 0.05
+Nodes (12): HomeController, EntityPageBannerService, {closure#25}(), CacheManagerTrait, {closure#2}(), {closure#49}(), getProductMaxUnitPriceRange(), cacheForgetInEveryStorefront() (+4 more)
+
+### Community 345 - "Shipment Decision Scheduler"
+Cohesion: 0.05
+Nodes (9): AmazonListingMapper, RemoteListing, {closure#11}(), ListingSyncService, ProductMatcher, TrendyolListingMapper, ChannelProductMatcherCountryTest, EveryAmazonMarketplaceIsAccountedForTest (+1 more)
+
+### Community 346 - "Payment Storefront Context"
+Cohesion: 0.11
+Nodes (4): ProductCodeIndex, down(), up(), ProductCodeIndexTest
+
+### Community 347 - "Torod Order Field Mapping"
+Cohesion: 0.05
+Nodes (27): {closure#31}(), BrandManager, getProductMinUnitPriceRange(), {closure#15}(), {closure#6}(), {closure#10}(), {closure#11}(), {closure#13}() (+19 more)
+
+### Community 350 - "Storefront Legal Text Command"
+Cohesion: 0.02
+Nodes (32): ProviderCatalogItem, CapabilityState, ReadinessReport, FieldMapStore, M5aznAdapter, M5aznPayloadBuilder, {closure#3}(), M5aznProductImporter (+24 more)
+
+### Community 351 - "Seller Bulk Jobs"
+Cohesion: 0.15
+Nodes (3): {closure#1}(), RegulatedShippingGate, RegulatedShippingGateTest
+
+### Community 352 - "Review Repository"
+Cohesion: 0.07
+Nodes (3): EndpointHealthService, ApisPanel, {closure#1}()
+
+### Community 353 - "Market Phone Numbers"
+Cohesion: 0.12
+Nodes (10): ReferralDiscount, {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), OneReferralDiscountReaderTest, {closure#12}(), {closure#13}() (+2 more)
+
+### Community 354 - "Inventory Integrity Panel"
+Cohesion: 0.06
+Nodes (47): accumulateDirectDispatches(), accumulateDirectDispatchesSingle(), accumulateDirectionalDispatches(), accumulateDispatches(), accumulateEnterLeaveDispatches(), accumulateInto(), accumulateTwoPhaseDispatches(), accumulateTwoPhaseDispatchesSingle() (+39 more)
+
+### Community 356 - "Panel Order Address Edit"
+Cohesion: 0.09
+Nodes (4): FileManagerController, ArchiveReport, FileManagerService, {closure#1}()
+
+### Community 357 - "Customer Auth Verification"
+Cohesion: 0.06
+Nodes (10): FileManagerUploadRequest, {closure#1}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#19}(), {closure#24}(), {closure#3}() (+2 more)
+
+### Community 358 - "Account Deletion Ledger"
+Cohesion: 0.06
+Nodes (11): MfaMethod, RecoveryCode, Totp, {closure#1}(), {closure#1}(), PlatformAdminToken, {closure#1}(), PlatformAdminSession (+3 more)
+
+### Community 359 - "Torod City Sync"
+Cohesion: 0.05
+Nodes (5): MetricResolver, AlertsPanel, {closure#1}(), {closure#27}(), {closure#5}()
+
+### Community 360 - "Delivery Man Withdrawals"
+Cohesion: 0.02
+Nodes (48): SalesChannelsCheckPlatformSchemaCommand, SalesChannelsDispatchCommand, ListingLinker, ExternalOrderMapping, {closure#1}(), {closure#2}(), SalesChannelsServiceProvider, ProviderParcels (+40 more)
+
+### Community 362 - "Storefront Stop Continuity"
+Cohesion: 0.07
+Nodes (4): VendorDashboardCountsOnlyTheSellersOwnOrdersTest, SellerRevenueDormancyPinTest, SellerRevenueNamesItsCurrencyTest, SellsInSeveralCurrencies
+
+### Community 363 - "Withdraw Boundary Rounding"
+Cohesion: 0.08
+Nodes (5): ColumnTypeFidelity, FixturesKeepProductionsNullabilityTest, HarnessColumnTypesMatchProductionTest, {closure#1}(), InlineTablesDoNotDivergeFurtherFromProductionTest
+
+### Community 364 - "Channel Shipment Sends"
+Cohesion: 0.12
+Nodes (3): Analytics, AnalyticsEvent, ClientEventIngest
+
+### Community 365 - "Advanced Search Notifications"
+Cohesion: 0.04
+Nodes (34): {closure#1}(), {closure#11}(), {closure#12}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#6}(), {closure#7}() (+26 more)
+
+### Community 367 - "Channel Sync Runner"
+Cohesion: 0.06
+Nodes (38): ary(), chain(), clone(), composeArgs(), composeArgsRight(), countHolders(), createBind(), createCtor() (+30 more)
+
+### Community 368 - "Backend Composer Dependencies"
+Cohesion: 0.10
+Nodes (3): BackupScriptsTest, {closure#3}(), {closure#4}()
+
+### Community 369 - "Customer Table Migration Safety"
+Cohesion: 0.09
+Nodes (12): {closure#1}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#5}() (+4 more)
+
+### Community 372 - "Seller Revenue Currency Metrics"
+Cohesion: 0.09
+Nodes (6): MyFatoorahController, MyFatoorahStatusController, MyFatoorahPaymentAttempt, {closure#1}(), {closure#2}(), PaymentSettlementService
+
+### Community 374 - "AI Module Dependencies"
+Cohesion: 0.05
+Nodes (9): EnvironmentSettingsController, SoftwareUpdateController, InstallController, SharedController, UpdateController, SoftwareUpdateRequest, UpdatePurchaseCodeRequest, InstallationTrail (+1 more)
+
+### Community 375 - "Health & Legal Alerts"
 Cohesion: 0.17
-Nodes (12): apply_override(), card(), gap_numbers(), _judged(), _judged_from(), load_all(), main(), md_escape() (+4 more)
+Nodes (4): {closure#1}(), CrossBorderRouteRate, CrossBorderRouteRateBook, RouteRateNotRecorded
 
-### Community 893 - "Attribute Option Values"
-Cohesion: 0.21
-Nodes (5): AttributeOptionValueScreenTest, {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}()
+### Community 376 - "Checkout Legal Acceptance"
+Cohesion: 0.10
+Nodes (3): InventoryController, StockPolicy, InventoryList
 
-### Community 899 - "Saudi-Size Dataset Overview"
+### Community 379 - "Admin Coupon Minimum Message"
+Cohesion: 0.02
+Nodes (3): PublishingHouse, PublishingHouseRepository, PriceFilter
+
+### Community 380 - "Wallet Order Validation"
+Cohesion: 0.06
+Nodes (44): accumulateOrCreateContinuousQueuedReplayableEvent(), assertIsMounted(), attemptExplicitHydrationTarget(), attemptReplayContinuousQueuedEvent(), attemptReplayContinuousQueuedEventInMap(), attemptToDispatchEvent(), batchedEventUpdates(), batchedUpdates() (+36 more)
+
+### Community 381 - "Stock Adjustment Reasons"
+Cohesion: 0.05
+Nodes (21): {closure#1}(), {closure#2}(), {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#2}(), {closure#3}() (+13 more)
+
+### Community 382 - "Seller Insights Notifications"
 Cohesion: 0.16
-Nodes (5): {closure#2}(), {closure#4}(), {closure#6}(), {closure#7}(), OverviewOnASaudiSizeDatasetTest
+Nodes (4): {closure#6}(), {closure#7}(), {closure#8}(), PosSingleCompanyTest
 
-### Community 916 - "Seller Pricing Policy"
+### Community 383 - "Sitemap Generation"
+Cohesion: 0.11
+Nodes (6): RunStuckSellerBulkJobs, {closure#2}(), SellerBulkJob, BulkOperation, {closure#1}(), SellerBulkJobService
+
+### Community 384 - "Analytics Event Tracking"
+Cohesion: 0.10
+Nodes (5): MyFatoorahWebhookController, MyFatoorahWebhookEvent, WebhookProcessor, WebhookSignatureVerifier, WebhookSignatureTest
+
+### Community 385 - "Marketing Consent Unsubscribe"
+Cohesion: 0.13
+Nodes (4): PaymentRoutingService, payment_gateways(), PaymentMethodsFollowTheRoutingRulesTest, PaymentRoutingWithoutRulesTest
+
+### Community 386 - "Vendor Ledger Chains"
+Cohesion: 0.05
+Nodes (12): IssueController, {closure#1}(), {closure#4}(), Counts, {closure#2}(), {closure#3}(), {closure#4}(), IssueList (+4 more)
+
+### Community 387 - "API Documentation Panel"
+Cohesion: 0.02
+Nodes (51): {closure#1}(), ProviderCode, M5azn, TorodPoint, {closure#6}(), ProviderSyncState, M5aznFieldMaps, TorodFieldMaps (+43 more)
+
+### Community 388 - "Customs Duty Quoting"
+Cohesion: 0.11
+Nodes (3): localToDefaultCurrency(), usdToDefaultCurrencyForEditing(), StorefrontCouponFormMoneyTest
+
+### Community 389 - "React DOM Event Dispatch"
+Cohesion: 0.10
+Nodes (6): StaffPeopleScreensTest, AssertsNarrowedOrderReads, {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}()
+
+### Community 390 - "Noon Catalogue Integration"
+Cohesion: 0.14
+Nodes (6): PurchaseOrderBilledQuantityTest, {closure#1}(), PurchaseOrderFreightTest, PurchaseOrderLayersAfterRollbackTest, PurchaseOrderLinkedLinesTest, BuildsPurchaseOrderWorld
+
+### Community 394 - "Coupon Repository"
+Cohesion: 0.08
+Nodes (5): CampaignRedirectController, AttributionEngine, BotDetector, VisitorContext, ClientIdentity
+
+### Community 395 - "Storefront Coupon Form Money"
+Cohesion: 0.08
+Nodes (3): AbstractSslCommerz, SslCommerzInterface, SslCommerzNotification
+
+### Community 401 - "Lodash Function Currying"
+Cohesion: 0.08
+Nodes (9): {closure#1}(), {closure#14}(), {closure#15}(), {closure#17}(), {closure#2}(), {closure#3}(), {closure#6}(), {closure#9}() (+1 more)
+
+### Community 402 - "Wallet Reconciliation Tests"
+Cohesion: 0.12
+Nodes (3): ApiManifestCommand, ApiManifest, AuthResolver
+
+### Community 403 - "Market Template Screens"
+Cohesion: 0.09
+Nodes (4): ActionResolver, LinkComposer, SectionDestination, ThemeActionMarketPathTest
+
+### Community 405 - "Storefront Legal Review"
+Cohesion: 0.10
+Nodes (29): arrayConstantBody(), arrayHalves(), build(), classDocblock(), {closure#7}(), columnCall(), columnsCell(), columnsOf() (+21 more)
+
+### Community 406 - "Vendor Earning Report Export"
+Cohesion: 0.06
+Nodes (40): areHookInputsEqual(), basicStateReducer(), calculateChangedBits(), createEventEmitter(), createFunctionComponentUpdateQueue(), createReactContext(), Provider(), getUniqueId() (+32 more)
+
+### Community 407 - "Vendor Product Sale Report"
+Cohesion: 0.06
+Nodes (41): baseHas(), cloneAndReplaceKey(), countChildren(), createFactoryWithValidation(), createLegacyRoot(), createPortal(), createPortal$1(), escape() (+33 more)
+
+### Community 408 - "Address Schema Migrations"
+Cohesion: 0.14
+Nodes (4): StorefrontOrderPagesTest, WebOrderPageMarketTest, BuildsStorefrontOrderPages, CarriesAFrozenCompany
+
+### Community 409 - "External Write Guard"
+Cohesion: 0.07
+Nodes (4): TorodCitySyncTest, {closure#1}(), {closure#3}(), RecoveryResilienceTest
+
+### Community 410 - "Referral Discount Redemption"
+Cohesion: 0.09
+Nodes (10): PlatformAdminAuditPruneCommand, PlatformAdminAuditVerifyCommand, PlatformAdminAuditChainException, PlatformAdminAuditCheckpoint, PlatformAdminAuditTail, AuditPrunePlan, AuditVerdict, {closure#1}() (+2 more)
+
+### Community 411 - "Staff Permission Service"
+Cohesion: 0.09
+Nodes (3): StorefrontThemeReadersTest, StorefrontThemeServingTest, ThemeChannelsDecideWhatEachSurfaceSeesTest
+
+### Community 412 - "React Event Hydration"
+Cohesion: 0.05
+Nodes (12): StorefrontChoiceController, NoIndexUnlaunchedStorefront, RedirectStoppedStorefront, {closure#2}(), SitemapHreflangGenerator, {closure#4}(), StorefrontSeo, StorefrontSitemap (+4 more)
+
+### Community 414 - "Staff Order Routes Tests"
+Cohesion: 0.05
+Nodes (16): AnEventIsAlreadyOnAnotherChain, LedgerChain, SellerMarketTotals, {closure#1}(), VendorLedger, VendorLedgerConcurrencyTest, {closure#1}(), {closure#12}() (+8 more)
+
+### Community 416 - "Order Report Export"
+Cohesion: 0.06
+Nodes (3): RefundTransaction, StaffCountryRefundScope, RefundTransactionRepository
+
+### Community 417 - "Subscription Market Scope"
+Cohesion: 0.14
+Nodes (3): CustomsDuty, CustomsDutyQuote, CustomsDutyTest
+
+### Community 418 - "Product Code Indexing"
+Cohesion: 0.10
+Nodes (5): PanelCustomerViewTest, PanelInvoiceTest, PanelOrderDisplayTest, PanelPosOrderDisplayTest, BuildsPanelAddressSchema
+
+### Community 421 - "Market Till POS Gating"
+Cohesion: 0.10
+Nodes (5): LoginAttempt, MfaAttempt, PlatformAdminLoginThrottle, PlatformAdminMfaThrottle, PlatformExportThrottle
+
+### Community 424 - "Regulated Shipping Permissions"
+Cohesion: 0.12
+Nodes (4): {closure#2}(), IntegrationTemplateController, ChatwootService, NotificationAutomationService
+
+### Community 425 - "SslCommerz Gateway"
+Cohesion: 0.04
+Nodes (5): AdminEarningReportExport, VendorEarningReportExport, {closure#28}(), {closure#32}(), {closure#35}()
+
+### Community 426 - "Outbound Channel Sinks"
+Cohesion: 0.09
+Nodes (4): WarehouseController, SellerInventoryController, WarehouseService, ModuleFlags
+
+### Community 427 - "Market Points-Wallet Conversion"
+Cohesion: 0.08
+Nodes (6): AuctionGeneralSetupTemplate, AuctionInfoTemplate, GeneralSetupTemplates, ProductVariationSetup, AuctionResourceService, ProductResourceService
+
+### Community 428 - "Shipping Zone Rates"
+Cohesion: 0.13
+Nodes (3): PanelAddressTestCase, PanelUnmigratedStoreTest, ReturnCreditTest
+
+### Community 429 - "Torod Order Mapping"
+Cohesion: 0.08
+Nodes (6): ACheckoutWhoseCartAnotherProcessTookTest, ACourierWithdrawalIsReservedAgainstTheWalletTest, CommissionReReadsTheClearedCartTest, EmptyCartWalletOrderTest, WalletCurrencyConsistencyTest, WalletIsDebitedForAnOrderThatWasNeverWrittenTest
+
+### Community 431 - "Storefront Theme Cache Keys"
+Cohesion: 0.06
+Nodes (5): EnvironmentFile, {closure#4}(), {closure#5}(), {closure#6}(), EnvironmentWriterTest
+
+### Community 432 - "Payment Routing Rules"
+Cohesion: 0.01
+Nodes (67): RecentSearchRepositoryInterface, AdvancedSearchController, {closure#12}(), {closure#15}(), {closure#1}(), V2AdvancedSearchController, {closure#7}(), {closure#7}() (+59 more)
+
+### Community 433 - "Storefront Address Service"
+Cohesion: 0.06
+Nodes (18): {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#2}(), ProductListExport (+10 more)
+
+### Community 434 - "Customer Fulfillment Presenter"
+Cohesion: 0.11
+Nodes (3): StorefrontQueues, APausedMarketsJobsWaitRatherThanVanishTest, StorefrontQueuesTest
+
+### Community 435 - "Listing Requirements"
+Cohesion: 0.15
+Nodes (3): {closure#6}(), ProductVariantSku, ProductVariantSkuTest
+
+### Community 436 - "Migration Register Builder"
+Cohesion: 0.10
+Nodes (16): {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#2}() (+8 more)
+
+### Community 438 - "React Children Utilities"
+Cohesion: 0.12
+Nodes (5): PosTillTestCase, TheAdminTillSellsOnlyTheInHouseShopsGoodsTest, TheReceiptAddsUpToWhatIsChargedTest, TheSixTillsPriceOneCartAlikeTest, TheTwoTillsAddALineAlikeTest
+
+### Community 443 - "Customer Order Edit Payment"
+Cohesion: 0.12
+Nodes (6): {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#7}(), GccMigrationsContractTest
+
+### Community 444 - "Environment File Writer"
+Cohesion: 0.10
+Nodes (6): AddressImportCommand, AddressImportController, AddressDataFiles, AddressImporter, {closure#1}(), TheOtherFiveMarketsHaveTheirPlacesTest
+
+### Community 445 - "Payment Gateway Registry"
+Cohesion: 0.14
+Nodes (3): BackfillOrderCurrency, OrderCurrencyBackfill, ExistingOrdersAreGivenTheirCurrencyTest
+
+### Community 446 - "Table Ownership Tests"
+Cohesion: 0.13
+Nodes (3): DeepLinkPublish, AppLinkService, AssociationFileWriter
+
+### Community 447 - "Stock Price Publishing"
+Cohesion: 0.09
+Nodes (9): CustomerMarketLoyaltyAccountRepositoryInterface, CustomerMarketWalletAccountRepositoryInterface, MarketAccountRepositoryInterface, MarketAccountRow, CustomerMarketLoyaltyAccount, CustomerMarketWalletAccount, CustomerMarketLoyaltyAccountRepository, CustomerMarketWalletAccountRepository (+1 more)
+
+### Community 448 - "Address City/Region Controllers"
+Cohesion: 0.11
+Nodes (3): {closure#9}(), StorefrontAddressServiceTest, StorefrontOrderCompletionTest
+
+### Community 450 - "Notification Attempt Claim"
+Cohesion: 0.15
+Nodes (3): StorefrontPaymentReadiness, {closure#7}(), AMarketIsNotReadyWithoutAGatewayTest
+
+### Community 461 - "Seller Withdrawal Scoping"
+Cohesion: 0.06
+Nodes (3): AdminRouteAuthenticationTest, AdminStepUpTest, TheAdminThemeEditorIsTheOnlyOneTest
+
+### Community 462 - "Order Currency Backfill"
+Cohesion: 0.06
+Nodes (10): SweepUnsettledPayments, GatewayConfirmations, GatewayReturnVerification, GatewayTransactionInquiry, GatewayTransactionState, PaymobTransactionInquiry, {closure#1}(), SettlesAConfirmedPayment (+2 more)
+
+### Community 463 - "File Manager Upload"
+Cohesion: 0.15
+Nodes (6): DeliverySyriaDispatchController, DeliverySyriaController, DeliverySyriaWebhookAuthMiddleware, DeliverySyriaClient, DeliverySyriaConfigService, DeliverySyriaRateCalculator
+
+### Community 465 - "Market Wallet Debit"
+Cohesion: 0.05
+Nodes (7): ThemeRepositoryInterface, {closure#24}(), {closure#9}(), ThemeManagementController, ThemeAsset, ThemeAssetService, ThemePermissionService
+
+### Community 472 - "Staff Six-Country Scope"
+Cohesion: 0.07
+Nodes (4): ComplianceClaimPayloadsTest, {closure#1}(), ComplianceClaimScanTest, ComplianceClaimScanner
+
+### Community 474 - "Policy Registry Legal Separation"
+Cohesion: 0.12
+Nodes (3): AWithdrawalNamesAMethodVendorsAreOfferedTest, SellerWithdrawScopingTest, BuildsSellerWithdrawSchema
+
+### Community 479 - "Provider Storefront Country"
+Cohesion: 0.11
+Nodes (3): ProviderMappingService, ProviderStorefrontCountry, ProviderAndAccountCountryTest
+
+### Community 481 - "Staff Shipping Routes"
+Cohesion: 0.13
+Nodes (4): ApiException, ImageValidationException, ValidationException, AIResponseValidatorService
+
+### Community 492 - "Marketing Consent"
+Cohesion: 0.07
+Nodes (15): OrderItemCommission, {closure#1}(), RefundReversalService, {closure#1}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}() (+7 more)
+
+### Community 493 - "Service Providers"
+Cohesion: 0.15
+Nodes (3): StorefrontDefaultCommand, StorefrontDefault, StorefrontDefaultChoiceTest
+
+### Community 496 - "Seller Owner-Only Actions"
 Cohesion: 0.16
 Nodes (3): SellerPricingPolicy, BulkPriceOperation, PricingPolicyService
 
-### Community 922 - "CI MySQL Service Config"
+### Community 497 - "Seller Staff Permission Grants"
+Cohesion: 0.12
+Nodes (14): {closure#1}(), {closure#10}(), {closure#12}(), {closure#13}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}() (+6 more)
+
+### Community 498 - "Seller Product Ownership"
+Cohesion: 0.12
+Nodes (4): CampaignService, {closure#1}(), CampaignDestination, ShareLink
+
+### Community 499 - "Shipping Eligibility"
+Cohesion: 0.09
+Nodes (4): CustomerEmail, {closure#1}(), {closure#2}(), CanonicalCustomerEmailTest
+
+### Community 500 - "Seller SLA Evaluation"
+Cohesion: 0.06
+Nodes (8): SeoHealthController, SeoAuditService, SeoMetaResolver, SeoTagRenderer, SeoTemplateRenderer, StructuredDataBuilder, ProductSeoSupplementComposer, SeoHeadComposer
+
+### Community 501 - "Product List Exports"
+Cohesion: 0.06
+Nodes (33): files, order-breakdown.json, order-detail.json, order-list.json, order-shipment-holds.json, pos-product-list.json, product-list.json, refund-list.json (+25 more)
+
+### Community 503 - "Withdraw Request Repository"
+Cohesion: 0.12
+Nodes (26): apiSignIn(), assertTheBystanderIsUntouched(), buildTheSignInTables(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#5}(), {closure#6}() (+18 more)
+
+### Community 504 - "Odoo XML-RPC Client"
+Cohesion: 0.10
+Nodes (34): createAnyTypeChecker(), createArrayOfTypeChecker(), validate(), createChainableTypeChecker(), checkType(), createElementTypeChecker(), validate(), createElementTypeTypeChecker() (+26 more)
+
+### Community 505 - "Stock Automation Triggers"
+Cohesion: 0.10
+Nodes (8): MarketingSubject, MarketingUnsubscribeLink, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), NewsletterConsentTest
+
+### Community 509 - "Refund Original Payment"
+Cohesion: 0.09
+Nodes (6): CatalogCodeReadinessCommand, {closure#1}(), {closure#10}(), {closure#2}(), {closure#3}(), ProductCodeReadiness
+
+### Community 510 - "Seller Order Market Scoping"
+Cohesion: 0.19
+Nodes (3): AddressSnapshot, AddressSnapshotLines, {closure#4}()
+
+### Community 517 - "Staging Sanitization"
+Cohesion: 0.10
+Nodes (4): ASellersOrderCountIsNotTheInHouseShopsTest, VendorCategoryShippingCostOwnershipTest, VendorPanelTestCase, VendorStaffAreaComesFromTheRouteTest
+
+### Community 519 - "Customer Email Canonicalization"
+Cohesion: 0.06
+Nodes (10): {closure#13}(), {closure#15}(), {closure#29}(), {closure#31}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}() (+2 more)
+
+### Community 523 - "PropTypes Type Checkers"
+Cohesion: 0.13
+Nodes (4): {closure#1}(), ReadsCitedTests, GoNoGoTodayTest, ThreatModelTest
+
+### Community 524 - "Market Notification Wording"
+Cohesion: 0.09
+Nodes (6): VendorRegistrationReasonInterface, VendorRegistrationReasonController, VendorRegistrationReasonRequest, VendorRegistrationReason, VendorRegistrationReasonRepository, VendorRegistrationSettingService
+
+### Community 530 - "Market Account Sharing"
+Cohesion: 0.20
+Nodes (32): ChildReconciler(), createChild(), deleteChild(), deleteRemainingChildren(), mapRemainingChildren(), placeChild(), placeSingleChild(), reconcileChildFibers() (+24 more)
+
+### Community 531 - "Database Panel Charts"
+Cohesion: 0.10
+Nodes (4): MethodSource, OneCouponUseCountTest, OnePointsWriterTest, OneWalletWriterTest
+
+### Community 533 - "Digital Files Privatization"
+Cohesion: 0.11
+Nodes (6): AddressFetchSplCommand, {closure#1}(), SplLookupsClient, {closure#1}(), SplLookupsConverter, SplLookupsException
+
+### Community 534 - "Storefront Theme Preview"
+Cohesion: 0.11
+Nodes (4): {closure#1}(), {closure#2}(), {closure#6}(), GenerateAdminRoutesJson
+
+### Community 535 - "Torod City Matching"
+Cohesion: 0.12
+Nodes (7): CourierWithdrawalFiling, BalanceDoesNotCover, Filed, NotAnAmount, {closure#1}(), {closure#2}(), PreciseNumber
+
+### Community 536 - "Operational Costs Switch"
+Cohesion: 0.01
+Nodes (105): LoginSetupRepositoryInterface, PasswordResetRepositoryInterface, PhoneOrEmailVerificationRepositoryInterface, RestockProductCustomerRepositoryInterface, RestockProductRepositoryInterface, ForgotPassword, DigitalProductOtpVerificationEvent, EmailVerificationEvent (+97 more)
+
+### Community 538 - "Product Shared Files"
+Cohesion: 0.11
+Nodes (3): HtmlSanitizer, HtmlSanitizerTest, {closure#3}()
+
+### Community 539 - "Seller POS Ownership"
+Cohesion: 0.21
+Nodes (3): {closure#3}(), {closure#4}(), PostmanGenerator
+
+### Community 540 - "Storefront Lifecycle Commands"
+Cohesion: 0.14
+Nodes (3): ImportResult, {closure#2}(), M5aznImporterCodeScopeTest
+
+### Community 541 - "Storefront Payment Checkout"
+Cohesion: 0.09
+Nodes (6): {closure#1}(), OutboundAudit, OutboundChannel, SinkTarget, {closure#11}(), StagingChannels
+
+### Community 546 - "Customer Repository"
+Cohesion: 0.02
+Nodes (84): AccountEnvironment, Production, Sandbox, ChannelOrderStatus, AwaitingReview, Cancelled, Delivered, Failed (+76 more)
+
+### Community 548 - "Stock Holds Characterization"
+Cohesion: 0.06
+Nodes (6): AtomicFile, AtomicFileTest, {closure#10}(), {closure#16}(), {closure#5}(), {closure#8}()
+
+### Community 557 - "Refund Payment Account"
+Cohesion: 0.08
+Nodes (6): {closure#5}(), {closure#7}(), {closure#8}(), LegalVersusOperatingRulesTest, {closure#3}(), NamesLegalDocumentTypes
+
+### Community 560 - "Admin Routes JSON Generation"
+Cohesion: 0.09
+Nodes (15): AttemptStatus, Authorised, Cancelled, Captured, Created, Expired, Failed, Mismatch (+7 more)
+
+### Community 561 - "Courier Withdrawal"
+Cohesion: 0.05
+Nodes (8): AnalyticsRollup, TelemetryRollup, SellerReconciliationService, {closure#1}(), ErrorsPanel, {closure#1}(), {closure#3}(), {closure#7}()
+
+### Community 565 - "API Code Example Generation"
+Cohesion: 0.10
+Nodes (3): MonitoringNavigation, MonitoringPermissionService, TheIntegrityPanelListsTheMoneyThatDoesNotReconcileTest
+
+### Community 568 - "Fulfillment Routing Engine"
+Cohesion: 0.06
+Nodes (10): StorefrontPaymentNotSupportedException, Money, {closure#1}(), GatewayCapabilityRegistry, {closure#1}(), {closure#2}(), MethodsThisMarketCanCollectWith, ThreeDecimalGateways (+2 more)
+
+### Community 569 - "Storefront Robots File"
+Cohesion: 0.13
+Nodes (9): AttributeOptionValues, AttributeOptionValueScreenTest, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}() (+1 more)
+
+### Community 570 - "Staff Product ID Routes"
+Cohesion: 0.14
+Nodes (3): StorefrontRobotsFile, {closure#1}(), TheRobotsFileNamesEveryMarketTest
+
+### Community 571 - "Per-Endpoint Search Scoping"
+Cohesion: 0.15
+Nodes (3): OrderCustomsQuote, ShippingScenarioMatrixTest, OrderCustomsQuoteTest
+
+### Community 573 - "Broadcast Market Scoping"
+Cohesion: 0.07
+Nodes (3): AccountReturnSettingPermissionTest, AdminAttentionScreenTest, ModulePermissionsTest
+
+### Community 576 - "Legal vs Operating Rules"
+Cohesion: 0.16
+Nodes (3): {closure#1}(), {closure#2}(), LiveTrafficPanel
+
+### Community 582 - "Courier Cash Collection"
+Cohesion: 0.11
+Nodes (7): {closure#1}(), SendAbandonedCartReminders, AbandonedCartSettingsController, AbandonedCartReminder, AbandonedCartService, {closure#2}(), {closure#3}()
+
+### Community 583 - "Order Address Snapshot"
+Cohesion: 0.12
+Nodes (6): EmergencyContactRepositoryInterface, EmergencyContactController, EmergencyContactController, EmergencyContactRequest, EmergencyContactRequest, EmergencyContactService
+
+### Community 584 - "Analytics Telemetry"
+Cohesion: 0.22
+Nodes (5): WithdrawStatusUpdateEvent, {closure#2}(), ASellerDecidesACourierWithdrawalOnceTest, {closure#1}(), {closure#2}()
+
+### Community 585 - "Developer Portal"
+Cohesion: 0.17
+Nodes (4): ChannelTaxonomyMap, ChannelTaxonomyMappings, {closure#1}(), {closure#3}()
+
+### Community 586 - "Shipping Customs Quote"
+Cohesion: 0.13
+Nodes (3): {closure#1}(), {closure#3}(), RequestsPanel
+
+### Community 587 - "Shipping Method Charges"
+Cohesion: 0.15
+Nodes (7): {closure#49}(), {closure#50}(), WhatAPaymentIsWorth, {closure#226}(), {closure#227}(), WhatAPaymentIsWorthTest, {closure#18}()
+
+### Community 590 - "Amazon Settlement Reports"
+Cohesion: 0.17
+Nodes (29): steps, steps, steps, steps, steps, steps, steps, steps (+21 more)
+
+### Community 593 - "GCC Seeder Tests"
+Cohesion: 0.10
+Nodes (3): AFreshTillSessionShowsAWalkInCustomerTest, TheTwoTillsChangeTheCounterCustomerAlikeTest, BuildsPosSchema
+
+### Community 596 - "UI Consistency Audit"
+Cohesion: 0.12
+Nodes (3): SellerApiSecurityDeskGrantTest, SellerApiStaffPushTokenTest, BuildsSellerApiStaff
+
+### Community 597 - "Cart Marketing"
+Cohesion: 0.12
+Nodes (3): {closure#1}(), {closure#2}(), GccStagingSeederTest
+
+### Community 600 - "Stock Opportunities Policy"
+Cohesion: 0.07
+Nodes (8): GatewayStatus, DigitalPaymentOff, DisabledByEnvironment, DisabledInAdmin, MissingApiKey, MissingWebhookSecret, Ready, UnsupportedCurrency
+
+### Community 601 - "Analytic Scripts"
+Cohesion: 0.07
+Nodes (12): AttemptStatus, Cancelled, Created, Expired, Failed, Mismatch, Paid, Pending (+4 more)
+
+### Community 603 - "Vendor Withdraw Methods"
+Cohesion: 0.08
+Nodes (8): SellerOperationsController, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), SellerOperationsOverview
+
+### Community 604 - "Admin Credential Masking"
+Cohesion: 0.13
+Nodes (3): AnalyticsController, AnalyticsPermissionService, AnalyticsNavigation
+
+### Community 605 - "CI Workflow Steps"
+Cohesion: 0.14
+Nodes (3): GatewayConfig, PaymentInitiationService, {closure#3}()
+
+### Community 606 - "Referral Reward Idempotency"
+Cohesion: 0.11
+Nodes (3): {closure#2}(), OrderCreatorRegister, OrderCreatorsAreAccountedForTest
+
+### Community 609 - "POS Till Pricing"
+Cohesion: 0.12
+Nodes (3): InvoiceLineParser, ParsedInvoiceLines, InvoiceLineParserTest
+
+### Community 611 - "Seller API Order Scoping"
+Cohesion: 0.09
+Nodes (28): canHydrateInstance(), canHydrateTextInstance(), createFiberFromHostInstanceForDeletion(), deleteHydratableInstance(), didNotFindHydratableContainerInstance(), didNotFindHydratableContainerTextInstance(), didNotFindHydratableInstance(), didNotFindHydratableSuspenseInstance() (+20 more)
+
+### Community 612 - "Stored Upload Policy"
+Cohesion: 0.15
+Nodes (3): main(), WhatAChangeAddsInArabic, EveryArabicLineAddedIsOnTheReadersListTest
+
+### Community 613 - "Customer Order Market Answer"
+Cohesion: 0.13
+Nodes (19): archive(), assertEveryOutsideFlagIsUsed(), assertScriptsAreTheOnesInTheRelease(), build(), changes(), checkChange(), checksums(), {closure#1}() (+11 more)
+
+### Community 615 - "Storefront Resolution Middleware"
+Cohesion: 0.13
+Nodes (7): ExperienceCampaign, {closure#2}(), {closure#1}(), {closure#2}(), {closure#4}(), {closure#5}(), CampaignMarketTest
+
+### Community 617 - "Storefront Stop Redirect"
+Cohesion: 0.11
+Nodes (3): GatewayNotConfirmedForMarketException, APaymentStartNeedsAConfirmedGatewayTest, ARoutingRuleRefusesThePaymentStartTest
+
+### Community 623 - "Admin Requests Panel"
+Cohesion: 0.18
+Nodes (3): {closure#6}(), {closure#7}(), OrderStorefrontSnapshotTest
+
+### Community 625 - "Currency Minor Units"
+Cohesion: 0.15
+Nodes (6): AuditCitationsResolveTest, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}()
+
+### Community 626 - "Payment Reconciliation Helpers"
+Cohesion: 0.20
+Nodes (4): CustomerOrderListExport, {closure#13}(), {closure#5}(), {closure#6}()
+
+### Community 627 - "Admin Dashboard Counts"
+Cohesion: 0.15
+Nodes (4): CommissionRule, {closure#3}(), CommissionEngine, FeeSimulatorService
+
+### Community 628 - "Order Invoice Issuer"
+Cohesion: 0.18
+Nodes (4): PurchaseOrder, {closure#1}(), {closure#2}(), PurchaseOrderService
+
+### Community 629 - "React Hydration Internals"
+Cohesion: 0.13
+Nodes (5): digital_payment_success(), {closure#4}(), {closure#6}(), PaidCallbackBuildsOneOrderTest, ReferredCustomersFirstOrderTest
+
+### Community 630 - "Build Overlay Release"
+Cohesion: 0.14
+Nodes (3): {closure#2}(), {closure#3}(), StorefrontMarketingStopTest
+
+### Community 633 - "Push Notification Topics"
+Cohesion: 0.17
+Nodes (4): {closure#4}(), {closure#6}(), {closure#8}(), StorageCollector
+
+### Community 637 - "Seller API Promotion Ownership"
+Cohesion: 0.09
+Nodes (27): if, name, runs-on, strategy, timeout-minutes, SHARD_PATTERN, alter-time-measurement, lint (+19 more)
+
+### Community 646 - "Market Wallet Writers"
+Cohesion: 0.05
+Nodes (5): ACouponsFiguresAreNumbersTest, AnAdministratorsChangeIsOneActionWithItsLineTest, SellerAppCouponOwnershipTest, VendorPanelCouponOwnershipTest, BuildsCouponOwnershipWorld
+
+### Community 650 - "Coupon Minimum Purchase"
+Cohesion: 0.14
+Nodes (4): {closure#3}(), {closure#6}(), {closure#8}(), StorefrontOrderWritersTest
+
+### Community 655 - "CI Test Sharding"
+Cohesion: 0.18
+Nodes (3): StorefrontBackfillSaudiCommand, SaudiBackfill, SaudiBackfillTest
+
+### Community 657 - "Platform Token Isolation"
+Cohesion: 0.06
+Nodes (6): PaymentRoutingRule, AddressCountry, ArabicText, ShippingAddressService, {closure#1}(), {closure#2}()
+
+### Community 660 - "Seller API Catalogue Ownership"
+Cohesion: 0.09
+Nodes (7): LowStockTrigger, OutOfStockTrigger, RestockedTrigger, {closure#1}(), {closure#2}(), SelectsSimpleProducts, StaleStockTrigger
+
+### Community 665 - "Saudi Storefront Backfill"
+Cohesion: 0.19
+Nodes (6): PaymobSaudiBaselineTest, myfatoorah_concurrency_order_hook(), myfatoorah_test_effect_count(), myfatoorah_test_record_effect(), myfatoorah_test_success_hook(), myfatoorah_test_throw_if_requested()
+
+### Community 677 - "Marketplace Commission Ledger"
+Cohesion: 0.16
+Nodes (3): RefundOriginalPaymentPreviewCommand, PaymentBelongsToOrder, RefundFromOriginalPayment
+
+### Community 678 - "Admin Mail Account Screen"
+Cohesion: 0.11
+Nodes (3): AddonService, FirebaseServiceWorkerTest, {closure#1}()
+
+### Community 679 - "Commission Currency"
+Cohesion: 0.16
+Nodes (3): DeveloperPortalController, DeveloperPortalPermissionService, PortalNavigation
+
+### Community 681 - "Paymob Saudi Payment"
+Cohesion: 0.08
+Nodes (5): {closure#2}(), {closure#4}(), {closure#5}(), {closure#21}(), RequestAreaTest
+
+### Community 687 - "Language Messages Writer"
+Cohesion: 0.16
+Nodes (3): EligibilityDecision, OrderShippingDecision, ShippingEligibility
+
+### Community 688 - "Staff Scoped Dashboard Views"
+Cohesion: 0.14
+Nodes (11): analyze_blade(), analyze_php(), iter_files(), main(), clean_blank_lines(), iter_targets(), main(), process() (+3 more)
+
+### Community 689 - "Staff Market-Scoped Screens"
+Cohesion: 0.11
+Nodes (8): AdminRoleTable, AdminTable, BusinessSettingSeeder, DatabaseSeeder, SellerTableSeeder, AIDatabaseSeeder, BlogDatabaseSeeder, TaxModuleDatabaseSeeder
+
+### Community 691 - "Refund Payment Account Record"
+Cohesion: 0.12
+Nodes (3): NoCountryFromSellerOrShopTest, StockNeverWritesPlatformTablesTest, NoSecondStockEngineTest
+
+### Community 692 - "Storefront Order Write Gates"
+Cohesion: 0.12
+Nodes (3): {closure#1}(), {closure#3}(), BuildsReferralRewardWorld
+
+### Community 696 - "Product Tags"
+Cohesion: 0.12
+Nodes (4): {closure#2}(), {closure#8}(), FakeTranslationStream, LanguageMessagesWriterTest
+
+### Community 697 - "Login URL Setup"
+Cohesion: 0.13
+Nodes (3): StaffJobInventoryTest, StaffJobInventory, StaffJobScanner
+
+### Community 712 - "Staff Job Inventory"
+Cohesion: 0.14
+Nodes (5): RedirectResolverService, {closure#1}(), {closure#3}(), hit(), rules()
+
+### Community 714 - "Admin Theme Storefront Selector"
+Cohesion: 0.06
+Nodes (3): WithdrawRequest, {closure#6}(), WithdrawRequestRepository
+
+### Community 717 - "Legal Text Publishing Approval"
+Cohesion: 0.10
+Nodes (11): StorefrontLifecycleCommand, {closure#1}(), {closure#1}(), {closure#10}(), {closure#2}(), {closure#4}(), {closure#5}(), {closure#8}() (+3 more)
+
+### Community 718 - "Storefront Catalogue Visibility"
+Cohesion: 0.15
+Nodes (5): {closure#1}(), DeliverySettlement, WalletDeltas, getOrderSummary(), SettlementOperations
+
+### Community 722 - "Abandoned Cart Reminders"
+Cohesion: 0.02
+Nodes (38): APIGuestMiddleware, APILocalizationMiddleware, CheckForMaintenanceMode, CustomerMiddleware, DatabaseRefreshMiddleware, DeliveryManAuth, GuestMiddleware, InstallationMiddleware (+30 more)
+
+### Community 723 - "Courier Withdrawal Decisions"
+Cohesion: 0.08
+Nodes (24): name, runs-on, timeout-minutes, jobs, arabic-review-guard, leak-guard, overlay-signal, release-stage-rehearsal (+16 more)
+
+### Community 724 - "Market Payment Methods"
+Cohesion: 0.10
+Nodes (5): TagRepositoryInterface, {closure#1}(), {closure#2}(), Tag, TagRepository
+
+### Community 730 - "Staff Gateway Route Scoping"
+Cohesion: 0.15
+Nodes (7): {closure#10}(), {closure#11}(), {closure#15}(), {closure#3}(), {closure#5}(), {closure#9}(), StaffSixCountryReportMatrixTest
+
+### Community 731 - "Storefront Session Isolation"
+Cohesion: 0.11
+Nodes (3): StorefrontSafetyCommand, LegacyModeSafety, LegacyModeSafetyTest
+
+### Community 732 - "CI Workflow Jobs"
+Cohesion: 0.09
+Nodes (3): StorefrontLegalPagesApiTest, StorefrontLegalPagesWebTest, StorefrontLegalVisibleTextsTest
+
+### Community 734 - "Storefront Checkout Page"
+Cohesion: 0.18
+Nodes (3): {closure#1}(), {closure#2}(), PlatformTablesStayThePlatformsTest
+
+### Community 735 - "Bulk Import Country Scoping"
+Cohesion: 0.12
+Nodes (5): AttributeResource, CouponResource, DeliveryManResource, PosCustomerResource, AIContentResource
+
+### Community 738 - "Admin Chart Figures"
+Cohesion: 0.05
+Nodes (13): {closure#1}(), {closure#1}(), FulfillmentOutboundAuditCommand, CompatibilityCheck, {closure#1}(), {closure#2}(), CompatibilityReport, EnvironmentAudit (+5 more)
+
+### Community 753 - "SQL Engine Executable Comments"
+Cohesion: 0.13
+Nodes (3): PortalReference, {closure#2}(), GatewayReadiness
+
+### Community 756 - "Credential Change Audit"
+Cohesion: 0.15
+Nodes (4): OdooXmlRpc, InertSvg, {closure#2}(), {closure#4}()
+
+### Community 757 - "Registration Proof"
+Cohesion: 0.14
+Nodes (13): {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}() (+5 more)
+
+### Community 759 - "Coupon Ownership"
+Cohesion: 0.13
+Nodes (21): {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}() (+13 more)
+
+### Community 760 - "Customer Balance Answers"
+Cohesion: 0.09
+Nodes (4): {closure#12}(), {closure#13}(), {closure#14}(), {closure#16}()
+
+### Community 761 - "Seller Work During Stop"
+Cohesion: 0.08
+Nodes (12): OneOrderPerPayment, PaymentSettlementScope, auction_address_snapshot(), auction_claim_payment_success(), {closure#1}(), {closure#7}(), config_settings(), digital_payment_fail() (+4 more)
+
+### Community 762 - "Storefront Amount Settings"
+Cohesion: 0.16
+Nodes (3): LoggableMessagingPayload, ZenderOtpService, LoggableMessagingPayloadTest
+
+### Community 770 - "Odoo Uniqueness"
+Cohesion: 0.11
+Nodes (3): WishlistRepositoryInterface, Wishlist, WishlistRepository
+
+### Community 779 - "Storefront Payment Callbacks"
+Cohesion: 0.20
+Nodes (3): RedirectRepositoryInterface, RedirectController, RedirectStoreRequest
+
+### Community 780 - "Theme Market Copying"
+Cohesion: 0.20
+Nodes (4): ShippingZone, ShippingRateService, DestinationShippingCost, {closure#2}()
+
+### Community 783 - "Release Change Detection"
+Cohesion: 0.16
+Nodes (3): CouponEligibleItems, {closure#13}(), StrictModeTest
+
+### Community 784 - "Digital File Privatization"
+Cohesion: 0.16
+Nodes (4): {closure#1}(), {closure#3}(), {closure#5}(), SchedulerCollector
+
+### Community 786 - "Payment Gateway Config"
+Cohesion: 0.11
+Nodes (3): AddColumnToOrderDetailsStock, StockHoldsCharacterizationTest, TrendyolCategoryRequirementsTest
+
+### Community 789 - "QR Code Generation"
+Cohesion: 0.15
+Nodes (12): againstTheRecord(), basesNamed(), citationsIn(), citesADocument(), commitIsHere(), linesAt(), markdownFiles(), resolvers() (+4 more)
+
+### Community 790 - "Payment Settlement Scope"
+Cohesion: 0.20
+Nodes (11): added_arabic(), already_on(), app_branches(), apps(), first_parents(), git(), main(), merged() (+3 more)
+
+### Community 791 - "Storefront Shipping Methods"
+Cohesion: 0.08
+Nodes (5): CiWalletLoyaltyEngineCoverageTest, {closure#1}(), {closure#2}(), {closure#4}(), TheAlterTimeIsMeasuredOnEveryEngineInUseTest
+
+### Community 792 - "Push Notification Service"
+Cohesion: 0.18
+Nodes (5): UsageLimitException, AISetting, AISettingLog, AIUsageManagerService, CurrentAuthUser
+
+### Community 808 - "Customer App Storefront Lists"
+Cohesion: 0.18
+Nodes (3): BusinessPageListCacheTest, BusinessPageVisibilityTest, BuildsBusinessPages
+
+### Community 812 - "Shipping Zone Rates"
+Cohesion: 0.11
+Nodes (3): DigitalProductAuthorRepositoryInterface, DigitalProductAuthor, DigitalProductAuthorRepository
+
+### Community 814 - "Product SEO"
+Cohesion: 0.16
+Nodes (14): EnsureStorefrontOffersPaymentMethod, {closure#1}(), {closure#10}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#2}(), {closure#3}() (+6 more)
+
+### Community 820 - "Amazon Finance Mapping"
+Cohesion: 0.16
+Nodes (8): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), CommissionKeepsItsCurrencysDecimalsTest
+
+### Community 821 - "Payment Integrity Reconciliation"
+Cohesion: 0.18
+Nodes (5): {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), SaudiRouteSurfaceTest
+
+### Community 822 - "Gateway Statement Comparison"
+Cohesion: 0.20
+Nodes (4): {closure#10}(), {closure#5}(), credit(), EveryWalletWriterWritesToTheMarketsAccountTest
+
+### Community 824 - "Seller Refund API Access"
+Cohesion: 0.13
+Nodes (3): ProductTagRepositoryInterface, ProductTag, ProductTagRepository
+
+### Community 826 - "Vendor Order Driver Ownership"
+Cohesion: 0.19
+Nodes (4): {closure#3}(), ProductPriceChange, ProductPriceObserver, PriceChangeRecorder
+
+### Community 827 - "Staff Bulk Import Scoping"
+Cohesion: 0.07
+Nodes (12): {closure#2}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}() (+4 more)
+
+### Community 830 - "Market Activation Switch"
+Cohesion: 0.18
+Nodes (3): {closure#4}(), {closure#5}(), OrderIdPickerTest
+
+### Community 835 - "Storefront Theme Delivery Cache"
+Cohesion: 0.25
+Nodes (3): ARefundRequestsStatusIsOneOfTheFourTest, {closure#1}(), {closure#2}()
+
+### Community 836 - "Test Criteria Tree"
+Cohesion: 0.27
+Nodes (3): {closure#1}(), {closure#2}(), TheLoyaltyDecisionReachesTheRealEndpointsTest
+
+### Community 858 - "Admin Profile Ownership"
+Cohesion: 0.22
+Nodes (3): {closure#1}(), {closure#2}(), EveryTestACriterionNamesIsInTheTreeTest
+
+### Community 859 - "File Manager Access"
+Cohesion: 0.19
+Nodes (3): {closure#1}(), StorefrontQueuesCommand, FailedJobs
+
+### Community 863 - "Gateway Currency Policy"
+Cohesion: 0.09
+Nodes (7): OrderRefused, {closure#4}(), WhatACustomerIsToldWhenTheirCartWasAlreadyOrderedTest, AProviderLineIsFrozenWhenTheOrderIsPlacedTest, {closure#1}(), WalletCheckoutTest, CouponOperations
+
+### Community 866 - "Theme Channel Delivery"
+Cohesion: 0.02
+Nodes (11): {closure#1}(), {closure#2}(), {closure#3}(), {closure#1}(), {closure#5}(), ServerPanel, {closure#5}(), Clock (+3 more)
+
+### Community 869 - "CI Engine Coverage"
+Cohesion: 0.33
+Nodes (6): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}()
+
+### Community 870 - "CI SQLite Suite Sharding"
+Cohesion: 0.11
+Nodes (17): auction.web-views.partials._auction-home-slider, layouts.front-end.app, web-views.partials._banner-grid, web-views.partials._feature-product, web-views.partials._product-card-1, web-views.partials._best-selling, web-views.partials._category-section-home, web-views.partials._category-wise-product (+9 more)
+
+### Community 871 - "Order Tax Row Reconciliation"
+Cohesion: 0.14
+Nodes (15): fail(), git(), rehearse_release_stages.sh script, withTheHotfix(), GOLDEN_DIRECTORY, MARKER, saudi-baseline-guard.sh script, concurrency (+7 more)
+
+### Community 872 - "Platform Admin Gate"
+Cohesion: 0.17
+Nodes (12): apply_override(), card(), gap_numbers(), _judged(), _judged_from(), load_all(), main(), md_escape() (+4 more)
+
+### Community 878 - "Cart Already-Ordered Refusal"
+Cohesion: 0.05
+Nodes (13): SkipsUntilMigrated, FulfillmentPollCommand, FulfillmentPruneCommand, FulfillmentRecoverCommand, CheckoutCodGuard, CodAllocator, CodPolicy, CustomerFulfillmentPresenter (+5 more)
+
+### Community 883 - "Decimal Amount Value"
+Cohesion: 0.14
+Nodes (4): {closure#2}(), {closure#3}(), {closure#4}(), TheRidersCashInHandMovesInOneMoneyTest
+
+### Community 884 - "MyFatoorah Client"
+Cohesion: 0.14
+Nodes (5): OrderPlacedEvent, OrderPlacedListener, NotificationAttemptsAreStoredAndRetriedTest, {closure#1}(), {closure#2}()
+
+### Community 885 - "Noon Item Status"
+Cohesion: 0.02
+Nodes (18): ScheduleDefinition, {closure#1}(), StoresLocalTime, {closure#1}(), {closure#1}(), {closure#4}(), StaffCountryChannelAccountScope, {closure#6}() (+10 more)
+
+### Community 888 - "Home Page Blade Partials"
+Cohesion: 0.11
+Nodes (3): ARoutingRuleTakesAGatewayOffTheWebPaymentPageTest, TheWebsitesPaymentPageOffersOnlyWhatThisMarketCanCollectWithTest, DrivesTheWebsitesPaymentPage
+
+### Community 889 - "Release & Saudi Baseline CI"
+Cohesion: 0.16
+Nodes (5): {closure#2}(), {closure#4}(), {closure#6}(), {closure#7}(), OverviewOnASaudiSizeDatasetTest
+
+### Community 891 - "Guest Order Tracking"
+Cohesion: 0.24
+Nodes (3): CredentialsNeverReachTheLogTest, AssertsNoCredentialWasLogged, {closure#1}()
+
+### Community 894 - "Fulfillment Money Decimals"
+Cohesion: 0.20
+Nodes (13): WalletMinorUnit, {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#2}(), {closure#3}() (+5 more)
+
+### Community 898 - "Storefront Payment Methods"
+Cohesion: 0.09
+Nodes (3): BuildsOrderCurrencySurfaces, {closure#1}(), TeachesSqliteTheDateFunctionsOfMysql
+
+### Community 909 - "Storefront Theme Preview"
+Cohesion: 0.22
+Nodes (4): ApprovalRequest, ApprovalEngine, {closure#1}(), {closure#2}()
+
+### Community 918 - "Vendor Repository"
 Cohesion: 0.12
 Nodes (17): services, MARIADB_DATABASE, MARIADB_ROOT_PASSWORD, MYSQL_DATABASE, MYSQL_ROOT_PASSWORD, tests-mysql, env, image (+9 more)
 
-### Community 923 - "Admin Layout Components"
+### Community 919 - "API Manifest"
 Cohesion: 0.12
 Nodes (16): layouts.admin.components.badge, layouts.admin.components.buttons, layouts.admin.components.dropdown, layouts.admin.components.file-upload, layouts.admin.components.icon-buttons, layouts.admin.components.images, layouts.admin.components.inputs, layouts.admin.components.modal (+8 more)
 
-### Community 924 - "AI Provider Integration"
+### Community 920 - "Storefront Catalogue Cache Isolation"
 Cohesion: 0.12
-Nodes (3): ClaudeProvider, OpenAIProvider, AIProviderInterface
+Nodes (16): authors, autoload, autoload-dev, psr-4, psr-4, description, extra, laravel (+8 more)
+
+### Community 921 - "Product Tax Calculation"
+Cohesion: 0.12
+Nodes (16): authors, autoload, autoload-dev, psr-4, psr-4, description, extra, laravel (+8 more)
+
+### Community 922 - "CI MySQL Service Config"
+Cohesion: 0.12
+Nodes (16): authors, autoload, autoload-dev, psr-4, psr-4, description, extra, laravel (+8 more)
 
 ### Community 925 - "AI Module Package"
-Cohesion: 0.12
-Nodes (16): authors, autoload, autoload-dev, psr-4, psr-4, description, extra, laravel (+8 more)
+Cohesion: 0.11
+Nodes (4): {closure#3}(), {closure#4}(), EverySearchEntryIsNarrowedPerEndpointTest, SellerPublicSerializationTest
 
-### Community 926 - "Blog Module Package"
-Cohesion: 0.12
-Nodes (16): authors, autoload, autoload-dev, psr-4, psr-4, description, extra, laravel (+8 more)
+### Community 931 - "Discount Value Validation"
+Cohesion: 0.09
+Nodes (5): RestockBudgetConcurrencyTest, ReturnReceiptConcurrencyTest, CrossBorderReturnTest, ReturnReceiptTest, BuildsReturnReceiptSchema
 
-### Community 927 - "Tax Module Package"
-Cohesion: 0.12
-Nodes (16): authors, autoload, autoload-dev, psr-4, psr-4, description, extra, laravel (+8 more)
+### Community 945 - "Payment Endpoint Rate Limiting"
+Cohesion: 0.11
+Nodes (3): NoSaudiLiteralReachesAKuwaitiOrderTest, SaudiLiteralScanner, SaudiLiteralsAllowListTest
 
-### Community 938 - "Order Line Currency Labelling"
-Cohesion: 0.25
-Nodes (7): ALineOfOneMarketIsLabelledInItsOwnMoneyTest, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}()
+### Community 955 - "Theme Market Path Resolution"
+Cohesion: 0.13
+Nodes (3): {closure#1}(), AdminRouteTableTest, AdminStorefrontRoleFormTest
 
-### Community 953 - "Storefront Order Money"
-Cohesion: 0.23
-Nodes (4): {closure#3}(), {closure#4}(), {closure#6}(), StorefrontOrderEditMoneyTest
+### Community 956 - "Migration Table Classification"
+Cohesion: 0.01
+Nodes (58): BnplAmountInItsCurrency, MoneyInItsCurrency, PaymentAmountInItsCurrency, RefundAmountInItsCurrency, CustomerWalletRepositoryInterface, ErrorLogsRepositoryInterface, AdminWalletHistory, AppCarouselSetting (+50 more)
+
+### Community 959 - "Storefront Safety Command"
+Cohesion: 0.15
+Nodes (3): ProductSeoRepositoryInterface, ProductSeo, ProductSeoRepository
 
 ### Community 960 - "Customer Wallet Repository"
-Cohesion: 0.15
-Nodes (3): CustomerWalletRepositoryInterface, CustomerWallet, CustomerWalletRepository
-
-### Community 965 - "Odoo XML-RPC Client"
-Cohesion: 0.33
-Nodes (3): OdooXmlRpc, {closure#2}(), {closure#4}()
-
-### Community 970 - "Storefront Theme Readiness"
-Cohesion: 0.17
-Nodes (8): {closure#1}(), {closure#10}(), {closure#2}(), {closure#4}(), {closure#5}(), {closure#8}(), {closure#9}(), StorefrontThemeReadiness
-
-### Community 972 - "Provider Credentials Country Migration"
-Cohesion: 0.16
-Nodes (14): addCountryTo(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}() (+6 more)
-
-### Community 973 - "Documentation-Only Change Guard"
 Cohesion: 0.19
 Nodes (3): changeIsDocumentationOnly(), pathIsDocumentation(), DocumentationOnlyChangeTest
 
-### Community 981 - "Manual Wallet Credit Trail"
-Cohesion: 0.28
-Nodes (3): AHandMadeWalletCreditRecordsItselfTest, {closure#1}(), {closure#2}()
+### Community 963 - "Contact Repository"
+Cohesion: 0.12
+Nodes (3): BulkImportCodeScopeTest, SixCountryImportGatesTest, RunsBulkImport
 
-### Community 1002 - "Auction Profile Views"
+### Community 970 - "Storefront Theme Readiness"
+Cohesion: 0.20
+Nodes (3): {closure#1}(), sendIt(), TheLegacyEmailAndSmsBehavioursEqualTodaysTest
+
+### Community 971 - "SVG Inertness Validation"
+Cohesion: 0.16
+Nodes (10): MarketBalanceRefusal, CurrencyMismatch, CurrencyUnknown, Dormant, NoAccount, NotAnAmount, Overdraft, UnknownMarket (+2 more)
+
+### Community 973 - "Documentation-Only Change Guard"
+Cohesion: 0.18
+Nodes (3): OfflinePaymentMethodController, OfflinePaymentMethodRequest, OfflinePaymentMethodService
+
+### Community 975 - "Clearance Discount Validation"
+Cohesion: 0.06
+Nodes (19): DispatchState, Accepted, Blocked, Cancelled, Claimed, Failed, Materialized, FulfillmentHooks (+11 more)
+
+### Community 983 - "OAuth Callback State"
+Cohesion: 0.22
+Nodes (3): {closure#2}(), {closure#3}(), SellerAnalyticsRevenueIsNotAMixedSumTest
+
+### Community 992 - "Scripted File Stream"
+Cohesion: 0.16
+Nodes (3): {closure#3}(), StorefrontCatalogueReadiness, StorefrontCartGuardTest
+
+### Community 993 - "Arabic Line Reader Guard"
+Cohesion: 0.03
+Nodes (11): WhatAPointIsWorth, loyaltyPointToLocalCurrency(), ADifferentGuestEachIsNotADeadlockTest, BalanceLockDeadlockConcurrencyTest, WalletConcurrencyTest, APointsConversionNamesItsCounterpartTest, PointsToWalletFormulaCharacterizationTest, TheLoyaltyQuoteComesFromOnePlaceTest (+3 more)
+
+### Community 995 - "Shop Follower Repository"
 Cohesion: 0.13
 Nodes (14): auction.web-views.partials._cod-commission-payment-modal, auction.web-views.partials._customer-withdraw-offcanvas, auction.web-views.user-profile.partials._product-details._body-claimed, auction.web-views.user-profile.partials._product-details._body-live, auction.web-views.user-profile.partials._product-details._claimed-header, auction.web-views.user-profile.partials._product-details._owner-action-forms, auction.web-views.user-profile.partials._product-details._owner-inactive-state, auction.web-views.user-profile.partials._product-details._scripts (+6 more)
 
-### Community 1003 - "Implementation Tracker Tooling"
+### Community 996 - "Restock Notify Repository"
 Cohesion: 0.24
 Nodes (10): apply_verification(), blob(), card(), check_evidence(), load_results(), main(), metrics(), pct() (+2 more)
 
-### Community 1004 - "Composer Config"
+### Community 997 - "Newsletter Market Signup"
 Cohesion: 0.13
 Nodes (14): autoload-dev, psr-4, description, extra, laravel, keywords, dont-discover, license (+6 more)
 
-### Community 1005 - "Sales Channel Migrations"
-Cohesion: 0.16
-Nodes (13): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}() (+5 more)
+### Community 1018 - "Vendor Earning Attribution"
+Cohesion: 0.13
+Nodes (4): getFeaturedDealsProductList(), getPriceRangeWithDiscount(), getProductDiscount(), {closure#2}()
 
-### Community 1044 - "Admin Priority Setup Views"
+### Community 1021 - "Firebase Phone Verification"
+Cohesion: 0.16
+Nodes (14): addCountryTo(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}() (+6 more)
+
+### Community 1033 - "Market Account Company"
 Cohesion: 0.14
 Nodes (13): admin-views.business-settings.priority-setup.partial.best-selling-product, admin-views.business-settings.priority-setup.partial.brand, admin-views.business-settings.priority-setup.partial.category, admin-views.business-settings.priority-setup.partial.category-wise-product, admin-views.business-settings.priority-setup.partial.featured-product, admin-views.business-settings.priority-setup.partial.new-arrival-product, admin-views.business-settings.priority-setup.partial.searched-product, admin-views.business-settings.priority-setup.partial.top-rated-product (+5 more)
 
-### Community 1050 - "Customer API Snapshots"
+### Community 1034 - "Saudi Literal Scanner"
+Cohesion: 0.05
+Nodes (16): CheckGatewayStatement, {closure#1}(), {closure#1}(), StorefrontMoneyCommand, Currency, {closure#1}(), StoreCurrencyRateSource, {closure#1}() (+8 more)
+
+### Community 1041 - "Unbounded Field Audit"
+Cohesion: 0.25
+Nodes (4): {closure#3}(), {closure#4}(), {closure#6}(), StorefrontOrderEditMoneyTest
+
+### Community 1044 - "Admin Priority Setup Views"
 Cohesion: 0.14
 Nodes (13): files, address-list.json, cart.json, config.json, customer-info.json, loyalty-list.json, notifications.json, order-by-id.json (+5 more)
 
-### Community 1051 - "PR Audit Tooling"
+### Community 1045 - "Hub Summary Dashboard"
 Cohesion: 0.22
 Nodes (5): get(), argument(), main(), pulls(), stored()
 
-### Community 1052 - "Database Env Config"
+### Community 1046 - "Admin Menu Routes"
 Cohesion: 0.43
 Nodes (14): env, DB_CONNECTION, DB_DATABASE, DB_HOST, DB_PASSWORD, DB_PORT, DB_STRICT_TESTS, DB_USERNAME (+6 more)
 
-### Community 1053 - "Release Rehearsal CI"
+### Community 1047 - "Checkout Submit Idempotency"
 Cohesion: 0.14
 Nodes (14): measure_alter_time, rehearse_release_stages, default, description, type, on, pull_request, push (+6 more)
 
-### Community 1054 - "Flag Dormancy Tests"
-Cohesion: 0.18
-Nodes (4): {closure#10}(), {closure#7}(), {closure#8}(), {closure#9}()
+### Community 1048 - "Validation Rule Extractor"
+Cohesion: 0.16
+Nodes (3): RouteServiceProvider, RouteServiceProvider, RouteServiceProvider
 
-### Community 1073 - "Vendor Order Edit"
-Cohesion: 0.14
-Nodes (7): {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#2}(), {closure#8}(), {closure#9}()
+### Community 1053 - "Release Rehearsal CI"
+Cohesion: 0.10
+Nodes (7): OrderEditDuePaymentEvent, OrderEditDuePaymentListener, {closure#1}(), OrderNotificationContext, customer_order_edit_pay_due_amount_success(), PushMarketTest, {closure#16}()
 
-### Community 1080 - "Storefront Sell Suspension"
-Cohesion: 0.27
-Nodes (8): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), StopsAStorefront
+### Community 1056 - "Installation Disk Uploads"
+Cohesion: 0.07
+Nodes (6): MarketOfTheWork, RestockProductNotificationListener, EveryQueuedClassDeclaresItsMarketTest, {closure#1}(), QueuedMarketTestCase, QueuedWorkRunsInTheMarketOfItsRecordTest
 
-### Community 1087 - "Admin Product Add Views"
+### Community 1069 - "Customer Order Ownership"
+Cohesion: 0.11
+Nodes (3): LedgerAttributionMigrationTest, LedgerStatementPayloadTest, WalletCheckoutLedgerTest
+
+### Community 1079 - "Courier Delivery Payout"
 Cohesion: 0.15
 Nodes (12): admin-views.product.add._additional-images, admin-views.product.add._basic-setup, admin-views.product.add._digital-product-file, admin-views.product.add._general-setup, admin-views.product.add._pricing-others, admin-views.product.add._product-variation-setup, admin-views.product.add._product-video, admin-views.product.add._seo-section (+4 more)
 
-### Community 1088 - "Admin Product Update Views"
+### Community 1080 - "Storefront Sell Suspension"
 Cohesion: 0.15
 Nodes (12): admin-views.product.update._additional-images, admin-views.product.update._basic-setup, admin-views.product.update._digital-product-file, admin-views.product.update._general-setup, admin-views.product.update._pricing-others, admin-views.product.update._product-variation-setup, admin-views.product.update._product-video, admin-views.product.update._seo-section (+4 more)
 
-### Community 1096 - "Exchange Rate Parsing"
-Cohesion: 0.19
-Nodes (4): {closure#1}(), {closure#6}(), ExchangeRate, ExchangeRateTest
+### Community 1090 - "Sales Channel Translations"
+Cohesion: 0.01
+Nodes (45): DigitalProductPublishingHouseRepositoryInterface, ProductModerationController, CartController, {closure#1}(), POSController, {closure#10}(), {closure#21}(), ProductController (+37 more)
 
-### Community 1099 - "Route Screenshot Capture"
+### Community 1092 - "Seller Repository"
+Cohesion: 0.30
+Nodes (3): ActivationClass, {closure#1}(), {closure#3}()
+
+### Community 1094 - "Deep Link Resolver"
 Cohesion: 0.23
 Nodes (9): fs, joinUrl(), main(), normalizeRoutes(), parseArgs(), path, readEnvAppUrl(), resolveName() (+1 more)
+
+### Community 1095 - "Code Example Generator"
+Cohesion: 0.15
+Nodes (12): APP_ENV, DB_CONNECTION, DB_DATABASE, DB_HOST, DB_PASSWORD, DB_PORT, DB_STRICT_TESTS, DB_USERNAME (+4 more)
+
+### Community 1096 - "Exchange Rate Parsing"
+Cohesion: 0.15
+Nodes (12): APP_ENV, DB_CONNECTION, DB_DATABASE, DB_HOST, DB_PASSWORD, DB_PORT, DB_STRICT_TESTS, DB_USERNAME (+4 more)
+
+### Community 1097 - "Order Currency Correctness"
+Cohesion: 0.15
+Nodes (12): APP_ENV, DB_CONNECTION, DB_DATABASE, DB_HOST, DB_PASSWORD, DB_PORT, DB_STRICT_TESTS, DB_USERNAME (+4 more)
+
+### Community 1098 - "Atomic File Writing"
+Cohesion: 0.15
+Nodes (12): APP_ENV, DB_CONNECTION, DB_DATABASE, DB_HOST, DB_PASSWORD, DB_PORT, DB_STRICT_TESTS, DB_USERNAME (+4 more)
+
+### Community 1099 - "Route Screenshot Capture"
+Cohesion: 0.15
+Nodes (12): APP_ENV, DB_CONNECTION, DB_DATABASE, DB_HOST, DB_PASSWORD, DB_PORT, DB_STRICT_TESTS, DB_USERNAME (+4 more)
 
 ### Community 1100 - "MariaDB CI Gate Scripts"
 Cohesion: 0.15
 Nodes (12): APP_ENV, DB_CONNECTION, DB_DATABASE, DB_HOST, DB_PASSWORD, DB_PORT, DB_STRICT_TESTS, DB_USERNAME (+4 more)
 
 ### Community 1101 - "MariaDB CI Gate Scripts"
-Cohesion: 0.15
-Nodes (12): APP_ENV, DB_CONNECTION, DB_DATABASE, DB_HOST, DB_PASSWORD, DB_PORT, DB_STRICT_TESTS, DB_USERNAME (+4 more)
-
-### Community 1102 - "MariaDB CI Gate Scripts"
-Cohesion: 0.15
-Nodes (12): APP_ENV, DB_CONNECTION, DB_DATABASE, DB_HOST, DB_PASSWORD, DB_PORT, DB_STRICT_TESTS, DB_USERNAME (+4 more)
-
-### Community 1103 - "MariaDB CI Gate Scripts"
-Cohesion: 0.15
-Nodes (12): APP_ENV, DB_CONNECTION, DB_DATABASE, DB_HOST, DB_PASSWORD, DB_PORT, DB_STRICT_TESTS, DB_USERNAME (+4 more)
-
-### Community 1104 - "MariaDB CI Gate Scripts"
-Cohesion: 0.15
-Nodes (12): APP_ENV, DB_CONNECTION, DB_DATABASE, DB_HOST, DB_PASSWORD, DB_PORT, DB_STRICT_TESTS, DB_USERNAME (+4 more)
-
-### Community 1105 - "DB Pool Fix Proof Script"
-Cohesion: 0.15
-Nodes (12): APP_ENV, DB_CONNECTION, DB_DATABASE, DB_HOST, DB_PASSWORD, DB_PORT, DB_STRICT_TESTS, DB_USERNAME (+4 more)
-
-### Community 1106 - "PR Ledger & Merge Conflict Tools"
 Cohesion: 0.26
 Nodes (5): conflicting_files(), depth_of(), main(), open_pull_requests(), run()
 
-### Community 1108 - "Product Listing Page"
+### Community 1102 - "MariaDB CI Gate Scripts"
 Cohesion: 0.15
 Nodes (12): layouts.front-end.app, web-views.products._ajax-products, web-views.products.partials._filter-product-authors, web-views.products.partials._filter-product-brands, web-views.products.partials._filter-product-categories, web-views.products.partials._filter-product-price, web-views.products.partials._filter-product-sort, web-views.products.partials._filter-product-type (+4 more)
 
-### Community 1129 - "Admin Dashboard Partials"
+### Community 1122 - "Saudi Business Pages Regression Tests"
 Cohesion: 0.17
 Nodes (11): admin-views.partials._dashboard-auction-wallet-stats, admin-views.partials._dashboard-order-status, admin-views.partials._dashboard-wallet-stats, admin-views.partials._system-health, admin-views.system.partials.earning-statistics, admin-views.system.partials.order-statistics, admin-views.system.partials._products, admin-views.system.partials._stores (+3 more)
 
-### Community 1130 - "Admin POS Partials"
+### Community 1123 - "Seller Product Code Country Tests"
 Cohesion: 0.17
 Nodes (11): admin-views.pos.partials._cart-summary, admin-views.pos.partials.modals._add-coupon-discount, admin-views.pos.partials.modals._add-customer, admin-views.pos.partials.modals._add-discount, admin-views.pos.partials.modals._hold-orders-modal, admin-views.pos.partials.modals._short-cut-keys, admin-views.pos.partials.offcanvas._add-new-customer-offcanvas, admin-views.pos.partials.offcanvas._filter-offcanvas (+3 more)
 
-### Community 1131 - "Third-Party Analytics Modals"
+### Community 1124 - "Courier Withdrawal Reservation Tests"
 Cohesion: 0.17
 Nodes (11): admin-views.third-party.analytics._facebook-meta-pixel-modal, admin-views.third-party.analytics._google-analytics-modal, admin-views.third-party.analytics._google-tag-manager-modal, admin-views.third-party.analytics._information-modal, admin-views.third-party.analytics._linkedin-insight-modal, admin-views.third-party.analytics._pinterest-tag-modal, admin-views.third-party.analytics._snapchat-tag-modal, admin-views.third-party.analytics._tiktok-tag-modal (+3 more)
 
-### Community 1133 - "Delivery Man Order History Export"
-Cohesion: 0.17
-Nodes (4): DeliveryManOrderHistory, {closure#13}(), {closure#5}(), {closure#6}()
+### Community 1128 - "Active Theme Resolver Tests"
+Cohesion: 0.13
+Nodes (3): EventRecorder, PathNormalizer, PrivacyGate
 
-### Community 1137 - "Auction User Profile Partials"
+### Community 1130 - "Admin POS Partials"
+Cohesion: 0.10
+Nodes (5): AdminWallet, AdminWalletRepository, {closure#1}(), PlatformWalletChain, {closure#9}()
+
+### Community 1132 - "Transaction Report Filter Tests"
 Cohesion: 0.17
 Nodes (11): auction.web-views.user-profile.partials._product-details._countdown-card, auction.web-views.user-profile.partials._product-details._offline-payment-card, auction.web-views.user-profile.partials._product-details._status-banner-button, auction.web-views.product.details._chatting, auction.web-views.user-profile.partials._product-details._auction-duration-card, auction.web-views.user-profile.partials._product-details._auction-status-select-card, auction.web-views.user-profile.partials._product-details._auction-timeline, auction.web-views.user-profile.partials._product-details._author-card (+3 more)
 
-### Community 1138 - "MySQL CI Gate Script"
+### Community 1133 - "Delivery Man Order History Export"
 Cohesion: 0.17
 Nodes (11): APP_ENV, DB_CONNECTION, DB_DATABASE, DB_HOST, DB_PASSWORD, DB_PORT, DB_STRICT_TESTS, DB_USERNAME (+3 more)
 
-### Community 1139 - "Sizzle CSS Selector Engine"
+### Community 1134 - "Syria Delivery Webhook & Status"
 Cohesion: 0.20
 Nodes (12): addCombinator(), condense(), createPositionalPseudo(), elementMatcher(), markFunction(), matcherFromGroupMatchers(), matcherFromTokens(), multipleContexts() (+4 more)
 
-### Community 1140 - "React Fiber DOM Commit"
+### Community 1135 - "Business Setting Repository"
 Cohesion: 0.18
 Nodes (12): appendChild(), appendChildToContainer(), commitPlacement(), commitResetTextContent(), getHostParentFiber(), getHostSibling(), insertBefore(), insertInContainerBefore() (+4 more)
 
-### Community 1141 - "Admin Theme UI Frontend"
+### Community 1136 - "Bought Together Service"
 Cohesion: 0.20
 Nodes (5): applyStoredTheme(), initSaveBars(), setTheme(), snapshotForm(), toast()
 
-### Community 1142 - "Flash Deals Product Listing"
+### Community 1137 - "Auction User Profile Partials"
 Cohesion: 0.17
 Nodes (11): layouts.front-end.app, web-views.products._ajax-products, web-views.products.partials._filter-product-authors, web-views.products.partials._filter-product-brands, web-views.products.partials._filter-product-categories, web-views.products.partials._filter-product-price, web-views.products.partials._filter-product-sort, web-views.products.partials._filter-product-type (+3 more)
 
-### Community 1143 - "Shop View Product Listing"
+### Community 1138 - "MySQL CI Gate Script"
 Cohesion: 0.17
 Nodes (11): layouts.front-end.app, web-views.products._ajax-products, web-views.products.partials._filter-product-authors, web-views.products.partials._filter-product-brands, web-views.products.partials._filter-product-categories, web-views.products.partials._filter-product-price, web-views.products.partials._filter-product-sort, web-views.products.partials._filter-product-type (+3 more)
 
-### Community 1144 - "Vendor POS Partials"
+### Community 1139 - "Sizzle CSS Selector Engine"
 Cohesion: 0.17
 Nodes (11): layouts.vendor.app, vendor-views.pos.partials._cart-summary, vendor-views.pos.partials.modals._add-coupon-discount, vendor-views.pos.partials.modals._add-customer, vendor-views.pos.partials.modals._add-discount, vendor-views.pos.partials.modals._hold-orders-modal, vendor-views.pos.partials.modals._short-cut-keys, vendor-views.pos.partials.offcanvas._add-new-customer-offcanvas (+3 more)
 
-### Community 1171 - "Storefront Catalogue Migration Tests"
-Cohesion: 0.29
-Nodes (3): {closure#4}(), {closure#5}(), TheStorefrontColumnLeavesTheCatalogueItInheritsAloneTest
+### Community 1158 - "Legal Record Retention Tests"
+Cohesion: 0.24
+Nodes (3): {closure#1}(), {closure#2}(), SellerApiStaffSignInTest
 
-### Community 1175 - "Tracker Card Test Reference Tests"
+### Community 1167 - "Revoked Scope Worker Tests"
+Cohesion: 0.26
+Nodes (4): {closure#14}(), {closure#1}(), {closure#1}(), OrderMarketReading
+
+### Community 1169 - "Storefront Legal Review Command Tests"
 Cohesion: 0.30
 Nodes (3): AFinishedCardNeverAsksForATestNobodyWroteTest, {closure#1}(), {closure#3}()
 
-### Community 1177 - "Admin Email Template Partials"
+### Community 1171 - "Storefront Catalogue Migration Tests"
 Cohesion: 0.18
 Nodes (10): admin-views.business-settings.email-template.partials., admin-views.business-settings.email-template.partials.form-field, admin-views.business-settings.email-template.partials.instructions, admin-views.business-settings.email-template.partials._market-chooser, admin-views.business-settings.email-template.partials._market-status, admin-views.business-settings.email-template.partials.page-title, admin-views.business-settings.email-template.partials.update-status, layouts.admin.partials.offcanvas._email-template (+2 more)
 
-### Community 1178 - "Admin Order Details Partials"
+### Community 1172 - "GCC Switch Config Tests"
 Cohesion: 0.18
 Nodes (10): admin-views.order._delivery-syria-dispatch-modal, admin-views.order._fulfillments-card, admin-views.order.partials.modal._confirm-edit-order, admin-views.order.partials.modal.order-edit-due-amount-mark-as-paid, admin-views.order.partials.modal.order-edit-due-amount-switch-to-cod, admin-views.order.partials.offcanvas._edit-products-offcanvas, admin-views.order.partials.modal.order-edit-return-amount-modal, layouts.admin.app (+2 more)
 
-### Community 1181 - "Image Export Helpers"
-Cohesion: 0.35
-Nodes (11): {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}() (+3 more)
+### Community 1173 - "Harness Fixture Agreement Tests"
+Cohesion: 0.24
+Nodes (5): OrderExport, {closure#2}(), {closure#3}(), {closure#14}(), {closure#17}()
 
-### Community 1183 - "CSRF Token Middleware"
-Cohesion: 0.20
-Nodes (6): VerifyCsrfToken, {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}()
-
-### Community 1187 - "Auction Product Listing Partials"
+### Community 1184 - "National Address Validation"
 Cohesion: 0.18
 Nodes (10): auction.web-views.product._ajax-products, auction.layouts.auction-app, auction.web-views.partials._product-list-header, auction.web-views.product.details._chatting, auction.web-views.product.partials._filter-auction-istings, auction.web-views.product.partials._filter-ending-time, auction.web-views.product.partials._filter-entry-fee, auction.web-views.product.partials._filter-product-brands (+2 more)
 
-### Community 1188 - "Address City Country Migration"
-Cohesion: 0.22
-Nodes (9): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), down(), hasIndex() (+1 more)
-
-### Community 1189 - "Table Alter Timing Measurement"
+### Community 1185 - "OpenAPI Generator"
 Cohesion: 0.35
 Nodes (8): buildTheTable(), connect(), fail(), theColumns(), theFactsAnOperatorIsToldToRead(), theIndexes(), theTableAsTheEngineSeesIt(), timeTheAlter()
 
-### Community 1190 - "GitHub Actions Workflow Config"
+### Community 1186 - "Translation Writer Concurrency"
 Cohesion: 0.18
 Nodes (11): default, description, required, engine, paths, on, workflow_dispatch, default (+3 more)
 
-### Community 1191 - "Admin Layout Partials V2"
+### Community 1187 - "Auction Product Listing Partials"
 Cohesion: 0.18
 Nodes (10): layouts.admin.components.image-modal, layouts.admin.partials._modals, layouts.admin.partials._sign-out-modal, layouts.admin.partials._toggle-modal, layouts.admin.partials.v2._advance-search-script, layouts.admin.partials.v2._header, layouts.admin.partials.v2._rail, layouts.admin.partials.v2._setup-popover (+2 more)
 
-### Community 1195 - "Product Details Page"
+### Community 1188 - "Address City Country Migration"
+Cohesion: 0.12
+Nodes (3): ClaudeProvider, OpenAIProvider, AIProviderInterface
+
+### Community 1190 - "GitHub Actions Workflow Config"
 Cohesion: 0.18
 Nodes (10): layouts.front-end.app, layouts.front-end.partials.modal._chatting, seo.product-supplement, web-views.partials._inline-single-product-without-eye, web-views.partials._product-preview-modal, web-views.partials._product-reviews, web-views.partials._seller-products-product-details, web-views.products._bought-together (+2 more)
 
-### Community 1196 - "Vendor Dashboard Partials"
+### Community 1191 - "Admin Layout Partials V2"
 Cohesion: 0.18
 Nodes (10): layouts.vendor.app, vendor-views.withdraw._withdraw-request-form, vendor-views.dashboard.partials.earning-statistics, vendor-views.partials._dashboard-auction-wallet-status, vendor-views.partials._dashboard-order-status, vendor-views.partials._dashboard-wallet-status, vendor-views.partials._operational-kpis, vendor-views.partials._top-rated-delivery-man (+2 more)
 
-### Community 1197 - "Vendor Product Add Form"
+### Community 1192 - "AI Module Service Provider"
 Cohesion: 0.18
 Nodes (10): layouts.vendor.app, vendor-views.product.partials.ai-sidebar, vendor-views.product.add._additional-images, vendor-views.product.add._basic-setup, vendor-views.product.add._digital-product-file, vendor-views.product.add._general-setup, vendor-views.product.add._pricing-others, vendor-views.product.add._product-variation-setup (+2 more)
 
-### Community 1198 - "Vendor Product Edit Form"
+### Community 1193 - "Blog Module Service Provider"
 Cohesion: 0.18
 Nodes (10): layouts.vendor.app, vendor-views.product.partials.ai-sidebar, vendor-views.product.update._additional-images, vendor-views.product.update._basic-setup, vendor-views.product.update._digital-product-file, vendor-views.product.update._general-setup, vendor-views.product.update._pricing-others, vendor-views.product.update._product-variation-setup (+2 more)
 
-### Community 1219 - "Vendor Order Handler Ownership"
-Cohesion: 0.18
-Nodes (8): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}()
+### Community 1201 - "Product Gallery Country Tags"
+Cohesion: 0.03
+Nodes (29): {closure#4}(), {closure#1}(), ReturnPanel, ExternalOrderLine, OperationalCostReturnDecision, {closure#1}(), ProviderOrderShare, ProviderCurrency (+21 more)
 
-### Community 1233 - "Fulfillment Provider Admin Views"
+### Community 1203 - "Migration Form Ledger Tests"
+Cohesion: 0.01
+Nodes (54): CouponNoLongerAvailableException, InsufficientStockException, OrderMixesSellingCompaniesException, PosSaleReplayedException, SaleNotRecordedException, WalletDebitFailedException, ProductCodeIndexBlocked, UnsupportedCapabilityException (+46 more)
+
+### Community 1213 - "Guest Table Read Scoping"
+Cohesion: 0.11
+Nodes (5): AStockAdjustmentsReasonIsOneOfTheSevenTest, RefusesNonTestDatabasesTest, SellerApiPosCustomerFieldsTest, BuildsSellerApiWorld, RefusesNonTestDatabases
+
+### Community 1231 - "Storefront Operator Runbook"
 Cohesion: 0.20
 Nodes (9): admin-views.fulfillment.partials._field-map, admin-views.fulfillment.partials._go-live, admin-views.fulfillment.partials._invoice-round-trip, admin-views.fulfillment.partials._live-verification, admin-views.fulfillment.partials._m5azn-fields, admin-views.fulfillment.partials._torod-fields, admin-views.fulfillment.partials._capability-badge, admin-views.fulfillment.partials._integration-mode (+1 more)
 
 ### Community 1238 - "Auction Product Detail Partials"
+Cohesion: 0.12
+Nodes (4): {closure#1}(), CsvExporter, CsvDownloadTest, CsvExporterTest
+
+### Community 1240 - "Customer Market Balance Migration"
+Cohesion: 0.16
+Nodes (6): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), DemoMaskingTrait
+
+### Community 1241 - "Inventory Pool Market Migration"
+Cohesion: 0.20
+Nodes (3): businessPageUrl(), StorefrontKillSwitchTest, StorefrontLegalLinksTest
+
+### Community 1242 - "Executive Assessment Refresh"
 Cohesion: 0.20
 Nodes (9): auction.web-views.user-profile.partials._product-details._commission-withdraw-panel, auction.web-views.user-profile.partials._product-details._address-card, auction.web-views.user-profile.partials._product-details._auction-duration-card, auction.web-views.user-profile.partials._product-details._auction-timeline, auction.web-views.user-profile.partials._product-details._author-card, auction.web-views.user-profile.partials._product-details._bidding-info-card, auction.web-views.user-profile.partials._product-details._billing-info-card, auction.web-views.user-profile.partials._product-details._payment-info-card (+1 more)
 
-### Community 1239 - "Composer Plugin Config"
+### Community 1243 - "CI Quick Workflow"
 Cohesion: 0.20
 Nodes (10): dealerdirect/phpcodesniffer-composer-installer, pestphp/pest-plugin, php-http/discovery, config, allow-plugins, optimize-autoloader, platform, preferred-install (+2 more)
 
-### Community 1240 - "Customer Market Balance Migration"
+### Community 1244 - "CI Database Service Config"
 Cohesion: 0.29
 Nodes (9): attributeLedger(), {closure#1}(), {closure#2}(), {closure#3}(), createAccounts(), down(), ledgerColumnsBelongToTheAttributionMigration(), refuseWhileMoneyIsRecorded() (+1 more)
 
-### Community 1241 - "Inventory Pool Market Migration"
-Cohesion: 0.27
-Nodes (8): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), down(), hasIndex(), up()
-
-### Community 1243 - "CI Quick Workflow"
+### Community 1247 - "Vendor Layout Partials V2"
 Cohesion: 0.20
 Nodes (9): concurrency, cancel-in-progress, group, env, PHP_EXTENSIONS, jobs, name, permissions (+1 more)
 
-### Community 1244 - "CI Database Service Config"
+### Community 1248 - "Vendor Layout Script Partials"
 Cohesion: 0.20
 Nodes (10): MARIADB_DATABASE, MARIADB_ROOT_PASSWORD, MYSQL_DATABASE, MYSQL_ROOT_PASSWORD, env, image, options, ports (+2 more)
 
-### Community 1246 - "Frontend Layout Partials"
+### Community 1249 - "AI Module API Routes"
+Cohesion: 0.01
+Nodes (49): AddressChannel, Panel, Web, PaymentConversionNotSettledException, WalletDebitRefusedException, ConfigController, Payer, Payment (+41 more)
+
+### Community 1250 - "Customer Product Read Scoping"
 Cohesion: 0.20
 Nodes (9): layouts.front-end.partials._alert-message, layouts.front-end.partials._footer, layouts.front-end.partials._header, layouts.front-end.partials.modal._buy-now, layouts.front-end.partials._modals, layouts.front-end.partials._quick-view-modal, partials.theme-global-tokens, layouts.front-end.partials._firebase-script (+1 more)
 
-### Community 1247 - "Vendor Layout Partials V2"
+### Community 1251 - "Market Path Product Pages"
 Cohesion: 0.20
 Nodes (9): layouts.vendor.partials.image-modal, layouts.vendor.partials.v2._header, layouts.vendor.partials.v2._rail, layouts.vendor.partials.v2._setup-popover, layouts.vendor.partials.v2._side-bar, layouts.vendor.partials._alert-message, layouts.vendor.partials._modals, layouts.vendor.partials._sign-out-modal (+1 more)
 
-### Community 1248 - "Vendor Layout Script Partials"
+### Community 1252 - "Invoice Number Concurrency"
 Cohesion: 0.20
 Nodes (9): layouts.vendor.partials._script-partials, layouts.vendor.partials._style-partials, layouts.vendor.partials._translated-message-container, layouts.vendor.partials._translator-for-js, layouts.vendor.partials.v2._body, layouts.vendor.partials._alert-message, layouts.vendor.partials._modals, layouts.vendor.partials._sign-out-modal (+1 more)
 
-### Community 1255 - "Market Operations"
-Cohesion: 0.20
-Nodes (6): {closure#1}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#8}(), {closure#9}()
-
-### Community 1263 - "Seller Delivery Man Ownership"
-Cohesion: 0.20
-Nodes (8): {closure#1}(), {closure#2}(), {closure#3}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}(), {closure#9}()
-
-### Community 1275 - "Push Notification Admin Views"
+### Community 1283 - "Financial Reconciliation Service"
 Cohesion: 0.22
 Nodes (8): admin-views.push-notification.partials._customer-notification, admin-views.push-notification.partials._deliveryman-notification, admin-views.push-notification.partials._market-chooser, admin-views.push-notification.partials._market-notification, admin-views.push-notification.partials._vendor-notification, admin-views.push-notification._push-notification-inline-menu, layouts.admin.partials.offcanvas._notification-configuration, layouts.admin.app
 
-### Community 1276 - "Sales Channel Account Views"
+### Community 1284 - "API Endpoint Classifier"
 Cohesion: 0.22
 Nodes (8): admin-views.sales-channels.partials._account-connection, admin-views.sales-channels.partials._account-matrix, admin-views.sales-channels.partials._account-operations, admin-views.sales-channels.partials._account-safety, admin-views.sales-channels.partials._account-webhook, admin-views.sales-channels.partials._ladder, admin-views.sales-channels.partials._account-fields, layouts.admin.app
 
-### Community 1285 - "Auction Homepage Sections"
-Cohesion: 0.22
-Nodes (8): auction.web-views.sections._banner, auction.web-views.sections._categories, auction.web-views.sections._ending-soon, auction.web-views.sections._home-categories, auction.web-views.sections._recently-viewed, auction.web-views.sections._trending-product, auction.web-views.sections._upcoming-auction, auction.layouts.auction-app
-
-### Community 1286 - "Dev Dependencies Config"
-Cohesion: 0.22
-Nodes (9): require-dev, barryvdh/laravel-debugbar, fakerphp/faker, laravel/pint, laravel/sail, mockery/mockery, nunomaduro/collision, phpunit/phpunit (+1 more)
-
-### Community 1287 - "Order Currency Column Migration"
-Cohesion: 0.25
-Nodes (4): appendColumns(), {closure#3}(), {closure#4}(), up()
-
-### Community 1288 - "Open Questions Register Builder"
-Cohesion: 0.36
-Nodes (5): cell(), decisions(), p0Risks(), questions(), read()
-
-### Community 1289 - "CI Shard Config"
-Cohesion: 0.22
-Nodes (9): engine, group, health, image, paths, select, shard, version (+1 more)
-
-### Community 1290 - "CI Workflow Steps"
-Cohesion: 0.22
-Nodes (9): targeted, if, name, run, uses, name, runs-on, steps (+1 more)
-
 ### Community 1291 - "Auction Search Filters"
-Cohesion: 0.22
-Nodes (8): auction.layouts.auction-app, auction.web-views.partials._product-list-header, auction.web-views.product.partials._filter-auction-istings, auction.web-views.product.partials._filter-ending-time, auction.web-views.product.partials._filter-entry-fee, auction.web-views.product.partials._filter-product-brands, auction.web-views.product.partials._filter-product-categories, auction.web-views.product.partials._filter-product-price
-
-### Community 1292 - "Checkout Shipping Address Views"
-Cohesion: 0.22
-Nodes (8): layouts.front-end.app, layouts.front-end.partials._phone-input-assets, partials.address._unified-address-fields, partials.address._unified-address-script, web-views.partials.address._storefront-address-guard, web-views.partials._checkout-steps, web-views.partials._order-summary, web-views.partials.address._checkout-address-prefill
-
-### Community 1293 - "Seller Registration Views"
-Cohesion: 0.22
-Nodes (8): layouts.front-end.app, layouts.front-end.partials._phone-input-assets, web-views.seller-view.auth.partial.business-process, web-views.seller-view.auth.partial.download-app, web-views.seller-view.auth.partial.faq, web-views.seller-view.auth.partial.header, web-views.seller-view.auth.partial.vendor-information-form, web-views.seller-view.auth.partial.why-with-us
+Cohesion: 0.02
+Nodes (59): {closure#5}(), ScopeProductsToStaffCountries, ProductDestinationPermission, SellerAutomationAction, AppServiceProvider, AutomationTrigger, Copy, InsightDraft (+51 more)
 
 ### Community 1294 - "Vendor Order Details Views"
 Cohesion: 0.22
-Nodes (8): layouts.vendor.app, partials.address._unified-address-fields, partials.address._unified-address-script, vendor-views.order.partials.modal._confirm-edit-order, vendor-views.order.partials.modal.order-edit-due-amount-mark-as-paid, vendor-views.order.partials.modal.order-edit-due-amount-switch-to-cod, vendor-views.order.partials.offcanvas._edit-products-offcanvas, vendor-views.order.partials._seller-earning
+Nodes (8): auction.web-views.sections._banner, auction.web-views.sections._categories, auction.web-views.sections._ending-soon, auction.web-views.sections._home-categories, auction.web-views.sections._recently-viewed, auction.web-views.sections._trending-product, auction.web-views.sections._upcoming-auction, auction.layouts.auction-app
 
 ### Community 1295 - "StyleCI Config"
+Cohesion: 0.22
+Nodes (9): require-dev, barryvdh/laravel-debugbar, fakerphp/faker, laravel/pint, laravel/sail, mockery/mockery, nunomaduro/collision, phpunit/phpunit (+1 more)
+
+### Community 1296 - "Product English Name Validation"
+Cohesion: 0.25
+Nodes (4): appendColumns(), {closure#3}(), {closure#4}(), up()
+
+### Community 1297 - "Category/Brand Product Isolation"
+Cohesion: 0.36
+Nodes (5): cell(), decisions(), p0Risks(), questions(), read()
+
+### Community 1298 - "Concurrent Guest Registration"
+Cohesion: 0.22
+Nodes (9): engine, group, health, image, paths, select, shard, version (+1 more)
+
+### Community 1299 - "Marketing Consent Schema Migration"
+Cohesion: 0.22
+Nodes (9): targeted, if, name, run, uses, name, runs-on, steps (+1 more)
+
+### Community 1300 - "Cart Emptying Tests"
+Cohesion: 0.22
+Nodes (8): auction.layouts.auction-app, auction.web-views.partials._product-list-header, auction.web-views.product.partials._filter-auction-istings, auction.web-views.product.partials._filter-ending-time, auction.web-views.product.partials._filter-entry-fee, auction.web-views.product.partials._filter-product-brands, auction.web-views.product.partials._filter-product-categories, auction.web-views.product.partials._filter-product-price
+
+### Community 1301 - "Vendor Staff Route Permissions"
+Cohesion: 0.22
+Nodes (8): layouts.front-end.app, layouts.front-end.partials._phone-input-assets, partials.address._unified-address-fields, partials.address._unified-address-script, web-views.partials.address._storefront-address-guard, web-views.partials._checkout-steps, web-views.partials._order-summary, web-views.partials.address._checkout-address-prefill
+
+### Community 1302 - "Password Reset Logging Tests"
+Cohesion: 0.22
+Nodes (8): layouts.front-end.app, layouts.front-end.partials._phone-input-assets, web-views.seller-view.auth.partial.business-process, web-views.seller-view.auth.partial.download-app, web-views.seller-view.auth.partial.faq, web-views.seller-view.auth.partial.header, web-views.seller-view.auth.partial.vendor-information-form, web-views.seller-view.auth.partial.why-with-us
+
+### Community 1303 - "Admin Menu Legal Rules"
+Cohesion: 0.22
+Nodes (8): layouts.vendor.app, partials.address._unified-address-fields, partials.address._unified-address-script, vendor-views.order.partials.modal._confirm-edit-order, vendor-views.order.partials.modal.order-edit-due-amount-mark-as-paid, vendor-views.order.partials.modal.order-edit-due-amount-switch-to-cod, vendor-views.order.partials.offcanvas._edit-products-offcanvas, vendor-views.order.partials._seller-earning
+
+### Community 1304 - "Coupon Storefront Migration"
 Cohesion: 0.25
 Nodes (8): css, not-name, js, finder, php, disabled, finder, preset
 
-### Community 1315 - "Admin Refund Views"
+### Community 1327 - "Audit Log Migration"
+Cohesion: 0.33
+Nodes (3): AdvancedSearchStoredHitsTest, {closure#1}(), {closure#2}()
+
+### Community 1328 - "CI Build Per Head"
 Cohesion: 0.25
 Nodes (7): admin-views.refund.partials._img-view-modal, admin-views.refund.partials._note-modal, admin-views.refund.partials._refund-reason-modal, admin-views.refund.partials._approval-modal, admin-views.refund.partials._refund-modal, admin-views.refund.partials._reject-modal, layouts.admin.app
 
-### Community 1316 - "Sales Channel Order Views"
+### Community 1329 - "Cited CI IDs Collection"
 Cohesion: 0.25
 Nodes (7): admin-views.sales-channels.partials._decision, admin-views.operational-costs.partials._return-decision, admin-views.sales-channels.partials._fulfilment-mode, admin-views.sales-channels.partials._missing, admin-views.sales-channels.partials._money, admin-views.sales-channels.partials._order-status, layouts.admin.app
 
-### Community 1324 - "Auction Product Details Views"
+### Community 1333 - "Vendor Tax Export"
+Cohesion: 0.20
+Nodes (6): VerifyCsrfToken, {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}()
+
+### Community 1335 - "Auction Owner Profile Views"
+Cohesion: 0.22
+Nodes (9): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), down(), hasIndex() (+1 more)
+
+### Community 1340 - "Six Market Geography"
+Cohesion: 0.20
+Nodes (3): acrossTheBoundary(), FixedWindowAsItWas, CreatesApplication
+
+### Community 1342 - "Order Line Price Snapshot"
+Cohesion: 0.31
+Nodes (8): asksWhetherItIsANumber(), hitsIn(), keysOfTheArrayAt(), phpFilesIn(), postedFiguresUsedIn(), requestClassesIn(), rulesNamedBy(), theRequestVariableIsTheHttpRequest()
+
+### Community 1347 - "Market Queue Pause Reporting"
 Cohesion: 0.25
 Nodes (7): auction.web-views.partials._similar-auctions-card, auction.web-views.product.details._product-details-duration, auction.web-views.product.details._product-details-gallery, auction.layouts.auction-app, auction.web-views.product.details._chatting, auction.web-views.product.details._place-bid-modal, auction.web-views.product._participate-entry-info
 
-### Community 1325 - "Blog Edit Views"
+### Community 1348 - "Admin Handler Allowlist"
 Cohesion: 0.25
 Nodes (7): blog::admin-views.blog.partials._edit-seo-section, blog::admin-views.blog.category.index, blog::admin-views.blog.category.partials._script, blog::admin-views.blog.partials.ai-sidebar, blog::admin-views.blog.partials._blog-script, blog::admin-views.blog.partials._publish-modal, layouts.admin.app
 
-### Community 1326 - "Blog Create Views"
+### Community 1349 - "Seller Order Count Isolation"
 Cohesion: 0.25
 Nodes (7): blog::admin-views.blog.partials._seo-section, blog::admin-views.blog.category.index, blog::admin-views.blog.category.partials._script, blog::admin-views.blog.partials.ai-sidebar, blog::admin-views.blog.partials._blog-script, blog::admin-views.blog.partials._publish-modal, layouts.admin.app
 
-### Community 1327 - "Audit Log Migration"
+### Community 1350 - "Credential Blob Storage"
 Cohesion: 0.29
 Nodes (5): {closure#1}(), {closure#3}(), {closure#4}(), createTheTrail(), up()
 
-### Community 1328 - "CI Build Per Head"
+### Community 1351 - "Environment Settings Screen"
 Cohesion: 0.36
 Nodes (4): argumentValue(), checkRunsOf(), headsOfTheRemote(), run()
 
-### Community 1329 - "Cited CI IDs Collection"
+### Community 1352 - "Queued Job Scope Authorization"
 Cohesion: 0.32
 Nodes (3): ask(), failingJobsOf(), whatIs()
 
-### Community 1330 - "Wallet Strict Mode CI"
+### Community 1354 - "Storefront Web Route Binding"
 Cohesion: 0.25
 Nodes (8): tests-strict-mode-wallet, if, name, needs, runs-on, services, steps, timeout-minutes
 
-### Community 1331 - "Database Connection Env"
+### Community 1355 - "Commission Cart Reread"
 Cohesion: 0.25
 Nodes (8): DB_CONNECTION, DB_DATABASE, DB_HOST, DB_PASSWORD, DB_PORT, DB_USERNAME, EXPECT_DB_DRIVER, env
 
-### Community 1334 - "Monitoring Dashboard JS"
+### Community 1361 - "Admin Brand Views"
 Cohesion: 0.46
 Nodes (6): applyPulse(), chip(), describeAge(), poll(), schedule(), text()
 
-### Community 1335 - "Auction Owner Profile Views"
+### Community 1362 - "Clearance Sale Views"
 Cohesion: 0.25
 Nodes (7): auction.web-views.user-profile.partials._product-details._auction-duration-card, auction.web-views.user-profile.partials._product-details._auction-status-select-card, auction.web-views.user-profile.partials._product-details._description-content, auction.web-views.user-profile.partials._product-details._pricing-info-card, auction.web-views.user-profile.partials._product-details._product-header-card, auction.web-views.user-profile.partials._product-details._seo-meta, auction.web-views.user-profile.partials._product-details._status-note-card
 
-### Community 1336 - "Auction Purchase Sidebar Views"
+### Community 1363 - "Profit Breakdown Views"
 Cohesion: 0.25
 Nodes (7): auction.web-views.product.details._chatting, auction.web-views.user-profile.partials._product-details._address-card, auction.web-views.user-profile.partials._product-details._auction-timeline, auction.web-views.user-profile.partials._product-details._author-card, auction.web-views.user-profile.partials._product-details._billing-info-card, auction.web-views.user-profile.partials._product-details._payment-info-card, auction.web-views.user-profile.partials._product-details._pricing-info-card
 
-### Community 1337 - "Customer Login Views"
+### Community 1364 - "Currency Setup Views"
 Cohesion: 0.25
 Nodes (7): layouts.front-end.app, web-views.customer-views.auth.partials._email, web-views.customer-views.auth.partials._password, web-views.customer-views.auth.partials._phone, web-views.customer-views.auth.partials._recaptcha, web-views.customer-views.auth.partials._remember-me, web-views.customer-views.auth.partials._sign-up-instruction
 
-### Community 1338 - "Seller Listing Views"
+### Community 1365 - "Admin Login Validation"
 Cohesion: 0.25
 Nodes (7): layouts.front-end.app, web-views.products.partials.vendor-partials._filter-product-authors, web-views.products.partials.vendor-partials._filter-product-brands, web-views.products.partials.vendor-partials._filter-product-categories, web-views.products.partials.vendor-partials._filter-product-filter, web-views.products.partials.vendor-partials._filter-product-type, web-views.products.partials.vendor-partials._filter-publishing-houses
 
-### Community 1339 - "Profit Dashboard Views"
+### Community 1366 - "API Snapshot Service"
 Cohesion: 0.25
 Nodes (7): admin-views.operational-costs.partials._conversion-gaps, admin-views.operational-costs.partials._module-state, admin-views.operational-costs.partials._profit-figure, admin-views.operational-costs.partials._seller-filter, admin-views.operational-costs.partials._truncated-notice, admin-views.operational-costs.partials._uncosted-notice, layouts.admin.app
 
-### Community 1361 - "Admin Brand Views"
+### Community 1383 - "Account Address Views"
 Cohesion: 0.29
 Nodes (6): admin-views.brand.offcanvas._brand-add, admin-views.brand.offcanvas._brand-edit, admin-views.brand.offcanvas._brand-view, admin-views.brand.partials._delete-modal, admin-views.brand.partials._select-brand-delete-modal, layouts.admin.app
 
-### Community 1362 - "Clearance Sale Views"
+### Community 1384 - "Account Address Edit Views"
 Cohesion: 0.29
 Nodes (6): admin-views.deal.clearance-sale.partials._clearance-sale-offer-setup, admin-views.deal.clearance-sale.partials._discount-update-modal, admin-views.deal.clearance-sale.partials._product-add-list, admin-views.deal.clearance-sale.partials._product-add-modal, admin-views.deal.clearance-sale.partials.clearance-sale-inline-menu, layouts.admin.app
 
-### Community 1363 - "Profit Breakdown Views"
+### Community 1385 - "Operational Cost Entry Views"
 Cohesion: 0.29
 Nodes (6): admin-views.operational-costs.partials._profit-breakdown, admin-views.operational-costs.partials._module-state, admin-views.operational-costs.partials._seller-filter, admin-views.operational-costs.partials._truncated-notice, admin-views.operational-costs.partials._uncosted-notice, layouts.admin.app
 
-### Community 1364 - "Currency Setup Views"
+### Community 1386 - "Address Map Script Tests"
 Cohesion: 0.29
 Nodes (6): admin-views.system-setup.currency._currency-offcanvas, admin-views.system-setup.currency._status-button-partial, layouts.admin.partials.offcanvas._currency-setup, admin-views.system-setup.system-settings-inline-menu, layouts.admin.app, layouts.admin.partials._empty-state
 
-### Community 1368 - "Auction App Layout"
+### Community 1387 - "Cookie Banner Script Tests"
+Cohesion: 0.48
+Nodes (3): {closure#1}(), SettingsIndexService, {closure#20}()
+
+### Community 1391 - "Market-Dependent Cache Keys"
 Cohesion: 0.29
 Nodes (6): auction.layouts.partials._footer, auction.layouts.partials._header, auction.layouts.partials._script-assets, auction.layouts.partials._style-assets, auction.web-views.partials._image-modal, layouts.front-end.partials.modal._dynamic-modals
 
-### Community 1369 - "Composer Autoload Config"
+### Community 1392 - "Vendor Registration FAQ Views"
 Cohesion: 0.29
 Nodes (7): autoload, files, psr-4, App\\, Database\\Factories\\, Database\\Seeders\\, Modules\\
 
-### Community 1370 - "Wallet Loyalty Attribution Migration"
-Cohesion: 0.38
-Nodes (4): {closure#1}(), {closure#2}(), define(), defineCountry()
-
-### Community 1371 - "Market Balance Sharing Migration"
+### Community 1393 - "Subcategory Admin Views"
 Cohesion: 0.38
 Nodes (6): {closure#1}(), {closure#2}(), down(), refuseWhileAKeyIsRecorded(), refuseWithoutTheAccounts(), up()
 
-### Community 1372 - "Wave5 Task Config JS"
+### Community 1394 - "File Manager Views"
 Cohesion: 0.29
 Nodes (5): IMPL, meta, REVIEW, selected, TASKS
 
-### Community 1374 - "Release Env Config"
+### Community 1396 - "Help Topics FAQ Views"
 Cohesion: 0.29
 Nodes (7): BASE, BASE_SHA, BASELINE, HEAD_SHA, PR_TITLE, RELEASE, env
 
-### Community 1375 - "MySQL Sales Channel CI"
+### Community 1397 - "Refund List Views"
 Cohesion: 0.29
 Nodes (7): tests-mysql-sales-channels, if, name, needs, runs-on, services, timeout-minutes
 
-### Community 1376 - "Strict Mode CI"
+### Community 1398 - "Language Setup Views"
 Cohesion: 0.29
 Nodes (7): tests-strict-mode, if, name, needs, runs-on, services, timeout-minutes
 
-### Community 1377 - "CI Cache Config"
+### Community 1399 - "Payment Method Views"
 Cohesion: 0.29
 Nodes (7): with, coverage, extensions, key, path, php-version, restore-keys
 
-### Community 1378 - "Admin App Layout"
+### Community 1400 - "Language Request Validation"
 Cohesion: 0.29
 Nodes (6): layouts.admin.partials._routes-list-container, layouts.admin.partials._script-partials, layouts.admin.partials._style-partials, layouts.admin.partials._translated-message-container, layouts.admin.partials._translator-for-js, layouts.admin.partials.v2._body
 
-### Community 1379 - "Seller App Layout"
+### Community 1401 - "Blog Admin Views"
 Cohesion: 0.29
 Nodes (6): layouts.seller.partials._mobile-nav, layouts.seller.partials._notifications, layouts.seller.partials._palette, layouts.seller.partials._panel, layouts.seller.partials._rail, layouts.seller.partials._topbar
 
-### Community 1380 - "Vendor Withdraw Views"
+### Community 1402 - "Products Table Index Migration"
 Cohesion: 0.29
 Nodes (6): layouts.vendor.partials.offcanvas._withdraw, layouts.vendor.app, vendor-views.withdraw._withdraw-request-form, vendor-views.withdraw._table, vendor-views.withdraw._withdraw-request-edit, vendor-views.withdraw._withdraw-request-preview
 
-### Community 1381 - "Blog Draft Edit Views"
+### Community 1403 - "Product Added-By Index Migration"
 Cohesion: 0.29
 Nodes (6): blog::admin-views.blog.category.index, blog::admin-views.blog.category.partials._script, blog::admin-views.blog.partials.ai-sidebar, blog::admin-views.blog.partials._blog-script, blog::admin-views.blog.partials._publish-modal, layouts.admin.app
 
-### Community 1382 - "Auction Product Filter Views"
+### Community 1404 - "Flips Audit Script 5"
 Cohesion: 0.29
 Nodes (6): auction.web-views.product.partials._filter-auction-istings, auction.web-views.product.partials._filter-ending-time, auction.web-views.product.partials._filter-entry-fee, auction.web-views.product.partials._filter-product-brands, auction.web-views.product.partials._filter-product-categories, auction.web-views.product.partials._filter-product-price
 
-### Community 1383 - "Account Address Views"
+### Community 1405 - "Flips Audit Script 6"
 Cohesion: 0.29
 Nodes (6): layouts.front-end.app, layouts.front-end.partials._phone-input-assets, partials.address._unified-address-fields, partials.address._unified-address-script, web-views.partials.address._storefront-address-guard, web-views.partials._profile-aside
 
-### Community 1384 - "Account Address Edit Views"
+### Community 1406 - "PR State Builder"
 Cohesion: 0.29
 Nodes (6): layouts.front-end.app, layouts.front-end.partials._phone-input-assets, partials.address._unified-address-fields, partials.address._unified-address-script, web-views.partials.address._storefront-address-guard, web-views.partials._profile-aside
 
-### Community 1385 - "Operational Cost Entry Views"
+### Community 1407 - "Closed PR File Collector"
 Cohesion: 0.29
 Nodes (6): admin-views.operational-costs.partials._cost-state, admin-views.operational-costs.partials._entry-amount, admin-views.operational-costs.partials._module-state, admin-views.operational-costs.partials._seller, admin-views.operational-costs.partials._seller-filter, layouts.admin.app
 
-### Community 1392 - "Vendor Registration FAQ Views"
+### Community 1408 - "PR Ledger Generator"
+Cohesion: 0.27
+Nodes (3): MailAccount, {closure#1}(), MailAccountTestSend
+
+### Community 1419 - "Wallet Total Coverage Test"
 Cohesion: 0.33
 Nodes (5): admin-views.business-settings.vendor-registration-setting.partial._edit-faq-offcanvas, layouts.admin.partials.offcanvas._vendor-reg-faq, admin-views.business-settings.vendor-registration-setting.partial.inline-menu, layouts.admin.app, layouts.admin.partials._empty-state-svg
 
-### Community 1393 - "Subcategory Admin Views"
+### Community 1420 - "Staff Scope Docs Test"
 Cohesion: 0.33
 Nodes (5): admin-views.category.offcanvas._subcategory-filter, admin-views.category.offcanvas._category-add, admin-views.category.offcanvas._category-edit, layouts.admin.app, layouts.admin.partials._empty-state
 
-### Community 1394 - "File Manager Views"
+### Community 1421 - "Scheduled Command Market Test"
 Cohesion: 0.33
 Nodes (5): admin-views.file-manager.partials._files-list, admin-views.file-manager.partials._folders-list, admin-views.file-manager.partials._upload-offcanvas, layouts.admin.partials.offcanvas._gallery-setup, layouts.admin.app
 
-### Community 1395 - "Operational Cost Contract Views"
+### Community 1422 - "Blog App Image Delete Test"
 Cohesion: 0.33
 Nodes (5): admin-views.operational-costs.partials._rule-conditions, admin-views.operational-costs.partials._rule-parameters, admin-views.operational-costs.partials._module-state, admin-views.operational-costs.partials._seller, layouts.admin.app
 
-### Community 1396 - "Help Topics FAQ Views"
+### Community 1423 - "Loyalty Statement Payload Test"
 Cohesion: 0.33
 Nodes (5): admin-views.pages-and-media.help-topics.partials._faq-edit-offcanvas, layouts.admin.partials.offcanvas._faq-setup, admin-views.pages-and-media._pages-and-media-inline-menu, layouts.admin.app, layouts.admin.partials._empty-state-svg
 
-### Community 1397 - "Refund List Views"
+### Community 1424 - "SQLite Date Function Shim"
 Cohesion: 0.33
 Nodes (5): admin-views.refund.partials._filter-offcanvas, admin-views.refund.partials._approval-modal, admin-views.refund.partials._refund-modal, admin-views.refund.partials._reject-modal, layouts.admin.app
 
-### Community 1398 - "Language Setup Views"
+### Community 1425 - "SQLite String Function Shim"
 Cohesion: 0.33
 Nodes (5): admin-views.system-setup.language._language-offcanvas, layouts.admin.partials.offcanvas._language-setup, admin-views.system-setup.system-settings-inline-menu, layouts.admin.app, layouts.admin.partials._empty-state
 
-### Community 1399 - "Payment Method Views"
+### Community 1426 - "Delivery Restriction Settings"
 Cohesion: 0.33
 Nodes (5): admin-views.third-party.payment-method._payment-gateways-offcanvas, layouts.admin.partials.offcanvas._digital-payment-setup, admin-views.third-party._third-party-payment-method-menu, layouts.admin.app, layouts.admin.partials._empty-state
 
-### Community 1401 - "Blog Admin Views"
+### Community 1429 - "Admin Customer View"
 Cohesion: 0.33
 Nodes (5): blog::admin-views.blog.partials._blog-filter-section, blog::admin-views.blog.partials._blog-intro-section, blog::admin-views.blog.partials._blog-list-section, blog::admin-views.blog.partials._blog-tab-menu, layouts.admin.app
 
-### Community 1402 - "Products Table Index Migration"
-Cohesion: 0.47
-Nodes (5): {closure#1}(), {closure#2}(), down(), getExistingIndexes(), up()
-
-### Community 1403 - "Product Added-By Index Migration"
-Cohesion: 0.47
-Nodes (5): {closure#1}(), {closure#2}(), down(), getExistingIndexes(), up()
-
-### Community 1404 - "Flips Audit Script 5"
+### Community 1430 - "In-House Shop Edit"
 Cohesion: 0.33
 Nodes (5): DECISIONS, JUDGED, meta, UNITS, VERDICT
 
-### Community 1405 - "Flips Audit Script 6"
+### Community 1431 - "In-House Shop Settings"
 Cohesion: 0.33
 Nodes (5): DECISIONS, JUDGED, meta, UNITS, VERDICT
 
-### Community 1406 - "PR State Builder"
+### Community 1432 - "Social Media Settings"
 Cohesion: 0.47
 Nodes (3): filesOf(), openPullRequestsOf(), run()
 
-### Community 1407 - "Closed PR File Collector"
+### Community 1433 - "Product Gallery Admin"
 Cohesion: 0.47
 Nodes (3): addedBy(), closedUnmerged(), gh()
 
-### Community 1408 - "PR Ledger Generator"
+### Community 1434 - "Product View Admin"
 Cohesion: 0.53
 Nodes (4): main(), remote_heads(), requirements_by_pr(), short()
 
-### Community 1410 - "Documentation-Only CI Gate"
+### Community 1436 - "Sales Channel Account Fields"
 Cohesion: 0.33
 Nodes (6): name, outputs, runs-on, timeout-minutes, decide, documentation_only
 
-### Community 1411 - "Blog Storefront Views"
+### Community 1439 - "Icons Registry"
 Cohesion: 0.33
 Nodes (5): web-views.blogs.partials._app-blog-preloader, web-views.blogs.partials._download-app-card, web-views.blogs.partials._no-blog-found, web-views.blogs.partials._no-result-found, web-views.blogs.partials._single-blog-card
 
-### Community 1412 - "Account Order Details"
+### Community 1440 - "Auction User Profile"
 Cohesion: 0.33
 Nodes (5): layouts.front-end.app, web-views.partials._choose-payment-method-order-details, web-views.partials._fulfillment-shipments, web-views.partials._profile-aside, web-views.users-profile.account-details.partial
 
-### Community 1413 - "Operational Cost Entries"
+### Community 1441 - "Composer Script Hooks"
 Cohesion: 0.33
 Nodes (5): admin-views.operational-costs.partials._cost-state, admin-views.operational-costs.partials._entry-amount, admin-views.operational-costs.partials._module-state, admin-views.operational-costs.partials._seller, layouts.admin.app
 
-### Community 1414 - "Operational Cost Profit Report"
+### Community 1442 - "Money Path Scanner"
 Cohesion: 0.33
 Nodes (5): admin-views.operational-costs.partials._cost-state, admin-views.operational-costs.partials._entry-amount, admin-views.operational-costs.partials._module-state, admin-views.operational-costs.partials._return-decision, layouts.admin.app
 
-### Community 1415 - "Store Banner Theme Sections"
+### Community 1443 - "Flips Judges Script"
 Cohesion: 0.33
 Nodes (5): theme-sections.partials.banner-grid, theme-sections.partials.banner-mosaic, theme-sections.partials.banner-split, theme-sections.partials.banner-strip, theme-sections.partials.hero
 
-### Community 1416 - "Vendor Clearance Sale"
+### Community 1444 - "Unmerged Branch File Collector"
 Cohesion: 0.33
 Nodes (5): layouts.vendor.app, vendor-views.promotion.clearance-sale.partials._clearance-sale-offer-setup, vendor-views.promotion.clearance-sale.partials._discount-update-modal, vendor-views.promotion.clearance-sale.partials._product-add-list, vendor-views.promotion.clearance-sale.partials._product-add-modal
 
-### Community 1417 - "Backup Shell Script"
+### Community 1445 - "Unbounded Figure Checker"
 Cohesion: 0.60
 Nodes (4): absolute_path(), fail(), need(), backup.sh script
 
-### Community 1426 - "Delivery Restriction Settings"
-Cohesion: 0.40
-Nodes (4): admin-views.address.partials._zip-restriction-banner, layouts.admin.partials.offcanvas._delivery-restriction, admin-views.business-settings.business-setup-inline-menu, layouts.admin.app
-
-### Community 1427 - "Website Info Settings"
-Cohesion: 0.40
-Nodes (4): admin-views.business-settings.partials._maintenance-mode-modal, layouts.admin.partials.offcanvas._general-setup, admin-views.business-settings.business-setup-inline-menu, layouts.admin.app
-
-### Community 1428 - "Vendor Registration Settings"
-Cohesion: 0.40
-Nodes (4): admin-views.business-settings.vendor-registration-setting.add-reason, layouts.admin.partials.offcanvas._vendor-reg-with-us, admin-views.business-settings.vendor-registration-setting.partial.inline-menu, layouts.admin.app
-
-### Community 1429 - "Admin Customer View"
-Cohesion: 0.40
-Nodes (4): admin-views.customer.customer-update-partials, admin-views.customer.partials.offcanvas._filter-offcanvas, layouts.admin.app, layouts.admin.partials._empty-state
-
-### Community 1430 - "In-House Shop Edit"
-Cohesion: 0.40
-Nodes (4): admin-views.inhouse-shop.partials._shop_cover, admin-views.inhouse-shop.partials._shop_logo, admin-views.inhouse-shop._inhouse-shop-menu, layouts.admin.app
-
-### Community 1431 - "In-House Shop Settings"
-Cohesion: 0.40
-Nodes (4): admin-views.inhouse-shop._vacation-mode-offcanvas, layouts.admin.partials.offcanvas._inhouse-shop-setup, admin-views.inhouse-shop._inhouse-shop-menu, layouts.admin.app
-
-### Community 1432 - "Social Media Settings"
-Cohesion: 0.40
-Nodes (4): admin-views.pages-and-media.social-media.partials._edit-offcanvas, layouts.admin.partials.offcanvas._social-media-links-setup, layouts.admin.app, layouts.admin.partials._empty-state-svg
-
-### Community 1433 - "Product Gallery Admin"
-Cohesion: 0.40
-Nodes (4): admin-views.product.partials._copy-to-country, admin-views.product.partials.offcanvas._product-gallery-details-offcanvas, admin-views.product.partials.offcanvas._product-gallery-filter-offcanvas, layouts.admin.app
-
-### Community 1434 - "Product View Admin"
-Cohesion: 0.40
-Nodes (4): admin-views.product.partials.modal._video-view-modal, admin-views.product.partials.offcanvas._edit-images-offcanvas, admin-views.reviews._review-modal, layouts.admin.app
-
-### Community 1435 - "Sales Channels Dashboard"
-Cohesion: 0.40
-Nodes (4): admin-views.sales-channels.partials._account-card, admin-views.sales-channels.partials._attention, admin-views.sales-channels.partials._global-switches, layouts.admin.app
-
-### Community 1436 - "Sales Channel Account Fields"
-Cohesion: 0.40
-Nodes (4): admin-views.sales-channels.partials._account-dispatch-fields, admin-views.sales-channels.partials._secret-field, admin-views.sales-channels.partials._missing, admin-views.sales-channels.partials._switch
-
-### Community 1440 - "Auction User Profile"
-Cohesion: 0.40
-Nodes (4): auction.web-views.partials._auction-lists, auction.web-views.partials._auction-pending-product, auction.web-views.partials._auction-sale-reports, auction.web-views.user-profile._profile-sidebar
-
-### Community 1441 - "Composer Script Hooks"
-Cohesion: 0.40
-Nodes (5): scripts, post-autoload-dump, post-create-project-cmd, post-root-package-install, post-update-cmd
-
-### Community 1443 - "Flips Judges Script"
-Cohesion: 0.40
-Nodes (4): JUDGED, meta, UNITS, VERDICT
-
-### Community 1444 - "Unmerged Branch File Collector"
-Cohesion: 0.70
-Nodes (4): branchesAhead(), git(), removedBy(), sha()
-
-### Community 1446 - "Build Overlay CI Job"
-Cohesion: 0.40
-Nodes (5): if, name, runs-on, timeout-minutes, build-overlay
-
 ### Community 1448 - "Offline Payment Method"
-Cohesion: 0.40
-Nodes (4): layouts.admin.partials.offcanvas._offline-payment-setup, admin-views.third-party._third-party-payment-method-menu, layouts.admin.app, layouts.admin.partials._empty-state
-
-### Community 1449 - "Vendor Payment Information"
-Cohesion: 0.40
-Nodes (4): layouts.vendor.partials.offcanvas._payment-information, layouts.vendor.app, vendor-views.shop.inline-menu, vendor-views.shop.partials._payment-information-modals
-
-### Community 1450 - "Vendor Shop Settings"
-Cohesion: 0.40
-Nodes (4): layouts.vendor.partials.offcanvas._shop_settings, layouts.vendor.app, vendor-views.shop.inline-menu, vendor-views.shop.partials._vacation-mode-offcanvas
+Cohesion: 0.20
+Nodes (6): {closure#1}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#8}(), {closure#9}()
 
 ### Community 1453 - "Tax Module VAT Settings"
 Cohesion: 0.40
-Nodes (4): layouts.admin.app, taxmodule::6valley.offcanvas._vat-tax-create, taxmodule::6valley.tax.partials.vat-tax-create, taxmodule::6valley.tax.partials.vat-tax-update
+Nodes (4): admin-views.address.partials._zip-restriction-banner, layouts.admin.partials.offcanvas._delivery-restriction, admin-views.business-settings.business-setup-inline-menu, layouts.admin.app
 
 ### Community 1454 - "Popular Blog View"
 Cohesion: 0.40
-Nodes (4): web-views.blogs.partials._app-blog-preloader, web-views.blogs.partials._no-blog-found, web-views.blogs.partials._no-result-found, web-views.blogs.partials._single-blog-card
+Nodes (4): admin-views.business-settings.partials._maintenance-mode-modal, layouts.admin.partials.offcanvas._general-setup, admin-views.business-settings.business-setup-inline-menu, layouts.admin.app
 
 ### Community 1455 - "Checkout Payment Page"
 Cohesion: 0.40
-Nodes (4): layouts.front-end.app, web-views.partials._checkout-steps, web-views.partials._order-summary, web-views.partials._customs-duty-notice
+Nodes (4): admin-views.business-settings.vendor-registration-setting.add-reason, layouts.admin.partials.offcanvas._vendor-reg-with-us, admin-views.business-settings.vendor-registration-setting.partial.inline-menu, layouts.admin.app
 
 ### Community 1456 - "Order Tracking Page"
 Cohesion: 0.40
-Nodes (4): layouts.front-end.app, layouts.front-end.partials._phone-input-assets, web-views.partials._fulfillment-shipments, web-views.order.partials._choose-payment-method-modal
+Nodes (4): admin-views.customer.customer-update-partials, admin-views.customer.partials.offcanvas._filter-offcanvas, layouts.admin.app, layouts.admin.partials._empty-state
 
 ### Community 1457 - "Customer Reviews Page"
 Cohesion: 0.40
-Nodes (4): layouts.front-end.app, layouts.front-end.partials.modal._review, web-views.partials._profile-aside, web-views.users-profile.account-details.partial
+Nodes (4): admin-views.inhouse-shop.partials._shop_cover, admin-views.inhouse-shop.partials._shop_logo, admin-views.inhouse-shop._inhouse-shop-menu, layouts.admin.app
 
 ### Community 1458 - "Seller Info Page"
 Cohesion: 0.40
-Nodes (4): layouts.front-end.app, layouts.front-end.partials.modal._chatting, web-views.partials._profile-aside, web-views.users-profile.account-details.partial
+Nodes (4): admin-views.inhouse-shop._vacation-mode-offcanvas, layouts.admin.partials.offcanvas._inhouse-shop-setup, admin-views.inhouse-shop._inhouse-shop-menu, layouts.admin.app
 
 ### Community 1459 - "User Account Page"
 Cohesion: 0.40
-Nodes (4): layouts.front-end.app, layouts.front-end.partials._phone-input-assets, web-views.partials._marketing-consent-boxes, web-views.partials._profile-aside
+Nodes (4): admin-views.pages-and-media.social-media.partials._edit-offcanvas, layouts.admin.partials.offcanvas._social-media-links-setup, layouts.admin.app, layouts.admin.partials._empty-state-svg
 
 ### Community 1460 - "Analytics Overview Dashboard"
 Cohesion: 0.40
-Nodes (4): admin-views.analytics.sections._breakdown, admin-views.analytics.sections._funnel, admin-views.analytics.sections._metric, admin-views.analytics.sections._trend
+Nodes (4): admin-views.product.partials._copy-to-country, admin-views.product.partials.offcanvas._product-gallery-details-offcanvas, admin-views.product.partials.offcanvas._product-gallery-filter-offcanvas, layouts.admin.app
 
 ### Community 1461 - "Category Admin View"
 Cohesion: 0.40
-Nodes (4): admin-views.category.offcanvas._category-add, admin-views.category.offcanvas._category-edit, layouts.admin.app, layouts.admin.partials._empty-state
+Nodes (4): admin-views.product.partials.modal._video-view-modal, admin-views.product.partials.offcanvas._edit-images-offcanvas, admin-views.reviews._review-modal, layouts.admin.app
 
 ### Community 1462 - "Deal Product Selection"
 Cohesion: 0.40
-Nodes (4): admin-views.partials._search-product, admin-views.partials._select-product, layouts.admin.app, layouts.admin.partials._empty-state
+Nodes (4): admin-views.sales-channels.partials._account-card, admin-views.sales-channels.partials._attention, admin-views.sales-channels.partials._global-switches, layouts.admin.app
 
 ### Community 1463 - "Operational Cost Contracts"
 Cohesion: 0.40
-Nodes (4): admin-views.operational-costs.partials._module-state, admin-views.operational-costs.partials._seller, admin-views.operational-costs.partials._seller-filter, layouts.admin.app
-
-### Community 1464 - "Operational Cost Invoices"
-Cohesion: 0.40
-Nodes (4): admin-views.operational-costs.partials._module-state, admin-views.operational-costs.partials._seller, admin-views.operational-costs.partials._seller-filter, layouts.admin.app
+Nodes (4): admin-views.sales-channels.partials._account-dispatch-fields, admin-views.sales-channels.partials._secret-field, admin-views.sales-channels.partials._missing, admin-views.sales-channels.partials._switch
 
 ### Community 1465 - "Product Cost Entries"
-Cohesion: 0.40
-Nodes (4): admin-views.operational-costs.partials._module-state, admin-views.operational-costs.partials._seller, admin-views.operational-costs.partials._seller-filter, layouts.admin.app
-
-### Community 1466 - "Product Edit Admin"
-Cohesion: 0.40
-Nodes (4): admin-views.product.partials._choices, admin-views.product.partials._edit-sku-combinations, admin-views.product.partials._seo-update-section, layouts.admin.app
-
-### Community 1467 - "Admin Earning Report"
-Cohesion: 0.40
-Nodes (4): admin-views.report.earning-report-inline-menu, layouts.admin.app, layouts.admin.partials._apexcharts, layouts.admin.partials._empty-state
+Cohesion: 0.20
+Nodes (8): {closure#1}(), {closure#2}(), {closure#3}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}(), {closure#9}()
 
 ### Community 1468 - "Seller Earning Report"
-Cohesion: 0.40
-Nodes (4): admin-views.report.earning-report-inline-menu, layouts.admin.app, layouts.admin.partials._apexcharts, layouts.admin.partials._empty-state
-
-### Community 1469 - "Sales Channel Orders"
-Cohesion: 0.40
-Nodes (4): admin-views.sales-channels.partials._fulfilment-mode, admin-views.sales-channels.partials._money, admin-views.sales-channels.partials._order-status, layouts.admin.app
-
-### Community 1470 - "Vendor Product Gallery"
-Cohesion: 0.40
-Nodes (4): layouts.vendor.app, layouts.vendor.partials._empty-state, vendor-views.product.partials.offcanvas._product-gallery-details-offcanvas, vendor-views.product.partials.offcanvas._product-gallery-filter-offcanvas
+Cohesion: 0.01
+Nodes (92): DatabaseRefresh, {closure#5}(), Customer, {closure#18}(), {closure#19}(), {closure#20}(), {closure#22}(), AddressMigrations (+84 more)
 
 ### Community 1471 - "Vendor Product View"
 Cohesion: 0.40
-Nodes (4): layouts.vendor.app, layouts.vendor.partials._empty-state, vendor-views.product.partials.modal._video-view-modal, vendor-views.product.partials.offcanvas._edit-images-offcanvas
+Nodes (4): auction.web-views.partials._auction-lists, auction.web-views.partials._auction-pending-product, auction.web-views.partials._auction-sale-reports, auction.web-views.user-profile._profile-sidebar
 
 ### Community 1472 - "Vendor Refund Details"
 Cohesion: 0.40
+Nodes (5): scripts, post-autoload-dump, post-create-project-cmd, post-root-package-install, post-update-cmd
+
+### Community 1476 - "Strict Server Report Test"
+Cohesion: 0.40
+Nodes (4): JUDGED, meta, UNITS, VERDICT
+
+### Community 1477 - "Order Writer Scanner"
+Cohesion: 0.70
+Nodes (4): branchesAhead(), git(), removedBy(), sha()
+
+### Community 1479 - "Middleware Wiring Test"
+Cohesion: 0.40
+Nodes (5): if, name, runs-on, timeout-minutes, build-overlay
+
+### Community 1480 - "Route Name Registration Test"
+Cohesion: 0.40
+Nodes (4): layouts.admin.partials.offcanvas._offline-payment-setup, admin-views.third-party._third-party-payment-method-menu, layouts.admin.app, layouts.admin.partials._empty-state
+
+### Community 1481 - "Permission Label Text Test"
+Cohesion: 0.40
+Nodes (4): layouts.vendor.partials.offcanvas._payment-information, layouts.vendor.app, vendor-views.shop.inline-menu, vendor-views.shop.partials._payment-information-modals
+
+### Community 1482 - "Admin Chatting View"
+Cohesion: 0.40
+Nodes (4): layouts.vendor.partials.offcanvas._shop_settings, layouts.vendor.app, vendor-views.shop.inline-menu, vendor-views.shop.partials._vacation-mode-offcanvas
+
+### Community 1485 - "Admin Order List"
+Cohesion: 0.40
+Nodes (4): layouts.admin.app, taxmodule::6valley.offcanvas._vat-tax-create, taxmodule::6valley.tax.partials.vat-tax-create, taxmodule::6valley.tax.partials.vat-tax-update
+
+### Community 1486 - "Product Variation Setup"
+Cohesion: 0.40
+Nodes (4): web-views.blogs.partials._app-blog-preloader, web-views.blogs.partials._no-blog-found, web-views.blogs.partials._no-result-found, web-views.blogs.partials._single-blog-card
+
+### Community 1487 - "Admin Reviews List"
+Cohesion: 0.40
+Nodes (4): layouts.front-end.app, web-views.partials._checkout-steps, web-views.partials._order-summary, web-views.partials._customs-duty-notice
+
+### Community 1488 - "Sales Channel Listing Actions"
+Cohesion: 0.40
+Nodes (4): layouts.front-end.app, layouts.front-end.partials._phone-input-assets, web-views.partials._fulfillment-shipments, web-views.order.partials._choose-payment-method-modal
+
+### Community 1489 - "Sales Channel Products"
+Cohesion: 0.40
+Nodes (4): layouts.front-end.app, layouts.front-end.partials.modal._review, web-views.partials._profile-aside, web-views.users-profile.account-details.partial
+
+### Community 1490 - "Sales Channel Routing Rules"
+Cohesion: 0.40
+Nodes (4): layouts.front-end.app, layouts.front-end.partials.modal._chatting, web-views.partials._profile-aside, web-views.users-profile.account-details.partial
+
+### Community 1491 - "SEO Sitemap Settings"
+Cohesion: 0.40
+Nodes (4): layouts.front-end.app, layouts.front-end.partials._phone-input-assets, web-views.partials._marketing-consent-boxes, web-views.partials._profile-aside
+
+### Community 1492 - "Theme Storefront Settings"
+Cohesion: 0.40
+Nodes (4): admin-views.analytics.sections._breakdown, admin-views.analytics.sections._funnel, admin-views.analytics.sections._metric, admin-views.analytics.sections._trend
+
+### Community 1493 - "Admin Vendor Order View"
+Cohesion: 0.40
+Nodes (4): admin-views.category.offcanvas._category-add, admin-views.category.offcanvas._category-edit, layouts.admin.app, layouts.admin.partials._empty-state
+
+### Community 1494 - "Auth Service Provider"
+Cohesion: 0.40
+Nodes (4): admin-views.partials._search-product, admin-views.partials._select-product, layouts.admin.app, layouts.admin.partials._empty-state
+
+### Community 1495 - "Repository Interface Binding"
+Cohesion: 0.40
+Nodes (4): admin-views.operational-costs.partials._module-state, admin-views.operational-costs.partials._seller, admin-views.operational-costs.partials._seller-filter, layouts.admin.app
+
+### Community 1496 - "Auction Header Partials"
+Cohesion: 0.40
+Nodes (4): admin-views.operational-costs.partials._module-state, admin-views.operational-costs.partials._seller, admin-views.operational-costs.partials._seller-filter, layouts.admin.app
+
+### Community 1497 - "Blog Category Admin"
+Cohesion: 0.40
+Nodes (4): admin-views.operational-costs.partials._module-state, admin-views.operational-costs.partials._seller, admin-views.operational-costs.partials._seller-filter, layouts.admin.app
+
+### Community 1498 - "Logging Configuration"
+Cohesion: 0.40
+Nodes (4): admin-views.product.partials._choices, admin-views.product.partials._edit-sku-combinations, admin-views.product.partials._seo-update-section, layouts.admin.app
+
+### Community 1499 - "SQLite Final Gate Script"
+Cohesion: 0.40
+Nodes (4): admin-views.report.earning-report-inline-menu, layouts.admin.app, layouts.admin.partials._apexcharts, layouts.admin.partials._empty-state
+
+### Community 1500 - "MySQL Wait Script"
+Cohesion: 0.40
+Nodes (4): admin-views.report.earning-report-inline-menu, layouts.admin.app, layouts.admin.partials._apexcharts, layouts.admin.partials._empty-state
+
+### Community 1501 - "Tracker Benchmark Script"
+Cohesion: 0.40
+Nodes (4): admin-views.sales-channels.partials._fulfilment-mode, admin-views.sales-channels.partials._money, admin-views.sales-channels.partials._order-status, layouts.admin.app
+
+### Community 1502 - "PHP Config Defaults"
+Cohesion: 0.40
+Nodes (4): layouts.vendor.app, layouts.vendor.partials._empty-state, vendor-views.product.partials.offcanvas._product-gallery-details-offcanvas, vendor-views.product.partials.offcanvas._product-gallery-filter-offcanvas
+
+### Community 1503 - "Social Login Setup"
+Cohesion: 0.40
+Nodes (4): layouts.vendor.app, layouts.vendor.partials._empty-state, vendor-views.product.partials.modal._video-view-modal, vendor-views.product.partials.offcanvas._edit-images-offcanvas
+
+### Community 1504 - "Mail Setup"
+Cohesion: 0.40
 Nodes (4): layouts.vendor.app, vendor-views.refund.partials._img-view-modal, vendor-views.refund.partials._note-modal, vendor-views.refund.partials._refund-reason-modal
 
-### Community 1473 - "Vendor Refund List"
+### Community 1505 - "SMS Setup"
 Cohesion: 0.40
 Nodes (4): layouts.vendor.app, vendor-views.refund.partials._approval-modal, vendor-views.refund.partials._filter-offcanvas, vendor-views.refund.partials._reject-modal
 
-### Community 1482 - "Admin Chatting View"
+### Community 1513 - "Deliveryman Settings"
 Cohesion: 0.50
 Nodes (3): admin-views.chatting.messages, admin-views.chatting.partials._share-product-offcanvas, layouts.admin.app
 
-### Community 1483 - "Vendor Clearance Offers"
+### Community 1514 - "Environment Setup"
 Cohesion: 0.50
 Nodes (3): admin-views.deal.clearance-sale.partials._search-vendor, admin-views.deal.clearance-sale.partials.clearance-sale-inline-menu, layouts.admin.app
 
-### Community 1484 - "Delivery Man Earnings"
+### Community 1515 - "Firebase Auth Setup"
 Cohesion: 0.50
 Nodes (3): admin-views.delivery-man.earning-statement._table, admin-views.delivery-man.pages-inline-menu, layouts.admin.app
 
-### Community 1485 - "Admin Order List"
+### Community 1516 - "Firebase Config Setup"
 Cohesion: 0.50
 Nodes (3): admin-views.order.partials._filter-offcanvas, admin-views.order.partials.modal.order-edit-return-amount-modal, layouts.admin.app
 
-### Community 1486 - "Product Variation Setup"
+### Community 1517 - "Google Map API"
 Cohesion: 0.50
 Nodes (3): admin-views.product.update._color-wise-images, admin-views.product.partials._choices, admin-views.product.partials._edit-sku-combinations
 
-### Community 1487 - "Admin Reviews List"
+### Community 1518 - "Inhouse Shop Setup"
 Cohesion: 0.50
 Nodes (3): admin-views.reviews.partials._filter-offcanvas, admin-views.reviews._review-modal, layouts.admin.app
 
-### Community 1488 - "Sales Channel Listing Actions"
+### Community 1519 - "Invoice Setup"
 Cohesion: 0.50
 Nodes (3): admin-views.sales-channels.partials._listing-actions, admin-views.sales-channels.partials._missing, admin-views.sales-channels.partials._money
 
-### Community 1489 - "Sales Channel Products"
+### Community 1520 - "Login URL Setup"
 Cohesion: 0.50
 Nodes (3): admin-views.sales-channels.partials._listing-row, admin-views.sales-channels.partials._product-picker-script, layouts.admin.app
 
-### Community 1490 - "Sales Channel Routing Rules"
+### Community 1521 - "Order Settings"
 Cohesion: 0.50
 Nodes (3): admin-views.sales-channels.partials._rule-form, admin-views.sales-channels.partials._product-picker-script, layouts.admin.app
 
-### Community 1491 - "SEO Sitemap Settings"
+### Community 1522 - "OTP Setup"
 Cohesion: 0.50
 Nodes (3): admin-views.seo-settings._sitemap-upload-modal, admin-views.seo-settings._inline-menu, layouts.admin.app
 
-### Community 1492 - "Theme Storefront Settings"
+### Community 1523 - "Page Setup"
 Cohesion: 0.50
 Nodes (3): admin-views.theme.partials._storefront-field, admin-views.theme.partials._storefronts-served, layouts.admin.app
 
-### Community 1493 - "Admin Vendor Order View"
+### Community 1524 - "Product Settings"
 Cohesion: 0.50
 Nodes (3): admin-views.vendor.partials.offcanvas._filter-offcanvas, admin-views.order.partials.modal.order-edit-return-amount-modal, layouts.admin.app
 
-### Community 1496 - "Auction Header Partials"
+### Community 1528 - "Software Update Setup"
 Cohesion: 0.50
 Nodes (3): auction.web-views.partials._notification-item-template, auction.web-views.partials._auction-recent-view-horizontal, auction.web-views.partials._image-modal
 
-### Community 1497 - "Blog Category Admin"
+### Community 1529 - "Vendor Registration Business Process"
 Cohesion: 0.50
 Nodes (3): blog::admin-views.blog.category.partials._create-category, blog::admin-views.blog.category.partials._edit-category, blog::admin-views.blog.category.partials.table-rows
 
-### Community 1499 - "SQLite Final Gate Script"
+### Community 1531 - "Vendor Registration Header"
 Cohesion: 0.50
 Nodes (3): DB_STRICT_TESTS, GCC_TEST_LANGUAGE_FILE_WRITES_ARE_FAILURES, final_gate_sqlite.sh script
 
-### Community 1500 - "MySQL Wait Script"
+### Community 1532 - "Website Setup"
 Cohesion: 0.50
 Nodes (3): APP_DEBUG, APP_KEY, mysql_wt.sh script
 
-### Community 1502 - "PHP Config Defaults"
+### Community 1534 - "Social Share & Refer Earn"
 Cohesion: 0.50
 Nodes (4): php, default, description, required
 
-### Community 1503 - "Social Login Setup"
+### Community 1535 - "Vendor Shop Setup"
 Cohesion: 0.50
 Nodes (3): layouts.admin.partials.offcanvas._3rd-party-login-setup, admin-views.third-party._third-party-others-menu, layouts.admin.app
 
-### Community 1504 - "Mail Setup"
+### Community 1536 - "AI Customer Usage Limits"
 Cohesion: 0.50
 Nodes (3): layouts.admin.partials.offcanvas._3rd-party-mail-setup, admin-views.third-party._third-party-others-menu, layouts.admin.app
 
-### Community 1505 - "SMS Setup"
+### Community 1537 - "AI Settings"
 Cohesion: 0.50
 Nodes (3): layouts.admin.partials.offcanvas._3rd-party-sms-setup, admin-views.third-party._third-party-others-menu, layouts.admin.app
 
-### Community 1506 - "Storage Connection Setup"
+### Community 1538 - "AI Vendor Usage Limits"
 Cohesion: 0.50
 Nodes (3): layouts.admin.partials.offcanvas._3rd-party-storage-connection-setup, admin-views.third-party._third-party-others-menu, layouts.admin.app
 
-### Community 1507 - "App Deep Link Setting"
+### Community 1539 - "Request Cancel Token"
 Cohesion: 0.50
 Nodes (3): layouts.admin.partials.offcanvas._app-deep-link-setting, admin-views.system-setup.system-settings-inline-menu, layouts.admin.app
 
-### Community 1508 - "App Settings"
+### Community 1540 - "Pooled Warning Properties"
 Cohesion: 0.50
 Nodes (3): layouts.admin.partials.offcanvas._app-settings, admin-views.system-setup.system-settings-inline-menu, layouts.admin.app
 
-### Community 1509 - "Clean Database"
+### Community 1541 - "React Router Components"
 Cohesion: 0.50
 Nodes (3): layouts.admin.partials.offcanvas._clean-database, admin-views.system-setup.system-settings-inline-menu, layouts.admin.app
 
-### Community 1510 - "Company Reliability Setup"
+### Community 1542 - "Auction Create Product"
 Cohesion: 0.50
 Nodes (3): layouts.admin.partials.offcanvas._company-reliability-setup, admin-views.pages-and-media._pages-and-media-inline-menu, layouts.admin.app
 
-### Community 1511 - "Customer Login Setup"
+### Community 1543 - "Auction Recreate Product"
 Cohesion: 0.50
 Nodes (3): layouts.admin.partials.offcanvas._customer-login, admin-views.system-setup.login-settings.partials.login-settings-menu, layouts.admin.app
 
-### Community 1512 - "Customer Settings"
+### Community 1544 - "Auction Update Product"
 Cohesion: 0.50
 Nodes (3): layouts.admin.partials.offcanvas._customer-settings, admin-views.business-settings.business-setup-inline-menu, layouts.admin.app
 
-### Community 1513 - "Deliveryman Settings"
+### Community 1545 - "Auction Claimed Product Body"
 Cohesion: 0.50
 Nodes (3): layouts.admin.partials.offcanvas._deliveryman-settings, admin-views.business-settings.business-setup-inline-menu, layouts.admin.app
 
-### Community 1514 - "Environment Setup"
+### Community 1546 - "Auction Live Product Body"
 Cohesion: 0.50
 Nodes (3): layouts.admin.partials.offcanvas._environment-setup, admin-views.system-setup.system-settings-inline-menu, layouts.admin.app
 
-### Community 1515 - "Firebase Auth Setup"
+### Community 1547 - "Blog Details"
 Cohesion: 0.50
 Nodes (3): layouts.admin.partials.offcanvas._firebase-auth-setup, admin-views.third-party._third-party-firebase-menu, layouts.admin.app
 
-### Community 1516 - "Firebase Config Setup"
+### Community 1548 - "Customer Registration"
 Cohesion: 0.50
 Nodes (3): layouts.admin.partials.offcanvas._firebase-config-setup, admin-views.third-party._third-party-firebase-menu, layouts.admin.app
 
-### Community 1517 - "Google Map API"
+### Community 1549 - "Delivery Man Info"
 Cohesion: 0.50
 Nodes (3): layouts.admin.partials.offcanvas._google-map-api, admin-views.third-party._third-party-others-menu, layouts.admin.app
 
-### Community 1518 - "Inhouse Shop Setup"
+### Community 1550 - "Track Order"
 Cohesion: 0.50
 Nodes (3): layouts.admin.partials.offcanvas._inhouse-shop-others-setup, admin-views.inhouse-shop._inhouse-shop-menu, layouts.admin.app
 
-### Community 1519 - "Invoice Setup"
+### Community 1551 - "Account Orders"
 Cohesion: 0.50
 Nodes (3): layouts.admin.partials.offcanvas._invoice-setup, admin-views.business-settings.business-setup-inline-menu, layouts.admin.app
 
-### Community 1520 - "Login URL Setup"
+### Community 1552 - "Account Wishlist"
 Cohesion: 0.50
 Nodes (3): layouts.admin.partials.offcanvas._login-url, admin-views.system-setup.login-settings.partials.login-settings-menu, layouts.admin.app
 
-### Community 1521 - "Order Settings"
+### Community 1553 - "Customer Inbox"
 Cohesion: 0.50
 Nodes (3): layouts.admin.partials.offcanvas._order-settings, admin-views.business-settings.business-setup-inline-menu, layouts.admin.app
 
-### Community 1522 - "OTP Setup"
+### Community 1554 - "Revenue Analytics"
 Cohesion: 0.50
 Nodes (3): layouts.admin.partials.offcanvas._otp-setup, admin-views.system-setup.login-settings.partials.login-settings-menu, layouts.admin.app
 
-### Community 1523 - "Page Setup"
+### Community 1555 - "Brand Add"
 Cohesion: 0.50
 Nodes (3): layouts.admin.partials.offcanvas._page-setup, admin-views.pages-and-media._pages-and-media-inline-menu, layouts.admin.app
 
-### Community 1524 - "Product Settings"
+### Community 1556 - "Brand Edit"
 Cohesion: 0.50
 Nodes (3): layouts.admin.partials.offcanvas._product-settings, admin-views.business-settings.business-setup-inline-menu, layouts.admin.app
 
-### Community 1525 - "Refund Setup"
+### Community 1557 - "Category Edit"
 Cohesion: 0.50
 Nodes (3): layouts.admin.partials.offcanvas._refund-setup, admin-views.business-settings.business-setup-inline-menu, layouts.admin.app
 
-### Community 1526 - "Seller Settings"
+### Community 1558 - "Category View"
 Cohesion: 0.50
 Nodes (3): layouts.admin.partials.offcanvas._seller-settings, admin-views.business-settings.business-setup-inline-menu, layouts.admin.app
 
-### Community 1527 - "Shipping Method Settings"
+### Community 1559 - "Delivery Man Active Log"
 Cohesion: 0.50
 Nodes (3): layouts.admin.partials.offcanvas._shipping-method, admin-views.business-settings.business-setup-inline-menu, layouts.admin.app
 
-### Community 1528 - "Software Update Setup"
+### Community 1560 - "Fulfillment Index"
 Cohesion: 0.50
 Nodes (3): layouts.admin.partials.offcanvas._software-update-setup, admin-views.system-setup.system-settings-inline-menu, layouts.admin.app
 
-### Community 1529 - "Vendor Registration Business Process"
+### Community 1561 - "Seller Operations Automation"
 Cohesion: 0.50
 Nodes (3): layouts.admin.partials.offcanvas._vendor-reg-business-process, admin-views.business-settings.vendor-registration-setting.partial.inline-menu, layouts.admin.app
 
-### Community 1530 - "Vendor Registration Download App"
+### Community 1562 - "Seller Operations Bulk Jobs"
 Cohesion: 0.50
 Nodes (3): layouts.admin.partials.offcanvas._vendor-reg-download-app, admin-views.business-settings.vendor-registration-setting.partial.inline-menu, layouts.admin.app
 
-### Community 1531 - "Vendor Registration Header"
+### Community 1563 - "Seller Operations Integrations"
 Cohesion: 0.50
 Nodes (3): layouts.admin.partials.offcanvas._vendor-reg-header, admin-views.business-settings.vendor-registration-setting.partial.inline-menu, layouts.admin.app
 
-### Community 1532 - "Website Setup"
+### Community 1564 - "Seller Operations Issues"
 Cohesion: 0.50
 Nodes (3): layouts.admin.partials.offcanvas._website-setup, admin-views.business-settings.business-setup-inline-menu, layouts.admin.app
 
-### Community 1533 - "Refund Request Modal"
+### Community 1565 - "Seller Operations Team"
 Cohesion: 0.50
 Nodes (3): layouts.front-end.partials.modal._refund, layouts.front-end.partials.modal._review, web-views.partials._refund-request-list-modal
 
-### Community 1534 - "Social Share & Refer Earn"
+### Community 1566 - "Operational Cost Rules"
 Cohesion: 0.50
 Nodes (3): layouts.front-end.partials.modal._social-share-modal, layouts.front-end.app, web-views.partials._profile-aside
 
-### Community 1535 - "Vendor Shop Setup"
+### Community 1567 - "Operational Cost Invoice Create"
 Cohesion: 0.50
 Nodes (3): layouts.vendor.partials.offcanvas._shop-other-setup, layouts.vendor.app, vendor-views.shop.inline-menu
 
-### Community 1536 - "AI Customer Usage Limits"
-Cohesion: 0.50
-Nodes (3): ai::admin-views.ai-setting._ai-setup-menu, ai::admin-views.ai-setting._ai-setup-view-guideline, layouts.admin.app
-
-### Community 1537 - "AI Settings"
-Cohesion: 0.50
-Nodes (3): ai::admin-views.ai-setting._ai-setup-menu, ai::admin-views.ai-setting._ai-setup-view-guideline, layouts.admin.app
-
-### Community 1538 - "AI Vendor Usage Limits"
-Cohesion: 0.50
-Nodes (3): ai::admin-views.ai-setting._ai-setup-menu, ai::admin-views.ai-setting._ai-setup-view-guideline, layouts.admin.app
-
-### Community 1540 - "Pooled Warning Properties"
-Cohesion: 0.83
-Nodes (4): getPooledWarningPropertyDefinition(), get(), set(), warn()
-
-### Community 1542 - "Auction Create Product"
-Cohesion: 0.50
-Nodes (3): auction.layouts.auction-app, auction.web-views.partials._ai-assistant-sidebar, auction.web-views.user-profile._profile-sidebar
-
-### Community 1543 - "Auction Recreate Product"
-Cohesion: 0.50
-Nodes (3): auction.layouts.auction-app, auction.web-views.partials._ai-assistant-sidebar, auction.web-views.user-profile._profile-sidebar
-
-### Community 1544 - "Auction Update Product"
-Cohesion: 0.50
-Nodes (3): auction.web-views.partials._ai-assistant-sidebar, auction.web-views.user-profile._profile-master, auction.web-views.user-profile._profile-sidebar
-
-### Community 1545 - "Auction Claimed Product Body"
-Cohesion: 0.50
-Nodes (3): auction.web-views.user-profile.partials._product-details._description-content, auction.web-views.user-profile.partials._product-details._product-header-card, auction.web-views.user-profile.partials._product-details._seo-meta
-
-### Community 1546 - "Auction Live Product Body"
-Cohesion: 0.50
-Nodes (3): auction.web-views.user-profile.partials._product-details._description-content, auction.web-views.user-profile.partials._product-details._product-header-card, auction.web-views.user-profile.partials._product-details._seo-meta
-
-### Community 1547 - "Blog Details"
-Cohesion: 0.50
-Nodes (3): web-views.blogs.partials._app-blog-preloader, web-views.blogs.partials._download-app-card, web-views.blogs.partials._single-blog-card
-
-### Community 1548 - "Customer Registration"
-Cohesion: 0.50
-Nodes (3): layouts.front-end.app, layouts.front-end.partials._phone-input-assets, web-views.partials._marketing-consent-boxes
-
-### Community 1549 - "Delivery Man Info"
-Cohesion: 0.50
-Nodes (3): layouts.front-end.app, web-views.partials._profile-aside, web-views.users-profile.account-details.partial
-
-### Community 1550 - "Track Order"
-Cohesion: 0.50
-Nodes (3): layouts.front-end.app, web-views.partials._profile-aside, web-views.users-profile.account-details.partial
-
-### Community 1551 - "Account Orders"
-Cohesion: 0.50
-Nodes (3): layouts.front-end.app, web-views.partials._choose-payment-method-order-details, web-views.partials._profile-aside
-
-### Community 1552 - "Account Wishlist"
-Cohesion: 0.50
-Nodes (3): layouts.front-end.app, web-views.partials._profile-aside, web-views.partials._wish-list-data
-
-### Community 1553 - "Customer Inbox"
-Cohesion: 0.50
-Nodes (3): layouts.front-end.app, web-views.partials._profile-aside, web-views.users-profile.inbox.messages
-
-### Community 1554 - "Revenue Analytics"
-Cohesion: 0.50
-Nodes (3): admin-views.analytics.sections._breakdown, admin-views.analytics.sections._metric, admin-views.analytics.sections._trend
-
-### Community 1555 - "Brand Add"
-Cohesion: 0.50
-Nodes (3): admin-views.partials._mobile-image-field, admin-views.partials._page-banner-field, layouts.admin.app
-
-### Community 1556 - "Brand Edit"
-Cohesion: 0.50
-Nodes (3): admin-views.partials._mobile-image-field, admin-views.partials._page-banner-field, layouts.admin.app
-
-### Community 1557 - "Category Edit"
-Cohesion: 0.50
-Nodes (3): admin-views.partials._mobile-image-field, admin-views.partials._page-banner-field, layouts.admin.app
-
-### Community 1558 - "Category View"
-Cohesion: 0.50
-Nodes (3): admin-views.category.offcanvas._category-add, admin-views.category.offcanvas._category-edit, layouts.admin.app
-
-### Community 1559 - "Delivery Man Active Log"
-Cohesion: 0.50
-Nodes (3): admin-views.delivery-man.pages-inline-menu, layouts.admin.app, layouts.admin.partials._empty-state
-
-### Community 1560 - "Fulfillment Index"
-Cohesion: 0.50
-Nodes (3): admin-views.fulfillment.partials._capability-badge, admin-views.fulfillment.partials._integration-mode, layouts.admin.app
-
-### Community 1561 - "Seller Operations Automation"
-Cohesion: 0.50
-Nodes (3): admin-views.marketplace.seller-operations._nav, admin-views.marketplace.seller-operations._seller-filter, layouts.admin.app
-
-### Community 1562 - "Seller Operations Bulk Jobs"
-Cohesion: 0.50
-Nodes (3): admin-views.marketplace.seller-operations._nav, admin-views.marketplace.seller-operations._seller-filter, layouts.admin.app
-
-### Community 1563 - "Seller Operations Integrations"
-Cohesion: 0.50
-Nodes (3): admin-views.marketplace.seller-operations._nav, admin-views.marketplace.seller-operations._seller-filter, layouts.admin.app
-
-### Community 1564 - "Seller Operations Issues"
-Cohesion: 0.50
-Nodes (3): admin-views.marketplace.seller-operations._nav, admin-views.marketplace.seller-operations._seller-filter, layouts.admin.app
-
-### Community 1565 - "Seller Operations Team"
-Cohesion: 0.50
-Nodes (3): admin-views.marketplace.seller-operations._nav, admin-views.marketplace.seller-operations._seller-filter, layouts.admin.app
-
-### Community 1566 - "Operational Cost Rules"
-Cohesion: 0.50
-Nodes (3): admin-views.operational-costs.partials._add-row-script, admin-views.operational-costs.partials._module-state, layouts.admin.app
-
-### Community 1567 - "Operational Cost Invoice Create"
-Cohesion: 0.50
-Nodes (3): admin-views.operational-costs.partials._add-row-script, admin-views.operational-costs.partials._module-state, layouts.admin.app
-
 ### Community 1568 - "Operational Cost Invoice Show"
 Cohesion: 0.50
-Nodes (3): admin-views.operational-costs.partials._module-state, admin-views.operational-costs.partials._seller, layouts.admin.app
+Nodes (3): ai::admin-views.ai-setting._ai-setup-menu, ai::admin-views.ai-setting._ai-setup-view-guideline, layouts.admin.app
 
 ### Community 1569 - "Product Cost Show"
 Cohesion: 0.50
-Nodes (3): admin-views.operational-costs.partials._module-state, admin-views.operational-costs.partials._seller, layouts.admin.app
+Nodes (3): ai::admin-views.ai-setting._ai-setup-menu, ai::admin-views.ai-setting._ai-setup-view-guideline, layouts.admin.app
 
 ### Community 1570 - "Operational Cost Reports"
 Cohesion: 0.50
-Nodes (3): admin-views.operational-costs.partials._module-state, admin-views.operational-costs.partials._seller-filter, layouts.admin.app
-
-### Community 1571 - "Operational Cost Returns"
-Cohesion: 0.50
-Nodes (3): admin-views.operational-costs.partials._module-state, admin-views.operational-costs.partials._return-decision, layouts.admin.app
+Nodes (3): ai::admin-views.ai-setting._ai-setup-menu, ai::admin-views.ai-setting._ai-setup-view-guideline, layouts.admin.app
 
 ### Community 1572 - "Admin Order Invoice"
-Cohesion: 0.50
-Nodes (3): admin-views.order.partials._invoice-address-rows, partials.invoice._issuer, partials.invoice._series-number
-
-### Community 1573 - "Admin Product Report"
-Cohesion: 0.50
-Nodes (3): admin-views.report.product-report-inline-menu, layouts.admin.app, layouts.admin.partials._apexcharts
+Cohesion: 0.83
+Nodes (4): getPooledWarningPropertyDefinition(), get(), set(), warn()
 
 ### Community 1574 - "SEO Error Logs"
 Cohesion: 0.50
-Nodes (3): admin-views.seo-settings._inline-menu, layouts.admin.app, layouts.admin.partials._empty-state
+Nodes (3): auction.layouts.auction-app, auction.web-views.partials._ai-assistant-sidebar, auction.web-views.user-profile._profile-sidebar
 
 ### Community 1575 - "Robots Meta Content"
 Cohesion: 0.50
-Nodes (3): admin-views.seo-settings._inline-menu, layouts.admin.app, layouts.admin.partials._empty-state
+Nodes (3): auction.layouts.auction-app, auction.web-views.partials._ai-assistant-sidebar, auction.web-views.user-profile._profile-sidebar
 
 ### Community 1576 - "Admin Expense List"
 Cohesion: 0.50
-Nodes (3): admin-views.report.transaction-report-inline-menu, layouts.admin.app, layouts.admin.partials._apexcharts
+Nodes (3): auction.web-views.partials._ai-assistant-sidebar, auction.web-views.user-profile._profile-master, auction.web-views.user-profile._profile-sidebar
 
 ### Community 1577 - "Admin Order List"
 Cohesion: 0.50
-Nodes (3): admin-views.report.transaction-report-inline-menu, layouts.admin.app, layouts.admin.partials._apexcharts
+Nodes (3): auction.web-views.user-profile.partials._product-details._description-content, auction.web-views.user-profile.partials._product-details._product-header-card, auction.web-views.user-profile.partials._product-details._seo-meta
 
 ### Community 1578 - "Admin Reviews"
 Cohesion: 0.50
-Nodes (3): admin-views.reviews._review-modal, layouts.admin.app, layouts.admin.partials._empty-state
+Nodes (3): auction.web-views.user-profile.partials._product-details._description-content, auction.web-views.user-profile.partials._product-details._product-header-card, auction.web-views.user-profile.partials._product-details._seo-meta
 
 ### Community 1579 - "Vendor Chatting"
 Cohesion: 0.50
-Nodes (3): layouts.vendor.app, vendor-views.chatting.messages, vendor-views.chatting.partials._share-product-offcanvas
+Nodes (3): web-views.blogs.partials._app-blog-preloader, web-views.blogs.partials._download-app-card, web-views.blogs.partials._single-blog-card
 
 ### Community 1580 - "Vendor Order Invoice"
 Cohesion: 0.50
-Nodes (3): admin-views.order.partials._invoice-address-rows, partials.invoice._issuer, partials.invoice._series-number
+Nodes (3): layouts.front-end.app, layouts.front-end.partials._phone-input-assets, web-views.partials._marketing-consent-boxes
 
 ### Community 1581 - "Vendor Order List"
 Cohesion: 0.50
-Nodes (3): layouts.vendor.app, vendor-views.order.partials._filter-offcanvas, vendor-views.order.partials.modal.order-edit-return-amount-modal
+Nodes (3): layouts.front-end.app, web-views.partials._profile-aside, web-views.users-profile.account-details.partial
 
 ### Community 1582 - "Vendor Product Variation Setup"
 Cohesion: 0.50
-Nodes (3): vendor-views.product.partials._edit-sku-combinations, vendor-views.product.partials._choices, vendor-views.product.update._color-wise-images
+Nodes (3): layouts.front-end.app, web-views.partials._profile-aside, web-views.users-profile.account-details.partial
 
 ### Community 1583 - "Vendor Product Report"
 Cohesion: 0.50
-Nodes (3): layouts.vendor.app, layouts.vendor.partials._apexcharts, vendor-views.report.product-report-inline-menu
+Nodes (3): layouts.front-end.app, web-views.partials._choose-payment-method-order-details, web-views.partials._profile-aside
 
 ### Community 1584 - "Vendor Reviews"
 Cohesion: 0.50
-Nodes (3): layouts.vendor.app, vendor-views.reviews.partials._filter-offcanvas, vendor-views.reviews._review-modal
+Nodes (3): layouts.front-end.app, web-views.partials._profile-aside, web-views.partials._wish-list-data
 
 ### Community 1585 - "Vendor Expense List"
 Cohesion: 0.50
-Nodes (3): layouts.vendor.app, layouts.vendor.partials._apexcharts, vendor-views.transaction.transaction-report-inline-menu
+Nodes (3): layouts.front-end.app, web-views.partials._profile-aside, web-views.users-profile.inbox.messages
 
 ### Community 1586 - "Vendor Order Transaction List"
 Cohesion: 0.50
-Nodes (3): layouts.vendor.app, layouts.vendor.partials._apexcharts, vendor-views.transaction.transaction-report-inline-menu
+Nodes (3): admin-views.analytics.sections._breakdown, admin-views.analytics.sections._metric, admin-views.analytics.sections._trend
 
 ### Community 1587 - "Gate Chunks Script"
+Cohesion: 0.50
+Nodes (3): admin-views.partials._mobile-image-field, admin-views.partials._page-banner-field, layouts.admin.app
+
+### Community 1588 - "Backup Verify Script"
+Cohesion: 0.50
+Nodes (3): admin-views.partials._mobile-image-field, admin-views.partials._page-banner-field, layouts.admin.app
+
+### Community 1589 - "Coupon Scoped Finder Test"
+Cohesion: 0.50
+Nodes (3): admin-views.partials._mobile-image-field, admin-views.partials._page-banner-field, layouts.admin.app
+
+### Community 1590 - "Unknown Key Write Test"
+Cohesion: 0.50
+Nodes (3): admin-views.category.offcanvas._category-add, admin-views.category.offcanvas._category-edit, layouts.admin.app
+
+### Community 1591 - "Checkout Operations"
+Cohesion: 0.50
+Nodes (3): admin-views.delivery-man.pages-inline-menu, layouts.admin.app, layouts.admin.partials._empty-state
+
+### Community 1592 - "New Path Controller"
+Cohesion: 0.50
+Nodes (3): admin-views.fulfillment.partials._capability-badge, admin-views.fulfillment.partials._integration-mode, layouts.admin.app
+
+### Community 1593 - "Blade Template Compile Test"
+Cohesion: 0.50
+Nodes (3): admin-views.marketplace.seller-operations._nav, admin-views.marketplace.seller-operations._seller-filter, layouts.admin.app
+
+### Community 1594 - "Banner Placement Guide"
+Cohesion: 0.50
+Nodes (3): admin-views.marketplace.seller-operations._nav, admin-views.marketplace.seller-operations._seller-filter, layouts.admin.app
+
+### Community 1595 - "Vendor Registration Add Reason"
+Cohesion: 0.50
+Nodes (3): admin-views.marketplace.seller-operations._nav, admin-views.marketplace.seller-operations._seller-filter, layouts.admin.app
+
+### Community 1596 - "Contacts List"
+Cohesion: 0.50
+Nodes (3): admin-views.marketplace.seller-operations._nav, admin-views.marketplace.seller-operations._seller-filter, layouts.admin.app
+
+### Community 1597 - "Customer Wallet Add Fund"
+Cohesion: 0.50
+Nodes (3): admin-views.marketplace.seller-operations._nav, admin-views.marketplace.seller-operations._seller-filter, layouts.admin.app
+
+### Community 1598 - "Clearance Sale Product Add"
+Cohesion: 0.50
+Nodes (3): admin-views.operational-costs.partials._add-row-script, admin-views.operational-costs.partials._module-state, layouts.admin.app
+
+### Community 1599 - "Delivery Man Withdraw"
+Cohesion: 0.50
+Nodes (3): admin-views.operational-costs.partials._add-row-script, admin-views.operational-costs.partials._module-state, layouts.admin.app
+
+### Community 1600 - "City Review Fulfillment"
+Cohesion: 0.50
+Nodes (3): admin-views.operational-costs.partials._module-state, admin-views.operational-costs.partials._seller, layouts.admin.app
+
+### Community 1601 - "Monitoring Alert Rules"
+Cohesion: 0.50
+Nodes (3): admin-views.operational-costs.partials._module-state, admin-views.operational-costs.partials._seller, layouts.admin.app
+
+### Community 1602 - "Monitoring Backups"
+Cohesion: 0.50
+Nodes (3): admin-views.operational-costs.partials._module-state, admin-views.operational-costs.partials._seller-filter, layouts.admin.app
+
+### Community 1603 - "Monitoring Deployments"
+Cohesion: 0.50
+Nodes (3): admin-views.operational-costs.partials._module-state, admin-views.operational-costs.partials._return-decision, layouts.admin.app
+
+### Community 1604 - "Monitoring Incidents"
+Cohesion: 0.50
+Nodes (3): admin-views.order.partials._invoice-address-rows, partials.invoice._issuer, partials.invoice._series-number
+
+### Community 1605 - "Monitoring Synthetics"
+Cohesion: 0.50
+Nodes (3): admin-views.report.product-report-inline-menu, layouts.admin.app, layouts.admin.partials._apexcharts
+
+### Community 1606 - "Order Product Editing"
+Cohesion: 0.50
+Nodes (3): admin-views.seo-settings._inline-menu, layouts.admin.app, layouts.admin.partials._empty-state
+
+### Community 1607 - "POS Cart"
+Cohesion: 0.50
+Nodes (3): admin-views.seo-settings._inline-menu, layouts.admin.app, layouts.admin.partials._empty-state
+
+### Community 1608 - "POS Cart Modals"
+Cohesion: 0.50
+Nodes (3): admin-views.report.transaction-report-inline-menu, layouts.admin.app, layouts.admin.partials._apexcharts
+
+### Community 1609 - "Product Add Basic Setup"
+Cohesion: 0.50
+Nodes (3): admin-views.report.transaction-report-inline-menu, layouts.admin.app, layouts.admin.partials._apexcharts
+
+### Community 1610 - "Product Bulk Import"
+Cohesion: 0.50
+Nodes (3): admin-views.reviews._review-modal, layouts.admin.app, layouts.admin.partials._empty-state
+
+### Community 1611 - "Product Restock Combinations"
+Cohesion: 0.50
+Nodes (3): layouts.vendor.app, vendor-views.chatting.messages, vendor-views.chatting.partials._share-product-offcanvas
+
+### Community 1612 - "Restock Request List"
+Cohesion: 0.50
+Nodes (3): admin-views.order.partials._invoice-address-rows, partials.invoice._issuer, partials.invoice._series-number
+
+### Community 1613 - "Product Update Basic Setup"
+Cohesion: 0.50
+Nodes (3): layouts.vendor.app, vendor-views.order.partials._filter-offcanvas, vendor-views.order.partials.modal.order-edit-return-amount-modal
+
+### Community 1614 - "Review Management"
+Cohesion: 0.50
+Nodes (3): vendor-views.product.partials._edit-sku-combinations, vendor-views.product.partials._choices, vendor-views.product.update._color-wise-images
+
+### Community 1615 - "Sales Channel Listings"
+Cohesion: 0.50
+Nodes (3): layouts.vendor.app, layouts.vendor.partials._apexcharts, vendor-views.report.product-report-inline-menu
+
+### Community 1616 - "Storefronts"
+Cohesion: 0.50
+Nodes (3): layouts.vendor.app, vendor-views.reviews.partials._filter-offcanvas, vendor-views.reviews._review-modal
+
+### Community 1617 - "Addon Management"
+Cohesion: 0.50
+Nodes (3): layouts.vendor.app, layouts.vendor.partials._apexcharts, vendor-views.transaction.transaction-report-inline-menu
+
+### Community 1618 - "Payment Method Setup"
+Cohesion: 0.50
+Nodes (3): layouts.vendor.app, layouts.vendor.partials._apexcharts, vendor-views.transaction.transaction-report-inline-menu
+
+### Community 1619 - "Cookie Encryption Middleware"
 Cohesion: 0.83
 Nodes (3): coverage_report(), gate-in-chunks.sh script, wanted()
 
 ## Knowledge Gaps
-- **2023 isolated node(s):** `auction.web-views.partials._cod-commission-payment-modal`, `auction.web-views.partials._customer-withdraw-offcanvas`, `auction.web-views.user-profile.partials._product-details._body-claimed`, `auction.web-views.user-profile.partials._product-details._body-live`, `auction.web-views.user-profile.partials._product-details._claimed-header` (+2018 more)
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 16412 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **2327 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **2023 isolated node(s):** `Collected`, `MoreThanCashInHand`, `NotAnAmount`, `NotThisSellersCourier`, `admin-views.business-settings.priority-setup.partial.best-selling-product` (+2018 more)
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 16523 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **2399 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `TestCase` connect `Test Infrastructure & Middleware` to `Test Schema Bootstrap`, `Domain Schemas & Contracts`, `Repository CRUD Operations`, `Repository Interfaces (Admin/Wallet)`, `Auth & Account Repositories`, `Append-Only Repository Queries`, `Form Requests & Wishlist`, `Payment Gateway Checks`, `Storefront Commands & Products`, `Fulfillment Event Outcomes`, `Sales Channel Stock Commands`, `Test Teardown Helpers`, `Storefront Exceptions`, `Legal Entity & Gateway Commands`, `Migrations & Table Builders`, `Admin & City Alias Models`, `Operational Costs Commands`, `Sales Channel Dispatch Commands`, `Inventory Market Locations`, `Market Fulfillment Rules`, `Admin Pages Tests`, `Address Fetch Command Tests`, `Storefront & Market Context`, `Payment Payer Library`, `Coupon Grant & Counting`, `Order Ingestion Concurrency`, `Sales Channel Odoo Drain`, `Cost Formatting & Labels`, `Wallet Balance Postings`, `Shipping Calculation Methods`, `Addon & Validation Services`, `Admin Odoo Screens Tests`, `Storefront Resolution Middleware`, `BNPL & Refund Money`, `Operational Cost Invoicing`, `Storefront Visibility & Models`, `Audit Logs Tests`, `Storefront Selling Gate`, `Odoo Worker Tests`, `Integration Capabilities`, `Sales Channel Listings Command`, `Payment Value Conversion`, `Supplier & Platform Reconciliation`, `Cost Components`, `Cost & Commission Commands`, `Channel Shipment Confirmation`, `Sales Channel Connection Status`, `Commerce Metrics & Product`, `Platform Admin Auth & MFA`, `Market Balance & Ledger`, `Operational Cost Returns`, `Brand REST API`, `Attention Concurrency Tests`, `Inventory Cost Layers`, `Market Coverage Assertions`, `Company Webhook Delivery Tests`, `Account Environment & Execution Policy`, `Staff Cost Routes & Coverage`, `Amazon/Odoo API Clients`, `Staff Country Migration Tests`, `Storefront Lifecycle Commands`, `App Service Provider`, `Business Page & Deals Models`, `Gateway Account Company Tests`, `Platform Services`, `SEO Meta & Service Provider`, `Sales Channel Fee Import`, `Amazon Feed Submission`, `Admin Gallery/Pricing Tests`, `Odoo Instance & Transport`, `Stock Source & Provider Mapping`, `Amazon Reports Command`, `Cross-Border Pairs`, `Health Check Tests`, `Platform Admin Grant Commands`, `Action Resolver & Channel`, `Ledger & Market Account Tests`, `Read-Only Probe Tests`, `Order Tax Recording Tests`, `Theme Publish Beacon Tests`, `Theme Blocks & Sections`, `Default Storefront Move Tests`, `Market Controller & Settlement`, `Cart Marketing & Loyalty`, `Experiment & Theme Builder`, `Export Route Inventory Tests`, `Six-Country Catalogue Tests`, `Grant Command Audit Tests`, `Odoo Account Mapping`, `Amazon Connector`, `HTTP Middleware`, `Currency Switch Operator Tests`, `Vendor Settlement Engine`, `Theme Publish Scheduling`, `Order Country Picker Tests`, `Coupon Figures Validation Tests`, `Currency Cache & Till Tests`, `Marketplace Operations`, `Ownership & Warehouse Markets`, `Storefront Money & SEO Tests`, `Staff Scope Console Tests`, `Cancellation Refund Tests`, `Staff Country Commands`, `Storefront Theme Activation Tests`, `MFA Methods & Attempts`, `Routing Actions`, `Address Catalog Endpoint Tests`, `Fulfillment Preflight Command`, `Market Account Staging Tests`, `Storefront Legal Documents`, `Admin Route Auth Tests`, `Seller Market Gate Tests`, `Admin Search Permissions`, `Digital File Downloads`, `Catalog Code Readiness`, `Vendor Settlements`, `Sales Channel Decisions`, `Abandoned Cart Reminders`, `Theme Helpers`, `Storefront Legal Text`, `Product Copy & Codes`, `Audit Chain Migrations`, `Account Deletion Ledger`, `Stock Outbox Tests`, `Storefront Default Commands`, `Storefront Payment Methods`, `Resources & Market Balance`, `Remote Listing Sync`, `Seller API Order Edit`, `Attention Actions Queue`, `Shipping Rule Calculator`, `Unsettled Payment Sweep`, `COD Allocation Policy`, `Vendor Ledger Entries`, `Admin Address Backfill`, `Listing Publishing`, `Extension & Test Coverage`, `Shipping Method Scopes`, `Stock Concurrency Tests`, `Social Login Confirmation`, `Storefront Legal Pages API`, `SEO Audit & Meta`, `Compliance Claim Scanning`, `Wallet Credit Minor Units`, `Product Copy to Country`, `Seller Held Shipments`, `Seller Market Scoping`, `Seller Password Reset`, `Vendor Shipping Cost Ownership`, `Admin Module Gates`, `BNPL Payment Operations`, `Seller Delivery Man Ownership`, `Seller API Permission Gates`, `Channel Order Status`, `Slug Redirect Market Scope`, `Bulk Import Prefill`, `Loyalty Points Per Market`, `BNPL Provider Gateway`, `Gateway Currency Support`, `Channel Order Mapping`, `Referral Reward Delivery`, `Noon Order Integration`, `Product Code Lookup Guard`, `Seller API Answer Shapes`, `Vendor Payout Service`, `Platform Admin Devices`, `Seller Ledger Statements`, `Referral Reward Idempotency`, `Hidden Product Exposure`, `Shipment Decision Scheduler`, `Payment Storefront Context`, `Ledger Currency Chains`, `File Manager Uploads`, `Storefront Legal Text Command`, `Market Phone Numbers`, `Customer Auth Verification`, `Account Deletion Ledger`, `Delivery Man Withdrawals`, `Withdraw Boundary Rounding`, `Channel Shipment Sends`, `Advanced Search Notifications`, `Channel Sync Runner`, `Customer Table Migration Safety`, `Regulated Shipping Clearance`, `Checkout Legal Acceptance`, `Market Message Languages`, `Wallet Order Validation`, `Stock Adjustment Reasons`, `Vendor Ledger Chains`, `Customs Duty Quoting`, `Noon Catalogue Integration`, `Storefront Legal Readiness`, `Audited Query Builder`, `Coupon Repository`, `Storefront Coupon Form Money`, `Backup Scripts`, `Digital Files Private Disk`, `Fixture Nullability Fidelity`, `Market Template Screens`, `Staff Order Route Scoping`, `Storefront Legal Review`, `Referral Discount Redemption`, `Staff Permission Service`, `Market-Scoped Flash Deals`, `Staff Order Routes Tests`, `Page Meta Market Scope`, `Product Code Indexing`, `Channel Market Settings`, `Storefront Push Topics`, `Regulated Shipping Permissions`, `Market Points-Wallet Conversion`, `Shipping Zone Rates`, `Product Image Deletion`, `Storefront Theme Cache Keys`, `Payment Routing Rules`, `Listing Requirements`, `Restock Budget Concurrency`, `Market-Paused Job Queues`, `Customer Order Edit Payment`, `Environment File Writer`, `Payment Gateway Registry`, `Stock Price Publishing`, `Loyalty Ledger Attribution`, `Noon Stock Pricing`, `Stock Allocation`, `Seller Withdrawal Scoping`, `Order Currency Backfill`, `File Manager Upload`, `Product Variant SKU`, `Market Wallet Debit`, `Market Payment Readiness`, `Channel Sync Service`, `Storefront Brand Tests`, `Seller Barcode Sheets`, `Policy Registry Legal Separation`, `Provider Storefront Country`, `Staff Shipping Routes`, `BNPL Eligibility`, `Storefront Banners`, `Seller Owner-Only Actions`, `Seller Staff Permission Grants`, `Seller Product Ownership`, `Shipping Eligibility`, `Product List Exports`, `Addon Surface Detection`, `Refund Original Payment`, `Seller Order Market Scoping`, `Phone Number Normalization`, `Customer Email Canonicalization`, `Table Emptying Audit`, `Market Wording Screen`, `Real-Time Activity Notifications`, `Coupon Use Count`, `Staff Country Commands`, `Storefront Catalog Scoping`, `Market Account Sharing`, `Digital Files Privatization`, `Storefront Theme Preview`, `Operational Costs Switch`, `Attention Collector`, `Product Shared Files`, `Seller POS Ownership`, `Storefront Lifecycle Commands`, `Storefront Theme Preview Tokens`, `Fulfillment Channel Holds`, `Stock Holds Characterization`, `GCC Feature Switches`, `Staff Governance Routes`, `Channel Recipient Mapping`, `Staff Six-Country Matrix`, `Platform Maintenance Mode`, `Fulfillment Routing Engine`, `Storefront Robots File`, `Staff Product ID Routes`, `Per-Endpoint Search Scoping`, `Test Language File Protection`, `Digital File Staff Downloads`, `Legal vs Operating Rules`, `Queued Work Storefront Context`, `Refund Payout`, `Market Source Guard`, `Courier Cash Collection`, `Shipping Customs Quote`, `Amazon Refunds`, `Amazon Settlement Reports`, `GCC Seeder Tests`, `Staff Order Scoping`, `Storefront Banner Cards`, `Admin Credential Masking`, `Referral Reward Idempotency`, `Delivery Reward Crediting`, `Market Grant Commands`, `POS Till Pricing`, `Social Login Account Check`, `Seller API Order Scoping`, `Stored Upload Policy`, `Ledger Attribution Migration`, `Storefront Resolution Middleware`, `Legal Acceptance Records`, `Storefront Stop Redirect`, `Code Scan Country Scope`, `Vendor Ledger Crediting`, `Currency Minor Units`, `Order Invoice Issuer`, `Odoo Reversal Undo`, `Campaign Market Scoping`, `Atomic File Operations`, `Master Account Staff Management`, `Seller API Promotion Ownership`, `Seller Status Access`, `Delivery Charge Validation`, `Staff Promotion Screens`, `Order Storefront Snapshot`, `Storefront Coupon Admin`, `Storefront Currency Context`, `Seller App Market Money`, `Market Wallet Writers`, `Statement Overlap Matching`, `Delivery Man Password Reset`, `Seller API Catalogue Ownership`, `Seller API Figures Scope`, `Seller Revenue Currency`, `Market Loyalty Points Isolation`, `Saudi Storefront Backfill`, `Sitemap XML`, `Marketplace Commission Ledger`, `Admin Mail Account Screen`, `Commission Currency`, `Fee Statement Reconciliation`, `Paymob Saudi Payment`, `Scheduled Command Market Declaration`, `Product Pool Country Identity`, `Language Messages Writer`, `Staff Scoped Dashboard Views`, `Staff Market-Scoped Screens`, `Refund Payment Account Record`, `Storefront Order Write Gates`, `Admin Clearance Product Actions`, `Login URL Setup`, `Storefront Entity Visibility`, `Storefront Theme Identity`, `Order Creator Registration`, `Gateway Capability Registry`, `Stock Reconciliation`, `Refund Return Opening`, `Amazon Catalog Matching`, `Trendyol Webhook Handling`, `Refund Credit Ledger`, `Coupon Market Scoping`, `Staff Job Inventory`, `POS Country Scoping`, `Admin Theme Storefront Selector`, `Market Shipping Readiness`, `Wallet Ledger Attribution`, `Storefront Catalogue Visibility`, `Storefront Stop Modes`, `Courier Withdrawal Decisions`, `SEO Redirects`, `Staff Gateway Route Scoping`, `Storefront Session Isolation`, `Bulk Import Country Scoping`, `Order Payment Routing`, `Gateway Refund Attribution`, `Admin Chart Figures`, `Language Selection`, `Seller Customer Lookups`, `Vendor Shop Ownership`, `Storefront Selling Gate`, `Shipping Method Storefront`, `Vendor Withdraw Close`, `Wallet Debit Boundaries`, `Platform Table Isolation`, `SQL Engine Executable Comments`, `Newsletter Market Scoping`, `Credential Change Audit`, `Registration Proof`, `Coupon Ownership`, `Customer Balance Answers`, `Seller Work During Stop`, `Storefront Amount Settings`, `Notification Type Registry`, `Staff Coupon Route Scoping`, `Storefront Order Writers`, `Odoo Uniqueness`, `Published App Links`, `Cart Marketing Market Scoping`, `Gateway Top-Up Ledger`, `Staff Content Screens`, `Admin Theme Storefront`, `Theme Market Copying`, `Payment Gateway Config`, `Push Notification Service`, `Atomic File Writing`, `Vendor Settlement Command`, `Paymera Payment Callback`, `Money Report Grouping`, `Installer Environment Config`, `Delivery Man Order Counts`, `Seller API Order Editing`, `Staff Layout Country Scoping`, `Six-Country Report Matrix`, `Customer App Storefront Lists`, `Business Page Visibility Cache`, `Coupon Eligible Items`, `Payment Storefront Return`, `Payment Integrity Reconciliation`, `Gateway Statement Comparison`, `Seller Refund API Access`, `Staff Bulk Import Scoping`, `Marketplace Stock Screens`, `Market Readiness Checks`, `Market Activation Switch`, `Storefront Header Resolver`, `Cross-Border Shipping Deny Default`, `Saudi Route Surface`, `Storefront Theme Delivery Cache`, `Money Minor Units`, `Environment File Settings`, `Central Categories & Brands`, `Refund Status Vocabulary`, `Loyalty Point Crediting`, `Rider Wallet Crediting`, `Order Action Permissions`, `Refund Settlement & Points`, `Channel Account Market Scoping`, `Admin Profile Ownership`, `File Manager Access`, `Auction AI Helper Access`, `Product AI Helper Access`, `Vendor Dashboard Order Counts`, `Gateway Currency Policy`, `Product Destination Permissions`, `Refund Order Money Copy`, `Theme Channel Delivery`, `Vendor Withdrawal Methods`, `Route Service Rate Limiting`, `Cart Already-Ordered Refusal`, `Wallet Minor Units`, `Order ID Generation`, `Attribute Option Values`, `Fulfillment Money Decimals`, `Rider Cash-In-Hand Money`, `Report Pagination Tests`, `Panel Activation Request Tests`, `Digital Files Config Answers`, `Seller Top Products Card`, `Storefront Legal Pages Cache`, `Storefront Path Routing`, `Storefront Theme App Contract`, `Storefront Theme Preview`, `Theme Draft Preview Marks`, `Storefront Market Selection`, `Append-Only Ledger Tests`, `Storefront Catalogue Cache Isolation`, `List Pagination Validation`, `Discount Value Validation`, `Bulk Import Code Scope`, `Delivery Payment Gate`, `Order Status Validation`, `Paid Order Status Guard`, `Cross-Border Return Restock`, `Order Line Currency Labelling`, `Legacy Commission Slot`, `Inventory Location Market Scope`, `Split Shipment Confirmation`, `Theme App Compatibility`, `Gateway Image Upload`, `Vendor Payout Method Details`, `Payment Endpoint Rate Limiting`, `Seller Registration Approval`, `Staff Ledger Market Scope`, `Checkout Destination Gate`, `Storefront Coupon Admin View`, `Storefront Money Command`, `Storefront Order Money`, `Theme Market Path Resolution`, `One Account Per Registration`, `Trusted Request Identity`, `Clearance Discount Validation`, `Country Pool Publishing`, `Seller Coupon Face Value`, `Scheduled Task Market Declaration`, `Vendor Transaction Chart Figures`, `Manual Wallet Credit Trail`, `Category Search Visibility`, `Seller Refusal Messages`, `Staff Scope Kill Switch`, `Checkout Customs Quote`, `Product Destination Permission`, `Seller Analytics Revenue Currency`, `Wallet Top-Up Amount Validation`, `Translation Key Spelling Guard`, `Storefront Cart Isolation`, `Market Banner Isolation`, `Barcode Label Printing`, `Clearance Setup Validation`, `Failed Jobs Health`, `Earning Report Date Filter`, `Report Date Grouping`, `Vendor Earning Attribution`, `Channel Money Decimals`, `Regulated Market Rules`, `Customer Password Reset`, `Digital Product Download`, `Audit Market Scoping`, `Seller API Search Scope`, `SLA Countdown Shape`, `Category Shipping Cost Storefront`, `Seller App Market Choice`, `Storefront Shipping Type`, `Market Account Company`, `Controller Self-Call Args`, `Vendor Ledger Reference Widening`, `Till Calculator Ownership`, `Field Position Binding Rules`, `Loyalty Point Value`, `Installation Disk Uploads`, `Market Path App Links`, `Per-Market Loyalty Points`, `Credential Logging Guard`, `Advanced Search Result Partial`, `Seller Market Scope Switch`, `Legacy Seller API Gate`, `Panel Gate Country Scope`, `Per-Market Price Tiles`, `Courier Delivery Payout`, `Advanced Search Permission Filter`, `Deep Link Resolver`, `Order Currency Correctness`, `Price/Stock Write Scoping Tests`, `Order Status Settlement Tests`, `Courier Payment Consolidation Tests`, `Language Code Management Tests`, `Secure Code Generation Tests`, `Product Image Filename Tests`, `Seller Shipping Method Ownership Tests`, `Seller Registration Gate Tests`, `Saudi Business Pages Regression Tests`, `Seller Product Code Country Tests`, `Courier Withdrawal Reservation Tests`, `Seller Payout Method Tests`, `Wallet Ledger Tests`, `Active Theme Resolver Tests`, `Transaction Report Filter Tests`, `Product Copy Control Tests`, `Digital Product Delivery Tests`, `Translation Language File Tests`, `Migration Apply/Rollback Tests`, `Country Column Migration Tests`, `Courier Charge Validation Tests`, `Delivery Settlement Consolidation Tests`, `Payment Amount Range Eligibility Tests`, `Payment Notification Verification Tests`, `Legal Record Retention Tests`, `Maintenance Mode Persistence Tests`, `Seller API Staff Sign-In Tests`, `Storefront Cache Fill Tests`, `Master Role Protection Tests`, `Throttle Counter Persistence Tests`, `Revoked Scope Worker Tests`, `Admin Top-Up Actor Tests`, `Storefront Legal Review Command Tests`, `Storefront List API Tests`, `Storefront Catalogue Migration Tests`, `Migration Idempotency Tests`, `CSRF Token Middleware`, `Translation Writer Concurrency`, `Blog Post Visibility Tests`, `Multi-Country Listing Keys`, `Product Gallery Country Tags`, `Database Migration Guards`, `MFA Models & Security`, `Shelf Balances & Holds Scoping`, `Customer Balance Payload Scrubbing`, `Guest Table Read Scoping`, `Guest Identifier Secrecy`, `Inbox Name Rendering`, `Seller Inventory Movement Scope`, `Staff Management Access Control`, `Cross-Border Buyer Eligibility`, `Loyalty Ledger Attribution`, `Migration Index Name Length`, `Storefront Theme Switching`, `Preview Mark Middleware Placement`, `Sharing Key Removal Scan`, `Raw SQL Usage Guard`, `Country Marker Migration Safety`, `Notification Message Seeder`, `Payment Gateway Screen Config`, `Customer Product Read Scoping`, `Market Path Product Pages`, `Invoice Number Concurrency`, `Customer Creation Consent Census`, `Carousel Image Upload`, `Image Proxy Security`, `SVG Inertness Validation`, `OTP Logging Redaction`, `Product Catalog Test Guard`, `Seller Delivery Man Ownership`, `Seller Product Filename Safety`, `Customer Segment Metrics`, `Per-Market Store Stats`, `Share URL Page Naming`, `Admin Theme Editor Scoping`, `Per-Market Order Notifications`, `Advanced Search Stored Hits`, `Product English Name Validation`, `Category/Brand Product Isolation`, `Concurrent Guest Registration`, `Password Reset Logging Tests`, `Coupon Storefront Migration`, `Ledger Writer Attribution`, `Tax Row Setup Guard`, `String Length Defaults Tests`, `Six Country Journey Matrix`, `Shipping Refusal Text`, `Referral Reward Concurrency`, `Refund Earning Chain`, `Sale Document Reader`, `Market Queue Pause Reporting`, `Admin Handler Allowlist`, `Credential Blob Storage`, `Environment Settings Screen`, `Queued Job Scope Authorization`, `Seller Revenue Dormancy`, `Storefront Web Route Binding`, `Commission Cart Reread`, `Controller Reachability`, `Route Servability`, `If-Chain Reachability Guard`, `Address Map Script Tests`, `Cookie Banner Script Tests`, `Saudi Legal Baseline Command`, `Storefront Search Index`, `Order Edit Product Picker`, `Market-Dependent Cache Keys`, `Coupon Translation Coverage Test`, `Wallet Total Coverage Test`, `Staff Scope Docs Test`, `Scheduled Command Market Test`, `Blog App Image Delete Test`, `BNPL Refusal Code Test`, `Strict Server Report Test`, `Route Name Registration Test`, `Permission Label Text Test`, `Coupon Scoped Finder Test`, `Unknown Key Write Test`, `Blade Template Compile Test`?**
-  _High betweenness centrality (0.147) - this node is a cross-community bridge._
-- **What connects `auction.web-views.partials._cod-commission-payment-modal`, `auction.web-views.partials._customer-withdraw-offcanvas`, `auction.web-views.user-profile.partials._product-details._body-claimed` to the rest of the system?**
+- **Why does `TestCase` connect `Repository CRUD Operations` to `Test Schema Bootstrap`, `Domain Schemas & Contracts`, `Repository Interfaces (Admin/Wallet)`, `Auth & Account Repositories`, `Append-Only Repository Queries`, `jQuery/DOM Library`, `Repository Interface Definitions`, `Payment Gateway Checks`, `Metrics Collectors`, `Fulfillment Event Outcomes`, `Support Ticket & Contact`, `Sales Channel Stock Commands`, `Legal Entity & Gateway Commands`, `Migrations & Table Builders`, `Fulfillment Sync & Integration Mode`, `Admin Controllers`, `Order Shipping & Address Tests`, `Operational Costs Commands`, `Sales Channel Dispatch Commands`, `Inspection Report Commands`, `Market Fulfillment Rules`, `Order Product Editing`, `Storefront & Market Context`, `Payment Payer Library`, `Coupon Grant & Counting`, `Order Ingestion Concurrency`, `Cost Formatting & Labels`, `Wallet Balance Postings`, `Auction AI Contract`, `Fulfillment Status Enum`, `Shipping Calculation Methods`, `Addon & Validation Services`, `Provider Code & Stock Notes`, `Storefront Visibility & Models`, `Monitoring Events`, `Odoo Worker Tests`, `Sales Channel Listings Command`, `Supplier & Platform Reconciliation`, `Admin Form Requests`, `Most Demanded & Misc Repos`, `Sales Channel Connection Status`, `Platform Admin Auth & MFA`, `M5azn Fulfillment Client`, `Market Balance & Ledger`, `Brand REST API`, `Inventory Cost Layers`, `Market Coverage Assertions`, `Checkout & Wallet Operations`, `Account Environment & Execution Policy`, `Staff Cost Routes & Coverage`, `Staff Country Migration Tests`, `Storefront Lifecycle Commands`, `Vendor Split Order Tests`, `One Selling Company Per Order`, `Business Page & Deals Models`, `Gateway Account Company Tests`, `Platform Services`, `Monitoring Flush & Dependencies`, `Order Status Events`, `Product Report Controller`, `Repository Interfaces`, `Stock Source & Provider Mapping`, `Help Topic & Clearance Models`, `Cross-Border Pairs`, `Health Check Tests`, `Deadlock Retry & MFA Tests`, `Action Resolver & Channel`, `Hardware Collector`, `Read-Only Probe Tests`, `Theme Blocks & Sections`, `Default Storefront Move Tests`, `Market Drilldown Tests`, `Commission & Flash Deal Models`, `Cart Marketing & Loyalty`, `Wallet & Safe Toast Tests`, `Amazon Connector`, `HTTP Middleware`, `Address Backfill & City Match`, `Currency Cache & Till Tests`, `Storefront Money & SEO Tests`, `React DOM & Axios`, `Staff Country Commands`, `MFA Methods & Attempts`, `Torod City Discovery Tests`, `Market Account Staging Tests`, `Overlay Deployment Tests`, `Admin Route Auth Tests`, `Seller Market Gate Tests`, `Fulfillment Preflight & Proxies`, `Email Template Management`, `Admin Search Permissions`, `Analytics Rollup`, `Metrics & Alerts Panel`, `Transaction Report Export`, `Theme Settings & Campaigns`, `Storefront Account Address`, `Seller Automation Runs`, `Cross-Border Shipping Charges`, `Sales Channel Decisions`, `Admin Form Requests`, `Platform Write Scanner`, `Product Copy & Codes`, `Fulfillment & Buyer Purge`, `Payments Panel`, `Remote Listing Sync`, `Platform Admin Audit Chain`, `Seller API Order Edit`, `Storefront Choice Routing`, `Deploy Journal`, `Attention Actions Queue`, `Storefront Notification Stop`, `Shipping Rule Calculator`, `Ledger Row Immutability`, `Unsettled Payment Sweep`, `Legacy Column Widening`, `Order Currency Surface Tests`, `Extension & Test Coverage`, `Shipping Method Scopes`, `Admin Channel Lookups`, `Column Schema Expectations`, `Social Login Confirmation`, `Storefront Currency Readiness`, `Vendor Transaction Export`, `Seller Verification & Center`, `SEO Audit & Meta`, `Channel Listing Screen`, `Compliance Claim Scanning`, `Wallet Credit Minor Units`, `Seller Audit Trail`, `Payment Refund Accounts`, `Vendor Shipping Cost Ownership`, `Business Event Messaging`, `Language File Tracking`, `Payment Routing Rules`, `Platform Admin Console`, `Seller Delivery Man Ownership`, `Seller API Permission Gates`, `Bulk Import Prefill`, `Loyalty Points Per Market`, `Channel Order Mapping`, `Referral Reward Delivery`, `POS Till Receipt Screens`, `Staff Market Slice Access`, `Product Code Lookup Guard`, `Seller API Answer Shapes`, `City Sync Reading`, `Seller Ledger Statements`, `Delivery Zip Code Repository`, `Hidden Product Exposure`, `Campaign Attribution Engine`, `Shipment Decision Scheduler`, `Payment Storefront Context`, `Torod Order Field Mapping`, `Ledger Currency Chains`, `Storefront Legal Text Command`, `Seller Bulk Jobs`, `PHP Parser AST Nodes`, `Customer Auth Verification`, `Delivery Man Withdrawals`, `Storefront Stop Continuity`, `Withdraw Boundary Rounding`, `Product Search Index`, `Stock Adjustment Reasons`, `Marketing Consent Unsubscribe`, `Customs Duty Quoting`, `React DOM Event Dispatch`, `Noon Catalogue Integration`, `Storefront Legal Readiness`, `Channel Labels`, `Backup Scripts`, `Vendor Staff Permissions`, `Market Template Screens`, `Staff Permission Service`, `Staff Order Routes Tests`, `Order Report Export`, `Subscription Market Scope`, `Channel Market Settings`, `Storefront Push Topics`, `Saudi Continuity Tests`, `Torod Order Mapping`, `Storefront Theme Cache Keys`, `Listing Requirements`, `React Children Utilities`, `Restock Budget Concurrency`, `Market-Paused Job Queues`, `Restock Product Repository`, `Panel Invoice Rendering`, `Payment Gateway Registry`, `Notification Attempt Claim`, `Experience Page Builder`, `Loyalty Ledger Attribution`, `Panel Customer Address View`, `Stock Allocation`, `Customer Password Reset`, `Seller Withdrawal Scoping`, `Order Currency Backfill`, `Market Payment Readiness`, `Channel Sync Service`, `Storefront Brand Tests`, `Order Address Snapshot`, `Staff Six-Country Scope`, `Policy Registry Legal Separation`, `Provider Storefront Country`, `API Response Shape Verification`, `Deep Link Attribution`, `Integration Templates / Chatwoot`, `Admin Earning Report`, `MyFatoorah Webhook Processing`, `Marketing Consent`, `Storefront Order Pages`, `Seller Staff Permission Grants`, `Shipping Eligibility`, `Product Report Export`, `API Exception Handling`, `Admin Login Auth Tests`, `Transaction Report Export`, `Staging Sanitization`, `Phone Number Normalization`, `Market Row Selection`, `Table Emptying Audit`, `Seller V3 API Shapes`, `Market Wording Screen`, `Database Panel Charts`, `GCC Staging Seeder`, `Operational Costs Switch`, `Attention Collector`, `Storefront Theme Preview Tokens`, `Customer Repository`, `Stock Holds Characterization`, `GCC Feature Switches`, `Staff Governance Routes`, `React Child Reconciler`, `Staff Six-Country Matrix`, `Refund Payment Account`, `Address SPL Lookup`, `HTML Sanitizer`, `API Code Example Generation`, `Fulfillment Routing Engine`, `Storefront Robots File`, `Staff Product ID Routes`, `Per-Endpoint Search Scoping`, `Vendor Staff Permissions`, `Refund Payout`, `Order Table View Composer`, `Market Source Guard`, `Delivery Earns Points`, `Analytics Telemetry`, `Shipping Method Charges`, `Return Setting Permissions`, `Amazon Refunds`, `Archive Upload Messages`, `Staff Order Scoping`, `Storefront Banner Cards`, `UI Consistency Audit`, `Cart Marketing`, `Cross-Border Route Rates`, `Monitoring Dashboard`, `Referral Reward Idempotency`, `Social Login Account Check`, `Ledger Attribution Migration`, `Storefront Resolution Middleware`, `MyFatoorah Payment Status`, `Code Scan Country Scope`, `Robots Meta Content`, `Vendor Ledger Crediting`, `Admin Requests Panel`, `Invoice Line Parsing`, `Sales Per Company Currency`, `Master Account Staff Management`, `Storefront Currency Context`, `Seller App Market Money`, `Market Wallet Writers`, `Audit Citation Resolution`, `Flash Deals`, `Coupon Minimum Purchase`, `One-Time Code Lifetime`, `CI Test Sharding`, `Market Loyalty Points Isolation`, `Platform Write Scanner`, `Saudi Storefront Backfill`, `Channel Taxonomy Mapping`, `Attachments`, `Review Replies`, `Energy Monitoring Panel`, `Admin Mail Account Screen`, `Paymob Saudi Payment`, `Scheduled Command Market Declaration`, `Refund Payment Account Record`, `Storefront Order Write Gates`, `Abandoned Cart Settings`, `Product Tags`, `Login URL Setup`, `Scrubbed Failure Privacy`, `Storefront Entity Visibility`, `Storefront Theme Identity`, `Chatting Repository`, `Order Creator Registration`, `Queued Notification Tests`, `Stock Reconciliation`, `Refund Return Opening`, `Refund Credit Ledger`, `Staff Job Inventory`, `POS Country Scoping`, `POS Wallet Sales`, `Migration Register Completeness`, `Abandoned Cart Reminders`, `OpenAPI Generator`, `Transaction Report PDF`, `Provider Route Support`, `Staff Gateway Route Scoping`, `CI Workflow Jobs`, `Market Address Rules`, `Storefront Checkout Page`, `Seller Customer Lookups`, `Vendor Shop Ownership`, `Shipping Method Storefront`, `Wallet Debit Boundaries`, `Vendor Registration Reasons`, `Developer Portal`, `System Health Service`, `Database Seeders`, `Newsletter Market Scoping`, `Coupon Ownership`, `Payment Gateway Readiness`, `Endpoint Health Service`, `Notification Type Registry`, `TOTP Authentication`, `Staff Coupon Route Scoping`, `Marketing Consent Scoping`, `Cart Marketing Market Scoping`, `Payment Fulfilment Refund Lifecycle`, `Release Change Detection`, `Payment Gateway Config`, `Order Export`, `Atomic File Writing`, `Arabic String Listing`, `Checkout Idempotency`, `Cross-Border Carrier Accounts`, `Vendor Settlement Command`, `Paymera Payment Callback`, `Money Report Grouping`, `Seller API Order Editing`, `Staff Layout Country Scoping`, `Six-Country Report Matrix`, `Customer App Storefront Lists`, `Business Page Visibility Cache`, `Wallet Loyalty CI Coverage`, `Sidebar Pin Controller`, `Product SEO`, `Commerce Instrumentation`, `Analytics Reporting Policy`, `Coupon Eligible Items`, `Payment Storefront Return`, `Amazon Finance Mapping`, `Payment Integrity Reconciliation`, `Gateway Statement Comparison`, `Staff Bulk Import Scoping`, `Marketplace Stock Screens`, `Market Activation Switch`, `Storefront Theme Delivery Cache`, `Test Criteria Tree`, `Chatting Request Validation`, `Money Minor Units`, `SMS Gateway Providers`, `Central Categories & Brands`, `App Config Money Block`, `Refund Status Vocabulary`, `Loyalty Point Crediting`, `Customer Marketing Consent`, `Rider Wallet Crediting`, `Refund Minor-Unit Precision`, `Push Notification Language`, `Order Action Permissions`, `Read-Only Route Proof`, `Market Reports & Exports`, `Gateway Currency Policy`, `Product Destination Permissions`, `CI Engine Coverage`, `Route Service Rate Limiting`, `Decimal Amount Value`, `Shipping Eligibility Decision`, `Implementation Tracker Generator`, `Guest Order Tracking`, `Order Tax Reconcile Command`, `Attribute Option Values`, `Fulfillment Money Decimals`, `Wallet Balance Writers`, `Notification Attempt Retries`, `Saudi-Size Dataset Overview`, `Report Pagination Tests`, `Panel Activation Request Tests`, `Digital Files Config Answers`, `Panel Order Count Badges`, `Storefront Legal Pages Cache`, `Storefront Path Routing`, `AI Module Package`, `Tax Module Package`, `Admin Address Import`, `Delivery Market Shipping`, `List Pagination Validation`, `Discount Value Validation`, `Bulk Import Code Scope`, `Delivery Payment Gate`, `Paid Order Status Guard`, `Order Line Currency Labelling`, `Legacy Commission Slot`, `Split Shipment Confirmation`, `Theme App Compatibility`, `Vendor Payout Method Details`, `Seller Registration Approval`, `Staff Ledger Market Scope`, `Checkout Destination Gate`, `Kuwaiti Order Market Isolation`, `Theme Market Path Resolution`, `Odoo XML-RPC Client`, `Operations Policy Config`, `One Account Per Registration`, `Country Pool Publishing`, `Required Notifications`, `Manual Wallet Credit Trail`, `Duplicate Identity Report`, `OAuth Callback State`, `Seller Refusal Messages`, `Checkout Customs Quote`, `Product Destination Permission`, `Scripted File Stream`, `Arabic Line Reader Guard`, `POS Sale Total`, `Market Banner Isolation`, `Implementation Tracker Tooling`, `Composer Config`, `Sales Channel Migrations`, `Clearance Setup Validation`, `Notification Template Rendering`, `Sales By Entity Currency`, `Till Wallet Ledger`, `Till Cart Line Add`, `Till Tax Module`, `Earning Report Date Filter`, `Report Date Grouping`, `Regulated Market Rules`, `Digital Product Download`, `Vendor Shop Scope`, `Vendor Withdraw Ownership`, `SLA Countdown Shape`, `Storefront Shipping Type`, `Module Cast Column Check`, `Till Calculator Ownership`, `Unbounded Field Audit`, `Field Position Binding Rules`, `Money Rule Duplicate Nets`, `Loyalty Point Value`, `Customer API Snapshots`, `Database Env Config`, `Installation Disk Uploads`, `Buy Now Payment Method`, `Market Path App Links`, `Unmigrated Store Behavior`, `Per-Market Loyalty Points`, `Push Notification Market`, `MFA Challenges`, `Abandoned Cart Reminder Ledger`, `Credential Logging Guard`, `Customer Order Ownership`, `Seller Market Scope Switch`, `Legacy Seller API Gate`, `Per-Market Price Tiles`, `MariaDB CI Gate Scripts`, `MariaDB CI Gate Scripts`, `DB Pool Fix Proof Script`, `Product Listing Page`, `Price/Stock Write Scoping Tests`, `Courier Payment Consolidation Tests`, `POS Cart Tab Tests`, `Language Code Management Tests`, `Secure Code Generation Tests`, `Product Image Filename Tests`, `Seller Shipping Method Ownership Tests`, `Seller Registration Gate Tests`, `Refund Original Payment Tests`, `Seller Payout Method Tests`, `Admin Theme UI Frontend`, `Flash Deals Product Listing`, `ALineOfOneMarketIsLabelledInItsOwnMoneyTest`, `Vendor POS Partials`, `Seller API Routes`, `EveryTopicHasAPublisherAndASubscriberTest`, `Admin Delivery Restriction Tests`, `Product Copy Control Tests`, `Legacy Seller Keys Tests`, `ReferralRewardConcurrencyTest`, `AmazonRefundFeeCreditsTest`, `Digital Product Delivery Tests`, `Translation Language File Tests`, `Country Column Migration Tests`, `Delivery Settlement Consolidation Tests`, `StorefrontTemplatesTest`, `Payment Amount Range Eligibility Tests`, `CredentialBlobsAreWrittenTest`, `Legal Record Retention Tests`, `Maintenance Mode Persistence Tests`, `Seller API Staff Sign-In Tests`, `DeliveryManOrderCountsTest`, `InvoiceSeriesNumberTest`, `MyFatoorahConcurrencyTest.php`, `Storefront Cache Fill Tests`, `Master Role Protection Tests`, `Throttle Counter Persistence Tests`, `Admin Top-Up Actor Tests`, `LiqPay Payment Gateway`, `CSRF Token Middleware`, `Vendor Dashboard Partials`, `Product Gallery Country Tags`, `Migration Form Ledger Tests`, `MFA Models & Security`, `POS Held Carts`, `POS Per-Shop Search`, `Guest Table Read Scoping`, `Guest Identifier Secrecy`, `Inbox Name Rendering`, `OTP Attempt Limits`, `Seller Inventory Movement Scope`, `Staff Management Access Control`, `Vendor Order Handler Ownership`, `Loyalty Ledger Attribution`, `Preview Mark Middleware Placement`, `Sharing Key Removal Scan`, `Inventory Pool Market Migration`, `AI Module API Routes`, `Customer Creation Consent Census`, `Market Operations`, `Digital Sale Without Address`, `Carousel Image Upload`, `OTP Resend Block`, `OTP Logging Redaction`, `Product Catalog Test Guard`, `Seller Delivery Man Ownership`, `Seller Product Filename Safety`, `Vendor Staff Route Access`, `Customer Segment Metrics`, `Sale Gate Route Blocking`, `Share URL Page Naming`, `Admin Theme Editor Scoping`, `Per-Market Order Notifications`, `Advanced Search Stored Hits`, `Push Notification Admin Views`, `Sales Channel Account Views`, `Coupon List Export`, `Vendor Withdraw Export`, `CI Workflow Steps`, `Auction Search Filters`, `Offline Payment Method Tests`, `String Length Defaults Tests`, `Review Gate Outcomes`, `Security Release Staging`, `Sales Channel Order Views`, `Developer Portal Response Shape`, `Seller Order Timeline`, `Moment Date Formatting`, `Shipping Refusal Text`, `Blog Create Views`, `Audit Log Migration`, `Wallet Strict Mode CI`, `Vendor Tax Export`, `Six Market Geography`, `Sale Document Reader`, `If-Chain Reachability Guard`, `Recaptcha Trait`, `Wallet Loyalty Attribution Migration`, `Release Env Config`, `MySQL Sales Channel CI`, `CI Cache Config`, `Admin App Layout`, `Seller App Layout`, `Blog Draft Edit Views`, `Blog Storefront Views`, `Account Order Details`, `Operational Cost Entries`, `Operational Cost Profit Report`, `Store Banner Theme Sections`, `Backup Shell Script`, `Coupon Translation Coverage Test`, `Website Info Settings`, `Gateway Refund Link`, `Build Overlay CI Job`, `No-View Render Engine`, `Vendor Payment Information`, `Product Cost Entries`, `Seller Earning Report`, `Vendor Refund List`, `BNPL Refusal Code Test`, `Storage Connection Setup`, `App Deep Link Setting`, `Customer Login Setup`, `Customer Settings`, `Auction Profile Product Details`, `Schema Baseline Measurement`, `ABonusCapIsANumberNotBelowZeroTest`, `Vendor Firebase Script`?**
+  _High betweenness centrality (0.135) - this node is a cross-community bridge._
+- **What connects `Collected`, `MoreThanCashInHand`, `NotAnAmount` to the rest of the system?**
   _2023 weakly-connected nodes found - possible missing edges._
 - **Should `Test Schema Bootstrap` be split into smaller, more focused modules?**
-  _Cohesion score 0.0017227990931728764 - nodes in this community are weakly interconnected._
-- **Why does `StaffSliceSixScreensTest` connect `Staff Market Slice Access` to `Test Infrastructure & Middleware`, `Staff Cost Routes & Coverage`, `Admin Pages Tests`?**
-  _High betweenness centrality (0.017) - this node is a cross-community bridge._
+  _Cohesion score 0.0015792378416526762 - nodes in this community are weakly interconnected._
+- **Why does `cacheRemoveByType()` connect `Storefront Resolution Middleware` to `Inventory Market Locations`, `Campaign Attribution Engine`, `Panel Order Address Edit`, `Auth & Account Repositories`, `Fulfillment Preflight & Proxies`, `Controller & Repo Interfaces`, `Vendor Ledger Entries`, `jQuery/DOM Library`, `Repository Interface Definitions`, `Panel Activation Request Tests`, `Fulfillment Event Outcomes`, `Payment Routing Rules`, `React DOM & Axios`, `Market Payment Methods`, `AI Module Dependencies`, `Operational Costs Switch`, `Seller Work During Stop`, `Seller Earning Report`?**
+  _High betweenness centrality (0.016) - this node is a cross-community bridge._
 - **Should `Domain Schemas & Contracts` be split into smaller, more focused modules?**
-  _Cohesion score 0.0014055751303730492 - nodes in this community are weakly interconnected._
-- **Why does `RestoresLanguageFiles` connect `Test Infrastructure & Middleware` to `Test Schema Bootstrap`, `Domain Schemas & Contracts`, `Repository CRUD Operations`, `Repository Interfaces (Admin/Wallet)`, `Append-Only Repository Queries`, `Customer Email Canonicalization`, `Form Requests & Wishlist`, `Table Emptying Audit`, `Payment Gateway Checks`, `Market Account Company`, `Storefront Commands & Products`, `Real-Time Activity Notifications`, `Test Teardown Helpers`, `Storefront Exceptions`, `Digital Files Privatization`, `Legal Entity & Gateway Commands`, `Migrations & Table Builders`, `Storefront Theme Preview`, `Loyalty Point Value`, `Product Shared Files`, `Installation Disk Uploads`, `Buy Now Payment Method`, `Per-Market Loyalty Points`, `Staff Governance Routes`, `Storefront & Market Context`, `Payment Payer Library`, `Staff Six-Country Matrix`, `Advanced Search Result Partial`, `Platform Maintenance Mode`, `Wallet Balance Postings`, `Panel Gate Country Scope`, `Addon & Validation Services`, `Admin Odoo Screens Tests`, `Per-Market Price Tiles`, `Storefront Resolution Middleware`, `Staff Product ID Routes`, `Per-Endpoint Search Scoping`, `Storefront Selling Gate`, `Test Language File Protection`, `Digital File Staff Downloads`, `Commerce Metrics & Product`, `Storefront Banner Cards`, `Attention Concurrency Tests`, `Language Code Management Tests`, `Product Image Filename Tests`, `Market Coverage Assertions`, `Seller Registration Gate Tests`, `Delivery Reward Crediting`, `Company Webhook Delivery Tests`, `POS Till Pricing`, `Social Login Account Check`, `Seller API Order Scoping`, `Stored Upload Policy`, `Saudi Business Pages Regression Tests`, `Staff Country Migration Tests`, `Courier Withdrawal Reservation Tests`, `Storefront Stop Redirect`, `Code Scan Country Scope`, `Gateway Account Company Tests`, `Order Invoice Issuer`, `Product Copy Control Tests`, `Admin Gallery/Pricing Tests`, `Seller Status Access`, `Delivery Charge Validation`, `Staff Promotion Screens`, `Storefront Coupon Admin`, `Cross-Border Pairs`, `Seller App Market Money`, `Legal Record Retention Tests`, `Market Wallet Writers`, `Carrier Tracking Source`, `Storefront Cache Fill Tests`, `Master Role Protection Tests`, `Theme Publish Beacon Tests`, `Admin Top-Up Actor Tests`, `Platform Token Isolation`, `Theme Blocks & Sections`, `Delivery Man Password Reset`, `Market Loyalty Points Isolation`, `Cart Marketing & Loyalty`, `CSRF Token Middleware`, `Six-Country Catalogue Tests`, `Sitemap XML`, `Marketplace Commission Ledger`, `Currency Switch Operator Tests`, `HTTP Middleware`, `Theme Publish Scheduling`, `Order Country Picker Tests`, `Coupon Figures Validation Tests`, `Currency Cache & Till Tests`, `Language Messages Writer`, `Staff Scoped Dashboard Views`, `Product Gallery Country Tags`, `Staff Market-Scoped Screens`, `Staff Scope Console Tests`, `Admin Clearance Product Actions`, `Cancellation Refund Tests`, `Storefront Theme Activation Tests`, `Login URL Setup`, `Address Catalog Endpoint Tests`, `Fulfillment Preflight Command`, `Admin Route Auth Tests`, `Cross-Border Buyer Eligibility`, `Seller Market Gate Tests`, `Coupon Market Scoping`, `POS Country Scoping`, `Admin Theme Storefront Selector`, `Preview Mark Middleware Placement`, `Admin Search Permissions`, `Digital File Downloads`, `Courier Withdrawal Decisions`, `SEO Redirects`, `Staff Gateway Route Scoping`, `Payment Gateway Screen Config`, `Bulk Import Country Scoping`, `Abandoned Cart Reminders`, `Order Payment Routing`, `Theme Helpers`, `Market Path Product Pages`, `Language Selection`, `Product Copy & Codes`, `Vendor Shop Ownership`, `Vendor Withdraw Close`, `Account Deletion Ledger`, `Carousel Image Upload`, `Wallet Debit Boundaries`, `Storefront Payment Methods`, `Seller Product Filename Safety`, `Resources & Market Balance`, `Credential Change Audit`, `Registration Proof`, `Coupon Ownership`, `Customer Balance Answers`, `Advanced Search Stored Hits`, `Staff Coupon Route Scoping`, `Gateway Top-Up Ledger`, `Staff Content Screens`, `Admin Theme Storefront`, `Payment Gateway Config`, `Shipping Method Scopes`, `Storefront Legal Pages API`, `Compliance Claim Scanning`, `Staff Layout Country Scoping`, `Six-Country Report Matrix`, `Wallet Credit Minor Units`, `Payment Refund Accounts`, `Seller Password Reset`, `Vendor Shipping Cost Ownership`, `Admin Module Gates`, `Seller Refund API Access`, `Staff Bulk Import Scoping`, `Marketplace Stock Screens`, `Slug Redirect Market Scope`, `Bulk Import Prefill`, `Loyalty Points Per Market`, `Admin Handler Allowlist`, `Environment Settings Screen`, `Commission Cart Reread`, `Loyalty Point Crediting`, `Vendor Payout Service`, `Order Action Permissions`, `Hidden Product Exposure`, `Admin Profile Ownership`, `File Manager Access`, `Ledger Currency Chains`, `File Manager Uploads`, `Gateway Currency Policy`, `Product Destination Permissions`, `Market Phone Numbers`, `Vendor Withdrawal Methods`, `Customer Auth Verification`, `Account Deletion Ledger`, `Delivery Man Withdrawals`, `Cookie Banner Script Tests`, `Withdraw Boundary Rounding`, `Advanced Search Notifications`, `Cart Already-Ordered Refusal`, `Wallet Minor Units`, `Market Message Languages`, `Admin Coupon Minimum Message`, `Wallet Order Validation`, `Stock Adjustment Reasons`, `Digital Files Config Answers`, `Coupon Repository`, `Storefront Coupon Form Money`, `Storefront Path Routing`, `Digital Files Private Disk`, `Blog App Image Delete Test`, `Storefront Theme Preview`, `Storefront Market Selection`, `Staff Order Route Scoping`, `Staff Permission Service`, `Staff Order Routes Tests`, `List Pagination Validation`, `Bulk Import Code Scope`, `Market Till POS Gating`, `Saudi Continuity Tests`, `Regulated Shipping Permissions`, `Market Points-Wallet Conversion`, `Product Image Deletion`, `Gateway Image Upload`, `Theme App Compatibility`, `Seller Registration Approval`, `Staff Ledger Market Scope`, `Checkout Destination Gate`, `Storefront Coupon Admin View`, `Storefront Order Money`, `Seller Withdrawal Scoping`, `Trusted Request Identity`, `Clearance Discount Validation`, `Order Currency Backfill`, `Seller Coupon Face Value`, `File Manager Upload`, `Market Wallet Debit`, `Manual Wallet Credit Trail`, `Seller Analytics Revenue Currency`, `Provider Storefront Country`, `Staff Shipping Routes`, `Referral Reward Idempotency`, `Barcode Label Printing`, `Clearance Setup Validation`, `Storefront Banners`, `Product List Exports`, `Admin Login Auth Tests`, `Addon Surface Detection`, `Customer Password Reset`, `Digital Product Download`?**
-  _High betweenness centrality (0.017) - this node is a cross-community bridge._
+  _Cohesion score 0.0014927157067158925 - nodes in this community are weakly interconnected._
+- **Why does `getWebConfig()` connect `Controller & Repo Interfaces` to `Test Infrastructure & Middleware`, `Auth & Account Repositories`, `jQuery/DOM Library`, `Form Requests & Wishlist`, `Repository Interface Definitions`, `Saudi Literal Scanner`, `Metrics Collectors`, `Storefront Commands & Products`, `Fulfillment Event Outcomes`, `Contract & Entry Controllers`, `Unbounded Field Audit`, `Field Position Binding Rules`, `Legal Entity & Gateway Commands`, `Fulfillment Discovery Commands`, `Operational Costs Switch`, `Fulfillment Sync & Integration Mode`, `Inventory Market Locations`, `Admin Pages Tests`, `Shipping Calculation Methods`, `Storefront Visibility & Models`, `Audit Logs Tests`, `Storefront Selling Gate`, `Integration Commands Tests`, `Sales Channel Translations`, `Order Table View Composer`, `Courier Cash Collection`, `Cost Components`, `Shipping Method Charges`, `Platform Admin Auth & MFA`, `Banner Placement Service`, `Brand REST API`, `Third-Party Analytics Modals`, `Admin Form Request Validation`, `Business Page & Deals Models`, `Invoice Line Parsing`, `Admin Dashboard Counts`, `Amazon Feed Submission`, `Address City & Provider Mapping`, `Theme Publish Beacon Tests`, `Revoked Scope Worker Tests`, `Commission & Flash Deal Models`, `Seller API v1 Controller`, `HTTP Middleware`, `Health Check Probes`, `Market Account Staging Tests`, `Admin Login & Roles`, `Request Debugger`, `Storefront Legal Documents`, `PII Redactor`, `Address Catalog Admin`, `Gateway Statement Checks`, `Vendor Order Editing`, `Abandoned Cart Reminders`, `WhatsApp Message Service`, `Catalog Code Readiness`, `Transaction Report Export`, `Storefront Payment Methods`, `Coupon Ownership`, `Admin Wallet Repository`, `Seller Automation Actions`, `Vendor Ledger Entries`, `Theme Market Copying`, `Order Export`, `React DOM Props`, `Seller Verification & Center`, `Wallet Credit Minor Units`, `Product SEO`, `Payment Storefront Return`, `Seller API Permission Gates`, `Staff Market Slice Access`, `Delivery Zip Code Repository`, `Hidden Product Exposure`, `Campaign Attribution Engine`, `Torod Order Field Mapping`, `Storefront Legal Text Command`, `Panel Order Address Edit`, `CI Engine Coverage`, `Channel Shipment Sends`, `Order Edit Product Picker`, `AI Module Dependencies`, `Checkout Legal Acceptance`, `Customs Duty Quoting`, `React Event Hydration`, `Staff Order Routes Tests`, `Payment Routing Rules`, `Seller Registration Approval`, `Migration Register Builder`, `Storefront Payment Config Answer`, `Admin Earning Report`, `Payment Gateway Registry`, `Table Ownership Tests`, `Notification Attempt Claim`, `File Manager Upload`, `Arabic Line Reader Guard`, `Storefront Banners`, `Seller SLA Evaluation`?**
+  _High betweenness centrality (0.013) - this node is a cross-community bridge._
 - **Should `Test Infrastructure & Middleware` be split into smaller, more focused modules?**
-  _Cohesion score 0.005301455577412666 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.004783107130436276 - nodes in this community are weakly interconnected._
