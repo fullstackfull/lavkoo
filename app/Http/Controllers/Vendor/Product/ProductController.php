@@ -33,6 +33,7 @@ use App\Http\Requests\ProductUpdateRequest;
 use App\Repositories\DigitalProductPublishingHouseRepository;
 use App\Repositories\TranslationRepository;
 use App\Services\DigitalProductFileService;
+use App\Services\Catalogue\PostedProductFigures;
 use App\Services\Catalogue\ShelfQuantity;
 use App\Services\ProductBarcodeSheetService;
 use App\Services\ProductService;
@@ -816,6 +817,14 @@ class ProductController extends BaseController
 
     public function updateQuantity(Request $request): RedirectResponse
     {
+        // Every figure this screen posts per variant, bounded by the rule set the six product forms use. Before this, the loop below
+        // took them raw: `abs($request['price_S'])` and `abs($request['qty_S'])` were reached with the posted string, so a word or an
+        // empty box was `abs(): Argument #1 ($num) must be of type int|float, string given` -- a 500 -- and a posted -5 was stored as
+        // +5. The price field is HIDDEN on this form, so a bad one was not even something the operator could see and correct. The loop
+        // also sits above the shelf refusal, so while a variant figure was bad the screen's own `product_quantity_can_not_be_less_than_0_`
+        // was unreachable: the 500 came first. The total is NOT named here; this screen judges it itself, two lines down.
+        $request->validate(PostedProductFigures::variantRules(fields: array_keys($request->all())));
+
         $variations = [];
         // The shelf is a whole number of units. `$stockCount >= 0` below refused a negative and nothing else, because
         // `'banana' >= 0` is TRUE in PHP 8: a word and a fraction both reached the INTEGER column, where SQLite keeps the

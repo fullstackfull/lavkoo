@@ -10521,6 +10521,53 @@ fail -- every refusal at every path, and the minus sign. The seven cases that st
 either way, and the two rule-set tests, which read the new class: an untracked file survives `git stash push app/`, which is
 worth knowing about this proof and not a gap in it.
 
+## Round 19, hundred and sixteenth pass -- the same screen judged the total and handed the variants to abs()
+
+The two panel stock screens, `Admin\Product\ProductController::updateQuantity` and its vendor twin, rebuild the whole variation
+array from the form in a loop of their own, byte-identical to `ProductService::getVariations()`'s. `049e383d` gave the figure
+at the top of that method the judge. The figures two lines down went to `abs()`. Measured by calling `updateQuantity` on both
+panels with a `type` posted -- admin and vendor identical in every row:
+
+    price_S     qty_S       both panels
+    'banana'    '3'         TypeError: abs(): Argument #1 ($num) must be of type int|float, string given -- 500
+    ''          '3'         the same TypeError
+    '-5'        '3'         variation [{"price":5,...,"qty":3}]   the sign flipped
+    '4.7'       '3'         price 4.7
+    '10'        'banana'    the same TypeError
+    '10'        ''          the same TypeError
+    '10'        '-5'        qty 5                                 the sign flipped
+    '10'        '4.7'       qty 4.7 in the JSON
+
+And with `current_stock` ALSO bad, the 500 came FIRST. The loop sits above `if ($stockCount !== null)`, so while a variant
+figure was bad the screen's own `product_quantity_can_not_be_less_than_0_` was unreachable: the operator got a 500 where the
+screen had a refusal ready to show. With a good price and a bad shelf it refused correctly and left `variation` as `[]`, which
+is how the interaction stayed hidden. The price field is HIDDEN on this form (`_edit-restock-combinations.blade.php`), so a bad
+one was not something the operator could see, let alone correct.
+
+The bound is `PostedProductFigures::variantRules()`, applied with `$request->validate()` -- the shape `0ca9d75c` used for the
+panel screens that bound delivery money, and the reason it is right here is the wording: a bad variant figure is now answered
+with Laravel's own message from `validation.php`, which has text in every locale, where this screen's own key has text in none
+of the seven. `rules()` now composes `['current_stock' => ...]` with `variantRules()`, and the stock screens ask for the second
+alone, because they judge the total themselves and refuse it in their own voice. A rule set that named it twice would answer in
+two voices for one figure.
+
+Not made stricter: the fraction. The blade declares the variant quantity `step="1"` on this screen, and `isAmount: true` in
+both apps' boxes is what keeps the forms' fraction deferral open, so the screen COULD have been stricter than the six forms
+that post the same field name. It is not, deliberately: one question for one figure, and the deferral stays in one place.
+`test_a_variants_figures_may_be_a_fraction_here_as_they_are_on_the_forms` pins that `4.7` and `1e3` are still taken.
+
+`abs()` is left in the loop, as it is in `getVariations()`, and for the same reason: unreachable now with anything but a
+non-negative number, and dropping it would change the TYPE stored in the variation JSON from a number to the posted string.
+
+Measured: 35 and 187 on the driving file, 88 and 322 with the two files of the passes before. With `app/` stashed, 7 errors and
+4 failures -- the TypeErrors at both panels for a word, an empty box and a word with digits in front, the two sign flips, and
+the shelf refusal the 500 was hiding.
+
+Worth recording about the tooling: this was found by grepping for `$request['price_' . str_replace(...)]`, not by a census.
+`which_posted_figures_no_rule_set_names.php` reads figures used in COMPARISONS, and these went into `abs()`; and no census
+reads a posted field whose NAME is built at runtime from the option values. The count is unchanged at 22 after this fix,
+because these two sites were never in it. That is the same blind spot `#211` named from the other side.
+
 ## Round 19, the two documentation commits of this stretch
 
 `721cdd4d` corrected the handoff, whose §1 named a tip eight commits old, and gave MERGE-VERSUS-DEPLOY's §8 the

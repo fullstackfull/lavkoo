@@ -9,6 +9,7 @@ use App\Models\Seller;
 use App\Services\Catalogue\ShelfQuantity;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsProductCatalog;
 use Tests\Support\RestoresLanguageFiles;
@@ -149,6 +150,41 @@ class AShelfFigureIsAWholeNumberOfUnitsTest extends TestCase
         ]);
     }
 
+    /** The same screen with one variant posted, which is how its form arrives whenever the product has combinations. */
+    private function panelVariantRequest(mixed $qty, mixed $price): Request
+    {
+        return Request::create('/panel/product/quantity', 'POST', [
+            'product_id' => self::OWN_PRODUCT,
+            'current_stock' => self::SHELF_BEFORE,
+            'type' => ['S'],
+            'qty_S' => $qty,
+            'price_S' => $price,
+            'sku_S' => 'SKU-S',
+        ]);
+    }
+
+    /**
+     * The fields a panel refused, or an empty list when it refused nothing. The screen answers a bad variant figure with Laravel's
+     * own `ValidationException`, as the panel screens of `0ca9d75c` do, rather than with a toast of its own.
+     *
+     * @return list<string>
+     */
+    private function refusalsFor(string $panel, Request $request): array
+    {
+        try {
+            app($panel)->updateQuantity($request);
+        } catch (ValidationException $refusal) {
+            return array_keys($refusal->errors());
+        }
+
+        return [];
+    }
+
+    private function variation(): mixed
+    {
+        return DB::table('products')->where('id', self::OWN_PRODUCT)->value('variation');
+    }
+
     /** @return list<string> the messages the panel put in front of the operator */
     private function toasts(): array
     {
@@ -180,6 +216,24 @@ class AShelfFigureIsAWholeNumberOfUnitsTest extends TestCase
             'spaces around it' => [' 12 ', 12],
             'a signed figure' => ['+7', 7],
             'an integer rather than a string' => [24, 24],
+        ];
+    }
+
+    /**
+     * What a variant's own figure may not be. Shorter than `figuresThatAreNotUnits()` on purpose: the rule set these two screens now
+     * apply is the forms' `numeric|min:0`, which TAKES `'4.7'` and `'1e3'` -- the fraction deferral of `634457c7`, kept in one place
+     * rather than made stricter at one screen. `test_a_variants_figures_may_be_a_fraction_here_as_they_are_on_the_forms` pins that.
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function figuresThatAreNotAnAmountAtAll(): array
+    {
+        return [
+            'a word' => ['banana'],
+            'nothing at all' => [''],
+            'a negative' => ['-5'],
+            'a word that starts with a digit' => ['5abc'],
+            'a negative fraction' => ['-0.5'],
         ];
     }
 
@@ -266,6 +320,106 @@ class AShelfFigureIsAWholeNumberOfUnitsTest extends TestCase
         // asserted null for `true` and was wrong about the tool rather than about the shelf.
         $this->assertSame(1, ShelfQuantity::unitsOnTheShelf(true));
         $this->assertNull(ShelfQuantity::unitsOnTheShelf(false));
+    }
+
+    // ---- the figures the same screen posts per variant ---------------------------------------------------------------------------
+
+    /**
+     * The two stock screens rebuild the whole variation array from the form, in a loop of their own that is byte-identical to
+     * `ProductService::getVariations()`'s. The total above it went through the judge as of `049e383d`; the per-variant figures two
+     * lines down went through `abs()`. Measured by calling `updateQuantity` on both panels with a `type` posted:
+     *
+     *     price_S     qty_S       both panels
+     *     'banana'    '3'         TypeError: abs(): Argument #1 ($num) must be of type int|float, string given -- 500
+     *     ''          '3'         the same TypeError
+     *     '-5'        '3'         variation [{"price":5,...,"qty":3}]   the sign flipped
+     *     '4.7'       '3'         price 4.7
+     *     '10'        'banana'    the same TypeError
+     *     '10'        ''          the same TypeError
+     *     '10'        '-5'        qty 5                                 the sign flipped
+     *     '10'        '4.7'       qty 4.7 in the JSON
+     *
+     * And with `current_stock` ALSO bad, the 500 came FIRST: the loop sits above `if ($stockCount !== null)`, so while the hidden
+     * price field was bad the screen's own refusal of a bad shelf figure was unreachable. The price field IS hidden on this form
+     * (`_edit-restock-combinations.blade.php`), so a bad one was not something the operator could see and correct.
+     *
+     * The bound is `PostedProductFigures::variantRules()` -- the rule set the six product forms use, without `current_stock`, which
+     * this screen judges itself and refuses in its own voice. So the refusal here is Laravel's, from `validation.php`, which has text
+     * in every locale, where the shelf's own key has none in any of the seven.
+     */
+    #[DataProvider('figuresThatAreNotAnAmountAtAll')]
+    public function test_both_stock_screens_refuse_a_variants_own_quantity_rather_than_hand_it_to_abs(mixed $posted): void
+    {
+        foreach ([AdminProductController::class, VendorProductController::class] as $panel) {
+            $this->putTheShelfBack();
+            $this->actingAs((new Seller())->forceFill(['id' => self::SELLER]), 'seller');
+
+            $refused = $this->refusalsFor($panel, $this->panelVariantRequest(qty: $posted, price: '10'));
+
+            $this->assertContains('qty_S', $refused, $panel . ' handed a variant quantity of ' . var_export($posted, true) . ' to abs()');
+            $this->assertSame(self::SHELF_BEFORE, (int) $this->shelf(), $panel . ' wrote the shelf anyway');
+            $this->assertSame('[]', (string) $this->variation(), $panel . ' wrote a variation array built from a figure it refused');
+        }
+    }
+
+    #[DataProvider('figuresThatAreNotAnAmountAtAll')]
+    public function test_both_stock_screens_refuse_a_variants_own_price_rather_than_hand_it_to_abs(mixed $posted): void
+    {
+        foreach ([AdminProductController::class, VendorProductController::class] as $panel) {
+            $this->putTheShelfBack();
+            $this->actingAs((new Seller())->forceFill(['id' => self::SELLER]), 'seller');
+
+            $refused = $this->refusalsFor($panel, $this->panelVariantRequest(qty: '3', price: $posted));
+
+            $this->assertContains('price_S', $refused, $panel . ' handed a variant price of ' . var_export($posted, true) . ' to abs()');
+            $this->assertSame(self::SHELF_BEFORE, (int) $this->shelf(), $panel . ' wrote the shelf anyway');
+        }
+    }
+
+    public function test_a_bad_variant_figure_no_longer_hides_the_screens_own_refusal_of_the_shelf(): void
+    {
+        foreach ([AdminProductController::class, VendorProductController::class] as $panel) {
+            $this->putTheShelfBack();
+            $this->actingAs((new Seller())->forceFill(['id' => self::SELLER]), 'seller');
+
+            $request = $this->panelVariantRequest(qty: '3', price: 'banana');
+            $request->merge(['current_stock' => 'banana']);
+
+            $this->assertContains('price_S', $this->refusalsFor($panel, $request), $panel . ' answered a 500 instead of a refusal');
+            $this->assertSame(self::SHELF_BEFORE, (int) $this->shelf(), $panel . ' wrote a shelf from a word');
+        }
+    }
+
+    public function test_a_variants_figures_may_be_a_fraction_here_as_they_are_on_the_forms(): void
+    {
+        foreach ([AdminProductController::class, VendorProductController::class] as $panel) {
+            $this->putTheShelfBack();
+            $this->actingAs((new Seller())->forceFill(['id' => self::SELLER]), 'seller');
+
+            app($panel)->updateQuantity($this->panelVariantRequest(qty: '4.7', price: '1e3'));
+
+            $this->assertSame(
+                [['type' => 'S', 'price' => 1000, 'sku' => 'SKU-S', 'qty' => 4.7]],
+                json_decode((string) $this->variation(), true),
+                $panel . ' is stricter about a variant figure than the six forms that post the same field',
+            );
+        }
+    }
+
+    public function test_both_stock_screens_take_a_variants_figures_when_they_are_figures(): void
+    {
+        foreach ([AdminProductController::class, VendorProductController::class] as $panel) {
+            $this->putTheShelfBack();
+            $this->actingAs((new Seller())->forceFill(['id' => self::SELLER]), 'seller');
+
+            app($panel)->updateQuantity($this->panelVariantRequest(qty: '3', price: '12.50'));
+
+            $this->assertSame(
+                [['type' => 'S', 'price' => 12.5, 'sku' => 'SKU-S', 'qty' => 3]],
+                json_decode((string) $this->variation(), true),
+                $panel . ' stored something else for a variant whose figures are figures',
+            );
+        }
     }
 
     /**

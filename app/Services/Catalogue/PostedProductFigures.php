@@ -70,7 +70,22 @@ final class PostedProductFigures
      */
     public static function rules(array $fields): array
     {
-        $rules = ['current_stock' => self::A_TOTAL_THAT_NEED_NOT_BE_THERE];
+        return ['current_stock' => self::A_TOTAL_THAT_NEED_NOT_BE_THERE] + self::variantRules(fields: $fields);
+    }
+
+    /**
+     * The same question about a variant's own figures, without the top-level total.
+     *
+     * The two panel STOCK screens post `qty_<combination>` and `price_<combination>` as the forms do, but they judge the total
+     * themselves, with `ShelfQuantity::unitsOnTheShelf()` and a toast of their own, so a rule set that also named `current_stock`
+     * would answer for it twice and in the wrong voice.
+     *
+     * @param list<string> $fields the field names the request carries
+     * @return array<string, string>
+     */
+    public static function variantRules(array $fields): array
+    {
+        $rules = [];
         foreach ($fields as $field) {
             if (!is_string($field)) {
                 continue;
