@@ -11263,6 +11263,17 @@ the free-delivery branch stopping asking who bore the coupon reddens the vendor 
 put back into the vendor controller reddens the accumulation census, naming its line; and one commented-out expense
 method appended to `Admin/TransactionReportController` reddens the deleted-copy guard.
 
+Checks: the new class alone 11 tests / 48 assertions green; `tests/Feature/StaffScope` with `tests/Unit/Architecture`
+1,337 / 23,371 and 162 skipped, so the 473-line deletion broke no route and no controller guard; `tests/Feature/Reports`
+with `tests/Feature/Queue` 161 / 832 and 13 skipped; the three tracker guards 19 / 414 after the document edits. The
+local net for the changed files (`tests/Feature/Queue Reports StaffScope Storefront tests/Unit/Architecture Unit/Ci`)
+7,915 tests / 133,626 assertions / 179 skipped in 27m 11s, with ONE failure: the pagination census asserting 11 against
+12, which is the copy PHPUnit loaded at start, before that file was corrected during the run -- the two files alone
+afterwards are 15 / 61 green. The `tests/Unit/Ci` language-files census failed once in an earlier run that overlapped
+this one and is green both inside the net's single process and alone, so that red was two PHPUnit processes each
+restoring `resources/lang`, not a defect: do not run two. All four gates exit 0 on `e92ca198` -- leak-guard,
+arabic-review-guard, language-files-unchanged, and documentation-only-change printing `false`.
+
 ## Round 19, the two documentation commits of this stretch
 
 `721cdd4d` corrected the handoff, whose §1 named a tip eight commits old, and gave MERGE-VERSUS-DEPLOY's §8 the
