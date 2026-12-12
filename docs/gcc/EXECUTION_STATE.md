@@ -9595,3 +9595,249 @@ C matters more than its size: it is the census that checks every key a `translat
 translator wrote it, and the two new messages are built from `discount_type_is_required` and `select_Discount_Type`,
 which exist in all seven locale files. `php -l` is clean on every file this pass touched.
 
+
+## Round 19, between the eighty-seventh and eighty-eighth passes -- two corrections and the handoff
+
+`e15467fe` wrote `docs/gcc/handoffs/2026-12-12-1000-round-19-push-restored-and-the-map-of-the-repository.md`: the
+branch tip, the gates, the map of what round 19 has changed and the first command the next account should run.
+
+`89da0502` fixed a fixture pass 87 left behind. `FixturesKeepProductionsNullabilityTest` went red --
+`709 fixture columns now allow NULL where production does not, and 708 did` -- because the
+`digital_product_variations` table that test creates in its own setUp was written from memory: `product_id`
+nullable where production declares it NOT NULL, and `price` `default(0)` where the decimal migration declares
+`DECIMAL(40,20) NULL DEFAULT NULL`. The five columns now mirror the migration in its own order. It also recorded a
+gap in the net that let it through: the nullability census names every fixture file generically rather than the
+class a change touches, so changing a fixture's schema does not pull the census in.
+
+`5917fe94` fixed the sixth and last till world. `PosWalletSaleTest` was red in both panel tests and only in the
+`admin panel` data set -- `Failed asserting that 100.0 is identical to 20.0` -- because the wallet was never
+debited, because the sale never happened: the world gives the counter's goods to the seller and `TillProductScope`
+lets a till sell only its own shop's rows. Pass 86 added `theCountersGoodsBelongToTheShopOf($tillClass)` for
+exactly this and called it from the five worlds under `tests/Feature/Storefront`, the only directories that pass's
+net named; this world lives under `tests/Feature/Wallet`. Six of the eight files that use the world builder now
+call the helper, and the two that do not are green without it.
+
+## Round 19, eighty-eighth pass -- four product forms, six ways of refusing an upload
+
+`c8d810a7`. A seller's file reached this platform through four forms that asked the same three questions six
+different ways.
+
+**The size.** `getFileUploadMaxSize(type: 'file')` answers `min(the server's own limit, 50)` megabytes, which is
+2 MB where this suite runs because `upload_max_filesize` is `2M`. Four of the six checks measured a flat
+`10 * 1024 * 1024` instead. On an installation allowing less than 10 MB those sites took a file the server then
+refused and told the seller nothing true; on one allowing more they refused at 10 MB what `digital_file_ready` in
+the same closure accepted at 50, with the sentence "File size exceeds the maximum limit of 10MB" -- a limit nobody
+had set.
+
+**The extension.** The panel forms ask `getDisallowedExtensionsListArray()`, around forty names. The other pair
+carried a literal `['php', 'java', 'js', 'html', 'exe', 'sh']`, so `payload.phtml`, `payload.phar`, `payload.aspx`
+and `payload.bat` were refused on the panel and taken elsewhere -- the same product, the same column, the same
+storage -- and the comparison was in the sender's own case, so `payload.PHP` passed too.
+
+**The sentence.** Three forms named six extensions while refusing forty; the fourth built the list from what it
+actually refuses.
+
+One owner answered all three: the size in kilobytes, because that is the unit the helper answers in; the extension
+lower-cased, because the list is lower case and a file name's case is the sender's to choose; and the sentence
+built from the list that is applied. 255 lines of new driving tests.
+
+## Round 19, eighty-ninth pass -- a knowledge graph is not a file to deploy by hand
+
+`e08a36c3`. Two findings in the deployment-signal job, one in the tool and one in what its history was taken to
+mean.
+
+**The tool.** `--check-only` told pull request 228 to deploy `.graphifyignore` and four files under `graphify-out/`
+"by hand, deliberately". They are the map of this repository, committed so a reading session need not spend minutes
+rebuilding it. No route, command or view can reach any of them, which is precisely the question `DEV_ONLY` asks and
+the reason it already named `.claude/`, `CLAUDE.md` and `.gitignore`. Both prefixes joined it and the rule itself
+was written into the constant's docblock, which it did not have: a path belongs there when the running application
+cannot read it. Nothing was allow-listed and no tier softened. 19 items fell to 14 because five were never a
+deployment's business.
+
+**The history.** This job's green on run 48179846798 was vacuous: the newest head CI could see was `05e728af`, and
+`git diff --raw 93551da3 05e728af` is 25 files, every one under `.github/`, `docs/`, `scripts/` or `tests/`. So the
+job answered "0 file(s) an overlay deploys as it is" correctly, about a 25-file branch. Its red on run 48959424302
+was the FIRST reading of round 19's real diff, not a regression from this week's commits. The fourteen that remain
+are all deletions and all true: an overlay adds and modifies and never removes, so a deployer removes the fourteen
+dead files by hand after the release serves.
+
+## Round 19, ninetieth pass -- a counter named by chance
+
+`9dd7151a`. Four places named a till counter for a customer who gave no name, each as
+`'walk-in-customer-' . rand(10, 1000)`. That is 991 names, and a counter a cashier puts on hold keeps its name in
+`SessionKey::CART_NAME` for the life of the session, so the k-th walk-in counter of a shift took a name already in
+use with probability k/991 -- about one shift in four by the tenth hold, a certainty before the fortieth.
+
+The name IS the cart: the lines live in the session under that key. Through `CartService::getNewCartId()` --
+called by opening a new tab, finishing a sale, reaching the till with no cart and picking a customer whose row has
+gone -- `CURRENT_USER` was pointed at a HELD counter that already had lines, and the `in_array` guard in front of
+the push meant its name was not even added twice: the cashier's new tab opened holding the previous customer's
+goods, that order left the hold list, and the next sale charged this customer for them. Through
+`TillCart::changeTheCounterCustomer()`, which hands the name to `POSService::UpdateSessionWhenCustomerChange()`, it
+was worse: that method renames the current counter, forgetting the old key, so a collision REPLACED the held
+counter's lines. Measured on the admin till: `walk-in-customer-334 has 2` where it had 1.
+
+`CartService::aWalkInCounterNameNoHeldCounterHolds()` answers the first name no counter of this session answers to,
+counted from 1, consulting both `CART_NAME` and the session key itself. All four sites ask it. Nothing reads that
+number -- every reader is a `Str::contains($cartName, 'walk-in-customer')`, and the prefix is a constant beside
+them -- and nothing shows it. The only thing the number has to be is unique, which randomness was not.
+
+## Round 19, ninety-first pass -- CORRECTION: the seller app's upload rules are the inline ones
+
+`c51768d3`, correcting pass 88. Two of that pass's four "product forms" were
+`app/Http/Requests/API/v3/Product{Add,Update}Request`, which the v3 seller controller imports and never
+type-hints. This repository had already written that down -- `ProductCodeLookupGuardTest` listed both as dead code
+and named the live rule as the inline one of `add_new`, GCC-14B item 12 said the same, and the 2026-11-16 lookup
+map did not count them. So two of that pass's four forms, and two of its twenty-two cases, proved nothing about a
+path a seller can reach, and its claim that the seller app carried the worse end of all three questions was wrong.
+
+The live paths are the inline `Validator::make` calls of `add_new` and `updateProduct`, and six sites in them take
+a seller's file. A grep for `getFileUploadMaxSize`, `getSize` and `File_size_exceeds` over both seller controllers
+found none of them: a preview file, a digital variation file or a ready digital file of ANY size was accepted,
+whatever the server's own `upload_max_filesize`. The owner moved from a form-request trait to
+`App\Services\Catalog\UploadsAnInstallationWillTake`, a class both a form request and a controller can ask, and the
+trait was deleted. Three more findings came out of driving it: the ladders asked `env('APP_MODE', 'dev')` where the
+extension list itself grows by `config('app.mode')`, so on a demo installation with its config cached the ZIP was
+refused and the seller was told the type was unsupported; `digital_file_ready` in `add_new` added BOTH sentences in
+demo mode, an `if` where its twin had `elseif`; and v3's `DigitalProductUploadRequest` bounded a digital file by
+the IMAGE limit, 20 MB where a file's own is 50. 507 lines of new driving tests replaced the 255 of pass 88.
+
+## Round 19, ninety-second pass -- seller API v2 bounded a product code by nothing
+
+`f9ac9294`. Five paths create or edit a product's code. Four ask for six to twenty alphanumeric characters, or for
+all of that but the minimum. The fifth, v2's add, asked for uniqueness and nothing else, so the old app wrote `A`,
+`SKU 100` with a space in it, or three hundred characters, into the column the panel's add form and seller API v3
+both bind. Because the panel's edit form deliberately keeps no minimum -- a row written before the bound existed
+has to stay editable somewhere, which `ProductFormGatesTest` states and this pass did not touch -- a short code
+written through that door then lived for good. v2's add was the last door letting a new one in.
+
+v2's update asked the opposite question: it alone demanded `numeric` with `digits_between:6,20`, so a product the
+panel and v3 both save as `SKU100` could not be edited from the old app at all, and the refusal landed on a field
+the seller was not changing. Its length window is unchanged; what changed is that letters are allowed, as they are
+everywhere else.
+
+Three of the four seller paths also named the wrong sentence or none: v3's add declared no `code.min` or `code.max`
+message, so a seller read Laravel's own English whatever their language, and v3's update and v2's update both
+declared `code.min` as "The code must be positive!" -- a sentence about a number for a rule about a length -- plus
+`code.digits_between`, for a rule v3 does not apply. All four now name the two keys the panel's forms have always
+named, both already translated in all seven locales, so no wording was invented. Driven by six new cases over a
+seller token on both API versions; with the two controllers restored, seven of the class's twenty-four fail.
+
+## Round 19, ninety-third pass -- a column the catalogue fixture never declared, silent on SQLite
+
+`042fdedf`. Three CI jobs failed on one error. `ClearanceSaleController::updateDiscountAmount` reads
+`stock_clearance_setups` through `getFirstWhere(params: ['setup_by' => 'admin'])`, and the catalogue fixture
+declared 7 of that table's columns, `setup_by` not among them.
+
+The reason it was invisible locally is the engine. A double-quoted identifier that resolves to nothing is read by
+SQLite as a STRING LITERAL, and Laravel's SQLite grammar double-quotes identifiers, so a `where` on a column the
+table has not got matches no rows and raises nothing; MySQL and MariaDB raise 42S22. The pass wrote that difference
+down as a test of its own -- the SQLite silence, the engines' raise, and the unquoted form raising on SQLite too --
+so the next fixture gap is a question a reader can answer rather than a surprise on one engine.
+
+Seven columns joined the fixture with PRODUCTION's own nullability, not a convenient one: `setup_by` NOT NULL as
+the migration declares it, `user_id` and `shop_id` nullable, `discount_type` nullable, `discount_amount`
+`DECIMAL(40,20) DEFAULT 0`, and the two homepage/shop flags. The `Schema::table` block in
+`BuildsStorefrontVisibilityWorld` that added exactly those seven columns was deleted, because that builder uses the
+catalogue fixture and a second declaration is a duplicate-column error; its five Storefront consumers now get the
+columns from the base fixture. The nullability census's per-file ceiling, its sum and its prose moved with it: 956
+divergences to 955, 708 laxer to 707, 201 files to 200.
+
+Verification: with the fixture stashed the new class fails on the `setup_by` assertion alone; restored, green. The
+36 classes that use either trait plus the four fixture-fidelity guards -- 531 tests, 2,164 assertions, 0 failures.
+
+## Round 19, ninety-fourth pass -- four seller API prices bounded by their character count
+
+`d9404bfc`. `min:` and `max:` measure a string's LENGTH unless the rule set also names `numeric`, `integer`,
+`decimal` or `digits`. Four seller API prices named neither, so `'unit_price' => 'required|min:1'` asked for one
+CHARACTER. Measured on this tree, through the real controllers: `unit_price` took `'abc'` and took `'12abc'` as 12;
+`purchase_price` and `tax` took `'abc'` and `'-7'` outright. `-7` and `0` as a unit price were refused, but by
+accident -- the adjacent `$request['unit_price'] <= $dis` comparison, which is false for a word and true for a
+negative figure -- and the first draft of this pass's own message over-claimed that until it was measured.
+
+The discount arithmetic also ran BEFORE the refusal: four sites hand-wrote
+`if ($request['discount_type'] == 'percent') { $dis = ($request['unit_price'] / 100) * $request['discount']; }`,
+and `'abc' / 100` is `TypeError: Unsupported operand types: string / int` -- the 500 the A/B run shows as its one
+error. `App\Services\Catalog\TheDiscountAProductFormPosts::amountOff()` owns that reading for all four sites and
+for `ReadsThePostedDiscount`, which stopped using `CalculatorTrait` directly; `round($value, 4)` is kept.
+`docs/gcc/tools/which_figures_are_bounded_by_their_length.php` is the census, and it answers
+`0 posted figures are bounded by their length and not by their value.`
+
+Verification: 25 cases over the four paths. Before, 1 error (the TypeError) and 14 failures; after, 25 green. The
+43 classes the net named for the four changed sources -- 1,112 tests, 7,200 assertions, 0 failures.
+
+## Round 19, ninety-fifth pass -- a word cleared a coupon's minimum purchase by sorting after a digit
+
+`120d8fe6`. `RestAPI/v3/seller/CouponController::check_coupon` -- the route the seller app's till calls each time a
+cashier types a coupon code -- had no `Validator::make`, no FormRequest and no rules anywhere. It took
+`order_amount` off the request and used it twice: against the coupon's minimum purchase, and divided by a hundred.
+
+The first use is why the second was reachable. `min_purchase` comes back as the STRING `'50.00000000000000000000'`,
+and PHP 8 compares a non-numeric string with a numeric one as TEXT, so `'abc' < '50.000...'` is false -- `'a'`
+sorts after `'5'`. Measured: `'abc'` cleared a minimum purchase of fifty, `'12abc'` was refused by a text
+comparison that agreed with the arithmetic by luck, and `'-7'` was refused but with the minimum-purchase message.
+So a total of `abc` got past the gate, and what happened next depended only on the kind of coupon: a coupon of an
+amount answered 200 and `coupon_discount_amount: 10` -- the till told the coupon applies to a total nobody had
+measured -- and a coupon of a share answered a 500.
+
+A validator at the top, `'code' => 'required'` and `'order_amount' => ['required', 'numeric', 'min:0']`, refusing
+in the shape `store()` and `update()` of the same controller already refuse in. The share is then read through
+`App\Services\Coupon\CouponDiscount::of()`, which the customer's own checkout has used since the percentage
+correction, in place of the fifth hand-written branch: it also answers a null `max_discount` with null, where the
+branch compared a share against null and answered the share. The minimum purchase is untouched -- `<` stays `<`,
+and a total exactly at the minimum is still accepted, both pinned.
+
+Verification: 14 tests, five of which pass before the fix and pin what the route is for. Before, 1 error and 8
+failures; after, 14 green. The 12 classes the net named -- 241 tests, 690 assertions, 0 failures.
+
+## Round 19, ninety-sixth pass -- a word was a valid exchange rate, and the census read the wrong side
+
+`74400bfa`. Pass 95's defect was found by reading, not by a net, and the reason is structural:
+`which_figures_are_asked_for_without_a_bound.php` reads RULE SETS, so a method with no validator contributes
+nothing to it and neither does any figure that method uses. `docs/gcc/tools/which_posted_figures_no_rule_set_names.php`
+reads the other side -- every `$request->x`, `$request['x']`, `$request->input('x')` and `$request->get('x')` that
+sits next to `/ * + - %` or `< > <= >= <=>`, in a method where no rule set on its own path names `x` and the body
+does not itself ask `is_numeric($request['x'])`. It answers 55 lines.
+
+The first thing it found is the figure every price on the storefront is multiplied by. Two admin screens write
+`currencies.exchange_rate` and neither asked what it was: the add form's rule is `'required'` alone, and
+`update()`'s guard is `if ($request['exchange_rate'] <= 0)`, which a word passes, because PHP 8 compares a
+non-numeric string with an integer by casting the INTEGER to a string and `'a'` sorts after `'0'`. So `abc` was a
+valid exchange rate, and `session('currency_exchange_rate') * 1` is then a TypeError on every page of that market.
+The update screen keeps its own guard, toast and `back()`, widened to what it was always trying to say -- not a
+positive number -- and `exchange_rate_cannot_be_zero` already covered a negative rate, so no new wording was needed
+in seven locales. The add form's rule set says `numeric` and `gt:0` beside the `required` it had.
+
+Both screens were invisible to the older census in two different ways, and the second is its own next task: the add
+form's rule is an ASSIGNMENT (`$result['exchange_rate'] = ...`) rather than a pair in an array literal, which is
+the only form that census reads.
+
+`tests/Unit/Ci/EveryPostedFigureNoRuleSetNamesIsAccountedForTest` pins all 55 lines, each in exactly one of two
+lists: ANSWERED holds the 7 withdrawal lines, where all five sites pass the posted amount to
+`WithdrawRequestService::getWithdrawAmountInWalletCurrency(mixed)`, which answers null for anything `!is_numeric`,
+and each refuses on `is_null` before its own comparison; NOT_YET_READ holds the other 48 as questions nobody has
+answered yet. A line in neither list fails the test. What neither census can see is written into both docblocks: a
+value carried through a local first, and a value handed straight to something typed with no operator beside it --
+`currencyConverter(amount: $request['discount_amount'])` is `float|null`, and the clearance screens are measured
+instances of that blind spot, recorded as the family's next task.
+
+Verification: 12 tests on the two screens, 6 red before and 12 green after; the register's 11 green, including the
+assertion that an answered line names code, which is how its two closure lines came to cite the transaction bodies
+they are.
+
+## Round 19, the two documentation commits of this stretch
+
+`721cdd4d` corrected the handoff, whose §1 named a tip eight commits old, and gave MERGE-VERSUS-DEPLOY's §8 the
+measured numbers for three heads: `5917fe94` 322/9/14, `e08a36c3` 324/9/14, `f9ac9294` 322/9/16. The two extra
+deletions are `app/Http/Requests/API/v3/Product{Add,Update}Request.php`, removed by `c51768d3` because nothing
+resolves them. It also recorded the CI habit this branch runs on: `.github/workflows/ci.yml:23-27` cancels an
+in-progress run for the same ref on a `pull_request` event, so every PR run here is cancelled by the next push,
+while a `workflow_dispatch` run sits in group `ci-refs/heads/<branch>` with cancel-in-progress false and survives
+pushes. Run 48977478779 proved it: `success: 14, in_progress: 17, queued: 29, skipped: 5`, zero failures, through
+two pushes.
+
+The owed comment on pull request 228 was posted at
+https://github.com/fullstackfull/lavkoo/pull/228#issuecomment-7652243105: both deployment jobs, the 322/9/16
+numbers, the `BASELINE: 698aa1e` distinction between "what this change asks of a deployment" (`--base=origin/main`)
+and the overlay job (the pilot's own tree, 395 commits behind main), and why nothing in it is actionable inside
+this pull request.

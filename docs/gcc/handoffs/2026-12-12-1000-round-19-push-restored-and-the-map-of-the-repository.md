@@ -11,7 +11,7 @@ this session's memory.
 | Repository | `fullstackfull/lavkoo` |
 | Branch | `gcc/r19-finish-the-remaining-code` |
 | Last code commit **when this was written** | `5b2b4cc1007da73f10be59e8862d0b4559de0cd9`, then `e223b295` which corrects it |
-| Branch tip **now** | `f9ac9294bade6b7426ca701b0f158e495fca6971` — see the appendix at the end |
+| Branch tip **now** | `74400bfa2ee030fe68f695514e5739110d2fdbef` — see the two appendices at the end |
 | Confirmed with | `gh api repos/fullstackfull/lavkoo/git/ref/heads/gcc/r19-finish-the-remaining-code` |
 | Remote HEAD | the commit that adds this handoff, the branch tip after the push that carries it |
 | Pull request | [228](https://github.com/fullstackfull/lavkoo/pull/228), draft, base `main` |
@@ -224,7 +224,7 @@ No secrets, credentials or production values appear in this handoff.
 
 ---
 
-## Appendix, added the same day: the eight commits that landed after this handoff was written
+## Appendix 1, added the same day: the eight commits that landed after this handoff was written
 
 This handoff was written at `e223b295`. The work did not stop there, and a reader who takes the
 table in §1 as the current tip will be eight commits behind. Confirmed from GitHub with
@@ -263,3 +263,79 @@ the event is `pull_request`, so on a branch that is pushed often *every* run is 
 and none ever finishes. A `workflow_dispatch` run sits in a different concurrency group and survives
 pushes. Dispatch one deliberately when a full reading is wanted:
 `gh api -X POST repos/fullstackfull/lavkoo/actions/workflows/ci.yml/dispatches -f ref=gcc/r19-finish-the-remaining-code`.
+
+---
+
+## Appendix 2, added later the same day: five more commits, and the tip is `74400bfa`
+
+Appendix 1 ends at `f9ac9294` and is itself behind. Confirmed from GitHub with
+`gh api repos/fullstackfull/lavkoo/git/ref/heads/gcc/r19-finish-the-remaining-code`, which answers
+`74400bfa2ee030fe68f695514e5739110d2fdbef`, character for character the same as `git rev-parse HEAD` in
+this checkout. Every push was a fast-forward; none was a force.
+
+| SHA | what it closed |
+|---|---|
+| `042fdedf` | a column the catalogue fixture never declared: silent on SQLite, and the one error that failed three CI jobs |
+| `721cdd4d` | the handoff named a tip eight commits old, and the overlay reds now have their numbers |
+| `d9404bfc` | four seller API prices were bounded by their character count, and the discount arithmetic ran before the refusal |
+| `120d8fe6` | a word cleared a coupon's minimum purchase by sorting after a digit, and the share of it was a 500 |
+| `74400bfa` | a word was a valid exchange rate, and the census that should have caught it reads the wrong side |
+
+The four gates were run on each after the commit and were green each time. `042fdedf` is the fix Appendix 1
+names as "the next commit on this branch": the three engine reds were one missing fixture column, and the
+nullability census moved with it (956 divergences to 955, 708 laxer to 707, 201 files to 200).
+
+**Each of the last three is the same shape, and a reader taking this branch over should expect more of
+them.** A figure arrives from a form or an app, nothing asks what it is, and PHP 8 then either compares it
+as text or refuses to do arithmetic on it:
+
+* `d9404bfc` — `min:`/`max:` measure a string's LENGTH unless the rule set also names `numeric`,
+  `integer`, `decimal` or `digits`. Four seller API prices named neither.
+* `120d8fe6` — a non-numeric string compared with a numeric one is compared as TEXT, so `'abc'` cleared a
+  minimum purchase of fifty and was then divided by a hundred, which is a TypeError.
+* `74400bfa` — the same text comparison let `'abc'` through a `<= 0` guard and into
+  `currencies.exchange_rate`, the figure every price on the storefront is multiplied by.
+
+**Two censuses now cover the family from both sides, and each has a register that must account for every
+line it prints:**
+
+| census | what it reads | register |
+|---|---|---|
+| `docs/gcc/tools/which_figures_are_asked_for_without_a_bound.php` | a field a validator NAMES with no bound on what it may hold (28 lines) | `tests/Unit/Ci/EveryUnboundedFigureIsAccountedForTest` |
+| `docs/gcc/tools/which_figures_are_bounded_by_their_length.php` | a figure bounded by its character count rather than its value (0 lines) | `tests/Unit/Ci/EveryFigureBoundedByItsLengthIsAccountedForTest` |
+| `docs/gcc/tools/which_posted_figures_no_rule_set_names.php` | a posted value USED as a number where no rule set names it (55 lines) | `tests/Unit/Ci/EveryPostedFigureNoRuleSetNamesIsAccountedForTest` |
+
+The third is new in `74400bfa` and has 48 lines in its `NOT_YET_READ` list: each is a site to read, not a
+defect that has been proved. **The first executable step for the next session** is the top of that list,
+and the measurement is already done for it — see the clearance-screen entry below.
+
+**What is known and waiting, measured rather than suspected:**
+
+1. A posted figure handed straight to `currencyConverter(float|null $amount = 0)` is a TypeError on a word,
+   and five clearance sites do exactly that: `Admin/Promotion/ClearanceSaleController::updateDiscountAmount`
+   (:213 guard, :230 call), the Vendor twin (:223, :239, and :210 for the array form), and
+   `RestAPI/v3/seller/ClearanceSaleController` (:164, :113, :234). The admin guard is
+   `if ($request['discount_amount'] <= 0)`, which a word passes. All three screens then call
+   `StockClearanceProductService::checkConditions`, which compares the figure three more ways — so one bound
+   before that service runs closes four census lines at once. Read
+   `Vendor::updateClearanceConfig`'s `ClearanceSaleSetupRequest` first: if it already bounds the field, its
+   rules are the answer to copy.
+2. The rule-set census has a second blind spot of its own: it reads only `'key' => 'rules'` pairs inside an
+   array literal, so a rule written as an ASSIGNMENT — `$result['exchange_rate'] = [...]`, which is how
+   `CurrencyAddRequest` writes its conditional rule — is invisible to it. Teaching it that form will change
+   its count and therefore its register, which is why `74400bfa` left it alone.
+3. 955 fixture/production nullability divergences; 1,198 keys with no translated text (the owner's wording
+   decision, not a branch's); `paid_amount_is_less_than_total_amount` missing from `ae` and `es`; and
+   `POSService::UpdateSessionWhenCustomerChange()` overwriting a held counter's lines when it renames one,
+   which `9dd7151a` closed at the naming end and which needs an owner design decision at the renaming end.
+
+**CI, read rather than assumed.** Dispatch run **48980058396** is on `d9404bfc` — the first run that reads
+both `042fdedf`'s fixture column and `d9404bfc`'s price bounds — and was still running when this was
+written: 9 jobs green, 17 in progress, 34 queued, 5 skipped by design, **zero failures**. The run before it,
+48977478779 on `c51768d3`, reached 14 green with zero failures and survived two pushes, which is what proves
+the dispatch habit Appendix 1 describes. Neither run covers `120d8fe6` or `74400bfa`; those two were
+verified locally (14 and 12 tests, each red before the fix and green after, plus the net's own file list) and
+want a run of their own.
+
+**The one standing instruction this does not relax:** announce no push, merge or test as successful before
+reading its result.
