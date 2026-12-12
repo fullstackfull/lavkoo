@@ -1884,7 +1884,10 @@ class WebController extends Controller
             // How many rows and which page. `nullable` and not `required`: this route has never asked for either field, and
             // ->paginate(null, ..., null) is fifteen rows of page one, so requiring them would refuse a call that works today.
             // Unbounded, a word was a TypeError and a size below zero a bare OFFSET no engine parses (PagedList).
-            'offset' => PagedList::PAGE_RULES_WHERE_PAGING_IS_OPTIONAL,
+            //
+            // The floor is ZERO here, not one: this method pages by `$request['offset'] + 1`, so `offset=0` is the FIRST page. It was
+            // given the one-based floor when these rules were written and answered "The offset must be at least 1." to page one.
+            'offset' => PagedList::PAGE_RULES_WHERE_THE_FIRST_PAGE_IS_ZERO,
             'limit' => PagedList::SIZE_RULES_WHERE_PAGING_IS_OPTIONAL,
         ]);
 
@@ -1905,7 +1908,10 @@ class WebController extends Controller
             // How many rows and which page. `nullable` and not `required`: this route has never asked for either field, and
             // ->paginate(null, ..., null) is fifteen rows of page one, so requiring them would refuse a call that works today.
             // Unbounded, a word was a TypeError and a size below zero a bare OFFSET no engine parses (PagedList).
-            'offset' => PagedList::PAGE_RULES_WHERE_PAGING_IS_OPTIONAL,
+            //
+            // The floor is ZERO here, not one: this method pages by `$request['offset'] + 1`, so `offset=0` is the FIRST page. It was
+            // given the one-based floor when these rules were written and answered "The offset must be at least 1." to page one.
+            'offset' => PagedList::PAGE_RULES_WHERE_THE_FIRST_PAGE_IS_ZERO,
             'limit' => PagedList::SIZE_RULES_WHERE_PAGING_IS_OPTIONAL,
         ]);
 

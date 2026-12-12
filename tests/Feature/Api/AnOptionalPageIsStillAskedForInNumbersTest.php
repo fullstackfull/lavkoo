@@ -83,6 +83,16 @@ class AnOptionalPageIsStillAskedForInNumbersTest extends TestCase
         'app/Http/Controllers/Web/WebController.php' => 2,
     ];
 
+    /**
+     * The sites whose `offset` is a ZERO-based page index, and how many times each writes the rule.
+     *
+     * These page by `$request['offset'] + 1`, so 0 is the first page and the floor is 0. Every other site in CALL_SITES hands `offset`
+     * straight to `'page'`, so 0 is page zero and the floor is 1. {@see \App\Enums\PagedList::PAGE_RULES_WHERE_THE_FIRST_PAGE_IS_ZERO}
+     */
+    private const ZERO_BASED_PAGE_SITES = [
+        'app/Http/Controllers/Web/WebController.php' => 2,
+    ];
+
     private const COUPON_LIST = '/api/v3/seller/coupon/list';
 
     protected function setUp(): void
@@ -219,10 +229,17 @@ class AnOptionalPageIsStillAskedForInNumbersTest extends TestCase
                 substr_count($source, "'limit' => PagedList::SIZE_RULES_WHERE_PAGING_IS_OPTIONAL,"),
                 $file . ' does not ask the page size through the one constant as many times as it pages without requiring one',
             );
+            $zeroBased = self::ZERO_BASED_PAGE_SITES[$file] ?? 0;
+
             $this->assertSame(
-                $expected,
+                $expected - $zeroBased,
                 substr_count($source, "'offset' => PagedList::PAGE_RULES_WHERE_PAGING_IS_OPTIONAL,"),
                 $file . ' does not ask the page through the one constant as many times as it pages without requiring one',
+            );
+            $this->assertSame(
+                $zeroBased,
+                substr_count($source, "'offset' => PagedList::PAGE_RULES_WHERE_THE_FIRST_PAGE_IS_ZERO,"),
+                $file . ' pages from zero in ' . $zeroBased . ' place(s) and does not say so in its rule',
             );
         }
     }
@@ -294,5 +311,103 @@ class AnOptionalPageIsStillAskedForInNumbersTest extends TestCase
     {
         return $this->withHeader('Authorization', 'Bearer ' . self::VENDOR_TOKEN)
             ->getJson(self::COUPON_LIST . ($paging === [] ? '' : '?' . http_build_query($paging)));
+    }
+
+    /**
+     * The floor a site asks for matches the arithmetic it pages with, everywhere.
+     *
+     * One field name, `offset`, carries two conventions in this application. A site that writes `'page', $request['offset']` is
+     * one-based, so 0 is page zero and must be refused. A site that writes `'page', $request['offset'] + 1` is zero-based, so 0 is the
+     * FIRST page and must be answered. The rule line looks identical in both cases and the difference is a `+ 1` somewhere further down
+     * the method, which is why reading the rule tells you nothing and this census exists.
+     *
+     * It was not hypothetical. Both web review routes page from zero and were given `min:1` when these rules were written, so
+     * `/review-list-product` answered `{"message":"The offset must be at least 1."}` to page one and the review list on every product
+     * page was a 422. `HiddenProductExposureTest` went red in six places and said exactly that; nothing paired the two facts.
+     *
+     * Asserted in both directions, because either mismatch is a defect: a method that adds one must ask the zero-based floor, and a
+     * method that asks the zero-based floor must add one -- otherwise it has quietly allowed page zero, which reaches the paginator as
+     * `'page', 0` and leaves the bare `OFFSET` no engine parses.
+     */
+    public function test_every_site_asks_the_floor_that_matches_the_page_arithmetic_it_uses(): void
+    {
+        $root = dirname(__DIR__, 3);
+        $checked = 0;
+
+        foreach ($this->methodsThatPageOnAPostedOffset($root) as $where => $method) {
+            $checked++;
+
+            $addsOne = preg_match("/offset'\]\s*\+\s*1/", $method) === 1;
+            $asksZeroBased = str_contains($method, 'PAGE_RULES_WHERE_THE_FIRST_PAGE_IS_ZERO');
+            $asksOneBased = str_contains($method, 'PAGE_RULES_WHERE_PAGING_IS_OPTIONAL')
+                || preg_match('/PagedList::PAGE_RULES\b/', $method) === 1;
+
+            if ($addsOne) {
+                $this->assertTrue(
+                    $asksZeroBased,
+                    $where . ' pages by $request[\'offset\'] + 1, so offset=0 is its FIRST page, and it does not ask the zero-based '
+                        . 'floor; a one-based floor refuses page one',
+                );
+                $this->assertFalse(
+                    $asksOneBased,
+                    $where . ' pages from zero and also asks a one-based floor, which refuses its own first page',
+                );
+
+                continue;
+            }
+
+            $this->assertFalse(
+                $asksZeroBased,
+                $where . ' asks the zero-based floor without adding one to the offset, so it now allows page zero -- which reaches the '
+                    . 'paginator as \'page\', 0 and leaves the bare OFFSET no engine parses',
+            );
+        }
+
+        $this->assertGreaterThan(
+            0,
+            $checked,
+            'this census read no method that pages on a posted offset, so it is asserting nothing',
+        );
+    }
+
+    /**
+     * Every method in `app/` and `Modules/` that hands a posted `offset` to a paginator, keyed by `file::method`.
+     *
+     * Split on `function` boundaries rather than parsed: the question asked of each body is whether two literal shapes are present in
+     * it, and a method is the smallest unit in which both the rule line and the arithmetic appear.
+     *
+     * @return array<string, string>
+     */
+    private function methodsThatPageOnAPostedOffset(string $root): array
+    {
+        $files = [];
+        exec(
+            sprintf('cd %s && grep -rl --include=*.php %s app Modules 2>/dev/null', escapeshellarg($root), escapeshellarg("offset']")),
+            $files,
+        );
+
+        $methods = [];
+
+        foreach ($files as $file) {
+            // The rules file itself quotes both conventions in its docblock, including the arithmetic each one goes with. It is the
+            // thing being documented, not a site that pages, so reading it as one makes this census fail on its own explanation.
+            if ($file === 'app/Enums/PagedList.php') {
+                continue;
+            }
+
+            $source = (string) file_get_contents($root . '/' . $file);
+            $pieces = preg_split('/(?=\n    (?:public|protected|private|static)?\s*function\s)/', $source) ?: [];
+
+            foreach ($pieces as $piece) {
+                if (preg_match("/'page',\s*\(?\s*\\\$request\['offset'\]/", $piece) !== 1) {
+                    continue;
+                }
+
+                $name = preg_match('/function\s+(\w+)/', $piece, $m) === 1 ? $m[1] : 'unknown';
+                $methods[$file . '::' . $name] = $piece;
+            }
+        }
+
+        return $methods;
     }
 }

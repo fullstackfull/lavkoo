@@ -59,4 +59,27 @@ enum PagedList
 
     /** Which page is wanted, on a route that has never required one. {@see self::SIZE_RULES_WHERE_PAGING_IS_OPTIONAL} for why not `required`. */
     const PAGE_RULES_WHERE_PAGING_IS_OPTIONAL = ['nullable', 'integer', 'min:1'];
+
+    /**
+     * Which page is wanted, where the FIRST page is numbered zero.
+     *
+     * Two conventions live in this application under the one field name, and the floor is the only thing that tells them apart:
+     *
+     * | how the site pages | what `offset=0` means | the floor it needs |
+     * | --- | --- | --- |
+     * | `->paginate(..., 'page', $request['offset'])` -- the nine REST routes | page zero, which is `-1 * limit` | 1 |
+     * | `->paginate(..., 'page', $request['offset'] + 1)` -- the two web review routes | the FIRST page | 0 |
+     *
+     * Giving the one-based floor to a zero-based route refuses the first page of the list. That is not a hypothetical: both web review
+     * routes were given `min:1` when these rules were written, and `/review-list-product` answered
+     * `{"message":"The offset must be at least 1."}` to `offset=0` -- which in that method is page one.
+     *
+     * `min:0` and not `min:-1`: a zero-based route still has to refuse -1, because that is the value which reaches the paginator as
+     * `'page', 0` and leaves `select * from ... offset 0`, the statement neither MySQL nor SQLite will parse. The floor moves by one
+     * with the convention; what each floor refuses does not.
+     *
+     * The name says the convention rather than the route, because the mistake is invisible when reading the rule line alone --
+     * `tests/Feature/Api/AnOptionalPageIsStillAskedForInNumbersTest` holds the census that pairs each site's arithmetic with its rule.
+     */
+    const PAGE_RULES_WHERE_THE_FIRST_PAGE_IS_ZERO = ['nullable', 'integer', 'min:0'];
 }
