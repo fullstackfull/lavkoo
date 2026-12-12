@@ -111,6 +111,39 @@ Either answer changes what a customer is paid for points they already hold, whic
 part of adopting either option:** deciding what happens to points already earned, and flipping the two characterization figures on
 purpose in the same change.
 
+
+### A THIRD reading, found 2026-12-12 — and this one is a promise, not a payment
+
+The two formulas above are what a customer is **paid**. The loyalty screen also **quotes** a figure as the customer types, and that quote
+was a third copy of the arithmetic: `Web\UserLoyaltyController::getLoyaltyCurrencyAmount()` carried `loyaltyPointToLocalCurrency()`'s
+MULTI-CURRENCY branch inline — `sessionRate / rate × points` — and applied it whatever the currency model is. Measured on the same store
+as the table above (SAR default at 3.75, rate 100, 100 points):
+
+| store | what the screen quoted | what the platform's own display helper says | what the wallet credits |
+|---|---|---|---|
+| `multi_currency` | **4 SAR** | 4 SAR | 1.00 stored unit = 3.75 SAR |
+| `single_currency` | **4 SAR** | **1 SAR** | 0.267 stored units = **1 SAR** |
+
+On a single-currency store the screen therefore promised **3.75 times** what the wallet paid, and it is the helper — the figure the rest of
+the website shows — that matches the payment. The same 3.75 as LF-1, this time between a promise and a payment rather than between two
+payments, which is why it was never visible as a divergence: on a multi-currency store the two agree.
+
+**What was done, and it moves no figure.** The quote now asks `WhatAPointIsWorth::quoteInTheCurrencyInForce()`. Under the shipped default
+`as_each_path_does_today` it reproduces the inline formula to the digit, so nothing a customer reads changes in this commit — pinned by
+`TheLoyaltyQuoteComesFromOnePlaceTest::test_the_figure_the_screen_quotes_is_the_one_it_has_always_quoted` on both currency models. The
+divergence itself is pinned, not corrected, because correcting it is choosing between the figures, which is this section's question. Under
+either named answer the quote becomes `webCurrencyConverter(creditFor(points))` — literally the credit, shown in the currency in force — so
+**answering section 1 closes this reading too, with no further decision.** The four pairs each option would show are measured in that
+test's `namedRules` provider.
+
+**Two 500s went with it and were plain defects, not decisions.** The box is a free-text field on a GET route (`routes/web/routes.php:352`)
+with no validator and no `customer` middleware, so `float * 'abc'` was `TypeError: Unsupported operand types: float * string`; a word now
+quotes zero. And every formula in this family divides by `loyalty_point_exchange_rate`, whose admin field is `nullable|numeric|min:1`
+(`app/Http/Requests/Admin/CustomerUpdateSettingsRequest.php:61`) — a shop that clears it stores the empty string, and `float / ''` was the
+same TypeError on the quote, on the website conversion and on the API conversion alike. One place now reads that setting and says when it is
+not a divisor (`WhatAPointIsWorth::pointsPerUnit()`), and a shop that has not priced its points quotes and credits nothing instead of
+answering a 500.
+
 ---
 
 ## 2. Which currency a courier is paid in for a non-Saudi order (C-15, finding E11-F02)

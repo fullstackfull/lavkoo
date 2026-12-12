@@ -80,7 +80,14 @@ use Tests\TestCase;
  * What is left below is no longer one family. The three `ChatController::list offset -` rows and the `ProductListController` /
  * `ShopViewController` price filters are reads rather than writes; `CouponService::checkConditions`, `PayoutService::openApprovalIfLarge`
  * and `GatewayRefundLink::refundRequestOf` are money; the rest are stock and catalogue figures on seller and admin screens. Each wants
- * reading on its own terms. The census reports 42 rows now; 26 of them are still unread, against the 52 this register opened with.
+ * reading on its own terms. The census reports 41 rows now; 25 of them are still unread, against the 52 this register opened with.
+ *
+ * The one that left on 2026-12-12 was `Web/UserLoyaltyController::getLoyaltyCurrencyAmount amount *`, and it was worth the walk: the
+ * figure beside the loyalty conversion box was a third inline copy of an arithmetic the platform already keeps in one class, and on a
+ * single-currency store it quoted a customer 3.75 times what their wallet was about to receive. A word posted into that free-text box was
+ * `TypeError: Unsupported operand types: float * string` on a GET route with no validator. Both are in
+ * `tests/Feature/Loyalty/TheLoyaltyQuoteComesFromOnePlaceTest.php`; which of the two figures is the right one is the owner's
+ * (`docs/gcc/OPEN-FINANCIAL-DECISIONS.md` section 1), so the quote is pinned where it has always stood and moves only when that is answered.
  */
 class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
 {
@@ -147,7 +154,6 @@ class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
         "app/Http/Controllers/Web/ProductListController.php\tgetFlashDealsView()\tratings\t+",
         "app/Http/Controllers/Web/ShopViewController.php\tfilterProductsAjaxResponse()\tmax_price\t>",
         "app/Http/Controllers/Web/ShopViewController.php\tfilterProductsAjaxResponse()\tmin_price\t>",
-        "app/Http/Controllers/Web/UserLoyaltyController.php\tgetLoyaltyCurrencyAmount()\tamount\t*",
         "app/Http/Controllers/Web/UserProfileController.php\taddressAttributes()\tonly\t+",
         "app/Http/Controllers/Web/WebController.php\tgetShopReviewList()\toffset\t+",
         "app/Http/Controllers/Web/WebController.php\treview_list_product()\toffset\t+",
