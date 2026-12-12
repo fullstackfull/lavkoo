@@ -60,15 +60,12 @@ final class OrderCreatorRegister
             'what' => 'The customer checkout: the website, REST v1 and v2, and the settlement hook of a paid gateway payment. One order '
                 . 'per vendor group, each stamped from its own lines after they are saved.',
         ],
-        'app/Http/Controllers/Admin/POS/POSOrderController.php' => [
+        'app/Services/Pos/TillSaleWriter.php' => [
             'state' => self::RECORDS_ITS_MARKET,
             'sale_rule' => self::ASKS_THE_SALE_RULE,
-            'what' => "The administrator's till.",
-        ],
-        'app/Http/Controllers/Vendor/POS/POSOrderController.php' => [
-            'state' => self::RECORDS_ITS_MARKET,
-            'sale_rule' => self::ASKS_THE_SALE_RULE,
-            'what' => "The vendor panel's till.",
+            'what' => "Both panel tills, the administrator's and the vendor panel's: each posts to its own route and the two differ only "
+                . 'in the guard the cashier is signed in under, so one file writes the sale for both and this is one entry rather than '
+                . 'two.',
         ],
         'app/Http/Controllers/RestAPI/v3/seller/POSController.php' => [
             'state' => self::RECORDS_ITS_MARKET,

@@ -49,12 +49,7 @@ class VendorPaymentInfoController extends Controller
         }
         $data = $this->vendorPaymentInformationService->getAddData(request: $request, method: $method);
         $this->vendorWithdrawMethodInfoRepo->add(data: $data);
-        if ($this->vendorWithdrawMethodInfoRepo->getListWhere(
-                filters: ['user_id' => auth('seller')->id()],
-                dataLimit: 'all'
-            )->count() == 1) {
-            $this->vendorWithdrawMethodInfoRepo->updateWhere(params: ['user_id' => auth('seller')->id()], data: ['is_default' => 1, 'is_active' => 1]);
-        }
+        $this->vendorPaymentInformationService->markTheOnlyMethodAsTheDefault(sellerId: auth('seller')->id());
         updateSetupGuideCacheKey(key: 'payment_information', panel: 'vendor');
 
         return response()->json([

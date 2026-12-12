@@ -207,7 +207,7 @@
 
 <table class="content-position">
     <tr>
-        <th class="text-left black bold"><b>{{ translate('additional') }} {{ translate('information') }}</b></th>
+        <th class="text-left black bold"><b>{{ translate('additional') }} {{ translate('Information') }}</b></th>
         <th class="text-right black bold"><b>{{ translate('totals') }}</b></th>
     </tr>
     <tbody class="bs-0 __product-table inter add-info-border-top-bottom">

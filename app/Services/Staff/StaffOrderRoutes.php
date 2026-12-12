@@ -92,10 +92,11 @@ final class StaffOrderRoutes
      *
      * **Off as it ships, and what is still NOT covered when it is on**, said plainly because a half-closed money gate read as closed is
      * worse than an open one: the withdraw LIST and its export (`getWithdrawListView`, `exportWithdrawList`) are not narrowed, so a
-     * restricted employee still SEES every market's withdrawal requests and can only decide their own; and two whole screens are outside
+     * restricted employee still SEES every market's withdrawal requests and can only decide their own; and three whole screens are outside
      * this regime altogether, with no scope middleware on them at all -- `Admin\Marketplace\PayoutController` (approve, mark paid, mark
-     * failed, reissue, reject) and `Admin\Deliveryman\DeliverymanWithdrawController`. A delivery man belongs to no market in this schema
-     * either, which is why that one is named here rather than guessed at.
+     * failed, reissue, reject), `Admin\Deliveryman\DeliverymanWithdrawController` and `Admin\Deliveryman\DeliveryManCashCollectController`,
+     * which takes the cash a courier is holding. A delivery man belongs to no market in this schema either, which is why those two are named
+     * here rather than guessed at; the cash screen was the third and went unnamed until the order survey began following a service call.
      *
      * @var array<class-string, array<string, list<string>>>
      */

@@ -160,7 +160,7 @@ class SystemLoginSetupController extends BaseController
         $this->businessSettingRepo->updateOrInsert(type: 'maximum_login_hit', value: $request['maximum_login_hit']);
         $this->businessSettingRepo->updateOrInsert(type: 'temporary_login_block_time', value: $request['temporary_login_block_time']);
         clearWebConfigCacheKeys();
-        ToastMagic::success(translate('Settings_updated'));
+        ToastMagic::success(translate('settings_updated'));
         return back();
     }
 
@@ -172,18 +172,20 @@ class SystemLoginSetupController extends BaseController
     public function updateLoginSetupView(LoginSetupRequest $request): RedirectResponse
     {
         $currentUrl = strtolower($request->url);
+        // `LoginSetupRequest` is the bound: `type` is one of GlobalConstant::ADMIN_PANEL_LOGIN_URL_KEYS, so this no longer re-asks the
+        // question the request already answered -- and no longer falls through to a `back()` that tells the admin nothing at all.
+        $anotherType = collect(GlobalConstant::ADMIN_PANEL_LOGIN_URL_KEYS)
+            ->first(fn (string $key): bool => $key !== $request['type']);
+        $anotherLoginUrl = $this->businessSettingRepo->getFirstWhere(params: ['type' => $anotherType])->value ?? '';
 
-        if ($request['type'] == 'admin_login_url' || $request->type == 'employee_login_url') {
-            $anotherType = ($request['type'] == 'admin_login_url') ? 'employee_login_url' : 'admin_login_url';
-            $anotherLoginUrl = $this->businessSettingRepo->getFirstWhere(['type' => $anotherType])->value ?? '';
+        if ($anotherLoginUrl == $currentUrl) {
+            ToastMagic::error(translate('admin_and_employee_URL_cannot_be_same'));
 
-            if ($anotherLoginUrl != $currentUrl) {
-                $this->businessSettingRepo->updateOrInsert(type: $request['type'], value: $currentUrl);
-                ToastMagic::success(translate('Updated_successfully'));
-            } else {
-                ToastMagic::error(translate('admin_and_employee_URL_cannot_be_same'));
-            }
+            return back();
         }
+
+        $this->businessSettingRepo->updateOrInsert(type: $request['type'], value: $currentUrl);
+        ToastMagic::success(translate('Updated_successfully'));
 
         return back();
     }

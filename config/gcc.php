@@ -1457,6 +1457,26 @@ return [
     ],
 
     'payments' => [
+        // Whether an order may be marked delivered while its money is not in (D1-11). Five channels write that status and three of them
+        // -- the admin panel, the live seller app (v3) and the courier's app -- write it for a PREPAID order the gateway never captured.
+        // All five then write `payment_status = 'paid'`, settle the shop and the platform's commission and credit the courier, so the
+        // delivery books money nobody received and removes the only record that it is owed. The table, channel by channel and condition by
+        // condition, is in `App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst`.
+        //
+        //   'as_each_channel_does_today'  the default: each channel's own answer, unchanged, to the condition
+        //   'one_rule'                    each channel's own refusal AND the vendor panel's: a prepaid order whose payment is not paid
+        //                                 may not be marked delivered. Never more permissive than a channel is today; cash on delivery,
+        //                                 which is unpaid until it is delivered, is untouched on every channel.
+        //
+        // It ships on the default because the one rule TAKES AWAY something an operator can do today: an admin with the money in hand must
+        // record it first (`update-payment-status`, which the panel and the seller app both have), and a courier cannot record a payment at
+        // all, so a prepaid order the office left unpaid sticks until the office clears it. Which refusal an operator should meet is the
+        // owner's: docs/gcc/OPEN-FINANCIAL-DECISIONS.md. An unrecognised value is read as the default.
+        'when_a_delivery_needs_its_money_first' => env(
+            'GCC_WHEN_A_DELIVERY_NEEDS_ITS_MONEY_FIRST',
+            App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst::AS_EACH_CHANNEL_DOES_TODAY,
+        ),
+
         // What a payment a gateway took is worth in the unit this platform STORES money in (E-V1). `Convert::usdPaymentModule`
         // converts a payment into the store's DEFAULT currency and stops, so on a store whose default is not the dollar its answer
         // is `default_rate` times the stored figure. Under `multi_currency` on a Saudi store a customer who pays 100 riyals into
@@ -1695,6 +1715,34 @@ return [
         // Whether a tax-included order must store its tax, and under which country's rules, is the owner's and the finance review's. The
         // mechanism is here so that answering it is a setting rather than a change to the checkout.
         'record_included_amount' => filter_var(env('GCC_TAX_RECORD_INCLUDED_AMOUNT', false), FILTER_VALIDATE_BOOLEAN),
+
+        // Whether a product whose own `tax_type` says `flat` is charged that tax as an AMOUNT rather than as a percentage of the price.
+        // Off by default, and off is the platform of today, which has been this way since the first commit: `Helpers::tax_calculation()`
+        // ends in `($price / 100) * $tax` and reads neither the `$tax_type` it is handed nor the product it is handed, and all four of its
+        // callers hand it the literal `'percent'`. So a product carrying `tax_type` `flat` and `tax` 15 is charged 15 PER CENT: 30 on a
+        // price of 200, 150 on a price of 1,000. Its sibling in the same file, `Helpers::getProductDiscount()`, does ask -- `percent` or
+        // `flat` -- which is what makes the omission visible rather than arguable.
+        //
+        // The column is reachable: `ProductService` writes `tax_type` from the admin and vendor forms and converts a flat tax into the
+        // platform's money as it saves, and `RestAPI/v2/seller/ProductController` assigns `$product->tax_type = $request->tax_type` with
+        // no validation at all, so the legacy seller app can set it to `flat` on any product. What the live Saudi shop's rows actually
+        // hold is not knowable from here, which is exactly why this ships off: turning it on changes the tax charged on a cart line, and
+        // on a shop whose rows are all `percent` it changes nothing at all.
+        //
+        // Where it is felt: `ProductManager::updateProductPriceInCartList()` refreshes `carts.tax` from the product on every cart read
+        // (website cart page, API cart list, `CartManager::cart_list`), and the order copies the cart line. The tax module's own
+        // percentages (`system_tax_setups`) are a different and later mechanism and are untouched by this: this is the per-product `tax`
+        // column the platform shipped with.
+        //
+        // BEFORE AN OPERATOR TURNS THIS ON, the figures of the existing `flat` rows have to be looked at, because the two write paths do
+        // not agree about what the figure means. `ProductService` -- the admin and vendor forms -- converts a flat tax into the platform's
+        // base currency as it saves (`'tax' => $request['tax_type'] == 'flat' ? currencyConverter(...) : $request['tax']`), so a row
+        // written there holds an amount in the base currency. `RestAPI/v2/seller/ProductController` assigns `$product->tax = $request->tax`
+        // with no conversion at all, unlike the `discount` line directly below it, so a row written by the legacy seller app holds the
+        // figure as the seller typed it. While this switch is off the difference costs nothing, because the figure is read as a percentage
+        // either way; the moment it is on, the same stored 15 means two different amounts depending on which screen wrote it. Correcting
+        // the write is not something a branch can do blind either: converting it would change the percentage that is charged today.
+        'a_flat_product_tax_is_an_amount' => filter_var(env('GCC_FLAT_PRODUCT_TAX_IS_AN_AMOUNT', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
     'identity' => [
@@ -1960,6 +2008,28 @@ return [
     */
     'theme' => [
         'publish_per_channel' => filter_var(env('GCC_THEME_PUBLISH_PER_CHANNEL', false), FILTER_VALIDATE_BOOLEAN),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | The broken-link log, and the redirect an operator writes on a line of it
+    |--------------------------------------------------------------------------
+    |
+    | SEO settings / Error Logs is a screen this platform has shipped since 2024: every address that was asked for and not found, how often
+    | it was asked for, and a field to send it somewhere. Nothing ever wrote a row -- its only writer was `app/Exceptions/Handler.php`,
+    | which stopped being the exception handler when the project moved to `bootstrap/app.php` -- so the screen is empty on every
+    | installation and the redirect field cannot fire. `App\Services\Seo\AddressNotFound` is that path, wired where the handler is.
+    |
+    | SHIPS OFF, and the switch is the point: turning it on starts one row per address that is asked for and not found, which a scanner
+    | sweeping a site writes many of, and it makes the redirect field real. That is a change to a live shop -- an operator's to make, with
+    | a screen to delete rows from -- and not one a deployment makes for them. With it off nothing is written and nothing is redirected.
+    |
+    | A row belongs to the market the address was asked in (`error_logs.storefront_country`), so one shop's broken link is not counted
+    | against another's and a redirect written for one market is never applied to another.
+    |
+    */
+    'not_found' => [
+        'recorded' => filter_var(env('GCC_RECORD_NOT_FOUND', false), FILTER_VALIDATE_BOOLEAN),
     ],
 
     'invoice' => [

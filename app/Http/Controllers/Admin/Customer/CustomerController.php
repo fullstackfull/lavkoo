@@ -270,7 +270,7 @@ class CustomerController extends BaseController
 
             return view('admin-views.customer.customer-view', compact('customer', 'orders', 'orderStatusArray', 'orderStatus', 'filter', 'dateType', 'from', 'to', 'addressCopies', 'incompleteAddressIds'));
         }
-        ToastMagic::error(translate('customer_Not_Found'));
+        ToastMagic::error(translate('Customer_not_found!'));
         return back();
     }
 
@@ -539,7 +539,7 @@ class CustomerController extends BaseController
                 $this->businessSettingRepo->updateOrInsert(type: 'minimum_add_fund_amount', value: currencyConverter(amount: $request->get('minimum_add_fund_amount', 1)));
                 $this->businessSettingRepo->updateOrInsert(type: 'maximum_add_fund_amount', value: currencyConverter(amount: $request->get('maximum_add_fund_amount', 0)));
             } else {
-                ToastMagic::error(translate('minimum_amount_cannot_be_greater_than_maximum_amount'));
+                ToastMagic::error(translate('minimum_amount_can_not_be_greater_than_maximum_amount'));
                 return back();
             }
         }

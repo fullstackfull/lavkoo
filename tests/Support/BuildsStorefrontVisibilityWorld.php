@@ -189,15 +189,6 @@ trait BuildsStorefrontVisibilityWorld
             $table->boolean('status')->default(true);
             $table->timestamps();
         });
-        Schema::table('stock_clearance_setups', function (Blueprint $table): void {
-            $table->string('setup_by')->nullable();
-            $table->integer('user_id')->nullable();
-            $table->integer('shop_id')->nullable();
-            $table->string('discount_type')->nullable();
-            $table->decimal('discount_amount', 40, 20)->default(0);
-            $table->boolean('show_in_homepage')->default(false);
-            $table->boolean('show_in_shop')->default(false);
-        });
     }
 
     private function buildExperienceCampaignTable(): void

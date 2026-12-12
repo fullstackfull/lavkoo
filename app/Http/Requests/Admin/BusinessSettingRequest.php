@@ -58,9 +58,9 @@ class BusinessSettingRequest extends FormRequest
             'sales_commission.integer' => translate('sales_commission_must_be_an_integer'),
             'sales_commission.min' => translate('sales_commission_cannot_be_less_than_zero'),
             'sales_commission.max' => translate('sales_commission_cannot_be_more_than_100'),
-            'cash_on_delivery.required_without_all' => 'At least one payment option should be checked.',
-            'digital_payment.required_without_all' => 'At least one payment option should be checked.',
-            'offline_payment.required_without_all' => 'At least one payment option should be checked.',
+            'cash_on_delivery.required_without_all' => translate('At least one payment option should be checked.'),
+            'digital_payment.required_without_all' => translate('At least one payment option should be checked.'),
+            'offline_payment.required_without_all' => translate('At least one payment option should be checked.'),
         ];
     }
 

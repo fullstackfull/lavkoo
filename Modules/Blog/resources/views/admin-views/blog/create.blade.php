@@ -66,7 +66,7 @@
                                    maxlength="50"
                                >
                                <div class="d-flex justify-content-end">
-                                   <small class="text-muted" id="writer-counter">{{ translate('Max 50 characters') }}</small>
+                                   <small class="text-muted" id="writer-counter">{{ translate('Max_50_characters') }}</small>
                                </div>
                            </div>
                            <div class="form-group mb-0">
@@ -106,7 +106,7 @@
                                            <h6 class="mt-1 fw-medium lh-base text-center">
                                                <span class="text-info">{{ translate('Click_to_upload') }}</span>
                                                <br>
-                                              {{ translate(' Or_drag_and_drop') }}
+                                              {{ translate('or_drag_and_drop') }}
                                            </h6>
                                        </div>
                                        <img class="upload-file-img" loading="lazy" src="" data-default-src="" alt="" style="display: none;">

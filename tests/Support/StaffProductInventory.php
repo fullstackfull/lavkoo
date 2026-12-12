@@ -2,6 +2,7 @@
 
 namespace Tests\Support;
 
+use App\Http\Controllers\Admin\Fulfillment\IntegrationCenterController;
 use App\Http\Controllers\Admin\Fulfillment\M5aznProductsController;
 use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
 use App\Http\Controllers\Admin\InhouseProductSaleController;
@@ -174,7 +175,7 @@ final class StaffProductInventory
         ],
         POSOrderController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 2',
-            'reason' => 'Places a POS order only when every product of the cart is the employee\'s, and reads a POS order by id. Every action has a rule in StaffOrderRoutes.',
+            'reason' => 'Places a POS order only when every product of the cart is the employee\'s, and forwards a reader of one POS order to the orders screen, which the order.route:id rule narrows before the forward. Every action has a rule in StaffOrderRoutes. Its product read is `App\Services\Pos\TillSaleWriter`\'s rather than its own, so it was listed among the controllers found by hand while the scan read an action\'s own source alone; it is back in this table because the scan now follows the markers that name a call one delegation hop out.',
         ],
         DashboardController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 3',
@@ -243,6 +244,10 @@ final class StaffProductInventory
         WarehouseController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 5',
             'reason' => 'Places and transfers the stock of a product by id. Narrowed in slice 5: both writes are judged by the product id, and the per-shelf breakdown is narrowed through the product of each balance (StaffCountryProductRowScope on WarehouseStock). The WAREHOUSE itself carries no market -- inventory_locations gained one and the marketplace\'s own warehouses table did not -- so a restricted employee still sees every shelf on the list, which the survey says rather than implies.',
+        ],
+        IntegrationCenterController::class => [
+            'class' => self::SCOPED, 'slice' => 'slice 6',
+            'reason' => 'The provider hub reads products only in its READINESS REPORT, which counts how many of the platform\'s products are assigned to the provider and how many of those are mapped (GoLiveReadiness) -- a figure of every market at once, beside one connection, one webhook secret and one set of syncs. Refused rather than narrowed in slice 6: every action is `unavailable` in StaffIntegrationRoutes, the answer the payment monitor and the Odoo connection already get.',
         ],
         M5aznProductsController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 6',

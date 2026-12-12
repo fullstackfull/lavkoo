@@ -11,7 +11,7 @@
             <th>
                 {{translate('customer_Name').' '.'-'.' '.ucwords($data['customer']->f_name.' '.$data['customer']->l_name)}}
                 <br>
-                {{translate('customer_Email').' '.'-'.' '.$data['customer']->email ?? translate('data_not_found')}}
+                {{translate('Customer_Email').' '.'-'.' '.$data['customer']->email ?? translate('data_not_found')}}
                 <br>
                 {{translate('customer_Phone').' '.'-'.' '.$data['customer']->phone ?? translate('data_not_found')}}
                 <br>

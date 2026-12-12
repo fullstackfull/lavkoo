@@ -6571,4 +6571,12 @@ ____________________________________________________on_search_engines_and_see_th
 	'address_postal_code_invalid' => 'الرمز البريدي غير صحيح للدولة المختارة',
 	'shipping_method_is_unavailable' => 'طريقة الشحن هذه غير متاحة',
 	'this_order_has_no_due_payment_to_pay' => 'لا يوجد مبلغ مستحق للدفع على هذا الطلب',
+	'payment_status_must_be_paid_or_unpaid' => 'حالة الدفع يجب أن تكون مدفوعة أو غير مدفوعة',
+	'unsupported_order_status' => 'حالة الطلب يجب أن تكون إحدى الحالات: قيد الانتظار، مؤكد، قيد التجهيز، قيد التوصيل، تم التوصيل، ملغي، مرتجع أو فاشل',
+	'delivery_charge_cannot_be_less_than_zero' => 'رسوم التوصيل لا يمكن أن تكون أقل من صفر',
+	'please_enter_from_1_to_270' => 'الرجاء إدخال من 1 إلى 270',
+	'Files_with_extensions_like' => 'الملفات ذات الامتدادات مثل',
+	'are_not_supported' => 'غير مدعومة',
+	'The_uploaded_file_type_is_not_supported' => 'نوع الملف الذي تم تحميله غير مدعوم',
+	'Uploading_ZIP_files_is_currently_unavailable_in_demo_mode' => 'تحميل ملفات ZIP غير متاح حالياً في النسخة التجريبية',
 ];

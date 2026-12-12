@@ -29,7 +29,7 @@
         <td> {{translate('SL')}}    </td>
         <td> {{translate('first_Name')}}</td>
         <td> {{translate('last_Name')}}</td>
-        <td> {{translate('request_Time')}}</td>
+        <td> {{translate('request_time')}}</td>
         <td> {{translate('amount')}}</td>
         <td> {{translate('status')}}</td>
     </tr>

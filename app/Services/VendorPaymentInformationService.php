@@ -2,10 +2,17 @@
 
 namespace App\Services;
 
+use App\Contracts\Repositories\VendorWithdrawMethodInfoRepositoryInterface;
 use App\Models\WithdrawalMethod;
 
 class VendorPaymentInformationService
 {
+    public function __construct(
+        private readonly VendorWithdrawMethodInfoRepositoryInterface $vendorWithdrawMethodInfoRepo,
+    )
+    {
+    }
+
     /**
      * A vendor's stored payout details for one withdrawal method.
      *
@@ -36,6 +43,26 @@ class VendorPaymentInformationService
             'is_active' => $request['is_active'] ?? 0,
             'method_info' => $this->filledFieldsOf(request: $request, method: $method),
         ];
+    }
+
+    /**
+     * A shop's first payout method is the one they are paid into: it is marked default and active as soon as it is saved.
+     *
+     * The vendor panel did this and the seller API did not, so the same shop saving the same details got a usable method through the
+     * browser and an UNUSABLE one through the app. Both write paths store `is_active` as the request sends it, and the app's form does
+     * not send it, so an app-only shop ended with one method that is neither default nor active -- and the withdraw screen lists only
+     * `is_active = 1`, so the shop was shown no way to be paid and nothing said why. Nothing here overrides a later method: it acts
+     * only while the shop has exactly one, which is the panel's own rule, in one place now instead of two.
+     */
+    public function markTheOnlyMethodAsTheDefault(int $sellerId): void
+    {
+        $methods = $this->vendorWithdrawMethodInfoRepo->getListWhere(filters: ['user_id' => $sellerId], dataLimit: 'all');
+
+        if ($methods->count() !== 1) {
+            return;
+        }
+
+        $this->vendorWithdrawMethodInfoRepo->updateWhere(params: ['user_id' => $sellerId], data: ['is_default' => 1, 'is_active' => 1]);
     }
 
     /**

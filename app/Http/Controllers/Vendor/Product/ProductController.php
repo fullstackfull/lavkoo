@@ -20,8 +20,6 @@ use App\Contracts\Repositories\RestockProductCustomerRepositoryInterface;
 use App\Contracts\Repositories\RestockProductRepositoryInterface;
 use App\Contracts\Repositories\ReviewRepositoryInterface;
 use App\Contracts\Repositories\ShopRepositoryInterface;
-use App\Contracts\Repositories\StockClearanceProductRepositoryInterface;
-use App\Contracts\Repositories\StockClearanceSetupRepositoryInterface;
 use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Contracts\Repositories\WishlistRepositoryInterface;
 use App\Enums\WebConfigKey;
@@ -33,7 +31,11 @@ use App\Http\Requests\ProductUpdateRequest;
 use App\Repositories\DigitalProductPublishingHouseRepository;
 use App\Repositories\TranslationRepository;
 use App\Services\DigitalProductFileService;
+use App\Services\Catalogue\PostedProductFigures;
+use App\Services\Catalogue\ShelfQuantity;
+use App\Services\ProductBarcodeSheetService;
 use App\Services\ProductService;
+use App\Services\StockClearanceProductService;
 use App\Services\Storefront\ProductCountry;
 use App\Traits\FileManagerTrait;
 use App\Traits\ProductTrait;
@@ -71,8 +73,7 @@ class ProductController extends BaseController
         private readonly BrandRepositoryInterface                   $brandRepo,
         private readonly ProductRepositoryInterface                 $productRepo,
         private readonly DigitalProductVariationRepositoryInterface $digitalProductVariationRepo,
-        private readonly StockClearanceProductRepositoryInterface   $stockClearanceProductRepo,
-        private readonly StockClearanceSetupRepositoryInterface     $stockClearanceSetupRepo,
+        private readonly StockClearanceProductService             $stockClearanceProductService,
         private readonly ProductSeoRepositoryInterface              $productSeoRepo,
         private readonly RestockProductRepositoryInterface          $restockProductRepo,
         private readonly RestockProductCustomerRepositoryInterface  $restockProductCustomerRepo,
@@ -314,11 +315,16 @@ class ProductController extends BaseController
             data: $service->getProductSEOData(request: $request, product: $product, action: 'update')
         );
 
+        // What the shelf became is read from the saved rows, not from the box the form posted. For a product with variants the box
+        // carries the total the product HAD -- `value={{ $product['current_stock'] }}` in both panels' `update/_pricing-others` partial
+        // -- while `ProductService::getUpdateProductData()` writes the sum of the posted variant quantities, so a vendor who raises a
+        // variant from 0 to 50 posts a 0 here. This screen used to ask `if ($request['current_stock'] > 0)` before telling anyone, and
+        // on that edit it told nobody and left the clearance row active, where the admin screen doing the same told every waiting
+        // customer and switched the row off. Both helpers decide for themselves from the rows: `updateRestockRequestListAndNotify()`
+        // compares the saved variants and the saved totals, and the clearance check has no stock condition at all.
         $updatedProduct = $this->productRepo->getFirstWhere(params: ['id' => $product['id']]);
-        if ($request['current_stock'] > 0) {
-            $this->updateRestockRequestListAndNotify(product: $product, updatedProduct: $updatedProduct);
-            $this->updateStockClearanceProduct(product: $updatedProduct);
-        }
+        $this->updateRestockRequestListAndNotify(product: $product, updatedProduct: $updatedProduct);
+        $this->stockClearanceProductService->deactivateWhenTheDiscountNowExceedsTheLowestPrice(product: $updatedProduct);
 
         $cartList = $this->cartRepo->getListWhere(filters: ['product_id' => $product['id']], dataLimit: 'all');
         CartManager::updateProductShippingCost(cartList: $cartList);
@@ -362,28 +368,6 @@ class ProductController extends BaseController
         $this->productRepo->update(id: $product['id'], data: $updateData);
         ToastMagic::success(translate('product_image_updated_successfully'));
         return back();
-    }
-
-    public function updateStockClearanceProduct($product): void
-    {
-        $config = $this->stockClearanceSetupRepo->getFirstWhere(params: [
-            'setup_by' => $product['added_by'] == 'admin' ? $product['added_by'] : 'vendor',
-            'shop_id' => $product['added_by'] == 'admin' ? 0 : $product?->seller?->shop?->id,
-        ]);
-        $stockClearanceProduct = $this->stockClearanceProductRepo->getFirstWhere(params: ['product_id' => $product['id']]);
-
-        if ($config && $config['discount_type'] == 'product_wise' && $stockClearanceProduct && $stockClearanceProduct['discount_type'] == 'flat') {
-            $minimumPrice = $product['unit_price'];
-            foreach ((json_decode($product['variation'], true) ?? []) as $variation) {
-                if ($variation['price'] < $minimumPrice) {
-                    $minimumPrice = $variation['price'];
-                }
-            }
-
-            if ($minimumPrice < $stockClearanceProduct['discount_amount']) {
-                $this->stockClearanceProductRepo->updateByParams(params: ['product_id' => $product['id']], data: ['is_active' => 0]);
-            }
-        }
     }
 
     public function updateProductAuthorAndPublishingHouse(object|array $request, object|array $product): void
@@ -742,10 +726,11 @@ class ProductController extends BaseController
         ], 200);
     }
 
-    public function getBarcodeView(Request $request, string|int $id): View|RedirectResponse
+    public function getBarcodeView(Request $request, string|int $id, ProductBarcodeSheetService $barcodeSheet): View|RedirectResponse
     {
-        if ($request['limit'] > 270) {
-            ToastMagic::warning(translate('you_can_not_generate_more_than_270_barcode'));
+        $labels = $barcodeSheet->labelsAsked(quantity: $request['limit']);
+        if ($labels === null) {
+            ToastMagic::warning(translate('please_enter_from_1_to_270'));
             return back();
         }
         $product = $this->productRepo->getFirstWhere(params: ['id' => $id, 'user_id' => auth('seller')->id(), 'added_by' => 'seller']);
@@ -753,8 +738,7 @@ class ProductController extends BaseController
             ToastMagic::error(translate('product_not_found') . '!');
             return redirect()->route('vendor.products.list', ['type' => 'all']);
         }
-        $rangeData = range(1, $request->limit ?? 4);
-        $barcodes = array_chunk($rangeData, 21);
+        $barcodes = array_chunk(range(1, $labels), 21);
         return view('vendor-views.product.barcode', compact('product', 'barcodes'));
     }
 
@@ -814,8 +798,19 @@ class ProductController extends BaseController
 
     public function updateQuantity(Request $request): RedirectResponse
     {
+        // Every figure this screen posts per variant, bounded by the rule set the six product forms use. Before this, the loop below
+        // took them raw: `abs($request['price_S'])` and `abs($request['qty_S'])` were reached with the posted string, so a word or an
+        // empty box was `abs(): Argument #1 ($num) must be of type int|float, string given` -- a 500 -- and a posted -5 was stored as
+        // +5. The price field is HIDDEN on this form, so a bad one was not even something the operator could see and correct. The loop
+        // also sits above the shelf refusal, so while a variant figure was bad the screen's own `product_quantity_can_not_be_less_than_0_`
+        // was unreachable: the 500 came first. The total is NOT named here; this screen judges it itself, two lines down.
+        $request->validate(PostedProductFigures::variantRules(fields: array_keys($request->all())));
+
         $variations = [];
-        $stockCount = $request['current_stock'];
+        // The shelf is a whole number of units. `$stockCount >= 0` below refused a negative and nothing else, because
+        // `'banana' >= 0` is TRUE in PHP 8: a word and a fraction both reached the INTEGER column, where SQLite keeps the
+        // string and MySQL in strict mode refuses the UPDATE. The judge is the one the seller API's two stock doors ask.
+        $stockCount = ShelfQuantity::unitsOnTheShelf($request['current_stock']);
         if ($request->has('type')) {
             foreach ($request['type'] as $key => $str) {
                 $item = [];
@@ -831,7 +826,7 @@ class ProductController extends BaseController
             'variation' => json_encode($variations),
         ];
 
-        if ($stockCount >= 0) {
+        if ($stockCount !== null) {
             // Scope to the owning seller: an unscoped lookup/update let a seller set another vendor's stock.
             $ownerScope = ['user_id' => auth('seller')->id(), 'added_by' => 'seller'];
             $product = $this->productRepo->getFirstWhere(params: ['id' => $request['product_id']] + $ownerScope);

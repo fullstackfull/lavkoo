@@ -423,7 +423,7 @@ class CustomerAPIAuthController extends Controller
             }
 
             $token = $user->createToken('LaravelAuthApp')->accessToken;
-            return response()->json(['message' => translate('OTP verified!'), 'token' => $token, 'status' => true], 200);
+            return response()->json(['message' => translate('otp_verified'), 'token' => $token, 'status' => true], 200);
         }
 
         return response()->json(['errors' => [
@@ -474,11 +474,11 @@ class CustomerAPIAuthController extends Controller
             }
 
             $token = $user->createToken('LaravelAuthApp')->accessToken;
-            return response()->json(['message' => translate('OTP_verified'), 'token' => $token, 'status' => true], 200);
+            return response()->json(['message' => translate('otp_verified'), 'token' => $token, 'status' => true], 200);
         }
 
         return response()->json(['errors' => [
-            ['code' => 'otp', 'message' => translate('OTP_is_not_matched!')]
+            ['code' => 'otp', 'message' => translate('OTP_is_not_matched')]
         ]], 403);
     }
 
@@ -651,7 +651,7 @@ class CustomerAPIAuthController extends Controller
         }
 
         return response()->json(['errors' => [
-            ['code' => 'token', 'message' => translate('OTP is not matched!')]
+            ['code' => 'token', 'message' => translate('OTP_is_not_matched')]
         ]], 403);
     }
 

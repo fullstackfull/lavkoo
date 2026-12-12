@@ -664,7 +664,7 @@
                             </div>
                             <div>
                                 <button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteCategoryModal">
-                                    {{translate('Delete Category Modal')}}
+                                    {{translate('Delete_Category_Modal')}}
                                 </button>
 
                                 <div class="modal fade" id="deleteCategoryModal" tabindex="-1" aria-labelledby="deleteCategoryModal" aria-hidden="true">
@@ -723,7 +723,7 @@
                                     tabindex="0">
                                     <div class="component-snippets-code-container">
 <pre><code><button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteCategoryModal">
-    {{translate('Delete Category Modal')}}
+    {{translate('Delete_Category_Modal')}}
 </button>
 
 <div class="modal fade" id="deleteCategoryModal" tabindex="-1" aria-labelledby="deleteCategoryModal" aria-hidden="true">

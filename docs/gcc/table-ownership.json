@@ -20,7 +20,10 @@
         "`inherited` is frozen: the guard fails when a table is added to it.",
         "A migration that passes a variable to Schema::create cannot be read statically, so it names its tables in `declares`.",
         "`module_unscoped` is frozen too: the guard fails when a table is added to it, so a module table cannot be filed as undecided after today.",
-        "A table this programme gives an owner column to but does not create is recorded in `given_an_owner_by_this_programme`, one entry per owner axis with the migration that adds the column. It stays out of `tables`, which speaks only for what a migration creates."
+        "A table this programme gives an owner column to but does not create is recorded in `given_an_owner_by_this_programme`, one entry per owner axis with the migration that adds the column. It stays out of `tables`, which speaks only for what a migration creates.",
+        "A market or selling-company column this programme adds to a table it DOES create is named in that table's `by`, or recorded in `also_owned_by` as an owner axis of its own with the migration that adds it. Neither scan above could see that case: one skips the tables a migration creates, the other reads only the scope.",
+        "A migration that passes a variable to `Schema::table` cannot be read statically either, so a migration that adds an owner column that way names what it adds in `adds_owner_columns_through_a_variable`. Four do, and without them the two scans above are blind to eight owner columns on four tables.",
+        "A table left in `inherited` says in `why` which question is open about it. The bucket is a record of undecided ownership, and a bare name is not a record: a reader choosing the next table to classify needs to know what makes it hard."
     ],
     "declares": {
         "2026_12_05_120000_create_customer_market_balance_accounts.php": [
@@ -28,76 +31,56 @@
             "customer_market_wallet_accounts"
         ]
     },
+    "adds_owner_columns_through_a_variable": {
+        "2026_12_03_100000_add_order_money_to_refund_tables.php": {
+            "refund_requests": [
+                "storefront_country",
+                "legal_entity_id"
+            ],
+            "refund_transactions": [
+                "storefront_country",
+                "legal_entity_id"
+            ]
+        },
+        "2026_12_05_100000_add_attribution_to_wallet_and_loyalty_ledgers.php": {
+            "loyalty_point_transactions": [
+                "storefront_country",
+                "legal_entity_id"
+            ],
+            "wallet_transactions": [
+                "storefront_country",
+                "legal_entity_id"
+            ]
+        },
+        "2026_12_05_120000_create_customer_market_balance_accounts.php": {
+            "loyalty_point_transactions": [
+                "storefront_country"
+            ],
+            "wallet_transactions": [
+                "storefront_country"
+            ]
+        },
+        "2026_12_23_100000_add_country_to_provider_credentials_and_cities.php": {
+            "integration_settings": [
+                "country"
+            ],
+            "provider_cities": [
+                "country"
+            ]
+        }
+    },
     "inherited_frozen_at": [
         "add_fund_bonus_categories",
         "analytic_scripts",
-        "attachments",
-        "authors",
-        "billing_addresses",
         "business_pages",
-        "cart_shippings",
-        "carts",
-        "category_shipping_costs",
         "delivery_country_codes",
-        "delivery_histories",
-        "delivery_man_transactions",
-        "delivery_men",
         "delivery_zip_codes",
-        "deliveryman_notifications",
-        "deliveryman_wallets",
-        "digital_product_authors",
-        "digital_product_otp_verifications",
-        "digital_product_publishing_houses",
-        "digital_product_variations",
-        "email_templates",
-        "emergency_contacts",
-        "error_logs",
         "guest_users",
-        "jobs",
         "login_setups",
-        "loyalty_point_transactions",
-        "most_demandeds",
-        "notification_messages",
         "notification_seens",
-        "oauth_access_tokens",
-        "oauth_auth_codes",
-        "oauth_clients",
-        "oauth_personal_access_clients",
-        "oauth_refresh_tokens",
         "offline_payment_methods",
-        "offline_payments",
-        "order_delivery_verifications",
-        "order_details_rewards",
-        "order_edit_histories",
-        "order_expected_delivery_histories",
-        "order_status_histories",
-        "order_transactions",
         "phone_or_email_verifications",
-        "product_compares",
-        "product_seos",
-        "product_tag",
-        "publishing_houses",
-        "recent_searches",
-        "referral_customers",
-        "refund_requests",
-        "refund_statuses",
-        "refund_transactions",
-        "restock_product_customers",
-        "restock_products",
-        "review_replies",
-        "robots_meta_contents",
-        "seo_meta_info",
-        "shipping_types",
-        "shop_followers",
-        "stock_clearance_products",
-        "stock_clearance_setups",
-        "storages",
-        "tags",
-        "translations",
-        "v2_sidebar_pins",
         "vendor_registration_reasons",
-        "vendor_withdraw_method_infos",
-        "wallet_transactions",
         "withdrawal_methods"
     ],
     "module_unscoped_frozen_at": [
@@ -207,7 +190,8 @@
             "why": "The ledger holds no market and no country column of its own: the reminder reads the cart group's market through the products its rows name, which is the one place that answer lives (the recovery link carries it so the website does not open the cart in the default storefront). The customer is `customer_id` for an account and `email` with `is_guest` for a guest, so neither column alone owns the row. The derivation has a known end: the `carts` rows are deleted when the order is placed, and after that moment -- the moment a recovery is written against this row -- the market can no longer be derived from the parent. Nothing reads it then, and a row that had to answer for its market after the order would need a column of its own."
         },
         "add_fund_bonus_categories": {
-            "scope": "inherited"
+            "scope": "inherited",
+            "why": "A top-up bonus is an AMOUNT -- `bonus_amount`, `min_add_money_amount`, `max_bonus_amount` -- and an amount has a currency. One platform-wide row therefore promises 10 of something in six markets, which is the open question: either a bonus belongs to one market or the figures are read in each market's currency. Neither is decided, and guessing it would move money."
         },
         "address_cities": {
             "scope": "derived",
@@ -246,10 +230,13 @@
             "by": "account_id"
         },
         "analytic_scripts": {
-            "scope": "inherited"
+            "scope": "inherited",
+            "why": "The scripts a page carries, platform-wide today. Whether a market has its own analytics property is a real question with a real answer either way, and nothing in the code or the decisions says which. Filing it `global` would claim there is nothing per country to carry, which nobody has established."
         },
         "attachments": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "attachable_type with attachable_id -> the row the file belongs to",
+            "why": "The one `morphOne` in the tree is `BusinessPage::banner()`, so every attachment today belongs to a business page, whose own scope is not decided. The pair is kept polymorphic because that is what the column says; when a second parent type appears, this reason is what tells the next reader the set was one."
         },
         "attribute_option_values": {
             "scope": "storefront",
@@ -262,10 +249,12 @@
             "why": "The panel audit trail, one table for every market. G1-08: each line names the market it concerns since 2026_12_29_100000; a line written before that names none, which is the honest record rather than a guessed Saudi Arabia."
         },
         "authors": {
-            "scope": "inherited"
+            "scope": "global",
+            "why": "The names of the authors a digital product may be by, linked to products through `digital_product_authors`. A person's name is the same name in six markets; what is sold where is the PRODUCT's question and the product carries a market."
         },
         "billing_addresses": {
-            "scope": "inherited"
+            "scope": "customer",
+            "by": "customer_id"
         },
         "blog_categories": {
             "scope": "module_unscoped",
@@ -294,16 +283,22 @@
             "why": "A buy-now-pay-later authorisation of one order in one market (D2). It carries the market itself rather than deriving it through payment_request_id because the attempt is created BEFORE the order exists -- an authorisation is what the order is placed on -- so at the moment the row is written there is no order to read a storefront from. Nullable for the same reason the gateway tables' is: a platform with storefronts off writes none, and a NULL here is 'the single market this installation has always had', never a seventh market."
         },
         "business_pages": {
-            "scope": "inherited"
+            "scope": "inherited",
+            "why": "Title, slug and description of a content page. A1-V2 settled that a page's robots and meta row belongs to one storefront, and `robots_meta_contents` took a column for it; whether the PAGES themselves are per market is the same question one level up and is not answered here."
         },
         "cart_shippings": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "cart_group_id -> carts.product_id -> products.storefront_country"
         },
         "carts": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "product_id -> products.storefront_country",
+            "why": "A cart row's market is the market of the PRODUCT it holds, which is what `StorefrontCartIsolationTest` proves of the storefront a row shows in, and what the register already states for `abandoned_cart_reminders`. Neither customer column can own the row: a guest's row carries no `customer_id`, and `seller_id` is the shop that sells the product rather than the owner of the basket."
         },
         "category_shipping_costs": {
-            "scope": "inherited"
+            "scope": "storefront",
+            "by": "storefront_country, NULL being the default storefront's",
+            "why": "The shipping cost of one category, per market (H1-14), beside the market a shipping method belongs to. `2026_12_22_100100` gives it the column and `StorefrontCategoryShippingCosts` reads it, so this table's owner is not an open question: a cost typed in riyals for a Saudi category is not the cost of that category in Kuwait, and one row read by every market charges the one figure everywhere. NULL is the default storefront's, because every row an installation holds today was typed for the only storefront there has ever been."
         },
         "channel_attention_reviews": {
             "scope": "derived",
@@ -370,46 +365,64 @@
             "why": "'email:<address>' or 'phone:<number>', one row per identity across every market as GCC-13 requires. The row is written BEFORE the account exists -- user_id is filled by whichever concurrent payment confirmation wins -- so the owner is the identity rather than a user id (D1-328)."
         },
         "delivery_country_codes": {
-            "scope": "inherited"
+            "scope": "inherited",
+            "why": "One row per country code the platform delivers to. The rows name countries, which is why it is tempting to call this `country` -- and it would be wrong: a destination is not a market, as `2026_12_31_100000` records for `payment_routing_rules`. What is open is whether the LIST is the platform's or each storefront's."
         },
         "delivery_histories": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "order_id -> orders.storefront_country, with legal_entity_id beside it"
         },
         "delivery_man_transactions": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "delivery_man_id -> delivery_men.seller_id"
         },
         "delivery_men": {
-            "scope": "inherited"
+            "scope": "seller",
+            "by": "seller_id",
+            "why": "A courier is engaged by one shop and `seller_id` says which. The markets the shop serves are the shop's, so a courier gets no market column of his own."
         },
         "delivery_zip_codes": {
-            "scope": "inherited"
+            "scope": "inherited",
+            "why": "The sibling list of postal codes, open for the same reason, and H1-05 is where the per-market postal rule lives: a market that has its own rule may want its own list."
         },
         "deliveryman_notifications": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "delivery_man_id -> delivery_men.seller_id"
         },
         "deliveryman_wallets": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "delivery_man_id -> delivery_men.seller_id"
         },
         "digital_product_authors": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "product_id -> products.storefront_country"
         },
         "digital_product_otp_verifications": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "order_details_id -> order_details.order_id -> orders.storefront_country, with legal_entity_id beside it"
         },
         "digital_product_publishing_houses": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "product_id -> products.storefront_country"
         },
         "digital_product_variations": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "product_id -> products.storefront_country"
         },
         "email_templates": {
-            "scope": "inherited"
+            "scope": "storefront",
+            "by": "storefront_country, NULL being the platform-wide template",
+            "why": "A market's own e-mail template (I1-03). The table holds one row per `(user_type, template_name)` for the whole installation -- subject, body, button, footer, copyright -- so an e-mail about a Kuwaiti order was written from the platform's template and signed with the platform's footer. A locale is not a market: the delivery promise, the returns window and the legal footer of a Gulf company differ by country, not by language. `2027_01_11_100000` gives the column and `MarketEmailTemplate` reads the lowest id for a market, there being deliberately no unique key."
         },
         "emergency_contacts": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "user_id -> delivery_men.seller_id (the column holds a DELIVERY MAN id)",
+            "why": "The contacts of one courier, written by `Vendor\\DeliveryMan\\EmergencyContactController` for the courier whose id the route names, so the row belongs to the shop that engaged him. `country_code` on this table is the dialling code of the telephone number and is NOT a market: classifying it `country` by that column would be exactly the mistake DECISIONS guardrail 3 is about."
         },
         "error_logs": {
-            "scope": "inherited"
+            "scope": "storefront",
+            "by": "storefront_country, NULL being the default storefront's",
+            "why": "An address that was asked for and not found belongs to the market it was asked in (A1-V2). `ServeStorefrontPathPrefix` rebuilds the request at the path behind the market's segment before routing, so `/kw/offers` reaches the handler as `/offers` and the address alone cannot say which shop was being browsed: one row read by six markets counted every shop's broken link together and applied one market's redirect to all of them, with a 301 -- the harm `redirects` was given a market to prevent, through the platform's OTHER redirect path. `2027_02_11_100000` gives the column and `StorefrontMarketRows` is the rule, the same one the coupons, themes, shipping methods, SEO redirects and page meta follow. The log is written by `App\\Services\\Seo\\AddressNotFound` and ships off (`gcc.not_found.recorded`); before this round nothing wrote a row at all, because its only writer was the dead `app/Exceptions/Handler.php`, which has not been the application's exception handler since the project moved to `bootstrap/app.php`."
         },
         "external_order_lines": {
             "scope": "derived",
@@ -437,7 +450,8 @@
             "by": "payment_request_id"
         },
         "guest_users": {
-            "scope": "inherited"
+            "scope": "inherited",
+            "why": "An IP address and a push token, written before anybody is anybody. It is not a customer identity, which is what the `customer` scope means, and it is not the platform's, so the honest answer needs the question A2-07 asks about guest identity settled first."
         },
         "integration_settings": {
             "scope": "provider_account",
@@ -462,7 +476,15 @@
         },
         "inventory_pools": {
             "scope": "derived",
-            "by": "account_id with stock_location_id"
+            "by": "account_id with stock_location_id",
+            "also_owned_by": [
+                {
+                    "scope": "storefront",
+                    "by": "storefront_country",
+                    "added_by": "2027_01_07_100000_add_market_to_inventory_pools.php",
+                    "why": "A pool is what a channel may be offered of one physical stock, and its identity was `(location_id, product_id, variant_key)`: the product names a market and the shelf names a market, but the pool named neither, so two countries' accounts offering one SKU met in one row. The market is part of the UNIQUE KEY and is therefore `''` rather than NULL, because two rows whose key holds NULL do not collide on MySQL or MariaDB and the `FOR UPDATE` on that one row is the whole of the single-writer guarantee. The scope stays `derived` because the row is still identified by its location."
+                }
+            ]
         },
         "inventory_reservations": {
             "scope": "derived",
@@ -473,7 +495,8 @@
             "by": "product_id -> products.storefront_country"
         },
         "jobs": {
-            "scope": "inherited"
+            "scope": "global",
+            "why": "The framework's queue. One queue serves the installation; what a job is ABOUT may belong to a market, and the payload carries that, but the row is infrastructure and a market column on it would be a second answer to a question the payload already answers."
         },
         "legal_entities": {
             "scope": "legal_entity",
@@ -486,13 +509,25 @@
             "why": "An invoice series belongs to the company that issues it (GCC-13, D1-03), and a tax authority reads a series as that company's own, unbroken: the platform's order id is shared by six markets, so two companies' invoices interleave in one sequence. `legal_entity_id` is the owner and `series_key` the series the number was drawn from; `(series_key, number)` is unique so a number cannot be issued twice, and `order_id` is unique so an order cannot be given a second one."
         },
         "login_setups": {
-            "scope": "inherited"
+            "scope": "inherited",
+            "why": "Key and value: which sign-in methods are offered and how. Whether a market offers its own set -- one country with the one-time code, another with a social provider -- is an operator decision nobody has taken."
         },
         "loyalty_point_transactions": {
-            "scope": "inherited"
+            "scope": "storefront",
+            "by": "storefront_country, NULL being a row written before the order carried a market",
+            "why": "The market a point movement was made in (E-05), from the same migration and for the same reason as the wallet ledger, with one difference the migration states: a loyalty point has no currency, so this ledger gets no `currency_code`. A point earned in Kuwait and a point earned in Riyadh are not interchangeable once a market sets its own earn rule, and the column is what keeps them apart.",
+            "also_owned_by": [
+                {
+                    "scope": "legal_entity",
+                    "by": "legal_entity_id",
+                    "added_by": "2026_12_05_100000_add_attribution_to_wallet_and_loyalty_ledgers.php",
+                    "why": "The selling company a point movement was made under. Points are a liability of the company that promised them, so a market whose company changes must not carry the old company's promises forward silently."
+                }
+            ]
         },
         "most_demandeds": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "product_id -> products.storefront_country"
         },
         "myfatoorah_payment_attempts": {
             "scope": "derived",
@@ -513,10 +548,13 @@
             "why": "The account a storefront's messages leave through, one per channel per market (I1-01, I1-02), unique on (channel, country). The '' row is the account every market falls back to and NOT a seventh market, which is the convention integration_settings already uses for the carriers (H1-11); it defaults to '' rather than NULL because two NULLs differ in a unique key, and is ascii_bin on MySQL and MariaDB so a market is compared byte for byte. SETTLED after four readings disagreed, and both of the first arguments were wrong. Mine was that it is `country` because it names no legal entity beside it, unlike payment_gateway_accounts -- false: storefront_legal_documents is `storefront` by country_code and names none either. The other was that `storefront` is what every market column is filed as -- also false: address_regions, admin_country_scopes and the two routing-rule tables are all `country`. What decides it is A1-09: the storefront key is the ISO country code only FOR NOW. So the question is which owner this row would follow once a storefront has an identity of its own -- the shop, or the country as a jurisdiction. A sending account belongs to the shop, as a payment gateway account does; a routing rule, a region and an employee's countries belong to the jurisdiction. Hence `storefront`."
         },
         "notification_messages": {
-            "scope": "inherited"
+            "scope": "storefront",
+            "by": "storefront_country, NULL being the global wording",
+            "why": "A market's own wording for one notification (I1-03), the push half of the same requirement as the e-mail templates. One row per `(user_type, key)` served every market, and the words a Kuwaiti customer is told an order is on its way in are not a translation question: the brand, the delivery promise and the legal phrasing differ per country. `2027_01_10_100000` gives the column; `MarketNotificationText` reads the lowest id for a market, since an installed dump may already hold two rows for one key."
         },
         "notification_seens": {
-            "scope": "inherited"
+            "scope": "inherited",
+            "why": "Three ids and no owner: `seller_id`, `user_id` and `notification_id`. The row says somebody saw something, and which of the three is its owner depends on what `notifications` itself belongs to, which is a dump table with no entry. Two plausible parents is exactly the case this bucket exists to hold open."
         },
         "notification_send_attempts": {
             "scope": "storefront",
@@ -524,19 +562,27 @@
             "why": "Every attempt to send one notification (I1-09): the channel, the market, the template key, the recipient's KIND, the status, which attempt it was and the provider's error. It holds no message and no address -- `recipient_digest` is a SHA-256 of the address so one recipient's attempts can be counted together without the table becoming a second copy of the customer list, and `provider_error` has addresses and long digit runs removed, because an SMTP or FCM error quotes the address it failed on. Scope storefront rather than country on the same A1-09 reading settled for notification_channel_profiles: an attempt belongs to the SHOP whose message it was, as the sending account it left through does, and not to the country as a jurisdiction. NULL means the message belonged to no market -- the platform of today, with storefronts off -- and NOT every market: an undelivered message was addressed to one recipient of one shop."
         },
         "oauth_access_tokens": {
-            "scope": "inherited"
+            "scope": "customer",
+            "by": "user_id",
+            "why": "Passport's access tokens. The `api` guard is the only one whose driver is `passport` and its provider is `users`, so the identity a token belongs to is a customer's; the admin and seller guards are session guards and issue none."
         },
         "oauth_auth_codes": {
-            "scope": "inherited"
+            "scope": "customer",
+            "by": "user_id",
+            "why": "The authorisation codes of the same guard, with the same owner: the customer the code was issued for."
         },
         "oauth_clients": {
-            "scope": "inherited"
+            "scope": "global",
+            "why": "The client registrations of the installation, made by `passport:install` and not per market: a client is the application, and the six storefronts are served by one application."
         },
         "oauth_personal_access_clients": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "client_id -> oauth_clients"
         },
         "oauth_refresh_tokens": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "access_token_id -> oauth_access_tokens.user_id",
+            "why": "A refresh token carries no identity of its own: it names the access token it refreshes, which names the customer."
         },
         "odoo_account_mappings": {
             "scope": "seller",
@@ -545,17 +591,27 @@
         },
         "odoo_posting_queue": {
             "scope": "derived",
-            "by": "source_type with source_id: the cost entry or statement row being posted"
+            "by": "source_type with source_id: the cost entry or statement row being posted",
+            "also_owned_by": [
+                {
+                    "scope": "legal_entity",
+                    "by": "legal_entity_id",
+                    "added_by": "2027_01_22_100100_add_legal_entity_to_odoo_posting_queue.php",
+                    "why": "Whose books a queued entry belongs in (H2-10). The row carried `odoo_company_id`, a number read from whichever instance happened to be connected, and nothing saying which of the platform's own selling companies the fact was a fact OF -- so a Kuwaiti cost would have been drafted into the Saudi company's journal under its reference series. The company is frozen on the row when it is queued and is deliberately NOT part of the unique key, which exists to stop one fact being queued twice. The scope stays `derived`: the row is the posting of the source it names."
+                }
+            ]
         },
         "odoo_reconciliations": {
             "scope": "seller",
             "by": "seller_id"
         },
         "offline_payment_methods": {
-            "scope": "inherited"
+            "scope": "inherited",
+            "why": "The methods a customer may pay by outside a gateway, with the fields each asks for. A market has its own banks and its own transfer rules, so a per-market list is likely right -- and D2-08 and G1-13, which decide whose the payment configuration is, are open."
         },
         "offline_payments": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "order_id -> orders.storefront_country, with legal_entity_id beside it"
         },
         "operational_cost_allocations": {
             "scope": "derived",
@@ -594,19 +650,24 @@
             "by": "seller_id"
         },
         "order_delivery_verifications": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "order_id -> orders.storefront_country, with legal_entity_id beside it"
         },
         "order_details_rewards": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "order_id -> orders.storefront_country, with legal_entity_id beside it"
         },
         "order_edit_histories": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "order_id -> orders.storefront_country, with legal_entity_id beside it"
         },
         "order_expected_delivery_histories": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "order_id -> orders.storefront_country, with legal_entity_id beside it"
         },
         "order_status_histories": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "order_id -> orders.storefront_country, with legal_entity_id beside it"
         },
         "order_taxes": {
             "scope": "derived",
@@ -614,7 +675,9 @@
             "why": "The tax actually charged on an order line, copied at the time of the charge. It also holds `order_id`/`order_type` and `seller_id`/`seller_type`, but both order columns are nullable and both are polymorphic, so the owner is read through the one column that is neither: `system_tax_setup_id`. What the row records about the money -- name, rate, amount, before and after -- is an immutable copy and is not read for ownership."
         },
         "order_transactions": {
-            "scope": "inherited"
+            "scope": "seller",
+            "by": "seller_id",
+            "why": "One row per seller per order: what the order came to, what the seller is owed, what the platform took. The seller is a column of its own and the market is the order's, so the payout of a Kuwaiti order is read through `order_id` and not from the seller, who sells in more than one market."
         },
         "payment_gateway_accounts": {
             "scope": "storefront",
@@ -624,10 +687,19 @@
         "payment_routing_rules": {
             "scope": "country",
             "by": "country",
-            "why": "Which gateway a payment is routed to, per `country`: the rule exists so a market can be routed differently without touching another. The model, the service and the admin screen were shipped against this table and no migration created it, so the table is per market because the code that reads it always was."
+            "why": "Which gateway a payment is routed to, per `country`: the rule exists so a market can be routed differently without touching another. The model, the service and the admin screen were shipped against this table and no migration created it, so the table is per market because the code that reads it always was.",
+            "also_owned_by": [
+                {
+                    "scope": "storefront",
+                    "by": "storefront",
+                    "added_by": "2026_12_31_100000_add_storefront_to_payment_routing_rules.php",
+                    "why": "Which SHOP a routing rule governs, beside the destination it already names (D2-06). `country` is where the parcel goes, and on six markets that is a different question: \"do not offer this gateway in the Kuwaiti shop\" and \"do not offer it for orders delivered to Kuwait\" are different rules, and only the second could be written. NULL means every storefront, which is how every rule written before the column behaved, so the column only ever NARROWS a rule. The scope stays `country` because the destination is what the rule was built on."
+                }
+            ]
         },
         "phone_or_email_verifications": {
-            "scope": "inherited"
+            "scope": "inherited",
+            "why": "A telephone number or an address and a token, written before an account exists. Like `guest_users`, its owner is an identity that is not yet one, and A2-06 is where that question lives."
         },
         "platform_admin_audit_checkpoints": {
             "scope": "global",
@@ -666,7 +738,9 @@
             "by": "seller_id"
         },
         "product_compares": {
-            "scope": "inherited"
+            "scope": "customer",
+            "by": "user_id",
+            "why": "A comparison list is the customer's: it is theirs to add to and empty, and the products in it may be of more than one market, so the row cannot take a market from them."
         },
         "product_destination_permissions": {
             "scope": "derived",
@@ -677,10 +751,12 @@
             "by": "product_id -> products.storefront_country"
         },
         "product_seos": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "product_id -> products.storefront_country"
         },
         "product_tag": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "product_id -> products.storefront_country"
         },
         "provider_api_logs": {
             "scope": "provider_account",
@@ -732,42 +808,87 @@
             "by": "provider"
         },
         "publishing_houses": {
-            "scope": "inherited"
+            "scope": "global",
+            "why": "The publishing houses a digital product may come from, the sibling vocabulary of `authors` and platform-wide for the same reason."
         },
         "recent_searches": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "user_type with user_id -> whoever searched"
         },
         "referral_customers": {
-            "scope": "inherited"
+            "scope": "customer",
+            "by": "user_id"
         },
         "referral_reward_grants": {
             "scope": "customer",
             "by": "beneficiary_id"
         },
         "refund_requests": {
-            "scope": "inherited"
+            "scope": "storefront",
+            "by": "storefront_country, NULL being a row written before the order carried a market",
+            "why": "What a refund gives back was sold in one market (D1-10). The row carries the storefront of the order, its currency and the rate that turns a stored amount into that currency, copied from the order's own record when the request is made, so that a refund read later names the money of the sale whatever the rates are by then. Given the column by `2026_12_03_100000`, nullable, and a request that exists today keeps it empty.",
+            "also_owned_by": [
+                {
+                    "scope": "legal_entity",
+                    "by": "legal_entity_id",
+                    "added_by": "2026_12_03_100000_add_order_money_to_refund_tables.php",
+                    "why": "The selling company of the sale the refund gives money back for, copied from the order when the refund row is made. A refund read a year later must name the company that took the money, not the company the settings name by then. A refund REQUEST is the customer's side of it: what was asked for, against which order line."
+                }
+            ]
         },
         "refund_statuses": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "refund_request_id -> refund_requests.storefront_country"
         },
         "refund_transactions": {
-            "scope": "inherited"
+            "scope": "storefront",
+            "by": "storefront_country, NULL being a row written before the order carried a market",
+            "why": "The market a refund's money moved in (D1-10): the same four columns as the request, on the row that records the movement rather than the asking. It is a money row, so the market it names is what a reconciliation of one country's refunds is counted from; `2026_12_03_100000` gives it the column and nothing writes it until the order itself carries the record.",
+            "also_owned_by": [
+                {
+                    "scope": "legal_entity",
+                    "by": "legal_entity_id",
+                    "added_by": "2026_12_03_100000_add_order_money_to_refund_tables.php",
+                    "why": "The selling company of the sale the refund gives money back for, copied from the order when the refund row is made. A refund read a year later must name the company that took the money, not the company the settings name by then. A refund TRANSACTION is the money's side of it: paid by whom, to whom, through which method."
+                }
+            ]
         },
         "restock_product_customers": {
-            "scope": "inherited"
+            "scope": "customer",
+            "by": "customer_id",
+            "why": "The request to be told when something is back in stock is the customer's. The product it names carries the market, through `restock_products`."
         },
         "restock_products": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "product_id -> products.storefront_country"
         },
         "review_replies": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "review_id -> reviews.product_id -> products.storefront_country",
+            "why": "A shop's reply to one review. `Review` carries `product_id` and `order_id` (read from the model, since the table itself arrives in the dump), so the market of a reply is the market of the product reviewed. `added_by_id` with `added_by` says WHO replied -- a seller or an admin -- which is not the same question as whose row it is."
         },
         "robots_meta_contents": {
-            "scope": "inherited"
+            "scope": "storefront",
+            "by": "storefront_country, NULL being the default storefront's",
+            "why": "A page's robots and meta row belongs to one storefront (A1-V2). With six markets the same page is a different page in each: the description of `/offers` in Kuwait is not its description in Riyadh, and one canonical address written for one market points a search engine at another market's page -- where it keeps it. `2027_02_09_100000` gives the column and `StorefrontMarketRows` is the rule, the same one the coupons, themes, shipping methods and SEO redirects follow."
         },
         "sales_channel_accounts": {
             "scope": "channel_account",
-            "by": "id; its market is derived from its settings (ChannelAccountCountry), not stored"
+            "by": "id; its market is derived from its settings (ChannelAccountCountry), not stored",
+            "also_owned_by": [
+                {
+                    "scope": "storefront",
+                    "by": "storefront_country",
+                    "added_by": "2027_01_22_100000_add_storefront_and_entity_to_sales_channel_accounts.php",
+                    "why": "The market was a SETTING (`ChannelSettings::MARKET`) and a setting cannot be part of a unique key, so one Trendyol seller id was one account for the whole platform and a merchant selling as that seller in two markets had the second refused by the database. The key is now `(channel, environment, external_account_id, storefront_country)`, so each market keeps its own credentials, approvals and go-live moment. `''` and not NULL, for the key's sake. The scope stays `channel_account`: the account is the owner other tables derive through."
+                },
+                {
+                    "scope": "legal_entity",
+                    "by": "legal_entity_id",
+                    "added_by": "2027_01_22_100000_add_storefront_and_entity_to_sales_channel_accounts.php",
+                    "why": "The company whose books the account's orders and costs belong in, which the account had no record of at all, so every channel order of every market was implicitly the Saudi company's. Nothing is backfilled: an existing row keeps answering through `ChannelAccountCountry`'s derivation until `sales-channels:account-market-backfill` writes the derived answer, and rolling the migration back is refused once a row names a market or a company."
+                }
+            ]
         },
         "sales_channel_api_logs": {
             "scope": "derived",
@@ -790,7 +911,9 @@
             "by": "seller_id with market"
         },
         "seo_meta_info": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "seoable_type with seoable_id -> the row it describes",
+            "why": "Title, description and indexing directives for whatever row it names. Its parents `morphOne` it: `Category`, `Brand`, `FlashDeal` and `StockClearanceSetup`, and `SeoMetaResolver` reads it by the pair. The sibling table `robots_meta_contents` took a market column of its own in `2027_02_09_100000` because a PAGE is a different page per market; this table describes an ENTITY, so its market is that entity's and a column here would be a second answer that could disagree with it."
         },
         "shipping_rule_drafts": {
             "scope": "storefront",
@@ -798,19 +921,26 @@
             "why": "A shipping rule copied TOWARDS another market as an unpublished draft (H1-14, the owner's ruling of 2026-11-25). `target_country` is the market the draft is for and `source_country` names where it was copied from, because a copy is only meaningful as a pair of markets. It is a table of its own so that no storefront query can reach a draft at all."
         },
         "shipping_types": {
-            "scope": "inherited"
+            "scope": "seller",
+            "by": "seller_id"
         },
         "shop_followers": {
-            "scope": "inherited"
+            "scope": "seller",
+            "by": "shop_id",
+            "why": "The follow belongs to the shop followed; the customer who follows is the other half of its identity and carries no market of their own, since GCC-13 keeps one customer identity across the six markets."
         },
         "stock_clearance_products": {
-            "scope": "inherited"
+            "scope": "seller",
+            "by": "shop_id"
         },
         "stock_clearance_setups": {
-            "scope": "inherited"
+            "scope": "seller",
+            "by": "shop_id"
         },
         "storages": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "data_type with data_id -> the row whose file it is",
+            "why": "Which disk a row's file was written to, for any row that has a file. Fifteen writers set `data_type` from `get_class($model)`, read from the code: Admin, Banner, Blog, DeliveryMan, DigitalProductVariation, EmailTemplate, FlashDeal, MostDemanded, Notification, OrderDeliveryVerification, OrderDetail, ProductSeo, RobotsMetaContent, Seller and User. A disk name is not an ownership fact, so the row takes its owner from the row it belongs to and never from the file."
         },
         "storefront_backfill_journal": {
             "scope": "global"
@@ -828,7 +958,15 @@
         "storefront_legal_acceptances": {
             "scope": "storefront",
             "by": "storefront_country, with legal_entity beside it",
-            "why": "The record that a customer accepted one legal text in one storefront (GCC-11). What was accepted differs by market -- each storefront publishes its own text -- so an acceptance is only provable when it names the storefront as well as the version and hash of the text."
+            "why": "The record that a customer accepted one legal text in one storefront (GCC-11). What was accepted differs by market -- each storefront publishes its own text -- so an acceptance is only provable when it names the storefront as well as the version and hash of the text.",
+            "also_owned_by": [
+                {
+                    "scope": "legal_entity",
+                    "by": "legal_entity_id",
+                    "added_by": "2027_01_06_100000_add_legal_entity_to_storefront_legal_acceptances_table.php",
+                    "why": "Which company a legal acceptance was given to (GCC-11, GCC-13). The table carried a `legal_entity` TEXT column holding one platform-wide value for all six storefronts, so every receipt named the same company whichever country's text had been accepted. The id and a frozen copy of the company's identity are the per-storefront answer, in the two names and shapes `orders` records a sale's selling company under, and the index is the one a regulator's question needs: every acceptance one company holds."
+                }
+            ]
         },
         "storefront_legal_documents": {
             "scope": "storefront",
@@ -846,7 +984,8 @@
             "why": "The setup that decides tax_type, tax_payer and whether tax is included carries its own `country_code`, indexed, for the same reason as `taxes` above: six markets tax differently and the setup is per market."
         },
         "tags": {
-            "scope": "inherited"
+            "scope": "global",
+            "why": "One row per tag word, linked to products through `product_tag`. The vocabulary is the platform's; which market a tagged product belongs to is the product's own column."
         },
         "tax_additional_setups": {
             "scope": "derived",
@@ -864,26 +1003,209 @@
             "why": "A tax rate belongs to one market and says so in a column of its own. `country_code` is nullable, and a null row is the platform-wide default the single-market platform had -- which is why the column is the owner and not a foreign key to a countries table that does not exist (ARCHITECTURE_AS_BUILT names `countries` as NOT BUILT)."
         },
         "translations": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "translationable_type with translationable_id -> the row it translates",
+            "why": "One row per locale per field of whatever row it names. Its parents, read from the code: `Product` (`ProductManager` queries this table by that type), `FlashDeal` and `DealOfTheDay` (both `morphMany` it) and `EmailTemplate` (`MarketTemplateWriter` copies a template's translations when it makes a market its own). So the market of a translation is whatever its parent's is -- and since `email_templates` now belongs to a storefront, one of those parents already carries one. A translation gets no market of its own: a locale is not a market, which is the whole point of I1-03."
         },
         "v2_sidebar_pins": {
-            "scope": "inherited"
+            "scope": "derived",
+            "by": "user_type with user_id -> the admin or seller whose sidebar it is"
         },
         "vendor_registration_reasons": {
-            "scope": "inherited"
+            "scope": "inherited",
+            "why": "The reasons a vendor application may be refused, as a list an operator maintains. Whether each market keeps its own wording is I1-03's question, which is answered for notifications and e-mail templates and not for this."
         },
         "vendor_withdraw_method_infos": {
-            "scope": "inherited"
+            "scope": "seller",
+            "by": "user_id, which holds a SELLER id and not a customer id",
+            "why": "A vendor's saved payout details. Every read and write in `Vendor\\VendorPaymentInfoController` filters on `auth('seller')->id()`, so the column named `user_id` holds the seller's id -- worth writing down, because the name says otherwise and a reader who assumed the customer table would scope this row to the wrong person."
         },
         "wallet_top_ups": {
             "scope": "customer",
             "by": "customer_id"
         },
         "wallet_transactions": {
-            "scope": "inherited"
+            "scope": "storefront",
+            "by": "storefront_country, NULL being a row written before the order carried a market",
+            "why": "The market a wallet movement was made in (E-05). `2026_12_05_100000` gives the ledger the storefront, the currency and the selling company of the market it was made in, beside what stands behind the row -- the order, group, refund or payment and the staff member -- copied from the order when the row is written, so a row read later still says what it was for and for whom. Without it, riyals and dinars add into one balance: `MarketBalanceReader` and `StaffCountryLedgerScope` read this column.",
+            "also_owned_by": [
+                {
+                    "scope": "legal_entity",
+                    "by": "legal_entity_id",
+                    "added_by": "2026_12_05_100000_add_attribution_to_wallet_and_loyalty_ledgers.php",
+                    "why": "The selling company whose books a wallet movement belongs in, copied with the market when the row is written. One market is one company on this platform today, so the two travel together and are still two columns, because the day a market has two companies the ledger must not have to guess."
+                }
+            ]
         },
         "withdrawal_methods": {
-            "scope": "inherited"
+            "scope": "inherited",
+            "why": "The payout methods the platform offers vendors, which E-05 and G-14 already made withdrawal requests and payout details name. Whether a market offers its own set is the same open decision as the offline payment methods, and the two should be answered together."
+        }
+    },
+    "named_by_the_migration_plan": {
+        "what_this_is": "The owner class of every table the migration plan names in its expand and backfill phases (M2-V3). `tables` above speaks for what a migration CREATES and `given_an_owner_by_this_programme` for what this programme gives an owner column to; neither speaks for a table the plan is GOING to touch, which is where the six-market decision is actually made. Each entry carries the class its own source states, quoted so the quote can be resolved: `inventory_matrix` is the proposed-GCC-class cell of the inventory's row for that table, `inventory_proposed_anchors` is the entity name of the inventory's PROPOSED section, and `decided_here` is a class this register decides and whose reason it carries. `scope_today` is not a claim either: `tests/Unit/Architecture/EveryTableTheMigrationPlanTouchesIsClassedTest` computes it from the two sections above and fails when this file disagrees, so the day one of these scopes is decided, this file has to say so.",
+        "plan": "docs/gcc/audits/2026-11-12-0115-discovery-01/07-migration-rollback-plan.md",
+        "inventory": "docs/gcc/audits/2026-11-12-0115-discovery-01/evidence/E03-data-model-ownership-inventory.md",
+        "scope_today_values": {
+            "created_with_a_scope": "A migration of this repository creates the table and `tables` above gives it a scope that is not a frozen bucket.",
+            "given_an_owner_column": "No migration creates it -- it arrives in the untracked dump -- but this programme adds an owner column to it, recorded in `given_an_owner_by_this_programme`.",
+            "undecided_in_the_register": "`tables` above carries it in `inherited` or `module_unscoped`: the platform created it before an owner scope was a question, and the scope is NOT decided.",
+            "nothing_yet": "Neither section speaks for it. Either the table is in the dump and this programme has not touched it, or the plan proposes it and it does not exist. The class here is the only answer on record."
+        },
+        "not_a_table": {
+            "balance_read_source": "A flag phase 1 adds per storefront (`legacy | ledger`), not a table.",
+            "decimal": "A column type, named where the plan says a `float` or `double` to `decimal` conversion is NOT part of phase 1.",
+            "double": "A column type, in the same sentence as `decimal`.",
+            "float": "A column type, in the same sentence as `decimal`.",
+            "gcc_ledger_writer_mode": "A flag phase 1 adds (`legacy | shadow | authoritative`), not a table.",
+            "gcc_store_context": "A flag phase 1 adds so a request can carry the storefront it is for, not a table.",
+            "shop_id": "A column of `products`, named where phase 2 refuses to read ownership from it."
+        },
+        "tables": {
+            "admin_wallet_histories": {
+                "class": "Legal Entity",
+                "class_from": "inventory_matrix",
+                "scope_today": "nothing_yet"
+            },
+            "admin_wallets": {
+                "class": "Legal Entity",
+                "class_from": "inventory_matrix",
+                "scope_today": "given_an_owner_column"
+            },
+            "backfill_journal": {
+                "class": "global",
+                "class_from": "decided_here",
+                "scope_today": "nothing_yet",
+                "why": "The journal phase 2 writes its own batches into -- the table, the key range, the column and the previous value, one row per batch -- so the backfill can be taken back in reverse order. It records work on every market's rows and belongs to no market: a row of it is an operation, not a customer's or a company's data. No table of this kind is in the tree, and phase 2 has not been run."
+            },
+            "countries": {
+                "class": "Country",
+                "class_from": "inventory_proposed_anchors",
+                "scope_today": "nothing_yet",
+                "why": "Nothing carries it: the markets are a constant in code and the currency and its decimals are platform-wide settings (inventory 5.1)."
+            },
+            "customer_balance_accounts": {
+                "class": "Customer Balance Account",
+                "class_from": "inventory_proposed_anchors",
+                "scope_today": "nothing_yet",
+                "why": "Shipped as two narrower tables instead, `customer_market_wallet_accounts` and `customer_market_loyalty_accounts` (`2026_12_05_120000`), each per customer and market; both are classified `customer` above. The plan's single account per (customer, storefront, currency) was not built as one table."
+            },
+            "fulfillment_accounts": {
+                "class": "Provider (Fulfillment) Account",
+                "class_from": "inventory_proposed_anchors",
+                "scope_today": "nothing_yet",
+                "why": "Carried today by `integration_settings`, a row per provider code, which is classified `provider_account` above."
+            },
+            "inventory_locations": {
+                "class": "Warehouse",
+                "class_from": "inventory_matrix",
+                "scope_today": "created_with_a_scope"
+            },
+            "invoice_sequences": {
+                "class": "legal_entity",
+                "class_from": "decided_here",
+                "scope_today": "nothing_yet",
+                "why": "One invoice numbering series for each selling company. The plan's phase 1 lists it per entity, and the inventory's PROPOSED `Legal Entity` carries invoice numbering among the facts that are that company's own, so the series belongs to the company and not to the storefront it sells through. No table of this kind is in the tree."
+            },
+            "legal_entities": {
+                "class": "Legal Entity",
+                "class_from": "inventory_proposed_anchors",
+                "scope_today": "created_with_a_scope",
+                "why": "Created since the plan was written, by `2026_11_27_100000_create_legal_entities_table.php`, one row per country."
+            },
+            "loyalty_point_transactions": {
+                "class": "Customer × Storefront",
+                "class_from": "inventory_matrix",
+                "scope_today": "created_with_a_scope"
+            },
+            "order_details": {
+                "class": "Storefront",
+                "class_from": "inventory_matrix",
+                "scope_today": "nothing_yet"
+            },
+            "order_item_commissions": {
+                "class": "Storefront / Legal Entity",
+                "class_from": "inventory_matrix",
+                "scope_today": "nothing_yet"
+            },
+            "order_taxes": {
+                "class": "Storefront / Legal Entity",
+                "class_from": "inventory_matrix",
+                "scope_today": "created_with_a_scope"
+            },
+            "order_transactions": {
+                "class": "Storefront / Legal Entity",
+                "class_from": "inventory_matrix",
+                "scope_today": "created_with_a_scope"
+            },
+            "orders": {
+                "class": "Storefront + Legal Entity snapshot",
+                "class_from": "inventory_matrix",
+                "scope_today": "given_an_owner_column"
+            },
+            "payment_gateway_accounts": {
+                "class": "Payment Gateway Account",
+                "class_from": "inventory_proposed_anchors",
+                "scope_today": "created_with_a_scope",
+                "why": "Created since the plan was written, by `2026_11_28_100000_create_payment_gateway_accounts_table.php`, keyed `(storefront_country, gateway, environment)`."
+            },
+            "payment_requests": {
+                "class": "Legal Entity (gateway account)",
+                "class_from": "inventory_matrix",
+                "scope_today": "nothing_yet"
+            },
+            "products": {
+                "class": "Storefront",
+                "class_from": "inventory_matrix",
+                "scope_today": "given_an_owner_column"
+            },
+            "provider_fulfillments": {
+                "class": "Provider Account",
+                "class_from": "inventory_matrix",
+                "scope_today": "created_with_a_scope"
+            },
+            "reconciliation_runs": {
+                "class": "global",
+                "class_from": "decided_here",
+                "scope_today": "nothing_yet",
+                "why": "The outcome of each reconciliation of phases 3 to 6 against section 3.7's tolerances: what was compared, what matched, and every difference, classified. Like the backfill journal it records an operation that reads every market's rows rather than data that belongs to one. No table of this kind is in the tree."
+            },
+            "refund_transactions": {
+                "class": "Storefront / Legal Entity",
+                "class_from": "inventory_matrix",
+                "scope_today": "created_with_a_scope"
+            },
+            "sales_channel_accounts": {
+                "class": "Sales Channel Account",
+                "class_from": "inventory_matrix",
+                "scope_today": "created_with_a_scope"
+            },
+            "seller_wallets": {
+                "class": "Seller × Legal Entity",
+                "class_from": "inventory_matrix",
+                "scope_today": "nothing_yet"
+            },
+            "storefronts": {
+                "class": "Storefront",
+                "class_from": "inventory_proposed_anchors",
+                "scope_today": "nothing_yet",
+                "why": "Nothing carries it: the storefront key is the ISO country code on the rows themselves (A1-09), so the storefront has no row and no identity of its own yet."
+            },
+            "transactions": {
+                "class": "Storefront / Legal Entity",
+                "class_from": "inventory_matrix",
+                "scope_today": "nothing_yet"
+            },
+            "vendor_ledger_entries": {
+                "class": "Seller × Legal Entity",
+                "class_from": "inventory_matrix",
+                "scope_today": "given_an_owner_column"
+            },
+            "wallet_transactions": {
+                "class": "Customer × Legal Entity",
+                "class_from": "inventory_matrix",
+                "scope_today": "created_with_a_scope"
+            }
         }
     }
 }

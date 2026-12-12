@@ -171,6 +171,7 @@ final class MoneyColumnPrecisionScanner
                     'line' => $token[2],
                     'method' => $this->innermost(ofDepth: $methodOfDepth, depth: $depth),
                     'table' => $arrowTable ?? $this->innermost(ofDepth: $tableOfDepth, depth: $depth),
+                    'nullable' => $this->chainSaysNullable(tokens: $tokens, index: $index),
                 ];
                 continue;
             }
@@ -308,6 +309,69 @@ final class MoneyColumnPrecisionScanner
     }
 
     /**
+     * Whether a column declaration's own modifier chain makes it nullable.
+     *
+     * Read from the chain and not from the type, because nullability is never in the arguments: `->nullable()` is a call
+     * on what the column call returns. The chain is walked from this call's closing bracket to the end of the statement,
+     * so a `->default(null)` or a `->change()` further along is seen, and the NEXT column's chain is not.
+     *
+     * `->nullable(false)` is Laravel's way of saying NOT NULL explicitly and is read as such; anything else inside the
+     * brackets -- a variable, a constant -- cannot be judged, and the column is reported NOT nullable, which is the
+     * declaration's own default. A guard built on this therefore understates how lax a fixture is rather than inventing
+     * laxity that is not written down.
+     */
+    private function chainSaysNullable(array $tokens, int $index): bool
+    {
+        $cursor = $this->nextMeaningful(tokens: $tokens, index: $index + 1);
+        if ($cursor === null || $tokens[$cursor] !== '(') {
+            return false;
+        }
+
+        $depth = 0;
+        $count = count($tokens);
+
+        for (; $cursor < $count; $cursor++) {
+            $token = $tokens[$cursor];
+
+            if ($token === '(') {
+                $depth++;
+
+                continue;
+            }
+
+            if ($token === ')') {
+                $depth--;
+
+                continue;
+            }
+
+            // The statement ends, and with it this column's chain. A comma at depth zero ends it too: that is an
+            // argument list, not a chain.
+            if ($depth === 0 && ($token === ';' || $token === ',')) {
+                return false;
+            }
+
+            // Depth zero is the chain itself: the walk starts on the column call's own opening bracket, so its arguments
+            // are depth one and a `nullable` nested in them is somebody else's.
+            if ($depth !== 0 || !is_array($token) || $token[0] !== T_STRING || $token[1] !== 'nullable') {
+                continue;
+            }
+
+            if (!$this->isACallOn(tokens: $tokens, index: $cursor)) {
+                continue;
+            }
+
+            $inside = $this->nextMeaningful(tokens: $tokens, index: $cursor + 2);
+
+            return $inside === null
+                || !is_array($tokens[$inside])
+                || strtolower((string) $tokens[$inside][1]) !== 'false';
+        }
+
+        return false;
+    }
+
+    /**
      * The column, type, precision and scale of one column declaration, with nulls where an argument is not a literal.
      *
      * A type that carries no precision reports none: an `integer('loyalty_point')` has no scale to compare, and saying
@@ -392,6 +456,8 @@ final class MoneyColumnPrecisionScanner
             'scale' => (int) $matches[4],
             'implicit' => false,
             'form' => 'sql',
+            // An ALTER that does not say NOT NULL leaves the column nullable, which is what MySQL does with a bare MODIFY.
+            'nullable' => stripos($literal, 'NOT NULL') === false,
         ];
     }
 

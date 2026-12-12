@@ -35,8 +35,8 @@ class GenerateTitleFromImageRequest extends FormRequest
         return [
             'image.required' => translate('Image is required for analysis.'),
             'image.image'    => translate('The uploaded file must be an image.'),
-            'image.mimes'    => translate('The image must be a file of type:') . getFileUploadFormats(skip: ['.svg', '.webp'], asMessage: true),
-            'image.max'      => translate('Image size must not exceed '). getFileUploadMaxSize() . ' MB.',
+            'image.mimes'    => translate('The_image_must_be_a_file_of_type:') . getFileUploadFormats(skip: ['.svg', '.webp'], asMessage: true),
+            'image.max'      => translate('Image_size_must_not_exceed'). getFileUploadMaxSize() . ' MB.',
         ];
     }
 

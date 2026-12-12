@@ -12,6 +12,10 @@ on:
         description: 'Also rehearse the six release stage packages (needs the gcc/release/* branches; a few minutes)'
         type: boolean
         default: false
+      measure_alter_time:
+        description: 'Also measure the storefront-flag ALTER on both engines in use (200,000 rows; a few minutes)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -296,7 +300,13 @@ jobs:
             # tests/Feature/Currency measures which row an unordered query returns first, which is the one thing SQLite and MySQL are free to answer differently.
             # tests/Unit/Loyalty is the points half of the one-writer census, and sits beside tests/Unit/Wallet for the same reason that one does:
             # both read source text and touch no database, so what the engine adds is that they are run at all rather than only on SQLite.
-            paths: tests/Feature/Api tests/Feature/Auth tests/Feature/Blog tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Currency tests/Feature/Inventory tests/Feature/Marketplace tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Payments tests/Feature/Permissions tests/Feature/Pos tests/Feature/Referral tests/Feature/Refund tests/Feature/Web tests/Unit/Architecture tests/Unit/Customer tests/Unit/Http tests/Unit/Loyalty tests/Unit/Marketplace tests/Unit/PlatformAdmin tests/Unit/Security tests/Unit/Utils tests/Unit/Wallet
+            # tests/Feature/Shipping is what a customer pays for delivery, written by ten screens: it belongs beside tests/Feature/Cart and
+            # tests/Feature/Checkout because the figure it bounds is a cart line's charge, and it belongs on a real engine because what it
+            # writes and reads back are DECIMAL(40,20) columns -- `category_shipping_costs.cost` and `shipping_methods.cost` -- which SQLite
+            # answers as a number and MySQL answers as a string, and because it INSERTs a `shipping_types` row, where a NOT NULL column with
+            # no default is refused by a real engine and accepted by SQLite. MEASURED 2026-12-09 on MariaDB 10.11.14 with DB_STRICT_TESTS=1:
+            # 35 tests, 51 assertions, green, 4.2s.
+            paths: tests/Feature/Api tests/Feature/Auth tests/Feature/Blog tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Currency tests/Feature/Inventory tests/Feature/Marketplace tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Payments tests/Feature/Permissions tests/Feature/Pos tests/Feature/Referral tests/Feature/Refund tests/Feature/Shipping tests/Feature/Web tests/Unit/Architecture tests/Unit/Customer tests/Unit/Http tests/Unit/Loyalty tests/Unit/Marketplace tests/Unit/PlatformAdmin tests/Unit/Security tests/Unit/Utils tests/Unit/Wallet
           # The named gate of the Saudi store (master tracker M2-01): the golden answers of the checkout, recorded from main, on both real engines. The pack is also in the
           # Address group; this job is the one a branch protection rule can require by name.
           - group: Saudi baseline pack
@@ -495,6 +505,67 @@ jobs:
         run: git fetch --quiet origin 'refs/heads/gcc/release/*:refs/remotes/origin/gcc/release/*'
       - name: Rehearse the plan's By stage recipe and assert its own numbers
         run: bash docs/gcc/tools/rehearse_release_stages.sh "${{ runner.temp }}/rehearsal"
+
+  # The figure M2-V4 asks for and the runbook has only half of: how long the ALTER that adds `products.storefront_country` takes on each
+  # engine in use. The runbook carries a MySQL 8.0.46 reading taken by hand in a review and says in the same breath that MariaDB 11.4.2 --
+  # the engine the pilot server runs -- has never been run with the migration, which is the wrong way round. This job takes both figures in
+  # one run, so the pair is cited to a job id rather than to someone's laptop.
+  #
+  # It migrates nothing and reads nothing of this platform's data: the script builds a table of the shape the MySQL reading was taken on in
+  # a throwaway database, times three ALTERs on three copies of it, and drops them. The real Saudi schema is P2's structure-only copy and is
+  # not available here; the criteria that need it (`axis-m`:857, `axis-m`:994) say so and stay MISSING.
+  #
+  # Dispatch-gated, like the release-stage rehearsal: 200,000 rows on two engines is a few minutes nobody needs on an ordinary pull request,
+  # and the answer changes only when an engine version does.
+  alter-time-measurement:
+    name: The storefront-flag ALTER on ${{ matrix.engine }} (measurement, migrates nothing)
+    # No `needs: decide` and no documentation-only condition, deliberately: this job runs on a dispatch and on nothing else, so there is no
+    # documentation-only pull request that could pay for it, and depending on `decide` only made it queue behind every job of the run.
+    # Declared with that reason in tests/Unit/Ci/DocumentationOnlyChangeTest, which otherwise refuses a database job without the condition.
+    if: inputs.measure_alter_time
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      # Each engine is a reading of its own; one engine's failure must not take the other's figure away.
+      fail-fast: false
+      matrix:
+        engine: ['MySQL 8', 'MariaDB 11.4.2']
+        include:
+          - engine: MySQL 8
+            image: mysql:8.0
+            health: mysqladmin ping -h 127.0.0.1 -pci-root-password
+          - engine: MariaDB 11.4.2
+            image: mariadb:11.4.2
+            health: mariadb-admin ping -h 127.0.0.1 -uroot -pci-root-password
+    services:
+      mysql:
+        image: ${{ matrix.image }}
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root-password
+          MYSQL_DATABASE: alter_measurement
+          MARIADB_ROOT_PASSWORD: ci-root-password
+          MARIADB_DATABASE: alter_measurement
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="${{ matrix.health }}"
+          --health-interval=10s --health-timeout=5s --health-retries=12
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: alter_measurement
+      DB_USERNAME: root
+      DB_PASSWORD: ci-root-password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+      # No composer install: the script speaks PDO and boots no application, so what it measures is the engine and not Laravel.
+      - name: Read the three variables an operator is told to read, then time the ALTER three ways
+        run: php docs/gcc/tools/measure_alter_time_on_this_engine.php
 
   # Builds exactly what would be deployed to the server (the added and modified files of this pull request, with the checksum of
   # each file's baseline version) so it can be downloaded, read and checked before anyone deploys anything. This job deploys nothing.
@@ -771,7 +842,7 @@ jobs:
               tests/Feature/SalesChannels tests/Unit/SalesChannels tests/Feature/Money tests/Feature/Marketing tests/Feature/Auth tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Marketplace tests/Unit/Marketplace tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Pos tests/Feature/Refund tests/Unit/Http tests/Unit/Loyalty tests/Unit/PlatformAdmin tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Feature/Theme tests/Feature/Queue tests/Feature/Reports tests/Feature/CustomerApi
           - group: fulfillment, costs and the rest
             paths: >-
-              tests/Feature/StrictModeTest.php tests/Feature/Fulfillment tests/Unit/Fulfillment tests/Feature/OperationalCosts tests/Unit/OperationalCosts tests/Feature/Payments tests/Unit/Payments tests/Feature/Accounting tests/Unit/Accounting tests/Feature/SellerV3 tests/Feature/Customer tests/Unit/Customer tests/Feature/Loyalty tests/Feature/Api tests/Feature/Blog tests/Feature/Inventory tests/Feature/Permissions tests/Feature/Referral tests/Feature/Web tests/Unit/Architecture tests/Unit/Security tests/Feature/Catalogue tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront tests/Feature/Seeders tests/Feature/Currency tests/Unit/Localization
+              tests/Feature/StrictModeTest.php tests/Feature/Fulfillment tests/Unit/Fulfillment tests/Feature/OperationalCosts tests/Unit/OperationalCosts tests/Feature/Payments tests/Unit/Payments tests/Feature/Accounting tests/Unit/Accounting tests/Feature/SellerV3 tests/Feature/Shipping tests/Feature/Customer tests/Unit/Customer tests/Feature/Loyalty tests/Feature/Api tests/Feature/Blog tests/Feature/Inventory tests/Feature/Permissions tests/Feature/Referral tests/Feature/Web tests/Unit/Architecture tests/Unit/Security tests/Feature/Catalogue tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront tests/Feature/Seeders tests/Feature/Currency tests/Unit/Localization
     services:
       mysql:
         image: mariadb:11.4.2

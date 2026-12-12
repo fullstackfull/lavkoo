@@ -219,19 +219,23 @@ class PosTillStockTest extends PosTillTestCase
     /**
      * A negative quantity walked straight through the conditional decrement, because `current_stock >= -4` is true of every
      * row: the shelf GAINED four units, the customer was charged, and the movement row recorded the addition as a sale of
-     * +4. It is reachable with no crafting — the till's own add-to-cart refuses a quantity of zero or less only on the branch
-     * that updates an existing line, so the first add of a negative quantity is accepted — which is why this test posts it
-     * through that route rather than writing the cart itself.
+     * +4. This is the sale stage's own guard, and it is what this test proves.
+     *
+     * It was once reachable through the door: the till's add-to-cart refused a quantity of zero or less only on the branch
+     * that updates an existing line, so the FIRST add of a negative quantity was accepted, and this test used to post it
+     * that way. Both add paths and the re-price path now ask one question of a posted quantity — a whole number of units,
+     * one or more — which `TheTwoTillsAddALineAlikeTest` and `TheTwoTillsRePriceALineAlikeTest` prove at the door. So the
+     * cart is written directly here, the way the renamed-variant test below writes its own: the door no longer produces
+     * this state, and the guard behind it must stay proven for a basket that reaches the sale by any other route.
      */
     #[DataProvider('tills')]
     public function test_a_line_of_fewer_than_one_unit_is_refused_and_never_adds_stock(string $till): void
     {
         $this->shelfProduct(id: 636, stock: 5, till: $till);
-        $added = $this->addToCartAtTill($till, ['id' => 636, 'quantity' => -4]);
+        $cartId = $this->givenCartAtTill($till, [636 => -4]);
 
-        $this->assertSame(200, $added['http']);
-        $lines = array_values(array_filter((array) $added['cart'], 'is_array'));
-        $this->assertSame(-4, $lines[0]['quantity'], 'the till accepted the line, which is the point');
+        $lines = array_values(array_filter((array) session($cartId), 'is_array'));
+        $this->assertSame(-4, $lines[0]['quantity'], 'the basket holds a line that is not a sale at all');
 
         $response = $this->placeSaleAtTill($till, amount: 100.0);
 

@@ -243,7 +243,7 @@ class StorefrontStopBrowsingTest extends ApiAddressTestCase
         $this->assertSame([$product['id']], collect($listed->json())->pluck('product_id')->all());
         $this->assertSame($product['name'], $listed->json('0.productFullInfo.name'));
 
-        $this->asTheApp(customer: $customer, country: $country)->deleteJson(self::WISHLIST . '/remove', ['product_id' => $product['id']])->assertOk()->assertJsonPath('message', translate('successfully removed!'));
+        $this->asTheApp(customer: $customer, country: $country)->deleteJson(self::WISHLIST . '/remove', ['product_id' => $product['id']])->assertOk()->assertJsonPath('message', translate('successfully_removed'));
         $this->assertSame(0, DB::table('wishlists')->count());
         $this->asTheApp(customer: $customer, country: $country)->getJson(self::WISHLIST)->assertOk()->assertExactJson([]);
     }
@@ -346,7 +346,7 @@ class StorefrontStopBrowsingTest extends ApiAddressTestCase
         $app()->postJson(self::WISHLIST . '/add', ['product_id' => self::PRODUCTS['KW']['id']])->assertOk()->assertJsonPath('message', 'successfully added!');
         $listed = $app()->getJson(self::WISHLIST)->assertOk();
         $this->assertSame([self::PRODUCTS['KW']['id']], collect($listed->json())->pluck('product_id')->all());
-        $app()->deleteJson(self::WISHLIST . '/remove', ['product_id' => self::PRODUCTS['KW']['id']])->assertOk()->assertJsonPath('message', translate('successfully removed!'));
+        $app()->deleteJson(self::WISHLIST . '/remove', ['product_id' => self::PRODUCTS['KW']['id']])->assertOk()->assertJsonPath('message', translate('successfully_removed'));
         $this->assertSame(0, DB::table('wishlists')->count());
     }
 

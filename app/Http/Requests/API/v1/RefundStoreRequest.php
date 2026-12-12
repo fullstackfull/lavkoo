@@ -47,12 +47,12 @@ class RefundStoreRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'order_details_id.required' => translate('Order details is required.'),
-            'order_details_id.exists' => translate('Invalid order details.'),
-            'amount.required' => translate('Refund amount is required.'),
-            'refund_reason.required' => translate('Refund reason is required.'),
-            'images.*.mimes' => translate('Image type must be : '). getFileUploadFormats(skip: ['.svg'], asMessage: true),
-            'images.*.max' => translate('Image size must not exceed ') . getFileUploadMaxSize() . 'MB',
+            'order_details_id.required' => translate('Order_details_is_required.'),
+            'order_details_id.exists' => translate('Invalid_order_details.'),
+            'amount.required' => translate('Refund_amount_is_required.'),
+            'refund_reason.required' => translate('refund_reason_is_required'),
+            'images.*.mimes' => translate('Image_type_must_be_:_'). getFileUploadFormats(skip: ['.svg'], asMessage: true),
+            'images.*.max' => translate('Image_size_must_not_exceed') . getFileUploadMaxSize() . 'MB',
         ];
     }
 

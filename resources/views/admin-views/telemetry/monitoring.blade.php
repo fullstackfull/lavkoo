@@ -35,7 +35,7 @@
         <div class="k-stats" style="margin-block-end:16px">
             <x-k.stat :label="translate('orders_today')" value="–" icon="orders" data-stat="orders_today" />
             <x-k.stat :label="translate('revenue_today')" value="–" icon="reports" data-stat="revenue_today" />
-            <x-k.stat :label="translate('pending_orders')" value="–" icon="clock" data-stat="pending_orders" />
+            <x-k.stat :label="translate('pending_Orders')" value="–" icon="clock" data-stat="pending_orders" />
             <x-k.stat :label="translate('api_requests_last_hour')" value="–" icon="external" data-stat="api_hits_hour" />
             <x-k.stat :label="translate('api_error_rate')" value="–" icon="alert" data-stat="api_error_rate" />
         </div>

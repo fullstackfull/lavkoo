@@ -53,6 +53,20 @@ final class StaffExportRouteScanner extends StaffRouteScanner
     }
 
     /**
+     * The four that name the ACT of handing a file over go one hop out, which is the whole point here: an export route whose body is `return $this->reports->download($request);`
+     * exports, and before the hop it read as exporting nothing. Two markers are left behind, both measured: `file response` ends its pattern in `\$`, so one hop out it
+     * matched `$request->file($imageKey)` inside `FeaturesSectionService::getReliabilityUpdateData` -- an upload being READ -- and put a settings screen into the export
+     * survey; and `fast excel` names a library that reads a sheet as readily as it writes one, so one hop out it matched `ProductService::getImportBulkProductData` and put
+     * `POST admin/products/bulk-import`, an IMPORT, into a survey of the files that leave the panel. The four that remain each name a direction.
+     *
+     * @return list<string>
+     */
+    protected function markersThroughOneDelegationHop(): array
+    {
+        return ['excel', 'pdf', 'streamed download', 'spreadsheet content type'];
+    }
+
+    /**
      * The path and the action name are read as well as the source, because the oldest exports of this panel are named rather than written
      * recognisably: `exportList`, `export`, `/download`, `-pdf`. A route that says it exports and whose source shows no marker is still an
      * export as far as the guard is concerned -- it has to be classified -- and the reason says which reading found it.

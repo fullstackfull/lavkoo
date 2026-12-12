@@ -418,7 +418,7 @@ class ReferralRewardCharacterizationTest extends TestCase
 
         $this->assertSame(1, $firstResponse->getData(true)['status']);
         $this->assertSame(0, $secondResponse->getData(true)['status']);
-        $this->assertSame(translate('order_is_already_delivered.'), $secondResponse->getData(true)['message']);
+        $this->assertSame(translate('order_is_already_delivered'), $secondResponse->getData(true)['message']);
         $this->assertSame(1, $this->referralRows(userId: null)->count());
     }
 

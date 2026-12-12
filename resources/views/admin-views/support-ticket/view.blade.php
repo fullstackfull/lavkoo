@@ -87,7 +87,7 @@
                                             </div>
                                         </div>
                                         @else
-                                            <h6>{{ translate('customer_not_found').'!' }}</h6>
+                                            <h6>{{ translate('Customer_not_found!').'!' }}</h6>
                                         @endif
                                     </div>
 

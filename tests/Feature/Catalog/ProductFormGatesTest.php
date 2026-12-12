@@ -234,4 +234,70 @@ class ProductFormGatesTest extends TestCase
         $this->assertContains('code', $this->updateErrors($own, ['code' => $code]));
         $this->assertContains('code', $this->addErrors(['code' => $code]));
     }
+
+    // ---- the length of a code, which the add form named in its messages and never checked -------------------------------------
+
+    /** @return array<string, array{0: string}> */
+    public static function codesOfARefusedLength(): array
+    {
+        return [
+            'five characters, one short of the minimum' => ['SKU10'],
+            'one character' => ['A'],
+            'twenty-one characters, one past the maximum' => ['SKU111111111111111111'],
+        ];
+    }
+
+    /**
+     * The add form bounds the code's length, which is what its own two messages say it does.
+     *
+     * `messages()` has carried `code.min` and `code.max` from the first commit; `rules()` had neither, and both add forms carry
+     * `minlength="6"` in the browser, which a plain POST ignores. The panel's own edit form refuses a code over twenty, and
+     * seller API v3 refuses both ends on add and on update, so a product the panel created with a forty-character code could be
+     * saved again from nowhere.
+     */
+    #[DataProvider('codesOfARefusedLength')]
+    public function test_the_add_form_bounds_the_length_of_a_code_as_its_messages_say(string $code): void
+    {
+        $this->scopeCodesByCountry();
+
+        $this->assertContains('code', $this->addErrors(['code' => $code]), 'a code of ' . strlen($code) . ' characters is outside the six-to-twenty the form promises');
+    }
+
+    /** @return array<string, array{0: string}> */
+    public static function codesOfAnAcceptedLength(): array
+    {
+        return ['six characters, the minimum' => ['SKU100'], 'twenty characters, the maximum' => ['SKU11111111111111111']];
+    }
+
+    /** Both ends of that bound are inside it: a code of exactly six and one of exactly twenty are accepted. */
+    #[DataProvider('codesOfAnAcceptedLength')]
+    public function test_the_add_form_accepts_a_code_at_either_end_of_the_bound(string $code): void
+    {
+        $this->scopeCodesByCountry();
+
+        $this->assertNotContains('code', $this->addErrors(['code' => $code]), 'a code of ' . strlen($code) . ' characters is inside the bound and may not be refused');
+    }
+
+    /**
+     * The edit form keeps the bound it had, and gains no minimum.
+     *
+     * Deliberate, and the asymmetry is the point: a bound on the add form governs rows not yet written, while a bound added to
+     * the edit form would strand a row written before it existed -- the panel is the last editor a short-coded product has,
+     * since every seller API path refuses a code outside the window at both ends. So the edit form goes on refusing a code over
+     * twenty and goes on accepting a short one, and this statement is what a later change has to argue with.
+     *
+     * Narrowed on 2026-12-12 and the reason is stronger for it: seller API v2's add bounded the code by nothing but uniqueness,
+     * so until that day a short code was still being written, and this test's premise was about rows the platform was still
+     * accepting. v2's add now asks the same six-to-twenty window its three twins ask (SellerProductCodeGatesTest), so no new
+     * short code enters from any surface. What the edit form stays open for is now exactly what the sentence above says: rows
+     * written before the bound existed. The clause the edit form may not gain is still min:6 -- see that test's own statement.
+     */
+    public function test_the_edit_form_refuses_a_code_past_twenty_and_still_carries_a_short_one(): void
+    {
+        $this->scopeCodesByCountry();
+        $own = $this->insertCodedProduct(code: 'SHORT', country: 'SA');
+
+        $this->assertContains('code', $this->updateErrors($own, ['code' => 'SKU111111111111111111']));
+        $this->assertNotContains('code', $this->updateErrors($own, ['code' => 'SHORT']), 'a product whose code is five characters has to stay editable somewhere');
+    }
 }

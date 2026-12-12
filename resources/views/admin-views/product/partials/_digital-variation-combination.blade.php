@@ -4,9 +4,9 @@
             <thead>
             <tr>
                 <th class="text-start">{{ translate('SL') }}</th>
-                <th class="text-start">{{ translate('Attribute_Variation') }}</th>
+                <th class="text-start">{{ translate('attribute_Variation') }}</th>
                 <th class="text-start">
-                    {{ translate('Variation_Wise_Price') }}
+                    {{ translate('variation_Wise_Price') }}
                     ({{ getCurrencySymbol(currencyCode: getCurrencyCode()) }})
                 </th>
                 <th class="text-start">{{ translate('SKU') }}</th>
@@ -115,7 +115,7 @@
                         {{ translate('File_Upload') }} <span class="text-danger">*</span>
                     </h2>
                     <p class="fs-12 mb-0">
-                        {{ translate('Upload the product file that customers will receive after purchase.') }}
+                        {{ translate('Upload_the_product_file_that_customers_will_receive_after_purchase.') }}
                     </p>
                 </div>
             </div>

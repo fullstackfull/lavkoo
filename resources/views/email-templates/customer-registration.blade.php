@@ -163,7 +163,7 @@ $direction = Session::get('direction');
         <td class="main-table-td">
             <img class="mail-img-1" src='{{ dynamicAsset(path: 'public/assets/back-end/img/customer-registration.png') }}' id="logoViewer" alt="">
             <h2 id="mail-title" class="mt-2 text-center">{{  $data['title'] }}</h2>
-            <h3 class="mb-1" id="mail-body">{{ translate('Hi').' '.$data['name'].',' }}</h3>
+            <h3 class="mb-1" id="mail-body">{{ translate('hi').' '.$data['name'].',' }}</h3>
             <div class="mb-1">{{$data['message']}}</div>
             <br>
             <a href="{{$data['resetRoute']}}" target="_blank" class="reset-password-btn">{{translate('reset_Password')}}</a>
@@ -173,7 +173,7 @@ $direction = Session::get('direction');
             <hr>
             <div class="mb-2" id="mail-footer">
                 {{ translate('please_')}}
-                <a href="{{route('contacts')}}" target="_blank">{{ translate('_contact_us')}}</a>
+                <a href="{{route('contacts')}}" target="_blank">{{ translate('contact_Us')}}</a>
                 {{ translate('_for_any_queries').','.translate('_we_are_always_happy_to_help').'.' }}
             </div>
             <div>
@@ -192,7 +192,7 @@ $direction = Session::get('direction');
             <span class="privacy">
                     <a href="{{ route('business-page.view', ['slug' => 'privacy-policy']) }}" target="_blank"
                        id="privacy-check">{{ translate('Privacy_Policy') }}</a>
-                    <a href="{{route('contacts') }}" target="_blank" id="contact-check"><span class="dot"></span>{{ translate('Contact_Us') }}</a>
+                    <a href="{{route('contacts') }}" target="_blank" id="contact-check"><span class="dot"></span>{{ translate('contact_Us') }}</a>
                 </span>
             <span class="social" style="text-align:center">
                     @php($social_media = SocialMedia::where('active_status', 1)->get())

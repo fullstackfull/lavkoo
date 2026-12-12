@@ -340,10 +340,22 @@ class OverlayDeploymentTest extends TestCase
      * and a check that calls those a problem is one more red square nobody reads. A release build refuses this very diff ('the
      * release changes no file that runs on the server'), because a release of nothing is a mistake; a pull request of nothing that
      * runs is an ordinary pull request.
+     *
+     * The developer's own tooling is the same case and was read as the opposite one: on 2026-12-12 this check told pull request
+     * 228 to deploy `graphify-out/GRAPH_REPORT.md` and `.graphifyignore` 'by hand, deliberately', which is advice about a
+     * knowledge graph no route, command or view can reach. Both now sit in DEV_ONLY beside `.claude/` and are asserted here, so
+     * the list is kept by the rule its docblock states rather than by whichever paths somebody happened to think of.
      */
     public function test_a_change_of_only_documentation_and_tests_is_not_a_finding(): void
     {
-        $this->commit(['docs/guide.md' => '# guide', 'tests/ThingTest.php' => "<?php\n", 'CLAUDE.md' => '# rules'], 'docs and tests');
+        $this->commit([
+            'docs/guide.md' => '# guide',
+            'tests/ThingTest.php' => "<?php\n",
+            'CLAUDE.md' => '# rules',
+            '.graphifyignore' => "public/assets/\n",
+            'graphify-out/GRAPH_REPORT.md' => '# the map of this repository',
+            'graphify-out/.graphify_labels.json' => '{"0": "a community name"}',
+        ], 'docs, tests and the developer\'s own tooling');
 
         $check = $this->checkOnly();
         $build = $this->build();

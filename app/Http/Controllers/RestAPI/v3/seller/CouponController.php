@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\RestAPI\v3\seller;
 
+use App\Enums\PagedList;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Seller\PosCustomerResource;
 use App\Models\Coupon;
 use App\Models\User;
+use App\Services\Coupon\CouponDiscount;
 use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Utils\Convert;
 use App\Utils\Helpers;
@@ -20,6 +22,17 @@ class CouponController extends Controller
 {
     public function list(Request $request): JsonResponse
     {
+        $validator = Validator::make($request->all(), [
+            // How many rows and which page. `nullable` and not `required`: this route has never asked for either field, and
+            // ->paginate(null, ..., null) is fifteen rows of page one, so requiring them would refuse a call that works today.
+            // Unbounded, a word was a TypeError and a size below zero a bare OFFSET no engine parses (PagedList).
+            'offset' => PagedList::PAGE_RULES_WHERE_PAGING_IS_OPTIONAL,
+            'limit' => PagedList::SIZE_RULES_WHERE_PAGING_IS_OPTIONAL,
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['message' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         $seller = $request->seller;
         $coupons = Coupon::whereIn('seller_id', [$seller->id, '0'])
             ->when(isset($request['search']) && !empty($request['search']), function ($query) use ($request) {
@@ -50,22 +63,25 @@ class CouponController extends Controller
         $validator = Validator::make($request->all(), [
             'coupon_type' => 'required',
             'customer_id' => 'required_if:coupon_type,discount_on_purchase,free_delivery',
-            'limit' => 'required_if:coupon_type,discount_on_purchase,free_delivery',
+            'limit' => ['required_if:coupon_type,discount_on_purchase,free_delivery', ...Coupon::USES_PER_CUSTOMER_RULES],
             'discount_type' => 'required_if:coupon_type,discount_on_purchase',
-            'discount' => 'required_if:coupon_type,discount_on_purchase',
-            'min_purchase' => 'required',
+            // This screen converts with Convert::usd(), which is floatval(), so a word was stored as 0 rather than answering a 500 --
+            // the same defect as the panels' and quieter. Coupon::MONEY_FIGURE_RULES.
+            'discount' => ['required_if:coupon_type,discount_on_purchase', ...Coupon::MONEY_FIGURE_RULES],
+            'min_purchase' => ['required', ...Coupon::MONEY_FIGURE_RULES],
+            'max_discount' => Coupon::MONEY_FIGURE_RULES,
             'code' => 'required|unique:coupons',
             'title' => 'required',
             'start_date' => 'required',
             'expire_date' => 'required',
         ], [
-            'coupon_bearer.required_if' => 'Coupon bearer is required',
-            'seller_id.required_if' => 'Seller is required',
-            'customer_id.required_if' => 'Customer is required',
-            'limit.required_if' => 'Limit for same user is required',
-            'discount_type.required_if' => 'Discount type is required',
-            'discount.required_if' => 'Discount amount is required',
-            'min_purchase.required' => 'Minimum purchase is required',
+            'coupon_bearer.required_if' => translate('coupon_bearer_is_required'),
+            'seller_id.required_if' => translate('Seller is required'),
+            'customer_id.required_if' => translate('customer_is_required'),
+            'limit.required_if' => translate('limit_for_same_user_is_required'),
+            'discount_type.required_if' => translate('discount_type_is_required'),
+            'discount.required_if' => translate('discount_amount_is_required'),
+            'min_purchase.required' => translate('minimum_purchase_is_required'),
         ]);
 
         if ($validator->fails()) {
@@ -103,20 +119,22 @@ class CouponController extends Controller
         $request->validate([
             'coupon_type' => 'required',
             'customer_id' => 'required_if:coupon_type,discount_on_purchase,free_delivery',
-            'limit' => 'required_if:coupon_type,discount_on_purchase,free_delivery',
+            'limit' => ['required_if:coupon_type,discount_on_purchase,free_delivery', ...Coupon::USES_PER_CUSTOMER_RULES],
             'discount_type' => 'required_if:coupon_type,discount_on_purchase',
-            'discount' => 'required_if:coupon_type,discount_on_purchase',
-            'min_purchase' => 'required',
+            // The sixth writer, and the same figures: see the store route above.
+            'discount' => ['required_if:coupon_type,discount_on_purchase', ...Coupon::MONEY_FIGURE_RULES],
+            'min_purchase' => ['required', ...Coupon::MONEY_FIGURE_RULES],
+            'max_discount' => Coupon::MONEY_FIGURE_RULES,
             'code' => 'required|unique:coupons,code,' . $id,
             'title' => 'required',
             'start_date' => 'required',
             'expire_date' => 'required',
         ], [
-            'customer_id.required_if' => 'Customer is required',
-            'limit.required_if' => 'Limit for same user is required',
-            'discount_type.required_if' => 'Discount type is required',
-            'discount.required_if' => 'Discount amount is required',
-            'min_purchase.required' => 'Minimum purchase is required',
+            'customer_id.required_if' => translate('customer_is_required'),
+            'limit.required_if' => translate('limit_for_same_user_is_required'),
+            'discount_type.required_if' => translate('discount_type_is_required'),
+            'discount.required_if' => translate('discount_amount_is_required'),
+            'min_purchase.required' => translate('minimum_purchase_is_required'),
 
         ]);
 
@@ -172,11 +190,23 @@ class CouponController extends Controller
         }
         $coupon->delete();
 
-        return response()->json(['message' => translate('coupon_deleted_successfully')], 200);
+        return response()->json(['message' => translate('Coupon_deleted_successfully')], 200);
     }
 
     public function check_coupon(Request $request): JsonResponse
     {
+        // The till's own total, asked for as a figure before anything compares or divides it. `min_purchase` comes back from the database
+        // as a string, and PHP 8 compares a non-numeric string with a numeric one as TEXT, so a posted `abc` sorted ABOVE '50.000...' and
+        // cleared the minimum purchase; a coupon of a share then divided that word by a hundred, which is a TypeError and a 500.
+        $validator = Validator::make($request->all(), [
+            'code' => 'required',
+            'order_amount' => ['required', 'numeric', 'min:0'],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['message' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         $seller = $request->seller;
         $user_id = $request->user_id;
         if ($user_id != 0) {
@@ -210,11 +240,12 @@ class CouponController extends Controller
             if ($request->order_amount < $coupon->min_purchase) {
                 return response()->json(['message' => translate('Does_not_satisfy_minimum_purchase_amount')], 202);
             } else {
-                if ($coupon->discount_type == 'percentage') {
-                    $discount = (($request->order_amount / 100) * $coupon->discount) > $coupon->max_discount ? $coupon->max_discount : (($request->order_amount / 100) * $coupon->discount);
-                } else {
-                    $discount = $coupon->discount;
-                }
+                $discount = CouponDiscount::of(
+                    eligibleTotal: $request->order_amount,
+                    discountType: $coupon->discount_type,
+                    figure: $coupon->discount,
+                    maximumDiscount: $coupon->max_discount,
+                );
 
                 $data = ['coupon_discount_amount' => $discount];
 

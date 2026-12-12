@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\Coupon;
 use App\Services\Storefront\CouponCountry;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -31,16 +32,18 @@ class CouponAddRequest extends FormRequest
             'coupon_bearer' => 'required_if:coupon_type,discount_on_purchase,free_delivery',
             'seller_id' => 'required_if:coupon_type,discount_on_purchase,free_delivery',
             'customer_id' => 'required_if:coupon_type,discount_on_purchase,free_delivery',
-            'limit' => 'required_if:coupon_type,discount_on_purchase,free_delivery',
+            'limit' => ['required_if:coupon_type,discount_on_purchase,free_delivery', ...Coupon::USES_PER_CUSTOMER_RULES],
             'discount_type' => 'required_if:coupon_type,discount_on_purchase,first_order',
-            'discount' => 'required_if:coupon_type,discount_on_purchase,first_order',
-            'min_purchase' => 'required',
+            // Each of these three is money an operator types, and every one of them was written unchecked: see Coupon::MONEY_FIGURE_RULES.
+            'discount' => ['required_if:coupon_type,discount_on_purchase,first_order', ...Coupon::MONEY_FIGURE_RULES],
+            'min_purchase' => ['required', ...Coupon::MONEY_FIGURE_RULES],
+            'max_discount' => Coupon::MONEY_FIGURE_RULES,
             'start_date' => 'required',
             'expire_date' => 'required',
         ];
 
         if (isset($this['discount_type']) && $this['discount_type'] == 'percentage' && empty($this['max_discount'])) {
-            $data['max_discount'] = 'required';
+            $data['max_discount'] = ['required', ...Coupon::MONEY_FIGURE_RULES];
         }
         return $data + CouponCountry::newCouponRules();
     }

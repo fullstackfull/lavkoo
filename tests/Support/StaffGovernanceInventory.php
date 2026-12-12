@@ -8,7 +8,10 @@ use App\Http\Controllers\Admin\Marketplace\AuditLogController;
 use App\Http\Controllers\Admin\OperationalCosts\ContractController;
 use App\Http\Controllers\Admin\OperationalCosts\CostEntryController;
 use App\Http\Controllers\Admin\ProfileController;
+use App\Http\Controllers\Admin\SalesChannels\ChannelAccountController;
+use App\Http\Controllers\Admin\Shipping\ProductDestinationPermissionController;
 use App\Http\Controllers\Admin\Settings\InhouseShopController;
+use App\Http\Controllers\Admin\Storefront\StorefrontLegalTextController;
 use App\Http\Controllers\Admin\ThirdParty\PaymentMethodController;
 use App\Http\Controllers\Admin\ThirdParty\SMSModuleController;
 use App\Http\Controllers\Admin\Vendor\VendorController;
@@ -56,6 +59,14 @@ final class StaffGovernanceInventory
             'class' => self::SCOPED, 'slice' => null,
             'reason' => 'The audit centre. A restricted employee reads the lines that NAME one of their countries, and both reads of the screen are narrowed -- the listing and the module list of its filter, because the second would otherwise tell them which areas another market\'s actions came from. A line that names no market is nobody\'s: AuditLogger refuses to file a panel action as the default market\'s, so a reading that handed those lines to whoever holds the default market would invent the same fact at the other end.',
         ],
+        ChannelAccountController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'Reads the admins table for the NAMES of the employees who approved each rung of an account\'s capability ladder and each extra scope, to print them beside the approvals (CapabilityLadder::adminNames). It reaches no employee\'s row as an employee: no role, no country, no switching off. The account screens themselves are scoped in slice 6 by the market the account sells in.',
+        ],
+        ProductDestinationPermissionController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'Reads an employee\'s ROLE to answer one question: may this employee record a regulatory clearance (RegulatedShippingGate::mayRecordClearance). The screen asks it of the SIGNED-IN employee, to decide whether to offer the control, and of the `recorded_by` of a stored clearance, to decide whether that clearance still counts -- narrowing either by the reader\'s countries would change whether a parcel may cross a border, not hide anything. The two actions themselves are scoped in slice 1 by the product they name (H1-03, H1-04).',
+        ],
         ProfileController::class => [
             'class' => self::NOT_NEEDED, 'slice' => null,
             'reason' => 'The signed-in employee\'s OWN profile, read and written by the id of the account that asks. It reaches no other employee\'s row.',
@@ -67,6 +78,10 @@ final class StaffGovernanceInventory
         InhouseShopController::class => [
             'class' => self::NOT_NEEDED, 'slice' => null,
             'reason' => 'Reads admin 1 to build the in-house shop object (its created_at). It reaches no employee\'s row as an employee. The page itself is scoped in slice 4 (StaffPromotionRoutes).',
+        ],
+        StorefrontLegalTextController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'Reads the admins table for the NAMES of the employees who wrote and approved each legal text, so that the board can say who did (StorefrontLegalTextBoard). It reaches no employee\'s row as an employee: no role, no country, no switching off. The screen itself is one market\'s by its own path -- `{country}`, refused with a 404 unless it is a configured country -- and what an employee may write or approve on it is decided by StorefrontPermissionService, not by a scope.',
         ],
         ContractController::class => [
             'class' => self::NOT_NEEDED, 'slice' => null,

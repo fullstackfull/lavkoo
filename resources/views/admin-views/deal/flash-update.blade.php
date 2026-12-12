@@ -75,7 +75,7 @@
                                                     </label>
                                                     <input type="text" name="title[]" class="form-control"
                                                            data-required-msg="{{ translate('Deal_title_is_required') }}"
-                                                           placeholder="{{ translate('ex') }}: {{ translate('Mega Flash Sale') }}"
+                                                           placeholder="{{ translate('ex') }}: {{ translate('Mega_Flash_Sale') }}"
                                                            {{ $lang == $defaultLanguage? 'required':'' }}
                                                            value="{{ $lang==$defaultLanguage?$deal['title']:($translate[$lang]['title']??'') }}"
                                                            data-maxlength="100">
@@ -183,8 +183,8 @@
                                     {{ translate('Meta_Data_Setup') }}
                                 </h2>
                                 <p class="fs-12 mb-0">
-                                    {{ translate('Include meta titles, descriptions, and images for your flash deal.') }}
-                                    {{ translate('This will enhance visibility and help more people discover your content on search engines.') }}
+                                    {{ translate('Include_meta_titles,_descriptions,_and_images_for_your_flash_deal.') }}
+                                    {{ translate('This_will_enhance_visibility_and_help_more_people_discover_your_content_on_search_engines.') }}
                                 </p>
                             </div>
                         </div>

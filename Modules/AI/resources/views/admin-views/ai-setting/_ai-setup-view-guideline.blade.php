@@ -76,7 +76,7 @@
                             <a target="_blank" href="{{ 'https://platform.openai.com/docs/overview' }}">{{ translate('Log in.') }}</a>
                         </li>
                         <li>
-                            {{ translate('Create a new API key and use it in the OpenAI API key section.') }}
+                            {{ translate('Create_a_new_API_key_and_use_it_in_the_OpenAI_API_key_section.') }}
                         </li>
                         <li>
                             {{ translate('Get your OpenAI Organization ID and enter it here for access and billing.') }}

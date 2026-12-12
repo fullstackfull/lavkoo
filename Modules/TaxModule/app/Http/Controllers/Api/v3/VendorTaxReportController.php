@@ -6,6 +6,7 @@ use App\Contracts\Repositories\ShopRepositoryInterface;
 use App\Models\Order;
 use App\Models\OrderTransaction;
 use App\Models\Shop;
+use App\Services\Marketplace\SellerMarketScope;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Http\Request;
@@ -33,7 +34,8 @@ class VendorTaxReportController extends Controller
         private readonly TaxService              $taxService,
         private readonly SystemTaxSetupService   $systemTaxSetupService,
         private readonly TaxAdditionalSetup      $taxAdditionalSetup,
-        private readonly ShopRepositoryInterface $shopRepo
+        private readonly ShopRepositoryInterface $shopRepo,
+        private readonly SellerMarketScope       $sellerMarkets
     )
     {
     }
@@ -62,8 +64,14 @@ class VendorTaxReportController extends Controller
         $endDate = $endDate->endOfDay();
 
         $shop = $this->shopRepo->getFirstWhere(params: ['author_type' => 'vendor', 'seller_id' => $vendor['id']]);
-        $orderTransactions = OrderTransaction::with(['seller', 'shop.seller', 'orderTaxes.tax', 'order'])
-            ->where(['status' => 'disburse'])
+        // The markets this token holds, not the shop alone (K-09.2). `shop_id` says WHOSE orders these are and nothing about WHERE they
+        // were sold, so a token granted Saudi Arabia was answered the tax of the shop's Emirati orders too -- a figure the orders list
+        // refuses with 404 and the refund family refuses with 404, reported here as the shop's own. An `order_transactions` row carries no
+        // market of its own, so the bound is the ORDER's, through the helper the order list already uses. A request that is not narrowed
+        // -- every request while the market switch is off -- gets the query it always got, because `narrowByOrder()` returns the builder
+        // untouched when there is no grant.
+        $orderTransactions = $this->sellerMarkets->narrowByOrder(OrderTransaction::with(['seller', 'shop.seller', 'orderTaxes.tax', 'order'])
+            ->where(['status' => 'disburse']))
             ->whereHas('order', function ($query) {
                 return $query->where(['order_status' => 'delivered', 'order_type' => 'default_type']);
             })

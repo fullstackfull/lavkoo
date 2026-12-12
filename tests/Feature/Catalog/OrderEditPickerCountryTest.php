@@ -33,10 +33,6 @@ class OrderEditPickerCountryTest extends TestCase
 
         $this->rememberLanguageFiles();
         $this->buildCatalogTables();
-        Schema::table('products', function ($table) {
-            $table->string('code')->nullable();
-            $table->string('barcode')->nullable();
-        });
         $this->addStorefrontCountryColumn();
         $this->createOrderTables();
         DB::table('business_settings')->insert([

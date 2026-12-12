@@ -478,6 +478,10 @@ class ProductService
                 $item['type'] = $str;
                 $item['price'] = currencyConverter(abs($request['price_' . str_replace('.', '_', $str)]));
                 $item['sku'] = $request['sku_' . str_replace('.', '_', $str)];
+                // `abs()` is left here on purpose. It is now unreachable with anything but a non-negative number --
+                // `PostedProductFigures::rules()` names every posted `qty_*` field -- so it changes no value;
+                // dropping it would change the TYPE stored in the variation JSON, from the number `abs('3')` gives to the
+                // string `'3'` that was posted, and every reader of that JSON would have to be re-measured for it.
                 $item['qty'] = abs($request['qty_' . str_replace('.', '_', $str)]);
                 $variations[] = $item;
             }
@@ -664,7 +668,11 @@ class ProductService
             'discount' => $request['discount_type'] == 'flat' ? currencyConverter(amount: $request['discount']) : $request['discount'],
             'discount_type' => $request['discount_type'],
             'attributes' => $request['product_type'] == 'physical' ? json_encode($request['choice_attributes']) : json_encode([]),
-            'current_stock' => $request['product_type'] == 'physical' ? abs($stockCount) : 999999999,
+            // `abs()` stood here. It was reached with the posted string itself, so a variant quantity of 'banana' or '' was
+            // `abs(): Argument #1 ($num) must be of type int|float, string given` -- a 500 on the form -- and a posted -5
+            // became a shelf of +5. `PostedProductFigures::rules()` now refuses both before this line, which
+            // leaves `abs()` with nothing to do on a sum of figures that cannot be negative.
+            'current_stock' => $request['product_type'] == 'physical' ? $stockCount : 999999999,
             'minimum_order_qty' => $request['minimum_order_qty'],
             'video_provider' => 'youtube',
             'video_url' => $request['video_url'],
@@ -743,7 +751,11 @@ class ProductService
             'discount' => $request['discount_type'] == 'flat' ? currencyConverter(amount: $request['discount']) : $request['discount'],
             'discount_type' => $request['discount_type'],
             'attributes' => $request['product_type'] == 'physical' ? json_encode($request['choice_attributes']) : json_encode([]),
-            'current_stock' => $request['product_type'] == 'physical' ? abs($stockCount) : 999999999,
+            // `abs()` stood here. It was reached with the posted string itself, so a variant quantity of 'banana' or '' was
+            // `abs(): Argument #1 ($num) must be of type int|float, string given` -- a 500 on the form -- and a posted -5
+            // became a shelf of +5. `PostedProductFigures::rules()` now refuses both before this line, which
+            // leaves `abs()` with nothing to do on a sum of figures that cannot be negative.
+            'current_stock' => $request['product_type'] == 'physical' ? $stockCount : 999999999,
             'minimum_order_qty' => $request['minimum_order_qty'],
             'video_provider' => 'youtube',
             'video_url' => $request['video_url'],
@@ -1271,7 +1283,11 @@ class ProductService
 
     public function validateStockClearanceProductDiscount($stockClearanceProduct): bool
     {
-        if ($stockClearanceProduct && $stockClearanceProduct['discount_type'] == 'flat' && $stockClearanceProduct->setup && $stockClearanceProduct->setup->discount_type == 'product_wise') {
+        // `!= 'flat'` is how StockClearanceProductService asks the same question on the write side. Asking `== 'product_wise'` here
+        // meant a setup holding any third word skipped this guard while the write side treated it as product-wise and stored a flat
+        // per-product amount -- so an amount that later rose above the product's price could be activated, which is the negative
+        // selling price the write-side fix closed. The two now agree by construction, whatever the column holds.
+        if ($stockClearanceProduct && $stockClearanceProduct['discount_type'] == 'flat' && $stockClearanceProduct->setup && $stockClearanceProduct->setup->discount_type != 'flat') {
             $minimumPrice = $stockClearanceProduct->product?->unit_price;
             foreach ((json_decode($stockClearanceProduct->product?->variation, true) ?? []) as $variation) {
                 if ($variation['price'] < $minimumPrice) {

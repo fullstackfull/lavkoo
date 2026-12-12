@@ -70,7 +70,7 @@
                                        class="mb-2 text-capitalize d-flex">{{translate('bonus_type')}}</label>
                                 <div class="select-wrapper">
                                     <select name="bonus_type" id="bonus-type" class="form-select">
-                                        <option value="percentage" {{ $data->bonus_type == 'percentage' ? 'selected':'' }}>{{translate('percentage ').'(%)'}}</option>
+                                        <option value="percentage" {{ $data->bonus_type == 'percentage' ? 'selected':'' }}>{{translate('percentage').'(%)'}}</option>
                                         <option value="fixed" {{ $data->bonus_type == 'fixed' ? 'selected':'' }}>{{translate('fixed_amount')}}</option>
                                     </select>
                                 </div>

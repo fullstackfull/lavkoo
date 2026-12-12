@@ -11,7 +11,8 @@ use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
 
 /**
- * Two requests that move one seller's wallet, from the seller or from an admin deciding a withdraw, sent at the same instant against a real engine.
+ * Two requests that move one seller's wallet -- from the seller's app, from the vendor panel, or from an admin deciding a withdraw -- sent at
+ * the same instant against a real engine.
  *
  * Every worker reads the wallet and the withdraw request before any of them writes. The totals each one writes must still come from
  * the wallet as it stands inside its own transaction, so the wallet and the withdraw requests agree whichever worker lands first.
@@ -134,6 +135,47 @@ class SellerWithdrawConcurrencyTest extends TestCase
         $this->assertTrue(ConcurrentRunner::ranAtTheSameTime($reports), 'the processes really ran at the same time');
     }
 
+    /**
+     * The vendor panel's own create, against itself.
+     *
+     * 60 and 60 against a balance of 100: each fits alone and the two together do not. The panel read the wallet with no lock and outside
+     * any transaction, so both posts held 100, both passed the check and both filed -- two requests for 120 of a 100 balance, and a wallet
+     * carrying whichever figures were written last.
+     */
+    public function test_two_panel_creates_that_each_fit_the_balance_alone_but_not_together_give_exactly_one_request(): void
+    {
+        $this->insertWallet(totalEarning: 100, pendingWithdraw: 0);
+
+        $reports = ConcurrentRunner::run('seller_withdraw.create_from_the_panel', [
+            ['seller_id' => self::SELLER_ID, 'method_id' => self::METHOD_ID, 'amount' => 60, 'hold_microseconds' => self::HOLD_MICROSECONDS],
+            ['seller_id' => self::SELLER_ID, 'method_id' => self::METHOD_ID, 'amount' => 60, 'hold_microseconds' => self::HOLD_MICROSECONDS],
+        ]);
+
+        $this->assertSame([], $this->problemsOf($reports));
+        $this->assertSame([302, 302], array_column(array_column($reports, 'result'), 'status'), 'the panel answers a redirect whichever way it went');
+        $this->assertTrue($this->panelFiled($reports[0]) !== $this->panelFiled($reports[1]), 'one post is told yes and the other no');
+        $this->assertSame(1, DB::table('withdraw_requests')->where('seller_id', self::SELLER_ID)->count());
+        $this->assertSame(['total_earning' => 40.0, 'pending_withdraw' => 60.0], $this->wallet(), 'the wallet holds back one request only');
+        $this->assertTrue(ConcurrentRunner::ranAtTheSameTime($reports), 'the processes really ran at the same time');
+    }
+
+    /** The two surfaces have to take the SAME row's lock: a panel that locked something else would pass the case above and still lose here. */
+    public function test_a_panel_create_and_an_app_create_at_once_give_exactly_one_request(): void
+    {
+        $this->insertWallet(totalEarning: 100, pendingWithdraw: 0);
+
+        $reports = ConcurrentRunner::run('seller_withdraw.create', [
+            ['token' => self::TOKEN, 'method_id' => self::METHOD_ID, 'amount' => 60, 'hold_microseconds' => self::HOLD_MICROSECONDS],
+            ['op' => 'seller_withdraw.create_from_the_panel', 'seller_id' => self::SELLER_ID, 'method_id' => self::METHOD_ID, 'amount' => 60, 'hold_microseconds' => self::HOLD_MICROSECONDS],
+        ]);
+
+        $this->assertSame([], $this->problemsOf($reports));
+        $this->assertTrue(($reports[0]['result']['status'] === 200) !== $this->panelFiled($reports[1]), 'exactly one of the two surfaces files');
+        $this->assertSame(1, DB::table('withdraw_requests')->where('seller_id', self::SELLER_ID)->count());
+        $this->assertSame(['total_earning' => 40.0, 'pending_withdraw' => 60.0], $this->wallet(), 'the wallet holds back one request only');
+        $this->assertTrue(ConcurrentRunner::ranAtTheSameTime($reports), 'the processes really ran at the same time');
+    }
+
     public function test_two_admin_approvals_of_one_request_at_once_pay_it_once(): void
     {
         $this->insertWallet(totalEarning: 800, pendingWithdraw: 200);
@@ -186,6 +228,18 @@ class SellerWithdrawConcurrencyTest extends TestCase
         $this->assertSame($afterFirst, [$this->walletWithWithdrawn(), (array) DB::table('withdraw_requests')->find(10)]);
         $this->assertSame(['total_earning' => 800.0, 'pending_withdraw' => 0.0, 'withdrawn' => 200.0], $afterFirst[0]);
         $this->assertSame('first', $afterFirst[1]['transaction_note']);
+    }
+
+    /**
+     * Whether the panel told the seller its request was filed: the screen answers a redirect either way and says which in its toast.
+     *
+     * @param array{result?: array{flash?: array<string, mixed>}} $report
+     */
+    private function panelFiled(array $report): bool
+    {
+        $messages = $report['result']['flash']['laravel-toaster-magic::messages'] ?? [];
+
+        return ($messages[0]['type'] ?? '') === 'success';
     }
 
     /** @param list<array{ok: bool, error?: string, message?: string}> $reports */

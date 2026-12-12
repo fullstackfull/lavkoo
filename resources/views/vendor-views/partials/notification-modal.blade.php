@@ -10,7 +10,7 @@
     <h3>{{ $companyName }} {{ translate('switched') }} {{ $data->title }}</h3>
     <p class="text-muted">{{ translate('at') }} {{ $data->created_at->diffforHumans() }}</p>
     <p class="p-3">
-        {{ translate('hello') }} {{ translate('sir') }}/{{ translate('mam') }}
+        {{ translate('hello') }} {{ translate('Sir') }}/{{ translate('Mam') }}
         {{ translate('we_have_updated_our_website_theme') }}! {{ translate('please_take_a_moment_to_review_the_changes_in_your_shop.') }}{{ translate('if_you_come_across_any_image_size_issues_kindly_resize_and_upload_them_to_ensure_a_refreshed_look_for_your_shop.') }}
     </p>
 

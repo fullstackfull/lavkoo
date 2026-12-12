@@ -40,7 +40,7 @@
                                     <label class="form-label text-capitalize" for="">
                                         {{ translate('Refund_Order_Validity') }}({{ translate('Days') }})
                                         <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="right"
-                                              data-bs-title="{{ translate('Set the number of days a customer can request a refund after delivered an order. Set 0 to disable refund requests.') }}">
+                                              data-bs-title="{{ translate('Set_the_number_of_days_a_customer_can_request_a_refund_after_delivered_an_order._Set_0_to_disable_refund_requests.') }}">
                                             <i class="fi fi-sr-info"></i>
                                         </span>
                                     </label>
@@ -57,7 +57,7 @@
                                     <label class="form-label text-capitalize" for="wallet_add_refund">
                                         {{ translate('add_refunds_to_wallet') }}
                                         <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="right"
-                                              data-bs-title="{{ translate('When enabled, the Customer Wallet will appear as a refund option whenever an admin processes a refund.') }}">
+                                              data-bs-title="{{ translate('When_enabled,_the_Customer_Wallet_will_appear_as_a_refund_option_whenever_an_admin_processes_a_refund.') }}">
                                                 <i class="fi fi-sr-info"></i>
                                             </span>
                                     </label>
@@ -75,8 +75,8 @@
                                                 data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/wallet-off.png') }}"
                                                 data-on-title="{{ translate('want_to_Turn_ON_Refund_to_Wallet_option') }}?"
                                                 data-off-title="{{ translate('Are_you_sure_you_want_to_turn_OFF_Wallet_option') }}?"
-                                                data-on-message="<p>{{ translate('If enabled, the Customer Wallet payment method will appear on the Admin Refund page when processing order refunds.') }}</p>"
-                                                data-off-message="<p>{{ translate('If disabled, the Customer Wallet payment method will not appear on the Admin Refund page during order refunds.') }}</p>">
+                                                data-on-message="<p>{{ translate('If_enabled,_the_Customer_Wallet_payment_method_will_appear_on_the_Admin_Refund_page_when_processing_order_refunds.') }}</p>"
+                                                data-off-message="<p>{{ translate('If_disabled,_the_Customer_Wallet_payment_method_will_not_appear_on_the_Admin_Refund_page_during_order_refunds.') }}</p>">
                                             <span class="switcher_control"></span>
                                         </label>
                                     </label>
@@ -89,7 +89,7 @@
                         <div class="bg-info bg-opacity-10 fs-12 px-12 py-10 text-dark rounded d-flex gap-2 align-items-center">
                             <i class="fi fi-sr-bulb text-info fs-16"></i>
                             <span>
-                                {{ translate('Set the refund validity to 0 days to disable the refund option for customers.') }}
+                                {{ translate('Set_the_refund_validity_to_0_days_to_disable_the_refund_option_for_customers.') }}
                             </span>
                         </div>
                     </div>

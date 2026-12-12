@@ -125,14 +125,14 @@ if ($zender && $zender->enabled) {
     );
 }
                     return response()->json([
-                        'message' => translate('otp_sent_successfully'),
+                        'message' => translate('OTP_sent_successfully'),
                         'resend_time'=> $otp_resend_time,
                     ], 200);
                 }
             }
         }
         return response()->json(['errors' => [
-            ['code' => 'not-found', 'message' => translate('user not found').'!']
+            ['code' => 'not-found', 'message' => translate('user_not_found').'!']
         ]], 403);
     }
 

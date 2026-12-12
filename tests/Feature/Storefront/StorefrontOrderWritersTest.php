@@ -58,6 +58,9 @@ class StorefrontOrderWritersTest extends TestCase
 
     private const REPOSITORY_ADD = 'App\Repositories\OrderRepository::add';
 
+    /** The one writer of a counter sale, which both panel tills call and nothing else may. */
+    private const TILL_SALE_WRITER = 'App\Services\Pos\TillSaleWriter::place';
+
     private const SELLER_POS = 'App\Http\Controllers\RestAPI\v3\seller\POSController::place_order';
 
     private const MATERIALIZER_CLASS = 'App\Services\SalesChannels\Dispatch\ChannelOrderMaterializer';
@@ -73,7 +76,10 @@ class StorefrontOrderWritersTest extends TestCase
      */
     private const CREATORS = [
         self::GENERATE_ORDER => ['OrderManager::generateOrder' => null],
-        self::REPOSITORY_ADD => ['OrderRepositoryInterface|OrderRepository::add' => null],
+        self::REPOSITORY_ADD => [
+            'OrderRepositoryInterface|OrderRepository::add' => [self::TILL_SALE_WRITER],
+            'TillSaleWriter::place' => null,
+        ],
         self::SELLER_POS => [],
         self::MATERIALIZER => [
             'ChannelOrderMaterializer::insertOrder' => [self::MATERIALIZER_CLASS . '::makeOrder'],

@@ -4,7 +4,6 @@ namespace App\Http\Requests;
 
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Rules\StoredFileNames;
-use App\Traits\CalculatorTrait;
 use App\Traits\ResponseHandler;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -12,14 +11,20 @@ use Illuminate\Validation\Validator;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
 
 use App\Http\Requests\Concerns\ChecksBrandEntitlement;
+use App\Http\Requests\Concerns\ChecksTheEnglishProductName;
+use App\Http\Requests\Concerns\ReadsThePostedDiscount;
+use App\Services\Catalog\UploadsAnInstallationWillTake;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Catalog\ProductVariantSku;
+use App\Services\Catalogue\PostedProductFigures;
 
 class ProductUpdateRequest extends FormRequest
 {
     use ChecksBrandEntitlement;
+    use ChecksTheEnglishProductName;
+    use ReadsThePostedDiscount;
 
-    use CalculatorTrait, ResponseHandler;
+    use ResponseHandler;
     use VatTaxManagement;
 
     protected $stopOnFirstFailure = true;
@@ -60,6 +65,11 @@ class ProductUpdateRequest extends FormRequest
             'unit' => 'required_if:product_type,==,physical',
             'unit_price' => 'required|numeric|gt:0',
             'discount' => 'required|gt:-1',
+            // The two words both panels' selects offer, which is the bound the seller API twin of this form
+            // (`API/v3/Product{Add,Update}Request`) has always asked for. Unbounded, a plain POST wrote a third word into
+            // products.discount_type, where every reader then treats it as `flat` because `getDiscountAmount` branches on
+            // `== 'percent'` -- and a missing one crashed the price check in `after()` before any refusal was produced.
+            'discount_type' => 'required|in:percent,flat',
             'shipping_cost' => 'required_if:product_type,==,physical|gt:-1',
             'minimum_order_qty' => 'required|numeric|min:1',
             'code' => [
@@ -81,22 +91,25 @@ class ProductUpdateRequest extends FormRequest
             'existing_images' => [new StoredFileNames()],
             'existing_preview_file' => [new StoredFileNames()],
             'existing_meta_image' => [new StoredFileNames()],
-        ] + StoredFileNames::forColorImages(fields: array_keys($this->all()));
+        ] + StoredFileNames::forColorImages(fields: array_keys($this->all()))
+          + PostedProductFigures::rules(fields: array_keys($this->all()));
     }
 
     public function messages(): array
     {
         return [
             'name.required' => translate('Product name is required!'),
-            'category_id.required' => translate('Category  is required!'),
-            'unit.required_if' => translate('Unit  is required!'),
+            'category_id.required' => translate('category  is required!'),
+            'unit.required_if' => translate('unit_is_required!'),
             'code.max' => translate('please_ensure_your_code_does_not_exceed_20_characters'),
             'code.min' => translate('code_with_a_minimum_length_requirement_of_6_characters'),
-            'minimum_order_qty.required' => translate('Minimum order quantity is required!'),
-            'minimum_order_qty.min' => translate('Minimum order quantity must be positive!'),
+            'minimum_order_qty.required' => translate('minimum_order_quantity_is_required!'),
+            'minimum_order_qty.min' => translate('minimum_order_quantity_must_be_positive!'),
             // 'digital_file_ready.mimes' => 'Ready product upload must be a file of type: pdf, zip, jpg, jpeg, png, gif.',
-            'digital_product_type.required_if' => translate('Digital product type is required!'),
+            'digital_product_type.required_if' => translate('digital_product_type_is_required!'),
             'shipping_cost.required_if' => translate('Shipping Cost is required!'),
+            'discount_type.required' => translate('discount_type_is_required') . '!',
+            'discount_type.in' => translate('select_Discount_Type'),
             'video_url.url' => translate('please_provide_a_valid_video_url'),
         ];
     }
@@ -121,6 +134,7 @@ class ProductUpdateRequest extends FormRequest
     {
         return [
             function (Validator $validator) {
+                $uploads = app(UploadsAnInstallationWillTake::class);
                 $this->validateBrandEntitlement($validator);
                 $this->refuseVariantSkusAlreadyInUse($validator);
 
@@ -171,17 +185,13 @@ class ProductUpdateRequest extends FormRequest
                     );
                 }
 
-                if ($this['product_type'] == 'physical' && $this['unit_price'] <= $this->getDiscountAmount(price: $this['unit_price'], discount: $this['discount'], discountType: $this['discount_type'])) {
+                if ($this['product_type'] == 'physical' && $this['unit_price'] <= $this->theDiscountOff(price: $this['unit_price'])) {
                     $validator->errors()->add(
                         'unit_price', translate('discount_can_not_be_more_or_equal_to_the_price') . '!'
                     );
                 }
 
-                if (is_null($this['name'][array_search('EN', $this['lang'])])) {
-                    $validator->errors()->add(
-                        'name', translate('name_field_is_required') . '!'
-                    );
-                }
+                $this->refuseAProductWithNoEnglishName($validator);
 
                 if ($this->has('colors_active') && $this->has('colors') && count($this['colors']) > 0) {
                     $databaseColorImages = $product['color_image'] ? json_decode($product['color_image'], true) : [];
@@ -278,7 +288,7 @@ class ProductUpdateRequest extends FormRequest
                                 $validator->errors()->add(
                                     'variation_price', translate('Variation_price_are_required') . '!'
                                 );
-                            } else if ($this[$requestKey] <= $this->getDiscountAmount(price: $this[$requestKey] ?? 0, discount: $this['discount'], discountType: $this['discount_type'])) {
+                            } else if ($this[$requestKey] <= $this->theDiscountOff(price: $this[$requestKey])) {
                                 $validator->errors()->add(
                                     'variation_price', translate('discount_can_not_be_more_or_equal_to_the_variation_price') . '!'
                                 );
@@ -326,21 +336,15 @@ class ProductUpdateRequest extends FormRequest
                             $this['product_type'] === 'digital' &&
                             $this->hasFile('digital_files')
                         ) {
-                            $maxFileSize = 10 * 1024 * 1024; // 10 MB
-
                             foreach ($this->file('digital_files') as $index => $file) {
                                 if (!$file) {
                                     continue;
                                 }
 
                                 $extension = strtolower($file->getClientOriginalExtension());
-                                $fileSize = $file->getSize();
 
-                                if ($fileSize > $maxFileSize) {
-                                    $validator->errors()->add(
-                                        "digital_files.$index",
-                                        translate('File_size_exceeds_the_maximum_limit_of_10MB') . '!'
-                                    );
+                                if ($uploads->theUploadIsOverTheInstallationsLimit(file: $file)) {
+                                    $validator->errors()->add("digital_files.$index", $uploads->theLimitTheInstallationHas());
                                 }
 
                                 if (in_array($extension, $disallowedExtensions)) {
@@ -394,16 +398,11 @@ class ProductUpdateRequest extends FormRequest
 
                     if ($this['product_type'] === 'digital' && $this['digital_product_type'] === 'ready_product' && $this->hasFile('digital_file_ready')) {
 
-                        $maxFileSize = getFileUploadMaxSize(type:'file', unit: 'kb');
                         $file = $this->file('digital_file_ready');
                         $extension = strtolower($file->getClientOriginalExtension());
-                        $fileSize = $file->getSize() / 1024;
 
-                        if ($fileSize > $maxFileSize) {
-                            $validator->errors()->add(
-                                'digital_file_ready',
-                                translate('File_size_exceeds_the_maximum_limit_of_').getFileUploadMaxSize(type:'file') . '!'
-                            );
+                        if ($uploads->theUploadIsOverTheInstallationsLimit(file: $file)) {
+                            $validator->errors()->add('digital_file_ready', $uploads->theLimitTheInstallationHas());
                         }
 
                         if (in_array($extension, $disallowedExtensions)) {
@@ -420,7 +419,7 @@ class ProductUpdateRequest extends FormRequest
                                 $validator->errors()->add(
                                     'variation_price', translate('Digital_variation_price_are_required') . '!'
                                 );
-                            } else if ($digitalPrice <= $this->getDiscountAmount(price: $digitalPrice, discount: $this['discount'], discountType: $this['discount_type'])) {
+                            } else if ($digitalPrice <= $this->theDiscountOff(price: $digitalPrice)) {
                                 $validator->errors()->add(
                                     'variation_price', translate('discount_can_not_be_more_or_equal_to_the_digital_variation_price') . '!'
                                 );
@@ -429,23 +428,14 @@ class ProductUpdateRequest extends FormRequest
                     }
                 }
 
-                if ($this['preview_file']) {
-                    $maxFileSize = 10 * 1024 * 1024; // 10 MB
-                    $extension = strtolower($this['preview_file']->getClientOriginalExtension());
-                    $fileSize = $this['preview_file']->getSize();
-
-                    if ($fileSize > $maxFileSize) {
-                        $validator->errors()->add(
-                            'files',
-                            translate('File_size_exceeds_the_maximum_limit_of_10MB') . '!'
-                        );
-                    } elseif (in_array($extension, $disallowedExtensions)) {
-                        $validator->errors()->add(
-                            'files',
-                            translate('Files_with_extensions_like') .
-                            ' (' . implode(', ', array_map(fn($ext) => '.' . $ext, $disallowedExtensions)) . ') ' .
-                            translate('are_not_supported') . '!'
-                        );
+                // Read as a FILE: `$this['preview_file']` is whatever the post carried, so a plain string in that field called
+                // getClientOriginalExtension() on a string, which is a 500 from the check that exists to refuse the file.
+                $previewFile = $this->file('preview_file');
+                if ($previewFile) {
+                    if ($uploads->theUploadIsOverTheInstallationsLimit(file: $previewFile)) {
+                        $validator->errors()->add('files', $uploads->theLimitTheInstallationHas());
+                    } elseif ($uploads->theUploadsExtensionIsRefused(file: $previewFile)) {
+                        $validator->errors()->add('files', $uploads->theExtensionsNoUploadMayCarry());
                     }
                 }
 

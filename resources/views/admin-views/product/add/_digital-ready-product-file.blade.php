@@ -2,7 +2,7 @@
     <div class="mb-20">
         <h2 class="mb-1 d-flex gap-1">{{ translate('File_Upload') }} <span class="text-danger">*</span></h2>
         <p class="fs-12 mb-0">
-            {{ translate('Upload the product file that customers will receive after purchase.') }}
+            {{ translate('Upload_the_product_file_that_customers_will_receive_after_purchase.') }}
         </p>
     </div>
     <div class="row g-4">

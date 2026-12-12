@@ -228,7 +228,7 @@
             </span>
         </span>
     @else
-        <x-k.badge tone="danger">{{ translate('customer_not_found') }}</x-k.badge>
+        <x-k.badge tone="danger">{{ translate('Customer_not_found!') }}</x-k.badge>
     @endif
 </td>
 <td style="color: #000000;">
@@ -278,7 +278,7 @@
                             <div class="k-table__actions">
                                 @if ($order->edited_status == 1 && $order?->edit_return_amount > 0)
                                     <button type="button" class="k-btn k-btn--ghost k-btn--sm k-btn--icon"
-                                            title="{{ translate('return_amount') }}"
+                                            title="{{ translate('Return_Amount') }}"
                                             data-bs-toggle="modal" data-bs-target="#returnDueAmountModal-{{ $order['id'] }}">
                                         <x-k.icon name="refresh" :size="15" />
                                     </button>

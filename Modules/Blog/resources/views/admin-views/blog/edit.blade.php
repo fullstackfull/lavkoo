@@ -74,7 +74,7 @@
                                    maxlength="50"
                                >
                                <div class="d-flex justify-content-end">
-                                   <small class="text-muted" id="writer-counter">{{ translate('Max 50 characters') }}</small>
+                                   <small class="text-muted" id="writer-counter">{{ translate('Max_50_characters') }}</small>
                                </div>
                            </div>
                             <div class="form-group mb-0">

@@ -1059,7 +1059,7 @@ class UserProfileController extends Controller
         })->first();
 
         if (!$order_details) {
-            Toastr::error(translate('invalid_order!'));
+            Toastr::error(translate('invalid_order'));
             return redirect('/');
         }
 

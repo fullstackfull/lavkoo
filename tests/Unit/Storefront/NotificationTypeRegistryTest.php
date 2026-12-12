@@ -88,7 +88,7 @@ class NotificationTypeRegistryTest extends TestCase
     {
         $code = <<<'PHP'
             <?php
-            $payload = ['title' => translate('x'), 'order_details_id' => $data['order_details_id'] ?? '', 'type' => 'flash_sale'];
+            $payload = ['title' => translate('X'), 'order_details_id' => $data['order_details_id'] ?? '', 'type' => 'flash_sale'];
             $notification['type'] = 'campaign';
             $audit = ['subject' => ['type' => 'seller', 'id' => 1]];
             public const TYPE = 'beacon';

@@ -30,6 +30,8 @@ Read-only static survey of the stack tip (`gcc/p1-payment-callback-storefront`, 
 
 Dead code, not counted: `Requests/API/v3/ProductAddRequest.php:42` and `ProductUpdateRequest.php:46` repeat the rule but are imported and never type-hinted.
 
+> Correction, 2026-12-12: those two classes were deleted, so there is now nothing uncounted to name. The count of eight entry points this map rests on is unchanged, because they were never among them.
+
 A1 to A8 are loud and safe (a validation error), and are the eight independent entry points to change: one missed keeps refusing a shared code on that path. A10 is fail-closed: an M5azn item whose SKU or barcode exists in the Saudi catalogue is parked `needs_review: sku_or_barcode_already_used_by_another_product` and never auto-imports as a Kuwaiti product.
 
 ## B. Bulk import

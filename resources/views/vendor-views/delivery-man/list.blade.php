@@ -34,9 +34,9 @@
                     <div class="dropdown-menu dropdown-menu-right rounded mt-1 py-2 w-100 min-w-200"
                          aria-labelledby="exportDropdown">
                         @php($deliveryManSortOptions = [
-                            'latest' => translate('Default') . ' (' . translate('Recent created') . ')',
-                            'oldest' => translate('Show Older First'),
-                            'rating' => translate('Top Delivery Man'),
+                            'latest' => translate('Default') . ' (' . translate('Recent_Created') . ')',
+                            'oldest' => translate('Show_Older_First'),
+                            'rating' => translate('top_Delivery_Man'),
                         ])
                         @foreach($deliveryManSortOptions as $sortKey => $sortLabel)
                             @php($sortActive = $sortKey === 'latest' ? (empty(request('sort_by')) || request('sort_by') == 'latest') : request('sort_by') == $sortKey)

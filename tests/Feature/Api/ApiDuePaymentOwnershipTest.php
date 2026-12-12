@@ -332,7 +332,7 @@ class ApiDuePaymentOwnershipTest extends ApiAddressTestCase
     {
         $response = $this->asCustomer($this->owner)->postJson(self::OFFLINE, $this->offlineRequest(self::CUSTOMER_ORDER));
 
-        $response->assertOk()->assertExactJson(['message' => translate('Payment_Method_Updated')]);
+        $response->assertOk()->assertExactJson(['message' => translate('payment_method_updated')]);
         $history = DB::table('order_edit_histories')->where('order_id', self::CUSTOMER_ORDER)->first();
         $this->assertSame('offline_payment', $history->order_due_payment_method);
         $this->assertSame('paid by transfer', $history->order_due_payment_note);
@@ -371,7 +371,7 @@ class ApiDuePaymentOwnershipTest extends ApiAddressTestCase
         $this->assertSame('cash_on_delivery', DB::table('order_edit_histories')->where('order_id', self::GUEST_ORDER)->value('order_due_payment_method'));
 
         $this->postJson(self::OFFLINE, $this->offlineRequest(self::GUEST_ORDER, ['guest_id' => (string) self::GUEST_ID]))
-            ->assertOk()->assertExactJson(['message' => translate('Payment_Method_Updated')]);
+            ->assertOk()->assertExactJson(['message' => translate('payment_method_updated')]);
         $this->assertSame('offline_payment', DB::table('order_edit_histories')->where('order_id', self::GUEST_ORDER)->value('order_due_payment_method'));
     }
 

@@ -29,6 +29,19 @@
  * The documents name several heads per repository, the reports having been written over weeks, and this pins to the first one the directory
  * names. That is the simplification this repository's own check has always made, and it is why the report prints which SHA it used.
  *
+ * ### And the record, for a job that will never hold them
+ *
+ * A checkout is only ever at hand in a session that cloned all three, so for as long as that was the only way, a fifth of the citations
+ * were followed by a person and by no run. `--record=docs/gcc/app-repository-citations.json` is that reading, written down: per repository
+ * the SHA its citations are pinned to, and per cited path the number of lines the file had AT that SHA. With it a job holding this
+ * repository alone follows every citation -- the path has to be in the record and the line has to be inside the recorded length -- so a
+ * citation of a Flutter file that is nowhere, or of a line past the end of one, fails in CI as this repository's own always has.
+ *
+ * What the record cannot do is confirm itself: its lengths are true of the checkouts it was written from, and a session that holds them
+ * checks it against them (`--repo-root` wins over the record, and the test asserts the two agree). `--write-record=<path>` writes it, and
+ * refuses unless every citation it would record was followed in that run from a real checkout -- so the record is only ever the result of
+ * a check that passed, never a way of declaring one.
+ *
  * ## What it does NOT follow, so that its own count is not read wider than it is
  *
  * A citation here is `<repo>:<path>:<line>`. A tracker criterion that names its evidence as a CLASS -- `ATopUpCreditsWhatWasPaidTest
@@ -43,8 +56,9 @@
  * `<repo>:<path>:<line>` and a VERIFIED / INFERRED / UNKNOWN tag, and how many cite only an evidence annex (`E02 §5`). That is a measurement
  * and not a failure: the reports are historical, and the gap is recorded against the requirement that asked for it (M3-03).
  *
- * Usage: `php docs/gcc/tools/check_citations.php [--dir=docs/gcc] [--base=<sha>] [--repo-root=<repo>=<path>] [--json]`, where `--dir` may
- * also be one .md file. Exit 1 when a citation cannot be followed, 2 when an option names no repository of this programme.
+ * Usage: `php docs/gcc/tools/check_citations.php [--dir=docs/gcc] [--base=<sha>] [--repo-root=<repo>=<path>] [--record=<path>]
+ * [--write-record=<path>] [--json]`, where `--dir` may also be one .md file. Exit 1 when a citation cannot be followed, 2 when an option
+ * names no repository of this programme or `--write-record` is asked for a reading it must not write down.
  */
 
 const REPOSITORIES = ['lavkoo', 'lavkooapp', 'lavkooappseller'];
@@ -63,7 +77,7 @@ const OWN_REPOSITORY = 'lavkoo';
  */
 const DOCUMENT_PATHS = ['docs/', 'CLAUDE.md', '.claude/'];
 
-$options = getopt('', ['dir::', 'base::', 'json', 'repo-root::']) ?: [];
+$options = getopt('', ['dir::', 'base::', 'json', 'repo-root::', 'record::', 'write-record::']) ?: [];
 $root = dirname(__DIR__, 3);
 $directory = $options['dir'] ?? 'docs/gcc';
 
@@ -75,7 +89,13 @@ $bases[OWN_REPOSITORY] = $options['base'] ?? $bases[OWN_REPOSITORY] ?? null;
 
 $citations = citationsIn($read);
 $resolvers = resolvers(roots: repositoryRoots($root, $options), bases: $bases);
+$resolvers += recordedResolvers(record: isset($options['record']) ? readRecord((string) $options['record']) : []);
 $faults = unresolved($resolvers, $citations);
+
+if (isset($options['write-record'])) {
+    writeRecord(path: (string) $options['write-record'], resolvers: $resolvers, citations: $citations, faults: $faults);
+    exit(0);
+}
 $rows = rowCoverage($read);
 
 $report = [
@@ -236,6 +256,16 @@ function unresolved(array $resolvers, array $citations): array
             continue;
         }
 
+        if (isset($resolver['recorded'])) {
+            $fault = againstTheRecord($citation, $resolver['recorded']);
+
+            if ($fault !== null) {
+                $faults[] = $fault;
+            }
+
+            continue;
+        }
+
         if ($resolver['sha'] === null || citesADocument($citation['path'])) {
             if (!file_exists($resolver['root'] . '/' . $citation['path'])) {
                 $faults[] = "{$citation['document']}: {$citation['repository']}:{$citation['path']} is in the working tree neither";
@@ -286,6 +316,158 @@ function treeAt(string $root, string $sha): array
     exec('git -C ' . escapeshellarg($root) . ' ls-tree -r --name-only ' . escapeshellarg($sha), $tree);
 
     return array_fill_keys($tree, true);
+}
+
+/**
+ * The record of a repository this clone has not got: what its cited paths were, at the SHA its citations are pinned to.
+ *
+ * @return array<string, array{sha: string, files: array<string, int>, documents: array<string, true>}>
+ */
+function readRecord(string $path): array
+{
+    $read = $path === '' ? '' : (str_starts_with($path, '/') ? $path : dirname(__DIR__, 3) . '/' . $path);
+
+    if ($read === '' || !is_file($read)) {
+        fwrite(STDERR, "--record={$path}: no such file\n");
+        exit(2);
+    }
+
+    $written = json_decode((string) file_get_contents($read), true);
+
+    if (!is_array($written) || !is_array($written['repositories'] ?? null)) {
+        fwrite(STDERR, "--record={$path}: expected an object with a `repositories` member\n");
+        exit(2);
+    }
+
+    $record = [];
+
+    foreach ($written['repositories'] as $repository => $recorded) {
+        if (!in_array($repository, REPOSITORIES, true) || !is_array($recorded) || !is_string($recorded['sha'] ?? null)) {
+            fwrite(STDERR, "--record={$path}: `{$repository}` is not a repository of this programme with a recorded sha\n");
+            exit(2);
+        }
+
+        $record[$repository] = [
+            'sha' => $recorded['sha'],
+            'files' => array_map(static fn ($lines): int => (int) $lines, (array) ($recorded['files'] ?? [])),
+            'documents' => array_fill_keys((array) ($recorded['documents'] ?? []), true),
+        ];
+    }
+
+    return $record;
+}
+
+/**
+ * The resolvers the record stands in for. A repository with a checkout is not one of them: `+=` at the call site keeps the checkout, which
+ * is the stronger reading and the one that can contradict the record.
+ *
+ * @param array<string, array{sha: string, files: array<string, int>, documents: array<string, true>}> $record
+ * @return array<string, array{root: string, sha: string|null, how: string, recorded: array<string, mixed>}>
+ */
+function recordedResolvers(array $record): array
+{
+    $resolvers = [];
+
+    foreach ($record as $repository => $recorded) {
+        $resolvers[$repository] = [
+            'root' => '',
+            'sha' => $recorded['sha'],
+            'how' => 'recorded at ' . $recorded['sha'] . ' (no checkout of it here)',
+            'recorded' => $recorded,
+        ];
+    }
+
+    return $resolvers;
+}
+
+/**
+ * The fault a citation has against the record, or null. A path the record does not hold is a fault: the record is written from a run that
+ * followed every citation, so a path missing from it is a citation written since and never followed.
+ *
+ * @param array<string, mixed> $citation
+ * @param array{sha: string, files: array<string, int>, documents: array<string, true>} $recorded
+ */
+function againstTheRecord(array $citation, array $recorded): ?string
+{
+    $file = $citation['repository'] . ':' . $citation['path'];
+    $where = "{$citation['document']}: {$file}";
+
+    if (citesADocument($citation['path'])) {
+        return isset($recorded['documents'][$citation['path']])
+            ? null
+            : "{$where} is in no checkout the record was written from";
+    }
+
+    if (!isset($recorded['files'][$citation['path']])) {
+        return "{$where} is not in the record of {$recorded['sha']} (no checkout of it here to read it from)";
+    }
+
+    $lines = $recorded['files'][$citation['path']];
+
+    return $citation['to'] > $lines
+        ? "{$where}:{$citation['from']}-{$citation['to']} is past the end of the file recorded at {$recorded['sha']} ({$lines} lines)"
+        : null;
+}
+
+/**
+ * Write the record, or refuse. It may only be written from a run that FOLLOWED what it is about to record, from a real checkout pinned to
+ * the SHA the documents name: a record written from a weaker reading would say a citation was followed when it was counted.
+ *
+ * @param array<string, array<string, mixed>> $resolvers
+ * @param list<array<string, mixed>> $citations
+ * @param list<string> $faults
+ */
+function writeRecord(string $path, array $resolvers, array $citations, array $faults): void
+{
+    if ($faults !== []) {
+        fwrite(STDERR, '--write-record: ' . count($faults) . " citations could not be followed in this run, so there is no passing reading to record\n");
+        exit(2);
+    }
+
+    $record = [];
+
+    foreach ($citations as $citation) {
+        $repository = $citation['repository'];
+
+        if ($repository === OWN_REPOSITORY) {
+            continue;
+        }
+
+        $resolver = $resolvers[$repository] ?? null;
+
+        if ($resolver === null || isset($resolver['recorded']) || $resolver['sha'] === null) {
+            fwrite(STDERR, "--write-record: {$repository} is cited and was not followed from a checkout pinned to the sha the documents name\n");
+            exit(2);
+        }
+
+        $record[$repository]['sha'] = $resolver['sha'];
+
+        if (citesADocument($citation['path'])) {
+            $record[$repository]['documents'][$citation['path']] = true;
+
+            continue;
+        }
+
+        $record[$repository]['files'][$citation['path']] ??= linesAt($resolver['root'], $resolver['sha'], $citation['path']);
+    }
+
+    foreach ($record as $repository => $recorded) {
+        $files = $recorded['files'] ?? [];
+        ksort($files);
+        $documents = array_keys($recorded['documents'] ?? []);
+        sort($documents);
+        $record[$repository] = ['sha' => $recorded['sha'], 'documents' => $documents, 'files' => $files];
+    }
+
+    ksort($record);
+
+    file_put_contents($path, json_encode([
+        'why' => 'What the citations of the app repositories pointed at, so a job holding this repository alone can follow them. Written by '
+            . 'docs/gcc/tools/check_citations.php --write-record from a run that followed every one of them against a real checkout; never by hand.',
+        'files' => 'path => the number of lines the file had at `sha`, as `git cat-file blob <sha>:<path> | wc -l` counts them.',
+        'documents' => 'Paths this programme itself wrote, resolved against the working tree rather than the commit the CODE was read at.',
+        'repositories' => $record,
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
 }
 
 function citesADocument(string $path): bool

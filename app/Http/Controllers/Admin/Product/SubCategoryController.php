@@ -113,14 +113,14 @@ class SubCategoryController extends BaseController
         $this->categoryRepo->update(id: $request['id'], data: $dataArray);
         $this->translationRepo->update(request: $request, model: 'App\Models\Category', id: $request['id']);
 
-        ToastMagic::success(translate('Sub_Category_Updated_Successfully'));
+        ToastMagic::success(translate('Sub_Category_updated_successfully'));
         return response()->json();
     }
 
     public function delete(Request $request): JsonResponse
     {
         $this->categoryRepo->delete(params: ['id' => $request['id']]);
-        return response()->json(['message' => translate('Deleted_Successfully')]);
+        return response()->json(['message' => translate('deleted_successfully')]);
     }
 
     public function getExportList(Request $request): BinaryFileResponse

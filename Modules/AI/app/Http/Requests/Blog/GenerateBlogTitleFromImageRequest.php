@@ -22,7 +22,7 @@ class GenerateBlogTitleFromImageRequest extends FormRequest
 
     public function messages(): array{
         return [
-            'description.string' => 'Description must be a string.',
+            'description.string' => translate('Description must be a string.'),
             'image.image' => translate('The uploaded file must be an image.'),
             'image.mimes' => translate('Only'.getFileUploadFormats(skip: '.svg', asMessage: 'true'). 'are_allowed'),
             'image.max' => translate('Image size must not exceed 1MB.'),

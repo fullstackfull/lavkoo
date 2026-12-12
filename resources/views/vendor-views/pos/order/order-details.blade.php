@@ -360,7 +360,7 @@
                                             <td class="text-end">
                                                 <strong>{{ translate('total') }}</strong>
                                                 <span class="fs-10 fw-medium">
-                                                        {{ (($orderTotalPriceSummary['tax_model'] ?? '') == 'include') ? '('. translate('Tax_: _Inc.').')' : '' }}
+                                                        {{ (($orderTotalPriceSummary['tax_model'] ?? '') == 'include') ? '('. translate('Tax_:_Inc.').')' : '' }}
                                                     </span>
                                             </td>
                                             <td class="text-end title-color">
@@ -427,7 +427,7 @@
                                 <div class="d-flex gap-2 alert alert-soft-warning mt-3 mb-0" role="alert">
                                     <i class="fi fi-sr-info"></i>
                                     <p class="fs-12 mb-0 text-dark">
-                                        {{ translate('This order was placed with the inhouse shipping method and must be delivered using the shipping option selected by the customer during checkout.') }}
+                                        {{ translate('This_order_was_placed_with_the_inhouse_shipping_method_and_must_be_delivered_using_the_shipping_option_selected_by_the_customer_during_checkout.') }}
                                     </p>
                                 </div>
                             @endif
@@ -477,9 +477,9 @@
                                     </label>
                                     <select class="form-control text-capitalize js-select2-custom"
                                             name="delivery_man_id" id="addDeliveryMan"
-                                            data-placeholder="{{ translate('Select Deliveryman') }}"
+                                            data-placeholder="{{ translate('Select_Deliveryman') }}"
                                             data-order-id="{{$order['id']}}" {{ $order->order_status == 'delivered'? 'disabled' : '' }}>
-                                        <option value="" readonly>--{{ translate('Select Deliveryman') }}--
+                                        <option value="" readonly>--{{ translate('Select_Deliveryman') }}--
                                         </option>
                                         @foreach(($deliveryMen ?? []) as $deliveryMan)
                                             <option

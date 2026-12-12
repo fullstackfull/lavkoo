@@ -131,7 +131,17 @@ class StorefrontShippingTypeTest extends TestCase
         $this->assertSame('product_wise', $this->inStorefront('KW', fn () => $reader->cacheInHouseShippingType()));
     }
 
-    /** The flat referral discount is an amount typed in the platform's money (a dollar label), so it is 0 on a storefront with its own currency. */
+    /**
+     * The flat referral discount is an amount typed in the platform's money (a dollar label), so it is 0 on a storefront with its own
+     * currency.
+     *
+     * `$amountType` is `referral_customers.customer_discount_amount_type`, and the only two values anything writes to it are `percentage`
+     * and `flat`: the admin form's own two options (`admin-views/customer/customer-settings.blade.php`), which
+     * `CustomerUpdateSettingsRequest` validates `in:percentage,flat`, and `percentage` again as
+     * `ReferByEarnCustomerService::addReferralCustomerData()`'s default. This case was first written with `amount`, which is the
+     * `coupons.discount_type` vocabulary and not this column's; it read as flat only because the order writer's half of the rule treated
+     * everything that was not `percentage` as an amount.
+     */
     private function referral(string $amountType): object
     {
         return (object) [
@@ -145,7 +155,7 @@ class StorefrontShippingTypeTest extends TestCase
 
     public function test_the_flat_referral_discount_is_the_platforms_everywhere_but_on_a_storefront_with_its_own_currency(): void
     {
-        $flat = $this->referral(amountType: 'amount');
+        $flat = $this->referral(amountType: 'flat');
 
         $this->assertEqualsWithDelta(5.0, OrderManager::redeemReferralDiscount($flat, 200, 100), 0.000001, 'no storefront');
         $this->assertEqualsWithDelta(5.0, $this->inStorefront('SA', fn () => OrderManager::redeemReferralDiscount($flat, 200, 100)), 0.000001);

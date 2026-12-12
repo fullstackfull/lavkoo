@@ -21,7 +21,8 @@ class ShippingMethodRequest extends FormRequest
         return [
             'title' => 'required|max:200',
             'duration' => 'required',
-            'cost' => 'numeric'
+            // Money a customer pays: `numeric` was asked here from the first commit and a bound never was. ShippingMethod::COST_RULES.
+            'cost' => ShippingMethod::COST_RULES,
         ];
     }
 

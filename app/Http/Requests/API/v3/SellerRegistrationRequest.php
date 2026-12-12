@@ -59,29 +59,29 @@ class SellerRegistrationRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'email.required' => translate('Email is required.'),
-            'email.unique' => translate('This email is already registered.'),
-            'phone.unique' => translate('This phone number is already registered.'),
-            'password.min' => translate('Password must be at least 8 characters.'),
+            'email.required' => translate('email_is_required'),
+            'email.unique' => translate('This_email_is_already_registered.'),
+            'phone.unique' => translate('This_phone_number_is_already_registered.'),
+            'password.min' => translate('Password_must_be_at_least_8_characters.'),
 
-            'image.required' => translate('Profile image is required.'),
-            'image.mimes' => translate('The profile image must be a file of type: ') . getFileUploadFormats(skip: ['.svg', '.gif'], asMessage: true),
-            'image.max' => translate('The profile image may not be greater than ') . getFileUploadMaxSize() . ' MB.',
+            'image.required' => translate('profile_image_is_required'),
+            'image.mimes' => translate('The_profile_image_must_be_a_file_of_type:_') . getFileUploadFormats(skip: ['.svg', '.gif'], asMessage: true),
+            'image.max' => translate('The_profile_image_may_not_be_greater_than_') . getFileUploadMaxSize() . ' MB.',
 
-            'logo.required' => translate('Shop logo is required.'),
-            'logo.mimes' => translate('The logo must be a file of type: ') . getFileUploadFormats(skip: ['.svg', '.gif'], asMessage: true),
-            'logo.max' => translate('The logo may not be greater than ') . getFileUploadMaxSize() . ' MB.',
+            'logo.required' => translate('shop_logo_is_required'),
+            'logo.mimes' => translate('The_logo_must_be_a_file_of_type:_') . getFileUploadFormats(skip: ['.svg', '.gif'], asMessage: true),
+            'logo.max' => translate('The_logo_may_not_be_greater_than_') . getFileUploadMaxSize() . ' MB.',
 
-            'banner.required' => translate('Shop banner is required.'),
-            'banner.mimes' => translate('The banner must be a file of type: ') . getFileUploadFormats(skip: ['.svg'], asMessage: true),
-            'banner.max' => translate('The banner may not be greater than ') . getFileUploadMaxSize() . ' MB.',
+            'banner.required' => translate('Shop_banner_is_required.'),
+            'banner.mimes' => translate('The_banner_must_be_a_file_of_type:_') . getFileUploadFormats(skip: ['.svg'], asMessage: true),
+            'banner.max' => translate('The_banner_may_not_be_greater_than_') . getFileUploadMaxSize() . ' MB.',
 
-            'bottom_banner.mimes' => translate('The bottom banner must be a file of type: ') . getFileUploadFormats(skip: ['.svg'], asMessage: true),
-            'bottom_banner.max' => translate('The bottom banner may not be greater than ') . getFileUploadMaxSize() . ' MB.',
+            'bottom_banner.mimes' => translate('The_bottom_banner_must_be_a_file_of_type:_') . getFileUploadFormats(skip: ['.svg'], asMessage: true),
+            'bottom_banner.max' => translate('The_bottom_banner_may_not_be_greater_than_') . getFileUploadMaxSize() . ' MB.',
 
-            'tin_expire_date.after_or_equal' => translate('TIN expiry date must be today or later.'),
-            'tin_certificate.mimes' => translate('The tin certificate must be a file of type: ') . getFileUploadFormats(skip: ['.png', '.gif', '.svg'], asMessage: true) . getFileUploadFormats(type: 'file', skip: ['.txt'], asMessage: 'true'),
-            'tin_certificate.max' => translate('The tin certificate may not be greater than ') . getFileUploadMaxSize() . ' MB.',
+            'tin_expire_date.after_or_equal' => translate('TIN_expiry_date_must_be_today_or_later.'),
+            'tin_certificate.mimes' => translate('The_tin_certificate_must_be_a_file_of_type:_') . getFileUploadFormats(skip: ['.png', '.gif', '.svg'], asMessage: true) . getFileUploadFormats(type: 'file', skip: ['.txt'], asMessage: 'true'),
+            'tin_certificate.max' => translate('The_tin_certificate_may_not_be_greater_than_') . getFileUploadMaxSize() . ' MB.',
         ];
     }
 

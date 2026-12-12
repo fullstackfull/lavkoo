@@ -28,6 +28,16 @@ use Illuminate\Support\Carbon;
 class ShippingMethod extends Model
 {
     /**
+     * What an order-wise delivery charge may be set to. Its six writers -- the two panels' FormRequests and the seller app's four routes --
+     * every one asked `numeric` and not one asked for a bound, so a charge below zero was stored as typed and came off the bill:
+     * {@see \App\Utils\CartManager::get_shipping_cost()} adds the cart's own `cart_shippings` row to the per-line charges with no clamp.
+     *
+     * Not `required`, which is the question those six writers already answered and a different one from what the figure may hold: a method
+     * posted with no cost at all stays the free method it has always been.
+     */
+    public const COST_RULES = ['numeric', 'min:0'];
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var array

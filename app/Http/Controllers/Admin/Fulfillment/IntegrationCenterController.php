@@ -8,6 +8,7 @@ use App\Enums\Fulfillment\CitySyncVerdict;
 use App\Enums\Fulfillment\FulfillmentStatus;
 use App\Enums\Fulfillment\ProviderCode;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Models\ProviderApiLog;
 use App\Models\ProviderFulfillment;
 use App\Models\ProviderSyncState;
@@ -53,6 +54,7 @@ class IntegrationCenterController extends Controller
         private readonly TorodInvoiceRoundTrip $invoiceRoundTrip,
         private readonly TorodStockConfirmation $stockConfirmation,
     ) {
+        $this->middleware(ScopeIntegrationsToStaffCountries::class);
     }
 
     public function index(Request $request): View

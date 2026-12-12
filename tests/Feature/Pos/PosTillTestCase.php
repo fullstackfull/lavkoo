@@ -104,8 +104,8 @@ abstract class PosTillTestCase extends TestCase
         return $till === self::ADMIN_TILL ? '/admin/pos/order-place' : '/vendor/pos/order-place';
     }
 
-    /** A physical product on the shelf, owned by whichever panel's till will sell it. */
-    protected function shelfProduct(int $id, int $stock, string $till = self::ADMIN_TILL, float $price = 100.0, ?string $variation = null): void
+    /** A product on the shelf, physical unless another type is named, owned by whichever panel's till will sell it. */
+    protected function shelfProduct(int $id, int $stock, string $till = self::ADMIN_TILL, float $price = 100.0, ?string $variation = null, string $productType = 'physical'): void
     {
         DB::table('products')->insert([
             'id' => $id,
@@ -116,9 +116,15 @@ abstract class PosTillTestCase extends TestCase
             'user_id' => $till === self::ADMIN_TILL ? 0 : self::SELLER_ID,
             'seller_id' => $till === self::ADMIN_TILL ? 1 : 2,
             'seller_is' => $till === self::ADMIN_TILL ? 'admin' : 'seller',
-            'product_type' => 'physical',
+            'product_type' => $productType,
             'current_stock' => $stock,
             'unit_price' => $price,
+            // No discount, declared the way every storefront fixture declares it. `products.discount_type` is nullable in the
+            // harness as it is in production's dump, and the quick view's variant price asks for it as a string
+            // (`getProductPriceByType(type: 'discount_type')` returns `string|int|float`), so a shelf left with a null there is a
+            // fixture that cannot be priced rather than a product a cashier could meet.
+            'discount' => 0,
+            'discount_type' => 'flat',
             'variation' => $variation ?? json_encode([]),
             'choice_options' => json_encode([]),
             'colors' => json_encode([]),
@@ -149,6 +155,9 @@ abstract class PosTillTestCase extends TestCase
      *
      * A walk-in customer unless a customer id is given, in which case the cart is the one the till keeps for a saved
      * customer, under the key `CartService::getUserId()` reads the id back out of.
+     *
+     * A line may name its own `productType`, because `CartService::checkProductTypeDigital()` reads the cart rather than the
+     * product row, and the digital branch of the sale is reached by what the cart says.
      */
     protected function givenCartAtTill(string $till, array $lines, int $customerId = 0): string
     {
@@ -165,7 +174,7 @@ abstract class PosTillTestCase extends TestCase
                 'tax' => 0,
                 'variant' => is_array($line) ? ($line['variant'] ?? null) : null,
                 'variations' => is_array($line) ? ($line['variations'] ?? []) : [],
-                'productType' => 'physical',
+                'productType' => is_array($line) ? ($line['productType'] ?? 'physical') : 'physical',
                 'customerId' => $customerId,
                 'customerOnHold' => false,
                 'image' => null,
@@ -181,6 +190,40 @@ abstract class PosTillTestCase extends TestCase
         ]);
 
         return $cartId;
+    }
+
+    /**
+     * The figures a till's own screen is printed from, taken through the controller the screen is served by.
+     *
+     * The four screen controllers declare ONE method for this, `getCartData()`, and it is `protected`, which is what a screen reaches it
+     * as, so it is called bound to the instance rather than made public for a test's convenience. It runs through
+     * `Services\Pos\TillCounter`, and calling the panel rather than the service is deliberate -- it is the panel's own answer that is
+     * measured, scope rule included.
+     *
+     * The two SALE controllers are not among them any more. They used to declare `getHoldOrderCalculationData()` for the same purpose,
+     * and this helper called it where `getCartData()` was absent; both of their hold-carts actions are
+     * `Services\Pos\TillCart`'s now, so they declare no counter read at all and there is nothing here to bind to. What those two panels
+     * answer is measured through their own routes instead, by `TheTwoTillsHoldCartsAlikeTest`.
+     *
+     * What comes back is the whole counter: the customer's three details merged with the figures, which is the array the screens have
+     * always read and which `getCartData()` has always returned. It is a strict superset of the item half this helper used to return --
+     * `customerName`, `customerPhone` and `customerId` are the only keys the customer half carries, and none of them is a figure -- so
+     * every statement written against the item half reads the same values off it.
+     *
+     * @return array<string, mixed>
+     */
+    protected function priceTheCounterWith(string $controller, string $till, string $cartName): array
+    {
+        $this->actingAtTill($till);
+        $instance = app($controller);
+
+        $theCounterAsThisTillReadsIt = \Closure::bind(
+            fn (string $name): array => $this->getCartData(cartName: $name),
+            $instance,
+            $controller,
+        );
+
+        return $theCounterAsThisTillReadsIt($cartName);
     }
 
     /** Posts the sale through the till's own place-order route. */

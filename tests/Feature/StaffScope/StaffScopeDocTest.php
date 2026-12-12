@@ -95,8 +95,11 @@ class StaffScopeDocTest extends TestCase
         $this->assertStringContainsString(sprintf('**%d controllers: %d scoped in slice 1, %d scoped in slice 2, %d scoped in slice 3, %d scoped in slice 4, %d scoped in slice 5, %d scoped in slice 6, %d not needed, %d out of slice 6.**', array_sum($counts), $counts['slice 1'], $counts['slice 2'], $counts['slice 3'], $counts['slice 4'], $counts['slice 5'], $counts['slice 6'], $counts['not_needed'], $counts['out']), $this->doc);
         $this->assertStringContainsString(sprintf('**%d routes read or name a product: %d scoped in slice 1, %d scoped in slice 2, %d scoped in slice 3, %d scoped in slice 4, %d scoped in slice 5, %d scoped in slice 6, %d not needed, %d out of slice 6.**', array_sum($routes), $routes['slice 1'], $routes['slice 2'], $routes['slice 3'], $routes['slice 4'], $routes['slice 5'], $routes['slice 6'], $routes['not_needed'], $routes['out']), $this->doc);
         // Slice 1 is three: the product screens, the moderation screen and the shipping destination permissions (H1-03, H1-04), whose
-        // two actions take a product id in the request and so are judged by it. Slice 2 is the five order and POS controllers.
-        $this->assertSame([3, 5], [$counts['slice 1'], $counts['slice 2']], 'the product screens and the five order and POS controllers the scan finds');
+        // two actions take a product id in the request and so are judged by it. Slice 2 is five order and POS controllers, and
+        // `POS\POSOrderController` is one of them again: it reads products only through `Services\Pos\TillSaleWriter`, so while the scan
+        // read an action's own source alone it was listed among the controllers found by hand, and it came back to this table when the
+        // scan began following the markers that name a call one delegation hop out. Its routes are scoped exactly as they were throughout.
+        $this->assertSame([3, 5], [$counts['slice 1'], $counts['slice 2']], 'the product screens and the order and POS controllers the scan finds');
     }
 
     public function test_every_route_that_reads_products_or_names_one_is_in_the_doc(): void

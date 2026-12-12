@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Vendor\Shipping;
 
 use App\Contracts\Repositories\CategoryShippingCostRepositoryInterface;
 use App\Http\Controllers\BaseController;
+use App\Models\CategoryShippingCost;
 use App\Services\CategoryShippingCostService;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -41,6 +42,13 @@ class CategoryShippingCostController extends BaseController
      */
     public function update(object $request): RedirectResponse
     {
+        $request->validate([
+            'ids' => ['required', 'array'],
+            'cost' => ['required', 'array'],
+            // The same figure as the admin screen, written through the same service, and unasked on both: CategoryShippingCost::COST_RULES.
+            'cost.*' => CategoryShippingCost::COST_RULES,
+        ]);
+
         if ($request['ids']) {
             if (!$this->areAllOwnRows(ids: (array)$request['ids'])) {
                 ToastMagic::error(translate('category_shipping_cost_not_found'));

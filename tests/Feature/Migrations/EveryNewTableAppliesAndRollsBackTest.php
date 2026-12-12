@@ -2,9 +2,8 @@
 
 namespace Tests\Feature\Migrations;
 
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use RuntimeException;
+use Tests\Support\EmptiesTheWholeDatabase;
 use Tests\TestCase;
 
 /**
@@ -19,8 +18,17 @@ use Tests\TestCase;
  *
  * **The set is derived, not listed.** Every migration of 2026 and 2027 whose name says it CREATES something, in filename order, which is
  * also dependency order: a table a later migration refers to was made by an earlier one. A migration added next week is in the set the day
- * it lands. Migrations that ALTER an existing table are deliberately out of scope here -- they need the installation's own schema, which is
- * not in this repository -- and that is a stated limit rather than an omission.
+ * it lands. Migrations that ALTER an existing table were deliberately out of scope here -- they need the installation's own schema, which is
+ * not in this repository -- and the part of that scope which does NOT need it is now walked beside this file, in
+ * {@see EveryColumnAddedToOurOwnTablesRollsBackTest}: the 29 of them that alter a table this programme itself creates.
+ *
+ * **THIS CLASS EMPTIES THE DATABASE THE RUN IS POINTED AT, and for most of its life nothing stopped it from emptying a real one.** It
+ * carried a private `refuseToEmptyAnythingButATestDatabase()`, documented in its own words as "the most dangerous thing in this file and is
+ * why it is guarded" -- and that method was called by NOTHING, in this file or anywhere else in the suite. `phpunit.xml` pins an in-memory
+ * SQLite database, so a local run was never in danger; `phpunit.mysql.xml` leaves `DB_DATABASE` to the environment, which is the run where
+ * it mattered. The dead copy is gone and the drop now goes through {@see EmptiesTheWholeDatabase}, whose only dropping method runs the
+ * guard first, so no class can hold a guard it forgets to call. Exactly one file in this suite drops the tables it finds rather than tables
+ * it made itself, and `RefusesNonTestDatabasesTest` now asserts that every such file goes through that trait.
  *
  * **What is asserted, in the order a release does it:** every one applies; what each one MADE is recorded (the tables that appeared, read
  * off the schema rather than off the file, so a migration that quietly stops creating something is caught); every one rolls back, in
@@ -41,6 +49,8 @@ use Tests\TestCase;
  */
 class EveryNewTableAppliesAndRollsBackTest extends TestCase
 {
+    use EmptiesTheWholeDatabase;
+
     /**
      * The tables a rollback deliberately leaves behind, and why.
      *
@@ -69,79 +79,14 @@ class EveryNewTableAppliesAndRollsBackTest extends TestCase
             ->values()
             ->all();
 
-        $this->theDatabaseStartsEmpty();
+        $this->emptyEveryTable();
     }
 
     protected function tearDown(): void
     {
-        $this->theDatabaseStartsEmpty();
+        $this->emptyEveryTable();
 
         parent::tearDown();
-    }
-
-    /**
-     * Nothing of a previous test is left, which matters on a real engine: SQLite in memory is new each time and MariaDB is not, so a table
-     * another class built would be read here as a table this walk made.
-     */
-    private function theDatabaseStartsEmpty(): void
-    {
-        Schema::disableForeignKeyConstraints();
-
-        foreach ($this->tables() as $table) {
-            Schema::dropIfExists($table);
-        }
-
-        Schema::enableForeignKeyConstraints();
-    }
-
-    /**
-     * This class DROPS EVERY TABLE of the database it is pointed at, which is the most dangerous thing in this file and is why it is
-     * guarded the way the wallet and staff schema helpers are: on anything but SQLite the database's name must say it is a test database
-     * and `APP_ENV` must be `testing`. A run pointed at a real database stops here instead of emptying it.
-     */
-    private function refuseToEmptyAnythingButATestDatabase(): void
-    {
-        $connection = DB::connection();
-
-        if ($connection->getDriverName() === 'sqlite') {
-            return;
-        }
-
-        $database = (string) $connection->getDatabaseName();
-
-        if (!app()->environment('testing') || preg_match('/(^|_)test(s|ing)?($|_)/i', $database) !== 1) {
-            throw new RuntimeException(
-                "Refusing to empty '{$database}': the database name must contain 'test' and APP_ENV must be 'testing'.",
-            );
-        }
-    }
-
-    /**
-     * The tables of THIS database, by name.
-     *
-     * Filtered by schema on an engine that has more than one, which a first version did not do and paid for twice. On MySQL and MariaDB
-     * `Schema::getTables()` answers every schema the connection's user can see, so a second test database on the same server was read as
-     * tables this walk had made: `currencies` and `orders` each appeared twice in the diff. Then the filter itself was applied on SQLite,
-     * where the schema is `main` and the database is `:memory:`, and it removed every table -- so the walk reported that no migration had
-     * created anything. Both are written down because the two engines disagree about what a schema is.
-     *
-     * @return list<string>
-     */
-    private function tables(): array
-    {
-        // Only where there is more than one schema to confuse. SQLite answers `main` as the schema of a database named `:memory:`, so
-        // comparing the two names there filtered EVERY table out -- the first version of this filter did exactly that and reported that
-        // no migration had made anything.
-        $connection = DB::connection();
-        $here = $connection->getDriverName() === 'sqlite' ? null : $connection->getDatabaseName();
-
-        return collect(Schema::getTables())
-            ->filter(static fn (array $table): bool => $here === null || ($table['schema'] ?? $here) === $here)
-            ->pluck('name')
-            ->reject(static fn (string $name): bool => str_starts_with($name, 'sqlite_'))
-            ->sort()
-            ->values()
-            ->all();
     }
 
     /**
@@ -154,11 +99,11 @@ class EveryNewTableAppliesAndRollsBackTest extends TestCase
         $made = [];
 
         foreach ($this->migrations as $path) {
-            $before = $this->tables();
+            $before = $this->tablesOfThisDatabase();
 
             (require $path)->up();
 
-            $made[basename($path)] = array_values(array_diff($this->tables(), $before));
+            $made[basename($path)] = array_values(array_diff($this->tablesOfThisDatabase(), $before));
         }
 
         return $made;
@@ -202,7 +147,7 @@ class EveryNewTableAppliesAndRollsBackTest extends TestCase
 
             (require $path)->down();
 
-            $left = array_values(array_intersect($tables, $this->tables()));
+            $left = array_values(array_intersect($tables, $this->tablesOfThisDatabase()));
             $expected = array_values(array_intersect($tables, array_keys(self::KEPT_ON_PURPOSE)));
 
             $this->assertSame(
@@ -216,7 +161,7 @@ class EveryNewTableAppliesAndRollsBackTest extends TestCase
 
         $this->assertSame(
             array_keys(self::KEPT_ON_PURPOSE),
-            $this->tables(),
+            $this->tablesOfThisDatabase(),
             'the only tables standing after the whole set is rolled back are the ones kept on purpose',
         );
     }

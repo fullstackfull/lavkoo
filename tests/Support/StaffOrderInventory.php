@@ -4,7 +4,9 @@ namespace Tests\Support;
 
 use App\Http\Controllers\Admin\Customer\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\Deliveryman\DeliveryManCashCollectController;
 use App\Http\Controllers\Admin\Deliveryman\DeliveryManController;
+use App\Http\Controllers\Admin\Deliveryman\DeliverymanWithdrawController;
 use App\Http\Controllers\Admin\ExpenseTransactionReportController;
 use App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController;
 use App\Http\Controllers\Admin\Marketplace\FulfillmentController;
@@ -25,6 +27,8 @@ use App\Http\Controllers\Admin\ProductReportController;
 use App\Http\Controllers\Admin\Report\RefundTransactionController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SalesChannels\ChannelOrderController;
+use App\Http\Controllers\Admin\Fulfillment\TorodMatchingController;
+use App\Http\Controllers\Admin\Settings\AbandonedCartSettingsController;
 use App\Http\Controllers\Admin\Settings\BusinessSettingsController;
 use App\Http\Controllers\Admin\Settings\InhouseShopController;
 use App\Http\Controllers\Admin\Settings\OrderSettingsController;
@@ -89,7 +93,7 @@ final class StaffOrderInventory
         ],
         POSOrderController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 2',
-            'reason' => 'Places a POS order only when every product of the cart is the employee\'s, and reads a POS order by id. Every action has a rule in StaffOrderRoutes.',
+            'reason' => 'Places a POS order only when every product of the cart is the employee\'s, and forwards a reader of one POS order to the orders screen, which the order.route:id rule narrows before the forward. Every action has a rule in StaffOrderRoutes.',
         ],
         CustomerController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 3',
@@ -151,6 +155,14 @@ final class StaffOrderInventory
             'class' => self::NOT_NEEDED, 'slice' => null,
             'reason' => 'Counts the order lines of a product the employee works with: the lines of their own products, narrowed by the product scope of slice 1. It lists no order.',
         ],
+        TorodMatchingController::class => [
+            'class' => self::SCOPED, 'slice' => 'slice 6', 'by' => 'the integration screens',
+            'reason' => 'The Torod matching reads orders twice through the helpers of its own services: the city review reads the shipping-address snapshots of the HELD shipments whose city is unmapped (ProviderCityReview), and approving a match counts the orders still depending on the provider the product has now (ProductProviderAssignmentService::activeOperations). Both belong to the default storefront, like the catalogue they are about: every one of its thirteen actions is `default_market` in StaffIntegrationRoutes.',
+        ],
+        AbandonedCartSettingsController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'The abandoned-cart reminder is one setting of the installation -- one idle window, one maximum age, one minimum cart value -- and the two figures the page shows are the platform\'s counts: the reminders sent, clicked and recovered, and how many carts are pending now. The pending count asks each candidate\'s orders whether they have already bought (AbandonedCartService), which is the order read the scan finds; it lists no order and names none, and the settings family of the admin panel is outside the six slices, as the refund setup and the order settings pages beside it are.',
+        ],
         BusinessSettingsController::class => [
             'class' => self::NOT_NEEDED, 'slice' => null,
             'reason' => 'The refund setup page is a setting of the shop. It reads no order.',
@@ -162,6 +174,14 @@ final class StaffOrderInventory
         PurchaseOrderController::class => [
             'class' => self::NOT_NEEDED, 'slice' => null,
             'reason' => 'Purchase orders to suppliers are not customer orders: they have no order, no order line and no country of their own.',
+        ],
+        DeliveryManCashCollectController::class => [
+            'class' => self::OUT, 'slice' => 'owner',
+            'reason' => 'The platform takes the cash a courier is holding, and the figure it acts on is the courier\'s wallet balance: the cash of every market\'s orders they delivered, in one column, with no market of its own. A courier belongs to no market in this schema either, so there is nothing to narrow the screen BY, and narrowing it by the orders behind the balance would show a restricted employee a share of a total the balance cannot be split into. StaffOrderRoutes names this family in its own note on the money switch; what a restricted employee may see or collect of a courier\'s cash is the owner\'s to say, and until then no scope middleware runs on this screen.',
+        ],
+        DeliverymanWithdrawController::class => [
+            'class' => self::OUT, 'slice' => 'owner',
+            'reason' => 'Deciding a courier\'s withdrawal request moves the same wallet balance, and is out for the same reason: StaffOrderRoutes\' note on the money switch already names this controller as outside that regime, with no scope middleware on it at all, because a courier belongs to no market.',
         ],
         InhouseShopController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 4', 'by' => 'the promotion screens',

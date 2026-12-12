@@ -226,6 +226,45 @@ class Order extends Model
     public const ON_ITS_WAY = ['pending', 'confirmed', 'processing', 'out_for_delivery'];
 
     /**
+     * The only two values `orders.payment_status` may hold, on the model that owns the column.
+     *
+     * Every surface that lets a person change it asked for this list in its own words: three API controllers spelled `in:paid,unpaid`
+     * and the two panels asked for nothing at all, which is how `payment_status` could be written as any string a POST carried. One
+     * definition, because the whole platform reads this column by `== 'paid'`: a value that is neither leaves an order permanently
+     * un-payable, un-earnable and invisible to every report, with no error anywhere.
+     */
+    public const PAYMENT_STATUSES = ['paid', 'unpaid'];
+
+    /**
+     * The eight values `orders.order_status` may hold, on the model that owns the column.
+     *
+     * Five surfaces write this column straight from a request and none of them asked what the word was: both order panels, both seller
+     * APIs' `order_detail_status`, and the seller app's combined order edit. Two surfaces did ask -- the admin's bulk action and the
+     * courier's app -- each with a narrower list of its own, which is a role rule and stays.
+     *
+     * One definition, because a word outside this list is not an error anywhere: the stock writers read it as "not returned, failed or
+     * canceled" and DEDUCT the line's units, the status reaches `order_details.delivery_status` as well, the order leaves every list the
+     * panels and the apps build out of these eight, and the person who typed it is answered `status_change_successfully`.
+     */
+    public const ORDER_STATUSES = ['pending', 'confirmed', 'processing', 'out_for_delivery', 'delivered', 'canceled', 'returned', 'failed'];
+
+    /**
+     * What `deliveryman_charge` may be set to. It is money the platform OWES a courier for a delivery, so it is a number and it is never
+     * below zero; the column is `DECIMAL NOT NULL DEFAULT 0`, and zero -- a delivery that earns the courier nothing -- is a figure an
+     * operator may legitimately record.
+     *
+     * Five screens write it from a posted figure and none of them asked. A negative charge is not a refusal downstream either:
+     * {@see \App\Services\DeliveryManWalletService::creditTheDelivery()} ADDS it to the balance and only then returns early on a charge of
+     * zero or less, so the early return skipped the ledger ROW and not the money -- a courier lost what a delivery said it owed them, with
+     * nothing in the books naming the delivery.
+     *
+     * Whether the field has to BE there is each writer's own rule and is stated where it is asked: the two `delivery-charge-date-update`
+     * endpoints and both panels' amount-and-date screen assign this column unconditionally, so for them it is `['required', ...]`, while the
+     * seller app's order-edit screen writes it only when it is posted.
+     */
+    public const DELIVERY_CHARGE_RULES = ['numeric', 'min:0'];
+
+    /**
      * The customer's own orders that have not finished, which is the question both account-deletion routes ask before closing an account.
      *
      * One place, because the two routes asked it twice and differently: the website counted by `customer_id` alone, so a GUEST whose id

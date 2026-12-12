@@ -173,6 +173,24 @@
             "path": "docs/gcc/MERGE-TO-MAIN-GATE.md",
             "line": 672,
             "reason": "A payment-key SHAPE quoted in a Markdown report, in commit 1a9751e4 of the round-15 branch (6c80fffa on gcc/r15-on-main): the line records that three test fixtures whose example secret was shaped like a live key were replaced by 'the-stored-credential', and it reproduced one of those shapes while saying so. The guard was right to stop it, and the next commit of the same branch rewrites the line with no shape in it, so no current line of this document carries one. The text was a documentation-example fragment of a fixture this repository had already replaced: it authenticates nothing and was never a credential of this platform or of any account, so nothing was rotated. Narrowed to this one rule, this one document and this one line: the same shape at line 673 of this same document, and at either line of any other file, is still caught, measured in a throwaway repository and written down in the document itself under 'The leak guard's one finding on run 944'. Entered under the owner's standing instruction of 2026-12-07, which permits the documented exception with a precise, narrow reason once a finding is shown to be a false alarm and the guard is shown still to catch the real cases; no rule was relaxed and the guard was not switched off."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "docs/gcc/EXECUTION_STATE.md",
+            "line": 8374,
+            "reason": "A sentence of the sixty-ninth pass entry quoted the telephone number of a POS test fixture while naming the one display change of that pass, in commit 9fc22cf8; the next commit says the shape ('the name followed by their telephone number in brackets') without the digits. The same value lives in tests/Feature/Pos/AFreshTillSessionShowsAWalkInCustomerTest.php, where FIXTURES exempts it by design. It is not anyone's number: there is no subscriber, no account and nothing to rotate."
+        },
+        {
+            "rule": "binary-not-scanned",
+            "path": "graphify-out/graph.json.gz",
+            "line": 0,
+            "reason": "Commit 5b2b4cc1 committed graphify's map of this repository as one 6.7 MB archive. The guard expands a .gz and subjects it to every content rule, but refuses one that expands past 8 MB, and this one expands to 123 MB, so it was reported as a file nobody read -- correctly. The next commit deletes it, and the map is now rebuilt from the tree by each session instead of committed, so nothing will be written at this path again. This entry excuses only the blob already in the history of a branch that may not be rewritten; it excuses no content the guard can read."
+        },
+        {
+            "rule": "saudi-mobile-number",
+            "path": "graphify-out/.graphify_labels.json.sig",
+            "line": 1,
+            "reason": "graphify's label-signature cache, committed in 5b2b4cc1 and kept because it saves paying an LLM to name the 3,169 communities again: sixteen-character hexadecimal hashes of community contents, one per line of a single-line file. One of them opens with a zero, a five and eight more digits, which reads as a Saudi mobile number. It is a hash of this repository's own code structure and is nobody's telephone number; the digits are not repeated here, because quoting them trips this very rule. A rebuild rewrites the hashes, so the entry is for the file's one line rather than for a text."
         }
     ]
 }

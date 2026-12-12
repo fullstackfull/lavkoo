@@ -392,8 +392,8 @@
                             <li>{{ translate('click_on_Add_a_New_App_or_select_an_existing_app_from_the_dashboard').'.'}}</li>
                             <li>{{ translate('fill_in_the_required_details,_such_as_Display_Name,_Contact_Email,_and_App_Purpose').'.'}}</li>
                             <li>{{ translate('click_Create_App_to_create_your_app').'.'}}</li>
-                            <li>{{ translate('in_the_left-hand_menu,_click_on "Settings"_and_then_"Basic"_to access_your_app`s_basic_settings').'.'}}</li>
-                            <li>{{ translate('scroll_down_to_the_"Facebook_Login"_section_and_click_on_"Set_Up"_to_configure_your_Facebook_login_settings').'.'}}</li>
+                            <li>{{ translate('in_the_left-hand_menu,_click_on_Settings_and_then_Basic_to_access_your_app`s_basic_settings').'.'}}</li>
+                            <li>{{ translate('scroll_down_to_the_Facebook_Login_section_and_click_on_Set_Up_to_configure_your_Facebook_login_settings').'.'}}</li>
                             <li>{{ translate('choose_the_login_behavior,_permissions,_and_other_settings_as_per_your_requirements').'.'}}</li>
                             <li>{{ translate('copy_and_paste_the_App_ID_and_App_Secret_into_your_application`s_settings').'.'}}</li>
                             <li>{{ translate('enable_the_Facebook_login_option_in_your_applications_settings_and_thoroughly_test_the_integration_before_deploying_it_to_a_live_environment').'.'}}</li>

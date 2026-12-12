@@ -300,7 +300,7 @@ class CustomerController extends Controller
 
         if (!empty($wishlist)) {
             Wishlist::where(['customer_id' => $request->user()->id, 'product_id' => $request->product_id])->delete();
-            return response()->json(['message' => translate('successfully removed!')], 200);
+            return response()->json(['message' => translate('successfully_removed')], 200);
 
         }
         return response()->json(['message' => translate('No such data found!')], 404);

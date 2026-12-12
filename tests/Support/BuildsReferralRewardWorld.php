@@ -72,32 +72,32 @@ trait BuildsReferralRewardWorld
     /**
      * The seller_api_auth middleware puts the authenticated seller on the request as `seller`; these helpers seed the same key.
      */
-    protected function deliverThroughSellerApiV3OrderDetailStatus(int $orderId)
+    protected function deliverThroughSellerApiV3OrderDetailStatus(int $orderId, string $status = 'delivered')
     {
-        $request = Request::create('/api/v3/seller/orders/order-detail-status/' . $orderId, 'PUT', ['id' => $orderId, 'order_status' => 'delivered']);
+        $request = Request::create('/api/v3/seller/orders/order-detail-status/' . $orderId, 'PUT', ['id' => $orderId, 'order_status' => $status]);
         $request['seller'] = Seller::find(self::SELLER_ID);
 
         return app(SellerApiV3OrderController::class)->order_detail_status($request);
     }
 
-    protected function deliverThroughSellerApiV3UpdateOrderDetails(int $orderId)
+    protected function deliverThroughSellerApiV3UpdateOrderDetails(int $orderId, string $status = 'delivered')
     {
-        $request = Request::create('/api/v3/seller/orders/order-detail-info-update', 'POST', ['order_id' => $orderId, 'payment_status' => 'paid', 'order_status' => 'delivered']);
+        $request = Request::create('/api/v3/seller/orders/order-detail-info-update', 'POST', ['order_id' => $orderId, 'payment_status' => 'paid', 'order_status' => $status]);
         $request['seller'] = Seller::find(self::SELLER_ID);
 
         return app(SellerApiV3OrderController::class)->updateOrderDetails($request);
     }
 
-    protected function deliverThroughSellerApiV2(int $orderId)
+    protected function deliverThroughSellerApiV2(int $orderId, string $status = 'delivered')
     {
-        $request = Request::create('/api/v2/seller/orders/order-detail-status/' . $orderId, 'PUT', ['id' => $orderId, 'order_status' => 'delivered'], server: ['HTTP_AUTHORIZATION' => 'Bearer ' . self::SELLER_V2_AUTH_TOKEN]);
+        $request = Request::create('/api/v2/seller/orders/order-detail-status/' . $orderId, 'PUT', ['id' => $orderId, 'order_status' => $status], server: ['HTTP_AUTHORIZATION' => 'Bearer ' . self::SELLER_V2_AUTH_TOKEN]);
 
         return app(SellerApiV2OrderController::class)->order_detail_status($request);
     }
 
-    protected function deliverThroughAdminPanel(int $orderId)
+    protected function deliverThroughAdminPanel(int $orderId, string $status = 'delivered')
     {
-        $request = Request::create('/admin/orders/status', 'POST', ['id' => $orderId, 'order_status' => 'delivered']);
+        $request = Request::create('/admin/orders/status', 'POST', ['id' => $orderId, 'order_status' => $status]);
 
         return app(AdminOrderController::class)->updateStatus(
             $request,
@@ -107,12 +107,12 @@ trait BuildsReferralRewardWorld
         );
     }
 
-    protected function deliverThroughVendorPanel(int $orderId)
+    protected function deliverThroughVendorPanel(int $orderId, string $status = 'delivered')
     {
         $this->actingAs((new Seller())->forceFill(['id' => self::SELLER_ID, 'f_name' => 'Vendor']), 'seller');
         DB::table('order_transactions')->insert(['order_id' => $orderId, 'status' => 'disburse']);
 
-        $request = Request::create('/vendor/orders/status', 'POST', ['id' => $orderId, 'order_status' => 'delivered']);
+        $request = Request::create('/vendor/orders/status', 'POST', ['id' => $orderId, 'order_status' => $status]);
 
         return app(VendorOrderController::class)->updateStatus(
             $request,
@@ -122,9 +122,9 @@ trait BuildsReferralRewardWorld
         );
     }
 
-    protected function deliverThroughDeliveryManApp(int $orderId)
+    protected function deliverThroughDeliveryManApp(int $orderId, string $status = 'delivered')
     {
-        $request = Request::create('/api/v2/delivery-man/update-order-status', 'PUT', ['order_id' => $orderId, 'status' => 'delivered']);
+        $request = Request::create('/api/v2/delivery-man/update-order-status', 'PUT', ['order_id' => $orderId, 'status' => $status]);
         $request->merge(['delivery_man' => ['id' => self::DELIVERY_MAN_ID]]);
 
         return app(DeliveryManController::class)->update_order_status($request);
@@ -151,6 +151,63 @@ trait BuildsReferralRewardWorld
             'order_status' => 'delivered', 'payment_status' => 'paid', 'payment_method' => 'cash_on_delivery', 'order_type' => 'default_type',
             'seller_id' => null, 'seller_is' => 'admin', 'order_amount' => 100, 'shipping_cost' => 0, 'edit_due_amount' => 0, 'edit_return_amount' => 0,
             'deliveryman_charge' => 0, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+
+    /**
+     * The refund request and its status trail, for the tests that drive a refund decision.
+     *
+     * Opt-in rather than part of `createTables()`, as `migrateReferralRewardGrants()` is: most of this trait's tests never touch a
+     * refund. The four ids, `status`, `amount` and `refund_reason` are NOT NULL in production, so they are NOT NULL here -- a fixture
+     * that leaves a production NOT NULL column nullable passes on SQLite and fails on the real engine under DB_STRICT_TESTS.
+     */
+    protected function createRefundTables(): void
+    {
+        Schema::create('refund_requests', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('order_details_id');
+            $table->unsignedBigInteger('customer_id');
+            $table->string('status');
+            $table->tinyInteger('approved_count')->default(0);
+            $table->tinyInteger('denied_count')->default(0);
+            $table->decimal('amount', 40, 20)->default(0);
+            $table->unsignedBigInteger('product_id');
+            $table->unsignedBigInteger('order_id');
+            $table->longText('refund_reason');
+            $table->text('images')->nullable();
+            $table->longText('approved_note')->nullable();
+            $table->longText('rejected_note')->nullable();
+            $table->longText('payment_info')->nullable();
+            $table->string('change_by')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('refund_statuses', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('refund_request_id')->nullable();
+            $table->string('change_by')->nullable();
+            $table->unsignedBigInteger('change_by_id')->nullable();
+            $table->string('status')->nullable();
+            $table->longText('message')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * A customer's refund request on one line of an order, with the line it is about.
+     */
+    protected function makeRefundRequest(int $id, int $orderId, array $attributes = []): void
+    {
+        DB::table('order_details')->insert([
+            'id' => $id, 'order_id' => $orderId, 'product_id' => 1, 'seller_id' => self::SELLER_ID,
+            'delivery_status' => 'delivered', 'payment_status' => 'paid', 'qty' => 1, 'refund_request' => 1,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        DB::table('refund_requests')->insert($attributes + [
+            'id' => $id, 'order_id' => $orderId, 'order_details_id' => $id, 'customer_id' => self::REFEREE_ID,
+            'product_id' => 1, 'status' => 'pending', 'amount' => 25, 'refund_reason' => 'it arrived broken',
+            'created_at' => now(), 'updated_at' => now(),
         ]);
     }
 
@@ -281,6 +338,8 @@ trait BuildsReferralRewardWorld
             $table->decimal('edit_due_amount', 40, 20)->default(0);
             $table->decimal('edit_return_amount', 40, 20)->default(0);
             $table->decimal('deliveryman_charge', 40, 20)->default(0);
+            // 2022_10_18_084245: the date beside the charge on the same screen, and the same writers set both.
+            $table->date('expected_delivery_date')->nullable();
             $table->decimal('admin_commission', 40, 20)->default(0);
             $table->decimal('discount_amount', 40, 20)->default(0);
             $table->decimal('total_tax_amount', 40, 20)->default(0);
@@ -300,6 +359,12 @@ trait BuildsReferralRewardWorld
             $table->string('payment_status')->nullable();
             $table->boolean('is_stock_decreased')->default(1);
             $table->integer('qty')->default(1);
+            // The line's own money, at the width the 2026_05_07 sweep left and NOT NULL as production has them. Absent here, anything
+            // that works a figure out from the line read 0 and said so quietly.
+            $table->decimal('price', 40, 20)->default(0);
+            $table->decimal('tax', 40, 20)->default(0);
+            $table->decimal('discount', 40, 20)->default(0);
+            $table->integer('refund_request')->default(0);
             $table->timestamp('refund_started_at')->nullable();
             $table->timestamps();
         });
@@ -314,12 +379,17 @@ trait BuildsReferralRewardWorld
             $table->decimal('order_return_amount', 40, 20)->default(0);
             $table->timestamps();
         });
+        // As production declares it: 2025_07_24_104352_create_order_details_rewards_table.php, with `reward_amount` at the width the
+        // 2026_05_07 sweep left. `order_details_id` is NOT NULL there and the grain every refund reads by, and `reward_details` is a
+        // real column -- a fixture missing either passes on SQLite and misleads anything that asks this table by line.
         Schema::create('order_details_rewards', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('order_id');
+            $table->unsignedBigInteger('order_details_id');
             $table->string('reward_type')->nullable();
+            $table->json('reward_details')->nullable();
             $table->decimal('reward_amount', 40, 20)->default(0);
-            $table->boolean('reward_delivered')->default(0);
+            $table->tinyInteger('reward_delivered')->default(0);
             $table->timestamps();
         });
         Schema::create('order_status_histories', function (Blueprint $table) {

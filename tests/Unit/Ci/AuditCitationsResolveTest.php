@@ -24,10 +24,20 @@ use PHPUnit\Framework\TestCase;
  * tool a checkout of one, and the cases below hold both halves of that: with a checkout a fabricated citation of a Flutter file is caught,
  * and WITHOUT one such a citation is counted and reported unfollowed rather than failing -- which is what keeps a one-repository CI job
  * green while the figure stays honest about what was checked.
+ *
+ * That honesty had a cost nobody had measured: a checkout is only ever at hand in a session that cloned all three, so the case that
+ * follows those 2,457 citations SKIPS in every CI job there has ever been, and for rounds they were followed by a person and by no run.
+ * `docs/gcc/app-repository-citations.json` is that reading written down -- the SHA each repository's citations are pinned to, and per
+ * cited path the number of lines the file had at it -- and with `--record` a job holding this repository alone follows all 11,720. The
+ * cases below hold that too: both of the record's teeth bite, the record agrees with the checkouts wherever they are at hand, and the
+ * tool refuses to WRITE a record from any reading weaker than the one it would claim.
  */
 class AuditCitationsResolveTest extends TestCase
 {
     private const TOOL = 'docs/gcc/tools/check_citations.php';
+
+    /** The reading of the two app repositories written down, which a job holding one repository reads instead of a checkout. */
+    private const RECORD = 'docs/gcc/app-repository-citations.json';
 
     /** The citations counted on 2026-11-25. A floor, not an equality: documents are added, and a tool that checks far fewer checks nothing. */
     private const CITATIONS_SEEN = 11683;
@@ -144,6 +154,115 @@ class AuditCitationsResolveTest extends TestCase
         );
     }
 
+    // ---- and the record, which a job holding this repository alone reads instead of a checkout ------------------------------------
+
+    /**
+     * Every citation, all three repositories, followed in a job that holds one of them. This is the case that does NOT skip in CI.
+     */
+    public function test_a_job_with_one_repository_follows_every_citation_through_the_record(): void
+    {
+        $report = $this->checkerOn('docs/gcc', given: ['--record=' . self::RECORD]);
+
+        $this->assertSame([], $report['unresolved'], "These citations cannot be followed:\n  " . implode("\n  ", $report['unresolved']));
+        $this->assertSame(0, $report['not_resolved'], 'the record stands in for the two checkouts, so nothing is left unfollowed');
+        $this->assertStringStartsWith('recorded at ', $report['resolved_against']['lavkooapp']);
+        $this->assertStringStartsWith('recorded at ', $report['resolved_against']['lavkooappseller']);
+
+        foreach ($this->record() as $repository => $recorded) {
+            $this->assertGreaterThanOrEqual(
+                120,
+                count($recorded['files']),
+                $repository . ' records far fewer paths than the 157 and 170 of 2026-12-08: a record that holds almost nothing follows almost nothing',
+            );
+        }
+    }
+
+    public function test_the_record_refuses_a_citation_of_an_app_file_it_does_not_hold(): void
+    {
+        $this->withAReportThatCites(
+            'base `lavkooapp@0df8b09`' . "\n\nA finding · `lavkooapp:lib/NoSuchThing.dart:12` · VERIFIED\n",
+            function (string $directory): void {
+                $report = $this->checkerOn($directory, expectedExit: 1, given: ['--record=' . self::RECORD]);
+
+                $this->assertCount(1, $report['unresolved']);
+                $this->assertStringContainsString('NoSuchThing.dart is not in the record', $report['unresolved'][0]);
+            },
+        );
+    }
+
+    public function test_the_record_refuses_a_line_past_the_end_of_a_file_it_records(): void
+    {
+        $recorded = $this->record()['lavkooapp']['files'];
+        $path = array_key_first($recorded);
+
+        $this->withAReportThatCites(
+            'base `lavkooapp@0df8b09`' . "\n\nA finding · `lavkooapp:{$path}:" . ($recorded[$path] + 1) . "` · VERIFIED\n",
+            function (string $directory) use ($path): void {
+                $report = $this->checkerOn($directory, expectedExit: 1, given: ['--record=' . self::RECORD]);
+
+                $this->assertCount(1, $report['unresolved']);
+                $this->assertStringContainsString($path, $report['unresolved'][0]);
+                $this->assertStringContainsString('past the end of the file recorded at', $report['unresolved'][0]);
+            },
+        );
+    }
+
+    /**
+     * The record cannot confirm itself, so wherever the checkouts ARE at hand this reads them and compares. It is the case that keeps the
+     * record from drifting into a comfortable fiction, and it is why a checkout beats the record rather than the other way round.
+     */
+    public function test_the_record_agrees_with_the_checkouts_it_was_written_from(): void
+    {
+        $checkouts = $this->checkoutsBeside();
+
+        foreach ($this->record() as $repository => $recorded) {
+            foreach ($recorded['files'] as $path => $lines) {
+                $this->assertSame(
+                    $lines,
+                    $this->linesAt($checkouts[$repository], $recorded['sha'], $path),
+                    $repository . ':' . $path . ' is recorded as ' . $lines . ' lines and the checkout says otherwise',
+                );
+            }
+
+            foreach ($recorded['documents'] as $path) {
+                $this->assertFileExists($checkouts[$repository] . '/' . $path, 'the record names a document that is not in the checkout');
+            }
+        }
+
+        $report = $this->checkerOn('docs/gcc', given: array_merge($this->theFlutterCheckouts(), ['--record=' . self::RECORD]));
+
+        $this->assertStringStartsWith('pinned to ', $report['resolved_against']['lavkooapp'], 'a checkout at hand must beat the record');
+    }
+
+    /**
+     * And it may only be WRITTEN from a reading that followed what it is about to record: from a run with faults, and from a run with no
+     * checkout to read, it refuses and writes nothing. A record written from a weaker reading would say a citation was followed when it
+     * was only counted -- which is the whole defect this instrument exists to prevent, one level up.
+     */
+    public function test_the_record_is_only_written_from_a_reading_that_followed_what_it_records(): void
+    {
+        $this->checkoutsBeside();
+
+        $this->withAReportThatCites(
+            'base `lavkooapp@0df8b09`' . "\n\nA finding · `lavkooapp:lib/NoSuchThing.dart:12` · VERIFIED\n",
+            function (string $directory): void {
+                $written = $directory . '/written.json';
+
+                $this->assertStringContainsString(
+                    'no passing reading to record',
+                    $this->toolSaid($directory, array_merge($this->theFlutterCheckouts(), ['--write-record=' . $written])),
+                );
+                $this->assertFileDoesNotExist($written, 'a record was written from a run that could not follow its own citations');
+
+                $this->assertStringContainsString(
+                    'was not followed from a checkout',
+                    $this->toolSaid($directory, ['--write-record=' . $written]),
+                );
+                $this->assertFileDoesNotExist($written, 'a record was written from a run that held no checkout to read');
+            },
+        );
+    }
+
     public function test_the_tool_refuses_a_repo_root_that_names_no_repository_of_this_programme(): void
     {
         $root = dirname(__DIR__, 3);
@@ -178,6 +297,68 @@ class AuditCitationsResolveTest extends TestCase
         }
 
         return $given;
+    }
+
+    /**
+     * The checkouts of the two Flutter repositories beside this one, by repository, or a skip.
+     *
+     * @return array<string, string>
+     */
+    private function checkoutsBeside(): array
+    {
+        $beside = dirname(dirname(__DIR__, 3));
+        $checkouts = [];
+
+        foreach (['lavkooapp', 'lavkooappseller'] as $repository) {
+            if (!is_dir($beside . '/' . $repository . '/.git')) {
+                $this->markTestSkipped('this machine holds no checkout of ' . $repository . ', so its citations cannot be followed from here');
+            }
+
+            $checkouts[$repository] = $beside . '/' . $repository;
+        }
+
+        return $checkouts;
+    }
+
+    /** @return array<string, array{sha: string, documents: list<string>, files: array<string, int>}> */
+    private function record(): array
+    {
+        $read = dirname(__DIR__, 3) . '/' . self::RECORD;
+
+        $this->assertFileExists($read, 'the record a one-repository job reads instead of a checkout is not in the tree');
+
+        $written = json_decode((string) file_get_contents($read), true);
+
+        $this->assertIsArray($written['repositories'] ?? null, 'the record holds no `repositories`');
+
+        return $written['repositories'];
+    }
+
+    /**
+     * The checkout's own count, by the tool's rule: newlines PLUS ONE, so a last line with no newline of its own still counts. The rule is
+     * the tool's and this repeats it deliberately -- a comparison against a different rule would report an off-by-one as a drifted record.
+     */
+    private function linesAt(string $checkout, string $sha, string $path): int
+    {
+        exec(
+            'git -C ' . escapeshellarg($checkout) . ' cat-file blob ' . escapeshellarg($sha . ':' . $path) . ' | wc -l',
+            $output,
+        );
+
+        return (int) trim(implode('', $output)) + 1;
+    }
+
+    /** What the tool printed, however it exited: the refusals print to stderr and write nothing. */
+    private function toolSaid(string $directory, array $given): string
+    {
+        $root = dirname(__DIR__, 3);
+        exec(
+            'php ' . escapeshellarg($root . '/' . self::TOOL) . ' --dir=' . escapeshellarg($directory) . ' '
+                . implode(' ', array_map('escapeshellarg', $given)) . ' 2>&1',
+            $output,
+        );
+
+        return implode("\n", $output);
     }
 
     private function withAReportThatCites(string $markdown, callable $check): void

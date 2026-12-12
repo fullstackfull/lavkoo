@@ -28,6 +28,27 @@ class AddFundBonusCategories extends Model
 {
     use HasFactory;
 
+    /**
+     * What the cap on a percentage bonus may be set to: money an operator types, so a number, and never below zero.
+     *
+     * Two admin screens write it, both through `App\Http\Requests\Admin\BonusSetupRequest`, and that rule set asked only
+     * `required_if:bonus_type,percentage` -- while the two sibling figures beside it, `bonus_amount` and `min_add_money_amount`, each ask
+     * `required|numeric|min:.01`. The cap was the one of the three nobody checked, and it is the one that can turn a credit into a debit:
+     * {@see \App\Utils\Helpers::add_fund_to_wallet_bonus()} works out `(amount * bonus_amount) / 100` and then, finding it greater than
+     * the cap, replaces it WITH the cap, so a cap below zero IS the bonus. `WalletPosting::movementOf()` hands that to the `add_fund`
+     * posting and `CustomerWalletWriter` moves the balance by `bonus + credit - debit`: a customer who pays 100 under a cap of -20 is
+     * credited 80. A word was worse still -- `currencyConverter(float|null $amount = 0, ...)` is typed, so both screens answered a 500.
+     *
+     * `min:0` and not the siblings' `min:.01`, deliberately: the edit form renders this field whatever the bonus type and prints
+     * `usdToDefaultCurrency(...) ?? 0`, so editing a FIXED bonus posts a cap of 0, and `min:.01` would refuse every such edit. A
+     * percentage band capped at nothing is useless rather than dangerous, and switching a band off is what `is_active` is for.
+     *
+     * `nullable` is part of the rule and not a loosening of it: for a bonus type that needs no cap the form posts an empty field, which
+     * `ConvertEmptyStringsToNull` makes null, and without `nullable` the figure rules would refuse that null. Whether the field has to BE
+     * there is a different question and is still answered where it was asked, by `required_if`.
+     */
+    public const BONUS_CAP_RULES = ['nullable', 'numeric', 'min:0'];
+
     protected $guarded = ['id'];
 
     protected $casts = [

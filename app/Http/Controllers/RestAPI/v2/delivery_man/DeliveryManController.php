@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\RestAPI\v2\delivery_man;
 
 use App\Services\DeliveryManWalletService;
+use App\Enums\PagedList;
 use App\Services\Fulfillment\FulfillmentOrderGuard;
 use App\Services\Notification\WhichCourierStatusesTellTheBuyer;
 use App\Services\Referral\ReferralRewardService;
@@ -38,6 +39,8 @@ use Illuminate\Support\Fluent;
 use App\Services\Customer\CustomerWalletWriter;
 use App\Utils\CustomerManager;
 use App\Services\Storefront\LedgerOrigin;
+use App\Services\Payments\DeliveryMoneyFacts;
+use App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst;
 
 class DeliveryManController extends Controller
 {
@@ -174,6 +177,18 @@ class DeliveryManController extends Controller
 
         if ($order->order_status == 'delivered') {
             return response()->json(['success' => 0, 'message' => 'order is already delivered.'], 200);
+        }
+
+        // The same question the panels and the seller apps ask about the order's money (D1-11): this move writes `payment_status` paid
+        // and credits this courier. Under the default reading this channel answers what it always answered -- nothing. A courier cannot
+        // record a payment, so what `one_rule` costs HERE is a prepaid order the office left unpaid sticking until the office clears it,
+        // which is the half of that decision the owner is asked to weigh.
+        if ($moneyFirst = WhenADeliveryNeedsItsMoneyFirst::refusalKey(channel: WhenADeliveryNeedsItsMoneyFirst::DELIVERY_MAN_APP, facts: new DeliveryMoneyFacts(
+            statusIsDelivered: $request['status'] == 'delivered',
+            paymentMethod: (string) $order->payment_method,
+            paymentIsPaid: $order->payment_status == 'paid',
+        ))) {
+            return response()->json(['success' => 0, 'message' => translate($moneyFirst)], 200);
         }
 
         if ($blockedReason = app(FulfillmentOrderGuard::class)->statusChangeBlockedReason(orderId: (int) $order->id, newStatus: (string) $request['status'])) {
@@ -456,7 +471,7 @@ class DeliveryManController extends Controller
         }
         return response()->json([
             'errors' => [
-                ['code' => 'order', 'message' => translate('not found!')]
+                ['code' => 'order', 'message' => translate('not_found')]
             ]
         ], 404);
     }
@@ -482,8 +497,10 @@ class DeliveryManController extends Controller
     public function delivery_wise_earned(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'offset' => 'required',
-            'limit' => 'required',
+            // How many rows and which page: PagedList::SIZE_RULES and PagedList::PAGE_RULES. Asked for alone, both reach
+            // ->paginate() unchecked, where a word is a TypeError and a page size below zero is a bare OFFSET no engine parses.
+            'offset' => PagedList::PAGE_RULES,
+            'limit' => PagedList::SIZE_RULES,
         ]);
         if ($validator->fails()) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
@@ -603,7 +620,7 @@ class DeliveryManController extends Controller
         }
 
         if ($delivery_man->save()) {
-            return response()->json(['message' => translate('Profile updated successfully')], 200);
+            return response()->json(['message' => translate('profile_updated_successfully')], 200);
         } else {
             return response()->json(['message' => translate('Profile update failed!'), 403]);
         }
@@ -627,8 +644,10 @@ class DeliveryManController extends Controller
     public function collected_cash_history(Request $request):JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'offset' => 'required',
-            'limit' => 'required',
+            // How many rows and which page: PagedList::SIZE_RULES and PagedList::PAGE_RULES. Asked for alone, both reach
+            // ->paginate() unchecked, where a word is a TypeError and a page size below zero is a bare OFFSET no engine parses.
+            'offset' => PagedList::PAGE_RULES,
+            'limit' => PagedList::SIZE_RULES,
         ]);
         if ($validator->fails()) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
@@ -683,6 +702,17 @@ class DeliveryManController extends Controller
 
     public function review_list(Request $request):JsonResponse
     {
+        $validator = Validator::make($request->all(), [
+            // How many rows and which page. `nullable` and not `required`: this route has never asked for either field, and
+            // ->paginate(null, ..., null) is fifteen rows of page one, so requiring them would refuse a call that works today.
+            // Unbounded, a word was a TypeError and a size below zero a bare OFFSET no engine parses (PagedList).
+            'offset' => PagedList::PAGE_RULES_WHERE_PAGING_IS_OPTIONAL,
+            'limit' => PagedList::SIZE_RULES_WHERE_PAGING_IS_OPTIONAL,
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         $dm = $request['delivery_man'];
 
         $reviews = Review::with(['customer', 'order', 'reply'])
@@ -717,12 +747,23 @@ class DeliveryManController extends Controller
         } else {
             $dm->is_online = $request->is_online;
             $dm->save();
-            return response()->json(["message" => translate("update successfully!")], 200);
+            return response()->json(["message" => translate("update_successfully")], 200);
         }
     }
 
     public function get_all_notification(Request $request):JsonResponse
     {
+        $validator = Validator::make($request->all(), [
+            // How many rows and which page. `nullable` and not `required`: this route has never asked for either field, and
+            // ->paginate(null, ..., null) is fifteen rows of page one, so requiring them would refuse a call that works today.
+            // Unbounded, a word was a TypeError and a size below zero a bare OFFSET no engine parses (PagedList).
+            'offset' => PagedList::PAGE_RULES_WHERE_PAGING_IS_OPTIONAL,
+            'limit' => PagedList::SIZE_RULES_WHERE_PAGING_IS_OPTIONAL,
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         $notifications = DeliverymanNotification::with('order')
             ->where(['delivery_man_id' => $request['delivery_man']->id])
             ->orderBy('id', 'desc')
@@ -766,19 +807,19 @@ class DeliveryManController extends Controller
             return response()->json([
                 'errors' => [[
                     'code' => 'review',
-                    'message' => translate('not_found!')]
+                    'message' => translate('not_found')]
                 ]], 404);
         }
         $get_review->is_saved = $request->is_saved;
 
         if ($get_review->save()) {
-            return response()->json(['message' => translate('update_successfully!')], 200);
+            return response()->json(['message' => translate('update_successfully')], 200);
 
         }
         return response()->json([
             'errors' => [[
                 'code' => 'update',
-                'message' => translate('failed!')]
+                'message' => translate('failed')]
             ]], 403);
 
     }
@@ -791,7 +832,7 @@ class DeliveryManController extends Controller
         if ($order->verification_code == $request['verification_code']) {
             $order->verification_status = 1;
             $order->save();
-            return response()->json(['message' => translate('otp_verified_successfully')], 200);
+            return response()->json(['message' => translate('OTP_verified_successfully')], 200);
         } else {
             return response()->json(["message" => translate("invalid_otp")], 403);
         }

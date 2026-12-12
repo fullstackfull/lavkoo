@@ -141,14 +141,14 @@ class ADeliveryEarnsUnderOneRuleTest extends TestCase
     public function test_currently_only_seller_api_v2_refuses_an_unpaid_delivery(): void
     {
         $this->makeOrder(100, $this->undeliveredVendorOrder());
-        DB::table('order_details_rewards')->insert(['order_id' => 100, 'reward_type' => 'loyalty_point', 'reward_amount' => 10, 'reward_delivered' => 0, 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('order_details_rewards')->insert(['order_id' => 100, 'order_details_id' => 100, 'reward_type' => 'loyalty_point', 'reward_amount' => 10, 'reward_delivered' => 0, 'created_at' => now(), 'updated_at' => now()]);
 
         $this->deliverThroughSellerApiV2(100);
         $this->assertSame(0.0, $this->pointsCredited(), 'v2 asks for the payment');
 
         $this->startAgain();
         $this->makeOrder(100, $this->undeliveredVendorOrder());
-        DB::table('order_details_rewards')->insert(['order_id' => 100, 'reward_type' => 'loyalty_point', 'reward_amount' => 10, 'reward_delivered' => 0, 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('order_details_rewards')->insert(['order_id' => 100, 'order_details_id' => 100, 'reward_type' => 'loyalty_point', 'reward_amount' => 10, 'reward_delivered' => 0, 'created_at' => now(), 'updated_at' => now()]);
 
         $this->deliverThroughAdminPanel(100);
         $this->assertSame(10.0, $this->pointsCredited(), 'the admin panel does not');
@@ -349,7 +349,7 @@ class ADeliveryEarnsUnderOneRuleTest extends TestCase
 
         $this->startAgain();
         $this->makeOrder(100, $this->undeliveredVendorOrder());
-        DB::table('order_details_rewards')->insert(['order_id' => 100, 'reward_type' => 'loyalty_point', 'reward_amount' => 10, 'reward_delivered' => 0, 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('order_details_rewards')->insert(['order_id' => 100, 'order_details_id' => 100, 'reward_type' => 'loyalty_point', 'reward_amount' => 10, 'reward_delivered' => 0, 'created_at' => now(), 'updated_at' => now()]);
         $this->deliverThroughSellerApiV2(100);
         $this->assertSame(0.0, $this->pointsCredited(), 'seller API v2 still refuses an unpaid delivery with the key on');
     }
@@ -435,8 +435,11 @@ class ADeliveryEarnsUnderOneRuleTest extends TestCase
     {
         $this->makeOrder($id, ['payment_status' => 'paid'] + $this->undeliveredVendorOrder());
         DB::table('order_details_rewards')->insert([
-            'order_id' => $id, 'reward_type' => 'loyalty_point', 'reward_amount' => 10, 'reward_delivered' => 0,
-            'created_at' => now(), 'updated_at' => now(),
+            // `order_details_id` as well, because production's column is NOT NULL and `OrderManager::getAddOrderRewardDetails()` always
+            // writes it: the delivery credit reads this row by `order_id`, so the line id changes nothing this test proves, but a row
+            // without one is a row production could not hold.
+            'order_id' => $id, 'order_details_id' => $id, 'reward_type' => 'loyalty_point', 'reward_amount' => 10,
+            'reward_delivered' => 0, 'created_at' => now(), 'updated_at' => now(),
         ]);
     }
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\RestAPI\v3\seller;
 
 use App\Enums\GlobalConstant;
+use App\Enums\PagedList;
 use App\Events\ChattingEvent;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\API\v3\SellerSendMessageRequest;
@@ -25,6 +26,17 @@ class ChatController extends Controller
 
     public function list(Request $request, $type):JsonResponse
     {
+        $validator = Validator::make($request->all(), [
+            // How many rows and which page: PagedList::SIZE_RULES and PagedList::PAGE_RULES, the same two the message list of this
+            // controller already asks. Asked for alone, `offset` reaches `$request->offset - 1`, where a word is a TypeError and an
+            // absent figure is -1 -- the LAST chat, answered to a caller that asked for the first page.
+            'offset' => PagedList::PAGE_RULES,
+            'limit' => PagedList::SIZE_RULES,
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         $seller = $request->seller;
 
         if ($type == 'customer') {
@@ -34,7 +46,7 @@ class ChatController extends Controller
             $withParam = 'deliveryMan';
             $idParam = 'delivery_man_id';
         } else {
-            return response()->json(['message' => translate('Invalid Chatting Type!')], 403);
+            return response()->json(['message' => translate('Invalid_Chatting_Type')], 403);
         }
 
         $total_size = Chatting::where(['seller_id' => $seller['id']])
@@ -106,7 +118,7 @@ class ChatController extends Controller
                     }
                 })->pluck('id')->toArray();
         } else {
-            return response()->json(['message' => translate('Invalid Chatting Type!')], 403);
+            return response()->json(['message' => translate('Invalid_Chatting_Type')], 403);
         }
 
         $unique_chat_ids = Chatting::where(['seller_id' => $seller['id']])
@@ -136,8 +148,10 @@ class ChatController extends Controller
 
         $seller = $request->seller;
         $validator = Validator::make($request->all(), [
-            'offset' => 'required',
-            'limit' => 'required',
+            // How many rows and which page: PagedList::SIZE_RULES and PagedList::PAGE_RULES. Asked for alone, both reach
+            // ->paginate() unchecked, where a word is a TypeError and a page size below zero is a bare OFFSET no engine parses.
+            'offset' => PagedList::PAGE_RULES,
+            'limit' => PagedList::SIZE_RULES,
         ]);
         if ($validator->fails()) {
             return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
@@ -152,7 +166,7 @@ class ChatController extends Controller
             $with = 'deliveryMan';
 
         } else {
-            return response()->json(['message' => translate('Invalid Chatting Type!')], 403);
+            return response()->json(['message' => translate('Invalid_Chatting_Type')], 403);
         }
 
         $query = Chatting::with($with)->where(['seller_id' => $seller['id'], $id_param => $id])->latest();

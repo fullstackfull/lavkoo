@@ -98,7 +98,7 @@
 
                 <ul class="d-flex flex-column gap-2 ps-4">
                     <li>
-                        {{ translate('upload_file_must_be '). str_replace('.','',strtoupper(getFileUploadFormats())). translate(' file_format_in_and_click_save_information') }}
+                        {{ translate('upload_file_must_be_'). str_replace('.','',strtoupper(getFileUploadFormats())). translate('_file_format_in_and_click_save_information') }}
                     </li>
                     <li>
                         {{ translate('uploaded_file_total_size_maximum_'.getFileUploadMaxSize().'MB') }}

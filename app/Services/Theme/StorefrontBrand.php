@@ -51,7 +51,7 @@ final class StorefrontBrand
      * One brand field for one market: the market's own override where it has one, else the global value.
      *
      * The answer has the SAME SHAPE the global setting has, which is the whole reason the override stores raw bytes: `getWebConfig()` runs a
-     * logo setting through `setWebConfigCache()`, which turns an image name into a storage link with a `path` key, and the website's head
+     * logo setting through `shapeWebConfigValue()`, which turns an image name into a storage link with a `path` key, and the website's head
      * reads `$web_config['fav_icon']['path']`. An override that answered a bare file name would take the favicon off every page of that
      * market. So a market's record holds exactly what the global row would hold, and it is shaped by the same function.
      *
@@ -76,7 +76,7 @@ final class StorefrontBrand
         $shaped = [];
 
         foreach ($this->overridesOf($country) as $field => $raw) {
-            $shaped[$field] = setWebConfigCache($field, ['value' => $raw]);
+            $shaped[$field] = shapeWebConfigValue($field, ['value' => $raw]);
         }
 
         return $shaped;

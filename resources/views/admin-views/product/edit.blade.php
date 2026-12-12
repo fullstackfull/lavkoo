@@ -1104,7 +1104,7 @@
             <div class="d-flex justify-content-end flex-wrap gap-3 mt-3">
                 <button type="button" class="btn btn-primary px-5 product-add-requirements-check">
                     @if($product->request_status == 2)
-                        {{ translate('update_&_Publish') }}
+                        {{ translate('Update_Publish') }}
                     @else
                         {{ translate(request('product-gallery') ? 'submit' : 'update') }}
                     @endif

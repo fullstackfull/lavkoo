@@ -260,7 +260,7 @@
                 </div>
 
                 <div class="p-12 p-sm-20 bg-section rounded">
-                    <h3 class="border-bottom pb-2 mb-3">{{ translate('Meta Data Setup') }}</h3>
+                    <h3 class="border-bottom pb-2 mb-3">{{ translate('Meta_Data_Setup') }}</h3>
                     <div class="form-group mb-20">
                         <label class="form-label d-flex align-items-center gap-1">
                             {{ translate('meta_Title') }}

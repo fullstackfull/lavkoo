@@ -418,13 +418,13 @@ class GenerateAdminRoutesJson extends Command
         $title = '';
         $content = File::get($viewPath);
 
-        // 1. Match @section('title', translate('...'))
+        // 1. Match @section('title', translate('['))
         if (preg_match("/@section\\('title',\\s*translate\\(['\"]([^'\"]*)['\"]\\)\\)/", $content, $matches)) {
             $title = $matches[1];
         } // 2. Match fallback pattern
         elseif (preg_match("/@section\\('title',\\s*translate\\(['\"](.*?)['\"]\\)/", $content, $matches)) {
             $title = $matches[1];
-        } // 3. Match <span class="page-header-title">...translate('...')...</span>
+        } // 3. Match <span class="page-header-title">...translate('[')...</span>
         elseif (preg_match_all("/<span[^>]*class=[\"'][^\"']*page-header-title[^\"']*[\"'][^>]*>(.*?)<\/span>/s", $content, $spanMatches)) {
             $translated = [];
 

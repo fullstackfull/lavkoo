@@ -79,10 +79,10 @@
                             <thead>
                             <tr>
                                 <th>{{ translate('SL') }}</th>
-                                <th>{{ translate('Product Name') }}</th>
+                                <th>{{ translate('product Name') }}</th>
                                 <th>{{ translate('Shop') }}</th>
-                                <th class="text-center">{{ translate('Product Type') }}</th>
-                                <th>{{ translate('Unit Price') }}</th>
+                                <th class="text-center">{{ translate('product Type') }}</th>
+                                <th>{{ translate('unit_price') }}</th>
                                 <th class="text-center">{{ translate('Stock') }}</th>
                                 <th class="text-center">{{ translate('Action') }}</th>
                             </tr>
@@ -167,7 +167,7 @@
                                                          src="{{ getStorageImages(path: '', type: 'backend-basic') }}">
                                                     <div>
                                                         <a class="text-dark text-hover-primary" href="javascript:">
-                                                            {{ translate('Shop_Not_Found') }}
+                                                            {{ translate('shop_not_found') }}
                                                         </a>
                                                     </div>
                                                 </div>

@@ -1,0 +1,5171 @@
+{
+    "why": "Every file a closed, unmerged pull request of fullstackfull/lavkoo added. The owner's standing requirement is that no work is lost; this is the list that makes it checkable. Written by docs/gcc/tools/collect_closed_pull_request_files.php, which needs the gh CLI and network and so is run by hand; never edited by hand.",
+    "files_are": "path => the pull requests that added it. The guard requires each to be in the tree and not empty.",
+    "absent_are": "A recorded path deliberately removed since, with the reason. The guard requires each to STAY absent.",
+    "measured": "2026-12-08",
+    "measured_against": "245102a375cf45263d647e2d7f0c51648883ce9a",
+    "closed_unmerged_pull_requests": 144,
+    "pull_requests_that_added_a_file": 125,
+    "absent": {},
+    "files": {
+        ".github/scripts/saudi-baseline-guard.sh": [
+            104
+        ],
+        ".github/workflows/ci-quick.yml": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "Modules/TaxModule/app/Services/OrderTaxRowsReconciler.php": [
+            102
+        ],
+        "app/Casts/BnplAmountInItsCurrency.php": [
+            220
+        ],
+        "app/Casts/PaymentAmountInItsCurrency.php": [
+            173,
+            217,
+            218
+        ],
+        "app/Casts/RefundAmountInItsCurrency.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Console/Commands/BackfillOrderCurrency.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Console/Commands/CatalogCodeReadinessCommand.php": [
+            72
+        ],
+        "app/Console/Commands/CheckGatewayStatement.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Console/Commands/Concerns/ChecksPlatformAdminCommandInput.php": [
+            71
+        ],
+        "app/Console/Commands/Concerns/ChecksStaffCountryCommandInput.php": [
+            74,
+            84
+        ],
+        "app/Console/Commands/IdentityDuplicateReportCommand.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Console/Commands/InventoryEnsureMarketLocationsCommand.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Console/Commands/LegalEntityListCommand.php": [
+            90
+        ],
+        "app/Console/Commands/LegalEntityUpsertCommand.php": [
+            90
+        ],
+        "app/Console/Commands/LegalRecordRetentionCommand.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Console/Commands/MonitoringReconcileStockCommand.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Console/Commands/NotificationReadinessCommand.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Console/Commands/OdooDrainCommand.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Console/Commands/OdooEnqueueCommand.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Console/Commands/OrderTaxRowsReconcileCommand.php": [
+            102
+        ],
+        "app/Console/Commands/PlatformAdminAuditPruneCommand.php": [
+            80
+        ],
+        "app/Console/Commands/PlatformAdminAuditVerifyCommand.php": [
+            80
+        ],
+        "app/Console/Commands/PlatformAdminGrantCommand.php": [
+            71
+        ],
+        "app/Console/Commands/PlatformAdminListCommand.php": [
+            80
+        ],
+        "app/Console/Commands/PlatformAdminMfaConfirmCommand.php": [
+            79
+        ],
+        "app/Console/Commands/PlatformAdminMfaEnrollCommand.php": [
+            79
+        ],
+        "app/Console/Commands/PlatformAdminMfaResetCommand.php": [
+            79
+        ],
+        "app/Console/Commands/PlatformAdminMfaStatusCommand.php": [
+            79
+        ],
+        "app/Console/Commands/PlatformAdminRevokeCommand.php": [
+            71
+        ],
+        "app/Console/Commands/PlatformAdminRevokeTokensCommand.php": [
+            71
+        ],
+        "app/Console/Commands/PrivatizeDigitalFilesCommand.php": [
+            69,
+            78,
+            81,
+            86
+        ],
+        "app/Console/Commands/RefundOriginalPaymentPreviewCommand.php": [
+            103
+        ],
+        "app/Console/Commands/SalesChannelsAccountMarketBackfillCommand.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Console/Commands/StaffCountryAssignCommand.php": [
+            74,
+            84
+        ],
+        "app/Console/Commands/StaffCountryListCommand.php": [
+            74,
+            84
+        ],
+        "app/Console/Commands/StaffCountryRevokeCommand.php": [
+            74,
+            84
+        ],
+        "app/Console/Commands/StorefrontBackfillSaudiCommand.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Console/Commands/StorefrontBrandCommand.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Console/Commands/StorefrontCurrencyReadinessCommand.php": [
+            87,
+            148
+        ],
+        "app/Console/Commands/StorefrontLegalReviewCommand.php": [
+            105
+        ],
+        "app/Console/Commands/StorefrontLegalTextCommand.php": [
+            114,
+            115
+        ],
+        "app/Console/Commands/StorefrontLifecycleCommand.php": [
+            111
+        ],
+        "app/Console/Commands/StorefrontMoneyCommand.php": [
+            87,
+            148
+        ],
+        "app/Console/Commands/StorefrontSaudiLegalBaselineCommand.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Console/Commands/StorefrontTaxApproveCommand.php": [
+            99
+        ],
+        "app/Console/Commands/StorefrontTaxCommand.php": [
+            99
+        ],
+        "app/Console/Commands/StorefrontVisibilityCommand.php": [
+            146,
+            148,
+            150
+        ],
+        "app/Console/Commands/SweepUnsettledPayments.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Contracts/Repositories/CustomerMarketLoyaltyAccountRepositoryInterface.php": [
+            128
+        ],
+        "app/Contracts/Repositories/CustomerMarketWalletAccountRepositoryInterface.php": [
+            128
+        ],
+        "app/Contracts/Repositories/MarketAccounts/MarketAccountRepositoryInterface.php": [
+            128
+        ],
+        "app/Contracts/Repositories/MarketAccounts/MarketAccountRow.php": [
+            128
+        ],
+        "app/Enums/Bnpl/AttemptStatus.php": [
+            220
+        ],
+        "app/Enums/Bnpl/Operation.php": [
+            220
+        ],
+        "app/Enums/LedgerActor.php": [
+            109
+        ],
+        "app/Enums/PlatformAdmin/MfaMethod.php": [
+            79
+        ],
+        "app/Enums/Wallet/MarketBalanceKind.php": [
+            128
+        ],
+        "app/Enums/Wallet/MarketBalanceRefusal.php": [
+            128
+        ],
+        "app/Exceptions/AuditLineNotWrittenException.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Exceptions/CouponNoLongerAvailableException.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Exceptions/GatewayNotConfirmedForMarketException.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Exceptions/OrderMixesSellingCompaniesException.php": [
+            143,
+            169
+        ],
+        "app/Exceptions/PaymentConversionNotSettledException.php": [
+            218
+        ],
+        "app/Exceptions/PlatformAdminApiException.php": [
+            71
+        ],
+        "app/Exceptions/PlatformAdminAuditChainException.php": [
+            80
+        ],
+        "app/Exceptions/PlatformAdminAuditImmutableException.php": [
+            80
+        ],
+        "app/Exceptions/PlatformAdminDormantException.php": [
+            71
+        ],
+        "app/Exceptions/PlatformAdminGrantRefusedException.php": [
+            71
+        ],
+        "app/Exceptions/PlatformAdminMfaRefusedException.php": [
+            79
+        ],
+        "app/Exceptions/PosSaleReplayedException.php": [
+            35
+        ],
+        "app/Exceptions/StaffCountryScopeRefusedException.php": [
+            74,
+            84
+        ],
+        "app/Exceptions/StorefrontNotSellableException.php": [
+            42
+        ],
+        "app/Exceptions/StorefrontPaymentMethodNotOfferedException.php": [
+            136
+        ],
+        "app/Exceptions/StorefrontPaymentNotSupportedException.php": [
+            87,
+            148
+        ],
+        "app/Exceptions/WalletDebitFailedException.php": [
+            168
+        ],
+        "app/Exceptions/WalletDebitRefusedException.php": [
+            13
+        ],
+        "app/Http/Controllers/Admin/Notification/NotificationAccountController.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Http/Controllers/Admin/Product/AttributeOptionValueController.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Http/Controllers/Admin/SalesChannels/ChannelTaxonomyController.php": [
+            220
+        ],
+        "app/Http/Controllers/Admin/Shipping/CrossBorderPairController.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Http/Controllers/Admin/Shipping/CrossBorderRouteRateController.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Http/Controllers/Admin/Storefront/StorefrontAdminController.php": [
+            115
+        ],
+        "app/Http/Controllers/Admin/Storefront/StorefrontDefaultController.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Http/Controllers/Admin/Storefront/StorefrontLegalTextController.php": [
+            115
+        ],
+        "app/Http/Controllers/Admin/Storefront/StorefrontLifecycleController.php": [
+            115
+        ],
+        "app/Http/Controllers/Api/BnplNotificationController.php": [
+            220
+        ],
+        "app/Http/Controllers/RestAPI/PlatformAdmin/v1/AlertController.php": [
+            71
+        ],
+        "app/Http/Controllers/RestAPI/PlatformAdmin/v1/AuditLogController.php": [
+            71
+        ],
+        "app/Http/Controllers/RestAPI/PlatformAdmin/v1/AuthController.php": [
+            71
+        ],
+        "app/Http/Controllers/RestAPI/PlatformAdmin/v1/ConfigurationController.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Http/Controllers/RestAPI/PlatformAdmin/v1/DeviceController.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Http/Controllers/RestAPI/PlatformAdmin/v1/ExportController.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Http/Controllers/RestAPI/PlatformAdmin/v1/InventoryController.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Http/Controllers/RestAPI/PlatformAdmin/v1/LogisticsController.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Http/Controllers/RestAPI/PlatformAdmin/v1/MarketController.php": [
+            71
+        ],
+        "app/Http/Controllers/RestAPI/PlatformAdmin/v1/MeController.php": [
+            71
+        ],
+        "app/Http/Controllers/RestAPI/PlatformAdmin/v1/OrderController.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Http/Controllers/RestAPI/PlatformAdmin/v1/OverviewController.php": [
+            71
+        ],
+        "app/Http/Controllers/RestAPI/PlatformAdmin/v1/ProductController.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Http/Controllers/RestAPI/PlatformAdmin/v1/ReportController.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Http/Controllers/RestAPI/PlatformAdmin/v1/ReturnController.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Http/Controllers/RestAPI/PlatformAdmin/v1/SessionController.php": [
+            71
+        ],
+        "app/Http/Controllers/RestAPI/PlatformAdmin/v1/VendorController.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Http/Controllers/RestAPI/v1/StorefrontController.php": [
+            28
+        ],
+        "app/Http/Controllers/RestAPI/v3/seller/ProductBarcodeSheetController.php": [
+            68,
+            78,
+            81,
+            86
+        ],
+        "app/Http/Controllers/RestAPI/v3/seller/SellerMarketsController.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Http/Controllers/RestAPI/v3/seller/SellerPrincipalController.php": [
+            108
+        ],
+        "app/Http/Middleware/AuthenticatePlatformAdmin.php": [
+            71
+        ],
+        "app/Http/Middleware/EnforceSellerMarketScope.php": [
+            150
+        ],
+        "app/Http/Middleware/EnsureAdminStepUp.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Http/Middleware/EnsurePlatformAdminCapability.php": [
+            80
+        ],
+        "app/Http/Middleware/EnsurePlatformAdminStepUp.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Http/Middleware/EnsureSellerHoldsEveryMarket.php": [
+            150
+        ],
+        "app/Http/Middleware/EnsureStorefrontIsAvailable.php": [
+            111
+        ],
+        "app/Http/Middleware/EnsureStorefrontMaySell.php": [
+            42
+        ],
+        "app/Http/Middleware/EnsureStorefrontOffersPaymentMethod.php": [
+            136
+        ],
+        "app/Http/Middleware/EnsureStorefrontPermission.php": [
+            115
+        ],
+        "app/Http/Middleware/EnsureWalletIsOpenInStorefront.php": [
+            87,
+            148
+        ],
+        "app/Http/Middleware/FileSessionPerStorefront.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Http/Middleware/NoIndexUnlaunchedStorefront.php": [
+            147
+        ],
+        "app/Http/Middleware/OnlyWhileTheRouteRateScreenIsOpen.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Http/Middleware/PlatformAdminGate.php": [
+            71
+        ],
+        "app/Http/Middleware/RedirectStoppedStorefront.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Http/Middleware/ResolveStorefront.php": [
+            19
+        ],
+        "app/Http/Middleware/ScopeGatewaySettingsToStaffCountries.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Http/Middleware/ScopeGovernanceToStaffCountries.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Http/Middleware/ScopeIntegrationsToStaffCountries.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Http/Middleware/ScopeMarketplaceToStaffCountries.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Http/Middleware/ScopeMoneyToMarket.php": [
+            87,
+            148
+        ],
+        "app/Http/Middleware/ScopeOrdersToStaffCountries.php": [
+            77,
+            84
+        ],
+        "app/Http/Middleware/ScopeProductsToStaffCountries.php": [
+            74,
+            84
+        ],
+        "app/Http/Middleware/ScopePromotionsToStaffCountries.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Http/Middleware/ScopeVendorPanelToSellerMarkets.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Http/Middleware/VaryByStorefront.php": [
+            47
+        ],
+        "app/Http/Requests/Admin/Notification/MailAccountRequest.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Http/Requests/Admin/Notification/MailAccountTestSendRequest.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Http/Requests/Admin/Storefront/StorefrontDefaultRequest.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Http/Requests/Admin/Storefront/StorefrontLegalTextRequest.php": [
+            115
+        ],
+        "app/Http/Requests/Admin/Storefront/StorefrontLifecycleRequest.php": [
+            115
+        ],
+        "app/Jobs/Concerns/MarketOfTheWork.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Jobs/Concerns/RemembersTheStaffWhoDispatchedIt.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Models/BnplAttemptOperation.php": [
+            220
+        ],
+        "app/Models/BnplPaymentAttempt.php": [
+            220
+        ],
+        "app/Models/Builders/PlatformAdminAuditLogBuilder.php": [
+            80
+        ],
+        "app/Models/Concerns/RecordsEveryChangeAsOneAction.php": [
+            220
+        ],
+        "app/Models/CustomerMarketLoyaltyAccount.php": [
+            128
+        ],
+        "app/Models/CustomerMarketWalletAccount.php": [
+            128
+        ],
+        "app/Models/LegalEntity.php": [
+            90
+        ],
+        "app/Models/PlatformAdminAuditCheckpoint.php": [
+            80
+        ],
+        "app/Models/PlatformAdminAuditLog.php": [
+            71
+        ],
+        "app/Models/PlatformAdminAuditTail.php": [
+            80
+        ],
+        "app/Models/PlatformAdminDevice.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Models/PlatformAdminGrant.php": [
+            71
+        ],
+        "app/Models/PlatformAdminMfaChallenge.php": [
+            79
+        ],
+        "app/Models/PlatformAdminMfaFactor.php": [
+            79
+        ],
+        "app/Models/PlatformAdminToken.php": [
+            71
+        ],
+        "app/Models/Scopes/NewsletterMarketScope.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Models/Scopes/SellerMarketOrderScope.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Models/Scopes/SellerMarketProductScope.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Models/Scopes/StaffCountryChannelAccountScope.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Models/Scopes/StaffCountryCouponScope.php": [
+            220
+        ],
+        "app/Models/Scopes/StaffCountryLedgerScope.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Models/Scopes/StaffCountryMarketRowScope.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Models/Scopes/StaffCountryOrderScope.php": [
+            77,
+            84
+        ],
+        "app/Models/Scopes/StaffCountryPayoutScope.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Models/Scopes/StaffCountryProductRowScope.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Models/Scopes/StaffCountryProductScope.php": [
+            74,
+            84
+        ],
+        "app/Models/Scopes/StaffCountryRefundScope.php": [
+            77,
+            84
+        ],
+        "app/Models/Scopes/StaffCountryShippingScope.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Models/Scopes/StorefrontCartScope.php": [
+            48
+        ],
+        "app/Models/ShippingRuleDraft.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Models/StorefrontEntityVisibility.php": [
+            146,
+            148,
+            150
+        ],
+        "app/Models/StorefrontLegalAcceptance.php": [
+            43
+        ],
+        "app/Models/StorefrontLegalDocument.php": [
+            38
+        ],
+        "app/Observers/StorefrontLegalDocumentObserver.php": [
+            110
+        ],
+        "app/Providers/PlatformAdminServiceProvider.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Repositories/CustomerMarketLoyaltyAccountRepository.php": [
+            128
+        ],
+        "app/Repositories/CustomerMarketWalletAccountRepository.php": [
+            128
+        ],
+        "app/Repositories/MarketAccounts/MarketAccountRepository.php": [
+            128
+        ],
+        "app/Rules/NewCouponCountryInStaffScope.php": [
+            220
+        ],
+        "app/Rules/NewProductCountryInStaffScope.php": [
+            74,
+            84
+        ],
+        "app/Rules/OneAccountPerEmail.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Rules/OneAccountPerPhone.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Rules/StoredFileNames.php": [
+            78,
+            81,
+            86
+        ],
+        "app/Services/Accounting/Odoo/OdooConnections.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Accounting/Odoo/OdooCurrencyDecimals.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Accounting/Odoo/OdooEntryAttribution.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Address/CityAliasNamespace.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/AdvancedSearchPermissionFilter.php": [
+            70,
+            78,
+            81,
+            86
+        ],
+        "app/Services/Catalog/BulkImportCountry.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Catalog/ProductCodeIndex.php": [
+            148
+        ],
+        "app/Services/Catalog/ProductCodeIndexBlocked.php": [
+            148
+        ],
+        "app/Services/Catalog/ProductCodeReadiness.php": [
+            72
+        ],
+        "app/Services/Catalog/ProductCodeScope.php": [
+            72
+        ],
+        "app/Services/Catalog/ProductCodeSites.php": [
+            72
+        ],
+        "app/Services/Catalog/ProductCopy.php": [
+            148
+        ],
+        "app/Services/Catalog/ProductCopyRefused.php": [
+            148
+        ],
+        "app/Services/Catalog/ProductCopyToCountry.php": [
+            148
+        ],
+        "app/Services/Catalog/ProductFormPrefill.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Catalog/ProductVariantSku.php": [
+            148
+        ],
+        "app/Services/Catalogue/AttributeOptionValues.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Checkout/OneOrderPerCheckoutSubmit.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Checkout/OrderCreatorRegister.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Checkout/OrderCurrencyBackfill.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Checkout/OrderRefused.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Checkout/PointOfSaleSaleRule.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Commerce/CampaignMarkets.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Coupon/CouponAllowance.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Coupon/CouponDiscount.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Coupon/CouponEligibleItems.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Coupon/CouponGrant.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Coupon/CouponRedemption.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Customer/CustomerWalletWriter.php": [
+            145
+        ],
+        "app/Services/Customer/WalletMinorUnit.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Customer/WalletOrderDebit.php": [
+            36
+        ],
+        "app/Services/Customer/WalletPosting.php": [
+            145
+        ],
+        "app/Services/CustomerAccountDeletionGuardService.php": [
+            131
+        ],
+        "app/Services/CustomerPasswordResetService.php": [
+            78,
+            81,
+            86
+        ],
+        "app/Services/DigitalFileAddressService.php": [
+            69,
+            78,
+            81,
+            86
+        ],
+        "app/Services/DigitalFilePrivatizer.php": [
+            69,
+            78,
+            81,
+            86
+        ],
+        "app/Services/DigitalProductFileService.php": [
+            69,
+            78,
+            81,
+            86
+        ],
+        "app/Services/FileManager/ArchiveReport.php": [
+            78,
+            81,
+            86
+        ],
+        "app/Services/Fulfillment/Exceptions/UnknownFulfillmentSourceException.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Fulfillment/OwnershipHistory.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Fulfillment/ProductSource.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Fulfillment/ProviderCityCountry.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Fulfillment/ProviderStorefrontCountry.php": [
+            148
+        ],
+        "app/Services/Fulfillment/Support/MarketPostalCode.php": [
+            220
+        ],
+        "app/Services/Fulfillment/Support/WhatAMarketsOwnGoodsAreFulfilledBy.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Fulfillment/Support/WhatAnUnknownSourceDoes.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Identity/CustomerEmail.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Identity/CustomerPhone.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Identity/DuplicateIdentityReport.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Identity/GuestIdentifier.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Identity/OAuthCallbackState.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Identity/OneTimeCodeBlock.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Identity/OneTimeCodeLifetime.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Identity/RegistrationProof.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Loyalty/DeliveryEarnFacts.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Loyalty/LoyaltyEarning.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Loyalty/PointsConversionRefused.php": [
+            10
+        ],
+        "app/Services/Loyalty/PointsToWalletConversion.php": [
+            10
+        ],
+        "app/Services/Loyalty/TheOrdersLoyaltyReward.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Loyalty/WhenADeliveryEarnsPoints.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Loyalty/WhenARefundWouldTakePointsBelowZero.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Marketing/MarketingConsentChoice.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Marketing/MarketingConsentScope.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Marketplace/ABalanceCannotBeLeftUnknown.php": [
+            135
+        ],
+        "app/Services/Marketplace/AnEventIsAlreadyOnAnotherChain.php": [
+            137
+        ],
+        "app/Services/Marketplace/CustomersASellerMayServe.php": [
+            220
+        ],
+        "app/Services/Marketplace/LedgerChain.php": [
+            137
+        ],
+        "app/Services/Marketplace/MarketShopFigures.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Marketplace/PlatformWalletChain.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Marketplace/SellerMarketConfig.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Marketplace/SellerMarketListing.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Marketplace/SellerMarketScope.php": [
+            150
+        ],
+        "app/Services/Marketplace/SellerMarketTotals.php": [
+            150
+        ],
+        "app/Services/Marketplace/SellerPrincipalProfile.php": [
+            108
+        ],
+        "app/Services/Marketplace/SellerRevenueCurrency.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Marketplace/SellerStorefront.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Marketplace/SettlementCurrency.php": [
+            135
+        ],
+        "app/Services/Marketplace/SettlementTotals.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Marketplace/WarehouseMarkets.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Money/DecimalAmount.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Monitoring/Reconciliation/ProviderStockReconciler.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Monitoring/Reconciliation/StockHoldReconciler.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/MyFatoorah/AccountThatTookThePayment.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/MyFatoorah/RefundMoney.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Notification/BroadcastMarkets.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Notification/CartMarketingMarkets.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Notification/Contracts/HoldsAMarketsOwnRow.php": [
+            220
+        ],
+        "app/Services/Notification/MailAccount.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Notification/MailAccountTestSend.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Notification/MarketChooser.php": [
+            220
+        ],
+        "app/Services/Notification/MarketEmailTemplate.php": [
+            220
+        ],
+        "app/Services/Notification/MarketNotificationText.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Notification/MarketTemplateWriter.php": [
+            220
+        ],
+        "app/Services/Notification/MarketWording.php": [
+            220
+        ],
+        "app/Services/Notification/MessageIdentity.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Notification/MessageLanguage.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Notification/NewsletterMarkets.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Notification/NotificationAccountBoard.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Notification/NotificationAccountWriter.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Notification/NotificationAttemptClaim.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Notification/NotificationAttemptLog.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Notification/NotificationProfile.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Notification/NotificationProfiles.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Notification/NotificationTypeRegistry.php": [
+            125
+        ],
+        "app/Services/Notification/OperatorMarkets.php": [
+            220
+        ],
+        "app/Services/Notification/SendsWithinABudget.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Payments/AccountOfTheSellingCompany.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Payments/Bnpl/BnplAmountRange.php": [
+            220
+        ],
+        "app/Services/Payments/Bnpl/BnplAuthorisation.php": [
+            220
+        ],
+        "app/Services/Payments/Bnpl/BnplEligibility.php": [
+            220
+        ],
+        "app/Services/Payments/Bnpl/BnplMode.php": [
+            220
+        ],
+        "app/Services/Payments/Bnpl/BnplOperationResult.php": [
+            220
+        ],
+        "app/Services/Payments/Bnpl/BnplPaymentIntent.php": [
+            220
+        ],
+        "app/Services/Payments/Bnpl/BnplProvider.php": [
+            220
+        ],
+        "app/Services/Payments/Bnpl/BnplProviderOutcome.php": [
+            220
+        ],
+        "app/Services/Payments/Bnpl/BnplSettlement.php": [
+            220
+        ],
+        "app/Services/Payments/CheckoutCurrency.php": [
+            159
+        ],
+        "app/Services/Payments/ConfirmationAddresses.php": [
+            166
+        ],
+        "app/Services/Payments/ConfirmedGatewayPolicy.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Payments/CurrencyMinorUnit.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Payments/GatewayCapabilityRegistry.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Payments/GatewayCurrencyDecision.php": [
+            167
+        ],
+        "app/Services/Payments/GatewayCurrencySupport.php": [
+            167
+        ],
+        "app/Services/Payments/GatewayStatementCheck.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Payments/MethodsThisMarketCanCollectWith.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Payments/OneAccountPerRegistration.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Payments/OneOrderPerPayment.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Payments/PaymentMethodsOnTheRoute.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Payments/PaymentReturnsToItsStorefront.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Payments/PaymentSettlementScope.php": [
+            78,
+            81,
+            86
+        ],
+        "app/Services/Payments/PaymentStartRefused.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Payments/SettlesAConfirmedPayment.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Payments/StorefrontPaymentReadiness.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Payments/ThreeDecimalGateways.php": [
+            172,
+            217,
+            218
+        ],
+        "app/Services/Payments/UnsettledPaymentSweep.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Payments/WhatAPaymentIsWorth.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Payments/WhatWasPaidMatchesTheOrder.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/PlatformAdmin/AuditPrunePlan.php": [
+            80
+        ],
+        "app/Services/PlatformAdmin/AuditVerdict.php": [
+            80
+        ],
+        "app/Services/PlatformAdmin/Base32.php": [
+            79
+        ],
+        "app/Services/PlatformAdmin/ConsoleOperator.php": [
+            79
+        ],
+        "app/Services/PlatformAdmin/EffectiveMarkets.php": [
+            84
+        ],
+        "app/Services/PlatformAdmin/EnrolledFactor.php": [
+            79
+        ],
+        "app/Services/PlatformAdmin/IssuedChallenge.php": [
+            79
+        ],
+        "app/Services/PlatformAdmin/LoginAttempt.php": [
+            71
+        ],
+        "app/Services/PlatformAdmin/MarketSelection.php": [
+            71
+        ],
+        "app/Services/PlatformAdmin/MarketSelector.php": [
+            71
+        ],
+        "app/Services/PlatformAdmin/MfaAttempt.php": [
+            79
+        ],
+        "app/Services/PlatformAdmin/MfaVerdict.php": [
+            79
+        ],
+        "app/Services/PlatformAdmin/PlatformAdminAudit.php": [
+            71
+        ],
+        "app/Services/PlatformAdmin/PlatformAdminAuditChain.php": [
+            80
+        ],
+        "app/Services/PlatformAdmin/PlatformAdminAuditPruner.php": [
+            80
+        ],
+        "app/Services/PlatformAdmin/PlatformAdminAuditVerifier.php": [
+            80
+        ],
+        "app/Services/PlatformAdmin/PlatformAdminAuthenticator.php": [
+            71
+        ],
+        "app/Services/PlatformAdmin/PlatformAdminContract.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/PlatformAdmin/PlatformAdminDevices.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/PlatformAdmin/PlatformAdminGrantService.php": [
+            71
+        ],
+        "app/Services/PlatformAdmin/PlatformAdminLoginFailures.php": [
+            71
+        ],
+        "app/Services/PlatformAdmin/PlatformAdminLoginThrottle.php": [
+            71
+        ],
+        "app/Services/PlatformAdmin/PlatformAdminMfaChallenges.php": [
+            79
+        ],
+        "app/Services/PlatformAdmin/PlatformAdminMfaEnrolment.php": [
+            79
+        ],
+        "app/Services/PlatformAdmin/PlatformAdminMfaFactors.php": [
+            79
+        ],
+        "app/Services/PlatformAdmin/PlatformAdminMfaLockout.php": [
+            79
+        ],
+        "app/Services/PlatformAdmin/PlatformAdminMfaThrottle.php": [
+            79
+        ],
+        "app/Services/PlatformAdmin/PlatformAdminMfaVerifier.php": [
+            79
+        ],
+        "app/Services/PlatformAdmin/PlatformAdminPresenter.php": [
+            71
+        ],
+        "app/Services/PlatformAdmin/PlatformAdminPrincipal.php": [
+            71
+        ],
+        "app/Services/PlatformAdmin/PlatformAdminPushIsNotConfigured.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/PlatformAdmin/PlatformAdminPushTransport.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/PlatformAdmin/PlatformAdminResponses.php": [
+            71
+        ],
+        "app/Services/PlatformAdmin/PlatformAdminSchema.php": [
+            71
+        ],
+        "app/Services/PlatformAdmin/PlatformAdminSecondStep.php": [
+            79
+        ],
+        "app/Services/PlatformAdmin/PlatformAdminSession.php": [
+            71
+        ],
+        "app/Services/PlatformAdmin/PlatformAdminSessionOpener.php": [
+            79
+        ],
+        "app/Services/PlatformAdmin/PlatformAdminSettings.php": [
+            71
+        ],
+        "app/Services/PlatformAdmin/PlatformAdminStepUp.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/PlatformAdmin/PlatformAdminText.php": [
+            71
+        ],
+        "app/Services/PlatformAdmin/PlatformAdminTokenService.php": [
+            71
+        ],
+        "app/Services/PlatformAdmin/PlatformAdminTopics.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/PlatformAdmin/PlatformAlertPush.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/PlatformAdmin/PlatformAlertService.php": [
+            71
+        ],
+        "app/Services/PlatformAdmin/PlatformAuditLogReader.php": [
+            71
+        ],
+        "app/Services/PlatformAdmin/PlatformEffectiveMarkets.php": [
+            84
+        ],
+        "app/Services/PlatformAdmin/PlatformExportThrottle.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/PlatformAdmin/PlatformLegalEntities.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/PlatformAdmin/PlatformMarketConfiguration.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/PlatformAdmin/PlatformMarketDirectory.php": [
+            71
+        ],
+        "app/Services/PlatformAdmin/PlatformMarketFigures.php": [
+            71
+        ],
+        "app/Services/PlatformAdmin/PlatformMarketOperations.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/PlatformAdmin/PlatformMarkets.php": [
+            71
+        ],
+        "app/Services/PlatformAdmin/PlatformOrderExport.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/PlatformAdmin/PlatformOverviewService.php": [
+            71
+        ],
+        "app/Services/PlatformAdmin/PlatformPagination.php": [
+            71
+        ],
+        "app/Services/PlatformAdmin/PlatformReportService.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/PlatformAdmin/PlatformSalesCombination.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/PlatformAdmin/PlatformSettlementFigures.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/PlatformAdmin/PlatformWindow.php": [
+            71
+        ],
+        "app/Services/PlatformAdmin/RecoveryCodes.php": [
+            79
+        ],
+        "app/Services/PlatformAdmin/SignInOutcome.php": [
+            79
+        ],
+        "app/Services/PlatformAdmin/StepUpOutcome.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/PlatformAdmin/Totp.php": [
+            79
+        ],
+        "app/Services/Pos/PosSaleTotal.php": [
+            168
+        ],
+        "app/Services/ProductBarcodeSheetService.php": [
+            68,
+            78,
+            81,
+            86
+        ],
+        "app/Services/Refund/GatewayRefundLink.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Retention/LegalRecordRetention.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/SalesChannels/Amazon/AmazonMarketplaceChoice.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/SalesChannels/Inventory/Allocation/PoolMarket.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/SalesChannels/Inventory/InventoryLocationMarket.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/SalesChannels/Listings/ChannelTaxonomyMap.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/SalesChannels/Listings/ChannelTaxonomyMappings.php": [
+            220
+        ],
+        "app/Services/SalesChannels/Publishing/ChannelMarketMatch.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/SalesChannels/Support/ChannelAccountCountry.php": [
+            72
+        ],
+        "app/Services/SalesChannels/Support/ChannelAccountEntity.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/SalesChannels/Support/ChannelAccountMarketStop.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/SalesChannels/Support/ChannelMoney.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Security/LoggableMessagingPayload.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Seo/StorefrontPageMeta.php": [
+            201,
+            217,
+            218
+        ],
+        "app/Services/Seo/StorefrontRobotsFile.php": [
+            203,
+            217,
+            218
+        ],
+        "app/Services/Seo/StorefrontSeo.php": [
+            147
+        ],
+        "app/Services/Seo/StorefrontSitemap.php": [
+            147
+        ],
+        "app/Services/Settings/MaskedCredentials.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Shipping/CrossBorderPairs.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Shipping/CrossBorderPolicy.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Shipping/CrossBorderRouteRate.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Shipping/CrossBorderRouteRateBook.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Shipping/PairNotRecorded.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Shipping/RouteRateNotRecorded.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/SocialLoginConfirmationService.php": [
+            78,
+            81,
+            86
+        ],
+        "app/Services/Staff/AdminStepUp.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Staff/SensitiveAdminAction.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Staff/StaffCostRoutes.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Staff/StaffCountryAssignments.php": [
+            74,
+            84
+        ],
+        "app/Services/Staff/StaffCountryScope.php": [
+            74,
+            84
+        ],
+        "app/Services/Staff/StaffEveryCountryTransactions.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Staff/StaffGatewayRoutes.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Staff/StaffGovernanceRoutes.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Staff/StaffIntegrationRoutes.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Staff/StaffMarketplaceRoutes.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Staff/StaffOrderRoutes.php": [
+            77,
+            84
+        ],
+        "app/Services/Staff/StaffOrderVisibility.php": [
+            77,
+            84
+        ],
+        "app/Services/Staff/StaffPermissionService.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Staff/StaffProductRoutes.php": [
+            74,
+            84
+        ],
+        "app/Services/Staff/StaffPromotionRoutes.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Staff/StaffRouteIds.php": [
+            77,
+            84
+        ],
+        "app/Services/Staff/StaffSearchHits.php": [
+            82
+        ],
+        "app/Services/Storefront/CheckoutLegalAcceptance.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Storefront/CouponCountry.php": [
+            87,
+            148
+        ],
+        "app/Services/Storefront/GatewayCurrencyPolicy.php": [
+            87,
+            148
+        ],
+        "app/Services/Storefront/InvoiceNumberAllocator.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Storefront/LedgerAttribution.php": [
+            109
+        ],
+        "app/Services/Storefront/LedgerOrigin.php": [
+            109
+        ],
+        "app/Services/Storefront/LegalEntityRegistry.php": [
+            90
+        ],
+        "app/Services/Storefront/LifecycleActor.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Storefront/MarketsAnOperatorHasOpened.php": [
+            220
+        ],
+        "app/Services/Storefront/OneSellingCompanyPerOrder.php": [
+            143,
+            169
+        ],
+        "app/Services/Storefront/OrderInvoiceIssuer.php": [
+            90
+        ],
+        "app/Services/Storefront/OrderLegalEntitySnapshot.php": [
+            90
+        ],
+        "app/Services/Storefront/OrderMarketReading.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Storefront/OrderNotificationContext.php": [
+            164
+        ],
+        "app/Services/Storefront/OrderStorefront.php": [
+            108
+        ],
+        "app/Services/Storefront/OrderStorefrontSnapshot.php": [
+            87,
+            148
+        ],
+        "app/Services/Storefront/PaymentStorefront.php": [
+            53
+        ],
+        "app/Services/Storefront/ProductCountry.php": [
+            64
+        ],
+        "app/Services/Storefront/RefundFromOriginalPayment.php": [
+            103
+        ],
+        "app/Services/Storefront/RefundOrderMoney.php": [
+            101
+        ],
+        "app/Services/Storefront/SaudiBackfill.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Storefront/ShippingRuleDrafts.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Storefront/StorefrontAdminBoard.php": [
+            115
+        ],
+        "app/Services/Storefront/StorefrontCatalog.php": [
+            47
+        ],
+        "app/Services/Storefront/StorefrontCatalogueReadiness.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Storefront/StorefrontContext.php": [
+            19
+        ],
+        "app/Services/Storefront/StorefrontCurrency.php": [
+            87,
+            148
+        ],
+        "app/Services/Storefront/StorefrontDecisionRecord.php": [
+            105
+        ],
+        "app/Services/Storefront/StorefrontLaunchChecks.php": [
+            87,
+            148
+        ],
+        "app/Services/Storefront/StorefrontLegalAcceptanceRecorder.php": [
+            43
+        ],
+        "app/Services/Storefront/StorefrontLegalPages.php": [
+            110
+        ],
+        "app/Services/Storefront/StorefrontLegalPublisher.php": [
+            114,
+            115
+        ],
+        "app/Services/Storefront/StorefrontLegalReadiness.php": [
+            38
+        ],
+        "app/Services/Storefront/StorefrontLegalReview.php": [
+            105
+        ],
+        "app/Services/Storefront/StorefrontLegalTextBoard.php": [
+            115
+        ],
+        "app/Services/Storefront/StorefrontLifecycle.php": [
+            111
+        ],
+        "app/Services/Storefront/StorefrontListing.php": [
+            39
+        ],
+        "app/Services/Storefront/StorefrontMarketingStop.php": [
+            125
+        ],
+        "app/Services/Storefront/StorefrontPaymentMethods.php": [
+            136
+        ],
+        "app/Services/Storefront/StorefrontPermissionService.php": [
+            115
+        ],
+        "app/Services/Storefront/StorefrontPreflight.php": [
+            111
+        ],
+        "app/Services/Storefront/StorefrontPushTopics.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Storefront/StorefrontSellingGate.php": [
+            42
+        ],
+        "app/Services/Storefront/StorefrontSession.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Storefront/StorefrontShippingReadiness.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Storefront/StorefrontStopRedirect.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Storefront/StorefrontTax.php": [
+            99
+        ],
+        "app/Services/Storefront/StorefrontTaxApproval.php": [
+            99
+        ],
+        "app/Services/Storefront/StorefrontUrl.php": [
+            147
+        ],
+        "app/Services/Storefront/StorefrontVisibility.php": [
+            146,
+            148,
+            150
+        ],
+        "app/Services/Tax/IncludedTax.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Theme/StorefrontBrand.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Theme/StorefrontThemeReadiness.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Theme/StorefrontThemeResolver.php": [
+            107,
+            148,
+            150
+        ],
+        "app/Services/Theme/ThemeCopyToMarket.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Theme/ThemeScheduleClock.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/Theme/ThemeStorefrontSelection.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Services/VendorPasswordResetService.php": [
+            78,
+            81,
+            86
+        ],
+        "app/Services/Wallet/CustomerMarketBalances.php": [
+            128
+        ],
+        "app/Services/Wallet/MarketBalanceAuthority.php": [
+            217,
+            218
+        ],
+        "app/Services/Wallet/MarketBalanceChange.php": [
+            128
+        ],
+        "app/Services/Wallet/Reconciliation/MarketAccountReconciler.php": [
+            128
+        ],
+        "app/Services/Wallet/WalletCreditRefused.php": [
+            12
+        ],
+        "app/Services/Wallet/WalletOverdraft.php": [
+            11
+        ],
+        "app/Services/Wallet/WalletPaymentRefused.php": [
+            12
+        ],
+        "app/Traits/HasStorefrontVisibility.php": [
+            146,
+            148,
+            150
+        ],
+        "app/Traits/SellerOwnedRecords.php": [
+            78,
+            81,
+            86
+        ],
+        "app/Utils/AtomicFile.php": [
+            78,
+            81,
+            86
+        ],
+        "app/Utils/CssScanner.php": [
+            78,
+            81,
+            86
+        ],
+        "app/Utils/EnvironmentFile.php": [
+            78,
+            81,
+            86
+        ],
+        "app/Utils/InertSvg.php": [
+            78,
+            81,
+            86
+        ],
+        "app/Utils/InstallationDisk.php": [
+            171,
+            215,
+            217,
+            218
+        ],
+        "app/Utils/PlainFileName.php": [
+            78,
+            81,
+            86
+        ],
+        "app/Utils/RequestArea.php": [
+            78,
+            81,
+            86
+        ],
+        "app/Utils/RequestText.php": [
+            78,
+            81,
+            86
+        ],
+        "app/Utils/SharedProductFile.php": [
+            78,
+            81,
+            86
+        ],
+        "app/Utils/SitemapXml.php": [
+            78,
+            81,
+            86
+        ],
+        "app/Utils/StoredFileExtension.php": [
+            78,
+            81,
+            86
+        ],
+        "config/gcc.php": [
+            131,
+            135
+        ],
+        "database/data/address/gcc/ae-cities.json": [
+            171,
+            215
+        ],
+        "database/data/address/gcc/ae-regions.json": [
+            171,
+            215
+        ],
+        "database/data/address/gcc/bh-cities.json": [
+            171,
+            215
+        ],
+        "database/data/address/gcc/bh-regions.json": [
+            171,
+            215
+        ],
+        "database/data/address/gcc/kw-cities.json": [
+            171,
+            215
+        ],
+        "database/data/address/gcc/kw-regions.json": [
+            171,
+            215
+        ],
+        "database/data/address/gcc/om-cities.json": [
+            171,
+            215
+        ],
+        "database/data/address/gcc/om-regions.json": [
+            171,
+            215
+        ],
+        "database/data/address/gcc/qa-cities.json": [
+            171,
+            215
+        ],
+        "database/data/address/gcc/qa-regions.json": [
+            171,
+            215
+        ],
+        "database/migrations/2026_11_23_110000_create_pos_sale_idempotency_keys_table.php": [
+            35
+        ],
+        "database/migrations/2026_11_23_120000_create_storefront_legal_documents_table.php": [
+            38
+        ],
+        "database/migrations/2026_11_24_100000_add_effective_window_to_storefront_legal_documents.php": [
+            38
+        ],
+        "database/migrations/2026_11_24_110000_create_storefront_legal_acceptances_table.php": [
+            43
+        ],
+        "database/migrations/2026_11_25_100000_add_storefront_country_to_products.php": [
+            47
+        ],
+        "database/migrations/2026_11_26_100000_add_storefront_snapshot_to_orders_table.php": [
+            87,
+            148
+        ],
+        "database/migrations/2026_11_26_100000_purge_customer_and_delivery_man_reset_proofs.php": [
+            78,
+            81,
+            86
+        ],
+        "database/migrations/2026_11_26_100100_purge_seller_reset_proofs.php": [
+            78,
+            81,
+            86
+        ],
+        "database/migrations/2026_11_26_100200_clear_seller_remember_tokens.php": [
+            78,
+            81,
+            86
+        ],
+        "database/migrations/2026_11_27_100000_create_legal_entities_table.php": [
+            90
+        ],
+        "database/migrations/2026_11_27_100000_create_platform_admin_grants_table.php": [
+            71
+        ],
+        "database/migrations/2026_11_27_100100_add_legal_entity_to_orders_table.php": [
+            90
+        ],
+        "database/migrations/2026_11_27_100100_create_platform_admin_tokens_table.php": [
+            71
+        ],
+        "database/migrations/2026_11_27_100200_add_legal_entity_to_products_table.php": [
+            90
+        ],
+        "database/migrations/2026_11_27_100200_create_platform_admin_audit_logs_table.php": [
+            71
+        ],
+        "database/migrations/2026_11_27_100300_add_legal_entity_to_vendor_ledger_entries_table.php": [
+            90
+        ],
+        "database/migrations/2026_11_28_100000_create_admin_country_scopes_table.php": [
+            74,
+            84
+        ],
+        "database/migrations/2026_11_29_100000_create_platform_admin_mfa_factors_table.php": [
+            79
+        ],
+        "database/migrations/2026_11_29_100100_create_platform_admin_mfa_challenges_table.php": [
+            79
+        ],
+        "database/migrations/2026_11_29_100200_add_mfa_method_to_platform_admin_tokens_table.php": [
+            79
+        ],
+        "database/migrations/2026_11_30_100000_add_expiry_and_capabilities_to_platform_admin_grants_table.php": [
+            80
+        ],
+        "database/migrations/2026_11_30_100100_add_hash_chain_to_platform_admin_audit_logs_table.php": [
+            80
+        ],
+        "database/migrations/2026_11_30_100200_create_platform_admin_audit_chain_tables.php": [
+            80
+        ],
+        "database/migrations/2026_11_30_120000_widen_orders_transaction_ref.php": [
+            171,
+            215
+        ],
+        "database/migrations/2026_12_01_100000_add_storefront_country_to_coupons_table.php": [
+            87,
+            148
+        ],
+        "database/migrations/2026_12_02_110000_register_gateway_currency_refusal_setting.php": [
+            167
+        ],
+        "database/migrations/2026_12_03_100000_add_order_money_to_refund_tables.php": [
+            101
+        ],
+        "database/migrations/2026_12_04_100000_add_storefront_country_to_themes_table.php": [
+            107,
+            148,
+            150
+        ],
+        "database/migrations/2026_12_05_100000_add_attribution_to_wallet_and_loyalty_ledgers.php": [
+            109
+        ],
+        "database/migrations/2026_12_05_120000_create_customer_market_balance_accounts.php": [
+            128
+        ],
+        "database/migrations/2026_12_05_140000_add_sharing_key_to_market_balance_accounts.php": [
+            130
+        ],
+        "database/migrations/2026_12_08_100000_create_storefront_entity_visibility_table.php": [
+            146,
+            148,
+            150
+        ],
+        "database/migrations/2026_12_10_100000_create_seller_market_scopes_table.php": [
+            150
+        ],
+        "database/migrations/2026_12_12_100000_add_country_unique_codes_to_products.php": [
+            148
+        ],
+        "database/migrations/2026_12_15_100000_carry_three_decimals_on_myfatoorah_refund_money.php": [
+            171
+        ],
+        "database/migrations/2026_12_23_100000_add_country_to_provider_credentials_and_cities.php": [
+            171
+        ],
+        "database/migrations/2027_01_11_100000_add_storefront_to_email_templates_table.php": [
+            220
+        ],
+        "database/migrations/2027_02_09_100000_add_storefront_country_to_robots_meta_contents_table.php": [
+            200
+        ],
+        "database/migrations/2027_02_10_100000_create_bnpl_payment_attempts_table.php": [
+            220
+        ],
+        "database/migrations/2027_02_10_100100_create_bnpl_attempt_operations_table.php": [
+            220
+        ],
+        "docs/gcc/B-12-LOCAL-ATTRIBUTES-PER-COUNTRY.md": [
+            146,
+            148,
+            150
+        ],
+        "docs/gcc/B-13-CATALOGUE-VISIBLE-PER-STOREFRONT.md": [
+            146,
+            148,
+            150
+        ],
+        "docs/gcc/B-17-STOREFRONT-MONEY-AND-SEO.md": [
+            147
+        ],
+        "docs/gcc/D1-07-ORDER-TAX-ROWS.md": [
+            102
+        ],
+        "docs/gcc/D1-10-REFUND-FROM-ORIGINAL-PAYMENT.md": [
+            103
+        ],
+        "docs/gcc/D1-10-REFUND-RECORDS.md": [
+            101
+        ],
+        "docs/gcc/E-05-LEDGER-ATTRIBUTION.md": [
+            109
+        ],
+        "docs/gcc/F-01-STOREFRONT-THEME.md": [
+            107,
+            148,
+            150
+        ],
+        "docs/gcc/F-03-THEME-CHANNELS.md": [
+            113
+        ],
+        "docs/gcc/GCC-05-STOREFRONT-CURRENCY.md": [
+            87,
+            148
+        ],
+        "docs/gcc/GCC-13-LEGAL-ENTITIES.md": [
+            90
+        ],
+        "docs/gcc/GCC-14B-COUNTRY-SCOPED-CODES.md": [
+            72
+        ],
+        "docs/gcc/GCC-14C-STAFF-COUNTRY-SCOPES.md": [
+            74,
+            84
+        ],
+        "docs/gcc/GCC-15-MARKET-ACCOUNTS.md": [
+            128
+        ],
+        "docs/gcc/GCC-20-PLATFORM-ADMIN-API.md": [
+            71
+        ],
+        "docs/gcc/I2-03-LEGAL-TEXT-PUBLISHER.md": [
+            114,
+            115
+        ],
+        "docs/gcc/I2-04-STOREFRONT-LEGAL-PAGES.md": [
+            110
+        ],
+        "docs/gcc/I2-07-LEGAL-REVIEW.md": [
+            105
+        ],
+        "docs/gcc/I2-11-STORE-LIFECYCLE.md": [
+            111
+        ],
+        "docs/gcc/I2-STOREFRONT-ADMIN-SCREENS.md": [
+            115
+        ],
+        "docs/gcc/K-09-SELLER-MARKET-SCOPES.md": [
+            150
+        ],
+        "docs/gcc/K-SELLER-MARKET-CONTRACT.md": [
+            108
+        ],
+        "docs/gcc/MIGRATION_REGISTER.md": [
+            177
+        ],
+        "docs/gcc/STOREFRONT-PAYMENT-METHODS.md": [
+            136
+        ],
+        "docs/gcc/STOREFRONT_FLAG_RUNBOOK.md": [
+            53
+        ],
+        "docs/gcc/audits/2026-12-04-the-channel-rate-limiter-did-not-hold/README.md": [
+            187
+        ],
+        "docs/gcc/audits/2026-12-04-the-channel-rate-limiter-did-not-hold/every-money-path.php": [
+            187
+        ],
+        "docs/gcc/audits/2026-12-04-the-channel-rate-limiter-did-not-hold/measure.php": [
+            187
+        ],
+        "docs/gcc/audits/2026-12-04-the-schema-baseline-is-not-in-the-repository/README.md": [
+            186
+        ],
+        "docs/gcc/audits/2026-12-04-the-schema-baseline-is-not-in-the-repository/measure.php": [
+            186
+        ],
+        "docs/gcc/handoffs/2026-12-04-1700-the-queue-is-the-bottleneck-and-the-lanes-are-decision-bound.md": [
+            196
+        ],
+        "docs/gcc/handoffs/2026-12-06-2000-round-15-final-completion-account.md": [
+            220
+        ],
+        "docs/gcc/tools/build_migration_register.php": [
+            177
+        ],
+        "docs/wallet/refund-loyalty-idempotency-proposals.md": [
+            15
+        ],
+        "resources/views/admin-views/business-settings/email-template/partials/_market-chooser.blade.php": [
+            220
+        ],
+        "resources/views/admin-views/business-settings/email-template/partials/_market-status.blade.php": [
+            220
+        ],
+        "resources/views/admin-views/coupon/partials/_storefront-country.blade.php": [
+            87,
+            148
+        ],
+        "resources/views/admin-views/fulfillment/partials/_storefront-country-field.blade.php": [
+            148
+        ],
+        "resources/views/admin-views/product/partials/_copy-to-country.blade.php": [
+            148
+        ],
+        "resources/views/admin-views/product/partials/_storefront-country.blade.php": [
+            64
+        ],
+        "resources/views/admin-views/push-notification/partials/_market-chooser.blade.php": [
+            220
+        ],
+        "resources/views/admin-views/push-notification/partials/_market-notification.blade.php": [
+            220
+        ],
+        "resources/views/admin-views/sales-channels/taxonomy.blade.php": [
+            220
+        ],
+        "resources/views/admin-views/storefronts/index.blade.php": [
+            115
+        ],
+        "resources/views/admin-views/storefronts/legal-texts.blade.php": [
+            115
+        ],
+        "resources/views/admin-views/storefronts/partials/_storefront-card.blade.php": [
+            115
+        ],
+        "resources/views/admin-views/theme/partials/_storefront-field.blade.php": [
+            107,
+            148,
+            150
+        ],
+        "resources/views/admin-views/theme/partials/_storefronts-served.blade.php": [
+            107,
+            148,
+            150
+        ],
+        "resources/views/partials/invoice/_issuer.blade.php": [
+            90
+        ],
+        "routes/admin/storefronts.php": [
+            115
+        ],
+        "routes/rest_api/platform_admin.php": [
+            71
+        ],
+        "tests/Feature/Address/AMarketJudgesItsPostalCodeByItsOwnRuleTest.php": [
+            220
+        ],
+        "tests/Feature/Address/OrderTaxRowsReconcileTest.php": [
+            102
+        ],
+        "tests/Feature/Blog/BlogPostVisibilityTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Cart/CartRowOwnershipTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Catalog/BulkImportCodeScopeTest.php": [
+            72
+        ],
+        "tests/Feature/Catalog/ChannelProductMatcherCountryTest.php": [
+            72
+        ],
+        "tests/Feature/Catalog/ListingKeyCountryTest.php": [
+            72
+        ],
+        "tests/Feature/Catalog/M5aznImporterCodeScopeTest.php": [
+            72
+        ],
+        "tests/Feature/Catalog/OrderEditPickerCountryTest.php": [
+            72
+        ],
+        "tests/Feature/Catalog/PickerCountryLabelTest.php": [
+            76
+        ],
+        "tests/Feature/Catalog/PosRowsCountryLabelTest.php": [
+            72
+        ],
+        "tests/Feature/Catalog/PosScanCodeScopeTest.php": [
+            72
+        ],
+        "tests/Feature/Catalog/ProductCodeDocTest.php": [
+            72
+        ],
+        "tests/Feature/Catalog/ProductCodeIndexTest.php": [
+            148
+        ],
+        "tests/Feature/Catalog/ProductCodeLookupGuardTest.php": [
+            72
+        ],
+        "tests/Feature/Catalog/ProductCodeReadinessTest.php": [
+            72
+        ],
+        "tests/Feature/Catalog/ProductCodeScopeTest.php": [
+            72
+        ],
+        "tests/Feature/Catalog/ProductCopyControlTest.php": [
+            148
+        ],
+        "tests/Feature/Catalog/ProductCopyToCountryTest.php": [
+            148
+        ],
+        "tests/Feature/Catalog/ProductExportCountryTest.php": [
+            76
+        ],
+        "tests/Feature/Catalog/ProductFormGatesTest.php": [
+            72
+        ],
+        "tests/Feature/Catalog/ProductGalleryCountryTest.php": [
+            76
+        ],
+        "tests/Feature/Catalog/ProductSearchPickerCountryTest.php": [
+            76
+        ],
+        "tests/Feature/Catalog/ProductVariantSkuTest.php": [
+            148
+        ],
+        "tests/Feature/Catalog/ProviderAndAccountCountryTest.php": [
+            148
+        ],
+        "tests/Feature/Catalog/ProviderMatchingCountryTest.php": [
+            72
+        ],
+        "tests/Feature/Catalog/RoutingRuleCountryTest.php": [
+            72
+        ],
+        "tests/Feature/Catalog/SellerProductCodeGatesTest.php": [
+            72
+        ],
+        "tests/Feature/Catalog/SellerSurfacesCountryTest.php": [
+            76
+        ],
+        "tests/Feature/Catalog/SixCountryCatalogueTest.php": [
+            76
+        ],
+        "tests/Feature/Catalog/SixCountryChannelMatcherTest.php": [
+            76
+        ],
+        "tests/Feature/Catalog/SixCountryFormGatesTest.php": [
+            76
+        ],
+        "tests/Feature/Catalog/SixCountryImportGatesTest.php": [
+            76
+        ],
+        "tests/Feature/Catalog/SixCountryM5aznTest.php": [
+            76
+        ],
+        "tests/Feature/Catalog/SixCountryPosScanTest.php": [
+            76
+        ],
+        "tests/Feature/Catalog/SixCountryProviderPickersTest.php": [
+            76
+        ],
+        "tests/Feature/Catalog/SixCountryRoutingRuleTest.php": [
+            76
+        ],
+        "tests/Feature/Catalog/SixCountrySellerGatesTest.php": [
+            76
+        ],
+        "tests/Feature/Concurrency/LoyaltyConcurrencyTest.php": [
+            10
+        ],
+        "tests/Feature/Concurrency/MarketAccountConcurrencyTest.php": [
+            128
+        ],
+        "tests/Feature/Concurrency/OrderEditDueConcurrencyTest.php": [
+            13
+        ],
+        "tests/Feature/Concurrency/PosSaleIdempotencyConcurrencyTest.php": [
+            35
+        ],
+        "tests/Feature/Concurrency/RefundConcurrencyTest.php": [
+            15
+        ],
+        "tests/Feature/Concurrency/VendorLedgerConcurrencyTest.php": [
+            137
+        ],
+        "tests/Feature/Concurrency/WalletBalanceCurrencyConcurrencyTest.php": [
+            36
+        ],
+        "tests/Feature/Concurrency/WalletCheckoutConcurrencyTest.php": [
+            12
+        ],
+        "tests/Feature/Concurrency/WalletOverdraftConcurrencyTest.php": [
+            11
+        ],
+        "tests/Feature/Coupon/SellerCouponIsStoredAtFaceValueTest.php": [
+            220
+        ],
+        "tests/Feature/Fulfillment/ExecutableCommentsRunOnTheEngineTest.php": [
+            182
+        ],
+        "tests/Feature/Loyalty/APointsConversionNamesItsCounterpartTest.php": [
+            220
+        ],
+        "tests/Feature/Loyalty/LoyaltyExchangeEndpointTest.php": [
+            10
+        ],
+        "tests/Feature/Loyalty/LoyaltyPointCharacterizationTest.php": [
+            10
+        ],
+        "tests/Feature/Loyalty/PointsToWalletFormulaCharacterizationTest.php": [
+            15
+        ],
+        "tests/Feature/Marketplace/ALineOfOneMarketIsLabelledInItsOwnMoneyTest.php": [
+            224
+        ],
+        "tests/Feature/Marketplace/LedgerChainTest.php": [
+            137
+        ],
+        "tests/Feature/Marketplace/OneEventIsCreditedOnceTest.php": [
+            137
+        ],
+        "tests/Feature/Marketplace/OrderCompanyOnTheLivePathTest.php": [
+            90
+        ],
+        "tests/Feature/Marketplace/RefundRunsInTheChainOfTheEarningTest.php": [
+            137
+        ],
+        "tests/Feature/Marketplace/SettlementCommandTest.php": [
+            135
+        ],
+        "tests/Feature/Marketplace/SettlementCurrencyTest.php": [
+            135
+        ],
+        "tests/Feature/Marketplace/SettlementInOneCurrencyTest.php": [
+            135
+        ],
+        "tests/Feature/Marketplace/SettlementOfAOneCurrencySellerTest.php": [
+            135
+        ],
+        "tests/Feature/Marketplace/SettlementOnATableThatRefusesNullBalancesTest.php": [
+            135
+        ],
+        "tests/Feature/Marketplace/SettlementScreensTest.php": [
+            135
+        ],
+        "tests/Feature/Marketplace/SettlementWithTheSwitchOffTest.php": [
+            135
+        ],
+        "tests/Feature/Marketplace/VendorLedgerLegalEntityTest.php": [
+            90
+        ],
+        "tests/Feature/Migrations/TheCountryColumnIsAddedWithoutRebuildingTheTableTest.php": [
+            178
+        ],
+        "tests/Feature/Money/TheRidersCashInHandMovesInOneMoneyTest.php": [
+            213
+        ],
+        "tests/Feature/Money/TwoApiVersionsCreditARidersWalletAlikeTest.php": [
+            213
+        ],
+        "tests/Feature/MyFatoorah/InitiationSendsTheRecordedConfirmationAddressTest.php": [
+            157
+        ],
+        "tests/Feature/MyFatoorah/TheMyFatoorahAmountFollowsTheCurrencysOwnCoinTest.php": [
+            173
+        ],
+        "tests/Feature/MyFatoorah/ThePlatformAddressConfirmsWhatExpectsItTest.php": [
+            166
+        ],
+        "tests/Feature/Notifications/AMarketsOwnEmailTemplateTest.php": [
+            220
+        ],
+        "tests/Feature/Notifications/AMarketsOwnTemplateScreenTest.php": [
+            220
+        ],
+        "tests/Feature/Notifications/AMarketsOwnWordingScreenTest.php": [
+            220
+        ],
+        "tests/Feature/Notifications/EveryTopicHasAPublisherAndASubscriberTest.php": [
+            213
+        ],
+        "tests/Feature/Notifications/TheInstallerSeedsOneRowPerMessageTest.php": [
+            223
+        ],
+        "tests/Feature/Notifications/TheTwoVendorMessagesBehindTheSwitchTest.php": [
+            223
+        ],
+        "tests/Feature/OrderPipelineTestCase.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Payments/AnOperatorSwitchesTheCurrencyRefusalOnTest.php": [
+            220
+        ],
+        "tests/Feature/Payments/Bnpl/ABnplOrderIsReleasedOnlyOnAMatchingAuthorisationTest.php": [
+            220
+        ],
+        "tests/Feature/Payments/Bnpl/ABnplProviderDouble.php": [
+            220
+        ],
+        "tests/Feature/Payments/Bnpl/ARecordedAmountRangeDecidesWhatIsOfferedTest.php": [
+            220
+        ],
+        "tests/Feature/Payments/Bnpl/BnplCaptureCancelAndRefundHappenOnceTest.php": [
+            220
+        ],
+        "tests/Feature/Payments/Bnpl/BnplRefusalCodesFitTheirColumnTest.php": [
+            220
+        ],
+        "tests/Feature/Payments/Bnpl/BnplShipsClosedTest.php": [
+            220
+        ],
+        "tests/Feature/Payments/Bnpl/TheNotificationAddressBelievesNothingItIsToldTest.php": [
+            220
+        ],
+        "tests/Feature/Payments/GatewayRefusesACurrencyItCannotTakeTest.php": [
+            167
+        ],
+        "tests/Feature/Payments/PaymentCurrencyTestCase.php": [
+            167
+        ],
+        "tests/Feature/Payments/PaymentRecordsItsConfirmationAddressTest.php": [
+            157
+        ],
+        "tests/Feature/Payments/PaymobSaudiBaselineTest.php": [
+            161
+        ],
+        "tests/Feature/Payments/SettlementsInOneProcessTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Payments/TheOneAddressRuleIsDormantAsShippedTest.php": [
+            166
+        ],
+        "tests/Feature/Payments/TheOrderCurrencyIsNeverUsdByAccidentTest.php": [
+            159
+        ],
+        "tests/Feature/PlatformAdmin/AlertsTest.php": [
+            71
+        ],
+        "tests/Feature/PlatformAdmin/AuditChainMigrationsTest.php": [
+            80
+        ],
+        "tests/Feature/PlatformAdmin/AuditChainTest.php": [
+            80
+        ],
+        "tests/Feature/PlatformAdmin/AuditImmutabilityTest.php": [
+            80
+        ],
+        "tests/Feature/PlatformAdmin/AuditLogsTest.php": [
+            71
+        ],
+        "tests/Feature/PlatformAdmin/AuditOperatorTest.php": [
+            79
+        ],
+        "tests/Feature/PlatformAdmin/AuditPruneCommandTest.php": [
+            80
+        ],
+        "tests/Feature/PlatformAdmin/AuditVerifyCommandTest.php": [
+            80
+        ],
+        "tests/Feature/PlatformAdmin/AuthorizationMatrixTest.php": [
+            71
+        ],
+        "tests/Feature/PlatformAdmin/CapabilitiesTest.php": [
+            80
+        ],
+        "tests/Feature/PlatformAdmin/ConfigDefaultsTest.php": [
+            71
+        ],
+        "tests/Feature/PlatformAdmin/DeadlockRetryTest.php": [
+            80
+        ],
+        "tests/Feature/PlatformAdmin/FlagAndDormancyTest.php": [
+            71
+        ],
+        "tests/Feature/PlatformAdmin/GrantCommandsTest.php": [
+            71
+        ],
+        "tests/Feature/PlatformAdmin/GrantExpiryTest.php": [
+            80
+        ],
+        "tests/Feature/PlatformAdmin/GrantModelTest.php": [
+            80
+        ],
+        "tests/Feature/PlatformAdmin/GrantOptionsCommandsTest.php": [
+            80
+        ],
+        "tests/Feature/PlatformAdmin/GrantsMigrationTest.php": [
+            80
+        ],
+        "tests/Feature/PlatformAdmin/HardeningTest.php": [
+            71
+        ],
+        "tests/Feature/PlatformAdmin/IdentityIsolationTest.php": [
+            80
+        ],
+        "tests/Feature/PlatformAdmin/LoginTest.php": [
+            71
+        ],
+        "tests/Feature/PlatformAdmin/MarketsTest.php": [
+            71
+        ],
+        "tests/Feature/PlatformAdmin/MfaChallengesTest.php": [
+            79
+        ],
+        "tests/Feature/PlatformAdmin/MfaCommandsTest.php": [
+            79
+        ],
+        "tests/Feature/PlatformAdmin/MfaMigrationsTest.php": [
+            79
+        ],
+        "tests/Feature/PlatformAdmin/MfaModelsTest.php": [
+            79
+        ],
+        "tests/Feature/PlatformAdmin/MfaReadinessTest.php": [
+            79
+        ],
+        "tests/Feature/PlatformAdmin/MfaSecondStepTest.php": [
+            79
+        ],
+        "tests/Feature/PlatformAdmin/MfaSessionsTest.php": [
+            79
+        ],
+        "tests/Feature/PlatformAdmin/MfaSettingsTest.php": [
+            79
+        ],
+        "tests/Feature/PlatformAdmin/MfaSignInTest.php": [
+            79
+        ],
+        "tests/Feature/PlatformAdmin/MfaTestCase.php": [
+            79
+        ],
+        "tests/Feature/PlatformAdmin/MfaVerifierTest.php": [
+            79
+        ],
+        "tests/Feature/PlatformAdmin/MigrationsTest.php": [
+            71
+        ],
+        "tests/Feature/PlatformAdmin/ModelsTest.php": [
+            71
+        ],
+        "tests/Feature/PlatformAdmin/OverviewTest.php": [
+            71
+        ],
+        "tests/Feature/PlatformAdmin/PlatformAdminTestCase.php": [
+            71
+        ],
+        "tests/Feature/PlatformAdmin/PlatformSignInIsolationTest.php": [
+            80
+        ],
+        "tests/Feature/PlatformAdmin/PlatformTokenIsolationTest.php": [
+            80
+        ],
+        "tests/Feature/PlatformAdmin/ReadOnlyProofTest.php": [
+            71
+        ],
+        "tests/Feature/PlatformAdmin/RequestLimitTest.php": [
+            71
+        ],
+        "tests/Feature/PlatformAdmin/ReverseIsolationTest.php": [
+            71
+        ],
+        "tests/Feature/PlatformAdmin/RoutesTest.php": [
+            71
+        ],
+        "tests/Feature/PlatformAdmin/SessionPolicyTest.php": [
+            79
+        ],
+        "tests/Feature/PlatformAdmin/SessionsTest.php": [
+            71
+        ],
+        "tests/Feature/PlatformAdmin/StaffScopeConsoleTest.php": [
+            84
+        ],
+        "tests/Feature/PlatformAdmin/StaffScopeDocsTest.php": [
+            84
+        ],
+        "tests/Feature/PlatformAdmin/StaffScopeDormancyTest.php": [
+            84
+        ],
+        "tests/Feature/PlatformAdmin/StaffScopeEffectiveMarketsTest.php": [
+            84
+        ],
+        "tests/Feature/PlatformAdmin/StaffScopeMfaSignInTest.php": [
+            84
+        ],
+        "tests/Feature/PlatformAdmin/StaffScopeOtherIdentitiesTest.php": [
+            84
+        ],
+        "tests/Feature/PlatformAdmin/StaffScopeSixCountryMatrixTest.php": [
+            84
+        ],
+        "tests/Feature/PlatformAdmin/StorefrontIsolationTest.php": [
+            71
+        ],
+        "tests/Feature/Pos/ATillWalletDebitNamesItsSaleTest.php": [
+            220
+        ],
+        "tests/Feature/Pos/PosStockDecrementOrderTest.php": [
+            13
+        ],
+        "tests/Feature/Pos/PosTillServerTotalTest.php": [
+            168
+        ],
+        "tests/Feature/Pos/TheTillScreenSurvivesAnUnpublishedTaxModuleTest.php": [
+            207
+        ],
+        "tests/Feature/Referral/ReferredCustomersFirstOrderTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Refund/ARefundDecisionRecordsItselfTest.php": [
+            220
+        ],
+        "tests/Feature/Refund/RefundSequentialGuardCharacterizationTest.php": [
+            15
+        ],
+        "tests/Feature/SalesChannels/AdminChannelTaxonomyScreenTest.php": [
+            220
+        ],
+        "tests/Feature/SalesChannels/ChannelOrderSaleGateTest.php": [
+            117
+        ],
+        "tests/Feature/SalesChannels/ChannelOrderSingleCompanyTest.php": [
+            144
+        ],
+        "tests/Feature/SalesChannels/ListingTakesStockFromTheProvidersOwnPlaceTest.php": [
+            197
+        ],
+        "tests/Feature/Security/ACredentialChangeCannotHappenUntraceablyTest.php": [
+            220
+        ],
+        "tests/Feature/Security/AHandMadeWalletCreditRecordsItselfTest.php": [
+            220
+        ],
+        "tests/Feature/Security/AWithdrawalDecisionRecordsItselfTest.php": [
+            220
+        ],
+        "tests/Feature/Security/AddressMapScriptTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/AdminAddonSurfaceTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/AdminAdvancedSearchPermissionsTest.php": [
+            70,
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/AdminHandlerAllowlistsTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/AdminModuleGatesTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/AdminProfileOwnershipTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/AdminRealTimeActivitiesTest.php": [
+            73,
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/AdminRouteGatesTest.php": [
+            67,
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/AdminRouteTableTest.php": [
+            67,
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/AdvancedSearchResultPartialTest.php": [
+            70,
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/AnAdministratorsChangeIsOneActionWithItsLineTest.php": [
+            220
+        ],
+        "tests/Feature/Security/AppCarouselUploadTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/AppModeTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/AtomicFileTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/BlogDownloadAppImageDeleteTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/CookieBannerScriptTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/CustomerAuthTestCase.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/CustomerCodeTableProofTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/CustomerPasswordResetApiTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/CustomerPasswordResetTestCase.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/CustomerPasswordResetWebTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/CustomerUpdateInfoTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/CustomerVerificationPageTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/DeliveryManPasswordResetTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/DigitalFilesAnswersTest.php": [
+            69,
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/DigitalFilesApiDownloadTest.php": [
+            69,
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/DigitalFilesCustomerDownloadTest.php": [
+            69,
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/DigitalFilesPrivateDiskTest.php": [
+            69,
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/DigitalFilesPrivatizeCommandTest.php": [
+            69,
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/DigitalFilesStaffDownloadTest.php": [
+            69,
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/DigitalProductDownloadTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/EnvironmentSettingsScreenTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/EnvironmentWriterTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/EveryPayoutDecisionLeavesALineTest.php": [
+            220
+        ],
+        "tests/Feature/Security/EveryRequiredAuditLineNamesItsMarketTest.php": [
+            220
+        ],
+        "tests/Feature/Security/ExistingAccountCheckTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/FileManagerAccessTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/FileManagerUploadTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/FirebaseServiceWorkerTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/GatewayImageUploadTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/HiddenProductExposureTest.php": [
+            47,
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/ImageProxyTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/InertSvgTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/InstallerEnvironmentWritersTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/LanguageChoiceByAddressTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/LanguageCodeTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/LanguageMessagesWriterTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/LanguageSelectionTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/MaintenanceRoutesTest.php": [
+            78,
+            81,
+            85,
+            86
+        ],
+        "tests/Feature/Security/OneAccountSignsInOnBothSurfacesTest.php": [
+            197
+        ],
+        "tests/Feature/Security/OtpLoggingTest.php": [
+            78,
+            81,
+            85,
+            86
+        ],
+        "tests/Feature/Security/PanelProductFileNamesTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/ProductCatalogGuardTest.php": [
+            47,
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/ProductImageDeleteTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/ProductSharedFileTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/PublicPaymentEndpointsAreRateLimitedTest.php": [
+            160
+        ],
+        "tests/Feature/Security/RefusesNonTestDatabasesTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/RequestAreaTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/ReviewVisibilityTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/SearchVisibilityTest.php": [
+            47,
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/SellerApiAuctionAiHelpersStaffAccessTest.php": [
+            68,
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/SellerApiBarcodeSheetTest.php": [
+            68,
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/SellerApiCatalogueOwnershipTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/SellerApiDeliveryManOwnershipTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/SellerApiFiguresScopeTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/SellerApiInventoryMovementsScopeTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/SellerApiOrderEditProductsTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/SellerApiOrderLineOwnershipTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/SellerApiOrderOwnershipTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/SellerApiPayoutOwnershipTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/SellerApiPosOwnershipTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/SellerApiProductAiHelpersStaffAccessTest.php": [
+            68,
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/SellerApiPromotionOwnershipTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/SellerApiSearchScopeTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/SellerApiSecurityDeskGrantTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/SellerApiShippingMethodOwnershipTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/SellerApiStaffPushTokenTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/SellerApiV2ProductListTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/SellerCustomerLookupsStayWithTheShopTest.php": [
+            220
+        ],
+        "tests/Feature/Security/SellerMarketRowBoundTest.php": [
+            150
+        ],
+        "tests/Feature/Security/SellerMarketScopeTest.php": [
+            150
+        ],
+        "tests/Feature/Security/SellerPasswordResetTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/SellerProductFileNamesTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/SellerProductOwnershipTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/SellerPublicSerializationTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/SellerRefusalMessagesTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/SellerRegistrationGatesTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/SellerSelfApprovalTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/SellerStatusAccessTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/SellerWhoAmITest.php": [
+            108
+        ],
+        "tests/Feature/Security/SitemapFilesTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/SocialLoginConfirmationTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/StoredFileNamesRuleTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/StoredUploadPolicyTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/StorefrontCacheFillTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/TheLegacySellerApiIsOutsideTheMarketGateTest.php": [
+            213
+        ],
+        "tests/Feature/Security/TrackOrderByCustomerPhoneTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/TranslationKeyTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/TranslationWriterTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/UploadedFileExtensionTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/VendorAuctionAiHelpersStaffAccessTest.php": [
+            68,
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/VendorCategoryShippingCostOwnershipTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/VendorClearanceSaleOwnershipTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/VendorCouponChatAndPosShopOwnershipTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/VendorDeliveryTeamOwnershipTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/VendorModuleRoutesStaffAccessTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/VendorOrderEditProductsTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/VendorOrderHandlerOwnershipTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/VendorPanelTestCase.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/VendorPosOwnershipTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/VendorProductOwnershipTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/VendorReviewOwnershipTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/VendorShopOwnershipTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/VendorShopScopeTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/VendorStaffAreaComesFromTheRouteTest.php": [
+            190
+        ],
+        "tests/Feature/Security/VendorStaffBankPushTokenAndGetWritesTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/VendorStaffPermissionsTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/VendorStaffRoleGrantTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/VendorStaffRouteParametersTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Security/VendorWithdrawOwnershipTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/SellerV3/TheSlaCountdownIsWholeOrFractionalByValueTest.php": [
+            183
+        ],
+        "tests/Feature/StaffScope/ACouponListAndANewCouponStayInTheEmployeesMarketsTest.php": [
+            220
+        ],
+        "tests/Feature/StaffScope/StaffBulkImportTest.php": [
+            74,
+            84
+        ],
+        "tests/Feature/StaffScope/StaffCountryCommandsTest.php": [
+            74,
+            84
+        ],
+        "tests/Feature/StaffScope/StaffCountryMigrationTest.php": [
+            74,
+            84
+        ],
+        "tests/Feature/StaffScope/StaffCountryOfAdminTest.php": [
+            84
+        ],
+        "tests/Feature/StaffScope/StaffCountryScopeTest.php": [
+            74,
+            84
+        ],
+        "tests/Feature/StaffScope/StaffLayoutTest.php": [
+            82
+        ],
+        "tests/Feature/StaffScope/StaffNewProductCountryTest.php": [
+            74,
+            84
+        ],
+        "tests/Feature/StaffScope/StaffOrderRouteInventoryTest.php": [
+            82
+        ],
+        "tests/Feature/StaffScope/StaffOrderRoutesTest.php": [
+            77,
+            84
+        ],
+        "tests/Feature/StaffScope/StaffOrderRowScopesTest.php": [
+            82
+        ],
+        "tests/Feature/StaffScope/StaffOrderScopeTest.php": [
+            77,
+            84
+        ],
+        "tests/Feature/StaffScope/StaffOrderScreensTest.php": [
+            77,
+            84
+        ],
+        "tests/Feature/StaffScope/StaffPeopleScreensTest.php": [
+            82
+        ],
+        "tests/Feature/StaffScope/StaffPosAndRefundScreensTest.php": [
+            77,
+            84
+        ],
+        "tests/Feature/StaffScope/StaffProductActionsTest.php": [
+            74,
+            84
+        ],
+        "tests/Feature/StaffScope/StaffProductIdRoutesTest.php": [
+            74,
+            84
+        ],
+        "tests/Feature/StaffScope/StaffProductListScopeTest.php": [
+            74,
+            84
+        ],
+        "tests/Feature/StaffScope/StaffProductRouteInventoryTest.php": [
+            74,
+            84
+        ],
+        "tests/Feature/StaffScope/StaffReadRoutesTest.php": [
+            82
+        ],
+        "tests/Feature/StaffScope/StaffReportScreensTest.php": [
+            82
+        ],
+        "tests/Feature/StaffScope/StaffScopeDocTest.php": [
+            74,
+            84
+        ],
+        "tests/Feature/StaffScope/StaffSearchHitsTest.php": [
+            82
+        ],
+        "tests/Feature/StaffScope/StaffSixCountryMatrixTest.php": [
+            77,
+            84
+        ],
+        "tests/Feature/StaffScope/StaffSixCountryReportMatrixTest.php": [
+            82
+        ],
+        "tests/Feature/StaffScope/StaffTaxAndAnalyticsTest.php": [
+            82
+        ],
+        "tests/Feature/Storefront/AccountDeletionKeepsLedgerTest.php": [
+            131
+        ],
+        "tests/Feature/Storefront/AdminProductCountryTest.php": [
+            64
+        ],
+        "tests/Feature/Storefront/AdminProductCountryViewTest.php": [
+            64
+        ],
+        "tests/Feature/Storefront/AdminProductLegalEntityViewTest.php": [
+            90
+        ],
+        "tests/Feature/Storefront/AdminProductMoneyTest.php": [
+            87,
+            148
+        ],
+        "tests/Feature/Storefront/AdminStorefrontLegalTextScreenTest.php": [
+            115
+        ],
+        "tests/Feature/Storefront/AdminStorefrontLifecycleScreenTest.php": [
+            115
+        ],
+        "tests/Feature/Storefront/AdminStorefrontMenuTest.php": [
+            115
+        ],
+        "tests/Feature/Storefront/AdminStorefrontRoleFormTest.php": [
+            115
+        ],
+        "tests/Feature/Storefront/AdminStorefrontSafetyTest.php": [
+            115
+        ],
+        "tests/Feature/Storefront/AdminStorefrontScreenTestCase.php": [
+            115
+        ],
+        "tests/Feature/Storefront/AdminThemeStorefrontTest.php": [
+            107,
+            148,
+            150
+        ],
+        "tests/Feature/Storefront/AdminTopUpActorTest.php": [
+            109
+        ],
+        "tests/Feature/Storefront/AnOperatorOpensAMarketWithoutACodeChangeTest.php": [
+            220
+        ],
+        "tests/Feature/Storefront/ComplianceClaimPayloadsTest.php": [
+            121
+        ],
+        "tests/Feature/Storefront/ComplianceClaimScanTest.php": [
+            121
+        ],
+        "tests/Feature/Storefront/CouponBehaviourPinsTest.php": [
+            120
+        ],
+        "tests/Feature/Storefront/CouponCurrencyRoundTripTest.php": [
+            120
+        ],
+        "tests/Feature/Storefront/CouponFindersAreScopedTest.php": [
+            87,
+            148
+        ],
+        "tests/Feature/Storefront/CouponOwnershipTest.php": [
+            120
+        ],
+        "tests/Feature/Storefront/CouponStorefrontMigrationTest.php": [
+            87,
+            148
+        ],
+        "tests/Feature/Storefront/CustomerAcrossStorefrontsTest.php": [
+            96
+        ],
+        "tests/Feature/Storefront/CustomerOrderMarketAnswerTest.php": [
+            126
+        ],
+        "tests/Feature/Storefront/CustomerSegmentMetricsTest.php": [
+            127
+        ],
+        "tests/Feature/Storefront/CustomerTablesAreNotRewrittenTest.php": [
+            138
+        ],
+        "tests/Feature/Storefront/GatewayCurrencyPolicyTest.php": [
+            87,
+            148
+        ],
+        "tests/Feature/Storefront/GatewayTopUpLedgerTest.php": [
+            109
+        ],
+        "tests/Feature/Storefront/InvoiceSeriesNumberOnTheScreenTest.php": [
+            185
+        ],
+        "tests/Feature/Storefront/LedgerAttributionMigrationTest.php": [
+            109
+        ],
+        "tests/Feature/Storefront/LedgerAttributionTest.php": [
+            109
+        ],
+        "tests/Feature/Storefront/LedgerStatementPayloadTest.php": [
+            109
+        ],
+        "tests/Feature/Storefront/LedgerWritersAskForAttributionTest.php": [
+            109
+        ],
+        "tests/Feature/Storefront/LegalEntityCommandsTest.php": [
+            90
+        ],
+        "tests/Feature/Storefront/LegalEntityRegistryTest.php": [
+            90
+        ],
+        "tests/Feature/Storefront/LegalEntitySellingGateTest.php": [
+            90
+        ],
+        "tests/Feature/Storefront/LegalVersusOperatingRulesTest.php": [
+            133
+        ],
+        "tests/Feature/Storefront/LoyaltyLedgerAttributionTest.php": [
+            109
+        ],
+        "tests/Feature/Storefront/MarketingStopAbandonedCartTest.php": [
+            125
+        ],
+        "tests/Feature/Storefront/MarketingStopCartMarketingTest.php": [
+            125
+        ],
+        "tests/Feature/Storefront/MarketingStopReferralPushTest.php": [
+            222
+        ],
+        "tests/Feature/Storefront/OrderInvoiceIssuerTest.php": [
+            90
+        ],
+        "tests/Feature/Storefront/OrderLegalEntitySnapshotTest.php": [
+            90
+        ],
+        "tests/Feature/Storefront/OrderNotificationStorefrontTest.php": [
+            164
+        ],
+        "tests/Feature/Storefront/OrderNotificationTestCase.php": [
+            164
+        ],
+        "tests/Feature/Storefront/OrderNotificationTodayTest.php": [
+            164
+        ],
+        "tests/Feature/Storefront/OrderStorefrontSnapshotTest.php": [
+            87,
+            148
+        ],
+        "tests/Feature/Storefront/PaymentStorefrontTest.php": [
+            53
+        ],
+        "tests/Feature/Storefront/PlatformMaintenanceModeTest.php": [
+            119
+        ],
+        "tests/Feature/Storefront/PolicyRegistryLegalSeparationTest.php": [
+            121
+        ],
+        "tests/Feature/Storefront/PosSingleCompanyTest.php": [
+            144
+        ],
+        "tests/Feature/Storefront/ProductLegalEntityTest.php": [
+            90
+        ],
+        "tests/Feature/Storefront/RefundCreditLedgerTest.php": [
+            109
+        ],
+        "tests/Feature/Storefront/RefundFromOriginalPaymentTest.php": [
+            103
+        ],
+        "tests/Feature/Storefront/RefundOrderMoneyTest.php": [
+            101
+        ],
+        "tests/Feature/Storefront/ResolveStorefrontMiddlewareTest.php": [
+            19
+        ],
+        "tests/Feature/Storefront/SaudiBusinessPagesUnchangedTest.php": [
+            110
+        ],
+        "tests/Feature/Storefront/SaudiRouteSurfaceTest.php": [
+            138
+        ],
+        "tests/Feature/Storefront/SellerAppProductMarketTest.php": [
+            150
+        ],
+        "tests/Feature/Storefront/SellerMarketDormancyTest.php": [
+            150
+        ],
+        "tests/Feature/Storefront/SellerOrderMarketTest.php": [
+            108
+        ],
+        "tests/Feature/Storefront/StorefrontAmountSettingsTest.php": [
+            87,
+            148
+        ],
+        "tests/Feature/Storefront/StorefrontAttributeVisibilityTest.php": [
+            146,
+            148,
+            150
+        ],
+        "tests/Feature/Storefront/StorefrontBannerTest.php": [
+            48
+        ],
+        "tests/Feature/Storefront/StorefrontByIdReadsTest.php": [
+            47
+        ],
+        "tests/Feature/Storefront/StorefrontCacheScopeTest.php": [
+            37
+        ],
+        "tests/Feature/Storefront/StorefrontCartEdgesTest.php": [
+            48
+        ],
+        "tests/Feature/Storefront/StorefrontCartGuardTest.php": [
+            48
+        ],
+        "tests/Feature/Storefront/StorefrontCartIsolationTest.php": [
+            48
+        ],
+        "tests/Feature/Storefront/StorefrontCatalogTest.php": [
+            47
+        ],
+        "tests/Feature/Storefront/StorefrontCatalogueVisibilityCacheTest.php": [
+            146,
+            148,
+            150
+        ],
+        "tests/Feature/Storefront/StorefrontCatalogueVisibilityTest.php": [
+            146,
+            148,
+            150
+        ],
+        "tests/Feature/Storefront/StorefrontCheckoutSingleCompanyTest.php": [
+            143,
+            169
+        ],
+        "tests/Feature/Storefront/StorefrontCheckoutSnapshotTest.php": [
+            87,
+            148
+        ],
+        "tests/Feature/Storefront/StorefrontCodOrderCurrencyTest.php": [
+            147
+        ],
+        "tests/Feature/Storefront/StorefrontCouponAdminTest.php": [
+            87,
+            148
+        ],
+        "tests/Feature/Storefront/StorefrontCouponAdminViewTest.php": [
+            87,
+            148
+        ],
+        "tests/Feature/Storefront/StorefrontCouponCustomerViewTest.php": [
+            214
+        ],
+        "tests/Feature/Storefront/StorefrontCouponEligibilityTest.php": [
+            87,
+            148
+        ],
+        "tests/Feature/Storefront/StorefrontCouponFormMoneyTest.php": [
+            129
+        ],
+        "tests/Feature/Storefront/StorefrontCouponOnTheCustomersPagesTest.php": [
+            214
+        ],
+        "tests/Feature/Storefront/StorefrontCouponRedemptionTest.php": [
+            96
+        ],
+        "tests/Feature/Storefront/StorefrontCurrencyTest.php": [
+            87,
+            148
+        ],
+        "tests/Feature/Storefront/StorefrontCustomerSignInTest.php": [
+            96
+        ],
+        "tests/Feature/Storefront/StorefrontKillSwitchTest.php": [
+            53
+        ],
+        "tests/Feature/Storefront/StorefrontLegalAcceptanceTest.php": [
+            43
+        ],
+        "tests/Feature/Storefront/StorefrontLegalDocumentVersionKeyTest.php": [
+            121
+        ],
+        "tests/Feature/Storefront/StorefrontLegalLaunchReportTest.php": [
+            105
+        ],
+        "tests/Feature/Storefront/StorefrontLegalLinksTest.php": [
+            110
+        ],
+        "tests/Feature/Storefront/StorefrontLegalPagesApiTest.php": [
+            110
+        ],
+        "tests/Feature/Storefront/StorefrontLegalPagesCacheTest.php": [
+            110
+        ],
+        "tests/Feature/Storefront/StorefrontLegalPagesWebTest.php": [
+            110
+        ],
+        "tests/Feature/Storefront/StorefrontLegalPublisherTest.php": [
+            114,
+            115
+        ],
+        "tests/Feature/Storefront/StorefrontLegalReadinessTest.php": [
+            38
+        ],
+        "tests/Feature/Storefront/StorefrontLegalReviewCommandTest.php": [
+            105
+        ],
+        "tests/Feature/Storefront/StorefrontLegalReviewTest.php": [
+            105
+        ],
+        "tests/Feature/Storefront/StorefrontLegalTextCommandTest.php": [
+            114,
+            115
+        ],
+        "tests/Feature/Storefront/StorefrontLegalVisibleTextsTest.php": [
+            110
+        ],
+        "tests/Feature/Storefront/StorefrontLifecycleCommandTest.php": [
+            111
+        ],
+        "tests/Feature/Storefront/StorefrontLifecycleTest.php": [
+            111
+        ],
+        "tests/Feature/Storefront/StorefrontListApiTest.php": [
+            28
+        ],
+        "tests/Feature/Storefront/StorefrontMarketingStopTest.php": [
+            125
+        ],
+        "tests/Feature/Storefront/StorefrontMinimumOrderGateTest.php": [
+            87,
+            148
+        ],
+        "tests/Feature/Storefront/StorefrontMoneyAndSeoTest.php": [
+            147
+        ],
+        "tests/Feature/Storefront/StorefrontMoneyCommandTest.php": [
+            87,
+            148
+        ],
+        "tests/Feature/Storefront/StorefrontMoneyReadinessTest.php": [
+            87,
+            148
+        ],
+        "tests/Feature/Storefront/StorefrontOrderEditMoneyTest.php": [
+            87,
+            148
+        ],
+        "tests/Feature/Storefront/StorefrontOrderWritersTest.php": [
+            117
+        ],
+        "tests/Feature/Storefront/StorefrontPaymentCallbackTest.php": [
+            53
+        ],
+        "tests/Feature/Storefront/StorefrontPaymentMethodCheckoutTest.php": [
+            136
+        ],
+        "tests/Feature/Storefront/StorefrontPaymentMethodConfigAnswerTest.php": [
+            136
+        ],
+        "tests/Feature/Storefront/StorefrontPaymentMethodsTest.php": [
+            136
+        ],
+        "tests/Feature/Storefront/StorefrontProductCachesTest.php": [
+            50
+        ],
+        "tests/Feature/Storefront/StorefrontPurchaseCurrencyTest.php": [
+            149
+        ],
+        "tests/Feature/Storefront/StorefrontRecoveryLinkTest.php": [
+            48
+        ],
+        "tests/Feature/Storefront/StorefrontRefundRecordTest.php": [
+            101
+        ],
+        "tests/Feature/Storefront/StorefrontSalesRoutesTest.php": [
+            42
+        ],
+        "tests/Feature/Storefront/StorefrontSearchIndexTest.php": [
+            48
+        ],
+        "tests/Feature/Storefront/StorefrontSellingGateTest.php": [
+            42
+        ],
+        "tests/Feature/Storefront/StorefrontShippingTypeTest.php": [
+            87,
+            148
+        ],
+        "tests/Feature/Storefront/StorefrontSixCountryIsolationTest.php": [
+            96
+        ],
+        "tests/Feature/Storefront/StorefrontStopBrowsingTest.php": [
+            119
+        ],
+        "tests/Feature/Storefront/StorefrontStopContinuityTest.php": [
+            111
+        ],
+        "tests/Feature/Storefront/StorefrontStopModesTest.php": [
+            111
+        ],
+        "tests/Feature/Storefront/StorefrontStopNotificationsTest.php": [
+            123
+        ],
+        "tests/Feature/Storefront/StorefrontTaxApprovalTest.php": [
+            99
+        ],
+        "tests/Feature/Storefront/StorefrontTaxApproveCommandTest.php": [
+            99
+        ],
+        "tests/Feature/Storefront/StorefrontTaxCommandTest.php": [
+            99
+        ],
+        "tests/Feature/Storefront/StorefrontTaxReadinessTest.php": [
+            99
+        ],
+        "tests/Feature/Storefront/StorefrontTaxSetupTest.php": [
+            99
+        ],
+        "tests/Feature/Storefront/StorefrontThemeActivationTest.php": [
+            107,
+            148,
+            150
+        ],
+        "tests/Feature/Storefront/StorefrontThemeAppCompatibilityTest.php": [
+            112,
+            148,
+            150
+        ],
+        "tests/Feature/Storefront/StorefrontThemeAppContractTest.php": [
+            112,
+            148,
+            150
+        ],
+        "tests/Feature/Storefront/StorefrontThemeBannerCardsTest.php": [
+            127
+        ],
+        "tests/Feature/Storefront/StorefrontThemeDeliveryCacheTest.php": [
+            112,
+            148,
+            150
+        ],
+        "tests/Feature/Storefront/StorefrontThemeDeliveryChannelTest.php": [
+            112,
+            148,
+            150
+        ],
+        "tests/Feature/Storefront/StorefrontThemeDesignTokensTest.php": [
+            112,
+            148,
+            150
+        ],
+        "tests/Feature/Storefront/StorefrontThemeImportTest.php": [
+            112,
+            148,
+            150
+        ],
+        "tests/Feature/Storefront/StorefrontThemeMigrationTest.php": [
+            107,
+            148,
+            150
+        ],
+        "tests/Feature/Storefront/StorefrontThemePreviewStorefrontTest.php": [
+            112,
+            148,
+            150
+        ],
+        "tests/Feature/Storefront/StorefrontThemePreviewTokenTest.php": [
+            112,
+            148,
+            150
+        ],
+        "tests/Feature/Storefront/StorefrontThemePreviewWebTest.php": [
+            112,
+            148,
+            150
+        ],
+        "tests/Feature/Storefront/StorefrontThemeProductRailTest.php": [
+            112,
+            148,
+            150
+        ],
+        "tests/Feature/Storefront/StorefrontThemePublishTest.php": [
+            112,
+            148,
+            150
+        ],
+        "tests/Feature/Storefront/StorefrontThemeReadersTest.php": [
+            107,
+            148,
+            150
+        ],
+        "tests/Feature/Storefront/StorefrontThemeScheduledPublishTest.php": [
+            112,
+            148,
+            150
+        ],
+        "tests/Feature/Storefront/StorefrontThemeSectionLibraryTest.php": [
+            112,
+            148,
+            150
+        ],
+        "tests/Feature/Storefront/StorefrontThemeServingTest.php": [
+            107,
+            148,
+            150
+        ],
+        "tests/Feature/Storefront/StorefrontThemeSharedIdentityTest.php": [
+            127
+        ],
+        "tests/Feature/Storefront/StorefrontThemeSwitchTest.php": [
+            107,
+            148,
+            150
+        ],
+        "tests/Feature/Storefront/StorefrontThemeVersionLifecycleTest.php": [
+            112,
+            148,
+            150
+        ],
+        "tests/Feature/Storefront/StorefrontWalletClosedTest.php": [
+            87,
+            148
+        ],
+        "tests/Feature/Storefront/TheConfigRouteSendsTheMoneyBlockTheAppReadsTest.php": [
+            214
+        ],
+        "tests/Feature/Storefront/ThePageMetaBelongsToOneMarketTest.php": [
+            200
+        ],
+        "tests/Feature/Storefront/TheRobotsFileNamesEveryMarketTest.php": [
+            203
+        ],
+        "tests/Feature/Storefront/TheShareUrlNamesThePageTest.php": [
+            202
+        ],
+        "tests/Feature/Storefront/TheTillPricesItsCartInItsOwnMarketTest.php": [
+            205
+        ],
+        "tests/Feature/Storefront/TheTillsReceiptAndHeldCartsPrintTheirOwnMoneyTest.php": [
+            206
+        ],
+        "tests/Feature/Storefront/ThemeChannelDeliveryTest.php": [
+            113
+        ],
+        "tests/Feature/Storefront/TwoVersionsLiveAtOnceReachTheirOwnSurfaceTest.php": [
+            220
+        ],
+        "tests/Feature/Storefront/VendorPanelProductMarketTest.php": [
+            150
+        ],
+        "tests/Feature/Storefront/WalletCheckoutLedgerTest.php": [
+            109
+        ],
+        "tests/Feature/Storefront/WalletLedgerAttributionTest.php": [
+            109
+        ],
+        "tests/Feature/Storefront/WebOrderPageMarketTest.php": [
+            126
+        ],
+        "tests/Feature/Storefront/WebRoutesBindTheStorefrontThroughTheirGroupTest.php": [
+            197
+        ],
+        "tests/Feature/Theme/TheThemeScreenPublishesWebAndAppApartTest.php": [
+            220
+        ],
+        "tests/Feature/Wallet/LedgerStatementShapeTest.php": [
+            128
+        ],
+        "tests/Feature/Wallet/MarketAccountCurrencyTest.php": [
+            128
+        ],
+        "tests/Feature/Wallet/MarketAccountDormancyTest.php": [
+            128
+        ],
+        "tests/Feature/Wallet/MarketAccountExpandMigrationTest.php": [
+            128
+        ],
+        "tests/Feature/Wallet/MarketAccountIsolationTest.php": [
+            128
+        ],
+        "tests/Feature/Wallet/MarketAccountReconcilerTest.php": [
+            128
+        ],
+        "tests/Feature/Wallet/MarketAccountSharingKeyTest.php": [
+            130
+        ],
+        "tests/Feature/Wallet/NothingReadsTheSharingKeyTest.php": [
+            130
+        ],
+        "tests/Feature/Wallet/OrderEditDueWalletPaymentTest.php": [
+            13
+        ],
+        "tests/Feature/Wallet/PosWalletSaleTest.php": [
+            13
+        ],
+        "tests/Feature/Wallet/ReturnCreditTest.php": [
+            12
+        ],
+        "tests/Feature/Wallet/WalletCheckoutTest.php": [
+            12
+        ],
+        "tests/Feature/Wallet/WalletCurrencyConsistencyTest.php": [
+            36
+        ],
+        "tests/Feature/Wallet/WalletFiguresTest.php": [
+            145
+        ],
+        "tests/Feature/Wallet/WalletOverdraftTest.php": [
+            11
+        ],
+        "tests/Feature/Web/BusinessPageListCacheTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Web/BusinessPageVisibilityTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Feature/Web/TheVendorRegistrationReasonEditModalOpensTest.php": [
+            224
+        ],
+        "tests/Fixtures/contracts/README.md": [
+            214
+        ],
+        "tests/Fixtures/contracts/storefront-money-kw.json": [
+            214
+        ],
+        "tests/Fixtures/migrations-on-main.txt": [
+            138
+        ],
+        "tests/Fixtures/routes-on-main.txt": [
+            138
+        ],
+        "tests/Support/ActivatesStorefront.php": [
+            111
+        ],
+        "tests/Support/AddressSubstringGuard.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/ApprovesStorefrontTax.php": [
+            99
+        ],
+        "tests/Support/AssertsNarrowedOrderReads.php": [
+            82
+        ],
+        "tests/Support/AssertsNoLanguageFileWasWritten.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/BuildsAdminEmployees.php": [
+            73,
+            78,
+            81,
+            86
+        ],
+        "tests/Support/BuildsAdvancedSearchSchema.php": [
+            70,
+            78,
+            81,
+            86
+        ],
+        "tests/Support/BuildsApiConfigWorld.php": [
+            136
+        ],
+        "tests/Support/BuildsBnplSchema.php": [
+            220
+        ],
+        "tests/Support/BuildsBusinessPages.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/BuildsCodeScopeCatalog.php": [
+            72
+        ],
+        "tests/Support/BuildsCountryMatrix.php": [
+            76
+        ],
+        "tests/Support/BuildsCouponCheckoutWorld.php": [
+            120
+        ],
+        "tests/Support/BuildsCustomerAuthSchema.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/BuildsDigitalFileWorld.php": [
+            69,
+            78,
+            81,
+            86
+        ],
+        "tests/Support/BuildsLedgerTables.php": [
+            109
+        ],
+        "tests/Support/BuildsLedgerWorld.php": [
+            109
+        ],
+        "tests/Support/BuildsLegalEntityWorld.php": [
+            90
+        ],
+        "tests/Support/BuildsMarketAccountSchema.php": [
+            128
+        ],
+        "tests/Support/BuildsOrderPipelineSchema.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/BuildsPanelOrderEditTables.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/BuildsPlatformAdminWorld.php": [
+            71
+        ],
+        "tests/Support/BuildsPlatformStaffWorld.php": [
+            84
+        ],
+        "tests/Support/BuildsPosSaleWorld.php": [
+            35
+        ],
+        "tests/Support/BuildsProductCatalog.php": [
+            47,
+            78,
+            81,
+            86
+        ],
+        "tests/Support/BuildsRestCustomerAuthSchema.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/BuildsSellerApiOrders.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/BuildsSellerApiStaff.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/BuildsSellerApiWorld.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/BuildsSellerLedgerWorld.php": [
+            90
+        ],
+        "tests/Support/BuildsSellerMarketWorld.php": [
+            108
+        ],
+        "tests/Support/BuildsSellerSchema.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/BuildsSixStorefrontCheckoutWorld.php": [
+            87,
+            148
+        ],
+        "tests/Support/BuildsStaffOrderWorld.php": [
+            77,
+            84
+        ],
+        "tests/Support/BuildsStaffReportWorld.php": [
+            82
+        ],
+        "tests/Support/BuildsStaffScopeWorld.php": [
+            74,
+            84
+        ],
+        "tests/Support/BuildsStorefrontCart.php": [
+            48
+        ],
+        "tests/Support/BuildsStorefrontCatalog.php": [
+            47
+        ],
+        "tests/Support/BuildsStorefrontCouponWorld.php": [
+            87,
+            148
+        ],
+        "tests/Support/BuildsStorefrontDecisionTables.php": [
+            105
+        ],
+        "tests/Support/BuildsStorefrontLegalDocuments.php": [
+            39
+        ],
+        "tests/Support/BuildsStorefrontLegalPages.php": [
+            110
+        ],
+        "tests/Support/BuildsStorefrontMoneyWorld.php": [
+            87,
+            148
+        ],
+        "tests/Support/BuildsStorefrontSeoWorld.php": [
+            147
+        ],
+        "tests/Support/BuildsStorefrontVisibilityWorld.php": [
+            146,
+            148,
+            150
+        ],
+        "tests/Support/BuildsTaxModuleWorld.php": [
+            99
+        ],
+        "tests/Support/BuildsTheCommissionLedger.php": [
+            220
+        ],
+        "tests/Support/BuildsThemePreviewWorld.php": [
+            112,
+            148,
+            150
+        ],
+        "tests/Support/BuildsThemeWorld.php": [
+            107,
+            148,
+            150
+        ],
+        "tests/Support/BuildsWalletCheckoutWorld.php": [
+            36
+        ],
+        "tests/Support/CacheKeyScanner.php": [
+            127
+        ],
+        "tests/Support/CallsSellerProductApi.php": [
+            76
+        ],
+        "tests/Support/CapturesLogRecords.php": [
+            71
+        ],
+        "tests/Support/CapturesTableState.php": [
+            130
+        ],
+        "tests/Support/CarriesAFrozenCompany.php": [
+            90
+        ],
+        "tests/Support/ComplianceClaimScanner.php": [
+            121
+        ],
+        "tests/Support/Concurrency/LoyaltyOperations.php": [
+            10
+        ],
+        "tests/Support/Concurrency/MarketAccountOperations.php": [
+            128
+        ],
+        "tests/Support/Concurrency/PosSaleOperations.php": [
+            35
+        ],
+        "tests/Support/Concurrency/RefundOperations.php": [
+            15
+        ],
+        "tests/Support/Concurrency/Rendezvous.php": [
+            137,
+            145
+        ],
+        "tests/Support/Concurrency/VendorLedgerOperations.php": [
+            137
+        ],
+        "tests/Support/Concurrency/WalletCheckoutOperations.php": [
+            12,
+            36
+        ],
+        "tests/Support/Concurrency/registrations/market_accounts.php": [
+            128
+        ],
+        "tests/Support/Concurrency/registrations/pos.php": [
+            35
+        ],
+        "tests/Support/Concurrency/registrations/refunds.php": [
+            15
+        ],
+        "tests/Support/Concurrency/registrations/vendor_ledger.php": [
+            137
+        ],
+        "tests/Support/Concurrency/registrations/wallet.php": [
+            36
+        ],
+        "tests/Support/Concurrency/registrations/wallet_checkout.php": [
+            12
+        ],
+        "tests/Support/EnrolsPlatformAdminFactors.php": [
+            79
+        ],
+        "tests/Support/FakesPushNotifications.php": [
+            123
+        ],
+        "tests/Support/FillsMissingTables.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/Fixtures/SellerMarket/order_detail_after_migration.json": [
+            108
+        ],
+        "tests/Support/Fixtures/SellerMarket/order_detail_before_migration.json": [
+            108
+        ],
+        "tests/Support/Fixtures/SellerMarket/order_list_after_migration.json": [
+            108
+        ],
+        "tests/Support/Fixtures/SellerMarket/order_list_before_migration.json": [
+            108
+        ],
+        "tests/Support/GrantsSellerMarkets.php": [
+            150
+        ],
+        "tests/Support/KeepsOrderDebugLogClean.php": [
+            53,
+            78,
+            81,
+            86
+        ],
+        "tests/Support/KeepsTranslateOffLanguageFiles.php": [
+            13
+        ],
+        "tests/Support/LedgerWritingHost.php": [
+            109
+        ],
+        "tests/Support/LoadsPassportKeys.php": [
+            71
+        ],
+        "tests/Support/Loyalty/LoyaltyTables.php": [
+            10
+        ],
+        "tests/Support/NamesLegalDocumentTypes.php": [
+            133
+        ],
+        "tests/Support/NotificationTypeScanner.php": [
+            125
+        ],
+        "tests/Support/OrderWriterScanner.php": [
+            117
+        ],
+        "tests/Support/PaymentGatewayRegistryReader.php": [
+            132
+        ],
+        "tests/Support/ProductCodeLookupScanner.php": [
+            72
+        ],
+        "tests/Support/ReadsPdfText.php": [
+            68,
+            78,
+            81,
+            86
+        ],
+        "tests/Support/ReadsResolvedRouteMiddleware.php": [
+            119
+        ],
+        "tests/Support/ReadsRouteMiddleware.php": [
+            67,
+            78,
+            81,
+            86
+        ],
+        "tests/Support/ReadsThemeWorld.php": [
+            112,
+            148,
+            150
+        ],
+        "tests/Support/RecordsStorefrontLegalReview.php": [
+            105
+        ],
+        "tests/Support/RecordsWhatAnOrderEditWrites.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/Refund/RefundFlows.php": [
+            15
+        ],
+        "tests/Support/Refund/RefundTables.php": [
+            15
+        ],
+        "tests/Support/RefusesNonTestDatabases.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/RefusesToTouchALiveDatabase.php": [
+            132
+        ],
+        "tests/Support/RemovesFilesItCreated.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/RendersNoViews.php": [
+            82
+        ],
+        "tests/Support/RestoresLanguageFiles.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/RunsBulkImport.php": [
+            76
+        ],
+        "tests/Support/ScriptedFileStream.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/SeedsPlatformMarketData.php": [
+            71
+        ],
+        "tests/Support/SpoiledStoredHits.php": [
+            70,
+            78,
+            81,
+            86
+        ],
+        "tests/Support/StaffOrderInventory.php": [
+            82
+        ],
+        "tests/Support/StaffOrderRouteScanner.php": [
+            82
+        ],
+        "tests/Support/StaffProbe/LayoutProbeController.php": [
+            82
+        ],
+        "tests/Support/StaffProbe/NewOrderPathOnlyController.php": [
+            82
+        ],
+        "tests/Support/StaffProbe/NewOrderReaderController.php": [
+            82
+        ],
+        "tests/Support/StaffProbe/NewPathOnlyController.php": [
+            74,
+            84
+        ],
+        "tests/Support/StaffProbe/NewReportController.php": [
+            74,
+            84
+        ],
+        "tests/Support/StaffProbe/UnlistedOrderController.php": [
+            77,
+            84
+        ],
+        "tests/Support/StaffProbe/UnlistedPeopleController.php": [
+            82
+        ],
+        "tests/Support/StaffProbe/UnlistedProductController.php": [
+            74,
+            84
+        ],
+        "tests/Support/StaffProductInventory.php": [
+            74,
+            84
+        ],
+        "tests/Support/StaffProductRouteScanner.php": [
+            74,
+            84
+        ],
+        "tests/Support/StaffRouteScanner.php": [
+            82
+        ],
+        "tests/Support/StopsAStorefront.php": [
+            125
+        ],
+        "tests/Support/TeachesSqliteTheStringFunctionsOfMysql.php": [
+            209
+        ],
+        "tests/Support/TokenStream.php": [
+            117
+        ],
+        "tests/Support/Wallet/OrderDuePayingHost.php": [
+            13
+        ],
+        "tests/Support/Wallet/OrderDueTables.php": [
+            13
+        ],
+        "tests/Support/Wallet/WalletWriters.php": [
+            11
+        ],
+        "tests/Support/WritesSellerLedger.php": [
+            135
+        ],
+        "tests/Support/panel-views/layouts/admin/app.blade.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/panel-views/layouts/vendor/app.blade.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/staff-layout-views/layouts/admin/app.blade.php": [
+            82
+        ],
+        "tests/Support/staff-layout-views/staff-layout-probe.blade.php": [
+            82
+        ],
+        "tests/Support/staff-views/admin-views/coupon/add-new.blade.php": [
+            220
+        ],
+        "tests/Support/staff-views/admin-views/order/list.blade.php": [
+            77,
+            84
+        ],
+        "tests/Support/staff-views/admin-views/order/order-details.blade.php": [
+            77,
+            84
+        ],
+        "tests/Support/staff-views/admin-views/partials/_search-product.blade.php": [
+            74,
+            84
+        ],
+        "tests/Support/staff-views/admin-views/partials/_select-product.blade.php": [
+            74,
+            84
+        ],
+        "tests/Support/staff-views/admin-views/pos/order/order-details.blade.php": [
+            77,
+            84
+        ],
+        "tests/Support/staff-views/admin-views/pos/partials/_search-product.blade.php": [
+            77,
+            84
+        ],
+        "tests/Support/staff-views/admin-views/product/bulk-import.blade.php": [
+            74,
+            84
+        ],
+        "tests/Support/staff-views/admin-views/product/list.blade.php": [
+            74,
+            84
+        ],
+        "tests/Support/staff-views/admin-views/product/product-gallery.blade.php": [
+            74,
+            84
+        ],
+        "tests/Support/staff-views/admin-views/product/request-restock-list.blade.php": [
+            74,
+            84
+        ],
+        "tests/Support/staff-views/admin-views/product/stock-limit-list.blade.php": [
+            74,
+            84
+        ],
+        "tests/Support/staff-views/admin-views/product/updated-product-list.blade.php": [
+            74,
+            84
+        ],
+        "tests/Support/staff-views/admin-views/refund/details.blade.php": [
+            77,
+            84
+        ],
+        "tests/Support/staff-views/admin-views/refund/list.blade.php": [
+            77,
+            84
+        ],
+        "tests/Support/vendor-panel-views/admin-views/product/partials/_digital-variation-combination.blade.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/vendor-panel-views/admin-views/product/partials/_edit-sku-combinations.blade.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/vendor-panel-views/admin-views/product/partials/_sku-combinations.blade.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/vendor-panel-views/vendor-views/order/order-details.blade.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/vendor-panel-views/vendor-views/pos/index.blade.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/vendor-panel-views/vendor-views/product/barcode.blade.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/vendor-panel-views/vendor-views/product/partials/_update-stock.blade.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/vendor-panel-views/vendor-views/product/view.blade.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/vendor-panel-views/vendor-views/promotion/clearance-sale/partials/_select-product.blade.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/views/layouts/vendor/app.blade.php": [
+            129
+        ],
+        "tests/Support/views/storefront/layouts/front-end/app.blade.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/views/storefront/web-views/cart/_cart-details.blade.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/views/storefront/web-views/order/tracking.blade.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/views/storefront/web-views/partials/_checkout-steps.blade.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/views/storefront/web-views/partials/_order-summary.blade.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Support/views/storefront/web-views/partials/_profile-aside.blade.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Unit/Architecture/EveryGccSwitchIsReadByTheApplicationTest.php": [
+            220
+        ],
+        "tests/Unit/Architecture/EveryInternalActionCallHandsOnWhatTheActionNeedsTest.php": [
+            224
+        ],
+        "tests/Unit/Architecture/EveryMiddlewareIsWiredTest.php": [
+            188
+        ],
+        "tests/Unit/Architecture/EveryOrderNotificationIsSentInItsOrdersMarketTest.php": [
+            211
+        ],
+        "tests/Unit/Architecture/EveryRouteCanBeServedTest.php": [
+            224
+        ],
+        "tests/Unit/Architecture/EveryRouteNameWrittenInThisApplicationIsRegisteredTest.php": [
+            224
+        ],
+        "tests/Unit/Architecture/NoChainExcludesItsOwnArmTest.php": [
+            223
+        ],
+        "tests/Unit/Architecture/NoTaxRowIsWrittenWithoutASetupTest.php": [
+            207
+        ],
+        "tests/Unit/Architecture/NoVerifiedThreeDecimalGatewayStillCountsInHundredthsTest.php": [
+            172
+        ],
+        "tests/Unit/Architecture/TheOrderEditProductPickerHasOneOwnerTest.php": [
+            208
+        ],
+        "tests/Unit/Ci/CiStrictModeSplitRunsEveryDirectoryTest.php": [
+            220
+        ],
+        "tests/Unit/Ci/CiWalletLoyaltyEngineCoverageTest.php": [
+            14
+        ],
+        "tests/Unit/Ci/ConcurrentRunnerEngineGuardTest.php": [
+            14
+        ],
+        "tests/Unit/Ci/MigrationRegisterIsCompleteTest.php": [
+            177
+        ],
+        "tests/Unit/Ci/SaudiBaselineJobTest.php": [
+            104
+        ],
+        "tests/Unit/Customer/WalletOrderDebitTest.php": [
+            36
+        ],
+        "tests/Unit/Http/Middleware/ModulePermissionMiddlewareTest.php": [
+            73,
+            78,
+            81,
+            86
+        ],
+        "tests/Unit/Payments/GatewayRegistryConsistencyTest.php": [
+            132
+        ],
+        "tests/Unit/PlatformAdmin/AuditChainHashTest.php": [
+            80
+        ],
+        "tests/Unit/PlatformAdmin/Base32Test.php": [
+            79
+        ],
+        "tests/Unit/PlatformAdmin/ConsoleOperatorTest.php": [
+            79
+        ],
+        "tests/Unit/PlatformAdmin/MfaAttemptTest.php": [
+            79
+        ],
+        "tests/Unit/PlatformAdmin/PlatformAdminTextTest.php": [
+            71
+        ],
+        "tests/Unit/PlatformAdmin/RecoveryCodesTest.php": [
+            79
+        ],
+        "tests/Unit/PlatformAdmin/TotpTest.php": [
+            79
+        ],
+        "tests/Unit/SalesChannels/ChannelRateLimiterHoldsTheLineTest.php": [
+            187
+        ],
+        "tests/Unit/Security/AdvancedSearchPermissionFilterTest.php": [
+            70,
+            78,
+            81,
+            86
+        ],
+        "tests/Unit/Security/AdvancedSearchStoredHitsTest.php": [
+            70,
+            78,
+            81,
+            86
+        ],
+        "tests/Unit/Security/NoLogCallCarriesASecretTest.php": [
+            192
+        ],
+        "tests/Unit/Storefront/ActiveThemeReadersTest.php": [
+            107,
+            148,
+            150
+        ],
+        "tests/Unit/Storefront/NotificationTypeRegistryTest.php": [
+            125
+        ],
+        "tests/Unit/Storefront/OrderWriterScannerTest.php": [
+            117
+        ],
+        "tests/Unit/Storefront/StorefrontCacheKeysTest.php": [
+            37
+        ],
+        "tests/Unit/Storefront/StorefrontContextTest.php": [
+            19
+        ],
+        "tests/Unit/Storefront/StorefrontLegalPageSlugsTest.php": [
+            110
+        ],
+        "tests/Unit/Storefront/ThemeCacheKeysAreStorefrontAwareTest.php": [
+            127
+        ],
+        "tests/Unit/Utils/CssScannerTest.php": [
+            78,
+            81,
+            86
+        ],
+        "tests/Unit/Wallet/OneWalletWriterTest.php": [
+            145
+        ],
+        "tests/Unit/Wallet/WalletOverdraftTest.php": [
+            11
+        ]
+    }
+}

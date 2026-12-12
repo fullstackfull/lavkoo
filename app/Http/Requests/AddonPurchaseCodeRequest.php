@@ -27,19 +27,19 @@ class AddonPurchaseCodeRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => translate('The name field is required.'),
-            'name.string' => translate('The name must be a valid string.'),
-            'name.max' => translate('The name may not be greater than 150 characters.'),
+            'name.required' => translate('The_name_field_is_required'),
+            'name.string' => translate('The_name_must_be_a_valid_string.'),
+            'name.max' => translate('The_name_may_not_be_greater_than_150_characters.'),
 
-            'email.required' => translate('The email address is required.'),
-            'email.email' => translate('Please provide a valid email address.'),
-            'email.max' => translate('The email may not be greater than 255 characters.'),
+            'email.required' => translate('The_email_address_is_required.'),
+            'email.email' => translate('Please_provide_a_valid_email_address.'),
+            'email.max' => translate('The_email_may_not_be_greater_than_255_characters.'),
 
-            'username.required' => translate('The username field is required.'),
-            'username.string' => translate('The username must be a valid string.'),
+            'username.required' => translate('The_username_field_is_required.'),
+            'username.string' => translate('The_username_must_be_a_valid_string.'),
 
-            'purchase_key.required' => translate('The purchase key is required.'),
-            'purchase_key.string' => translate('The purchase key must be a valid string.'),
+            'purchase_key.required' => translate('The_purchase_key_is_required.'),
+            'purchase_key.string' => translate('The_purchase_key_must_be_a_valid_string.'),
         ];
     }
 }

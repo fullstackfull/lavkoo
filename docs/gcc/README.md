@@ -1,7 +1,7 @@
 # Lavkoo GCC — Canonical Project Hub
 
 > Formerly discussed as **PharmacyKSA GCC**. Current canonical product name: **Lavkoo**.
-> Updated: 2026-11-18. Status: **autonomous development on draft pull requests under the owner's charter; nothing is merged, deployed or verified in production** (see [STATUS.md](./STATUS.md)). The discovery-only wording of 2026-11-12 further down is historical.
+> Updated: 2026-12-08. Status: **rounds 14 to 18 are merged into `main` (`93551da3`), round 19 is open as a draft pull request, and nothing is deployed or verified in production — the pilot server runs `698aa1e` of 2026-11-06, and G0 is open** (see [STATUS.md](./STATUS.md), section "What is true today", for the figures and what the open gate means). The discovery-only wording of 2026-11-12 further down is historical.
 
 ## Repositories (current)
 

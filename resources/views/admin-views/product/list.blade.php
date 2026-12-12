@@ -70,7 +70,7 @@
 
             <x-slot:bulk>
                 @if ($awaitingApproval)
-                    <span class="k-field__hint">{{ translate('Non approved products cannot be featured') }}</span>
+                    <span class="k-field__hint">{{ translate('Non_approved_products_cannot_be_featured') }}</span>
                 @else
                     <x-k.button variant="secondary" size="sm" icon="check" data-k-bulk-action="publish">
                         {{ translate('publish') }}
@@ -198,7 +198,7 @@
                         @endif
 
                         <td>
-                            <div title="{{ $awaitingApproval ? translate('Non approved products cannot be featured') : '' }}">
+                            <div title="{{ $awaitingApproval ? translate('Non_approved_products_cannot_be_featured') : '' }}">
                                 <input type="checkbox"
                                        class="product-status-checkbox form-check-input checkbox--input checkbox--input_lg"
                                        data-id="{{ $product['id'] }}"

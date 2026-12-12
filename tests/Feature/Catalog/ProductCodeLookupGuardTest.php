@@ -44,14 +44,6 @@ class ProductCodeLookupGuardTest extends TestCase
             'count' => 1, 'sites' => ['C5'], 'routed' => false,
             'reason' => 'The vendor product search filters one seller\'s own products by code; seller products are all in the table default country until sellers have markets.',
         ],
-        'app/Http/Requests/API/v3/ProductAddRequest.php' => [
-            'count' => 1, 'sites' => [], 'routed' => false,
-            'reason' => 'Dead code: imported by the v3 seller ProductController and never type-hinted. The live rule is the inline one of add_new (A7), which goes through ProductCodeScope.',
-        ],
-        'app/Http/Requests/API/v3/ProductUpdateRequest.php' => [
-            'count' => 1, 'sites' => [], 'routed' => false,
-            'reason' => 'Dead code, as its add twin: the live rule is the inline one of updateProduct (A8), which goes through ProductCodeScope.',
-        ],
         'app/Repositories/ProductRepository.php' => [
             'count' => 12, 'sites' => ['C2', 'C3', 'C4', 'C5', 'C6', 'C7'], 'routed' => true,
             'reason' => 'The list queries of the panels: LIKE filters of lists a person reads and pickers. The order-edit picker is narrowed by the storefront_country filter through ProductCodeScope::restrictToCountry; the rest are lists (id-keyed) or pickers whose rows name the country (see LABELLED_BY).',

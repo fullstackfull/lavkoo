@@ -17,7 +17,7 @@
                     <br>
                         {{translate('product').' '.'-'.' '.ucwords($data['product_name'] == 'all_products' ? translate('all_Products') : $data['product_name'])}}
                     <br>
-                        {{translate('customer').' '.'-'.' '.ucwords($data['customer_name'] == 'all_customers' ? translate('all_Customers') : $data['customer_name']['f_name'].' '.$data['customer_name']['l_name'])}}
+                        {{translate('customer').' '.'-'.' '.ucwords($data['customer_name'] == 'all_customers' ? translate('All_Customers') : $data['customer_name']['f_name'].' '.$data['customer_name']['l_name'])}}
                     <br>
                          {{translate('status').' '.'-'.' '.translate(!is_null($data['status']) ? ($data['status'] == 1 ? 'active' : 'inactive') : 'all_status')}}
                     <br>
@@ -42,7 +42,7 @@
                 <tr >
                     <td > {{++$key}}	</td>
                     <td> {{$item?->product?->name ?? translate('product_not_found')}}	</td>
-                    <td>{{ucwords(($item->customer?->f_name ?? translate('customer_not_found')).' '.$item->customer?->l_name)}}</td>
+                    <td>{{ucwords(($item->customer?->f_name ?? translate('Customer_not_found!')).' '.$item->customer?->l_name)}}</td>
                     @if(isset($data['data-from']) && $data['data-from'] == 'admin')
                     <td> {{ucwords($item?->product?->seller?->shop->name ?? translate('store_not_found'))}}	</td>
                     @endif

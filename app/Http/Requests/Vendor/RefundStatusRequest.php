@@ -2,11 +2,13 @@
 
 namespace App\Http\Requests\Vendor;
 
+use App\Models\RefundRequest;
 use App\Traits\ResponseHandler;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Validation\Rule;
 
 class RefundStatusRequest extends FormRequest
 {
@@ -28,7 +30,7 @@ class RefundStatusRequest extends FormRequest
         {
             return [
                 'id' => 'required',
-                'refund_status' => 'required|in:pending,approved,rejected,refunded',
+                'refund_status' => ['required', Rule::in(RefundRequest::STATUSES)],
                 'approved_note' => $this->input('refund_status') == 'approved' ? 'required' : '',
                 'rejected_note' => $this->input('refund_status') == 'rejected' ? 'required': '',
             ];

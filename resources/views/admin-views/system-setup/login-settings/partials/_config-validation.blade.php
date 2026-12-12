@@ -21,9 +21,9 @@
         @if($data['type'] == 'google')
             {{ translate('set_up_Google_configuration_first') }}
         @elseif($data['type'] == 'facebook')
-            {{ translate('set_up_Facebook_configuration_first') }}
+            {{ translate('Set_up_facebook_configuration_first') }}
         @elseif($data['type'] == 'apple')
-            {{ translate('set_up_Apple_configuration_first') }}
+            {{ translate('Set_up_apple_configuration_first') }}
         @elseif($data['type'] == 'otp' || $data['type'] == 'otp-login')
             {{ translate('set_up_otp_configuration_first') }}
         @elseif($data['type'] == 'email')
@@ -43,11 +43,11 @@
     <div class="text-center py-3">
         @if($data['type'] == 'google')
             <a class="btn btn-primary max-w-250 flex-grow-1" href="{{ route('admin.third-party.social-login.view') }}" target="_blank">
-                {{ translate('go_to_Google_configuration') }}
+                {{ translate('Go_to_google_configuration') }}
             </a>
         @elseif($data['type'] == 'facebook')
             <a class="btn btn-primary max-w-250 flex-grow-1" href="{{ route('admin.third-party.social-login.view') }}" target="_blank">
-                {{ translate('go_to_Facebook_configuration') }}
+                {{ translate('Go_to_Facebook_Configuration') }}
             </a>
         @elseif($data['type'] == 'apple')
             <a class="btn btn-primary max-w-250 flex-grow-1" href="{{ route('admin.third-party.social-login.view') }}" target="_blank">

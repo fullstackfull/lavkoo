@@ -33,7 +33,7 @@ class VendorRegistrationReasonRequest extends FormRequest
     {
         return [
             'title.required' => translate('the_title_field_is_required'),
-            'description.required' => translate('the_description_field_is_required'),
+            'description.required' => translate('The_description_field_is_required'),
             'priority.required' => translate('please_select_priority'),
         ];
     }

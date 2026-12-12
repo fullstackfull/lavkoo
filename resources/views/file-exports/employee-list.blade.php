@@ -2,14 +2,14 @@
     <table>
         <thead>
             <tr>
-                <th style="font-size: 18px">{{translate('employee_List')}}</th>
+                <th style="font-size: 18px">{{translate('employee_list')}}</th>
             </tr>
             <tr>
 
                 <th>{{ translate('employee_Analytics') .' '.'-'}}</th>
                 <th></th>
                 <th>
-                        {{translate('filter_By').' '.'-'.' '.ucwords($data['filter'])}}
+                        {{translate('Filter_By').' '.'-'.' '.ucwords($data['filter'])}}
                     <br>
                         {{translate('total_Employee').' '.'-'.' '.count($data['employees'])}}
                     <br>
@@ -25,7 +25,7 @@
             </tr>
             <tr>
                 <td> {{translate('SL')}}	</td>
-                <td> {{translate('employee_Image')}}</td>
+                <td> {{translate('Employee_Image')}}</td>
                 <td> {{translate('Name')}}</td>
                 <td> {{translate('phone')}}	</td>
                 <td> {{translate('email')}}	</td>

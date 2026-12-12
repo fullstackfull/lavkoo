@@ -74,6 +74,141 @@ function constants(string $source): array
 }
 
 /**
+ * One array body cut into its own items, with brackets and quotes respected, so that `['a' => ['b', 'c'], 'd' => 'e']` is two items and
+ * not four.
+ *
+ * @return list<string>
+ */
+function itemsAtTopLevel(string $body): array
+{
+    $items = [];
+    $taken = '';
+    $depth = 0;
+    $quote = '';
+    $length = strlen($body);
+
+    for ($position = 0; $position < $length; $position++) {
+        $character = $body[$position];
+
+        if ($quote !== '') {
+            $taken .= $character;
+
+            if ($character === '\\' && $position + 1 < $length) {
+                $taken .= $body[++$position];
+            } elseif ($character === $quote) {
+                $quote = '';
+            }
+
+            continue;
+        }
+
+        if ($character === "'" || $character === '"') {
+            $quote = $character;
+        } elseif ($character === '[' || $character === '(') {
+            $depth++;
+        } elseif ($character === ']' || $character === ')') {
+            $depth--;
+        } elseif ($character === ',' && $depth === 0) {
+            $items[] = trim($taken);
+            $taken = '';
+
+            continue;
+        }
+
+        $taken .= $character;
+    }
+
+    $items[] = trim($taken);
+
+    return array_values(array_filter($items, static fn (string $item): bool => $item !== ''));
+}
+
+/**
+ * An array body read as its keys and its values, where every one of its items is a `key => value` pair.
+ *
+ * It exists because the reader below matched the KEY variable of `foreach (self::COLUMNS as $name => $columns)` as though it bound the
+ * value: the register then named `source_type`, `source_id` and four more COLUMNS as the TABLES that migration changes, and the two
+ * tables it does change -- `wallet_transactions` and `loyalty_point_transactions` -- appeared nowhere in its row.
+ *
+ * @return array{keys: list<string>, values: list<string>}|null null where any item is not a pair, which is a plain list with no keys
+ */
+function arrayHalves(string $body): ?array
+{
+    $items = itemsAtTopLevel($body);
+
+    if ($items === []) {
+        return null;
+    }
+
+    $halves = ['keys' => [], 'values' => []];
+
+    foreach ($items as $item) {
+        $pair = explode('=>', $item, 2);
+
+        if (count($pair) !== 2) {
+            return null;
+        }
+
+        $halves['keys'][] = trim($pair[0]);
+        $halves['values'][] = trim($pair[1]);
+    }
+
+    return $halves;
+}
+
+/** The body of an array constant of the migration's own class, so that the KEYS of `self::COLUMNS` can be read and not only its leaves. */
+function arrayConstantBody(string $constant, string $source): ?string
+{
+    return preg_match('/const\s+' . preg_quote($constant, '/') . '\s*=\s*\[(.*?)\]\s*;/s', $source, $found) === 1 ? $found[1] : null;
+}
+
+/**
+ * Which half of a `foreach` a variable binds, and what the loop runs over.
+ *
+ * @return array{over: string, half: 'keys'|'values'}|null
+ */
+function loopBinding(string $variable, string $source): ?array
+{
+    // `(?!foreach)` keeps the span inside ONE loop header: without it, a `foreach` nested in another that binds a different
+    // variable matched from the OUTER loop's first character, and the expression read as two loop headers and a body.
+    $header = '/foreach\s*\(\s*((?:(?!foreach).)+?)\s+as\s+';
+    $name = preg_quote($variable, '/');
+
+    if (preg_match($header . '\$' . $name . '\s*=>\s*\$[A-Za-z_][A-Za-z0-9_]*/s', $source, $key) === 1) {
+        return ['over' => trim($key[1]), 'half' => 'keys'];
+    }
+
+    if (preg_match($header . '(?:\$[A-Za-z_][A-Za-z0-9_]*\s*=>\s*)?\$' . $name . '\b/s', $source, $value) === 1) {
+        return ['over' => trim($value[1]), 'half' => 'values'];
+    }
+
+    return null;
+}
+
+/**
+ * Every name a list of expressions stands for, or null where one of them cannot be read: the caller stops rather than print half a row.
+ *
+ * @param list<string> $expressions
+ * @return list<string>|null
+ */
+function resolveList(array $expressions, string $source, array $constants): ?array
+{
+    $names = [];
+
+    foreach ($expressions as $expression) {
+        $resolved = resolveName($expression, $source, $constants);
+
+        if ($resolved === null) {
+            return null;
+        }
+
+        $names = [...$names, ...$resolved];
+    }
+
+    return $names === [] ? null : array_values(array_unique($names));
+}
+
+/**
  * The names one expression stands for: the tables a `Schema::create(...)` or `Schema::table(...)` acts on, or the columns a
  * `$table->string(...)` adds.
  *
@@ -95,36 +230,36 @@ function resolveName(string $expression, string $source, array $constants): ?arr
         return $constants[$constant[1]] ?? null;
     }
 
+    if (preg_match('/^\[(.*)\]$/s', $expression, $written) === 1) {
+        return resolveList(itemsAtTopLevel($written[1]), $source, $constants);
+    }
+
     if (preg_match('/^\$([A-Za-z_][A-Za-z0-9_]*)$/', $expression, $variable) === 1) {
-        // `(?!foreach)` keeps the span inside ONE loop header: without it, a `foreach` nested in another that binds a different
-        // variable matched from the OUTER loop's first character, and the expression read as two loop headers and a body.
-        if (preg_match('/foreach\s*\(\s*((?:(?!foreach).)+?)\s+as\s+(?:\$[A-Za-z_][A-Za-z0-9_]*\s*=>\s*)?\$' . preg_quote($variable[1], '/') . '\b/s', $source, $loop) !== 1) {
+        $loop = loopBinding($variable[1], $source);
+
+        if ($loop === null) {
             return null;
         }
 
-        $over = trim($loop[1]);
+        $body = preg_match('/^\[(.*)\]$/s', $loop['over'], $inline) === 1
+            ? $inline[1]
+            : (preg_match('/^(?:self|static)::([A-Z_][A-Z0-9_]*)$/', $loop['over'], $named) === 1
+                ? arrayConstantBody($named[1], $source)
+                : null);
+        $halves = $body === null ? null : arrayHalves($body);
 
-        if (preg_match('/^\[(.*)\]$/s', $over, $inline) === 1) {
-            $items = [];
-
-            foreach (explode(',', $inline[1]) as $item) {
-                if (trim($item) === '') {
-                    continue;
-                }
-
-                $resolved = resolveName(trim($item), $source, $constants);
-
-                if ($resolved === null) {
-                    return null;
-                }
-
-                $items = [...$items, ...$resolved];
-            }
-
-            return $items === [] ? null : $items;
+        if ($halves !== null) {
+            return resolveList($halves[$loop['half']], $source, $constants);
         }
 
-        return resolveName($over, $source, $constants);
+        // A plain list binds one variable, so a loop over one that binds a KEY has nothing here to read: an index is not a name.
+        if ($loop['half'] === 'keys') {
+            return null;
+        }
+
+        return $body !== null
+            ? resolveList(itemsAtTopLevel($body), $source, $constants)
+            : resolveName($loop['over'], $source, $constants);
     }
 
     return null;
@@ -329,7 +464,128 @@ function firstSentences(string $docblock, int $limit = 700): string
     return str_replace('|', '\|', $taken);
 }
 
-/** What the rollback does, read from `down()` itself: the shape, and for a deliberately empty one the reason it gives. */
+/** A quoted string read from this position: its text, with an escaped quote put back, and where its closing quote is. */
+function quotedText(string $source, int $open): array
+{
+    $quote = $source[$open];
+    $text = '';
+    $length = strlen($source);
+
+    for ($position = $open + 1; $position < $length; $position++) {
+        $character = $source[$position];
+
+        if ($character === '\\' && $position + 1 < $length) {
+            $position++;
+            $text .= $source[$position] === $quote ? $quote : '\\' . $source[$position];
+
+            continue;
+        }
+
+        if ($character === $quote) {
+            return [$text, $position];
+        }
+
+        $text .= $character;
+    }
+
+    return [$text, $length - 1];
+}
+
+/** What stands between a `(` at this position and the `)` that closes it, with quoted strings skipped whole. */
+function parenthesised(string $source, int $open): string
+{
+    $depth = 0;
+    $length = strlen($source);
+
+    for ($position = $open; $position < $length; $position++) {
+        $character = $source[$position];
+
+        if ($character === "'" || $character === '"') {
+            [, $position] = quotedText($source, $position);
+
+            continue;
+        }
+
+        if ($character === '(') {
+            $depth++;
+
+            continue;
+        }
+
+        if ($character === ')' && --$depth === 0) {
+            return substr($source, $open + 1, $position - $open - 1);
+        }
+    }
+
+    return '';
+}
+
+/**
+ * A concatenated PHP expression read as the text it builds: its string literals as their own words, a constant of the class as its value,
+ * and anything else as what it is written as.
+ *
+ * `'Rows of ' . $table . ' carry a currency. Rolling this migration back would forget it.'` read literal by literal is `Rows of`, which
+ * is how the first version of this reader described the condition four migrations refuse under.
+ */
+function concatenatedText(string $expression, string $source): string
+{
+    $constants = constants($source);
+    $text = '';
+    $length = strlen($expression);
+
+    for ($position = 0; $position < $length; $position++) {
+        $character = $expression[$position];
+
+        if ($character === "'" || $character === '"') {
+            [$literal, $position] = quotedText($expression, $position);
+            $text .= $literal;
+
+            continue;
+        }
+
+        $rest = substr($expression, $position);
+
+        if (preg_match('/^(?:self|static)::([A-Z_][A-Z0-9_]*)/', $rest, $named) === 1) {
+            $text .= $constants[$named[1]][0] ?? $named[0];
+            $position += strlen($named[0]) - 1;
+
+            continue;
+        }
+
+        if (preg_match('/^\$[A-Za-z_][A-Za-z0-9_]*(?:->[A-Za-z_][A-Za-z0-9_]*)*/', $rest, $other) === 1) {
+            $text .= $other[0];
+            $position += strlen($other[0]) - 1;
+        }
+    }
+
+    return $text;
+}
+
+/**
+ * What makes a `down()` refuse, read from the first message it throws.
+ *
+ * A rollback that can refuse is not the plan a rollback that always drops is, and 34 of this programme's migrations guard their `down()`
+ * with a check: every one of them was described here as plainly dropping what it added, which is the half of the plan a release manager
+ * leans on hardest and the half that was missing.
+ */
+function refusal(string $body, string $source): string
+{
+    if (preg_match('/throw\s+new\s+[A-Za-z_\\\\]+\(/', $body, $found, PREG_OFFSET_CAPTURE) !== 1) {
+        return '';
+    }
+
+    $argument = parenthesised($body, $found[0][1] + strlen($found[0][0]) - 1);
+
+    // The CONDITION, which is the first sentence: the rest of these messages is the same explanation every time ("Rolling this
+    // migration back would forget it"), and in a rollback cell that reads as the plan rather than as the guard. `firstSentences` is
+    // then what caps the length and escapes the table pipe, so the condition cannot break its own row.
+    $message = concatenatedText($argument, $source);
+    $sentences = preg_split('/(?<=[.!?])\s+(?=[A-Z`*#(\-])/', trim((string) preg_replace('/\s+/', ' ', $message))) ?: [$message];
+
+    return firstSentences($sentences[0], 160);
+}
+
+/** What the rollback does, read from `down()` itself: the shape, whether it can refuse, and for a deliberately empty one its own reason. */
 function rollback(string $source, string $path): array
 {
     $body = methodBody($source, 'down');
@@ -338,6 +594,20 @@ function rollback(string $source, string $path): array
         return ['NO down() AT ALL', ''];
     }
 
+    $refuses = refusal($body, $source);
+
+    if ($refuses !== '') {
+        [$shape, $why] = rollbackShape($body, $source, $path);
+
+        return ['refuses while ' . rtrim($refuses, ' .') . ', else ' . $shape, $why];
+    }
+
+    return rollbackShape($body, $source, $path);
+}
+
+/** The shape of a rollback once its refusal, if it has one, has been read: what its statements do. */
+function rollbackShape(string $body, string $source, string $path): array
+{
     $code = trim((string) preg_replace(['/\/\/.*/', '/\/\*.*?\*\//s', '/\s+/'], ['', '', ''], $body));
     $throughAHelper = false;
     $tables = tablesOf($body, 'Schema::dropIfExists', $source, constants($source), $throughAHelper);
@@ -678,6 +948,9 @@ function build(): string
     $out[] = '  measurement is criterion `m:880`, not this file.';
     $out[] = '- "N test files" is how many files name the table or the column. It is a reachability count, not a claim that each of those files';
     $out[] = '  drives the migration itself; a table nothing names at all would be the finding, and there is none.';
+    $out[] = '- A rollback that can REFUSE says so, in the words its own `down()` throws: `refuses while <condition>, else <what it then';
+    $out[] = '  does>`. Thirty-four of these migrations guard their rollback with a check -- a column carrying what a market or a company was,';
+    $out[] = '  which dropping would forget -- and a release plan that read only the second half would expect them all to come off quietly.';
     $out[] = '- A rollback that is deliberately empty is reported as such, with the reason its own `down()` gives. That is a stated decision,';
     $out[] = '  not an omission — and a `down()` that were empty with nothing saying why would read `EMPTY, AND NOTHING SAYS WHY` here and';
     $out[] = '  redden the guard.';

@@ -18,6 +18,22 @@ final class LanguageFiles
     /** @var array<string, string>|null the pristine text of each file */
     private static ?array $copies = null;
 
+    /**
+     * The modification time a file is stamped with once it is known to hold the copy this process took.
+     *
+     * The fast path below reads a file's size and modification time instead of its 3.8MB, and the comment on it used to
+     * say that a write "always moves both". It does not. A write that leaves the byte count where it was -- `var_export`
+     * normalising a file it added no key to -- moves only the time, and a write that lands in the same WHOLE SECOND as
+     * the mark moves neither, because `filemtime()` has no finer resolution. The file then counted as pristine while it
+     * held something else, the restore skipped it, and the next test that armed the digest guard was failed for a
+     * difference it had not made: measured 2026-12-09 on `tests/Feature/Security` (4,853 tests, one failure),
+     * `SocialLoginConfirmationTest` reported `new-messages.php` moving under it, and passed alone.
+     *
+     * A time in the past that no write can produce makes the fast path sound: `rename()` and `file_put_contents()` both
+     * set the time to NOW, so a file still carrying the stamp has not been written since it was stamped.
+     */
+    private const PRISTINE_AT = 315532800;
+
     /** @var array<string, int> the size and modification time each file is known to have, so an unchanged file is never read again */
     private static array $sizes = [];
 
@@ -78,9 +94,10 @@ final class LanguageFiles
      * Which tracked files are not byte for byte the copy this process took, with the keys each has gained -- a list that is empty for a
      * file whose text moved without gaining one. This is what the restore puts back.
      *
-     * The common answer is "none", and it is reached without reading a single byte: the size and the modification time are compared
-     * first, and the 3.8MB are read only for a file one of those says has moved. translate() rewrites the whole file through AtomicFile,
-     * which replaces it, so a write always moves both.
+     * The common answer is "none", and it is reached without reading a single byte: a file still carrying the stamp
+     * {@see self::PRISTINE_AT} puts on it, at the size it had then, has not been written since, and the 3.8MB are read only for a file
+     * that no longer carries it. The stamp is what makes that sound -- size and modification time alone do not, as the constant's own
+     * comment records.
      *
      * @return array<string, list<string>> path => the keys it gained
      */
@@ -90,7 +107,11 @@ final class LanguageFiles
         clearstatcache();
 
         foreach (self::$copies ?? [] as $path => $contents) {
-            if (!is_file($path) || (filesize($path) === self::$sizes[$path] && filemtime($path) === self::$times[$path])) {
+            if (!is_file($path)) {
+                continue;
+            }
+
+            if (filesize($path) === self::$sizes[$path] && filemtime($path) === self::$times[$path]) {
                 continue;
             }
 
@@ -233,9 +254,16 @@ final class LanguageFiles
 
     private static function markPristine(string $path): void
     {
+        @touch($path, self::PRISTINE_AT);
         clearstatcache(true, $path);
         self::$sizes[$path] = (int) filesize($path);
-        self::$times[$path] = (int) filemtime($path);
+        // The stamp as it was ASKED for, and not as it reads back: in a tree where the time could not be set, no file ever matches,
+        // so every file's bytes are read and the answer is slow instead of wrong.
+        self::$times[$path] = self::PRISTINE_AT;
+
+        if (function_exists('opcache_invalidate')) {
+            opcache_invalidate($path, true);
+        }
     }
 
     /**

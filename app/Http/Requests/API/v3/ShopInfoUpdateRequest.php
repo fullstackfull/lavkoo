@@ -65,12 +65,12 @@ class ShopInfoUpdateRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'logo.mimes' => translate('The logo must be a file of type: ') . getFileUploadFormats(skip: ['.svg', '.gif'], asMessage: true),
-            'banner.mimes' => translate('The banner must be a file of type: ') . getFileUploadFormats(skip: ['.svg'], asMessage: true),
-            'bottom_banner.mimes' => translate('The bottom banner must be a file of type: ') . getFileUploadFormats(skip: ['.svg'], asMessage: true),
+            'logo.mimes' => translate('The_logo_must_be_a_file_of_type:_') . getFileUploadFormats(skip: ['.svg', '.gif'], asMessage: true),
+            'banner.mimes' => translate('The_banner_must_be_a_file_of_type:_') . getFileUploadFormats(skip: ['.svg'], asMessage: true),
+            'bottom_banner.mimes' => translate('The_bottom_banner_must_be_a_file_of_type:_') . getFileUploadFormats(skip: ['.svg'], asMessage: true),
             'offer_banner.mimes' => translate('The offer banner must be a file of type: ') . getFileUploadFormats(skip: ['.svg'], asMessage: true),
-            'tin_certificate.mimes' => translate('The tin certificate must be a file of type: ') . getFileUploadFormats(skip: ['.png', '.gif', '.svg'], asMessage: true) . getFileUploadFormats(type: 'file', skip: ['.txt'], asMessage: 'true'),
-            'tin_certificate.max' => translate('The tin certificate may not be greater than ') . getFileUploadMaxSize() . ' MB.',
+            'tin_certificate.mimes' => translate('The_tin_certificate_must_be_a_file_of_type:_') . getFileUploadFormats(skip: ['.png', '.gif', '.svg'], asMessage: true) . getFileUploadFormats(type: 'file', skip: ['.txt'], asMessage: 'true'),
+            'tin_certificate.max' => translate('The_tin_certificate_may_not_be_greater_than_') . getFileUploadMaxSize() . ' MB.',
         ];
     }
 

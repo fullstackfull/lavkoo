@@ -60,7 +60,10 @@ class InventoryAdjustmentController extends BaseController
             'product_id' => 'required|integer',
             'direction' => 'required|in:increase,decrease',
             'quantity' => 'required|integer|min:1',
-            'reason' => 'required|string|max:60',
+            // The word goes into stock_movements.reason, and this screen's own form is a closed select over
+            // StockMovement::REASONS -- the same list the seller app's twin has always asked for. Spelled as the
+            // twin spells it, so both writers of the column read alike.
+            'reason' => 'required|string|in:' . implode(',', StockMovement::REASONS),
             'note' => 'nullable|string|max:512',
         ]);
 

@@ -25,6 +25,18 @@ use App\Utils\Convert;
  *    Adopting it makes the apps 3.75× less generous, on money customers have already been shown.
  *
  * Reading `docs/gcc/OPEN-FINANCIAL-DECISIONS.md` section 1 is how the choice is made; nothing here may be switched on without it.
+ *
+ * There is a THIRD reading, and it is the one a customer is shown rather than paid. The website's loyalty screen quotes what the points
+ * the customer is typing are worth, through `Web\UserLoyaltyController::getLoyaltyCurrencyAmount()`, and that quote was its own inline
+ * copy of `loyaltyPointToLocalCurrency()`'s MULTI-CURRENCY branch, applied whatever the currency model is. So on a single-currency store
+ * the screen quoted 4 SAR for 100 points while the wallet received 1 SAR -- the same 3.75 factor, this time between what a customer is
+ * promised and what they get. {@see quoteInTheCurrencyInForce} is now the one place that answers it, and under the default rule it
+ * answers exactly what that screen has always shown: no figure a customer reads moves until the owner names a rule.
+ *
+ * Every formula here divides by `loyalty_point_exchange_rate`, and the admin field that writes it is `nullable`, so an admin who clears
+ * it used to make the quote, the website conversion and the API conversion all raise `TypeError: Unsupported operand types: float /
+ * string`. {@see pointsPerUnit} is the one place that reads the setting, and a point is worth nothing while the shop has not said what it
+ * is worth.
  */
 final class WhatAPointIsWorth
 {
@@ -48,6 +60,44 @@ final class WhatAPointIsWorth
         $named = (string) config('gcc.loyalty.point_value');
 
         return in_array($named, [self::ONE_DOLLAR_PER_RATE, self::ONE_UNIT_IN_FORCE_PER_RATE], true) ? $named : self::AS_EACH_PATH_DOES_TODAY;
+    }
+
+    /**
+     * The points that buy one unit, or null while the shop has not said: absent, not a number, or zero or less.
+     *
+     * Every formula below divides by this, as does `loyaltyPointToLocalCurrency()`, and the setting is written by an admin field whose
+     * rule is `nullable|numeric|min:1` -- so clearing it stores the empty string, which is not a divisor.
+     */
+    public static function pointsPerUnit(): ?float
+    {
+        $rate = getWebConfig(name: 'loyalty_point_exchange_rate');
+
+        return is_numeric($rate) && (float) $rate > 0 ? (float) $rate : null;
+    }
+
+    /**
+     * What the website's loyalty screen quotes for these points, with its currency symbol, in the currency in force.
+     *
+     * Under the default rule this is the formula that screen has always used, to the digit, including the session rate it applies whatever
+     * the currency model is. Under either named rule it is the credit that rule would pay, shown in the same currency -- so the promise
+     * and the payment agree the moment the owner answers section 1.
+     */
+    public static function quoteInTheCurrencyInForce(float $points): string
+    {
+        $rate = self::pointsPerUnit();
+        if ($rate === null) {
+            return (string) setCurrencySymbol(amount: 0, currencyCode: session('currency_code'), type: 'web');
+        }
+
+        if (self::rule() === self::AS_EACH_PATH_DOES_TODAY) {
+            return (string) setCurrencySymbol(
+                amount: ((float) session('currency_exchange_rate') / $rate) * $points,
+                currencyCode: session('currency_code'),
+                type: 'web',
+            );
+        }
+
+        return (string) webCurrencyConverter(self::creditFor($points, self::WEB));
     }
 
     /**
@@ -77,15 +127,20 @@ final class WhatAPointIsWorth
      */
     private static function oneDollarPerRate(float $points): float
     {
-        // getWebConfig, so a market with its own exchange rate converts at ITS rate (E-02), and everything else reads the platform's.
-        $rate = getWebConfig(name: 'loyalty_point_exchange_rate');
+        // pointsPerUnit reads it with getWebConfig, so a market with its own rate converts at ITS rate (E-02) and everything else reads
+        // the platform's -- and answers null rather than dividing when the shop has not set one.
+        $rate = self::pointsPerUnit();
 
-        return ($points / $rate) * Convert::default(1);
+        return $rate === null ? 0.0 : ($points / $rate) * Convert::default(1);
     }
 
     /** The website's formula: the points over the rate in the currency in force, taken back to the unit the balance is stored in. */
     private static function oneUnitInForcePerRate(float $points): float
     {
+        if (self::pointsPerUnit() === null) {
+            return 0.0;
+        }
+
         return (float) localToDefaultCurrency(amount: (float) loyaltyPointToLocalCurrency(amount: $points));
     }
 }

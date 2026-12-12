@@ -25,6 +25,7 @@ use App\Events\OrderStatusEvent;
 use App\Exports\OrderExport;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\UploadDigitalFileAfterSellRequest;
+use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\OrderEditHistory;
 use App\Models\ReferralCustomer;
@@ -57,6 +58,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\View as PdfView;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Facades\Excel;
 use Rap2hpoutre\FastExcel\FastExcel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -72,6 +74,8 @@ use App\Services\Loyalty\WhenADeliveryEarnsPoints;
 use App\Services\Money\DecimalAmount;
 use App\Services\Refund\RefundClaims;
 use App\Services\Storefront\LedgerOrigin;
+use App\Services\Payments\DeliveryMoneyFacts;
+use App\Services\Payments\WhenADeliveryNeedsItsMoneyFirst;
 
 class OrderController extends BaseController
 {
@@ -247,7 +251,7 @@ class OrderController extends BaseController
              * sum that moves below is `$returnAmount`, the stored text.
              */
             if (!DecimalAmount::same($validated['amount'], $returnAmount)) {
-                ToastMagic::error(translate('Return amount must be equal to return amount'));
+                ToastMagic::error(translate('Return_amount_must_be_equal_to_return_amount'));
                 return redirect()->back();
             }
             DB::beginTransaction();
@@ -255,7 +259,7 @@ class OrderController extends BaseController
             // RF-03, the vendor panel's half: the amount is claimed by zeroing it before the money moves. See the admin handler.
             if (!$claims->claimReturnAmount(orderId: $validated['order_id'], amount: $returnAmount)) {
                 DB::rollBack();
-                ToastMagic::error(translate('Return amount must be equal to return amount'));
+                ToastMagic::error(translate('Return_amount_must_be_equal_to_return_amount'));
                 return redirect()->back();
             }
 
@@ -615,6 +619,11 @@ class OrderController extends BaseController
         RefundClaims                  $claims,
     ): JsonResponse
     {
+        // The posted status is one of the eight the column may hold; see the admin twin for what it was before.
+        if (!in_array($request['order_status'], Order::ORDER_STATUSES, true)) {
+            return response()->json(['status' => 0, 'message' => translate('unsupported_order_status')], 422);
+        }
+
         // Scope to the signed-in seller's own order — an unscoped lookup let a seller force another
         // vendor's order to any status (triggering that vendor's stock decrement, wallet and loyalty).
         $order = $this->orderRepo->getFirstWhere(params: ['id' => $request['id'], 'seller_id' => auth('seller')->id(), 'seller_is' => 'seller'], relations: ['customer', 'seller.shop', 'deliveryMan', 'latestEditHistory']);
@@ -650,11 +659,14 @@ class OrderController extends BaseController
             ]);
         }
 
-        if ($order['payment_method'] != 'cash_on_delivery' && $request['order_status'] == 'delivered' && $order['payment_status'] != 'paid') {
-            return response()->json([
-                'status' => 0,
-                'message' => translate('Please_update_the_payment_status_first'),
-            ]);
+        // The one question every channel that writes `delivered` asks about the order's money, because the move also writes
+        // `payment_status` paid and settles the books (D1-11). This channel's own answer is the rule's default, to the condition.
+        if ($moneyFirst = WhenADeliveryNeedsItsMoneyFirst::refusalKey(channel: WhenADeliveryNeedsItsMoneyFirst::VENDOR_PANEL, facts: new DeliveryMoneyFacts(
+            statusIsDelivered: $request['order_status'] == 'delivered',
+            paymentMethod: (string) $order['payment_method'],
+            paymentIsPaid: $order['payment_status'] == 'paid',
+        ))) {
+            return response()->json(['status' => 0, 'message' => translate($moneyFirst)]);
         }
 
         if ($order['edit_due_amount'] > 0 && $order?->latestEditHistory?->order_due_payment_method == 'cash_on_delivery' && $order?->latestEditHistory?->order_due_payment_status == 'unpaid' && $order['shipping_responsibility'] == 'inhouse_shipping' && $request['order_status'] == 'delivered') {
@@ -665,7 +677,7 @@ class OrderController extends BaseController
         }
 
         if ($order['order_status'] == 'delivered') {
-            return response()->json(['status' => 0, 'message' => translate('order_is_already_delivered.')], 200);
+            return response()->json(['status' => 0, 'message' => translate('order_is_already_delivered')], 200);
         }
 
         if ($request['order_status'] == 'delivered') {
@@ -676,12 +688,15 @@ class OrderController extends BaseController
                     (isset($productDetails['digital_product_type']) && $productDetails['digital_product_type'] == 'ready_after_sell') &&
                     is_null($orderDetail['digital_file_after_sell'])
                 ) {
-                    if ($request->ajax()) {
-                        return response()->json([
-                            'status' => 0,
-                            'message' => translate('Please_upload_the_digital_product_files_first'),
-                        ]);
-                    }
+                    // The refusal was inside `if ($request->ajax())`, so a plain POST walked through the gate and the order went to
+                    // delivered with the file the customer paid for never uploaded -- the stock written down, the books settled and the
+                    // "your download is ready" e-mail sent for a line that has nothing to download. The admin panel's identical gate
+                    // (`Admin\Order\OrderController::updateStatus`) has always refused whatever the caller asked for, and whether a
+                    // request carries `X-Requested-With` is a presentation detail and not a rule.
+                    return response()->json([
+                        'status' => 0,
+                        'message' => translate('Please_upload_the_digital_product_files_first'),
+                    ]);
                 }
             }
         }
@@ -860,6 +875,14 @@ class OrderController extends BaseController
 
     public function updatePaymentStatus(Request $request): JsonResponse
     {
+        // The posted status is one of the two the column may hold; see the admin twin for what it was before.
+        if (!in_array($request['payment_status'], Order::PAYMENT_STATUSES, true)) {
+            return response()->json([
+                'status' => 0,
+                'message' => translate('payment_status_must_be_paid_or_unpaid'),
+            ], 422);
+        }
+
         // Scope to the signed-in seller's own order — an unscoped lookup let a seller flip another
         // vendor's order payment status.
         $order = $this->orderRepo->getFirstWhere(params: ['id' => $request['id'], 'seller_id' => auth('seller')->id(), 'seller_is' => 'seller']);
@@ -868,9 +891,12 @@ class OrderController extends BaseController
         }
 
         if ($order['payment_status'] == 'paid') {
+            // The key the locales actually hold, which the two seller APIs ask for and this panel did not: its own spelling is in no
+            // language file, so `translate()` answered the humanised English and WROTE that English into the reader's own file (see
+            // `getOrPutTranslateMessageValueByKey`). One sentence, one key, Arabic in `sa`.
             return response()->json([
                 'status' => 0,
-                'message' => translate('when_payment_status_paid_then_you_can_not_change_payment_status_paid_to_unpaid.'),
+                'message' => translate('when_payment_status_paid_then_you_can`t_change_payment_status_paid_to_unpaid') . '.',
             ]);
         }
 
@@ -952,6 +978,16 @@ class OrderController extends BaseController
 
     public function updateAmountDate(Request $request): JsonResponse
     {
+        // The figure an operator types is money the platform will owe the courier: a number, never below zero. This screen asked nothing,
+        // so `field_val=-50` was recorded and the delivery then DEBITED the courier by fifty with no ledger row naming it, because
+        // `DeliveryManWalletService::creditTheDelivery()` adds the charge before it returns early on a charge of zero or less. A missing
+        // `field_val` wrote null into a NOT NULL column.
+        if ($request['field_name'] === 'deliveryman_charge' && Validator::make($request->all(), [
+            'field_val' => ['required', ...Order::DELIVERY_CHARGE_RULES],
+        ])->fails()) {
+            return response()->json(['status' => 0, 'message' => translate('delivery_charge_cannot_be_less_than_zero')], 422);
+        }
+
         $userId = auth('seller')->id();
         $status = $this->orderRepo->updateAmountDate(request: $request, userId: $userId, userType: 'seller');
         if (!$status) {

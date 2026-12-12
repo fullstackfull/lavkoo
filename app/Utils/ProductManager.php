@@ -10,6 +10,8 @@ use App\Models\ProductTag;
 use App\Models\RestockProduct;
 use App\Models\Shop;
 use App\Models\Tag;
+use App\Services\Catalogue\PriceFilter;
+use App\Services\Catalogue\RatingFilter;
 use Exception;
 use Illuminate\Support\Facades\Request as FacadesRequest;
 use App\Models\Author;
@@ -2394,18 +2396,17 @@ class ProductManager
                     return $query->whereIn('id', [0]);
                 })->orderByRaw("CASE WHEN name LIKE ? THEN 1 ELSE 2 END, LOCATE(?, name), name", ["%{$searchName}%", $searchName]);
             })
-            ->when(($request['min_price'] != null && $request['min_price'] > 0), function ($query) use ($request) {
-                $minPrice = Convert::usdPaymentModule($request['min_price'] ?? 0, session('currency_code'));
+            ->when((PriceFilter::askedFor($request['min_price'] ?? null) ?? 0) > 0, function ($query) use ($request) {
+                $minPrice = Convert::usdPaymentModule(PriceFilter::askedFor($request['min_price'] ?? null), session('currency_code'));
                 return $query->where('unit_price', '>=', $minPrice);
             })
-            ->when(($request['max_price'] != null), function ($query) use ($request) {
-                $maxPrice = Convert::usdPaymentModule($request['max_price'] ?? 0, session('currency_code'));
+            ->when(PriceFilter::askedFor($request['max_price'] ?? null) !== null, function ($query) use ($request) {
+                $maxPrice = Convert::usdPaymentModule(PriceFilter::askedFor($request['max_price'] ?? null), session('currency_code'));
                 return $query->where('unit_price', '<=', $maxPrice);
             })
-            ->when($request['ratings'] != null, function ($query) use ($request) {
-                return $query->whereHas('rating', function ($query) use ($request) {
-                    return $query;
-                });
+            ->when(RatingFilter::starsAskedFor($request['ratings'] ?? null) !== null, function ($query) use ($request) {
+                $stars = RatingFilter::starsAskedFor($request['ratings']);
+                return $query->whereIn('products.id', RatingFilter::productsRated(stars: $stars));
             });
         if ($request['data_from'] == 'category') {
             $productListData = ProductManager::getPriorityWiseCategoryWiseProductsQuery(query: $productListData, dataLimit: 'all');
@@ -2595,7 +2596,7 @@ class ProductManager
             $cartItemProduct = $cartItem?->product;
 
             if (empty($cartItem->variant)) {
-                $productTax = Helpers::tax_calculation(product: $cartItemProduct, price: $cartItemProduct->unit_price, tax: $cartItemProduct['tax'], tax_type: 'percent');
+                $productTax = Helpers::tax_calculation(product: $cartItemProduct, price: $cartItemProduct->unit_price, tax: $cartItemProduct['tax'], tax_type: $cartItemProduct['tax_type']);
                 if ($cartItem->tax != $productTax) {
                     Cart::where(['id' => $cartItem['id']])->update(['tax' => $productTax]);
                 }
@@ -2604,7 +2605,7 @@ class ProductManager
                 if (!empty($productVariation)) {
                     foreach ($productVariation as $variation) {
                         if (isset($variation['price'])) {
-                            $productTax = Helpers::tax_calculation(product: $cartItemProduct, price: $variation['price'], tax: $cartItemProduct['tax'], tax_type: 'percent');
+                            $productTax = Helpers::tax_calculation(product: $cartItemProduct, price: $variation['price'], tax: $cartItemProduct['tax'], tax_type: $cartItemProduct['tax_type']);
                             if (isset($variation['type']) && $variation['type'] == $cartItem->variant && $productTax != $cartItem['tax']) {
                                 Cart::where(['id' => $cartItem['id']])->update(['tax' => $productTax]);
                             }
@@ -2614,7 +2615,7 @@ class ProductManager
             } else if ($cartItem->product_type == 'digital') {
                 if (!empty($cartItem->variant) && $cartItemProduct?->digitalVariation && !empty($cartItemProduct?->digitalVariation)) {
                     foreach ($cartItemProduct->digitalVariation as $variation) {
-                        $productTax = Helpers::tax_calculation(product: $cartItemProduct, price: $cartItemProduct->unit_price, tax: $cartItemProduct['tax'], tax_type: 'percent');
+                        $productTax = Helpers::tax_calculation(product: $cartItemProduct, price: $cartItemProduct->unit_price, tax: $cartItemProduct['tax'], tax_type: $cartItemProduct['tax_type']);
                         if ($cartItem->variant == $variation['variant_key'] && $variation['tax'] != $cartItem['tax']) {
                             Cart::where(['id' => $cartItem['id']])->update(['tax' => $productTax]);
                         }

@@ -4,7 +4,7 @@
              src="{{ $template->image_full_url['path'] ?? dynamicAsset(path: 'public/assets/back-end/img/email-template/registration-success.png')}}"
              alt="">
         <h3 class="mb-3 view-mail-title text-capitalize">
-            {{$title ?? translate('registration_Approved')}}
+            {{$title ?? translate('registration_approved')}}
         </h3>
     </div>
     <div class="view-mail-body">

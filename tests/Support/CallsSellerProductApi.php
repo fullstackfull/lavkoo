@@ -67,10 +67,13 @@ trait CallsSellerProductApi
         ];
     }
 
-    /** @param array<string, mixed> $input */
-    private function sellerRequest(string $uri, array $input): Request
+    /**
+     * @param array<string, mixed> $input
+     * @param array<string, mixed> $files what the seller uploaded, if anything: the upload checks of both versions read the files, not only the input
+     */
+    private function sellerRequest(string $uri, array $input, array $files = []): Request
     {
-        $request = Request::create($uri, 'POST', $input, [], [], ['HTTP_AUTHORIZATION' => 'Bearer ' . self::SELLER_TOKEN]);
+        $request = Request::create($uri, 'POST', $input, [], $files, ['HTTP_AUTHORIZATION' => 'Bearer ' . self::SELLER_TOKEN]);
         $request['seller'] = (new Seller())->forceFill(['id' => 5]);
         $this->app->instance('request', $request);
 
@@ -85,12 +88,51 @@ trait CallsSellerProductApi
 
     private function v3Add(string $code): array
     {
-        return $this->refusals(app(ProductControllerV3::class)->add_new($this->sellerRequest('/api/v3/seller/products/add', $this->fields($code))));
+        return $this->refusals($this->v3AddAnswer($code));
     }
 
     private function v3Update(int $productId, string $code): array
     {
-        return $this->refusals(app(ProductControllerV3::class)->updateProduct($this->sellerRequest("/api/v3/seller/products/update/{$productId}", $this->fields($code)), $productId));
+        return $this->refusals($this->v3UpdateAnswer($productId, $code));
+    }
+
+    /**
+     * @param array<string, mixed> $files
+     * @param array<string, mixed> $extra fields of this request that differ from the ordinary physical product (the digital ones, for instance)
+     */
+    private function v3AddAnswer(string $code, array $files = [], array $extra = []): JsonResponse
+    {
+        $input = array_merge($this->fields($code), $extra);
+
+        return app(ProductControllerV3::class)->add_new($this->sellerRequest('/api/v3/seller/products/add', $input, $files));
+    }
+
+    /**
+     * @param array<string, mixed> $files
+     * @param array<string, mixed> $extra
+     */
+    private function v3UpdateAnswer(int $productId, string $code, array $files = [], array $extra = []): JsonResponse
+    {
+        $input = array_merge($this->fields($code), $extra);
+
+        return app(ProductControllerV3::class)->updateProduct($this->sellerRequest("/api/v3/seller/products/update/{$productId}", $input, $files), $productId);
+    }
+
+    /**
+     * What the answer says about one field, rather than only which fields it refuses.
+     *
+     * @return list<string>
+     */
+    private function refusalsAboutTheField(JsonResponse $response, string $field): array
+    {
+        $said = [];
+        foreach ($response->getData(true)['errors'] ?? [] as $error) {
+            if ($error['code'] === $field) {
+                $said[] = $error['message'];
+            }
+        }
+
+        return $said;
     }
 
     /** @return array<string, mixed> what the v2 add and edit validators ask for, except the price */
@@ -105,11 +147,30 @@ trait CallsSellerProductApi
 
     private function v2Add(string $code): array
     {
-        return $this->refusals(app(ProductControllerV2::class)->add_new($this->sellerRequest('/api/v2/seller/products/add', $this->v2Fields($code))));
+        return $this->refusals($this->v2AddAnswer($code));
     }
 
     private function v2Update(int $productId, string $code): array
     {
-        return $this->refusals(app(ProductControllerV2::class)->update($this->sellerRequest("/api/v2/seller/products/update/{$productId}", $this->v2Fields($code)), $productId));
+        return $this->refusals($this->v2UpdateAnswer($productId, $code));
+    }
+
+    /**
+     * @param array<string, mixed> $extra fields of this request that differ from the ordinary physical product -- a price, for instance,
+     *                                    which `v2Fields()` leaves out so that a request about the code creates nothing
+     */
+    private function v2AddAnswer(string $code, array $extra = []): JsonResponse
+    {
+        $input = array_merge($this->v2Fields($code), $extra);
+
+        return app(ProductControllerV2::class)->add_new($this->sellerRequest('/api/v2/seller/products/add', $input));
+    }
+
+    /** @param array<string, mixed> $extra */
+    private function v2UpdateAnswer(int $productId, string $code, array $extra = []): JsonResponse
+    {
+        $input = array_merge($this->v2Fields($code), $extra);
+
+        return app(ProductControllerV2::class)->update($this->sellerRequest("/api/v2/seller/products/update/{$productId}", $input), $productId);
     }
 }

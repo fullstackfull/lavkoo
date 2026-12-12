@@ -9,6 +9,7 @@ use App\Models\DealOfTheDay;
 use App\Models\FlashDealProduct;
 use App\Models\Product;
 use App\Models\Translation;
+use App\Rules\DisallowedExtension;
 use App\Rules\StoredFileNames;
 use App\Services\DigitalProductFileService;
 use App\Utils\Convert;
@@ -21,6 +22,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use App\Services\Catalog\ProductCodeScope;
+use App\Services\Catalogue\PostedProductFigures;
+use App\Services\Catalog\TheDiscountAProductFormPosts;
 use App\Services\Catalog\ProductVariantSku;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -116,7 +119,13 @@ class ProductController extends Controller
 
         try {
             $validator = Validator::make($request->all(), [
-                'digital_file_ready' => 'required|mimes:jpg,jpeg,png,gif,zip,pdf',
+                'digital_file_ready' => [
+                    'required',
+                    'file',
+                    new DisallowedExtension(),
+                    'max:' . getFileUploadMaxSize(type: 'file', unit: 'kb'),
+                    'mimes:jpg,jpeg,png,gif,zip,pdf',
+                ],
             ]);
 
             if ($validator->errors()->count() > 0) {
@@ -154,24 +163,35 @@ class ProductController extends Controller
             'thumbnail'             => ['required', new StoredFileNames()],
             'meta_image'            => [new StoredFileNames()],
             'discount_type'         => 'required|in:percent,flat',
-            'tax'                   => 'required|min:0',
+            'tax'                   => 'required|numeric|min:0',
             'lang'                  => 'required',
-            'unit_price'            => 'required|min:1',
-            'purchase_price'        => 'required|min:1',
+            // `numeric` is what makes a bound measure the figure's VALUE. Without it Laravel measures the string's LENGTH, so
+            // the `min:1` these three carried refused a one-character post and nothing else: `abc`, `-7` and `0` were all taken
+            // as money. `unit_price` now asks what the panel's two forms have always asked; the cost and the tax keep the zero
+            // they take today, and only a word or a figure below zero stops passing.
+            'unit_price'            => 'required|numeric|gt:0',
+            'purchase_price'        => 'required|numeric|min:0',
             'discount'              => 'required|gt:-1',
             'shipping_cost'         => 'required_if:product_type,==,physical|gt:-1',
-            'code'                  => ['required', $codeScope->uniqueRuleForCode(country: $codeScope->countryOfNewProduct(addedBy: 'seller'))],
+            // Six to twenty alphanumeric characters, which is what the other two paths that CREATE a product ask: the panel's add
+            // form and seller API v3's add. (The panel's edit form asks all of it but the minimum, on purpose -- a row written
+            // before the bound existed has to stay editable somewhere, see ProductFormGatesTest.) This one asked for uniqueness
+            // alone, so the old app could write a one-character code, a three-hundred-character one or `SKU 100` with a space in
+            // it, and the panel could then never correct it. This was the last door that let a new one in.
+            'code'                  => ['required', 'min:6', 'max:20', 'regex:/^[a-zA-Z0-9]+$/', $codeScope->uniqueRuleForCode(country: $codeScope->countryOfNewProduct(addedBy: 'seller'))],
             'minimum_order_qty'     => 'required|numeric|min:1',
-        ], [
+        ] + PostedProductFigures::rules(fields: array_keys($request->all())), [
             'name.required'                     => translate('Product name is required!'),
             'unit.required_if'                  => translate('Unit is required!'),
             'category_id.required'              => translate('category is required!'),
-            'digital_file_ready.required_if'    => translate('Ready product upload is required!'),
-            'digital_product_type.required_if'  => translate('Digital product type is required!'),
+            'digital_file_ready.required_if'    => translate('Ready_product_upload_is_required!'),
+            'digital_product_type.required_if'  => translate('digital_product_type_is_required!'),
             'shipping_cost.required_if'         => translate('Shipping Cost is required!'),
             'images.required'                   => translate('Product images is required!'),
             'image.required'                    => translate('Product thumbnail is required!'),
             'code.required'                     => translate('Code is required!'),
+            'code.min'                          => translate('code_with_a_minimum_length_requirement_of_6_characters'),
+            'code.max'                          => translate('please_ensure_your_code_does_not_exceed_20_characters'),
             'minimum_order_qty.required'        => translate('The minimum order quantity is required!'),
             'minimum_order_qty.min'             => translate('The minimum order quantity must be positive!'),
         ]);
@@ -187,11 +207,11 @@ class ProductController extends Controller
             });
         }
 
-        if ($request['discount_type'] == 'percent') {
-            $dis = ($request['unit_price'] / 100) * $request['discount'];
-        } else {
-            $dis = $request['discount'];
-        }
+        $dis = app(TheDiscountAProductFormPosts::class)->amountOff(
+            price: $request['unit_price'],
+            discount: $request['discount'],
+            discountType: $request['discount_type'],
+        );
 
         if ($request['unit_price'] <= $dis) {
             $validator->after(function ($validator) {
@@ -262,6 +282,14 @@ class ProductController extends Controller
         }
         $product->choice_options = $request->product_type == 'physical' ? json_encode($choice_options) : json_encode([]);
 
+        // Moved up from below the variation loop. The loop sums the posted per-variant quantities, and it did that BEFORE this
+        // refusal was returned, so `qty_Red = 'banana'` was `Unsupported operand types: int + string` -- a 500 -- however the
+        // rules read. Nothing between here and where this stood registers anything further on the validator, so the refusal
+        // is the same refusal; it is only produced before the figures are added up instead of after.
+        if ($validator->errors()->count() > 0) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)]);
+        }
+
         //combinations start
         $options = [];
         if ($request->has('colors_active') && $request->has('colors') && count($request->colors) > 0) {
@@ -307,10 +335,6 @@ class ProductController extends Controller
             $stock_count = (int)$request['current_stock'];
         }
 
-        if ($validator->errors()->count() > 0) {
-            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)]);
-        }
-
         //combinations end
         $product->variation      = $request->product_type == 'physical' ? json_encode($variations) : json_encode([]);
         $product->unit_price = Convert::usd($request->unit_price);
@@ -320,7 +344,11 @@ class ProductController extends Controller
         $product->discount = $request->discount_type == 'flat' ? Convert::usd($request->discount) : $request->discount;
         $product->discount_type = $request->discount_type;
         $product->attributes     = $request->product_type == 'physical' ? json_encode($request->choice_attributes) : json_encode([]);
-        $product->current_stock  = $request->product_type == 'physical' ? abs($stock_count) : 0;
+        // `abs()` stood here. It was reached with the posted string itself, so a variant quantity of 'banana' or '' was
+        // `abs(): Argument #1 ($num) must be of type int|float, string given` -- a 500 on the form -- and a posted -5
+        // became a shelf of +5. `PostedProductFigures::rules()` now refuses both before this line, which
+        // leaves `abs()` with nothing to do on a sum of figures that cannot be negative.
+        $product->current_stock  = $request->product_type == 'physical' ? $stock_count : 0;
 
         $product->meta_title = $request->meta_title;
         $product->meta_description = $request->meta_description;
@@ -403,28 +431,36 @@ class ProductController extends Controller
             'digital_product_type'  => 'required_if:product_type,==,digital',
             'unit'                  => 'required_if:product_type,==,physical',
             'discount_type'         => 'required|in:percent,flat',
-            'tax'                   => 'required|min:0',
+            'tax'                   => 'required|numeric|min:0',
             'lang'                  => 'required',
-            'unit_price'            => 'required|min:1',
-            'purchase_price'        => 'required|min:1',
+            // `numeric` is what makes a bound measure the figure's VALUE. Without it Laravel measures the string's LENGTH, so
+            // the `min:1` these three carried refused a one-character post and nothing else: `abc`, `-7` and `0` were all taken
+            // as money. `unit_price` now asks what the panel's two forms have always asked; the cost and the tax keep the zero
+            // they take today, and only a word or a figure below zero stops passing.
+            'unit_price'            => 'required|numeric|gt:0',
+            'purchase_price'        => 'required|numeric|min:0',
             'discount'              => 'required|gt:-1',
             'shipping_cost'         => 'required_if:product_type,==,physical|gt:-1',
             'minimum_order_qty'     => 'required|numeric|min:1',
-            'code'                  => ['required', 'numeric', 'min:1', 'digits_between:6,20', $codeScope->uniqueRuleForCode(country: $codeScope->countryOfProduct($product), ignoreProductId: $product->id)],
+            // The same question, where this path alone asked for DIGITS (`numeric` with `digits_between:6,20`): a product the
+            // panel and seller API v3 both save with `SKU100` could not be edited from the old app at all, on a field the seller
+            // was not changing. The length window is the one it had -- `digits_between:6,20` already refused a five-character
+            // code, so nothing that was editable here stops being editable.
+            'code'                  => ['required', 'min:6', 'max:20', 'regex:/^[a-zA-Z0-9]+$/', $codeScope->uniqueRuleForCode(country: $codeScope->countryOfProduct($product), ignoreProductId: $product->id)],
             'images'                => [new StoredFileNames()],
             'thumbnail'             => [new StoredFileNames()],
             'digital_file_ready'    => [new StoredFileNames()],
             'meta_image'            => [new StoredFileNames()],
-        ], [
-            'name.required'                     => 'Product name is required!',
-            'category_id.required'              => 'category  is required!',
-            'unit.required_if'                  => 'Unit is required!',
-            'code.min'                          => 'The code must be positive!',
-            'code.digits_between'               => 'The code must be minimum 6 digits!',
-            'code.required'                     => 'Product code sku is required!',
-            'minimum_order_qty.required'        => 'The minimum order quantity is required!',
-            'minimum_order_qty.min'             => 'The minimum order quantity must be positive!',
-            'digital_product_type.required_if'  => 'Digital product type is required!',
+        ] + PostedProductFigures::rules(fields: array_keys($request->all())), [
+            'name.required'                     => translate('Product name is required!'),
+            'category_id.required'              => translate('category is required!'),
+            'unit.required_if'                  => translate('Unit is required!'),
+            'code.required'                     => translate('Product code sku is required!'),
+            'code.min'                          => translate('code_with_a_minimum_length_requirement_of_6_characters'),
+            'code.max'                          => translate('please_ensure_your_code_does_not_exceed_20_characters'),
+            'minimum_order_qty.required'        => translate('The minimum order quantity is required!'),
+            'minimum_order_qty.min'             => translate('The minimum order quantity must be positive!'),
+            'digital_product_type.required_if'  => translate('digital_product_type_is_required!'),
         ]);
 
         app(ProductVariantSku::class)->guard(validator: $validator, request: $request, country: $codeScope->countryOfProduct($product), ignoreProductId: (int) $product->id);
@@ -438,11 +474,11 @@ class ProductController extends Controller
             });
         }
 
-        if ($request['discount_type'] == 'percent') {
-            $dis = ($request['unit_price'] / 100) * $request['discount'];
-        } else {
-            $dis = $request['discount'];
-        }
+        $dis = app(TheDiscountAProductFormPosts::class)->amountOff(
+            price: $request['unit_price'],
+            discount: $request['discount'],
+            discountType: $request['discount_type'],
+        );
 
         if ($request['unit_price'] <= $dis) {
             $validator->after(function ($validator) {
@@ -527,6 +563,14 @@ class ProductController extends Controller
         }
         $product->choice_options = $request->product_type == 'physical' ? json_encode($choice_options) : json_encode([]);
 
+        // Moved up from below the variation loop. The loop sums the posted per-variant quantities, and it did that BEFORE this
+        // refusal was returned, so `qty_Red = 'banana'` was `Unsupported operand types: int + string` -- a 500 -- however the
+        // rules read. Nothing between here and where this stood registers anything further on the validator, so the refusal
+        // is the same refusal; it is only produced before the figures are added up instead of after.
+        if ($validator->errors()->count() > 0) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)]);
+        }
+
         //combinations start
         $options = [];
         if ($request->has('colors_active') && $request->has('colors') && count($request->colors) > 0) {
@@ -572,10 +616,6 @@ class ProductController extends Controller
             $stock_count = (int)$request['current_stock'];
         }
 
-        if ($validator->errors()->count() > 0) {
-            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)]);
-        }
-
         //combinations end
         $product->variation         = $request->product_type == 'physical' ? json_encode($variations) : json_encode([]);
         $product->unit_price        = Convert::usd($request->unit_price);
@@ -585,7 +625,14 @@ class ProductController extends Controller
         $product->discount          = $request->discount_type == 'flat' ? Convert::usd($request->discount) : $request->discount;
         $product->discount_type     = $request->discount_type;
         $product->attributes        = $request->product_type == 'physical' ? json_encode($request->choice_attributes) : json_encode([]);
-        $product->current_stock     = $request->product_type == 'physical' ? $request->current_stock : 0;
+        // `$request->current_stock` stood here, discarding the `$stock_count` computed thirty lines up. For a product WITH
+        // variants that is the posted top-level figure in place of the sum of the variants the same request stores, so one
+        // form saved twice gave the shelf two definitions: the add path below writes the sum. Both apps disable the
+        // top-level box while variants exist and fill it with their own sum, so a shipped client sent the same figure
+        // either way; a plain POST sets the two independently. For a product with no variants `$stock_count` IS the posted
+        // figure, cast to an integer rather than written as the string it arrived as -- which SQLite stored verbatim and
+        // MySQL in strict mode refused.
+        $product->current_stock     = $request->product_type == 'physical' ? $stock_count : 0;
 
         $product->meta_title        = $request->meta_title;
         $product->meta_description  = $request->meta_description;
@@ -657,7 +704,7 @@ class ProductController extends Controller
         $product->save();
 
         return response()->json([
-            'success' => translate('updated successfully'),
+            'success' => translate('updated_successfully'),
         ], 200);
     }
 
@@ -683,7 +730,7 @@ class ProductController extends Controller
         $product->delete();
         FlashDealProduct::where(['product_id' => $id])->delete();
         DealOfTheDay::where(['product_id' => $id])->delete();
-        return response()->json(['message' => translate('successfully product deleted!')], 200);
+        return response()->json(['message' => translate('successfully_product_deleted!')], 200);
     }
 
     public function barcode_generate(Request $request, ProductBarcodeSheetService $barcodeSheetService): JsonResponse
@@ -692,11 +739,17 @@ class ProductController extends Controller
             'id' => 'required',
             'quantity' => 'required',
         ], [
-            'id.required' => 'Product ID is required',
-            'quantity.required' => 'Barcode quantity is required',
+            'id.required' => translate('Product_ID_is_required!'),
+            'quantity.required' => translate('Barcode quantity is required'),
         ]);
 
-        if ($request->limit > 270 || !$barcodeSheetService->isAllowedQuantity(quantity: $request->quantity)) {
+        // One rule for how many labels a sheet prints, and it is the service's, asked of the field that decides it.
+        // `$request->limit > 270` was a second copy of the same ceiling applied to the WRONG field. `limit` is read
+        // nowhere else in this method -- `quantity` is the only figure it uses -- so the clause could not refuse a sheet
+        // that was too long. What it could do is refuse a correct one: `'banana' > 270` is TRUE in PHP 8 (the int is cast
+        // to a string and 'b' sorts above '2'), so a caller that sent `limit` with any non-numeric value was answered
+        // "You can not generate more than 270 barcode" with a valid quantity of 24, about a figure it had not sent.
+        if (!$barcodeSheetService->isAllowedQuantity(quantity: $request->quantity)) {
             return response()->json(['code' => 403, 'message' => 'You can not generate more than 270 barcode'], 403);
         }
 

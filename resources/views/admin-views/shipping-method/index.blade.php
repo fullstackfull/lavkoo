@@ -508,7 +508,7 @@
 
     @include("layouts.admin.partials.offcanvas._shipping-method")
 
-    <span id="order-wise-shipping-method-delete-content" data-sure="{{ translate('are_you_sure_to_delete_this_order_wise_shipping_method') }}?" data-text="{{ translate('once_deleted') }}, {{ translate('_the_option_will_remove_this_shipping_option_for_selection_during_the_shipping_method_selection_process') }}" data-confirm="{{ translate('Yes, Delete it') }}" data-cancel="Cancel" aria-hidden="true"></span>
+    <span id="order-wise-shipping-method-delete-content" data-sure="{{ translate('are_you_sure_to_delete_this_order_wise_shipping_method') }}?" data-text="{{ translate('once_deleted') }}, {{ translate('_the_option_will_remove_this_shipping_option_for_selection_during_the_shipping_method_selection_process') }}" data-confirm="{{ translate('yes_delete_it') }}" data-cancel="Cancel" aria-hidden="true"></span>
 @endsection
 
 @push('script')

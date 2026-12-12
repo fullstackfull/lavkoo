@@ -200,4 +200,68 @@ final class ColumnTypeFidelity
 
         return $divergences;
     }
+
+    /**
+     * Every disagreement about whether a column may be NULL, between one tree's declarations and production's.
+     *
+     * The dimension neither fidelity guard read. `HarnessMoneyColumnsMatchProductionTest` asks about a decimal's
+     * precision and `HarnessColumnTypesMatchProductionTest` about a column's kind and width; nothing asked whether the
+     * column may be empty, which is why `order_details_rewards.order_details_id` -- NOT NULL in the migration, nullable
+     * in `BuildsReferralRewardWorld` -- was invisible to all of them until a test happened to insert a row without it.
+     *
+     * Both directions are reported, because both cost something and they cost different things:
+     *
+     *  - `laxer`: the fixture allows NULL where production does not, so a test can write a row the live database would
+     *    refuse, and whatever it then proves is proved of data that cannot exist.
+     *  - `stricter`: the fixture refuses NULL where production allows it, so a test cannot build a row production has,
+     *    and a path that only runs for such a row is unreachable in the suite.
+     *
+     * Production's answer is its LAST FORWARD declaration, which is Laravel's own rule: a `->change()` that does not say
+     * `->nullable()` makes the column NOT NULL, so the last word really is the last word. The 40,20 sweep's `ALTER` is
+     * read the same way, by whether it says `NOT NULL`.
+     *
+     * @param  callable(string): bool|null  $isOfInterest  which files of the tree to read; every file when null
+     * @return list<array{key: string, harness: bool, production: bool, at: string, declared: string, sort: string}>
+     */
+    public static function nullabilityDivergencesIn(string $tree, ?callable $isOfInterest = null): array
+    {
+        $production = self::production();
+        $divergences = [];
+
+        foreach (self::declarationsUnder($tree) as $declaration) {
+            if ($declaration['form'] !== 'blueprint' || !isset($declaration['nullable'])) {
+                continue;
+            }
+            if ($declaration['table'] === null || $declaration['column'] === null) {
+                continue;
+            }
+            if ($isOfInterest !== null && !$isOfInterest($declaration['file'])) {
+                continue;
+            }
+
+            $key = $declaration['table'] . '.' . $declaration['column'];
+            $declared = $production[$key] ?? null;
+
+            // A column production does not declare is `HarnessFixturesAgreeWhereProductionIsSilentTest`'s subject, not
+            // this one's: two tables here come from the installation dump and have no migration at all.
+            if ($declared === null || !isset($declared['nullable'])) {
+                continue;
+            }
+
+            if ($declaration['nullable'] === $declared['nullable']) {
+                continue;
+            }
+
+            $divergences[] = [
+                'key' => $key,
+                'harness' => $declaration['nullable'],
+                'production' => $declared['nullable'],
+                'at' => $declaration['file'] . ':' . $declaration['line'],
+                'declared' => $declared['file'] . ':' . $declared['line'],
+                'sort' => $declaration['nullable'] ? 'laxer' : 'stricter',
+            ];
+        }
+
+        return $divergences;
+    }
 }

@@ -93,7 +93,7 @@ class SellerController extends Controller
             }
             $reviews->status = $request->status;
             $reviews->save();
-            return response()->json(['message'=>translate('status updated successfully!!')],200);
+            return response()->json(['message'=>translate('status_updated_successfully')],200);
         } else {
             return response()->json([
                 'auth-001' => translate('Your existing session token does not authorize you any more')
@@ -231,7 +231,7 @@ class SellerController extends Controller
             $wallet->save();
             return response()->json(translate('Withdraw request sent successfully!'), 200);
         }
-        return response()->json(['message'=>translate('Invalid withdraw request')], 400);
+        return response()->json(['message'=>translate('invalid_withdraw_request')], 400);
     }
 
     public function close_withdraw_request(Request $request):JsonResponse
@@ -264,11 +264,11 @@ class SellerController extends Controller
                 return true;
             });
             if ($isClosed) {
-                return response()->json(translate('Withdraw request has been closed successfully!'), 200);
+                return response()->json(translate('Withdraw_request_has_been_closed_successfully!'), 200);
             }
         }
 
-        return response()->json(translate('Withdraw request is invalid'), 400);
+        return response()->json(translate('Withdraw_request_is_invalid'), 400);
     }
 
     public function transaction(Request $request):JsonResponse

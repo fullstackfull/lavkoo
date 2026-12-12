@@ -363,11 +363,13 @@
                                 <input class="form-control text-center fz-30" type="number" id="city" name="point"
                                        required>
                             </div>
-                            <div class="text-center mb-3 text-primary">
+                            @if($loyaltyPointExchangeRate)
+                                <div class="text-center mb-3 text-primary">
                                 <span>
                                     {{ $loyaltyPointExchangeRate }} {{ translate('point') }} = {{ loyaltyPointToLocalCurrency(amount: $loyaltyPointExchangeRate, type: 'web') }}
                                 </span>
-                            </div>
+                                </div>
+                            @endif
                             <div class="my-wallet-card-content text-break-word">
                                 <h6 class="subtitle text-capitalize text-primary">
                                     {{translate('Note')}}
