@@ -53,8 +53,19 @@ use Tests\TestCase;
  * lines, which raises the tax base. The figure is now judged by one private method before anything is done with it, so the rows left for
  * the blind-spot reason as well as the real one (`TheTwoTillsDiscountACartAlikeTest`).
  *
- * What is still on the list below for that file is the till's QUANTITY -- `addLine()` twice and `updateLineQuantity()` once -- which is
- * the next question in this family, and the same question as the eight cart and website rows beside them.
+ * The three till QUANTITY rows -- `addLine()` twice and `updateLineQuantity()` once -- left in the commit after that, and they are the
+ * clearest case yet of three rows being one question asked three different ways. `addLine()`'s existing-line branch asked `<= 0` of two
+ * figures, its new-line branch asked nothing at all, and `updateLineQuantity()` asked `> 0`: so a negative quantity was refused on the
+ * second add and accepted on the first, and a word passed all three into typed arithmetic (`checkCurrentStock(int $quantity)` from both
+ * add paths, `int - string` inside `getQuantityAndUpdateTime` from the re-price path) -- three 500s. One private method now asks the one
+ * question a till can answer, a whole number of units and at least one of them, at all three sites, each refusing in the shape its own
+ * screen already reads (`TheTwoTillsAddALineAlikeTest`, `TheTwoTillsRePriceALineAlikeTest`). Closing the door moved a test rather than
+ * deleting it: `PosTillStockTest`'s negative-line test used to reach the sale stage THROUGH the first add, and now writes the cart
+ * directly, so the sale stage's own `current_stock >= -4` guard stays proven for a basket that arrives by any other route.
+ *
+ * What is left below is the same question on the website and app cart -- `Web/CartController::addToCartPhysicalProduct`,
+ * `CartManager`'s three, and `CartService::getQuantityAndUpdateTime` -- which is the next group, and the one the till's judge is a
+ * precedent for rather than a fix: those paths serve customers, not cashiers, and have their own refusal shapes.
  */
 class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
 {
@@ -117,9 +128,6 @@ class EveryPostedFigureNoRuleSetNamesIsAccountedForTest extends TestCase
         "app/Services/CouponService.php\tcheckConditions()\tmin_purchase\t>",
         "app/Services/Marketplace/PayoutService.php\topenApprovalIfLarge()\tamount\t<",
         "app/Services/Monitoring/Panels/PaymentsPanel.php\tamountMismatch()\tamount\t-",
-        "app/Services/Pos/TillCart.php\taddLine()\tquantity\t<=",
-        "app/Services/Pos/TillCart.php\taddLine()\tquantity_in_cart\t<=",
-        "app/Services/Pos/TillCart.php\tupdateLineQuantity()\tquantity\t>",
         "app/Services/Refund/GatewayRefundLink.php\trefundRequestOf()\tamount\t-",
         "app/Utils/CartManager.php\taddToCartDigitalProduct()\tquantity\t*",
         "app/Utils/CartManager.php\taddToCartDigitalProduct()\tquantity\t>",

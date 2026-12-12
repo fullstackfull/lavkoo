@@ -105,14 +105,8 @@ final class TillCart
                         }
                     }
 
-                    if ($request['quantity'] <= 0 || $request['quantity_in_cart'] <= 0) {
-                        $cartItems = $this->counter(cartId: $cartId, panel: $panel);
-                        return response()->json([
-                            'data' => 'custom-error',
-                            'title' => translate('Invalid_quantity'),
-                            'text' => translate('Please_provide_a_valid_quantity'),
-                            'view' => $this->cartPartial(panel: $panel, data: compact('cartId', 'cartItems')),
-                        ]);
+                    if (!$this->isAQuantityATillMaySell($request['quantity']) || !$this->isAQuantityATillMaySell($request['quantity_in_cart'])) {
+                        return $this->theQuantityIsNotOne(cartId: $cartId, panel: $panel);
                     }
 
                     $currentQty = $this->cartService->checkCurrentStock(variant: $variant, variation: json_decode($product['variation']), productQty: $product['current_stock'], quantity: $request['quantity_in_cart']);
@@ -160,6 +154,10 @@ final class TillCart
                     $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $price);
                 }
             }
+        }
+
+        if (!$this->isAQuantityATillMaySell($request['quantity'])) {
+            return $this->theQuantityIsNotOne(cartId: $cartId, panel: $panel);
         }
 
         $currentQty = $this->cartService->checkCurrentStock(variant: $variant, variation: json_decode($product['variation']), productQty: $product['current_stock'], quantity: $request['quantity']);
@@ -281,6 +279,39 @@ final class TillCart
         }
 
         return $isPercentage && $figure > 100 ? 'Extra_discount_can_not_be_more_than_100_percent' : null;
+    }
+
+    /**
+     * Whether a posted quantity is a number of units a till could sell: one or more.
+     *
+     * The three places this is asked each asked it differently, and each let something through. `$request['quantity'] <= 0` on
+     * the branch that updates a line caught a negative but not a word -- PHP 8 compares a non-numeric string with an integer as
+     * TEXT, and `'abc' <= '0'` is false. `!($request['quantity'] > 0)` on the quantity update had the same hole the other way
+     * round: `'abc' > '0'` is TRUE, so a word was treated as a quantity above zero. And the branch that adds a line the counter
+     * does not yet hold asked NOTHING, so a negative first add was accepted onto the counter while the second add of the same
+     * product was refused.
+     *
+     * What a word reached is typed, which is why the hole was a 500 rather than a wrong total: `CartService::checkCurrentStock()`
+     * declares `int $quantity`, and `CartService::getQuantityAndUpdateTime()` works out `$productQuantity - $request['quantity']`.
+     * Both are a TypeError on a word, and a TypeError is an `Error`, which no `catch (Exception)` on either path sees.
+     *
+     * A fractional quantity is refused with them. The till sells whole units -- `products.current_stock` is an integer, the
+     * movement rows count units, and `checkCurrentStock()` takes an `int` -- so `2.5` was being silently truncated by the
+     * coercion rather than meant.
+     */
+    private function isAQuantityATillMaySell(mixed $quantity): bool
+    {
+        return is_numeric($quantity) && (float) $quantity >= 1 && (float) $quantity === floor((float) $quantity);
+    }
+
+    /** The refusal both add paths make, in the shape the panels' shared `pos-script.js` reads off `data`. */
+    private function theQuantityIsNotOne(string $cartId, LedgerActor $panel): JsonResponse
+    {
+        return $this->counterAnswer(cartId: $cartId, panel: $panel, payload: [
+            'data' => 'custom-error',
+            'title' => translate('Invalid_quantity'),
+            'text' => translate('Please_provide_a_valid_quantity'),
+        ]);
     }
 
     /**
@@ -462,13 +493,8 @@ final class TillCart
     {
         $cartId = session(SessionKey::CURRENT_USER);
 
-        if (!($request['quantity'] > 0)) {
-            $cartItems = $this->counter(cartId: $cartId, panel: $panel);
-
-            return response()->json([
-                'upQty' => 'zeroNegative',
-                'view' => $this->cartPartial(panel: $panel, data: compact('cartId', 'cartItems')),
-            ]);
+        if (!$this->isAQuantityATillMaySell($request['quantity'])) {
+            return $this->counterAnswer(cartId: $cartId, panel: $panel, payload: ['upQty' => 'zeroNegative']);
         }
 
         $product = $this->productOnTheShelf(id: $request['key'], panel: $panel, relations: $this->theClearanceRelation());

@@ -87,6 +87,45 @@ class TheTwoTillsRePriceALineAlikeTest extends PosTillTestCase
         $this->assertSame(2, (int) $this->linesOf($cartId)[0]['quantity'], 'the line keeps the quantity it had');
     }
 
+    /** @return array<string, array{0: mixed}> */
+    public static function quantitiesThatAreNotAQuantity(): array
+    {
+        return [
+            'a word'            => ['abc'],
+            'a word after digits' => ['12abc'],
+            'a date'            => ['2026-12-12'],
+            'nothing at all'    => [''],
+            'a fraction'        => [2.5],
+            'a negative'        => [-4],
+        ];
+    }
+
+    /**
+     * A quantity that is not a whole number of units is refused, where a word was a 500 and a fraction was truncated.
+     *
+     * `!($request['quantity'] > 0)` caught a negative and a zero, and nothing else. PHP 8 compares a non-numeric string with an
+     * integer as TEXT, so `'abc' > '0'` is TRUE and the word was treated as a quantity above zero -- straight into
+     * `CartService::getQuantityAndUpdateTime()`, whose `$productQuantity - $request['quantity']` is `int - string`: a TypeError,
+     * which is an `Error` and not an `Exception`, so nothing caught it. The raw posted value was also written into the line, so
+     * a leading-numeric string such as `'12abc'` was stored as a string for the till calculator to multiply.
+     */
+    #[DataProvider('quantitiesThatAreNotAQuantity')]
+    public function test_a_quantity_that_is_not_a_whole_number_of_units_is_refused(mixed $quantity): void
+    {
+        $cartId = $this->counterOf(self::VENDOR_TILL);
+
+        $response = $this->actingAtTill(self::VENDOR_TILL)
+            ->postJson($this->quantityUrl(self::VENDOR_TILL), ['key' => self::PRODUCT, 'quantity' => $quantity]);
+
+        $response->assertOk();
+        $this->assertSame('zeroNegative', $response->json('upQty'), "the till took `{$quantity}` as a quantity");
+        $this->assertSame(
+            2,
+            (int) $this->linesOf($cartId)[0]['quantity'],
+            'the line was changed by a quantity the till should have refused',
+        );
+    }
+
     #[DataProvider('tills')]
     public function test_a_quantity_the_shelf_cannot_cover_is_answered_as_a_shortfall(string $till): void
     {

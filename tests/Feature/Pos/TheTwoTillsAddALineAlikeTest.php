@@ -137,6 +137,57 @@ class TheTwoTillsAddALineAlikeTest extends PosTillTestCase
         $this->assertSame(2, (int) $this->linesOf(session('walk-in-customer-1'))[0]['quantity'], 'the line is as it was');
     }
 
+    /** @return array<string, array{0: mixed}> */
+    public static function quantitiesThatAreNotAQuantity(): array
+    {
+        return [
+            'a word'              => ['abc'],
+            'a word after digits' => ['12abc'],
+            'a date'              => ['2026-12-12'],
+            'nothing at all'      => [''],
+            'a fraction'          => [2.5],
+            'a negative'          => [-4],
+        ];
+    }
+
+    /**
+     * The FIRST add of a quantity that is not a whole number of units, which had no check on it at all.
+     *
+     * The branch that updates a line already on the counter asked `$request['quantity'] <= 0`; the branch that adds a line the
+     * counter does not hold asked nothing. So a negative first add was accepted and sat on the counter as a line worth negative
+     * money, and a word reached `CartService::checkCurrentStock(..., int $quantity)`, which is a TypeError on a word and
+     * therefore a 500 out of the till. `PosTillStockTest::test_a_line_of_fewer_than_one_unit_is_refused_and_never_adds_stock`
+     * measured the negative half of that and refuses it at the SALE; this is the same thing refused at the door.
+     */
+    #[DataProvider('quantitiesThatAreNotAQuantity')]
+    public function test_the_first_add_of_a_quantity_that_is_not_a_whole_number_of_units_is_refused(mixed $quantity): void
+    {
+        $id = $this->shelfOf(self::VENDOR_TILL);
+
+        $response = $this->actingAtTill(self::VENDOR_TILL)->withSession($this->sessionOfAFreshCart())
+            ->post($this->addToCartUrl(self::VENDOR_TILL), ['id' => $id, 'quantity' => $quantity]);
+
+        $response->assertOk();
+        $response->assertJson(['data' => 'custom-error']);
+        $this->assertSame([], $this->linesOf(session('walk-in-customer-1')), "the till put `{$quantity}` units on the counter");
+    }
+
+    /** The same figures on the branch that updates a line the counter already holds, which caught the negative but not the word. */
+    #[DataProvider('quantitiesThatAreNotAQuantity')]
+    public function test_a_second_add_of_a_quantity_that_is_not_a_whole_number_of_units_is_refused(mixed $quantity): void
+    {
+        $id = $this->shelfOf(self::VENDOR_TILL);
+        $this->addToCartAtTill(self::VENDOR_TILL, ['id' => $id, 'quantity' => 2]);
+
+        $response = $this->actingAtTill(self::VENDOR_TILL)->post($this->addToCartUrl(self::VENDOR_TILL), [
+            'id' => $id, 'quantity' => 2, 'quantity_in_cart' => $quantity,
+        ]);
+
+        $response->assertOk();
+        $response->assertJson(['data' => 'custom-error']);
+        $this->assertSame(2, (int) $this->linesOf(session('walk-in-customer-1'))[0]['quantity'], 'the line is as it was');
+    }
+
     #[DataProvider('tills')]
     public function test_more_units_than_the_shelf_holds_is_refused_with_a_zero_alike(string $till): void
     {
