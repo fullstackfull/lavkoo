@@ -110,10 +110,14 @@ once in this repository.** `resources/lang` was left untouched and the
 `language-files-unchanged` gate passes.
 
 **CI.** Run [49040291578](https://github.com/fullstackfull/lavkoo/actions/runs/49040291578) on
-`e92ca198` is the first run carrying both new report test classes. It was still running when
-this was written; at that point 10 jobs green, 2 red, 2 skipped, 51 queued or running. The two
-reds are the pair in section 6, red by design. The next session reads it with the command in
-section 7.
+`e92ca198` was the first run carrying both new report test classes. It was still running when
+this was written; at that point 10 jobs green, 2 red, 2 skipped, 51 queued or running, and the
+two reds were the pair in section 6, red by design. The push that carries this handoff cancels
+it — that is what this branch's workflow does on every push — and starts
+[49041610126](https://github.com/fullstackfull/lavkoo/actions/runs/49041610126) on `f7d57780`,
+which carries the same test classes. **No completed green run is cited yet**, so the roughly 105
+MET rows and the ALTER walk still wait on one. Section 7 resolves the newest run rather than
+naming one.
 
 ## 5. What is still missing, named exactly
 
@@ -176,13 +180,20 @@ Read the branch run for the current tip, and flip only what it proves:
 
 ```bash
 cd /home/user/lavkoo
-gh api repos/fullstackfull/lavkoo/actions/runs/49040291578 \
-  --jq '"\(.head_sha) \(.status)/\(.conclusion // "-")"'
-gh api 'repos/fullstackfull/lavkoo/actions/runs/49040291578/jobs?per_page=100' \
+RUN=$(gh api 'repos/fullstackfull/lavkoo/actions/runs?branch=gcc/r19-finish-the-remaining-code&per_page=5' \
+  --jq '[.workflow_runs[] | select(.event == "pull_request")][0].id')
+gh api "repos/fullstackfull/lavkoo/actions/runs/$RUN" \
+  --jq '"\(.id) \(.head_sha) \(.status)/\(.conclusion // "-")"'
+gh api "repos/fullstackfull/lavkoo/actions/runs/$RUN/jobs?per_page=100" \
   --jq '.jobs[] | select(.conclusion == "failure") | "RED \(.name) job=\(.id)"'
 ```
 
-That run is on `e92ca198`, and it is the first run carrying both new report test classes.
+It resolves the newest run rather than naming one, on purpose: `.github/workflows/ci.yml:23-27`
+cancels an in-progress run for the same ref on a `pull_request` event, so **every push to this
+branch cancels the run before it**. Run 49040291578, on `e92ca198`, was the first carrying both
+new report test classes and was cancelled by the push that carries this handoff; the push itself
+started 49041610126 on `f7d57780`, which carries the same classes and this record.
+
 Two reds are expected — the pair in section 6. Any third red is this branch's own and is the
 next thing to fix.
 
