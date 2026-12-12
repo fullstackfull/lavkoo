@@ -116,14 +116,24 @@ service-account*.json
 # Logs of a chunked gate run (scripts/ci/gate-in-chunks.sh). Run artifacts, sometimes hundreds of megabytes: the summary belongs in a handoff, the raw logs do not belong in git.
 /storage/gate/
 
-# Graphify's map of this repository (graphify install --project). Only the portable half is committed,
-# so the list below is a whitelist: anything graphify writes that is not named here stays out, including
-# the 215 MB extraction cache, cost.json, the per-run chunk and transcript files, manifest.json (keyed to
-# this machine's mtimes) and .graphify_root (an absolute path). All of it is rebuilt by `graphify update .`.
-# graph.json itself is 123 MB, above GitHub's 100 MB file limit, so the committed copy is gzipped;
-# restore it with `gunzip -kf graphify-out/graph.json.gz` before the first graphify query of a session.
+# Graphify's map of this repository (graphify install --project). Only the portable, text half is
+# committed, so the list below is a whitelist: anything graphify writes that is not named here stays
+# out, including the 215 MB extraction cache, cost.json, the per-run chunk and transcript files,
+# manifest.json (keyed to this machine's mtimes) and .graphify_root (an absolute path).
+#
+# graph.json is NOT committed, and not because of its size alone. It is 123 MB, so GitHub's 100 MB
+# limit rules out the raw file, and a gzipped copy is 7 MB -- which leak-guard reports as a file
+# nobody read, since it expands a .gz only up to 8 MB, and which pushes this branch's whole diff past
+# arabic-review-guard's own 8 MB budget, so that gate stops running. Splitting the archive into pieces
+# the guards can read solves the first and not the second. A session rebuilds the map instead, from
+# this tree, with no API key and no cost:
+#
+#   uv tool install graphifyy && export PATH="$HOME/.local/bin:$PATH"
+#   graphify . --no-viz --code-only
+#
+# and the committed GRAPH_REPORT.md and .graphify_labels.json give the rebuilt graph the community
+# names this build paid for, so `cluster-only` need not name them again.
 /graphify-out/*
-!/graphify-out/graph.json.gz
 !/graphify-out/GRAPH_REPORT.md
 !/graphify-out/.graphify_labels.json
 !/graphify-out/.graphify_labels.json.sig
