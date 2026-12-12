@@ -26,8 +26,9 @@ namespace App\Services\Catalogue;
  * decided by which database the installation runs.
  *
  * The six product forms -- `ProductService::getAddProductData` and `getUpdateProductData`, and the add and edit paths of seller API v2 and
- * v3 -- are the stock screens' other half, and they are bounded by `rulesForThePostedFigures()` below rather than by this method, because
- * a form posts a figure PER VARIANT as well as a total, under a field name it invents from the option names (`qty_Red-S`). Before that,
+ * v3 -- are the stock screens' other half, and they are bounded by `PostedProductFigures::rules()` rather than by this method, because a
+ * form posts a figure PER VARIANT as well as a total, under a field name it invents from the option names (`qty_Red-S`), and a
+ * price under another (`price_Red-S`). Before that,
  * measured on the panel's own two writers:
  *
  *     posted      getAddProductData   getUpdateProductData
@@ -64,34 +65,5 @@ final class ShelfQuantity
         $units = filter_var($value, FILTER_VALIDATE_INT);
 
         return $units === false || $units < 0 ? null : $units;
-    }
-
-    /**
-     * What the six product forms ask of every figure that becomes a shelf: the top-level total, and each variant's own quantity.
-     *
-     * A variant's field name is invented by the form from the option names it was given -- `qty_Red-S`, `qty_XL` -- so these rules can
-     * only be stated by reading what was posted, which is why this takes the field names. `StoredFileNames::forColorImages()` asks the
-     * colour images the same way, for the same reason.
-     *
-     * `numeric|min:0` and no more. It refuses a word and a figure below zero, which is what the four stock doors refuse as of
-     * `049e383d`, and it is what stops `abs()` and `+` ever meeting a string. It does NOT refuse a fraction: both apps' quantity boxes
-     * are built with `isAmount: true`, whose formatter is `FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))`, so a seller can type
-     * `4.7` on a shipped screen today and the server stores 4. Refusing that is a change to what a seller may type, not a defect in how
-     * a figure is read, and it is not this commit's to make. `nullable` keeps a form that posts no figure at all passing, as a digital
-     * product's does.
-     *
-     * @param list<string> $fields the field names the request carries
-     * @return array<string, string>
-     */
-    public static function rulesForThePostedFigures(array $fields): array
-    {
-        $rules = ['current_stock' => 'nullable|numeric|min:0'];
-        foreach ($fields as $field) {
-            if (is_string($field) && str_starts_with($field, 'qty_')) {
-                $rules[$field] = 'nullable|numeric|min:0';
-            }
-        }
-
-        return $rules;
     }
 }

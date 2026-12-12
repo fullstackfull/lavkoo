@@ -16,7 +16,7 @@ use App\Http\Requests\Concerns\ReadsThePostedDiscount;
 use App\Services\Catalog\UploadsAnInstallationWillTake;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Catalog\ProductVariantSku;
-use App\Services\Catalogue\ShelfQuantity;
+use App\Services\Catalogue\PostedProductFigures;
 
 class ProductUpdateRequest extends FormRequest
 {
@@ -92,7 +92,7 @@ class ProductUpdateRequest extends FormRequest
             'existing_preview_file' => [new StoredFileNames()],
             'existing_meta_image' => [new StoredFileNames()],
         ] + StoredFileNames::forColorImages(fields: array_keys($this->all()))
-          + ShelfQuantity::rulesForThePostedFigures(fields: array_keys($this->all()));
+          + PostedProductFigures::rules(fields: array_keys($this->all()));
     }
 
     public function messages(): array

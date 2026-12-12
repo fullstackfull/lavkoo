@@ -22,7 +22,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use App\Services\Catalog\ProductCodeScope;
-use App\Services\Catalogue\ShelfQuantity;
+use App\Services\Catalogue\PostedProductFigures;
 use App\Services\Catalog\TheDiscountAProductFormPosts;
 use App\Services\Catalog\ProductVariantSku;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -180,7 +180,7 @@ class ProductController extends Controller
             // it, and the panel could then never correct it. This was the last door that let a new one in.
             'code'                  => ['required', 'min:6', 'max:20', 'regex:/^[a-zA-Z0-9]+$/', $codeScope->uniqueRuleForCode(country: $codeScope->countryOfNewProduct(addedBy: 'seller'))],
             'minimum_order_qty'     => 'required|numeric|min:1',
-        ] + ShelfQuantity::rulesForThePostedFigures(fields: array_keys($request->all())), [
+        ] + PostedProductFigures::rules(fields: array_keys($request->all())), [
             'name.required'                     => translate('Product name is required!'),
             'unit.required_if'                  => translate('Unit is required!'),
             'category_id.required'              => translate('category is required!'),
@@ -346,7 +346,7 @@ class ProductController extends Controller
         $product->attributes     = $request->product_type == 'physical' ? json_encode($request->choice_attributes) : json_encode([]);
         // `abs()` stood here. It was reached with the posted string itself, so a variant quantity of 'banana' or '' was
         // `abs(): Argument #1 ($num) must be of type int|float, string given` -- a 500 on the form -- and a posted -5
-        // became a shelf of +5. `ShelfQuantity::rulesForThePostedFigures()` now refuses both before this line, which
+        // became a shelf of +5. `PostedProductFigures::rules()` now refuses both before this line, which
         // leaves `abs()` with nothing to do on a sum of figures that cannot be negative.
         $product->current_stock  = $request->product_type == 'physical' ? $stock_count : 0;
 
@@ -451,7 +451,7 @@ class ProductController extends Controller
             'thumbnail'             => [new StoredFileNames()],
             'digital_file_ready'    => [new StoredFileNames()],
             'meta_image'            => [new StoredFileNames()],
-        ] + ShelfQuantity::rulesForThePostedFigures(fields: array_keys($request->all())), [
+        ] + PostedProductFigures::rules(fields: array_keys($request->all())), [
             'name.required'                     => translate('Product name is required!'),
             'category_id.required'              => translate('category is required!'),
             'unit.required_if'                  => translate('Unit is required!'),

@@ -10468,6 +10468,59 @@ an owner which asks the question -- while keeping the one clause that did not ch
 `getAddProductData` by name. A characterization test is a record of a defect, so closing the defect is a change to the record,
 and the record is what makes the change visible.
 
+## Round 19, hundred and fifteenth pass -- the price one line above the quantity, and the empty box the last pass left open
+
+`634457c7` bound the quantity a product form posts per variant. The price sits one line above it in the same loop and was bound
+by nothing. Measured by handing a request to the two panel writers with one attribute and one option posted:
+
+    posted price_S   stored variant price
+    'banana'         TypeError: abs(): Argument #1 ($num) must be of type int|float, string given -- 500
+    ''               the same TypeError
+    '5abc'           the same TypeError
+    '-5'             5          the opposite sign, converted and stored as the variant's price
+    '-0.5'           0.5        likewise
+    '4.7'            4.7
+    '12.50'          12.5
+    '1e3'            1000
+    '0'              0
+
+So a seller who typed a minus sign sold that variant at the positive price, and anything that was not a number at all was a
+500 rather than a refusal. Seven sites do it: `ProductService::getVariations()`, which both panel forms reach, the add and
+edit paths of seller API v2 and v3, and -- found by the census and not by reading the forms -- the two panel STOCK screens,
+`Admin\Product\ProductController::updateQuantity` and the vendor twin, which rebuild the same variation array in a loop of
+their own. The stock screens' loop also takes `qty_*` raw, which is the figure `049e383d` judged at the top level in those
+very methods: the top-level figure went through `ShelfQuantity::unitsOnTheShelf()` while the per-variant one two lines down
+went through `abs()`. Measured at those two doors with a throwaway probe, by calling `updateQuantity` on both panels with a
+`type` posted: a word in the hidden price field is a 500, a `-5` is stored as `+5`, a `4.7` quantity lands in the variation
+JSON as 4.7, and with `current_stock` ALSO bad the 500 comes first -- so the screen's own refusal of a bad shelf figure is
+unreachable while the hidden field is bad. That pair is NOT bound in this pass and NOT driven by a committed test; the census
+below pins that the seven sites have not grown, and binding the two stock screens is the next pass.
+
+The owner moved. `ShelfQuantity::rulesForThePostedFigures()` was named for a class about the shelf, and a price is not a figure
+that becomes a shelf, so the rule set is now `App\Services\Catalogue\PostedProductFigures::rules()` and `ShelfQuantity` keeps
+`unitsOnTheShelf()` alone. Seven call sites and three documents moved with it. The new class also carries
+`PostedProductFigures::amount()`, the money counterpart of `unitsOnTheShelf()`, for the two stock screens, which refuse by
+toast rather than by a rule set and are bound in their own pass.
+
+The floor is the one the form itself declares. `_sku-combinations.blade.php` writes the variant price as
+`<input type="number" min="0" step="0.01" required>` and the variant quantity as `min="1" max="100000" step="1" required`. So
+zero stays a price the screen offers -- a free variant -- where `unit_price` is `gt:0` as of `d9404bfc`, and a fraction stays,
+because money is fractional and `step="0.01"` says so. Had the rule been copied from `unit_price` it would have refused a free
+variant that the screen has always allowed.
+
+And the pass before this one left a hole, found while writing the price rule rather than by a test: `nullable|numeric|min:0`
+lets an EMPTY string through, and `abs('')` is the same TypeError as `abs('banana')`. So `qty_S=''` was still a 500 at all six
+forms after `634457c7`. The two figures are now asked different questions for a measured reason: the top-level total stays
+`nullable`, because a digital product's form posts no shelf and every writer of the column reads `(int) ''` as 0 without
+arithmetic, while a variant's own figure is `required`, because it goes straight into `abs()` and `+=`. The form says the same
+-- both variant inputs are marked `required` in the blade -- and a rule is built only for a field the request actually
+carried, so this cannot refuse a form that posts no variants.
+
+Measured: 18 and 60 on the new driving file, 75 and 264 with the two files of the pass before. With `app/` stashed, 11 of 18
+fail -- every refusal at every path, and the minus sign. The seven cases that still pass are the five legal prices, which pass
+either way, and the two rule-set tests, which read the new class: an untracked file survives `git stash push app/`, which is
+worth knowing about this proof and not a gap in it.
+
 ## Round 19, the two documentation commits of this stretch
 
 `721cdd4d` corrected the handoff, whose §1 named a tip eight commits old, and gave MERGE-VERSUS-DEPLOY's §8 the

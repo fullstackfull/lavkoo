@@ -53,7 +53,7 @@ use Tests\TestCase;
  * is 0, so a word emptied the shelf silently; `abs((int) '-5')` was 5, so a posted -5 became a shelf of FIVE units -- the opposite sign,
  * stored as a fact. Those six are bounded now, but NOT by the judge above, and deliberately so: a product form posts a top-level
  * `current_stock` AND one `qty_<combination>` per variant, under names the form invents, so what answers for them is
- * `ShelfQuantity::rulesForThePostedFigures()` -- a rule set built from the posted field names and named in each form's own validator. The
+ * `PostedProductFigures::rules()` -- a rule set built from the posted field names and named in each form's own validator. The
  * last test here pins that none of the six flips a sign any more and that each has an owner which asks the question; what each form
  * answers to each figure, and what the shelf of a product with variants is, are driven form by form in
  * `TheProductFormsAgreeOnWhatTheShelfIsTest`.
@@ -354,7 +354,7 @@ class AShelfFigureIsAWholeNumberOfUnitsTest extends TestCase
                 $form . ' takes abs() of the posted shelf figure again, so a posted -5 is stored as a shelf of five units',
             );
             $this->assertStringContainsString(
-                'ShelfQuantity::rulesForThePostedFigures(',
+                'PostedProductFigures::rules(',
                 (string) file_get_contents(base_path($owner)),
                 $form . ' writes the shelf and ' . $owner . ' is recorded as what bounds its figures, but that file asks nothing',
             );

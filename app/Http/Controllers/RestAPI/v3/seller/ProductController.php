@@ -37,6 +37,7 @@ use App\Models\Translation;
 use App\Rules\StoredFileNames;
 use App\Repositories\DigitalProductPublishingHouseRepository;
 use App\Services\Catalogue\PriceFilter;
+use App\Services\Catalogue\PostedProductFigures;
 use App\Services\Catalogue\ShelfQuantity;
 use App\Services\DigitalProductFileService;
 use App\Services\Marketplace\BrandRegistryService;
@@ -616,7 +617,7 @@ class ProductController extends Controller
             'shipping_cost' => 'required_if:product_type,==,physical|gt:-1',
             'code' => ['required', 'min:6', 'max:20', 'regex:/^[a-zA-Z0-9]+$/', $codeScope->uniqueRuleForCode(country: $codeScope->countryOfNewProduct(addedBy: 'seller'))],
             'minimum_order_qty' => 'required|numeric|min:1',
-        ] + ShelfQuantity::rulesForThePostedFigures(fields: array_keys($request->all())), [
+        ] + PostedProductFigures::rules(fields: array_keys($request->all())), [
             'name.required' => translate('Product name is required!'),
             'unit.required_if' => translate('Unit is required!'),
             'category_id.required' => translate('category is required!'),
@@ -850,7 +851,7 @@ class ProductController extends Controller
             'attributes' => $request['product_type'] == 'physical' ? json_encode($requestChoiceAttributes) : json_encode([]),
             // `abs()` stood here. It was reached with the posted string itself, so a variant quantity of 'banana' or '' was
             // `abs(): Argument #1 ($num) must be of type int|float, string given` -- a 500 on the form -- and a posted -5
-            // became a shelf of +5. `ShelfQuantity::rulesForThePostedFigures()` now refuses both before this line, which
+            // became a shelf of +5. `PostedProductFigures::rules()` now refuses both before this line, which
             // leaves `abs()` with nothing to do on a sum of figures that cannot be negative.
             'current_stock' => $request['product_type'] == 'physical' ? $stock_count : 999999999,
 
@@ -1067,7 +1068,7 @@ class ProductController extends Controller
             'color_image' => [new StoredFileNames()],
             'digital_file_ready' => [new StoredFileNames()],
             'meta_image' => [new StoredFileNames()],
-        ] + ShelfQuantity::rulesForThePostedFigures(fields: array_keys($request->all())), [
+        ] + PostedProductFigures::rules(fields: array_keys($request->all())), [
             'name.required' => translate('Product name is required!'),
             'category_id.required' => translate('category is required!'),
             'unit.required_if' => translate('Unit is required!'),

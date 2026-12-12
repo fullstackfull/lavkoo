@@ -479,7 +479,7 @@ class ProductService
                 $item['price'] = currencyConverter(abs($request['price_' . str_replace('.', '_', $str)]));
                 $item['sku'] = $request['sku_' . str_replace('.', '_', $str)];
                 // `abs()` is left here on purpose. It is now unreachable with anything but a non-negative number --
-                // `ShelfQuantity::rulesForThePostedFigures()` names every posted `qty_*` field -- so it changes no value;
+                // `PostedProductFigures::rules()` names every posted `qty_*` field -- so it changes no value;
                 // dropping it would change the TYPE stored in the variation JSON, from the number `abs('3')` gives to the
                 // string `'3'` that was posted, and every reader of that JSON would have to be re-measured for it.
                 $item['qty'] = abs($request['qty_' . str_replace('.', '_', $str)]);
@@ -670,7 +670,7 @@ class ProductService
             'attributes' => $request['product_type'] == 'physical' ? json_encode($request['choice_attributes']) : json_encode([]),
             // `abs()` stood here. It was reached with the posted string itself, so a variant quantity of 'banana' or '' was
             // `abs(): Argument #1 ($num) must be of type int|float, string given` -- a 500 on the form -- and a posted -5
-            // became a shelf of +5. `ShelfQuantity::rulesForThePostedFigures()` now refuses both before this line, which
+            // became a shelf of +5. `PostedProductFigures::rules()` now refuses both before this line, which
             // leaves `abs()` with nothing to do on a sum of figures that cannot be negative.
             'current_stock' => $request['product_type'] == 'physical' ? $stockCount : 999999999,
             'minimum_order_qty' => $request['minimum_order_qty'],
@@ -753,7 +753,7 @@ class ProductService
             'attributes' => $request['product_type'] == 'physical' ? json_encode($request['choice_attributes']) : json_encode([]),
             // `abs()` stood here. It was reached with the posted string itself, so a variant quantity of 'banana' or '' was
             // `abs(): Argument #1 ($num) must be of type int|float, string given` -- a 500 on the form -- and a posted -5
-            // became a shelf of +5. `ShelfQuantity::rulesForThePostedFigures()` now refuses both before this line, which
+            // became a shelf of +5. `PostedProductFigures::rules()` now refuses both before this line, which
             // leaves `abs()` with nothing to do on a sum of figures that cannot be negative.
             'current_stock' => $request['product_type'] == 'physical' ? $stockCount : 999999999,
             'minimum_order_qty' => $request['minimum_order_qty'],

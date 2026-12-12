@@ -6,6 +6,7 @@ use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Http\Requests\ProductAddRequest;
 use App\Http\Requests\ProductUpdateRequest;
 use App\Models\Product;
+use App\Services\Catalogue\PostedProductFigures;
 use App\Services\Catalogue\ShelfQuantity;
 use App\Services\ProductService;
 use App\Services\Storefront\StorefrontCatalog;
@@ -46,7 +47,7 @@ use Tests\TestCase;
  *     '4.7'       '4'     '99'           8           the variant JSON holds 4.7 and the shelf says 8
  *
  * -- a 500 on the form, from a field the form itself invents the name of (`qty_Red-S`), which is why no static rule set could name it and
- * why `ShelfQuantity::rulesForThePostedFigures()` takes the posted field names. The two seller API add paths reach the same crash one step
+ * why `PostedProductFigures::rules()` takes the posted field names. The two seller API add paths reach the same crash one step
  * earlier, through `$stock_count += $item['qty']`: `Unsupported operand types: int + string`.
  *
  * And the two seller API EDIT paths computed that sum and threw it away, writing `$request->current_stock` raw. So one form saved twice
@@ -283,18 +284,49 @@ class TheProductFormsAgreeOnWhatTheShelfIsTest extends TestCase
         }
     }
 
-    public function test_the_rules_name_the_total_and_every_variant_quantity_the_form_posted(): void
+    public function test_the_rules_name_the_total_and_every_figure_the_form_invented_a_name_for(): void
     {
-        $rules = ShelfQuantity::rulesForThePostedFigures(fields: ['name', 'current_stock', 'qty_S', 'qty_Red-XL', 'price_S', 'quantity']);
+        $rules = PostedProductFigures::rules(
+            fields: ['name', 'current_stock', 'qty_S', 'qty_Red-XL', 'price_S', 'price_Red-XL', 'quantity', 'priceless'],
+        );
 
         $this->assertSame(
-            ['current_stock', 'qty_S', 'qty_Red-XL'],
-            array_keys($rules),
-            'the rules read a field they were not meant to, or missed one the form invents the name of',
+            [
+                'current_stock' => 'nullable|numeric|min:0',
+                'qty_S' => 'required|numeric|min:0',
+                'qty_Red-XL' => 'required|numeric|min:0',
+                'price_S' => 'required|numeric|min:0',
+                'price_Red-XL' => 'required|numeric|min:0',
+            ],
+            $rules,
+            'the rules read a field they were not meant to, missed one the form invents the name of, or asked it the wrong question',
         );
-        foreach ($rules as $field => $rule) {
-            $this->assertSame('nullable|numeric|min:0', $rule, "{$field} is asked a different question from the rest");
-        }
+    }
+
+    /**
+     * The one place the total and a variant's own figure are asked different questions, and the reason is measured, not stylistic: a
+     * variant's figure goes straight into `abs()`, and `abs('')` is the same TypeError as `abs('banana')`, while the total is read as
+     * `(int) '' === 0` by every writer of the column. The form agrees -- `_sku-combinations.blade.php` marks both variant inputs
+     * `required` -- and a rule exists here only for a field the request carried, so a form with no variants is untouched. The
+     * variant's PRICE is the same question, and is driven in `AVariantsOwnPriceIsAnAmountOfMoneyTest`.
+     */
+    public function test_an_empty_box_is_a_shelf_of_nothing_but_never_a_variants_own_quantity(): void
+    {
+        $variant = ['choice_no' => [1], 'choice' => ['Size'], 'choice_options_1' => ['S,M'], 'qty_M' => 4, 'price_M' => 10];
+
+        $this->assertNotContains('current_stock', $this->addFormRefusals(['current_stock' => '']), 'an empty shelf box is a real answer');
+        $this->assertNotContains('current_stock', $this->updateFormRefusals(['current_stock' => '']), 'an empty shelf box is a real answer');
+
+        $this->assertContains(
+            'qty_S',
+            $this->addFormRefusals($variant + ['qty_S' => '']),
+            "the panel's add form took an empty variant quantity and handed it to abs()",
+        );
+        $this->assertContains(
+            'qty_S',
+            $this->updateFormRefusals($variant + ['qty_S' => '']),
+            "the panel's edit form took an empty variant quantity and handed it to abs()",
+        );
     }
 
     // ---- harness -------------------------------------------------------------------------------------------------------------------
