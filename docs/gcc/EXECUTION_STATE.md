@@ -10011,6 +10011,126 @@ there the set of literals is CLOSED and a false finding is read once by a person
 9 tests and 44 assertions green, 2 of them red with the scanner stashed; the register's guard 11 and 823, having
 been the one red before.
 
+## Round 19, hundred and fifth pass -- the twin two hundred lines down
+
+**COMMIT.** `08d366e5` -- "Four chat lists answered the last chat when asked for the first, and 500d on a word".
+
+**WHAT WAS READ.** Three of the twenty-five unread rows of
+`which_posted_figures_no_rule_set_names.php`: `ChatController::list() offset -`, in v1,
+v2/delivery_man and v3/seller. They are one row each of a defect with four instances.
+
+**WHAT WAS THERE.** Each of the four chat controllers holds TWO paging methods.
+`get_message()` asks `PagedList::PAGE_RULES` and `SIZE_RULES` -- commit 120d8fe6 put them
+there. `list()`, in the same file, two hundred lines up, asked for nothing, and then:
+
+| file | what it did with the figures |
+| --- | --- |
+| v1, v2/delivery_man, v3/seller | `array_slice($ids, $request->offset - 1, $request->limit)` |
+| v2/seller | `->paginate($request->limit, ['*'], 'page', $request->offset)` |
+
+Measured on the real `/api/v1/customer/chat/list/delivery-man`, through the `auth:api`
+guard, on the tree before the fix:
+
+| sent | answered |
+| --- | --- |
+| `offset=banana` | `TypeError: Unsupported operand types: string - int` at ChatController.php:57 -- a 500 |
+| `limit=banana` | `TypeError: array_slice(): Argument #3 ($length) must be of type ?int, string given` -- a 500 |
+| no paging at all | 200, and `array_slice($ids, -1, null)`: the LAST chat, to a caller asking for page one |
+| `limit=-5`, `limit=0`, `offset=-3` | 200, each echoing the figure the query had not used |
+
+**WHY TWO GUARDS MISSED IT, which is the part worth keeping.**
+`APageOfAListIsAskedForInNumbersTest::CALL_SITES` asserts how many bounded rule sets each
+file holds, and read `1` for all four chat controllers. One is what they held: the message
+list satisfied the count while the chat list in the same file asked for nothing. The count
+was the hiding place. They read `2` now.
+Its sweep, `test_no_other_route_asks_for_paging_without_a_bound`, looks for the OLD SENTENCE
+`'limit' => 'required'`. A method with no rule set at all matches nothing, so the sweep was
+green on a file carrying the defect.
+
+**THE FIX.** The twin's own four lines, the twin's own position (first in the method), the
+twin's own 403 -- which is not the wallet list's 200, and following the file rather than the
+other test was deliberate. Nothing else moved: this route echoes `$request->limit` as it
+arrived where the wallet list casts `(integer)`, and casting here would turn `"limit":"10"`
+into `"limit":10` for a device already parsing it. The test asserts that echo loosely and
+says why in a comment.
+
+**TEETH.** `tests/Feature/Api/APageOfAListIsAskedForInNumbersTest` is 26 tests, 137
+assertions, green (was 19 and 109). With the four controllers stashed and the test
+untouched, **7 of the 26 are red**, both TypeErrors captured verbatim from the live route.
+The mechanical net over the changed files is 146 tests, 2476 assertions, green.
+
+**WHAT IT LEFT UNDONE, measured and not guessed.** Sweeping instead for every method that
+READS `$request->offset` or `$request->limit` and names no bound reports **70 methods**
+across `app` and `Modules` -- product lists, coupon usage limits, barcode label counts,
+several senses of the word `limit` that are not paging at all. That is a family of its own,
+and the next pass took the part of it that is unambiguous.
+
+**CENSUS.** 41 rows to 38; 22 unread.
+
+---
+
+## Round 19, hundred and sixth pass -- a word to the paginator, on fourteen routes
+
+**COMMIT.** `0b14e571` -- "Fourteen list routes handed a word to the paginator, and page one was a 500".
+
+**WHAT WAS READ.** The 70-method sweep the pass above left, narrowed to the methods whose
+posted figure actually REACHES a paginator or a slice -- `->paginate()`, `array_slice`,
+`->skip()`, `->take()`, `->offset()`, `->limit()`. That is 14 methods, and every one of them
+is genuinely paging; the other 56 are other senses of the same two words.
+
+| file | methods |
+| --- | --- |
+| v2/delivery_man/DeliveryManController | `get_all_notification()`, `review_list()` |
+| v3/seller/CouponController | `list()` |
+| v3/seller/DeliveryManCashCollectController | `list()` |
+| v3/seller/DeliveryManController | `earning()`, `list()`, `order_list()`, `reviews()` |
+| v3/seller/DeliverymanWithdrawController | `list()` |
+| v3/seller/POSController | `product_list()` |
+| v3/seller/ProductController | `review_list()`, `top_delivery_man()` |
+| Web/WebController | `getShopReviewList()`, `review_list_product()` |
+
+**MEASURED** on the real `/api/v3/seller/coupon/list`, with a bearer token through the real
+`seller_api_auth` and `seller_can` middleware:
+
+| sent | answered |
+| --- | --- |
+| `limit=banana` | `TypeError: Unsupported operand types: string * int` at Query/Builder.php:3146 -- a 500 |
+| `offset=banana` | `TypeError: Unsupported operand types: string - int`, same line -- a 500 |
+| `limit=-5` | `QueryException: near "offset": syntax error`, on `... order by "created_at" desc offset 0` -- a 500 |
+| `limit=0` | 200, `"limit":"0"`, fifteen rows |
+| `offset=-3` | 200, `"offset":"-3"`, page one |
+| `limit=2.5` | 200, `"limit":"2.5"`, fifteen rows |
+| **nothing sent** | **200, fifteen rows of page one** |
+
+All three 500s are in `Builder::forPage($page, $perPage)`: it computes `($page - 1) * $perPage`
+and then `->limit($perPage)`, and `limit()` DROPS a negative instead of applying it, which
+leaves the bare `OFFSET` above -- a statement neither SQLite nor MySQL parses.
+
+**THE DECISION THE LAST ROW FORCED.** `PagedList::SIZE_RULES` and `PAGE_RULES` open with
+`required`, and reusing them here would have been wrong. A call with no paging has worked on
+these fourteen since the first commit: `paginate($perPage = null, ..., $page = null)` falls
+through `?: $this->model->getPerPage()` to fifteen and `?: Paginator::resolveCurrentPage()`
+to page one. `required` would not be a bound on a figure -- it would be a new demand on every
+device already calling these routes. Two new constants,
+`SIZE_RULES_WHERE_PAGING_IS_OPTIONAL` and `PAGE_RULES_WHERE_PAGING_IS_OPTIONAL`, say
+`nullable` where the nine say `required` and keep `integer` and `min:1` unchanged, and a test
+asserts the two pairs may differ in nothing else.
+
+Each file refuses the way that file already refuses: `errors` and 403 in six of them,
+`message` and 403 in v3/seller/CouponController, and `$request->validate()` in
+Web/WebController, which is the website's own form and not the API's.
+
+**TEETH.** `tests/Feature/Api/AnOptionalPageIsStillAskedForInNumbersTest` is 17 tests, 85
+assertions, green. With the nine app files stashed, **12 of the 17 are red**, and the three
+500s above come out of that run verbatim, the unparseable SQL included.
+`test_the_coupon_list_asked_for_with_no_paging_at_all_still_answers` was GREEN in the red
+run: that is the measurement the `nullable` choice rests on, and it was taken before the
+choice was made, not after. The sink sweep that found the fourteen is now a test rather than
+a throwaway script, and it reports 14 before and 0 after.
+
+**CENSUS.** 38 rows to 36; 20 unread. Two more left than planned: the `WebController`
+`offset +` rows went too, because `$request->validate()` names them.
+
 ## Round 19, the two documentation commits of this stretch
 
 `721cdd4d` corrected the handoff, whose §1 named a tip eight commits old, and gave MERGE-VERSUS-DEPLOY's §8 the

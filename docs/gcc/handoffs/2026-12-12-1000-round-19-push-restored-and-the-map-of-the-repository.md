@@ -413,3 +413,56 @@ rest — plus 9 under `Modules/` that need `--outside`. That is the job doing it
 
 **The one standing instruction this does not relax:** announce no push, merge or test as successful before
 reading its result.
+
+## Appendix 4, added 2026-12-12 evening: three more commits, the tip is `0b14e571`, and the net's one stale red
+
+Appendix 3 named `8b9b8630` as the last code commit and was written on the commit after it. Three commits have
+landed since, so Appendix 3's tip line is now behind by three in exactly the way its own opening sentence
+describes. The last code commit is `0b14e571`; the branch tip is the commit that carries this appendix, one
+beyond it. `0b14e571` was confirmed from GitHub with `git ls-remote origin gcc/r19-finish-the-remaining-code`,
+which answered `0b14e5710cdfd36d83648c8ea6133f84d84cb54f`, character for character the same as
+`git rev-parse HEAD` in this checkout. At `0b14e571` the branch is **173 commits ahead of `origin/main`**, 174
+with this appendix. All three pushes were fast-forwards; none was a force.
+
+| SHA | what it closed |
+|---|---|
+| `fdf6d492` | the execution log skipped eight passes, and Appendix 2 claimed a green run it had not read |
+| `08d366e5` | four chat lists answered the LAST chat when asked for the first, and 500d on a word |
+| `0b14e571` | fourteen list routes handed a word to the paginator, and page one was a 500 |
+
+**What the two code commits share.** Both are the same defect in two populations. A posted `offset` or `limit`
+that no rule set named reached `array_slice()` or `->paginate()`, where PHP 8 raises a `TypeError` on a word
+(measured: `array_slice($a, 'banana' - 1, 2)` is `Unsupported operand types: string - int`) and SQLite and MySQL
+alike refuse a bare `OFFSET` with no `LIMIT` (measured: `General error: 1 near "offset": syntax error`). The
+difference between the two commits is which rule set is correct. The four chat lists already required paging
+elsewhere in their own controller, so they got `PagedList::PAGE_RULES` and `SIZE_RULES`. The fourteen have
+never asked for either field, and `->paginate(null, ..., null)` is fifteen rows of page one — read from
+`vendor/laravel/framework/src/Illuminate/Database/Eloquent/Builder.php:1116`, not assumed — so requiring them
+would have refused calls that work in production today. Those got two new constants,
+`PagedList::PAGE_RULES_WHERE_PAGING_IS_OPTIONAL` and `SIZE_RULES_WHERE_PAGING_IS_OPTIONAL`, which differ from
+the required pair in one word, `nullable` for `required`, and a test asserts exactly that one-word difference so
+the pair cannot quietly diverge. The measurement the choice rests on is a test that stayed GREEN in the red run:
+with the fix stashed, asking the coupon list for no paging at all already answered 200.
+
+**The sweep is now a test, not a script.** `test_no_method_hands_an_unbounded_posted_figure_to_a_paginator`
+walks every method body in `app/` and `Modules/` for seven sinks — `->paginate($request`, `'page', $request`,
+`array_slice(...$request`, `->skip`, `->take`, `->offset`, `->limit` — and reports 14 before the fix and 0
+after. A wider sweep, for any method reading `$request->offset` or `$request->limit` with no bound, reports
+**70 methods**; the other 56 are not paging at all (a coupon usage limit, a barcode label count) and want a
+census of their own with reasons, which this stretch did not write.
+
+**The census fell further than planned.** 38 rows to 36, 20 unread. I recorded 38/22 in the register from
+reasoning and then measured 36/20, because the two `Web/WebController` `offset +` rows left too: that file
+refuses through `$request->validate()`, which names the fields, so the census stopped printing them. The
+register's own text now carries that correction.
+
+**The mechanical net on the final head: `Tests: 2250, Assertions: 17114, Failures: 1`.** The one failure is
+`EveryPostedFigureNoRuleSetNamesIsAccountedForTest::test_no_line_of_this_register_describes_a_site_the_census_no_longer_reports`,
+and it is **stale by construction, not a defect**: PHPUnit loaded the register file at the start of a 27-minute
+run, I deleted those two `WebController` rows from it mid-run, and the census the test shells out to was read
+live from the fixed tree. That one file re-ran on the committed tree at 75 tests and 1,112 assertions, green.
+The other 106 files of the net are a real verdict on `0b14e571`.
+
+**Still true, and the next session's first job.** Nothing on this branch is proved green by a *completed CI run
+on a current head*. The dispatch run `48991670421` is on `fdf6d492`, two commits behind the tip, and a new
+dispatch queues behind it rather than cancelling it. ~105 MET rows wait on nothing but that run.
