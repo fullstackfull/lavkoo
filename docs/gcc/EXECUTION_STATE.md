@@ -10822,6 +10822,73 @@ is.
 
 Checks: the register test 22 tests / 44 assertions green.
 
+## Round 19, hundred and twenty-second pass -- the test that empties a database, and its guard that nothing called
+
+With the posted-figure census down to its three forbidden coupon rows, the next work came from this branch's own route
+document, which names as the largest honest batch "the 32 that say 'no test'. Write the test." Re-measured on this head:
+CODED 123, MISSING 78 of 1,775 (it was 130 / 89 on 2026-12-05), and 30 of the CODED rows still say "no test". Most of
+what is left in that batch waits on an owner decision or on a CI run. One does not: axis-m:1012, where the clause is
+
+    down() of the three legal-text migrations of PRs 38 and 43 (2026_11_23_120000, 2026_11_24_100000,
+    2026_11_24_110000) is called by no test on any of the 142 origin branches
+
+Two of the three CREATE a table, and `EveryNewTableAppliesAndRollsBackTest` has walked them since it was written: it
+derives its set from every 2026/2027 migration whose name says create, so both legal-text tables already apply, roll
+back and re-apply. The third is an ALTER, and that walk states as a limit that ALTERs are out of scope because they
+need the installation's own schema. True of most, not of all: a migration that adds a column to a table THIS programme
+created needs nothing borrowed. So the reason only three could be named is that nobody had counted.
+
+Counted, by running all 115 non-create programme migrations in filename order after the create set and reading what
+each one changed off the schema rather than off the file:
+
+    29  reach a table this programme itself creates   -- walkable here, and no down() of them had ever been called
+     2  change a column's TYPE, not its name          -- the decimal-precision pair, registered separately
+    86  cannot run here at all                        -- their table came with the installation dump
+
+`tests/Feature/Migrations/EveryColumnAddedToOurOwnTablesRollsBackTest` (6 tests, 221 assertions) walks the 29 one at a
+time, in the order a release runs them: it applies and at least one column of ours appears; `down()` runs and every
+column it added is gone with the table still standing; `up()` runs again and brings back exactly the same columns,
+because a rollback nobody can re-apply strands the database between two releases. The register is two-directional, and
+the 86 are held to changing nothing of ours on their way past -- which is what a half-applied ALTER would look like.
+
+The two registered apart are `carry_three_decimals_on_provider_fulfillment_money` and `..._on_myfatoorah_refund_money`,
+which widen money from `decimal(14, 2)` to `(14, 3)` so a fils amount survives being stored. They add no column, so a
+walk comparing column NAMES would have called them silent; the shape read here is name => type. Measured on SQLite:
+`Schema::getColumns()` answers a bare `numeric` for every decimal there, so that case records that the engine cannot
+tell, and on MySQL and MariaDB -- the engines a release runs on -- it is a real measurement of the widening and its
+reversal.
+
+TEETH, each measured: a `down()` made to keep its column turns the walk red naming both (`2026_11_29_100200 ... rolled
+back and left platform_admin_tokens: mfa_method behind`); a name removed from the register is reported as a migration
+nothing rolls back; a name that is not in the directory is reported too.
+
+**And writing it found something worse than a gap.** `EveryNewTableAppliesAndRollsBackTest` drops every table of the
+database the run is pointed at. It carried a private `refuseToEmptyAnythingButATestDatabase()`, documented in its own
+words as "the most dangerous thing in this file and is why it is guarded" -- and `grep` finds no caller, in that file or
+anywhere in `tests/`. `phpunit.xml` pins `:memory:`, so a local run was never in danger; `phpunit.mysql.xml`
+deliberately leaves `DB_DATABASE` to the environment, which is the run where it mattered, and the repository's own
+helpers say why that is not hypothetical ("a restored copy of the shop, where addon_settings holds every gateway's
+encrypted credentials").
+
+Fixed by moving the drop rather than the guard: `Tests\Support\EmptiesTheWholeDatabase` holds the one method that
+empties a database, it runs `refuseUnlessDisposableTestDatabase()` first, and both walks use it -- so no class can hold
+a guard it forgets to call. The guard chosen is the stricter of this suite's two: it refuses a SQLite FILE as well,
+allowing only `:memory:`, which is the right rule for emptying a whole database rather than dropping tables you made.
+The duplicated table reader went with it.
+
+The census that would have caught it is now in `RefusesNonTestDatabasesTest`: a test that drops a table NAME it was
+handed while also reading what the database holds must go through that trait, or be declared with a reason. 316 files
+in this suite call `dropIfExists`; this scan answers three. The two walks go through the trait, and
+`MigrationsRunTwiceTest` is declared, because it fingerprints the schema first and drops only tables that were NOT
+there when it started, so a real database's own tables are never named. `StaffCountryMigrationTest` reads the listing
+to fingerprint columns and drops one table by name, and is correctly not in the scan. TEETH: a throwaway class that
+loops `Schema::getTables()` into `dropIfExists` is named by both cases, by path.
+
+Checks: the new walk 6 tests / 221 assertions, the guard census 15 / 22, and the net
+(`tests/Unit/Ci`, `tests/Feature/Migrations`, `RefusesNonTestDatabasesTest`, `MigrationsRunTwiceTest`) 703 tests /
+74,339 assertions / 150 skipped, green. `MIGRATION_REGISTER.md` regenerated: 30 tables gained one verifying test file,
+which is the new walk naming them.
+
 ## Round 19, the two documentation commits of this stretch
 
 `721cdd4d` corrected the handoff, whose §1 named a tip eight commits old, and gave MERGE-VERSUS-DEPLOY's §8 the
