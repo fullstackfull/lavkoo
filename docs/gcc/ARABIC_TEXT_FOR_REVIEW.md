@@ -628,17 +628,21 @@ each of pull requests 218 and 219, whose text reached `main` by a squash merge t
 
 ## This branch's unpushed work, read from the working tree
 
-Read on 2026-12-09 by `php scripts/ci/arabic-review-guard.php --base=origin/main` in the checkout of `gcc/r19-finish-the-remaining-code` at d632fa31: every
+Read on 2026-12-12 by `php scripts/ci/arabic-review-guard.php --base=origin/main` in the checkout of `gcc/r19-finish-the-remaining-code` at 2f3e669b: every
 Arabic line the branch adds to `resources/lang` that the list above does not already hold.
 
-This section exists because part 2 above cannot see these lines, and the reason is worth stating rather than working around.
+This section exists because part 3 above cannot see these lines, and the reason is worth stating rather than working around.
 `docs/gcc/tools/list_arabic_strings.py` reads the remote's **pull request refs**, so a line is on the list only once its head has been
-pushed; GitHub has refused this account since this branch's 61st commit, so the work below is in no pull request ref anywhere and part 2
-regenerates without it. The guard, which reads the local diff, is therefore the only instrument that can see it -- and it was red. That
-is the gate doing its job, not an instrument fault, so the lines are listed here from the guard's own output rather than the gate being
-loosened. When the branch pushes, part 2 will carry them under their pull request number and this section can go.
+pushed -- and a line added in the commit being prepared is in no pull request ref yet, by definition, so a regeneration before the push
+cannot hold it. The guard, which reads the LOCAL diff, is therefore the only instrument that can see it, and it is red until the line is
+here. That is the gate doing its job, so the lines are listed from the guard's own output rather than the gate being loosened.
 
-26 line(s), in 2 locales.
+**The first eight rows under the 2026-12-09 reading were listed for a different reason, which is now out of date**: this branch could not
+push at all when that reading was made (GitHub refused this account from its 61st commit), so part 3 regenerated without ANY of its work.
+The push was restored on 2026-12-12 and the branch is pull request 228, so part 3 will carry these lines under that number at the next
+regeneration, and this section can go then. Until it does, a line added in the working tree still lands here first.
+
+34 line(s), in 2 locales.
 
 | File | Key | Text |
 |---|---|---|
@@ -668,10 +672,18 @@ loosened. When the branch pushes, part 2 will carry them under their pull reques
 | `resources/lang/ae/new-messages.php` | `unsupported_order_status` | حالة الطلب يجب أن تكون إحدى الحالات: قيد الانتظار، مؤكد، قيد التجهيز، قيد التوصيل، تم التوصيل، ملغي، مرتجع أو فاشل |
 | `resources/lang/ae/new-messages.php` | `delivery_charge_cannot_be_less_than_zero` | رسوم التوصيل لا يمكن أن تكون أقل من صفر |
 | `resources/lang/ae/new-messages.php` | `please_enter_from_1_to_270` | الرجاء إدخال من 1 إلى 270 |
+| `resources/lang/ae/new-messages.php` | `Files_with_extensions_like` | الملفات ذات الامتدادات مثل |
+| `resources/lang/ae/new-messages.php` | `are_not_supported` | غير مدعومة |
+| `resources/lang/ae/new-messages.php` | `The_uploaded_file_type_is_not_supported` | نوع الملف الذي تم تحميله غير مدعوم |
+| `resources/lang/ae/new-messages.php` | `Uploading_ZIP_files_is_currently_unavailable_in_demo_mode` | تحميل ملفات ZIP غير متاح حالياً في النسخة التجريبية |
 | `resources/lang/sa/new-messages.php` | `payment_status_must_be_paid_or_unpaid` | حالة الدفع يجب أن تكون مدفوعة أو غير مدفوعة |
 | `resources/lang/sa/new-messages.php` | `unsupported_order_status` | حالة الطلب يجب أن تكون إحدى الحالات: قيد الانتظار، مؤكد، قيد التجهيز، قيد التوصيل، تم التوصيل، ملغي، مرتجع أو فاشل |
 | `resources/lang/sa/new-messages.php` | `delivery_charge_cannot_be_less_than_zero` | رسوم التوصيل لا يمكن أن تكون أقل من صفر |
 | `resources/lang/sa/new-messages.php` | `please_enter_from_1_to_270` | الرجاء إدخال من 1 إلى 270 |
+| `resources/lang/sa/new-messages.php` | `Files_with_extensions_like` | الملفات ذات الامتدادات مثل |
+| `resources/lang/sa/new-messages.php` | `are_not_supported` | غير مدعومة |
+| `resources/lang/sa/new-messages.php` | `The_uploaded_file_type_is_not_supported` | نوع الملف الذي تم تحميله غير مدعوم |
+| `resources/lang/sa/new-messages.php` | `Uploading_ZIP_files_is_currently_unavailable_in_demo_mode` | تحميل ملفات ZIP غير متاح حالياً في النسخة التجريبية |
 
 ## The Flutter apps
 

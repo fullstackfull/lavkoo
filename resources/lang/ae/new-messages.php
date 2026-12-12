@@ -18632,4 +18632,8 @@ return [
 	'unsupported_order_status' => 'حالة الطلب يجب أن تكون إحدى الحالات: قيد الانتظار، مؤكد، قيد التجهيز، قيد التوصيل، تم التوصيل، ملغي، مرتجع أو فاشل',
 	'delivery_charge_cannot_be_less_than_zero' => 'رسوم التوصيل لا يمكن أن تكون أقل من صفر',
 	'please_enter_from_1_to_270' => 'الرجاء إدخال من 1 إلى 270',
+	'Files_with_extensions_like' => 'الملفات ذات الامتدادات مثل',
+	'are_not_supported' => 'غير مدعومة',
+	'The_uploaded_file_type_is_not_supported' => 'نوع الملف الذي تم تحميله غير مدعوم',
+	'Uploading_ZIP_files_is_currently_unavailable_in_demo_mode' => 'تحميل ملفات ZIP غير متاح حالياً في النسخة التجريبية',
 ];
