@@ -11095,6 +11095,91 @@ query per product", which is the sentinel for the N+1 I wrongly thought was alre
 
 Checks: the class 38 tests / 55 assertions green on SQLite (37 / 49 before; one case became two).
 
+## Round 19, hundred and twenty-sixth pass -- one transaction report, three owners of its money
+
+The duplicate net's own fifth row -- `docs/gcc/tools/which_figures_are_worked_out_twice.php`, 740 shared runs of 25
+normalised tokens between `Vendor/TransactionReportController::getOrderTransactionListData()` and the same class's
+`order_transaction_summary_pdf()` -- read as its instructions say to read it: "a pair that both delegate to one writer is
+clean; a pair that each work the figure out is the finding". Reading it found THREE owners of one set of labelled
+figures, not two:
+
+  1. the SCREEN of both panels -- `TransactionReportService::getOrderTransactionListFormatedData()`, called from
+     `Admin/TransactionReportController` twice and `Vendor/TransactionReportController` once;
+  2. the ADMIN document -- `TransectionReportPdfService::calculateTotals()`;
+  3. the VENDOR document -- ~120 inline lines of its own.
+
+And the left-hand side of the net's pair was DEAD: `getOrderTransactionListData()`, 126 lines, private, zero callers,
+left behind when the screen moved to the service.
+
+**The four divergences, measured over the same transactions before anything was collapsed.** Each is a figure a reader
+can put beside the screen's own column and find different.
+
+  - `total_discounted_amount`: both documents were `price - discount - coupon`; the column is
+    `price - discount - coupon - referral`. With a 1,000 line, 100 of line discount, a 50 coupon and a 25 referral the
+    column says 825 and both documents said 850. The documents print the referral discount as a line of their own, so the
+    referral is a discount this report already accounts for.
+  - `total_deliveryman_incentive`: `TransectionReportPdfService::calculateDeliverymanIncentive()` added
+    `deliveryman_charge` for EVERY transaction with no condition at all -- a parcel no deliveryman carried included -- the
+    vendor document wanted four conditions, and the column wants two (`self_delivery` and a deliveryman). Two orders, one
+    third-party with a 40 charge and one self-delivery with 15: the column shows 0 and 15, the document said 55.
+  - `total_referral_discount` in the ADMIN document: initialised to 0 by `initializeTotals()` and then never added to by
+    any `calculate*` method. The row printed 0.00 whatever the orders held, while the same document's admin-discount row
+    included the referral -- two rows of one page disagreeing with each other.
+  - the vendor's own net income: `TransactionReportService::getVendorNetIncome()` has two terms commented OUT -- the
+    in-house coupon bearer's discount added back, and the seller-borne free delivery subtracted -- and BOTH documents
+    still applied them. A vendor's sale of 400 at 40 commission with a 70 in-house-borne coupon and a 30 seller-borne
+    free delivery: 360 on their screen, 400 in their document.
+
+Plus the coupon predicates: the service asks `seller_is == 'admin' ||` on the admin side and `seller_is == 'seller' &&`
+on the seller side, and neither document did. The first bites an in-house sale whose coupon the seller bears -- 60 in the
+screen's admin-discount column, 0 in the document.
+
+**THE RULE LANDED IS THE ONE THE LABELS ALREADY STATE:** a summary row named after a column IS that column's total. So
+`TransectionReportPdfService` now totals the rows the report service builds, and the vendor document uses that same
+service. Where the three disagreed the screen won, because three screens already show it and the two documents did not
+even agree with each other. 510 lines deleted for 93.
+
+**ONE DELIBERATE EXCEPTION, pinned so nobody "fixes" it:** `total_order_amount` stays
+`order_amount + edit_due_amount - edit_return_amount`. The screen shows those three as three columns and the document has
+one row, so the row is their net rather than the raw column.
+
+**NOT DECIDED HERE, and not a session's to decide.** Whether a vendor's incentive total SHOULD exclude inhouse-shipping
+orders, and whether `getVendorNetIncome()`'s two commented-out terms should come back, are owner questions about money.
+What was never a question is that the screen and the document answered them differently. If the owner wants either rule,
+it belongs in the SERVICE, where screen and document move together.
+
+**Dead weight deleted in the same read, each verified dead first:** the 126-line private row builder; the vendor
+document's `$total_admin_net_income`, ~50 lines never put in `$data`; `total_admin_shipping_discount` and
+`total_seller_shipping_discount`, written by the admin service and printed by neither view; and the vendor's
+`$in_house_orders` query, which handed `seller_is = 'admin'` to `order_transaction_count_query()`, which then adds
+`seller_is = 'seller'` and the vendor's own id -- a contradiction that counted 0 every time, so `total_orders` was
+already this vendor's own count and is unchanged. Its two sibling keys and `total_order` were read by no view.
+
+One view line changed with it: the vendor document printed `total_admin_discount + total_referral_discount`, because its
+own total left the referral out. The service's total carries it, so the view adds it no longer -- which the admin view
+has never done.
+
+GUARDED by `tests/Feature/Reports/ASummaryOfTheTransactionReportTotalsItsOwnColumnsTest` (9 tests, 28 assertions): one
+case per divergence, one that walks all thirteen money rows against their columns over a set holding a seller sale, an
+in-house sale and a free-delivery coupon, one that pins the order-amount exception, one that refuses a money total
+accumulated in either controller -- named row by row, because the EXPENSE report of both panels still accumulates
+`$total_expense` in the controller and in its own document and is a task of its own -- one that keeps the row builder in
+a single file, and one that checks every `$data['...']` each view reads is a key something hands it, which is what the
+deleted keys were measured against. The transactions are built in memory with every relation the services read set by
+hand: what is under test is arithmetic over rows already loaded, and a schema would only add a way for it to be wrong.
+
+TEETH: 7 of the 9 were RED on the tree before the fix, with the figures quoted above. For the two that were not --
+the order-amount exception and the single-builder guard -- the teeth were run by breaking the new code: netting
+`edit_due_amount` the wrong way reddens the exception on "the document stopped netting the two edit columns", and
+pointing `total_referral_discount` at the coupon column reddens the thirteen-row walk on
+"the document's total_referral_discount is not the total of the screen's referral_discount column".
+
+Checks: the class 9 / 28 green on SQLite; the local net for the three changed files
+(`tests/Feature/Queue Reports StaffScope Storefront tests/Unit/Architecture Unit/Ci`) 7,903 tests / 133,540 assertions /
+179 skipped in 27m 42s, whose one failure was `MigrationRegisterIsCompleteTest` -- the new test file moves a migration's
+test-file count, 650 to 651 -- regenerated with `build_migration_register.php` and 20 / 889 green with the class
+afterwards.
+
 ## Round 19, the two documentation commits of this stretch
 
 `721cdd4d` corrected the handoff, whose §1 named a tip eight commits old, and gave MERGE-VERSUS-DEPLOY's §8 the

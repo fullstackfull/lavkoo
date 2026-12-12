@@ -16,6 +16,7 @@ use App\Models\Product;
 use App\Models\Shop;
 use App\Models\User;
 use App\Services\Admin\Reports\TransactionReportService;
+use App\Services\Admin\Reports\TransectionReportPdfService;
 use App\Utils\BackEndHelper;
 use App\Utils\Helpers;
 use Carbon\Carbon;
@@ -36,132 +37,6 @@ class TransactionReportController extends Controller
         private readonly TransactionReportService    $transactionReportService,
     )
     {
-    }
-
-    private function getOrderTransactionListData($transactions)
-    {
-        $transactionsTableData = [];
-        foreach ($transactions as $key => $transaction) {
-            if ($transaction?->order) {
-                $shopName = $transaction['seller_is'] == 'admin' ? getInHouseShopConfig(key: 'name') : ($transaction?->seller?->shop?->name ?? translate('not_found'));
-                $customer = !$transaction?->order?->is_guest && $transaction?->customer ? $transaction->customer : null;
-                $customerId = !$transaction?->order?->is_guest && $customer ? $customer->id : null;
-
-                $orderDetailsSumPrice = $transaction?->orderDetails[0]?->order_details_sum_price ?? 0;
-                $orderDetailsSumDiscount = $transaction?->orderDetails[0]?->order_details_sum_discount ?? 0;
-                $referAndEarnDiscount = $transaction?->order?->refer_and_earn_discount ?? 0;
-                $couponDiscount = isset($transaction->order->coupon) && $transaction->order->coupon->coupon_type != 'free_delivery' ? $transaction->order->discount_amount : 0;
-                $discountAmount = $orderDetailsSumPrice - $orderDetailsSumDiscount - $couponDiscount - ($referAndEarnDiscount);
-                $deliveryManIncentive = $transaction->order->delivery_type == 'self_delivery' && $transaction->order->delivery_man_id ? $transaction->order->deliveryman_charge : 0;
-
-                $adminCouponDiscount = ($transaction->order->coupon_discount_bearer == 'inhouse' && $transaction->order->discount_type == 'coupon_discount') ? $transaction->order->discount_amount : 0;
-                $adminShippingDiscount = ($transaction->order->free_delivery_bearer == 'admin' && $transaction->order->is_shipping_free) ? $transaction->order->extra_discount : 0;
-                $adminDiscount = $adminCouponDiscount + $adminShippingDiscount + $referAndEarnDiscount;
-
-                $sellerCouponDiscount = ($transaction->order->coupon_discount_bearer == 'seller' && $transaction->order->discount_type == 'coupon_discount') ? $transaction->order->discount_amount : 0;
-                $sellerShippingDiscount = ($transaction->order->free_delivery_bearer == 'seller' && $transaction->order->is_shipping_free) ? $transaction->order->extra_discount : 0;
-                $vendorDiscount = $sellerCouponDiscount + $sellerShippingDiscount;
-
-                $adminNetIncome = 0;
-                if ($transaction['seller_is'] == 'admin') {
-                    $adminNetIncome += $transaction['order_amount'];
-                }
-                if (isset($transaction->order->deliveryMan) && $transaction->order->deliveryMan->seller_id == 0) {
-                    $adminNetIncome += $transaction['delivery_charge'];
-                } elseif (!isset($transaction->order->deliveryMan) && ($transaction['seller_is'] == 'seller') && ($transaction->order->shipping_responsibility == 'inhouse_shipping' || $transaction['seller_is'] == 'admin')) {
-                    $adminNetIncome += $transaction->order->is_shipping_free && $transaction->order->free_delivery_bearer == 'admin' ? 0 : $transaction->order->shipping_cost;
-                }
-
-                $adminNetIncome += $transaction['admin_commission'];
-                $adminNetIncome -= $transaction?->order?->refer_and_earn_discount ?? 0;
-
-                if ((empty($transaction?->order?->delivery_type) || $transaction->order->delivery_type == 'self_delivery') && ($transaction->order->shipping_responsibility == 'inhouse_shipping' || $transaction->order->seller_is == 'admin')) {
-                    $adminNetIncome -= $transaction->order->deliveryman_charge;
-                }
-
-                if ($transaction['seller_is'] == 'seller') {
-                    $adminNetIncome -= $transaction->order->coupon_discount_bearer == 'inhouse' ? $adminCouponDiscount : 0;
-                }
-
-                if ($transaction->order->shipping_responsibility == 'inhouse_shipping') {
-                    if (!$transaction->order->is_shipping_free) {
-                        $adminNetIncome += $transaction['seller_is'] == 'admin' ? $transaction->order->shipping_cost : 0;
-                    }
-                    if ($transaction->order->is_shipping_free) {
-                        $adminNetIncome += 0;
-                    } else if (($transaction->order->coupon_discount_bearer == 'seller' && isset($transaction->order->coupon) && $transaction->order->coupon->coupon_type == 'free_delivery')) {
-                        $adminNetIncome += $sellerCouponDiscount;
-                    }
-                } elseif ($transaction->order->shipping_responsibility == 'sellerwise_shipping' && $transaction['seller_is'] == 'seller') {
-                    $adminNetIncome -= $transaction->order->free_delivery_bearer == 'admin' ? $adminShippingDiscount : 0;
-                }
-
-                $vendorNetIncome = 0;
-                if ($transaction['seller_is'] == 'seller') {
-                    $vendorNetIncome += $transaction['order_amount'] - $transaction['admin_commission'];
-                    if (isset($transaction->order->deliveryMan) && $transaction->order->deliveryMan->seller_id != 0) {
-                        $vendorNetIncome += $transaction['delivery_charge'];
-                    }
-                }
-
-                if ((empty($transaction?->order?->delivery_type) || $transaction->order->delivery_type == 'self_delivery') && $transaction->order->shipping_responsibility == 'sellerwise_shipping' && $transaction->order->seller_is == 'seller') {
-                    $vendorNetIncome -= $transaction->order->deliveryman_charge;
-                }
-
-                if ($transaction['seller_is'] == 'seller') {
-                    $vendorNetIncome += $transaction->order->coupon_discount_bearer == 'inhouse' ? $adminCouponDiscount : 0;
-                }
-
-                if ($transaction['seller_is'] == 'seller') {
-                    if ($transaction->order->shipping_responsibility == 'inhouse_shipping') {
-                        $vendorNetIncome -= $transaction->order->shipping_cost;
-                        $vendorNetIncome += $transaction->order->free_delivery_bearer == 'admin' && $transaction->order->is_shipping_free ? $transaction->order->shipping_cost : 0;
-                    } elseif ($transaction->order->shipping_responsibility == 'sellerwise_shipping') {
-                        $vendorNetIncome += $transaction->order->free_delivery_bearer == 'admin' ? $transaction->order->shipping_cost : 0;
-                        $vendorNetIncome -= ($transaction->order->free_delivery_bearer == 'seller') ? $transaction->order->shipping_cost : 0;
-                    }
-                }
-
-                if ($transactions instanceof \Illuminate\Pagination\LengthAwarePaginator) {
-                    $firstItem = $transactions->firstItem();
-                } elseif ($transactions instanceof \Illuminate\Support\Collection) {
-                    $firstItem = 1; // default starting index
-                } else {
-                    $firstItem = 1;
-                }
-
-                $transactionsTableData[$firstItem + $key] = [
-                    'order_id' => $transaction['order_id'],
-                    'shop_name' => $shopName,
-                    'is_guest' => $transaction?->order?->is_guest ?? 0,
-                    'customer_id' => $customerId,
-                    'customer_name' => $customer ? $customer?->f_name . ' ' . $customer?->l_name : ($transaction?->order?->is_guest ? translate('guest_customer') : translate('not_found')),
-                    'total_product_amount' => $orderDetailsSumPrice,
-                    'product_discount' => $orderDetailsSumDiscount,
-                    'coupon_discount' => $transaction?->order?->discount_amount ?? 0,
-                    'referral_discount' => $transaction?->order?->refer_and_earn_discount ?? 0,
-                    'discounted_amount' => $discountAmount,
-                    'tax' => $transaction?->tax ?? 0,
-                    'shipping_charge' => $transaction?->order?->shipping_cost ?? 0,
-                    'order_amount' => $transaction?->order?->order_amount ?? 0,
-                    'delivered_by' => $transaction?->delivered_by ?? '',
-                    'deliveryman_incentive' => $deliveryManIncentive,
-                    'admin_discount' => $adminDiscount,
-                    'vendor_discount' => $vendorDiscount,
-                    'admin_commission' => $transaction?->admin_commission ?? 0,
-                    'admin_net_income' => $adminNetIncome,
-                    'vendor_net_income' => $vendorNetIncome,
-                    'payment_method' => $transaction?->payment_method ?? '',
-                    'payment_status' => $transaction?->status ?? '',
-                    'seller_is' => $transaction->seller_is ?? '',
-                    'shipping_responsibility' => $transaction?->order?->shipping_responsibility ?? '',
-
-                    'admin_coupon_discount' => $adminCouponDiscount,
-                    'seller_coupon_discount' => $sellerCouponDiscount,
-                ];
-            }
-        }
-        return $transactionsTableData;
     }
 
     public function order_transaction_list(Request $request): View
@@ -388,170 +263,49 @@ class TransactionReportController extends Controller
 
         $transactions = self::order_transaction_table_data_filter($request)->latest('created_at')->get();
 
-        $total_ordered_product_price = 0;
-        $total_product_discount = 0;
-        $total_coupon_discount = 0;
-        $total_referral_discount = 0;
-        $total_discounted_amount = 0;
-        $total_tax = 0;
-        $total_delivery_charge = 0;
-        $total_order_amount = 0;
-        $total_admin_discount = 0;
-        $total_seller_discount = 0;
-        $total_admin_commission = 0;
-        $total_admin_net_income = 0;
-        $total_seller_net_income = 0;
-        $total_deliveryman_incentive = 0;
-        foreach ($transactions as $transaction) {
-            if ($transaction->order) {
-                $admin_coupon_discount = ($transaction->order->coupon_discount_bearer == 'inhouse' && $transaction->order->discount_type == 'coupon_discount') ? $transaction->order->discount_amount : 0;
-                $admin_shipping_discount = ($transaction->order->is_shipping_free && $transaction->order->free_delivery_bearer == 'admin') ? $transaction->order->extra_discount : 0;
+        // The same totals the operator's own document prints, worked out in the one place that owns these figures: the rows
+        // `TransactionReportService` builds for the SCREEN this summarises. This method used to hold ~120 lines of its own
+        // arithmetic, and it had drifted from both the screen and the admin document -- the referral discount left in the
+        // discounted amount the screen takes it out of, a deliveryman incentive under four conditions where the column has
+        // two, and two terms of the vendor's net income that the screen no longer applies. The two names this view asks for
+        // are mapped here rather than in the view, which has read them that way since it was written.
+        $totals = (new TransectionReportPdfService($transactions))->calculateTotals();
 
-                $seller_coupon_discount = ($transaction->order->coupon_discount_bearer == 'seller' && $transaction->order->discount_type == 'coupon_discount') ? $transaction->order->discount_amount : 0;
-                $seller_shipping_discount = ($transaction->order->is_shipping_free && $transaction->order->free_delivery_bearer == 'seller') ? $transaction->order->extra_discount : 0;
-
-                $total_ordered_product_price += $transaction->orderDetails[0]->order_details_sum_price;
-                $total_product_discount += $transaction->orderDetails[0]->order_details_sum_discount;
-                $total_coupon_discount += $transaction->order->discount_amount;
-                $total_referral_discount += $transaction?->order?->refer_and_earn_discount ?? 0;
-                $total_discounted_amount += $transaction->orderDetails[0]->order_details_sum_price - $transaction->orderDetails[0]->order_details_sum_discount - (isset($transaction->order->coupon) && $transaction->order->coupon->coupon_type != 'free_delivery' ? $transaction->order->discount_amount : 0);
-                $total_tax += $transaction->tax;
-                $total_delivery_charge += $transaction->order->shipping_cost;
-                $total_order_amount += $transaction->order->order_amount;
-
-                $total_admin_discount += $admin_coupon_discount + $admin_shipping_discount;
-                $total_seller_discount += $seller_coupon_discount + $seller_shipping_discount;
-                $total_admin_commission += $transaction->admin_commission;
-                $total_deliveryman_incentive += ($transaction->order->shipping_responsibility == 'sellerwise_shipping' && $transaction->order->delivery_type == 'self_delivery' && $transaction->order->delivery_man_id && $transaction->order->seller_is == 'seller') ? $transaction->order->deliveryman_charge : 0;
-
-                // seller net income calculation start
-                $orderDetailsSumPrice = $transaction?->orderDetails[0]?->order_details_sum_price ?? 0;
-                $orderDetailsSumDiscount = $transaction?->orderDetails[0]?->order_details_sum_discount ?? 0;
-                $referAndEarnDiscount = $transaction?->order?->refer_and_earn_discount ?? 0;
-                $couponDiscount = isset($transaction->order->coupon) && $transaction->order->coupon->coupon_type != 'free_delivery' ? $transaction->order->discount_amount : 0;
-                $discountAmount = $orderDetailsSumPrice - $orderDetailsSumDiscount - $couponDiscount - ($referAndEarnDiscount);
-                $deliveryManIncentive = $transaction->order->delivery_type == 'self_delivery' && $transaction->order->delivery_man_id ? $transaction->order->deliveryman_charge : 0;
-
-                $adminCouponDiscount = ($transaction->order->coupon_discount_bearer == 'inhouse' && $transaction->order->discount_type == 'coupon_discount') ? $transaction->order->discount_amount : 0;
-                $adminShippingDiscount = ($transaction->order->free_delivery_bearer == 'admin' && $transaction->order->is_shipping_free) ? $transaction->order->extra_discount : 0;
-                $adminDiscount = $adminCouponDiscount + $adminShippingDiscount + $referAndEarnDiscount;
-
-                $sellerCouponDiscount = ($transaction->order->coupon_discount_bearer == 'seller' && $transaction->order->discount_type == 'coupon_discount') ? $transaction->order->discount_amount : 0;
-                $sellerShippingDiscount = ($transaction->order->free_delivery_bearer == 'seller' && $transaction->order->is_shipping_free) ? $transaction->order->extra_discount : 0;
-                $vendorDiscount = $sellerCouponDiscount + $sellerShippingDiscount;
-
-                $adminNetIncome = 0;
-                if ($transaction['seller_is'] == 'admin') {
-                    $adminNetIncome += $transaction['order_amount'];
-                }
-                if (isset($transaction->order->deliveryMan) && $transaction->order->deliveryMan->seller_id == 0) {
-                    $adminNetIncome += $transaction['delivery_charge'];
-                } elseif (!isset($transaction->order->deliveryMan) && ($transaction['seller_is'] == 'seller') && ($transaction->order->shipping_responsibility == 'inhouse_shipping' || $transaction['seller_is'] == 'admin')) {
-                    $adminNetIncome += $transaction->order->is_shipping_free && $transaction->order->free_delivery_bearer == 'admin' ? 0 : $transaction->order->shipping_cost;
-                }
-
-                $adminNetIncome += $transaction['admin_commission'];
-                $adminNetIncome -= $transaction?->order?->refer_and_earn_discount ?? 0;
-
-                if ((empty($transaction?->order?->delivery_type) || $transaction->order->delivery_type == 'self_delivery') && ($transaction->order->shipping_responsibility == 'inhouse_shipping' || $transaction->order->seller_is == 'admin')) {
-                    $adminNetIncome -= $transaction->order->deliveryman_charge;
-                }
-
-                if ($transaction['seller_is'] == 'seller') {
-                    $adminNetIncome -= $transaction->order->coupon_discount_bearer == 'inhouse' ? $adminCouponDiscount : 0;
-                }
-
-                if ($transaction->order->shipping_responsibility == 'inhouse_shipping') {
-                    if (!$transaction->order->is_shipping_free) {
-                        $adminNetIncome += $transaction['seller_is'] == 'admin' ? $transaction->order->shipping_cost : 0;
-                    }
-                    if ($transaction->order->is_shipping_free) {
-                        $adminNetIncome += 0;
-                    } else if (($transaction->order->coupon_discount_bearer == 'seller' && isset($transaction->order->coupon) && $transaction->order->coupon->coupon_type == 'free_delivery')) {
-                        $adminNetIncome += $sellerCouponDiscount;
-                    }
-                } elseif ($transaction->order->shipping_responsibility == 'sellerwise_shipping' && $transaction['seller_is'] == 'seller') {
-                    $adminNetIncome -= $transaction->order->free_delivery_bearer == 'admin' ? $adminShippingDiscount : 0;
-                }
-
-                $total_admin_net_income += $adminNetIncome;
-
-                $vendorNetIncome = 0;
-                if ($transaction['seller_is'] == 'seller') {
-                    $vendorNetIncome += $transaction['order_amount'] - $transaction['admin_commission'];
-                    if (isset($transaction->order->deliveryMan) && $transaction->order->deliveryMan->seller_id != 0) {
-                        $vendorNetIncome += $transaction['delivery_charge'];
-                    }
-                }
-
-                if ((empty($transaction?->order?->delivery_type) || $transaction->order->delivery_type == 'self_delivery') && $transaction->order->shipping_responsibility == 'sellerwise_shipping' && $transaction->order->seller_is == 'seller') {
-                    $vendorNetIncome -= $transaction->order->deliveryman_charge;
-                }
-
-                if ($transaction['seller_is'] == 'seller') {
-                    $vendorNetIncome += $transaction->order->coupon_discount_bearer == 'inhouse' ? $adminCouponDiscount : 0;
-                }
-
-                if ($transaction['seller_is'] == 'seller') {
-                    if ($transaction->order->shipping_responsibility == 'inhouse_shipping') {
-                        $vendorNetIncome -= $transaction->order->shipping_cost;
-                        $vendorNetIncome += $transaction->order->free_delivery_bearer == 'admin' && $transaction->order->is_shipping_free ? $transaction->order->shipping_cost : 0;
-                    } elseif ($transaction->order->shipping_responsibility == 'sellerwise_shipping') {
-                        $vendorNetIncome += $transaction->order->free_delivery_bearer == 'admin' ? $transaction->order->shipping_cost : 0;
-                        $vendorNetIncome -= ($transaction->order->free_delivery_bearer == 'seller') ? $transaction->order->shipping_cost : 0;
-                    }
-                }
-                $total_seller_net_income += $vendorNetIncome;
-                // seller net income calculation end
-            }
-        }
-
-        $in_house_orders_query = Order::where(['seller_is' => 'admin']);
-        $in_house_orders = self::order_transaction_count_query($in_house_orders_query, $request)->count();
-
-        $seller_orders_query = Order::where(['seller_is' => 'seller']);
-        $seller_orders = self::order_transaction_count_query($seller_orders_query, $request)->count();
-        $total_orders = $in_house_orders + $seller_orders;
-
-        $ongoing_order_query = Order::whereIn('order_status', ['out_for_delivery', 'processing', 'confirmed', 'pending'])
-            ->where(['seller_id' => auth('seller')->id(), 'seller_is' => 'seller']);
-        $ongoing_order = self::date_wise_common_filter($ongoing_order_query, $date_type, $from, $to)->count();
-
-        $cancel_order_query = Order::whereIn('order_status', ['canceled', 'failed', 'returned'])
-            ->where(['seller_id' => auth('seller')->id(), 'seller_is' => 'seller']);
-        $canceled_order = self::date_wise_common_filter($cancel_order_query, $date_type, $from, $to)->count();
-
-        $completed_order_query = Order::where('order_status', 'delivered')
-            ->where(['seller_id' => auth('seller')->id(), 'seller_is' => 'seller']);
-        $completed_order = self::date_wise_common_filter($completed_order_query, $date_type, $from, $to)->count();
-
-        $total_order = $canceled_order + $ongoing_order + $completed_order;
-
-        $data = [
-            'total_ordered_product_price' => $total_ordered_product_price,
-            'total_product_discount' => $total_product_discount,
-            'total_coupon_discount' => $total_coupon_discount,
-            'total_referral_discount' => $total_referral_discount,
-            'total_discounted_amount' => $total_discounted_amount,
-            'total_tax' => $total_tax,
-            'total_delivery_charge' => $total_delivery_charge,
-            'total_order_amount' => $total_order_amount,
-            'total_admin_discount' => $total_admin_discount,
-            'total_vendor_discount' => $total_seller_discount,
-            'total_admin_commission' => $total_admin_commission,
-            'total_vendor_net_income' => $total_seller_net_income,
-            'total_deliveryman_incentive' => $total_deliveryman_incentive,
-            'total_orders' => $total_orders,
-            'in_house_orders' => $in_house_orders,
-            'seller_orders' => $seller_orders,
-            'ongoing_order' => $ongoing_order,
-            'canceled_order' => $canceled_order,
-            'completed_order' => $completed_order,
-            'total_order' => $total_order,
-        ];
+        $data = array_merge($totals, [
+            'total_vendor_discount' => $totals['total_seller_discount'],
+            'total_vendor_net_income' => $totals['total_seller_net_income'],
+        ], $this->calculateOrderStats($request));
 
         $mpdf_view = ViewFacade::make('vendor-views.transaction.order_transaction_summary_report_pdf', compact('data', 'company_phone', 'company_name', 'company_email', 'company_web_logo', 'status', 'duration', 'seller_info', 'customer_info'));
         Helpers::gen_mpdf($mpdf_view, 'order_transaction_summary_report_', $date_type);
+    }
+
+    /**
+     * The four order counts the document prints above the money.
+     *
+     * `total_orders` was `in_house_orders + seller_orders`, and `in_house_orders` handed `seller_is = 'admin'` to
+     * `order_transaction_count_query()`, which then adds `seller_is = 'seller'` and this vendor's own id: a contradiction
+     * that counted 0 every time it ran. So the figure is unchanged -- this vendor's own orders under the report's filters --
+     * and what goes is the second query and the three keys this document's view never read (`in_house_orders`,
+     * `seller_orders`, `total_order`).
+     */
+    private function calculateOrderStats(Request $request): array
+    {
+        $date_type = $request['date_type'] ?? 'this_year';
+        $from = $request['from'];
+        $to = $request['to'];
+        $theVendorsOwn = ['seller_id' => auth('seller')->id(), 'seller_is' => 'seller'];
+
+        $ongoingOrders = Order::whereIn('order_status', ['out_for_delivery', 'processing', 'confirmed', 'pending'])->where($theVendorsOwn);
+        $canceledOrders = Order::whereIn('order_status', ['canceled', 'failed', 'returned'])->where($theVendorsOwn);
+        $completedOrders = Order::where('order_status', 'delivered')->where($theVendorsOwn);
+
+        return [
+            'total_orders' => self::order_transaction_count_query(Order::query(), $request)->count(),
+            'ongoing_order' => self::date_wise_common_filter($ongoingOrders, $date_type, $from, $to)->count(),
+            'canceled_order' => self::date_wise_common_filter($canceledOrders, $date_type, $from, $to)->count(),
+            'completed_order' => self::date_wise_common_filter($completedOrders, $date_type, $from, $to)->count(),
+        ];
     }
 
     public function pdf_order_wise_transaction(Request $request)

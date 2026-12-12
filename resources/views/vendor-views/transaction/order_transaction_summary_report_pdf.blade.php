@@ -216,7 +216,7 @@
             {{ translate('admin_Discount') }}
         </td>
         <td class="text-right">
-            {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['total_admin_discount'] + $data['total_referral_discount']), currencyCode: getCurrencyCode()) }}
+            {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['total_admin_discount']), currencyCode: getCurrencyCode()) }}
         </td>
     </tr>
     <tr>
