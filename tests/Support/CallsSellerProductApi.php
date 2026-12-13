@@ -22,11 +22,28 @@ trait CallsSellerProductApi
 
     private function createSellerTables(): void
     {
+        // Every column this repository's own migrations add to `sellers`, with the type each declares, because a seller API
+        // product save reaches `SellerWebhookEventObserver` -> `InventoryService::stockLimitFor()`, which selects
+        // `stock_limit`. A select of a column the table has not got is SILENT on SQLite -- Laravel's SQLite grammar
+        // double-quotes identifiers, and a double-quoted identifier that resolves to nothing is read as a string literal, so
+        // the read answered the string 'stock_limit', `(int)` made it 0 and the code fell back to the platform default -- and
+        // an error on MySQL (run 49053974875 on d18bb3d5: `Unknown column 'stock_limit' in 'field list'`, four Catalog
+        // errors). The rest are declared with it so the next read of a seller's own setting does not cost another CI round.
         Schema::dropIfExists('sellers');
         Schema::create('sellers', function ($table) {
             $table->id();
             $table->string('status')->nullable();
-            $table->text('auth_token')->nullable();
+            $table->text('auth_token')->nullable();                                 // 2021_05_12_155401
+            $table->decimal('sales_commission_percentage', 40, 20)->nullable();     // 2021_07_04_182331, widened 2026_01_22 then 2026_05_07
+            $table->string('gst')->nullable();                                      // 2021_09_23_003059
+            $table->string('cm_firebase_token')->nullable();                        // 2022_01_11_234310
+            $table->string('cm_firebase_token_web')->nullable();                    // 2026_05_10_000001
+            $table->boolean('pos_status')->default(0);                              // 2022_02_01_214654
+            $table->decimal('minimum_order_amount', 40, 20)->default(0);            // 2023_07_31_111419, widened 2026_01_22 then 2026_05_07
+            $table->integer('free_delivery_status')->default(0);                    // 2023_08_24_150009
+            $table->decimal('free_delivery_over_amount', 40, 20)->default(0);       // 2023_08_24_150009, widened 2026_01_22 then 2026_05_07
+            $table->integer('stock_limit')->default(0);                             // 2025_06_26_233404
+            $table->string('app_language')->default('en');                          // 2023_10_21_123433
             $table->softDeletes();
         });
         DB::table('sellers')->insert(['id' => 5, 'status' => 'approved', 'auth_token' => self::SELLER_TOKEN]);

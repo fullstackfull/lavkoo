@@ -1,9 +1,9 @@
 {
     "why": "What GitHub says every CI id the tracker cites actually is, so \"MET on run N, job M\" can be checked instead of believed.",
     "ids_are": "id => what it is (run or job), the repository that has it, its name, status and conclusion, and the tracker files citing it.",
-    "measured": "2026-12-13 02:16 UTC",
-    "asked_of_github": 320,
-    "ids_cited": 320,
+    "measured": "2026-12-13 02:47 UTC",
+    "asked_of_github": 1,
+    "ids_cited": 321,
     "not_a_ci_id": {
         "10234567890": {
             "reason": "A fabricated transaction_ref in the description of the channel-dispatch test (axis-h): the materialised order carries it as its payment reference, so it is test data written into prose and not a run anybody can read.",
@@ -1929,6 +1929,262 @@
                 }
             ]
         },
+        "49053974875": {
+            "conclusion": "cancelled",
+            "kind": "run",
+            "failed": [
+                {
+                    "id": "150889502637",
+                    "name": "Deployment overlay (artifact, deploys nothing)",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "150889502685",
+                    "name": "Tests, SQLite (PHP 8.3, the-rest)",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889502689",
+                    "name": "Tests, SQLite (PHP 8.2, storefront-security-channels)",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889502703",
+                    "name": "What this change asks of a deployment",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "150889502778",
+                    "name": "Tests, SQLite (PHP 8.3, storefront-security-channels)",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889502799",
+                    "name": "Tests, SQLite (PHP 8.2, the-rest)",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889588556",
+                    "name": "Strict-mode tests, MariaDB 11.4.2 (channels, money and catalogue)",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889588608",
+                    "name": "Strict-mode tests, MariaDB 11.4.2 (fulfillment, costs and the rest)",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889588614",
+                    "name": "Strict-mode storefront tests, MariaDB 11.4.2",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889588660",
+                    "name": "Sales-channel and cost tests, MySQL 8.0 (sales channels N-Z)",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889588674",
+                    "name": "Sales-channel and cost tests, MySQL 8.0 (sales channels A-M except Ad)",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889588734",
+                    "name": "Sales-channel and cost tests, MySQL 8.0 (sales channels Ad)",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889588786",
+                    "name": "Sales-channel and cost tests, MariaDB 11.4.2 (sales channels Ad)",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889588820",
+                    "name": "Sales-channel and cost tests, MySQL 8.0 (costs)",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889588842",
+                    "name": "Sales-channel and cost tests, MySQL 8.0 (myfatoorah)",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889588872",
+                    "name": "Sales-channel and cost tests, MySQL 8.0 (concurrency)",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889588886",
+                    "name": "Sales-channel and cost tests, MariaDB 11.4.2 (concurrency)",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589035",
+                    "name": "Catalog tests, MySQL 8",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "150889589058",
+                    "name": "Address tests, MySQL 8",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589060",
+                    "name": "Fulfillment + security tests, MariaDB 11.4.2",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589070",
+                    "name": "Report pagination tests, MySQL 8",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589072",
+                    "name": "Checkout, payment and permission tests, MariaDB 11.4.2",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589125",
+                    "name": "Notification and localization tests, MySQL 8",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589134",
+                    "name": "Fulfillment + security tests, MySQL 8",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589137",
+                    "name": "Wallet tests, MariaDB 11.4.2",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589147",
+                    "name": "Storefront tests, MySQL 8",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589148",
+                    "name": "Storefront tests, MariaDB 11.4.2",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589151",
+                    "name": "Address tests, MariaDB 11.4.2",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589156",
+                    "name": "Sales-channel and cost tests, MariaDB 11.4.2 (costs)",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589160",
+                    "name": "Saudi baseline pack, MySQL 8",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589161",
+                    "name": "Marketing consent tests, MySQL 8",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589165",
+                    "name": "Checkout, payment and permission tests, MySQL 8",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589167",
+                    "name": "Marketplace and ledger tests, MySQL 8",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589183",
+                    "name": "Till stock tests, MariaDB 11.4.2",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589188",
+                    "name": "Staff scope tests, MariaDB 11.4.2",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589198",
+                    "name": "Payment tests, MySQL 8",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589203",
+                    "name": "Catalog tests, MariaDB 11.4.2",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589206",
+                    "name": "Fulfillment, security and customer tests, MySQL 8",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589210",
+                    "name": "Report pagination tests, MariaDB 11.4.2",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589224",
+                    "name": "Payment tests, MariaDB 11.4.2",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589228",
+                    "name": "Marketplace and ledger tests, MariaDB 11.4.2",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589233",
+                    "name": "Customer API answer shapes, MariaDB 11.4.2",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589234",
+                    "name": "Marketing consent tests, MariaDB 11.4.2",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589239",
+                    "name": "Fulfillment, security and customer tests, MariaDB 11.4.2",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589244",
+                    "name": "Staff scope tests, MySQL 8",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589246",
+                    "name": "Till stock tests, MySQL 8",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589249",
+                    "name": "Saudi baseline pack, MariaDB 11.4.2",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589266",
+                    "name": "Customer API answer shapes, MySQL 8",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589268",
+                    "name": "Notification and localization tests, MariaDB 11.4.2",
+                    "conclusion": "cancelled"
+                },
+                {
+                    "id": "150889589424",
+                    "name": "Wallet tests, MySQL 8",
+                    "conclusion": "cancelled"
+                }
+            ]
+        },
         "131221083251": {
             "conclusion": "failure",
             "kind": "job",
@@ -3551,6 +3807,17 @@
                 "axis-a-six-country-base-and-customer-identity.md",
                 "axis-d-orders-checkout-and-payments.md",
                 "axis-i-marketing-policies-and-operations.md"
+            ]
+        },
+        "49053974875": {
+            "kind": "run",
+            "repository": "fullstackfull/lavkoo",
+            "name": "CI",
+            "status": "completed",
+            "conclusion": "cancelled",
+            "head_sha": "d18bb3d5",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
             ]
         },
         "131221083251": {

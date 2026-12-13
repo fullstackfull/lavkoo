@@ -11716,6 +11716,52 @@ and whether the absence of a default setup should REFUSE the save rather than sk
 question about tax configuration, not a defect: nothing in the eight call sites checks a return value, so the
 trait has no way to say no that a caller would hear. The other 41-line run of the v3 pair is still untouched.
 
+## Round 19, hundred and thirty-third pass -- the MySQL job read two columns the seller fixture never declared
+
+**Run 49053974875's `Catalog tests, MySQL 8` job went red on `d18bb3d5` with `Tests: 1015, Errors: 8`, and all eight
+were the same two missing fixture columns, four each.** Both are the family
+`AColumnAFixtureNeverDeclaredIsSilentOnSqliteTest` was written for, and its docblock predicted this exactly: *no
+local run can prove a fixture declares the columns its code reads -- only the MySQL and MariaDB jobs can.*
+
+| the four `v3 edit` errors | the four `v2 edit` errors |
+|---|---|
+| `Unknown column 'tax_for' in 'where clause'` on `taxables`, from `$product->taxVats` at `v3/ProductController.php:1343` | `Unknown column 'stock_limit' in 'field list'`: `select stock_limit from sellers where id = 5`, from `SellerWebhookEventObserver` -> `InventoryService::stockLimitFor()` at `v2/ProductController.php:571` |
+| **Already closed by `953e2163`**, which added `tax_for` to the fixture for the tax work | **Closed here** |
+
+**Why `stock_limit` was silent locally, measured rather than assumed:** Laravel's SQLite grammar double-quotes every
+identifier, and SQLite reads a double-quoted identifier that resolves to nothing as a string literal. So
+`select "stock_limit" from sellers` answered the STRING `'stock_limit'` for the row, `(int)` made it `0`, `0 > 0` is
+false, and `stockLimitFor()` returned the platform default from `getWebConfig()` -- which is a correct-looking
+answer. There is no behaviour on SQLite that distinguishes the missing column from a column holding 0, so no local
+test could have caught it; that is the whole argument for keeping the MySQL and MariaDB jobs.
+
+**The fixture now declares every column this repository's own migrations add to `sellers`, not only the one that
+went red** -- `auth_token`, `sales_commission_percentage`, `gst`, `cm_firebase_token`, `cm_firebase_token_web`,
+`pos_status`, `minimum_order_amount`, `free_delivery_status`, `free_delivery_over_amount`, `stock_limit`,
+`app_language` -- each with the migration that adds it named on its own line. A seller API product save reaches an
+observer, and an observer reads a seller's own settings, so the next such read would otherwise cost another CI
+round trip.
+
+**`HarnessMoneyColumnsMatchProductionTest` caught an error in this pass's own first draft, which is worth recording
+because it is the instrument doing its job on the session that wrote it.** The three money columns were declared
+`decimal(21,12)`, read out of `2026_01_22_164738_update_sellers_money_columns.php`; the guard answered with file and
+line that production is `decimal(40,20)` after `2026_05_07_000001_update_all_decimal_columns_to_40_20.php:88-90`,
+and that no comment in the file claims an earlier state deliberately. Corrected to `(40,20)`. A fixture that models
+a narrower column than production measures a column that does not exist.
+
+**Checks: 17 tests / 58 assertions** across `FixturesKeepProductionsNullabilityTest`,
+`HarnessMoneyColumnsMatchProductionTest` and `NoTextOrJsonColumnIsGivenADefaultTest`, and **191 tests / 584
+assertions** over all nine test files that use `CallsSellerProductApi`; `resources/lang` clean after. The
+nullability census is unchanged on purpose: every column added here matches production's nullability and default, so
+it adds no divergence.
+
+**Not claimed, and carded instead.** Nothing in this tree compares a fixture's declared columns against the columns
+THIS repository's migrations add to that table, which is the instrument that would have caught both of today's
+errors locally and in one pass rather than two CI round trips. The three other CI notifications of this stretch were
+read and need no work: the two deployment jobs are the known deployment-phase signal already answered in one comment
+on PR 228, and the single failure of run 49050949729's 14,844-test SQLite job was
+`MigrationRegisterIsCompleteTest` on a stale register, which `ba763b76` rebuilt.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is

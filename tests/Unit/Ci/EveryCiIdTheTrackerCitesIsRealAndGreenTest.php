@@ -38,8 +38,13 @@ class EveryCiIdTheTrackerCitesIsRealAndGreenTest extends TestCase
     /**
      * 307 on 2026-12-09, 320 on 2026-12-13: the thirteen added are run 49019096874 and the twelve jobs of it that the seven
      * criteria raised to MET on the branch's first completed green run cite one by one.
+     *
+     * 321 later the same day: run 49053974875, whose `Catalog tests, MySQL 8` job named two columns the seller fixture never
+     * declared. It is recorded `cancelled` -- the next push cancelled the rest of it -- and the line that cites it says what
+     * the job reported before that, which is what ::test_a_cited_run_or_job_that_did_not_pass_says_so_on_the_line_that_cites_it
+     * asks of a citation that is not green. A red job is evidence like any other as long as the card says it was red.
      */
-    private const IDS_COLLECTED = 320;
+    private const IDS_COLLECTED = 321;
 
     private const REPOSITORIES = ['fullstackfull/lavkoo', 'fullstackfull/lavkooapp', 'fullstackfull/lavkooappseller'];
 
