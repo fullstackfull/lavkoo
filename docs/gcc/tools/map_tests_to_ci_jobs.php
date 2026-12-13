@@ -6,9 +6,21 @@ declare(strict_types=1);
  * Which job of a CI run executed each test class the tracker names.
  *
  * 105 MET criteria are proved by "PR 83 jobs", "PR 64" or "run 285" -- pull requests whose runs are gone and whose heads nobody can
- * check out. Every one of them names a test class that IS in the tree (held by `EveryTestACriterionNamesIsInTheTreeTest`) and that a
- * current run really does execute. Nothing could say WHICH job executed it, so nobody could re-cite them without reading a workflow of
- * 1,000 lines once per row.
+ * check out. Each names a test class a current run really does execute. Nothing could say WHICH job executed it, so nobody could
+ * re-cite them without reading a workflow of 1,000 lines once per row.
+ *
+ * ## What this tool collects, and what the sibling guard actually holds
+ *
+ * The scan below reads every `<Something>Test` token in a whole axis file. `EveryTestACriterionNamesIsInTheTreeTest` reads ONLY the
+ * `- [MET]`, `- [CODED]` and `- [MISSING]` rows, and says why in its own docblock: a card's `(7) Tests` and `(10) Next coding task`
+ * name tests that do not exist yet ON PURPOSE, because `(10)` proposes work. So that guard being green does NOT mean every name this
+ * tool collects is in the tree, and an earlier version of this paragraph said it did.
+ *
+ * Measured 2026-12-13 over the thirteen axis files: 1,134 names collected, **79 in no file**, of which **two** are named on a criterion
+ * row -- `SettlementInStorefrontTest` and `PosOrderIdConcurrencyTest`, both already listed in that guard's `NAMED_BUT_NOT_IN_THE_TREE`
+ * with the card's own sentence saying the test was never written. The other 77 are proposals in prose, doing their job. The output
+ * therefore reports the two groups under separate keys, so a reader of the JSON can tell a criterion's missing evidence from a card's
+ * plan.
  *
  * The mapping rests on two facts about `.github/workflows/ci.yml` rather than on a guess:
  *
@@ -99,12 +111,16 @@ foreach (JOBS_WITH_PATHS as $key) {
     }
 }
 
-/** Every `<Something>Test` the tracker names. */
+/** Every `<Something>Test` the tracker names => whether an ACCEPTANCE CRITERION row names it, rather than only a card's prose. */
 $named = [];
 foreach ((array) glob('docs/gcc/tracker/axis-*.md') as $axis) {
-    preg_match_all('/\b([A-Z][A-Za-z0-9]*Test)\b/', (string) file_get_contents($axis), $found);
-    foreach ($found[1] as $class) {
-        $named[$class] = true;
+    foreach (preg_split('/\R/', (string) file_get_contents($axis)) ?: [] as $line) {
+        $onACriterion = preg_match('/^\s*-\s*\[(MET|CODED|MISSING)\]/', $line) === 1;
+
+        preg_match_all('/\b([A-Z][A-Za-z0-9]*Test)\b/', $line, $found);
+        foreach ($found[1] as $class) {
+            $named[$class] = ($named[$class] ?? false) || $onACriterion;
+        }
     }
 }
 
@@ -151,11 +167,16 @@ foreach ($jobs as $job) {
 }
 
 $classes = [];
-$notInTheTree = [];
+$citedAndMissing = [];
+$proposedInProse = [];
 
-foreach (array_keys($named) as $class) {
+foreach ($named as $class => $onACriterion) {
     if (!isset($declared[$class])) {
-        $notInTheTree[] = $class;
+        if ($onACriterion) {
+            $citedAndMissing[] = $class;
+        } else {
+            $proposedInProse[] = $class;
+        }
 
         continue;
     }
@@ -184,7 +205,8 @@ foreach (array_keys($named) as $class) {
 }
 
 ksort($classes);
-sort($notInTheTree);
+sort($citedAndMissing);
+sort($proposedInProse);
 
 echo json_encode([
     'why' => 'Which job of a run executed each test class the tracker names, so a criterion proved on a dead draft head can be re-cited to a run anyone can open.',
@@ -196,6 +218,7 @@ echo json_encode([
     'run_conclusion' => $run['conclusion'] ?? null,
     'shard_pattern' => $shardPattern,
     'groups_whose_coverage_is_conditional' => $conditional,
-    'classes_the_tracker_names_that_are_not_in_the_tree' => $notInTheTree,
+    'names_an_acceptance_criterion_cites_that_are_in_no_file' => $citedAndMissing,
+    'names_only_a_cards_prose_proposes_and_that_are_in_no_file' => $proposedInProse,
     'classes' => $classes,
 ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), "\n";

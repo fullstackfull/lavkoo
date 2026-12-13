@@ -210,6 +210,34 @@ class EveryTestACriterionNamesIsInTheTreeTest extends TestCase
         $this->assertSame([], $written, 'these names are listed as not being in the tree and now are, so the list is out of date: ' . implode(', ', $written));
     }
 
+    /**
+     * The scope of this guard is narrow on purpose, so no other instrument may cite it for a scope it does not read.
+     *
+     * `docs/gcc/tools/map_tests_to_ci_jobs.php` collects every `<Something>Test` token in a whole axis file -- 1,134 names, of which 79
+     * are in no file -- and its docblock used to say of them that "Every one of them names a test class that IS in the tree (held by
+     * `EveryTestACriterionNamesIsInTheTreeTest`)". That is true of the 105 criteria the tool is about and false of what the tool
+     * collects, and a reader of its JSON could not tell a criterion's missing evidence from a card's plan for one. Measured
+     * 2026-12-13: of the 79, exactly TWO are named on a criterion row, and both are the two entries in
+     * {@see NAMED_BUT_NOT_IN_THE_TREE}; the other 77 are prose proposals. The tool now reports the two groups under separate keys.
+     */
+    public function test_the_job_mapper_does_not_cite_this_guard_for_names_it_never_reads(): void
+    {
+        $mapper = (string) file_get_contents($this->root() . '/docs/gcc/tools/map_tests_to_ci_jobs.php');
+
+        $this->assertStringNotContainsString(
+            'Every one of them names a test class that IS in the tree',
+            $mapper,
+            'the mapper claims this guard covers every name it collects, and this guard reads only criterion rows',
+        );
+        $this->assertStringContainsString('names_an_acceptance_criterion_cites_that_are_in_no_file', $mapper);
+        $this->assertStringContainsString('names_only_a_cards_prose_proposes_and_that_are_in_no_file', $mapper);
+        $this->assertStringNotContainsString(
+            'classes_the_tracker_names_that_are_not_in_the_tree',
+            $mapper,
+            'the one undivided key is back, so the 77 proposals are mixed in with a criterion\'s missing evidence again',
+        );
+    }
+
     public function test_the_scan_fires_on_the_shape_it_describes_and_on_no_other(): void
     {
         $this->assertCount(

@@ -11923,6 +11923,30 @@ the four engine-independent facts: the second page is the second row, the report
 a caller that names no page gets the first, and an explicit `page` still wins. Its census keeps the four repositories
 honest -- a method in them that paginates without reading the page it declares is named by file and method.
 
+## Round 19, hundred and thirty-seventh pass -- an instrument cited a guard for a scope that guard refuses to read
+
+`docs/gcc/tools/map_tests_to_ci_jobs.php` said of the names it collects: "Every one of them names a test class that IS
+in the tree (held by `EveryTestACriterionNamesIsInTheTreeTest`)". True of the 105 criteria the tool is about, false of
+what the tool collects. Line 105 reads every `<Something>Test` token in a whole axis file; the guard reads only the
+`- [MET]`, `- [CODED]` and `- [MISSING]` rows, and says in its own docblock why -- a card's `(7) Tests` and
+`(10) Next coding task` name tests that do not exist yet on purpose, and firing on them would bury the real faults in
+eighty non-faults.
+
+Measured, read-only: **1,134 names collected, 79 in no file, of which exactly TWO are named on a criterion row** --
+`SettlementInStorefrontTest` (axis-a:302) and `PosOrderIdConcurrencyTest` (axis-d:313), both already in that guard's
+`NAMED_BUT_NOT_IN_THE_TREE` with the card's own sentence saying the test was never written. The other 77 are prose
+proposals. So there was no missing-evidence defect at all: the guard is green and right, and the fault was the tool
+telling a reader otherwise while mixing the two groups under one output key.
+
+The tool now records, per name, whether a criterion row names it, and reports
+`names_an_acceptance_criterion_cites_that_are_in_no_file` (2) separately from
+`names_only_a_cards_prose_proposes_and_that_are_in_no_file` (77). Run against the branch's green run 49019096874
+(`e1071846`, conclusion `success`) it maps **1,056** classes to the jobs that executed them. The withdrawn sentence is
+pinned: `EveryTestACriterionNamesIsInTheTreeTest::test_the_job_mapper_does_not_cite_this_guard_for_names_it_never_reads`
+fails if it returns or if the undivided key comes back, and was confirmed red against the uncorrected tool.
+
+The output JSON is not committed: nothing reads it, and it is a measurement of one run.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is
