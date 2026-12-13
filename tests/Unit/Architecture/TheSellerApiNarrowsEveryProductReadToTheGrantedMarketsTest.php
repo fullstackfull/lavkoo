@@ -109,7 +109,7 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
     }
 
     /**
-     * The rest of the surface, as measured rather than as hoped. Nineteen methods of ten other controllers reach a product, an
+     * The rest of the surface, as measured rather than as hoped. Sixteen methods of ten other controllers reach a product, an
      * order line or a row that hangs off one with the shop clause alone, and they are a separate increment: each needs its own
      * driven case, some read rows that carry no market of their own, and one (`ProductBarcodeSheetController::show`) is reached
      * by a signed link rather than by a token, so what should bound it is a different question.
@@ -117,7 +117,12 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
      * The list is a ratchet and not a blessing. It fails when it GROWS, so the next unbound read anywhere on this surface is red
      * in the commit that writes it; and it fails when it shrinks, so closing one means editing this list in the same commit.
      *
-     * Measured 2026-12-13 on this branch.
+     * Measured 2026-12-13 on this branch, and shortened by three the same day: the shop's REVIEW surface
+     * (`SellerController::shop_product_reviews`, `::shop_product_reviews_status`, `::shopProductReviewReply`) now asks
+     * `SellerMarketScope::narrowQuery()` of every product it reaches, driven in
+     * {@see \Tests\Feature\Security\SellerMarketRowBoundTest}. `SellerController::shop_info` is deliberately still here: its
+     * figures are a shop's rating, product count and order count as ONE number each, and whether a seller-centre header shows the
+     * shop's total or the granted market's is a question about what the screen means rather than a missing bound.
      *
      * @return list<string>
      */
@@ -133,10 +138,7 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
         'SellerAnalyticsController::activities',
         'SellerController::close_withdraw_request',
         'SellerController::getSellerInfo',
-        'SellerController::shopProductReviewReply',
         'SellerController::shop_info',
-        'SellerController::shop_product_reviews',
-        'SellerController::shop_product_reviews_status',
         'SellerController::withdraw_request_update',
         'SellerFinanceControlController::pricingPolicy',
         'SellerInventoryController::overview',

@@ -12502,6 +12502,44 @@ already-delivered refusal; each channel is now asked for a re-open its own list 
 criterion with both questions written out, and no switch was added, because until the owner answers, every surface keeps the answer
 it has today.
 
+## Round 19, hundred and forty-seventh pass -- the shop's reviews were the shop's, not the grant's (K-09, ratchet 19 -> 16)
+
+Round 19's hundred and forty-third pass left `TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest` holding a list of
+**nineteen** reads in the seller API v3 directory that reach a product and ask no market. That list is a ratchet: it fails when it
+grows and when it shrinks, so the only way to shorten it is to bind what it names. Three of the nineteen were the shop's review
+surface in `RestAPI/v3/seller/SellerController` -- the list, the approve-and-hide write, and the reply -- and all three reached a
+product by `ofSeller(sellerId: ...)` alone, which is the SHOP and not the grant. A token granted Saudi alone therefore read,
+approved and answered the reviews of that shop's Kuwaiti products: the `market_scope` gate decides whether to answer at all, and
+without a row bound the answer is still every market's.
+
+Five queries now ask `$this->markets->narrowQuery(...)`:
+
+| where | the query |
+|---|---|
+| `shop_product_reviews` | the search branch's `Product::...->pluck('id')`, which decides which products' reviews are listed |
+| `shop_product_reviews` | the plain list's `whereHas('product', ...)` |
+| `shop_product_reviews` | the searched list's `whereHas('product', ...)` -- a separate builder; only the first had been looked at |
+| `shop_product_reviews_status` | the `whereHas` of the approve-and-hide write |
+| `shopProductReviewReply` | the `whereHas` of the reply write |
+
+A sixth product query went away instead of being bound. `shop_product_reviews` opened with a whole
+`Product::where(['user_id' => ..., 'added_by' => 'seller'])->pluck('id')->toArray()` into `$product_ids`, and nothing below read
+that variable -- a table scan that answered nobody. It is deleted, not narrowed.
+
+Driven, not reasoned. `tests/Feature/Security/SellerMarketRowBoundTest` gained four cases -- the list, the searched list,
+approving another market's review, replying to one -- and the whole file is **71 tests / 286 assertions green**. The searched case
+uses the term `Product`, which matches BOTH fixture products' names, so what narrows the answer is the bound and not the search;
+with `search=a` the list came back empty for the uninteresting reason that the term matched nothing. Teeth: taking the bound off
+the status write turns `test_approving_a_review_of_another_market_changes_nothing` from 404 straight back to 200, and the
+controller was restored from a copy afterwards. The driven side needed a world, so `createTheReviewTables()` in
+`tests/Support/GrantsSellerMarkets` declares `reviews` and `review_replies` as production's own migrations declare them,
+`added_by` and `added_by_id` included, which the catalogue trait's older copy of `reviews` lacks.
+
+The architecture census is **30 tests / 131 assertions green with the ratchet three names shorter**, which is the proof rather
+than a side effect. `SellerController::shop_info` is deliberately left on the list: whether a seller-centre header shows the
+shop's own total or the granted market's is a question about what the screen MEANS, and narrowing a query is not how a session
+answers that. Sixteen reads of the directory's other controllers remain, named one by one in the test's own constant.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is

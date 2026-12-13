@@ -49,6 +49,11 @@ class SellerMarketRowBoundTest extends TestCase
     /** A product in a market no test grants, priced and stocked so a figure of it is unmistakable in any total. */
     private const PRODUCT_OUTSIDE = 977;
 
+    /** The review of the product inside the grant, and the one of the product outside it. */
+    private const REVIEW_INSIDE = 9551;
+
+    private const REVIEW_OUTSIDE = 9771;
+
     private const PRODUCT_INSIDE = 955;
 
     /** The restock request of the product in the ungranted market: the only row of the three restock endpoints that names it. */
@@ -75,9 +80,17 @@ class SellerMarketRowBoundTest extends TestCase
         $this->createTheSellerLedger();
         $this->createTheDigitalCatalogueTables();
         $this->createTheSellerCentreTables();
+        $this->createTheReviewTables();
 
         $this->insertSellerProduct(id: self::PRODUCT_INSIDE, sellerId: self::SELLER, market: 'SA', stock: 5, unitPrice: 10);
         $this->insertSellerProduct(id: self::PRODUCT_OUTSIDE, sellerId: self::SELLER, market: self::UNGRANTED_MARKET, stock: 777, unitPrice: 99999);
+
+        // One review on each of the shop's two products. A review carries no market of its own, so which of these a token reaches
+        // is decided entirely by the product the endpoint reads through.
+        DB::table('reviews')->insert([
+            ['id' => self::REVIEW_INSIDE, 'product_id' => self::PRODUCT_INSIDE, 'customer_id' => 1, 'comment' => 'in the grant', 'rating' => 5, 'status' => 1],
+            ['id' => self::REVIEW_OUTSIDE, 'product_id' => self::PRODUCT_OUTSIDE, 'customer_id' => 1, 'comment' => 'outside the grant', 'rating' => 1, 'status' => 1],
+        ]);
     }
 
     protected function tearDown(): void
@@ -215,6 +228,78 @@ class SellerMarketRowBoundTest extends TestCase
             [self::PRODUCT_INSIDE],
             array_column((array) $answer->json('products'), 'id'),
             "products/{$list} must hold the granted market and nothing else",
+        );
+    }
+
+    /**
+     * The shop's review surface: a list and two writes, each of which reached a review through the shop clause alone
+     * (`Product::ofSeller()`, or `added_by`/`user_id` written out), so a token granted one market read and altered the reviews of
+     * the shop's products in every other market. A review hangs off a product and carries no market itself, which is why these
+     * three could not be closed by the route gate: the gate refuses a request that NAMES an ungranted market and this one names
+     * none.
+     */
+    public function test_the_review_list_holds_only_the_granted_markets_reviews(): void
+    {
+        $this->grantSaudiAlone();
+
+        $answer = $this->sellerApi('get', 'shop-product-reviews?limit=50&offset=1');
+
+        $answer->assertStatus(200);
+        $this->assertSame(
+            [self::REVIEW_INSIDE],
+            array_column((array) $answer->json('reviews'), 'id'),
+            'the review list must hold the granted market and nothing else',
+        );
+    }
+
+    /**
+     * The same list with a search term, which is a second query of its own and had the same hole twice over: the product-id list
+     * the term is resolved to, and the `whereHas` the reviews are read through. The term is a word in BOTH products' names
+     * (`insertSellerProduct` names them "Product <id>"), so what narrows the answer is the bound and not the search.
+     */
+    public function test_the_searched_review_list_holds_only_the_granted_markets_reviews(): void
+    {
+        $this->grantSaudiAlone();
+
+        $answer = $this->sellerApi('get', 'shop-product-reviews?limit=50&offset=1&search=Product');
+
+        $answer->assertStatus(200);
+        $this->assertSame(
+            [self::REVIEW_INSIDE],
+            array_column((array) $answer->json('reviews'), 'id'),
+            'the searched review list must hold the granted market and nothing else',
+        );
+    }
+
+    public function test_approving_a_review_of_another_market_changes_nothing(): void
+    {
+        $this->grantSaudiAlone();
+
+        $this->sellerApi('get', 'shop-product-reviews-status?id=' . self::REVIEW_INSIDE . '&status=0')->assertStatus(200);
+        $this->assertSame(0, (int) DB::table('reviews')->where('id', self::REVIEW_INSIDE)->value('status'));
+
+        $this->sellerApi('get', 'shop-product-reviews-status?id=' . self::REVIEW_OUTSIDE . '&status=0')->assertStatus(404);
+        $this->assertSame(
+            1,
+            (int) DB::table('reviews')->where('id', self::REVIEW_OUTSIDE)->value('status'),
+            "a review of a market outside the grant keeps the status it had",
+        );
+    }
+
+    public function test_replying_to_a_review_of_another_market_writes_no_reply(): void
+    {
+        $this->grantSaudiAlone();
+
+        $this->sellerApi('post', 'shop-product-reviews-reply', ['review_id' => self::REVIEW_INSIDE, 'reply_text' => 'thank you'])
+            ->assertStatus(200);
+        $this->assertSame(1, DB::table('review_replies')->where('review_id', self::REVIEW_INSIDE)->count());
+
+        $this->sellerApi('post', 'shop-product-reviews-reply', ['review_id' => self::REVIEW_OUTSIDE, 'reply_text' => 'thank you'])
+            ->assertStatus(404);
+        $this->assertSame(
+            0,
+            DB::table('review_replies')->where('review_id', self::REVIEW_OUTSIDE)->count(),
+            'a reply is not written to a review of a market the token cannot read',
         );
     }
 

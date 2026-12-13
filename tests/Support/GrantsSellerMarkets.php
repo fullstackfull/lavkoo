@@ -161,7 +161,7 @@ trait GrantsSellerMarkets
 
         foreach ([
             'digital_product_authors', 'digital_product_publishing_houses', 'product_seos', 'product_tag', 'tags', 'translations',
-            'system_tax_setups', 'product_vat_taxes', 'reviews', 'vendor_payout_requests', 'stock_clearance_products', 'stock_clearance_setups',
+            'system_tax_setups', 'product_vat_taxes', 'reviews', 'review_replies', 'vendor_payout_requests', 'stock_clearance_products', 'stock_clearance_setups',
             'publishing_houses', 'authors', 'brands', 'taxables', 'taxes',
         ] as $table) {
             Schema::dropIfExists($table);
@@ -533,6 +533,45 @@ trait GrantsSellerMarkets
      * surfaces that throw before they reach a query stays green whether the narrowing is there or not. These are the columns the
      * controllers and the models actually read, so each screen runs to its answer and the rows in it can be counted.
      */
+    /**
+     * The review tables, as production declares them.
+     *
+     * `reviews` hangs off a product and carries NO market and no seller of its own, so the three review endpoints of
+     * `SellerController` have to reach the product to answer whose market a review is in -- which is why they are driven here and
+     * not left to the source census. `review_replies` is exactly
+     * {@see database/migrations/2024_05_20_133216_create_review_replies_table.php}, `added_by` and `added_by_id` included:
+     * `shopProductReviewReply` writes both, and the copy of this table in `BuildsProductCatalog` declares neither, so a reply
+     * driven against that one would fail on the column rather than on the bound.
+     */
+    protected function createTheReviewTables(): void
+    {
+        Schema::dropIfExists('reviews');
+        Schema::dropIfExists('review_replies');
+
+        Schema::create('reviews', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('product_id')->nullable();
+            $table->unsignedBigInteger('customer_id')->nullable();
+            $table->unsignedBigInteger('delivery_man_id')->nullable();
+            $table->unsignedBigInteger('order_id')->nullable();
+            $table->text('comment')->nullable();
+            $table->json('attachment')->nullable();
+            $table->integer('rating')->default(5);
+            $table->boolean('status')->default(true);
+            $table->boolean('is_saved')->default(false);
+            $table->timestamps();
+        });
+
+        Schema::create('review_replies', function (Blueprint $table) {
+            $table->id();
+            $table->integer('review_id');
+            $table->integer('added_by_id')->nullable();
+            $table->string('added_by');
+            $table->text('reply_text')->nullable();
+            $table->timestamps();
+        });
+    }
+
     protected function createTheSellerCentreTables(): void
     {
         foreach (self::SELLER_CENTRE_TABLES as $table) {
@@ -819,7 +858,7 @@ trait GrantsSellerMarkets
         Schema::dropIfExists('vendor_ledger_entries');
         foreach ([
             'digital_product_authors', 'digital_product_publishing_houses', 'product_seos', 'product_tag', 'tags', 'translations',
-            'system_tax_setups', 'product_vat_taxes', 'reviews', 'vendor_payout_requests', 'stock_clearance_products', 'stock_clearance_setups',
+            'system_tax_setups', 'product_vat_taxes', 'reviews', 'review_replies', 'vendor_payout_requests', 'stock_clearance_products', 'stock_clearance_setups',
             'digital_product_variations', 'publishing_houses', 'authors', 'brands', 'taxables', 'taxes',
         ] as $table) {
             Schema::dropIfExists($table);

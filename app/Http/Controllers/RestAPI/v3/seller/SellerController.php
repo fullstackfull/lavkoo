@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\RestAPI\v3\seller;
 
 use App\Contracts\Repositories\OrderRepositoryInterface;
+use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\PayoutService;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\ReviewRepositoryInterface;
@@ -53,6 +54,7 @@ class SellerController extends Controller
         private readonly ProductRepositoryInterface $productRepo,
         private readonly ReviewRepositoryInterface  $reviewRepo,
         private readonly WithdrawRequestService     $withdrawRequestService,
+        private readonly SellerMarketScope          $markets,
     )
     {
     }
@@ -90,15 +92,14 @@ class SellerController extends Controller
     public function shop_product_reviews(Request $request):JsonResponse
     {
         $seller = $request->seller;
-        $product_ids = Product::where(['user_id' => $seller['id'], 'added_by' => 'seller'])->pluck('id')->toArray();
 
         if ($request->has('search')) {
             $key = searchTerms($request['search']);
-            $product_id = Product::where('added_by', 'seller')->where('user_id', $seller->id)->where(function ($q) use ($key) {
+            $product_id = $this->markets->narrowQuery(Product::where('added_by', 'seller')->where('user_id', $seller->id)->where(function ($q) use ($key) {
                 foreach ($key as $value) {
                     $q->where('name', 'like', "%{$value}%");
                 }
-            })->pluck('id')->toArray();
+            }))->pluck('id')->toArray();
             $product_id = !empty($product_id) ? $product_id : [0];
 
             $customer_id = User::where(function ($q) use ($key) {
@@ -109,7 +110,7 @@ class SellerController extends Controller
             })->pluck('id')->toArray();
 
             $reviews = Review::whereHas('product', function ($query) use ($seller) {
-                $query->where('added_by', 'seller')->where('user_id', $seller->id);
+                $this->markets->narrowQuery($query->where('added_by', 'seller')->where('user_id', $seller->id));
             })
                 ->with(['product', 'reply'])
                 ->when($product_id, function ($query) use ($product_id, $customer_id) {
@@ -131,7 +132,7 @@ class SellerController extends Controller
                 });
         } else {
             $reviews = Review::with(['product', 'customer', 'reply'])->whereHas('product', function ($query) use ($seller) {
-                $query->where('user_id', $seller->id)->where('added_by', 'seller');
+                $this->markets->narrowQuery($query->where('user_id', $seller->id)->where('added_by', 'seller'));
             })
                 ->when(($request['product_id'] != null && $request['product_id'] != 0), function ($query) use ($request) {
                     $query->where('product_id', $request['product_id']);
@@ -165,7 +166,10 @@ class SellerController extends Controller
     public function shopProductReviewReply(Request $request): JsonResponse
     {
         $seller = $request->seller;
-        if (!Review::whereHas('product', fn ($query) => $query->ofSeller(sellerId: $seller['id']))->whereKey($request['review_id'])->exists()) {
+        if (!Review::whereHas(
+            'product',
+            fn ($query) => $this->markets->narrowQuery($query->ofSeller(sellerId: $seller['id'])),
+        )->whereKey($request['review_id'])->exists()) {
             return $this->recordNotFound(code: 'review', message: 'review_not_found');
         }
 
@@ -197,7 +201,10 @@ class SellerController extends Controller
     {
         // A review that has since been deleted used to fatal here rather than answer, so the app
         // received a 500 HTML page in place of a JSON error it could show.
-        $review = Review::whereHas('product', fn ($query) => $query->ofSeller(sellerId: $request->seller['id']))->find($request['id']);
+        $review = Review::whereHas(
+            'product',
+            fn ($query) => $this->markets->narrowQuery($query->ofSeller(sellerId: $request->seller['id'])),
+        )->find($request['id']);
         if (!$review) {
             return $this->recordNotFound(code: 'review', message: 'review_not_found');
         }
