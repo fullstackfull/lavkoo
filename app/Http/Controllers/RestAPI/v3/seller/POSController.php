@@ -298,17 +298,29 @@ class POSController extends Controller
         return response()->json($data, 200);
     }
 
+    /**
+     * Whether the cart holds a digital product, which decides whether a walk-in sale has to name a customer.
+     *
+     * `$cartIDs = [$cart['id']]` OVERWROTE the list on every pass, so only the LAST line of the cart was ever examined: a cart of
+     * [a digital book, a bottle of water] in that order was answered "no digital product" and sold to a nameless walk-in. The gate
+     * exists because the file has to be sent somewhere -- a sale with no customer has no address, which is the crash of 2026-12-12
+     * (`All three tills 500 after a committed digital sale when the customer has no e-mail`) seen from the other side.
+     *
+     * The count is held to the markets the token was granted (K-09), like every other read of a posted product id on this surface:
+     * a product this token may not read is not a product whose type can decide anything here. A sale naming one is refused outright
+     * a few lines on, by `cartRefusalResponse()`.
+     */
     public function isDigitalProductExist($cartList, int|string $sellerId): bool
     {
         $cartIDs = [];
         $isDigitalProduct = false;
         foreach ($cartList as $cart) {
             if (is_array($cart)) {
-                $cartIDs = [$cart['id']];
+                $cartIDs[] = $cart['id'];
             }
         }
 
-        if (!empty($cartIDs) && Product::ofSeller(sellerId: $sellerId)->whereIn('id', $cartIDs)->where(['product_type' => 'digital'])->count() > 0) {
+        if (!empty($cartIDs) && $this->markets->narrowQuery(Product::ofSeller(sellerId: $sellerId))->whereIn('id', $cartIDs)->where(['product_type' => 'digital'])->count() > 0) {
             $isDigitalProduct = true;
         }
         return $isDigitalProduct;
@@ -351,7 +363,7 @@ class POSController extends Controller
             ]);
         }
 
-        $isDigitalProduct = self::isDigitalProductExist(cartList: $carts, sellerId: $seller->id);
+        $isDigitalProduct = $this->isDigitalProductExist(cartList: $carts, sellerId: $seller->id);
         if ($customerId == 0 && $isDigitalProduct) {
             return response()->json([
                 'checkProductTypeForWalkingCustomer' => true,
@@ -629,9 +641,17 @@ class POSController extends Controller
         return null;
     }
 
+    /**
+     * The cart line's product, within the markets the token was granted (K-09), or null.
+     *
+     * The one read both the line writer and `cartRefusalResponse()` reach a product through, so the bound is asked once and the
+     * refusal is the one already written: a product outside the grant comes back null and the sale is answered
+     * `product_not_available`, which is the same answer a product that is not there earns. The grant and not the working market,
+     * for the reason `get_product_by_barcode` gives: a cart line names a product id the caller already holds.
+     */
     private function ownedCartProduct(array $cartItem, int|string $sellerId): ?Product
     {
-        return Product::ofSeller(sellerId: $sellerId)->where(['id' => $cartItem['id']])->with(['digitalVariation', 'clearanceSale' => function ($query) {
+        return $this->markets->narrowQuery(Product::ofSeller(sellerId: $sellerId)->where(['id' => $cartItem['id']]))->with(['digitalVariation', 'clearanceSale' => function ($query) {
             return $query->active();
         }])->withCount('reviews')->first();
     }

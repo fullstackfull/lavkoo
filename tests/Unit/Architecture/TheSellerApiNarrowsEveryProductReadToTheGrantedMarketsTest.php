@@ -217,7 +217,7 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
     }
 
     /**
-     * The rest of the surface, as measured rather than as hoped. Twelve methods of eight other controllers reach a product, an
+     * The rest of the surface, as measured rather than as hoped. Nine methods of seven other controllers reach a product, an
      * order line or a row that hangs off one with the shop clause alone, and they are a separate increment: each needs its own
      * driven case, some read rows that carry no market of their own, and one (`ProductBarcodeSheetController::show`) is reached
      * by a signed link rather than by a token, so what should bound it is a different question.
@@ -237,12 +237,22 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
      * figures are a shop's rating, product count and order count as ONE number each, and whether a seller-centre header shows the
      * shop's total or the granted market's is a question about what the screen means rather than a missing bound.
      *
+     * Shortened by three more the same day, which were the TILL: `POSCartController::getTaxAmountCart`,
+     * `POSController::isDigitalProductExist` and `::ownedCartProduct` each reached a product by a POSTED id, so each now asks
+     * `narrowQuery()` -- the grant and not the working market, for the reason `POSController::get_product_by_barcode` gives
+     * beside its own bound: a cart line names a product id the caller already holds, as a barcode does, where `product_list`
+     * offers a shelf and is held to the one market the till is open in. The nine that remain are three kinds, and a reader
+     * should not have to re-derive which: `SellerController::close_withdraw_request` and `::withdraw_request_update` read a
+     * WithdrawRequest and not a product at all -- the same measurement artefact as the two order reads above, because
+     * `ofSeller(` is a scope both tables carry; six (`shop_info`, `getSellerInfo`, `SellerAnalyticsController::activities`,
+     * `SellerFinanceControlController::pricingPolicy`, `SellerInventoryController::overview`, which already answers a
+     * `perMarket()` block beside its totals, and `SellerReturnController::productNames`, whose ids come from the seller's own
+     * return rows) are one figure per shop, where the bound is the question about meaning stated above; and the signed-link
+     * sheet is its own question.
+     *
      * @return list<string>
      */
     private const STILL_UNBOUND_ELSEWHERE = [
-        'POSCartController::getTaxAmountCart',
-        'POSController::isDigitalProductExist',
-        'POSController::ownedCartProduct',
         'ProductBarcodeSheetController::show',
         'SellerAnalyticsController::activities',
         'SellerController::close_withdraw_request',
@@ -275,7 +285,7 @@ class TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest extends TestCas
         $this->assertSame(
             self::STILL_UNBOUND_ELSEWHERE,
             $measured,
-            'the unbound reads of the seller API are exactly the twelve this test records: a new one is a gap of this commit, '
+            'the unbound reads of the seller API are exactly the nine this test records: a new one is a gap of this commit, '
             . 'and one that is gone is a line to delete from the list in the commit that closed it',
         );
     }

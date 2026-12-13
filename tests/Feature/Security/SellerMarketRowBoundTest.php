@@ -65,6 +65,9 @@ class SellerMarketRowBoundTest extends TestCase
 
     private const PRODUCT_INSIDE = 955;
 
+    /** A second product of the granted market, so a cart can hold a digital line that is not its last line. */
+    private const SECOND_PRODUCT_INSIDE = 956;
+
     /** The restock request of the product in the ungranted market: the only row of the three restock endpoints that names it. */
     private const RESTOCK_OUTSIDE = 8801;
 
@@ -1399,6 +1402,116 @@ class SellerMarketRowBoundTest extends TestCase
             array_column((array) $this->sellerApi('get', 'pos/product-list?limit=50&offset=1&name=Product')->json('products'), 'id'),
             'and a search in the till is bound too',
         );
+    }
+
+    /**
+     * The three reads the till takes through a POSTED id, which the bound had been put on none of: pricing a cart, deciding whether
+     * a sale needs a customer, and selling. The grant and not the working market, for the reason the scan gives beside its own
+     * bound -- a cart line names a product id the caller already holds, as a barcode does.
+     */
+    public function test_the_tills_cart_is_priced_only_within_the_granted_markets(): void
+    {
+        $this->grantSaudiAlone();
+
+        $refused = $this->sellerApi('post', 'pos/get-tax-amount', $this->tillCart([self::PRODUCT_OUTSIDE]));
+
+        $this->assertSame(404, $refused->getStatusCode(), 'a cart line of another market is not priced');
+        $this->assertNull($refused->json('modified_cart'), 'and no line of it comes back priced');
+        $this->assertStringNotContainsString('99999', $refused->getContent(), 'and no price of another market is quoted');
+
+        $priced = $this->sellerApi('post', 'pos/get-tax-amount', $this->tillCart([self::PRODUCT_INSIDE]));
+
+        $this->assertSame(200, $priced->getStatusCode(), 'the granted market is still priced exactly as it was');
+        $this->assertSame([self::PRODUCT_INSIDE], array_column((array) $priced->json('modified_cart'), 'id'));
+    }
+
+    public function test_a_till_sale_of_another_markets_product_writes_nothing(): void
+    {
+        $this->grantSaudiAlone();
+        $before = [DB::table('orders')->count(), DB::table('order_details')->count()];
+
+        $answer = $this->sellerApi('post', 'pos/place-order', [
+            'customer_id' => 0, 'payment_method' => 'cash', 'paid_amount' => 999999,
+            'cart' => [$this->tillLine(self::PRODUCT_OUTSIDE)], 'modified_cart' => [$this->tillLine(self::PRODUCT_OUTSIDE)],
+        ]);
+
+        $this->assertTrue((bool) $answer->json('product_not_available'), 'a product of another market is not sellable at this till');
+        $this->assertSame(
+            $before,
+            [DB::table('orders')->count(), DB::table('order_details')->count()],
+            'and no order and no line is written for it',
+        );
+        $this->assertSame(777, (int) DB::table('products')->where('id', self::PRODUCT_OUTSIDE)->value('current_stock'), 'its stock is untouched');
+    }
+
+    /**
+     * The walk-in gate asks whether the cart holds a DIGITAL product, because a file has to be sent somewhere and a sale with no
+     * customer has no address. Two things were wrong with the asking: it examined only the last line of the cart, and it examined
+     * products of markets the token may not read.
+     */
+    public function test_a_digital_line_that_is_not_the_last_line_still_makes_the_till_ask_for_a_customer(): void
+    {
+        $this->grantSaudiAlone();
+        DB::table('products')->where('id', self::PRODUCT_INSIDE)->update(['product_type' => 'digital']);
+        $this->insertSellerProduct(id: self::SECOND_PRODUCT_INSIDE, sellerId: self::SELLER, market: 'SA', stock: 5, unitPrice: 10);
+        $before = [DB::table('orders')->count(), DB::table('order_details')->count()];
+
+        $lines = [$this->tillLine(self::PRODUCT_INSIDE), $this->tillLine(self::SECOND_PRODUCT_INSIDE)];
+        $answer = $this->sellerApi('post', 'pos/place-order', [
+            'customer_id' => 0, 'payment_method' => 'cash', 'paid_amount' => 999999, 'cart' => $lines, 'modified_cart' => $lines,
+        ]);
+
+        $this->assertTrue(
+            (bool) $answer->json('checkProductTypeForWalkingCustomer'),
+            'a digital product in any position of the cart makes a nameless sale ask for a customer, not only in the last',
+        );
+        $this->assertSame(
+            $before,
+            [DB::table('orders')->count(), DB::table('order_details')->count()],
+            'and nothing is sold: the gate is above the write, so a cart that has to name a customer writes no order',
+        );
+    }
+
+    public function test_the_type_of_a_product_in_another_market_decides_nothing_at_the_till(): void
+    {
+        $this->grantSaudiAlone();
+        DB::table('products')->where('id', self::PRODUCT_OUTSIDE)->update(['product_type' => 'digital']);
+
+        $answer = $this->sellerApi('post', 'pos/place-order', [
+            'customer_id' => 0, 'payment_method' => 'cash', 'paid_amount' => 999999,
+            'cart' => [$this->tillLine(self::PRODUCT_OUTSIDE)], 'modified_cart' => [$this->tillLine(self::PRODUCT_OUTSIDE)],
+        ]);
+
+        $this->assertNull(
+            $answer->json('checkProductTypeForWalkingCustomer'),
+            'the till does not read the type of a product this token may not read: answering this says the cart holds a digital '
+            . 'product, which is a fact about a row of another market',
+        );
+        $this->assertTrue((bool) $answer->json('product_not_available'), 'the sale is refused for what it is: a product this till cannot sell');
+    }
+
+    /**
+     * The cart line shape the seller app's till posts, as `SellerApiPosOwnershipTest` records it: `extra_discount_type` is the
+     * closed pair the app's own dropdown offers, and the line carries the figures `getOrderDetailsAddData()` reads.
+     *
+     * @param list<int> $productIds
+     * @return array<string, mixed>
+     */
+    private function tillCart(array $productIds): array
+    {
+        return [
+            'cart' => array_map(fn (int $productId): array => $this->tillLine($productId), $productIds),
+            'coupon_discount_amount' => 0, 'extra_discount' => 0, 'extra_discount_type' => 'amount',
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function tillLine(int $productId): array
+    {
+        return [
+            'id' => $productId, 'quantity' => 1, 'variant' => null, 'variant_key' => null, 'digital_variation_price' => 0,
+            'price' => 10, 'discounted_price' => 10, 'discount' => 0, 'applied_tax_amount' => 0, 'variation' => [],
+        ];
     }
 
     /** The rendered contents of the spreadsheet a request downloaded: what the file would actually carry. */

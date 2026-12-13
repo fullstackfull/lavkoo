@@ -12854,6 +12854,71 @@ reasoning sits there and not only in the section's block comment, where the next
 `test_the_two_that_ship_on_still_carry_the_reason_beside_the_line` is renamed, because there are three. 4 tests /
 15 assertions, the same counts the tracker cites.
 
+## Round 19, hundred and fifty-fifth pass -- the till's three posted ids, and the gate that read only the last line of a cart
+
+`TheSellerApiNarrowsEveryProductReadToTheGrantedMarketsTest::STILL_UNBOUND_ELSEWHERE` is a ratchet, and its first three
+names were the TILL: `POSCartController::getTaxAmountCart` priced a cart of posted ids with `Product::ofSeller()` alone,
+`POSController::isDigitalProductExist` counted the digital ones among them the same way, and `::ownedCartProduct` is the one
+read that both the line writer and the sale's own refusal reach a product through. So a token granted Saudi Arabia alone
+priced, and SOLD at a counter, a product of a market it could not read anywhere else on this API.
+
+**Which bound, and why it was not a preference.** A till is the one surface where the whole grant and the working market are
+different questions, and the file answers it twice already, in its own comments: `get_product_by_barcode` asks
+`narrowQuery()` -- the grant -- because "a barcode is a product id by another name", while `product_list` asks
+`narrowToTheWorkingMarket()` because without it "a till open in Dubai offered Riyadh's shelf". A cart line names a product
+id the caller already holds, exactly as a scan does; a list OFFERS a shelf. So all three take the grant, and the rule a
+reader can carry away is the distinction and not the three call sites: what the till OFFERS is held to the one market it is
+open in, what it is HANDED is held to the grant.
+
+**No new refusal was invented, because each one already had the right one.** `getTaxAmountCart` compares the rows it got
+with the ids it was posted and answers 404 `product_not_found` when they differ -- so a narrowed read refuses the cart
+rather than quietly leaving a line out of the tax, which would be a wrong total. `cartRefusalResponse()` answers
+`product_not_available` on a null product, which is what a product that is not there already earns, and it sits above the
+stock take, the wallet and the order write, so the refused sale leaves the shelf, the balance and the books where they were.
+`isDigitalProductExist`'s count decides whether a nameless walk-in sale is refused; narrowed, the type of a row this token
+may not read decides nothing, and the sale naming it is refused a few lines on for what it is.
+
+**The same read showed a second defect, older than the bound.** `isDigitalProductExist` built its id list as
+
+```php
+foreach ($cartList as $cart) {
+    if (is_array($cart)) {
+        $cartIDs = [$cart['id']];     // overwrites, every pass
+    }
+}
+```
+
+so only the LAST line of a cart was ever examined: a cart of [a digital book, a bottle of water] in that order was answered
+"no digital product" and sold to a nameless walk-in. That gate exists because a digital file has to be sent somewhere, which
+is the 500 of 2026-12-12 (`All three tills 500 after a committed digital sale when the customer has no e-mail`) seen from
+the other side -- that pass stopped the crash after the sale, and this one stops the sale that has nowhere to send the file.
+One character class, `$cartIDs[] =`.
+
+**Checks, and the teeth.** Four driven cases in `Tests\Feature\Security\SellerMarketRowBoundTest`, beside the existing till
+case. Each was proved by MUTATION, one at a time, the file restored from the untouched source after each: the tax endpoint
+unbound prices the ungranted market's product and the 99999 figure comes back (`test_the_tills_cart_is_priced_only_within_
+the_granted_markets` red); the cart-line read unbound sells it and writes the order and the line
+(`test_a_till_sale_of_another_markets_product_writes_nothing` red); the digital count unbound answers
+`checkProductTypeForWalkingCustomer` for a product of another market, which is a fact about a row the token may not read
+(`test_the_type_of_a_product_in_another_market_decides_nothing_at_the_till` red); and the overwriting loop put back lets the
+digital line through (`test_a_digital_line_that_is_not_the_last_line_still_makes_the_till_ask_for_a_customer` red). All four
+red as they must be, measured and printed rather than reasoned about.
+
+`SellerMarketRowBoundTest` with the five POS suites that drive these same two routes -- `SellerApiPosOwnershipTest`,
+`PosOrderRecordsItsMarketTest`, `TheTillPricesItsCartInItsOwnMarketTest`, `TheTillsReceiptAndHeldCartsPrintTheirOwnMoneyTest`
+and `PosSingleCompanyTest` -- **157 tests, 673 assertions, 0 failures**, which is where the loop fix had to be looked at
+rather than assumed: it REFUSES carts that went through before, and nothing in the suite was resting on the broken reading.
+
+**The ratchet went twelve to nine, and now says what the nine ARE.** It fails when it shrinks as well as when it grows, so
+the three names came off in this commit. Its docblock no longer leaves the remainder as a count: two
+(`SellerController::close_withdraw_request`, `::withdraw_request_update`) read a `WithdrawRequest` and not a product at all,
+the same measurement artefact as the two order reads of the pass before, because `ofSeller(` is a scope both tables carry;
+six are one figure per shop where the bound is a question about what the screen MEANS, and one of those six
+(`SellerInventoryController::overview`) already answers a `perMarket()` block beside its totals, while another
+(`SellerReturnController::productNames`) is handed ids that come from the seller's own return rows; and
+`ProductBarcodeSheetController::show` is reached by a signed link rather than a token, so there is no principal to ask for a
+grant. A reader should not have to re-derive that, and now does not.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is

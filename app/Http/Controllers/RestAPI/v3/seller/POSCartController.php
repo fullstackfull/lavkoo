@@ -8,7 +8,9 @@ use App\Contracts\Repositories\PasswordResetRepositoryInterface;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\StorageRepositoryInterface;
 use App\Http\Controllers\Controller;
+use App\Models\Product;
 use App\Services\CartService;
+use App\Services\Marketplace\SellerMarketScope;
 use App\Services\PasswordResetService;
 use App\Traits\API\v3\VendorPOSManagement;
 use App\Traits\CustomerTrait;
@@ -35,6 +37,7 @@ class POSCartController extends Controller
      * @param StorageRepositoryInterface $storageRepo
      * @param PasswordResetService $passwordResetService
      * @param CustomerRepositoryInterface $customerRepo
+     * @param SellerMarketScope $markets
      */
     public function __construct(
 
@@ -44,6 +47,7 @@ class POSCartController extends Controller
         private readonly StorageRepositoryInterface                 $storageRepo,
         private readonly PasswordResetService                       $passwordResetService,
         private readonly CustomerRepositoryInterface                $customerRepo,
+        private readonly SellerMarketScope                          $markets,
     )
     {
     }
@@ -69,7 +73,13 @@ class POSCartController extends Controller
 
         if ($request['cart']) {
             $productIds = collect($request['cart'])->pluck('id')->toArray();
-            $products = \App\Models\Product::ofSeller(sellerId: $request->seller->id)->whereIn('id', $productIds)
+            // Held to the markets the token was granted (K-09). The ids are POSTED -- `collect($request['cart'])->pluck('id')` --
+            // so this is the scan's question and not the shelf's: `get_product_by_barcode` asks `narrowQuery()` because a barcode is
+            // a product id by another name, while `product_list` asks `narrowToTheWorkingMarket()` because a till open in Dubai must
+            // not offer Riyadh's shelf. A cart line names a product the caller already holds, so the bound is the whole grant.
+            // Nothing else here changes: the count check below already answers `product_not_found` when fewer rows come back than
+            // ids were posted, so a line of a market this token may not read is refused rather than silently left out of the tax.
+            $products = $this->markets->narrowQuery(Product::ofSeller(sellerId: $request->seller->id)->whereIn('id', $productIds))
                 ->with(['digitalVariation', 'category' => function ($query) {
                     return $query->with(['taxVats' => function ($query) {
                         return $query->with(['tax'])->wherehas('tax', function ($query) {
