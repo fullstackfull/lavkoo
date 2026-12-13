@@ -13310,12 +13310,15 @@ first whole-suite measurement of the same instrument: **28,151 tests, 500 number
 475 of them the verdict**, classified into five shapes. All five are closed -- the `AS` alias read back quoted and
 SQLite's `excluded` (pass 154), the double-quoted string literal (`9f4be34e`), the alias declared by juxtaposition and
 the eleven columns no fixture declared (`59381c2b`) -- and the sixth shape the card was watching for **does not exist**.
-No job of run 49173047884 is red.
+No job of run 49173047884 has failed.
 
-The fourth shard, `SQLite (PHP 8.3, storefront-security-channels)`, was still running when this was written. It is the
-8.2 shard's selection on the other PHP minor, whose twin is green, so nothing here rests on it; if it reports red it is a
-PHP-version difference and a finding of its own, and this paragraph is where a reader should look first. **Its job id is
-deliberately not cited anywhere**, for the reason the next paragraph gives.
+The fourth shard, `SQLite (PHP 8.3, storefront-security-channels)` (job 151268083518), was still running when this was
+first written. It finished green at 23:42 -- **13,097 tests / 80,719 assertions / 0 failures / 34 skipped /
+01:09:14.534**, the same counts as its 8.2 twin on the same selection -- so the verdict is now measured on both PHP
+minors and there is no PHP-version difference to find. Its job id was deliberately not cited while it was unfinished,
+for the reason the next paragraph gives; it is cited now that it has finished, which is why the record holds 328 ids
+rather than 327. Eight MySQL and MariaDB jobs of that run were still in progress at 23:45, none of them failed; each is
+a narrower selection of the same suite, so neither the card nor this pass rests on them.
 
 **What one MET flip cost, which is the part worth recording.** Flipping axis-m:429 from CODED to MET turned five guards
 red, and every one of them had a named one-command fix rather than an editing job:
@@ -13328,8 +13331,10 @@ red, and every one of them had a named one-command fix rather than an editing jo
 - `EveryCiIdTheTrackerCitesIsRealAndGreenTest` -- `php docs/gcc/tools/collect_cited_ci_ids.php --since=docs/gcc/cited-ci-ids.json`
   asked GitHub about the newly cited ids. **It then refused the first attempt, and was right to:**
   `151268083518 is a JOB that had not finished when it was cited, which is not evidence of anything`. An unfinished RUN may
-  be cited beside a finished green job of its own; an unfinished JOB may not be cited at all. So the fourth shard is named
-  by its shard name and not by its id, and the record holds **327** ids with nothing in `not_found`.
+  be cited beside a finished green job of its own; an unfinished JOB may not be cited at all. So the fourth shard was first
+  named by its shard name alone and the record held **327** ids; once the job finished green its id was cited and the record
+  re-collected to **328**, nothing in `not_found` either time. The guard was right twice: it refused the id that proved
+  nothing, and it accepted the same id once it did.
 
 **Checks.** `tests/Unit/Ci` + `tests/Unit/Architecture` after all four documents were corrected: **966 tests / 79,101
 assertions / 0 failures / 150 skipped / 01:25.169**, against the five failures the flip caused. The local net's own file

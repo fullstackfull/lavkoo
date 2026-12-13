@@ -9,10 +9,12 @@ Written 2026-12-13. Every push made on this branch was read back from GitHub bef
 gh api repos/fullstackfull/lavkoo/git/ref/heads/claude/r20-the-stock-census-main-went-red-on-179717513021789 --jq '.object.sha'
 ```
 
-**`5366e5d7`** — this stretch's docs. The ones before it, each pushed and each read back the same way:
+**`8b95e37b`** — card 251's MET flip. The ones before it, each pushed and each read back the same way:
 
 | sha | what it was |
 |---|---|
+| `58758bdd` | the measured figures applied to pass 159 and the K-09 row, and this handoff |
+| `5366e5d7` | this stretch's docs |
 | `ae7b101c` | a shop's pricing history is read in the markets its token is granted |
 | `650fbaae` | the docs of the stretch before this one |
 | `acb6863c` | a refusal the seller product forms declare is the one a seller is shown |
@@ -85,8 +87,10 @@ narrowing the names alone would blank a name beside a figure that still counts t
 | `EverySellerProductFormRefusalIsTheOneItDeclaresTest` + neighbours + both localization dirs | 147 / 454 / 0, 00:31.287 |
 | the local net for this stretch's three files (`tests/Feature/Currency`, `Marketing`, `Security`, `Wallet`, `tests/Unit/Architecture`, `Ci`) | **6,840 / 102,065 / 0 failures / 168 skipped / 16:45.684** |
 | `git status` after that run | empty — `resources/lang` put back |
-| gates against `5366e5d7` | leak-guard, arabic-review-guard, language-files-unchanged all green; documentation-only `false` |
+| gates against `5366e5d7`, `58758bdd` and `8b95e37b` | leak-guard, arabic-review-guard, language-files-unchanged all green; documentation-only `false` |
 | `check_citations.php` | unresolved 0 of 9,263 followed |
+| after the MET flip: `tests/Unit/Ci` + `tests/Unit/Architecture` | 966 / 79,101 / 0 failures / 150 skipped / 01:25.169, against the five failures the flip caused |
+| after the fourth shard was cited: the net's own file list | **608 / 77,601 / 0 failures / 13 skipped / 01:12.946** |
 
 Both of `ae7b101c`'s fixes are proved by MUTATION, applied one at a time with the source restored byte-identical after:
 the market bound removed answers two change rows where one is readable (`Failed asserting that 2 is identical to 1`), and
@@ -96,13 +100,22 @@ satisfied by it and only the market bound can keep it out.
 
 ## 4. What is still open
 
-- **Card 251 — the silent-column-read verdict, turned on for every test.** Waiting on run **49173047884** (dispatched on
-  `59381c2b`), whose four SQLite shards were still `in_progress` at 23:17. A shard that is green confirms the card; a
-  shard that is red names a sixth shape, which is the finding.
-- **No CI run has executed `ae7b101c` or `5366e5d7`.** The PR-event run on each head is cancelled by the next push (as
-  `acb6863c`'s and `650fbaae`'s were), so the run to read is a `workflow_dispatch` one on the branch. The dispatch on
-  `acb6863c` was cancelled deliberately: `5366e5d7` contains that tree plus both of this card's commits, so it was
-  competing for runners with the one run that answers card 251.
+- **Card 251 is CLOSED, not open.** All four SQLite shards of run **49173047884** finished green: the two PHP 8.2 shards
+  are complementary by construction and sum to **28,173 tests / 0 failures with the verdict armed for every one**
+  (jobs 151268083524 and 151268083437), and both PHP 8.3 shards agree on the same selections (jobs 151268083612 and
+  151268083518, the latter 13,097 / 80,719 / 0 / 34 skipped / 01:09:14.534). The sixth shape the card was watching for
+  does not exist, and there is no PHP-version difference. axis-m:429 is `[MET]`. **Eight MySQL and MariaDB jobs of that
+  run were still in progress at 23:45**; each is a narrower selection of the same suite and none had failed, so nothing
+  rests on them, but a reader who finds one red should start at pass 160.
+- **No CI run has executed `ae7b101c`, `5366e5d7`, `58758bdd` or `8b95e37b`.** The PR-event run on each head is cancelled
+  by the next push (as `acb6863c`'s and `650fbaae`'s were), so the run to read is a `workflow_dispatch` one on the branch.
+  Two dispatches were superseded on purpose: the one on `acb6863c` (its tree is inside `5366e5d7`, and it was competing
+  for runners with the run that answers card 251) and **49178193132** on `58758bdd`, which sat `pending` for 22 minutes
+  without starting a job and was cancelled when the dispatch on the tip joined its concurrency group. **Measured, and
+  worth knowing: `cancel-in-progress` is false for a dispatch (`.github/workflows/ci.yml:22-26`), but a dispatch that is
+  still queued is dropped when a newer one on the same ref arrives** — only the newest queued run in a group survives. So
+  dispatch once, on the tip, and do not dispatch again until it has started.
+- **The run to read is 49180479496**, dispatched on `8b95e37b` at 23:43.
 - **The deployment overlay stays red and is not this branch's.** Re-measured on this head: the branch deletes 0 files
   versus `main`, and the intersection between its changed files and the 97 items `build-overlay.php` refuses on is 0.
   Already explained once in the comment on fullstackfull/lavkoo#229, which states later heads will not be commented on
@@ -114,12 +127,17 @@ satisfied by it and only the market bound can keep it out.
 
 ## 5. The next command
 
-Dispatch a run on the branch tip, then read card 251's run:
+Read the dispatched run on the tip — it is the first run to execute any of this stretch's four commits:
 
 ```
-gh api -X POST repos/fullstackfull/lavkoo/actions/workflows/ci.yml/dispatches -f ref=claude/r20-the-stock-census-main-went-red-on-179717513021789
+gh api "repos/fullstackfull/lavkoo/actions/runs/49180479496/jobs?per_page=100" --jq '[.jobs[] | select(.conclusion != "success" and .conclusion != "skipped") | {id, name, status, conclusion}]'
 ```
 
+Then finish run 49173047884's eight engine jobs the same way:
+
 ```
-gh api "repos/fullstackfull/lavkoo/actions/runs/49173047884/jobs?per_page=100" --jq '.jobs[] | select(.name | test("SQLite")) | {name, conclusion}'
+gh api "repos/fullstackfull/lavkoo/actions/runs/49173047884/jobs?per_page=100" --jq '[.jobs[] | select(.conclusion == "failure") | {id, name}]'
 ```
+
+With both green, the next increment is the five names left on the ratchet, in the order above: the signed-link sheet
+first, because it is the only one of the five whose read has no principal to ask.

@@ -1,9 +1,9 @@
 {
     "why": "What GitHub says every CI id the tracker cites actually is, so \"MET on run N, job M\" can be checked instead of believed.",
     "ids_are": "id => what it is (run or job), the repository that has it, its name, status and conclusion, and the tracker files citing it.",
-    "measured": "2026-12-13 23:38 UTC",
-    "asked_of_github": 1,
-    "ids_cited": 327,
+    "measured": "2026-12-13 23:48 UTC",
+    "asked_of_github": 2,
+    "ids_cited": 328,
     "not_a_ci_id": {
         "10234567890": {
             "reason": "A fabricated transaction_ref in the description of the channel-dispatch test (axis-h): the materialised order carries it as its payment reference, so it is test data written into prose and not a run anybody can read.",
@@ -6020,6 +6020,17 @@
             "kind": "job",
             "repository": "fullstackfull/lavkoo",
             "name": "Tests, SQLite (PHP 8.2, the-rest)",
+            "status": "completed",
+            "conclusion": "success",
+            "run": "49173047884",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "151268083518": {
+            "kind": "job",
+            "repository": "fullstackfull/lavkoo",
+            "name": "Tests, SQLite (PHP 8.3, storefront-security-channels)",
             "status": "completed",
             "conclusion": "success",
             "run": "49173047884",
