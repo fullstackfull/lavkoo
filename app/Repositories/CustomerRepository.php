@@ -216,7 +216,7 @@ class CustomerRepository implements CustomerRepositoryInterface
             })
             ->when($dataLimit != "all", function ($query) use ($dataLimit) {
                 return $query->limit($dataLimit);
-            })->get([DB::raw('id, IF(id <> "0", CONCAT(f_name, " ", COALESCE(l_name, ""), " (", phone ,")"), CONCAT(f_name, " ", COALESCE(l_name, ""))) as text')]);
+            })->get([DB::raw("id, IF(id <> '0', CONCAT(f_name, ' ', COALESCE(l_name, ''), ' (', phone ,')'), CONCAT(f_name, ' ', COALESCE(l_name, ''))) as text")]);
     }
 
     public function deleteAuthAccessTokens(string|int $id): bool

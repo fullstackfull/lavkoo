@@ -12919,6 +12919,71 @@ six are one figure per shop where the bound is a question about what the screen 
 `ProductBarcodeSheetController::show` is reached by a signed link rather than a token, so there is no principal to ask for a
 grant. A reader should not have to re-derive that, and now does not.
 
+## Round 19, hundred and fifty-sixth pass -- the verdict's third shape was a string literal wearing a column's clothes
+
+The pass before this changed six files at the till, and the local net's own command -- `which_tests_name.php` over those
+six -- named 95 files and ran **1,261 tests, 13,744 assertions, 10 failures, 13 skipped**. All ten were in one class the
+till change does not touch, `Tests\Feature\Storefront\OrderCurrencyOnEverySurfaceTest`, and all ten were the same verdict:
+`Tests\Support\RefusesASilentColumnRead` naming `0`, ` `, ` (` and `)` as columns nothing declared, read by
+`CustomerRepository`'s customer picker. Red since `be959dc3`, the commit that turned the verdict on for every test, and
+found here only because the net asks what names a change rather than what a change touches.
+
+They are not columns. They are **SQL string literals written with double quotes**:
+
+```php
+DB::raw("id, IF(id <> '0', CONCAT(f_name, ' ', COALESCE(l_name, ''), ' (', phone ,')'), ...) as text")
+```
+
+is how the line reads now; it read `IF(id <> "0", CONCAT(f_name, " ", ...` before. SQLite has a documented misfeature for
+compatibility with older code: a double-quoted word is an **identifier**, and only if no object of that name is in scope
+does the engine fall back to treating it as a string literal. So the statement answered correctly -- and the detector, which
+reads a statement's identifiers and asks the world to declare each one, saw four identifiers nothing could declare. The
+verdict was right about what it saw.
+
+**The census, and why narrowing the detector was the wrong answer.** Ten distinct texts are double-quoted inside raw SQL
+across `app/` and `Modules/`: `0`, the empty string, a space, ` (` and `)` -- which no shape test would call an
+identifier -- and `admin`, `seller`, `self_delivery`, `inhouse_shipping` and `sellerwise_shipping`, which every shape test
+would. Exactly five of each. A rule like "ignore a quoted token that cannot be a column name" would have silenced the
+`CustomerRepository` half and left the money reports' half red, and a rule loose enough to silence both would be a hole
+wide enough for any missing column with an ordinary name. The source is what was wrong, so the source was fixed.
+
+**And it is not a defect on a running store, which is worth writing down because the first reading said it was.** MySQL
+reads `"x"` as a string literal whenever `ANSI_QUOTES` is off. `config/database.php:59` sets `'strict' => false`, so
+Laravel pins the session mode to `NO_ENGINE_SUBSTITUTION` alone (`MySqlConnector::getSqlMode()` line 143), and neither of
+Laravel's strict sets includes `ANSI_QUOTES` either; `.github/workflows/ci.yml` sets no `sql_mode` at all. Today's money
+reports therefore answer the right figures on every engine this programme runs. What is wrong is that they answer them by
+depending on a mode, on a fallback, and on the absence of a column: the day a table in one of these statements gains a
+column named `seller`, `admin` or `self_delivery`, SQLite stops comparing a column with a word and starts comparing a
+column with a column, and the report prints a different number with nothing failing. That is the shape of the hazard, and
+it is why the fix is in the source and not in the detector.
+
+**The fix.** Single quotes, the one delimiter every engine in play reads as a string, applied by PHP's own tokeniser
+(`token_get_all`) so that only `T_CONSTANT_ENCAPSED_STRING` tokens inside a raw-SQL call could move and no `"` anywhere
+else in the file could. **38 PHP string literals holding 75 double-quoted SQL strings**, across five files: 37 literals by
+the transformer over `Admin/ReportController`, `Admin/TransactionReportController`, `Vendor/TransactionReportController`
+and `CustomerRepository`, `php -l` asserted on each after rewriting; the thirty-eighth, `DeliveryManRepository`'s
+`orWhereRaw('CONCAT(f_name, " ", l_name) like ?', ...)`, by hand, because **my own regex census had missed it** and the new
+guard's tokeniser named it on its first run. 28 lines changed, 28 added and 28 removed -- delimiters and nothing else, the
+whole diff read line by line to say so.
+
+**The guard.** `tests/Unit/Architecture/EveryRawSqlStringLiteralIsSingleQuotedTest` censuses `app/`, `Modules/`, `tests/`
+and `database/` for a `"` inside any of 18 raw-SQL entry points (`DB::raw`, `DB::statement`, `->whereRaw`, `->selectRaw`,
+`->orderByRaw`, `->joinSub` and the rest), by walking the call's own parentheses to depth zero and collecting the string
+tokens inside. Because that reader is the only thing standing between this family and the next one,
+`theShapesTheReaderHasToName()` gives it **eight teeth of its own**: the same SQL in a single-quoted and in a
+double-quoted PHP argument, an escaped `\"`, a `"` in a string that is not SQL at all, a `"` in a comment, a nested call,
+a concatenation, and a raw call with no literal in it. The lesson of the missed site is written into the docblock, since a
+census is only ever as good as what it can see.
+
+**Checks.** `EveryRawSqlStringLiteralIsSingleQuotedTest` **12 tests, 12 assertions** green (its first run was 1 failure,
+naming `DeliveryManRepository`). `tests/Feature/Reports` + `OrderCurrencyOnEverySurfaceTest` + all of
+`tests/Unit/Architecture`: **699 tests, 2,909 assertions, 0 failures, 163 skipped, 03:09.583** -- the ten reds green, and
+the report suites, which assert the figures themselves, saying the numbers did not move. The mutation: one literal in
+`Vendor/TransactionReportController` put back to `"seller"` (with `php -l` confirming the file still parses, after a first
+attempt that did not and produced 7 ERRORS rather than a red), and **both teeth bit** -- the source guard failed naming
+the file and the SQL, and `VendorTransactionReportFiguresPerDateFilterTest` failed with the verdict printing
+`seller  read by: select sum((CASE WHEN coupon_discount_bearer="seller" ...`. Source restored and confirmed byte-identical.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is

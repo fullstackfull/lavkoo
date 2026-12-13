@@ -449,7 +449,7 @@ class TransactionReportController extends Controller
         $year_month = date('Y-m', strtotime($start_date));
         $month = substr(date("F", strtotime("$year_month")), 0, 3);
         $orders = self::order_transaction_date_common_query($request, $start_date, $end_date)
-            ->selectRaw('sum(CASE WHEN delivery_type="self_delivery" AND shipping_responsibility="inhouse_shipping" THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount, YEAR(created_at) year, MONTH(created_at) month, DAY(created_at) day')
+            ->selectRaw("sum(CASE WHEN delivery_type='self_delivery' AND shipping_responsibility='inhouse_shipping' THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount, YEAR(created_at) year, MONTH(created_at) month, DAY(created_at) day")
             ->groupBy(DB::raw('YEAR(created_at), MONTH(created_at), DAY(created_at)'))
             ->orderByRaw('max(created_at) desc')->get();
 
@@ -473,7 +473,7 @@ class TransactionReportController extends Controller
         $end_date = Carbon::now()->endOfWeek();
         $orders = self::order_transaction_date_common_query($request, $start_date, $end_date)
             ->select(
-                DB::raw('sum(CASE WHEN delivery_type="self_delivery" AND shipping_responsibility="inhouse_shipping" THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount'),
+                DB::raw("sum(CASE WHEN delivery_type='self_delivery' AND shipping_responsibility='inhouse_shipping' THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount"),
                 DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
             )->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))->orderByRaw('max(created_at) desc')->get();
 
@@ -491,7 +491,7 @@ class TransactionReportController extends Controller
 
         $orders = self::order_transaction_date_common_query($request, $start_date, $end_date)
             ->select(
-                DB::raw('sum(CASE WHEN delivery_type="self_delivery" AND shipping_responsibility="inhouse_shipping" THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount'),
+                DB::raw("sum(CASE WHEN delivery_type='self_delivery' AND shipping_responsibility='inhouse_shipping' THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount"),
                 DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
             )
             ->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))
@@ -515,7 +515,7 @@ class TransactionReportController extends Controller
     {
 
         $orders = self::order_transaction_date_common_query($request, $start_date, $end_date)
-            ->selectRaw('sum(CASE WHEN delivery_type="self_delivery" AND shipping_responsibility="inhouse_shipping" THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount, YEAR(created_at) year, MONTH(created_at) month')
+            ->selectRaw("sum(CASE WHEN delivery_type='self_delivery' AND shipping_responsibility='inhouse_shipping' THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount, YEAR(created_at) year, MONTH(created_at) month")
             ->groupBy(DB::raw('YEAR(created_at), MONTH(created_at)'))
             ->orderByRaw('YEAR(created_at) DESC, MONTH(created_at) DESC')->get();
 
@@ -538,7 +538,7 @@ class TransactionReportController extends Controller
     {
 
         $orders = self::order_transaction_date_common_query($request, $start_date, $end_date)
-            ->selectRaw('sum(CASE WHEN delivery_type="self_delivery" AND shipping_responsibility="inhouse_shipping" THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount, YEAR(created_at) year')
+            ->selectRaw("sum(CASE WHEN delivery_type='self_delivery' AND shipping_responsibility='inhouse_shipping' THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount, YEAR(created_at) year")
             ->groupBy(DB::raw('YEAR(created_at)'))
             ->orderByRaw('YEAR(created_at) DESC')->get();
 
