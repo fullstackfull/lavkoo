@@ -6579,4 +6579,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'are_not_supported' => 'غير مدعومة',
 	'The_uploaded_file_type_is_not_supported' => 'نوع الملف الذي تم تحميله غير مدعوم',
 	'Uploading_ZIP_files_is_currently_unavailable_in_demo_mode' => 'تحميل ملفات ZIP غير متاح حالياً في النسخة التجريبية',
+	'The_languages_a_product_is_posted_in_must_be_a_list_of_language_codes' => 'يجب أن تكون اللغات التي يُنشر بها المنتج قائمة من رموز اللغات',
 ];

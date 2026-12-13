@@ -12316,6 +12316,50 @@ regression in either case, but neither could stay as written:
 
 `TheLocalTestNetFindsWhatNamesAChangeTest`: **11 tests, 900 assertions, green** (9 and 892 before).
 
+## Round 19, hundred and forty-third pass -- a posted `lang` that is not a list, in all four seller product halves
+
+The hundred and forty-first pass pinned which INDEX of the posted `lang` list each half reads. This pass asks the
+question one step earlier: what the four halves do when what was posted is not a list at all. The answer was measured,
+shape by shape, against every one of the four -- v3 `add_new`, v3 `updateProduct`, v2 `add_new`, v2 `update` -- and it
+is a different failure each time, none of them an answer a client can act on:
+
+| what was posted as `lang` | what the four halves did with it, on 2026-12-13 |
+|---|---|
+| `sa` -- one code, not a list | `TypeError: array_search(): Argument #2 ($haystack) must be of type array, string given`, raised at v3 `ProductController.php` 674 and its three twins |
+| `{"first":"sa","second":"en"}` -- a map | `ErrorException: Undefined array key "first"`: the key `array_search` finds is the map's OWN key, which is not an index into the text lists, and the row is written with a null name |
+| `["sa",["en"]]` -- a list with a nested array in it | the product row saves, and the translations insert then raises `QueryException: Array to string conversion` -- a product half written |
+| `[]` -- a list with nothing in it | v3 saved the FIRST posted locale's text and answered `تمت إضافة المنتج بنجاح!`; v2 refused |
+
+The last row is the only place the two versions already differed, and the reason is the encoding: v2 takes `lang` as a
+posted array, so an empty one fails the `'lang' => 'required'` rule that both versions ask (v3 616, v2 168), while v3
+takes the same post as the json string `"[]"`, which `required` passes.
+
+**Why the validator's own refusal did not catch any of this.** Both halves of both versions DO return
+`['errors' => Helpers::validationErrorProcessor($validator)]` when the bag is not empty -- and that return stands
+BELOW the indexing in all four. The hundred and sixteenth pass moved it up once already, from below the variation
+loop, for exactly this reason. It cannot be moved above the indexing as well: v3 `add_new` registers
+`refuseAReadyDigitalFileTheInstallationWillNotTake` on the same validator further down, and a return above that call
+would swallow the refusal it makes.
+
+**What was built.** `app/Services/Catalog/TheLocaleListAProductFormPosts.php`, in the shape the two owners beside it
+already have (`TheDiscountAProductFormPosts`, `UploadsAnInstallationWillTake`): it answers the posted locales as a
+`list<string>`, or null when what was posted is not one, and it carries the refusal sentence. v3 posts the list as a
+json string and v2 as an array, so the owner decodes a string first and then asks both the same question. Each of the
+four halves calls it where the list is first needed -- v3 after `refuseWhatBothOfThisApisProductFormsRefuse` (651,
+997), v2 after the shared discount refusal (231, 465) -- and answers the refusal there, in its own half's shape: 403
+on v3, bare on v2, as every other refusal of those methods is shaped.
+
+**Pinned, not changed.** A `lang` that IS a list of codes but does not carry the asked locale: `array_search()`
+answers `false`, PHP reads `false` as the index `0`, and the row takes the FIRST posted locale's text. Two cases of
+the new test hold that still. It is the behaviour of every installation today, the fallback is harmless where the
+first locale is the shop's own, and nothing measured says which locale such a post should land in.
+
+`tests/Feature/Catalog/APostedLanguageListIsAListInEverySellerFormTest.php` drives all four halves against all five
+shapes -- 44 cases, green after the change, 20 errors and 18 failures before it. The refusal key
+`The_languages_a_product_is_posted_in_must_be_a_list_of_language_codes` was given its text in `en`, `sa` and `ae`,
+the three locales `TranslateDoesNotRewriteALanguageFileTest` requires of a key on an owned surface, and the Arabic
+line is on the reader's list with no native reading claimed.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is

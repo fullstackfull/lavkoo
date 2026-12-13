@@ -24,6 +24,7 @@ use Illuminate\Support\Str;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Catalogue\PostedProductFigures;
 use App\Services\Catalog\TheDiscountAProductFormPosts;
+use App\Services\Catalog\TheLocaleListAProductFormPosts;
 use App\Services\Catalog\ProductVariantSku;
 use App\Services\Catalog\TheVariantsASellerFormPosts;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -222,6 +223,17 @@ class ProductController extends Controller
                 );
             });
         }
+
+        // Every write below indexes the posted text lists by the position of the asked locale in `lang`, so a `lang` that is not
+        // a list of language codes is a 500 or a half-written product rather than a refusal -- the shapes, and what each one does
+        // today, are measured in {@see \App\Services\Catalog\TheLocaleListAProductFormPosts}. Answered here, where the list is
+        // first needed, and not at this method's own refusal return, which stands below the indexing.
+        if (app(TheLocaleListAProductFormPosts::class)->listPostedIn($request['lang']) === null) {
+            $validator->errors()->add('lang', app(TheLocaleListAProductFormPosts::class)->theRefusalForAListThatIsNotOne());
+
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)]);
+        }
+
 
         $product = new Product();
         $product->user_id = $seller->id;
@@ -445,6 +457,17 @@ class ProductController extends Controller
                 );
             });
         }
+
+        // Every write below indexes the posted text lists by the position of the asked locale in `lang`, so a `lang` that is not
+        // a list of language codes is a 500 or a half-written product rather than a refusal -- the shapes, and what each one does
+        // today, are measured in {@see \App\Services\Catalog\TheLocaleListAProductFormPosts}. Answered here, where the list is
+        // first needed, and not at this method's own refusal return, which stands below the indexing.
+        if (app(TheLocaleListAProductFormPosts::class)->listPostedIn($request['lang']) === null) {
+            $validator->errors()->add('lang', app(TheLocaleListAProductFormPosts::class)->theRefusalForAListThatIsNotOne());
+
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)]);
+        }
+
 
 
         $product->user_id = $seller->id;

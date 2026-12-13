@@ -642,7 +642,7 @@ push at all when that reading was made (GitHub refused this account from its 61s
 The push was restored on 2026-12-12 and the branch is pull request 228, so part 3 will carry these lines under that number at the next
 regeneration, and this section can go then. Until it does, a line added in the working tree still lands here first.
 
-34 line(s), in 2 locales.
+40 line(s), in 2 locales.
 
 | File | Key | Text |
 |---|---|---|
@@ -676,6 +676,7 @@ regeneration, and this section can go then. Until it does, a line added in the w
 | `resources/lang/ae/new-messages.php` | `are_not_supported` | غير مدعومة |
 | `resources/lang/ae/new-messages.php` | `The_uploaded_file_type_is_not_supported` | نوع الملف الذي تم تحميله غير مدعوم |
 | `resources/lang/ae/new-messages.php` | `Uploading_ZIP_files_is_currently_unavailable_in_demo_mode` | تحميل ملفات ZIP غير متاح حالياً في النسخة التجريبية |
+| `resources/lang/ae/new-messages.php` | `The_languages_a_product_is_posted_in_must_be_a_list_of_language_codes` | يجب أن تكون اللغات التي يُنشر بها المنتج قائمة من رموز اللغات |
 | `resources/lang/sa/new-messages.php` | `payment_status_must_be_paid_or_unpaid` | حالة الدفع يجب أن تكون مدفوعة أو غير مدفوعة |
 | `resources/lang/sa/new-messages.php` | `unsupported_order_status` | حالة الطلب يجب أن تكون إحدى الحالات: قيد الانتظار، مؤكد، قيد التجهيز، قيد التوصيل، تم التوصيل، ملغي، مرتجع أو فاشل |
 | `resources/lang/sa/new-messages.php` | `delivery_charge_cannot_be_less_than_zero` | رسوم التوصيل لا يمكن أن تكون أقل من صفر |
@@ -684,6 +685,7 @@ regeneration, and this section can go then. Until it does, a line added in the w
 | `resources/lang/sa/new-messages.php` | `are_not_supported` | غير مدعومة |
 | `resources/lang/sa/new-messages.php` | `The_uploaded_file_type_is_not_supported` | نوع الملف الذي تم تحميله غير مدعوم |
 | `resources/lang/sa/new-messages.php` | `Uploading_ZIP_files_is_currently_unavailable_in_demo_mode` | تحميل ملفات ZIP غير متاح حالياً في النسخة التجريبية |
+| `resources/lang/sa/new-messages.php` | `The_languages_a_product_is_posted_in_must_be_a_list_of_language_codes` | يجب أن تكون اللغات التي يُنشر بها المنتج قائمة من رموز اللغات |
 
 ## The Flutter apps
 
