@@ -12360,6 +12360,57 @@ shapes -- 44 cases, green after the change, 20 errors and 18 failures before it.
 the three locales `TranslateDoesNotRewriteALanguageFileTest` requires of a key on an owned surface, and the Arabic
 line is on the reader's list with no native reading claimed.
 
+## Round 19, hundred and forty-fourth pass -- `main` went red on a census, and the net that should have said so
+
+Pull request 228 merged at 09:31:55Z and `main` moved to `47b612a9`. The run on the merged head, 49072485470, failed
+nine jobs: the two deployment jobs that are red by design, and **seven required test jobs**. Every one of the seven
+reports `Failures: 1` and the same single assertion --
+`Tests\Unit\Storefront\NoSecondStockEngineTest::test_only_two_services_of_the_chain_name_the_stock_figure_at_all`:
+
+| job | tests | assertions | failures |
+|---|---|---|---|
+| SQLite, PHP 8.2 and 8.3 | 14,964 | 967,182 | 1 |
+| strict-mode MariaDB | 6,479 | 101,140 | 1 |
+| Marketplace + ledger, both engines | 6,969 | 37,520 | 1 |
+| Storefront, both engines | 7,886 | 67,515 | 1 |
+
+Reproduced locally, identically. The cause is the hundred and forty-third pass's own new file. That census scans
+`app/Services/Storefront` and `app/Services/Catalog` for the text `current_stock` and holds a named reason for every
+file that mentions it, so that a second stock engine cannot be added quietly. `TheVariantsASellerFormPosts.php`
+mentions the name -- as the POSTED FIELD a seller's form sends, which it reads and answers as `stock_count` for the
+caller to write. It reads no product row and writes none.
+
+**Answered with a census row, not a narrower scan.** The scan is at mention level on purpose: the previous paragraph
+of that guard's own docblock records that a scan which tells a request field from a column is a scan that can be
+walked past by naming the column in a string. So the file was added to `MENTIONS_THE_STOCK_FIGURE` with the reason
+written out, and the docblock now says why a file naming the posted field belongs on the list.
+
+**The net said nothing was watching.** `docs/gcc/tools/which_tests_name.php` answered five test files for
+`app/Services/Catalog/TheLocaleListAProductFormPosts.php` and named **neither** guard of that tree -- not the census
+above and not `TranslateDoesNotRewriteALanguageFileTest`, which requires a `translate()` key on an owned surface to
+have text in `en`, `sa` and `ae`. Both guards name the TREE as a path and no class in it, which is a fourth shape the
+net had not learnt: the hundred and forty-second pass taught it the generator hop, and this is the one beside it.
+
+**Why widening to a directory is safe here and was not before.** The net already fell back to a changed file's
+directory, but only for a file nothing names at all, and only as a text search -- and a text search for a directory
+is unusable: measured on 2026-12-13 across seven representative changed paths it selected 33 to 142 test files each,
+which is the answer a session runs, waits for, and learns nothing from. A search for the directory as a QUOTED path
+selects 2 to 7. Of this repository's 1,878 test files, **59** carry a directory literal at all; the most-named
+directory is `database/migrations`, in 10; `app/Services/Catalog` is held by exactly 2, and they are the two guards
+above. So every change is now looked up by the directories above it as well, by quoted path, and the answer for that
+class went from 5 files naming neither guard to 10 files naming both, each with `app/Services/Catalog` printed as the
+reason.
+
+**One case of the net's guard was rewritten rather than the rule reverted.**
+`test_a_file_nothing_names_falls_back_to_its_directory` asserted that a file something DOES name is never widened to
+its directory, "which would bury the answer in its neighbours". That premise is true of the raw-text fallback and
+false of the quoted lookup, and the difference was measured rather than assumed: `docs/gcc/tools` is held quoted by
+2 test files and appears as text in 26; the answer for a generator in it has 13 rows, and the directory is the reason
+on exactly those 2 -- the other 11 are there for reasons of their own. The nameless-card half of the case stands
+unchanged, and the widening claim is now a case of its own, which asserts that every row reached through a directory
+holds that directory as a quoted path of its own, and that a guard naming a SIBLING file in it is not swept in.
+Mutating the matcher back to a text search kills it.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is

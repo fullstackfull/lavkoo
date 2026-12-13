@@ -141,6 +141,34 @@ foreach ($needles as $needle => $from) {
     }
 }
 
+// A guard over a TREE names the tree and nothing in it, and neither lookup above can reach it. `NoSecondStockEngineTest` holds
+// `app/Services/Storefront` and `app/Services/Catalog` and asks which files of those trees name the stock figure at all; it names no
+// class, so the class lookup misses it, and the directory fallback below cannot help either, because that fires only for a file nothing
+// names and a service of this programme is named by its own tests. So when `TheVariantsASellerFormPosts` was added to that tree, the
+// net's answer held neither that guard nor the second guard of the same tree, and the census went red in CI on `75cf9f0d` -- in ALL
+// SEVEN required test jobs, each with that one failure, on a head that then merged.
+//
+// Every ancestor directory of a changed file is therefore looked up, with ONE condition that is the whole difference between this rule
+// and the named-directory rule measured and rejected in the hundred and forty-second pass: the ancestor must have a slash in it, so the
+// top-level name is never a needle. `'app'`, `'public'`, `'storage'` and `'config'` are also config keys, disk names and role names in
+// this codebase, and a bare one selected 123 test files for any change under `app/`. A literal with a slash is a path and nothing else.
+//
+// And the match is on the QUOTED literal, not on the text: measured on 2026-12-13, `app/Services/Catalog` appears somewhere in 108 test
+// files and inside quotes in 2. Prose discusses paths; a guard that reads a tree holds it as a string. Across seven representative
+// changed paths the quoted rule selected between 2 and 7 test files each, where the text rule selected between 33 and 142.
+//
+// Read from the unfiltered change, as the generator pass is, so that adding a file under `tests/` also reaches the guards that name
+// that directory -- which is the shape of the four meta-guard reds a new unit directory caused on run 47919429049.
+foreach ($allChanged as $path) {
+    foreach (directoriesAbove((string) $path) as $directory) {
+        $needles[$directory] = $path;
+
+        foreach (namedAsAPathIn($directory) as $file) {
+            $hits[$file][$directory] = true;
+        }
+    }
+}
+
 // A guard over a SET of files names the set and not one of them: the tracker guards read `docs/gcc/tracker`, so a changed card is named by
 // nothing under its own path while two of them would go red for it. So a file looked up by path and found by nothing falls back to its
 // DIRECTORY -- and only then, because a directory names every test that cites any file in it, which for a file something does name would
@@ -259,6 +287,44 @@ function declaredNameIn(string $source): ?string
 function namedIn(string $needle): array
 {
     exec('grep -rl --include=*.php ' . escapeshellarg($needle) . ' tests 2>/dev/null', $files);
+
+    return $files;
+}
+
+/**
+ * The ancestor directories of a changed file that a guard could hold as a path, deepest first.
+ *
+ * The top-level name is left out: see the block that calls this for the measurement that condition rests on.
+ *
+ * @return list<string>
+ */
+function directoriesAbove(string $path): array
+{
+    $directories = [];
+
+    for ($directory = dirname($path); str_contains($directory, '/'); $directory = dirname($directory)) {
+        if (is_dir($directory)) {
+            $directories[] = $directory;
+        }
+    }
+
+    return $directories;
+}
+
+/**
+ * The test files that hold this directory as a QUOTED string, which is how a guard that reads a tree names it.
+ *
+ * An optional trailing slash, because `base_path('app/Services/')` and `base_path('app/Services')` are the same tree. Not
+ * `namedIn()`, because that matches the text of a file and these paths are discussed in prose as often as they are read: the
+ * difference is 108 test files against 2 for `app/Services/Catalog`.
+ *
+ * @return list<string>
+ */
+function namedAsAPathIn(string $directory): array
+{
+    $quoted = '[\'"]' . str_replace('.', '\\.', $directory) . '/?[\'"]';
+
+    exec('grep -rlE --include=*.php ' . escapeshellarg($quoted) . ' tests 2>/dev/null', $files);
 
     return $files;
 }
