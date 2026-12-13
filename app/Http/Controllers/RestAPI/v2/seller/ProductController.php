@@ -190,7 +190,10 @@ class ProductController extends Controller
             'digital_product_type.required_if'  => translate('digital_product_type_is_required!'),
             'shipping_cost.required_if'         => translate('Shipping Cost is required!'),
             'images.required'                   => translate('Product images is required!'),
-            'image.required'                    => translate('Product thumbnail is required!'),
+            // The field is `thumbnail` here and `image` in the panel's own add form, whose message array this one was copied
+            // from ({@see \App\Http\Requests\ProductAddRequest}). Under the panel's name the key matched no rule, so the one
+            // sentence written for this refusal was never shown: a seller who posted no thumbnail got Laravel's own English.
+            'thumbnail.required'                => translate('Product thumbnail is required!'),
             'code.required'                     => translate('Code is required!'),
             'code.min'                          => translate('code_with_a_minimum_length_requirement_of_6_characters'),
             'code.max'                          => translate('please_ensure_your_code_does_not_exceed_20_characters'),
@@ -424,7 +427,10 @@ class ProductController extends Controller
             'name.required'                     => translate('Product name is required!'),
             'category_id.required'              => translate('category is required!'),
             'unit.required_if'                  => translate('Unit is required!'),
-            'code.required'                     => translate('Product code sku is required!'),
+            // The sentence this form's own add half shows. The one this half asked for, `Product code sku is required!`, is in no
+            // language file in any locale, so it was manufactured from its own key -- English, without the stop, in all seven
+            // markets -- and filed into `new-messages.php` on the first refusal. One refusal says one thing on both halves.
+            'code.required'                     => translate('Code is required!'),
             'code.min'                          => translate('code_with_a_minimum_length_requirement_of_6_characters'),
             'code.max'                          => translate('please_ensure_your_code_does_not_exceed_20_characters'),
             'minimum_order_qty.required'        => translate('The minimum order quantity is required!'),

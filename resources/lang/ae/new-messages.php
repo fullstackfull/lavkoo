@@ -14710,6 +14710,7 @@ return [
 	'developer_capture_an_api_surface_snapshot' => 'Developer capture an api surface snapshot',
 	'publishing_this_draft_as_it_is' => 'نشر هذه المسودة كما هي',
 	'Are_you_sure_you_want_to_delete_this_vendor' => 'Are you sure you want to delete this vendor',
+	'Code_is_required!' => 'Code is required!',
 	'Code_with_a_minimum_length_requirement_of_6_characters' => 'Code with a minimum length requirement of 6 characters',
 	'welcome_back' => 'Welcome back',
 	'تسجيل_الدخول' => 'تسجيل الدخول',

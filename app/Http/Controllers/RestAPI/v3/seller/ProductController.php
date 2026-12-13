@@ -629,7 +629,9 @@ class ProductController extends Controller
             'category_id.required' => translate('category is required!'),
             'shipping_cost.required_if' => translate('Shipping Cost is required!'),
             'images.required' => translate('Product images is required!'),
-            'image.required' => translate('Product thumbnail is required!'),
+            // `thumbnail` is this validator's field; `image` is the panel add form's, whose message array both seller API versions
+            // copied. Under that name the key matched no rule and the sentence was never shown.
+            'thumbnail.required' => translate('Product thumbnail is required!'),
             'code.required' => translate('Code is required!'),
             'code.min' => translate('code_with_a_minimum_length_requirement_of_6_characters'),
             'code.max' => translate('please_ensure_your_code_does_not_exceed_20_characters'),
@@ -977,7 +979,9 @@ class ProductController extends Controller
             'name.required' => translate('Product name is required!'),
             'category_id.required' => translate('category is required!'),
             'unit.required_if' => translate('Unit is required!'),
-            'code.required' => translate('Product code sku is required!'),
+            // The add half's sentence: `Product code sku is required!` is in no language file in any locale, so it was manufactured
+            // from its key and filed into `new-messages.php` on the first refusal.
+            'code.required' => translate('Code is required!'),
             'code.min' => translate('code_with_a_minimum_length_requirement_of_6_characters'),
             'code.max' => translate('please_ensure_your_code_does_not_exceed_20_characters'),
             'minimum_order_qty.required' => translate('The minimum order quantity is required!'),
