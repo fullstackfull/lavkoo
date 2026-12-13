@@ -12459,6 +12459,49 @@ three. Teeth: putting `floatval($refEarningExchangeRate)` back at the vendor pan
 `tests/Feature/Referral` is **102 tests / 278 assertions green**, up from 87 / 246, with every characterization pin untouched:
 the default moves no figure at any of the five sites, which is the whole point of shipping on today's behaviour.
 
+## Round 19, hundred and forty-sixth pass -- who may move a delivered order, and why the missing guard has to stay missing
+
+The 988-run pair's other half. Four of the five channels that write `orders.order_status` refuse EVERY move out of `delivered` with
+one message, `order_is_already_delivered` -- the vendor panel (`:681`), seller API v2 (`:287`), seller API v3 (`:549`) and the
+courier's app (`:179`). The admin panel has no such refusal, so it writes whichever of the eight statuses is posted. Measured:
+
+| channel | asked to record a RETURN on a delivered order |
+|---|---|
+| admin panel | **writes `returned`**, "Status change successfully" |
+| vendor panel | refused, stays `delivered` |
+| seller API v2 | refused |
+| seller API v3, the live seller app | refused |
+| courier's app | refused |
+
+and the admin panel writes all eight statuses the column may hold, including `canceled` and `processing`, on an order already
+delivered.
+
+**The first reading of this was wrong and the test is what corrected it.** "Four refuse, one does not" reads as a missing guard to
+copy across, and this pass started to copy it. `returned` and `failed` are two of those eight statuses, nothing under `app` writes
+either of them to that column outside a status screen's own claim (`RefundClaims::claimOrderStatus`), and a delivered parcel coming
+back is exactly what they are for -- so the admin panel's freedom IS the platform's only way to record a return, and adding the
+vendor's refusal to it would have taken the return path away. The guard that looks missing has to stay missing until somebody
+decides what should replace it.
+
+What the measurement leaves is two questions, neither of them a session's:
+
+1. **No seller-facing surface can record that a delivered parcel came back.** A vendor, the live seller app and the courier are each
+   answered `order_is_already_delivered` for `returned` in exactly the words they are answered for a re-open. The refusal does not
+   distinguish "a delivered order is finished" from "this parcel came back", and the first is what the message says, so the second
+   is very unlikely to have been meant.
+2. **The admin panel may also move a delivered order back into the live pipeline, or cancel it.** A cancellation restores the line's
+   units (`OrderRepository::updateStockOnOrderStatusChange` treats `canceled`, `returned` and `failed` alike) although the parcel is
+   with the customer. The stock move is idempotent per line, so nothing is counted twice; what it is not is a return.
+
+`tests/Feature/Fulfillment/WhoMayMoveADeliveredOrderTest` is **17 tests / 37 assertions green** and changes no behaviour: the four
+channels' refusal of a return, a cancel and a re-open; that the words are the same for a return as for a re-open; the admin panel's
+eight statuses as characterization, NOT ENDORSED; and the gap as one assertion -- a return is recordable from the admin panel and
+from no other surface. One thing the test taught on the way: the courier's app bounds the posted status to
+`delivered,canceled,returned,out_for_delivery` of its own, so asking it for `confirmed` measures its status list and not its
+already-delivered refusal; each channel is now asked for a re-open its own list accepts. The finding is recorded on D1-11's status
+criterion with both questions written out, and no switch was added, because until the owner answers, every surface keeps the answer
+it has today.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is
