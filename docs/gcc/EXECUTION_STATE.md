@@ -11643,6 +11643,79 @@ written for exactly that hazard, `EveryTestACriterionNamesIsInTheTreeTest`, is G
 three. So two instruments disagree by 76 names and nobody has read the difference; whether that is a stricter scan,
 the app repositories' Dart tests named in CamelCase, or genuinely stale citations is a measurement of its own.
 
+## Round 19, hundred and thirty-second pass -- a tax attachment names one setup and one row
+
+**The card the previous pass wrote rather than fixed is closed, and reading the pair found THREE defects, not the
+one that was carded.** `VatTaxManagement::getAddTaxData()` and `::getUpdateTaxData()` are the only pair in the tree
+that writes `taxables`, and all eight of their call sites are a product or a category form: the admin panel's two,
+the vendor panel's one and seller API v3's one, each for add and for update.
+
+**(1) A seller who posts no tax list at all was answered a 500 after their product had been written.** Six of the
+eight call sites turn an absent field into an empty list with `$request['tax_ids'] ?? []`; seller API v3's two
+passed `json_decode($request['tax_ids'], true)`, and `json_decode('', true)` is `null`. `foreach (null)` is a
+warning that `HandleExceptions` promotes to an `ErrorException` in production as much as in a test, and BOTH
+methods did it (`:77` and `:103` on the tree before this pass). The check was not missing from the file:
+`getUpdateTaxData` already wrote `array_map('intval', $taxIds ?? [])` three lines above its own unguarded
+`foreach ($taxIds ...)`, so the author knew the argument could be null in the branch that computes and not in the
+branch that writes.
+
+**(2) A shop whose tax module is published but holds no active default setup was answered a 500 on every save that
+carried a tax, and the UPDATE path lost the configuration first.** Both methods read `$SystemTaxVat->id` off
+`SystemTaxSetup::where('is_active', 1)->where('is_default', 1)->first()` without asking whether a row came back
+(`:81` and `:107`). `taxables.system_tax_setup_id` is a `foreignId` and therefore NOT NULL
+(`2025_05_26_120912_create_taxables_table`), so in that state there is no row an attachment could point at and the
+honest answer is to write nothing. On the update path the DELETE ran BEFORE the setup was read, so the old
+attachments were already gone when the request died: a 500 that destroys the list it was asked to change.
+
+**(3) Editing one product's taxes deleted every other product's attachment to the same taxes.** The delete was
+`whereIn('tax_id', $oldTaxIds)->where('taxable_type', ...)->where('tax_for', ...)` with **no `taxable_id`**, while
+the insert three lines below it named `taxable_id` every time. Two products both carrying VAT, and an edit to the
+first one's list, left the second with no tax attached. Nothing in the method or at any of its eight call sites
+reads as a reason to touch another row.
+
+**FIXED in the trait, with the attachment half given one owner.** `attachEachTax()` writes one row per tax naming
+the taxable and the shop's setup, and returns without writing when there is no setup; `theDefaultTaxSetup()` is the
+single read of that row. `getUpdateTaxData` refuses to START an edit it cannot finish -- with taxes to attach and no
+setup to name it returns before the delete, so the old list survives -- and its delete now names
+`taxable_id`. The existing loose `!=` comparison between the two int-mapped sorted arrays is kept exactly as it was,
+so an edit that changes nothing still writes nothing. The two v3 call sites were given the `?? []` their six
+siblings already have (`json_decode($request['tax_ids'] ?? '[]', true) ?? []`, which also answers a malformed
+string), because the asymmetry is as much a finding as the crash.
+
+**EVIDENCE: `tests/Feature/Money/ATaxAttachmentNamesOneSetupAndOneRowTest`, 18 tests / 26 assertions green; nine
+of them red on the tree before the fix** -- five of those nine as the ErrorException itself (two `foreach()
+argument must be of type array|object, null given`, three `Attempt to read property "id" on null`), one as the
+other product's attachment gone, one as the census below, and two as the source assertions that pin the `->id`
+read and the missing `taxable_id`. The first case of all asserts
+`getCheckAddonPublishedStatus(moduleName: 'TaxModule')` is 1 in this tree, so none of the others can pass by not
+running the writer at all.
+
+**A census, because a seventh call site would be the same defect again:** every call of either writer is read from
+comment-free source and its `taxIds` argument checked for a value that cannot be null, and a second case pins the
+population at four and four. The census reads the `taxIds` argument and not `oldTaxIds`, because that is where the
+null was measured: all four `getUpdateTaxData` call sites pass `oldTaxIds` through `?? []` today, so the `sort()`
+three lines in -- which would be a TypeError on null, not an `ErrorException` -- is safe on this tree and is not
+guarded here.
+
+**One thing the first draft of this test got wrong, recorded because the lesson is the fixture's:** the two cases
+that drive the seller API passed on the UNFIXED tree, and proved nothing.
+`CallsSellerProductApi::fields()` deliberately omits the price, so the save was refused by validation and never
+reached the tax writer; the cases now post `unit_price`, assert a 200, and assert the product row is in the table,
+which is what makes them evidence that the writer ran AFTER the row was written. A third case posts
+`tax_ids` and reads the two attachments back.
+
+**The previous pass's workaround is gone.** `AnEmptiedVariationAttributeDoesNotCollapseASellerFormTest` posted
+`'tax_ids' => '[]'` to get past this crash; the field is removed and its 25 tests / 47 assertions are still green,
+so that test now drives the real absent-field case it was always meant to. `CallsSellerProductApi`'s `taxables`
+gained the `tax_for` column that `Modules/TaxModule/database/migrations/2026_05_17_120000_add_tax_for_column_to_tax_tables.php`
+adds, which both writers name in every insert and in the delete.
+
+**Not claimed.** Whether a shop with no active default setup should be able to CLEAR a product's taxes is left as
+it now behaves -- it can, because an empty new list needs no setup to name and the delete is complete on its own --
+and whether the absence of a default setup should REFUSE the save rather than skip the attachment is an owner
+question about tax configuration, not a defect: nothing in the eight call sites checks a return value, so the
+trait has no way to say no that a caller would hear. The other 41-line run of the v3 pair is still untouched.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is

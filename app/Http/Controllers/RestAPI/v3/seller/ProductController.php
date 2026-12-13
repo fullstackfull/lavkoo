@@ -857,7 +857,7 @@ class ProductController extends Controller
         $this->getAddTaxData(
             taxableType: \App\Models\Product::class,
             taxableId: $product->id,
-            taxIds: json_decode($request['tax_ids'], true)
+            taxIds: json_decode($request['tax_ids'] ?? '[]', true) ?? []
         );
 
         return response()->json(['message' => translate('successfully product added!'), 'request' => $request->all()], 200);
@@ -1344,7 +1344,7 @@ class ProductController extends Controller
         $this->getUpdateTaxData(
             taxableType: \App\Models\Product::class,
             taxableId: $product['id'],
-            taxIds: json_decode($request['tax_ids'], true),
+            taxIds: json_decode($request['tax_ids'] ?? '[]', true) ?? [],
             oldTaxIds: $taxVatIds
         );
 

@@ -80,6 +80,9 @@ trait CallsSellerProductApi
             $definition->foreignId('taxable_id');
             $definition->foreignId('tax_id');
             $definition->foreignId('system_tax_setup_id');
+            // Modules/TaxModule/database/migrations/2026_05_17_120000_add_tax_for_column_to_tax_tables.php adds this to
+            // taxables and order_taxes; both tax writers name it in every insert and in the delete.
+            $definition->string('tax_for', 30)->default('tax_for_orders')->nullable()->index();
             $definition->timestamps();
         });
         Schema::dropIfExists('system_tax_setups');

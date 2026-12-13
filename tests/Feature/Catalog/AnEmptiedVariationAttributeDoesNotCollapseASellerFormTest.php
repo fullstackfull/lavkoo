@@ -26,15 +26,19 @@ use Tests\TestCase;
  * v2 differs from v3 in exactly two ways -- where the colour and attribute lists come from (v2 reads them as posted arrays, v3 decodes
  * them from JSON strings), and the empty-attribute skip, which **v3 has and v2 has not**.
  *
- * That skip is not cosmetic. `Helpers::combinations()` multiplies the factors, so one empty factor makes the product of them empty, and
- * the line after it is `count($combinations[0]) > 0` with no `isset`. So on v2, a save that posts an attribute whose options were all
+ * That skip is not cosmetic. `Helpers::combinations()` multiplies the factors, so one empty factor makes the product of them empty --
+ * measured rather than assumed: `Helpers::combinations([['S', 'M'], []])` returns `[]`, and `isset($r[0])` on it is false. The line
+ * after the call is `count($combinations[0]) > 0` with no `isset`, so on v2 a save that posts an attribute whose options were all
  * removed is:
  *
- *     count(): Argument #1 ($value) must be of type Countable|array, null given
+ *     Undefined array key 0
  *
- * -- a TypeError, which is an `Error` and not an `Exception`, so no `catch (Exception)` on either v2 path sees it. A seller who deleted
- * the last option of "Size" and pressed save got a 500 from the old app, and the same post on the new app saves the remaining
- * attributes' variants. Seven lines above, v2's `choice_options` assembly has no skip either, so where it does not crash it persists an
+ * -- a PHP warning that Laravel's `HandleExceptions` promotes to an `ErrorException`, in production as well as in tests, and it is
+ * thrown while the argument is being evaluated, so `count()` is never reached. (The first draft of this docblock named the TypeError
+ * from `count(null)` instead and reasoned that an `Error` escapes a `catch (Exception)`. Both halves were wrong: the warning fires
+ * first, an `ErrorException` IS an `Exception`, and neither v2 path has a `try`/`catch` over this block in any case. The stack trace of
+ * the red run named `v2/ProductController.php:309`, which is the `count($combinations[0])` line.) A seller who deleted the last option
+ * of "Size" and pressed save got a 500 from the old app, and the same post on the new app saves the remaining attributes' variants. Seven lines above, v2's `choice_options` assembly has no skip either, so where it does not crash it persists an
  * attribute with an empty option list -- the "silently unusable attribute" the web form's own fix names.
  *
  * `TheVariantsASellerFormPosts` is now the one owner of that block for all four paths, and the two seller API versions answer the same
@@ -55,7 +59,7 @@ class AnEmptiedVariationAttributeDoesNotCollapseASellerFormTest extends TestCase
 
     /** Two attributes, the second of which the seller emptied before saving. */
     private const ONE_ATTRIBUTE_EMPTIED = [
-        'unit_price' => 10, 'current_stock' => 2, 'tax_ids' => '[]', 'brand_id' => 1,
+        'unit_price' => 10, 'current_stock' => 2, 'brand_id' => 1,
         'choice_options_1' => ['S', 'M'], 'choice_options_2' => [],
         'price_S' => 10, 'sku_S' => 'A1', 'qty_S' => 3,
         'price_M' => 12, 'sku_M' => 'A2', 'qty_M' => 4,
