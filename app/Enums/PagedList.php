@@ -82,4 +82,44 @@ enum PagedList
      * `tests/Feature/Api/AnOptionalPageIsStillAskedForInNumbersTest` holds the census that pairs each site's arithmetic with its rule.
      */
     const PAGE_RULES_WHERE_THE_FIRST_PAGE_IS_ZERO = ['nullable', 'integer', 'min:0'];
+
+    /**
+     * How many rows one page holds when the caller named none.
+     *
+     * The rules above refuse a bad figure; this answers the other half of the same question, which five sites answered with
+     * `$request['limit'] ?? getWebConfig(name: 'pagination_limit')` and the shop's setting is not guaranteed to be there.
+     * `getWebConfig()` reads `business_settings` and returns NULL for a key the row for which has never been written, so:
+     *
+     * | site | what `null` did |
+     * | --- | --- |
+     * | `RestAPI/v3/seller/ProductController::getRestockRequestList` and `ClearanceSaleController::list` | handed `null` to
+     *   `int\|string $dataLimit`, which is not nullable: a TypeError, so a 500 |
+     * | `RestAPI/v3/seller/ProductController::most_popular_products` | `(int) null` is 0, and `getTopRatedList()` builds a
+     *   `LengthAwarePaginator` with a page size of 0, which divides the total by it: a DivisionByZeroError, so a 500 |
+     *
+     * A configured zero is the same answer as no setting at all -- a page of no rows is not a page -- so both fall back to
+     * `DEFAULT_DATA_LIMIT`, which is the default every repository in this application already declares for the parameter.
+     */
+    public static function sizeOrTheShopsDefault(mixed $asked): int
+    {
+        $size = (int) ($asked ?? getWebConfig(name: 'pagination_limit'));
+
+        return $size > 0 ? $size : DEFAULT_DATA_LIMIT;
+    }
+
+    /**
+     * Which page is wanted, on a site that numbers the first page ONE. {@see self::PAGE_RULES_WHERE_THE_FIRST_PAGE_IS_ZERO}
+     * for the other convention, which this must not be used on.
+     *
+     * `most_popular_products` asked for it as `(int)$request['offset'] ?? 1`, where the cast binds first: `(int) null` is 0
+     * and `0 ?? 1` is 0, because `??` tests for null and 0 is not null. `getTopRatedList()` then reads
+     * `$result->slice(($page - 1) * $perPage, $perPage)`, so page 0 is `slice(-$perPage)` -- the LAST page of the list
+     * answered to a caller that asked for no page at all.
+     */
+    public static function pageCountedFromOne(mixed $asked): int
+    {
+        $page = (int) ($asked ?? 1);
+
+        return $page > 0 ? $page : 1;
+    }
 }

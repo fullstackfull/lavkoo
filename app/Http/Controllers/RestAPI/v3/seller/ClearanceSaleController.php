@@ -5,6 +5,7 @@ namespace App\Http\Controllers\RestAPI\v3\seller;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\StockClearanceProductRepositoryInterface;
 use App\Contracts\Repositories\StockClearanceSetupRepositoryInterface;
+use App\Enums\PagedList;
 use App\Http\Controllers\Controller;
 use App\Models\StockClearanceSetup;
 use App\Services\ClearanceSaleService;
@@ -42,7 +43,9 @@ class ClearanceSaleController extends Controller
                     return $query;
                 }]);
             }],
-            dataLimit: $request['limit'] ?? getWebConfig(name: 'pagination_limit')
+            // `int|string $dataLimit` is not nullable and `getWebConfig()` answers null for a setting never written, so this
+            // was a TypeError on a shop that has not configured a page size (PagedList).
+            dataLimit: PagedList::sizeOrTheShopsDefault($request['limit'])
         );
 
         $stockClearanceProducts->map(function ($item) {
@@ -51,7 +54,10 @@ class ClearanceSaleController extends Controller
 
         return response()->json([
             'total_size' => $stockClearanceProducts->total(),
-            'limit' => (int)($request['limit'] ?? getWebConfig(name: 'pagination_limit')),
+            'limit' => PagedList::sizeOrTheShopsDefault($request['limit']),
+            // Left exactly as it was. `getListWhere()` ends in `$query->paginate($dataLimit)` and never reads its own
+            // `$offset`, so the page comes from Laravel's `page` resolver and this field describes nothing the query did.
+            // Changing the figure a caller is answered with is an API change, not this defect's fix.
             'offset' => (int)$request['offset'],
             'products' => $stockClearanceProducts->items()
         ], 200);

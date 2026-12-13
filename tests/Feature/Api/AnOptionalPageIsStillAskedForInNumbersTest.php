@@ -12,10 +12,10 @@ use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
 
 /**
- * A page asked for in numbers on the fourteen routes that never asked for one at all.
+ * A page asked for in numbers on the fifteen routes that never asked for one at all.
  *
  * `APageOfAListIsAskedForInNumbersTest` covers the rule sets that said `'limit' => 'required'` and nothing else: the field had to BE
- * there, and what it held was the paginator's problem. These fourteen methods are the other case. They have no rule set anywhere -- no
+ * there, and what it held was the paginator's problem. These fifteen methods are the other case. They have no rule set anywhere -- no
  * inline validator, no FormRequest, nothing on the route -- and hand `$request['limit']` and `$request['offset']` straight to
  * `->paginate()`:
  *
@@ -30,7 +30,7 @@ use Tests\TestCase;
  *
  * ## Why `nullable` and not `required`
  *
- * The nine above could ask `required` because `required` was already what they asked. These fourteen never did, and
+ * The nine above could ask `required` because `required` was already what they asked. These fifteen never did, and
  * `Builder::paginate($perPage = null, $columns, $pageName, $page = null)` answers a caller that sends neither field: `$perPage` falls
  * through `?: $this->model->getPerPage()` to fifteen and `$page` through `?: Paginator::resolveCurrentPage()` to one. A call with no
  * paging has worked since the first commit, so `required` here would not be a bound on a figure -- it would be a new demand on every
@@ -61,7 +61,7 @@ use Tests\TestCase;
  * `nullable`.
  *
  * The other thirteen are the same two fields through the same two constants, and they are covered the way their own routes can be covered
- * without thirteen guards' worth of fixture: the constants are asked of a real `Validator`, and every one of the fourteen call sites is
+ * without thirteen guards' worth of fixture: the constants are asked of a real `Validator`, and every one of the fifteen call sites is
  * read to confirm it names the constant rather than a rule of its own. That is the split `APageOfAListIsAskedForInNumbersTest` and
  * `ADeliveryFigureIsNeverBelowZeroTest` both make, and for the same reason.
  */
@@ -71,7 +71,14 @@ class AnOptionalPageIsStillAskedForInNumbersTest extends TestCase
     use BuildsFulfillmentSchema;
     use RestoresLanguageFiles;
 
-    /** The fourteen call sites, as `file => how many of them that file holds`. */
+    /**
+     * The fifteen call sites, as `file => how many of them that file holds`.
+     *
+     * The fifteenth is `RestAPI/v3/seller/ProductController::most_popular_products`, which this census did not cover when it was
+     * written because the route asked for neither figure in numbers. It was found later to be a 500 on both of them -- a page size
+     * of 0 divides a `LengthAwarePaginator`'s total by zero, and a page of 0 slices the LAST page -- and so it now asks through the
+     * same two constants as the other fourteen.
+     */
     private const CALL_SITES = [
         'app/Http/Controllers/RestAPI/v2/delivery_man/DeliveryManController.php' => 2,
         'app/Http/Controllers/RestAPI/v3/seller/CouponController.php' => 1,
@@ -79,7 +86,7 @@ class AnOptionalPageIsStillAskedForInNumbersTest extends TestCase
         'app/Http/Controllers/RestAPI/v3/seller/DeliveryManController.php' => 4,
         'app/Http/Controllers/RestAPI/v3/seller/DeliverymanWithdrawController.php' => 1,
         'app/Http/Controllers/RestAPI/v3/seller/POSController.php' => 1,
-        'app/Http/Controllers/RestAPI/v3/seller/ProductController.php' => 2,
+        'app/Http/Controllers/RestAPI/v3/seller/ProductController.php' => 3,
         'app/Http/Controllers/Web/WebController.php' => 2,
     ];
 
@@ -137,7 +144,7 @@ class AnOptionalPageIsStillAskedForInNumbersTest extends TestCase
     {
         $answer = $this->listCouponsWith([]);
 
-        // The whole reason these fourteen ask `nullable` and not `required`: this call has worked since the first commit.
+        // The whole reason these fifteen ask `nullable` and not `required`: this call has worked since the first commit.
         $answer->assertOk();
         $this->assertIsArray($answer->json('coupons'), 'a list with no paging asked for is still a list');
         $this->assertNull($answer->json('limit'), 'the route echoes what arrived, and nothing arrived');
@@ -183,7 +190,7 @@ class AnOptionalPageIsStillAskedForInNumbersTest extends TestCase
         $this->assertSame(
             [],
             array_keys(Validator::make([], [$field => $rules])->errors()->getMessages()),
-            'absent is not a refusal on these fourteen: ' . $field,
+            'absent is not a refusal on these fifteen: ' . $field,
         );
         $this->assertSame(
             [],
@@ -216,7 +223,7 @@ class AnOptionalPageIsStillAskedForInNumbersTest extends TestCase
         $this->assertSame(array_slice(PagedList::PAGE_RULES, 1), array_slice(PagedList::PAGE_RULES_WHERE_PAGING_IS_OPTIONAL, 1));
     }
 
-    public function test_every_one_of_the_fourteen_call_sites_asks_through_the_one_constant(): void
+    public function test_every_one_of_the_fifteen_call_sites_asks_through_the_one_constant(): void
     {
         $root = dirname(__DIR__, 3);
 

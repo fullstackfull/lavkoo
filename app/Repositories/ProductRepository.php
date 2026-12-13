@@ -542,7 +542,22 @@ class ProductRepository implements ProductRepositoryInterface
                 return $query->whereNull('delivery_man_id');
             }])
             ->withAvg('rating as ratings_average', 'rating')
-            ->having('reviews_count', '>', 0)
+            // The same condition as the count above, asked as a clause every engine parses: at least one review that is not a
+            // courier's. It was `having('reviews_count', '>', 0)` with no `group by`, and `reviews_count` is the alias of a
+            // `withCount` subquery, not an aggregate of this query. Measured on the engines rather than assumed:
+            //
+            // | engine | what it answered |
+            // | --- | --- |
+            // | MariaDB, `sql_mode=STRICT_TRANS_TABLES` | answers, filtered correctly |
+            // | MariaDB, `sql_mode=ONLY_FULL_GROUP_BY` -- MySQL 8's own default | `ERROR 1463 Non-grouping field is used in HAVING clause` |
+            // | SQLite | `General error: 1 HAVING clause on a non-aggregate query` |
+            //
+            // So the seller app's most-popular list, the admin dashboard's two lists and the vendor dashboard's were a 500 on
+            // a default production server, and the lenient server this application ships `'strict' => false` for was the only
+            // place they worked. `top_delivery_man` in the v3 seller controller carries the same note about the same family.
+            ->whereHas('reviews', function ($query) {
+                return $query->whereNull('delivery_man_id');
+            })
             ->orderByDesc('reviews_count');
 
         $result = $query->get();

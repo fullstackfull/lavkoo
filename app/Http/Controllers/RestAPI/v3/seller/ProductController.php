@@ -1571,6 +1571,17 @@ class ProductController extends Controller
 
     public function most_popular_products(Request $request): JsonResponse
     {
+        $validator = Validator::make($request->all(), [
+            // How many rows and which page. `nullable` and not `required`, for the reason `top_delivery_man` gives: this route
+            // has never asked for either field and a call that sends neither works today. Unbounded, a word was a TypeError
+            // and a size below zero a bare OFFSET no engine parses (PagedList).
+            'offset' => PagedList::PAGE_RULES_WHERE_PAGING_IS_OPTIONAL,
+            'limit' => PagedList::SIZE_RULES_WHERE_PAGING_IS_OPTIONAL,
+        ]);
+        if ($validator->fails()) {
+            return response()->json(['errors' => Helpers::validationErrorProcessor($validator)], 403);
+        }
+
         $seller = $request->seller;
 
         $products = $this->productRepo->getTopRatedList(
@@ -1583,8 +1594,13 @@ class ProductController extends Controller
             relations: ['rating', 'tags', 'clearanceSale' => function ($query) {
                 return $query->active();
             }],
-            dataLimit: (int)($request['limit'] ?? getWebConfig(name: 'pagination_limit')),
-            offset: (int)$request['offset'] ?? 1,
+            // Both figures through their owner. The page size was `(int)($request['limit'] ?? getWebConfig(...))`, which is 0
+            // on a shop that has never written the setting, and a `LengthAwarePaginator` divides the total by its page size.
+            // The page was `(int)$request['offset'] ?? 1`, where the cast binds first: `(int) null` is 0, `0 ?? 1` is 0
+            // because `??` tests only for null, and page 0 is `slice(-$perPage)` -- the LAST page, answered to a caller that
+            // asked for no page at all.
+            dataLimit: PagedList::sizeOrTheShopsDefault($request['limit']),
+            offset: PagedList::pageCountedFromOne($request['offset']),
         );
 
         $productsFinal = Helpers::product_data_formatting($products, true);
@@ -1849,8 +1865,11 @@ class ProductController extends Controller
             relations: ['product'],
             whereBetween: 'created_at',
             whereBetweenFilters: $startDate && $endDate ? [$startDate, $endDate] : [],
-            dataLimit: $request['limit'] ?? getWebConfig(name: WebConfigKey::PAGINATION_LIMIT),
-            offset: $request['offset'] ?? '1',
+            // `int|string $dataLimit` is not nullable, and `getWebConfig()` answers null for a setting never written, so this
+            // was a TypeError on a shop that has not configured a page size. The page is asked for through the same owner, so
+            // the figure the answer echoes below is the figure the query used.
+            dataLimit: PagedList::sizeOrTheShopsDefault($request['limit']),
+            offset: PagedList::pageCountedFromOne($request['offset']),
         );
 
         $restockProducts->map(function ($data) {
@@ -1861,7 +1880,10 @@ class ProductController extends Controller
 
         return response()->json([
             'total_size' => $restockProducts->total(),
-            'limit' => (int)($request['limit'] ?? getWebConfig(name: WebConfigKey::PAGINATION_LIMIT)),
+            'limit' => PagedList::sizeOrTheShopsDefault($request['limit']),
+            // Left exactly as it was, for the reason `ClearanceSaleController::list` gives: `getListWhereBetween()` declares
+            // `?int $offset` and ends in `$query->paginate($dataLimit)` without reading it, so this field describes nothing
+            // the query did and changing the figure a caller is answered with is an API change, not this defect's fix.
             'offset' => (int)$request['offset'],
             'data' => $restockProducts->items(),
         ], 200);

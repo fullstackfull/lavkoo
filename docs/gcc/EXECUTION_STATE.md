@@ -11814,6 +11814,73 @@ used in HAVING clause` under `ONLY_FULL_GROUP_BY`; on SQLite it is
 `ONLY_FULL_GROUP_BY` ON, which makes the seller app's most-popular list and both dashboards a 500 on a default
 production server. Not fixed here, and the card now says what the engines said.
 
+## Round 19, hundred and thirty-fifth pass -- one list, three defects, and a HAVING no strict engine parses
+
+**`ProductRepository::getTopRatedList()` filtered with `having('reviews_count', '>', 0)` and never grouped.**
+`reviews_count` is the alias of a `withCount` subquery, not an aggregate of that query. What the engines say was
+MEASURED on the MariaDB server running in this container, not inferred:
+
+| engine | `select * from t having n > 0` |
+|---|---|
+| MariaDB, `sql_mode=STRICT_TRANS_TABLES` (what `config/database.php` leaves, `'strict' => false`) | answers, filtered correctly |
+| MariaDB, `sql_mode=ONLY_FULL_GROUP_BY` -- **MySQL 8's own default** | `ERROR 1463 Non-grouping field 'n' is used in HAVING clause` |
+| SQLite | `General error: 1 HAVING clause on a non-aggregate query` |
+
+So card 244 was understated as "a 500 on SQLite": the seller app's most-popular list, the admin dashboard's two
+most-rated lists and the vendor dashboard's were a **500 on a default production server**, and the lenient server
+this application ships `'strict' => false` for was the only place they worked. `top_delivery_man` in the same
+controller already carries the same note about the same family, one `COUNT()` on, which is how the shape was
+recognised. The filter is now `whereHas('reviews', ...)` with the same clause the count uses -- the identical
+question, in SQL every engine parses.
+
+**Two more defects in the one route that reads it, `most_popular_products`.**
+
+| expression | what it did |
+|---|---|
+| `dataLimit: (int)($request['limit'] ?? getWebConfig(name: 'pagination_limit'))` | a shop that never wrote the setting is answered null, `(int) null` is 0, and `getTopRatedList()` hands 0 to a `LengthAwarePaginator`, which divides the total by it: `DivisionByZeroError` |
+| `offset: (int)$request['offset'] ?? 1` | the cast binds first: `(int) null` is 0, and `0 ?? 1` is 0 because `??` tests for null. `slice(($page - 1) * $perPage, $perPage)` with page 0 is `slice(-$perPage)` -- the **LAST page**, answered to a caller that asked for no page at all. Same family as round 19's four chat routes |
+
+**And card 245's two siblings, which are the same null one type stricter.** `getRestockRequestList` and
+`ClearanceSaleController::list` handed that null straight to `int|string $dataLimit`, which is NOT nullable: a
+TypeError, so a 500, on any shop with no configured page size.
+
+**One owner for all five sites.** `App\Enums\PagedList` already owned what a caller MAY ask for (five rule sets); it
+now owns what the figures ARE when the caller names none -- `sizeOrTheShopsDefault()` and `pageCountedFromOne()`.
+A configured zero is treated as no setting, because a page of no rows is not a page, and the fallback is
+`DEFAULT_DATA_LIMIT`, the default every repository already declares for that parameter. `most_popular_products` also
+gained the two rule sets its sibling `top_delivery_man` carries, so a word in either field is a 403 and not a cast.
+
+**Checks: `TheMostPopularListIsAPageEveryEngineCanAnswerTest`, 11 tests / 27 assertions, and 10 of the 11 were RED on
+the unfixed tree** (the eleventh is the census below). The behavioural cases drive the repository itself: a reviewed
+product is in the list and an unreviewed one is not, a courier's review does not make a product popular, the
+most-reviewed comes first, each of three pages answers its own product, and a page size of 0 is the
+`DivisionByZeroError` the owner exists to stop a route passing.
+
+**The census was wrong twice before it was right, and both drafts are written into the test.** The rule is that every
+`having` in `app/` and `Modules/` is in a chain that groups as well.
+
+| draft | why it was wrong |
+|---|---|
+| split the file on `;` | a closure inside the same chain (`->when($x, function ($q) { return ...; })`) carries a `;`, so the fragment holding `->having(` ran on into the next statement and found a `groupBy` belonging to another query: a **false PASS on the defect it was written for** |
+| walk out from the call, blanking quoted strings with a regex | an apostrophe in an ordinary comment -- "MySQL 8's own default" -- opens a string as far as a regex can tell, so the blanking swallowed the code after it and the census reported `hits: 0` for the file holding the defect |
+
+It now blanks strings AND comments with `token_get_all`, keeping byte positions, and walks out from the call through
+nested parentheses and braces to the `;`, `{` or `}` that bounds the chain. On the unfixed tree it names the chain
+verbatim. The other eleven `having`/`havingRaw` sites in the application all group, so the rule costs nothing to
+keep. A second census holds the other half: outside the owner itself, no site reads a page size as
+`?? getWebConfig(...)`.
+
+**An instrument that passes on the defect it was written for is worse than none** -- which is why the two drafts are
+recorded here and in the test rather than quietly replaced.
+
+**What was deliberately NOT changed.** Both list routes answer a caller with an `offset` field, and both were reading it
+as `(int)$request['offset']` -- 0 when the caller sent none. Those two echoes are untouched. `getListWhere()` and
+`getListWhereBetween()` each declare `?int $offset = null` and then end in `$query->paginate($dataLimit)` **without
+reading it**, so the page comes from Laravel's own `page` resolver and the field describes nothing either query did.
+Changing the figure a caller is answered with is an API change, and this pass fixes a 500. The 500 is the `dataLimit`
+TypeError, which is fixed. `most_popular_products` is the one of the three whose `offset` IS used -- `getTopRatedList()`
+slices by it -- and that is the one the owner now answers.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is
