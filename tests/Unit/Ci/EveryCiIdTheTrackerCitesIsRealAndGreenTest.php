@@ -43,8 +43,12 @@ class EveryCiIdTheTrackerCitesIsRealAndGreenTest extends TestCase
      * declared. It is recorded `cancelled` -- the next push cancelled the rest of it -- and the line that cites it says what
      * the job reported before that, which is what ::test_a_cited_run_or_job_that_did_not_pass_says_so_on_the_line_that_cites_it
      * asks of a citation that is not green. A red job is evidence like any other as long as the card says it was red.
+     *
+     * 322, the same day again: run 49072485470, the run on the head pull request 228 merged, recorded `failure` with nine failing
+     * jobs -- the two deployment jobs that are red by design and seven required test jobs, all seven on the one stock-census
+     * assertion. The line citing it says it failed and what failed in it, which is the whole of what this guard asks.
      */
-    private const IDS_COLLECTED = 321;
+    private const IDS_COLLECTED = 322;
 
     private const REPOSITORIES = ['fullstackfull/lavkoo', 'fullstackfull/lavkooapp', 'fullstackfull/lavkooappseller'];
 

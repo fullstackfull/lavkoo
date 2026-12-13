@@ -1,9 +1,9 @@
 {
     "why": "What GitHub says every CI id the tracker cites actually is, so \"MET on run N, job M\" can be checked instead of believed.",
     "ids_are": "id => what it is (run or job), the repository that has it, its name, status and conclusion, and the tracker files citing it.",
-    "measured": "2026-12-13 02:47 UTC",
+    "measured": "2026-12-13 15:45 UTC",
     "asked_of_github": 1,
-    "ids_cited": 321,
+    "ids_cited": 322,
     "not_a_ci_id": {
         "10234567890": {
             "reason": "A fabricated transaction_ref in the description of the channel-dispatch test (axis-h): the materialised order carries it as its payment reference, so it is test data written into prose and not a run anybody can read.",
@@ -2185,6 +2185,57 @@
                 }
             ]
         },
+        "49072485470": {
+            "conclusion": "failure",
+            "kind": "run",
+            "failed": [
+                {
+                    "id": "150949099382",
+                    "name": "Tests, SQLite (PHP 8.2, the-rest)",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "150949099420",
+                    "name": "What this change asks of a deployment",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "150949099470",
+                    "name": "Deployment overlay (artifact, deploys nothing)",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "150949099504",
+                    "name": "Tests, SQLite (PHP 8.3, the-rest)",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "150949158080",
+                    "name": "Strict-mode tests, MariaDB 11.4.2 (fulfillment, costs and the rest)",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "150949158687",
+                    "name": "Marketplace and ledger tests, MySQL 8",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "150949158756",
+                    "name": "Storefront tests, MySQL 8",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "150949158810",
+                    "name": "Storefront tests, MariaDB 11.4.2",
+                    "conclusion": "failure"
+                },
+                {
+                    "id": "150949158871",
+                    "name": "Marketplace and ledger tests, MariaDB 11.4.2",
+                    "conclusion": "failure"
+                }
+            ]
+        },
         "131221083251": {
             "conclusion": "failure",
             "kind": "job",
@@ -3816,6 +3867,17 @@
             "status": "completed",
             "conclusion": "cancelled",
             "head_sha": "d18bb3d5",
+            "cited_in": [
+                "axis-m-security-tests-and-deployment.md"
+            ]
+        },
+        "49072485470": {
+            "kind": "run",
+            "repository": "fullstackfull/lavkoo",
+            "name": "CI",
+            "status": "completed",
+            "conclusion": "failure",
+            "head_sha": "75cf9f0d",
             "cited_in": [
                 "axis-m-security-tests-and-deployment.md"
             ]
