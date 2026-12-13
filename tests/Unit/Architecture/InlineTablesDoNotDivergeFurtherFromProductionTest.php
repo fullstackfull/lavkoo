@@ -59,7 +59,7 @@ class InlineTablesDoNotDivergeFurtherFromProductionTest extends TestCase
     private const FILES_WITH_A_DIVERGENCE_AT_LEAST = 100;
 
     /** The sum of the census below, asserted against it so the figures in the docblock cannot drift from the rows. */
-    private const DIVERGENCES_TODAY = 321;
+    private const DIVERGENCES_TODAY = 319;
 
     /**
      * What each file that builds a table inline diverges from production by, measured 2026-12-05, largest first.
@@ -93,7 +93,6 @@ class InlineTablesDoNotDivergeFurtherFromProductionTest extends TestCase
         'tests/Feature/Security/SocialLoginConfirmationTest.php'                           => 4,
         'tests/Feature/Security/VendorPanelTestCase.php'                                   => 4,
         'tests/Feature/Security/VendorPosOwnershipTest.php'                                => 4,
-        'tests/Feature/Storefront/StorefrontCartGuardTest.php'                             => 4,
         'tests/Feature/Wallet/VendorWithdrawClosePostTest.php'                             => 4,
         'tests/Feature/Catalog/ProductCopyToCountryTest.php'                               => 3,
         'tests/Feature/Checkout/LegacySellerKeysKeepTheirMeaningTest.php'                  => 3,
@@ -107,6 +106,9 @@ class InlineTablesDoNotDivergeFurtherFromProductionTest extends TestCase
         'tests/Feature/Storefront/SellerWorkContinuesWhileAMarketIsStoppedTest.php'        => 3,
         'tests/Feature/Storefront/StorefrontBannerTest.php'                                => 3,
         'tests/Feature/Storefront/StorefrontCartEdgesTest.php'                             => 3,
+        // 4 -> 3 on 2026-12-13: the two-column `digital_product_variations` this file declared -- `id` and `product_id`, and
+        // nothing a digital variation is made of -- is now the owner's seven.
+        'tests/Feature/Storefront/StorefrontCartGuardTest.php'                             => 3,
         'tests/Feature/Blog/BlogPostVisibilityTest.php'                                    => 2,
         'tests/Feature/Checkout/OrderIdPickerTest.php'                                     => 2,
         'tests/Feature/Concurrency/RestockBudgetConcurrencyTest.php'                       => 2,
@@ -157,7 +159,9 @@ class InlineTablesDoNotDivergeFurtherFromProductionTest extends TestCase
         'tests/Feature/Security/SellerPasswordResetTest.php'                               => 1,
         'tests/Feature/Security/SellerProductFileNamesTest.php'                            => 1,
         'tests/Feature/Security/SellerPublicSerializationTest.php'                         => 1,
-        'tests/Feature/Security/UploadedFileExtensionTest.php'                             => 1,
+        // The row this file had is gone on 2026-12-13: its three-column `digital_product_variations`, which declared no
+        // timestamps at all, is now `DigitalProductVariationsTable::createOnceAndWiden()`, so the file declares the table
+        // nowhere and diverges from production in nothing.
         'tests/Feature/Security/VendorCategoryShippingCostOwnershipTest.php'               => 1,
         'tests/Feature/Security/VendorCouponChatAndPosShopOwnershipTest.php'               => 1,
         'tests/Feature/StaffScope/StaffMoneyActionsTest.php'                               => 1,

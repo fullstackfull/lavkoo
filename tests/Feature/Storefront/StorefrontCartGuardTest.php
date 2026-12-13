@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\BuildsStorefrontCatalog;
+use Tests\Support\DigitalProductVariationsTable;
 use Tests\TestCase;
 
 /**
@@ -59,10 +60,8 @@ class StorefrontCartGuardTest extends TestCase
             $table->unsignedBigInteger('delivery_man_id')->nullable();
             $table->boolean('status')->default(true);
         });
-        Schema::create('digital_product_variations', function ($table) {
-            $table->id();
-            $table->unsignedBigInteger('product_id');
-        });
+        // This test had declared two of the seven columns: everything but `id` and `product_id` was absent.
+        DigitalProductVariationsTable::createOnceAndWiden();
         Schema::create('stock_clearance_products', function ($table) {
             $table->id();
             $table->unsignedBigInteger('product_id');

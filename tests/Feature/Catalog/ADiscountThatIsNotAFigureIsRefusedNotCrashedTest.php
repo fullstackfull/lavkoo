@@ -5,13 +5,12 @@ namespace Tests\Feature\Catalog;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Http\Requests\ProductAddRequest;
 use App\Http\Requests\ProductUpdateRequest;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsCodeScopeCatalog;
 use Tests\Support\BuildsTaxModuleWorld;
+use Tests\Support\DigitalProductVariationsTable;
 use Tests\TestCase;
 
 /**
@@ -49,17 +48,7 @@ class ADiscountThatIsNotAFigureIsRefusedNotCrashedTest extends TestCase
 
         // The edit form reads the product with its `digitalVariation` relation before it judges the price, so the table has to be there
         // for the form to be driven at all; nothing in these statements depends on a row in it.
-        if (!Schema::hasTable('digital_product_variations')) {
-            Schema::create('digital_product_variations', function (Blueprint $table) {
-                $table->id();
-                $table->integer('product_id');
-                $table->string('variant_key')->nullable();
-                $table->string('sku')->nullable();
-                $table->decimal('price', 40, 20)->nullable();
-                $table->string('file')->nullable();
-                $table->timestamps();
-            });
-        }
+        DigitalProductVariationsTable::createOnceAndWiden();
     }
 
     /** @return array<string, array{array<string, mixed>}> the posts whose discount is not a figure */

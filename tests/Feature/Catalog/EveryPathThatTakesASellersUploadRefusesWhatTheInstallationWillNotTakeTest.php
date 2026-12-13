@@ -8,7 +8,6 @@ use App\Http\Requests\API\v3\DigitalProductUploadRequest;
 use App\Http\Requests\ProductAddRequest as PanelAddForm;
 use App\Http\Requests\ProductUpdateRequest as PanelEditForm;
 use App\Services\Storefront\StorefrontCatalog;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
@@ -18,6 +17,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsCodeScopeCatalog;
 use Tests\Support\BuildsTaxModuleWorld;
 use Tests\Support\CallsSellerProductApi;
+use Tests\Support\DigitalProductVariationsTable;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
 
@@ -108,15 +108,7 @@ class EveryPathThatTakesASellersUploadRefusesWhatTheInstallationWillNotTakeTest 
     private function createTheTableTheDigitalPathsRead(): void
     {
         Schema::dropIfExists('digital_product_variations');
-        Schema::create('digital_product_variations', function (Blueprint $table): void {
-            $table->id();
-            $table->integer('product_id');
-            $table->string('variant_key')->nullable();
-            $table->string('sku')->nullable();
-            $table->decimal('price', 40, 20)->nullable();
-            $table->string('file')->nullable();
-            $table->timestamps();
-        });
+        DigitalProductVariationsTable::createOnceAndWiden();
     }
 
     // ---- the panel's two forms -------------------------------------------------------------------------------------------------

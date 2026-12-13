@@ -12009,6 +12009,82 @@ reduction by design: the census is a measurement, not a ceiling to sit under.
 
 `tests/Unit/Architecture` is 523 tests green after both.
 
+## Round 19, hundred and thirty-ninth pass -- ten fixtures for one variation table, and a money width the sweep moved
+
+The pass before this one collapsed ten declarations of `system_tax_setups`. `digital_product_variations` is the same
+family one table on, and it carries something the tax table does not: production's shape is in TWO migrations.
+`database/migrations/2024_05_26_152030_create_digital_product_variations_table.php` creates `price` as
+`decimal('price', 24, 8)`, and `database/migrations/2026_05_07_000001_update_all_decimal_columns_to_40_20.php:39`
+widens it with raw SQL to `DECIMAL(40,20) NULL DEFAULT NULL`. A reader who opens only the create migration sees the
+narrower figure, which is exactly what two fixtures carried.
+
+Nine files held `Schema::create('digital_product_variations'`, in **eight** shapes:
+
+| shape | files |
+|---|---|
+| production's seven columns | `ADiscountThatIsNotAFigureIsRefusedNotCrashedTest`, `EveryPathThatTakesASellersUploadRefusesWhatTheInstallationWillNotTakeTest` |
+| seven, `price` NOT NULL `default(0)` where production is NULL | `BuildsProductCatalog` |
+| seven, the same `default(0)`, and `product_id` nullable | `BuildsStaffOrderWorld` |
+| seven, `price` `decimal(24, 8)` -- the state before the sweep | `VendorPanelTestCase` |
+| five: no `sku`, no `price` | `BuildsStorefrontAddressSchema` |
+| four: no `variant_key`, `sku` or `price` | `BuildsStaffScopeWorld` |
+| three, and no timestamps | `UploadedFileExtensionTest` |
+| two: `id` and `product_id` | `StorefrontCartGuardTest` |
+
+Seven of the nine created it UNCONDITIONALLY, so a test that built two of those worlds was an error rather than a
+silent shadow; of the other two, the one that guarded with `hasTable` let whichever ran first decide, and the one
+that dropped the table first overwrote whatever had been built, whichever shape that was. The narrowest of all nine
+declares two columns of the seven. The application reads `price` at 18 sites, `variant_key` at 13, and `file` and
+`sku` at 3 each, so four of the eight shapes cannot answer the reads the code makes: silent on SQLite, refused on
+MySQL.
+
+The `default(0)` is the half no engine complains about. A variation inserted without a price came out `0` in those
+two shared worlds and `null` in production, and a null price reaching `currencyConverter(float|null)` is the 500 the
+hundred and twelfth pass closed at five clearance sites. A fixture that cannot produce the null cannot catch the
+next one.
+
+`tests/Support/DigitalProductVariationsTable.php` owns the declaration now, with the same shape as the tax owner:
+production's seven columns, `createOnceAndWiden()` which creates the table when absent and adds whichever columns a
+narrower fixture left out, and no row of its own -- this table's fixtures write their own variations. `id` and
+`product_id` are not widenable, because a table that already holds rows cannot be given a NOT NULL column. All nine
+call sites call it, each keeping a line that says what it had declared, and `ADiscountThatIsNotAFigure...`'s
+`hasTable` wrapper is gone, because widening a narrower table is exactly what that wrapper used to prevent.
+
+`OneFixtureDeclaresDigitalProductVariationsTest` holds it, 6 tests / 20 assertions, with the census case confirmed
+red against the nine inline shapes: it named all nine. Two of its cases are this family's own measurements rather
+than the tax guard's -- the money width is read out of `ColumnTypeFidelity::production()`, which follows the raw-SQL
+sweep and reports `decimal(40,20)` nullable, and a variation inserted with nothing but a `product_id` must come back
+with a null price.
+
+**The tenth declarer the census cannot see.** `tests/Support/GrantsSellerMarkets.php` builds eighteen tables of the
+digital catalogue from one closure -- `foreach ([...eighteen names...] as $table) { Schema::create($table, ...) }` --
+so the string `Schema::create('digital_product_variations'` appears nowhere in it and no census over that string can
+find it. It was found instead in a guard's own excuse list: the `UNREADABLE` entry
+`HarnessMoneyColumnsMatchProductionTest` keeps for that file said its fifth unreadable decimal was
+"`digital_product_variations.price`, decimal(24,8) exactly as its own migration declares it" -- true of the create
+migration, and not of production since the sweep. A table built from the union of eighteen tables' columns is a shape
+nobody chose: that is how a stale precision survived in a file no reader of the census would open. The table now
+leaves the loop, is dropped exactly as the loop would have dropped it, and is built by its owner; the four columns
+that existed in the union only for its sake leave with it, and the `UNREADABLE` entry goes from five to four with
+the stale claim removed.
+
+**What the 3,334-test net cost, and what it found.** Nothing in the application: all seven failures were the
+harness's own fidelity ratchets reacting to the fixtures getting *closer* to production, which is what a ratchet
+built as a ceiling is supposed to do. `FixturesKeepProductionsNullabilityTest` lost five divergences across four
+files (955 -> 950, laxer 707 -> 704, stricter 248 -> 246); `InlineTablesDoNotDivergeFurtherFromProduction` lost two
+(321 -> 319), and `UploadedFileExtensionTest`'s row is deleted rather than lowered, because that file now declares
+the table nowhere.
+`HarnessMoneyColumnsMatchProductionTest` reported two declarations it cannot read, both the owner's own `price`:
+`declare()` and `addOne()` take a bare `Blueprint`, so no enclosing call names their table. That is named in
+`UNREADABLE` with the reason, and with what checks the figure instead -- the owner's precision is read against
+`ColumnTypeFidelity::production()` by name, which is a stronger check than the scan's. Teaching the scan that a
+method taking a `Blueprint` declares its own class's table would read both owners, and belongs in a change of its
+own rather than riding on this one.
+
+One case of the new guard had to be narrowed for the same ratchet: it plants a deliberately narrow table to prove
+the widening, and planting it with `unsignedBigInteger('product_id')` where production has `integer` made the guard
+file itself a divergence. The plant's *narrowness* is its point, so it now uses production's own two types.
+
 ## Round 19, the handoff of this stretch
 
 `db56f086`'s handoff is

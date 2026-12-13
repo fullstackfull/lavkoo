@@ -142,13 +142,8 @@ trait BuildsStorefrontAddressSchema
     /** What the checkout page reads of the cart before it shows the address step: the tax set-up, the shipping methods, the shop. */
     protected function createCheckoutPageTables(): void
     {
-        Schema::create('digital_product_variations', function (Blueprint $table) {
-            $table->id();
-            $table->integer('product_id')->nullable();
-            $table->string('variant_key')->nullable();
-            $table->string('file')->nullable();
-            $table->timestamps();
-        });
+        // This world had declared five of the seven columns: `sku` and `price` were absent.
+        DigitalProductVariationsTable::createOnceAndWiden();
 
         Schema::create('translations', function (Blueprint $table) {
             $table->id();

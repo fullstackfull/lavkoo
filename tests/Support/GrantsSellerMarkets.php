@@ -151,10 +151,18 @@ trait GrantsSellerMarkets
     /** The two tables the Add Product route clears for a product it has just written, and nothing of the digital catalogue beside. */
     protected function createTheDigitalCatalogueTables(): void
     {
+        // `digital_product_variations` has an owner of its own now, so it leaves the shared closure rather than be built from the
+        // union of eighteen tables' columns. It is the one table of this list the union got wrong: the closure declared its price
+        // `decimal(24, 8)`, which was its create migration's precision and has not been production's since the 2026-05-07 sweep
+        // widened every money column to `decimal(40, 20)`. Dropped first, exactly as the loop would have, so a world that builds
+        // this twice still gets a table built from nothing.
+        Schema::dropIfExists('digital_product_variations');
+        DigitalProductVariationsTable::createOnceAndWiden();
+
         foreach ([
             'digital_product_authors', 'digital_product_publishing_houses', 'product_seos', 'product_tag', 'tags', 'translations',
             'system_tax_setups', 'product_vat_taxes', 'reviews', 'vendor_payout_requests', 'stock_clearance_products', 'stock_clearance_setups',
-            'digital_product_variations', 'publishing_houses', 'authors', 'brands', 'taxables', 'taxes',
+            'publishing_houses', 'authors', 'brands', 'taxables', 'taxes',
         ] as $table) {
             Schema::dropIfExists($table);
 
@@ -232,14 +240,6 @@ trait GrantsSellerMarkets
                 $blueprint->unsignedBigInteger('taxable_id')->nullable();
                 $blueprint->string('taxable_type')->nullable();
                 $blueprint->string('tax_for')->nullable();
-                // The four columns `digital_product_variations` is made of, and the only ones of this union no table above shared.
-                // Without them the table existed and could hold nothing: a digital variation in this world had no variant key, no
-                // price and no FILE, so the endpoint that clears that file could be called but what it did could not be measured.
-                // Exactly production's types ({@see database/migrations/2024_05_26_152030_create_digital_product_variations_table.php}).
-                $blueprint->string('variant_key')->nullable();
-                $blueprint->string('sku')->nullable();
-                $blueprint->decimal('price', 24, 8)->nullable();
-                $blueprint->string('file')->nullable();
                 $blueprint->timestamps();
             });
         }
